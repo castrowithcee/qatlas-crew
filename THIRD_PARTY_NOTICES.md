@@ -13,3 +13,25 @@ Go bindings for libghostty-vt, pinned to commit `cb560b30038f`.
 
 - Source: <https://go.mitchellh.com/libghostty>
 - License: MIT, Copyright (c) 2026 Mitchell Hashimoto
+
+## github.com/creack/pty
+
+Pseudoterminal handling on Linux and macOS, version v1.1.24.
+
+- Source: <https://github.com/creack/pty>
+- License: MIT, Copyright (c) 2011 Keith Rarick
+
+## herdr
+
+The environment variables set and removed for programs in a pane, the kill stages and the input queue size in
+`internal/pty` follow herdr.
+
+- Source: <https://github.com/herdrdev/herdr>
+- License: Apache-2.0
+
+## golang.org/x/sys
+
+System calls for the macOS process table, version v0.51.0.
+
+- Source: <https://cs.opensource.google/go/x/sys>
+- License: BSD-3-Clause, Copyright 2009 The Go Authors
