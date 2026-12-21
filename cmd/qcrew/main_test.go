@@ -1,0 +1,29 @@
+package main
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+)
+
+func TestRun(t *testing.T) {
+	tests := []struct {
+		args     []string
+		code     int
+		out, err string
+	}{
+		{[]string{"version"}, 0, "qcrew dev (libghostty-vt ", ""},
+		{[]string{"help"}, 0, "Usage:", ""},
+		{nil, 0, "Usage:", ""},
+		{[]string{"nope"}, 2, "", "unknown command"},
+	}
+	for _, tt := range tests {
+		var out, errb bytes.Buffer
+		if code := run(tt.args, &out, &errb); code != tt.code {
+			t.Errorf("run(%v) code = %d, want %d", tt.args, code, tt.code)
+		}
+		if !strings.Contains(out.String(), tt.out) || !strings.Contains(errb.String(), tt.err) {
+			t.Errorf("run(%v) out=%q err=%q", tt.args, out.String(), errb.String())
+		}
+	}
+}
