@@ -9,7 +9,7 @@ import (
 )
 
 // Foreground reports the program that windowsForeground picks among the
-// processes of the job.
+// running descendants of the program.
 func (t *winTerm) Foreground() (Process, error) {
 	select {
 	case <-t.ended:
@@ -18,15 +18,17 @@ func (t *winTerm) Foreground() (Process, error) {
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	pids, _, err := t.jobPIDs()
+	live, table, err := t.refreshTree()
 	if err != nil {
 		return Process{}, ErrNoForeground
 	}
-	table, err := processTable()
-	if err != nil {
-		return Process{}, ErrNoForeground
+	var kids []winChild
+	for _, pid := range live {
+		if pid != t.pid && table[pid].parent == t.pid {
+			kids = append(kids, winChild{pid: pid, created: t.known[pid]})
+		}
 	}
-	pid := windowsForeground(t.pid, windowsName(table[t.pid].name), children(t.pid, pids, table))
+	pid := windowsForeground(t.pid, windowsName(table[t.pid].name), kids)
 	args, err := commandLineOf(pid)
 	if err != nil || len(args) == 0 {
 		return Process{}, ErrNoForeground
@@ -57,30 +59,55 @@ func processTable() (map[uint32]procEntry, error) {
 	return out, nil
 }
 
-// children returns the direct children of parent among the job's processes.
-// Only processes of the job count, so an unrelated process whose parent pid
-// was reused is never picked.
-func children(parent uint32, job []uint32, table map[uint32]procEntry) []winChild {
-	var out []winChild
-	for _, pid := range job {
-		if pid != parent && table[pid].parent == parent {
-			out = append(out, winChild{pid: pid, created: creationTime(pid)})
-		}
-	}
-	return out
-}
-
 func creationTime(pid uint32) uint64 {
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
 	if err != nil {
 		return 0
 	}
 	defer closeHandles(h)
+	return processCreated(h)
+}
+
+// processCreated returns the creation time of a process, 0 if unknown.
+func processCreated(h windows.Handle) uint64 {
 	var created, exited, kernel, user windows.Filetime
 	if windows.GetProcessTimes(h, &created, &exited, &kernel, &user) != nil {
 		return 0
 	}
 	return uint64(created.HighDateTime)<<32 | uint64(created.LowDateTime)
+}
+
+// refreshTree records new descendants of the program and returns the running
+// ones with the process table. The caller holds t.mu.
+func (t *winTerm) refreshTree() ([]uint32, map[uint32]procEntry, error) {
+	table, err := processTable()
+	if err != nil {
+		return nil, nil, err
+	}
+	parents := make(map[uint32]uint32, len(table))
+	for pid, e := range table {
+		parents[pid] = e.parent
+	}
+	return trackDescendants(t.known, parents, creationTime), table, nil
+}
+
+// terminateTree ends the running descendants one by one. A pid counts only
+// while it names the recorded process. The caller holds t.mu.
+func (t *winTerm) terminateTree() {
+	live, _, err := t.refreshTree()
+	if err != nil {
+		return
+	}
+	for _, pid := range live {
+		h, err := windows.OpenProcess(windows.PROCESS_TERMINATE|windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+		if err != nil {
+			continue
+		}
+		if processCreated(h) == t.known[pid] {
+			_ = windows.TerminateProcess(h, exitKilled)
+		}
+		closeHandles(h)
+	}
 }
 
 // commandLineOf reads the command line of a process and splits it the way

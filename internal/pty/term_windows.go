@@ -10,13 +10,18 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
 
-// PROC_THREAD_ATTRIBUTE_JOB_LIST is missing from x/sys/windows.
-const procThreadAttributeJobList = 0x0002000D
+const (
+	// PROC_THREAD_ATTRIBUTE_JOB_LIST is missing from x/sys/windows.
+	procThreadAttributeJobList = 0x0002000D
+	// treePoll is how often the descendants of a running program are recorded.
+	treePoll = time.Second
+)
 
 var procUpdateProcThreadAttribute = kernel32.NewProc("UpdateProcThreadAttribute")
 
@@ -29,10 +34,11 @@ type winTerm struct {
 	input   *inputQueue
 	pid     uint32
 
-	mu   sync.Mutex     // guards the handles below against use after close
-	con  windows.Handle // 0 once the console is being closed
-	proc windows.Handle // 0 after Kill
-	job  windows.Handle // 0 after Kill
+	mu    sync.Mutex        // guards the fields below
+	con   windows.Handle    // 0 once the console is being closed
+	proc  windows.Handle    // 0 after Kill
+	job   windows.Handle    // 0 after Kill
+	known map[uint32]uint64 // descendants seen so far, pid → creation time
 
 	conOnce   sync.Once
 	conClosed chan struct{} // closed when the console is gone
@@ -141,6 +147,7 @@ func (t *winTerm) spawn(path, cmdline string, env []uint16, dir string) error {
 	}
 	closeHandles(pi.Thread)
 	t.proc, t.pid, t.job = pi.Process, pi.ProcessId, job
+	t.known = map[uint32]uint64{pi.ProcessId: processCreated(pi.Process)}
 	return nil
 }
 
@@ -178,7 +185,7 @@ func createProcess(path, cmdline string, env []uint16, dir string, attrs *window
 // reap waits for the program, then closes the console so that Read reaches
 // io.EOF once the output is drained.
 func (t *winTerm) reap() {
-	if _, err := windows.WaitForSingleObject(t.proc, windows.INFINITE); err != nil {
+	if err := t.watch(); err != nil {
 		t.waitErr = os.NewSyscallError("WaitForSingleObject", err)
 	} else if sig := t.stage.Load(); sig != 0 {
 		t.res = Result{ExitCode: -1, Signal: int(sig)}
@@ -192,6 +199,24 @@ func (t *winTerm) reap() {
 	t.input.Close()
 	close(t.ended)
 	t.closeConsole()
+}
+
+// watch waits for the program to end. Meanwhile, and once at the end, it
+// records the program's descendants, so that Kill also finds grandchildren
+// whose parent has ended and processes that left the job.
+func (t *winTerm) watch() error {
+	for {
+		ev, err := windows.WaitForSingleObject(t.proc, uint32(treePoll/time.Millisecond))
+		if err != nil {
+			return err
+		}
+		t.mu.Lock()
+		_, _, _ = t.refreshTree()
+		t.mu.Unlock()
+		if ev != uint32(windows.WAIT_TIMEOUT) {
+			return nil
+		}
+	}
 }
 
 // closeConsole starts closing the console once. It runs in the background

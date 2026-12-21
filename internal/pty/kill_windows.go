@@ -18,8 +18,8 @@ import (
 //   - hangup (SIGHUP, 1): close the pseudoconsole. Every program attached to
 //     it gets CTRL_CLOSE_EVENT.
 //   - terminate (SIGTERM, 15): terminate the program itself.
-//   - kill (SIGKILL, 9): terminate the job, which ends every process the
-//     program started, attached to the console or not.
+//   - kill (SIGKILL, 9): terminate the job and every descendant of the
+//     program, attached to the console or not, in the job or not.
 //
 // If the program ends after Kill has started, Wait returns ExitCode -1 and
 // the signal of the stage in progress. Otherwise ExitCode is the exit code of
@@ -81,13 +81,15 @@ func (t *winTerm) jobPIDs() ([]uint32, int, error) {
 	return pids, int(l.assigned), nil
 }
 
-// busy reports whether a process of the job is still alive. If the job
-// cannot be queried it counts as busy, so that Kill escalates.
+// busy reports whether a process of the job or a descendant of the program
+// is still alive. If either cannot be queried it counts as busy, so that
+// Kill escalates.
 func (t *winTerm) busy() bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	_, n, err := t.jobPIDs()
-	return err != nil || n > 0
+	live, _, terr := t.refreshTree()
+	return err != nil || terr != nil || n > 0 || len(live) > 0
 }
 
 func (t *winTerm) Kill() error {
@@ -107,7 +109,7 @@ func (t *winTerm) endJob() error {
 	}{
 		{syscall.SIGHUP, t.closeConsole},
 		{syscall.SIGTERM, func() { _ = windows.TerminateProcess(t.proc, exitKilled) }},
-		{syscall.SIGKILL, func() { _ = windows.TerminateJobObject(t.job, exitKilled) }},
+		{syscall.SIGKILL, t.terminateAll},
 	}
 	for _, s := range stages {
 		if !t.busy() {
@@ -121,6 +123,15 @@ func (t *winTerm) endJob() error {
 		return errors.New("pty: processes of the job are left after kill")
 	}
 	return nil
+}
+
+// terminateAll ends the job and every descendant of the program: a process
+// can leave the job, for example when a job above ours allows breakaway.
+func (t *winTerm) terminateAll() {
+	_ = windows.TerminateJobObject(t.job, exitKilled)
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.terminateTree()
 }
 
 func (t *winTerm) waitGone(d time.Duration) {

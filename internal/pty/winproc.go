@@ -26,7 +26,7 @@ func isWindowsShell(name string) bool {
 	return false
 }
 
-// winChild is a direct child of the program in the job.
+// winChild is a direct child of the program.
 type winChild struct {
 	pid     uint32
 	created uint64 // creation time, larger is newer

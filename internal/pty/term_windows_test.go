@@ -4,6 +4,7 @@ package pty
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -12,6 +13,7 @@ import (
 	"syscall"
 	"testing"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/windows"
 
@@ -60,16 +62,18 @@ func track(t *testing.T, term Terminal, err error) (Terminal, *output, *[]int) {
 	pids := &[]int{int(wt.pid)}
 	t.Cleanup(func() {
 		wt.mu.Lock()
-		inJob, _, _ := wt.jobPIDs() // empty once Kill has run
+		inJob, _, _ := wt.jobPIDs() // both empty once Kill has run
+		inTree, _, _ := wt.refreshTree()
 		wt.mu.Unlock()
+		for _, pid := range append(inJob, inTree...) {
+			*pids = append(*pids, int(pid))
+		}
+		created := createdAt(*pids)
 		if err := term.Kill(); err != nil {
 			t.Errorf("Kill: %v", err)
 		}
-		for _, pid := range inJob {
-			*pids = append(*pids, int(pid))
-		}
 		for _, pid := range *pids {
-			if alive(pid) {
+			if alive(pid, created[pid]) {
 				t.Errorf("process %d is left", pid)
 			}
 		}
@@ -77,15 +81,26 @@ func track(t *testing.T, term Terminal, err error) (Terminal, *output, *[]int) {
 	return term, out, pids
 }
 
-// alive reports whether pid names a process that has not exited.
-func alive(pid int) bool {
-	h, err := windows.OpenProcess(windows.SYNCHRONIZE, false, uint32(pid))
+// createdAt records the creation times of processes, so that a pid reused
+// after their end is not taken for them.
+func createdAt(pids []int) map[int]uint64 {
+	out := map[int]uint64{}
+	for _, pid := range pids {
+		out[pid] = creationTime(uint32(pid))
+	}
+	return out
+}
+
+// alive reports whether pid names the process created at created and it
+// has not exited.
+func alive(pid int, created uint64) bool {
+	h, err := windows.OpenProcess(windows.SYNCHRONIZE|windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(pid))
 	if err != nil {
 		return false
 	}
 	defer windows.CloseHandle(h)
 	ev, err := windows.WaitForSingleObject(h, 0)
-	return err == nil && ev != windows.WAIT_OBJECT_0
+	return err == nil && ev != windows.WAIT_OBJECT_0 && processCreated(h) == created
 }
 
 // cmd.exe takes input, follows a resize and gets the text after /c as
@@ -153,6 +168,8 @@ func TestKillEndsEveryProcessOfTheJob(t *testing.T) {
 		`'child=' + [Diagnostics.Process]::Start($i).Id }; Start-Sleep 300`)
 	testutil.WaitFor(t, wait, "two children", func() bool { return len(childPIDs(out)) == 2 })
 	*pids = append(*pids, childPIDs(out)...)
+	before := describe(term.(*winTerm), childPIDs(out))
+	created := createdAt(*pids)
 	begin := time.Now()
 	if err := term.Kill(); err != nil {
 		t.Fatal(err)
@@ -169,10 +186,44 @@ func TestKillEndsEveryProcessOfTheJob(t *testing.T) {
 		t.Fatalf("Write after Kill: %v", err)
 	}
 	for _, pid := range *pids {
-		if alive(pid) {
-			t.Errorf("process %d is left", pid)
+		if alive(pid, created[pid]) {
+			t.Errorf("process %d is left; before Kill: %s; now: %s", pid, before[pid], describe(nil, []int{pid})[pid])
 		}
 	}
+}
+
+var procIsProcessInJob = kernel32.NewProc("IsProcessInJob")
+
+// describe reports name, creation time and job membership of processes, for
+// a failure message: in the terminal's job if term is given, else in any.
+func describe(term *winTerm, pids []int) map[int]string {
+	table, _ := processTable()
+	out := map[int]string{}
+	for _, pid := range pids {
+		h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(pid))
+		if err != nil {
+			out[pid] = err.Error()
+			continue
+		}
+		var job windows.Handle
+		which := "any job"
+		if term != nil {
+			term.mu.Lock()
+			job, which = term.job, "our job"
+		}
+		var in int32
+		r, _, e := syscall.SyscallN(procIsProcessInJob.Addr(), uintptr(h), uintptr(job), uintptr(unsafe.Pointer(&in)))
+		if term != nil {
+			term.mu.Unlock()
+		}
+		member := fmt.Sprintf("in %s: %v", which, in != 0)
+		if r == 0 {
+			member = fmt.Sprintf("in %s: %v", which, e)
+		}
+		out[pid] = fmt.Sprintf("%s, created %d, %s", table[uint32(pid)].name, processCreated(h), member)
+		windows.CloseHandle(h)
+	}
+	return out
 }
 
 func TestForeground(t *testing.T) {
