@@ -32,9 +32,10 @@ Pseudoterminal handling on Linux and macOS, version v1.1.24.
 ## herdr
 
 Terminal multiplexer whose behavior qcrew follows. The environment variables set and removed for programs in a
-pane, the kill stages and the input queue size in `internal/pty` follow herdr. qcrew adapts test cases
-(`internal/vt/herdr_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
-(`tools/buildvt/patch.go`) from it.
+pane, the kill stages and the input queue size in `internal/pty` follow herdr, as do the Windows rules for the `cmd.exe`
+command tail, malformed environment entries and directories on `PATH`, with their test cases, from herdr's patches to
+portable-pty. qcrew adapts test cases (`internal/vt/herdr_test.go`) and the libghostty-vt source patch for cursor
+hyperlinks across page changes (`tools/buildvt/patch.go`) from it.
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
@@ -61,3 +62,13 @@ TOML reader for the detection rule files, version v2.4.3.
 
 - Source: <https://github.com/pelletier/go-toml>
 - License: MIT, Copyright (c) 2021 - 2023 Thomas Pelletier
+
+## Microsoft ConPTY runtime
+
+`conpty.dll` and `OpenConsole.exe` from the package Microsoft.Windows.Console.ConPTY, version 1.24.260710001, bundled
+on Windows. `just deps` fetches them with checksums. `OpenConsole.exe` contains third-party components, listed with
+their licenses in the `NOTICE.md` of the source release.
+
+- Source: <https://github.com/microsoft/terminal/releases/tag/v1.24.11911.0>
+- Notices: <https://github.com/microsoft/terminal/blob/v1.24.11911.0/NOTICE.md>
+- License: MIT, Copyright (c) Microsoft Corporation

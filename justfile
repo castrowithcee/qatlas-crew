@@ -8,9 +8,10 @@ export CGO_LDFLAGS_ALLOW := '.*\.lib'
 # The Go build cache does not notice a rebuilt library, so the library's build stamp is part of the cgo flags.
 export CGO_CPPFLAGS := "-DQCREW_VT_BUILD=" + `ls -a build/libghostty-vt 2>/dev/null | grep '^\.built-' | tail -n 1 || true`
 
-# Build libghostty-vt (once) and fetch Go modules.
+# Build libghostty-vt and fetch the ConPTY runtime for Windows (both once), then fetch Go modules.
 deps:
     go run ./tools/buildvt
+    go run ./tools/fetchconpty
     go mod download
 
 # Run qcrew from source.
