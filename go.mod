@@ -1,0 +1,5 @@
+module github.com/castrowithcee/qatlas-crew
+
+go 1.26.8
+
+require go.mitchellh.com/libghostty v0.0.0-20261210190507-cb560b30038f
