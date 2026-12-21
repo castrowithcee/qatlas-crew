@@ -1,0 +1,65 @@
+package state
+
+import "slices"
+
+// Event kinds.
+const (
+	EvSpaceCreated  = "space.created"
+	EvSpaceRenamed  = "space.renamed"
+	EvSpaceMoved    = "space.moved"
+	EvSpaceClosed   = "space.closed"
+	EvTabCreated    = "tab.created"
+	EvTabRenamed    = "tab.renamed"
+	EvTabMoved      = "tab.moved"
+	EvTabClosed     = "tab.closed"
+	EvTabResized    = "tab.resized"
+	EvTabZoomed     = "tab.zoomed"
+	EvGroupCreated  = "group.created"
+	EvGroupRemoved  = "group.removed"
+	EvTabGrouped    = "tab.grouped"
+	EvPaneCreated   = "pane.created"
+	EvPaneClosed    = "pane.closed"
+	EvPaneRenamed   = "pane.renamed"
+	EvLayoutChanged = "layout.changed"
+	EvClientJoined  = "client.attached"
+	EvClientLeft    = "client.detached"
+	EvClientView    = "client.view"
+	EvClientFocus   = "client.focus"
+)
+
+// maxLog bounds the retained events.
+const maxLog = 4096
+
+// Event reports one change. Seq grows by one per event and never repeats.
+type Event struct {
+	Seq    uint64
+	Kind   string
+	Space  ID
+	Tab    ID
+	Pane   ID
+	Group  ID
+	Client ClientID
+}
+
+func (s *Session) emit(e Event) {
+	s.EventSeq++
+	e.Seq = s.EventSeq
+	s.log = append(s.log, e)
+	if len(s.log) > maxLog {
+		s.log = slices.Delete(s.log, 0, len(s.log)-maxLog)
+	}
+}
+
+// EventsSince returns the events after seq. ok is false when the log no
+// longer reaches back to seq, for example after a restart. The caller then
+// needs a full snapshot.
+func (s *Session) EventsSince(seq uint64) (events []Event, ok bool) {
+	if seq > s.EventSeq {
+		return nil, false
+	}
+	base := s.EventSeq - uint64(len(s.log))
+	if seq < base {
+		return nil, false
+	}
+	return slices.Clone(s.log[seq-base:]), true
+}

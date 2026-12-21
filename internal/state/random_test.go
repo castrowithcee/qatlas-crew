@@ -1,0 +1,146 @@
+package state
+
+import (
+	"encoding/json"
+	"math/rand/v2"
+	"reflect"
+	"testing"
+)
+
+// fuzzer applies random operations and checks the model rules after each one.
+type fuzzer struct {
+	t   *testing.T
+	s   *Session
+	rnd *rand.Rand
+	ids map[ID]bool // every ID ever handed out
+}
+
+func (f *fuzzer) pick(ids []ID) ID {
+	if len(ids) == 0 || f.rnd.IntN(25) == 0 {
+		return "missing" // unknown IDs must fail cleanly
+	}
+	return ids[f.rnd.IntN(len(ids))]
+}
+
+func (f *fuzzer) all() (spaces, tabs, panes, groups []ID) {
+	for _, sp := range f.s.Spaces {
+		spaces = append(spaces, sp.ID)
+		for _, g := range sp.Groups {
+			groups = append(groups, g.ID)
+		}
+		for _, t := range sp.Tabs {
+			tabs = append(tabs, t.ID)
+			panes = append(panes, t.PaneIDs()...)
+		}
+	}
+	return
+}
+
+var clients = []ClientID{"c1", "c2", "c3"}
+
+// opCtx holds the objects an operation may pick from.
+type opCtx struct {
+	sp, tb, pn, gr []ID
+	c              ClientID
+	dir            Direction
+}
+
+var ops = []func(f *fuzzer, x *opCtx){
+	func(f *fuzzer, x *opCtx) {
+		if len(x.sp) < 4 {
+			f.s.NewSpace("", "")
+		}
+	},
+	func(f *fuzzer, x *opCtx) { _ = f.s.CloseSpace(f.pick(x.sp)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.MoveSpace(f.pick(x.sp), f.rnd.IntN(5)-1) },
+	func(f *fuzzer, x *opCtx) { _, _ = f.s.NewTab(f.pick(x.sp), "", "") },
+	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
+	func(f *fuzzer, x *opCtx) { f.moveTab(f.pick(x.tb), f.pick(x.sp), f.rnd.IntN(5)-1) },
+	split, split, split, split,
+	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SwapPanes(f.pick(x.pn), f.pick(x.pn)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SetRatio(f.pick(x.pn), f.rnd.Float64()*1.4-0.2) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.ToggleZoom(f.pick(x.pn)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.Attach(x.c, 20+f.rnd.IntN(100), 5+f.rnd.IntN(40)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.Detach(x.c) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SetSize(x.c, 1+f.rnd.IntN(120), 1+f.rnd.IntN(40)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.FocusPane(x.c, f.pick(x.pn)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SelectTab(x.c, f.pick(x.tb)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SelectSpace(x.c, f.pick(x.sp)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.Touch(x.c) },
+	func(f *fuzzer, x *opCtx) { _, _ = f.s.AddGroup(f.pick(x.sp), "g", "", "") },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SetTabGroup(f.pick(x.tb), f.pick(x.gr)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.RemoveGroup(f.pick(x.sp), f.pick(x.gr)) },
+}
+
+func split(f *fuzzer, x *opCtx) {
+	if len(x.pn) < 14 {
+		_, _ = f.s.SplitPane(f.pick(x.pn), x.dir, f.rnd.Float64())
+	}
+}
+
+func (f *fuzzer) step() {
+	x := &opCtx{c: clients[f.rnd.IntN(len(clients))], dir: Direction(1 + f.rnd.IntN(4))}
+	x.sp, x.tb, x.pn, x.gr = f.all()
+	ops[f.rnd.IntN(len(ops))](f, x)
+}
+
+// moveTab moves a tab and expects its ID and its panes' IDs to stay.
+func (f *fuzzer) moveTab(tab, space ID, index int) {
+	_, t, err := f.s.FindTab(tab)
+	if err != nil {
+		return
+	}
+	panes := t.PaneIDs()
+	if f.s.MoveTab(tab, space, index) != nil {
+		return
+	}
+	sp, t, err := f.s.FindTab(tab)
+	if err != nil || sp.ID != space || !reflect.DeepEqual(t.PaneIDs(), panes) {
+		f.t.Fatalf("move changed tab %s or its panes: %v", tab, err)
+	}
+}
+
+func (f *fuzzer) record() {
+	_, tb, pn, _ := f.all()
+	for _, id := range append(tb, pn...) {
+		f.ids[id] = true
+	}
+}
+
+func TestRandomOperations(t *testing.T) {
+	for seed := uint64(1); seed <= 20; seed++ {
+		f := &fuzzer{t: t, s: New(), rnd: rand.New(rand.NewPCG(seed, 7)), ids: map[ID]bool{}}
+		for i := range 400 {
+			f.step()
+			if err := f.s.Validate(); err != nil {
+				t.Fatalf("seed %d step %d: %v", seed, i, err)
+			}
+			f.record()
+		}
+		// IDs are never reused, even after objects closed.
+		before := len(f.ids)
+		f.s.NewSpace("", "")
+		f.record()
+		if len(f.ids) < before+2 {
+			t.Fatalf("seed %d: new objects reused an ID", seed)
+		}
+		roundTrip(t, f.s)
+	}
+}
+
+// roundTrip saves and restores the session and expects the same objects.
+func roundTrip(t *testing.T, s *Session) {
+	t.Helper()
+	data, err := json.Marshal(s)
+	mustOK(t, err)
+	var r Session
+	mustOK(t, json.Unmarshal(data, &r))
+	valid(t, &r)
+	again, err := json.Marshal(&r)
+	mustOK(t, err)
+	if string(again) != string(data) {
+		t.Fatal("restored session differs")
+	}
+}
