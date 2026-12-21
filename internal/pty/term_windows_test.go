@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
@@ -199,8 +200,8 @@ func TestForegroundIsTheProgramWithoutChildren(t *testing.T) {
 }
 
 func TestSystemConptyLoads(t *testing.T) {
-	api, err := conpty()
-	if err != nil || api.create == 0 || api.resize == 0 || api.close == 0 {
+	api, err := conpty() // no runtime next to the test binary
+	if err != nil || api.create == 0 || api.resize == 0 || api.close == 0 || api.dir != "" {
 		t.Fatalf("conpty = %+v, %v", api, err)
 	}
 	if _, err := newConptyAPI(func(string) (uintptr, error) { return 0, errors.New("missing") }); err == nil {
@@ -209,4 +210,82 @@ func TestSystemConptyLoads(t *testing.T) {
 	if _, err := coord(Size{Cols: 1 << 15, Rows: 1}); err == nil {
 		t.Fatal("width beyond COORD accepted")
 	}
+}
+
+// The bundled runtime from just deps is used, not the system's: the console
+// host of the program is the OpenConsole.exe from its directory.
+func TestBundledConptyRuns(t *testing.T) {
+	dir, err := filepath.Abs(filepath.Join("..", "..", "build", "conpty", runtime.GOARCH))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(dir); err != nil {
+		if os.Getenv("CI") != "" {
+			t.Fatalf("bundled ConPTY missing, just deps fetches it: %v", err)
+		}
+		t.Skipf("bundled ConPTY missing, just deps fetches it: %v", err)
+	}
+	t.Setenv(conptyDirEnv, dir)
+	if api, err := conpty(); err != nil || api.dir != dir {
+		t.Fatalf("conpty = %+v, %v", api, err)
+	}
+	_, out, _ := start(t, `'ready'; Start-Sleep 300`)
+	waitOutput(t, out, "ready")
+	hosts := consoleHosts(t)
+	if !slices.ContainsFunc(hosts, func(p string) bool {
+		return strings.HasPrefix(strings.ToLower(p), strings.ToLower(dir+string(filepath.Separator)))
+	}) {
+		t.Fatalf("no console host from %s among %v", dir, hosts)
+	}
+}
+
+// consoleHosts returns the image paths of the OpenConsole.exe processes that
+// this process started.
+func consoleHosts(t *testing.T) []string {
+	t.Helper()
+	table, err := processTable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for pid, e := range table {
+		if e.parent != uint32(os.Getpid()) || !strings.EqualFold(e.name, "OpenConsole.exe") {
+			continue
+		}
+		h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+		if err != nil {
+			continue
+		}
+		buf := make([]uint16, windows.MAX_LONG_PATH)
+		n := uint32(len(buf))
+		if windows.QueryFullProcessImageName(h, 0, &buf[0], &n) == nil {
+			out = append(out, windows.UTF16ToString(buf[:n]))
+		}
+		windows.CloseHandle(h)
+	}
+	return out
+}
+
+// A runtime that fails its checksum, a relative directory or a missing one
+// leaves the system's runtime in charge, and programs still start.
+func TestBundledConptyFallsBackToSystem(t *testing.T) {
+	dir := t.TempDir()
+	for _, f := range ConptyRuntime[runtime.GOARCH] {
+		p := filepath.Join(dir, filepath.FromSlash(f.Path))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("not the runtime"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, d := range []string{dir, "conpty", filepath.Join(dir, "missing")} {
+		t.Setenv(conptyDirEnv, d)
+		if api, err := conpty(); err != nil || api.dir != "" {
+			t.Fatalf("%s: conpty = %+v, %v", d, api, err)
+		}
+	}
+	t.Setenv(conptyDirEnv, dir)
+	_, out, _ := start(t, `'ready'`)
+	waitOutput(t, out, "ready")
 }

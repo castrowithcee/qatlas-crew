@@ -6,6 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
+	"path/filepath"
+	"runtime"
 	"sync"
 	"syscall"
 	"unsafe"
@@ -27,24 +30,78 @@ var kernel32 = windows.NewLazySystemDLL("kernel32.dll")
 // conptyAPI holds the ConPTY entry points of one runtime.
 type conptyAPI struct {
 	create, resize, close uintptr
+	dir                   string // directory of a bundled runtime, empty for the system's
 }
 
-// conpty returns the ConPTY runtime, loaded once.
-var conpty = sync.OnceValues(loadConpty)
+// conptyDirEnv names an absolute directory with a bundled runtime that
+// replaces the one next to the executable.
+const conptyDirEnv = "QCREW_CONPTY_DIR"
 
-// loadConpty chooses the runtime. Only the one of the system exists so far;
-// a bundled runtime is another loader that resolves the same entry points
-// from a DLL loaded by absolute path.
-func loadConpty() (*conptyAPI, error) { return systemConpty() }
+var (
+	systemConpty = sync.OnceValues(loadSystemConpty)
 
-func systemConpty() (*conptyAPI, error) {
-	return newConptyAPI(func(name string) (uintptr, error) {
+	bundledMu sync.Mutex
+	bundled   = map[string]*conptyAPI{} // nil: the directory holds no usable runtime
+)
+
+// conpty returns the bundled ConPTY runtime if it is complete and every file
+// has its checksum, else the one of the system. The bundled runtime knows
+// newer keyboard sequences than older systems.
+func conpty() (*conptyAPI, error) {
+	dir := os.Getenv(conptyDirEnv)
+	if dir == "" {
+		exe, err := os.Executable()
+		if err != nil {
+			return systemConpty()
+		}
+		dir = filepath.Join(filepath.Dir(exe), "conpty")
+	}
+	bundledMu.Lock()
+	api, seen := bundled[dir]
+	if !seen {
+		api, _ = loadBundledConpty(dir) // any failure falls back to the system
+		bundled[dir] = api
+	}
+	bundledMu.Unlock()
+	if api != nil {
+		return api, nil
+	}
+	return systemConpty()
+}
+
+// loadBundledConpty verifies the runtime in dir and loads its conpty.dll by
+// absolute path. The DLL resolves its own imports from its directory and
+// System32 only. It stays loaded for the life of the process.
+func loadBundledConpty(dir string) (*conptyAPI, error) {
+	dll, err := verifyConpty(dir, ConptyRuntime[runtime.GOARCH])
+	if err != nil {
+		return nil, err
+	}
+	h, err := windows.LoadLibraryEx(dll, 0, windows.LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|windows.LOAD_LIBRARY_SEARCH_SYSTEM32)
+	if err != nil {
+		return nil, fmt.Errorf("pty: load %s: %w", dll, err)
+	}
+	api, err := newConptyAPI(func(name string) (uintptr, error) { return windows.GetProcAddress(h, name) })
+	if err != nil {
+		_ = windows.FreeLibrary(h)
+		return nil, err
+	}
+	api.dir = dir
+	return api, nil
+}
+
+func loadSystemConpty() (*conptyAPI, error) {
+	api, err := newConptyAPI(func(name string) (uintptr, error) {
 		p := kernel32.NewProc(name)
 		if err := p.Find(); err != nil {
 			return 0, err
 		}
 		return p.Addr(), nil
 	})
+	if err != nil {
+		return nil, fmt.Errorf("%w (ConPTY needs Windows 10 1809 or later)", err)
+	}
+	return api, nil
 }
 
 // newConptyAPI resolves the entry points with find.
@@ -60,7 +117,7 @@ func newConptyAPI(find func(name string) (uintptr, error)) (*conptyAPI, error) {
 	} {
 		addr, err := find(e.name)
 		if err != nil {
-			return nil, fmt.Errorf("pty: ConPTY needs Windows 10 1809 or later: %w", err)
+			return nil, fmt.Errorf("pty: ConPTY entry point %s: %w", e.name, err)
 		}
 		*e.addr = addr
 	}

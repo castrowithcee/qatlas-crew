@@ -43,3 +43,13 @@ System calls, version v0.51.0.
 
 - Source: <https://cs.opensource.google/go/x/sys>
 - License: BSD-3-Clause, Copyright 2009 The Go Authors
+
+## Microsoft ConPTY runtime
+
+`conpty.dll` and `OpenConsole.exe` from the package Microsoft.Windows.Console.ConPTY, version 1.24.260710001, bundled
+on Windows. `just deps` fetches them with checksums. `OpenConsole.exe` contains third-party components, listed with
+their licenses in the `NOTICE.md` of the source release.
+
+- Source: <https://github.com/microsoft/terminal/releases/tag/v1.24.11911.0>
+- Notices: <https://github.com/microsoft/terminal/blob/v1.24.11911.0/NOTICE.md>
+- License: MIT, Copyright (c) Microsoft Corporation

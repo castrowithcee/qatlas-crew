@@ -6,9 +6,10 @@ export PKG_CONFIG_PATH := justfile_directory() / "build/libghostty-vt/lib/pkgcon
 # The Windows static library is linked as a .lib file.
 export CGO_LDFLAGS_ALLOW := '.*\.lib'
 
-# Build libghostty-vt (once) and fetch Go modules.
+# Build libghostty-vt and fetch the ConPTY runtime for Windows (both once), then fetch Go modules.
 deps:
     go run ./tools/buildvt
+    go run ./tools/fetchconpty
     go mod download
 
 # Run qcrew from source.
