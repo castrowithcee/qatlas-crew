@@ -1,7 +1,207 @@
-// Package vt is the only package that talks to libghostty.
+// Package vt is the only package that talks to libghostty. An Emulator holds
+// the screen of one pane: it takes the program's output, answers its queries
+// and gives the visible cells.
 package vt
 
-import "go.mitchellh.com/libghostty"
+import (
+	"sync"
+
+	"go.mitchellh.com/libghostty"
+)
+
+const (
+	// ScrollbackBytes is the scrollback limit of every emulator.
+	ScrollbackBytes = 10_000_000
+	// MaxClipboardBytes is the largest clipboard write a program may make.
+	MaxClipboardBytes = 192 << 10
+	// MinCols and MinRows are the smallest grid an emulator is resized to.
+	MinCols, MinRows = 4, 2
+
+	termName = "xterm-256color"
+)
 
 // Version returns the version of the linked libghostty-vt.
 func Version() string { return libghostty.Version() }
+
+// Emulator is the terminal state of one pane. All methods are safe for
+// concurrent use: a lock serializes every access to libghostty.
+type Emulator struct {
+	mu    sync.Mutex
+	term  *libghostty.Terminal
+	rs    *libghostty.RenderState
+	rows  *libghostty.RenderStateRowIterator
+	cells *libghostty.RenderStateRowCells
+
+	// out collects replies and events while libghostty runs callbacks.
+	out    Output
+	title  string
+	size   libghostty.SizeReportSize
+	scheme ColorScheme
+}
+
+// Output is what one call to Write produced, in the order of the stream.
+type Output struct {
+	// Replies are bytes to send back to the program.
+	Replies []byte
+	// Events are the notable effects of the output.
+	Events []Event
+	// Synchronized is true while the program holds rendering (mode 2026).
+	Synchronized bool
+}
+
+// EventKind identifies an Event.
+type EventKind int
+
+// Event kinds.
+const (
+	// EventTitle carries the new window title.
+	EventTitle EventKind = iota + 1
+	// EventBell has no value.
+	EventBell
+	// EventDir carries the working directory the program reported.
+	EventDir
+	// EventClipboard carries text for the standard clipboard.
+	EventClipboard
+)
+
+// Event is one effect of program output.
+type Event struct {
+	Kind  EventKind
+	Value string
+}
+
+// ColorScheme is the host's light or dark appearance.
+type ColorScheme int
+
+// Color schemes. Queries stay unanswered while the scheme is unknown.
+const (
+	SchemeUnknown ColorScheme = iota
+	SchemeDark
+	SchemeLight
+)
+
+// New returns an emulator of the given size. Close releases it.
+func New(cols, rows uint16) (*Emulator, error) {
+	cols, rows = max(cols, MinCols), max(rows, MinRows)
+	e := &Emulator{size: libghostty.SizeReportSize{Columns: cols, Rows: rows}}
+	var err error
+	e.term, err = libghostty.NewTerminal(
+		libghostty.WithSize(cols, rows),
+		libghostty.WithMaxScrollbackBytes(ScrollbackBytes),
+		libghostty.WithModeDefault(libghostty.ModeGraphemeCluster, true),
+		libghostty.WithTerminfoName(termName),
+		libghostty.WithWritePty(e.onReply),
+		libghostty.WithBell(func(*libghostty.Terminal) { e.emit(EventBell, "") }),
+		libghostty.WithTitleChanged(e.onTitle),
+		libghostty.WithPwdChanged(e.onPwd),
+		libghostty.WithClipboardWrite(e.onClipboardWrite),
+		libghostty.WithSizeReport(e.onSize),
+		libghostty.WithColorScheme(e.onColorScheme),
+	)
+	if err != nil {
+		return nil, err
+	}
+	if err := e.init(); err != nil {
+		e.Close()
+		return nil, err
+	}
+	return e, nil
+}
+
+func (e *Emulator) init() error {
+	// Glyph and image protocols are not offered to programs.
+	if err := e.term.SetGlyphProtocol(false); err != nil {
+		return err
+	}
+	var noImages uint64
+	if err := e.term.SetKittyImageStorageLimit(&noImages); err != nil {
+		return err
+	}
+	var err error
+	if e.rs, err = libghostty.NewRenderState(); err != nil {
+		return err
+	}
+	if e.rows, err = libghostty.NewRenderStateRowIterator(); err != nil {
+		return err
+	}
+	e.cells, err = libghostty.NewRenderStateRowCells()
+	return err
+}
+
+// Close releases the emulator. It must not be used afterwards, but a second
+// Close does nothing.
+func (e *Emulator) Close() {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.term == nil {
+		return
+	}
+	if e.cells != nil {
+		e.cells.Close()
+	}
+	if e.rows != nil {
+		e.rows.Close()
+	}
+	if e.rs != nil {
+		e.rs.Close()
+	}
+	e.term.Close()
+	e.term, e.cells, e.rows, e.rs = nil, nil, nil, nil
+}
+
+// Write feeds program output to the emulator.
+func (e *Emulator) Write(p []byte) Output {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.term.VTWrite(p)
+	out := e.take()
+	out.Synchronized, _ = e.term.Mode(libghostty.ModeSynchronizedOutput)
+	return out
+}
+
+// take returns and clears what the callbacks collected.
+func (e *Emulator) take() Output {
+	out := e.out
+	e.out = Output{}
+	return out
+}
+
+// Resize changes the grid and keeps the viewport's distance to the end of the
+// output. Cell sizes in pixels may be zero when unknown, then size queries
+// stay unanswered. It returns replies, such as an in-band size report.
+func (e *Emulator) Resize(cols, rows uint16, cellWidth, cellHeight uint32) ([]byte, error) {
+	cols, rows = max(cols, MinCols), max(rows, MinRows)
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	offset := e.scroll().OffsetFromBottom
+	// The in-band size report is sent during the resize and reads the new size.
+	old := e.size
+	e.size = libghostty.SizeReportSize{Columns: cols, Rows: rows, CellWidth: cellWidth, CellHeight: cellHeight}
+	// libghostty needs nonzero cell sizes, the size report keeps the real ones.
+	if err := e.term.Resize(cols, rows, max(cellWidth, 1), max(cellHeight, 1)); err != nil {
+		e.size = old
+		e.take()
+		return nil, err
+	}
+	e.setOffset(offset)
+	return e.take().Replies, nil
+}
+
+// SetColorScheme sets the host appearance. It returns a report for the
+// program if the program asked to follow changes (mode 2031).
+func (e *Emulator) SetColorScheme(s ColorScheme) []byte {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	changed := s != e.scheme
+	e.scheme = s
+	follow, _ := e.term.Mode(libghostty.ModeReportColorScheme)
+	scheme, ok := e.onColorScheme(nil)
+	if !changed || !follow || !ok {
+		return nil
+	}
+	report, err := libghostty.ColorSchemeReportEncode(scheme)
+	if err != nil {
+		return nil
+	}
+	return report
+}
