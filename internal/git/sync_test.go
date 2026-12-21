@@ -8,7 +8,9 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -288,15 +290,21 @@ func TestFetchStops(t *testing.T) {
 	root, _ := shared(t)
 	home := filepath.Dir(root)
 	started := filepath.Join(home, "started")
-	fakeSSH(t, home, ": >'"+filepath.ToSlash(started)+"'; exec sleep 60")
+	fakeSSH(t, home, "echo $$ >'"+filepath.ToSlash(started)+"'; exec sleep 60")
 	gitIn(t, root, "remote", "set-url", "origin", "git@example.com:tool")
 	ctx, stop := context.WithCancel(t.Context())
 	defer stop()
 	ended := make(chan error, 1)
 	go func() { ended <- git.Fetch(ctx, root, git.Report{}) }()
 	deadline := time.Now().Add(10 * time.Second)
-	for _, err := os.Stat(started); err != nil; _, err = os.Stat(started) {
-		if time.Now().After(deadline) {
+	var pid int
+	for pid == 0 {
+		// Only a line with its break is whole.
+		text, _ := os.ReadFile(started)
+		if strings.HasSuffix(string(text), "\n") {
+			pid, _ = strconv.Atoi(strings.TrimSpace(string(text)))
+		}
+		if pid == 0 && time.Now().After(deadline) {
 			t.Fatal("ssh did not start")
 		}
 		time.Sleep(10 * time.Millisecond)
@@ -304,6 +312,14 @@ func TestFetchStops(t *testing.T) {
 	stop()
 	if err := <-ended; !errors.Is(err, context.Canceled) {
 		t.Errorf("got %v", err)
+	}
+	// ssh is a child of git: it is gone too, not left to run out its minute.
+	proc, _ := os.FindProcess(pid)
+	for deadline = time.Now().Add(10 * time.Second); proc.Signal(syscall.Signal(0)) == nil; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			proc.Kill()
+			t.Fatal("ssh outlived the stop")
+		}
 	}
 }
 
