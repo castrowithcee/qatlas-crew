@@ -23,6 +23,23 @@ just test-fast   # format, vet and tests
 Further recipes: `test` (full run as in CI), `test-repeat` (run new and changed tests five times) and
 `snap-update` (rewrite screen snapshots).
 
+## Settings and data
+
+Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
+`state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
+files `0600`) on Linux and macOS.
+
+`config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
+file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
+and the next step. The file is re-read while `qcrew` runs.
+
+```yaml
+format: 1
+scrollback_lines: 10000   # 100 to 1000000
+```
+
+Saved state files carry a format number too. A file with an unknown number is reported and never overwritten.
+
 ## License
 
 AGPL-3.0, see `LICENSE`. Third-party components are listed in `THIRD_PARTY_NOTICES.md`.

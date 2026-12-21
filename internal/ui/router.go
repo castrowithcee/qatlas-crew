@@ -1,0 +1,258 @@
+package ui
+
+import "time"
+
+// held is the button that is down.
+type held struct {
+	surface  Surface
+	button   Button
+	x, y     int
+	at       time.Time
+	forward  bool // the program in the surface owns it
+	dragging bool
+	long     bool // long press reported: release is no click
+	dead     bool // drag cancelled: ignore everything up to the release
+}
+
+type lastClick struct {
+	surface string
+	x, y    int
+	at      time.Time
+}
+
+// Router turns raw mouse events into gestures. It is pure logic: the clock is injected and the caller feeds Tick
+// regularly so that a long press is found without a further event.
+//
+// Terminals may deliver only part of the events (a phone, for one): a lost release is made good at the next
+// event that shows the button is up (a press, a button-less motion, Leave), a drag then ends in DragCancel and a
+// held press that was not yet a long press counts as a click. A terminal with no motion events never drags or hovers.
+type Router struct {
+	now      func() time.Time
+	surfaces []Surface
+	hover    string
+	held     *held
+	last     *lastClick
+}
+
+// NewRouter returns a router that reads time from now.
+func NewRouter(now func() time.Time) *Router { return &Router{now: now} }
+
+// SetSurfaces replaces the surfaces of the drawn frame, later ones on top. A drag whose surface is gone is cancelled.
+func (r *Router) SetSurfaces(s []Surface) []Gesture {
+	r.surfaces = append(r.surfaces[:0:0], s...)
+	var out []Gesture
+	if h := r.held; h != nil && !r.has(h.surface.ID) {
+		r.held = nil
+		if h.dragging {
+			out = append(out, r.drag(DragCancel, h, h.x, h.y))
+		}
+	}
+	if r.hover != "" && !r.has(r.hover) {
+		r.hover = ""
+		out = append(out, Gesture{Kind: Hover})
+	}
+	return out
+}
+
+// Handle reads one raw event.
+func (r *Router) Handle(ev Event) []Gesture {
+	switch ev.Kind {
+	case Press:
+		return r.onPress(ev)
+	case Release:
+		return r.onRelease(ev)
+	case Motion:
+		return r.onMotion(ev)
+	case Wheel:
+		return r.onWheel(ev)
+	}
+	return nil
+}
+
+// Tick reports a long press once the left button has been down, unmoved, for LongPressDelay.
+func (r *Router) Tick() []Gesture {
+	h := r.held
+	if h == nil || h.forward || h.dragging || h.long || h.dead || h.button != Left || r.now().Sub(h.at) < LongPressDelay {
+		return nil
+	}
+	h.long = true
+	return []Gesture{r.gesture(LongPress, h.surface, Event{X: h.x, Y: h.y, Button: Left})}
+}
+
+// Cancel abandons a drag begun (Escape): it ends in DragCancel, and the release that follows does nothing.
+// A press not yet moved is dropped the same way, without a gesture.
+func (r *Router) Cancel() []Gesture {
+	h := r.held
+	if h == nil || h.forward || h.dead {
+		return nil
+	}
+	h.dead = true
+	if h.dragging {
+		h.dragging = false
+		return []Gesture{r.drag(DragCancel, h, h.x, h.y)}
+	}
+	return nil
+}
+
+// Leave tells the router that the pointer left the window, where no release or motion reaches it any more.
+func (r *Router) Leave() []Gesture {
+	if h := r.held; h != nil && !h.forward && !h.dragging {
+		r.held = nil // a press that was never released is no click
+	}
+	out := r.abort()
+	if r.hover != "" {
+		r.hover = ""
+		out = append(out, Gesture{Kind: Hover})
+	}
+	return out
+}
+
+func (r *Router) has(id string) bool {
+	for _, s := range r.surfaces {
+		if s.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *Router) at(x, y int) (Surface, bool) {
+	for i := len(r.surfaces) - 1; i >= 0; i-- {
+		if r.surfaces[i].Rect.contains(x, y) {
+			return r.surfaces[i], true
+		}
+	}
+	return Surface{}, false
+}
+
+func (r *Router) gesture(k GestureKind, s Surface, ev Event) Gesture {
+	return Gesture{Kind: k, Surface: s.ID, Button: ev.Button, X: ev.X, Y: ev.Y, LX: ev.X - s.Rect.X, LY: ev.Y - s.Rect.Y}
+}
+
+func (r *Router) forward(s Surface, ev Event) Gesture {
+	g := r.gesture(Forward, s, ev)
+	g.Event = ev
+	return g
+}
+
+func (r *Router) drag(k GestureKind, h *held, x, y int) Gesture {
+	g := r.gesture(k, h.surface, Event{X: x, Y: y, Button: h.button})
+	g.StartX, g.StartY = h.x, h.y
+	if o, ok := r.at(x, y); ok {
+		g.Over = o.ID
+	}
+	return g
+}
+
+// abort resolves a held button whose release never came.
+func (r *Router) abort() []Gesture {
+	h := r.held
+	r.held = nil
+	switch {
+	case h == nil || h.dead:
+		return nil
+	case h.forward:
+		return []Gesture{r.forward(h.surface, Event{Kind: Release, Button: h.button, X: h.x, Y: h.y})}
+	case h.dragging:
+		return []Gesture{r.drag(DragCancel, h, h.x, h.y)}
+	case h.long:
+		return nil
+	}
+	return r.click(h.surface, h.button, h.x, h.y)
+}
+
+// click is a Click, or the DoubleClick that a second left click close to the first makes.
+func (r *Router) click(s Surface, b Button, x, y int) []Gesture {
+	ev := Event{Button: b, X: x, Y: y}
+	now := r.now()
+	if b != Left {
+		return []Gesture{r.gesture(Click, s, ev)}
+	}
+	if l := r.last; l != nil && l.surface == s.ID && l.x == x && l.y == y && now.Sub(l.at) <= DoubleClickWindow {
+		r.last = nil
+		return []Gesture{r.gesture(DoubleClick, s, ev)}
+	}
+	r.last = &lastClick{surface: s.ID, x: x, y: y, at: now}
+	return []Gesture{r.gesture(Click, s, ev)}
+}
+
+func (r *Router) onPress(ev Event) []Gesture {
+	out := r.abort()
+	s, ok := r.at(ev.X, ev.Y)
+	if !ok {
+		return out
+	}
+	h := &held{surface: s, button: ev.Button, x: ev.X, y: ev.Y, at: r.now()}
+	r.held = h
+	if s.Passthrough && (ev.Button != Right || s.PassRight) {
+		h.forward = true
+		out = append(out, r.forward(s, ev))
+	}
+	return out
+}
+
+func (r *Router) onRelease(ev Event) []Gesture {
+	h := r.held
+	r.held = nil
+	switch {
+	case h == nil || h.dead || h.long:
+		return nil
+	case h.forward:
+		return []Gesture{r.forward(h.surface, ev)}
+	case h.dragging:
+		return []Gesture{r.drag(DragEnd, h, ev.X, ev.Y)}
+	}
+	if s, ok := r.at(ev.X, ev.Y); !ok || s.ID != h.surface.ID {
+		return nil
+	}
+	return r.click(h.surface, h.button, ev.X, ev.Y)
+}
+
+func (r *Router) onMotion(ev Event) []Gesture {
+	h := r.held
+	if h == nil && ev.Button != None {
+		return nil // a drag whose press was lost or dropped
+	}
+	if h == nil || ev.Button == None {
+		out := r.abort()
+		return append(out, r.onHover(ev)...)
+	}
+	switch {
+	case h.dead || h.long || h.button != Left && !h.forward:
+		return nil
+	case h.forward:
+		return []Gesture{r.forward(h.surface, ev)}
+	case h.dragging:
+		return []Gesture{r.drag(DragMove, h, ev.X, ev.Y)}
+	case ev.X != h.x || ev.Y != h.y:
+		h.dragging = true
+		return []Gesture{r.drag(DragStart, h, ev.X, ev.Y)}
+	}
+	return nil
+}
+
+func (r *Router) onHover(ev Event) []Gesture {
+	var out []Gesture
+	s, ok := r.at(ev.X, ev.Y)
+	if s.ID != r.hover {
+		r.hover = s.ID
+		out = append(out, Gesture{Kind: Hover, Surface: s.ID, X: ev.X, Y: ev.Y, LX: ev.X - s.Rect.X, LY: ev.Y - s.Rect.Y})
+	}
+	if ok && s.Passthrough {
+		out = append(out, r.forward(s, ev))
+	}
+	return out
+}
+
+func (r *Router) onWheel(ev Event) []Gesture {
+	s, ok := r.at(ev.X, ev.Y)
+	if !ok || ev.Steps == 0 {
+		return nil
+	}
+	if s.Passthrough {
+		return []Gesture{r.forward(s, ev)}
+	}
+	g := r.gesture(WheelStep, s, ev)
+	g.Steps = ev.Steps
+	return []Gesture{g}
+}
