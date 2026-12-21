@@ -16,8 +16,13 @@ const maxPaths = 16 << 10
 
 // alter starts a git that changes the index or the working tree, without hooks. Its text is the refusal of git.
 func alter(ctx context.Context, root string, in io.Reader, args ...string) error {
+	return alterWith(ctx, root, changeEnv, in, args...)
+}
+
+// alterWith is alter with the variables extra instead of changeEnv, for a command that has no paths of its own.
+func alterWith(ctx context.Context, root string, extra []string, in io.Reader, args ...string) error {
 	var said bytes.Buffer
-	end, err := start(ctx, job{dir: root, env: environment(slices.Concat(baseEnv, changeEnv)...), in: in, out: io.Discard, err: &said, detach: true},
+	end, err := start(ctx, job{dir: root, env: environment(slices.Concat(baseEnv, extra)...), in: in, out: io.Discard, err: &said, detach: true},
 		slices.Concat([]string{"--no-pager"}, noHooks, args)...)
 	if err != nil {
 		return err
