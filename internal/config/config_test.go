@@ -1,0 +1,161 @@
+package config
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
+)
+
+func TestParseValid(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nscrollback_lines: 500\n"))
+	if len(probs) != 0 || cfg.ScrollbackLines != 500 {
+		t.Fatalf("got %+v, %v", cfg, probs)
+	}
+}
+
+func TestParseDefaultsWhenSettingOmitted(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\n"))
+	if len(probs) != 0 || cfg != Default() {
+		t.Fatalf("got %+v, %v", cfg, probs)
+	}
+}
+
+func TestParseProblems(t *testing.T) {
+	cases := []struct {
+		name, in, want string
+		line           int
+	}{
+		{"out of range", "format: 1\nscrollback_lines: 5\n", "scrollback_lines must be", 2},
+		{"wrong type", "format: 1\n\nscrollback_lines: lots\n", "scrollback_lines must be", 3},
+		{"unknown key", "format: 1\nthem: 1\n", `unknown setting "them"`, 2},
+		{"unknown format", "format: 9\n", "unknown format", 1},
+		{"missing format", "scrollback_lines: 200\n", "missing", 0},
+		{"syntax", "format: 1\nscrollback_lines: [\n", "line", 0},
+		{"empty", "", "no settings", 0},
+		{"not a mapping", "- a\n", "expected", 1},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			cfg, probs := Parse("config.yaml", []byte(c.in))
+			if len(probs) != 1 || !strings.Contains(probs[0].Msg, c.want) || probs[0].Line != c.line {
+				t.Fatalf("probs = %+v", probs)
+			}
+			if cfg != Default() {
+				t.Fatalf("cfg = %+v, want defaults", cfg)
+			}
+		})
+	}
+}
+
+func TestParseKeepsValidSettingsNextToBadOnes(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nscrollback_lines: 300\nextra: x\n"))
+	if len(probs) != 1 || cfg.ScrollbackLines != 300 {
+		t.Fatalf("got %+v, %v", cfg, probs)
+	}
+}
+
+func write(t *testing.T, p, s string) {
+	t.Helper()
+	if err := os.WriteFile(p, []byte(s), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestManagerMissingFileUsesDefaults(t *testing.T) {
+	m, probs, err := Open(filepath.Join(t.TempDir(), "config.yaml"))
+	if err != nil || len(probs) != 0 || m.Config() != Default() {
+		t.Fatalf("got %+v, %v, %v", m.Config(), probs, err)
+	}
+}
+
+func TestManagerReload(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	write(t, p, "format: 1\nscrollback_lines: 200\n")
+	m, _, err := Open(p)
+	if err != nil || m.Config().ScrollbackLines != 200 {
+		t.Fatalf("open: %+v %v", m.Config(), err)
+	}
+	if changed, _ := m.Reload(); changed {
+		t.Fatal("unchanged file reported as changed")
+	}
+	write(t, p, "format: 1\nscrollback_lines: 99999999\n")
+	changed, probs := m.Reload()
+	if !changed || len(probs) != 1 || m.Config() != Default() {
+		t.Fatalf("bad reload: %v %v %+v", changed, probs, m.Config())
+	}
+	write(t, p, "format: 1\nscrollback_lines: 400\n")
+	if changed, probs := m.Reload(); !changed || len(probs) != 0 || m.Config().ScrollbackLines != 400 {
+		t.Fatalf("good reload: %v %v %+v", changed, probs, m.Config())
+	}
+	os.Remove(p)
+	if changed, _ := m.Reload(); !changed || m.Config() != Default() {
+		t.Fatalf("removed file should give defaults, got %+v", m.Config())
+	}
+}
+
+func TestUnreadableFileIsReported(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("needs a non-root user on Linux or macOS")
+	}
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	write(t, p, "format: 1\nscrollback_lines: 200\n")
+	m, _, err := Open(p)
+	if err != nil || m.Config().ScrollbackLines != 200 {
+		t.Fatalf("open: %+v %v", m.Config(), err)
+	}
+	if err := os.Chmod(p, 0o000); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Chmod(p, 0o600) })
+	changed, probs := m.Reload()
+	if changed || len(probs) != 1 || m.Config().ScrollbackLines != 200 {
+		t.Fatalf("got %v %v %+v", changed, probs, m.Config())
+	}
+}
+
+func TestUnknownFormatFileStaysUnchanged(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	const orig = "format: 42\nscrollback_lines: 200\n"
+	write(t, p, orig)
+	m, probs, _ := Open(p)
+	if len(probs) != 1 || m.Config() != Default() {
+		t.Fatalf("probs %v cfg %+v", probs, m.Config())
+	}
+	if got, _ := os.ReadFile(p); string(got) != orig {
+		t.Fatalf("file changed: %s", got)
+	}
+}
+
+func TestWatch(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	write(t, p, "format: 1\n")
+	m, _, _ := Open(p)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	got := make(chan Config, 1)
+	go m.Watch(ctx, 5*time.Millisecond, func(c Config, _ []Problem) {
+		select {
+		case got <- c:
+		default:
+		}
+	})
+	write(t, p, "format: 1\nscrollback_lines: 321\n")
+	var c Config
+	testutil.WaitFor(t, 5*time.Second, "reload callback", func() bool {
+		select {
+		case c = <-got:
+			return true
+		default:
+			return false
+		}
+	})
+	if c.ScrollbackLines != 321 {
+		t.Fatalf("got %+v", c)
+	}
+}
