@@ -42,3 +42,19 @@ System calls, version v0.51.0.
 
 - Source: <https://cs.opensource.google/go/x/sys>
 - License: BSD-3-Clause, Copyright 2009 The Go Authors
+
+## herdr agent detection rules
+
+The 22 rule files in `internal/agent/manifests/` are copied unchanged from herdr 0.9.5. They decide the status of an
+agent from what its terminal shows. The Rust-specific parts of their regular expressions are translated to Go in
+`internal/agent/pattern.go`, the files themselves are not edited.
+
+- Source: <https://github.com/herdrdev/herdr>, `src/detect/manifests/`
+- License: Apache-2.0, copy in `internal/agent/manifests/LICENSE`
+
+## github.com/pelletier/go-toml/v2
+
+TOML reader for the detection rule files, version v2.4.3.
+
+- Source: <https://github.com/pelletier/go-toml>
+- License: MIT, Copyright (c) 2021 - 2023 Thomas Pelletier
