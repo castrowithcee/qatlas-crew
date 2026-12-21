@@ -15,6 +15,7 @@ func TestRun(t *testing.T) {
 		{[]string{"version"}, 0, "qcrew dev (libghostty-vt ", ""},
 		{[]string{"help"}, 0, "Usage:", ""},
 		{nil, 0, "Usage:", ""},
+		{[]string{"agent"}, 2, "", "usage: qcrew agent explain"},
 		{[]string{"nope"}, 2, "", "unknown command"},
 	}
 	for _, tt := range tests {
