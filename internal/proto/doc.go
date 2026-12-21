@@ -1,0 +1,72 @@
+// Package proto is the wire protocol between a Crew client and a Crew server.
+// It runs over any byte stream: a local socket or pipe, or a remote stream.
+// The package depends on no other package of the program.
+//
+// # Session
+//
+// A session starts with a negotiation, then carries frames in both directions.
+// Paths in messages always mean the machine of the server.
+//
+// # Frames
+//
+// Every frame is a 5 byte header followed by the payload:
+//
+//	length  uint32, big endian, payload bytes only
+//	type    uint8
+//
+// The payload is at most MaxFrame (2 MiB) bytes. The length is checked before
+// any memory is reserved for the payload. Frame types:
+//
+//	1 control  payload is one JSON object (Message, or Hello during negotiation)
+//	2 screen   payload is one binary screen frame, see below
+//	3 ping     empty payload, answered with a pong
+//	4 pong     empty payload
+//
+// A reader that sees an unknown type, a size over the limit, a truncated
+// frame or an invalid payload fails with an error and the connection is
+// closed. This never affects other connections or the process.
+//
+// # Negotiation
+//
+// The client sends a Hello as its first control frame. The server replies with
+// a Hello of kind "welcome" that carries the agreed version and the
+// capabilities both sides have, or with an error Message. The agreed version
+// is the lower of both versions and must not be below either side's minimum.
+// Only the common capabilities may be used afterwards. The negotiation frames
+// are limited to 64 KiB.
+//
+// # Messages
+//
+// A Message has a kind: "request" (id, method, params), "response" (id and a
+// result or an error), "event" (method as name, seq as a running number,
+// params) and "error" (an error not tied to a response, optionally with the
+// id of the request). Unknown JSON fields are ignored.
+//
+// # Screen frames
+//
+// All integers are big endian. A screen frame starts with:
+//
+//	kind        uint8   1 full screen, 2 change against a base revision
+//	pane        uint8 length (1..64), then that many bytes of opaque pane id
+//	revision    uint64  revision this frame leads to, never 0
+//	base        uint64  for kind 2 the revision the change applies to, else 0
+//	cols, rows  uint16 each, 1..MaxDim
+//	cursor x,y  uint16 each, inside the screen
+//	cursor flag uint8   1 cursor visible, 0 hidden, nothing else is valid
+//
+// A full screen then holds cols*rows cells in row order. A change holds
+// lines: uint16 count, then for each line uint16 row (strictly ascending),
+// followed by cols cells. A cell is:
+//
+//	attrs  uint16  bit set, see the Attr constants, unknown bits are invalid
+//	fg, bg 4 bytes each: kind (0 default, 1 palette index in byte 2,
+//	       2 RGB in bytes 2 to 4)
+//	text   uint8 length (0..32), then UTF-8 bytes of one grapheme cluster
+//
+// A change only applies to a view at exactly its base revision, with the same
+// pane and size. Otherwise View.Apply reports ErrGap and the client asks for
+// a full screen with the request MethodScreenResync. Changes are only sent
+// when the capability CapScreenDelta was agreed.
+//
+// Example files in testdata pin the byte format.
+package proto
