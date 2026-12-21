@@ -1,0 +1,164 @@
+package proto
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+)
+
+// Version is the protocol version this build speaks, MinVersion the oldest it
+// still accepts.
+const (
+	Version    = 1
+	MinVersion = 1
+)
+
+// Capabilities defined by this version.
+const (
+	// CapScreenDelta allows screen frames as changes against a base revision.
+	CapScreenDelta = "screen.delta"
+)
+
+const (
+	helloLimit  = 64 << 10
+	maxCaps     = 64
+	maxCapName  = 64
+	maxProgram  = 128
+	kindHello   = "hello"
+	kindWelcome = "welcome"
+)
+
+// ErrVersion means the two sides have no version in common.
+var ErrVersion = errors.New("proto: no common protocol version")
+
+// Hello is the negotiation message. The client sends kind "hello", the server
+// answers kind "welcome" with the agreed version and capabilities.
+type Hello struct {
+	Kind         string   `json:"kind"`
+	Version      int      `json:"version"`
+	MinVersion   int      `json:"min_version"`
+	Capabilities []string `json:"capabilities"`
+	Program      string   `json:"program"` // program version of the sender
+}
+
+func (h *Hello) validate(kind string) error {
+	bad := func(why string) error { return fmt.Errorf("%w: hello %s", errBadMessage, why) }
+	switch {
+	case h.Kind != kind:
+		return bad("has the wrong kind")
+	case h.MinVersion < 1 || h.Version < h.MinVersion:
+		return bad("has an invalid version range")
+	case len(h.Capabilities) > maxCaps || len(h.Program) > maxProgram:
+		return bad("is too long")
+	}
+	for _, c := range h.Capabilities {
+		if c == "" || len(c) > maxCapName {
+			return bad("has an invalid capability")
+		}
+	}
+	return nil
+}
+
+// Agreed is the outcome of a negotiation.
+type Agreed struct {
+	Version      int
+	Capabilities []string // sorted, only those both sides have
+	Peer         string   // program version of the other side
+}
+
+// Has reports whether a capability was agreed.
+func (a Agreed) Has(c string) bool { return slices.Contains(a.Capabilities, c) }
+
+func agree(local, remote *Hello) (Agreed, error) {
+	v := min(local.Version, remote.Version)
+	if v < max(local.MinVersion, remote.MinVersion) {
+		return Agreed{}, ErrVersion
+	}
+	var common []string
+	for _, c := range local.Capabilities {
+		if slices.Contains(remote.Capabilities, c) && !slices.Contains(common, c) {
+			common = append(common, c)
+		}
+	}
+	slices.Sort(common)
+	return Agreed{Version: v, Capabilities: common, Peer: remote.Program}, nil
+}
+
+func writeJSON(w io.Writer, v any) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	return WriteFrame(w, FrameControl, b)
+}
+
+// readNegotiation reads the first control frame. A peer that refuses sends an
+// error message, which comes back as the returned *Error.
+func readNegotiation(r io.Reader, kind string) (*Hello, error) {
+	t, p, err := readFrame(r, helloLimit)
+	if err != nil {
+		return nil, err
+	}
+	if t != FrameControl {
+		return nil, fmt.Errorf("%w: expected %s", ErrBadFrame, kind)
+	}
+	if m, err := DecodeMessage(p); err == nil && m.Kind == KindError {
+		return nil, m.Error
+	}
+	var h Hello
+	if err := json.Unmarshal(p, &h); err != nil {
+		return nil, fmt.Errorf("%w: %v", errBadMessage, err)
+	}
+	return &h, h.validate(kind)
+}
+
+// ServerHandshake reads the client's hello and answers it. On failure it tells
+// the client why when it can. The caller closes rw on error.
+func ServerHandshake(rw io.ReadWriteCloser, local Hello) (*Conn, error) {
+	local.Kind = kindWelcome
+	if err := local.validate(kindWelcome); err != nil {
+		return nil, err
+	}
+	remote, err := readNegotiation(rw, kindHello)
+	if err == nil {
+		var a Agreed
+		if a, err = agree(&local, remote); err == nil {
+			welcome := Hello{kindWelcome, a.Version, a.Version, a.Capabilities, local.Program}
+			if err = writeJSON(rw, welcome); err != nil {
+				return nil, err
+			}
+			return NewConn(rw, a), nil
+		}
+	}
+	if m, merr := EncodeMessage(&Message{Kind: KindError, Error: &Error{Code: "handshake_failed", Message: err.Error()}}); merr == nil {
+		_ = WriteFrame(rw, FrameControl, m)
+	}
+	return nil, err
+}
+
+// ClientHandshake sends the hello and reads the server's answer. The caller
+// closes rw on error.
+func ClientHandshake(rw io.ReadWriteCloser, local Hello) (*Conn, error) {
+	local.Kind = kindHello
+	if err := local.validate(kindHello); err != nil {
+		return nil, err
+	}
+	if err := writeJSON(rw, local); err != nil {
+		return nil, err
+	}
+	w, err := readNegotiation(rw, kindWelcome)
+	if err != nil {
+		return nil, err
+	}
+	if w.Version > local.Version || w.Version < local.MinVersion {
+		return nil, ErrVersion
+	}
+	for _, c := range w.Capabilities {
+		if !slices.Contains(local.Capabilities, c) {
+			return nil, fmt.Errorf("%w: server enabled unknown capability %q", errBadMessage, c)
+		}
+	}
+	return NewConn(rw, Agreed{Version: w.Version, Capabilities: w.Capabilities, Peer: w.Program}), nil
+}
