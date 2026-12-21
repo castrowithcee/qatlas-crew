@@ -1,0 +1,93 @@
+package git
+
+import (
+	"context"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// LogEntry is a commit of the history.
+type LogEntry struct {
+	ID string
+	// Parent is the commit before it, the first one for a merge, and empty for a commit without one.
+	Parent string
+	Merge  bool
+	Author string
+	When   time.Time
+	// Refs are the branches and tags on it, as git lists them.
+	Refs string
+	// Subject is the first paragraph of the message in one line, and Body what follows.
+	Subject, Body string
+}
+
+// logFields ends each field and each commit with a NUL, which no part of a commit can hold.
+const logFields = "--format=%H%x00%P%x00%an%x00%at%x00%D%x00%s%x00%b"
+
+// Log returns at most n commits that lead to from, the newest first, without the first skip ones. An empty from is the
+// commit that is checked out. It changes nothing and runs nothing of the repository.
+func Log(ctx context.Context, root, from string, skip, n int) ([]LogEntry, error) {
+	if from == "" {
+		from = "HEAD"
+	}
+	// A setting can ask for signatures, which a program of the configuration checks.
+	out, err := run(ctx, root, nil, "log", "-z", "--no-show-signature", "--encoding=UTF-8", "--max-count="+strconv.Itoa(n),
+		"--skip="+strconv.Itoa(skip), logFields, "--end-of-options", from, "--")
+	if err != nil {
+		return nil, err
+	}
+	const fields = 7
+	f := strings.Split(out, "\x00")
+	var all []LogEntry
+	for ; len(f) >= fields; f = f[fields:] {
+		parent, others, _ := strings.Cut(f[1], " ")
+		seconds, _ := strconv.ParseInt(f[3], 10, 64)
+		all = append(all, LogEntry{ID: f[0], Parent: parent, Merge: others != "", Author: f[2], When: time.Unix(seconds, 0), Refs: f[4], Subject: f[5],
+			Body: strings.TrimSpace(f[6])})
+	}
+	return all, nil
+}
+
+// treeArgs compare a commit with its parent, or all of it where it has none.
+func treeArgs(id, parent string, options ...string) []string {
+	args := append([]string{"diff-tree", "-r", "--root", "--no-commit-id", "--find-renames"}, options...)
+	args = append(args, "--end-of-options")
+	if parent != "" {
+		args = append(args, parent)
+	}
+	return append(args, id, "--")
+}
+
+// Touched are the files a commit changes against parent. Each change is in Index.
+func Touched(ctx context.Context, root, id, parent string) ([]Change, error) {
+	out, err := run(ctx, root, nil, treeArgs(id, parent, "-z", "--raw")...)
+	if err != nil {
+		return nil, err
+	}
+	var all []Change
+	records := strings.Split(out, "\x00")
+	for i := 0; i+1 < len(records); i += 2 {
+		// Two modes and two hashes stand before the kind, and behind that how alike the two files are.
+		f := strings.Fields(strings.TrimPrefix(records[i], ":"))
+		if len(f) != 5 {
+			break
+		}
+		const submodule = "160000"
+		c := Change{Path: records[i+1], Index: Kind(f[4][0]), Submodule: f[0] == submodule || f[1] == submodule}
+		if (c.Index == Renamed || c.Index == Copied) && i+2 < len(records) {
+			c.From, c.Path = c.Path, records[i+2]
+			i++
+		}
+		all = append(all, c)
+	}
+	return all, nil
+}
+
+// CompareCommit returns what a commit changes in the file of c, one of Touched.
+func CompareCommit(ctx context.Context, root, id, parent string, c Change) (Diff, error) {
+	args := append(treeArgs(id, parent, append([]string{"--patch"}, compareOptions...)...), c.Path)
+	if c.From != "" {
+		args = append(args, c.From)
+	}
+	return compare(ctx, root, nil, args, false)
+}

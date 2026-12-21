@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
+	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
@@ -13,8 +15,9 @@ import (
 const usage = `qcrew - agentic work in the terminal
 
 Usage:
-  qcrew version   print the version
-  qcrew help      print this help
+  qcrew version              print the version
+  qcrew agent explain AGENT  show which detection rule matches a screen from stdin
+  qcrew help                 print this help
 `
 
 func main() {
@@ -29,6 +32,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch cmd {
 	case "version", "--version":
 		fmt.Fprintf(stdout, "qcrew %s (libghostty-vt %s)\n", buildinfo.Version, vt.Version())
+	case "agent":
+		return agent.RunCLI(args[1:], os.Stdin, stdout, stderr, agentRulesDir())
 	case "help", "--help", "-h":
 		fmt.Fprint(stdout, usage)
 	default:
@@ -36,4 +41,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	return 0
+}
+
+// agentRulesDir is where own detection rules live, "" without a home.
+func agentRulesDir() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, ".qatlas", "crew", "agent-detection")
 }
