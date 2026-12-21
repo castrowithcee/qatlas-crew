@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -54,19 +55,40 @@ func run(root string) error {
 	}
 	// An empty Zig cache is required, otherwise --system can crash.
 	cache := filepath.Join(work, "zig-cache")
-	cmd := exec.Command("zig", "build", "--prefix", prefix,
+	args := []string{"build", "--prefix", prefix,
 		"--system", filepath.Join(work, srcName+"-deps"),
-		"-Doptimize=ReleaseFast", "-Dcpu=baseline")
+		"-Doptimize=ReleaseFast", "-Dcpu=baseline"}
+	if t := zigTarget(); t != "" {
+		args = append(args, "-Dtarget="+t)
+	}
+	cmd := exec.Command("zig", args...)
 	cmd.Dir = filepath.Join(work, srcName)
 	cmd.Env = append(os.Environ(), "ZIG_GLOBAL_CACHE_DIR="+cache)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("zig build: %w", err)
 	}
+	// Never stamp a prefix the cgo bindings cannot use.
+	if _, err := os.Stat(filepath.Join(prefix, "lib", "pkgconfig", "libghostty-vt-static.pc")); err != nil {
+		return fmt.Errorf("zig build produced no pkg-config file: %w", err)
+	}
 	if err := os.WriteFile(stamp, nil, 0o644); err != nil {
 		return err
 	}
 	return os.RemoveAll(work)
+}
+
+// zigTarget returns the Zig target override, if any. Zig builds natively for msvc on Windows, but cgo links
+// with zig cc, which uses the GNU ABI, so the library must match.
+func zigTarget() string {
+	if runtime.GOOS != "windows" {
+		return ""
+	}
+	arch := map[string]string{"amd64": "x86_64", "arm64": "aarch64"}[runtime.GOARCH]
+	if arch == "" {
+		return ""
+	}
+	return arch + "-windows-gnu"
 }
 
 // fetchAndUnpack downloads name, checks its SHA-256 and unpacks it into dest.
