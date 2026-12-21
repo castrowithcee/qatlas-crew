@@ -74,3 +74,36 @@ func track(text string) (ahead, behind int, gone bool) {
 	}
 	return ahead, behind, gone
 }
+
+// validBranch refuses what git does not take as the name of a branch, such as one that would pass for an option, a
+// pattern or a place in the history. A name that git expands, as it does "@{-1}", is not the name it was given.
+func validBranch(ctx context.Context, root, name string) error {
+	out, err := run(ctx, root, nil, "check-ref-format", "--branch", name)
+	if err != nil || strings.TrimSuffix(out, "\n") != name {
+		return &Error{Text: "the name of the branch " + strconv.Quote(name) + " is not supported"}
+	}
+	return nil
+}
+
+// Switch checks b out. A remote branch gets a local one that follows it. Git refuses where that would lose a change
+// and names the files. The hooks run as in a shell.
+func Switch(ctx context.Context, root string, b Branch) error {
+	if b.Remote {
+		if err := validBranch(ctx, root, b.Local); err != nil {
+			return err
+		}
+		return act(ctx, root, Report{}, nil, "checkout", "-b", b.Local, "--track", "--end-of-options", remotes+b.Name, "--")
+	}
+	if err := validBranch(ctx, root, b.Name); err != nil {
+		return err
+	}
+	return act(ctx, root, Report{}, nil, "checkout", "--end-of-options", b.Name, "--")
+}
+
+// NewBranch makes a branch at the commit that is checked out and switches to it.
+func NewBranch(ctx context.Context, root, name string) error {
+	if err := validBranch(ctx, root, name); err != nil {
+		return err
+	}
+	return act(ctx, root, Report{}, nil, "checkout", "-b", name)
+}

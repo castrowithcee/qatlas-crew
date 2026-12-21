@@ -24,6 +24,8 @@ type Error struct {
 	Text string
 	// Kind is the reason where this package knows it, else nil.
 	Kind error
+	// code is the exit code of git, 0 where none applies.
+	code int
 }
 
 func (e *Error) Error() string { return e.Text }
@@ -59,7 +61,7 @@ func (e ended) refusal() *Error {
 	if text == "" {
 		text = fmt.Sprintf("git ended with code %d", e.code)
 	}
-	return &Error{Text: text}
+	return &Error{Text: text, code: e.code}
 }
 
 // environment is the environment of the process without the variables in unset, then extra. Names are compared
@@ -75,12 +77,29 @@ func environment(extra ...string) []string {
 	return append(env, extra...)
 }
 
-// start runs git with args in dir, without a shell, with a closed standard input. It ends when git does, or when ctx
-// ends and git is killed. A git that ends with a code is no error here, see ended.
-func start(ctx context.Context, dir string, env []string, out io.Writer, args ...string) (ended, error) {
+// job is one run of git. Its standard input is closed unless in is set, and its standard error is kept for ended unless
+// err is set.
+type job struct {
+	dir      string
+	env      []string
+	in       io.Reader
+	out, err io.Writer
+	// detach takes the controlling terminal from git and what it starts, see detach.
+	detach bool
+}
+
+// start runs git with args, without a shell. It ends when git does, or when ctx ends and git is killed. A git that
+// ends with a code is no error here, see ended.
+func start(ctx context.Context, j job, args ...string) (ended, error) {
 	cmd := exec.CommandContext(ctx, "git", args...)
 	var said bytes.Buffer
-	cmd.Dir, cmd.Env, cmd.Stdout, cmd.Stderr = dir, env, out, &said
+	cmd.Dir, cmd.Env, cmd.Stdin, cmd.Stdout, cmd.Stderr = j.dir, j.env, j.in, j.out, j.err
+	if j.err == nil {
+		cmd.Stderr = &said
+	}
+	if j.detach {
+		detach(cmd)
+	}
 	cmd.WaitDelay = killDelay
 	err := cmd.Run()
 	end := ended{said: said.String()}
@@ -103,7 +122,7 @@ func look(ctx context.Context, dir string, settings []string, out io.Writer, arg
 	for _, s := range settings {
 		line = append(line, "-c", s)
 	}
-	return start(ctx, dir, environment(slices.Concat(baseEnv, readEnv)...), out, append(line, args...)...)
+	return start(ctx, job{dir: dir, env: environment(slices.Concat(baseEnv, readEnv)...), out: out}, append(line, args...)...)
 }
 
 // run starts a git that only reads in dir and returns its output. Any exit code beside 0 is an *Error.

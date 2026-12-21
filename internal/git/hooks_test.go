@@ -25,11 +25,6 @@ func spyRepo(t *testing.T) (dir, marks string) {
 			t.Fatal(err)
 		}
 	}
-	other := filepath.Join(tools, "hooks")
-	if err := os.Mkdir(other, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	script(t, other, "pre-commit", `touch "`+filepath.ToSlash(marks)+`/hooks-path"`)
 	write(t, dir, ".gitattributes", "*.txt filter=spy diff=spy\n")
 	gitIn(t, dir, "config", "core.fsmonitor", spy("fsmonitor"))
 	gitIn(t, dir, "config", "filter.spy.clean", spy("filter-clean"))
@@ -58,7 +53,7 @@ func marked(t *testing.T, marks string) []string {
 	return names
 }
 
-func clear(t *testing.T, marks string) {
+func clearMarks(t *testing.T, marks string) {
 	t.Helper()
 	for _, name := range marked(t, marks) {
 		if err := os.Remove(filepath.Join(marks, name)); err != nil {
@@ -117,7 +112,7 @@ func TestReadingRunsNoHook(t *testing.T) {
 			t.Fatalf("control: plain git did not run %s: %v", name, err)
 		}
 	}
-	clear(t, marks)
+	clearMarks(t, marks)
 	write(t, dir, "a.txt", "four\n")
 
 	readEverything(t, dir)
@@ -137,7 +132,7 @@ func TestReadingRunsNoHookOfHooksPath(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(marks, "hooks-path")); err != nil {
 		t.Fatalf("control: plain git did not run the hook: %v", err)
 	}
-	clear(t, marks)
+	clearMarks(t, marks)
 	write(t, dir, "a.txt", "five\n")
 	if _, err := git.Status(ctx, dir); err != nil {
 		t.Fatal(err)

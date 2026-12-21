@@ -32,7 +32,7 @@ func Log(ctx context.Context, root, from string, skip, n int) ([]LogEntry, error
 	}
 	// A setting can ask for signatures, which a program of the configuration checks.
 	out, err := run(ctx, root, nil, "log", "-z", "--no-show-signature", "--encoding=UTF-8", "--max-count="+strconv.Itoa(n),
-		"--skip="+strconv.Itoa(skip), logFields, from, "--")
+		"--skip="+strconv.Itoa(skip), logFields, "--end-of-options", from, "--")
 	if err != nil {
 		return nil, err
 	}
@@ -51,6 +51,7 @@ func Log(ctx context.Context, root, from string, skip, n int) ([]LogEntry, error
 // treeArgs compare a commit with its parent, or all of it where it has none.
 func treeArgs(id, parent string, options ...string) []string {
 	args := append([]string{"diff-tree", "-r", "--root", "--no-commit-id", "--find-renames"}, options...)
+	args = append(args, "--end-of-options")
 	if parent != "" {
 		args = append(args, parent)
 	}
