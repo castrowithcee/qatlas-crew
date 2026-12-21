@@ -1,0 +1,135 @@
+package state
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+// Default tab size until a client reports one.
+const (
+	DefaultCols = 80
+	DefaultRows = 24
+)
+
+// Session holds all spaces. Its exported fields are the persistent state.
+// Clients and the event log are runtime only.
+type Session struct {
+	ID       ID       `json:"id"`
+	Spaces   []*Space `json:"spaces"`
+	NextID   uint64   `json:"next_id"`
+	EventSeq uint64   `json:"event_seq"`
+
+	clients map[ClientID]*client
+	log     []Event
+}
+
+// Space is a named set of tabs. Host names the machine it runs on and is
+// empty for the local one.
+type Space struct {
+	ID     ID       `json:"id"`
+	Name   string   `json:"name"`
+	Host   string   `json:"host,omitempty"`
+	Tabs   []*Tab   `json:"tabs"`
+	Groups []*Group `json:"groups,omitempty"`
+}
+
+// Group collects the tabs of one worktree under a space.
+type Group struct {
+	ID     ID     `json:"id"`
+	Name   string `json:"name"`
+	Path   string `json:"path,omitempty"`
+	Branch string `json:"branch,omitempty"`
+}
+
+// Tab is a split tree of panes. Cols and Rows are the size of the client that
+// acted last on it.
+type Tab struct {
+	ID     ID     `json:"id"`
+	Name   string `json:"name"`
+	Group  ID     `json:"group,omitempty"`
+	Root   *Node  `json:"root"`
+	Zoomed ID     `json:"zoomed,omitempty"`
+	Cols   int    `json:"cols"`
+	Rows   int    `json:"rows"`
+
+	sizeOwner ClientID
+}
+
+// New returns an empty session.
+func New() *Session {
+	s := &Session{}
+	s.ID = s.newID(prefixSession)
+	return s
+}
+
+// PaneIDs lists the panes of the tab in tree order.
+func (t *Tab) PaneIDs() []ID {
+	var ids []ID
+	for _, p := range t.Root.leaves() {
+		ids = append(ids, p.ID)
+	}
+	return ids
+}
+
+func (t *Tab) hasPane(id ID) bool {
+	l, _ := findLeaf(t.Root, nil, id)
+	return l != nil
+}
+
+// Layout returns where each pane sits. A zoomed pane fills the tab alone.
+func (t *Tab) Layout() []Tile {
+	full := Rect{0, 0, t.Cols, t.Rows}
+	if t.Zoomed != "" {
+		return []Tile{{t.Zoomed, full}}
+	}
+	return t.Root.tiles(full, nil)
+}
+
+// FindSpace returns the space with the given ID.
+func (s *Session) FindSpace(id ID) (*Space, error) {
+	for _, sp := range s.Spaces {
+		if sp.ID == id {
+			return sp, nil
+		}
+	}
+	return nil, fmt.Errorf("%w: space %q", ErrNotFound, id)
+}
+
+// FindTab returns the tab with the given ID and its space.
+func (s *Session) FindTab(id ID) (*Space, *Tab, error) {
+	for _, sp := range s.Spaces {
+		for _, t := range sp.Tabs {
+			if t.ID == id {
+				return sp, t, nil
+			}
+		}
+	}
+	return nil, nil, fmt.Errorf("%w: tab %q", ErrNotFound, id)
+}
+
+// FindPane returns the tab holding the pane and that tab's space.
+func (s *Session) FindPane(id ID) (*Space, *Tab, error) {
+	for _, sp := range s.Spaces {
+		for _, t := range sp.Tabs {
+			if t.hasPane(id) {
+				return sp, t, nil
+			}
+		}
+	}
+	return nil, nil, fmt.Errorf("%w: pane %q", ErrNotFound, id)
+}
+
+func checkName(name string) error {
+	if strings.TrimSpace(name) == "" {
+		return fmt.Errorf("%w: empty name", ErrInvalid)
+	}
+	return nil
+}
+
+func defaultName(name string, n int) string {
+	if name == "" {
+		return strconv.Itoa(n)
+	}
+	return name
+}
