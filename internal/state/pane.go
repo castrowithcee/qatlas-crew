@@ -1,0 +1,151 @@
+package state
+
+import (
+	"fmt"
+)
+
+// SplitPane splits a pane and returns the new pane. d says on which side the
+// new pane goes, ratio is its share (0 means half). Splitting ends zoom.
+func (s *Session) SplitPane(pane ID, d Direction, ratio float64) (ID, error) {
+	if !d.valid() {
+		return "", fmt.Errorf("%w: direction %d", ErrInvalid, d)
+	}
+	sp, t, err := s.FindPane(pane)
+	if err != nil {
+		return "", err
+	}
+	if ratio == 0 {
+		ratio = 0.5
+	}
+	leaf, _ := findLeaf(t.Root, nil, pane)
+	p := &Pane{ID: s.newID(prefixPane)}
+	splitLeaf(leaf, p, d, ratio)
+	t.Zoomed = ""
+	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: p.ID})
+	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
+	s.normalize()
+	return p.ID, nil
+}
+
+// ClosePane removes a pane. Its sibling takes the room. Closing the last pane
+// of a tab closes the tab.
+func (s *Session) ClosePane(pane ID) error {
+	sp, t, err := s.FindPane(pane)
+	if err != nil {
+		return err
+	}
+	leaf, parent := findLeaf(t.Root, nil, pane)
+	if parent == nil {
+		return s.CloseTab(t.ID)
+	}
+	sibling := parent.First
+	if sibling == leaf {
+		sibling = parent.Second
+	}
+	s.refocus(t.ID, pane, sibling.firstLeaf().ID)
+	*parent = *sibling
+	if t.Zoomed == pane {
+		t.Zoomed = ""
+	}
+	s.emit(Event{Kind: EvPaneClosed, Space: sp.ID, Tab: t.ID, Pane: pane})
+	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
+	s.normalize()
+	return nil
+}
+
+// SwapPanes exchanges the places of two panes of one tab.
+func (s *Session) SwapPanes(a, b ID) error {
+	sp, t, err := s.FindPane(a)
+	if err != nil {
+		return err
+	}
+	if !t.hasPane(b) {
+		return fmt.Errorf("%w: pane %q is not in the tab of %q", ErrInvalid, b, a)
+	}
+	la, _ := findLeaf(t.Root, nil, a)
+	lb, _ := findLeaf(t.Root, nil, b)
+	la.Pane, lb.Pane = lb.Pane, la.Pane
+	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
+	return nil
+}
+
+// SetRatio sets the share of pane in the split it belongs to, clamped to
+// MinRatio..MaxRatio.
+func (s *Session) SetRatio(pane ID, ratio float64) error {
+	sp, t, err := s.FindPane(pane)
+	if err != nil {
+		return err
+	}
+	leaf, parent := findLeaf(t.Root, nil, pane)
+	if parent == nil {
+		return fmt.Errorf("%w: pane %q is not split", ErrInvalid, pane)
+	}
+	ratio = clampRatio(ratio)
+	if parent.First == leaf {
+		parent.Ratio = ratio
+	} else {
+		parent.Ratio = 1 - ratio
+	}
+	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
+	return nil
+}
+
+// ToggleZoom zooms a pane to the whole tab, or ends the zoom if it is the
+// zoomed one.
+func (s *Session) ToggleZoom(pane ID) error {
+	sp, t, err := s.FindPane(pane)
+	if err != nil {
+		return err
+	}
+	if t.Zoomed == pane {
+		t.Zoomed = ""
+	} else {
+		t.Zoomed = pane
+	}
+	s.emit(Event{Kind: EvTabZoomed, Space: sp.ID, Tab: t.ID, Pane: t.Zoomed})
+	return nil
+}
+
+// RenamePane sets the name of a pane. It may be empty.
+func (s *Session) RenamePane(pane ID, name string) error {
+	sp, t, err := s.FindPane(pane)
+	if err != nil {
+		return err
+	}
+	leaf, _ := findLeaf(t.Root, nil, pane)
+	leaf.Pane.Name = name
+	s.emit(Event{Kind: EvPaneRenamed, Space: sp.ID, Tab: t.ID, Pane: pane})
+	return nil
+}
+
+// Neighbor returns the pane next to the given one in direction d, ignoring
+// zoom. ok is false at the edge.
+func (s *Session) Neighbor(pane ID, d Direction) (id ID, ok bool, err error) {
+	if !d.valid() {
+		return "", false, fmt.Errorf("%w: direction %d", ErrInvalid, d)
+	}
+	_, t, err := s.FindPane(pane)
+	if err != nil {
+		return "", false, err
+	}
+	id, ok = neighbor(t.Root.tiles(Rect{0, 0, t.Cols, t.Rows}, nil), pane, d)
+	return id, ok, nil
+}
+
+// redirect points every client whose tab is in gone at tab to.
+func (s *Session) redirect(gone map[ID]bool, to ID) {
+	for _, c := range s.clients {
+		if gone[c.tab] {
+			c.tab = to
+		}
+	}
+}
+
+// refocus moves the focus of clients from one pane of a tab to another.
+func (s *Session) refocus(tab, from, to ID) {
+	for _, c := range s.clients {
+		if c.focus[tab] == from {
+			c.focus[tab] = to
+		}
+	}
+}

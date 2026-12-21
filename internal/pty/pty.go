@@ -1,8 +1,46 @@
 // Package pty describes a pseudoterminal that runs a program. Callers do not
 // know the operating system or which process holds the terminal.
+//
+// Everything that does not depend on the operating system lives in files
+// without build tags (this file, env.go, input.go, shell.go, start.go) so
+// that every platform implementation shares one contract. Platform files
+// only implement the native start.
 package pty
 
-import "io"
+import (
+	"errors"
+	"io"
+	"time"
+)
+
+// Errors shared by all implementations.
+var (
+	// ErrClosed is returned by Write and Resize once the program has ended
+	// or Kill has run.
+	ErrClosed = errors.New("pty: terminal closed")
+	// ErrInputFull is returned by Write when the input queue is full. The
+	// input is dropped and nothing blocks: output keeps flowing.
+	ErrInputFull = errors.New("pty: input queue full")
+	// ErrNoForeground is returned by Foreground when no foreground program
+	// can be determined.
+	ErrNoForeground = errors.New("pty: no foreground program")
+	// ErrUnsupported is returned by Start on platforms without an
+	// implementation.
+	ErrUnsupported = errors.New("pty: not supported on this platform")
+)
+
+const (
+	// InputQueueSize is the number of Write calls the input queue holds.
+	InputQueueSize = 1024
+	// KillStages is the number of steps Kill goes through: hangup,
+	// terminate, kill.
+	KillStages = 3
+	// KillStageTimeout is how long each stage waits for the processes of
+	// the session to end before the next stage starts.
+	KillStageTimeout = 250 * time.Millisecond
+	// DefaultCols and DefaultRows are used when Options.Size is zero.
+	DefaultCols, DefaultRows = 80, 24
+)
 
 // Size is the terminal size in character cells.
 type Size struct {
@@ -11,28 +49,64 @@ type Size struct {
 
 // Options describe the program to start.
 type Options struct {
-	Command []string // program and arguments
-	Dir     string   // working directory, empty for the caller's
-	Env     []string // KEY=value entries
-	Size    Size
+	// Command is the program and its arguments. Empty means the default
+	// shell, see DefaultCommand.
+	Command []string
+	Dir     string // working directory, empty for the caller's
+	// Env holds KEY=value entries added on top of the environment the
+	// program gets from BuildEnv: they win over the defaults set there and
+	// are never removed.
+	Env  []string
+	Size Size // zero means DefaultCols x DefaultRows
+	// Version is the value of TERM_PROGRAM_VERSION, omitted when empty.
+	Version string
 }
 
 // Result is how the program ended.
 type Result struct {
+	// ExitCode is the exit status, or -1 if a signal ended the program.
 	ExitCode int
 	// Signal is the terminating signal number, 0 if none.
 	Signal int
 }
 
-// Terminal is a started program with its pseudoterminal.
+// Process is a program with its arguments, as the operating system shows it.
+type Process struct {
+	// Name is the base name of the program without a login-shell dash.
+	Name string
+	// Args is the full argument vector including the program itself.
+	Args []string
+}
+
+// Terminal is a started program with its pseudoterminal. All methods are
+// safe for concurrent use.
 type Terminal interface {
-	// Read returns program output, Write sends input.
-	io.ReadWriter
-	// Resize changes the terminal size.
+	// Read returns program output. After the program has ended and its
+	// output is drained, and after Kill, it returns io.EOF. Descendants
+	// that keep the terminal open can delay io.EOF until Kill.
+	io.Reader
+	// Write sends input without blocking: the bytes go to a queue of
+	// InputQueueSize entries, delivered in order. With a full queue it
+	// returns 0 and ErrInputFull. After the program has ended or Kill has
+	// run it returns 0 and ErrClosed.
+	io.Writer
+	// Resize changes the terminal size. Zero columns or rows are an error.
+	// After the program has ended or Kill has run it returns ErrClosed.
 	Resize(Size) error
-	// Kill ends the program and all of its child processes.
+	// Foreground returns the program in the foreground of the terminal.
+	// If none can be determined, including after the program has ended, it
+	// returns ErrNoForeground.
+	Foreground() (Process, error)
+	// Kill ends the program and all processes of its session in KillStages
+	// stages (hangup, terminate, kill), each KillStageTimeout long, and
+	// releases the terminal. It returns when none is left. It is safe to
+	// call more than once and after the program has ended, and then still
+	// ends remaining processes of the session. Callers call it when they no
+	// longer need the terminal, even after a natural end.
 	Kill() error
-	// Wait blocks until the program has ended.
+	// Wait blocks until the program has ended and returns how. After Kill
+	// the result carries the signal that ended the program (ExitCode -1).
+	// Every call returns the same result.
 	Wait() (Result, error)
 }
 

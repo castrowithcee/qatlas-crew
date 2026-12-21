@@ -1,0 +1,231 @@
+package state
+
+import (
+	"fmt"
+	"slices"
+)
+
+// move relocates the element at from to index to, both clamped to the list.
+func move[T any](list []T, from, to int) []T {
+	to = max(0, min(to, len(list)-1))
+	v := list[from]
+	list = slices.Delete(list, from, from+1)
+	return slices.Insert(list, to, v)
+}
+
+// NewSpace adds a space with one tab and one pane. An empty name becomes the
+// space number.
+func (s *Session) NewSpace(name, host string) ID {
+	sp := &Space{ID: s.newID(prefixSpace), Name: defaultName(name, len(s.Spaces)+1), Host: host}
+	s.Spaces = append(s.Spaces, sp)
+	s.emit(Event{Kind: EvSpaceCreated, Space: sp.ID})
+	s.addTab(sp, "", "")
+	s.normalize()
+	return sp.ID
+}
+
+// RenameSpace changes the name of a space.
+func (s *Session) RenameSpace(id ID, name string) error {
+	sp, err := s.FindSpace(id)
+	if err != nil {
+		return err
+	}
+	if err := checkName(name); err != nil {
+		return err
+	}
+	sp.Name = name
+	s.emit(Event{Kind: EvSpaceRenamed, Space: id})
+	return nil
+}
+
+// MoveSpace puts a space at index in the space list.
+func (s *Session) MoveSpace(id ID, index int) error {
+	if _, err := s.FindSpace(id); err != nil {
+		return err
+	}
+	from := slices.IndexFunc(s.Spaces, func(sp *Space) bool { return sp.ID == id })
+	s.Spaces = move(s.Spaces, from, index)
+	s.emit(Event{Kind: EvSpaceMoved, Space: id})
+	return nil
+}
+
+// CloseSpace removes a space with all its tabs and panes. Clients that looked
+// at it move to the neighbouring space.
+func (s *Session) CloseSpace(id ID) error {
+	sp, err := s.FindSpace(id)
+	if err != nil {
+		return err
+	}
+	i := slices.Index(s.Spaces, sp)
+	var to ID
+	if len(s.Spaces) > 1 {
+		to = s.Spaces[max(i-1, 0)+b2i(i == 0)].Tabs[0].ID
+	}
+	gone := map[ID]bool{}
+	for _, t := range sp.Tabs {
+		gone[t.ID] = true
+	}
+	s.redirect(gone, to)
+	s.Spaces = slices.Delete(s.Spaces, i, i+1)
+	s.emit(Event{Kind: EvSpaceClosed, Space: id})
+	s.normalize()
+	return nil
+}
+
+func b2i(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+func (s *Session) addTab(sp *Space, name string, group ID) *Tab {
+	t := &Tab{
+		ID:    s.newID(prefixTab),
+		Name:  defaultName(name, len(sp.Tabs)+1),
+		Group: group,
+		Cols:  DefaultCols,
+		Rows:  DefaultRows,
+	}
+	p := &Pane{ID: s.newID(prefixPane)}
+	t.Root = &Node{Pane: p}
+	sp.Tabs = append(sp.Tabs, t)
+	s.emit(Event{Kind: EvTabCreated, Space: sp.ID, Tab: t.ID, Group: group})
+	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: p.ID})
+	return t
+}
+
+// NewTab adds a tab with one pane at the end of a space, optionally in a
+// worktree group of that space.
+func (s *Session) NewTab(space ID, name string, group ID) (ID, error) {
+	sp, err := s.FindSpace(space)
+	if err != nil {
+		return "", err
+	}
+	if err := checkGroup(sp, group); err != nil {
+		return "", err
+	}
+	t := s.addTab(sp, name, group)
+	s.normalize()
+	return t.ID, nil
+}
+
+func checkGroup(sp *Space, group ID) error {
+	if group == "" || slices.ContainsFunc(sp.Groups, func(g *Group) bool { return g.ID == group }) {
+		return nil
+	}
+	return fmt.Errorf("%w: group %q", ErrNotFound, group)
+}
+
+// RenameTab changes the name of a tab.
+func (s *Session) RenameTab(id ID, name string) error {
+	sp, t, err := s.FindTab(id)
+	if err != nil {
+		return err
+	}
+	if err := checkName(name); err != nil {
+		return err
+	}
+	t.Name = name
+	s.emit(Event{Kind: EvTabRenamed, Space: sp.ID, Tab: id})
+	return nil
+}
+
+// CloseTab removes a tab. Closing the last tab of a space closes the space.
+func (s *Session) CloseTab(id ID) error {
+	sp, t, err := s.FindTab(id)
+	if err != nil {
+		return err
+	}
+	if len(sp.Tabs) == 1 {
+		return s.CloseSpace(sp.ID)
+	}
+	i := slices.Index(sp.Tabs, t)
+	s.redirect(map[ID]bool{id: true}, sp.Tabs[max(i-1, 0)+b2i(i == 0)].ID)
+	sp.Tabs = slices.Delete(sp.Tabs, i, i+1)
+	s.emit(Event{Kind: EvTabClosed, Space: sp.ID, Tab: id})
+	s.normalize()
+	return nil
+}
+
+// MoveTab puts a tab at index in a space, which may be another one. The tab
+// and its panes keep their IDs. The last tab of a space cannot leave it, and
+// a tab leaving its space drops its worktree group.
+func (s *Session) MoveTab(id, space ID, index int) error {
+	src, t, err := s.FindTab(id)
+	if err != nil {
+		return err
+	}
+	dst, err := s.FindSpace(space)
+	if err != nil {
+		return err
+	}
+	if src != dst && len(src.Tabs) == 1 {
+		return fmt.Errorf("%w: last tab of a space cannot move", ErrInvalid)
+	}
+	if src == dst {
+		src.Tabs = move(src.Tabs, slices.Index(src.Tabs, t), index)
+	} else {
+		src.Tabs = slices.Delete(src.Tabs, slices.Index(src.Tabs, t), slices.Index(src.Tabs, t)+1)
+		dst.Tabs = slices.Insert(dst.Tabs, max(0, min(index, len(dst.Tabs))), t)
+		t.Group = ""
+	}
+	s.emit(Event{Kind: EvTabMoved, Space: dst.ID, Tab: id})
+	s.normalize()
+	return nil
+}
+
+// AddGroup adds a worktree group to a space.
+func (s *Session) AddGroup(space ID, name, path, branch string) (ID, error) {
+	sp, err := s.FindSpace(space)
+	if err != nil {
+		return "", err
+	}
+	if err := checkName(name); err != nil {
+		return "", err
+	}
+	g := &Group{ID: s.newID(prefixGroup), Name: name, Path: path, Branch: branch}
+	sp.Groups = append(sp.Groups, g)
+	s.emit(Event{Kind: EvGroupCreated, Space: space, Group: g.ID})
+	return g.ID, nil
+}
+
+// RemoveGroup removes a group and closes its tabs. Nothing outside the model
+// is touched, so the worktree on disk stays.
+func (s *Session) RemoveGroup(space, group ID) error {
+	sp, err := s.FindSpace(space)
+	if err != nil {
+		return err
+	}
+	if err := checkGroup(sp, group); err != nil || group == "" {
+		return fmt.Errorf("%w: group %q", ErrNotFound, group)
+	}
+	sp.Groups = slices.DeleteFunc(sp.Groups, func(g *Group) bool { return g.ID == group })
+	var tabs []ID
+	for _, t := range sp.Tabs {
+		if t.Group == group {
+			tabs = append(tabs, t.ID)
+		}
+	}
+	for _, id := range tabs {
+		if _, _, err := s.FindTab(id); err == nil {
+			_ = s.CloseTab(id)
+		}
+	}
+	s.emit(Event{Kind: EvGroupRemoved, Space: space, Group: group})
+	return nil
+}
+
+// SetTabGroup assigns a tab to a group of its space, or "" for none.
+func (s *Session) SetTabGroup(tab, group ID) error {
+	sp, t, err := s.FindTab(tab)
+	if err != nil {
+		return err
+	}
+	if err := checkGroup(sp, group); err != nil {
+		return err
+	}
+	t.Group = group
+	s.emit(Event{Kind: EvTabGrouped, Space: sp.ID, Tab: tab, Group: group})
+	return nil
+}
