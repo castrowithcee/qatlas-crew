@@ -5,10 +5,8 @@ package pty
 import (
 	"errors"
 	"os/exec"
-	"regexp"
 	"strconv"
 	"strings"
-	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -16,25 +14,12 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
-const wait = 10 * time.Second
-
-// output collects everything a terminal prints.
-type output struct {
-	mu  sync.Mutex
-	buf strings.Builder
-	eof bool
-}
-
-func (o *output) String() string {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-	return o.buf.String()
-}
-
-func (o *output) ended() bool {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-	return o.eof
+var scripts = testScripts{
+	readLine: `read x; echo got:$x`,
+	exit7:    `exit 7`,
+	size:     `stty size | tr ' ' x; read x; stty size | tr ' ' x`,
+	env:      `echo "[${TMUX-unset}][${CLAUDECODE-unset}][${CLAUDE_CODE_SESSION_ID-unset}][$TERM][$QCREW][$QCREW_PANE_ID]"`,
+	tick:     `while :; do echo tick; sleep 0.1; done`,
 }
 
 // start runs a program in a terminal with a private HOME. At the end of the
@@ -61,23 +46,8 @@ func track(t *testing.T, term Terminal, err error) (Terminal, *output, *[]int) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	out := &output{}
+	out := readAll(term)
 	pids := &[]int{term.(*unixTerm).pid}
-	go func() {
-		b := make([]byte, 4096)
-		for {
-			n, err := term.Read(b)
-			out.mu.Lock()
-			out.buf.Write(b[:n])
-			if err != nil {
-				out.eof = true
-			}
-			out.mu.Unlock()
-			if err != nil {
-				return
-			}
-		}
-	}()
 	t.Cleanup(func() {
 		if err := term.Kill(); err != nil {
 			t.Errorf("Kill: %v", err)
@@ -99,85 +69,6 @@ func alive(pid int) bool {
 	b, err := exec.Command("ps", "-o", "stat=", "-p", strconv.Itoa(pid)).Output()
 	s := strings.TrimSpace(string(b))
 	return err == nil && s != "" && s[0] != 'Z'
-}
-
-func waitOutput(t *testing.T, o *output, want string) {
-	t.Helper()
-	testutil.WaitFor(t, wait, "output "+strconv.Quote(want), func() bool { return strings.Contains(o.String(), want) })
-}
-
-func TestReadWriteAndExit(t *testing.T) {
-	term, out, _ := start(t, `read x; echo got:$x`)
-	if _, err := term.Write([]byte("hi\n")); err != nil {
-		t.Fatal(err)
-	}
-	waitOutput(t, out, "got:hi")
-	res, err := term.Wait()
-	if err != nil || res != (Result{}) {
-		t.Fatalf("Wait = %+v, %v", res, err)
-	}
-	testutil.WaitFor(t, wait, "EOF after the program ended", out.ended)
-	if _, err := term.Write([]byte("x")); !errors.Is(err, ErrClosed) {
-		t.Fatalf("Write after end: %v", err)
-	}
-	if err := term.Resize(Size{Cols: 10, Rows: 10}); !errors.Is(err, ErrClosed) {
-		t.Fatalf("Resize after end: %v", err)
-	}
-	if _, err := term.Foreground(); !errors.Is(err, ErrNoForeground) {
-		t.Fatalf("Foreground after end: %v", err)
-	}
-	if err := term.Kill(); err != nil {
-		t.Fatalf("Kill after end: %v", err)
-	}
-	if err := term.Kill(); err != nil {
-		t.Fatalf("second Kill: %v", err)
-	}
-}
-
-func TestExitCode(t *testing.T) {
-	term, _, _ := start(t, `exit 7`)
-	if res, _ := term.Wait(); res != (Result{ExitCode: 7}) {
-		t.Fatalf("Wait = %+v", res)
-	}
-}
-
-func TestResize(t *testing.T) {
-	term, out, _ := start(t, `stty size; read x; stty size`)
-	waitOutput(t, out, "24 80")
-	if err := term.Resize(Size{Cols: 100, Rows: 30}); err != nil {
-		t.Fatal(err)
-	}
-	term.Write([]byte("\n"))
-	waitOutput(t, out, "30 100")
-	if term.Resize(Size{Cols: 0, Rows: 5}) == nil {
-		t.Fatal("zero size accepted")
-	}
-}
-
-func TestEnvironment(t *testing.T) {
-	t.Setenv("TMUX", "/tmp/x,1,0")
-	t.Setenv("CLAUDECODE", "1")
-	t.Setenv("CLAUDE_CODE_SESSION_ID", "abc")
-	term, out, _ := start(t, `echo "[${TMUX-unset}][${CLAUDECODE-unset}][${CLAUDE_CODE_SESSION_ID-unset}][$TERM][$QCREW][$QCREW_PANE_ID]"`, "QCREW_PANE_ID=p1")
-	waitOutput(t, out, "[unset][unset][unset][xterm-256color][1][p1]")
-	_, _ = term.Wait()
-}
-
-func TestStartErrors(t *testing.T) {
-	if _, err := Start(Options{Command: []string{"/nonexistent/program"}}); err == nil {
-		t.Fatal("missing program started")
-	}
-}
-
-var childPID = regexp.MustCompile(`child=(\d+)`)
-
-func childPIDs(o *output) []int {
-	var pids []int
-	for _, m := range childPID.FindAllStringSubmatch(o.String(), -1) {
-		pid, _ := strconv.Atoi(m[1])
-		pids = append(pids, pid)
-	}
-	return pids
 }
 
 // A program that ignores hangup and terminate and starts children, which
@@ -225,36 +116,6 @@ func TestKillJobInOtherProcessGroup(t *testing.T) {
 	for _, pid := range *pids {
 		testutil.WaitFor(t, wait, "process "+strconv.Itoa(pid)+" gone", func() bool { return !alive(pid) })
 	}
-}
-
-func TestInputNeverBlocksOutput(t *testing.T) {
-	term, out, _ := start(t, `while :; do echo tick; sleep 0.1; done`)
-	waitOutput(t, out, "tick")
-	chunk := make([]byte, 4096)
-	var full bool
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		for i := 0; i < 3*InputQueueSize; i++ {
-			if _, err := term.Write(chunk); errors.Is(err, ErrInputFull) {
-				full = true
-				return
-			}
-		}
-	}()
-	testutil.WaitFor(t, wait, "writer to finish without blocking", func() bool {
-		select {
-		case <-done:
-			return true
-		default:
-			return false
-		}
-	})
-	if !full {
-		t.Fatal("a program that never reads did not fill the queue")
-	}
-	before := strings.Count(out.String(), "tick")
-	testutil.WaitFor(t, wait, "output after the flood", func() bool { return strings.Count(out.String(), "tick") > before })
 }
 
 func TestForeground(t *testing.T) {

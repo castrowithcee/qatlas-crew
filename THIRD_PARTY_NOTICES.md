@@ -24,14 +24,15 @@ Pseudoterminal handling on Linux and macOS, version v1.1.24.
 ## herdr
 
 The environment variables set and removed for programs in a pane, the kill stages and the input queue size in
-`internal/pty` follow herdr.
+`internal/pty` follow herdr, as do the Windows rules for the `cmd.exe` command tail, malformed environment entries and
+directories on `PATH`, with their test cases, from herdr's patches to portable-pty.
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0
 
 ## golang.org/x/sys
 
-System calls for the macOS process table, version v0.51.0.
+System calls for the macOS process table and for ConPTY, job objects and processes on Windows, version v0.51.0.
 
 - Source: <https://cs.opensource.google/go/x/sys>
 - License: BSD-3-Clause, Copyright 2009 The Go Authors

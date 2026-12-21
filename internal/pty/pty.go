@@ -72,7 +72,8 @@ type Result struct {
 
 // Process is a program with its arguments, as the operating system shows it.
 type Process struct {
-	// Name is the base name of the program without a login-shell dash.
+	// Name is the base name of the program without a login-shell dash. On
+	// Windows it has no .exe extension.
 	Name string
 	// Args is the full argument vector including the program itself.
 	Args []string
