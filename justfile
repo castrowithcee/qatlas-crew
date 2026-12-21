@@ -5,6 +5,8 @@ set windows-shell := ["bash", "-euc"]
 export PKG_CONFIG_PATH := justfile_directory() / "build/libghostty-vt/lib/pkgconfig"
 # The Windows static library is linked as a .lib file.
 export CGO_LDFLAGS_ALLOW := '.*\.lib'
+# The Go build cache does not notice a rebuilt library, so the library's build stamp is part of the cgo flags.
+export CGO_CPPFLAGS := "-DQCREW_VT_BUILD=" + `ls -a build/libghostty-vt 2>/dev/null | grep '^\.built-' | tail -n 1 || true`
 
 # Build libghostty-vt (once) and fetch Go modules.
 deps:

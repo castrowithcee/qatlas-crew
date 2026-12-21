@@ -2,7 +2,8 @@
 
 ## libghostty-vt
 
-Terminal emulation core, built from the 1.1.0 release and linked statically.
+Terminal emulation core, built from the 1.1.0 release with the source patches in `tools/buildvt/patch.go` and
+linked statically.
 
 - Source: <https://github.com/ghostty-org/ghostty>
 - License: MIT, Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors
@@ -30,11 +31,13 @@ Pseudoterminal handling on Linux and macOS, version v1.1.24.
 
 ## herdr
 
-The environment variables set and removed for programs in a pane, the kill stages and the input queue size in
-`internal/pty` follow herdr.
+Terminal multiplexer whose behavior qcrew follows. The environment variables set and removed for programs in a
+pane, the kill stages and the input queue size in `internal/pty` follow herdr. qcrew adapts test cases
+(`internal/vt/herdr_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
+(`tools/buildvt/patch.go`) from it.
 
 - Source: <https://github.com/herdrdev/herdr>
-- License: Apache-2.0
+- License: Apache-2.0, Copyright herdr contributors
 
 ## golang.org/x/sys
 
