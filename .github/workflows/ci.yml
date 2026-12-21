@@ -47,7 +47,7 @@ jobs:
       - name: Install pkg-config
         if: runner.os == 'Windows'
         run: |
-          choco install pkgconfiglite --version=0.28.1 --no-progress -y
+          choco install pkgconfiglite --version=0.28 --no-progress -y
           echo "C:\\ProgramData\\chocolatey\\bin" >> "$GITHUB_PATH"
           rm -f /c/Strawberry/perl/bin/pkg-config.bat
         shell: bash
