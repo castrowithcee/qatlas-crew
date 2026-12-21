@@ -1,1 +1,5 @@
+# The bundled detection rules must stay byte for byte as published, on every system.
+internal/agent/manifests/** -text
+internal/agent/testdata/** -text
+# Protocol example files pin exact bytes.
 internal/proto/testdata/** -text
