@@ -74,6 +74,7 @@ type Server struct {
 	session    *state.Session
 	panes      map[state.ID]*pane
 	clients    map[*client]struct{}
+	active     state.ClientID // the attached client that acted last
 	lastClient uint64
 	stopping   bool
 

@@ -69,26 +69,34 @@ var methods = map[string]handler{
 	api.MethodClientAttach:   handle((*client).attach),
 	api.MethodClientResize:   handle((*client).resize),
 	api.MethodSpaceCreate:    handle((*client).spaceCreate),
-	api.MethodSpaceClose:     onSession(false, func(s *state.Session, _ *client, id state.ID) error { return s.CloseSpace(id) }),
-	api.MethodSpaceSelect:    onSession(true, func(s *state.Session, c *client, id state.ID) error { return s.SelectSpace(c.id, id) }),
+	api.MethodSpaceClose:     onSession(func(s *state.Session, id state.ID) error { return s.CloseSpace(id) }),
+	api.MethodSpaceSelect:    onView(func(s *state.Session, v state.ClientID, id state.ID) error { return s.SelectSpace(v, id) }),
 	api.MethodTabCreate:      handle((*client).tabCreate),
-	api.MethodTabClose:       onSession(false, func(s *state.Session, _ *client, id state.ID) error { return s.CloseTab(id) }),
-	api.MethodTabSelect:      onSession(true, func(s *state.Session, c *client, id state.ID) error { return s.SelectTab(c.id, id) }),
+	api.MethodTabClose:       onSession(func(s *state.Session, id state.ID) error { return s.CloseTab(id) }),
+	api.MethodTabSelect:      onView(func(s *state.Session, v state.ClientID, id state.ID) error { return s.SelectTab(v, id) }),
 	api.MethodPaneSplit:      handle((*client).paneSplit),
-	api.MethodPaneClose:      onSession(false, func(s *state.Session, _ *client, id state.ID) error { return s.ClosePane(id) }),
-	api.MethodPaneFocus:      onSession(true, func(s *state.Session, c *client, id state.ID) error { return s.FocusPane(c.id, id) }),
+	api.MethodPaneClose:      onSession(func(s *state.Session, id state.ID) error { return s.ClosePane(id) }),
+	api.MethodPaneFocus:      onView(func(s *state.Session, v state.ClientID, id state.ID) error { return s.FocusPane(v, id) }),
 	api.MethodPaneInput:      handle((*client).paneInput),
 	proto.MethodScreenResync: handle((*client).screenResync),
 }
 
 // onSession is a method that is one operation of the session on one object.
-func onSession(view bool, fn func(*state.Session, *client, state.ID) error) handler {
+func onSession(fn func(*state.Session, state.ID) error) handler {
+	return handle(func(c *client, p api.Target) (any, error) {
+		return nil, c.s.update(launch{}, func() error { return fn(c.s.session, p.ID) })
+	})
+}
+
+// onView is like onSession for an operation on a view.
+func onView(fn func(*state.Session, state.ClientID, state.ID) error) handler {
 	return handle(func(c *client, p api.Target) (any, error) {
 		return nil, c.s.update(launch{}, func() error {
-			if view && !c.attached {
-				return errNotAttached
+			v, err := c.viewer()
+			if err != nil {
+				return err
 			}
-			return fn(c.s.session, c, p.ID)
+			return fn(c.s.session, v, p.ID)
 		})
 	})
 }
@@ -154,6 +162,7 @@ func (c *client) attach(p api.Size) (any, error) {
 			c.s.look(false)
 			c.seq = c.s.session.EventSeq
 		}
+		c.s.active = c.id
 		res = encode(c.s.snapshot(c))
 		return nil
 	})
@@ -190,8 +199,13 @@ func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Ta
 	script := false
 	err := c.s.update(l, func() error {
 		script = !c.attached
-		if focus && !c.attached {
-			return errNotAttached
+		var viewer state.ClientID
+		if focus {
+			v, err := c.viewer()
+			if err != nil {
+				return err
+			}
+			viewer = v
 		}
 		t, id, err := fn(c.s.session)
 		if err != nil {
@@ -203,7 +217,7 @@ func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Ta
 		}
 		out = api.Created{Space: sp.ID, Tab: t.ID, Pane: id}
 		if focus {
-			return c.s.session.FocusPane(c.id, id)
+			return c.s.session.FocusPane(viewer, id)
 		}
 		return nil
 	})
@@ -279,6 +293,9 @@ func (c *client) paneInput(p api.PaneInput) (any, error) {
 	script := false
 	err := c.s.update(launch{}, func() error {
 		script = !c.attached
+		if c.attached {
+			c.s.active = c.id
+		}
 		_, t, err := c.s.session.FindPane(p.Pane)
 		if err != nil {
 			return err
