@@ -231,6 +231,9 @@ func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
 		info := s.paneFor(c, p)
 		out.Info = &info
 	}
+	if e.Kind == state.EvNotice {
+		out.Text = s.notice
+	}
 	if sp, err := s.session.FindSpace(e.Space); err == nil {
 		out.SpaceAgents = s.agentStatus(c, sp.Tabs...)
 	}

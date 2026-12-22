@@ -61,6 +61,7 @@ type Client struct {
 	git       map[state.ID]api.Git
 	screens   map[state.ID]*screen
 	view      api.View
+	notice    string
 	seq       uint64 // of the state
 	lastEvent uint64 // number of the newest event
 	want      uint64 // the state must be at least this new

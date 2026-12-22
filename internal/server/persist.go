@@ -93,6 +93,12 @@ func (s *Server) tell(notice string) {
 	s.mu.Lock()
 	changed := s.notice != notice
 	s.notice = notice
+	if changed {
+		s.session.NoteNotice()
+		for c := range s.clients {
+			poke(c.wake)
+		}
+	}
 	s.mu.Unlock()
 	if changed {
 		if err := store.WriteNotice(s.files.Dir, notice); err != nil {

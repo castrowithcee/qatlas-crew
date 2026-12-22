@@ -43,7 +43,8 @@ const (
 	onDivider
 	onAreaBody
 	onUnfull // the way out of full screen
-	onEdge   // of the sidebar, up to onAgentBar
+	onNotice
+	onEdge // of the sidebar, up to onAgentBar
 	onSideToggle
 	onNewSpace
 	onSplit // between spaces and agents
@@ -120,6 +121,9 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if m.shownArea() != nil {
 		add(Surface{ID: "divider", Rect: l.divider}, target{kind: onDivider})
 		add(Surface{ID: "areabody", Rect: l.area}, target{kind: onAreaBody})
+	}
+	if r, _ := m.noticeBox(l.panes); r.Height > 0 {
+		add(Surface{ID: "notice", Rect: r}, target{kind: onNotice})
 	}
 	if m.full { // on the left, where no frame has a button
 		add(Surface{ID: "unfull", Rect: Rect{0, 0, fullWidth, 1}}, target{kind: onUnfull})
@@ -274,13 +278,9 @@ func (m *Model) gesture(g Gesture) {
 		m.dragDivider(g)
 	case onAreaBody:
 		m.toArea(g)
-	case onUnfull:
+	case onUnfull, onNotice, onButton:
 		if clicked(g) {
-			m.leaveFull()
-		}
-	case onButton:
-		if clicked(g) {
-			m.do(t.action)
+			m.pushed(t)
 		}
 	case onBorder:
 		m.dragBorder(t.border, g)
@@ -290,6 +290,18 @@ func (m *Model) gesture(g Gesture) {
 		m.overlayGesture(t, g)
 	default:
 		m.sideGesture(t, g)
+	}
+}
+
+// pushed does what a button on top of the panes is for.
+func (m *Model) pushed(t target) {
+	switch t.kind {
+	case onUnfull:
+		m.leaveFull()
+	case onNotice:
+		m.closeNotice()
+	default:
+		m.do(t.action)
 	}
 }
 
