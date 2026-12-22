@@ -69,6 +69,7 @@ var Methods = []Method{
 	{Name: proto.MethodScreenResync, Summary: "Ask for the full screen of a pane", Args: Target{}, View: OwnView},
 	{Name: MethodSpaceCreate, Summary: "Create a space with one tab and pane", Args: SpaceCreate{}, Result: Created{},
 		Command: &Command{Path: "space create", Example: "qcrew space create --name build -- make watch"}},
+	{Name: MethodDirList, Summary: "List the folders in a folder of the server's machine", Args: DirList{}, Result: Dirs{}},
 	{Name: MethodSpaceClose, Summary: "Close a space and end its programs", Args: Target{},
 		Command: &Command{Path: "space close", Target: KindSpace, IDField: "id", Explicit: true,
 			Example: "qcrew space close w2"}},

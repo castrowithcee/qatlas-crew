@@ -15,6 +15,34 @@
           "description": "most urgent agent status of each space and tab",
           "type": "object"
         },
+        "git": {
+          "additionalProperties": {
+            "properties": {
+              "ahead": {
+                "description": "commits only the branch has",
+                "type": "integer"
+              },
+              "behind": {
+                "description": "commits only its upstream has",
+                "type": "integer"
+              },
+              "branch": {
+                "description": "branch, or the short commit without one, untrusted",
+                "type": "string"
+              },
+              "detached": {
+                "description": "no branch is checked out",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "branch"
+            ],
+            "type": "object"
+          },
+          "description": "repository of each space whose directory is in one",
+          "type": "object"
+        },
         "notice": {
           "description": "trouble with the saved session",
           "type": "string"
@@ -41,6 +69,10 @@
               },
               "id": {
                 "description": "pane",
+                "type": "string"
+              },
+              "program": {
+                "description": "program in the foreground, untrusted",
                 "type": "string"
               },
               "status": {
@@ -264,6 +296,34 @@
           "description": "most urgent agent status of each space and tab",
           "type": "object"
         },
+        "git": {
+          "additionalProperties": {
+            "properties": {
+              "ahead": {
+                "description": "commits only the branch has",
+                "type": "integer"
+              },
+              "behind": {
+                "description": "commits only its upstream has",
+                "type": "integer"
+              },
+              "branch": {
+                "description": "branch, or the short commit without one, untrusted",
+                "type": "string"
+              },
+              "detached": {
+                "description": "no branch is checked out",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "branch"
+            ],
+            "type": "object"
+          },
+          "description": "repository of each space whose directory is in one",
+          "type": "object"
+        },
         "notice": {
           "description": "trouble with the saved session",
           "type": "string"
@@ -290,6 +350,10 @@
               },
               "id": {
                 "description": "pane",
+                "type": "string"
+              },
+              "program": {
+                "description": "program in the foreground, untrusted",
                 "type": "string"
               },
               "status": {
@@ -577,6 +641,69 @@
         "space",
         "tab",
         "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "dir.list",
+    "summary": "List the folders in a folder of the server's machine",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "absolute folder to list, the home folder if empty, / for the drives on Windows",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "dirs": {
+          "description": "folders by name",
+          "items": {
+            "properties": {
+              "name": {
+                "description": "name of the folder, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "absolute path of the folder",
+                "type": "string"
+              },
+              "repo": {
+                "description": "the folder is the root of a git working tree",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "path"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "parent": {
+          "description": "the folder above, empty at the top",
+          "type": "string"
+        },
+        "path": {
+          "description": "the folder that was listed",
+          "type": "string"
+        },
+        "repo": {
+          "description": "the folder is the root of a git working tree",
+          "type": "boolean"
+        },
+        "truncated": {
+          "description": "there are more folders than listed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "dirs"
       ],
       "type": "object"
     }
