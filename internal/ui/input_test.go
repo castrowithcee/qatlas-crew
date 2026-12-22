@@ -73,6 +73,8 @@ var prefixCases = map[string]string{
 	"f":       `client.resize {"cols":106,"rows":25}`,
 	"b":       `client.resize {"cols":102,"rows":24}`,
 	"shift+n": `dir.list {}`,
+	"shift+r": `config.reload`,
+	"shift+w": "", "shift+d": "", "shift+p": "", "?": "", // open a dialog
 	"a":       "", // there is no area
 	"d":       "",
 	"shift+t": "", // edits the name in place
@@ -196,18 +198,13 @@ func TestLongPasteIsSplit(t *testing.T) {
 	}
 }
 
-func TestCloseRefusesTheLastOfASpace(t *testing.T) {
+func TestRefusalRingsTheBell(t *testing.T) {
 	f := start(t, wide, 25, onePane)
-	f.send(keys("ctrl+b", "x", "ctrl+b", "shift+x")...)
-	f.want()
-	if f.bells != 2 {
-		t.Errorf("%d bells", f.bells)
-	}
 	f.server.Refuse(api.MethodPaneSplit, api.CodeInvalid)
 	f.send(keys("ctrl+b", "v")...)
 	f.settle()
-	if f.bells != 3 {
-		t.Error("a refused split is silent")
+	if f.bells != 1 {
+		t.Errorf("%d bells", f.bells)
 	}
 }
 

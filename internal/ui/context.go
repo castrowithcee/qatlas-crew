@@ -1,0 +1,172 @@
+// The menus and their entries follow herdr (src/client/shell/context_menu.rs
+// and global_menu.rs), Copyright herdr contributors, licensed under the Apache
+// License 2.0. See THIRD_PARTY_NOTICES.md.
+
+package ui
+
+import (
+	"slices"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+// asksForMenu reports the gestures that open a context menu.
+func asksForMenu(g Gesture) bool {
+	return g.Kind == Click && g.Button == Right || g.Kind == LongPress
+}
+
+// contextGesture opens the menu of what was clicked, if it has one.
+func (m *Model) contextGesture(t target, g Gesture) bool {
+	if !asksForMenu(g) {
+		return false
+	}
+	var open func()
+	switch t.kind {
+	case onSpace, onGroups:
+		open = func() { m.spaceMenu(t.id, g.X, g.Y) }
+	case onTab, onClose:
+		open = func() { m.tabMenu(t.id, g.X, g.Y) }
+	case onScreen, onFrame:
+		open = func() { m.paneMenu(t.tile.id, g.X, g.Y) }
+	default:
+		return false
+	}
+	m.client.Ordered(open)
+	return true
+}
+
+// longPressable are the surfaces that wait for a long press. Everywhere else a
+// slow click stays a click.
+func longPressable(k targetKind) bool {
+	return k == onSpace || k == onTab || k == onScreen || k == onFrame
+}
+
+// longMsg says that a button may have been down long enough.
+type longMsg struct{}
+
+func (longMsg) fire(m *Model) {
+	for _, g := range m.router.Tick() {
+		m.gesture(g)
+	}
+}
+
+func (m *Model) spaceByID(id state.ID) *state.Space {
+	i := slices.IndexFunc(m.client.Spaces(), func(sp *state.Space) bool { return sp.ID == id })
+	if i < 0 {
+		return nil
+	}
+	return m.client.Spaces()[i]
+}
+
+// paneByID returns the tab that holds a pane and that tab's space.
+func (m *Model) paneByID(id state.ID) (*state.Space, *state.Tab) {
+	for _, sp := range m.client.Spaces() {
+		for _, t := range sp.Tabs {
+			if t.Pane(id) != nil {
+				return sp, t
+			}
+		}
+	}
+	return nil, nil
+}
+
+// spaceMenu opens the menu of a space. A worktree group has none yet.
+func (m *Model) spaceMenu(id state.ID, x, y int) {
+	sp := m.spaceByID(id)
+	if sp == nil {
+		return
+	}
+	closing := "Close"
+	if len(sp.Groups) > 0 {
+		closing = "Close group"
+	}
+	entries := []entry{
+		{"Rename", func(m *Model) { m.renameSpace(id) }},
+		{closing, func(m *Model) { m.askCloseSpace(id) }},
+	}
+	if len(sp.Groups) > 0 && !m.side.Hidden {
+		fold := "Collapse"
+		if m.collapsed(sp) {
+			fold = "Expand"
+		}
+		entries = append(entries, entry{fold, func(m *Model) { m.sideClick(target{kind: onGroups, id: id}) }})
+	}
+	m.openMenu(x, y, func(m *Model) bool { return m.spaceByID(id) == nil }, entries)
+}
+
+func (m *Model) tabMenu(id state.ID, x, y int) {
+	sp, t := m.tab(id)
+	if t == nil {
+		return
+	}
+	space := sp.ID
+	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(id); return t == nil }, []entry{
+		{"New tab", func(m *Model) {
+			m.toTerminal()
+			m.client.Act(api.MethodTabCreate, api.TabCreate{Space: space, Focus: true})
+		}},
+		{"Rename", func(m *Model) {
+			m.toTerminal()
+			m.selectTab(id) // the name is edited in the row of its tab
+			m.client.Ordered(func() { m.startRename(id) })
+		}},
+		{"Close", func(m *Model) { m.closeTabID(id) }},
+	})
+}
+
+func (m *Model) paneMenu(id state.ID, x, y int) {
+	_, tab := m.paneByID(id)
+	if tab == nil {
+		return
+	}
+	entries := []entry{{"Rename pane", func(m *Model) { m.renamePane(id) }}}
+	if tab.Pane(id).Name != "" {
+		entries = append(entries, entry{"Clear pane name", func(m *Model) {
+			m.client.Act(api.MethodPaneRename, api.Rename{ID: id})
+		}})
+	}
+	if focused := m.client.Focused(); focused != id && tab.Pane(focused) != nil {
+		entries = append(entries, entry{"Swap with focused pane", func(m *Model) {
+			m.client.Act(api.MethodPaneSwap, api.PaneSwap{Pane: m.client.Focused(), With: id})
+		}})
+	}
+	split := func(direction string) func(*Model) {
+		return func(m *Model) {
+			m.toTerminal()
+			m.client.Act(api.MethodPaneSplit, api.PaneSplit{Pane: id, Direction: direction, Focus: true})
+		}
+	}
+	entries = append(entries, entry{"Split right", split(api.Right)}, entry{"Split down", split(api.Down)})
+	if len(tab.PaneIDs()) > 1 {
+		entries = append(entries, entry{"Zoom", func(m *Model) {
+			m.client.Act(api.MethodPaneZoom, api.Target{ID: id})
+		}})
+	}
+	pass := "Send right-clicks to pane"
+	if m.passRight[id] {
+		pass = "Use qcrew right-click menu"
+	}
+	entries = append(entries,
+		entry{pass, func(m *Model) { m.togglePassRight(id) }},
+		entry{"Close pane", func(m *Model) { m.closePaneID(id) }})
+	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, entries)
+}
+
+// togglePassRight lets the program of a pane have the right button, or takes
+// it back. With a modifier key or on the frame it opens the menu all the same.
+func (m *Model) togglePassRight(id state.ID) {
+	if m.passRight == nil {
+		m.passRight = map[state.ID]bool{}
+	}
+	m.passRight[id] = !m.passRight[id]
+	m.relayout()
+}
+
+func (m *Model) globalMenu(x, y int) {
+	m.openMenu(x, y, nil, []entry{
+		{"Keys", (*Model).showKeys},
+		{"Reload config", (*Model).reloadConfig},
+		{"Detach", func(m *Model) { m.quit(nil) }},
+	})
+}

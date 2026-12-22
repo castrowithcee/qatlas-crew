@@ -193,7 +193,7 @@ func (r *Router) onPress(ev Event) []Gesture {
 	}
 	h := &held{surface: s, button: ev.Button, mods: ev.Mods, x: ev.X, y: ev.Y, at: r.now()}
 	r.held = h
-	if s.Passthrough && (ev.Button != Right || s.PassRight) {
+	if s.Passthrough && (ev.Button != Right || s.PassRight && ev.Mods == 0) {
 		h.forward = true
 		out = append(out, r.forward(s, ev))
 	}

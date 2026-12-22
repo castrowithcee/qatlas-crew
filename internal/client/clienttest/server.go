@@ -44,6 +44,14 @@ type Server struct {
 	agents   map[state.ID]string
 	git      map[state.ID]api.Git
 	dirs     api.Dirs
+	problems []string // the answer to config.reload
+}
+
+// Problems sets what a reload of the settings finds wrong.
+func (s *Server) Problems(problems ...string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.problems = problems
 }
 
 // Start returns a server and the client's end of the connection to it. setup
@@ -274,6 +282,8 @@ func (s *Server) result(method string) any {
 		return api.Link{URL: s.link}
 	case api.MethodDirList:
 		return s.dirs
+	case api.MethodConfigReload:
+		return api.ConfigReloaded{Problems: s.problems}
 	}
 	return s.snapshot()
 }
@@ -309,6 +319,18 @@ type params struct {
 	Index     int      `json:"index"`
 	Cols      int      `json:"cols"`
 	Rows      int      `json:"rows"`
+}
+
+func (s *Server) handleName(method string, p params) error {
+	switch method {
+	case api.MethodPaneClose:
+		return s.session.ClosePane(p.ID)
+	case api.MethodPaneRename:
+		return s.session.RenamePane(p.ID, p.Name)
+	case api.MethodSpaceRename:
+		return s.session.RenameSpace(p.ID, p.Name)
+	}
+	return s.session.CloseSpace(p.ID)
 }
 
 func (s *Server) handle(method string, raw json.RawMessage) error {
@@ -357,8 +379,8 @@ func (s *Server) change(method string, p params) error {
 		return s.session.MoveTab(p.ID, p.Space, p.Index)
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
-	case api.MethodPaneClose:
-		return s.session.ClosePane(p.ID)
+	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose:
+		return s.handleName(method, p)
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)
 	case api.MethodPaneZoom:

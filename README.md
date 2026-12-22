@@ -58,18 +58,24 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `tab` | focus the next pane |
 | `H` `J` `K` `L` | swap with the pane on that side |
 | `z` | zoom the pane or show all again |
-| `x` | close the pane |
+| `x`, `P` | close the pane, rename it |
 | `c`, `X` | new tab, close the tab |
 | `T` | rename the tab, `enter` keeps the name, `esc` drops it |
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
-| `N` | new space in a folder you pick |
+| `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
 | `b` | hide the sidebar to a narrow strip, or show it again |
 | `f` | full screen: only the terminals, or back |
+| `R` | read the settings file again |
+| `?` | list all keys |
 | `q` | detach |
 | `ctrl+b` | send `ctrl+b` to the program |
 
 ### Mouse
 
+- Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
+- `menu` at the bottom of the spaces lists the keys, reads the settings again and detaches. It shrinks to `≡` in the
+  strip and, without a sidebar, in the top row.
+- Closing a space asks first, and so does closing its last tab or pane.
 - The sidebar lists the spaces, each with its branch, and the agents that run in them. The dot is the status: red needs
   you, yellow works, cyan is done and not yet looked at, a green circle is idle. It shows in terminals wider than 64
   columns.
@@ -85,7 +91,9 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
-- A program that uses the mouse gets these events itself, apart from Ctrl+click on a link.
+- A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
+  right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
+  with a modifier key held.
 
 ### Copying
 
