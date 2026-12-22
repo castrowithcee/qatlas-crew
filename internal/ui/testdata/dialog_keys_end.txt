@@ -1,9 +1,9 @@
 | spaces                  ┌─ Keys ──────────────────────────────────────────── × ┐                       ⤢ |
-|                         │ shift+t       Rename the tab                         │────────────────────────┐|
-|▎· one                   │ shift+x       Close the tab                          │                        │|
-|                         │ shift+n       New space                              │                        │|
+|                         │ shift+n       New space                              │────────────────────────┐|
+|▎· one                   │ w             Choose a space                         │                        │|
 |                         │ shift+w       Rename the space                       │                        │|
 |                         │ shift+d       Close the space                        │                        │|
+|                         │ o             Go to the pane of the notification     │                        │|
 |                         │ b             Show or hide the sidebar               │                        │|
 | + new              menu │ f             Full screen                            │                        │|
 |─────────────────────────│ a             Next area                              │────────────────────────┘|

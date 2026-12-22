@@ -3200,6 +3200,81 @@
     }
   },
   {
+    "name": "pane.copy_mode",
+    "summary": "Take a step in the copy mode of a pane",
+    "args": {
+      "properties": {
+        "backward": {
+          "description": "search towards older output",
+          "type": "boolean"
+        },
+        "do": {
+          "description": "start, stop, a cursor motion, select, select_lines, unselect, search or copy",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane in copy mode",
+          "type": "string"
+        },
+        "text": {
+          "description": "what to search for",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "do"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "found": {
+          "description": "whether the search found something",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "the copied text",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.edit_scrollback",
+    "summary": "Open the output of a pane in the editor",
+    "args": {
+      "properties": {
+        "focus": {
+          "description": "show the pane of the editor in the view",
+          "type": "boolean"
+        },
+        "pane": {
+          "description": "pane whose output to edit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "pane of the editor",
+          "type": "string"
+        },
+        "reason": {
+          "description": "why no editor was started",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.link_at",
     "summary": "Read the link at a cell",
     "args": {
@@ -3453,6 +3528,98 @@
           "type": "boolean"
         }
       },
+      "type": "object"
+    }
+  },
+  {
+    "name": "command.run",
+    "summary": "Run a shell command in the folder of a pane",
+    "view": "own",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "width of a popup in character cells",
+          "type": "integer"
+        },
+        "command": {
+          "description": "line of shell text",
+          "type": "string"
+        },
+        "label": {
+          "description": "name of the command, sent back if it fails",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane whose folder the command runs in",
+          "type": "string"
+        },
+        "rows": {
+          "description": "height of a popup in character cells",
+          "type": "integer"
+        },
+        "type": {
+          "description": "shell (in the background), pane or popup",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "type",
+        "command"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "the new pane or popup",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "popup.resize",
+    "summary": "Change the size of the popup",
+    "view": "own",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "width in character cells",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "the popup",
+          "type": "string"
+        },
+        "rows": {
+          "description": "height in character cells",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "cols",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "popup.close",
+    "summary": "Close the popup and end its program",
+    "view": "own",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
       "type": "object"
     }
   },

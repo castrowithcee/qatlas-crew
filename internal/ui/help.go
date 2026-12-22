@@ -1,65 +1,78 @@
 package ui
 
 import (
+	"cmp"
 	"encoding/json"
 	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 )
 
-// actionHelp describes every action of the key table, in the order of the
-// list. The numbered tabs are one line.
-var actionHelp = []struct{ action, text string }{
-	{actSplitRight, "Split right"}, {actSplitDown, "Split down"},
-	{actFocusLeft, "Focus the pane on the left"}, {actFocusDown, "Focus the pane below"},
-	{actFocusUp, "Focus the pane above"}, {actFocusRight, "Focus the pane on the right"},
-	{actFocusNext, "Focus the next pane"},
-	{actSwapLeft, "Swap with the pane on the left"}, {actSwapDown, "Swap with the pane below"},
-	{actSwapUp, "Swap with the pane above"}, {actSwapRight, "Swap with the pane on the right"},
-	{actZoom, "Zoom the pane"}, {actRenamePane, "Rename the pane"}, {actClosePane, "Close the pane"},
-	{actNewTab, "New tab"}, {actNextTab, "Next tab"}, {actPrevTab, "Previous tab"},
-	{actTab, "Tab by number"}, {actRenameTab, "Rename the tab"}, {actCloseTab, "Close the tab"},
-	{actNewSpace, "New space"}, {actRenameSpace, "Rename the space"}, {actCloseSpace, "Close the space"},
-	{actSidebar, "Show or hide the sidebar"}, {actFullscreen, "Full screen"},
-	{actArea, "Next area"}, {actBeside, "Area beside the panes"},
-	{actReload, "Reload config"}, {actHelp, "Keys"}, {actDetach, "Detach"},
-}
+// keyColumn is how wide the column of keys is.
+const keyColumn = 14
 
 // keyLines lists the keys in effect.
-func keyLines() []string {
-	keys := map[string][]string{}
-	for key, action := range prefixKeys {
-		if strings.HasPrefix(action, actTab) {
-			action = actTab
-		}
-		keys[action] = append(keys[action], key)
-	}
-	out := []string{"All keys follow " + prefixKey + "."}
-	for _, h := range actionHelp {
-		names := keys[h.action]
-		if len(names) == 0 {
+func keyLines(keys *config.Keymap) []string {
+	prefix := strings.Join(keys.Prefixes, " or ")
+	out := []string{"All keys follow " + prefix + "."}
+	for _, a := range config.Actions {
+		if a.Hidden {
 			continue
 		}
-		slices.SortFunc(names, func(a, b string) int {
-			if len(a) != len(b) {
-				return len(a) - len(b)
-			}
-			return strings.Compare(a, b)
-		})
-		name := strings.Join(names, ", ")
-		if h.action == actTab {
-			name = names[0] + " to " + names[len(names)-1]
+		if name := keyNames(keys, a.Name); name != "" {
+			out = append(out, keyLine(name, a.Help))
 		}
-		out = append(out, name+strings.Repeat(" ", max(14-len(name), 1))+h.text)
 	}
-	return append(out, prefixKey+strings.Repeat(" ", 14-len(prefixKey))+"Send "+prefixKey+" to the program")
+	for _, c := range keys.Commands {
+		out = append(out, keyLine(keyLabel(c.Key, c.Prefix), clean(commandLabel(c), false)))
+	}
+	return append(out, keyLine(keys.Prefixes[0], "Send "+keys.Prefixes[0]+" to the program"))
+}
+
+func keyLine(name, text string) string {
+	return name + strings.Repeat(" ", max(keyColumn-len(name), 1)) + text
+}
+
+// keyNames names the keys of an action, a range of numbers in one.
+func keyNames(keys *config.Keymap, action string) string {
+	var names []string
+	first, last := map[bool]string{}, map[bool]string{}
+	for _, b := range keys.Bound {
+		switch {
+		case b.Action != action:
+		case b.Index > 0:
+			if first[b.Prefix] == "" {
+				first[b.Prefix] = b.Key
+			}
+			last[b.Prefix] = b.Key
+		default:
+			names = append(names, keyLabel(b.Key, b.Prefix))
+		}
+	}
+	slices.SortFunc(names, func(a, b string) int {
+		return cmp.Or(cmp.Compare(len(a), len(b)), strings.Compare(a, b))
+	})
+	for _, after := range []bool{true, false} {
+		if first[after] != "" {
+			names = append(names, keyLabel(first[after]+" to "+last[after], after))
+		}
+	}
+	return strings.Join(names, ", ")
+}
+
+func keyLabel(key string, prefixed bool) string {
+	if prefixed {
+		return key
+	}
+	return key + " alone"
 }
 
 func (m *Model) showKeys() {
-	lines := keyLines()
+	lines := keyLines(m.keymap())
 	if key := m.promptKey(); key != "" {
-		lines = append(lines, key+strings.Repeat(" ", max(14-len(key), 1))+"Edit the prompt, without "+prefixKey)
+		lines = append(lines, keyLine(key, "Edit the prompt, without "+m.keymap().Prefixes[0]))
 	}
 	m.show(&dialog{title: "Keys", lines: lines})
 }

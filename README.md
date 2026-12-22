@@ -56,20 +56,80 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 |---|---|
 | `v`, `-` | split to the right, split downwards |
 | `h` `j` `k` `l` or arrows | focus the pane on that side |
-| `tab` | focus the next pane |
+| `tab`, `shift+tab` | focus the next pane, the previous one |
 | `H` `J` `K` `L` | swap with the pane on that side |
 | `z` | zoom the pane or show all again |
+| `r` | resize mode: `h` `j` `k` `l` or arrows move a border, `esc` or `×` leaves |
+| `[` | copy mode, see below |
+| `e` | open the output of the pane in `$VISUAL` or `$EDITOR`, in a pane beside it |
 | `x`, `P` | close the pane, rename it |
 | `c`, `X` | new tab, close the tab |
 | `T` | rename the tab, `enter` keeps the name, `esc` drops it |
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
+| `w` | choose a space |
+| `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
 | `f` | full screen: only the terminals, or back |
 | `R` | read the settings file again |
 | `?` | list all keys |
 | `q` | detach |
 | `ctrl+b` | send `ctrl+b` to the program |
+
+### Copy mode
+
+`h` `j` `k` `l` or arrows move, `w` `b` `e` by words (`W` `B` `E` by blank-separated words), `0` `$` `^` in the line,
+`{` `}` by paragraphs, `g` `G` to the start and end, `ctrl+u` `ctrl+d` half a page, `ctrl+b` `ctrl+f` or PageUp and
+PageDown a page. `v` or space starts a selection, `V` selects lines, `y` or `enter` copies and leaves. `/` and `?`
+search, `n` and `N` repeat. `esc` drops the selection, then leaves, as `q` and `×` do.
+
+### Your own keys
+
+`keys` in `config.yaml` changes what a key does. `prefix+` means after the prefix, without it the key acts at once and
+needs `ctrl` or `alt`, or is `f1` to `f12`. An action takes one key or a list, `""` switches it off, and `1..9`
+stands for the number keys. A symbol is written as the character it types. `prefix` sets the prefix itself.
+
+```yaml
+keys:
+  prefix: ctrl+a                          # or a list
+  new_tab: [prefix+c, ctrl+alt+t]
+  zoom: ""                                # off
+  switch_workspace: prefix+alt+1..9       # no default
+```
+
+The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
+`close_workspace`, `workspace_picker`, `goto`, `detach`, `reload_config`, `open_notification_target`,
+`previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
+`previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
+`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `swap_pane_left` (and so
+on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`, `split_horizontal`, `close_pane`, `zoom`,
+`resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+There is no settings page and no navigator yet: `s` and `g` only say so.
+
+A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
+`Reload config` applies changes at once.
+
+### Your own commands
+
+`commands` in `config.yaml` gives a key to a line of shell text. `key` and `command` are needed, the key follows the
+rules above. `type` is `shell` (the default, runs in the background and only reports a failure), `pane` (a new pane
+beside the focused one) or `popup` (a window over the panes). A popup takes all keys and the mouse, closes when its
+program ends or with `×`, and takes `width` and `height` as cells or as a share such as `"80%"`, half the screen if not
+set. `description` shows in the key list.
+
+```yaml
+commands:
+  - key: prefix+alt+g
+    command: lazygit
+    type: popup
+    description: Git
+    width: "80%"
+    height: "80%"
+```
+
+A command runs on the machine of the session, in the folder of the focused pane, with `/bin/sh -c` or `cmd.exe /c`.
+`QCREW_ACTIVE_SPACE_ID`, `QCREW_ACTIVE_TAB_ID` and `QCREW_ACTIVE_PANE_ID` name where it was called. A background
+command has no terminal to type into, and what it leaves running ends with it, at the latest with the server.
 
 ### Mouse
 
@@ -218,9 +278,9 @@ stops fetching; rules fetched before stay in use until you delete that cache fol
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
 and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
-`scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once. The `notify_` settings
-and `prompt_key` are read by the client, from the file on the machine you sit at, when it attaches and again with
-`Reload config`.
+`scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once. The `notify_` settings,
+`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches
+and again with `Reload config`.
 
 ```yaml
 format: 1

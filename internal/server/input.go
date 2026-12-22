@@ -260,5 +260,10 @@ func (c *client) find(id state.ID) (*pane, error) {
 	if p := c.s.pane(id); p != nil {
 		return p, nil
 	}
+	c.s.mu.Lock()
+	defer c.s.mu.Unlock()
+	if c.popup != nil && c.popup.id == id {
+		return c.popup, nil
+	}
 	return nil, notFound(id)
 }

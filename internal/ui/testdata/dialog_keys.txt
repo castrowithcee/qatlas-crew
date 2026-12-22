@@ -7,12 +7,12 @@
 |                         │ k, up         Focus the pane above                   │                        │|
 | + new              menu │ l, right      Focus the pane on the right            │                        │|
 |─────────────────────────│ tab           Focus the next pane                    │────────────────────────┘|
-| agents           grouped│ shift+h       Swap with the pane on the left         │────────────────────────┐|
+| agents           grouped│ shift+tab     Focus the previous pane                │────────────────────────┐|
+|                         │ shift+h       Swap with the pane on the left         │                        │|
 |                         │ shift+j       Swap with the pane below               │                        │|
 |                         │ shift+k       Swap with the pane above               │                        │|
 |                         │ shift+l       Swap with the pane on the right        │                        │|
 |                         │ z             Zoom the pane                          │                        │|
-|                         │ shift+p       Rename the pane                        │                        │|
 |                        «└──────────────────────────────────────────────────────┘────────────────────────┘|
 
 |aaaaaaa..................bbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccb.........................|

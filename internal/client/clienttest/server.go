@@ -47,6 +47,7 @@ type Server struct {
 	answers  map[string]Answer
 	notice   string
 	problems []string // the answer to config.reload
+	popup    state.ID // the pane of a popup, empty without one
 }
 
 // Problems sets what a reload of the settings finds wrong.
@@ -128,6 +129,23 @@ func (s *Server) Copy(pane state.ID, text string) {
 	s.mu.Lock()
 	p := s.encode(api.Event{Pane: pane, Text: text})
 	m := &proto.Message{Kind: proto.KindEvent, Method: api.EventClipboard, Seq: s.sent, Params: p}
+	s.mu.Unlock()
+	s.send(m)
+}
+
+// Popup sets the pane of the popup, which the state then describes.
+func (s *Server) Popup(id state.ID) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.popup = id
+}
+
+// CommandEnded sends the end of a command.
+func (s *Server) CommandEnded(e api.Event) {
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	s.mu.Lock()
+	m := &proto.Message{Kind: proto.KindEvent, Method: api.EventCommandEnded, Seq: s.sent, Params: s.encode(e)}
 	s.mu.Unlock()
 	s.send(m)
 }
@@ -342,6 +360,9 @@ func (s *Server) snapshot() api.State {
 				st.Panes = append(st.Panes, s.describe(id))
 			}
 		}
+	}
+	if s.popup != "" {
+		st.Panes = append(st.Panes, s.describe(s.popup))
 	}
 	if v, err := s.session.View(me); err == nil {
 		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
