@@ -219,6 +219,10 @@ func (a *Area) complete(p *place, f *fetch) {
 	} else {
 		a.apply(p)
 	}
+	if p.markName != "" {
+		p.mark(p.markName)
+		p.markName = ""
+	}
 	if p.openMarked {
 		p.openMarked = false
 		a.openSelected(p)
@@ -287,7 +291,7 @@ func reason(err error) string {
 
 // leave shows another folder outside the space, "" for that of the space.
 func (a *Area) leave(p *place, root string) {
-	p.outside, p.root, p.browser, p.list, p.grep, p.file = root, "", nil, listing{seq: p.list.seq}, nil, nil
+	p.outside, p.root, p.browser, p.list, p.grep, p.file, p.note = root, "", nil, listing{seq: p.list.seq}, nil, nil, ""
 	a.open(p, nil)
 }
 

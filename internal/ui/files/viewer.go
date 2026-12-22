@@ -27,6 +27,7 @@ type document struct {
 	revision   string
 	view       *tui.TextView // nil until a text has come
 	message    string        // instead of the text
+	note       string        // above the text
 	// line and query are where to go once the view has been drawn.
 	line  int
 	query string

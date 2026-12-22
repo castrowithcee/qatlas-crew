@@ -1,5 +1,5 @@
  spaces                  │ 1 ×  +                                             Files  ◫  ⤢
-                         │[Back]
+                         │[Back] [Edit]
 ▎· demo                  │main.go
                          │  1 package main
                          │  2

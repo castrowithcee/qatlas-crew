@@ -43,6 +43,9 @@ type Area struct {
 	busy   map[string]func(json.RawMessage, error) // requests under way
 	cmds   []tea.Cmd                               // wait to start
 
+	host    ui.Host
+	buffers map[string]*buffer // files being edited, by root and path
+
 	width, height int
 	targets       []tui.Target // of the last drawing
 }
@@ -60,6 +63,10 @@ type place struct {
 	finding bool // a search for names is under way
 	// openMarked opens the marked file once the folder of a match is listed.
 	openMarked bool
+	markName   string  // the entry to mark once the folder is listed
+	note       string  // above the list
+	edit       *buffer // in place of the file
+	opening    bool    // the editor is on the way
 }
 
 type tickMsg struct{ beat int }
@@ -69,7 +76,7 @@ func New(c *client.Client) *Area {
 	keys := keymap()
 	return &Area{
 		client: c, styles: look.Styles(), keys: keys, text: texts(keys), syntax: code.New(), after: tea.Tick,
-		places: map[state.ID]*place{}, busy: map[string]func(json.RawMessage, error){},
+		places: map[state.ID]*place{}, busy: map[string]func(json.RawMessage, error){}, buffers: map[string]*buffer{},
 	}
 }
 
@@ -87,27 +94,77 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case ui.AreaHidden:
 		a.shown = false
 		a.beat++
+		a.storeDrafts()
 	case ui.AreaSynced:
 		a.synced()
 	case tickMsg:
 		a.tick(msg)
-	case highlightedMsg:
-		a.highlighted(msg)
 	case tea.KeyPressMsg:
 		done = a.key(msg)
 	case tea.PasteMsg:
 		a.paste(msg.Content)
 	case ui.Gesture:
 		a.gesture(msg)
+	default:
+		a.answered(msg)
 	}
-	if len(a.cmds) > 0 {
-		cmd = tea.Batch(a.cmds...)
-		a.cmds = nil
+	if recolor := a.recolor(a.at); recolor != nil {
+		a.cmds = append(a.cmds, recolor)
 	}
-	return cmd, done
+	return a.flush(), done
+}
+
+// answered takes the answers of its own commands and the choices of the user.
+func (a *Area) answered(msg tea.Msg) {
+	switch msg := msg.(type) {
+	case highlightedMsg:
+		a.highlighted(msg)
+	case draftMsg:
+		a.draftDue(msg)
+	case editHereMsg:
+		a.load(msg.place, msg.doc)
+	case restoreMsg:
+		a.restore(msg)
+	case closeMsg:
+		if msg.save {
+			a.save(msg.b, true)
+		} else {
+			a.discard(msg.b)
+		}
+	case conflictMsg:
+		a.answer(msg)
+	case opMsg:
+		a.operate(msg)
+	case namedMsg:
+		a.named(msg)
+	case deleteMsg:
+		a.delete(msg)
+	default:
+		a.colored(msg)
+	}
+}
+
+// flush hands over the commands that wait.
+func (a *Area) flush() tea.Cmd {
+	if len(a.cmds) == 0 {
+		return nil
+	}
+	cmd := tea.Batch(a.cmds...)
+	a.cmds = nil
+	return cmd
+}
+
+// colored gives the result of an editor to the one that asked for it.
+func (a *Area) colored(msg tea.Msg) {
+	for _, b := range a.buffers {
+		if b.editor.Handle(msg) {
+			return
+		}
+	}
 }
 
 func (a *Area) show(space state.ID) {
+	a.storeDrafts()
 	p := a.places[space]
 	if p == nil {
 		p = &place{space: space}
@@ -118,6 +175,8 @@ func (a *Area) show(space state.ID) {
 	a.beat++
 	a.schedule()
 	switch {
+	case p.edit != nil:
+		a.watch(p.edit)
 	case p.file != nil:
 		a.read(p)
 	case p.browser == nil || p.list.loading:
@@ -144,6 +203,8 @@ func (a *Area) tick(msg tickMsg) {
 	a.beats++
 	a.schedule()
 	switch {
+	case p.edit != nil:
+		a.watch(p.edit)
 	case p.file != nil:
 		a.read(p)
 	case p.grep != nil || p.searching():
@@ -195,6 +256,18 @@ func (a *Area) call(method string, params any, done func(json.RawMessage, error)
 // ask is call with an answer of type T.
 func ask[T any](a *Area, method string, params any, done func(T, error)) {
 	a.call(method, params, func(res json.RawMessage, err error) {
+		var out T
+		if err == nil {
+			err = json.Unmarshal(res, &out)
+		}
+		done(out, err)
+	})
+}
+
+// direct is ask for what has to be answered also while the area is off the
+// screen, so nothing waits for an answer that never comes.
+func direct[T any](a *Area, method string, params any, done func(T, error)) {
+	a.client.Call(method, params, func(res json.RawMessage, err error) {
 		var out T
 		if err == nil {
 			err = json.Unmarshal(res, &out)

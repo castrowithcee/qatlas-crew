@@ -1,0 +1,12 @@
+ 1 ×  +     ◫  ≡  ⤢
+[Back] [Save]
+┌─ Unsaved cha…─ × ┐
+│ main.go has      │
+│ unsaved changes. │
+│                  │
+│  Save            │
+│  Discard         │
+│  Cancel          │
+└──────────────────┘
+
+[ alt+z ]  [ +7 › ]

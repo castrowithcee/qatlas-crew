@@ -28,6 +28,8 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	switch {
 	case p == nil:
 		return a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
+	case p.edit != nil:
+		a.editKey(p.edit, msg)
 	case p.file != nil:
 		a.fileKey(p, msg)
 	case p.grep != nil:
@@ -42,6 +44,8 @@ func (a *Area) fileKey(p *place, msg tea.KeyPressMsg) {
 	v := p.file.view
 	switch {
 	case v != nil && v.Update(msg):
+	case a.keys.Is(msg, tui.ActionEdit, tui.InputNavigation):
+		a.startEdit(p)
 	case a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
 		a.closeFile(p)
 	}
@@ -74,6 +78,9 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 
 func (a *Area) listKey(p *place, msg tea.KeyPressMsg) (done bool) {
 	back := a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
+	if a.opKey(p, msg) {
+		return false
+	}
 	if p.browser != nil {
 		was, dir := p.browser.Searching(), p.browser.Dir()
 		res, handled := p.browser.Update(msg)
@@ -152,6 +159,8 @@ func (a *Area) paste(text string) {
 	p := a.at
 	switch {
 	case p == nil:
+	case p.edit != nil:
+		a.editPaste(p.edit, text)
 	case p.file != nil:
 		if p.file.view != nil {
 			p.file.view.Paste(text)
@@ -183,6 +192,10 @@ func (a *Area) gesture(g ui.Gesture) {
 	case p == nil:
 	case g.Kind == ui.WheelStep && !g.Sideways:
 		a.wheel(p, g.Steps)
+	case p.edit != nil:
+		a.editGesture(p.edit, g)
+	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
+		a.contextMenu(p, g.LX, g.LY)
 	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
 		a.click(p, g.LX, g.LY)
 	}
@@ -190,6 +203,10 @@ func (a *Area) gesture(g ui.Gesture) {
 
 func (a *Area) wheel(p *place, steps int) {
 	switch {
+	case p.edit != nil && p.edit.compare != nil:
+		p.edit.compare.scroll(steps)
+	case p.edit != nil:
+		p.edit.editor.Wheel(steps)
 	case p.file != nil:
 		if p.file.view != nil {
 			p.file.view.Wheel(steps)
@@ -223,9 +240,26 @@ func (a *Area) click(p *place, x, y int) {
 	}
 }
 
+func (a *Area) editGesture(b *buffer, g ui.Gesture) {
+	switch {
+	case g.Kind == ui.WheelStep && b.compare != nil:
+		b.compare.sideways(g.Steps)
+	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
+		a.editClick(b, g)
+	default:
+		a.drag(b, g)
+	}
+}
+
 // press does what a button says.
 func (a *Area) press(p *place, id string) {
 	switch id {
+	case buttonEdit:
+		a.startEdit(p)
+	case buttonActions:
+		if p.browsing() {
+			a.menu(p.marked(), 1, 1)
+		}
 	case buttonClose:
 		switch {
 		case p.file != nil:
