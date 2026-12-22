@@ -43,19 +43,21 @@ type Model struct {
 	swallowed map[rune]bool // keys whose press did not go to the program
 	lastText  string        // typed by the last key press
 
-	targets  map[string]target // what the surfaces of the router stand for
-	areas    areaState
-	side     sideState
-	picker   *picker   // nil unless the user picks a folder
-	rename   *renaming // the tab name being edited, nil if none
-	tabOver  state.ID  // where a dragged tab would go
-	tabFirst int       // the first tab the row shows
-	full     bool      // only the terminals show
-	peek     bool      // the way out of full screen shows
-	drag     drag
-	mark     marking
-	link     *linkPress // a Ctrl+click the server has not answered yet
-	unwanted string     // the notice the user has closed
+	targets   map[string]target // what the surfaces of the router stand for
+	areas     areaState
+	side      sideState
+	picker    *picker   // nil unless the user picks a folder
+	rename    *renaming // the tab name being edited, nil if none
+	tabOver   state.ID  // where a dragged tab would go
+	tabFirst  int       // the first tab the row shows
+	full      bool      // only the terminals show
+	peek      bool      // the way out of full screen shows
+	drag      drag
+	pop       overlay           // the open menu or dialog, nil if none
+	passRight map[state.ID]bool // panes whose program gets the right button
+	mark      marking
+	link      *linkPress // a Ctrl+click the server has not answered yet
+	unwanted  string     // the notice the user has closed
 
 	clip  string    // text for the clipboard of the user's terminal
 	later []tea.Cmd // waits to start
@@ -193,6 +195,9 @@ func (m *Model) keyPress(k tea.Key) {
 		m.peek, m.dirty = false, true
 	}
 	switch {
+	case m.pop != nil:
+		m.swallowed[k.Code] = true
+		m.pop.key(m, k)
 	case m.picker != nil:
 		m.swallowed[k.Code] = true
 		m.pickerKey(k)
@@ -263,6 +268,9 @@ func (m *Model) sendKey(k tea.Key, release bool) {
 func (m *Model) paste(text string) {
 	m.clearSelection()
 	switch {
+	case m.pop != nil:
+		m.pop.paste(m, text)
+		return
 	case m.picker != nil:
 		m.pickerPaste(text)
 		return
@@ -328,6 +336,9 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	if m.picker != nil {
 		cursor = m.drawPicker(c)
+	}
+	if m.pop != nil {
+		cursor = m.pop.draw(m, c)
 	}
 	return cursor
 }

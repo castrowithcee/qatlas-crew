@@ -1,0 +1,133 @@
+package ui
+
+import (
+	"strconv"
+
+	tea "charm.land/bubbletea/v2"
+	uv "github.com/charmbracelet/ultraviolet"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/menu"
+)
+
+// overlay is a menu or dialog over everything else. It has the keyboard and the
+// mouse until it closes.
+type overlay interface {
+	key(m *Model, k tea.Key)
+	paste(m *Model, text string)
+	place(m *Model, add func(Surface, target))
+	gesture(m *Model, t target, g Gesture)
+	draw(m *Model, c *canvas) *tea.Cursor
+	// gone reports that what it is about no longer exists.
+	gone(m *Model) bool
+}
+
+func (m *Model) show(p overlay) {
+	m.commitRename()
+	m.pop = p
+	m.relayout()
+}
+
+func (m *Model) closePopup() {
+	m.pop = nil
+	m.relayout()
+}
+
+func (m *Model) checkPopup() {
+	if m.pop != nil && m.pop.gone(m) {
+		m.pop = nil
+	}
+}
+
+// overlayGesture handles the folder picker, the open menu or dialog and what
+// opens the global menu.
+func (m *Model) overlayGesture(t target, g Gesture) {
+	switch {
+	case t.kind == onPick || t.kind == onPicker || t.kind == onAway:
+		m.pickerGesture(t, g)
+	case t.kind == onMenu:
+		if clicked(g) {
+			m.globalMenu(g.X, g.Y)
+		}
+	case m.pop != nil:
+		m.pop.gesture(m, t, g)
+	}
+}
+
+// entry is a line of a menu.
+type entry struct {
+	label string
+	run   func(*Model)
+}
+
+// contextMenu is a menu with what its lines do.
+type contextMenu struct {
+	menu    menu.Menu
+	entries []entry
+	lost    func(*Model) bool // its object is gone, nil if it has none
+}
+
+func (m *Model) openMenu(x, y int, lost func(*Model) bool, entries []entry) {
+	c := &contextMenu{menu: menu.Menu{X: x, Y: y}, entries: entries, lost: lost}
+	for _, e := range entries {
+		c.menu.Labels = append(c.menu.Labels, e.label)
+	}
+	m.show(c)
+}
+
+func (c *contextMenu) gone(m *Model) bool { return c.lost != nil && c.lost(m) }
+
+func (c *contextMenu) paste(*Model, string) {}
+
+// choose closes the menu and then does what line i says.
+func (c *contextMenu) choose(m *Model, i int) {
+	m.closePopup()
+	run := c.entries[i].run
+	m.client.Ordered(func() {
+		if !c.gone(m) {
+			run(m)
+		}
+	})
+}
+
+func (c *contextMenu) key(m *Model, k tea.Key) {
+	switch k.Code {
+	case tea.KeyEscape:
+		m.closePopup()
+	case tea.KeyEnter, tea.KeyKpEnter:
+		c.choose(m, c.menu.At)
+	case tea.KeyUp, tea.KeyKpUp:
+		c.menu.Move(-1)
+		m.relayout()
+	case tea.KeyDown, tea.KeyKpDown:
+		c.menu.Move(1)
+		m.relayout()
+	}
+}
+
+func (c *contextMenu) place(m *Model, add func(Surface, target)) {
+	b := c.menu.Box(m.width, m.height)
+	add(Surface{ID: "outside", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onOutside})
+	add(Surface{ID: "popup", Rect: Rect(b)}, target{kind: onPopup})
+	c.menu.Rows(m.width, m.height, func(i int, r menu.Rect) {
+		add(Surface{ID: "item:" + strconv.Itoa(i), Rect: Rect(r)}, target{kind: onItem, row: i})
+	})
+}
+
+func (c *contextMenu) gesture(m *Model, t target, g Gesture) {
+	switch {
+	case g.Kind == WheelStep && !g.Sideways:
+		c.menu.Move(g.Steps)
+		m.relayout()
+	case g.Kind == Hover && t.kind == onItem:
+		c.menu.At, m.dirty = t.row, true
+	case g.Kind == Click && t.kind == onOutside:
+		m.closePopup()
+	case clicked(g) && t.kind == onItem:
+		c.choose(m, t.row)
+	}
+}
+
+func (c *contextMenu) draw(m *Model, to *canvas) *tea.Cursor {
+	c.menu.Draw(to, m.width, m.height, uv.Style{Fg: focusColor}, activeStyle)
+	return nil
+}

@@ -6,6 +6,8 @@ var fieldDocs = map[string]string{
 	"api.Size.cols": "width in character cells",
 	"api.Size.rows": "height in character cells",
 
+	"api.ConfigReloaded.problems": "what is wrong in the settings file, with the line, untrusted",
+
 	"api.Target.id": "space, tab or pane to act on",
 
 	"api.Launch.command": "program and arguments, the default shell if empty",

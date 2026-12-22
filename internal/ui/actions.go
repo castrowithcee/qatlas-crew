@@ -12,36 +12,42 @@ const prefixKey = "ctrl+b"
 
 // Names of actions. The number of a tab is in the name of its action.
 const (
-	actFocusLeft  = "focus_pane_left"
-	actFocusDown  = "focus_pane_down"
-	actFocusUp    = "focus_pane_up"
-	actFocusRight = "focus_pane_right"
-	actFocusNext  = "cycle_pane_next"
-	actSwapLeft   = "swap_pane_left"
-	actSwapDown   = "swap_pane_down"
-	actSwapUp     = "swap_pane_up"
-	actSwapRight  = "swap_pane_right"
-	actSplitRight = "split_vertical"
-	actSplitDown  = "split_horizontal"
-	actClosePane  = "close_pane"
-	actZoom       = "zoom"
-	actNewTab     = "new_tab"
-	actNextTab    = "next_tab"
-	actPrevTab    = "previous_tab"
-	actCloseTab   = "close_tab"
-	actDetach     = "detach"
-	actTab        = "switch_tab_"
-	actRenameTab  = "rename_tab"
-	actFullscreen = "fullscreen"
-	actArea       = "cycle_area"
-	actBeside     = "toggle_area_beside"
-	actSidebar    = "toggle_sidebar"
-	actNewSpace   = "new_workspace"
+	actFocusLeft   = "focus_pane_left"
+	actFocusDown   = "focus_pane_down"
+	actFocusUp     = "focus_pane_up"
+	actFocusRight  = "focus_pane_right"
+	actFocusNext   = "cycle_pane_next"
+	actSwapLeft    = "swap_pane_left"
+	actSwapDown    = "swap_pane_down"
+	actSwapUp      = "swap_pane_up"
+	actSwapRight   = "swap_pane_right"
+	actSplitRight  = "split_vertical"
+	actSplitDown   = "split_horizontal"
+	actClosePane   = "close_pane"
+	actZoom        = "zoom"
+	actNewTab      = "new_tab"
+	actNextTab     = "next_tab"
+	actPrevTab     = "previous_tab"
+	actCloseTab    = "close_tab"
+	actDetach      = "detach"
+	actTab         = "switch_tab_"
+	actRenameTab   = "rename_tab"
+	actFullscreen  = "fullscreen"
+	actArea        = "cycle_area"
+	actBeside      = "toggle_area_beside"
+	actSidebar     = "toggle_sidebar"
+	actNewSpace    = "new_workspace"
+	actRenameSpace = "rename_workspace"
+	actCloseSpace  = "close_workspace"
+	actRenamePane  = "rename_pane"
+	actReload      = "reload_config"
+	actHelp        = "help"
 )
 
 // keepsArea are the actions that are not about the terminals: an open area
 // stays as it is.
-var keepsArea = map[string]bool{actFullscreen: true, actArea: true, actBeside: true, actSidebar: true, actNewSpace: true}
+var keepsArea = map[string]bool{actFullscreen: true, actArea: true, actBeside: true, actSidebar: true, actNewSpace: true,
+	actRenameSpace: true, actCloseSpace: true, actReload: true, actHelp: true}
 
 // prefixKeys maps the keys after the prefix to actions, as herdr does.
 var prefixKeys = map[string]string{
@@ -51,6 +57,8 @@ var prefixKeys = map[string]string{
 	"tab": actFocusNext, "v": actSplitRight, "-": actSplitDown, "x": actClosePane, "z": actZoom,
 	"f": actFullscreen, "a": actArea, "d": actBeside, "shift+t": actRenameTab,
 	"b": actSidebar, "shift+n": actNewSpace,
+	"shift+w": actRenameSpace, "shift+d": actCloseSpace, "shift+p": actRenamePane,
+	"shift+r": actReload, "?": actHelp,
 	"c": actNewTab, "n": actNextTab, "p": actPrevTab, "shift+x": actCloseTab, "q": actDetach,
 	"1": actTab + "1", "2": actTab + "2", "3": actTab + "3", "4": actTab + "4", "5": actTab + "5",
 	"6": actTab + "6", "7": actTab + "7", "8": actTab + "8", "9": actTab + "9",
@@ -75,6 +83,10 @@ func makeActions() map[string]func(*Model) {
 		actRenameTab: (*Model).renameCurrent, actFullscreen: (*Model).toggleFull,
 		actArea: (*Model).cycleArea, actBeside: (*Model).toggleBeside,
 		actSidebar: (*Model).toggleSide, actNewSpace: (*Model).newSpace,
+		actRenameSpace: func(m *Model) { sp, _ := m.client.Tab(); m.renameSpace(sp.ID) },
+		actCloseSpace:  func(m *Model) { sp, _ := m.client.Tab(); m.askCloseSpace(sp.ID) },
+		actRenamePane:  func(m *Model) { m.renamePane(m.client.Focused()) },
+		actReload:      (*Model).reloadConfig, actHelp: (*Model).showKeys,
 	}
 	for i := range 9 {
 		out[actTab+string(rune('1'+i))] = func(m *Model) {
@@ -134,32 +146,11 @@ func (m *Model) zoom() {
 	}
 }
 
-// closePane refuses the last pane of a space: that would close the space, for
-// which herdr asks first. Its program can still end itself.
-func (m *Model) closePane() {
-	if sp, tab := m.client.Tab(); len(sp.Tabs) == 1 && len(tab.PaneIDs()) == 1 {
-		m.bell = true
-		return
-	}
-	m.client.Act(api.MethodPaneClose, api.Target{ID: m.client.Focused()})
-}
+func (m *Model) closePane() { m.closePaneID(m.client.Focused()) }
 
 func (m *Model) closeTab() {
 	_, tab := m.client.Tab()
 	m.closeTabID(tab.ID)
-}
-
-// closeTabID refuses the last tab of a space for the same reason.
-func (m *Model) closeTabID(id state.ID) {
-	sp, tab := m.tab(id)
-	if tab == nil {
-		return
-	}
-	if len(sp.Tabs) == 1 {
-		m.bell = true
-		return
-	}
-	m.client.Act(api.MethodTabClose, api.Target{ID: id})
 }
 
 func (m *Model) newTab() {

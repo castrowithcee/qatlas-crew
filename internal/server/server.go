@@ -19,6 +19,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -49,6 +50,8 @@ type Options struct {
 	// Agents holds the rules that tell what an agent is doing, nil for the
 	// bundled ones.
 	Agents *agent.Catalog
+	// ConfigFile holds the settings, empty for the defaults.
+	ConfigFile string
 	// Cleanup removes the caller's runtime files. It runs when all programs
 	// have ended and the listener is closed, before clients are disconnected:
 	// a client that sees its connection end after a stop finds nothing left.
@@ -80,6 +83,8 @@ type Server struct {
 	git        map[state.ID]api.Git
 
 	gitWake chan struct{} // capacity 1: a client has attached
+
+	settings *config.Manager // nil without a settings file
 
 	paneWork, clientWork sync.WaitGroup
 
@@ -117,6 +122,7 @@ func New(o Options) *Server {
 	if o.StateDir != "" {
 		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}
 	}
+	s.openSettings()
 	return s
 }
 

@@ -55,7 +55,7 @@ func (r Rect) contains(x, y int) bool {
 
 // Surface is an area that reacts to the mouse. In a list of surfaces a later one lies on top of an earlier one.
 // A Passthrough surface hands every event to the program it shows, except a right-button event unless
-// PassRight is set: that one is a normal click, for the context menu.
+// PassRight is set and no modifier key is held: that one is a normal click, for the context menu.
 type Surface struct {
 	ID          string
 	Rect        Rect

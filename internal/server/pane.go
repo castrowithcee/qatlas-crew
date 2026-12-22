@@ -210,7 +210,7 @@ func (p *pane) run() {
 
 // start creates the emulator and starts the program.
 func (p *pane) start(size pty.Size) (pty.Terminal, error) {
-	emu, err := vt.New(size.Cols, size.Rows)
+	emu, err := vt.New(size.Cols, size.Rows, p.s.scrollbackLines())
 	if err != nil {
 		close(p.emuReady)
 		return nil, err

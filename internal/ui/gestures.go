@@ -58,7 +58,11 @@ const (
 	onAgentBar
 	onPick // a row of the folder picker
 	onPicker
-	onAway // around it
+	onAway    // around it
+	onMenu    // opens the global menu
+	onItem    // a line of a menu or a button of a dialog
+	onPopup   // the rest of it
+	onOutside // around it
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -94,9 +98,12 @@ func (m *Model) placeSurfaces() {
 		m.targets[s.ID] = t
 		out = append(out, s)
 	}
-	if m.picker != nil {
+	switch {
+	case m.pop != nil:
+		m.pop.place(m, add)
+	case m.picker != nil:
 		m.placePicker(add)
-	} else {
+	default:
 		m.placeAll(l, add)
 	}
 	for _, g := range m.router.SetSurfaces(out) {
@@ -140,7 +147,7 @@ func (m *Model) placePanes(area Rect, add func(Surface, target)) {
 	}
 	for _, t := range tiles {
 		wants := t.screen != nil && t.screen.Mouse != proto.MouseOff
-		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants}, target{kind: onScreen, tile: t})
+		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants, PassRight: m.passRight[t.id]}, target{kind: onScreen, tile: t})
 		if t.bar.Width > 0 {
 			add(Surface{ID: "bar:" + string(t.id), Rect: t.bar}, target{kind: onBar, tile: t})
 		}
@@ -218,6 +225,11 @@ func (m *Model) route(ev Event) {
 	for _, g := range m.router.Handle(ev) {
 		m.gesture(g)
 	}
+	if ev.Kind == Press && ev.Button == Left {
+		if s, ok := m.router.at(ev.X, ev.Y); ok && longPressable(m.targets[s.ID].kind) {
+			m.later = append(m.later, m.after(LongPressDelay, func(time.Time) tea.Msg { return longMsg{} }))
+		}
+	}
 }
 
 // focusAt gives the keyboard to the pane or area under the pointer. A press
@@ -254,6 +266,9 @@ func (m *Model) gesture(g Gesture) {
 		}
 		return
 	}
+	if m.contextGesture(t, g) {
+		return
+	}
 	switch t.kind {
 	case onTab:
 		m.tabGesture(t.id, g)
@@ -271,8 +286,8 @@ func (m *Model) gesture(g Gesture) {
 		m.dragBorder(t.border, g)
 	case onBar, onScreen:
 		m.paneGesture(t, g)
-	case onPick, onPicker, onAway:
-		m.pickerGesture(t, g)
+	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside:
+		m.overlayGesture(t, g)
 	default:
 		m.sideGesture(t, g)
 	}
