@@ -51,9 +51,14 @@ func (m *Model) renamePane(id state.ID) {
 		})
 }
 
-func (m *Model) askClose(title, detail, method string, id state.ID, lost func(*Model) bool) {
+// askClose asks before closing id. space is the one that closes with it, "" if none does.
+func (m *Model) askClose(title, detail, method string, id, space state.ID, lost func(*Model) bool) {
+	lines := []string{detail}
+	if space != "" {
+		lines = append(lines, m.keepNote(space)...)
+	}
 	m.show(&dialog{
-		title: title, lines: []string{detail}, buttons: []string{"Close", "Cancel"}, lost: lost,
+		title: title, lines: lines, buttons: []string{"Close", "Cancel"}, lost: lost,
 		accept: func(m *Model) { m.client.Act(method, api.Target{ID: id}) },
 	})
 }
@@ -61,7 +66,7 @@ func (m *Model) askClose(title, detail, method string, id state.ID, lost func(*M
 func (m *Model) askCloseSpace(id state.ID) {
 	if sp := m.spaceByID(id); sp != nil {
 		m.askClose("Close space?", `All programs in "`+clean(sp.Name, false)+`" will end.`,
-			api.MethodSpaceClose, id, func(m *Model) bool { return m.spaceByID(id) == nil })
+			api.MethodSpaceClose, id, id, func(m *Model) bool { return m.spaceByID(id) == nil })
 	}
 }
 
@@ -76,7 +81,7 @@ func (m *Model) closeTabID(id state.ID) {
 	switch {
 	case tab == nil:
 	case len(sp.Tabs) == 1:
-		m.askClose("Close tab?", lastDetail(sp, "tab"), api.MethodTabClose, id,
+		m.askClose("Close tab?", lastDetail(sp, "tab"), api.MethodTabClose, id, sp.ID,
 			func(m *Model) bool { _, t := m.tab(id); return t == nil })
 	default:
 		m.client.Act(api.MethodTabClose, api.Target{ID: id})
@@ -89,7 +94,7 @@ func (m *Model) closePaneID(id state.ID) {
 	switch {
 	case tab == nil:
 	case len(sp.Tabs) == 1 && len(tab.PaneIDs()) == 1:
-		m.askClose("Close pane?", lastDetail(sp, "pane"), api.MethodPaneClose, id,
+		m.askClose("Close pane?", lastDetail(sp, "pane"), api.MethodPaneClose, id, sp.ID,
 			func(m *Model) bool { _, t := m.paneByID(id); return t == nil })
 	default:
 		m.client.Act(api.MethodPaneClose, api.Target{ID: id})

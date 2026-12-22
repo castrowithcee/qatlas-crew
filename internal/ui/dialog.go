@@ -18,6 +18,7 @@ type dialog struct {
 	input   *renaming
 	buttons []string
 	accept  func(*Model)
+	picks   []func(*Model)    // what each button does instead of accept
 	lost    func(*Model) bool // its object is gone, nil if it has none
 	first   int               // the first line that shows
 }
@@ -39,8 +40,9 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	if d.input != nil {
 		extra++
 	}
+	rows := buttonRows(d.buttons, w-4)
 	if len(d.buttons) > 0 {
-		extra++
+		extra += rows[len(rows)-1] + 1
 		if len(out.lines) > 0 || d.input != nil {
 			extra++ // a blank line before them
 		}
@@ -56,13 +58,34 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	if d.input != nil {
 		out.input = Rect{x, in.Y + out.text.Height, width, min(1, in.Height)}
 	}
-	for _, label := range d.buttons {
+	row := 0
+	for i, label := range d.buttons {
+		if rows[i] != row {
+			row, x = rows[i], min(in.X+1, in.X+in.Width)
+		}
+		y := in.Y + in.Height - 1 - (rows[len(rows)-1] - row)
 		bw := min(len(label)+2, max(in.X+in.Width-x, 0))
-		out.buttons = append(out.buttons, Rect{x, in.Y + in.Height - 1, bw, min(1, in.Height)})
+		if y < in.Y {
+			bw, y = 0, in.Y
+		}
+		out.buttons = append(out.buttons, Rect{x, y, bw, min(1, in.Height)})
 		x += bw + min(2, max(in.X+in.Width-x-bw, 0))
 	}
 	d.first = max(min(d.first, len(out.lines)-out.text.Height), 0)
 	return out
+}
+
+// buttonRows is the row of every button, those that do not fit going below.
+func buttonRows(labels []string, width int) []int {
+	rows := make([]int, len(labels))
+	row, x := 0, 0
+	for i, l := range labels {
+		if x > 0 && x+len(l)+2 > width {
+			row, x = row+1, 0
+		}
+		rows[i], x = row, x+len(l)+4
+	}
+	return rows
 }
 
 func (d *dialog) gone(m *Model) bool { return d.lost != nil && d.lost(m) }
@@ -75,10 +98,17 @@ func (d *dialog) scroll(m *Model, by int) {
 // press does what button i says.
 func (d *dialog) press(m *Model, i int) {
 	m.closePopup()
-	if i == 0 && d.accept != nil {
+	run := d.accept
+	switch {
+	case d.picks != nil:
+		run = d.picks[i]
+	case i != 0:
+		run = nil
+	}
+	if run != nil {
 		m.client.Ordered(func() {
 			if !d.gone(m) {
-				d.accept(m)
+				run(m)
 			}
 		})
 	}

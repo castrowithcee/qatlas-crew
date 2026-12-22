@@ -1,0 +1,193 @@
+package ui
+
+import (
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+// Host is what an area may use of the frame around it. The frame hands it to an
+// area that is Hosted. A choice comes back to Update as the message it names.
+type Host interface {
+	// OpenMenu opens a menu at x, y of the area. Labels are fixed ASCII text.
+	OpenMenu(x, y int, choices []Choice)
+	// Ask opens a question.
+	Ask(q Question)
+	// Copy puts text on the clipboard.
+	Copy(text string)
+	// ToTerminal gives the keyboard back to the panes, closing an area that hides them.
+	ToTerminal()
+}
+
+// Choice is an entry of a menu or a button of a question. Without Msg it only closes.
+type Choice struct {
+	Label string
+	Msg   tea.Msg
+}
+
+// Question is a dialog. Enter is its first choice, escape none of them.
+type Question struct {
+	Title   string
+	Lines   []string // may hold untrusted names
+	Choices []Choice
+	// Named makes the question ask for text, starting with Text. The first
+	// choice then sends what Named returns for the trimmed input.
+	Text  string
+	Named func(string) tea.Msg
+}
+
+// Hosted is an area that uses the frame.
+type Hosted interface{ Attach(Host) }
+
+// LongPresser is an area that wants a long press at some places.
+type LongPresser interface{ LongPressAt(x, y int) bool }
+
+// Work is what an area has not saved, the worst last.
+type Work int
+
+// The values of Work.
+const (
+	WorkNone    Work = iota
+	WorkStored       // unsaved, and kept as a draft
+	WorkPending      // unsaved, the draft is not there yet
+	WorkAtRisk       // unsaved, and no draft can be kept
+)
+
+// Keeper is an area with work that must not be lost.
+type Keeper interface {
+	// Unsaved is the work of a space, "" for all of them.
+	Unsaved(space state.ID) Work
+	// Store sends what is not kept yet.
+	Store() tea.Cmd
+}
+
+type areaHost struct {
+	m *Model
+	i int // 1 based
+}
+
+func (h areaHost) OpenMenu(x, y int, choices []Choice) {
+	l := h.m.layout()
+	entries := make([]entry, len(choices))
+	for i, c := range choices {
+		msg := c.Msg
+		entries[i] = entry{c.Label, h.sending(msg)}
+	}
+	h.m.openMenu(l.area.X+x, l.area.Y+y, nil, entries)
+}
+
+func (h areaHost) sending(msg tea.Msg) func(*Model) {
+	return func(m *Model) {
+		if msg != nil {
+			m.deliver(h.i, msg)
+		}
+	}
+}
+
+func (h areaHost) Ask(q Question) {
+	d := &dialog{title: q.Title, picks: []func(*Model){}}
+	for _, line := range q.Lines {
+		d.lines = append(d.lines, clean(line, false))
+	}
+	for _, c := range q.Choices {
+		d.buttons = append(d.buttons, c.Label)
+		d.picks = append(d.picks, h.sending(c.Msg))
+	}
+	if q.Named != nil {
+		text := []rune(clean(q.Text, false))
+		input := &renaming{text: text, pos: len(text)}
+		d.input = input
+		d.picks[0] = func(m *Model) { h.sending(q.Named(trimmed(input.text)))(m) }
+	}
+	h.m.show(d)
+}
+
+func (h areaHost) Copy(text string) { h.m.clip = text }
+
+func (h areaHost) ToTerminal() {
+	if h.i == h.m.areas.open && h.m.areaHasKeys() {
+		h.m.toTerminal()
+	}
+}
+
+// attach hands every area that wants it its way to the frame.
+func (m *Model) attach() {
+	for i, a := range m.areas.list {
+		if h, ok := a.(Hosted); ok {
+			h.Attach(areaHost{m, i + 1})
+		}
+	}
+}
+
+// unsaved is the worst work of a space, "" for all of them.
+func (m *Model) unsaved(space state.ID) (worst Work) {
+	for _, a := range m.areas.list {
+		if k, ok := a.(Keeper); ok {
+			worst = max(worst, k.Unsaved(space))
+		}
+	}
+	return worst
+}
+
+// store asks every area to keep its work.
+func (m *Model) store() {
+	for _, a := range m.areas.list {
+		if k, ok := a.(Keeper); ok {
+			if cmd := k.Store(); cmd != nil {
+				m.later = append(m.later, cmd)
+			}
+		}
+	}
+}
+
+// detach ends the client once unsaved work is kept, and asks if it cannot be.
+func (m *Model) detach() {
+	if m.leaving { // asked again while a draft does not come through
+		m.askLose()
+		return
+	}
+	m.store()
+	m.leaving = true
+	m.tryLeave()
+}
+
+// tryLeave quits a detaching client when nothing is left to wait for.
+func (m *Model) tryLeave() {
+	switch work := m.unsaved(""); {
+	case !m.leaving || work == WorkPending:
+	case work == WorkAtRisk && m.signaled:
+		m.quit(nil)
+	case work == WorkAtRisk:
+		m.askLose()
+	default:
+		m.quit(nil)
+	}
+}
+
+func (m *Model) askLose() {
+	m.leaving = false
+	m.show(&dialog{
+		title: "Detach?", lines: []string{"Unsaved changes in Files cannot be kept as a draft and will be lost."},
+		buttons: []string{"Cancel", "Detach"}, picks: []func(*Model){nil, func(m *Model) { m.quit(nil) }},
+	})
+}
+
+// keepNote is the line a closing question adds about unsaved work.
+func (m *Model) keepNote(space state.ID) []string {
+	if sp := m.spaceByID(space); sp != nil && len(sp.Groups) > 0 {
+		space = ""
+	}
+	work := m.unsaved(space)
+	if work == WorkNone {
+		return nil
+	}
+	m.store()
+	if work == WorkAtRisk {
+		return []string{"Unsaved changes in Files will be lost."}
+	}
+	return []string{"Unsaved changes in Files are kept as a draft."}
+}
+
+func trimmed(text []rune) string { return strings.TrimSpace(string(text)) }
