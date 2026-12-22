@@ -5,8 +5,42 @@ Windows.
 
 ## Status
 
-Early development. Sessions run in the background on all three systems, with their programs in real terminals. There is
-no screen for them yet: `qcrew session attach` starts a session and checks that it answers, then it returns.
+Early development, without a published release yet. Sessions run in the background on all three systems, with their
+programs in real terminals. There is no screen for them yet: `qcrew session attach` starts a session and checks that it
+answers, then it returns.
+
+## Installation
+
+These commands work from the first published release on. They install into your user folder, without
+administrator rights.
+
+Linux and macOS:
+
+```sh
+curl -fsSL https://github.com/castrowithcee/qatlas-crew/releases/latest/download/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://github.com/castrowithcee/qatlas-crew/releases/latest/download/install.ps1 | iex
+```
+
+These install the newest stable release. A pre-release is installed by naming its version, here with the
+invented `v1.0.0-rc.1`:
+
+```sh
+curl -fsSL https://github.com/castrowithcee/qatlas-crew/releases/download/v1.0.0-rc.1/install.sh | sh -s -- v1.0.0-rc.1
+```
+
+```powershell
+$env:QCREW_VERSION = "v1.0.0-rc.1"; irm https://github.com/castrowithcee/qatlas-crew/releases/download/v1.0.0-rc.1/install.ps1 | iex
+```
+
+The program lands in `~/.local/bin/qcrew` on Linux and macOS and in `%LOCALAPPDATA%\Programs\qcrew\bin` on Windows;
+the installer adds that folder to your `PATH` if needed. Before it installs anything, it checks the signature of
+`checksums.txt` against the release key built into it and the SHA-256 of the archive. This needs `ssh-keygen`,
+part of OpenSSH.
 
 ## Sessions
 

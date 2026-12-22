@@ -76,9 +76,9 @@ TOML reader for the detection rule files, version v2.4.3.
 
 ## Microsoft ConPTY runtime
 
-`conpty.dll` and `OpenConsole.exe` from the package Microsoft.Windows.Console.ConPTY, version 1.24.260710001, bundled
-on Windows. `just deps` fetches them with checksums. `OpenConsole.exe` contains third-party components, listed with
-their licenses in the `NOTICE.md` of the source release.
+`conpty.dll` and `OpenConsole.exe` from the package Microsoft.Windows.Console.ConPTY, version 1.24.260710001, embedded
+in the Windows program and written to the cache folder of Qatlas Crew. `just deps` fetches them with checksums.
+`OpenConsole.exe` contains third-party components, listed with their licenses in the `NOTICE.md` of the source release.
 
 - Source: <https://github.com/microsoft/terminal/releases/tag/v1.24.11911.0>
 - Notices: <https://github.com/microsoft/terminal/blob/v1.24.11911.0/NOTICE.md>

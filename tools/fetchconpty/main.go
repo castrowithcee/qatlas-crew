@@ -1,6 +1,7 @@
 // Command fetchconpty downloads Microsoft's ConPTY package, verifies its
 // checksum and those of the files that qcrew bundles on Windows, and places
-// them into build/conpty/<GOARCH>. It downloads nothing if they are there.
+// them into internal/pty/conptybin/<GOARCH>, from where the Windows program
+// embeds them. It downloads nothing if they are there.
 package main
 
 import (
@@ -15,7 +16,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/castrowithcee/qatlas-crew/internal/pty"
+	"github.com/castrowithcee/qatlas-crew/internal/pty/conptyfiles"
 )
 
 const (
@@ -25,7 +26,7 @@ const (
 )
 
 func main() {
-	if err := run(filepath.Join("build", "conpty")); err != nil {
+	if err := run(filepath.Join("internal", "pty", "conptybin")); err != nil {
 		fmt.Fprintln(os.Stderr, "fetchconpty:", err)
 		os.Exit(1)
 	}
@@ -44,7 +45,7 @@ func run(root string) error {
 		return err
 	}
 	for _, arch := range arches() {
-		for _, f := range pty.ConptyRuntime[arch] {
+		for _, f := range conptyfiles.Runtime[arch] {
 			if err := extract(zr, f, filepath.Join(root, arch, filepath.FromSlash(f.Path))); err != nil {
 				return err
 			}
@@ -55,7 +56,7 @@ func run(root string) error {
 
 func arches() []string {
 	var out []string
-	for a := range pty.ConptyRuntime {
+	for a := range conptyfiles.Runtime {
 		out = append(out, a)
 	}
 	sort.Strings(out)
@@ -65,8 +66,8 @@ func arches() []string {
 // complete reports whether every file is in place with its checksum.
 func complete(root string) bool {
 	for _, arch := range arches() {
-		for _, f := range pty.ConptyRuntime[arch] {
-			if pty.CheckFile(filepath.Join(root, arch, filepath.FromSlash(f.Path)), f.SHA256) != nil {
+		for _, f := range conptyfiles.Runtime[arch] {
+			if conptyfiles.CheckFile(filepath.Join(root, arch, filepath.FromSlash(f.Path)), f.SHA256) != nil {
 				return false
 			}
 		}
@@ -94,7 +95,7 @@ func download() ([]byte, error) {
 }
 
 // extract writes the package file f to dest after checking its checksum.
-func extract(zr *zip.Reader, f pty.ConptyFile, dest string) error {
+func extract(zr *zip.Reader, f conptyfiles.File, dest string) error {
 	zf, err := zr.Open(f.Source)
 	if err != nil {
 		return fmt.Errorf("%s in the ConPTY package: %w", f.Source, err)
