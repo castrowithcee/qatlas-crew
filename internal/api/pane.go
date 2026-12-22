@@ -1,0 +1,304 @@
+package api
+
+import "github.com/castrowithcee/qatlas-crew/internal/state"
+
+// Methods on panes and their contents. The server decides everything that
+// depends on what a program asked for, so a client needs no emulator. Columns
+// and rows count cells of the pane's screen as the client draws it, from 0.
+//
+// Any input (pane.input, pane.key, pane.paste and what pane.mouse sends to the
+// program) returns a scrolled back pane to the end of its output.
+const (
+	// MethodPaneKey encodes a key for the program. Plain PageUp and PageDown
+	// scroll the scrollback instead when the program is at a shell prompt.
+	MethodPaneKey   = "pane.key"   // PaneKey, -
+	MethodPaneMouse = "pane.mouse" // PaneMouse, MouseResult
+	MethodPanePaste = "pane.paste" // PanePaste, -
+	// MethodClientFocus reports whether the client's own terminal has the
+	// keyboard focus; an attached client starts focused. Programs that asked
+	// for focus reports get them.
+	MethodClientFocus = "client.focus" // ClientFocus, -
+
+	MethodPaneScroll   = "pane.scroll"    // PaneScroll, -
+	MethodPaneScrollTo = "pane.scroll_to" // PaneScrollTo, -
+
+	// A selection is shown in the screen frames. It is dropped when its text
+	// changes, so a result may say that there is none any more.
+	MethodPaneSelectBegin  = "pane.select_begin"  // PaneSelectBegin, Selected
+	MethodPaneSelectExtend = "pane.select_extend" // PaneCell, Selected
+	MethodPaneSelectWord   = "pane.select_word"   // PaneCell, Selected
+	MethodPaneSelectClear  = "pane.select_clear"  // Target, -
+	MethodPaneSelection    = "pane.selection"     // Target, SelectionText
+	MethodPaneLink         = "pane.link_at"       // PaneCell, Link
+)
+
+// Methods that change the layout and names. Clients learn of the changes by
+// events and read the state again.
+const (
+	// MethodPaneRatio moves the border on one side of a pane.
+	MethodPaneRatio = "pane.ratio" // PaneRatio, -
+	MethodPaneZoom  = "pane.zoom"  // Target, -
+	MethodPaneSwap  = "pane.swap"  // PaneSwap, -
+	// MethodPaneRename sets the pane's name, empty for none.
+	MethodPaneRename = "pane.rename" // Rename, -
+	// MethodPaneFocusDirection focuses the pane next to another one and
+	// returns the focused pane, the given one at an edge.
+	MethodPaneFocusDirection = "pane.focus_direction" // PaneDirection, Target
+	MethodTabRename          = "tab.rename"           // Rename, -
+	MethodTabMove            = "tab.move"             // TabMove, -
+	MethodSpaceRename        = "space.rename"         // Rename, -
+	MethodSpaceMove          = "space.move"           // SpaceMove, -
+)
+
+// EventClipboard carries text a program copied (OSC 52) in Event.Text, with
+// the pane in Event.Pane. It goes to the client that acted last and is not
+// part of the event log: its number is that of the latest event, and of
+// several copies a slow client gets only the last.
+const EventClipboard = "pane.clipboard"
+
+// KeyCode names a key. KeyRune, the zero value, is a character key. KeyF1 to
+// KeyF25 are consecutive.
+type KeyCode int
+
+// Key codes.
+const (
+	KeyRune KeyCode = iota
+	KeyEnter
+	KeyTab
+	KeyBackTab
+	KeyBackspace
+	KeyEscape
+	KeyUp
+	KeyDown
+	KeyLeft
+	KeyRight
+	KeyHome
+	KeyEnd
+	KeyPageUp
+	KeyPageDown
+	KeyInsert
+	KeyDelete
+	KeyCapsLock
+	KeyScrollLock
+	KeyNumLock
+	KeyPrintScreen
+	KeyPause
+	KeyMenu
+	KeyKeypadBegin
+	KeyMediaPlayPause
+	KeyMediaStop
+	KeyMediaNext
+	KeyMediaPrevious
+	KeyVolumeDown
+	KeyVolumeUp
+	KeyVolumeMute
+	KeyLeftShift
+	KeyRightShift
+	KeyLeftCtrl
+	KeyRightCtrl
+	KeyLeftAlt
+	KeyRightAlt
+	KeyLeftSuper
+	KeyRightSuper
+	KeyF1
+	KeyF25 = KeyF1 + 24
+)
+
+// Mods is a set of modifier keys.
+type Mods uint8
+
+// Modifiers.
+const (
+	ModShift Mods = 1 << iota
+	ModCtrl
+	ModAlt
+	ModSuper
+	ModHyper
+	ModMeta
+)
+
+// KeyAction says whether a key went down, repeats or was let go.
+type KeyAction int
+
+// Key actions.
+const (
+	KeyPress KeyAction = iota
+	KeyRepeat
+	KeyRelease
+)
+
+// Win32Key is a key record as a Windows console reports it.
+type Win32Key struct {
+	VirtualKey   uint16 `json:"virtual_key"`
+	ScanCode     uint16 `json:"scan_code"`
+	Unicode      uint16 `json:"unicode"`
+	ControlState uint32 `json:"control_state"`
+}
+
+// Key is one keyboard event, with as much as the client's terminal reports.
+type Key struct {
+	Code   KeyCode   `json:"code,omitempty"`
+	Rune   rune      `json:"rune,omitempty"` // for KeyRune
+	Mods   Mods      `json:"mods,omitempty"`
+	Action KeyAction `json:"action,omitempty"`
+	Repeat uint16    `json:"repeat,omitempty"` // grouped presses, 0 counts as 1
+	// Text is what the key typed on the user's layout.
+	Text      string    `json:"text,omitempty"`
+	Shifted   rune      `json:"shifted,omitempty"`   // the character with Shift
+	Composing bool      `json:"composing,omitempty"` // a dead key
+	Win32     *Win32Key `json:"win32,omitempty"`
+	FromBytes bool      `json:"from_bytes,omitempty"` // read from terminal input bytes
+}
+
+// PaneKey sends a key to a pane.
+type PaneKey struct {
+	Pane state.ID `json:"pane"`
+	Key  Key      `json:"key"`
+}
+
+// MouseAction says what the mouse did. A motion with a button is a drag.
+type MouseAction int
+
+// Mouse actions.
+const (
+	MousePress MouseAction = iota
+	MouseRelease
+	MouseMotion
+)
+
+// MouseButton is the button of a mouse event. A wheel step is a press.
+type MouseButton int
+
+// Mouse buttons.
+const (
+	ButtonNone MouseButton = iota
+	ButtonLeft
+	ButtonMiddle
+	ButtonRight
+	WheelUp
+	WheelDown
+	WheelLeft
+	WheelRight
+)
+
+// PaneMouse is a mouse event on the screen of a pane.
+type PaneMouse struct {
+	Pane   state.ID    `json:"pane"`
+	Action MouseAction `json:"action,omitempty"`
+	Button MouseButton `json:"button,omitempty"`
+	Mods   Mods        `json:"mods,omitempty"`
+	Col    int         `json:"col"`
+	Row    int         `json:"row"`
+}
+
+// Routes of a mouse event.
+const (
+	// MouseToProgram means the event is the program's: the client does
+	// nothing further with it.
+	MouseToProgram = "program"
+	// MouseScrolled means the server scrolled the scrollback.
+	MouseScrolled = "scrolled"
+	// MouseToClient means the program does not want it, so the client selects,
+	// opens menus and so on.
+	MouseToClient = "client"
+)
+
+// MouseResult says where a mouse event went.
+type MouseResult struct {
+	Route string `json:"route"`
+}
+
+// PanePaste pastes text, bracketed if the program asked for it.
+type PanePaste struct {
+	Pane state.ID `json:"pane"`
+	Text string   `json:"text"`
+}
+
+// ClientFocus is the focus of the client's own terminal.
+type ClientFocus struct {
+	Focused bool `json:"focused"`
+}
+
+// PaneScroll moves the view by Lines rows, positive towards older output.
+type PaneScroll struct {
+	Pane  state.ID `json:"pane"`
+	Lines int      `json:"lines"`
+}
+
+// PaneScrollTo places the view Offset rows above the end of the output.
+type PaneScrollTo struct {
+	Pane   state.ID `json:"pane"`
+	Offset int      `json:"offset"`
+}
+
+// PaneCell names a cell of a pane's screen.
+type PaneCell struct {
+	Pane state.ID `json:"pane"`
+	Col  int      `json:"col"`
+	Row  int      `json:"row"`
+}
+
+// PaneSelectBegin sets where a selection starts. Without Lines nothing is
+// selected until the selection is extended to another cell, so a click alone
+// marks nothing.
+type PaneSelectBegin struct {
+	PaneCell
+	Lines bool `json:"lines,omitempty"` // whole rows
+}
+
+// Selected says whether the pane has a visible selection.
+type Selected struct {
+	Active bool `json:"active"`
+}
+
+// SelectionText is the selected text, empty if there is none.
+type SelectionText struct {
+	Text string `json:"text,omitempty"`
+}
+
+// Link is the http or https address at a cell, empty if there is none. It
+// comes from a program and must be treated as untrusted.
+type Link struct {
+	URL string `json:"url,omitempty"`
+}
+
+// PaneRatio sets the share of the first (left or upper) part of the nearest
+// split whose border is on the given side of the pane.
+type PaneRatio struct {
+	Pane  state.ID `json:"pane"`
+	Side  string   `json:"side"`  // Left, Right, Up or Down
+	Ratio float64  `json:"ratio"` // 0 to 1, kept within the layout's limits
+}
+
+// PaneSwap exchanges a pane with another one of its tab, named either by With
+// or as the neighbor in Direction. At an edge nothing happens.
+type PaneSwap struct {
+	Pane      state.ID `json:"pane"`
+	With      state.ID `json:"with,omitempty"`
+	Direction string   `json:"direction,omitempty"`
+}
+
+// PaneDirection names a pane and a side of it.
+type PaneDirection struct {
+	Pane      state.ID `json:"pane"`
+	Direction string   `json:"direction"`
+}
+
+// Rename names a space, tab or pane.
+type Rename struct {
+	ID   state.ID `json:"id"`
+	Name string   `json:"name"`
+}
+
+// TabMove puts a tab at an index in a space.
+type TabMove struct {
+	ID    state.ID `json:"id"`
+	Space state.ID `json:"space"`
+	Index int      `json:"index"`
+}
+
+// SpaceMove puts a space at an index in the space list.
+type SpaceMove struct {
+	ID    state.ID `json:"id"`
+	Index int      `json:"index"`
+}

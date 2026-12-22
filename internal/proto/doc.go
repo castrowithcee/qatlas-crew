@@ -52,7 +52,14 @@
 //	base        uint64  for kind 2 the revision the change applies to, else 0
 //	cols, rows  uint16 each, 1..MaxDim
 //	cursor x,y  uint16 each, inside the screen
-//	cursor flag uint8   1 cursor visible, 0 hidden, nothing else is valid
+//	cursor      uint8   bit 0 visible, bit 1 blinking, bits 2 and 3 shape
+//	                    (0 block, 1 bar, 2 underline, 3 hollow block)
+//	mouse       uint8   0 the program wants no mouse, 1 buttons and wheel,
+//	                    2 also motion without a button
+//	offset      uint32  rows of scrollback below the view
+//	total       uint32  rows including the visible ones, not below offset
+//	selection   uint8   0 none, 1 followed by start x, start y, end x, end y
+//	                    (uint16 each), inside the screen, in reading order
 //
 // A full screen then holds cols*rows cells in row order. A change holds
 // lines: uint16 count, then for each line uint16 row (strictly ascending),
@@ -61,6 +68,8 @@
 //	attrs  uint16  bit set, see the Attr constants, unknown bits are invalid
 //	fg, bg 4 bytes each: kind (0 default, 1 palette index in byte 2,
 //	       2 RGB in bytes 2 to 4)
+//	underline, only if attrs has AttrUnderline: style uint8 (1 single,
+//	       2 double, 3 curly, 4 dotted, 5 dashed) and a color like fg
 //	text   uint8 length (0..32), then UTF-8 bytes of one grapheme cluster
 //
 // A change only applies to a view at exactly its base revision, with the same

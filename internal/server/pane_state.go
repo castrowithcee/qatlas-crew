@@ -1,0 +1,119 @@
+// Input handling follows herdr (src/server/pane_input.rs), Copyright herdr
+// contributors, licensed under the Apache License 2.0. See
+// THIRD_PARTY_NOTICES.md.
+
+package server
+
+import (
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/vt"
+)
+
+func (p *pane) setAlternate(alt bool) {
+	p.infoMu.Lock()
+	defer p.infoMu.Unlock()
+	if p.alt != alt {
+		p.alt = alt
+		poke(p.resized)
+	}
+}
+
+func (p *pane) setFocused(focused bool) {
+	p.infoMu.Lock()
+	defer p.infoMu.Unlock()
+	if p.focused != focused {
+		p.focused = focused
+		poke(p.refocus)
+	}
+}
+
+func (p *pane) isFocused() bool {
+	p.infoMu.Lock()
+	defer p.infoMu.Unlock()
+	return p.focused
+}
+
+func (p *pane) reportFocus(gained bool) {
+	var report []byte
+	p.mu.Lock()
+	if p.emu != nil {
+		report = p.emu.EncodeFocus(gained)
+	}
+	p.mu.Unlock()
+	if len(report) > 0 {
+		_ = p.input(report) // dropped like a reply if the program does not read
+	}
+}
+
+// withEmulator runs fn on the emulator and shows what it changed.
+func (p *pane) withEmulator(fn func(*vt.Emulator) error) error {
+	select {
+	case <-p.emuReady:
+	case <-p.quit:
+		return errNotRunning
+	}
+	p.mu.Lock()
+	if p.emu == nil {
+		p.mu.Unlock()
+		return errNotRunning
+	}
+	err := fn(p.emu)
+	p.dirty = true // an unchanged screen makes no frame
+	p.mu.Unlock()
+	p.show()
+	return err
+}
+
+// follow returns a scrolled back view to the end of the output.
+func follow(emu *vt.Emulator) {
+	if emu.ScrollInfo().OffsetFromBottom > 0 {
+		emu.SetScrollOffset(0)
+	}
+}
+
+// send passes input of the user to the program.
+func (p *pane) send(b []byte) error {
+	// Without an emulator there is no view to move: input decides on its own.
+	_ = p.withEmulator(func(emu *vt.Emulator) error {
+		follow(emu)
+		return nil
+	})
+	return p.input(b)
+}
+
+// focused lists the panes that a client with a focused terminal has focused.
+// The caller holds s.mu.
+func (s *Server) focused() map[state.ID]bool {
+	out := map[state.ID]bool{}
+	for c := range s.clients {
+		if !c.attached || c.blurred {
+			continue
+		}
+		if v, err := s.session.View(c.id); err == nil {
+			out[v.Pane] = true
+		}
+	}
+	return out
+}
+
+// copied passes text a program put on the clipboard to the client that acted
+// last, or to any attached one if that is gone.
+func (s *Server) copied(pane state.ID, text string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	to := s.active
+	if to == nil || !to.attached {
+		to = nil
+		for c := range s.clients {
+			if c.attached {
+				to = c
+				break
+			}
+		}
+	}
+	if to != nil {
+		to.clip = &api.Event{Pane: pane, Text: text}
+		poke(to.wake)
+	}
+}

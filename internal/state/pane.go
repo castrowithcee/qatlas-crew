@@ -90,6 +90,37 @@ func (s *Session) SetRatio(pane ID, ratio float64) error {
 	return nil
 }
 
+// SetBorder moves the border on side d of a pane: it sets the share of the
+// left or upper part in the nearest split that has that border, clamped to
+// MinRatio..MaxRatio.
+func (s *Session) SetBorder(pane ID, d Direction, ratio float64) error {
+	if !d.valid() {
+		return fmt.Errorf("%w: direction %d", ErrInvalid, d)
+	}
+	sp, t, err := s.FindPane(pane)
+	if err != nil {
+		return err
+	}
+	var split *Node
+	for n := t.Root; !n.leaf(); {
+		inFirst, _ := findLeaf(n.First, n, pane)
+		if n.Axis == d.axis() && (inFirst != nil) == d.after() {
+			split = n
+		}
+		if inFirst != nil {
+			n = n.First
+		} else {
+			n = n.Second
+		}
+	}
+	if split == nil {
+		return fmt.Errorf("%w: pane %q has no border there", ErrInvalid, pane)
+	}
+	split.Ratio = clampRatio(ratio)
+	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
+	return nil
+}
+
 // ToggleZoom zooms a pane to the whole tab, or ends the zoom if it is the
 // zoomed one.
 func (s *Session) ToggleZoom(pane ID) error {

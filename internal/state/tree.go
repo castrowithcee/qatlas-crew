@@ -141,6 +141,28 @@ func (n *Node) tiles(r Rect, out []Tile) []Tile {
 	return n.Second.tiles(b, n.First.tiles(a, out))
 }
 
+func (n *Node) borders(r Rect, out []Border) []Border {
+	if n.leaf() {
+		return out
+	}
+	a, b := splitRect(r, n.Axis, n.Ratio)
+	at := Border{Side: Right, Area: r, Pos: b.X}
+	if n.Axis == Column {
+		at.Side, at.Pos = Down, b.Y
+	}
+	// The pane whose nearest split with a border on that side is n.
+	near := n.First
+	for !near.leaf() {
+		if near.Axis == n.Axis {
+			near = near.Second
+		} else {
+			near = near.First
+		}
+	}
+	at.Pane = near.Pane.ID
+	return n.Second.borders(b, n.First.borders(a, append(out, at)))
+}
+
 // neighbor returns the pane next to from in direction d, preferring the one
 // that shares the longest edge.
 func neighbor(tiles []Tile, from ID, d Direction) (ID, bool) {

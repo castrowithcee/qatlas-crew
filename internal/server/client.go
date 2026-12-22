@@ -34,6 +34,8 @@ type client struct {
 	attached bool
 	seq      uint64              // last event fetched
 	resync   map[state.ID]bool   // panes that need a full screen
+	blurred  bool                // the client's terminal lost the focus
+	clip     *api.Event          // copied text not yet sent
 	seen     map[state.ID]uint64 // finished of each pane when the client last saw it
 }
 
@@ -111,6 +113,9 @@ func (c *client) leave() {
 		return c.s.session.Detach(c.id)
 	})
 	c.s.mu.Lock()
+	if c.s.active == c {
+		c.s.active = nil
+	}
 	delete(c.s.clients, c)
 	c.s.mu.Unlock()
 }
@@ -128,8 +133,12 @@ func (c *client) send() {
 		case <-c.done:
 			return
 		}
-		if err := c.flush(sent); err != nil {
+		found, err := c.flush(sent)
+		if err != nil {
 			return
+		}
+		if !found {
+			continue // the echo of a key must not wait for a round without news
 		}
 		select {
 		case <-time.After(frameGap):
@@ -139,12 +148,14 @@ func (c *client) send() {
 	}
 }
 
-// flush sends what is new. sent holds the revision the client has of each pane.
-func (c *client) flush(sent map[state.ID]uint64) error {
+// flush sends what is new and reports whether there was anything. sent holds
+// the revision the client has of each pane.
+func (c *client) flush(sent map[state.ID]uint64) (found bool, err error) {
 	news := c.s.fetch(c)
+	found = len(news.events) > 0
 	for _, m := range news.events {
 		if err := c.conn.Send(m); err != nil {
-			return err
+			return found, err
 		}
 	}
 	visible := map[state.ID]bool{}
@@ -157,13 +168,14 @@ func (c *client) flush(sent map[state.ID]uint64) error {
 		if f == nil {
 			continue
 		}
+		found = true
 		err := c.conn.SendScreen(f)
 		if errors.Is(err, proto.ErrFrameTooLarge) {
 			shortenText(f)
 			err = c.conn.SendScreen(f)
 		}
 		if err != nil {
-			return err
+			return found, err
 		}
 		sent[p.id] = f.Revision
 	}
@@ -172,7 +184,7 @@ func (c *client) flush(sent map[state.ID]uint64) error {
 			delete(sent, id)
 		}
 	}
-	return nil
+	return found, nil
 }
 
 type news struct {
@@ -194,6 +206,12 @@ func (s *Server) fetch(c *client) news {
 	}
 	for _, e := range events {
 		n.events = append(n.events, s.eventMessage(c, e))
+	}
+	if c.clip != nil {
+		n.events = append(n.events, &proto.Message{
+			Kind: proto.KindEvent, Seq: c.seq, Method: api.EventClipboard, Params: encode(c.clip),
+		})
+		c.clip = nil
 	}
 	for _, id := range s.visible(c) {
 		n.panes = append(n.panes, s.panes[id])

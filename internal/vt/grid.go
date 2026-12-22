@@ -10,6 +10,12 @@ type Screen struct {
 	// Dirty lists the lines changed since the previous call to Screen.
 	Dirty  []int
 	Cursor Cursor
+	Scroll Scroll
+	Modes  Modes
+	// Selected says that SelStart to SelEnd, in reading order, is selected.
+	// They are cells of this screen, cut to it.
+	Selected         bool
+	SelStart, SelEnd ViewPos
 }
 
 // Cell is one grid position.
@@ -131,8 +137,11 @@ func (e *Emulator) Screen() (Screen, error) {
 	if s.Rows > 0 {
 		s.Cols = len(s.Lines[0])
 	}
-	s.Cursor, err = e.cursor()
-	return s, err
+	if s.Cursor, err = e.cursor(); err != nil {
+		return Screen{}, err
+	}
+	e.viewState(&s)
+	return s, nil
 }
 
 func (e *Emulator) readLine(y int) ([]Cell, error) {

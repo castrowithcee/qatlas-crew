@@ -1,11 +1,16 @@
 package ui
 
-import "time"
+import (
+	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+)
 
 // held is the button that is down.
 type held struct {
 	surface  Surface
 	button   Button
+	mods     api.Mods
 	x, y     int
 	at       time.Time
 	forward  bool // the program in the surface owns it
@@ -76,7 +81,7 @@ func (r *Router) Tick() []Gesture {
 		return nil
 	}
 	h.long = true
-	return []Gesture{r.gesture(LongPress, h.surface, Event{X: h.x, Y: h.y, Button: Left})}
+	return []Gesture{r.gesture(LongPress, h.surface, Event{X: h.x, Y: h.y, Button: Left, Mods: h.mods})}
 }
 
 // Cancel abandons a drag begun (Escape): it ends in DragCancel, and the release that follows does nothing.
@@ -126,7 +131,10 @@ func (r *Router) at(x, y int) (Surface, bool) {
 }
 
 func (r *Router) gesture(k GestureKind, s Surface, ev Event) Gesture {
-	return Gesture{Kind: k, Surface: s.ID, Button: ev.Button, X: ev.X, Y: ev.Y, LX: ev.X - s.Rect.X, LY: ev.Y - s.Rect.Y}
+	return Gesture{
+		Kind: k, Surface: s.ID, Button: ev.Button, Mods: ev.Mods,
+		X: ev.X, Y: ev.Y, LX: ev.X - s.Rect.X, LY: ev.Y - s.Rect.Y,
+	}
 }
 
 func (r *Router) forward(s Surface, ev Event) Gesture {
@@ -136,7 +144,7 @@ func (r *Router) forward(s Surface, ev Event) Gesture {
 }
 
 func (r *Router) drag(k GestureKind, h *held, x, y int) Gesture {
-	g := r.gesture(k, h.surface, Event{X: x, Y: y, Button: h.button})
+	g := r.gesture(k, h.surface, Event{X: x, Y: y, Button: h.button, Mods: h.mods})
 	g.StartX, g.StartY = h.x, h.y
 	if o, ok := r.at(x, y); ok {
 		g.Over = o.ID
@@ -158,14 +166,15 @@ func (r *Router) abort() []Gesture {
 	case h.long:
 		return nil
 	}
-	return r.click(h.surface, h.button, h.x, h.y)
+	return r.click(h, h.x, h.y)
 }
 
 // click is a Click, or the DoubleClick that a second left click close to the first makes.
-func (r *Router) click(s Surface, b Button, x, y int) []Gesture {
-	ev := Event{Button: b, X: x, Y: y}
+func (r *Router) click(h *held, x, y int) []Gesture {
+	s := h.surface
+	ev := Event{Button: h.button, X: x, Y: y, Mods: h.mods}
 	now := r.now()
-	if b != Left {
+	if h.button != Left {
 		return []Gesture{r.gesture(Click, s, ev)}
 	}
 	if l := r.last; l != nil && l.surface == s.ID && l.x == x && l.y == y && now.Sub(l.at) <= DoubleClickWindow {
@@ -182,7 +191,7 @@ func (r *Router) onPress(ev Event) []Gesture {
 	if !ok {
 		return out
 	}
-	h := &held{surface: s, button: ev.Button, x: ev.X, y: ev.Y, at: r.now()}
+	h := &held{surface: s, button: ev.Button, mods: ev.Mods, x: ev.X, y: ev.Y, at: r.now()}
 	r.held = h
 	if s.Passthrough && (ev.Button != Right || s.PassRight) {
 		h.forward = true
@@ -205,7 +214,7 @@ func (r *Router) onRelease(ev Event) []Gesture {
 	if s, ok := r.at(ev.X, ev.Y); !ok || s.ID != h.surface.ID {
 		return nil
 	}
-	return r.click(h.surface, h.button, ev.X, ev.Y)
+	return r.click(h, ev.X, ev.Y)
 }
 
 func (r *Router) onMotion(ev Event) []Gesture {
@@ -253,6 +262,6 @@ func (r *Router) onWheel(ev Event) []Gesture {
 		return []Gesture{r.forward(s, ev)}
 	}
 	g := r.gesture(WheelStep, s, ev)
-	g.Steps = ev.Steps
+	g.Steps, g.Sideways = ev.Steps, ev.Sideways
 	return []Gesture{g}
 }

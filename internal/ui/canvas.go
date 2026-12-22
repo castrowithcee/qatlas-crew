@@ -1,0 +1,226 @@
+package ui
+
+import (
+	"image/color"
+	"strings"
+	"unicode"
+
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+)
+
+// canvas is one frame. width measures text as the renderer of the terminal
+// does.
+type canvas struct {
+	*uv.Buffer
+	width ansi.Method
+	fg    paint
+	bg    paint
+}
+
+// paint remembers the last color, since neighbors mostly share theirs.
+type paint struct {
+	from proto.Color
+	to   color.Color
+}
+
+func newCanvas(w, h int, width ansi.Method) *canvas {
+	return &canvas{Buffer: uv.NewBuffer(w, h), width: width}
+}
+
+func (p *paint) color(c proto.Color) color.Color {
+	if c != p.from {
+		p.from, p.to = c, wireColor(c)
+	}
+	return p.to
+}
+
+func wireColor(c proto.Color) color.Color {
+	switch {
+	case c.Kind == proto.ColorRGB:
+		return color.RGBA{c.A, c.B, c.C, 0xff}
+	case c.Kind == proto.ColorIndexed && c.A < 16:
+		return ansi.BasicColor(c.A)
+	case c.Kind == proto.ColorIndexed:
+		return ansi.IndexedColor(c.A)
+	}
+	return nil
+}
+
+var attrs = []struct {
+	from uint16
+	to   uint8
+}{
+	{proto.AttrBold, uv.AttrBold}, {proto.AttrFaint, uv.AttrFaint}, {proto.AttrItalic, uv.AttrItalic},
+	{proto.AttrBlink, uv.AttrBlink}, {proto.AttrInverse, uv.AttrReverse},
+	{proto.AttrInvisible, uv.AttrConceal}, {proto.AttrStrike, uv.AttrStrikethrough},
+}
+
+var underlines = [...]uv.Underline{
+	0:                     uv.UnderlineNone,
+	proto.UnderlineSingle: uv.UnderlineSingle, proto.UnderlineDouble: uv.UnderlineDouble,
+	proto.UnderlineCurly: uv.UnderlineCurly, proto.UnderlineDotted: uv.UnderlineDotted,
+	proto.UnderlineDashed: uv.UnderlineDashed,
+}
+
+func (c *canvas) style(p *proto.Cell) uv.Style {
+	s := uv.Style{Fg: c.fg.color(p.Fg), Bg: c.bg.color(p.Bg)}
+	if p.Attrs&^proto.AttrWide == 0 {
+		return s
+	}
+	for _, a := range attrs {
+		if p.Attrs&a.from != 0 {
+			s.Attrs |= a.to
+		}
+	}
+	s.Underline = underlines[p.Underline]
+	s.UnderlineColor = wireColor(p.UnderlineColor)
+	return s
+}
+
+// row draws the cells of a pane from x on, w columns at most. Those selected
+// reports are marked.
+func (c *canvas) row(x, y, w int, cells []proto.Cell, selected func(col int) bool) {
+	for col := 0; col < len(cells) && col < w; col++ {
+		p := &cells[col]
+		style := c.style(p)
+		if selected(col) {
+			style.Attrs ^= uv.AttrReverse
+		}
+		if p.Attrs&proto.AttrWide == 0 {
+			c.SetCell(x+col, y, &uv.Cell{Content: c.fit(p.Text, 1), Width: 1, Style: style})
+			continue
+		}
+		if col+1 >= w || col+1 >= len(cells) { // half of it is cut off
+			c.SetCell(x+col, y, &uv.Cell{Content: " ", Width: 1, Style: style})
+			continue
+		}
+		if text := c.fit(p.Text, 2); text != "" {
+			c.SetCell(x+col, y, &uv.Cell{Content: text, Width: 2, Style: style})
+		} else {
+			// The terminal draws it narrow or not at all.
+			c.SetCell(x+col, y, &uv.Cell{Content: c.fit(p.Text, 1), Width: 1, Style: style})
+			c.SetCell(x+col+1, y, &uv.Cell{Content: " ", Width: 1, Style: style})
+		}
+		col++
+	}
+}
+
+// fit returns text if the renderer gives it exactly the given columns, else its
+// first character if that does. Otherwise it returns a blank for one column
+// and nothing for two: a cell of another width would move the rest of the row.
+func (c *canvas) fit(text string, columns int) string {
+	if columns == 1 && len(text) == 1 && text[0] >= ' ' && text[0] < 0x7f {
+		return text
+	}
+	if text != "" && !strings.ContainsFunc(text, harmful) {
+		if c.width.StringWidth(text) == columns {
+			return text
+		}
+		for _, r := range text {
+			if first := string(r); c.width.StringWidth(first) == columns {
+				return first
+			}
+			break
+		}
+	}
+	if columns == 1 {
+		return " "
+	}
+	return ""
+}
+
+// harmful reports characters that would act on the terminal or reorder text
+// around them.
+func harmful(r rune) bool {
+	return unicode.IsControl(r) || r == unicode.ReplacementChar || unicode.In(r, unicode.Bidi_Control, unicode.Zl, unicode.Zp)
+}
+
+// clean makes text from a program safe to print. Line breaks stay if asked.
+func clean(s string, lines bool) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case r == '\n' && lines:
+			return r
+		case r == '\n' || r == '\t':
+			return ' '
+		case harmful(r):
+			return -1
+		}
+		return r
+	}, s)
+}
+
+// text writes clean text in at most w columns and returns how many it took.
+func (c *canvas) text(x, y, w int, s string, style uv.Style) int {
+	used := 0
+	for s = c.width.Truncate(s, w, "…"); s != ""; {
+		cluster, width := ansi.FirstGraphemeCluster(s, c.width)
+		if cluster == "" {
+			break
+		}
+		if width > 0 {
+			c.SetCell(x+used, y, &uv.Cell{Content: cluster, Width: width, Style: style})
+			used += width
+		}
+		s = s[len(cluster):]
+	}
+	return used
+}
+
+// render returns the frame as styled text.
+func (c *canvas) render() string {
+	var b strings.Builder
+	for y, line := range c.Lines {
+		if y > 0 {
+			b.WriteByte('\n')
+		}
+		c.renderLine(&b, line)
+	}
+	return b.String()
+}
+
+// renderLine leaves out blanks at the end.
+func (c *canvas) renderLine(b *strings.Builder, line uv.Line) {
+	end := len(line)
+	for end > 0 && line[end-1] == uv.EmptyCell {
+		end--
+	}
+	var pen uv.Style
+	before := ""
+	for i := range line[:end] {
+		cell := &line[i]
+		if cell.Width == 0 {
+			continue // the second half of a wide character
+		}
+		switch {
+		case c.joins(before, cell.Content):
+			b.WriteString(ansi.ResetStyle)
+			b.WriteString(cell.Style.String())
+		case pen != cell.Style:
+			b.WriteString(cell.Style.Diff(&pen))
+		}
+		pen = cell.Style
+		b.WriteString(cell.Content)
+		before = cell.Content
+	}
+	if !pen.IsZero() {
+		b.WriteString(ansi.ResetStyle)
+	}
+}
+
+// joins reports whether two neighbors would be read as one character, such as
+// the halves of a flag. A sequence between them keeps them apart.
+func (c *canvas) joins(a, b string) bool {
+	if plain(a) || plain(b) {
+		return false
+	}
+	return c.width.StringWidth(a+b) != c.width.StringWidth(a)+c.width.StringWidth(b)
+}
+
+// plain reports text that never joins: ASCII, box drawing and blocks.
+func plain(s string) bool {
+	return len(s) <= 1 || len(s) == 3 && s >= "\u2500" && s < "\u25a0"
+}

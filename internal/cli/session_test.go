@@ -25,18 +25,19 @@ func TestSessionCommands(t *testing.T) {
 	want(qcrew(t, 0, "list"), "No sessions.")
 	want(qcrew(t, 1, "stop"), "no such session")
 	want(qcrew(t, 1, "attach", "../x"), "invalid session name")
+	want(qcrew(t, 1, "attach"), "only be opened in a terminal")
 	want(qcrew(t, 2, "delete"), "usage")
 	if _, err := os.Stat(l.Root); err == nil {
 		t.Error("a command that starts nothing created the data directory")
 	}
 
-	want(qcrew(t, 0, "attach"), `Session "default" is running.`)
+	startSession(t, l, "default")
 	pid := serverPID(t, l, "default")
-	qcrew(t, 0, "attach", "default")
+	startSession(t, l, "default")
 	if got := serverPID(t, l, "default"); got != pid {
-		t.Errorf("the second attach started server %d next to %d", got, pid)
+		t.Errorf("the second start made server %d next to %d", got, pid)
 	}
-	qcrew(t, 0, "attach", "Other-1")
+	startSession(t, l, "Other-1")
 	want(qcrew(t, 1, "delete", "default"), "stop it first")
 	want(qcrew(t, 0, "stop"), "stopped")
 	waitGone(t, pid)
@@ -160,7 +161,7 @@ func waitScreen(t *testing.T, l store.Layout, name, text string) {
 func TestConcurrentStartsShareOneServer(t *testing.T) {
 	const n = 4
 	l, tr := newHome(t), track(t)
-	var clients []*client
+	var clients []*clientProcess
 	for range n {
 		clients = append(clients, startClient(t, "race", tr))
 	}
@@ -199,7 +200,7 @@ func TestStartAfterACrash(t *testing.T) {
 		t.Errorf("after the crash: %s", got)
 	}
 	for range 3 { // also right after an orderly stop
-		qcrew(t, 0, "attach")
+		startSession(t, l, session.Default)
 		if pid := serverPID(t, l, session.Default); pid == first {
 			t.Error("the server is not a new one")
 		}
@@ -215,7 +216,15 @@ func TestFailedStartNamesTheLog(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(l.Run(), "x.lock"), 0o700); err != nil { // cannot be locked by a server
 		t.Fatal(err)
 	}
-	got := qcrew(t, 1, "attach", "x")
+	s, err := session.Open(l, "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.Start()
+	if err == nil {
+		t.Fatal("started")
+	}
+	got := err.Error()
 	if log := filepath.Join(l.Logs(), "x.log"); !strings.Contains(got, "could not start. See "+log) {
 		t.Errorf("got %q", got)
 	}

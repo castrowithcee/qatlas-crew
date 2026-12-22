@@ -1,0 +1,17 @@
+|┌────────┐┌────────┐|
+|│01234567││        │|
+|│漢漢漢漢│└────────┘|
+|│        │┌────────┐|
+|│        ││        │|
+|└────────┘└────────┘|
+
+|aaaaaaaaaabbbbbbbbbb|
+|a........ab........b|
+|a. . . . abbbbbbbbbb|
+|a........abbbbbbbbbb|
+|a........ab........b|
+|aaaaaaaaaabbbbbbbbbb|
+
+a "\x1b[34m"
+b "\x1b[90m"
+cursor none

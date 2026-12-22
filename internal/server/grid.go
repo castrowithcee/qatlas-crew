@@ -15,7 +15,7 @@ import (
 type grid struct {
 	cols     int
 	lines    []gridLine
-	cursor   proto.Cursor
+	status   proto.Status
 	revision uint64
 	// resized is the revision that gave the grid its size. A client below it
 	// needs a full screen.
@@ -46,8 +46,8 @@ func (g *grid) update(s vt.Screen) {
 			g.revision = next
 		}
 	}
-	if c := wireCursor(s); c != g.cursor {
-		g.cursor, g.revision = c, next
+	if st := wireStatus(s); st != g.status {
+		g.status, g.revision = st, next
 	}
 }
 
@@ -59,7 +59,7 @@ func (g *grid) since(pane string, base uint64, delta bool) *proto.Screen {
 	}
 	f := &proto.Screen{
 		Pane: pane, Revision: g.revision,
-		Cols: uint16(g.cols), Rows: uint16(len(g.lines)), Cursor: g.cursor,
+		Cols: uint16(g.cols), Rows: uint16(len(g.lines)), Status: g.status,
 	}
 	if !delta || base < g.resized {
 		f.Cells = make([]proto.Cell, 0, g.cols*len(g.lines))
@@ -87,6 +87,11 @@ func (p *pane) frame(base uint64, delta bool) *proto.Screen {
 	return p.grid.since(string(p.id), base, delta)
 }
 
+var wireShapes = map[vt.CursorShape]proto.CursorShape{
+	vt.CursorBlock: proto.CursorBlock, vt.CursorBar: proto.CursorBar,
+	vt.CursorUnderline: proto.CursorUnderline, vt.CursorBlockHollow: proto.CursorHollow,
+}
+
 // refresh brings the grid up to date with the emulator, which must exist. It
 // reports whether that worked. The caller holds p.mu.
 func (p *pane) refresh() bool {
@@ -109,7 +114,33 @@ func wireCursor(s vt.Screen) proto.Cursor {
 	if !c.InView || c.X < 0 || c.Y < 0 || c.X >= s.Cols || c.Y >= s.Rows {
 		return proto.Cursor{}
 	}
-	return proto.Cursor{X: uint16(c.X), Y: uint16(c.Y), Visible: c.Visible}
+	return proto.Cursor{
+		X: uint16(c.X), Y: uint16(c.Y), Visible: c.Visible, Blinking: c.Blinking, Shape: wireShapes[c.Shape],
+	}
+}
+
+func wireStatus(s vt.Screen) proto.Status {
+	out := proto.Status{
+		Cursor: wireCursor(s),
+		Scroll: proto.Scroll{
+			Offset: uint32(s.Scroll.OffsetFromBottom),
+			Total:  uint32(s.Scroll.MaxOffset + s.Scroll.Rows),
+		},
+	}
+	switch {
+	case s.Modes.MouseMotion:
+		out.Mouse = proto.MouseMotion
+	case s.Modes.Mouse:
+		out.Mouse = proto.MouseButtons
+	}
+	if s.Selected {
+		out.Selection = proto.Selection{
+			Active: true,
+			StartX: uint16(s.SelStart.Col), StartY: uint16(s.SelStart.Row),
+			EndX: uint16(s.SelEnd.Col), EndY: uint16(s.SelEnd.Row),
+		}
+	}
+	return out
 }
 
 func wireCells(line []vt.Cell, cols int) []proto.Cell {
@@ -138,6 +169,8 @@ func wireCell(c *vt.Cell) proto.Cell {
 	}
 	if c.Underline != vt.UnderlineNone {
 		out.Attrs |= proto.AttrUnderline
+		out.Underline = proto.UnderlineStyle(c.Underline) // same numbers, pinned by a test
+		out.UnderlineColor = wireColor(c.UnderlineColor)
 	}
 	if c.Width == 2 {
 		out.Attrs |= proto.AttrWide
@@ -155,12 +188,15 @@ func wireColor(c vt.Color) proto.Color {
 	return proto.Color{}
 }
 
-// shortenText cuts the text of every cell to one character, so that a frame of
-// up to maxArea cells always fits. Only screens full of long clusters need it.
+// shortenText cuts the text of every cell to one character and drops the
+// underlines, so that a frame of up to maxArea cells always fits. Only screens
+// full of long clusters need it.
 func shortenText(f *proto.Screen) {
 	cut := func(cells []proto.Cell) []proto.Cell {
 		cells = slices.Clone(cells) // the grid shares them
 		for i := range cells {
+			cells[i].Attrs &^= proto.AttrUnderline
+			cells[i].Underline, cells[i].UnderlineColor = 0, proto.Color{}
 			if len(cells[i].Text) > utf8.UTFMax {
 				_, n := utf8.DecodeRuneInString(cells[i].Text)
 				cells[i].Text = cells[i].Text[:n]
