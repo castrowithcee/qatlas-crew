@@ -80,6 +80,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
+      fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.groups) }}
     steps:
