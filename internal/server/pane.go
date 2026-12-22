@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"os"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
+	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -43,12 +45,16 @@ type pane struct {
 	quitOnce sync.Once
 	resized  chan struct{} // capacity 1: want has changed
 	changed  chan struct{} // capacity 1: info has changed
+	outputs  atomic.Uint64 // grows with every output and change of size
+	seen     uint64        // most of finished any client has seen, guarded by Server.mu
 
 	// infoMu guards short lived data and is never held during other work.
 	infoMu   sync.Mutex
 	info     api.Pane
 	want     pty.Size
 	watchers []chan struct{} // clients that see the pane
+	tracker  *agent.Tracker
+	finished uint64 // how often the agent came to rest, see agent.Status
 
 	// inMu keeps input in order.
 	inMu  sync.Mutex
@@ -62,6 +68,8 @@ type pane struct {
 	dirty     bool         // the emulator has something the grid does not
 	heldUntil time.Time    // the program holds its screen, zero if not
 	grid      grid
+	signals   agent.Signals
+	reports   []vt.ProgramStatus // collected while the emulator works
 }
 
 func newPane(s *Server, id state.ID, l launch) *pane {
@@ -70,6 +78,8 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 		quit: make(chan struct{}), resized: make(chan struct{}, 1), changed: make(chan struct{}, 1),
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows},
+
+		tracker: agent.NewTracker(s.opts.Agents),
 	}
 }
 
@@ -77,9 +87,15 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 func (p *pane) close() { p.quitOnce.Do(func() { close(p.quit) }) }
 
 func (p *pane) information() api.Pane {
+	info, _ := p.about()
+	return info
+}
+
+// about returns the information with the number of times the agent came to rest.
+func (p *pane) about() (api.Pane, uint64) {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
-	return p.info
+	return p.info, p.finished
 }
 
 func (p *pane) setInfo(fn func(*api.Pane)) {
@@ -137,7 +153,12 @@ func (p *pane) run() {
 		return
 	}
 	go p.control(term, size)
-	read, ended := make(chan struct{}), make(chan struct{})
+	read, ended, over, watched := make(chan struct{}), make(chan struct{}), make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(watched)
+		defer p.s.guard("agent detection")
+		p.watchAgent(term, over)
+	}()
 	go func() {
 		defer close(read)
 		defer p.s.guard("pane output")
@@ -165,6 +186,8 @@ func (p *pane) run() {
 	}
 	<-read
 	<-ended
+	close(over)
+	<-watched
 	p.s.log.Info("program ended", "pane", p.id, "code", res.ExitCode, "signal", res.Signal)
 	p.s.paneExited(p.id, res) // without effect if the pane is closed already
 }
@@ -175,6 +198,7 @@ func (p *pane) start(size pty.Size) (pty.Terminal, error) {
 	if err != nil {
 		return nil, err
 	}
+	emu.OnProgramStatus(func(r vt.ProgramStatus) { p.reports = append(p.reports, r) })
 	p.mu.Lock()
 	p.emu, p.dirty = emu, true
 	p.mu.Unlock()
@@ -265,6 +289,7 @@ func (p *pane) resize(term pty.Terminal, size pty.Size) {
 		p.dirty = true
 	}
 	p.mu.Unlock()
+	p.outputs.Add(1)
 	if term != nil {
 		_, _ = term.Write(replies)
 		if err := term.Resize(size); err != nil && !errors.Is(err, pty.ErrClosed) {
@@ -296,6 +321,9 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 		return
 	}
 	out := p.emu.Write(b)
+	p.signals.Write(b)
+	reports := p.reports
+	p.reports = nil
 	p.dirty = true
 	switch {
 	case !out.Synchronized:
@@ -306,6 +334,7 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 	}
 	held := p.held()
 	p.mu.Unlock()
+	p.outputs.Add(1)
 	if len(out.Replies) > 0 {
 		_, _ = term.Write(out.Replies)
 	}
@@ -319,6 +348,7 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 			}
 		})
 	}
+	p.reported(reports)
 	if !held {
 		p.show()
 	}

@@ -140,11 +140,13 @@ func (c *client) attach(p api.Size) (any, error) {
 		if err := c.s.session.Attach(c.id, p.Cols, p.Rows); err != nil {
 			return err
 		}
-		res = encode(c.s.snapshot(c))
 		if !c.attached {
 			c.attached = true
+			c.s.inherit(c)
+			c.s.look(false)
 			c.seq = c.s.session.EventSeq
 		}
+		res = encode(c.s.snapshot(c))
 		return nil
 	})
 	if err == nil && !c.sending {

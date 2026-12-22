@@ -46,6 +46,10 @@ func (l Layout) Logs() string { return filepath.Join(l.Root, "logs") }
 // Plugins holds installed plugins.
 func (l Layout) Plugins() string { return filepath.Join(l.Root, "plugins") }
 
+// AgentRules holds the user's own rules for the detection of agents. It is not
+// created on its own.
+func (l Layout) AgentRules() string { return filepath.Join(l.Root, "agent-detection") }
+
 // Dirs lists the root and all folders Ensure creates.
 func (l Layout) Dirs() []string {
 	return []string{l.Root, l.State(), l.Cache(), l.Run(), l.Logs(), l.Plugins()}

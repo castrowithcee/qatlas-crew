@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/cli"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
 
@@ -52,9 +52,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 // agentRulesDir is where own detection rules live, "" without a home.
 func agentRulesDir() string {
-	home, err := os.UserHomeDir()
+	layout, err := store.Home()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".qatlas", "crew", "agent-detection")
+	return layout.AgentRules()
 }

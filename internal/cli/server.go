@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
@@ -39,12 +40,24 @@ func RunServer(args []string, stderr io.Writer) int {
 	if err != nil {
 		return fail(stderr, err)
 	}
+	agents, err := agent.Load(layout.AgentRules())
+	if err != nil {
+		return fail(stderr, err)
+	}
 	s, err := session.Open(layout, args[0])
 	if err != nil {
 		return fail(stderr, err)
 	}
 	err = s.Host(func(l proto.Listener, log *slog.Logger) error {
-		srv := server.New(server.Options{Starter: pty.Native{}, Logger: log, Version: buildinfo.Version})
+		for _, id := range agents.IDs() {
+			if l, _ := agents.Lookup(id); l.Warning != "" {
+				// The warning itself can quote the file.
+				log.Warn("own agent rules ignored, see qcrew agent explain", "agent", id)
+			}
+		}
+		srv := server.New(server.Options{
+			Starter: pty.Native{}, Logger: log, Version: buildinfo.Version, Agents: agents,
+		})
 		go func() {
 			log.Info("signal received", "signal", (<-stop).String())
 			srv.Stop()

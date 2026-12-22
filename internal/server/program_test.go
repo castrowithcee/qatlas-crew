@@ -27,6 +27,7 @@ import (
 const (
 	envProgram = "QCREW_TEST_PROGRAM"
 	envTracker = "QCREW_TEST_TRACKER"
+	envWrapped = "QCREW_TEST_WRAPPED"
 )
 
 func TestMain(m *testing.M) {
@@ -66,9 +67,15 @@ func playProgram(name string) error {
 			fmt.Printf("got:%s.\n", in.Text())
 		}
 		return in.Err()
-	case "family":
-		child := exec.Command(os.Args[0])
-		child.Env = append(os.Environ(), envProgram+"=hang")
+	case "agent":
+		return playAgent()
+	case "family", "wrapper":
+		path, next := os.Args[0], "hang"
+		if name == "wrapper" {
+			path, next = os.Getenv(envWrapped), "agent"
+		}
+		child := exec.Command(path)
+		child.Env = append(os.Environ(), envProgram+"="+next)
 		child.Stdin, child.Stdout, child.Stderr = os.Stdin, os.Stdout, os.Stderr
 		if err := child.Start(); err != nil {
 			return err
