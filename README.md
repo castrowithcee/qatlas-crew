@@ -49,7 +49,8 @@ qcrew                 # open the session "default" and start it if it does not r
 
 Split the pane, work, detach with `ctrl+b` `q`. The programs keep running; `qcrew` shows them again as you left them.
 
-Press `ctrl+b`, then one of these keys. All other keys go to the program in the focused pane.
+Press `ctrl+b`, then one of these keys. All other keys go to the program in the focused pane, apart from
+[`ctrl+e` in Claude Code](#editing-the-prompt-of-claude-code).
 
 | Key | Action |
 |---|---|
@@ -94,6 +95,20 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
   with a modifier key held.
+
+### Editing the prompt of Claude Code
+
+`ctrl+e` in a pane with Claude Code, or `Edit prompt` in the menu of the pane or in `menu`, opens the text of its
+input field in a window with a full editor and Markdown colors. `Apply` or `ctrl+e` puts it back without sending it,
+`Cancel` or `esc` drops it and asks first if you have changed it. In other panes `ctrl+e` goes to the program.
+
+- A field with a collapsed block of pasted text or an image is not opened, and the reason is shown.
+- A line break of yours can look like one Claude Code made to fit its field. The window says in how many places it
+  may have read one as a space.
+- If writing fails, the window stays and names the file that keeps your text. A window with changes that is open when
+  the client ends saves them to a file too and names it then. Both are in `state/sessions/NAME/prompts/`.
+
+`prompt_key` in `config.yaml` sets another key, `""` for none.
 
 ### Files
 
@@ -204,12 +219,14 @@ stops fetching; rules fetched before stay in use until you delete that cache fol
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
 and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
 `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once. The `notify_` settings
-are read by the client, from the file on the machine you sit at, when it attaches and again with `Reload config`.
+and `prompt_key` are read by the client, from the file on the machine you sit at, when it attaches and again with
+`Reload config`.
 
 ```yaml
 format: 1
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
+prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system

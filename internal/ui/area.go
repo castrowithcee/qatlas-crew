@@ -226,7 +226,19 @@ func (m *Model) drawArea(c *canvas, l layout) *tea.Cursor {
 		c.SetCell(l.divider.X, l.divider.Y+y, &uv.Cell{Content: "│", Width: 1, Style: uv.Style{Fg: frameColor}})
 	}
 	text, cursor := a.View(l.area.Width, l.area.Height, m.areaHasKeys())
-	screen := uv.NewScreenBuffer(l.area.Width, l.area.Height)
+	drawStyled(c, l.area, text)
+	if cursor == nil || !m.areaHasKeys() || cursor.X < 0 || cursor.Y < 0 ||
+		cursor.X >= l.area.Width || cursor.Y >= l.area.Height {
+		return nil
+	}
+	at := *cursor
+	at.X, at.Y = at.X+l.area.X, at.Y+l.area.Y
+	return &at
+}
+
+// drawStyled draws text with styles into r.
+func drawStyled(c *canvas, r Rect, text string) {
+	screen := uv.NewScreenBuffer(r.Width, r.Height)
 	screen.Method = c.width
 	uv.NewStyledString(text).Draw(screen, screen.Bounds())
 	for y, line := range screen.Lines {
@@ -236,15 +248,8 @@ func (m *Model) drawArea(c *canvas, l layout) *tea.Cursor {
 				cell.Content = " "
 			}
 			if cell.Width > 0 {
-				c.SetCell(l.area.X+x, l.area.Y+y, &cell)
+				c.SetCell(r.X+x, r.Y+y, &cell)
 			}
 		}
 	}
-	if cursor == nil || !m.areaHasKeys() || cursor.X < 0 || cursor.Y < 0 ||
-		cursor.X >= l.area.Width || cursor.Y >= l.area.Height {
-		return nil
-	}
-	at := *cursor
-	at.X, at.Y = at.X+l.area.X, at.Y+l.area.Y
-	return &at
 }

@@ -17,7 +17,8 @@ type Sidebar struct {
 	file string
 
 	// Alerts is not saved; it travels with what else the client is started with.
-	Alerts *Alerts `json:"-"`
+	Alerts  *Alerts  `json:"-"`
+	Prompts *Prompts `json:"-"`
 
 	Width  int     `json:"width,omitempty"` // 0 for the default
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default

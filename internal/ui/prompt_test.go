@@ -1,0 +1,300 @@
+package ui
+
+import (
+	"encoding/json"
+	"os"
+	"runtime"
+	"strings"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
+)
+
+const promptText = "# Plan\n\nFix the **login** of `app`.\nGrüße 👋\n"
+
+// claude gives the first pane an agent and answers the requests about its prompt.
+func claude(t *testing.T, width, height int) (*fixture, state.ID) {
+	t.Helper()
+	f := start(t, width, height, nil)
+	id := f.paneIDs()[0]
+	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: promptAgent})
+	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {
+		return api.PromptOpened{Text: promptText, State: "s"}, ""
+	})
+	f.server.Answer(api.MethodPromptWrite, func(json.RawMessage) (any, string) { return api.PromptWritten{}, "" })
+	f.settle()
+	f.server.Requests()
+	return f, id
+}
+
+func (f *fixture) promptText() string {
+	f.t.Helper()
+	if f.model.prompt == nil || f.model.prompt.editor == nil {
+		f.t.Fatal("no prompt window")
+	}
+	text, _ := f.model.prompt.editor.Snapshot()
+	return text
+}
+
+// screen is what shows, without styles.
+func (f *fixture) screen() string {
+	f.settle()
+	c := newCanvas(f.model.width, f.model.height, f.model.method)
+	f.model.draw(c)
+	var out strings.Builder
+	for _, line := range c.Lines {
+		for _, cell := range line {
+			out.WriteString(cell.Content)
+		}
+		out.WriteByte('\n')
+	}
+	return out.String()
+}
+
+func opened(id state.ID) string { return `prompt.open {"pane":"` + string(id) + `"}` }
+
+func TestPromptKeyGoesToOtherPrograms(t *testing.T) {
+	f := start(t, wide, 24, nil)
+	f.send(keys("ctrl+e")...)
+	got := f.requests()
+	if len(got) != 1 || !strings.HasPrefix(got[0], "pane.key ") || f.model.prompt != nil {
+		t.Fatalf("requests %q", got)
+	}
+}
+
+func TestPromptReadAndWrite(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.send(keys("ctrl+e")...)
+	if f.model.prompt == nil || f.model.prompt.editor != nil {
+		t.Fatal("not reading")
+	}
+	f.settle()
+	f.want(opened(id))
+	if f.promptText() != promptText {
+		t.Fatalf("text %q", f.promptText())
+	}
+	f.snapshot("prompt")
+
+	f.press("enter") // a new line, nothing is written
+	f.typeText("x")
+	f.send(tea.PasteMsg{Content: "pasted"})
+	f.want()
+	text := f.promptText()
+	f.press("ctrl+e")
+	req, _ := json.Marshal(api.PromptWrite{Pane: id, State: "s", Text: text})
+	f.want("prompt.write " + string(req))
+	if f.model.prompt != nil {
+		t.Error("window still open")
+	}
+}
+
+func TestPromptUnchanged(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.server.Answer(api.MethodPromptWrite, func(json.RawMessage) (any, string) {
+		return api.PromptWritten{Unchanged: true}, ""
+	})
+	f.press("ctrl+e")
+	f.press("ctrl+e")
+	if got := f.requests(); len(got) != 2 || got[0] != opened(id) || f.model.prompt != nil {
+		t.Errorf("requests %q", got)
+	}
+}
+
+func TestPromptNoAgentPassesTheKey(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.server.Refuse(api.MethodPromptOpen, api.CodeNoAgent)
+	f.press("ctrl+e")
+	got := f.requests()
+	if len(got) != 2 || got[0] != opened(id) || !strings.HasPrefix(got[1], "pane.key ") {
+		t.Fatalf("requests %q", got)
+	}
+	if f.model.prompt != nil || f.model.pop != nil {
+		t.Error("something is open")
+	}
+}
+
+func TestPromptRefused(t *testing.T) {
+	f, _ := claude(t, wide, 24)
+	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {
+		return "the field holds a collapsed block", api.CodePromptRefused
+	})
+	f.press("ctrl+e")
+	if f.model.prompt != nil || !strings.Contains(f.screen(), "Not possible: the field holds a collapsed block") {
+		t.Errorf("screen\n%s", f.screen())
+	}
+}
+
+func TestPromptWriteFails(t *testing.T) {
+	f, _ := claude(t, 50, 30)
+	const file = "/home/someone/.qatlas/crew/state/sessions/default/prompts/2026-01-02-030405-123456789.v1.md"
+	f.server.Answer(api.MethodPromptWrite, func(json.RawMessage) (any, string) {
+		return "the field has changed. Your text is kept in " + file, api.CodePromptRefused
+	})
+	f.press("ctrl+e")
+	f.typeText("x")
+	f.press("ctrl+e")
+	if f.model.prompt == nil || !f.model.prompt.modified() {
+		t.Fatal("window or text lost")
+	}
+	joined := strings.Join(strings.Fields(strings.ReplaceAll(f.screen(), "│", "")), "")
+	if !strings.Contains(joined, file) {
+		t.Errorf("the path is cut\n%s", f.screen())
+	}
+	f.snapshot("prompt_failed_narrow")
+}
+
+func TestPromptUnsure(t *testing.T) {
+	f, _ := claude(t, wide, 24)
+	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {
+		return api.PromptOpened{Text: "a b", State: "s", Unsure: 2}, ""
+	})
+	f.press("ctrl+e")
+	if !strings.Contains(f.screen(), "read as a space in 2 place(s)") {
+		t.Errorf("screen\n%s", f.screen())
+	}
+}
+
+func TestPromptCancel(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.press("ctrl+e")
+	f.press("esc")
+	if f.model.prompt != nil || f.model.pop != nil {
+		t.Fatal("unchanged text asks")
+	}
+	f.press("ctrl+e")
+	f.typeText("x")
+	f.press("esc")
+	if f.title() != "Discard changes?" {
+		t.Fatalf("dialog %q", f.title())
+	}
+	f.press("enter") // keeps editing
+	if f.model.prompt == nil || f.model.pop != nil {
+		t.Fatal("closed")
+	}
+	f.press("esc")
+	f.on("choice:1")
+	if f.model.prompt != nil {
+		t.Error("still open")
+	}
+	f.want(opened(id), opened(id))
+}
+
+func TestPromptPaneGone(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.server.Change(func(s *state.Session) { s.NewSpace("other", "") })
+	f.press("ctrl+e")
+	f.typeText("x")
+	f.server.Change(func(s *state.Session) { _ = s.ClosePane(id) })
+	f.settle()
+	if f.model.prompt == nil || !strings.Contains(f.screen(), "The pane has closed") {
+		t.Fatalf("screen\n%s", f.screen())
+	}
+	f.server.Requests()
+	f.press("ctrl+e")
+	f.want()
+}
+
+func TestPromptKeptWhenTheConnectionBreaks(t *testing.T) {
+	f, _ := claude(t, wide, 24)
+	prompts := &Prompts{Dir: t.TempDir() + "/prompts"}
+	f.model.side.Prompts = prompts
+	f.press("ctrl+e")
+	f.typeText("x")
+	text := f.promptText()
+	f.server.Close()
+	testutil.WaitFor(t, deadline, "the end", func() bool {
+		f.send(wakeMsg{})
+		return f.model.done
+	})
+	if prompts.Kept == "" || prompts.Lost != nil {
+		t.Fatalf("kept %q, lost %v", prompts.Kept, prompts.Lost)
+	}
+	got, err := os.ReadFile(prompts.Kept)
+	if err != nil || string(got) != text {
+		t.Fatalf("%q, %v", got, err)
+	}
+	if info, err := os.Stat(prompts.Kept); err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+		t.Errorf("mode %v, %v", info.Mode(), err)
+	}
+}
+
+func TestPromptCancelWhileReading(t *testing.T) {
+	f, _ := claude(t, wide, 24)
+	f.send(keys("ctrl+e")...)
+	f.send(keys("esc")...)
+	if f.model.prompt == nil {
+		t.Fatal("the window went away while the pane still takes no input")
+	}
+	f.settle()
+	if f.model.prompt != nil {
+		t.Fatal("still open")
+	}
+}
+
+func TestPromptMenus(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.rightClick("pane:" + string(id))
+	if got := f.entries(); len(got) == 0 || got[0] != "Edit prompt" {
+		t.Fatalf("menu %q", got)
+	}
+	f.choose("Edit prompt")
+	f.settle()
+	if f.promptText() != promptText {
+		t.Fatal("not open")
+	}
+	f.press("esc")
+	f.model.globalMenu(0, 0)
+	f.wantEntries("Edit prompt", "Keys", "Reload config", "Detach")
+	f.press("esc")
+
+	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: "codex"})
+	f.settle()
+	f.model.globalMenu(0, 0)
+	f.wantEntries("Keys", "Reload config", "Detach")
+}
+
+func TestPromptKeySetting(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	key := "alt+p"
+	f.model.side.Prompts = &Prompts{Key: func() string { return key }}
+	f.send(tea.KeyPressMsg{Code: 'p', Mod: tea.ModAlt})
+	f.settle()
+	f.want(opened(id))
+	f.press("esc")
+	key = ""
+	f.press("ctrl+e")
+	if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "pane.key ") {
+		t.Errorf("requests %q", got)
+	}
+}
+
+func TestPromptBusyPaneStaysQuiet(t *testing.T) {
+	f := start(t, wide, 24, nil)
+	f.server.Refuse(api.MethodPaneKey, api.CodePaneBusy)
+	f.typeText("a")
+	f.settle()
+	if f.bells != 0 {
+		t.Error("the bell rang")
+	}
+}
+
+func TestPromptFailsAfterThePaneHasClosed(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.server.Change(func(s *state.Session) { s.NewSpace("other", "") })
+	f.server.Answer(api.MethodPromptWrite, func(json.RawMessage) (any, string) {
+		return "gone. Your text is kept in /tmp/x.v1.md", api.CodeNotFound
+	})
+	f.press("ctrl+e")
+	f.typeText("x")
+	f.send(keys("ctrl+e")...)
+	f.server.Change(func(s *state.Session) { _ = s.ClosePane(id) })
+	f.settle()
+	f.settle()
+	if w := f.model.prompt; w == nil || !w.gone || !strings.Contains(w.note, "/tmp/x.v1.md") {
+		t.Fatalf("screen\n%s", f.screen())
+	}
+}

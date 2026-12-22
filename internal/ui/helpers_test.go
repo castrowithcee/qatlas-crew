@@ -89,8 +89,11 @@ func (f *fixture) run(cmd tea.Cmd) {
 			f.run(c)
 		}
 	default:
-		if fmt.Sprintf("%T", m) == "tea.setClipboardMsg" {
+		switch fmt.Sprintf("%T", m) {
+		case "tea.setClipboardMsg":
 			f.copies = append(f.copies, fmt.Sprint(m))
+		case "tui.editorColored":
+			f.send(m)
 		}
 	}
 }

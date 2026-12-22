@@ -66,9 +66,11 @@ type pane struct {
 	watchers               []chan struct{} // clients that see the pane
 	tracker                *agent.Tracker
 	finished               uint64 // how often the agent came to rest, see agent.Status
+	agentRuns              uint64 // how often another agent, or none, came
 
 	// inMu keeps input in order.
 	inMu  sync.Mutex
+	claim *claim       // see claim
 	term  pty.Terminal // nil until the program has started
 	early [][]byte     // input before that
 	ready bool         // no early input any more: started or failed
@@ -409,10 +411,19 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 // holds p.mu.
 func (p *pane) held() bool { return time.Now().Before(p.heldUntil) }
 
-// input queues input for the program. It never waits for the program.
+// input queues input for the program. It never waits for the program. While a
+// prompt is edited it drops the input: later it could mean something else.
 func (p *pane) input(b []byte) error {
 	p.inMu.Lock()
 	defer p.inMu.Unlock()
+	if p.claim.valid() {
+		return errPaneBusy
+	}
+	return p.write(b)
+}
+
+// write is input without regard to a claim. The caller holds p.inMu.
+func (p *pane) write(b []byte) error {
 	switch {
 	case p.term != nil:
 		_, err := p.term.Write(b)

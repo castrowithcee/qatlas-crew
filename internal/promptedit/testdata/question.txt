@@ -1,0 +1,14 @@
+⏺ Some output
+────────────────────────────────────────
+❯ an older question
+
+────────────────────────────────────────
+ Bash command
+
+   touch example.txt
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. No
+
+ Esc to cancel · Tab to amend

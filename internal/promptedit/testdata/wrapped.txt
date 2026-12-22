@@ -1,0 +1,13 @@
+⏺ Some output
+────────────────────────────────────────
+❯ an older question
+
+────────────────────────────────────────
+❯ Grüße an die Welt und an alle anderen
+  darin 👩‍👩‍👧 日本語
+
+  ```go
+      x := "ä"
+  ```
+────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts

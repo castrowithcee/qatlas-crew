@@ -1,0 +1,253 @@
+package server
+
+import (
+	"errors"
+	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/promptedit"
+	"github.com/castrowithcee/qatlas-crew/internal/vt"
+)
+
+const (
+	// frontAge is how long a look at the program in front counts.
+	frontAge = 100 * time.Millisecond
+	// frontTries is how often another program may be seen in front before the
+	// agent counts as gone: agents run commands of their own.
+	frontTries = 3
+)
+
+var (
+	errPaneBusy   = errors.New("a prompt is being edited in the pane, the input was dropped")
+	errPromptTime = errors.New("reading or writing the prompt took too long")
+	errClientGone = errors.New("the client has left")
+)
+
+// claim is the sole right to send input to a pane. It ends by itself, so that
+// no fault can lock a pane. The claim of a pane is guarded by pane.inMu.
+type claim struct {
+	until time.Time
+	last  string // the prompt last written, passed on from claim to claim
+	over  bool
+}
+
+func (c *claim) valid() bool { return c != nil && !c.over && time.Now().Before(c.until) }
+
+// promptPane is a pane for package promptedit, as long as its claim lasts.
+type promptPane struct {
+	p      *pane
+	claim  *claim
+	gone   <-chan struct{} // the client has left
+	wake   chan struct{}   // capacity 1: there is output
+	run    uint64          // see pane.agentRun
+	looked time.Time       // at the program in front
+}
+
+// openPrompt claims the pane until close.
+func (p *pane) openPrompt(gone <-chan struct{}) (*promptPane, error) {
+	c, err := p.takeClaim()
+	if err != nil {
+		return nil, err
+	}
+	t := &promptPane{p: p, gone: gone, wake: make(chan struct{}, 1), claim: c}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.auto.waiters == nil {
+		p.auto.waiters = map[chan struct{}]struct{}{}
+	}
+	p.auto.waiters[t.wake] = struct{}{}
+	return t, nil
+}
+
+func (p *pane) takeClaim() (*claim, error) {
+	p.inMu.Lock()
+	defer p.inMu.Unlock()
+	switch {
+	case p.claim.valid():
+		return nil, errPaneBusy
+	case p.term == nil:
+		return nil, errNotRunning
+	}
+	c := &claim{until: time.Now().Add(promptTime)}
+	if p.claim != nil {
+		c.last = p.claim.last
+	}
+	p.claim = c
+	return c, nil
+}
+
+func (t *promptPane) close() {
+	t.p.inMu.Lock()
+	t.claim.over = true
+	t.p.inMu.Unlock()
+	t.p.mu.Lock()
+	defer t.p.mu.Unlock()
+	delete(t.p.auto.waiters, t.wake)
+}
+
+func (p *pane) lastPrompt() string {
+	p.inMu.Lock()
+	defer p.inMu.Unlock()
+	return p.claim.last
+}
+
+func (p *pane) rememberPrompt(c *claim, text string) {
+	p.inMu.Lock()
+	defer p.inMu.Unlock()
+	c.last = text
+}
+
+// ready checks that the agent is there and asks nothing.
+func (t *promptPane) ready() error {
+	agent, run := t.p.agentRun()
+	if agent != promptAgent {
+		return errNoAgent
+	}
+	t.run = run
+	if err := t.inFront(); err != nil {
+		return err
+	}
+	if _, err := t.Screen(); err != nil { // the question must be in view
+		return err
+	}
+	if t.p.asks() {
+		return promptedit.ErrQuestion
+	}
+	return nil
+}
+
+// inFront checks that the agent the claim is about still gets the input.
+func (t *promptPane) inFront() error {
+	if time.Since(t.looked) < frontAge {
+		return nil
+	}
+	t.p.inMu.Lock()
+	term := t.p.term
+	t.p.inMu.Unlock()
+	if term == nil {
+		return errNotRunning
+	}
+	for try := 1; ; try++ {
+		if _, run := t.p.agentRun(); run != t.run {
+			return errNoAgent
+		}
+		if front, _ := lookAtProgram(term, t.p.s.opts.Agents); front.Agent == promptAgent {
+			t.looked = time.Now()
+			return nil
+		}
+		if try == frontTries {
+			return errNoAgent
+		}
+		if err := t.pause(frontAge); err != nil {
+			return err
+		}
+	}
+}
+
+// check reports why the prompt must not be touched any more.
+func (t *promptPane) check() error {
+	select {
+	case <-t.p.quit:
+		return errPaneEnded
+	case <-t.gone:
+		return errClientGone
+	default:
+	}
+	t.p.inMu.Lock()
+	defer t.p.inMu.Unlock()
+	if !t.claim.valid() {
+		return errPromptTime
+	}
+	return nil
+}
+
+// Screen returns the end of the output, which a scrolled back view goes to.
+func (t *promptPane) Screen() (vt.Screen, error) {
+	for {
+		s, wait, err := t.screen()
+		if err != nil || wait == 0 {
+			return s, err
+		}
+		if err := t.Wait(wait); err != nil {
+			return s, err
+		}
+	}
+}
+
+// screen returns how long to wait for the program if that is still drawing.
+func (t *promptPane) screen() (s vt.Screen, wait time.Duration, err error) {
+	p := t.p
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	switch {
+	case p.emu == nil || p.auto.gone:
+		return s, 0, errPaneEnded
+	case p.held():
+		return s, max(time.Until(p.heldUntil), time.Millisecond), nil
+	}
+	follow(p.emu)
+	s, ok := p.look()
+	if !ok {
+		return s, 0, promptedit.ErrNoField
+	}
+	return s, 0, nil
+}
+
+func (t *promptPane) Keys(keys string) error { return t.send([]byte(keys)) }
+
+func (t *promptPane) Paste(text string) error {
+	b, err := t.encode(text)
+	if err != nil {
+		return err
+	}
+	return t.send(b)
+}
+
+func (t *promptPane) encode(text string) ([]byte, error) {
+	t.p.mu.Lock()
+	defer t.p.mu.Unlock()
+	switch {
+	case t.p.emu == nil:
+		return nil, errPaneEnded
+	case !t.p.emu.Modes().BracketedPaste:
+		return nil, promptedit.ErrNoPaste // a line break would send the prompt
+	}
+	return t.p.emu.EncodePaste(text, inputTarget())
+}
+
+// send passes input on. It fails if the program does not read: what is dropped
+// then must not be missing in the middle.
+func (t *promptPane) send(b []byte) error {
+	if err := t.check(); err != nil {
+		return err
+	}
+	if err := t.inFront(); err != nil {
+		return err
+	}
+	t.p.inMu.Lock()
+	defer t.p.inMu.Unlock()
+	if !t.claim.valid() {
+		return errPromptTime
+	}
+	return t.p.write(b)
+}
+
+// Wait returns at the next output, at the latest after d.
+func (t *promptPane) Wait(d time.Duration) error {
+	select {
+	case <-t.wake:
+	case <-time.After(d):
+	case <-t.p.quit:
+	case <-t.gone:
+	}
+	return t.check()
+}
+
+// pause waits for d, whatever the program prints.
+func (t *promptPane) pause(d time.Duration) error {
+	for end := time.Now().Add(d); time.Now().Before(end); {
+		if err := t.Wait(time.Until(end)); err != nil {
+			return err
+		}
+	}
+	return t.check()
+}

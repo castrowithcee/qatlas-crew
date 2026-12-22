@@ -1,0 +1,6 @@
+⏺ Some output
+  /help           Show help
+────────────────────────────────────────
+❯ /he
+────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts

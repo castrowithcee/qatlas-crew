@@ -1,6 +1,6 @@
 |┌─ Keys ──────── × ┐|
-|│ tab              │|
 |│ Focus the next   │|
+|│ pane             │|
 |└──────────────────┘|
 
 |aabbbbbbaaaaaaaabbba|
