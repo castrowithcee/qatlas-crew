@@ -99,7 +99,7 @@ func processCreated(h windows.Handle) uint64 {
 	return uint64(created.HighDateTime)<<32 | uint64(created.LowDateTime)
 }
 
-// tableAge is how old a process table may be for a look at the foreground.
+// tableAge is how old a process table may be while the program runs.
 // Reading it takes milliseconds, and many terminals look at the same time.
 const tableAge = 250 * time.Millisecond
 

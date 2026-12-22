@@ -213,12 +213,17 @@ func (t *winTerm) watch() error {
 		if err != nil {
 			return err
 		}
+		running := ev == uint32(windows.WAIT_TIMEOUT)
+		after := time.Now()
+		if running {
+			after = t.started // share the table, or many terminals cost much
+		}
 		t.mu.Lock()
-		if table, err := recentTable(time.Now()); err == nil {
+		if table, err := recentTable(after); err == nil {
 			t.track(table)
 		}
 		t.mu.Unlock()
-		if ev != uint32(windows.WAIT_TIMEOUT) {
+		if !running {
 			return nil
 		}
 	}
