@@ -50,6 +50,7 @@ type Client struct {
 	pending map[uint64]func(json.RawMessage, error)
 	latest  map[string]*latest
 	refused bool
+	copied  string // by a program, not yet taken
 
 	session   state.Session
 	panes     map[state.ID]api.Pane

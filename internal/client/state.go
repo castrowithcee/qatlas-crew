@@ -32,6 +32,14 @@ func (c *Client) Screen(id state.ID) *proto.Screen {
 	return nil
 }
 
+// Copied returns the text a program put on the clipboard since the last call.
+// Of several only the last counts.
+func (c *Client) Copied() (string, bool) {
+	text := c.copied
+	c.copied = ""
+	return text, text != ""
+}
+
 func (c *Client) setState(raw json.RawMessage) error {
 	var st api.State
 	if err := json.Unmarshal(raw, &st); err != nil {
@@ -60,7 +68,14 @@ func (c *Client) setState(raw json.RawMessage) error {
 
 func (c *Client) takeEvent(m *proto.Message) {
 	c.lastEvent = max(c.lastEvent, m.Seq)
-	if m.Seq <= c.seq || m.Method == api.EventClipboard {
+	if m.Method == api.EventClipboard {
+		var e api.Event // not part of the event log, so its number says nothing
+		if m.Params != nil && json.Unmarshal(m.Params, &e) == nil && e.Text != "" {
+			c.copied = e.Text
+		}
+		return
+	}
+	if m.Seq <= c.seq {
 		return
 	}
 	var e api.Event

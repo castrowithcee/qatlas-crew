@@ -31,6 +31,8 @@ type fixture struct {
 	model  *Model
 	clock  *clock
 	bells  int
+	copies []string // what the clipboard of the terminal got
+	local  []string // what that of this machine got
 }
 
 func start(t *testing.T, width, height int, setup func(*state.Session)) *fixture {
@@ -44,6 +46,9 @@ func start(t *testing.T, width, height int, setup func(*state.Session)) *fixture
 	t.Cleanup(c.Close)
 	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room), clock: &clock{t: time.Unix(1000, 0)}}
 	f.model.now = f.clock.now
+	// Tests send the messages of waits themselves.
+	f.model.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
+	f.model.copy = func(text string) { f.local = append(f.local, text) }
 	f.model.router = NewRouter(f.clock.now)
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
 	f.settle()
@@ -60,7 +65,7 @@ func (f *fixture) send(msgs ...tea.Msg) {
 }
 
 func (f *fixture) run(cmd tea.Cmd) {
-	if cmd == nil || f.model.drag.ticking { // tests send ratioMsg themselves
+	if cmd == nil {
 		return
 	}
 	switch m := cmd().(type) {
@@ -69,6 +74,10 @@ func (f *fixture) run(cmd tea.Cmd) {
 	case tea.BatchMsg:
 		for _, c := range m {
 			f.run(c)
+		}
+	default:
+		if fmt.Sprintf("%T", m) == "tea.setClipboardMsg" {
+			f.copies = append(f.copies, fmt.Sprint(m))
 		}
 	}
 }

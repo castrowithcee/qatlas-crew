@@ -9,7 +9,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/browser"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -43,6 +45,14 @@ type Model struct {
 
 	targets map[string]target // what the surfaces of the router stand for
 	drag    drag
+	mark    marking
+	link    *linkPress // a Ctrl+click the server has not answered yet
+
+	clip  string    // text for the clipboard of the user's terminal
+	later []tea.Cmd // waits to start
+	after func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
+	open  func(url string) error
+	copy  func(text string) // to the clipboard of this machine
 
 	syncing bool // the surfaces may be older than the state
 	bell    bool
@@ -57,7 +67,7 @@ type Model struct {
 func NewModel(c *client.Client, room api.Size) *Model {
 	return &Model{
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
-		swallowed: map[rune]bool{}, dirty: true,
+		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
 }
 
@@ -100,9 +110,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
 	case tea.MouseMsg:
 		m.mouse(msg)
-	case ratioMsg:
-		m.drag.ticking = false
-		m.sendRatio()
+	case timerMsg:
+		msg.fire(m)
 	}
 	return m, m.finish()
 }
@@ -111,14 +120,26 @@ func (m *Model) finish() tea.Cmd {
 	if m.done {
 		return tea.Quit
 	}
-	var cmds []tea.Cmd
+	cmds := m.later
+	m.later = nil
+	if m.clip != "" {
+		text, local := m.clip, m.copy
+		cmds = append(cmds,
+			tea.SetClipboard(text), // OSC 52, which also crosses SSH
+			func() tea.Msg { local(text); return nil })
+		m.clip = ""
+	}
+	if _, by := m.edge(); by != 0 && !m.mark.ticking {
+		m.mark.ticking = true
+		cmds = append(cmds, m.after(autoscrollInterval, func(time.Time) tea.Msg { return autoscrollMsg{} }))
+	}
 	if m.bell {
 		m.bell = false
 		cmds = append(cmds, tea.Raw("\a"))
 	}
 	if m.drag.ratio != nil && !m.drag.ticking {
 		m.drag.ticking = true
-		cmds = append(cmds, tea.Tick(ratioInterval, func(time.Time) tea.Msg { return ratioMsg{} }))
+		cmds = append(cmds, m.after(ratioInterval, func(time.Time) tea.Msg { return ratioMsg{} }))
 	}
 	return tea.Batch(cmds...)
 }
@@ -138,6 +159,9 @@ func (m *Model) sync() {
 		return
 	}
 	m.bell = m.bell || m.client.Refused()
+	if text, ok := m.client.Copied(); ok {
+		m.clip = text
+	}
 	if _, tab := m.client.Tab(); tab != nil {
 		m.started = true
 	} else if m.started && len(m.client.Spaces()) == 0 {
@@ -159,6 +183,9 @@ func (m *Model) keyPress(k tea.Key) {
 	k = repairShift(k, m.lastText)
 	m.lastText = k.Text
 	name := keyName(k)
+	if k.Code < tea.KeyLeftShift || k.Code > tea.KeyIsoLevel5Shift {
+		m.clearSelection()
+	}
 	switch {
 	case k.IsRepeat && m.swallowed[k.Code]:
 	case m.prefix && k.Code >= tea.KeyLeftShift && k.Code <= tea.KeyIsoLevel5Shift:
@@ -206,6 +233,7 @@ func (m *Model) sendKey(k tea.Key, release bool) {
 }
 
 func (m *Model) paste(text string) {
+	m.clearSelection()
 	m.toFocused(func(id state.ID) {
 		for len(text) > 0 {
 			n := min(len(text), pasteChunk)

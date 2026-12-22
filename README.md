@@ -5,8 +5,47 @@ Windows.
 
 ## Status
 
-Early development. Sessions run in the background on all three systems, with their programs in real terminals. There is
-no screen for them yet: `qcrew session attach` starts a session and checks that it answers, then it returns.
+Early development. Sessions run in the background on all three systems, and `qcrew` shows them with split panes.
+There is no tab bar and no list of spaces yet.
+
+## First steps
+
+```sh
+qcrew                 # open the session "default" and start it if it does not run
+```
+
+Split the pane, work, detach with `ctrl+b` `q`. The programs keep running; `qcrew` shows them again as you left them.
+
+Press `ctrl+b`, then one of these keys. All other keys go to the program in the focused pane.
+
+| Key | Action |
+|---|---|
+| `v`, `-` | split to the right, split downwards |
+| `h` `j` `k` `l` or arrows | focus the pane on that side |
+| `tab` | focus the next pane |
+| `H` `J` `K` `L` | swap with the pane on that side |
+| `z` | zoom the pane or show all again |
+| `x` | close the pane |
+| `c`, `X` | new tab, close the tab |
+| `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
+| `q` | detach |
+| `ctrl+b` | send `ctrl+b` to the program |
+
+### Mouse
+
+- Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
+- Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
+- Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
+- A program that uses the mouse gets these events itself, apart from Ctrl+click on a link.
+
+### Copying
+
+Drag over text to select it, or double-click a word. Letting go copies it. A drag beyond the top or bottom of a
+pane scrolls on.
+
+`qcrew` copies with the OSC 52 sequence, which also works through SSH, and passes on what programs copy this way.
+Your terminal has to support it. Inside tmux, set `set -g set-clipboard on`. On your own machine `qcrew` also uses the
+tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
 
 ## Sessions
 
@@ -15,7 +54,7 @@ started from: the programs go on when the window closes or an SSH connection bre
 the whole terminal app can end a session that was started from it.
 
 ```sh
-qcrew session attach        # start the session "default" if it does not run, and connect to it
+qcrew session attach        # open the session "default", start it if it does not run
 qcrew session attach work   # the same for a session called "work"
 qcrew session list          # all sessions, running or stopped
 qcrew session stop work     # end the session with all its programs

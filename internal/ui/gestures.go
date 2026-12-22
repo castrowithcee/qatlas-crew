@@ -18,6 +18,11 @@ const ratioInterval = 33 * time.Millisecond
 // ratioMsg says that a held back move of a border may go out.
 type ratioMsg struct{}
 
+func (ratioMsg) fire(m *Model) {
+	m.drag.ticking = false
+	m.sendRatio()
+}
+
 type targetKind int
 
 const (
@@ -126,13 +131,26 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 		if m.syncing {
 			m.placeSurfaces()
 		}
-		if ev.Kind == Wheel || ev.Kind == Press && ev.Button == Left {
-			m.focusAt(ev.X, ev.Y)
+		if m.link != nil && (ev.Button == Left || ev.Kind == Release) {
+			m.link.events = append(m.link.events, ev)
+			return
 		}
-		for _, g := range m.router.Handle(ev) {
-			m.gesture(g)
+		if ev.Kind == Press && ev.Button == Left {
+			m.clearSelection()
+		}
+		if !m.askLink(ev) {
+			m.route(ev)
 		}
 	})
+}
+
+func (m *Model) route(ev Event) {
+	if ev.Kind == Wheel || ev.Kind == Press && ev.Button == Left {
+		m.focusAt(ev.X, ev.Y)
+	}
+	for _, g := range m.router.Handle(ev) {
+		m.gesture(g)
+	}
 }
 
 // focusAt focuses the pane under the pointer, if there is one.
@@ -162,8 +180,13 @@ func (m *Model) gesture(g Gesture) {
 		case g.Kind == WheelStep:
 			ev := Event{Kind: Wheel, Steps: g.Steps, Sideways: g.Sideways, Mods: g.Mods}
 			m.sendMouse(t.tile, ev, g.LX, g.LY)
+			if m.mark.dragging && m.mark.pane == t.tile.id {
+				m.extendSelection(t.tile) // the view moved under the pointer
+			}
 		case t.kind == onBar:
 			m.dragBar(t.tile, g)
+		default:
+			m.selecting(t.tile, g)
 		}
 	}
 }

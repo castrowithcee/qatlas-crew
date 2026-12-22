@@ -39,6 +39,8 @@ type Server struct {
 	attached bool
 	requests []Request
 	refuse   map[string]string // method to error code
+	selected string            // the answer to pane.selection
+	link     string            // the answer to pane.link_at
 }
 
 // Start returns a server and the client's end of the connection to it. setup
@@ -85,6 +87,31 @@ func (s *Server) Refuse(method, code string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.refuse[method] = code
+}
+
+// Selected sets the text of the selection in every pane.
+func (s *Server) Selected(text string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.selected = text
+}
+
+// Link sets the address at every cell.
+func (s *Server) Link(url string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.link = url
+}
+
+// Copy sends text a program in a pane put on the clipboard.
+func (s *Server) Copy(pane state.ID, text string) {
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	s.mu.Lock()
+	p := s.encode(api.Event{Pane: pane, Text: text})
+	m := &proto.Message{Kind: proto.KindEvent, Method: api.EventClipboard, Seq: s.sent, Params: p}
+	s.mu.Unlock()
+	s.send(m)
 }
 
 // Requests returns what the client asked for since the last call, apart from
@@ -191,7 +218,7 @@ func (s *Server) serve() {
 		} else if err := s.handle(m.Method, m.Params); err != nil {
 			answer.Error = &proto.Error{Code: api.CodeInvalid, Message: err.Error()}
 		} else {
-			answer.Result = s.encode(s.snapshot())
+			answer.Result = s.encode(s.result(m.Method))
 		}
 		events := s.news()
 		s.mu.Unlock()
@@ -199,6 +226,17 @@ func (s *Server) serve() {
 		s.send(events...)
 		s.sendMu.Unlock()
 	}
+}
+
+// result is what a method returns. The caller holds mu.
+func (s *Server) result(method string) any {
+	switch method {
+	case api.MethodPaneSelection:
+		return api.SelectionText{Text: s.selected}
+	case api.MethodPaneLink:
+		return api.Link{URL: s.link}
+	}
+	return s.snapshot()
 }
 
 func (s *Server) snapshot() api.State {

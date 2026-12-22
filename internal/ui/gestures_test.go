@@ -164,7 +164,11 @@ func TestMouseGoesToTheProgram(t *testing.T) {
 	f.send(hover(1, 1))
 	f.want(event(`"action":2,"col":1,"row":1`))
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: 1, Y: 1, Mod: tea.ModCtrl})
-	f.want(event(`"button":1,"mods":2,"col":1,"row":1`))
+	// Without a link under the pointer the program gets Ctrl+click as well.
+	got := f.requests()
+	if len(got) != 2 || !strings.HasPrefix(got[0], api.MethodPaneLink) || got[1] != event(`"button":1,"mods":2,"col":1,"row":1`) {
+		t.Errorf("got %v", got)
+	}
 }
 
 func TestWheelFocuses(t *testing.T) {

@@ -46,7 +46,8 @@ server follows herdr in what input does to a scrolled back pane, where PageUp an
 reports, the column left to the scrollbar and the frames around panes (`internal/server`, `internal/state`).
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
-scrollbar (`scrollbar.go`), the limits for dragging a border and what a press or the wheel focuses from herdr.
+scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
+copying and scrolling with the mouse (`selection.go`) from herdr.
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
