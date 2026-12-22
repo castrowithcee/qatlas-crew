@@ -22,6 +22,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
+	"github.com/castrowithcee/qatlas-crew/internal/pty/holder"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
@@ -40,6 +41,10 @@ type Options struct {
 	// Starter starts the programs. The server does not assume that they are
 	// its own child processes.
 	Starter pty.Starter
+	// Holder connects to the process that holds the programs beyond the end of
+	// the server, and starts it if none runs. If set, it is used in place of
+	// Starter.
+	Holder func() (*holder.Client, error)
 	// Logger gets events of the server's life, nil for none. It never gets
 	// pane contents, input, titles, directories, commands or environments.
 	Logger *slog.Logger
@@ -72,6 +77,7 @@ type Server struct {
 
 	stopOnce sync.Once
 	quit     chan struct{} // closed when the stop begins
+	leaving  bool          // the programs go on, valid once quit is closed
 
 	mu         sync.Mutex
 	session    *state.Session
@@ -90,8 +96,11 @@ type Server struct {
 
 	files     *store.Snapshots // nil if the session is not saved
 	signalled atomic.Bool      // the stop was asked for by the system
-	// saveFailed belongs to whoever saves, see write.
+	held      held
+
+	saveMu     sync.Mutex // one save at a time, see write
 	saveFailed bool
+	savedPanes map[state.ID]bool // in the saved session
 	// Guarded by mu.
 	exited   []state.ID // see capture
 	lastExit time.Time
@@ -138,9 +147,13 @@ func (s *Server) Interrupt() {
 }
 
 // Serve restores the session, accepts clients on l until Stop, then saves it,
-// ends every program with all its processes, closes l and disconnects the clients.
+// ends every program with all its processes, closes l and disconnects the
+// clients. After Leave the programs go on.
 func (s *Server) Serve(l proto.Listener) error {
 	s.restore()
+	if s.opts.Holder != nil {
+		_, _ = s.holder() // panes show why it failed, and try again
+	}
 	saving := s.startSaving()
 	accepting := make(chan struct{})
 	go func() {
@@ -153,21 +166,28 @@ func (s *Server) Serve(l proto.Listener) error {
 	<-s.quit
 	s.log.Info("stopping")
 	s.readDirs()
+	<-saving
+	s.saveMu.Lock()
 	s.mu.Lock()
 	s.stopping = true // the session does not change any more
 	last := s.capture()
 	s.mu.Unlock()
-	<-saving
 	s.write(last, s.signalled.Load()) // before the programs end
+	s.saveMu.Unlock()
 	s.mu.Lock()
 	for _, p := range s.panes {
-		p.close()
+		if s.leaving {
+			p.leave()
+		} else {
+			p.close()
+		}
 	}
 	s.mu.Unlock()
 	var err error
 	if !waitTimeout(&s.paneWork, stopTimeout) {
 		err = ErrLeftover
 	}
+	s.endHolder(s.leaving)
 	if cerr := l.Close(); err == nil {
 		err = cerr
 	}
@@ -338,13 +358,13 @@ func (s *Server) paneChanged(id state.ID) {
 }
 
 // paneExited closes a pane whose program has ended. During a stop the session
-// stays as it is.
-func (s *Server) paneExited(id state.ID, res pty.Result) {
+// stays as it is, and the error is errStopping.
+func (s *Server) paneExited(id state.ID, res pty.Result) error {
 	code := res.ExitCode
 	if res.Signal != 0 {
 		code = 128 + res.Signal
 	}
-	_ = s.update(launch{}, func() error {
+	return s.update(launch{}, func() error {
 		if err := s.session.NotePane(id, state.EvPaneExited, code); err != nil {
 			return err // closed meanwhile
 		}

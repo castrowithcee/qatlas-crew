@@ -62,6 +62,7 @@ var sides = map[string][]string{"direction": {Left, Right, Up, Down}}
 // Methods lists every method of the server.
 var Methods = []Method{
 	{Name: MethodServerStop, Summary: "Stop the server with all its programs"},
+	{Name: MethodServerHandover, Summary: "End the server and leave its programs running for the next one"},
 	{Name: MethodStateGet, Summary: "Read the spaces, tabs and panes of the session", Result: State{}},
 	{Name: MethodClientAttach, Summary: "Give the connection a view of its own, with screens and events",
 		Args: Size{}, Result: State{}},

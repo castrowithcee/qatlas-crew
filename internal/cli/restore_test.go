@@ -12,18 +12,16 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
-// A server that is killed comes back with the same spaces, tabs and panes,
-// and starts their programs again.
+// A server that is killed comes back with the same spaces, tabs and panes. The
+// programs have gone on without it.
 func TestSessionSurvivesAKilledServer(t *testing.T) {
 	l, tr := newHome(t), track(t)
 	c := startClient(t, session.Default, tr)
 	c.release()
 	c.waitReady()
-	c.kill()
 	tr.waitLive(t, 1)
 	var made api.State
-	conn := connect(t, l, session.Default)
-	if err := call(conn, api.MethodStateGet, nil, &made); err != nil {
+	if err := call(connect(t, l, session.Default), api.MethodStateGet, nil, &made); err != nil {
 		t.Fatal(err)
 	}
 	space := made.Spaces[0]
@@ -51,9 +49,9 @@ func TestSessionSurvivesAKilledServer(t *testing.T) {
 	})
 
 	kill(t, serverPID(t, l, session.Default))
-	tr.waitLive(t, 0)
+	tr.waitBeats(t)
 	startSession(t, l, session.Default)
-	tr.waitLive(t, 1) // the program of the first pane runs again
+	tr.waitBeats(t)
 	var after api.State
 	if err := call(connect(t, l, session.Default), api.MethodStateGet, nil, &after); err != nil {
 		t.Fatal(err)
@@ -64,6 +62,11 @@ func TestSessionSurvivesAKilledServer(t *testing.T) {
 	if len(after.Panes) != 3 {
 		t.Errorf("panes %+v", after.Panes)
 	}
+	tr.note(func() {
+		if len(tr.reports) != 1 {
+			t.Errorf("the program was started %d times", len(tr.reports))
+		}
+	})
 	qcrew(t, 0, "stop")
 	tr.waitLive(t, 0)
 	qcrew(t, 0, "delete", session.Default)

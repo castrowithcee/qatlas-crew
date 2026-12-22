@@ -4,6 +4,7 @@
 package vt
 
 import (
+	"errors"
 	"sync"
 
 	"go.mitchellh.com/libghostty"
@@ -87,42 +88,43 @@ func New(cols, rows uint16, lines ...int) (*Emulator, error) {
 	cols, rows = max(cols, MinCols), max(rows, MinRows)
 	e := &Emulator{size: libghostty.SizeReportSize{Columns: cols, Rows: rows}}
 	var err error
-	e.term, err = libghostty.NewTerminal(append(scrollback(lines),
+	e.term, err = libghostty.NewTerminal(
 		libghostty.WithSize(cols, rows),
 		libghostty.WithModeDefault(libghostty.ModeGraphemeCluster, true),
-		libghostty.WithTerminfoName(termName),
-		libghostty.WithWritePty(e.onReply),
-		libghostty.WithBell(func(*libghostty.Terminal) { e.emit(EventBell, "") }),
-		libghostty.WithTitleChanged(e.onTitle),
-		libghostty.WithPwdChanged(e.onPwd),
-		libghostty.WithClipboardWrite(e.onClipboardWrite),
-		libghostty.WithSizeReport(e.onSize),
-		libghostty.WithColorScheme(e.onColorScheme),
-		libghostty.WithReset(e.onReset),
-	)...)
+	)
 	if err != nil {
 		return nil, err
 	}
-	if err := e.init(); err != nil {
+	if err := errors.Join(e.limitScrollback(lines), e.init()); err != nil {
 		e.Close()
 		return nil, err
 	}
 	return e, nil
 }
 
-// scrollback limits what an emulator keeps. With a number of lines the byte
-// limit grows along, so that it does not cut them short.
-func scrollback(lines []int) []libghostty.TerminalOption {
+// limitScrollback limits what the emulator keeps. With a number of lines the
+// byte limit grows along, so that it does not cut them short.
+func (e *Emulator) limitScrollback(lines []int) error {
+	size := uint(ScrollbackBytes)
 	if len(lines) == 0 {
-		return []libghostty.TerminalOption{libghostty.WithMaxScrollbackBytes(ScrollbackBytes)}
+		return e.term.SetScrollbackMaxBytes(&size)
 	}
-	return []libghostty.TerminalOption{
-		libghostty.WithMaxScrollbackBytes(uint(max(ScrollbackBytes, lines[0]*1000))),
-		libghostty.WithMaxScrollbackLines(uint(lines[0])),
-	}
+	size, count := max(size, uint(lines[0])*1000), uint(lines[0])
+	return errors.Join(e.term.SetScrollbackMaxBytes(&size), e.term.SetScrollbackMaxLines(&count))
 }
 
 func (e *Emulator) init() error {
+	e.term.SetEffectWritePty(e.onReply)
+	e.term.SetEffectBell(func(*libghostty.Terminal) { e.emit(EventBell, "") })
+	e.term.SetEffectTitleChanged(e.onTitle)
+	e.term.SetEffectPwdChanged(e.onPwd)
+	e.term.SetEffectClipboardWrite(e.onClipboardWrite)
+	e.term.SetEffectSize(e.onSize)
+	e.term.SetEffectColorScheme(e.onColorScheme)
+	e.term.SetEffectReset(e.onReset)
+	if err := e.term.SetTerminfoName(termName); err != nil {
+		return err
+	}
 	// Glyph and image protocols are not offered to programs.
 	if err := e.term.SetGlyphProtocol(false); err != nil {
 		return err

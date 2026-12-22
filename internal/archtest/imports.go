@@ -74,7 +74,8 @@ func checkImports(module string, imports map[string][]string) []string {
 }
 
 // apart lists pairs of which the first never imports the second. Client and
-// server both use session, which would otherwise connect them.
+// server both use session, which would otherwise connect them. The
+// process that holds the programs must survive a fault in the emulator.
 var apart = [][2]string{
 	{"internal/client", "internal/server"},
 	{"internal/server", "internal/client"},
@@ -83,6 +84,7 @@ var apart = [][2]string{
 	// The user interface asks the server for files, also for those of another machine.
 	{"internal/ui", "internal/server"},
 	{"internal/ui", "internal/files"},
+	{"internal/pty", "internal/vt"},
 }
 
 func violation(module, dir, ip string) string {
@@ -101,7 +103,7 @@ func violation(module, dir, ip string) string {
 	}
 	for _, pair := range apart {
 		if within(dir, pair[0]) && within(target, pair[1]) {
-			return dir + " imports " + target + ", the two never depend on each other"
+			return dir + " imports " + target + ", they have to stay apart"
 		}
 	}
 	return ""

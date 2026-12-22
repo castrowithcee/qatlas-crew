@@ -90,6 +90,11 @@ func b2i(b bool) int {
 }
 
 func (s *Session) addTab(sp *Space, name string, group ID) *Tab {
+	return s.addTabWith(sp, name, group, "")
+}
+
+// addTabWith is addTab for a pane that has an ID already.
+func (s *Session) addTabWith(sp *Space, name string, group, pane ID) *Tab {
 	t := &Tab{
 		ID:    s.newID(prefixTab),
 		Name:  defaultName(name, len(sp.Tabs)+1),
@@ -97,7 +102,10 @@ func (s *Session) addTab(sp *Space, name string, group ID) *Tab {
 		Cols:  DefaultCols,
 		Rows:  DefaultRows,
 	}
-	p := &Pane{ID: s.newID(prefixPane)}
+	if pane == "" {
+		pane = s.newID(prefixPane)
+	}
+	p := &Pane{ID: pane}
 	t.Root = &Node{Pane: p}
 	sp.Tabs = append(sp.Tabs, t)
 	s.emit(Event{Kind: EvTabCreated, Space: sp.ID, Tab: t.ID, Group: group})

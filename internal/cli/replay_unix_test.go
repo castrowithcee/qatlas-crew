@@ -125,6 +125,12 @@ func TestRecordedAgentsInSplitPanes(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	for _, p := range agents { // before that the terminal would echo the input
+		testutil.WaitFor(t, deadline, p.recording+" to read keys", func() bool {
+			_, err := os.Stat(p.log)
+			return err == nil
+		})
+	}
 	send(conn, left, "g")
 	send(conn, right, "g")
 	for _, p := range agents {

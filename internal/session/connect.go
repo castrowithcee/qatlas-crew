@@ -3,10 +3,8 @@ package session
 import (
 	"errors"
 	"fmt"
-	"io"
 	"time"
 
-	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
@@ -14,8 +12,6 @@ import (
 const (
 	// startTimeout is how long a server may take until it answers.
 	startTimeout = 15 * time.Second
-	// stopTimeout is longer than a server takes to end stubborn programs.
-	stopTimeout = 30 * time.Second
 )
 
 // errOtherVersion means a server answered but speaks another protocol.
@@ -63,10 +59,10 @@ func (s *Session) explain(err error) error {
 	case err == nil:
 		return nil
 	case errors.Is(err, errOtherVersion):
-		return fmt.Errorf("session %q: %w. Stop it with the qcrew that started it, or end %s, which also ends its programs",
-			s.name, err, describeHolder(s.lockFile()))
+		return fmt.Errorf("session %q: %w. Replace the server with 'qcrew session restart %s', which keeps the programs, or end %s",
+			s.name, err, s.name, describeHolder(s.lockFile()))
 	}
-	return fmt.Errorf("session %q does not answer: %w. See %s, or end %s, which also ends its programs",
+	return fmt.Errorf("session %q does not answer: %w. See %s, or end %s and attach again",
 		s.name, err, s.LogFile(), describeHolder(s.lockFile()))
 }
 
@@ -124,85 +120,41 @@ func (s *Session) Start(capabilities ...string) (*proto.Conn, error) {
 			return nil, fmt.Errorf("the server of session %q was not ready within %s (%w). See %s",
 				s.name, startTimeout, err, s.LogFile())
 		}
-		if server, err = s.launchOnce(server); err != nil {
+		if server == nil {
+			if err := s.checkHolder(); err != nil {
+				return nil, err
+			}
+		}
+		if server, err = s.launchOnce(server, ServerCommand, launch); err != nil {
 			return nil, err
 		}
 		time.Sleep(pollInterval)
 	}
 }
 
-// launchOnce starts a server unless the one started before is still on its
-// way. One that ended well has found another server, which may be gone again.
-func (s *Session) launchOnce(server *process) (*process, error) {
-	if server != nil {
+// launchOnce starts a server, or the holder, unless the one started before is
+// still on its way. One that ended well has found another one, which may be
+// gone again.
+func (s *Session) launchOnce(p *process, role string, launch func(launchCommand) (*process, error)) (*process, error) {
+	if p != nil {
 		select {
-		case <-server.ended:
-			server.letGo()
-			if !server.ok {
-				return nil, fmt.Errorf("the server of session %q could not start. See %s", s.name, s.LogFile())
+		case <-p.ended:
+			p.letGo()
+			if !p.ok {
+				return nil, fmt.Errorf("the %s of session %q could not start. See %s", role, s.name, s.LogFile())
 			}
 		default:
-			return server, nil
+			return p, nil
 		}
 	}
-	c, err := s.command()
+	c, err := s.command(role)
 	if err != nil {
 		return nil, err
 	}
 	defer c.log.Close()
-	server, err = launch(c)
+	p, err = launch(c)
 	if err != nil {
-		return nil, fmt.Errorf("start the server of session %q: %w", s.name, err)
+		return nil, fmt.Errorf("start the %s of session %q: %w", role, s.name, err)
 	}
-	return server, nil
-}
-
-// Stop ends the server of the session with all its programs, and returns when
-// the server process is gone.
-func (s *Session) Stop() error {
-	deadline := time.Now().Add(stopTimeout)
-	conn, err := s.connect(nil)
-	switch {
-	case errors.Is(err, ErrUnknown), errors.Is(err, ErrNotRunning):
-		return err
-	case errors.Is(err, errOtherVersion):
-		return s.explain(err)
-	case err == nil:
-		err = requestStop(conn, deadline)
-	}
-	// A server that does not answer may be stopping already.
-	for {
-		running, lerr := isLocked(s.lockFile())
-		if lerr != nil || !running {
-			return lerr
-		}
-		if time.Now().After(deadline) {
-			if err == nil {
-				err = errors.New("it did not stop in time")
-			}
-			return s.explain(err)
-		}
-		time.Sleep(pollInterval)
-	}
-}
-
-// requestStop returns when the server has closed the connection.
-func requestStop(conn *proto.Conn, deadline time.Time) error {
-	defer conn.Close()
-	limit := time.AfterFunc(time.Until(deadline), func() { _ = conn.Close() })
-	defer limit.Stop()
-	if err := conn.Send(&proto.Message{Kind: proto.KindRequest, ID: 1, Method: api.MethodServerStop}); err != nil {
-		return err
-	}
-	for {
-		in, err := conn.Recv()
-		switch {
-		case errors.Is(err, io.EOF):
-			return nil
-		case err != nil:
-			return err
-		case in.Message != nil && in.Message.Error != nil:
-			return in.Message.Error
-		}
-	}
+	return p, nil
 }
