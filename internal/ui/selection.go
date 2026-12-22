@@ -143,7 +143,7 @@ func (m *Model) edge() (tile, int) {
 	if !m.mark.dragging {
 		return tile{}, 0
 	}
-	for _, t := range m.tiles(paneArea(m.width, m.height)) {
+	for _, t := range m.tiles(m.layout().panes) {
 		if t.id != m.mark.pane || t.screen == nil {
 			continue
 		}

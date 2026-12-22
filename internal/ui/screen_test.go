@@ -27,7 +27,7 @@ func panes(s *state.Session) {
 // scrollbar.
 func (f *fixture) show(id state.ID, change func(*proto.Screen), lines ...string) {
 	f.t.Helper()
-	for _, t := range f.model.tiles(paneArea(f.model.width, f.model.height)) {
+	for _, t := range f.model.tiles(f.model.layout().panes) {
 		if t.id == id {
 			s := clienttest.Screen(t.inner.Width-1, t.inner.Height, lines...)
 			if change != nil {
@@ -46,7 +46,7 @@ func cursorAt(x, y uint16) func(*proto.Screen) {
 }
 
 func TestOnePaneHasNoFrame(t *testing.T) {
-	f := start(t, 30, 5, onePane)
+	f := start(t, 30, 6, onePane)
 	f.show(f.client.Focused(), func(s *proto.Screen) {
 		s.Cursor = proto.Cursor{X: 2, Y: 4, Visible: true, Blinking: true, Shape: proto.CursorBar}
 		red := proto.Color{Kind: proto.ColorIndexed, A: 1}
@@ -60,7 +60,7 @@ func TestOnePaneHasNoFrame(t *testing.T) {
 }
 
 func TestSplitTab(t *testing.T) {
-	f := start(t, 60, 12, panes)
+	f := start(t, 60, 13, panes)
 	ids := f.paneIDs()
 	f.server.Describe(api.Pane{ID: ids[0], Status: api.StatusRunning, Title: "vim main.go"})
 	f.server.Describe(api.Pane{ID: ids[2], Status: api.StatusFailed, Error: "exec: \"nope\":\x1b[2J not\tfound\nin PATH"})
@@ -80,13 +80,13 @@ func TestSplitTab(t *testing.T) {
 }
 
 func TestLongTitle(t *testing.T) {
-	f := start(t, 60, 8, panes)
+	f := start(t, 60, 9, panes)
 	ids := f.paneIDs()
 	long := strings.Repeat("長い title ", 8)
 	f.server.Describe(api.Pane{ID: ids[0], Status: api.StatusRunning, Title: long})
 	f.server.Describe(api.Pane{ID: ids[1], Status: api.StatusRunning, Title: "\x1b]0;evil\x07" + long})
 	f.snapshot("long_title")
-	f.send(tea.WindowSizeMsg{Width: 9, Height: 6})
+	f.send(tea.WindowSizeMsg{Width: 9, Height: 7})
 	f.settle()
 	f.snapshot("tiny")
 }
@@ -107,19 +107,19 @@ func TestWideCharacters(t *testing.T) {
 		row[11] = proto.Cell{Text: "|"}                        //
 		row[26] = proto.Cell{Text: "尾", Attrs: proto.AttrWide} // cut off
 	}
-	f := start(t, 28, 5, onePane)
+	f := start(t, 28, 6, onePane)
 	f.show(f.client.Focused(), odd, lines...)
 	f.snapshot("wide_wc")
 	f.send(tea.ModeReportMsg{Mode: ansi.ModeUnicodeCore, Value: ansi.ModeReset})
 	f.snapshot("wide_grapheme")
 
-	f = start(t, 28, 10, panes)
+	f = start(t, 28, 11, panes)
 	f.show(f.paneIDs()[0], nil, lines...)
 	f.snapshot("wide_split")
 }
 
 func TestScrollbarAndSelection(t *testing.T) {
-	f := start(t, 40, 12, panes)
+	f := start(t, 40, 13, panes)
 	ids := f.paneIDs()
 	scrolled := func(offset uint32) func(*proto.Screen) {
 		return func(s *proto.Screen) { s.Scroll = proto.Scroll{Offset: offset, Total: 40} }
@@ -135,7 +135,7 @@ func TestScrollbarAndSelection(t *testing.T) {
 }
 
 func TestScreenOfAnotherSize(t *testing.T) {
-	f := start(t, 20, 6, panes)
+	f := start(t, 20, 7, panes)
 	id := f.paneIDs()[0]
 	f.server.Show(id, clienttest.Screen(40, 12, strings.Repeat("0123456789", 4), "漢漢漢漢漢漢漢漢"))
 	f.settle()

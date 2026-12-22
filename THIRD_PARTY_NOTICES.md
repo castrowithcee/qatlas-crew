@@ -53,7 +53,8 @@ reports, the column left to the scrollbar and the frames around panes (`internal
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
-copying and scrolling with the mouse (`selection.go`) from herdr.
+copying and scrolling with the mouse (`selection.go`) from herdr. The tab row (`tabbar.go`, `tabs.go`) follows it in
+the names of tabs, the overflow, the wheel, dragging and renaming.
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors

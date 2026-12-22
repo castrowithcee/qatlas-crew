@@ -1,0 +1,17 @@
+|┌──────────────────┐┌──────────────────┐|
+|│                  ││                  │|
+|│                  │└──────────────────┘|
+|│                  │┌──────────────────┐|
+|│                  ││                  │|
+|└──────────────────┘└──────────────────┘|
+
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|a..................ab..................b|
+|a..................abbbbbbbbbbbbbbbbbbbb|
+|a..................abbbbbbbbbbbbbbbbbbbb|
+|a..................ab..................b|
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+
+a "\x1b[34m"
+b "\x1b[90m"
+cursor none
