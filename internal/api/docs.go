@@ -59,6 +59,7 @@ var fieldDocs = map[string]string{
 	"api.State.panes":        "what is known about each pane",
 	"api.State.view":         "what the calling client looks at, only if attached",
 	"api.State.agent_status": "most urgent agent status of each space and tab",
+	"api.State.git":          "repository of each space whose directory is in one",
 	"api.State.notice":       "trouble with the saved session",
 
 	"api.View.client": "the calling client",
@@ -73,6 +74,22 @@ var fieldDocs = map[string]string{
 	"api.Pane.error":        "why the program did not start, untrusted",
 	"api.Pane.agent":        "agent in the pane",
 	"api.Pane.agent_status": "blocked, done, working, idle or unknown",
+	"api.Pane.program":      "program in the foreground, untrusted",
+
+	"api.Git.branch":   "branch, or the short commit without one, untrusted",
+	"api.Git.detached": "no branch is checked out",
+	"api.Git.ahead":    "commits only the branch has",
+	"api.Git.behind":   "commits only its upstream has",
+
+	"api.DirList.path":   "absolute folder to list, the home folder if empty, / for the drives on Windows",
+	"api.Dirs.path":      "the folder that was listed",
+	"api.Dirs.parent":    "the folder above, empty at the top",
+	"api.Dirs.repo":      "the folder is the root of a git working tree",
+	"api.Dirs.dirs":      "folders by name",
+	"api.Dirs.truncated": "there are more folders than listed",
+	"api.Dir.name":       "name of the folder, untrusted",
+	"api.Dir.path":       "absolute path of the folder",
+	"api.Dir.repo":       "the folder is the root of a git working tree",
 
 	"state.Space.id":     "space",
 	"state.Space.name":   "name of the space",

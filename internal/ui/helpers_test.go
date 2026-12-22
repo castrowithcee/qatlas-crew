@@ -23,6 +23,11 @@ import (
 
 const deadline = 30 * time.Second
 
+const (
+	left = sideDefault
+	wide = 80 + left // a terminal with 80 columns beside the sidebar
+)
+
 // fixture is a user interface connected to an imitated server.
 type fixture struct {
 	t      *testing.T
@@ -38,13 +43,14 @@ type fixture struct {
 func start(t *testing.T, width, height int, setup func(*state.Session)) *fixture {
 	t.Helper()
 	server, conn := clienttest.Start(t, setup)
-	room := PaneRoom(width, height)
+	side := &Sidebar{}
+	room := PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(c.Close)
-	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room), clock: &clock{t: time.Unix(1000, 0)}}
+	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side), clock: &clock{t: time.Unix(1000, 0)}}
 	f.model.now = f.clock.now
 	// Tests send the messages of waits themselves.
 	f.model.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }

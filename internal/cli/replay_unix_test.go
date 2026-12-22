@@ -85,10 +85,10 @@ func startAgents(t *testing.T, conn *proto.Conn) (agents []*agentPane, made [2]a
 		t.Fatal(err)
 	}
 	dir := shortDir(t)
-	// Columns 0 and 50 hold the left borders of the frames.
+	// Columns 26 and 76 hold the left borders of the frames, beside the sidebar.
 	agents = []*agentPane{
-		{recording: "claude-code.vt", shows: "Claude Code", left: 1},
-		{recording: "codex.vt", shows: "Codex", left: 51},
+		{recording: "claude-code.vt", shows: "Claude Code", left: 27},
+		{recording: "codex.vt", shows: "Codex", left: 77},
 	}
 	launch := func(p *agentPane) api.Launch {
 		p.log = filepath.Join(dir, p.recording+".input")
@@ -117,7 +117,7 @@ func TestRecordedAgentsInSplitPanes(t *testing.T) {
 	conn := connect(t, l, "default")
 	agents, made := startAgents(t, conn)
 	left, right := made[0], made[1]
-	o := openSession(t, 100, 30)
+	o := openSession(t, 126, 30)
 	o.waitText("┐┌")
 	send := func(c *proto.Conn, pane api.Created, b string) {
 		t.Helper()
@@ -152,7 +152,7 @@ func TestRecordedAgentsInSplitPanes(t *testing.T) {
 		t.Errorf("input reached the pane without the focus: %q", in)
 	}
 
-	o.send("\x1b[<0;60;10M\x1b[<0;60;10m") // a click into the right pane
+	o.send("\x1b[<0;86;10M\x1b[<0;86;10m") // a click into the right pane
 	type_(agents[1])
 	o.detach()
 	qcrew(t, 0, "stop")

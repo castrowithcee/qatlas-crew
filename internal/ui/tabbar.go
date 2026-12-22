@@ -196,10 +196,10 @@ func (m *Model) pad(text string, w int) string {
 // drawBar draws the tab row and returns the cursor of a name being edited.
 func (m *Model) drawBar(c *canvas, l layout) (x int, editing bool) {
 	for _, it := range m.bar(l.row.Width) {
-		c.text(it.x, l.row.Y, min(it.w, l.row.Width-it.x), it.text, it.style)
+		c.text(l.row.X+it.x, l.row.Y, min(it.w, l.row.Width-it.x), it.text, it.style)
 		if it.target.kind == onRename {
 			_, at := m.rename.shown(m, it.w-2)
-			x, editing = it.x+1+at, true
+			x, editing = l.row.X+it.x+1+at, true
 		}
 	}
 	return x, editing

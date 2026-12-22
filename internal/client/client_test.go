@@ -254,3 +254,14 @@ func TestCloseSendsTheLastInput(t *testing.T) {
 		return n >= 200
 	})
 }
+
+func TestSpaceName(t *testing.T) {
+	for dir, want := range map[string]string{
+		"": "", "/": "", "/work/app": "app", `/work/a\b`: `a\b`, `C:\`: "", `C:\Users\me`: "me", `C:/Users/me`: "me",
+		"/work/a\nb": "", "/work/" + strings.Repeat("x", 257): "",
+	} {
+		if got := SpaceName(dir); got != want {
+			t.Errorf("%q: %q, want %q", dir, got, want)
+		}
+	}
+}

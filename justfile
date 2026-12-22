@@ -38,7 +38,16 @@ test-repeat:
     pkgs=$(git diff --name-only --diff-filter=AM "${BASE:-origin/main}...HEAD" -- '*_test.go' \
         | xargs -r -n1 dirname | sort -u | sed 's|^|./|')
     if [ -z "$pkgs" ]; then echo "no new or changed tests"; exit 0; fi
-    go test -count=5 -timeout 10m $pkgs
+    log=$(mktemp); trap 'rm -f "$log"' EXIT
+    go test -count=5 -timeout 10m $pkgs 2>&1 | tee "$log" || {
+        # The output of a verbose run is long: show what failed once more.
+        echo "== failed"
+        awk '/^=== RUN +[^\/]+$/ { text = "" }
+            { text = text $0 "\n" }
+            /^--- FAIL|^FAIL\t/ { failed = 1 }
+            /^(---|ok|FAIL|PASS)/ { if (failed) printf "%s", text; text = ""; failed = 0 }' "$log"
+        exit 1
+    }
 
 # Rewrite screen snapshots (tests read QCREW_SNAP_UPDATE).
 snap-update:

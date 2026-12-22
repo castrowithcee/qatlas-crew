@@ -88,11 +88,7 @@ func (m *Model) drawPanes(c *canvas, tiles []tile) {
 	}
 }
 
-func drawFrame(c *canvas, t tile, title string) {
-	r, style := t.outer, uv.Style{Fg: frameColor}
-	if t.focused {
-		style.Fg = focusColor
-	}
+func drawBox(c *canvas, r Rect, style uv.Style) {
 	set := func(x, y int, s string) { c.SetCell(x, y, &uv.Cell{Content: s, Width: 1, Style: style}) }
 	right, bottom := r.X+r.Width-1, r.Y+r.Height-1
 	for x := r.X + 1; x < right; x++ {
@@ -107,7 +103,14 @@ func drawFrame(c *canvas, t tile, title string) {
 	set(right, r.Y, "┐")
 	set(r.X, bottom, "└")
 	set(right, bottom, "┘")
+}
 
+func drawFrame(c *canvas, t tile, title string) {
+	r, style := t.outer, uv.Style{Fg: frameColor}
+	if t.focused {
+		style.Fg = focusColor
+	}
+	drawBox(c, r, style)
 	if t.focused {
 		style.Attrs = uv.AttrBold
 	}
