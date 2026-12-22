@@ -91,7 +91,8 @@ System calls, version v0.51.0.
 
 ## herdr agent detection rules
 
-The 22 rule files in `internal/agent/manifests/` are copied unchanged from herdr 0.9.5. They decide the status of an
+The 22 rule files in `internal/agent/manifests/` are copied unchanged from herdr 0.9.5, `antigravity.toml` as
+`agy.toml` and `github-copilot.toml` as `copilot.toml`. They decide the status of an
 agent from what its terminal shows. The Rust-specific parts of their regular expressions are translated to Go in
 `internal/agent/pattern.go`, the files themselves are not edited.
 
