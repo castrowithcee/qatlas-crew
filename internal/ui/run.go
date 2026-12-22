@@ -63,6 +63,7 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	}()
 
 	if _, err := p.Run(); err != nil {
+		m.keepPrompt()
 		return err
 	}
 	return m.err

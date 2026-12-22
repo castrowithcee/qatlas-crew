@@ -44,14 +44,15 @@ func (c *Client) Send(method string, params any) {
 }
 
 // note remembers that the server refused something the user did. What went away
-// in the meantime is no reason to complain.
+// in the meantime is no reason to complain, nor is input a pane drops while its
+// prompt is read or written.
 func (c *Client) note(err error) {
 	var e *proto.Error
 	if !errors.As(err, &e) {
 		return
 	}
 	switch e.Code {
-	case api.CodeNotFound, api.CodeNotRunning, api.CodeStopping:
+	case api.CodeNotFound, api.CodeNotRunning, api.CodeStopping, api.CodePaneBusy:
 	default:
 		c.refused = true
 	}

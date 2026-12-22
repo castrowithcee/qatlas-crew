@@ -64,6 +64,7 @@ const (
 	onItem    // a line of a menu or a button of a dialog
 	onPopup   // the rest of it
 	onOutside // around it
+	onPrompt  // the window of a prompt and all around it
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -102,6 +103,8 @@ func (m *Model) placeSurfaces() {
 	switch {
 	case m.pop != nil:
 		m.pop.place(m, add)
+	case m.prompt != nil:
+		add(Surface{ID: "prompt", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onPrompt})
 	case m.picker != nil:
 		m.placePicker(add)
 	default:
@@ -292,6 +295,8 @@ func (m *Model) gesture(g Gesture) {
 		m.paneGesture(t, g)
 	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside:
 		m.overlayGesture(t, g)
+	case onPrompt:
+		m.promptGesture(g)
 	default:
 		m.sideGesture(t, g)
 	}

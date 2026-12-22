@@ -2,7 +2,6 @@ package files
 
 import (
 	"errors"
-	"fmt"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/i18n"
@@ -11,14 +10,12 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
 	// maxEdit is the largest text the editor takes: a file of UTF-16 grows as UTF-8.
 	maxEdit = 2 << 20
-
-	keyIndent  tui.ActionID = "files.indent"
-	keyOutdent tui.ActionID = "files.outdent"
 )
 
 // buffer is a file being edited. It is shared by the spaces that show it and
@@ -57,42 +54,8 @@ func (b *buffer) dirty() bool { return !b.closed && (b.restored || b.editor.Modi
 
 func (b *buffer) say(note string, failed bool) { b.note, b.failed = note, failed }
 
-// editorKeys is the table of the keys of the editor, which may bind what the
-// list does otherwise.
-func editorKeys() (*tui.Keymap, tui.EditorKeys) {
-	actions := tui.EditorActions()
-	for _, a := range tui.StandardActions() {
-		if a.ID == tui.ActionBack {
-			actions = append(actions, a)
-		}
-	}
-	for _, k := range []struct {
-		id    tui.ActionID
-		key   string
-		label tui.TextID
-	}{
-		{keyIndent, "tab", tui.TextEditorIndent},
-		{keyOutdent, "shift+tab", tui.TextEditorOutdent},
-	} {
-		actions = append(actions, tui.Action{ID: k.id, Level: tui.LevelCtrl, DefaultKeys: []string{k.key}, Help: k.label})
-	}
-	m, err := tui.NewKeymap(actions, tui.CharsetUnicode)
-	if err != nil {
-		panic(fmt.Sprintf("the keys of the editor: %v", err))
-	}
-	return m, tui.EditorKeys{
-		Undo: tui.ActionEditorUndo, Redo: tui.ActionEditorRedo, Copy: tui.ActionEditorCopy,
-		Cut: tui.ActionEditorCut, SelectAll: tui.ActionEditorSelectAll, Indent: keyIndent, Outdent: keyOutdent,
-		Wrap: tui.ActionEditorWrap, Numbers: tui.ActionEditorNumbers, Find: tui.ActionEditorFind,
-		Back: tui.ActionBack, NextMatch: tui.ActionEditorNextMatch, PrevMatch: tui.ActionEditorPrevMatch,
-		MatchCase: tui.ActionEditorMatchCase, Regexp: tui.ActionEditorRegexp,
-		InSelection: tui.ActionEditorInSelection, Replace: tui.ActionEditorReplace,
-		ReplaceAll: tui.ActionEditorReplaceAll,
-	}
-}
-
 func (a *Area) newEditor(path, text string) (*tui.Editor, error) {
-	keys, ids := editorKeys()
+	keys, ids := look.EditorKeys()
 	translator, err := tui.NewTranslator(i18n.English, i18n.Catalogs[tui.TextID]{}, keys)
 	if err != nil {
 		return nil, err

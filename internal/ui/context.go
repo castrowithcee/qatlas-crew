@@ -130,7 +130,8 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 	if tab == nil {
 		return
 	}
-	entries := []entry{{"Rename pane", func(m *Model) { m.renamePane(id) }}}
+	entries := m.promptEntries(id)
+	entries = append(entries, entry{"Rename pane", func(m *Model) { m.renamePane(id) }})
 	if tab.Pane(id).Name != "" {
 		entries = append(entries, entry{"Clear pane name", func(m *Model) {
 			m.client.Act(api.MethodPaneRename, api.Rename{ID: id})
@@ -174,9 +175,9 @@ func (m *Model) togglePassRight(id state.ID) {
 }
 
 func (m *Model) globalMenu(x, y int) {
-	m.openMenu(x, y, nil, []entry{
-		{"Keys", (*Model).showKeys},
-		{"Reload config", (*Model).reloadConfig},
-		{"Detach", (*Model).detach},
-	})
+	m.openMenu(x, y, nil, append(m.promptEntries(m.client.Focused()),
+		entry{"Keys", (*Model).showKeys},
+		entry{"Reload config", (*Model).reloadConfig},
+		entry{"Detach", (*Model).detach},
+	))
 }

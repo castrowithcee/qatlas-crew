@@ -57,7 +57,7 @@ func (s *Server) Problems(problems ...string) {
 }
 
 // Answer makes the result of a request from its arguments, or a refusal with a
-// code.
+// code. A string as result of a refusal is its message.
 type Answer func(params json.RawMessage) (result any, code string)
 
 // Start returns a server and the client's end of the connection to it. setup
@@ -301,7 +301,11 @@ func (s *Server) answer(m, out *proto.Message) {
 	} else if fn := s.answers[m.Method]; fn != nil {
 		result, code := fn(m.Params)
 		if code != "" {
-			out.Error = &proto.Error{Code: code, Message: "refused"}
+			message, ok := result.(string)
+			if !ok {
+				message = "refused"
+			}
+			out.Error = &proto.Error{Code: code, Message: message}
 			return
 		}
 		out.Result = s.encode(result)

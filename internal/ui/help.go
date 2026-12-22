@@ -56,7 +56,13 @@ func keyLines() []string {
 	return append(out, prefixKey+strings.Repeat(" ", 14-len(prefixKey))+"Send "+prefixKey+" to the program")
 }
 
-func (m *Model) showKeys() { m.show(&dialog{title: "Keys", lines: keyLines()}) }
+func (m *Model) showKeys() {
+	lines := keyLines()
+	if key := m.promptKey(); key != "" {
+		lines = append(lines, key+strings.Repeat(" ", max(14-len(key), 1))+"Edit the prompt, without "+prefixKey)
+	}
+	m.show(&dialog{title: "Keys", lines: lines})
+}
 
 // reloadConfig has the server read the settings file again and shows how that
 // went.

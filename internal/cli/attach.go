@@ -42,7 +42,7 @@ func attach(s *session.Session, stdout io.Writer) error {
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
-	side.Alerts = alerts(s, stdout)
+	side.Alerts, side.Prompts = alerts(s, stdout)
 	conn, err := s.Start(proto.CapScreenDelta)
 	if err != nil {
 		return err
@@ -56,7 +56,19 @@ func attach(s *session.Session, stdout io.Writer) error {
 	err = ui.Run(c, room, side, files.New(c), git.New(c))
 	w.stop()
 	c.Close()
-	return farewell(s, err, stdout)
+	err = farewell(s, err, stdout)
+	sayKept(side.Prompts, stdout)
+	return err
+}
+
+// sayKept says where the text of a prompt is that was still open at the end.
+func sayKept(p *ui.Prompts, stdout io.Writer) {
+	switch {
+	case p.Kept != "":
+		fmt.Fprintf(stdout, "Your unsaved prompt text is kept in %s\n", p.Kept)
+	case p.Lost != nil:
+		fmt.Fprintf(stdout, "Your unsaved prompt text could not be kept: %v\n", p.Lost)
+	}
 }
 
 // farewell says why the session is no longer on the screen.

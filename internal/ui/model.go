@@ -47,12 +47,13 @@ type Model struct {
 	areas     areaState
 	side      sideState
 	alerts    alertState
-	picker    *picker   // nil unless the user picks a folder
-	rename    *renaming // the tab name being edited, nil if none
-	tabOver   state.ID  // where a dragged tab would go
-	tabFirst  int       // the first tab the row shows
-	full      bool      // only the terminals show
-	peek      bool      // the way out of full screen shows
+	picker    *picker       // nil unless the user picks a folder
+	prompt    *promptWindow // over the panes, nil if closed
+	rename    *renaming     // the tab name being edited, nil if none
+	tabOver   state.ID      // where a dragged tab would go
+	tabFirst  int           // the first tab the row shows
+	full      bool          // only the terminals show
+	peek      bool          // the way out of full screen shows
 	drag      drag
 	pop       overlay           // the open menu or dialog, nil if none
 	passRight map[state.ID]bool // panes whose program gets the right button
@@ -125,9 +126,17 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case timerMsg:
 		msg.fire(m)
 	default:
-		m.broadcast(msg)
+		m.other(msg)
 	}
 	return m, m.finish()
+}
+
+// other takes a message the frame does not know: of the editor of the prompt
+// or of an area.
+func (m *Model) other(msg tea.Msg) {
+	if !m.promptMessage(msg) {
+		m.broadcast(msg)
+	}
 }
 
 func (m *Model) finish() tea.Cmd {
@@ -138,6 +147,11 @@ func (m *Model) finish() tea.Cmd {
 	m.noteHidden()
 	cmds := m.later
 	m.later = nil
+	if m.prompt != nil && m.prompt.editor != nil {
+		if cmd := m.prompt.editor.Recolor(); cmd != nil {
+			cmds = append(cmds, cmd)
+		}
+	}
 	if m.clip != "" {
 		text, local := m.clip, m.copy
 		cmds = append(cmds,
@@ -163,6 +177,7 @@ func (m *Model) finish() tea.Cmd {
 func (m *Model) quit(err error) {
 	if !m.done {
 		m.done, m.err = true, err
+		m.keepPrompt()
 	}
 }
 
@@ -208,24 +223,37 @@ func (m *Model) keyPress(k tea.Key) {
 		m.peek, m.dirty = false, true
 	}
 	switch {
-	case m.pop != nil:
-		m.swallowed[k.Code] = true
-		m.pop.key(m, k)
-	case m.picker != nil:
-		m.swallowed[k.Code] = true
-		m.pickerKey(k)
-	case m.rename != nil:
-		m.swallowed[k.Code] = true
-		m.editRename(k)
+	case m.modalKey(k):
 	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
 	case m.prefix:
 		m.afterPrefix(k, name)
 	case name == prefixKey:
 		m.prefix, m.swallowed[k.Code] = true, true
+	case m.opensPrompt(name):
+		m.swallowed[k.Code] = true
+		m.client.Ordered(func() { m.editOrType(k) })
 	default:
 		delete(m.swallowed, k.Code)
 		m.typed(k)
 	}
+}
+
+// modalKey gives the key to what has the keyboard alone, if anything has.
+func (m *Model) modalKey(k tea.Key) bool {
+	switch {
+	case m.pop != nil:
+		m.pop.key(m, k)
+	case m.prompt != nil:
+		m.promptKeyPress(k)
+	case m.picker != nil:
+		m.pickerKey(k)
+	case m.rename != nil:
+		m.editRename(k)
+	default:
+		return false
+	}
+	m.swallowed[k.Code] = true
+	return true
 }
 
 func (m *Model) afterPrefix(k tea.Key, name string) {
@@ -283,6 +311,9 @@ func (m *Model) paste(text string) {
 	switch {
 	case m.pop != nil:
 		m.pop.paste(m, text)
+		return
+	case m.prompt != nil:
+		m.promptPaste(text)
 		return
 	case m.picker != nil:
 		m.pickerPaste(text)
@@ -351,6 +382,10 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	if m.picker != nil {
 		cursor = m.drawPicker(c)
+	}
+	if m.prompt != nil {
+		cursor = nil // the editor draws its own
+		m.drawPrompt(c)
 	}
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)

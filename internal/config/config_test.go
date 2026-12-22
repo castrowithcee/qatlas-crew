@@ -184,3 +184,20 @@ func TestFileEditor(t *testing.T) {
 		t.Error(cfg, probs)
 	}
 }
+
+func TestPromptKey(t *testing.T) {
+	for value, want := range map[string]string{
+		`""`: "", "ctrl+e": "ctrl+e", "Shift+Ctrl+E": "ctrl+shift+e", "f5": "f5", "alt+enter": "alt+enter",
+	} {
+		cfg, probs := Parse("config.yaml", []byte("format: 1\nprompt_key: "+value+"\n"))
+		if len(probs) != 0 || cfg.PromptKey != want {
+			t.Errorf("%s: %q, %v", value, cfg.PromptKey, probs)
+		}
+	}
+	for _, value := range []string{"e", "shift+e", "ctrl+b", "esc", "enter", "f13", "super+e", "ctrl+", "[1]"} {
+		cfg, probs := Parse("config.yaml", []byte("format: 1\nprompt_key: "+value+"\n"))
+		if len(probs) != 1 || cfg.PromptKey != DefaultPromptKey {
+			t.Errorf("%s: %q, %v", value, cfg.PromptKey, probs)
+		}
+	}
+}

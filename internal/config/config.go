@@ -24,6 +24,8 @@ type Config struct {
 	AgentRulesURL    string `yaml:"agent_rules_url"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
+	// PromptKey opens the prompt of Claude Code in a window, "" for no key.
+	PromptKey string `yaml:"prompt_key"`
 	// Notify says how a client tells about agents that wait or have finished.
 	Notify Notify `yaml:",inline"`
 }
@@ -45,7 +47,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		Notify: Notify{Delivery: DeliveryOff},
+		PromptKey: DefaultPromptKey, Notify: Notify{Delivery: DeliveryOff},
 	}
 }
 
@@ -154,6 +156,8 @@ func (c *Config) set(name string, v *yaml.Node) string {
 				EditorBuiltin, EditorExternal, c.FileEditor)
 		}
 		c.FileEditor = editor
+	case "prompt_key":
+		return c.setPromptKey(v)
 	default:
 		return c.Notify.set(name, v)
 	}
@@ -187,6 +191,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !validRulesURL(c.AgentRulesURL) {
 			return fmt.Errorf("agent_rules_url is not an https address")
+		}
+		if _, ok := promptKeyName(c.PromptKey); !ok {
+			return fmt.Errorf("prompt_key is not allowed")
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")
