@@ -95,6 +95,9 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
 
+Own rules for detecting what an agent is doing go into `agent-detection/` in the same place, one `<agent>.toml` each. A
+server reads them when it starts and ignores a broken file. `qcrew agent explain AGENT` shows which rule matches.
+
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
 and the next step. The file is re-read while `qcrew` runs.

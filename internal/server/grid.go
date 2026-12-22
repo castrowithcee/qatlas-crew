@@ -81,15 +81,8 @@ func (g *grid) since(pane string, base uint64, delta bool) *proto.Screen {
 func (p *pane) frame(base uint64, delta bool) *proto.Screen {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.emu != nil && p.dirty && !p.held() {
-		s, err := p.emu.Screen()
-		if err != nil || s.Cols == 0 || s.Rows == 0 {
-			p.s.log.Warn("reading a screen failed", "pane", p.id, "err", err)
-			p.grid.cols = 0 // some changes may be lost: read all lines next time
-			return nil
-		}
-		p.dirty = false
-		p.grid.update(s)
+	if p.emu != nil && !p.held() && !p.refresh() {
+		return nil
 	}
 	return p.grid.since(string(p.id), base, delta)
 }
@@ -97,6 +90,23 @@ func (p *pane) frame(base uint64, delta bool) *proto.Screen {
 var wireShapes = map[vt.CursorShape]proto.CursorShape{
 	vt.CursorBlock: proto.CursorBlock, vt.CursorBar: proto.CursorBar,
 	vt.CursorUnderline: proto.CursorUnderline, vt.CursorBlockHollow: proto.CursorHollow,
+}
+
+// refresh brings the grid up to date with the emulator, which must exist. It
+// reports whether that worked. The caller holds p.mu.
+func (p *pane) refresh() bool {
+	if !p.dirty {
+		return true
+	}
+	s, err := p.emu.Screen()
+	if err != nil || s.Cols == 0 || s.Rows == 0 {
+		p.s.log.Warn("reading a screen failed", "pane", p.id, "err", err)
+		p.grid.cols = 0 // some changes may be lost: read all lines next time
+		return false
+	}
+	p.dirty = false
+	p.grid.update(s)
+	return true
 }
 
 func wireCursor(s vt.Screen) proto.Cursor {

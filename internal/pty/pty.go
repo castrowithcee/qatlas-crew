@@ -79,7 +79,12 @@ type Process struct {
 	Name string
 	// Args is the full argument vector including the program itself.
 	Args []string
+	// Own is true for the program the terminal was started with.
+	Own bool
 }
+
+// maxJob bounds the programs ForegroundJob looks at.
+const maxJob = 64
 
 // Terminal is a started program with its pseudoterminal. All methods are
 // safe for concurrent use.
@@ -101,6 +106,10 @@ type Terminal interface {
 	// If none can be determined, including after the program has ended, it
 	// returns ErrNoForeground.
 	Foreground() (Process, error)
+	// ForegroundJob returns the same program, followed by the programs it
+	// started that run in the foreground with it, parents first. It costs
+	// more than Foreground and sees at most maxJob programs.
+	ForegroundJob() ([]Process, error)
 	// Kill ends the program and all processes of its session in KillStages
 	// stages (hangup, terminate, kill), each KillStageTimeout long, and
 	// releases the terminal. It returns when none is left. It is safe to

@@ -410,7 +410,7 @@ func TestFailedAcceptIsRetried(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := serveOn(t, newFake(), addr, &flakyListener{Listener: l})
+	s := serveOn(t, newFake(), addr, &flakyListener{Listener: l}, nil)
 	s.connect().must(api.MethodStateGet, nil, nil)
 }
 

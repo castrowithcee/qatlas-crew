@@ -50,3 +50,21 @@ func TestTrackDescendants(t *testing.T) {
 		t.Error("a process without creation time was adopted")
 	}
 }
+
+func TestDescendants(t *testing.T) {
+	parents := map[uint32]uint32{2: 1, 3: 2, 4: 1, 5: 3, 7: 6, 6: 7}
+	for _, c := range []struct {
+		root  uint32
+		limit int
+		want  []uint32
+	}{
+		{1, 64, []uint32{1, 2, 4, 3, 5}},
+		{1, 2, []uint32{1, 2}},
+		{3, 64, []uint32{3, 5}},
+		{6, 64, []uint32{6, 7}}, // a loop left by reused pids
+	} {
+		if got := descendants(c.root, parents, c.limit); !slices.Equal(got, c.want) {
+			t.Errorf("descendants(%d, %d) = %v, want %v", c.root, c.limit, got, c.want)
+		}
+	}
+}

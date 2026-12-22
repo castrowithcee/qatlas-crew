@@ -1,0 +1,214 @@
+package server
+
+import (
+	"strings"
+	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/agent"
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/pty"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/vt"
+)
+
+// watchAgent follows the agent in the pane until stop is closed. It is the
+// only one that looks at programs and screens for that. While nothing is
+// printed it does next to nothing.
+func (p *pane) watchAgent(term pty.Terminal, stop <-chan struct{}) {
+	timer := time.NewTimer(firstLook)
+	defer timer.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-p.quit:
+			return
+		case <-timer.C:
+		}
+		p.lookAtAgent(term, time.Now())
+		var wait time.Duration
+		p.withAgent(func(t *agent.Tracker) { wait = t.Wait() })
+		timer.Reset(wait)
+	}
+}
+
+// firstLook leaves the program time to start.
+const firstLook = 50 * time.Millisecond
+
+func (p *pane) lookAtAgent(term pty.Terminal, now time.Time) {
+	seq := p.outputs.Load()
+	var needed bool
+	p.withAgent(func(t *agent.Tracker) { needed = t.NeedsProgram(now, seq) })
+	if needed {
+		front := lookAtProgram(term, p.s.opts.Agents)
+		var forget bool
+		p.withAgent(func(t *agent.Tracker) { forget = t.Program(now, seq, front) })
+		if forget {
+			p.mu.Lock()
+			p.signals.Forget()
+			p.mu.Unlock()
+		}
+	}
+	var name string
+	p.withAgent(func(t *agent.Tracker) {
+		name, needed = t.Detected(), t.NeedsScreen(now, seq)
+	})
+	if needed {
+		if in, ok := p.agentInput(); ok {
+			ex := p.s.opts.Agents.Evaluate(name, in)
+			p.withAgent(func(t *agent.Tracker) { t.Screen(now, seq, ex) })
+			return
+		}
+	}
+	p.withAgent(func(t *agent.Tracker) { t.Confirm(now) })
+}
+
+// lookAtProgram asks for the whole foreground job only if the first program is
+// neither an agent nor a waiting shell.
+func lookAtProgram(term pty.Terminal, c *agent.Catalog) agent.Front {
+	leader, err := term.Foreground()
+	if err != nil {
+		return agent.Front{}
+	}
+	front := c.Look(leader)
+	if front.Agent == "" && !front.Prompt {
+		if job, err := term.ForegroundJob(); err == nil {
+			front = c.Look(job...)
+		}
+	}
+	return front
+}
+
+// withAgent runs fn on the tracker and publishes what it changed.
+func (p *pane) withAgent(fn func(*agent.Tracker)) {
+	p.setInfo(func(i *api.Pane) {
+		fn(p.tracker)
+		s := p.tracker.Status()
+		i.Agent, i.AgentStatus, p.finished = s.Agent, "", s.Finished
+		if s.Agent != "" {
+			i.AgentStatus = string(s.State)
+		}
+	})
+}
+
+// agentInput returns what the rules look at. ok is false while the screen does
+// not show the end of the output as a whole.
+func (p *pane) agentInput() (in agent.Input, ok bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.emu == nil || p.held() || p.emu.ScrollInfo().OffsetFromBottom > 0 || !p.refresh() {
+		return in, false
+	}
+	return agent.Input{
+		Screen: p.grid.text(), OSCTitle: p.signals.Title, OSCProgress: p.signals.Progress,
+	}, true
+}
+
+// text returns the screen as lines without trailing blanks.
+func (g *grid) text() string {
+	var b strings.Builder
+	end := 0 // of the last line that shows something
+	for y := range g.lines {
+		if y > 0 {
+			b.WriteByte('\n')
+		}
+		blanks := 0
+		cells := g.lines[y].cells
+		for x := 0; x < len(cells); x++ {
+			c := &cells[x]
+			if c.Text == "" || c.Text == " " {
+				blanks++
+			} else {
+				for ; blanks > 0; blanks-- {
+					b.WriteByte(' ')
+				}
+				b.WriteString(c.Text)
+				end = b.Len()
+			}
+			if c.Attrs&proto.AttrWide != 0 {
+				x++ // the second half of a wide character
+			}
+		}
+	}
+	return b.String()[:end]
+}
+
+var programStates = map[vt.ProgramState]agent.State{
+	vt.StatusIdle: agent.Idle, vt.StatusWorking: agent.Working, vt.StatusBlocked: agent.Blocked,
+}
+
+// reported takes what the program said about itself.
+func (p *pane) reported(reports []vt.ProgramStatus) {
+	now := time.Now()
+	for _, r := range reports {
+		var self *agent.Report
+		if r.State != vt.StatusClear {
+			self = &agent.Report{Agent: r.App, State: programStates[r.State]}
+		}
+		p.withAgent(func(t *agent.Tracker) { t.SetSelf(now, self) })
+	}
+}
+
+// Whether an idle agent is done depends on who asks: it is done for a client
+// that has not looked at its pane since the agent came to rest. A client that
+// connects later takes over what others have seen, so that it is told only
+// about results nobody has looked at.
+
+// look notes that every client has seen the panes in front of it. With tell,
+// all clients hear about panes that are no longer done for one of them. The
+// caller holds s.mu.
+func (s *Server) look(tell bool) {
+	for c := range s.clients {
+		for _, id := range s.visible(c) {
+			p := s.panes[id]
+			if p == nil {
+				continue // not created yet
+			}
+			info, finished := p.about()
+			if c.seen[id] == finished {
+				continue
+			}
+			if tell && info.AgentStatus == api.AgentIdle {
+				_ = s.session.NotePane(id, state.EvPaneUpdated, 0)
+			}
+			c.seen[id], p.seen = finished, max(p.seen, finished)
+		}
+	}
+}
+
+// inherit lets a client that attaches start with what others have seen. The
+// caller holds s.mu.
+func (s *Server) inherit(c *client) {
+	for id, p := range s.panes {
+		c.seen[id] = p.seen
+	}
+}
+
+// paneFor returns a pane as c sees it. A client that is not attached, such as a
+// command, sees an agent as done until any client has looked. The caller holds
+// s.mu.
+func (s *Server) paneFor(c *client, p *pane) api.Pane {
+	info, finished := p.about()
+	seen := p.seen
+	if c.attached {
+		seen = c.seen[p.id]
+	}
+	if info.AgentStatus == api.AgentIdle && finished > seen {
+		info.AgentStatus = api.AgentDone
+	}
+	return info
+}
+
+// agentStatus returns the most urgent status among the agents of some tabs, ""
+// without any. The caller holds s.mu.
+func (s *Server) agentStatus(c *client, tabs ...*state.Tab) (most string) {
+	for _, t := range tabs {
+		for _, id := range t.PaneIDs() {
+			if p := s.panes[id]; p != nil {
+				most = api.MoreUrgent(most, s.paneFor(c, p).AgentStatus)
+			}
+		}
+	}
+	return most
+}

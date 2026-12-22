@@ -31,7 +31,7 @@ func (c *testClient) status(pane state.ID) (out proto.Status) {
 	return out
 }
 
-func (c *testClient) waitStatus(pane state.ID, what string, ok func(proto.Status) bool) {
+func (c *testClient) waitScreenStatus(pane state.ID, what string, ok func(proto.Status) bool) {
 	c.t.Helper()
 	testutil.WaitFor(c.t, deadline, what, func() bool { return ok(c.status(pane)) })
 }
@@ -97,11 +97,11 @@ func TestMouseGoesWhereTheProgramWantsIt(t *testing.T) {
 	if r := c.mouse(wheel); r != api.MouseScrolled {
 		t.Errorf("wheel without mouse mode: %q", r)
 	}
-	c.waitStatus(pane, "scrolled by the wheel", func(s proto.Status) bool {
+	c.waitScreenStatus(pane, "scrolled by the wheel", func(s proto.Status) bool {
 		return s.Scroll.Offset == vt.WheelScrollLines && s.Mouse == proto.MouseOff && s.Scroll.Total > 100
 	})
 	term.print(t, "\x1b[?1000h\x1b[?1006h")
-	c.waitStatus(pane, "mouse mode", func(s proto.Status) bool { return s.Mouse == proto.MouseButtons })
+	c.waitScreenStatus(pane, "mouse mode", func(s proto.Status) bool { return s.Mouse == proto.MouseButtons })
 	term.taken()
 	if r := c.mouse(press); r != api.MouseToProgram {
 		t.Errorf("click in mouse mode: %q", r)
@@ -109,12 +109,12 @@ func TestMouseGoesWhereTheProgramWantsIt(t *testing.T) {
 	if got := term.taken(); got != "\x1b[<0;3;2M" {
 		t.Errorf("click sent %q", got)
 	}
-	c.waitStatus(pane, "the click to follow the output", func(s proto.Status) bool { return s.Scroll.Offset == 0 })
+	c.waitScreenStatus(pane, "the click to follow the output", func(s proto.Status) bool { return s.Scroll.Offset == 0 })
 	if r := c.mouse(wheel); r != api.MouseToProgram || !strings.HasPrefix(term.taken(), "\x1b[<64;") {
 		t.Errorf("wheel in mouse mode: %q", r)
 	}
 	term.print(t, "\x1b[?1003h")
-	c.waitStatus(pane, "motion mode", func(s proto.Status) bool { return s.Mouse == proto.MouseMotion })
+	c.waitScreenStatus(pane, "motion mode", func(s proto.Status) bool { return s.Mouse == proto.MouseMotion })
 }
 
 func TestScrollbackAndPageKeys(t *testing.T) {
@@ -123,7 +123,7 @@ func TestScrollbackAndPageKeys(t *testing.T) {
 	c.waitScreen(pane, "line 99")
 	offset := func(want uint32) {
 		t.Helper()
-		c.waitStatus(pane, fmt.Sprintf("offset %d", want), func(s proto.Status) bool { return s.Scroll.Offset == want })
+		c.waitScreenStatus(pane, fmt.Sprintf("offset %d", want), func(s proto.Status) bool { return s.Scroll.Offset == want })
 	}
 	c.must(api.MethodPaneScroll, api.PaneScroll{Pane: pane, Lines: 10}, nil)
 	offset(10)
@@ -168,14 +168,14 @@ func TestSelectionAndLinks(t *testing.T) {
 	if !active(api.MethodPaneSelectExtend, at(4, 0)) || text() != "hello" {
 		t.Errorf("selection %q", text())
 	}
-	c.waitStatus(pane, "the selection in the frame", func(s proto.Status) bool {
+	c.waitScreenStatus(pane, "the selection in the frame", func(s proto.Status) bool {
 		return s.Selection == proto.Selection{Active: true, EndX: 4}
 	})
 	if !active(api.MethodPaneSelectWord, at(7, 0)) || text() != "world" {
 		t.Errorf("word %q", text())
 	}
 	c.must(api.MethodPaneSelectClear, api.Target{ID: pane}, nil)
-	c.waitStatus(pane, "no selection", func(s proto.Status) bool { return !s.Selection.Active })
+	c.waitScreenStatus(pane, "no selection", func(s proto.Status) bool { return !s.Selection.Active })
 	if !active(api.MethodPaneSelectBegin, api.PaneSelectBegin{PaneCell: at(3, 1), Lines: true}) {
 		t.Error("no line selected")
 	}

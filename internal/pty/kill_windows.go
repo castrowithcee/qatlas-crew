@@ -88,8 +88,12 @@ func (t *winTerm) busy() bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	_, n, err := t.jobPIDs()
-	live, _, terr := t.refreshTree()
-	return err != nil || terr != nil || n > 0 || len(live) > 0
+	table, terr := recentTable(time.Now())
+	live := 0
+	if terr == nil {
+		live = len(t.track(table))
+	}
+	return err != nil || terr != nil || n > 0 || live > 0
 }
 
 func (t *winTerm) Kill() error {
