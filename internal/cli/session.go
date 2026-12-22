@@ -80,7 +80,15 @@ func list(l store.Layout, stdout io.Writer) error {
 		}
 		fmt.Fprintf(w, "%s\t%s\n", s.Name, state)
 	}
-	return w.Flush()
+	if err := w.Flush(); err != nil {
+		return err
+	}
+	for _, s := range sessions {
+		if s.Notice != "" {
+			fmt.Fprintf(stdout, "%s: %s\n", s.Name, s.Notice)
+		}
+	}
+	return nil
 }
 
 func act(cmd string, s *session.Session, stdout io.Writer) error {

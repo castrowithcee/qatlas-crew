@@ -1,0 +1,239 @@
+package server
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"slices"
+	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
+)
+
+const (
+	stateFormat = 1
+	// saveEvery and settle together stay well below the five seconds of
+	// changes that may be lost.
+	saveEvery = 2 * time.Second
+	// settle holds back the end of programs: a shutdown of the system ends
+	// them shortly before it signals the server.
+	settle = time.Second
+)
+
+// capture is the session as it was at one moment.
+type capture struct {
+	data   []byte
+	exited []state.ID // panes whose programs ended since the last save
+	recent bool       // the last of them only just did
+}
+
+// capture is called with s.mu held. Nothing here touches files.
+func (s *Server) capture() capture {
+	panes := map[state.ID]state.SavedPane{}
+	for id, p := range s.panes {
+		panes[id] = state.SavedPane{Dir: p.lastDir(), Command: p.launch.Command}
+	}
+	data, _ := json.Marshal(state.Capture(s.session, panes)) // always encodes
+	return capture{data: data, exited: slices.Clone(s.exited), recent: time.Since(s.lastExit) < settle}
+}
+
+// write saves c. With hold, nothing is written if all that changed is that
+// programs have ended, which keeps their panes in the saved state. Only one
+// goroutine may call it at a time.
+func (s *Server) write(c capture, hold bool) {
+	if s.files == nil || hold && onlyExits(s.files.Last(), c) {
+		return
+	}
+	if err := s.files.Save(c.data); err != nil {
+		if !s.saveFailed { // once, not at every retry
+			s.log.Warn("saving the session failed", "err", cause(err))
+		}
+		s.saveFailed = true
+		s.tell("The session could not be saved, see the log.")
+		return
+	}
+	s.saveFailed = false
+	s.mu.Lock()
+	s.exited = s.exited[min(len(c.exited), len(s.exited)):]
+	loaded := s.loaded
+	s.mu.Unlock()
+	s.tell(loaded) // an earlier failure to save is over
+}
+
+// onlyExits reports whether closing the exited panes is all that leads from
+// the saved data to c. Tab sizes do not count: they follow the clients, which
+// a shutdown ends as well.
+func onlyExits(saved []byte, c capture) bool {
+	var before, now state.Saved
+	if len(c.exited) == 0 || json.Unmarshal(saved, &before) != nil || before.Session == nil ||
+		json.Unmarshal(c.data, &now) != nil {
+		return false
+	}
+	for _, id := range c.exited {
+		_ = before.Session.ClosePane(id) // newer than the save, or closed with another
+		delete(before.Panes, id)
+	}
+	return bytes.Equal(withoutSizes(before), withoutSizes(now))
+}
+
+func withoutSizes(v state.Saved) []byte {
+	for _, sp := range v.Session.Spaces {
+		for _, t := range sp.Tabs {
+			t.Cols, t.Rows = 0, 0
+		}
+	}
+	data, _ := json.Marshal(state.Capture(v.Session, v.Panes))
+	return data
+}
+
+// tell makes a notice known to clients and to commands that look later.
+func (s *Server) tell(notice string) {
+	s.mu.Lock()
+	changed := s.notice != notice
+	s.notice = notice
+	s.mu.Unlock()
+	if changed {
+		if err := store.WriteNotice(s.files.Dir, notice); err != nil {
+			s.log.Warn("saving the notice failed", "err", cause(err))
+		}
+	}
+}
+
+// startSaving saves changes until the stop, and returns a channel that is
+// closed when it has ended.
+func (s *Server) startSaving() <-chan struct{} {
+	done := make(chan struct{})
+	if s.files == nil {
+		close(done)
+		return done
+	}
+	every := s.opts.SaveEvery
+	if every <= 0 {
+		every = saveEvery
+	}
+	go func() {
+		defer close(done)
+		defer s.guard("saving")
+		tick := time.NewTicker(every)
+		defer tick.Stop()
+		for {
+			select {
+			case <-s.quit:
+				return
+			case <-tick.C:
+			}
+			s.readDirs()
+			s.mu.Lock()
+			c := s.capture()
+			s.mu.Unlock()
+			s.write(c, c.recent)
+		}
+	}()
+	return done
+}
+
+// restore loads the saved session and starts the programs of its panes. It is
+// called once, before clients are accepted.
+func (s *Server) restore() {
+	if s.files == nil {
+		return
+	}
+	var saved state.Saved
+	notice := s.files.Load(func(raw json.RawMessage) error {
+		var v state.Saved
+		if err := json.Unmarshal(raw, &v); err != nil {
+			return err
+		}
+		if err := checkSaved(&v); err != nil {
+			return err
+		}
+		saved = v
+		return nil
+	})
+	if notice != "" {
+		s.log.Warn("the saved session could not be loaded as it was")
+	}
+	// Always, to remove the notice of an earlier start.
+	if err := store.WriteNotice(s.files.Dir, notice); err != nil {
+		s.log.Warn("saving the notice failed", "err", cause(err))
+	}
+	s.mu.Lock()
+	s.notice, s.loaded = notice, notice
+	s.mu.Unlock()
+	if saved.Session != nil {
+		s.revive(saved)
+	}
+}
+
+// revive puts the panes of a saved session to work.
+func (s *Server) revive(saved state.Saved) {
+	var panes []*pane
+	for _, sp := range saved.Session.Spaces {
+		for _, t := range sp.Tabs {
+			for _, id := range t.PaneIDs() {
+				p := newPane(s, id, savedLaunch(saved.Panes[id]))
+				p.env = s.paneEnv(sp.ID, t.ID, id)
+				panes = append(panes, p)
+			}
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.session = saved.Session
+	for _, p := range panes {
+		s.panes[p.id] = p
+	}
+	s.sync(launch{}) // sizes the panes, which are all known already
+	for _, p := range panes {
+		s.paneWork.Add(1)
+		go p.run()
+	}
+}
+
+// savedLaunch is what a restored pane starts: without its directory only a
+// default shell.
+func savedLaunch(p state.SavedPane) launch {
+	if p.Dir != "" {
+		if st, err := os.Stat(p.Dir); err != nil || !st.IsDir() {
+			return launch{}
+		}
+	}
+	return launch{Launch: api.Launch{Command: p.Command, Dir: p.Dir}, inheritedDir: true}
+}
+
+// checkSaved applies to a loaded session what applies to requests.
+func checkSaved(v *state.Saved) error {
+	if err := v.Check(); err != nil {
+		return err
+	}
+	var names []string
+	for _, sp := range v.Session.Spaces {
+		names = append(names, sp.Name)
+		for _, g := range sp.Groups {
+			names = append(names, g.Name)
+		}
+		for _, t := range sp.Tabs {
+			names = append(append(names, t.Name), paneNames(t.Root)...)
+		}
+	}
+	for _, name := range names {
+		if err := checkName(name); err != nil {
+			return err
+		}
+	}
+	for _, p := range v.Panes {
+		if err := checkLaunch(api.Launch{Command: p.Command, Dir: p.Dir}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func paneNames(n *state.Node) []string {
+	if n.Pane != nil {
+		return []string{n.Pane.Name}
+	}
+	return append(paneNames(n.First), paneNames(n.Second)...)
+}

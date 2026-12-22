@@ -21,6 +21,13 @@ import (
 // RunServer runs "qcrew server NAME", which qcrew itself starts in the
 // background, and returns the exit code when the server has stopped.
 func RunServer(args []string, stderr io.Writer) int {
+	// Before the signals: a launcher is to end with them.
+	if len(args) == 3 && args[1] == session.LauncherFlag {
+		if err := session.RunLauncher(args[0], args[2]); err != nil {
+			return fail(stderr, err)
+		}
+		return 0
+	}
 	// Handled, not ignored: the programs of the server would inherit that.
 	signal.Notify(make(chan os.Signal, 1), syscall.SIGHUP)
 	stop := make(chan os.Signal, 1)
@@ -57,11 +64,11 @@ func RunServer(args []string, stderr io.Writer) int {
 		}
 		srv := server.New(server.Options{
 			Starter: pty.Native{}, Logger: log, Version: buildinfo.Version, Agents: agents,
-			Session: s.Name(),
+			Session: s.Name(), StateDir: s.StateDir(),
 		})
 		go func() {
 			log.Info("signal received", "signal", (<-stop).String())
-			srv.Stop()
+			srv.Interrupt()
 		}()
 		return srv.Serve(l)
 	})

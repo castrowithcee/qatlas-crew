@@ -71,11 +71,18 @@ build-target target:
     name=$(echo "{{target}}" | tr / _)
     prefix="$PWD/build/targets/$name"
     go run ./tools/buildvt -target "{{target}}" -prefix "$prefix"
-    ext=""; case "{{target}}" in windows/*) ext=.exe ;; esac
+    ext=""
+    case "{{target}}" in
+        windows/*) ext=.exe; go run ./tools/fetchconpty ;; # the program embeds these files
+    esac
     CGO_ENABLED=1 GOOS="$(dirname "{{target}}")" GOARCH="$(basename "{{target}}")" CC="$cc" \
         PKG_CONFIG_PATH="$prefix/lib/pkgconfig" \
         CGO_CPPFLAGS="-DQCREW_WORKTREE={{worktree_id}} -DQCREW_VT_BUILD=$(ls -a "$prefix" | grep '^\.built-')" \
         go build -trimpath -ldflags "-s -w" -o "build/dist/qcrew_$name$ext" ./cmd/qcrew
+
+# Install the release assets in dir on this system with a throwaway signing key and check the result.
+install-check dir version:
+    QCREW_RELEASE_DIR="{{dir}}" QCREW_RELEASE_VERSION="{{version}}" CGO_ENABLED=0 go test -count=1 -v ./internal/release
 
 # Test the finished program of a target in build/dist from the outside; it must run on this machine.
 scenarios target:

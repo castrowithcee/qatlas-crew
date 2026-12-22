@@ -56,7 +56,7 @@ func run(prefix, target string) error {
 	if err != nil {
 		return err
 	}
-	if prefix, err = filepath.Abs(prefix); err != nil {
+	if prefix, err = resolvePrefix(prefix); err != nil {
 		return err
 	}
 	stamp := filepath.Join(prefix, stampFmt)
@@ -102,6 +102,23 @@ func run(prefix, target string) error {
 		return err
 	}
 	return os.RemoveAll(work)
+}
+
+// resolvePrefix returns prefix as an absolute path without links in its parent folders. Zig breaks on a build
+// folder below a link, such as the temporary folder of macOS.
+func resolvePrefix(prefix string) (string, error) {
+	prefix, err := filepath.Abs(prefix)
+	if err != nil {
+		return "", err
+	}
+	parent := filepath.Dir(prefix)
+	if err := os.MkdirAll(parent, 0o755); err != nil {
+		return "", err
+	}
+	if parent, err = filepath.EvalSymlinks(parent); err != nil {
+		return "", err
+	}
+	return filepath.Join(parent, filepath.Base(prefix)), nil
 }
 
 // zigTargetFor returns the Zig target for target, or for this machine if target is empty. Zig then builds
