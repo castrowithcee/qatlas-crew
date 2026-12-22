@@ -234,7 +234,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 	}
 	size := p.wanted()
 	if p.emu == nil {
-		emu, err := vt.New(size.Cols, size.Rows)
+		emu, err := vt.New(size.Cols, size.Rows, p.s.scrollbackLines())
 		if err != nil {
 			close(p.emuReady)
 			return nil, size, err

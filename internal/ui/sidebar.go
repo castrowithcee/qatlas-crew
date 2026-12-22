@@ -29,6 +29,7 @@ const (
 	splitMost    = 0.9
 
 	newSpaceLabel = " + new "
+	menuLabel     = "menu "
 )
 
 // agentLook is how a status shows. The zero value stands for an unknown one.
@@ -87,6 +88,7 @@ type sideParts struct {
 	split                   Rect // the line between spaces and agents
 	agentsHead, agents      Rect
 	toggle, edge            Rect
+	menu                    Rect // opens the global menu
 	strip, splits           bool // splits: the line between them can move
 }
 
@@ -95,7 +97,9 @@ func (s *Sidebar) parts(r Rect) sideParts {
 	at := func(y, height int) Rect { return Rect{r.X, r.Y + y, w, max(min(height, r.Height-y), 0)} }
 	p := sideParts{edge: Rect{r.X + w, r.Y, 1, r.Height}, strip: s.Hidden}
 	if s.Hidden {
-		p.toggle = at(r.Height-1, 1)
+		p.menu = at(r.Height-1, 1)
+		p.toggle = p.menu
+		p.menu.Width, p.toggle.X, p.toggle.Width = 1, p.toggle.X+1, max(w-1, 0)
 		p.spaces = at(0, r.Height-1)
 		if r.Height >= 7 {
 			top := (r.Height + 1) / 2
@@ -111,7 +115,10 @@ func (s *Sidebar) parts(r Rect) sideParts {
 	p.spacesHead, p.spaces = at(0, 1), at(2, top-3)
 	if top > 1 {
 		p.add = at(top-1, 1)
+		p.menu = p.add
 		p.add.Width = min(len(newSpaceLabel), w)
+		p.menu.Width = min(len(menuLabel), w-p.add.Width)
+		p.menu.X += w - p.menu.Width
 	}
 	p.split, p.agentsHead, p.agents = at(top, 1), at(top+1, 1), at(top+3, r.Height-top-3)
 	p.toggle = at(r.Height-1, 1)

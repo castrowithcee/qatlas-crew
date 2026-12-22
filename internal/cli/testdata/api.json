@@ -1804,6 +1804,22 @@
     }
   },
   {
+    "name": "config.reload",
+    "summary": "Read the settings file again",
+    "result": {
+      "properties": {
+        "problems": {
+          "description": "what is wrong in the settings file, with the line, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "events.subscribe",
     "summary": "Receive the events of the session",
     "command": "qcrew events",

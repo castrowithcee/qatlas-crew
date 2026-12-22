@@ -40,6 +40,7 @@ func (m *Model) placeSide(r Rect, add func(Surface, target)) {
 		put("agentbar", at, onAgentBar)
 	}
 	put("newspace", p.add, onNewSpace)
+	put("menu", p.menu, onMenu)
 	put("sort", m.sortButton(p), onSort)
 	if p.splits {
 		put("split", p.split, onSplit)

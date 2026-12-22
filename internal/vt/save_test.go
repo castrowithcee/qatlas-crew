@@ -157,3 +157,23 @@ func TestSaveLimits(t *testing.T) {
 		t.Error("nonsense was restored")
 	}
 }
+
+func TestRestoreLimitsTheScrollback(t *testing.T) {
+	const lines = 100
+	e, _, err := Restore(save(t, newEmulator(t, 40, 10), testLimit), lines)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(e.Close)
+	want, err := New(40, 10, lines)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(want.Close)
+	out := []byte(strings.Repeat("line\r\n", 5000))
+	e.Write(out)
+	want.Write(out)
+	if g, w := e.ScrollInfo(), want.ScrollInfo(); g != w {
+		t.Errorf("scrollback %+v, want %+v", g, w)
+	}
+}

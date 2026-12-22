@@ -91,13 +91,13 @@ func (s *Saved) encode() ([]byte, error) {
 }
 
 // Restore makes an emulator from what Encode returned. The events tell the title
-// and the directory.
-func Restore(state []byte) (*Emulator, []Event, error) {
+// and the directory. lines is as for New.
+func Restore(state []byte, lines ...int) (*Emulator, []Event, error) {
 	var s Saved
 	if err := gob.NewDecoder(flate.NewReader(bytes.NewReader(state))).Decode(&s); err != nil {
 		return nil, nil, fmt.Errorf("vt: read a saved state: %w", err)
 	}
-	e, err := s.emulator()
+	e, err := s.emulator(lines)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -111,11 +111,11 @@ func Restore(state []byte) (*Emulator, []Event, error) {
 	return e, events, nil
 }
 
-func (s *Saved) emulator() (*Emulator, error) {
-	if e := s.fromSnapshot(); e != nil {
+func (s *Saved) emulator(lines []int) (*Emulator, error) {
+	if e := s.fromSnapshot(lines); e != nil {
 		return e, nil
 	}
-	e, err := New(s.Cols, s.Rows)
+	e, err := New(s.Cols, s.Rows, lines...)
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +125,7 @@ func (s *Saved) emulator() (*Emulator, error) {
 }
 
 // fromSnapshot returns nil if this libghostty cannot use the snapshot.
-func (s *Saved) fromSnapshot() *Emulator {
+func (s *Saved) fromSnapshot(lines []int) *Emulator {
 	if len(s.Snapshot) == 0 {
 		return nil
 	}
@@ -139,7 +139,7 @@ func (s *Saved) fromSnapshot() *Emulator {
 		return nil
 	}
 	e := &Emulator{term: term, title: s.Title, size: libghostty.SizeReportSize{Columns: s.Cols, Rows: s.Rows}}
-	if err := e.adopt(); err != nil {
+	if err := e.adopt(lines); err != nil {
 		e.Close()
 		return nil
 	}
@@ -147,14 +147,13 @@ func (s *Saved) fromSnapshot() *Emulator {
 }
 
 // adopt gives a restored terminal what New sets and a snapshot lacks.
-func (e *Emulator) adopt() error {
+func (e *Emulator) adopt(lines []int) error {
 	clusters, err := e.term.Mode(libghostty.ModeGraphemeCluster)
 	if err != nil {
 		return err
 	}
-	scrollback := uint(ScrollbackBytes)
 	return errors.Join(
-		e.term.SetScrollbackMaxBytes(&scrollback),
+		e.limitScrollback(lines),
 		e.term.SetModeDefault(libghostty.ModeGraphemeCluster, true), // also sets the mode
 		e.term.SetMode(libghostty.ModeGraphemeCluster, clusters),
 		e.init(),

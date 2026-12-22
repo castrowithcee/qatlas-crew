@@ -1,0 +1,13 @@
+|┌─ Keys ──────── × ┐|
+|│ tab              │|
+|│ Focus the next   │|
+|└──────────────────┘|
+
+|aabbbbbbaaaaaaaabbba|
+|a..................a|
+|a..................a|
+|aaaaaaaaaaaaaaaaaaaa|
+
+a "\x1b[34m"
+b "\x1b[1m"
+cursor none

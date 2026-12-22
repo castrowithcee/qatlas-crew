@@ -147,6 +147,7 @@ var Methods = []Method{
 	{Name: MethodPaneWait, Summary: "Wait for a line of output", Args: PaneWait{}, Result: PaneMatch{},
 		Command: &Command{Path: "pane wait", Target: KindPane, IDField: "pane",
 			Example: "qcrew pane wait w1:p2 --regex 'PASS|FAIL' --timeout 5m"}},
+	{Name: MethodConfigReload, Summary: "Read the settings file again", Result: ConfigReloaded{}},
 	{Name: MethodEventsSubscribe, Summary: "Receive the events of the session", Args: EventsSubscribe{},
 		Result: Subscribed{}, Command: &Command{Path: "events", Example: "qcrew events --after 120"}},
 }

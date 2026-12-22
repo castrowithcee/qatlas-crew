@@ -165,3 +165,27 @@ func TestDamagedAndNewerStateAreReported(t *testing.T) {
 		}
 	}
 }
+
+func TestNoticeFollowsSaving(t *testing.T) {
+	dir := t.TempDir()
+	s := startSaved(t, newFake(), dir, 10*time.Millisecond)
+	c, _ := s.attach(80, 24)
+	c.must(api.MethodSpaceCreate, api.SpaceCreate{Name: "first"}, nil)
+	testutil.WaitFor(t, deadline, "the save", func() bool { return strings.Contains(savedState(dir), "first") })
+
+	// A folder in its place cannot be replaced by a file.
+	file := filepath.Join(dir, "state.json")
+	testutil.WaitFor(t, deadline, "the folder", func() bool { _ = os.Remove(file); return os.Mkdir(file, 0o700) == nil })
+	c.must(api.MethodSpaceCreate, api.SpaceCreate{Name: "second"}, nil)
+	c.waitEvent(state.EvNotice, func(e api.Event) bool { return strings.Contains(e.Text, "could not be saved") })
+	if _, st := s.attach(80, 24); !strings.Contains(st.Notice, "could not be saved") {
+		t.Errorf("a new client gets the notice %q", st.Notice)
+	}
+
+	// Windows refuses while the server looks at it.
+	testutil.WaitFor(t, deadline, "the folder to go", func() bool { return os.Remove(file) == nil })
+	c.waitEvent(state.EvNotice, func(e api.Event) bool { return e.Text == "" })
+	if _, st := s.attach(80, 24); st.Notice != "" {
+		t.Errorf("the notice stays: %q", st.Notice)
+	}
+}

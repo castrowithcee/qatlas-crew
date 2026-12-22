@@ -113,7 +113,7 @@ func (p *pane) replay(r *holder.Replay) (pty.Size, error) {
 	emu, events := p.load(r.State)
 	if emu == nil {
 		var err error
-		if emu, err = vt.New(r.Size.Cols, r.Size.Rows); err != nil {
+		if emu, err = vt.New(r.Size.Cols, r.Size.Rows, p.s.scrollbackLines()); err != nil {
 			return pty.Size{}, err
 		}
 	}
@@ -162,7 +162,7 @@ func (p *pane) load(b []byte) (*vt.Emulator, []vt.Event) {
 	if err == nil {
 		var emu *vt.Emulator
 		var events []vt.Event
-		if emu, events, err = vt.Restore(c.Emulator); err == nil {
+		if emu, events, err = vt.Restore(c.Emulator, p.s.scrollbackLines()); err == nil {
 			p.mu.Lock()
 			p.signals, p.trail.said = agent.Signals{Title: c.Title, Progress: c.Progress}, c.Said
 			p.mu.Unlock()
