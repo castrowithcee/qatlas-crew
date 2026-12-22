@@ -41,6 +41,7 @@ jobs:
       - name: Repeat new and changed tests
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          GOFLAGS: -v # some tests log which case the system offered
         run: just test-repeat
 
   checks:

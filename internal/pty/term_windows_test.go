@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -17,6 +18,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"github.com/castrowithcee/qatlas-crew/internal/pty/conptyfiles"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
@@ -257,7 +260,7 @@ func TestForegroundIsTheProgramWithoutChildren(t *testing.T) {
 }
 
 func TestSystemConptyLoads(t *testing.T) {
-	api, err := conpty() // no runtime next to the test binary
+	api, err := conpty() // TestMain rules out the embedded runtime
 	if err != nil || api.create == 0 || api.resize == 0 || api.close == 0 || api.dir != "" {
 		t.Fatalf("conpty = %+v, %v", api, err)
 	}
@@ -269,23 +272,48 @@ func TestSystemConptyLoads(t *testing.T) {
 	}
 }
 
-// The bundled runtime from just deps is used, not the system's: the console
-// host of the program is the OpenConsole.exe from its directory.
-func TestBundledConptyRuns(t *testing.T) {
-	dir, err := filepath.Abs(filepath.Join("..", "..", "build", "conpty", runtime.GOARCH))
+// conptyChildEnv marks the test process that may load the embedded runtime.
+const conptyChildEnv = "QCREW_TEST_CONPTY_CHILD"
+
+// Only the child of TestEmbeddedConptyRuns uses the embedded runtime, so that
+// no other test writes into the real home. A relative directory is rejected,
+// which leaves the system's runtime.
+func TestMain(m *testing.M) {
+	if os.Getenv(conptyChildEnv) == "" {
+		os.Setenv(conptyDirEnv, "none")
+	}
+	os.Exit(m.Run())
+}
+
+// The embedded runtime is written below the home and used, not the system's:
+// the console host of the program is the OpenConsole.exe from there. It runs
+// in a process of its own because a loaded DLL cannot be removed.
+func TestEmbeddedConptyRuns(t *testing.T) {
+	if os.Getenv(conptyChildEnv) != "" {
+		runEmbeddedConpty(t)
+		return
+	}
+	cmd := exec.Command(os.Args[0], "-test.run=^TestEmbeddedConptyRuns$", "-test.timeout=2m", "-test.v")
+	cmd.Env = append(os.Environ(), conptyChildEnv+"=1", conptyDirEnv+"=", store.EnvHome+"="+t.TempDir())
+	out, err := cmd.CombinedOutput()
+	if err != nil || !strings.Contains(string(out), "--- PASS: TestEmbeddedConptyRuns") {
+		t.Fatalf("child: %v\n%s", err, out)
+	}
+}
+
+func runEmbeddedConpty(t *testing.T) {
+	home, err := store.Home()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(dir); err != nil {
-		if os.Getenv("CI") != "" {
-			t.Fatalf("bundled ConPTY missing, just deps fetches it: %v", err)
-		}
-		t.Skipf("bundled ConPTY missing, just deps fetches it: %v", err)
-	}
-	t.Setenv(conptyDirEnv, dir)
+	dir := conptyfiles.CacheDir(home.Cache(), conptyfiles.Runtime[runtime.GOARCH])
 	if api, err := conpty(); err != nil || api.dir != dir {
 		t.Fatalf("conpty = %+v, %v", api, err)
 	}
+	// Runs after the cleanup of start: the hosts must be gone as well.
+	t.Cleanup(func() {
+		testutil.WaitFor(t, wait, "the console host to end", func() bool { return len(consoleHosts(t)) == 0 })
+	})
 	_, out, _ := start(t, `'ready'; Start-Sleep 300`)
 	waitOutput(t, out, "ready")
 	hosts := consoleHosts(t)
@@ -327,7 +355,7 @@ func consoleHosts(t *testing.T) []string {
 // leaves the system's runtime in charge, and programs still start.
 func TestBundledConptyFallsBackToSystem(t *testing.T) {
 	dir := t.TempDir()
-	for _, f := range ConptyRuntime[runtime.GOARCH] {
+	for _, f := range conptyfiles.Runtime[runtime.GOARCH] {
 		p := filepath.Join(dir, filepath.FromSlash(f.Path))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
@@ -342,7 +370,12 @@ func TestBundledConptyFallsBackToSystem(t *testing.T) {
 			t.Fatalf("%s: conpty = %+v, %v", d, api, err)
 		}
 	}
-	t.Setenv(conptyDirEnv, dir)
+	// A home the embedded runtime cannot be written to.
+	t.Setenv(conptyDirEnv, "")
+	t.Setenv(store.EnvHome, "relative")
+	if api, err := conpty(); err != nil || api.dir != "" {
+		t.Fatalf("unusable home: conpty = %+v, %v", api, err)
+	}
 	_, out, _ := start(t, `'ready'`)
 	waitOutput(t, out, "ready")
 }

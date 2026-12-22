@@ -5,8 +5,41 @@ Windows.
 
 ## Status
 
-Early development. Sessions run in the background on all three systems, and `qcrew` shows them with split panes.
-There is no tab bar and no list of spaces yet.
+Early development, without a published release yet. Sessions run in the background on all three systems, and `qcrew`
+shows them with split panes. There is no tab bar and no list of spaces yet.
+
+## Installation
+
+These commands work from the first published release on. They install into your user folder, without
+administrator rights.
+
+Linux and macOS:
+
+```sh
+curl -fsSL https://github.com/castrowithcee/qatlas-crew/releases/latest/download/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://github.com/castrowithcee/qatlas-crew/releases/latest/download/install.ps1 | iex
+```
+
+These install the newest stable release. A pre-release is installed by naming its version, here with the
+invented `v1.0.0-rc.1`:
+
+```sh
+curl -fsSL https://github.com/castrowithcee/qatlas-crew/releases/download/v1.0.0-rc.1/install.sh | sh -s -- v1.0.0-rc.1
+```
+
+```powershell
+$env:QCREW_VERSION = "v1.0.0-rc.1"; irm https://github.com/castrowithcee/qatlas-crew/releases/download/v1.0.0-rc.1/install.ps1 | iex
+```
+
+The program lands in `~/.local/bin/qcrew` on Linux and macOS and in `%LOCALAPPDATA%\Programs\qcrew\bin` on Windows;
+the installer adds that folder to your `PATH` if needed. Before it installs anything, it checks the signature of
+`checksums.txt` against the release key built into it and the SHA-256 of the archive. This needs `ssh-keygen`,
+part of OpenSSH.
 
 ## First steps
 
@@ -50,8 +83,7 @@ tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
 ## Sessions
 
 A session is a background server that owns programs and their terminals. It does not depend on the terminal it was
-started from: the programs go on when the window closes or an SSH connection breaks. One exception: on macOS, quitting
-the whole terminal app can end a session that was started from it.
+started from: the programs go on when the window closes, the terminal app quits or an SSH connection breaks.
 
 ```sh
 qcrew session attach        # open the session "default", start it if it does not run
