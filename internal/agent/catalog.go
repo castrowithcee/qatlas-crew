@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync/atomic"
 )
 
 // The rule files come from herdr, unchanged, under Apache-2.0 (see
@@ -28,10 +29,29 @@ type Loaded struct {
 // Explain evaluates the rules against in and says which one decided.
 func (l *Loaded) Explain(in Input) Explain { return l.evaluate(in) }
 
-// Catalog holds the rules of every known agent.
+// Catalog holds the rules of every known agent. Which agents there are never
+// changes, their rules may be replaced while the catalog is in use, see Update.
 type Catalog struct {
-	agents map[string]*Loaded // by id
-	names  map[string]string  // id and alias to id
+	agents   map[string]*entry // by id
+	names    map[string]string // id and alias to id
+	cacheDir string            // of downloaded rules, empty for none
+	changes  atomic.Uint64     // counts the replacements
+}
+
+// entry holds the rules of one agent.
+type entry struct {
+	bundled  *Manifest // names the agent
+	override *Loaded   // the user's own rules, which always win
+	warning  string    // why the user's file is not used
+	// current are the bundled or the downloaded rules.
+	current atomic.Pointer[Loaded]
+}
+
+func (e *entry) use() *Loaded {
+	if e.override != nil {
+		return e.override
+	}
+	return e.current.Load()
 }
 
 func load(content string, src Source) (*Loaded, error) {
@@ -58,24 +78,29 @@ func Load(overrideDir string) (*Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &Catalog{agents: map[string]*Loaded{}, names: map[string]string{}}
+	c := &Catalog{agents: map[string]*entry{}, names: map[string]string{}}
 	for _, name := range files {
 		data, _ := bundledFS.ReadFile(name)
 		l, err := load(string(data), Source{Kind: "bundled"})
 		if err != nil {
 			return nil, fmt.Errorf("bundled %s: %w", name, err)
 		}
-		if overrideDir != "" {
-			l = withOverride(l, filepath.Join(overrideDir, l.Manifest.ID+".toml"))
-		}
-		c.add(l)
+		c.add(l, overrideDir)
 	}
 	return c, nil
 }
 
-func (c *Catalog) add(l *Loaded) {
+func (c *Catalog) add(l *Loaded, overrideDir string) {
 	id := l.Manifest.ID
-	c.agents[id] = l
+	e := &entry{bundled: l.Manifest}
+	if overrideDir != "" {
+		if o := withOverride(l, filepath.Join(overrideDir, id+".toml")); o != l {
+			e.override = o
+		}
+		e.warning = l.Warning
+	}
+	e.current.Store(l)
+	c.agents[id] = e
 	// Names come from the bundled file, so an override cannot take over another agent.
 	for _, n := range append([]string{id}, l.Manifest.Aliases...) {
 		c.names[strings.ToLower(n)] = id
@@ -88,7 +113,7 @@ func (c *Catalog) Lookup(name string) (*Loaded, bool) {
 	if !ok {
 		return nil, false
 	}
-	return c.agents[id], true
+	return c.agents[id].use(), true
 }
 
 // IDs lists the agents with rules, sorted.

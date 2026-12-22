@@ -11,7 +11,7 @@ import (
 func runCLI(t *testing.T, stdin, dir string, args ...string) (code int, out, errOut string) {
 	t.Helper()
 	var o, e bytes.Buffer
-	code = RunCLI(args, strings.NewReader(stdin), &o, &e, dir)
+	code = RunCLI(args, strings.NewReader(stdin), &o, &e, dir, "")
 	return code, o.String(), e.String()
 }
 

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -51,6 +52,7 @@ func RunServer(args []string, stderr io.Writer) int {
 	if err != nil {
 		return fail(stderr, err)
 	}
+	agents.UseCache(layout.AgentRulesCache())
 	s, err := session.Open(layout, args[0])
 	if err != nil {
 		return fail(stderr, err)
@@ -64,7 +66,8 @@ func RunServer(args []string, stderr io.Writer) int {
 		}
 		srv := server.New(server.Options{
 			Starter: pty.Native{}, Logger: log, Version: buildinfo.Version, Agents: agents,
-			Session: s.Name(), StateDir: s.StateDir(), ConfigFile: layout.ConfigFile(),
+			RuleClient: new(http.Client),
+			Session:    s.Name(), StateDir: s.StateDir(), ConfigFile: layout.ConfigFile(),
 		})
 		go func() {
 			log.Info("signal received", "signal", (<-stop).String())

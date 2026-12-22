@@ -283,6 +283,7 @@ func newHome(t *testing.T) store.Layout {
 	t.Setenv("USERPROFILE", dir)
 	l := store.Layout{Root: filepath.Join(dir, "crew")}
 	t.Setenv(store.EnvHome, l.Root)
+	offline(t, l)
 	t.Cleanup(func() {
 		sessions, err := session.List(l)
 		if err != nil {
@@ -300,6 +301,18 @@ func newHome(t *testing.T) store.Layout {
 		}
 	})
 	return l
+}
+
+// offline writes the settings that keep the servers of the tests, which are
+// real ones, away from the network.
+func offline(t *testing.T, l store.Layout) {
+	t.Helper()
+	if err := os.MkdirAll(l.Root, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(l.ConfigFile(), []byte("format: 1\nagent_rules_update: false\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // serverPID returns the process id of a running server, which it notes in its

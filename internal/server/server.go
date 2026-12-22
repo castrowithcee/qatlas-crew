@@ -12,6 +12,7 @@ package server
 import (
 	"errors"
 	"log/slog"
+	"net/http"
 	"runtime/debug"
 	"sync"
 	"sync/atomic"
@@ -52,6 +53,10 @@ type Options struct {
 	Agents *agent.Catalog
 	// ConfigFile holds the settings, empty for the defaults.
 	ConfigFile string
+	// RuleClient fetches new detection rules into Agents, nil for none.
+	// RuleEvery replaces the pause between two fetches, for tests.
+	RuleClient *http.Client
+	RuleEvery  time.Duration
 	// Cleanup removes the caller's runtime files. It runs when all programs
 	// have ended and the listener is closed, before clients are disconnected:
 	// a client that sees its connection end after a stop finds nothing left.
@@ -82,7 +87,8 @@ type Server struct {
 	active     *client // acted last, gets what programs copy
 	git        map[state.ID]api.Git
 
-	gitWake chan struct{} // capacity 1: a client has attached
+	gitWake  chan struct{} // capacity 1: a client has attached
+	ruleWake chan struct{} // capacity 1: the settings were read again
 
 	settings *config.Manager // nil without a settings file
 
@@ -112,12 +118,13 @@ func New(o Options) *Server {
 	}
 	s := &Server{
 		opts: o, log: o.Logger,
-		quit:    make(chan struct{}),
-		session: state.New(),
-		panes:   map[state.ID]*pane{},
-		clients: map[*client]struct{}{},
-		git:     map[state.ID]api.Git{},
-		gitWake: make(chan struct{}, 1),
+		quit:     make(chan struct{}),
+		session:  state.New(),
+		panes:    map[state.ID]*pane{},
+		clients:  map[*client]struct{}{},
+		git:      map[state.ID]api.Git{},
+		gitWake:  make(chan struct{}, 1),
+		ruleWake: make(chan struct{}, 1),
 	}
 	if o.StateDir != "" {
 		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}
@@ -150,6 +157,10 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.log.Info("serving")
 	s.paneWork.Add(1)
 	go s.watchGit()
+	if s.opts.RuleClient != nil {
+		s.paneWork.Add(1)
+		go s.watchRules()
+	}
 	<-s.quit
 	s.log.Info("stopping")
 	s.readDirs()
