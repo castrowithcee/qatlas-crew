@@ -227,8 +227,10 @@ func (c *testClient) takeMessage(m *proto.Message) {
 		return
 	}
 	e := event{seq: m.Seq, name: m.Method}
-	if err := json.Unmarshal(m.Params, &e.Event); err != nil {
-		c.t.Errorf("event %s: %v", m.Method, err)
+	if len(m.Params) > 0 { // state.reset has none
+		if err := json.Unmarshal(m.Params, &e.Event); err != nil {
+			c.t.Errorf("event %s: %v", m.Method, err)
+		}
 	}
 	c.events = append(c.events, e)
 }

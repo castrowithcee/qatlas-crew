@@ -9,7 +9,7 @@ import (
 
 func init() {
 	methods[api.MethodPaneRatio] = handle((*client).paneRatio)
-	methods[api.MethodPaneZoom] = onSession(false, func(s *state.Session, _ *client, id state.ID) error {
+	methods[api.MethodPaneZoom] = onSession(func(s *state.Session, id state.ID) error {
 		return s.ToggleZoom(id)
 	})
 	methods[api.MethodPaneSwap] = handle((*client).paneSwap)
@@ -85,15 +85,16 @@ func (c *client) focusDirection(p api.PaneDirection) (any, error) {
 	}
 	out := api.Target{ID: p.Pane}
 	_, err = c.change(func(s *state.Session) error {
-		if !c.attached {
-			return errNotAttached
+		viewer, err := c.viewer()
+		if err != nil {
+			return err
 		}
 		id, ok, err := s.Neighbor(p.Pane, d)
 		if err != nil || !ok {
 			return err
 		}
 		out.ID = id
-		return s.FocusPane(c.id, id)
+		return s.FocusPane(viewer, id)
 	})
 	return out, err
 }

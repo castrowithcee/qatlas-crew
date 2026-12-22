@@ -62,6 +62,9 @@ func TestRestoreAfterStop(t *testing.T) {
 	for range 2 {
 		o := fake.next(t).opts
 		started[strings.Join(o.Command, " ")] = o.Dir
+		if !slices.ContainsFunc(o.Env, func(kv string) bool { return strings.HasPrefix(kv, "QCREW_PANE_ID=pn_") }) {
+			t.Errorf("a restored program does not learn its pane: %v", o.Env)
+		}
 	}
 	if len(started) != 2 || started["agent --flag"] != work {
 		t.Errorf("started %v", started)
