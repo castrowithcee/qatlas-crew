@@ -1,0 +1,210 @@
+package server
+
+import (
+	"errors"
+	"io"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+// frameGap is the shortest time between two rounds of screens for a client.
+const frameGap = 16 * time.Millisecond
+
+// client is one connection. It holds nothing that grows while the client does
+// not read: events and screens are fetched only when they can be sent.
+type client struct {
+	s         *Server
+	id        state.ClientID
+	rw        io.ReadWriteCloser
+	conn      *proto.Conn
+	wake      chan struct{} // capacity 1: there may be something to send
+	done      chan struct{}
+	closeOnce sync.Once
+	// after runs once the answer to the current request is sent. Only the
+	// goroutine that reads requests uses it.
+	after   func()
+	sending bool // as after
+
+	// Guarded by Server.mu.
+	attached bool
+	seq      uint64            // last event fetched
+	resync   map[state.ID]bool // panes that need a full screen
+}
+
+// newClient is called with s.mu held.
+func (s *Server) newClient(rw io.ReadWriteCloser) *client {
+	s.lastClient++
+	return &client{
+		s: s, id: state.ClientID("c" + strconv.FormatUint(s.lastClient, 10)), rw: rw,
+		wake: make(chan struct{}, 1), done: make(chan struct{}), resync: map[state.ID]bool{},
+	}
+}
+
+func (c *client) close() {
+	c.closeOnce.Do(func() {
+		close(c.done)
+		_ = c.rw.Close()
+	})
+}
+
+// serve answers requests until the connection ends.
+func (c *client) serve() {
+	defer c.s.clientWork.Done()
+	defer c.leave()
+	defer c.s.guard("client")
+	if err := c.handshake(); err != nil {
+		c.s.log.Info("client refused", "client", c.id, "malformed", malformed(err), "version", errors.Is(err, proto.ErrVersion))
+		return
+	}
+	c.s.log.Info("client connected", "client", c.id, "version", c.conn.Agreed().Version)
+	for {
+		in, err := c.conn.Recv()
+		if err != nil {
+			c.s.log.Info("client disconnected", "client", c.id, "malformed", malformed(err))
+			return
+		}
+		if in.Message == nil || in.Message.Kind != proto.KindRequest {
+			c.s.log.Warn("client sent something other than a request", "client", c.id)
+			return
+		}
+		if err := c.answer(in.Message); err != nil {
+			return
+		}
+		if c.after != nil {
+			c.after()
+			c.after = nil
+		}
+	}
+}
+
+func malformed(err error) bool {
+	return errors.Is(err, proto.ErrBadFrame) || errors.Is(err, proto.ErrFrameTooLarge) ||
+		errors.Is(err, proto.ErrBadScreen) || errors.Is(err, proto.ErrBadMessage)
+}
+
+func (c *client) handshake() error {
+	limit := time.AfterFunc(handshakeTimeout, c.close)
+	defer limit.Stop()
+	conn, err := proto.ServerHandshake(c.rw, proto.Hello{
+		Version: proto.Version, MinVersion: proto.MinVersion,
+		Capabilities: []string{proto.CapScreenDelta}, Program: c.s.opts.Version,
+	})
+	c.conn = conn
+	return err
+}
+
+// leave removes the client. Nothing else ends with it.
+func (c *client) leave() {
+	c.close()
+	_ = c.s.update(launch{}, func() error {
+		if !c.attached {
+			return nil
+		}
+		c.attached = false
+		return c.s.session.Detach(c.id)
+	})
+	c.s.mu.Lock()
+	delete(c.s.clients, c)
+	c.s.mu.Unlock()
+}
+
+// send delivers events and screens until the connection ends. While it waits
+// for a slow client, changes add up in the panes and are sent as one.
+func (c *client) send() {
+	defer c.s.clientWork.Done()
+	defer c.close()
+	defer c.s.guard("sending to a client")
+	sent := map[state.ID]uint64{}
+	for {
+		select {
+		case <-c.wake:
+		case <-c.done:
+			return
+		}
+		if err := c.flush(sent); err != nil {
+			return
+		}
+		select {
+		case <-time.After(frameGap):
+		case <-c.done:
+			return
+		}
+	}
+}
+
+// flush sends what is new. sent holds the revision the client has of each pane.
+func (c *client) flush(sent map[state.ID]uint64) error {
+	news := c.s.fetch(c)
+	for _, m := range news.events {
+		if err := c.conn.Send(m); err != nil {
+			return err
+		}
+	}
+	visible := map[state.ID]bool{}
+	for _, p := range news.panes {
+		visible[p.id] = true
+		if news.resync[p.id] {
+			delete(sent, p.id)
+		}
+		f := p.frame(sent[p.id], c.conn.Agreed().Has(proto.CapScreenDelta))
+		if f == nil {
+			continue
+		}
+		err := c.conn.SendScreen(f)
+		if errors.Is(err, proto.ErrFrameTooLarge) {
+			shortenText(f)
+			err = c.conn.SendScreen(f)
+		}
+		if err != nil {
+			return err
+		}
+		sent[p.id] = f.Revision
+	}
+	for id := range sent {
+		if !visible[id] {
+			delete(sent, id)
+		}
+	}
+	return nil
+}
+
+type news struct {
+	events []*proto.Message
+	panes  []*pane
+	resync map[state.ID]bool
+}
+
+// fetch takes everything new for an attached client.
+func (s *Server) fetch(c *client) news {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := news{resync: c.resync}
+	c.resync = map[state.ID]bool{}
+	events, ok := s.session.EventsSince(c.seq)
+	c.seq = s.session.EventSeq
+	if !ok {
+		n.events = append(n.events, &proto.Message{Kind: proto.KindEvent, Seq: c.seq, Method: api.EventReset})
+	}
+	for _, e := range events {
+		n.events = append(n.events, s.eventMessage(e))
+	}
+	for _, id := range s.visible(c) {
+		n.panes = append(n.panes, s.panes[id])
+	}
+	return n
+}
+
+// eventMessage is called with s.mu held.
+func (s *Server) eventMessage(e state.Event) *proto.Message {
+	out := api.Event{Space: e.Space, Tab: e.Tab, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
+	if p := s.panes[e.Pane]; p != nil && e.Kind == state.EvPaneUpdated {
+		info := p.information()
+		out.Info = &info
+	}
+	return &proto.Message{Kind: proto.KindEvent, Seq: e.Seq, Method: e.Kind, Params: encode(out)}
+}

@@ -44,7 +44,7 @@ type Hello struct {
 }
 
 func (h *Hello) validate(kind string) error {
-	bad := func(why string) error { return fmt.Errorf("%w: hello %s", errBadMessage, why) }
+	bad := func(why string) error { return fmt.Errorf("%w: hello %s", ErrBadMessage, why) }
 	switch {
 	case h.Kind != kind:
 		return bad("has the wrong kind")
@@ -109,7 +109,7 @@ func readNegotiation(r io.Reader, kind string) (*Hello, error) {
 	}
 	var h Hello
 	if err := json.Unmarshal(p, &h); err != nil {
-		return nil, fmt.Errorf("%w: %v", errBadMessage, err)
+		return nil, fmt.Errorf("%w: %v", ErrBadMessage, err)
 	}
 	return &h, h.validate(kind)
 }
@@ -157,7 +157,7 @@ func ClientHandshake(rw io.ReadWriteCloser, local Hello) (*Conn, error) {
 	}
 	for _, c := range w.Capabilities {
 		if !slices.Contains(local.Capabilities, c) {
-			return nil, fmt.Errorf("%w: server enabled unknown capability %q", errBadMessage, c)
+			return nil, fmt.Errorf("%w: server enabled unknown capability %q", ErrBadMessage, c)
 		}
 	}
 	return NewConn(rw, Agreed{Version: w.Version, Capabilities: w.Capabilities, Peer: w.Program}), nil

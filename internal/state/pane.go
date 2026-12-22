@@ -118,6 +118,21 @@ func (s *Session) RenamePane(pane ID, name string) error {
 	return nil
 }
 
+// NotePane reports a change of a pane that the model does not hold itself:
+// EvPaneUpdated for its title, directory or status, EvPaneExited with the exit
+// status of its program.
+func (s *Session) NotePane(pane ID, kind string, code int) error {
+	if kind != EvPaneUpdated && kind != EvPaneExited {
+		return fmt.Errorf("%w: event %q", ErrInvalid, kind)
+	}
+	sp, t, err := s.FindPane(pane)
+	if err != nil {
+		return err
+	}
+	s.emit(Event{Kind: kind, Space: sp.ID, Tab: t.ID, Pane: pane, Code: code})
+	return nil
+}
+
 // Neighbor returns the pane next to the given one in direction d, ignoring
 // zoom. ok is false at the edge.
 func (s *Session) Neighbor(pane ID, d Direction) (id ID, ok bool, err error) {

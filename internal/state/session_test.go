@@ -171,3 +171,19 @@ func TestEvents(t *testing.T) {
 	}
 	valid(t, &r)
 }
+
+func TestNotePane(t *testing.T) {
+	s := New()
+	s.NewSpace("a", "")
+	pane := s.Spaces[0].Tabs[0].PaneIDs()[0]
+	seq := s.EventSeq
+	mustOK(t, s.NotePane(pane, EvPaneExited, 3))
+	got, _ := s.EventsSince(seq)
+	if len(got) != 1 || got[0].Kind != EvPaneExited || got[0].Pane != pane || got[0].Code != 3 {
+		t.Errorf("events %+v", got)
+	}
+	if s.NotePane("nope", EvPaneExited, 0) == nil || s.NotePane(pane, EvTabMoved, 0) == nil {
+		t.Error("bad note accepted")
+	}
+	valid(t, s)
+}

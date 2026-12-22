@@ -1,0 +1,303 @@
+// Package server owns a session: its spaces, tabs and panes, the programs in
+// them and the terminal contents. Clients connect over package proto, come and
+// go, and nothing ends with them.
+//
+// Locks: Server.mu guards the session and the lists of panes and clients. It
+// is never held during network, program or emulator work. Each pane has locks
+// of its own, see pane. Every client has one goroutine that reads requests and
+// one that sends events and screens at the client's own pace, so neither a
+// stuck program nor a slow client holds up anyone else.
+package server
+
+import (
+	"errors"
+	"log/slog"
+	"runtime/debug"
+	"sync"
+	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/pty"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+const (
+	handshakeTimeout = 10 * time.Second
+	stopTimeout      = 10 * time.Second
+	acceptRetry      = time.Second
+)
+
+// ErrLeftover is returned by Serve when some programs did not end in time.
+var ErrLeftover = errors.New("server: programs are still running after the stop")
+
+// Options configure a Server.
+type Options struct {
+	// Starter starts the programs. The server does not assume that they are
+	// its own child processes.
+	Starter pty.Starter
+	// Logger gets events of the server's life, nil for none. It never gets
+	// pane contents, input, titles, directories, commands or environments.
+	Logger *slog.Logger
+	// Version is the program version told to clients and programs.
+	Version string
+	// Cleanup removes the caller's runtime files. It runs when all programs
+	// have ended and the listener is closed, before clients are disconnected:
+	// a client that sees its connection end after a stop finds nothing left.
+	Cleanup func()
+}
+
+// Server runs one session.
+type Server struct {
+	opts Options
+	log  *slog.Logger
+
+	stopOnce sync.Once
+	quit     chan struct{} // closed when the stop begins
+
+	mu         sync.Mutex
+	session    *state.Session
+	panes      map[state.ID]*pane
+	clients    map[*client]struct{}
+	lastClient uint64
+	stopping   bool
+
+	paneWork, clientWork sync.WaitGroup
+}
+
+// New returns a server with an empty session.
+func New(o Options) *Server {
+	if o.Logger == nil {
+		o.Logger = slog.New(slog.DiscardHandler)
+	}
+	return &Server{
+		opts: o, log: o.Logger,
+		quit:    make(chan struct{}),
+		session: state.New(),
+		panes:   map[state.ID]*pane{},
+		clients: map[*client]struct{}{},
+	}
+}
+
+// Stop begins an orderly stop and returns at once. Serve returns when it is
+// done. Safe to call more than once, also before Serve.
+func (s *Server) Stop() { s.stopOnce.Do(func() { close(s.quit) }) }
+
+// Serve accepts clients on l until Stop, then ends every program with all its
+// processes, closes l and disconnects the clients.
+func (s *Server) Serve(l proto.Listener) error {
+	accepting := make(chan struct{})
+	go func() {
+		defer close(accepting)
+		s.accept(l)
+	}()
+	s.log.Info("serving")
+	<-s.quit
+	s.log.Info("stopping")
+	s.mu.Lock()
+	s.stopping = true
+	for _, p := range s.panes {
+		p.close()
+	}
+	s.mu.Unlock()
+	var err error
+	if !waitTimeout(&s.paneWork, stopTimeout) {
+		err = ErrLeftover
+	}
+	if cerr := l.Close(); err == nil {
+		err = cerr
+	}
+	<-accepting
+	if s.opts.Cleanup != nil {
+		s.opts.Cleanup()
+	}
+	s.mu.Lock()
+	for c := range s.clients {
+		c.close()
+	}
+	s.mu.Unlock()
+	waitTimeout(&s.clientWork, stopTimeout)
+	s.log.Info("stopped", "err", err)
+	return err
+}
+
+func waitTimeout(wg *sync.WaitGroup, d time.Duration) bool {
+	done := make(chan struct{})
+	go func() { wg.Wait(); close(done) }()
+	select {
+	case <-done:
+		return true
+	case <-time.After(d):
+		return false
+	}
+}
+
+// accept takes connections until the stop. An error, such as too many open
+// files, is retried: programs must stay reachable.
+func (s *Server) accept(l proto.Listener) {
+	failing := false
+	for {
+		rw, err := l.Accept()
+		if err != nil {
+			if !failing {
+				s.log.Warn("cannot accept clients", "err", err)
+			}
+			failing = true
+			select {
+			case <-s.quit:
+				return
+			case <-time.After(acceptRetry):
+			}
+			continue
+		}
+		failing = false
+		s.mu.Lock()
+		if s.stopping {
+			s.mu.Unlock()
+			_ = rw.Close()
+			continue
+		}
+		c := s.newClient(rw)
+		s.clients[c] = struct{}{}
+		s.clientWork.Add(1)
+		s.mu.Unlock()
+		go c.serve()
+	}
+}
+
+// guard keeps a panic in one client's or pane's work from ending the server.
+// Its value is not logged, because it may hold contents.
+func (s *Server) guard(what string) {
+	if recover() != nil {
+		s.log.Error("internal error", "in", what, "stack", string(debug.Stack()))
+	}
+}
+
+// update runs fn on the session. If that changed anything, it brings panes,
+// sizes and clients in line. launch is for the pane fn may create.
+func (s *Server) update(launch launch, fn func() error) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.stopping {
+		return errStopping
+	}
+	before := s.session.EventSeq
+	err := fn()
+	if s.session.EventSeq != before {
+		s.sync(launch)
+	}
+	return err
+}
+
+// sync makes the running panes match the session. The caller holds s.mu.
+func (s *Server) sync(launch launch) {
+	watchers := map[state.ID][]chan struct{}{}
+	for c := range s.clients {
+		// A tab whose last acting client has gone takes the size of one that
+		// still looks at it, for example after another tab was closed.
+		if v, err := s.session.View(c.id); err == nil {
+			_ = s.session.SetSize(c.id, v.Cols, v.Rows)
+		}
+		for _, id := range s.visible(c) {
+			watchers[id] = append(watchers[id], c.wake)
+		}
+	}
+	live := map[state.ID]bool{}
+	var fresh []*pane
+	for _, sp := range s.session.Spaces {
+		for _, t := range sp.Tabs {
+			for _, id := range t.PaneIDs() {
+				live[id] = true
+				if s.panes[id] == nil {
+					s.panes[id] = newPane(s, id, launch)
+					fresh = append(fresh, s.panes[id])
+				}
+			}
+			for _, tile := range t.Layout() {
+				s.panes[tile.Pane].setSize(tile.Rect.W, tile.Rect.H)
+			}
+		}
+	}
+	for id, p := range s.panes {
+		p.setWatchers(watchers[id])
+		if !live[id] {
+			delete(s.panes, id)
+			p.close()
+		}
+	}
+	for _, p := range fresh {
+		s.paneWork.Add(1)
+		go p.run()
+	}
+	for c := range s.clients {
+		poke(c.wake)
+	}
+}
+
+// visible lists the panes a client sees. The caller holds s.mu.
+func (s *Server) visible(c *client) []state.ID {
+	if !c.attached {
+		return nil
+	}
+	v, err := s.session.View(c.id)
+	if err != nil {
+		return nil
+	}
+	_, t, err := s.session.FindTab(v.Tab)
+	if err != nil {
+		return nil
+	}
+	var ids []state.ID
+	for _, tile := range t.Layout() {
+		ids = append(ids, tile.Pane)
+	}
+	return ids
+}
+
+// paneChanged tells clients about a new title, directory or status.
+func (s *Server) paneChanged(id state.ID) {
+	_ = s.update(launch{}, func() error { return s.session.NotePane(id, state.EvPaneUpdated, 0) })
+}
+
+// paneExited closes a pane whose program has ended. During a stop the session
+// stays as it is.
+func (s *Server) paneExited(id state.ID, res pty.Result) {
+	code := res.ExitCode
+	if res.Signal != 0 {
+		code = 128 + res.Signal
+	}
+	_ = s.update(launch{}, func() error {
+		if err := s.session.NotePane(id, state.EvPaneExited, code); err != nil {
+			return err // closed meanwhile
+		}
+		return s.session.ClosePane(id)
+	})
+}
+
+// snapshot returns the state as c sees it. The caller holds s.mu, and the
+// result must be encoded before it is released.
+func (s *Server) snapshot(c *client) api.State {
+	st := api.State{Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}}
+	if st.Spaces == nil {
+		st.Spaces = []*state.Space{}
+	}
+	for _, sp := range s.session.Spaces {
+		for _, t := range sp.Tabs {
+			for _, id := range t.PaneIDs() {
+				st.Panes = append(st.Panes, s.panes[id].information())
+			}
+		}
+	}
+	if v, err := s.session.View(c.id); err == nil {
+		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
+	}
+	return st
+}
+
+// poke wakes the goroutine behind a channel of capacity 1.
+func poke(ch chan struct{}) {
+	select {
+	case ch <- struct{}{}:
+	default:
+	}
+}
