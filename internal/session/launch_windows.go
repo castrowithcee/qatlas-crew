@@ -64,7 +64,7 @@ func launch(c launchCommand) (*process, error) {
 		// the server alone, and there is no other way.
 		return startDetached(c, flags)
 	}
-	return nil, fmt.Errorf("this terminal ends all its programs when it closes, and the server cannot be started outside of it: %w. "+
+	return nil, fmt.Errorf("this terminal ends all its programs when it closes, and qcrew cannot start outside of it: %w. "+
 		"Use another terminal", err)
 }
 
@@ -73,6 +73,10 @@ func launch(c launchCommand) (*process, error) {
 func detached(flags uint32) *syscall.SysProcAttr {
 	return &syscall.SysProcAttr{CreationFlags: windows.DETACHED_PROCESS | flags}
 }
+
+// launchHolder leaves the jobs of the server, which can have some if it was
+// started by hand or by another service.
+func launchHolder(c launchCommand) (*process, error) { return launch(c) }
 
 func launchDirect(c launchCommand) (*process, error) { return startDetached(c, 0) }
 

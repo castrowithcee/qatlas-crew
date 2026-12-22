@@ -65,6 +65,7 @@ type none struct{}
 
 var methods = map[string]handler{
 	api.MethodServerStop:     handle((*client).serverStop),
+	api.MethodServerHandover: handle((*client).serverHandover),
 	api.MethodStateGet:       handle((*client).stateGet),
 	api.MethodClientAttach:   handle((*client).attach),
 	api.MethodClientResize:   handle((*client).resize),

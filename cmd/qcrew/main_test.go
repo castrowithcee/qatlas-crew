@@ -19,6 +19,7 @@ func TestRun(t *testing.T) {
 		{[]string{"agent"}, 2, "", "usage: qcrew agent explain"},
 		{[]string{"session"}, 2, "", "qcrew session attach"},
 		{[]string{"server"}, 2, "", "usage: qcrew server NAME"},
+		{[]string{"holder"}, 2, "", "usage: qcrew holder NAME"},
 		{[]string{"pane"}, 0, "wait", ""},
 		{[]string{"help", "pane", "wait"}, 0, "Exit codes: 0 found", ""},
 		{[]string{"nope"}, 2, "", "unknown command"},

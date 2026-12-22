@@ -50,6 +50,7 @@ func TestImportRulesCatchViolations(t *testing.T) {
 		"client imports server":  {"internal/client": {module + "/internal/server/x"}},
 		"server imports client":  {"internal/server": {module + "/internal/client"}},
 		"session imports server": {"internal/session": {module + "/internal/server"}},
+		"holder imports vt":      {"internal/pty/holder": {module + "/internal/vt"}},
 	}
 	for name, imports := range tests {
 		if len(checkImports(module, imports)) != 1 {

@@ -12,17 +12,17 @@ import (
 )
 
 // socketFile is empty: a named pipe is not a file.
-func (s *Session) socketFile() string { return "" }
+func (s *Session) socketFile(...string) string { return "" }
 
-// address is the name of the pipe of the session. All pipes of the machine
-// share one name space, which ignores case, so it depends on the data
-// directory.
-func (s *Session) address() (string, error) {
+// address is the name of the pipe of the session, or of another process with
+// the given role. All pipes of the machine share one name space, which ignores
+// case, so it depends on the data directory.
+func (s *Session) address(role ...string) (string, error) {
 	root := s.layout.Root
 	if real, err := filepath.EvalSymlinks(root); err == nil {
 		root = real // also turns a short 8.3 name into the long one
 	}
-	return "qcrew-" + shortHash(strings.ToLower(root), strings.ToLower(s.name)), nil
+	return "qcrew-" + shortHash(append([]string{strings.ToLower(root), strings.ToLower(s.name)}, role...)...), nil
 }
 
 // lockFile takes an exclusive or shared lock on f without waiting. It covers a
