@@ -1,0 +1,55 @@
+# connection 1
+client 0000003c01 {"op":"hello","version":9,"min_version":8,"program":"9.0.0"}
+host 000000a801 {"op":"welcome","version":1,"min_version":1,"program":"0.2.0","error":{"code":"version","message":"holder: no common protocol version: host has 1 to 1, client 8 to 9"}}
+# connection 2
+client 0000003c01 {"op":"hello","version":1,"min_version":1,"program":"0.1.0"}
+host 0000003e01 {"op":"welcome","version":1,"min_version":1,"program":"0.2.0"}
+client 0000001401 {"op":"list","id":1}
+host 0000001501 {"op":"reply","id":1}
+client 0000009001 {"op":"start","id":2,"key":"p1","launch":{"command":["sh","-c","x"],"dir":"/work","env":["A=1"],"size":{"cols":80,"rows":24},"version":"0.1.0"}}
+host 0000001501 {"op":"reply","id":2}
+host 0000000502 "one\r\n"
+client 0000000303 "hi\r"
+host 0000001b01 {"op":"accepted","bytes":3}
+client 0000001301 {"op":"dir","id":3}
+host 0000002301 {"op":"reply","id":3,"dir":"/work"}
+client 0000001a01 {"op":"foreground","id":4}
+host 0000004b01 {"op":"reply","id":4,"processes":[{"name":"sh","args":["-sh"],"own":true}]}
+client 0000001301 {"op":"job","id":5}
+host 0000006d01 {"op":"reply","id":5,"processes":[{"name":"sh","args":["-sh"],"own":true},{"name":"vi","args":["vi","a b"]}]}
+client 0000001401 {"op":"ack","pos":5}
+client 0000000304 "\x1b[H"
+client 0000003f01 {"op":"checkpoint","id":6,"pos":5,"size":{"cols":80,"rows":24}}
+host 0000001501 {"op":"reply","id":6}
+host 0000000302 "two"
+client 0000003401 {"op":"resize","id":7,"size":{"cols":100,"rows":30}}
+host 0000001501 {"op":"reply","id":7}
+host 0000000502 "three"
+client 0000003101 {"op":"resize","id":8,"size":{"cols":0,"rows":0}}
+host 0000003d01 {"op":"reply","id":8,"error":{"message":"pty: invalid size"}}
+client 0000001a01 {"op":"unheard-of","id":9}
+host 0000006f01 {"op":"reply","id":9,"error":{"code":"unknown_operation","message":"holder: unknown operation \"unheard-of\""}}
+# connection 3
+client 0000003c01 {"op":"hello","version":1,"min_version":1,"program":"0.1.0"}
+host 0000003e01 {"op":"welcome","version":1,"min_version":1,"program":"0.2.0"}
+client 0000002101 {"op":"attach","id":1,"key":"p2"}
+host 0000005701 {"op":"reply","id":1,"error":{"code":"no_program","message":"holder: no such program"}}
+client 0000004601 {"op":"start","id":9,"key":"p1","launch":{"size":{"cols":0,"rows":0}}}
+host 0000005201 {"op":"reply","id":9,"error":{"code":"key_in_use","message":"holder: key in use"}}
+client 0000002101 {"op":"attach","id":2,"key":"p1"}
+host 0000005201 {"op":"reply","id":2,"replay":{"pos":5,"size":{"cols":80,"rows":24},"state":true}}
+host 0000000304 "\x1b[H"
+host 0000000305 "two"
+host 0000002b01 {"op":"size","size":{"cols":100,"rows":30}}
+host 0000000505 "three"
+host 0000001601 {"op":"live","pos":13}
+client 0000001701 {"op":"confirm","id":3}
+host 0000001501 {"op":"reply","id":3}
+host 0000001f01 {"op":"exit","exit":{"code":7}}
+host 0000000c01 {"op":"eof"}
+client 0000001401 {"op":"list","id":4}
+host 0000004101 {"op":"reply","id":4,"programs":[{"key":"p1","exit":{"code":7}}]}
+client 0000001401 {"op":"kill","id":5}
+host 0000002701 {"op":"reply","id":5,"exit":{"code":7}}
+client 0000001401 {"op":"stop","id":6}
+host 0000001501 {"op":"reply","id":6}
