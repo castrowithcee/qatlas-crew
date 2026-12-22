@@ -27,6 +27,7 @@ const (
 	EvClientLeft    = "client.detached"
 	EvClientView    = "client.view"
 	EvClientFocus   = "client.focus"
+	EvNotice        = "session.notice"
 )
 
 // maxLog bounds the retained events.
@@ -52,6 +53,10 @@ func (s *Session) emit(e Event) {
 		s.log = slices.Delete(s.log, 0, len(s.log)-maxLog)
 	}
 }
+
+// NoteNotice reports EvNotice: what the server tells people about the session,
+// which the model does not hold, has changed.
+func (s *Session) NoteNotice() { s.emit(Event{Kind: EvNotice}) }
 
 // EventsSince returns the events after seq. ok is false when the log no
 // longer reaches back to seq, for example after a restart. The caller then
