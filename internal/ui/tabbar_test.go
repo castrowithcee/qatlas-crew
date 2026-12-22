@@ -65,7 +65,7 @@ func TestThirtyTabs(t *testing.T) {
 }
 
 func TestTabGestures(t *testing.T) {
-	f := start(t, 80, 5, threeTabs)
+	f := start(t, wide, 5, threeTabs)
 	ids := f.tabIDs()
 	sel := func(id state.ID) string { return fmt.Sprintf(`tab.select {"id":%q}`, id) }
 
@@ -83,7 +83,7 @@ func TestTabGestures(t *testing.T) {
 	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: tx + 1, Y: y})
 	f.want(fmt.Sprintf(`tab.move {"id":%q,"space":%q,"index":2}`, ids[0], f.model.space().ID))
 
-	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: 1, Y: 0})
+	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: left + 1, Y: 0})
 	if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "tab.select") {
 		t.Errorf("the wheel: %v", got)
 	}

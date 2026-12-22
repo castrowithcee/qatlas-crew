@@ -2,6 +2,7 @@ package client
 
 import (
 	"encoding/json"
+	"maps"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -23,6 +24,45 @@ func (c *Client) Focused() state.ID { return c.view.Pane }
 // Pane returns what the server knows about a pane. Its texts come from
 // programs and are untrusted.
 func (c *Client) Pane(id state.ID) api.Pane { return c.panes[id] }
+
+// AgentStatus returns the most urgent status of the agents in a space or tab,
+// empty without any.
+func (c *Client) AgentStatus(id state.ID) string { return c.agents[id] }
+
+// Git returns how the repository of a space stands. ok is false without one.
+// The names are untrusted.
+func (c *Client) Git(space state.ID) (info api.Git, ok bool) {
+	info, ok = c.git[space]
+	return info, ok
+}
+
+// ListDirs asks for the folders in a folder of the server's machine, empty for
+// the home folder. A later Sync calls done with the answer.
+func (c *Client) ListDirs(path string, done func(api.Dirs, error)) {
+	c.Call(api.MethodDirList, api.DirList{Path: path}, func(res json.RawMessage, err error) {
+		var dirs api.Dirs
+		if err == nil {
+			err = json.Unmarshal(res, &dirs)
+		}
+		done(dirs, err)
+	})
+}
+
+func (c *Client) setAgents(id state.ID, status string) {
+	if status == "" {
+		delete(c.agents, id)
+	} else if id != "" {
+		c.agents[id] = status
+	}
+}
+
+func (c *Client) setGit(space state.ID, info *api.Git) {
+	if info == nil {
+		delete(c.git, space)
+	} else {
+		c.git[space] = *info
+	}
+}
 
 // Screen returns the last screen of a pane, nil if none has arrived.
 func (c *Client) Screen(id state.ID) *proto.Screen {
@@ -58,6 +98,9 @@ func (c *Client) setState(raw json.RawMessage) error {
 	if st.View != nil {
 		c.view = *st.View
 	}
+	c.agents, c.git = map[state.ID]string{}, map[state.ID]api.Git{}
+	maps.Copy(c.agents, st.AgentStatus)
+	maps.Copy(c.git, st.Git)
 	c.panes = make(map[state.ID]api.Pane, len(st.Panes))
 	for _, p := range st.Panes {
 		c.panes[p.ID] = p
@@ -92,6 +135,10 @@ func (c *Client) takeEvent(m *proto.Message) {
 		if e.Info != nil {
 			c.panes[e.Info.ID] = *e.Info
 		}
+		c.setAgents(e.Space, e.SpaceAgents)
+		c.setAgents(e.Tab, e.TabAgents)
+	case state.EvSpaceGit:
+		c.setGit(e.Space, e.Git)
 	case state.EvNotice:
 		c.notice = e.Text
 	case state.EvClientView, state.EvClientFocus:

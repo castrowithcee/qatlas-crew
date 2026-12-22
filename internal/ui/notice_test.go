@@ -32,13 +32,13 @@ func TestNoticeOnTheScreen(t *testing.T) {
 }
 
 func TestNoticeStaysClosedUntilItChanges(t *testing.T) {
-	f := start(t, 60, 12, onePane)
+	f := start(t, left+60, 12, onePane)
 	f.server.Notify("trouble")
 	if got := f.noticeShown(); got != "trouble" {
 		t.Fatalf("shows %q", got)
 	}
 	r, _ := f.model.noticeBox(f.model.layout().panes)
-	f.click(r.X+r.Width-2, 0) // below the tab row
+	f.click(r.X+r.Width-2-left, 0)
 	if got := f.noticeShown(); got != "" {
 		t.Errorf("shows %q after closing", got)
 	}
@@ -51,7 +51,7 @@ func TestNoticeStaysClosedUntilItChanges(t *testing.T) {
 	if got := f.noticeShown(); got != "more trouble" {
 		t.Errorf("shows %q instead of the new text", got)
 	}
-	f.click(r.X+r.Width-2, 0)
+	f.click(r.X+r.Width-2-left, 0)
 	f.server.Notify("")
 	f.settle()
 	f.server.Notify("more trouble")

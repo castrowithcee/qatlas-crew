@@ -1,0 +1,23 @@
+|┌─ New space ───────────── × ┐|
+|│ …y/long/path/to/the/folder │|
+|│ >  type to filter          │|
+|│ ..                         │|
+|│ one                        │|
+|│ two                        │|
+|│                            │|
+|└────────────────────────────┘|
+
+|aabbbbbbbbbbbaaaaaaaaaaaaabbba|
+|a.bbbbbbbbbbbbbbbbbbbbbbbbbb.a|
+|a.cc.cccccccccccccc..........a|
+|a...........................ca|
+|a...........................ca|
+|adddddddddddddddddddddddddddda|
+|a............................a|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+
+a "\x1b[34m"
+b "\x1b[1m"
+c "\x1b[90m"
+d "\x1b[1;7;34m"
+cursor 4,2 shape 0 blink true

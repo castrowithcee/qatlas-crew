@@ -20,8 +20,11 @@ type scrollbar struct {
 }
 
 func newScrollbar(s *proto.Screen, track int) scrollbar {
-	total, rows := int(s.Scroll.Total), int(s.Rows)
-	b := scrollbar{track: track, hidden: max(total-rows, 0), offset: int(s.Scroll.Offset)}
+	return makeScrollbar(int(s.Scroll.Total), int(s.Rows), int(s.Scroll.Offset), track)
+}
+
+func makeScrollbar(total, rows, offset, track int) scrollbar {
+	b := scrollbar{track: track, hidden: max(total-rows, 0), offset: offset}
 	if b.hidden == 0 || track <= 0 {
 		return b
 	}
@@ -43,6 +46,29 @@ func (b scrollbar) offsetAt(row int) int {
 		return 0
 	}
 	return b.hidden - share(min(max(row, 0), room), b.hidden, room)
+}
+
+// drag returns the offset to which a gesture on the bar takes the thumb. A
+// click beside the thumb brings its middle there. grab keeps where the thumb
+// was taken, y is that of the bar.
+func (b scrollbar) drag(g Gesture, y int, grab *int) (offset int, ok bool) {
+	switch {
+	case g.Button != Left:
+		return 0, false
+	case g.Kind == Click || g.Kind == DoubleClick:
+		if b.onThumb(g.LY) {
+			return 0, false
+		}
+		*grab = b.length / 2
+	case g.Kind == DragStart:
+		*grab = b.length / 2
+		if start := g.StartY - y; b.onThumb(start) {
+			*grab = start - b.top
+		}
+	case g.Kind != DragMove && g.Kind != DragEnd:
+		return 0, false
+	}
+	return b.offsetAt(g.LY - *grab), true
 }
 
 func (b scrollbar) draw(c *canvas, x, y int, focused bool) {

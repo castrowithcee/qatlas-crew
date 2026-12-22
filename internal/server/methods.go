@@ -163,6 +163,7 @@ func (c *client) attach(p api.Size) (any, error) {
 			c.seq = c.s.session.EventSeq
 		}
 		c.s.active = c
+		poke(c.s.gitWake)
 		res = encode(c.s.snapshot(c))
 		return nil
 	})

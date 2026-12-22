@@ -19,9 +19,9 @@ const framesPerSecond = 120
 // detaches, a signal asks for the end or the client loses its session. It
 // returns nil in the first two cases, ErrNoSpace after the last space has
 // closed, and else what went wrong. The terminal is as before then. room is
-// what the client was attached with.
-func Run(c *client.Client, room api.Size) error {
-	m := NewModel(c, room)
+// what the client was attached with, the PaneRoom next to side.
+func Run(c *client.Client, room api.Size, side *Sidebar) error {
+	m := NewModel(c, room, side)
 	options, closeInput, err := openInput()
 	if err != nil {
 		return err

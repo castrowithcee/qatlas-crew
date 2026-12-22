@@ -36,17 +36,21 @@ func attach(s *session.Session, stdout io.Writer) error {
 	if err != nil {
 		dir = "" // the directory is gone, the server has one of its own
 	}
+	side, err := ui.LoadSidebar(s.ClientFile())
+	if err != nil {
+		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
+	}
 	conn, err := s.Start(proto.CapScreenDelta)
 	if err != nil {
 		return err
 	}
-	room := ui.PaneRoom(width, height)
+	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, dir)
 	if err != nil {
 		return err
 	}
 	w := startWatchdog()
-	err = ui.Run(c, room)
+	err = ui.Run(c, room, side)
 	w.stop()
 	c.Close()
 	return farewell(s, err, stdout)

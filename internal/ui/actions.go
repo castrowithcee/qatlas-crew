@@ -35,7 +35,13 @@ const (
 	actFullscreen = "fullscreen"
 	actArea       = "cycle_area"
 	actBeside     = "toggle_area_beside"
+	actSidebar    = "toggle_sidebar"
+	actNewSpace   = "new_workspace"
 )
+
+// keepsArea are the actions that are not about the terminals: an open area
+// stays as it is.
+var keepsArea = map[string]bool{actFullscreen: true, actArea: true, actBeside: true, actSidebar: true, actNewSpace: true}
 
 // prefixKeys maps the keys after the prefix to actions, as herdr does.
 var prefixKeys = map[string]string{
@@ -44,6 +50,7 @@ var prefixKeys = map[string]string{
 	"shift+h": actSwapLeft, "shift+j": actSwapDown, "shift+k": actSwapUp, "shift+l": actSwapRight,
 	"tab": actFocusNext, "v": actSplitRight, "-": actSplitDown, "x": actClosePane, "z": actZoom,
 	"f": actFullscreen, "a": actArea, "d": actBeside, "shift+t": actRenameTab,
+	"b": actSidebar, "shift+n": actNewSpace,
 	"c": actNewTab, "n": actNextTab, "p": actPrevTab, "shift+x": actCloseTab, "q": actDetach,
 	"1": actTab + "1", "2": actTab + "2", "3": actTab + "3", "4": actTab + "4", "5": actTab + "5",
 	"6": actTab + "6", "7": actTab + "7", "8": actTab + "8", "9": actTab + "9",
@@ -67,6 +74,7 @@ func makeActions() map[string]func(*Model) {
 		actDetach:    func(m *Model) { m.quit(nil) },
 		actRenameTab: (*Model).renameCurrent, actFullscreen: (*Model).toggleFull,
 		actArea: (*Model).cycleArea, actBeside: (*Model).toggleBeside,
+		actSidebar: (*Model).toggleSide, actNewSpace: (*Model).newSpace,
 	}
 	for i := range 9 {
 		out[actTab+string(rune('1'+i))] = func(m *Model) {
@@ -82,7 +90,7 @@ func makeActions() map[string]func(*Model) {
 func (m *Model) do(action string) {
 	m.client.Ordered(func() {
 		if _, tab := m.client.Tab(); tab != nil || action == actDetach {
-			if action != actFullscreen && action != actArea && action != actBeside {
+			if !keepsArea[action] {
 				m.toTerminal()
 			}
 			actions[action](m)

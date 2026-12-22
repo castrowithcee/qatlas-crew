@@ -1,0 +1,69 @@
+package ui
+
+import (
+	"errors"
+	"os"
+	"slices"
+
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
+)
+
+const sidebarFormat = 1
+
+// Sidebar is what a client remembers about its sidebar. The zero value has the
+// default looks and is not saved.
+type Sidebar struct {
+	file string
+
+	Width  int     `json:"width,omitempty"` // 0 for the default
+	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default
+	Hidden bool    `json:"hidden,omitempty"`
+	Urgent bool    `json:"urgent,omitempty"` // agents by urgency, not by space
+	// Collapsed are the spaces that hide their worktree groups.
+	Collapsed []state.ID `json:"collapsed,omitempty"`
+}
+
+// LoadSidebar reads what was saved in file. Changes are saved there again. The
+// result is usable even with an error, which says why the file was not.
+func LoadSidebar(file string) (*Sidebar, error) {
+	s := &Sidebar{}
+	err := store.ReadState(file, sidebarFormat, s)
+	if err != nil {
+		*s = Sidebar{} // it may be half read
+	}
+	if errors.Is(err, os.ErrNotExist) {
+		err = nil
+	}
+	s.file = file
+	return s, err
+}
+
+// save ignores a failure: all that is lost is the look at the next start.
+func (s *Sidebar) save() {
+	if s.file != "" {
+		_ = store.WriteState(s.file, sidebarFormat, s)
+	}
+}
+
+func (s *Sidebar) width() int {
+	if s.Width == 0 {
+		return sideDefault
+	}
+	return min(max(s.Width, sideLeast), sideMost)
+}
+
+func (s *Sidebar) split() float64 {
+	if s.Split == 0 {
+		return splitDefault
+	}
+	return min(max(s.Split, splitLeast), splitMost)
+}
+
+func (s *Sidebar) toggleGroups(space state.ID) {
+	if i := slices.Index(s.Collapsed, space); i >= 0 {
+		s.Collapsed = slices.Delete(s.Collapsed, i, i+1)
+	} else {
+		s.Collapsed = append(s.Collapsed, space)
+	}
+}
