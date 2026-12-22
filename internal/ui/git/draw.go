@@ -29,12 +29,11 @@ type layout struct {
 	top               int // the first line of the view
 	listWidth         int // 0 while the list is not there
 	listTop, listRows int
-	diffX, diffW      int // diffW is 0 while the diff is not there
-	diffTop, diffRows int
 }
 
 func (c *changes) draw(g *page, focused bool) {
 	c.layout = layout{wide: g.width >= wideFrom, top: len(g.lines)}
+	c.diffW = 0
 	switch {
 	case c.err != "":
 		g.text(c.a.styles, tui.StyleHint, "Could not read the changes.")
@@ -46,19 +45,26 @@ func (c *changes) draw(g *page, focused bool) {
 	case c.layout.wide:
 		c.drawBoth(g, focused)
 	case c.opened:
-		c.drawDiff(g, 0, g.width)
+		c.drawFile(g, 0, g.width)
 	default:
 		c.drawList(g, g.width, focused)
 	}
 }
 
 func (c *changes) drawBoth(g *page, focused bool) {
+	c.a.beside(g, func(left *page) { c.drawList(left, left.width, focused && !c.inDiff) },
+		func(right *page, x int) { c.drawFile(right, x, right.width) })
+}
+
+// beside draws a list and, right of it, what belongs to its selection, which
+// starts at column x.
+func (a *Area) beside(g *page, list func(left *page), detail func(right *page, x int)) {
 	width := min(max(g.width*2/5, minList), maxList)
 	left := &page{width: width, height: g.height, lines: g.lines[:len(g.lines):len(g.lines)]}
-	c.drawList(left, width, focused && !c.inDiff)
+	list(left)
 	right := &page{width: g.width - width - 1, height: g.height, lines: make([]string, len(g.lines))}
-	c.drawDiff(right, width+1, right.width)
-	bar := c.a.styles.Render(tui.StyleHint, "│")
+	detail(right, width+1)
+	bar := a.styles.Render(tui.StyleHint, "│")
 	from := len(g.lines)
 	for y := from; y < g.height; y++ {
 		var l, r string
@@ -72,6 +78,14 @@ func (c *changes) drawBoth(g *page, focused bool) {
 	}
 	g.targets = append(g.targets, left.targets...)
 	g.targets = append(g.targets, tui.OffsetTargets(right.targets, width+1, 0)...)
+}
+
+func (c *changes) drawFile(g *page, x, width int) {
+	title := c.sel.path
+	if c.sel.staged {
+		title += " (staged)"
+	}
+	c.drawDiff(g, x, width, title, !c.layout.wide)
 }
 
 func (c *changes) drawList(g *page, width int, focused bool) {
@@ -116,47 +130,4 @@ func (c *changes) listLine(r listRow, width int, focused bool) string {
 		}
 	}
 	return mark + styles.Render(style, tui.Escape(letter)) + " " + name
-}
-
-// drawDiff draws the diff of the selected entry into g, which starts at column
-// x of the area.
-func (c *changes) drawDiff(g *page, x, width int) {
-	c.diff.Arrange(width)
-	var buttons []look.Button
-	if !c.layout.wide {
-		buttons = append(buttons, look.Button{ID: buttonBack, Label: "Back"})
-	}
-	if !c.diff.Empty() {
-		buttons = append(buttons, look.Button{ID: buttonNext, Label: "Next change"})
-		if c.diff.CanSplit() {
-			label := "Side by side"
-			if c.diff.Split() {
-				label = "Below each other"
-			}
-			buttons = append(buttons, look.Button{ID: buttonSplit, Label: label})
-		}
-	}
-	if len(buttons) > 0 {
-		g.buttons(c.a.styles, buttons...)
-	}
-	title := c.sel.path
-	if c.sel.staged {
-		title += " (staged)"
-	}
-	g.lines = append(g.lines, c.a.styles.Render(tui.StyleTitle, c.a.styles.TruncateLeft(tui.Escape(title), width)))
-	for _, note := range c.doc.notes {
-		g.text(c.a.styles, tui.StyleWarn, note)
-	}
-	switch {
-	case c.doc.message != "":
-		g.text(c.a.styles, tui.StyleHint, c.doc.message)
-	case c.doc.revision == "":
-		g.text(c.a.styles, tui.StyleHint, "Loading…")
-	}
-	if c.diff.Empty() {
-		return
-	}
-	l := &c.layout
-	l.diffX, l.diffW, l.diffTop, l.diffRows = x, width, len(g.lines), g.room()
-	g.lines = append(g.lines, c.diff.Draw(width, g.room())...)
 }

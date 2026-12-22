@@ -30,78 +30,116 @@ type fetch struct {
 	diff   diffview.Diff
 }
 
-// loadDiff asks for the diff of the selected entry. While a part is under way,
-// it is asked for after that answer.
-func (c *changes) loadDiff() {
-	if !c.has {
-		return
-	}
-	if c.fetching {
-		c.stale = true
-		return
-	}
-	c.stale = false
-	if strings.HasSuffix(c.sel.path, "/") {
-		c.doc = doc{key: c.sel, message: "This is a repository of its own."}
-		c.diff.Reset()
-		return
-	}
-	c.get(&fetch{key: c.sel, diff: diffview.Diff{Name: c.sel.path}})
+// pane is the diff of one file that a view shows: it reads it in parts, draws
+// it and moves in it. Changes and the files of a commit share it.
+type pane struct {
+	a    *Area
+	live func() bool        // an answer is still wanted
+	want func() (key, bool) // the file whose diff is selected
+	read func(k key, offset int) (method string, params any)
+
+	diff     *diffview.View
+	doc      doc
+	fetching bool // a part of a diff is asked for right now
+	stale    bool // ask again once that answer has come
+	inDiff   bool // the keys move the diff
+
+	diffX, diffW      int // of the last drawing, diffW is 0 while the diff is not there
+	diffTop, diffRows int
 }
 
-func (c *changes) get(f *fetch) {
-	c.fetching = true
-	req := api.GitDiffRead{GitAt: c.gitAt(), Path: f.key.path, Staged: f.key.staged, Offset: f.offset}
-	ask(c.a, api.MethodGitDiff, req, func(res api.GitDiff, err error) {
-		c.fetching = false
-		switch {
-		case !c.a.live(c.at, c):
-		case !c.has || f.key != c.sel:
-			c.loadDiff()
+func (a *Area) newPane(live func() bool, want func() (key, bool), read func(key, int) (string, any)) pane {
+	return pane{a: a, live: live, want: want, read: read, diff: diffview.New(a.styles, a.syntax)}
+}
+
+// clearDiff shows nothing, from the top.
+func (p *pane) clearDiff() {
+	p.diff.Reset()
+	p.doc = doc{}
+}
+
+// loadDiff asks for the diff of the selected file. While a part is under way,
+// it is asked for after that answer.
+func (p *pane) loadDiff() {
+	k, ok := p.want()
+	if !ok {
+		return
+	}
+	if p.fetching {
+		p.stale = true
+		return
+	}
+	p.stale = false
+	if strings.HasSuffix(k.path, "/") {
+		p.doc = doc{key: k, message: "This is a repository of its own."}
+		p.diff.Reset()
+		return
+	}
+	p.get(&fetch{key: k, diff: diffview.Diff{Name: k.path}})
+}
+
+// catchUp asks again for a diff whose answer was dropped while the area was away.
+func (p *pane) catchUp() {
+	if !p.fetching && !p.doc.whole && p.doc.message == "" {
+		p.loadDiff()
+	}
+}
+
+func (p *pane) get(f *fetch) {
+	p.fetching = true
+	method, req := p.read(f.key, f.offset)
+	ask(p.a, method, req, func(res api.GitDiff, err error) {
+		p.fetching = false
+		if !p.live() {
+			return
+		}
+		switch now, ok := p.want(); {
+		case !ok || f.key != now:
+			p.loadDiff()
 		case err != nil:
-			c.doc = doc{key: f.key, message: "Could not read the diff: " + reason(err)}
-			c.diff.Reset()
+			p.doc = doc{key: f.key, message: "Could not read the diff: " + reason(err)}
+			p.diff.Reset()
 		default:
-			c.part(f, res)
+			p.part(f, res)
 		}
 	})
 }
 
 // part takes one part of a diff. A diff that is shown anew grows part by part,
 // one that replaces the shown one only when it is whole.
-func (c *changes) part(f *fetch, res api.GitDiff) {
+func (p *pane) part(f *fetch, res api.GitDiff) {
 	switch {
 	case f.offset == 0:
 		f.first = res
-		if c.doc.whole && c.doc.key == f.key && c.doc.revision == res.Revision {
-			c.again()
+		if p.doc.whole && p.doc.key == f.key && p.doc.revision == res.Revision {
+			p.again()
 			return
 		}
 	case res.Revision != f.first.Revision:
 		if f.tries < restarts {
-			c.get(&fetch{key: f.key, tries: f.tries + 1, diff: diffview.Diff{Name: f.key.path}})
+			p.get(&fetch{key: f.key, tries: f.tries + 1, diff: diffview.Diff{Name: f.key.path}})
 		} else {
-			c.again()
+			p.again()
 		}
 		return
 	}
 	f.add(res.Hunks)
 	more := res.Next > f.offset
-	if !more || c.doc.key != f.key || !c.doc.whole {
-		c.showDiff(f, !more)
+	if !more || p.doc.key != f.key || !p.doc.whole {
+		p.showDiff(f, !more)
 	}
 	if more {
 		f.offset = res.Next
-		c.get(f)
+		p.get(f)
 		return
 	}
-	c.again()
+	p.again()
 }
 
 // again starts over if the status changed while the parts came.
-func (c *changes) again() {
-	if c.stale {
-		c.loadDiff()
+func (p *pane) again() {
+	if p.stale {
+		p.loadDiff()
 	}
 }
 
@@ -137,7 +175,7 @@ func (f *fetch) add(hunks []api.GitHunk) {
 	}
 }
 
-func (c *changes) showDiff(f *fetch, whole bool) {
+func (p *pane) showDiff(f *fetch, whole bool) {
 	res := f.first
 	d := doc{key: f.key, revision: res.Revision, whole: whole}
 	if res.OldMode != "" && res.NewMode != "" && res.OldMode != res.NewMode {
@@ -157,6 +195,6 @@ func (c *changes) showDiff(f *fetch, whole bool) {
 	case len(f.diff.Hunks) == 0:
 		d.message = "No lines changed."
 	}
-	c.doc = d
-	c.diff.Set(f.diff)
+	p.doc = d
+	p.diff.Set(f.diff)
 }

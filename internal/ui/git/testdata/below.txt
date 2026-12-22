@@ -1,3 +1,4 @@
+[• Changes] [History] [Branches]
 [Actions]                                   │[Next change] [Side by side]
 Conflicts                                   │main.go
   ! bad.go                                  │@@ -1,6 +1,6 @@ package main
@@ -12,5 +13,4 @@ Untracked                                   │@@ -40,4 +40,4 @@
                                             │41    - b
                                             │   41 + c
                                             │42 42   d
-                                            │
                                             │

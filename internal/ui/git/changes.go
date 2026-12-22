@@ -4,7 +4,6 @@ import (
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/diffview"
 )
 
 // The groups of the list, in their order.
@@ -17,10 +16,12 @@ const (
 
 var groupNames = [...]string{"Conflicts", "Staged", "Changes", "Untracked"}
 
-// key names an entry: a change by its path and the side shown.
+// key names the diff of a file: by its path and the side shown, or by the
+// commit that changed it.
 type key struct {
 	path   string
 	staged bool
+	commit string
 }
 
 type entry struct {
@@ -46,12 +47,8 @@ type changes struct {
 	has     bool // an entry is selected
 	top     int  // first row on the screen
 
-	diff     *diffview.View
-	doc      doc
-	fetching bool // a part of a diff is asked for right now
-	stale    bool // ask again once that answer has come
+	pane
 
-	inDiff bool // the keys move the diff
 	opened bool // where only one of both fits, the diff is on the screen
 	layout layout
 }
@@ -60,7 +57,13 @@ type changes struct {
 type listRow struct{ group, entry int }
 
 func (a *Area) newChanges(p *place, repo string) view {
-	return &changes{a: a, at: p, repo: repo, diff: diffview.New(a.styles, a.syntax)}
+	c := &changes{a: a, at: p, repo: repo}
+	c.pane = a.newPane(func() bool { return a.live(p, c) },
+		func() (key, bool) { return c.sel, c.has },
+		func(k key, offset int) (string, any) {
+			return api.MethodGitDiff, api.GitDiffRead{GitAt: c.gitAt(), Path: k.path, Staged: k.staged, Offset: offset}
+		})
+	return c
 }
 
 func (c *changes) name() string { return "Changes" }
@@ -68,10 +71,7 @@ func (c *changes) name() string { return "Changes" }
 func (c *changes) gitAt() api.GitAt { return api.GitAt{Space: c.at.space, Repo: c.repo} }
 
 func (c *changes) refresh() {
-	// An answer that came while the area was away was dropped.
-	if c.has && !c.fetching && !c.doc.whole && c.doc.message == "" {
-		c.loadDiff()
-	}
+	c.catchUp()
 	if c.asking {
 		return
 	}
@@ -92,8 +92,7 @@ func (c *changes) refresh() {
 func (c *changes) failed(why string) {
 	c.err, c.status, c.loaded = why, api.GitStatus{}, false
 	c.entries, c.rows, c.has, c.opened, c.inDiff = nil, nil, false, false, false
-	c.diff.Reset()
-	c.doc = doc{}
+	c.clearDiff()
 }
 
 // took shows a new status. The selection stays on its entry and on the same row
@@ -112,8 +111,7 @@ func (c *changes) took(res api.GitStatus) {
 		c.loadDiff()
 	case len(c.entries) == 0:
 		c.has, c.opened, c.inDiff = false, false, false
-		c.diff.Reset()
-		c.doc = doc{}
+		c.clearDiff()
 	default:
 		if c.has {
 			c.opened, c.inDiff = false, false
@@ -130,7 +128,7 @@ func (c *changes) took(res api.GitStatus) {
 func list(all []api.GitChange) (entries []entry, rows []listRow) {
 	var groups [len(groupNames)][]entry
 	add := func(group int, staged bool, ch api.GitChange) {
-		groups[group] = append(groups[group], entry{key{ch.Path, staged}, group, ch})
+		groups[group] = append(groups[group], entry{key{path: ch.Path, staged: staged}, group, ch})
 	}
 	for _, ch := range all {
 		switch {
@@ -178,8 +176,7 @@ func (c *changes) choose(index int) {
 		return
 	}
 	c.sel, c.has = e.key, true
-	c.diff.Reset()
-	c.doc = doc{}
+	c.clearDiff()
 	c.loadDiff()
 }
 

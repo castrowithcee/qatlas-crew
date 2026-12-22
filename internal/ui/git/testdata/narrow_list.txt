@@ -1,16 +1,16 @@
  spaces                  │ 1 ×  +                                     Git  ◫  ⤢
-                         │[Actions]
-▎· demo                  │Conflicts
-▎  main                  │> ! bad.go
+                         │[• Changes] [History] [Branches]
+▎· demo                  │[Actions]
+▎  main                  │Conflicts
+                         │> ! bad.go
                          │Staged
                          │  M main.go
                          │  R old.go -> moved.go
                          │Changes
-                         │  M main.go
- + new              menu │  M docs/guide.md
-─────────────────────────│Untracked
- agents           grouped│  ? new.txt
-                         │
+ + new              menu │  M main.go
+─────────────────────────│  M docs/guide.md
+ agents           grouped│Untracked
+                         │  ? new.txt
                          │
                          │
                          │

@@ -9,7 +9,7 @@ import (
 
 // action is something a menu or a button of the view does.
 type action struct {
-	view *changes
+	view view
 	do   string
 	path string
 }
@@ -42,64 +42,30 @@ func (c *changes) open() {
 func (c *changes) back() { c.inDiff, c.opened = false, false }
 
 func (c *changes) key(msg tea.KeyPressMsg) (done bool) {
-	switch s := msg.String(); s {
-	case "n":
-		c.diff.NextHunk(1)
-	case "p":
-		c.diff.NextHunk(-1)
-	case "v":
-		c.diff.Toggle()
-	case "m":
+	switch s := msg.String(); {
+	case c.hunkKey(s):
+	case s == "m":
 		c.menu(1, c.layout.top+1)
-	default:
-		if c.inDiff && c.layout.wide || !c.layout.wide && c.opened {
+	case c.inDiff && c.layout.wide || !c.layout.wide && c.opened:
+		if s == "esc" || s == "backspace" {
+			c.back()
+		} else {
 			c.diffKey(s)
-			return false
 		}
+	default:
 		return c.listKey(s)
 	}
 	return false
 }
 
-func (c *changes) diffKey(s string) {
-	switch s {
-	case "esc", "backspace":
-		c.back()
-	case "up", "k":
-		c.diff.Scroll(-1)
-	case "down", "j":
-		c.diff.Scroll(1)
-	case "pgup":
-		c.diff.Page(-1)
-	case "pgdown", "space":
-		c.diff.Page(1)
-	case "home":
-		c.diff.First()
-	case "end":
-		c.diff.Last()
-	case "left":
-		c.diff.Sideways(-1)
-	case "right":
-		c.diff.Sideways(1)
-	}
-}
-
 func (c *changes) listKey(s string) (done bool) {
+	if by, ok := step(s, c.layout.listRows, len(c.entries)); ok {
+		c.move(by)
+		return false
+	}
 	switch s {
 	case "esc":
 		return true
-	case "up", "k":
-		c.move(-1)
-	case "down", "j":
-		c.move(1)
-	case "pgup":
-		c.move(-max(c.layout.listRows-1, 1))
-	case "pgdown":
-		c.move(max(c.layout.listRows-1, 1))
-	case "home":
-		c.move(-len(c.entries))
-	case "end":
-		c.move(len(c.entries))
 	case "enter":
 		c.open()
 	}
@@ -114,11 +80,6 @@ func (c *changes) entryAt(x, y int) (index int, ok bool) {
 		return 0, false
 	}
 	return c.rows[row].entry, c.rows[row].entry >= 0
-}
-
-func (c *changes) onDiff(x, y int) bool {
-	l := c.layout
-	return l.diffW > 0 && x >= l.diffX && x < l.diffX+l.diffW && y >= l.diffTop && y < l.diffTop+l.diffRows
 }
 
 func (c *changes) longPressAt(x, y int) bool {
@@ -154,14 +115,6 @@ func (c *changes) wheel(g ui.Gesture) {
 	}
 }
 
-// drag moves the scrollbar of the diff where it was taken.
-func (c *changes) drag(g ui.Gesture) {
-	l := c.layout
-	if l.diffW > 0 && c.diff.OnBar(g.StartX-l.diffX-g.X+g.LX) && g.StartY-g.Y+g.LY >= l.diffTop {
-		c.diff.Drag(g.LY - l.diffTop)
-	}
-}
-
 func (c *changes) click(x, y int) {
 	if id, ok := c.a.clicked(x, y); ok {
 		c.press(id)
@@ -175,22 +128,15 @@ func (c *changes) click(x, y int) {
 		}
 		return
 	}
-	if c.onDiff(x, y) {
-		c.inDiff = true
-		if c.diff.OnBar(x - c.layout.diffX) {
-			c.diff.Drag(y - c.layout.diffTop)
-		}
-	}
+	c.clickDiff(x, y)
 }
 
 func (c *changes) press(id string) {
 	switch id {
 	case buttonBack:
 		c.back()
-	case buttonNext:
-		c.diff.NextHunk(1)
-	case buttonSplit:
-		c.diff.Toggle()
+	case buttonNext, buttonSplit:
+		c.pressDiff(id)
 	case buttonActions:
 		c.menu(1, c.layout.top+1)
 	}
@@ -222,15 +168,9 @@ func (c *changes) menu(x, y int) {
 	if !c.inDiff {
 		choices = append(choices, choice("Show diff", actionShow))
 	}
-	if !c.diff.Empty() {
-		choices = append(choices, choice("Next change", buttonNext))
-		if c.diff.CanSplit() {
-			label := "Side by side"
-			if c.diff.Split() {
-				label = "Below each other"
-			}
-			choices = append(choices, choice(label, buttonSplit))
-		}
+	choices = append(choices, c.diffChoices(choice)...)
+	if e := c.entries[c.selected()]; e.group != groupUntracked {
+		choices = append(choices, ui.Choice{Label: "History of this file", Msg: historyMsg{place: c.at, path: c.sel.path}})
 	}
 	choices = append(choices, choice("Copy path", actionCopy))
 	if !c.layout.wide && c.opened {

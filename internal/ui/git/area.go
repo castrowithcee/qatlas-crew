@@ -1,6 +1,6 @@
 // Package git is the area that shows the repositories of a space: what has
-// changed and the diff of it. It runs no git itself, the server answers for its
-// own machine. All names and contents are untrusted.
+// changed, the history and the branches. It runs no git itself, the server
+// answers for its own machine. All names and contents are untrusted.
 package git
 
 import (
@@ -26,6 +26,8 @@ const (
 	refreshEvery = 1500 * time.Millisecond
 	// reposEvery is how many refreshes pass before the repositories are asked for again.
 	reposEvery = 8
+	// probeEvery is how long the repositories of a space that shows none are not asked for again.
+	probeEvery = 30 * time.Second
 )
 
 // The buttons of the area itself.
@@ -56,6 +58,8 @@ type Area struct {
 	styles tui.Styles
 	syntax *code.Highlighter
 	after  func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
+	now    func() time.Time
+	zone   *time.Location // of the dates shown
 
 	places map[state.ID]*place
 	at     *place // of the space on the screen, nil before the first AreaShown
@@ -69,15 +73,17 @@ type Area struct {
 
 // place is what the area keeps for one space.
 type place struct {
-	space state.ID
-	root  string   // the folder of the space
-	repos []string // as git.repos names them
-	repo  string
-	known bool // the repositories have come
-	asked bool // and are asked for right now
-	err   string
-	views []view // of repo, made anew for another one
-	view  int
+	space  state.ID
+	found  bool      // there were repositories when last asked
+	probed time.Time // when the repositories were last asked for
+	root   string    // the folder of the space
+	repos  []string  // as git.repos names them
+	repo   string
+	known  bool // the repositories have come
+	asked  bool // and are asked for right now
+	err    string
+	views  []view // of repo, made anew for another one
+	view   int
 }
 
 type tickMsg struct{ beat int }
@@ -89,19 +95,35 @@ type repoMsg struct {
 
 // New returns the area of the repositories.
 func New(c *client.Client) *Area {
-	return &Area{client: c, styles: look.Styles(), syntax: code.New(), after: tea.Tick, places: map[state.ID]*place{}}
+	return &Area{client: c, styles: look.Styles(), syntax: code.New(), after: tea.Tick, now: time.Now, zone: time.Local, places: map[state.ID]*place{}}
 }
 
 // Title implements ui.Area.
 func (a *Area) Title() string { return "Git" }
 
-// Available implements ui.Area.
+// Available implements ui.Area. A folder in no repository can still hold some:
+// they are asked for in the background and the answer is kept.
 func (a *Area) Available(space *state.Space) bool {
 	if space == nil {
 		return false
 	}
-	_, ok := a.client.Git(space.ID)
-	return ok
+	if _, ok := a.client.Git(space.ID); ok {
+		return true
+	}
+	p := a.placeOf(space.ID)
+	if !p.asked && a.now().Sub(p.probed) >= probeEvery {
+		a.loadRepos(p)
+	}
+	return p.found
+}
+
+func (a *Area) placeOf(space state.ID) *place {
+	p := a.places[space]
+	if p == nil {
+		p = &place{space: space}
+		a.places[space] = p
+	}
+	return p
 }
 
 // Attach implements ui.Hosted.
@@ -124,6 +146,8 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		a.gesture(msg)
 	case repoMsg:
 		a.pick(msg)
+	case historyMsg:
+		a.showHistory(msg)
 	default:
 		if v := a.current(); v != nil {
 			v.take(msg)
@@ -154,11 +178,7 @@ func (a *Area) live(p *place, v view) bool {
 }
 
 func (a *Area) show(space state.ID) {
-	p := a.places[space]
-	if p == nil {
-		p = &place{space: space}
-		a.places[space] = p
-	}
+	p := a.placeOf(space)
 	a.at, a.shown = p, true
 	a.beat++
 	a.schedule()
@@ -204,9 +224,12 @@ func (a *Area) loadRepos(p *place) {
 	if p.asked {
 		return
 	}
-	p.asked = true
+	p.asked, p.probed = true, a.now()
 	ask(a, api.MethodGitRepos, api.GitReposList{Space: p.space}, func(res api.GitRepos, err error) {
 		p.asked = false
+		if err == nil {
+			p.found = len(res.Repos) > 0
+		}
 		switch {
 		case !a.shown || a.at != p:
 		case err != nil:
@@ -235,7 +258,7 @@ func (a *Area) took(p *place, res api.GitRepos) {
 // open shows a repository from the start.
 func (a *Area) open(p *place, repo string) {
 	p.repo = repo
-	p.views = []view{a.newChanges(p, repo)}
+	p.views = []view{a.newChanges(p, repo), a.newHistory(p, repo), a.newBranches(p, repo)}
 	p.view = min(p.view, len(p.views)-1)
 	p.views[p.view].refresh()
 }
@@ -255,7 +278,17 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 		a.repoMenu(1, 1)
 		return false
 	}
+	if i := slices.Index([]string{"1", "2", "3"}, msg.String()); i >= 0 && i < len(a.at.views) {
+		a.turn(i)
+		return false
+	}
 	return v.key(msg)
+}
+
+// turn shows another view.
+func (a *Area) turn(i int) {
+	a.at.view = i
+	a.at.views[i].refresh()
 }
 
 func (a *Area) gesture(g ui.Gesture) {
@@ -286,8 +319,7 @@ func (a *Area) press(id string, g ui.Gesture) bool {
 		a.repoMenu(g.LX, g.LY)
 	case strings.HasPrefix(id, buttonView):
 		if i, err := strconv.Atoi(id[len(buttonView):]); err == nil && i < len(a.at.views) {
-			a.at.view = i
-			a.at.views[i].refresh()
+			a.turn(i)
 		}
 	default:
 		return false

@@ -38,14 +38,18 @@ type disk struct {
 	repos  []string
 	byName map[string]*repo
 	part   int // lines per part of a diff, 0 for all
-	// ask lets a test act while a request is answered.
-	onDiff func()
+	now    time.Time
+	fail   bool // the repositories cannot be read
+
+	commits  int // of the history, numbered from 1, the oldest
+	branches []api.GitBranch
 }
 
 func newDisk() *disk {
 	return &disk{
 		change: make(chan func(), 16), root: "/work/demo", repos: []string{""},
 		byName: map[string]*repo{"": {diffs: map[string]api.GitDiff{}}},
+		now:    time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC),
 	}
 }
 
@@ -69,6 +73,9 @@ func decode[T any](raw json.RawMessage) (v T) {
 
 func (d *disk) list(json.RawMessage) (any, string) {
 	d.apply()
+	if d.fail {
+		return nil, api.CodeInvalid
+	}
 	return api.GitRepos{Root: d.root, Repos: d.repos}, ""
 }
 
@@ -80,10 +87,11 @@ func (d *disk) status(raw json.RawMessage) (any, string) {
 		return nil, api.CodeNotFound
 	}
 	rev := fmt.Sprint(r.stamp, r.changes)
+	rev += fmt.Sprint(d.commits)
 	if rev == p.Revision {
 		return api.GitStatus{Revision: rev, Unchanged: true}, ""
 	}
-	return api.GitStatus{Revision: rev, Branch: "main", Changes: r.changes, Total: len(r.changes)}, ""
+	return api.GitStatus{Revision: rev, Branch: "main", Commit: commitID(d.commits), Changes: r.changes, Total: len(r.changes)}, ""
 }
 
 func (d *disk) diff(raw json.RawMessage) (any, string) {
@@ -102,6 +110,72 @@ func (d *disk) diff(raw json.RawMessage) (any, string) {
 		out = slice(out, p.Offset, d.part)
 	}
 	return out, ""
+}
+
+func commitID(n int) string { return fmt.Sprintf("%07d%033d", n, 0) }
+
+// commitOf is the commit n of the history, one a day.
+func commitOf(n int) api.GitCommit {
+	return api.GitCommit{
+		ID: commitID(n), Author: "Ada Example", Subject: fmt.Sprintf("Commit number %d", n),
+		When: time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC).AddDate(0, 0, n%300).UnixMilli(),
+	}
+}
+
+func (d *disk) log(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.GitLogRead](raw)
+	newest := d.commits
+	if p.From != "" {
+		newest = d.commits / 2
+	}
+	out := api.GitHistory{Commits: []api.GitCommit{}}
+	step, first := 1, newest
+	if p.Path != "" { // every second commit changes the file
+		step, first = 2, newest-newest%2
+	}
+	n := first - p.Skip*step
+	for ; n > 0 && len(out.Commits) < p.Limit; n -= step {
+		out.Commits = append(out.Commits, commitOf(n))
+	}
+	if n > 0 {
+		out.Next = p.Skip + len(out.Commits)
+	}
+	if d.commits == newest && p.Skip == 0 && len(out.Commits) > 0 {
+		out.Commits[0].Refs = "HEAD -> main"
+	}
+	return out, ""
+}
+
+func (d *disk) commit(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.GitCommitRead](raw)
+	var n int
+	_, _ = fmt.Sscanf(p.Commit[:7], "%d", &n)
+	c := commitOf(n)
+	c.Body = "Why it was done,\nin two lines \u202e."
+	files := []api.GitChange{{Path: "main.go", Index: "M"}, {Path: "docs/new.md", From: "docs/old.md", Index: "R"}}
+	return api.GitCommitFiles{Commit: c, Files: files, Total: 3, Truncated: true}, ""
+}
+
+func (d *disk) commitDiff(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.GitCommitDiffRead](raw)
+	out := api.GitDiff{Revision: p.Commit + p.Path, Hunks: []api.GitHunk{hunk(1, "+in "+p.Path, "+more", "+lines")}}
+	if d.part > 0 {
+		out = slice(out, p.Offset, d.part)
+	}
+	return out, ""
+}
+
+func (d *disk) branchList(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.GitBranchesRead](raw)
+	rev := fmt.Sprint(d.branches, d.commits)
+	if rev == p.Revision {
+		return api.GitBranches{Revision: rev, Unchanged: true}, ""
+	}
+	return api.GitBranches{Revision: rev, Branches: slices.Clone(d.branches), Total: len(d.branches) + 1, Truncated: true}, ""
 }
 
 // slice cuts the part of n lines from offset on out of a diff, as the server does.
@@ -138,6 +212,7 @@ type fixture struct {
 	model  *ui.Model
 	area   *Area
 	disk   *disk
+	clock  time.Time
 }
 
 func start(t *testing.T, width, height int, d *disk) *fixture {
@@ -146,6 +221,10 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	server.Answer(api.MethodGitRepos, d.list)
 	server.Answer(api.MethodGitStatus, d.status)
 	server.Answer(api.MethodGitDiff, d.diff)
+	server.Answer(api.MethodGitLog, d.log)
+	server.Answer(api.MethodGitCommit, d.commit)
+	server.Answer(api.MethodGitCommitDiff, d.commitDiff)
+	server.Answer(api.MethodGitBranches, d.branchList)
 	side := &ui.Sidebar{}
 	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
@@ -155,7 +234,9 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	t.Cleanup(c.Close)
 	area := New(c)
 	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
-	f := &fixture{t: t, server: server, client: c, model: ui.NewModel(c, room, side, area), area: area, disk: d}
+	f := &fixture{t: t, server: server, client: c, area: area, disk: d, clock: d.now}
+	area.now, area.zone = func() time.Time { return f.clock }, time.UTC
+	f.model = ui.NewModel(c, room, side, area)
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
 	f.settle()
 	sp, _ := c.Tab()
@@ -197,11 +278,25 @@ func (f *fixture) run(cmd tea.Cmd) {
 
 // idle reports that no request of the area is open.
 func (f *fixture) idle() bool {
-	if f.area.at == nil {
-		return true
+	for _, p := range f.area.places {
+		if p.asked || slices.ContainsFunc(p.views, busy) {
+			return false
+		}
 	}
-	c, ok := f.area.current().(*changes)
-	return !f.area.at.asked && (!ok || !c.asking && !c.fetching)
+	return true
+}
+
+func busy(v view) bool {
+	switch v := v.(type) {
+	case *changes:
+		return v.asking || v.fetching
+	case *history:
+		c := v.commit
+		return v.log.asking || v.log.loading || c != nil && (c.asking || c.fetching)
+	case *branches:
+		return v.asking
+	}
+	return false
 }
 
 func (f *fixture) settle() {
