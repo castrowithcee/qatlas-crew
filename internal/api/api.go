@@ -157,6 +157,8 @@ type Event struct {
 	// Code is the exit status for pane.exited, 128 plus the signal number if a
 	// signal ended the program.
 	Code int `json:"code,omitempty"`
+	// Text is the copied text for pane.clipboard.
+	Text string `json:"text,omitempty"`
 	// Info is the pane as it is now for pane.updated, unset if it is gone.
 	Info *Pane `json:"info,omitempty"`
 }

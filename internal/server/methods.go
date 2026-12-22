@@ -145,6 +145,7 @@ func (c *client) attach(p api.Size) (any, error) {
 			c.attached = true
 			c.seq = c.s.session.EventSeq
 		}
+		c.s.active = c
 		return nil
 	})
 	if err == nil && !c.sending {
@@ -255,25 +256,33 @@ func (s *Server) pane(id state.ID) *pane {
 	return s.panes[id]
 }
 
-// paneInput passes input on. Typing makes the client the one that decides the
-// size of the tab it looks at.
-func (c *client) paneInput(p api.PaneInput) (any, error) {
+// acting finds the pane a client acts on. Acting makes the client the one that
+// decides the size of the tab it looks at.
+func (c *client) acting(id state.ID) (*pane, error) {
 	var target *pane
 	err := c.s.update(launch{}, func() error {
-		_, t, err := c.s.session.FindPane(p.Pane)
+		_, t, err := c.s.session.FindPane(id)
 		if err != nil {
 			return err
 		}
-		target = c.s.panes[p.Pane]
-		if v, err := c.s.session.View(c.id); err == nil && v.Tab == t.ID {
-			return c.s.session.Touch(c.id)
+		target = c.s.panes[id]
+		if v, err := c.s.session.View(c.id); err == nil {
+			c.s.active = c
+			if v.Tab == t.ID {
+				return c.s.session.Touch(c.id)
+			}
 		}
 		return nil
 	})
+	return target, err
+}
+
+func (c *client) paneInput(p api.PaneInput) (any, error) {
+	target, err := c.acting(p.Pane)
 	if err != nil {
 		return nil, err
 	}
-	return nil, target.input(p.Data)
+	return nil, target.send(p.Data)
 }
 
 func (c *client) screenResync(p api.Target) (any, error) {

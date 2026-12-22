@@ -41,7 +41,9 @@ portable-pty. The rule for session names and the start of the server through WMI
 (`tools/buildvt/patch.go`) from it.
 
 The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
-`copymotion.go`) follow herdr, with test cases for selection, search and motions (`herdr_select_test.go`).
+`copymotion.go`) follow herdr, with test cases for selection, search and motions (`herdr_select_test.go`). The
+server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown and the wheel go, the focus
+reports, the column left to the scrollbar and the frames around panes (`internal/server`, `internal/state`).
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors

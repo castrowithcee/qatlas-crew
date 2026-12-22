@@ -22,6 +22,10 @@ type wordCell struct {
 func (e *Emulator) SelectWord(at Pos) bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	return e.selectWord(at)
+}
+
+func (e *Emulator) selectWord(at Pos) bool {
 	e.dropSelection()
 	at = e.clamp(at)
 	cells, clicked := e.wordLine(at)

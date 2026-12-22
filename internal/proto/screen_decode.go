@@ -36,6 +36,13 @@ func (r *reader) u16() uint16 {
 	return 0
 }
 
+func (r *reader) u32() uint32 {
+	if b := r.take(4); len(b) == 4 {
+		return binary.BigEndian.Uint32(b)
+	}
+	return 0
+}
+
 func (r *reader) u64() uint64 {
 	if b := r.take(8); len(b) == 8 {
 		return binary.BigEndian.Uint64(b)
@@ -53,6 +60,9 @@ func (r *reader) color() Color {
 
 func (r *reader) cell() Cell {
 	c := Cell{Attrs: r.u16(), Fg: r.color(), Bg: r.color()}
+	if c.Attrs&AttrUnderline != 0 {
+		c.Underline, c.UnderlineColor = UnderlineStyle(r.u8()), r.color()
+	}
 	c.Text = string(r.take(int(r.u8())))
 	return c
 }
@@ -87,11 +97,8 @@ func DecodeScreen(b []byte) (*Screen, error) {
 	s.Pane = string(r.take(int(r.u8())))
 	s.Revision, s.Base = r.u64(), r.u64()
 	s.Cols, s.Rows = r.u16(), r.u16()
-	s.Cursor = Cursor{X: r.u16(), Y: r.u16()}
-	flags := r.u8()
-	s.Cursor.Visible = flags == 1
-	if r.bad || flags > 1 {
-		return nil, badScreen("truncated header or unknown cursor flags")
+	if err := r.status(&s.Status); err != nil {
+		return nil, err
 	}
 	if err := s.validateHeader(); err != nil {
 		return nil, err
@@ -112,6 +119,27 @@ func DecodeScreen(b []byte) (*Screen, error) {
 		return nil, badScreen("%d trailing bytes", len(r.b))
 	}
 	return s, nil
+}
+
+func (r *reader) status(s *Status) error {
+	s.Cursor = Cursor{X: r.u16(), Y: r.u16()}
+	flags := r.u8()
+	s.Cursor.Visible = flags&cursorVisible != 0
+	s.Cursor.Blinking = flags&cursorBlinking != 0
+	s.Cursor.Shape = CursorShape(flags >> cursorShapeBit) // too large a value fails validation
+	s.Mouse = MouseMode(r.u8())
+	s.Scroll = Scroll{Offset: r.u32(), Total: r.u32()}
+	switch r.u8() {
+	case 0:
+	case 1:
+		s.Selection = Selection{Active: true, StartX: r.u16(), StartY: r.u16(), EndX: r.u16(), EndY: r.u16()}
+	default:
+		return badScreen("selection flag")
+	}
+	if r.bad {
+		return badScreen("truncated header")
+	}
+	return nil
 }
 
 func (r *reader) lines(s *Screen) error {
@@ -153,7 +181,7 @@ func (v *View) Apply(f *Screen) error {
 	for _, l := range f.Lines {
 		copy(c.Cells[int(l.Y)*int(c.Cols):], l.Cells)
 	}
-	c.Revision, c.Cursor = f.Revision, f.Cursor
+	c.Revision, c.Status = f.Revision, f.Status
 	return nil
 }
 
@@ -166,7 +194,7 @@ func Diff(base, next *Screen) *Screen {
 		return next
 	}
 	d := &Screen{Pane: next.Pane, Revision: next.Revision, Base: base.Revision, Delta: true,
-		Cols: next.Cols, Rows: next.Rows, Cursor: next.Cursor}
+		Cols: next.Cols, Rows: next.Rows, Status: next.Status}
 	w := int(next.Cols)
 	for y := 0; y < int(next.Rows); y++ {
 		old, now := base.Cells[y*w:(y+1)*w], next.Cells[y*w:(y+1)*w]

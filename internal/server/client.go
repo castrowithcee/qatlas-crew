@@ -34,6 +34,8 @@ type client struct {
 	attached bool
 	seq      uint64            // last event fetched
 	resync   map[state.ID]bool // panes that need a full screen
+	blurred  bool              // the client's terminal lost the focus
+	clip     *api.Event        // copied text not yet sent
 }
 
 // newClient is called with s.mu held.
@@ -109,6 +111,9 @@ func (c *client) leave() {
 		return c.s.session.Detach(c.id)
 	})
 	c.s.mu.Lock()
+	if c.s.active == c {
+		c.s.active = nil
+	}
 	delete(c.s.clients, c)
 	c.s.mu.Unlock()
 }
@@ -192,6 +197,12 @@ func (s *Server) fetch(c *client) news {
 	}
 	for _, e := range events {
 		n.events = append(n.events, s.eventMessage(e))
+	}
+	if c.clip != nil {
+		n.events = append(n.events, &proto.Message{
+			Kind: proto.KindEvent, Seq: c.seq, Method: api.EventClipboard, Params: encode(c.clip),
+		})
+		c.clip = nil
 	}
 	for _, id := range s.visible(c) {
 		n.panes = append(n.panes, s.panes[id])

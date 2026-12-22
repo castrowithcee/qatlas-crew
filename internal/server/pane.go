@@ -43,11 +43,15 @@ type pane struct {
 	quitOnce sync.Once
 	resized  chan struct{} // capacity 1: want has changed
 	changed  chan struct{} // capacity 1: info has changed
+	refocus  chan struct{} // capacity 1: focused has changed
+	emuReady chan struct{} // closed once there is an emulator or never will be
 
 	// infoMu guards short lived data and is never held during other work.
 	infoMu   sync.Mutex
 	info     api.Pane
-	want     pty.Size
+	want     pty.Size        // room for the pane's contents
+	alt      bool            // the program shows the alternate screen
+	focused  bool            // a client has the pane focused
 	watchers []chan struct{} // clients that see the pane
 
 	// inMu keeps input in order.
@@ -68,6 +72,7 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 	return &pane{
 		s: s, id: id, launch: l,
 		quit: make(chan struct{}), resized: make(chan struct{}, 1), changed: make(chan struct{}, 1),
+		refocus: make(chan struct{}, 1), emuReady: make(chan struct{}),
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows},
 	}
@@ -118,10 +123,16 @@ func (p *pane) setSize(cols, rows int) {
 	}
 }
 
+// wanted is the size the program should have. As in herdr, the last column is
+// left to the scrollbar, except on the alternate screen, which has none.
 func (p *pane) wanted() pty.Size {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
-	return p.want
+	size := p.want
+	if !p.alt && size.Cols > vt.MinCols {
+		size.Cols--
+	}
+	return size
 }
 
 // run is the life of the pane.
@@ -173,11 +184,13 @@ func (p *pane) run() {
 func (p *pane) start(size pty.Size) (pty.Terminal, error) {
 	emu, err := vt.New(size.Cols, size.Rows)
 	if err != nil {
+		close(p.emuReady)
 		return nil, err
 	}
 	p.mu.Lock()
 	p.emu, p.dirty = emu, true
 	p.mu.Unlock()
+	close(p.emuReady)
 	dir := p.launch.Dir
 	if p.launch.inheritedDir {
 		if st, err := os.Stat(dir); err != nil || !st.IsDir() {
@@ -230,10 +243,11 @@ func cause(err error) string {
 	return fmt.Sprintf("%T", err)
 }
 
-// control applies sizes and reports changes until the pane is closed. It has a
+// control applies sizes and focus and reports changes until the pane is closed. It has a
 // goroutine of its own because a terminal may take its time to resize.
 func (p *pane) control(term pty.Terminal, size pty.Size) {
 	var report <-chan time.Time
+	focused := false
 	for {
 		select {
 		case <-p.quit:
@@ -242,6 +256,11 @@ func (p *pane) control(term pty.Terminal, size pty.Size) {
 			if want := p.wanted(); want != size {
 				size = want
 				p.resize(term, size)
+			}
+		case <-p.refocus:
+			if now := p.isFocused(); now != focused {
+				focused = now
+				p.reportFocus(now)
 			}
 		case <-p.changed:
 			if report == nil {
@@ -305,11 +324,17 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 		time.AfterFunc(maxHold, p.show)
 	}
 	held := p.held()
+	alt := p.emu.Modes().Alternate
 	p.mu.Unlock()
+	p.setAlternate(alt)
 	if len(out.Replies) > 0 {
 		_, _ = term.Write(out.Replies)
 	}
 	for _, e := range out.Events {
+		if e.Kind == vt.EventClipboard {
+			p.s.copied(p.id, e.Value)
+			continue
+		}
 		p.setInfo(func(i *api.Pane) {
 			switch {
 			case e.Kind == vt.EventTitle:

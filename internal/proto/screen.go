@@ -45,17 +45,76 @@ type Color struct {
 	A, B, C uint8
 }
 
+// UnderlineStyle is the kind of an underline.
+type UnderlineStyle uint8
+
+// Underline styles.
+const (
+	UnderlineSingle UnderlineStyle = iota + 1
+	UnderlineDouble
+	UnderlineCurly
+	UnderlineDotted
+	UnderlineDashed
+)
+
 // Cell is one character cell. Text is one grapheme cluster, empty for a blank.
 type Cell struct {
 	Text   string
 	Fg, Bg Color
 	Attrs  uint16
+	// Underline and UnderlineColor are set exactly when Attrs has
+	// AttrUnderline. The default color means that of the text.
+	Underline      UnderlineStyle
+	UnderlineColor Color
 }
 
-// Cursor is the cursor position and visibility.
+// CursorShape is the shape a program asked for.
+type CursorShape uint8
+
+// Cursor shapes.
+const (
+	CursorBlock CursorShape = iota
+	CursorBar
+	CursorUnderline
+	CursorHollow
+)
+
+// Cursor is the cursor position and appearance.
 type Cursor struct {
-	X, Y    uint16
-	Visible bool
+	X, Y     uint16
+	Visible  bool
+	Blinking bool
+	Shape    CursorShape
+}
+
+// MouseMode says which mouse events the program of a pane wants.
+type MouseMode uint8
+
+// Mouse modes.
+const (
+	MouseOff     MouseMode = iota
+	MouseButtons           // clicks, drags and the wheel
+	MouseMotion            // also motion without a button
+)
+
+// Selection is the selected range in reading order, both ends included.
+type Selection struct {
+	Active                     bool
+	StartX, StartY, EndX, EndY uint16
+}
+
+// Scroll is the position in the scrollback, in rows. Total counts all rows,
+// the visible ones included, Offset those below the view.
+type Scroll struct {
+	Offset, Total uint32
+}
+
+// Status is everything a screen says besides its cells.
+type Status struct {
+	Cursor    Cursor
+	Mouse     MouseMode
+	Scroll    Scroll
+	Selection Selection
 }
 
 // Line is one changed row of a delta.
@@ -72,9 +131,9 @@ type Screen struct {
 	Base       uint64 // delta only
 	Delta      bool
 	Cols, Rows uint16
-	Cursor     Cursor
-	Cells      []Cell // full: Cols*Rows cells in row order
-	Lines      []Line // delta only
+	Status
+	Cells []Cell // full: Cols*Rows cells in row order
+	Lines []Line // delta only
 }
 
 var (
@@ -103,6 +162,24 @@ func (s *Screen) validateHeader() error {
 	case !s.Delta && s.Base != 0:
 		return badScreen("base on a full screen")
 	}
+	return s.validateStatus()
+}
+
+func (s *Screen) validateStatus() error {
+	sel := s.Selection
+	switch {
+	case s.Cursor.Shape > CursorHollow:
+		return badScreen("cursor shape")
+	case s.Mouse > MouseMotion:
+		return badScreen("mouse mode")
+	case s.Scroll.Offset > s.Scroll.Total:
+		return badScreen("scroll offset")
+	case !sel.Active && sel != Selection{}:
+		return badScreen("inactive selection with a range")
+	case sel.StartX >= s.Cols || sel.EndX >= s.Cols || sel.EndY >= s.Rows ||
+		sel.StartY > sel.EndY || sel.StartY == sel.EndY && sel.StartX > sel.EndX:
+		return badScreen("selection outside the screen or reversed")
+	}
 	return nil
 }
 
@@ -112,8 +189,12 @@ func (c *Cell) validate() error {
 		return badScreen("cell text")
 	case c.Attrs&^attrAll != 0:
 		return badScreen("unknown attributes %#x", c.Attrs)
-	case c.Fg.Kind > ColorRGB || c.Bg.Kind > ColorRGB:
+	case c.Fg.Kind > ColorRGB || c.Bg.Kind > ColorRGB || c.UnderlineColor.Kind > ColorRGB:
 		return badScreen("color kind")
+	case c.Attrs&AttrUnderline != 0 && (c.Underline < UnderlineSingle || c.Underline > UnderlineDashed):
+		return badScreen("underline style")
+	case c.Attrs&AttrUnderline == 0 && (c.Underline != 0 || c.UnderlineColor != Color{}):
+		return badScreen("underline on a cell without one")
 	}
 	return nil
 }
@@ -121,6 +202,10 @@ func (c *Cell) validate() error {
 func appendCell(b []byte, c *Cell) []byte {
 	b = binary.BigEndian.AppendUint16(b, c.Attrs)
 	b = append(b, byte(c.Fg.Kind), c.Fg.A, c.Fg.B, c.Fg.C, byte(c.Bg.Kind), c.Bg.A, c.Bg.B, c.Bg.C)
+	if c.Attrs&AttrUnderline != 0 {
+		u := c.UnderlineColor
+		b = append(b, byte(c.Underline), byte(u.Kind), u.A, u.B, u.C)
+	}
 	b = append(b, byte(len(c.Text)))
 	return append(b, c.Text...)
 }
@@ -140,11 +225,7 @@ func EncodeScreen(s *Screen) ([]byte, error) {
 	for _, v := range []uint16{s.Cols, s.Rows, s.Cursor.X, s.Cursor.Y} {
 		b = binary.BigEndian.AppendUint16(b, v)
 	}
-	vis := byte(0)
-	if s.Cursor.Visible {
-		vis = 1
-	}
-	b = append(b, vis)
+	b = appendStatus(b, &s.Status)
 	var err error
 	if s.Delta {
 		b, err = appendLines(b, s)
@@ -158,6 +239,34 @@ func EncodeScreen(s *Screen) ([]byte, error) {
 		return nil, ErrFrameTooLarge
 	}
 	return b, nil
+}
+
+const (
+	cursorVisible  = 1
+	cursorBlinking = 2
+	cursorShapeBit = 2 // the shape takes the two bits above the flags
+)
+
+// appendStatus writes what follows the cursor position.
+func appendStatus(b []byte, s *Status) []byte {
+	flags := byte(s.Cursor.Shape) << cursorShapeBit
+	if s.Cursor.Visible {
+		flags |= cursorVisible
+	}
+	if s.Cursor.Blinking {
+		flags |= cursorBlinking
+	}
+	b = append(b, flags, byte(s.Mouse))
+	b = binary.BigEndian.AppendUint32(b, s.Scroll.Offset)
+	b = binary.BigEndian.AppendUint32(b, s.Scroll.Total)
+	if !s.Selection.Active {
+		return append(b, 0)
+	}
+	b = append(b, 1)
+	for _, v := range []uint16{s.Selection.StartX, s.Selection.StartY, s.Selection.EndX, s.Selection.EndY} {
+		b = binary.BigEndian.AppendUint16(b, v)
+	}
+	return b
 }
 
 func appendCells(b []byte, cells []Cell, want int) ([]byte, error) {
