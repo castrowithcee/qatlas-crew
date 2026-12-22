@@ -1,0 +1,299 @@
+package git
+
+import (
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+)
+
+// The buttons of the history.
+const (
+	buttonAllFiles = "all-files"
+	buttonCurrent  = "current"
+)
+
+// The things its menus do.
+const (
+	actionCommit   = "commit"
+	actionCopyHash = "hash"
+)
+
+// historyMsg turns to the history of a branch, of a file or of both.
+type historyMsg struct {
+	place             *place
+	from, label, path string
+}
+
+// history is the view of the commits: a list and, once one is opened, what it
+// changes.
+type history struct {
+	a    *Area
+	at   *place
+	repo string
+
+	base   *commits // of the checked out commit, all files
+	log    *commits // the one on the screen
+	commit *commit  // nil while the list is shown
+
+	wide bool
+	top  int // the first line of the view
+}
+
+func (a *Area) newHistory(p *place, repo string) view {
+	h := &history{a: a, at: p, repo: repo, base: &commits{}}
+	h.log = h.base
+	return h
+}
+
+func (a *Area) showHistory(msg historyMsg) {
+	if msg.place != a.at {
+		return
+	}
+	for i, v := range a.at.views {
+		if h, ok := v.(*history); ok {
+			h.open(msg.from, msg.label, msg.path)
+			a.turn(i)
+		}
+	}
+}
+
+// open shows the history from a branch and of a file, from the top.
+func (h *history) open(from, label, path string) {
+	h.commit = nil
+	h.log = h.base
+	if from != "" || path != "" {
+		h.log = &commits{from: from, label: label, path: path}
+	}
+}
+
+func (h *history) name() string { return "History" }
+
+func (h *history) gitAt() api.GitAt { return api.GitAt{Space: h.at.space, Repo: h.repo} }
+
+func (h *history) refresh() {
+	if h.commit != nil {
+		h.commit.refresh()
+		return
+	}
+	h.check(h.log)
+	h.pump()
+}
+
+func (h *history) take(msg tea.Msg) {
+	m, ok := msg.(action)
+	if !ok || m.view != h {
+		return
+	}
+	switch m.do {
+	case actionCopy, actionCopyHash:
+		h.a.host.Copy(m.path)
+	case actionCommit:
+		h.enter()
+	case actionShow:
+		if h.commit != nil {
+			h.commit.openDiff()
+		}
+	default:
+		if h.commit != nil {
+			h.commit.press(m.do)
+		} else {
+			h.press(m.do)
+		}
+	}
+}
+
+// enter opens the selected commit.
+func (h *history) enter() {
+	if l := h.log; l.sel < len(l.all) {
+		h.commit = h.newCommit(l.all[l.sel])
+		h.commit.refresh()
+	}
+}
+
+func (h *history) draw(g *page, focused bool) {
+	h.wide, h.top = g.width >= wideFrom, len(g.lines)
+	if h.commit != nil {
+		h.commit.draw(g, focused)
+		return
+	}
+	l := h.log
+	buttons := []look.Button{{ID: buttonActions, Label: "Actions"}}
+	if l.path != "" {
+		buttons = append(buttons, look.Button{ID: buttonAllFiles, Label: "All files"})
+	}
+	if l.from != "" {
+		buttons = append(buttons, look.Button{ID: buttonCurrent, Label: "Current branch"})
+	}
+	g.buttons(h.a.styles, buttons...)
+	if l.from != "" {
+		g.text(h.a.styles, tui.StyleTitle, "Branch: "+l.label)
+	}
+	if l.path != "" {
+		g.text(h.a.styles, tui.StyleTitle, "File: "+l.path)
+	}
+	if l.err != "" {
+		g.text(h.a.styles, tui.StyleWarn, "Could not read the history: "+l.err)
+	}
+	switch {
+	case !l.loaded && l.err == "":
+		g.text(h.a.styles, tui.StyleHint, "Loading…")
+	case l.loaded && len(l.all) == 0:
+		g.text(h.a.styles, tui.StyleHint, "No commits.")
+	default:
+		h.drawList(g, focused)
+	}
+}
+
+func (h *history) drawList(g *page, focused bool) {
+	l := h.log
+	height := 1
+	if !h.wide {
+		height = 2
+	}
+	l.list.lay(g, len(l.all), height)
+	for i := l.list.top; i < len(l.all) && g.room() > 0; i++ {
+		h.drawCommit(g, l.all[i], i == l.sel, focused)
+	}
+	if l.more && g.room() > 0 {
+		g.text(h.a.styles, tui.StyleHint, "  Loading more…")
+	}
+}
+
+func (h *history) drawCommit(g *page, c api.GitCommit, selected, focused bool) {
+	head := tui.Escape(short(c.ID)) + " " + h.a.date(c.When) + " " +
+		tui.Pad(h.a.styles.Truncate(tui.Escape(c.Author), 14), 14)
+	subject := tui.Escape(c.Subject)
+	if c.Refs != "" {
+		subject = "(" + tui.Escape(c.Refs) + ") " + subject
+	}
+	if h.wide {
+		h.a.row(g, head+" "+subject, selected, focused)
+		return
+	}
+	h.a.row(g, head, selected, focused)
+	if g.room() > 0 {
+		g.lines = append(g.lines, "    "+h.a.styles.Truncate(subject, max(g.width-4, 0)))
+	}
+}
+
+func short(id string) string { return id[:min(len(id), 7)] }
+
+func (h *history) key(msg tea.KeyPressMsg) (done bool) {
+	s := msg.String()
+	if h.commit != nil {
+		h.commit.key(s)
+		return false
+	}
+	l := h.log
+	if by, ok := step(s, l.list.rows, len(l.all)); ok {
+		h.move(by)
+		return false
+	}
+	switch s {
+	case "enter":
+		h.enter()
+	case "m":
+		h.menu(1, h.top+1)
+	case "esc", "backspace":
+		switch {
+		case l.path != "":
+			h.press(buttonAllFiles)
+		case l.from != "":
+			h.press(buttonCurrent)
+		default:
+			return s == "esc"
+		}
+	}
+	return false
+}
+
+func (h *history) move(by int) {
+	l := h.log
+	if len(l.all) == 0 {
+		return
+	}
+	l.sel = max(min(l.sel+by, len(l.all)-1), 0)
+	l.list.total = len(l.all)
+	l.list.reveal(l.sel)
+	h.pump()
+}
+
+func (h *history) press(id string) {
+	l := h.log
+	switch id {
+	case buttonAllFiles:
+		h.open(l.from, l.label, "")
+		h.refresh()
+	case buttonCurrent:
+		h.open("", "", l.path)
+		h.refresh()
+	case buttonActions:
+		h.menu(1, h.top+1)
+	}
+}
+
+func (h *history) longPressAt(x, y int) bool {
+	if h.commit != nil {
+		return h.commit.longPressAt(x, y)
+	}
+	_, ok := h.log.list.at(y)
+	return ok
+}
+
+func (h *history) gesture(g ui.Gesture) {
+	if h.commit != nil {
+		h.commit.gesture(g)
+		return
+	}
+	l := h.log
+	switch i, on := l.list.at(g.LY); {
+	case g.Kind == ui.WheelStep && !g.Sideways:
+		l.list.by(g.Steps)
+		h.pump()
+	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
+		if on {
+			l.sel = i
+			h.menu(g.LX, g.LY)
+		}
+	case g.Button == ui.Left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
+		if id, ok := h.a.clicked(g.LX, g.LY); ok {
+			h.press(id)
+		} else if on {
+			l.sel = i
+			h.enter()
+		}
+	}
+}
+
+// menu offers what can be done with the selected commit.
+func (h *history) menu(x, y int) {
+	l := h.log
+	choice := func(label, do string) ui.Choice { return ui.Choice{Label: label, Msg: action{h, do, ""}} }
+	var choices []ui.Choice
+	if l.sel < len(l.all) {
+		choices = append(choices, choice("Show commit", actionCommit),
+			ui.Choice{Label: "Copy hash", Msg: action{h, actionCopyHash, l.all[l.sel].ID}})
+	}
+	if l.path != "" {
+		choices = append(choices, choice("All files", buttonAllFiles))
+	}
+	if l.from != "" {
+		choices = append(choices, choice("Current branch", buttonCurrent))
+	}
+	if len(choices) > 0 {
+		h.a.host.OpenMenu(x, y, choices)
+	}
+}
+
+// lines splits a message into lines of at most width cells, escaped.
+func lines(message string, width int) (all []string) {
+	for line := range strings.SplitSeq(message, "\n") {
+		all = append(all, wrap(tui.Escape(strings.TrimRight(line, "\r")), width)...)
+	}
+	return all
+}

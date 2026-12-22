@@ -411,7 +411,7 @@ func TestRevisionsAreNoOptions(t *testing.T) {
 	root := newRepo(t)
 	out := filepath.Join(t.TempDir(), "out")
 	option := "--output=" + filepath.ToSlash(out)
-	_, err1 := git.Log(t.Context(), root, option, 0, 10)
+	_, err1 := git.Log(t.Context(), root, option, "", 0, 10)
 	_, err2 := git.Touched(t.Context(), root, option, "")
 	_, err3 := git.Touched(t.Context(), root, "HEAD", option)
 	_, err4 := git.CompareCommit(t.Context(), root, option, "", git.Change{Path: "a.txt"})

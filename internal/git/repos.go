@@ -29,6 +29,31 @@ func IsRoot(dir string) bool {
 	return err == nil || os.IsPermission(err)
 }
 
+// Repo returns the root of the working tree at rel below root, "/" between the names and empty for root itself. It
+// takes only what Repos would find, so rel leads neither out of root nor through a link, and no .git that is a link.
+func Repo(root, rel string) (string, bool) {
+	dir := filepath.Clean(root)
+	if rel != "" {
+		names := strings.Split(rel, "/")
+		if len(names) > repoDepth || !filepath.IsLocal(filepath.FromSlash(rel)) {
+			return "", false
+		}
+		for _, name := range names {
+			if name == "" || strings.HasPrefix(name, ".") || name == "node_modules" || strings.ContainsRune(name, filepath.Separator) {
+				return "", false
+			}
+			dir = filepath.Join(dir, name)
+			if info, err := os.Lstat(dir); err != nil || !info.IsDir() {
+				return "", false
+			}
+		}
+	}
+	if info, err := os.Lstat(filepath.Join(dir, ".git")); err != nil || info.Mode()&os.ModeSymlink != 0 || !IsRoot(dir) {
+		return "", false
+	}
+	return dir, true
+}
+
 // Repos returns the roots of all working trees in root, itself first, then by path. It looks repoDepth folders deep,
 // also into folders git ignores, but not into hidden ones, node_modules or links. A folder it cannot read is left out.
 func Repos(ctx context.Context, root string) ([]string, error) {

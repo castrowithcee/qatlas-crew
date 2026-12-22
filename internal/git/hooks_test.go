@@ -76,7 +76,7 @@ func readEverything(t *testing.T, dir string) {
 			}
 		}
 	}
-	log, err := git.Log(ctx, dir, "", 0, 10)
+	log, err := git.Log(ctx, dir, "", "", 0, 10)
 	if err != nil || len(log) == 0 {
 		t.Fatalf("log = %v, %v", log, err)
 	}
