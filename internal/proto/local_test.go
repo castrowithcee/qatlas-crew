@@ -86,6 +86,52 @@ func TestLocalSurvivesClientThatLeavesAtOnce(t *testing.T) {
 	}
 }
 
+// A connection that is closed while another goroutine still reads from it must
+// not take data of the next one, which may get the same handle.
+func TestLocalCloseLeavesTheNextConnectionAlone(t *testing.T) {
+	addr := testAddr(t)
+	l, err := listenAs(addr, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { l.Close() })
+	go func() {
+		for {
+			rw, err := l.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				_, _ = rw.Write([]byte("ab"))
+				_, _ = io.Copy(io.Discard, rw)
+				rw.Close()
+			}()
+		}
+	}()
+	for range 500 {
+		rw, err := dialAs(addr, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := make(chan error, 1)
+		go func() {
+			b := make([]byte, 1)
+			for n := 0; ; n++ {
+				if _, err := io.ReadFull(rw, b); err != nil {
+					return
+				}
+				if n == 1 {
+					got <- nil
+				}
+			}
+		}()
+		if err := waitCh(t, got); err != nil {
+			t.Fatal(err)
+		}
+		rw.Close()
+	}
+}
+
 func TestLocalForeignClientIsRejected(t *testing.T) {
 	addr := testAddr(t)
 	l, err := listenAs(addr, true) // expects another user than us
