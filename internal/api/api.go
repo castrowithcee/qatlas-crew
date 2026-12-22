@@ -119,6 +119,9 @@ type State struct {
 	Spaces []*state.Space `json:"spaces"`
 	Panes  []Pane         `json:"panes"`
 	View   *View          `json:"view,omitempty"` // only for an attached client
+	// AgentStatus holds the most urgent status of the agents in each space and
+	// tab that has any.
+	AgentStatus map[state.ID]string `json:"agent_status"`
 }
 
 // View is what the calling client looks at. The IDs are empty while there is
@@ -137,6 +140,36 @@ const (
 	StatusFailed   = "failed" // could not start, see Pane.Error
 )
 
+// Status of an agent, the most urgent first: it needs an answer, has finished
+// work that the client has not looked at, works, rests, or shows something
+// that says nothing about it. Whether an agent is done depends on the client:
+//
+//   - A client sees an agent as done from the moment it comes to rest after
+//     work until the client has its pane in view. If the pane is in view
+//     already, the agent is idle right away.
+//   - A client that attaches takes over what others have seen. It finds as done
+//     what nobody has looked at.
+//   - The same holds for a client that is not attached, such as a command. It
+//     never counts as having looked.
+const (
+	AgentBlocked = "blocked"
+	AgentDone    = "done"
+	AgentWorking = "working"
+	AgentIdle    = "idle"
+	AgentUnknown = "unknown"
+)
+
+var urgency = map[string]int{AgentUnknown: 1, AgentIdle: 2, AgentWorking: 3, AgentDone: 4, AgentBlocked: 5}
+
+// MoreUrgent returns the status of an agent that deserves attention first. An
+// empty status stands for no agent.
+func MoreUrgent(a, b string) string {
+	if urgency[b] > urgency[a] {
+		return b
+	}
+	return a
+}
+
 // Pane is what the server knows about a pane beyond its place in the layout.
 // Title, Dir and Error come from programs and must be treated as untrusted.
 type Pane struct {
@@ -145,6 +178,11 @@ type Pane struct {
 	Title  string   `json:"title,omitempty"`
 	Dir    string   `json:"dir,omitempty"` // last reported, at first the one it started in
 	Error  string   `json:"error,omitempty"`
+	// Agent is the id of the agent in the pane, such as "claude", or "agent"
+	// for an unknown program that reports a status for itself. AgentStatus
+	// belongs to it. Both are empty without an agent.
+	Agent       string `json:"agent,omitempty"`
+	AgentStatus string `json:"agent_status,omitempty"`
 }
 
 // Event holds the parameters of an event. Only the IDs that apply are set.
@@ -159,4 +197,8 @@ type Event struct {
 	Code int `json:"code,omitempty"`
 	// Info is the pane as it is now for pane.updated, unset if it is gone.
 	Info *Pane `json:"info,omitempty"`
+	// SpaceAgents and TabAgents are the most urgent status of the agents in
+	// Space and Tab as they are now, empty without any.
+	SpaceAgents string `json:"space_agents,omitempty"`
+	TabAgents   string `json:"tab_agents,omitempty"`
 }

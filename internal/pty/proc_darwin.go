@@ -3,6 +3,8 @@
 package pty
 
 import (
+	"slices"
+
 	"golang.org/x/sys/unix"
 )
 
@@ -29,25 +31,24 @@ func sessionTargets(leader, fg int) []int {
 	return out
 }
 
-func (t *unixTerm) Foreground() (Process, error) {
-	select {
-	case <-t.ended:
-		return Process{}, ErrNoForeground
-	default:
+// groupMembers returns the pids of a process group, its leader first.
+func groupMembers(pgrp int) []int {
+	pids := []int{pgrp}
+	procs, _ := unix.SysctlKinfoProcSlice("kern.proc.pgrp", pgrp)
+	for _, p := range procs {
+		if pid := int(p.Proc.P_pid); pid != pgrp && p.Proc.P_stat != procZombie && len(pids) < maxJob {
+			pids = append(pids, pid)
+		}
 	}
-	pgrp, err := t.foregroundGroup()
-	if err != nil || pgrp <= 0 {
-		return Process{}, ErrNoForeground
-	}
-	// The group leader's pid is the group id. A group whose leader is gone
-	// is reported as not determinable.
-	b, err := unix.SysctlRaw("kern.procargs2", pgrp)
+	// Children have higher pids than their parents until the numbers wrap.
+	slices.Sort(pids[1:])
+	return pids
+}
+
+func processArgs(pid int) ([]string, bool) {
+	b, err := unix.SysctlRaw("kern.procargs2", pid)
 	if err != nil {
-		return Process{}, ErrNoForeground
+		return nil, false
 	}
-	args, ok := parseProcArgs(b)
-	if !ok {
-		return Process{}, ErrNoForeground
-	}
-	return processFromArgs(args), nil
+	return parseProcArgs(b)
 }

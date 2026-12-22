@@ -1,5 +1,7 @@
 package pty
 
+import "slices"
+
 // The process tree of a program on Windows, kept without build tags so that
 // every platform tests it. The job object does not hold every descendant
 // reliably, so Kill and Foreground also follow parent ids.
@@ -67,4 +69,21 @@ func descends(known map[uint32]uint64, parents map[uint32]uint32, ct func(uint32
 		}
 	}
 	return true
+}
+
+// descendants lists root and the processes of parents (pid → parent pid) below
+// it, parents first and at most limit of them.
+func descendants(root uint32, parents map[uint32]uint32, limit int) []uint32 {
+	out := []uint32{root}
+	for i := 0; i < len(out); i++ {
+		var kids []uint32
+		for pid, parent := range parents {
+			if parent == out[i] && !slices.Contains(out, pid) {
+				kids = append(kids, pid)
+			}
+		}
+		slices.Sort(kids)
+		out = append(out, kids...)
+	}
+	return out[:min(len(out), limit)]
 }

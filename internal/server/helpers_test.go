@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
@@ -82,19 +83,24 @@ type testServer struct {
 
 func startServer(t *testing.T, starter pty.Starter) *testServer {
 	t.Helper()
+	return startServerWith(t, starter, nil)
+}
+
+func startServerWith(t *testing.T, starter pty.Starter, agents *agent.Catalog) *testServer {
+	t.Helper()
 	addr := testAddr(t)
 	l, err := proto.Listen(addr)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return serveOn(t, starter, addr, l)
+	return serveOn(t, starter, addr, l, agents)
 }
 
-func serveOn(t *testing.T, starter pty.Starter, addr string, l proto.Listener) *testServer {
+func serveOn(t *testing.T, starter pty.Starter, addr string, l proto.Listener, agents *agent.Catalog) *testServer {
 	s := &testServer{t: t, addr: addr, log: &logBuffer{}, ended: make(chan struct{})}
 	s.Server = New(Options{
 		Starter: starter, Version: "test", Logger: slog.New(slog.NewTextHandler(s.log, nil)),
-		Cleanup: func() { s.cleaned.Store(true) },
+		Cleanup: func() { s.cleaned.Store(true) }, Agents: agents,
 	})
 	go func() {
 		defer close(s.ended)
@@ -383,6 +389,8 @@ type fakeTerm struct {
 	full   bool
 	killed bool
 	result pty.Result
+	job    []pty.Process
+	looks  int // at the foreground
 }
 
 // print returns once the pane has taken the output before this one.
@@ -424,7 +432,30 @@ func (f *fakeTerm) Resize(s pty.Size) error {
 	return nil
 }
 
-func (f *fakeTerm) Foreground() (pty.Process, error) { return pty.Process{}, pty.ErrNoForeground }
+// front puts programs into the foreground.
+func (f *fakeTerm) front(job ...pty.Process) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.job = job
+}
+
+func (f *fakeTerm) Foreground() (pty.Process, error) {
+	job, err := f.ForegroundJob()
+	if err != nil {
+		return pty.Process{}, err
+	}
+	return job[0], nil
+}
+
+func (f *fakeTerm) ForegroundJob() ([]pty.Process, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.looks++
+	if len(f.job) == 0 {
+		return nil, pty.ErrNoForeground
+	}
+	return f.job, nil
+}
 
 func (f *fakeTerm) Kill() error {
 	f.mu.Lock()

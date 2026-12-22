@@ -105,3 +105,45 @@ func processFromArgs(args []string) Process {
 	}
 	return Process{Name: strings.TrimPrefix(name, "-"), Args: args}
 }
+
+func (t *unixTerm) Foreground() (Process, error) {
+	_, p, err := t.foreground()
+	return p, err
+}
+
+// foreground returns the foreground process group and its leader. A group
+// whose leader is gone is reported as not determinable.
+func (t *unixTerm) foreground() (int, Process, error) {
+	select {
+	case <-t.ended:
+		return 0, Process{}, ErrNoForeground
+	default:
+	}
+	pgrp, err := t.foregroundGroup()
+	if err != nil || pgrp <= 0 {
+		return 0, Process{}, ErrNoForeground
+	}
+	args, ok := processArgs(pgrp) // the group id is the pid of its leader
+	if !ok {
+		return 0, Process{}, ErrNoForeground
+	}
+	p := processFromArgs(args)
+	p.Own = pgrp == t.pid
+	return pgrp, p, nil
+}
+
+func (t *unixTerm) ForegroundJob() ([]Process, error) {
+	pgrp, leader, err := t.foreground()
+	if err != nil {
+		return nil, err
+	}
+	job := []Process{leader}
+	for _, pid := range groupMembers(pgrp) {
+		if args, ok := processArgs(pid); ok && pid != pgrp {
+			p := processFromArgs(args)
+			p.Own = pid == t.pid
+			job = append(job, p)
+		}
+	}
+	return job, nil
+}

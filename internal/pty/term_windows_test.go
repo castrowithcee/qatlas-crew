@@ -63,7 +63,10 @@ func track(t *testing.T, term Terminal, err error) (Terminal, *output, *[]int) {
 	t.Cleanup(func() {
 		wt.mu.Lock()
 		inJob, _, _ := wt.jobPIDs() // both empty once Kill has run
-		inTree, _, _ := wt.refreshTree()
+		var inTree []uint32
+		if table, err := recentTable(time.Now()); err == nil {
+			inTree = wt.track(table)
+		}
 		wt.mu.Unlock()
 		for _, pid := range append(inJob, inTree...) {
 			*pids = append(*pids, int(pid))
@@ -232,8 +235,11 @@ func TestForeground(t *testing.T) {
 	shell := windowsName(DefaultCommand()[0])
 	testutil.WaitFor(t, wait, "the child shell in the foreground", func() bool {
 		p, err := term.Foreground()
-		return err == nil && strings.EqualFold(p.Name, shell) && len(p.Args) > 0 && p.Args[len(p.Args)-1] == "Start-Sleep 301"
+		return err == nil && strings.EqualFold(p.Name, shell) && len(p.Args) > 0 && p.Args[len(p.Args)-1] == "Start-Sleep 301" && !p.Own
 	})
+	if job, err := term.ForegroundJob(); err != nil || len(job) == 0 || !strings.EqualFold(job[0].Name, shell) {
+		t.Fatalf("ForegroundJob = %+v, %v", job, err)
+	}
 	term.Kill()
 	if _, err := term.Foreground(); !errors.Is(err, ErrNoForeground) {
 		t.Fatalf("Foreground after Kill: %v", err)

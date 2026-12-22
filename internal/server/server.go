@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
@@ -41,6 +42,9 @@ type Options struct {
 	Logger *slog.Logger
 	// Version is the program version told to clients and programs.
 	Version string
+	// Agents holds the rules that tell what an agent is doing, nil for the
+	// bundled ones.
+	Agents *agent.Catalog
 	// Cleanup removes the caller's runtime files. It runs when all programs
 	// have ended and the listener is closed, before clients are disconnected:
 	// a client that sees its connection end after a stop finds nothing left.
@@ -69,6 +73,12 @@ type Server struct {
 func New(o Options) *Server {
 	if o.Logger == nil {
 		o.Logger = slog.New(slog.DiscardHandler)
+	}
+	if o.Agents == nil {
+		var err error
+		if o.Agents, err = agent.Load(""); err != nil {
+			panic(err) // the program was built with broken rules
+		}
 	}
 	return &Server{
 		opts: o, log: o.Logger,
@@ -187,8 +197,10 @@ func (s *Server) update(launch launch, fn func() error) error {
 		return errStopping
 	}
 	before := s.session.EventSeq
+	s.look(false)
 	err := fn()
 	if s.session.EventSeq != before {
+		s.look(true)
 		s.sync(launch)
 	}
 	return err
@@ -227,6 +239,9 @@ func (s *Server) sync(launch launch) {
 		p.setWatchers(watchers[id])
 		if !live[id] {
 			delete(s.panes, id)
+			for c := range s.clients {
+				delete(c.seen, id)
+			}
 			p.close()
 		}
 	}
@@ -282,15 +297,23 @@ func (s *Server) paneExited(id state.ID, res pty.Result) {
 // snapshot returns the state as c sees it. The caller holds s.mu, and the
 // result must be encoded before it is released.
 func (s *Server) snapshot(c *client) api.State {
-	st := api.State{Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}}
+	st := api.State{
+		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: map[state.ID]string{},
+	}
 	if st.Spaces == nil {
 		st.Spaces = []*state.Space{}
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
-				st.Panes = append(st.Panes, s.panes[id].information())
+				st.Panes = append(st.Panes, s.paneFor(c, s.panes[id]))
 			}
+			if status := s.agentStatus(c, t); status != "" {
+				st.AgentStatus[t.ID] = status
+			}
+		}
+		if status := s.agentStatus(c, sp.Tabs...); status != "" {
+			st.AgentStatus[sp.ID] = status
 		}
 	}
 	if v, err := s.session.View(c.id); err == nil {

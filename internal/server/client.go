@@ -32,8 +32,9 @@ type client struct {
 
 	// Guarded by Server.mu.
 	attached bool
-	seq      uint64            // last event fetched
-	resync   map[state.ID]bool // panes that need a full screen
+	seq      uint64              // last event fetched
+	resync   map[state.ID]bool   // panes that need a full screen
+	seen     map[state.ID]uint64 // finished of each pane when the client last saw it
 }
 
 // newClient is called with s.mu held.
@@ -42,6 +43,7 @@ func (s *Server) newClient(rw io.ReadWriteCloser) *client {
 	return &client{
 		s: s, id: state.ClientID("c" + strconv.FormatUint(s.lastClient, 10)), rw: rw,
 		wake: make(chan struct{}, 1), done: make(chan struct{}), resync: map[state.ID]bool{},
+		seen: map[state.ID]uint64{},
 	}
 }
 
@@ -191,7 +193,7 @@ func (s *Server) fetch(c *client) news {
 		n.events = append(n.events, &proto.Message{Kind: proto.KindEvent, Seq: c.seq, Method: api.EventReset})
 	}
 	for _, e := range events {
-		n.events = append(n.events, s.eventMessage(e))
+		n.events = append(n.events, s.eventMessage(c, e))
 	}
 	for _, id := range s.visible(c) {
 		n.panes = append(n.panes, s.panes[id])
@@ -200,11 +202,17 @@ func (s *Server) fetch(c *client) news {
 }
 
 // eventMessage is called with s.mu held.
-func (s *Server) eventMessage(e state.Event) *proto.Message {
+func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
 	out := api.Event{Space: e.Space, Tab: e.Tab, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
 	if p := s.panes[e.Pane]; p != nil && e.Kind == state.EvPaneUpdated {
-		info := p.information()
+		info := s.paneFor(c, p)
 		out.Info = &info
+	}
+	if sp, err := s.session.FindSpace(e.Space); err == nil {
+		out.SpaceAgents = s.agentStatus(c, sp.Tabs...)
+	}
+	if _, t, err := s.session.FindTab(e.Tab); err == nil {
+		out.TabAgents = s.agentStatus(c, t)
 	}
 	return &proto.Message{Kind: proto.KindEvent, Seq: e.Seq, Method: e.Kind, Params: encode(out)}
 }

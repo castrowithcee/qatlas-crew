@@ -8,5 +8,7 @@ package pty
 // upgrade by listing the session through the process table of the platform.
 func sessionTargets(leader, fg int) []int { return groupTargets(leader, fg) }
 
-// Foreground is not determinable on this platform yet.
-func (t *unixTerm) Foreground() (Process, error) { return Process{}, ErrNoForeground }
+// The foreground program is not determinable on this platform yet.
+func groupMembers(int) []int { return nil }
+
+func processArgs(int) ([]string, bool) { return nil, false }

@@ -3,6 +3,8 @@
 package pty
 
 import (
+	"sync"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -11,29 +13,49 @@ import (
 // Foreground reports the program that windowsForeground picks among the
 // running descendants of the program.
 func (t *winTerm) Foreground() (Process, error) {
+	job, err := t.foreground(1)
+	if err != nil {
+		return Process{}, err
+	}
+	return job[0], nil
+}
+
+func (t *winTerm) ForegroundJob() ([]Process, error) { return t.foreground(maxJob) }
+
+// foreground returns the foreground program and its running descendants, up to
+// limit programs in all.
+func (t *winTerm) foreground(limit int) ([]Process, error) {
 	select {
 	case <-t.ended:
-		return Process{}, ErrNoForeground
+		return nil, ErrNoForeground
 	default:
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	live, table, err := t.refreshTree()
+	table, err := recentTable(t.started)
 	if err != nil {
-		return Process{}, ErrNoForeground
+		return nil, ErrNoForeground
 	}
+	live := t.track(table)
 	var kids []winChild
+	parents := map[uint32]uint32{}
 	for _, pid := range live {
+		parents[pid] = table[pid].parent
 		if pid != t.pid && table[pid].parent == t.pid {
 			kids = append(kids, winChild{pid: pid, created: t.known[pid]})
 		}
 	}
-	pid := windowsForeground(t.pid, windowsName(table[t.pid].name), kids)
-	args, err := commandLineOf(pid)
-	if err != nil || len(args) == 0 {
-		return Process{}, ErrNoForeground
+	leader := windowsForeground(t.pid, windowsName(table[t.pid].name), kids)
+	var job []Process
+	for _, pid := range descendants(leader, parents, limit) {
+		args, err := commandLineOf(pid)
+		if err == nil && len(args) > 0 {
+			job = append(job, Process{Name: windowsName(table[pid].name), Args: args, Own: pid == t.pid})
+		} else if pid == leader {
+			return nil, ErrNoForeground
+		}
 	}
-	return Process{Name: windowsName(table[pid].name), Args: args}, nil
+	return job, nil
 }
 
 type procEntry struct {
@@ -77,28 +99,53 @@ func processCreated(h windows.Handle) uint64 {
 	return uint64(created.HighDateTime)<<32 | uint64(created.LowDateTime)
 }
 
-// refreshTree records new descendants of the program and returns the running
-// ones with the process table. The caller holds t.mu.
-func (t *winTerm) refreshTree() ([]uint32, map[uint32]procEntry, error) {
-	table, err := processTable()
-	if err != nil {
-		return nil, nil, err
+// tableAge is how old a process table may be while the program runs.
+// Reading it takes milliseconds, and many terminals look at the same time.
+const tableAge = 250 * time.Millisecond
+
+// lastTable is the newest process table, which is never changed.
+var lastTable struct {
+	mu   sync.Mutex
+	at   time.Time // when reading it began
+	data map[uint32]procEntry
+}
+
+// recentTable returns a process table that is at most tableAge old and was read
+// after the given time.
+func recentTable(after time.Time) (map[uint32]procEntry, error) {
+	l := &lastTable
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := time.Now()
+	if l.data != nil && l.at.After(after) && now.Sub(l.at) < tableAge {
+		return l.data, nil
 	}
+	data, err := processTable()
+	if err == nil {
+		l.at, l.data = now, data
+	}
+	return data, err
+}
+
+// track records new descendants of the program and returns the running ones.
+// The caller holds t.mu. No later call may bring an older table: what that one
+// does not know would be forgotten.
+func (t *winTerm) track(table map[uint32]procEntry) []uint32 {
 	parents := make(map[uint32]uint32, len(table))
 	for pid, e := range table {
 		parents[pid] = e.parent
 	}
-	return trackDescendants(t.known, parents, creationTime), table, nil
+	return trackDescendants(t.known, parents, creationTime)
 }
 
 // terminateTree ends the running descendants one by one. A pid counts only
 // while it names the recorded process. The caller holds t.mu.
 func (t *winTerm) terminateTree() {
-	live, _, err := t.refreshTree()
+	table, err := recentTable(time.Now())
 	if err != nil {
 		return
 	}
-	for _, pid := range live {
+	for _, pid := range t.track(table) {
 		h, err := windows.OpenProcess(windows.PROCESS_TERMINATE|windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
 		if err != nil {
 			continue
