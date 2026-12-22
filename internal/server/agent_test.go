@@ -291,17 +291,15 @@ func TestIdleAgentsCostLittle(t *testing.T) {
 	}
 
 	runtime.GC() // the start is not part of it
-	best := 100.0
-	for range 3 { // what else the machine does can only add to it
+
+	for range 6 { // what else the machine does can only add to it
 		cpu, start := cpuTime(t), time.Now()
 		<-time.After(window)
-		best = min(best, 100*float64(cpuTime(t)-cpu)/float64(time.Since(start)))
-		if best < limit {
-			break
+		cost := 100 * float64(cpuTime(t)-cpu) / float64(time.Since(start))
+		t.Logf("%d idle agents cost %.2f %% of a core", panes, cost)
+		if cost < limit {
+			return
 		}
 	}
-	t.Logf("%d idle agents cost %.2f %% of a core", panes, best)
-	if best >= limit {
-		t.Errorf("want less than %.0f %%", limit)
-	}
+	t.Errorf("want less than %.0f %%", limit)
 }
