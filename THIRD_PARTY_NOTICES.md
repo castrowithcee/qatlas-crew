@@ -38,6 +38,9 @@ portable-pty. The rules that encode keys, mouse events and pasted text for progr
 follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go` and `internal/vt/input_*_test.go`) and the
 libghostty-vt source patch for cursor hyperlinks across page changes (`tools/buildvt/patch.go`) from it.
 
+The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
+`copymotion.go`) follow herdr, with test cases for selection, search and motions (`herdr_select_test.go`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 
