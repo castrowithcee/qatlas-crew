@@ -73,6 +73,15 @@ func checkImports(module string, imports map[string][]string) []string {
 	return bad
 }
 
+// apart lists pairs of which the first never imports the second. Client and
+// server both use session, which would otherwise connect them.
+var apart = [][2]string{
+	{"internal/client", "internal/server"},
+	{"internal/server", "internal/client"},
+	{"internal/session", "internal/server"},
+	{"internal/session", "internal/client"},
+}
+
 func violation(module, dir, ip string) string {
 	inModule := ip == module || strings.HasPrefix(ip, module+"/")
 	target := strings.TrimPrefix(strings.TrimPrefix(ip, module), "/")
@@ -87,9 +96,10 @@ func violation(module, dir, ip string) string {
 			return dir + " imports " + target + ", state and proto depend on no other package"
 		}
 	}
-	if within(dir, "internal/client") && within(target, "internal/server") ||
-		within(dir, "internal/server") && within(target, "internal/client") {
-		return dir + " imports " + target + ", client and server never depend on each other"
+	for _, pair := range apart {
+		if within(dir, pair[0]) && within(target, pair[1]) {
+			return dir + " imports " + target + ", client and server never depend on each other"
+		}
 	}
 	return ""
 }
