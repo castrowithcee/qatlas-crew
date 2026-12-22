@@ -139,6 +139,11 @@ func (s *Server) accept(l proto.Listener) {
 	for {
 		rw, err := l.Accept()
 		if err != nil {
+			select {
+			case <-s.quit:
+				return // Serve has closed l
+			default:
+			}
 			if !failing {
 				s.log.Warn("cannot accept clients", "err", err)
 			}
