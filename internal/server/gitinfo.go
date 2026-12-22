@@ -51,21 +51,22 @@ func (s *Server) watchGit() {
 // gitDirs returns the directory of each local space. watched is false while
 // no client is attached.
 func (s *Server) gitDirs() (dirs map[state.ID]string, watched bool) {
+	first := map[state.ID]*pane{}
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	for c := range s.clients {
 		watched = watched || c.attached
 	}
-	if !watched {
-		return nil, false
-	}
-	dirs = map[state.ID]string{}
 	for _, sp := range s.session.Spaces {
-		if p := s.panes[sp.Tabs[0].PaneIDs()[0]]; p != nil && sp.Host == "" {
-			dirs[sp.ID] = p.information().Dir
+		if p := s.panes[sp.Tabs[0].PaneIDs()[0]]; watched && p != nil && sp.Host == "" {
+			first[sp.ID] = p
 		}
 	}
-	return dirs, true
+	s.mu.Unlock()
+	dirs = map[state.ID]string{}
+	for id, p := range first {
+		dirs[id] = p.directory()
+	}
+	return dirs, watched
 }
 
 // readGit asks once for each directory. A directory without a repository gets

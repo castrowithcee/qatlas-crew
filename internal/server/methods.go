@@ -241,7 +241,7 @@ var directions = map[string]state.Direction{
 func (c *client) inherit(l api.Launch, from state.ID) launch {
 	out := launch{Launch: l}
 	if p := c.s.pane(from); l.Dir == "" && p != nil {
-		out.Dir, out.inheritedDir = p.information().Dir, true
+		out.Dir, out.inheritedDir = p.directory(), true
 	}
 	return out
 }

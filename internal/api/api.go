@@ -126,6 +126,9 @@ type State struct {
 	AgentStatus map[state.ID]string `json:"agent_status"`
 	// Git holds the spaces whose directory is in a repository.
 	Git map[state.ID]Git `json:"git,omitempty"`
+	// Notice tells people about trouble with the saved session, if there is
+	// any.
+	Notice string `json:"notice,omitempty"`
 }
 
 // View is what the calling client looks at. The IDs are empty while there is

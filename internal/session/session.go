@@ -52,6 +52,7 @@ type Session struct {
 type Info struct {
 	Name    string
 	Running bool
+	Notice  string // about trouble with the saved session, mostly empty
 }
 
 // Open returns the session called name. It touches no files.
@@ -109,6 +110,9 @@ func (s *Session) dir() string { return filepath.Join(sessionsDir(s.layout), s.n
 // ClientFile is where clients of the session on this machine remember how they
 // show it.
 func (s *Session) ClientFile() string { return filepath.Join(s.dir(), "client.json") }
+
+// StateDir is where the server saves the session.
+func (s *Session) StateDir() string { return s.dir() }
 
 func (s *Session) lockFile() string { return filepath.Join(s.layout.Run(), s.name+".lock") }
 
@@ -168,7 +172,7 @@ func List(l store.Layout) ([]Info, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, Info{Name: s.name, Running: running})
+		out = append(out, Info{Name: s.name, Running: running, Notice: store.ReadNotice(s.dir())})
 	}
 	return out, nil
 }
