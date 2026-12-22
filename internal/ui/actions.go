@@ -47,7 +47,7 @@ const (
 // keepsArea are the actions that are not about the terminals: an open area
 // stays as it is.
 var keepsArea = map[string]bool{actFullscreen: true, actArea: true, actBeside: true, actSidebar: true, actNewSpace: true,
-	actRenameSpace: true, actCloseSpace: true, actReload: true, actHelp: true}
+	actRenameSpace: true, actCloseSpace: true, actReload: true, actHelp: true, actDetach: true}
 
 // prefixKeys maps the keys after the prefix to actions, as herdr does.
 var prefixKeys = map[string]string{
@@ -79,7 +79,7 @@ func makeActions() map[string]func(*Model) {
 		actSplitRight: splitTowards(api.Right), actSplitDown: splitTowards(api.Down),
 		actNewTab: (*Model).newTab, actCloseTab: (*Model).closeTab,
 		actNextTab: stepTab(1), actPrevTab: stepTab(-1),
-		actDetach:    func(m *Model) { m.quit(nil) },
+		actDetach:    (*Model).detach,
 		actRenameTab: (*Model).renameCurrent, actFullscreen: (*Model).toggleFull,
 		actArea: (*Model).cycleArea, actBeside: (*Model).toggleBeside,
 		actSidebar: (*Model).toggleSide, actNewSpace: (*Model).newSpace,

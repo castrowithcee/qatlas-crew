@@ -32,12 +32,14 @@ func (g *page) text(styles tui.Styles, style tui.TextStyle, s string) {
 func (g *page) body(view string, targets []tui.Target) { g.add(strings.Split(view, "\n"), targets) }
 
 // View implements ui.Area.
-func (a *Area) View(width, height int, _ bool) (string, *tea.Cursor) {
+func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	a.width, a.height = width, height
 	g := &page{width: width, height: height}
 	var cursor *tea.Cursor
 	switch p := a.at; {
 	case p == nil:
+	case p.edit != nil:
+		a.viewEdit(g, p.edit, focused)
 	case p.file != nil:
 		a.viewFile(g, p.file)
 	case p.grep != nil:
@@ -61,11 +63,17 @@ func (a *Area) viewList(g *page, p *place) {
 	if p.list.failed != "" && len(p.dir()) > 0 {
 		buttons = append(buttons, look.Button{ID: buttonTop, Label: "Top folder"})
 	}
+	if p.browsing() {
+		buttons = append(buttons, look.Button{ID: buttonActions, Label: "Actions"})
+	}
 	if p.outside != "" {
 		g.text(a.styles, tui.StyleWarn, "Outside the space: "+p.outside)
 		buttons = append([]look.Button{{ID: buttonSpace, Label: "Back to space"}}, buttons...)
 	}
 	a.buttons(g, buttons...)
+	if p.note != "" {
+		g.text(a.styles, tui.StyleWarn, p.note)
+	}
 	switch {
 	case p.browser != nil:
 		g.body(p.browser.View(a.styles, g.width, g.room()))
@@ -78,13 +86,15 @@ func (a *Area) viewList(g *page, p *place) {
 }
 
 func (a *Area) viewFile(g *page, d *document) {
-	a.buttons(g, look.Button{ID: buttonClose, Label: "Back"})
-	// The end of a path says more than its start.
-	path := tui.Escape(d.path)
-	for lipgloss.Width(path) > g.width && path != "" {
-		path = string([]rune(path)[1:])
+	buttons := []look.Button{{ID: buttonClose, Label: "Back"}}
+	if d.editable() {
+		buttons = append(buttons, look.Button{ID: buttonEdit, Label: "Edit"})
 	}
-	g.lines = append(g.lines, a.styles.Render(tui.StyleTitle, path))
+	a.buttons(g, buttons...)
+	a.title(g, d.path)
+	if d.note != "" {
+		g.text(a.styles, tui.StyleHint, d.note)
+	}
 	switch {
 	case d.message != "":
 		g.text(a.styles, tui.StyleHint, d.message)

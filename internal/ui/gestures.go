@@ -226,7 +226,7 @@ func (m *Model) route(ev Event) {
 		m.gesture(g)
 	}
 	if ev.Kind == Press && ev.Button == Left {
-		if s, ok := m.router.at(ev.X, ev.Y); ok && longPressable(m.targets[s.ID].kind) {
+		if s, ok := m.router.at(ev.X, ev.Y); ok && m.waitsLong(s, ev) {
 			m.later = append(m.later, m.after(LongPressDelay, func(time.Time) tea.Msg { return longMsg{} }))
 		}
 	}

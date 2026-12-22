@@ -30,6 +30,13 @@ func (s *Server) scrollbackLines() int {
 	return s.settings.Config().ScrollbackLines
 }
 
+func (s *Server) fileEditor() string {
+	if s.settings == nil {
+		return config.Default().FileEditor
+	}
+	return s.settings.Config().FileEditor
+}
+
 // configReload changes what new panes get. Running ones keep what they have.
 // Where detection rules come from applies at once.
 func (c *client) configReload(none) (any, error) {

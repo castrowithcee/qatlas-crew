@@ -1,0 +1,138 @@
+package api
+
+import "github.com/castrowithcee/qatlas-crew/internal/state"
+
+// Methods that change the files of the server's machine. None of them leaves the folder it starts in.
+const (
+	MethodFilesWrite  = "files.write"       // FilesWrite, FileWritten
+	MethodFilesCreate = "files.create"      // FilesCreate, FileCreated
+	MethodFilesRename = "files.rename"      // FilesRename, FileRenamed
+	MethodFilesCount  = "files.count"       // FilesAt, FileCount
+	MethodFilesRemove = "files.remove"      // FilesRemove, FileRemoved
+	MethodDraftWrite  = "files.draft.write" // DraftWrite, DraftStored
+	MethodDraftRead   = "files.draft.read"  // FilesAt, Draft
+	MethodDraftDrop   = "files.draft.drop"  // FilesAt, DraftStored
+	MethodFilesEdit   = "files.edit"        // FilesEdit, FileEditing
+)
+
+// The line endings of a text: FileContent.EOL.
+const (
+	EOLLF    = "lf"
+	EOLCRLF  = "crlf"
+	EOLMixed = "mixed"
+)
+
+// What FileWritten.Status says.
+const (
+	FileSaved   = "saved"
+	FileChanged = "changed"
+)
+
+// What FileRemoved.Status says.
+const (
+	FileGone     = "removed"
+	FileNotEmpty = "not_empty"
+)
+
+// FilesWrite saves the text of a file, if the file still has Revision.
+type FilesWrite struct {
+	FilesAt
+	Text     string `json:"text"`
+	Revision string `json:"revision"`
+	Encoding string `json:"encoding"`
+	EOL      string `json:"eol,omitempty"`
+}
+
+// FileWritten says whether the text was saved.
+type FileWritten struct {
+	Root   string `json:"root"`
+	Status string `json:"status"`
+	// Revision of the file now, empty if it is gone.
+	Revision string `json:"revision,omitempty"`
+}
+
+// FilesCreate makes an empty file or a folder.
+type FilesCreate struct {
+	FilesAt
+	Folder bool `json:"folder,omitempty"`
+}
+
+// FileCreated is a new entry.
+type FileCreated struct {
+	Root     string `json:"root"`
+	Revision string `json:"revision,omitempty"`
+}
+
+// FilesRename gives an entry another name in its folder.
+type FilesRename struct {
+	FilesAt
+	Name string `json:"name"`
+}
+
+// FileRenamed is the path of the entry now.
+type FileRenamed struct {
+	Root string `json:"root"`
+	Path string `json:"path"`
+}
+
+// FileCount is how much a folder holds, at all depths.
+type FileCount struct {
+	Root    string `json:"root"`
+	Files   int    `json:"files"`
+	Folders int    `json:"folders"`
+	More    bool   `json:"more,omitempty"`
+}
+
+// FilesRemove removes an entry. A folder with entries is removed only with All.
+type FilesRemove struct {
+	FilesAt
+	All bool `json:"all,omitempty"`
+}
+
+// FileRemoved says whether the entry is gone.
+type FileRemoved struct {
+	Root   string `json:"root"`
+	Status string `json:"status"`
+}
+
+// DraftWrite keeps the unsaved text of a file.
+type DraftWrite struct {
+	FilesAt
+	Text     string `json:"text"`
+	Revision string `json:"revision"`
+	Encoding string `json:"encoding"`
+	EOL      string `json:"eol,omitempty"`
+}
+
+// DraftStored says whether the server keeps drafts at all.
+type DraftStored struct {
+	Available bool `json:"available"`
+}
+
+// Draft is the unsaved text of a file, if the server has one.
+type Draft struct {
+	Available bool   `json:"available"`
+	Found     bool   `json:"found,omitempty"`
+	Text      string `json:"text,omitempty"`
+	Revision  string `json:"revision,omitempty"`
+	Encoding  string `json:"encoding,omitempty"`
+	EOL       string `json:"eol,omitempty"`
+	Time      int64  `json:"time,omitempty"` // Unix time in milliseconds
+}
+
+// FilesEdit asks to edit a file of the space in the editor of the user.
+type FilesEdit struct {
+	FilesAt
+	Focus bool `json:"focus,omitempty"`
+}
+
+// FileEditing says who edits the file.
+type FileEditing struct {
+	// External says that the settings ask for the external editor. Without it nothing was started.
+	External bool `json:"external"`
+	// Reason says why the external editor was not started.
+	Reason string   `json:"reason,omitempty"`
+	Space  state.ID `json:"space,omitempty"`
+	Tab    state.ID `json:"tab,omitempty"`
+	Pane   state.ID `json:"pane,omitempty"`
+}

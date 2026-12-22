@@ -1,6 +1,7 @@
-// Package files reads the files below one folder: it lists folders, reads text files and searches names and
-// contents. Nothing it does leads out of that folder, not by "..", not by a link, and it opens nothing but
-// folders and regular files. Paths are relative to the folder, with "/" between the names.
+// Package files reads and changes the files below one folder: it lists folders, reads and saves text files,
+// searches names and contents, and creates, renames and removes entries. Nothing it does leads out of that
+// folder, not by "..", not by a link, and it opens nothing but folders and regular files. Paths are relative to
+// the folder, with "/" between the names.
 package files
 
 import (

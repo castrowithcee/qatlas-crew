@@ -172,3 +172,14 @@ func TestWatch(t *testing.T) {
 		t.Fatalf("got %+v", c)
 	}
 }
+
+func TestFileEditor(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nfile_editor: external\n"))
+	if len(probs) != 0 || cfg.FileEditor != EditorExternal {
+		t.Error(cfg, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nfile_editor: vim\n"))
+	if len(probs) != 1 || probs[0].Line != 2 || cfg.FileEditor != EditorBuiltin {
+		t.Error(cfg, probs)
+	}
+}

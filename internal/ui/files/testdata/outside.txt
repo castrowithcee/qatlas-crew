@@ -1,12 +1,12 @@
  spaces                  │ 1 ×  +                                             Files  ◫  ⤢
                          │Outside the space: /work
 ▎· demo                  │[Back to space] [Find name] [Find text] [Parent folder]
+                         │[Actions]
                          │  work
                          │    NAME ▲       SIZE  MODIFIED
                          │    ───────────────────────────
                          │>   demo/
                          │    outside.txt  12 B
-                         │
  + new              menu │
 ─────────────────────────│
  agents           grouped│

@@ -34,6 +34,7 @@ type disk struct {
 	marks   map[string]string
 	matches api.FileMatches
 	part    int // entries per answer, 0 for all
+	writable
 }
 
 func newDisk() *disk {
@@ -145,6 +146,9 @@ type fixture struct {
 	model  *ui.Model
 	area   *Area
 	disk   *disk
+	pauses []draftMsg
+	quit   bool
+	copied bool
 }
 
 func start(t *testing.T, width, height int, d *disk) *fixture {
@@ -155,6 +159,7 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	server.Answer(api.MethodFilesMarks, d.gitMarks)
 	server.Answer(api.MethodFilesFind, d.search)
 	server.Answer(api.MethodFilesGrep, d.search)
+	d.serve(server)
 	side := &ui.Sidebar{}
 	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
@@ -163,9 +168,14 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	}
 	t.Cleanup(c.Close)
 	area := New(c)
-	// Tests send the refreshes themselves.
-	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	f := &fixture{t: t, server: server, client: c, model: ui.NewModel(c, room, side, area), area: area, disk: d}
+	// Tests send the refreshes and the pauses themselves.
+	area.after = func(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
+		if msg, ok := fn(time.Time{}).(draftMsg); ok {
+			f.pauses = append(f.pauses, msg)
+		}
+		return nil
+	}
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
 	f.settle()
 	server.Requests()
@@ -189,7 +199,11 @@ func (f *fixture) run(cmd tea.Cmd) {
 		for _, c := range m {
 			f.run(c)
 		}
-	case highlightedMsg:
+	case tea.QuitMsg:
+		f.quit = true
+	case nil:
+	default:
+		f.copied = f.copied || fmt.Sprintf("%T", m) == "tea.setClipboardMsg"
 		f.send(m)
 	}
 }
@@ -237,13 +251,21 @@ func (f *fixture) gone(want ...string) {
 	}
 }
 
+// tap is a short click. The press starts nothing but the timer of a long one,
+// which is left out: it really waits.
+func (f *fixture) tap(x, y int) {
+	f.t.Helper()
+	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
+}
+
 // click clicks on the first text of the screen that reads as label.
 func (f *fixture) click(label string) {
 	f.t.Helper()
 	for y, line := range f.screen() {
 		if at := strings.Index(line, label); at >= 0 {
 			x := utf8.RuneCountInString(line[:at])
-			f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
+			f.tap(x, y)
 			f.settle()
 			return
 		}

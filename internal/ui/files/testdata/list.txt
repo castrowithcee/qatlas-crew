@@ -1,5 +1,5 @@
  spaces                  │ 1 ×  +                                             Files  ◫  ⤢
-                         │[Find name] [Find text] [Parent folder]
+                         │[Find name] [Find text] [Parent folder] [Actions]
 ▎· demo                  │  demo
                          │    NAME ▲           SIZE  MODIFIED
                          │    ───────────────────────────────
