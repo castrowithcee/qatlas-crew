@@ -6,6 +6,7 @@ package server
 
 import (
 	"context"
+	"maps"
 	"path/filepath"
 	"sync"
 	"time"
@@ -34,6 +35,7 @@ func (s *Server) watchGit() {
 	}()
 	timer := time.NewTimer(gitEvery)
 	defer timer.Stop()
+	known := map[string]*git.Tracker{}
 	for {
 		select {
 		case <-s.quit:
@@ -42,7 +44,7 @@ func (s *Server) watchGit() {
 		case <-timer.C:
 		}
 		if dirs, watched := s.gitDirs(); watched {
-			s.noteGit(dirs, s.readGit(ctx, dirs))
+			s.noteGit(dirs, s.readGit(ctx, dirs, known))
 			timer.Reset(gitEvery)
 		}
 	}
@@ -70,25 +72,31 @@ func (s *Server) gitDirs() (dirs map[state.ID]string, watched bool) {
 }
 
 // readGit asks once for each directory. A directory without a repository gets
-// the zero value, one that could not be read is left out.
-func (s *Server) readGit(ctx context.Context, dirs map[state.ID]string) map[string]api.Git {
+// the zero value, one that could not be read is left out. known holds what is
+// kept of the directories from one call to the next.
+func (s *Server) readGit(ctx context.Context, dirs map[state.ID]string, known map[string]*git.Tracker) map[string]api.Git {
 	var mu sync.Mutex
 	var work sync.WaitGroup
 	out := map[string]api.Git{}
-	asked := map[string]bool{}
+	before := maps.Clone(known)
+	clear(known)
 	slots := make(chan struct{}, gitParallel)
 	for _, dir := range dirs {
-		if asked[dir] {
+		if known[dir] != nil {
 			continue
 		}
-		asked[dir] = true
+		root, tracker := repoRoot(dir), before[dir]
+		if tracker == nil || tracker.Root() != root {
+			tracker = git.NewTracker(root)
+		}
+		known[dir] = tracker
 		slots <- struct{}{}
 		work.Add(1)
 		go func() {
 			defer work.Done()
 			defer func() { <-slots }()
 			defer s.guard("git")
-			if info, ok := gitInfo(ctx, dir); ok {
+			if info, ok := gitInfo(ctx, tracker); ok {
 				mu.Lock()
 				defer mu.Unlock()
 				out[dir] = info
@@ -99,14 +107,13 @@ func (s *Server) readGit(ctx context.Context, dirs map[state.ID]string) map[stri
 	return out
 }
 
-func gitInfo(ctx context.Context, dir string) (api.Git, bool) {
-	root := repoRoot(dir)
-	if root == "" {
+func gitInfo(ctx context.Context, tracker *git.Tracker) (api.Git, bool) {
+	if tracker.Root() == "" {
 		return api.Git{}, true
 	}
 	ctx, cancel := context.WithTimeout(ctx, gitTimeout)
 	defer cancel()
-	t, err := git.Track(ctx, root)
+	t, err := tracker.Read(ctx)
 	if err != nil {
 		return api.Git{}, false
 	}
