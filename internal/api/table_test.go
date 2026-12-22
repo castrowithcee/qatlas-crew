@@ -59,7 +59,7 @@ func TestMethodTable(t *testing.T) {
 func checkCommand(t *testing.T, m Method, paths map[string]bool) {
 	t.Helper()
 	c := m.Command
-	if paths[c.Path] || c.Path == "" || c.Example == "" || (c.IDField == "") != (c.Target == "") {
+	if paths[c.Path] != c.Variant || c.Path == "" || c.Example == "" || (c.IDField == "") != (c.Target == "") {
 		t.Errorf("%s: command needs a path of its own, an Example, and Target with IDField", m.Name)
 	}
 	paths[c.Path] = true
@@ -70,6 +70,10 @@ func checkCommand(t *testing.T, m Method, paths map[string]bool) {
 		}
 	}
 	named := append([]string{c.IDField}, c.Required...)
+	named = append(append(named, c.Args...), c.OneOf...)
+	for name := range c.IDFlags {
+		named = append(named, name)
+	}
 	for name := range c.Choices {
 		named = append(named, name)
 	}

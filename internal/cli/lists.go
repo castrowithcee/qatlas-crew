@@ -82,7 +82,7 @@ func tabRows(v view, space, _ state.ID) output.Collection {
 
 func paneRows(v view, space, tab state.ID) output.Collection {
 	out := output.Collection{Columns: []string{
-		"short", "id", "tab", "status", "agent", "agent_status", "dir", "title", "error"}}
+		"short", "id", "tab", "name", "status", "agent", "agent_status", "dir", "title", "error"}}
 	info := map[state.ID]api.Pane{}
 	for _, p := range v.Panes {
 		info[p.ID] = p
@@ -95,7 +95,7 @@ func paneRows(v view, space, tab state.ID) output.Collection {
 			for _, id := range t.PaneIDs() {
 				p := info[id]
 				out.Rows = append(out.Rows, output.Row{"short": v.model.Short(id), "id": string(id), "tab": string(t.ID),
-					"status": p.Status, "agent": p.Agent, "agent_status": p.AgentStatus,
+					"name": t.Pane(id).Name, "status": p.Status, "agent": p.Agent, "agent_status": p.AgentStatus,
 					"dir": p.Dir, "title": p.Title, "error": p.Error})
 			}
 		}

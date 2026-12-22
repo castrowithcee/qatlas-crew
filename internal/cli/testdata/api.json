@@ -617,6 +617,50 @@
     }
   },
   {
+    "name": "space.rename",
+    "summary": "Rename a space",
+    "command": "qcrew space rename",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to name",
+          "type": "string"
+        },
+        "name": {
+          "description": "new name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.move",
+    "summary": "Move a space to a position in the list",
+    "command": "qcrew space move",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space to move",
+          "type": "string"
+        },
+        "index": {
+          "description": "position in the list, from 0",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "index"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "tab.create",
     "summary": "Create a tab with one pane",
     "command": "qcrew tab create",
@@ -712,6 +756,55 @@
       },
       "required": [
         "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "tab.rename",
+    "summary": "Rename a tab",
+    "command": "qcrew tab rename",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to name",
+          "type": "string"
+        },
+        "name": {
+          "description": "new name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "tab.move",
+    "summary": "Move a tab to a position, in its space or another one",
+    "command": "qcrew tab move",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "tab to move",
+          "type": "string"
+        },
+        "index": {
+          "description": "position in the space, from 0",
+          "type": "integer"
+        },
+        "space": {
+          "description": "space it goes to",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "space",
+        "index"
       ],
       "type": "object"
     }
@@ -822,259 +915,10 @@
     }
   },
   {
-    "name": "pane.input",
-    "summary": "Send input to the program of a pane",
-    "command": "qcrew pane send",
-    "args": {
-      "properties": {
-        "data": {
-          "description": "bytes to send, base64",
-          "type": "string"
-        },
-        "pane": {
-          "description": "pane that gets the input",
-          "type": "string"
-        }
-      },
-      "required": [
-        "pane",
-        "data"
-      ],
-      "type": "object"
-    }
-  },
-  {
-    "name": "pane.read",
-    "summary": "Read the text of a pane",
-    "command": "qcrew pane read",
-    "args": {
-      "properties": {
-        "lines": {
-          "description": "only the last so many lines, 0 for all",
-          "type": "integer"
-        },
-        "pane": {
-          "description": "pane to read",
-          "type": "string"
-        },
-        "source": {
-          "description": "screen (default) or history, which adds the scrollback",
-          "type": "string"
-        },
-        "unwrap": {
-          "description": "join lines the terminal wrapped",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "pane"
-      ],
-      "type": "object"
-    },
-    "result": {
-      "properties": {
-        "position": {
-          "description": "where the output stands, for waiting after it",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "text": {
-          "description": "plain text from the program, untrusted",
-          "type": "string"
-        },
-        "truncated": {
-          "description": "the beginning was cut",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "text",
-        "position"
-      ],
-      "type": "object"
-    }
-  },
-  {
-    "name": "pane.wait",
-    "summary": "Wait for a line of output",
-    "command": "qcrew pane wait",
-    "args": {
-      "properties": {
-        "after": {
-          "description": "search only output after this position",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "pane": {
-          "description": "pane to watch",
-          "type": "string"
-        },
-        "regex": {
-          "description": "wait for a line that matches this RE2 expression",
-          "type": "string"
-        },
-        "text": {
-          "description": "wait for a line that contains this text",
-          "type": "string"
-        },
-        "timeout_ms": {
-          "description": "give up after this many milliseconds, 0 for never",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "pane"
-      ],
-      "type": "object"
-    },
-    "result": {
-      "properties": {
-        "line": {
-          "description": "the line, untrusted",
-          "type": "string"
-        },
-        "lost": {
-          "description": "output was dropped before it could be searched",
-          "type": "boolean"
-        },
-        "matched": {
-          "description": "a line was found",
-          "type": "boolean"
-        },
-        "position": {
-          "description": "where to go on searching",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "matched",
-        "position"
-      ],
-      "type": "object"
-    }
-  },
-  {
-    "name": "events.subscribe",
-    "summary": "Receive the events of the session",
-    "command": "qcrew events",
-    "args": {
-      "properties": {
-        "after": {
-          "description": "send events with a higher number, new ones only if unset",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "result": {
-      "properties": {
-        "seq": {
-          "description": "events with a higher number follow",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "seq"
-      ],
-      "type": "object"
-    }
-  },
-  {
-    "name": "space.rename",
-    "summary": "Rename a space",
-    "args": {
-      "properties": {
-        "id": {
-          "description": "space, tab or pane to name",
-          "type": "string"
-        },
-        "name": {
-          "description": "new name",
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "name"
-      ],
-      "type": "object"
-    }
-  },
-  {
-    "name": "space.move",
-    "summary": "Move a space to a position in the list",
-    "args": {
-      "properties": {
-        "id": {
-          "description": "space to move",
-          "type": "string"
-        },
-        "index": {
-          "description": "position in the list, from 0",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "id",
-        "index"
-      ],
-      "type": "object"
-    }
-  },
-  {
-    "name": "tab.rename",
-    "summary": "Rename a tab",
-    "args": {
-      "properties": {
-        "id": {
-          "description": "space, tab or pane to name",
-          "type": "string"
-        },
-        "name": {
-          "description": "new name",
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "name"
-      ],
-      "type": "object"
-    }
-  },
-  {
-    "name": "tab.move",
-    "summary": "Move a tab to a position, in its space or another one",
-    "args": {
-      "properties": {
-        "id": {
-          "description": "tab to move",
-          "type": "string"
-        },
-        "index": {
-          "description": "position in the space, from 0",
-          "type": "integer"
-        },
-        "space": {
-          "description": "space it goes to",
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "space",
-        "index"
-      ],
-      "type": "object"
-    }
-  },
-  {
     "name": "pane.focus_direction",
     "summary": "Focus the pane next to another one",
     "view": "any",
+    "command": "qcrew pane focus",
     "args": {
       "properties": {
         "direction": {
@@ -1108,6 +952,7 @@
   {
     "name": "pane.rename",
     "summary": "Name a pane, empty for no name",
+    "command": "qcrew pane rename",
     "args": {
       "properties": {
         "id": {
@@ -1129,6 +974,7 @@
   {
     "name": "pane.swap",
     "summary": "Swap a pane with another one of its tab",
+    "command": "qcrew pane swap",
     "args": {
       "properties": {
         "direction": {
@@ -1153,6 +999,7 @@
   {
     "name": "pane.ratio",
     "summary": "Move the border on one side of a pane",
+    "command": "qcrew pane resize",
     "args": {
       "properties": {
         "pane": {
@@ -1179,6 +1026,7 @@
   {
     "name": "pane.zoom",
     "summary": "Zoom a pane to the whole tab, or back",
+    "command": "qcrew pane zoom",
     "args": {
       "properties": {
         "id": {
@@ -1195,6 +1043,7 @@
   {
     "name": "pane.key",
     "summary": "Send key presses to a pane",
+    "command": "qcrew pane keys",
     "args": {
       "properties": {
         "key": {
@@ -1273,6 +1122,85 @@
           },
           "type": "object"
         },
+        "more": {
+          "description": "keys that follow it as part of the same input",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "0 press, 1 repeat, 2 release",
+                "type": "integer"
+              },
+              "code": {
+                "description": "number of a named key, 0 for a character",
+                "type": "integer"
+              },
+              "composing": {
+                "description": "a dead key",
+                "type": "boolean"
+              },
+              "from_bytes": {
+                "description": "read from terminal input bytes",
+                "type": "boolean"
+              },
+              "mods": {
+                "description": "modifier bits: shift 1, ctrl 2, alt 4, super 8, hyper 16, meta 32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "repeat": {
+                "description": "grouped presses, 0 counts as 1",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rune": {
+                "description": "code point of the character",
+                "type": "integer"
+              },
+              "shifted": {
+                "description": "character with Shift",
+                "type": "integer"
+              },
+              "text": {
+                "description": "what the key typed on the user's layout",
+                "type": "string"
+              },
+              "win32": {
+                "description": "record of a Windows console",
+                "properties": {
+                  "control_state": {
+                    "description": "state of the control keys",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "scan_code": {
+                    "description": "scan code",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "unicode": {
+                    "description": "UTF-16 code unit",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "virtual_key": {
+                    "description": "virtual key code",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "virtual_key",
+                  "scan_code",
+                  "unicode",
+                  "control_state"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
         "pane": {
           "description": "pane that gets the keys",
           "type": "string"
@@ -1288,6 +1216,7 @@
   {
     "name": "pane.paste",
     "summary": "Paste text into a pane",
+    "command": "qcrew pane paste",
     "args": {
       "properties": {
         "pane": {
@@ -1606,6 +1535,167 @@
       },
       "required": [
         "focused"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.input",
+    "summary": "Send input to the program of a pane",
+    "command": "qcrew pane send",
+    "args": {
+      "properties": {
+        "data": {
+          "description": "bytes to send, base64",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane that gets the input",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "data"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.read",
+    "summary": "Read the text of a pane",
+    "command": "qcrew pane read",
+    "args": {
+      "properties": {
+        "lines": {
+          "description": "only the last so many lines, 0 for all",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to read",
+          "type": "string"
+        },
+        "source": {
+          "description": "screen (default) or history, which adds the scrollback",
+          "type": "string"
+        },
+        "unwrap": {
+          "description": "join lines the terminal wrapped",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "position": {
+          "description": "where the output stands, for waiting after it",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "text": {
+          "description": "plain text from the program, untrusted",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "the beginning was cut",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "text",
+        "position"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.wait",
+    "summary": "Wait for a line of output",
+    "command": "qcrew pane wait",
+    "args": {
+      "properties": {
+        "after": {
+          "description": "search only output after this position",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to watch",
+          "type": "string"
+        },
+        "regex": {
+          "description": "wait for a line that matches this RE2 expression",
+          "type": "string"
+        },
+        "text": {
+          "description": "wait for a line that contains this text",
+          "type": "string"
+        },
+        "timeout_ms": {
+          "description": "give up after this many milliseconds, 0 for never",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "line": {
+          "description": "the line, untrusted",
+          "type": "string"
+        },
+        "lost": {
+          "description": "output was dropped before it could be searched",
+          "type": "boolean"
+        },
+        "matched": {
+          "description": "a line was found",
+          "type": "boolean"
+        },
+        "position": {
+          "description": "where to go on searching",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "matched",
+        "position"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "events.subscribe",
+    "summary": "Receive the events of the session",
+    "command": "qcrew events",
+    "args": {
+      "properties": {
+        "after": {
+          "description": "send events with a higher number, new ones only if unset",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "seq": {
+          "description": "events with a higher number follow",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seq"
       ],
       "type": "object"
     }

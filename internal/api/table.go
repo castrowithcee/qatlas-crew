@@ -44,7 +44,17 @@ type Command struct {
 	Explicit bool   // the target has no default, for commands that destroy
 	Required []string
 	Choices  map[string][]string // allowed values of string fields
-	Example  string
+	// Args are fields that follow the target as positional arguments, all of
+	// them needed. "index" is typed as a position that counts from 1.
+	Args []string
+	// IDFlags are fields that name another object. They take a short form too.
+	// A space of a tab command defaults to that of the tab.
+	IDFlags map[string]Kind
+	OneOf   []string // exactly one of these flags is given
+	// Variant marks a method that the command of another one with the same
+	// path calls.
+	Variant bool
+	Example string
 }
 
 var sides = map[string][]string{"direction": {Left, Right, Up, Down}}
@@ -64,6 +74,12 @@ var Methods = []Method{
 			Example: "qcrew space close w2"}},
 	{Name: MethodSpaceSelect, Summary: "Show a space in the view", Args: Target{}, View: AnyView,
 		Command: &Command{Path: "space focus", Target: KindSpace, IDField: "id", Example: "qcrew space focus w2"}},
+	{Name: MethodSpaceRename, Summary: "Rename a space", Args: Rename{},
+		Command: &Command{Path: "space rename", Target: KindSpace, IDField: "id", Args: []string{"name"},
+			Example: "qcrew space rename w1 build"}},
+	{Name: MethodSpaceMove, Summary: "Move a space to a position in the list", Args: SpaceMove{},
+		Command: &Command{Path: "space move", Target: KindSpace, IDField: "id", Args: []string{"index"},
+			Example: "qcrew space move w2 1"}},
 	{Name: MethodTabCreate, Summary: "Create a tab with one pane", Args: TabCreate{}, Result: Created{},
 		Command: &Command{Path: "tab create", Target: KindSpace, IDField: "space",
 			Example: "qcrew tab create w1 --name logs"}},
@@ -72,6 +88,12 @@ var Methods = []Method{
 			Example: "qcrew tab close w1:t2"}},
 	{Name: MethodTabSelect, Summary: "Show a tab in the view", Args: Target{}, View: AnyView,
 		Command: &Command{Path: "tab focus", Target: KindTab, IDField: "id", Example: "qcrew tab focus w1:t2"}},
+	{Name: MethodTabRename, Summary: "Rename a tab", Args: Rename{},
+		Command: &Command{Path: "tab rename", Target: KindTab, IDField: "id", Args: []string{"name"},
+			Example: "qcrew tab rename w1:t2 logs"}},
+	{Name: MethodTabMove, Summary: "Move a tab to a position, in its space or another one", Args: TabMove{},
+		Command: &Command{Path: "tab move", Target: KindTab, IDField: "id", Args: []string{"index"},
+			IDFlags: map[string]Kind{"space": KindSpace}, Example: "qcrew tab move w1:t2 1 --space w2"}},
 	{Name: MethodPaneSplit, Summary: "Add a pane next to another one", Args: PaneSplit{}, Result: Created{},
 		Command: &Command{Path: "pane split", Target: KindPane, IDField: "pane", Required: []string{"direction"},
 			Choices: sides, Example: "qcrew pane split w1:p1 --direction down -- htop"}},
@@ -80,6 +102,39 @@ var Methods = []Method{
 			Example: "qcrew pane close w1:p2"}},
 	{Name: MethodPaneFocus, Summary: "Focus a pane in the view", Args: Target{}, View: AnyView,
 		Command: &Command{Path: "pane focus", Target: KindPane, IDField: "id", Example: "qcrew pane focus w1:p2"}},
+	{Name: MethodPaneFocusDirection, Summary: "Focus the pane next to another one", Args: PaneDirection{},
+		Result: Target{}, View: AnyView, Command: &Command{Path: "pane focus", Target: KindPane, IDField: "pane",
+			Variant: true, Choices: sides, Example: "qcrew pane focus --direction left"}},
+	{Name: MethodPaneRename, Summary: "Name a pane, empty for no name", Args: Rename{},
+		Command: &Command{Path: "pane rename", Target: KindPane, IDField: "id", Args: []string{"name"},
+			Example: "qcrew pane rename w1:p2 server"}},
+	{Name: MethodPaneSwap, Summary: "Swap a pane with another one of its tab", Args: PaneSwap{},
+		Command: &Command{Path: "pane swap", Target: KindPane, IDField: "pane",
+			IDFlags: map[string]Kind{"with": KindPane}, OneOf: []string{"with", "direction"}, Choices: sides,
+			Example: "qcrew pane swap w1:p1 --direction right"}},
+	{Name: MethodPaneRatio, Summary: "Move the border on one side of a pane", Args: PaneRatio{},
+		Command: &Command{Path: "pane resize", Target: KindPane, IDField: "pane", Required: []string{"side", "ratio"},
+			Choices: map[string][]string{"side": {Left, Right, Up, Down}},
+			Example: "qcrew pane resize w1:p1 --side right --ratio 0.7"}},
+	{Name: MethodPaneZoom, Summary: "Zoom a pane to the whole tab, or back", Args: Target{},
+		Command: &Command{Path: "pane zoom", Target: KindPane, IDField: "id", Example: "qcrew pane zoom w1:p2"}},
+	{Name: MethodPaneKey, Summary: "Send key presses to a pane", Args: PaneKey{},
+		Command: &Command{Path: "pane keys", Target: KindPane, IDField: "pane",
+			Example: "qcrew pane keys w1:p2 ctrl+c up enter"}},
+	{Name: MethodPanePaste, Summary: "Paste text into a pane", Args: PanePaste{},
+		Command: &Command{Path: "pane paste", Target: KindPane, IDField: "pane",
+			Example: "qcrew pane paste w1:p2 'two lines'"}},
+	{Name: MethodPaneMouse, Summary: "Send a mouse event to a pane", Args: PaneMouse{}, Result: MouseResult{}},
+	{Name: MethodPaneScroll, Summary: "Scroll the view of a pane by lines", Args: PaneScroll{}},
+	{Name: MethodPaneScrollTo, Summary: "Scroll the view of a pane to an offset", Args: PaneScrollTo{}},
+	{Name: MethodPaneSelectBegin, Summary: "Start a selection", Args: PaneSelectBegin{}, Result: Selected{}},
+	{Name: MethodPaneSelectExtend, Summary: "Extend the selection", Args: PaneCell{}, Result: Selected{}},
+	{Name: MethodPaneSelectWord, Summary: "Select a word", Args: PaneCell{}, Result: Selected{}},
+	{Name: MethodPaneSelectClear, Summary: "Drop the selection", Args: Target{}},
+	{Name: MethodPaneSelection, Summary: "Read the selected text", Args: Target{}, Result: SelectionText{}},
+	{Name: MethodPaneLink, Summary: "Read the link at a cell", Args: PaneCell{}, Result: Link{}},
+	{Name: MethodClientFocus, Summary: "Report whether the client's terminal has the focus",
+		Args: ClientFocus{}, View: OwnView},
 	{Name: MethodPaneInput, Summary: "Send input to the program of a pane", Args: PaneInput{},
 		Command: &Command{Path: "pane send", Target: KindPane, IDField: "pane",
 			Example: "qcrew pane send w1:p2 'make test' --enter"}},
@@ -92,27 +147,4 @@ var Methods = []Method{
 			Example: "qcrew pane wait w1:p2 --regex 'PASS|FAIL' --timeout 5m"}},
 	{Name: MethodEventsSubscribe, Summary: "Receive the events of the session", Args: EventsSubscribe{},
 		Result: Subscribed{}, Command: &Command{Path: "events", Example: "qcrew events --after 120"}},
-	{Name: MethodSpaceRename, Summary: "Rename a space", Args: Rename{}},
-	{Name: MethodSpaceMove, Summary: "Move a space to a position in the list", Args: SpaceMove{}},
-	{Name: MethodTabRename, Summary: "Rename a tab", Args: Rename{}},
-	{Name: MethodTabMove, Summary: "Move a tab to a position, in its space or another one", Args: TabMove{}},
-	{Name: MethodPaneFocusDirection, Summary: "Focus the pane next to another one", Args: PaneDirection{},
-		Result: Target{}, View: AnyView},
-	{Name: MethodPaneRename, Summary: "Name a pane, empty for no name", Args: Rename{}},
-	{Name: MethodPaneSwap, Summary: "Swap a pane with another one of its tab", Args: PaneSwap{}},
-	{Name: MethodPaneRatio, Summary: "Move the border on one side of a pane", Args: PaneRatio{}},
-	{Name: MethodPaneZoom, Summary: "Zoom a pane to the whole tab, or back", Args: Target{}},
-	{Name: MethodPaneKey, Summary: "Send key presses to a pane", Args: PaneKey{}},
-	{Name: MethodPanePaste, Summary: "Paste text into a pane", Args: PanePaste{}},
-	{Name: MethodPaneMouse, Summary: "Send a mouse event to a pane", Args: PaneMouse{}, Result: MouseResult{}},
-	{Name: MethodPaneScroll, Summary: "Scroll the view of a pane by lines", Args: PaneScroll{}},
-	{Name: MethodPaneScrollTo, Summary: "Scroll the view of a pane to an offset", Args: PaneScrollTo{}},
-	{Name: MethodPaneSelectBegin, Summary: "Start a selection", Args: PaneSelectBegin{}, Result: Selected{}},
-	{Name: MethodPaneSelectExtend, Summary: "Extend the selection", Args: PaneCell{}, Result: Selected{}},
-	{Name: MethodPaneSelectWord, Summary: "Select a word", Args: PaneCell{}, Result: Selected{}},
-	{Name: MethodPaneSelectClear, Summary: "Drop the selection", Args: Target{}},
-	{Name: MethodPaneSelection, Summary: "Read the selected text", Args: Target{}, Result: SelectionText{}},
-	{Name: MethodPaneLink, Summary: "Read the link at a cell", Args: PaneCell{}, Result: Link{}},
-	{Name: MethodClientFocus, Summary: "Report whether the client's terminal has the focus",
-		Args: ClientFocus{}, View: OwnView},
 }

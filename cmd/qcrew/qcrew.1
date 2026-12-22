@@ -41,17 +41,31 @@ Print the version.
 .BI "agent explain " AGENT
 Show which detection rule matches a screen from standard input.
 .TP
-.BR "space list" ", " "space create" ", " "space focus" ", " "space close"
+.BR "space list" ", " "space create" ", " "space focus" ", " "space rename" ", " "space move" ", " "space close"
 Work with the spaces of a running session.
 .TP
-.BR "tab list" ", " "tab create" ", " "tab focus" ", " "tab close"
+.BR "tab list" ", " "tab create" ", " "tab focus" ", " "tab rename" ", " "tab move" ", " "tab close"
 Work with tabs.
 .TP
 .BR "pane list" ", " "pane split" ", " "pane focus" ", " "pane close"
 Work with panes.
+.B pane focus \-\-direction
+focuses the neighbor of a pane.
 .TP
-.BR "pane read" ", " "pane send" ", " "pane wait"
-Read the text of a pane, send it text and wait for a line of its output.
+.BR "pane rename" ", " "pane swap" ", " "pane resize" ", " "pane zoom"
+Name and arrange panes. A position to move to counts from 1.
+.TP
+.BR "pane read" ", " "pane send" ", " "pane paste" ", " "pane wait"
+Read the text of a pane, send or paste it text and wait for a line of its output.
+.TP
+.BI "pane keys " "PANE KEY" ...
+Send keys such as
+.BR ctrl+c ,
+.BR alt+x ,
+.BR shift+tab ,
+.BR up ,
+.B f5
+or a single character.
 .TP
 .B events
 Print one JSON line for each event of the session. The event

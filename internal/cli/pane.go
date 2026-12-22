@@ -54,6 +54,41 @@ func (c *control) sendCommand(m api.Method, cmd *cobra.Command) {
 	}
 }
 
+func (c *control) pasteCommand(m api.Method, cmd *cobra.Command) {
+	targetUse(cmd, m, "TEXT")
+	cmd.Long = "Paste text into a pane, bracketed if its program asked for that, so that line breaks do not\n" +
+		"run anything. Without TEXT it is read from standard input. The first argument is always the pane."
+	cmd.RunE = func(_ *cobra.Command, args []string) error {
+		text, err := c.sendText(args, false)
+		if err != nil {
+			return err
+		}
+		return c.withPane(args, func(l *link, pane state.ID) error {
+			return l.call(api.MethodPanePaste, api.PanePaste{Pane: pane, Text: string(text)}, nil)
+		})
+	}
+}
+
+// focusCommand focuses a pane, or with --direction the one next to it.
+func (c *control) focusCommand(m api.Method, cmd *cobra.Command) {
+	targetUse(cmd, m)
+	cmd.Short = "Focus a pane, or the one next to it, in the view"
+	direction := cmd.Flags().String("direction", "", "focus the neighbor of the pane: left, right, up or down")
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		if !cmd.Flags().Changed("direction") {
+			return c.run(m, map[string]any{}, args)
+		}
+		spec := &api.Command{Choices: map[string][]string{"direction": {api.Left, api.Right, api.Up, api.Down}}}
+		if err := checkChoice(spec, "direction", *direction); err != nil {
+			return err
+		}
+		return c.withPane(args, func(l *link, pane state.ID) error {
+			p := api.PaneDirection{Pane: pane, Direction: *direction}
+			return l.call(api.MethodPaneFocusDirection, p, nil)
+		})
+	}
+}
+
 func (c *control) sendText(args []string, enter bool) ([]byte, error) {
 	var text []byte
 	switch {
@@ -61,7 +96,7 @@ func (c *control) sendText(args []string, enter bool) ([]byte, error) {
 		text = []byte(args[1])
 	case isTerminal(c.stdin):
 		if !enter {
-			return nil, cobracli.Syntax(errors.New("give TEXT, --enter or text on standard input"))
+			return nil, cobracli.Syntax(errors.New("give TEXT or text on standard input"))
 		}
 	default:
 		b, err := io.ReadAll(io.LimitReader(c.stdin, maxInput+1))

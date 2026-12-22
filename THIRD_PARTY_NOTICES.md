@@ -71,6 +71,8 @@ The user interface (`internal/ui`) takes the keys after the prefix, the titles i
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
 copying and scrolling with the mouse (`selection.go`) from herdr.
 
+The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 
