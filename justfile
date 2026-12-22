@@ -41,3 +41,44 @@ test-repeat:
 # Rewrite screen snapshots (tests read QCREW_SNAP_UPDATE).
 snap-update:
     QCREW_SNAP_UPDATE=1 go test -count=1 ./...
+
+# Build qcrew into build/dist for all targets this system can build: Linux and Windows on Linux, macOS on macOS.
+build-all:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "$(uname -s)" in
+        Linux) targets="linux/amd64 linux/arm64 windows/amd64 windows/arm64" ;;
+        Darwin) targets="darwin/amd64 darwin/arm64" ;;
+        *) echo "build-all needs Linux or macOS" >&2; exit 1 ;;
+    esac
+    for t in $targets; do just build-target "$t"; done
+
+# Build qcrew into build/dist for one target, such as linux/arm64.
+build-target target:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "{{target}}" in
+        linux/amd64) cc="zig cc -target x86_64-linux-gnu.2.28" ;;
+        linux/arm64) cc="zig cc -target aarch64-linux-gnu.2.28" ;;
+        windows/amd64) cc="zig cc -target x86_64-windows-gnu" ;;
+        windows/arm64) cc="zig cc -target aarch64-windows-gnu" ;;
+        darwin/amd64) cc="clang -arch x86_64 -mmacosx-version-min=13.0" ;;
+        darwin/arm64) cc="clang -arch arm64 -mmacosx-version-min=13.0" ;;
+        *) echo "unknown target {{target}}" >&2; exit 1 ;;
+    esac
+    name=$(echo "{{target}}" | tr / _)
+    prefix="$PWD/build/targets/$name"
+    go run ./tools/buildvt -target "{{target}}" -prefix "$prefix"
+    ext=""; case "{{target}}" in windows/*) ext=.exe ;; esac
+    CGO_ENABLED=1 GOOS="$(dirname "{{target}}")" GOARCH="$(basename "{{target}}")" CC="$cc" \
+        PKG_CONFIG_PATH="$prefix/lib/pkgconfig" \
+        CGO_CPPFLAGS="-DQCREW_VT_BUILD=$(ls -a "$prefix" | grep '^\.built-')" \
+        go build -trimpath -ldflags "-s -w" -o "build/dist/qcrew_$name$ext" ./cmd/qcrew
+
+# Test the finished program of a target in build/dist from the outside; it must run on this machine.
+scenarios target:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    bin="build/dist/qcrew_$(echo "{{target}}" | tr / _)"
+    case "{{target}}" in windows/*) bin="$bin.exe" ;; *) chmod +x "$bin" ;; esac
+    QCREW_BIN="$bin" go test -count=1 -v ./internal/scenario

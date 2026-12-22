@@ -45,6 +45,9 @@ follows it too: the ways through wrappers, the intervals and grace periods, the 
 titles and progress reports. So does the order of urgency in `internal/api`. The test cases in
 `internal/agent/identify_test.go` and `internal/vt/status_test.go` are adapted from it.
 
+The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
+`copymotion.go`) follow herdr, with test cases for selection, search and motions (`herdr_select_test.go`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 
