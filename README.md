@@ -98,13 +98,14 @@ tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
 
 ## Sessions
 
-A session is a background server that owns programs and their terminals. It does not depend on the terminal it was
-started from: the programs go on when the window closes, the terminal app quits or an SSH connection breaks.
+A session is a background server with programs and their terminals. It does not depend on the terminal it was started
+from: the programs go on when the window closes, the terminal app quits or an SSH connection breaks.
 
 ```sh
 qcrew session attach        # open the session "default", start it if it does not run
 qcrew session attach work   # the same for a session called "work"
-qcrew session list          # all sessions, running or stopped
+qcrew session list          # all sessions: running, stopped or interrupted
+qcrew session restart work  # replace the server, for example after an update, the programs go on
 qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
 ```
@@ -112,6 +113,8 @@ qcrew session delete work   # remove the files of a stopped session
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.
 - **Detach:** a client detaches when its connection ends, for whatever reason. Nothing in the session ends with it.
+- **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
+  with `qcrew session restart`. After a crash the session is listed as interrupted, and the next `attach` brings it back.
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
 

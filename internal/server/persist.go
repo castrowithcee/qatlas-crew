@@ -25,23 +25,25 @@ const (
 // capture is the session as it was at one moment.
 type capture struct {
 	data   []byte
+	panes  map[state.ID]bool
 	exited []state.ID // panes whose programs ended since the last save
 	recent bool       // the last of them only just did
 }
 
 // capture is called with s.mu held. Nothing here touches files.
 func (s *Server) capture() capture {
-	panes := map[state.ID]state.SavedPane{}
+	panes, ids := map[state.ID]state.SavedPane{}, map[state.ID]bool{}
 	for id, p := range s.panes {
+		ids[id] = true
 		panes[id] = state.SavedPane{Dir: p.lastDir(), Command: p.launch.Command}
 	}
 	data, _ := json.Marshal(state.Capture(s.session, panes)) // always encodes
-	return capture{data: data, exited: slices.Clone(s.exited), recent: time.Since(s.lastExit) < settle}
+	return capture{data: data, panes: ids, exited: slices.Clone(s.exited), recent: time.Since(s.lastExit) < settle}
 }
 
 // write saves c. With hold, nothing is written if all that changed is that
-// programs have ended, which keeps their panes in the saved state. Only one
-// goroutine may call it at a time.
+// programs have ended, which keeps their panes in the saved state. The caller
+// holds s.saveMu, from before it took c.
 func (s *Server) write(c capture, hold bool) {
 	if s.files == nil || hold && onlyExits(s.files.Last(), c) {
 		return
@@ -54,7 +56,7 @@ func (s *Server) write(c capture, hold bool) {
 		s.tell("The session could not be saved, see the log.")
 		return
 	}
-	s.saveFailed = false
+	s.saveFailed, s.savedPanes = false, c.panes
 	s.mu.Lock()
 	s.exited = s.exited[min(len(c.exited), len(s.exited)):]
 	loaded := s.loaded
@@ -101,6 +103,26 @@ func (s *Server) tell(notice string) {
 	}
 }
 
+// saveNew saves the session before the program of a new pane starts. A server
+// that crashes right after could otherwise not tell where the program belongs.
+func (s *Server) saveNew(id state.ID) {
+	if s.files == nil {
+		return
+	}
+	s.saveMu.Lock()
+	defer s.saveMu.Unlock()
+	if s.savedPanes[id] {
+		return // saved together with another one
+	}
+	s.mu.Lock()
+	stopping := s.stopping
+	c := s.capture()
+	s.mu.Unlock()
+	if !stopping { // the last save is that of the stop
+		s.write(c, false)
+	}
+}
+
 // startSaving saves changes until the stop, and returns a channel that is
 // closed when it has ended.
 func (s *Server) startSaving() <-chan struct{} {
@@ -125,10 +147,12 @@ func (s *Server) startSaving() <-chan struct{} {
 			case <-tick.C:
 			}
 			s.readDirs()
+			s.saveMu.Lock()
 			s.mu.Lock()
 			c := s.capture()
 			s.mu.Unlock()
 			s.write(c, c.recent)
+			s.saveMu.Unlock()
 		}
 	}()
 	return done
@@ -173,7 +197,9 @@ func (s *Server) revive(saved state.Saved) {
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
-				p := newPane(s, id, savedLaunch(saved.Panes[id]))
+				l := savedLaunch(saved.Panes[id])
+				l.resume = true
+				p := newPane(s, id, l)
 				p.env = s.paneEnv(sp.ID, t.ID, id)
 				panes = append(panes, p)
 			}

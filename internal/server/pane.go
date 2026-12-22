@@ -32,6 +32,7 @@ const (
 type launch struct {
 	api.Launch
 	inheritedDir bool // Dir is only a wish: a program reported it
+	resume       bool // the holder may have the program already
 }
 
 // pane connects a program with an emulator. Its fields fall under three locks
@@ -44,6 +45,8 @@ type pane struct {
 
 	quit     chan struct{} // closed when the pane is closed
 	quitOnce sync.Once
+	left     bool          // the program goes on without the pane, valid once quit is closed
+	redraw   bool          // the screen is incomplete, set before control runs
 	resized  chan struct{} // capacity 1: want has changed
 	changed  chan struct{} // capacity 1: info has changed
 	refocus  chan struct{} // capacity 1: focused has changed
@@ -79,6 +82,7 @@ type pane struct {
 	signals   agent.Signals
 	reports   []vt.ProgramStatus // collected while the emulator works
 	auto      automation
+	trail     trail
 }
 
 func newPane(s *Server, id state.ID, l launch) *pane {
@@ -90,6 +94,7 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows},
 
 		tracker: agent.NewTracker(s.opts.Agents),
+		trail:   trail{due: make(chan struct{}, 1)},
 	}
 }
 
@@ -161,11 +166,13 @@ func (p *pane) run() {
 	defer p.s.paneWork.Done()
 	defer p.release()
 	defer p.s.guard("pane")
-	size := p.wanted()
-	term, err := p.start(size)
+	term, size, err := p.start()
 	if err != nil {
-		p.fail(err)
+		p.fail("The program could not be started: ", err)
 		p.control(nil, size)
+		if p.launch.resume && !p.left {
+			p.s.dropPane(p.id)
+		}
 		return
 	}
 	go p.control(term, size)
@@ -180,13 +187,12 @@ func (p *pane) run() {
 		defer p.s.guard("pane output")
 		p.read(term)
 	}()
+	go p.keepUp(term, over)
 	var res pty.Result
+	disconnected, lost := false, false
 	go func() {
 		defer close(ended)
-		var err error
-		if res, err = term.Wait(); err != nil {
-			res = pty.Result{ExitCode: -1}
-		}
+		res, disconnected = waitFor(term)
 	}()
 	select {
 	case <-p.quit:
@@ -196,42 +202,77 @@ func (p *pane) run() {
 		case <-time.After(drainTime):
 		case <-p.quit:
 		}
+		// A session that stops keeps the pane. If the server leaves, the holder
+		// then keeps the result, so that the next one closes the pane.
+		if lost = disconnected; !lost && errors.Is(p.s.paneExited(p.id, res), errStopping) {
+			<-p.quit
+		}
 	}
-	if err := term.Kill(); err != nil {
-		p.s.log.Warn("ending a program failed", "pane", p.id, "err", cause(err))
-	}
+	p.letGo(term, lost)
 	<-read
 	<-ended
 	close(over)
 	<-watched
-	p.s.log.Info("program ended", "pane", p.id, "code", res.ExitCode, "signal", res.Signal)
-	p.s.paneExited(p.id, res) // without effect if the pane is closed already
+	if !disconnected {
+		p.s.log.Info("program ended", "pane", p.id, "code", res.ExitCode, "signal", res.Signal)
+	}
 }
 
-// start creates the emulator and starts the program.
-func (p *pane) start(size pty.Size) (pty.Terminal, error) {
-	emu, err := vt.New(size.Cols, size.Rows)
-	if err != nil {
-		close(p.emuReady)
-		return nil, err
+// start creates the emulator and starts the program, or continues one that the
+// holder has. It returns the size the program has.
+func (p *pane) start() (pty.Terminal, pty.Size, error) {
+	starter := p.s.opts.Starter
+	var failed error
+	if p.s.opts.Holder != nil {
+		term, size, err := p.reach(&starter)
+		if term != nil {
+			close(p.emuReady)
+			p.started(term)
+			return term, size, nil
+		}
+		failed = err
 	}
-	emu.OnProgramStatus(func(r vt.ProgramStatus) { p.reports = append(p.reports, r) })
-	p.mu.Lock()
-	p.emu, p.dirty = emu, true
-	p.mu.Unlock()
+	size := p.wanted()
+	if p.emu == nil {
+		emu, err := vt.New(size.Cols, size.Rows)
+		if err != nil {
+			close(p.emuReady)
+			return nil, size, err
+		}
+		p.open(emu)
+	}
 	close(p.emuReady)
+	if failed != nil {
+		return nil, size, failed
+	}
+	p.s.saveNew(p.id)
 	dir := p.launch.Dir
 	if p.launch.inheritedDir {
 		if st, err := os.Stat(dir); err != nil || !st.IsDir() {
 			dir = ""
 		}
 	}
-	term, err := p.s.opts.Starter.Start(pty.Options{
+	term, err := starter.Start(pty.Options{
 		Command: p.launch.Command, Dir: dir, Env: p.environment(), Size: size, Version: p.s.opts.Version,
 	})
 	if err != nil {
-		return nil, err
+		return nil, size, err
 	}
+	p.s.log.Info("program started", "pane", p.id)
+	p.started(term)
+	return term, size, nil
+}
+
+// open puts the emulator to work.
+func (p *pane) open(emu *vt.Emulator) {
+	emu.OnProgramStatus(func(r vt.ProgramStatus) { p.reports = append(p.reports, r) })
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.emu, p.dirty = emu, true
+}
+
+// started connects the pane with its running program.
+func (p *pane) started(term pty.Terminal) {
 	p.inMu.Lock()
 	p.term, p.ready = term, true
 	for _, b := range p.early {
@@ -239,22 +280,20 @@ func (p *pane) start(size pty.Size) (pty.Terminal, error) {
 	}
 	p.early = nil
 	p.inMu.Unlock()
-	p.s.log.Info("program started", "pane", p.id)
 	p.setInfo(func(i *api.Pane) { i.Status = api.StatusRunning })
 	p.show()
-	return term, nil
 }
 
-// fail keeps the pane and shows why its program did not start.
-func (p *pane) fail(err error) {
-	p.s.log.Warn("program did not start", "pane", p.id, "err", cause(err))
+// fail keeps the pane and shows why it has no program.
+func (p *pane) fail(what string, err error) {
+	p.s.log.Warn("pane without a program", "pane", p.id, "err", cause(err))
 	text := cleanText(err.Error(), maxErrorText)
 	p.inMu.Lock()
-	p.ready, p.early = true, nil
+	p.term, p.ready, p.early = nil, true, nil
 	p.inMu.Unlock()
 	p.mu.Lock()
 	if p.emu != nil {
-		p.emu.Write([]byte("The program could not be started: " + text))
+		p.emu.Write([]byte(what + text))
 		p.dirty = true
 	}
 	p.ended() // no program will print anything
@@ -278,6 +317,10 @@ func cause(err error) string {
 func (p *pane) control(term pty.Terminal, size pty.Size) {
 	var report <-chan time.Time
 	focused := false
+	poke(p.resized) // size may be that of an earlier server
+	if p.redraw && term != nil {
+		p.nudge(term, size)
+	}
 	for {
 		select {
 		case <-p.quit:
@@ -337,32 +380,14 @@ func (p *pane) read(term pty.Terminal) {
 	}
 }
 
-// output feeds the emulator and passes on what comes of it. Replies are
-// dropped when the program does not read, as a terminal would.
+// output takes output and passes on what comes of it. Replies are dropped when
+// the program does not read, as a terminal would.
 func (p *pane) output(term pty.Terminal, b []byte) {
-	p.mu.Lock()
-	if p.emu == nil {
-		p.mu.Unlock()
+	out, ok := p.take(b)
+	if !ok {
 		return
 	}
-	out := p.emu.Write(b)
-	p.signals.Write(b)
-	p.auto.log.write(b)
-	p.auto.wake()
-	reports := p.reports
-	p.reports = nil
-	p.dirty = true
-	switch {
-	case !out.Synchronized:
-		p.heldUntil = time.Time{}
-	case p.heldUntil.IsZero():
-		p.heldUntil = time.Now().Add(maxHold)
-		time.AfterFunc(maxHold, p.show)
-	}
-	held := p.held()
-	alt := p.emu.Modes().Alternate
-	p.mu.Unlock()
-	p.setAlternate(alt)
+	p.setAlternate(out.alt)
 	p.outputs.Add(1)
 	if len(out.Replies) > 0 {
 		_, _ = term.Write(out.Replies)
@@ -372,17 +397,10 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 			p.s.copied(p.id, e.Value)
 			continue
 		}
-		p.setInfo(func(i *api.Pane) {
-			switch {
-			case e.Kind == vt.EventTitle:
-				i.Title = cleanText(e.Value, maxTitle)
-			case e.Kind == vt.EventDir && validDir(e.Value):
-				i.Dir, p.reportedDir = e.Value, e.Value
-			}
-		})
+		p.note(e)
 	}
-	p.reported(reports)
-	if !held {
+	p.reported(out.reports)
+	if !out.held {
 		p.show()
 	}
 }

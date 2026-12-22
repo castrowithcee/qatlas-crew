@@ -41,6 +41,8 @@ func TestMain(m *testing.M) {
 	switch args := os.Args[2:]; os.Args[1] {
 	case session.ServerCommand:
 		os.Exit(RunServer(args, os.Stderr))
+	case session.HolderCommand:
+		os.Exit(RunHolder(args, os.Stderr))
 	case WatchdogCommand:
 		os.Exit(RunWatchdog())
 	case "test-attach": // args[0] is where the process id goes
@@ -58,6 +60,10 @@ func TestMain(m *testing.M) {
 		exitWith(playRecording(args[0], args[1]))
 	case "test-echo":
 		exitWith(playEcho())
+	case "test-foreign-server":
+		exitWith(playForeignServer(args[0]))
+	case "test-tick":
+		exitWith(playTick(args[0]))
 	case "test-flood":
 		exitWith(playFlood())
 	}
@@ -274,8 +280,8 @@ func shortDir(t *testing.T) string {
 	return dir
 }
 
-// newHome gives the test a data directory and a home of its own. At the end it
-// ends servers that are left there.
+// newHome gives the test a data directory and a home of its own. At the end no
+// server and no holder may be left there.
 func newHome(t *testing.T) store.Layout {
 	t.Helper()
 	dir := shortDir(t)
@@ -292,6 +298,10 @@ func newHome(t *testing.T) store.Layout {
 			if s.Running {
 				t.Errorf("session %s still runs", s.Name)
 				kill(t, serverPID(t, l, s.Name))
+			}
+			if pid := holderPID(t, l); pid != 0 && !testutil.Wait(endTimeout, func() bool { return !alive(pid) }) {
+				t.Errorf("the holder of session %s still runs", s.Name)
+				kill(t, pid)
 			}
 			if t.Failed() {
 				log, _ := os.ReadFile(filepath.Join(l.Logs(), s.Name+".log"))
@@ -315,6 +325,26 @@ func serverPID(t *testing.T, l store.Layout, name string) int {
 		t.Fatal(err)
 	}
 	return pid
+}
+
+// holderPID returns the process id of a holder that runs or has run, 0 without
+// one. It serves tests with one session.
+func holderPID(t *testing.T, l store.Layout) int {
+	t.Helper()
+	locks, err := filepath.Glob(filepath.Join(l.Run(), "*.holder"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range locks {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if pid, err := strconv.Atoi(strings.TrimSpace(string(b))); err == nil && alive(pid) {
+			return pid
+		}
+	}
+	return 0
 }
 
 func kill(t *testing.T, pid int) {

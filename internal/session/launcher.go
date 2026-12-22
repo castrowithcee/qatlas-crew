@@ -128,7 +128,7 @@ func launchNamed(name string) (*process, error) {
 	if err != nil {
 		return nil, err
 	}
-	c, err := s.command()
+	c, err := s.command(ServerCommand)
 	if err != nil {
 		return nil, err
 	}
