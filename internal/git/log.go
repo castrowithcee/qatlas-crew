@@ -2,6 +2,7 @@ package git
 
 import (
 	"context"
+	"errors"
 	"strconv"
 	"strings"
 	"time"
@@ -25,14 +26,27 @@ type LogEntry struct {
 const logFields = "--format=%H%x00%P%x00%an%x00%at%x00%D%x00%s%x00%b"
 
 // Log returns at most n commits that lead to from, the newest first, without the first skip ones. An empty from is the
-// commit that is checked out. It changes nothing and runs nothing of the repository.
-func Log(ctx context.Context, root, from string, skip, n int) ([]LogEntry, error) {
+// commit that is checked out, and there is none before the first. With a path only the commits that change it count;
+// renames are not followed. It changes nothing and runs nothing of the repository.
+func Log(ctx context.Context, root, from, path string, skip, n int) ([]LogEntry, error) {
 	if from == "" {
 		from = "HEAD"
+		_, err := run(ctx, root, nil, "rev-parse", "--quiet", "--verify", "HEAD")
+		var unborn *Error
+		if errors.As(err, &unborn) && unborn.code == 1 {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, err
+		}
 	}
 	// A setting can ask for signatures, which a program of the configuration checks.
-	out, err := run(ctx, root, nil, "log", "-z", "--no-show-signature", "--encoding=UTF-8", "--max-count="+strconv.Itoa(n),
-		"--skip="+strconv.Itoa(skip), logFields, "--end-of-options", from, "--")
+	args := []string{"log", "-z", "--no-show-signature", "--encoding=UTF-8", "--max-count=" + strconv.Itoa(n),
+		"--skip=" + strconv.Itoa(skip), logFields, "--end-of-options", from, "--"}
+	if path != "" {
+		args = append(args, path)
+	}
+	out, err := run(ctx, root, nil, args...)
 	if err != nil {
 		return nil, err
 	}
