@@ -179,9 +179,8 @@ func TestNoticeFollowsSaving(t *testing.T) {
 		t.Errorf("a new client gets the notice %q", st.Notice)
 	}
 
-	if err := os.Remove(file); err != nil {
-		t.Fatal(err)
-	}
+	// Windows refuses while the server looks at it.
+	testutil.WaitFor(t, deadline, "the folder to go", func() bool { return os.Remove(file) == nil })
 	c.waitEvent(state.EvNotice, func(e api.Event) bool { return e.Text == "" })
 	if _, st := s.attach(80, 24); st.Notice != "" {
 		t.Errorf("the notice stays: %q", st.Notice)
