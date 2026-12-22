@@ -10,7 +10,23 @@ qcrew \- agentic work in the terminal
 .B qcrew agent explain
 .I AGENT
 .br
+.B qcrew space
+.I COMMAND
+.br
+.B qcrew tab
+.I COMMAND
+.br
+.B qcrew pane
+.I COMMAND
+.br
+.B qcrew events
+.RB [ \-\-after
+.IR N ]
+.br
+.B qcrew api
+.br
 .B qcrew help
+.RI [ COMMAND ]
 .SH DESCRIPTION
 .TP
 .BI "session " COMMAND
@@ -22,9 +38,55 @@ Print the version.
 .BI "agent explain " AGENT
 Show which detection rule matches a screen from standard input.
 .TP
-.B help
-Print the help.
+.BR "space list" ", " "space create" ", " "space focus" ", " "space close"
+Work with the spaces of a running session.
+.TP
+.BR "tab list" ", " "tab create" ", " "tab focus" ", " "tab close"
+Work with tabs.
+.TP
+.BR "pane list" ", " "pane split" ", " "pane focus" ", " "pane close"
+Work with panes.
+.TP
+.BR "pane read" ", " "pane send" ", " "pane wait"
+Read the text of a pane, send it text and wait for a line of its output.
+.TP
+.B events
+Print one JSON line for each event of the session. The event
+.B state.reset
+means that events are lost.
+.TP
+.B api
+Print the methods of the server with their JSON Schemas.
+.TP
+.BI help " \fR[\fPCOMMAND\fR]\fP"
+Print the help, or that of one of the commands above.
+.PP
+These commands control the session of
+.BR \-\-session ,
+else of
+.BR QCREW_SESSION ,
+else
+.BR default ,
+and never start one. Spaces, tabs and panes are named by their ID or by their
+short form, which counts positions in the current order:
+.B w2
+is the second space,
+.B w2:t1
+its first tab and
+.B w2:p3
+its third pane. Inside a pane a missing target means the pane, its tab or its
+space, except for close.
+.PP
+.B \-\-output json
+prints JSON. Other formats show control characters escaped.
+.SH EXIT STATUS
+0 success, 1 failure, 2 wrong usage.
+.B pane wait
+exits with 3 on a timeout and 4 if the pane ended.
 .SH ENVIRONMENT
+.TP
+.BR QCREW_SESSION ", " QCREW_PANE_ID
+Set in every pane, they are the default session and target of commands there.
 .TP
 .B QCREW_HOME
 Folder of settings and data, by default

@@ -1,0 +1,31 @@
+{
+  "data": {
+    "space": "sp#1"
+  },
+  "event": "space.created",
+  "seq": "<n>"
+}
+{
+  "data": {
+    "space": "sp#1",
+    "tab": "tb#2"
+  },
+  "event": "tab.created",
+  "seq": "<n>"
+}
+{
+  "data": {
+    "pane": "pn#3",
+    "space": "sp#1",
+    "tab": "tb#2"
+  },
+  "event": "pane.created",
+  "seq": "<n>"
+}
+{
+  "data": {
+    "space": "sp#1"
+  },
+  "event": "space.closed",
+  "seq": "<n>"
+}

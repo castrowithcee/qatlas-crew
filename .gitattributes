@@ -3,3 +3,5 @@ internal/agent/manifests/** -text
 internal/agent/testdata/** -text
 # Protocol example files pin exact bytes.
 internal/proto/testdata/** -text
+# Example output must keep its line endings on every system.
+internal/cli/testdata/** -text

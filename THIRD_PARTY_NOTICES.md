@@ -29,6 +29,22 @@ Pseudoterminal handling on Linux and macOS, version v1.1.24.
 - Source: <https://github.com/creack/pty>
 - License: MIT, Copyright (c) 2011 Keith Rarick
 
+## github.com/spf13/cobra, github.com/spf13/pflag and github.com/inconshreveable/mousetrap
+
+Command line of the control commands, through `qatlas-kit`, versions v1.10.2, v1.1.0 and v1.1.0.
+
+- Source: <https://github.com/spf13/cobra>, <https://github.com/spf13/pflag>,
+  <https://github.com/inconshreveable/mousetrap>
+- License: Apache-2.0, Copyright 2013-2023 The Cobra Authors (cobra); BSD-3-Clause, Copyright (c) 2012 Alex Ogier, The
+  Go Authors (pflag); Apache-2.0, Copyright 2022 Alan Shreve (mousetrap)
+
+## golang.org/x/term
+
+Terminal handling, used by `qatlas-kit`, version v0.49.0.
+
+- Source: <https://cs.opensource.google/go/x/term>
+- License: BSD-3-Clause, Copyright 2009 The Go Authors
+
 ## herdr
 
 Terminal multiplexer whose behavior qcrew follows. The PowerShell prompt hook that reports the directory

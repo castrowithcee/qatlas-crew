@@ -1,0 +1,985 @@
+[
+  {
+    "name": "server.stop",
+    "summary": "Stop the server with all its programs"
+  },
+  {
+    "name": "state.get",
+    "summary": "Read the spaces, tabs and panes of the session",
+    "result": {
+      "properties": {
+        "agent_status": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "most urgent agent status of each space and tab",
+          "type": "object"
+        },
+        "notice": {
+          "description": "trouble with the saved session",
+          "type": "string"
+        },
+        "panes": {
+          "description": "what is known about each pane",
+          "items": {
+            "properties": {
+              "agent": {
+                "description": "agent in the pane",
+                "type": "string"
+              },
+              "agent_status": {
+                "description": "blocked, done, working, idle or unknown",
+                "type": "string"
+              },
+              "dir": {
+                "description": "working directory, untrusted",
+                "type": "string"
+              },
+              "error": {
+                "description": "why the program did not start, untrusted",
+                "type": "string"
+              },
+              "id": {
+                "description": "pane",
+                "type": "string"
+              },
+              "status": {
+                "description": "starting, running or failed",
+                "type": "string"
+              },
+              "title": {
+                "description": "title set by the program, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "seq": {
+          "description": "number of the last event this includes",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "spaces": {
+          "description": "spaces in their order",
+          "items": {
+            "properties": {
+              "groups": {
+                "description": "tab groups",
+                "items": {
+                  "properties": {
+                    "branch": {
+                      "description": "branch of the group",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "group",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "name of the group",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "directory of the group",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "host": {
+                "description": "machine of the space, empty for this one",
+                "type": "string"
+              },
+              "id": {
+                "description": "space",
+                "type": "string"
+              },
+              "name": {
+                "description": "name of the space",
+                "type": "string"
+              },
+              "tabs": {
+                "description": "tabs in their order",
+                "items": {
+                  "properties": {
+                    "cols": {
+                      "description": "width in character cells",
+                      "type": "integer"
+                    },
+                    "group": {
+                      "description": "group of the tab",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "tab",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "name of the tab",
+                      "type": "string"
+                    },
+                    "root": {
+                      "description": "layout of the panes",
+                      "properties": {
+                        "axis": {
+                          "description": "how a split divides: side by side or stacked",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "first": {
+                          "description": "left or upper part",
+                          "type": "object"
+                        },
+                        "pane": {
+                          "description": "pane of a leaf",
+                          "properties": {
+                            "id": {
+                              "description": "pane",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "name of the pane",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "type": "object"
+                        },
+                        "ratio": {
+                          "description": "share of the first part",
+                          "type": "number"
+                        },
+                        "second": {
+                          "description": "right or lower part",
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "rows": {
+                      "description": "height in character cells",
+                      "type": "integer"
+                    },
+                    "zoomed": {
+                      "description": "pane that fills the tab",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "root",
+                    "cols",
+                    "rows"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "tabs"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "view": {
+          "description": "what the calling client looks at, only if attached",
+          "properties": {
+            "client": {
+              "description": "the calling client",
+              "type": "string"
+            },
+            "pane": {
+              "description": "focused pane",
+              "type": "string"
+            },
+            "space": {
+              "description": "space in view",
+              "type": "string"
+            },
+            "tab": {
+              "description": "tab in view",
+              "type": "string"
+            }
+          },
+          "required": [
+            "client"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "seq",
+        "spaces",
+        "panes",
+        "agent_status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "client.attach",
+    "summary": "Give the connection a view of its own, with screens and events",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "width in character cells",
+          "type": "integer"
+        },
+        "rows": {
+          "description": "height in character cells",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "agent_status": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "most urgent agent status of each space and tab",
+          "type": "object"
+        },
+        "notice": {
+          "description": "trouble with the saved session",
+          "type": "string"
+        },
+        "panes": {
+          "description": "what is known about each pane",
+          "items": {
+            "properties": {
+              "agent": {
+                "description": "agent in the pane",
+                "type": "string"
+              },
+              "agent_status": {
+                "description": "blocked, done, working, idle or unknown",
+                "type": "string"
+              },
+              "dir": {
+                "description": "working directory, untrusted",
+                "type": "string"
+              },
+              "error": {
+                "description": "why the program did not start, untrusted",
+                "type": "string"
+              },
+              "id": {
+                "description": "pane",
+                "type": "string"
+              },
+              "status": {
+                "description": "starting, running or failed",
+                "type": "string"
+              },
+              "title": {
+                "description": "title set by the program, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "seq": {
+          "description": "number of the last event this includes",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "spaces": {
+          "description": "spaces in their order",
+          "items": {
+            "properties": {
+              "groups": {
+                "description": "tab groups",
+                "items": {
+                  "properties": {
+                    "branch": {
+                      "description": "branch of the group",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "group",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "name of the group",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "directory of the group",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "host": {
+                "description": "machine of the space, empty for this one",
+                "type": "string"
+              },
+              "id": {
+                "description": "space",
+                "type": "string"
+              },
+              "name": {
+                "description": "name of the space",
+                "type": "string"
+              },
+              "tabs": {
+                "description": "tabs in their order",
+                "items": {
+                  "properties": {
+                    "cols": {
+                      "description": "width in character cells",
+                      "type": "integer"
+                    },
+                    "group": {
+                      "description": "group of the tab",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "tab",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "name of the tab",
+                      "type": "string"
+                    },
+                    "root": {
+                      "description": "layout of the panes",
+                      "properties": {
+                        "axis": {
+                          "description": "how a split divides: side by side or stacked",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "first": {
+                          "description": "left or upper part",
+                          "type": "object"
+                        },
+                        "pane": {
+                          "description": "pane of a leaf",
+                          "properties": {
+                            "id": {
+                              "description": "pane",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "name of the pane",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "type": "object"
+                        },
+                        "ratio": {
+                          "description": "share of the first part",
+                          "type": "number"
+                        },
+                        "second": {
+                          "description": "right or lower part",
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "rows": {
+                      "description": "height in character cells",
+                      "type": "integer"
+                    },
+                    "zoomed": {
+                      "description": "pane that fills the tab",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "root",
+                    "cols",
+                    "rows"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "tabs"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "view": {
+          "description": "what the calling client looks at, only if attached",
+          "properties": {
+            "client": {
+              "description": "the calling client",
+              "type": "string"
+            },
+            "pane": {
+              "description": "focused pane",
+              "type": "string"
+            },
+            "space": {
+              "description": "space in view",
+              "type": "string"
+            },
+            "tab": {
+              "description": "tab in view",
+              "type": "string"
+            }
+          },
+          "required": [
+            "client"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "seq",
+        "spaces",
+        "panes",
+        "agent_status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "client.resize",
+    "summary": "Change the size of the view",
+    "view": "own",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "width in character cells",
+          "type": "integer"
+        },
+        "rows": {
+          "description": "height in character cells",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "screen.resync",
+    "summary": "Ask for the full screen of a pane",
+    "view": "own",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.create",
+    "summary": "Create a space with one tab and pane",
+    "command": "qcrew space create",
+    "args": {
+      "properties": {
+        "command": {
+          "description": "program and arguments, the default shell if empty",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dir": {
+          "description": "absolute working directory",
+          "type": "string"
+        },
+        "env": {
+          "description": "KEY=value entry added to the environment",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "focus": {
+          "description": "show the new pane in the view",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "name of the space",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "the new pane",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the new pane",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab of the new pane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "tab",
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.close",
+    "summary": "Close a space and end its programs",
+    "command": "qcrew space close",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.select",
+    "summary": "Show a space in the view",
+    "view": "any",
+    "command": "qcrew space focus",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "tab.create",
+    "summary": "Create a tab with one pane",
+    "command": "qcrew tab create",
+    "args": {
+      "properties": {
+        "command": {
+          "description": "program and arguments, the default shell if empty",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dir": {
+          "description": "absolute working directory",
+          "type": "string"
+        },
+        "env": {
+          "description": "KEY=value entry added to the environment",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "focus": {
+          "description": "show the new pane in the view",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "name of the tab",
+          "type": "string"
+        },
+        "space": {
+          "description": "space that gets the tab",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "the new pane",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the new pane",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab of the new pane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "tab",
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "tab.close",
+    "summary": "Close a tab and end its programs",
+    "command": "qcrew tab close",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "tab.select",
+    "summary": "Show a tab in the view",
+    "view": "any",
+    "command": "qcrew tab focus",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.split",
+    "summary": "Add a pane next to another one",
+    "command": "qcrew pane split",
+    "args": {
+      "properties": {
+        "command": {
+          "description": "program and arguments, the default shell if empty",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dir": {
+          "description": "absolute working directory",
+          "type": "string"
+        },
+        "direction": {
+          "description": "side of the new pane: left, right, up or down",
+          "type": "string"
+        },
+        "env": {
+          "description": "KEY=value entry added to the environment",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "focus": {
+          "description": "show the new pane in the view",
+          "type": "boolean"
+        },
+        "pane": {
+          "description": "pane to split",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "share of the new pane, 0 for half",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pane",
+        "direction"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "the new pane",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the new pane",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab of the new pane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "tab",
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.close",
+    "summary": "Close a pane and end its program",
+    "command": "qcrew pane close",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.focus",
+    "summary": "Focus a pane in the view",
+    "view": "any",
+    "command": "qcrew pane focus",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.input",
+    "summary": "Send input to the program of a pane",
+    "command": "qcrew pane send",
+    "args": {
+      "properties": {
+        "data": {
+          "description": "bytes to send, base64",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane that gets the input",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "data"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.read",
+    "summary": "Read the text of a pane",
+    "command": "qcrew pane read",
+    "args": {
+      "properties": {
+        "lines": {
+          "description": "only the last so many lines, 0 for all",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to read",
+          "type": "string"
+        },
+        "source": {
+          "description": "screen (default) or history, which adds the scrollback",
+          "type": "string"
+        },
+        "unwrap": {
+          "description": "join lines the terminal wrapped",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "position": {
+          "description": "where the output stands, for waiting after it",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "text": {
+          "description": "plain text from the program, untrusted",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "the beginning was cut",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "text",
+        "position"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.wait",
+    "summary": "Wait for a line of output",
+    "command": "qcrew pane wait",
+    "args": {
+      "properties": {
+        "after": {
+          "description": "search only output after this position",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to watch",
+          "type": "string"
+        },
+        "regex": {
+          "description": "wait for a line that matches this RE2 expression",
+          "type": "string"
+        },
+        "text": {
+          "description": "wait for a line that contains this text",
+          "type": "string"
+        },
+        "timeout_ms": {
+          "description": "give up after this many milliseconds, 0 for never",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "line": {
+          "description": "the line, untrusted",
+          "type": "string"
+        },
+        "lost": {
+          "description": "output was dropped before it could be searched",
+          "type": "boolean"
+        },
+        "matched": {
+          "description": "a line was found",
+          "type": "boolean"
+        },
+        "position": {
+          "description": "where to go on searching",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "matched",
+        "position"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "events.subscribe",
+    "summary": "Receive the events of the session",
+    "command": "qcrew events",
+    "args": {
+      "properties": {
+        "after": {
+          "description": "send events with a higher number, new ones only if unset",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "seq": {
+          "description": "events with a higher number follow",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seq"
+      ],
+      "type": "object"
+    }
+  }
+]

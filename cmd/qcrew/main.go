@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
@@ -20,7 +21,12 @@ Usage:
   qcrew session COMMAND      list, attach, stop or delete sessions that run in the background
   qcrew version              print the version
   qcrew agent explain AGENT  show which detection rule matches a screen from stdin
-  qcrew help                 print this help
+  qcrew space COMMAND        list, create, focus or close spaces
+  qcrew tab COMMAND          list, create, focus or close tabs
+  qcrew pane COMMAND         list, split, focus, close, read, send to or wait for panes
+  qcrew events               print the events of a session as JSON lines
+  qcrew api                  print the methods of the server with their JSON Schemas
+  qcrew help [COMMAND]       print this help or that of a command
 `
 
 func main() {
@@ -41,7 +47,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunSession(args[1:], stdout, stderr)
 	case session.ServerCommand:
 		return cli.RunServer(args[1:], stderr)
+	case "space", "tab", "pane", "events", "api":
+		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case "help", "--help", "-h":
+		if len(args) > 1 && slices.Contains(cli.ControlCommands, args[1]) {
+			return cli.RunControl(args, os.Stdin, stdout, stderr)
+		}
 		fmt.Fprint(stdout, usage)
 	default:
 		fmt.Fprintf(stderr, "qcrew: unknown command %q\n\n%s", cmd, usage)
