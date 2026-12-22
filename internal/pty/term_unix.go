@@ -92,6 +92,20 @@ func (t *unixTerm) Resize(s Size) error {
 	return nil
 }
 
+func (t *unixTerm) Dir() string {
+	select {
+	case <-t.ended:
+		return ""
+	default:
+	}
+	dir := processDir(t.pid)
+	// The system goes on naming a deleted directory.
+	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+		return ""
+	}
+	return dir
+}
+
 func (t *unixTerm) Wait() (Result, error) {
 	<-t.ended
 	return t.res, t.waitErr
