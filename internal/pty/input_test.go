@@ -62,6 +62,23 @@ func TestInputQueueFullAndOrder(t *testing.T) {
 	}
 }
 
+func TestInputQueueBoundsBytes(t *testing.T) {
+	w := &gatedWriter{gate: make(chan struct{})}
+	q := newInputQueue(w, 100)
+	defer q.Close()
+	part := make([]byte, InputQueueBytes/2)
+	for i := range 3 {
+		if _, err := q.Write(part); (i == 2) != errors.Is(err, ErrInputFull) {
+			t.Fatalf("write %d: %v", i, err)
+		}
+	}
+	close(w.gate)
+	testutil.WaitFor(t, 5*time.Second, "room after delivery", func() bool {
+		_, err := q.Write(part)
+		return err == nil
+	})
+}
+
 func TestInputQueueClosed(t *testing.T) {
 	q := newInputQueue(&gatedWriter{gate: make(chan struct{})}, 4)
 	q.Close()
