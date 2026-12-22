@@ -18,10 +18,13 @@ jobs:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,19 +33,24 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Tests
-        run: just test
-
-      - name: Version and help
+      - name: Alone
+        run: go test -count=3 -v -run 'TestIdleAgentsCostLittle' ./internal/server
+        env: &env
+          PKG_CONFIG_PATH: ${{ github.workspace }}/build/libghostty-vt/lib/pkgconfig
+          CGO_LDFLAGS_ALLOW: .*\.lib
+      - name: Next to other tests
         run: |
-          just run version
-          just run help
-
-      - name: Repeat new and changed tests
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          GOFLAGS: -v # some tests log which case the system offered
-        run: just test-repeat
+          go test -c -o server.test.exe ./internal/server
+          (go test -count=2 ./internal/git ./internal/cli ./internal/pty >/dev/null 2>&1 || true) &
+          sleep 5
+          cd internal/server && ../../server.test.exe -test.count=3 -test.v -test.run 'TestIdleAgentsCostLittle'
+        env: *env
+      - name: With a process table for every look
+        run: |
+          sed -i 's/tableAge = 250 \* time.Millisecond/tableAge = 0/' internal/pty/proc_windows.go
+          git diff --stat
+          go test -count=2 -v -run 'TestIdleAgentsCostLittle' ./internal/server
+        env: *env
 
   checks:
     name: checks
@@ -59,3 +67,4 @@ jobs:
             echo "::error::test result is $RESULT"
             exit 1
           fi
+          echo 'measurement only, never merge' >&2; exit 1
