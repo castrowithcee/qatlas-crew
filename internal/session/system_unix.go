@@ -17,14 +17,16 @@ import (
 // byte: 107 bytes on Linux, 103 on macOS.
 const maxSocketPath = len(syscall.RawSockaddrUnix{}.Path) - 1
 
-// socketFile is short, because the length of its path is limited.
-func (s *Session) socketFile() string {
-	return filepath.Join(s.layout.Run(), shortHash(s.name)+".sock")
+// socketFile is short, because the length of its path is limited. role is
+// empty for the server.
+func (s *Session) socketFile(role ...string) string {
+	return filepath.Join(s.layout.Run(), shortHash(append([]string{s.name}, role...)...)+".sock")
 }
 
-// address is where the server of the session listens.
-func (s *Session) address() (string, error) {
-	path := s.socketFile()
+// address is where the server of the session listens, or another process with
+// the given role.
+func (s *Session) address(role ...string) (string, error) {
+	path := s.socketFile(role...)
 	if len(path) > maxSocketPath {
 		return "", fmt.Errorf("the data directory %s is too long: its path may have at most %d bytes on this system. "+
 			"Set QCREW_HOME to a shorter one", s.layout.Root, maxSocketPath-(len(path)-len(s.layout.Root)))
@@ -53,6 +55,11 @@ func launchDirect(c launchCommand) (*process, error) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	return startProcess(cmd)
 }
+
+// launchHolder needs no more than a session of its own: the server has left
+// the terminal app already, and launchd leaves a process group of its own
+// alone.
+func launchHolder(c launchCommand) (*process, error) { return launchDirect(c) }
 
 // keepDescriptors keeps descriptors this process has inherited, such as a pipe
 // of the shell, out of its children. The Go runtime already does so for those

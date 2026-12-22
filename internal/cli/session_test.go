@@ -198,9 +198,10 @@ func TestStartAfterACrash(t *testing.T) {
 	c := startClient(t, session.Default, tr)
 	c.release()
 	c.waitReady()
+	tr.waitLive(t, 1)
 	first := serverPID(t, l, session.Default)
 	kill(t, first)
-	if got := qcrew(t, 0, "list"); !strings.Contains(got, "stopped") {
+	if got := qcrew(t, 0, "list"); !strings.Contains(got, "interrupted") {
 		t.Errorf("after the crash: %s", got)
 	}
 	for range 3 { // also right after an orderly stop

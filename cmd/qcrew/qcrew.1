@@ -33,7 +33,18 @@ qcrew \- agentic work in the terminal
 Without arguments, open the default session in this terminal.
 .TP
 .BI "session " COMMAND
-List, attach, stop or delete sessions that run in the background.
+List, attach, restart, stop or delete sessions that run in the background.
+.B restart
+replaces the server of a session by the installed version of
+.BR qcrew .
+The programs of the session go on, as they do when the server crashes. The list
+then calls the session interrupted, and
+.B attach
+or
+.B restart
+brings it back.
+.B stop
+ends the session with all its programs.
 .TP
 .B version
 Print the version.

@@ -19,7 +19,7 @@ const usage = `qcrew - agentic work in the terminal
 
 Usage:
   qcrew                      open the default session in this terminal
-  qcrew session COMMAND      list, attach, stop or delete sessions that run in the background
+  qcrew session COMMAND      list, attach, restart, stop or delete sessions that run in the background
   qcrew version              print the version
   qcrew agent explain AGENT  show which detection rule matches a screen from stdin
   qcrew space COMMAND        list, create, focus, rename, move or close spaces
@@ -48,6 +48,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunSession(args[1:], stdout, stderr)
 	case session.ServerCommand:
 		return cli.RunServer(args[1:], stderr)
+	case session.HolderCommand:
+		return cli.RunHolder(args[1:], stderr)
 	case "space", "tab", "pane", "events", "api":
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case cli.WatchdogCommand:

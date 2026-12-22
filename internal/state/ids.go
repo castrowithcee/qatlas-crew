@@ -37,6 +37,12 @@ func (s *Session) newID(prefix string) ID {
 	return ID(prefix + "_" + strconv.FormatUint(s.NextID, 36))
 }
 
+// idNumber returns the count that newID put into id.
+func idNumber(id ID) (uint64, error) {
+	_, number, _ := strings.Cut(string(id), "_")
+	return strconv.ParseUint(number, 36, 64)
+}
+
 // eachShort calls fn for every space, tab and pane with its short form:
 // "w1" for a space, "w1:t2" for a tab and "w1:p3" for a pane. Pane numbers
 // count through all tabs of the space. Short forms shift when objects move or

@@ -5,6 +5,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"slices"
 	"text/tabwriter"
 
 	"github.com/castrowithcee/qatlas-crew/internal/session"
@@ -12,13 +13,16 @@ import (
 )
 
 const sessionUsage = `usage:
-  qcrew session list           list the sessions and whether they run
-  qcrew session attach [NAME]  open the session in this terminal, start it if it does not run
-  qcrew session stop [NAME]    end the session with all its programs
-  qcrew session delete NAME    remove the files of a session that does not run
+  qcrew session list            list the sessions and whether they run
+  qcrew session attach [NAME]   open the session in this terminal, start it if it does not run
+  qcrew session restart [NAME]  replace the server of the session, its programs go on
+  qcrew session stop [NAME]     end the session with all its programs
+  qcrew session delete NAME     remove the files of a session that does not run
 
 NAME is "default" if omitted. It has at most 64 letters, digits, '.', '_' and '-'.
 A session runs in the background. It goes on when the terminal closes, until it is stopped.
+Its programs also go on when its server crashes: the list then calls it "interrupted", and
+attach or restart brings it back. After an update of qcrew, restart brings in the new version.
 In an open session, ctrl+b q detaches.
 `
 
@@ -39,7 +43,7 @@ func RunSession(args []string, stdout, stderr io.Writer) int {
 		return 0
 	case cmd == "list" && len(args) == 0:
 		err = list(layout, stdout)
-	case (cmd == "attach" || cmd == "stop") && len(args) <= 1, cmd == "delete" && len(args) == 1:
+	case slices.Contains([]string{"attach", "restart", "stop"}, cmd) && len(args) <= 1, cmd == "delete" && len(args) == 1:
 		name := session.Default
 		if len(args) == 1 {
 			name = args[0]
@@ -76,8 +80,11 @@ func list(l store.Layout, stdout io.Writer) error {
 	fmt.Fprintln(w, "NAME\tSTATE")
 	for _, s := range sessions {
 		state := "stopped"
-		if s.Running {
+		switch {
+		case s.Running:
 			state = "running"
+		case s.Orphaned:
+			state = "interrupted" // the programs run without a server
 		}
 		fmt.Fprintf(w, "%s\t%s\n", s.Name, state)
 	}
@@ -98,6 +105,9 @@ func act(cmd string, s *session.Session, stdout io.Writer) error {
 	switch cmd {
 	case "attach":
 		return attach(s, stdout)
+	case "restart":
+		done = "restarted"
+		err = s.Restart()
 	case "stop":
 		done = "stopped"
 		err = s.Stop()
