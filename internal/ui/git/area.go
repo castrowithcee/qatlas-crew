@@ -1,0 +1,351 @@
+// Package git is the area that shows the repositories of a space: what has
+// changed and the diff of it. It runs no git itself, the server answers for its
+// own machine. All names and contents are untrusted.
+package git
+
+import (
+	"encoding/json"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/highlight/code"
+	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+)
+
+const (
+	// refreshEvery is how often the shown view asks what changed.
+	refreshEvery = 1500 * time.Millisecond
+	// reposEvery is how many refreshes pass before the repositories are asked for again.
+	reposEvery = 8
+)
+
+// The buttons of the area itself.
+const (
+	buttonRepo = "repo"
+	buttonView = "view:"
+)
+
+// view is one of the things the area shows of a repository.
+type view interface {
+	name() string
+	// refresh asks what changed. It sends nothing while its last question is open.
+	refresh()
+	draw(g *page, focused bool)
+	// key reports that the area is done with the keyboard.
+	key(msg tea.KeyPressMsg) (done bool)
+	// gesture takes the mouse, with places in the area.
+	gesture(g ui.Gesture)
+	longPressAt(x, y int) bool
+	// take gets the choices of its menus.
+	take(msg tea.Msg)
+}
+
+// Area shows the repositories of a space.
+type Area struct {
+	client *client.Client
+	host   ui.Host
+	styles tui.Styles
+	syntax *code.Highlighter
+	after  func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
+
+	places map[state.ID]*place
+	at     *place // of the space on the screen, nil before the first AreaShown
+	shown  bool
+	beat   int // which chain of refreshes counts
+	beats  int
+	cmds   []tea.Cmd // wait to start
+
+	targets []tui.Target // of the buttons of the last drawing
+}
+
+// place is what the area keeps for one space.
+type place struct {
+	space state.ID
+	root  string   // the folder of the space
+	repos []string // as git.repos names them
+	repo  string
+	known bool // the repositories have come
+	asked bool // and are asked for right now
+	err   string
+	views []view // of repo, made anew for another one
+	view  int
+}
+
+type tickMsg struct{ beat int }
+
+type repoMsg struct {
+	place *place
+	repo  string
+}
+
+// New returns the area of the repositories.
+func New(c *client.Client) *Area {
+	return &Area{client: c, styles: look.Styles(), syntax: code.New(), after: tea.Tick, places: map[state.ID]*place{}}
+}
+
+// Title implements ui.Area.
+func (a *Area) Title() string { return "Git" }
+
+// Available implements ui.Area.
+func (a *Area) Available(space *state.Space) bool {
+	if space == nil {
+		return false
+	}
+	_, ok := a.client.Git(space.ID)
+	return ok
+}
+
+// Attach implements ui.Hosted.
+func (a *Area) Attach(h ui.Host) { a.host = h }
+
+// Update implements ui.Area.
+func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
+	switch msg := msg.(type) {
+	case ui.AreaShown:
+		a.show(msg.Space)
+	case ui.AreaHidden:
+		a.shown = false
+		a.beat++
+	case ui.AreaSynced:
+	case tickMsg:
+		a.tick(msg)
+	case tea.KeyPressMsg:
+		done = a.key(msg)
+	case ui.Gesture:
+		a.gesture(msg)
+	case repoMsg:
+		a.pick(msg)
+	default:
+		if v := a.current(); v != nil {
+			v.take(msg)
+		}
+	}
+	if len(a.cmds) > 0 {
+		cmd, a.cmds = tea.Batch(a.cmds...), nil
+	}
+	return cmd, done
+}
+
+// LongPressAt implements ui.LongPresser.
+func (a *Area) LongPressAt(x, y int) bool {
+	v := a.current()
+	return v != nil && v.longPressAt(x, y)
+}
+
+func (a *Area) current() view {
+	if a.at == nil || len(a.at.views) == 0 {
+		return nil
+	}
+	return a.at.views[a.at.view]
+}
+
+// live reports that an answer for v is still wanted.
+func (a *Area) live(p *place, v view) bool {
+	return a.shown && a.at == p && slices.Contains(p.views, v)
+}
+
+func (a *Area) show(space state.ID) {
+	p := a.places[space]
+	if p == nil {
+		p = &place{space: space}
+		a.places[space] = p
+	}
+	a.at, a.shown = p, true
+	a.beat++
+	a.schedule()
+	a.loadRepos(p)
+	if v := a.current(); v != nil {
+		v.refresh()
+	}
+}
+
+func (a *Area) schedule() {
+	beat := a.beat
+	if cmd := a.after(refreshEvery, func(time.Time) tea.Msg { return tickMsg{beat} }); cmd != nil {
+		a.cmds = append(a.cmds, cmd)
+	}
+}
+
+func (a *Area) tick(msg tickMsg) {
+	if !a.shown || msg.beat != a.beat || a.at == nil {
+		return
+	}
+	a.beats++
+	a.schedule()
+	if a.beats%reposEvery == 0 || !a.at.known {
+		a.loadRepos(a.at)
+	}
+	if v := a.current(); v != nil {
+		v.refresh()
+	}
+}
+
+// ask sends a request and decodes its answer.
+func ask[T any](a *Area, method string, params any, done func(T, error)) {
+	a.client.Call(method, params, func(res json.RawMessage, err error) {
+		var out T
+		if err == nil {
+			err = json.Unmarshal(res, &out)
+		}
+		done(out, err)
+	})
+}
+
+func (a *Area) loadRepos(p *place) {
+	if p.asked {
+		return
+	}
+	p.asked = true
+	ask(a, api.MethodGitRepos, api.GitReposList{Space: p.space}, func(res api.GitRepos, err error) {
+		p.asked = false
+		switch {
+		case !a.shown || a.at != p:
+		case err != nil:
+			p.err = reason(err)
+		default:
+			a.took(p, res)
+		}
+	})
+}
+
+func (a *Area) took(p *place, res api.GitRepos) {
+	moved := res.Root != p.root
+	p.root, p.repos, p.known, p.err = res.Root, res.Repos, true, ""
+	switch {
+	case len(res.Repos) == 0:
+		p.views = nil
+	case moved || p.views == nil || !slices.Contains(res.Repos, p.repo):
+		repo := res.Repos[0]
+		if slices.Contains(res.Repos, "") {
+			repo = ""
+		}
+		a.open(p, repo)
+	}
+}
+
+// open shows a repository from the start.
+func (a *Area) open(p *place, repo string) {
+	p.repo = repo
+	p.views = []view{a.newChanges(p, repo)}
+	p.view = min(p.view, len(p.views)-1)
+	p.views[p.view].refresh()
+}
+
+func (a *Area) pick(msg repoMsg) {
+	if msg.place == a.at && slices.Contains(a.at.repos, msg.repo) && msg.repo != a.at.repo {
+		a.open(a.at, msg.repo)
+	}
+}
+
+func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
+	v := a.current()
+	if v == nil {
+		return msg.String() == "esc"
+	}
+	if msg.String() == "r" && len(a.at.repos) > 1 {
+		a.repoMenu(1, 1)
+		return false
+	}
+	return v.key(msg)
+}
+
+func (a *Area) gesture(g ui.Gesture) {
+	if a.at == nil {
+		return
+	}
+	if (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left {
+		if id, ok := a.clicked(g.LX, g.LY); ok {
+			if a.press(id, g) {
+				return
+			}
+		}
+	}
+	if v := a.current(); v != nil {
+		v.gesture(g)
+	}
+}
+
+// clicked returns the button at x, y.
+func (a *Area) clicked(x, y int) (string, bool) {
+	return look.Clicked(tui.NewMouseMap(a.targets, true).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}))
+}
+
+// press does what a button of the area says and reports that it was one.
+func (a *Area) press(id string, g ui.Gesture) bool {
+	switch {
+	case id == buttonRepo:
+		a.repoMenu(g.LX, g.LY)
+	case strings.HasPrefix(id, buttonView):
+		if i, err := strconv.Atoi(id[len(buttonView):]); err == nil && i < len(a.at.views) {
+			a.at.view = i
+			a.at.views[i].refresh()
+		}
+	default:
+		return false
+	}
+	return true
+}
+
+func (a *Area) repoMenu(x, y int) {
+	p := a.at
+	choices := make([]ui.Choice, len(p.repos))
+	for i, repo := range p.repos {
+		label := p.repoName(repo)
+		if repo == p.repo {
+			label += " (shown)"
+		}
+		choices[i] = ui.Choice{Label: ascii(label), Msg: repoMsg{p, repo}}
+	}
+	a.host.OpenMenu(x, y, choices)
+}
+
+// repoName is what a repository is called: the folder of the space and one
+// around it by their names, the others by their path.
+func (p *place) repoName(repo string) string {
+	name := p.root
+	for part := range strings.SplitSeq(repo, "/") {
+		switch part {
+		case "":
+		case "..":
+			name = parentOf(name)
+		default:
+			return repo
+		}
+	}
+	return baseName(name)
+}
+
+// ascii writes a name as the labels of a menu want it.
+func ascii(s string) string {
+	q := strconv.QuoteToASCII(s)
+	return q[1 : len(q)-1]
+}
+
+func baseName(path string) string {
+	trimmed := strings.TrimRight(path, `/\`)
+	if i := strings.LastIndexAny(trimmed, `/\`); i >= 0 {
+		return trimmed[i+1:]
+	}
+	if trimmed == "" {
+		return path
+	}
+	return trimmed
+}
+
+func parentOf(path string) string {
+	trimmed := strings.TrimRight(path, `/\`)
+	i := strings.LastIndexAny(trimmed, `/\`)
+	if i <= 0 {
+		return path[:min(len(path), 1)]
+	}
+	return trimmed[:i]
+}

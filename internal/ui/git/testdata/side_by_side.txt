@@ -1,0 +1,16 @@
+[Actions]                                   │[Next change] [Below each other]
+Conflicts                                   │main.go
+  ! bad.go                                  │@@ -1,6 +1,6 @@ package main
+Staged                                      │ 1   package main                                        │ 1   package main
+  M main.go                                 │ 2                                                       │ 2
+  R old.go -> moved.go                      │ 3 - func main() {}                                      │ 3 + func main() {
+Changes                                     │                                                         │ 4 +     println("hi \u202e\x1b[31m")
+> M main.go                                 │                                                         │ 5 + } (no line break)
+  M docs/guide.md                           │@@ -40,4 +40,4 @@
+Untracked                                   │40   a                                                   │40   a
+  ? new.txt                                 │41 - b                                                   │41 + c
+                                            │42   d                                                   │42   d
+                                            │
+                                            │
+                                            │
+                                            │

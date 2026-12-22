@@ -1,0 +1,331 @@
+package git
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+	"unicode/utf8"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+)
+
+const deadline = 30 * time.Second
+
+// repo is what the imitated server knows of one repository.
+type repo struct {
+	changes []api.GitChange
+	diffs   map[string]api.GitDiff // by path, "+" before it for the staged side
+	stamp   int                    // counts changes of contents
+}
+
+// disk is the imitated server. Only set changes it while it answers.
+type disk struct {
+	change chan func()
+	root   string
+	repos  []string
+	byName map[string]*repo
+	part   int // lines per part of a diff, 0 for all
+	// ask lets a test act while a request is answered.
+	onDiff func()
+}
+
+func newDisk() *disk {
+	return &disk{
+		change: make(chan func(), 16), root: "/work/demo", repos: []string{""},
+		byName: map[string]*repo{"": {diffs: map[string]api.GitDiff{}}},
+	}
+}
+
+func (d *disk) set(fn func()) { d.change <- fn }
+
+func (d *disk) apply() {
+	for {
+		select {
+		case fn := <-d.change:
+			fn()
+		default:
+			return
+		}
+	}
+}
+
+func decode[T any](raw json.RawMessage) (v T) {
+	_ = json.Unmarshal(raw, &v)
+	return v
+}
+
+func (d *disk) list(json.RawMessage) (any, string) {
+	d.apply()
+	return api.GitRepos{Root: d.root, Repos: d.repos}, ""
+}
+
+func (d *disk) status(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.GitStatusRead](raw)
+	r := d.byName[p.Repo]
+	if r == nil {
+		return nil, api.CodeNotFound
+	}
+	rev := fmt.Sprint(r.stamp, r.changes)
+	if rev == p.Revision {
+		return api.GitStatus{Revision: rev, Unchanged: true}, ""
+	}
+	return api.GitStatus{Revision: rev, Branch: "main", Changes: r.changes, Total: len(r.changes)}, ""
+}
+
+func (d *disk) diff(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.GitDiffRead](raw)
+	name := p.Path
+	if p.Staged {
+		name = "+" + name
+	}
+	out, ok := d.byName[p.Repo].diffs[name]
+	if !ok {
+		return nil, api.CodeNotFound
+	}
+	out.Revision = fmt.Sprint(out.Hunks)
+	if d.part > 0 {
+		out = slice(out, p.Offset, d.part)
+	}
+	return out, ""
+}
+
+// slice cuts the part of n lines from offset on out of a diff, as the server does.
+func slice(all api.GitDiff, offset, n int) api.GitDiff {
+	out := all
+	out.Hunks = nil
+	at, end := 0, offset+n
+	for _, h := range all.Hunks {
+		from, to := max(offset-at, 0), min(end-at, len(h.Lines))
+		at += len(h.Lines)
+		if from >= to {
+			continue
+		}
+		part := h
+		part.Lines, part.Resumed = h.Lines[from:to], from > 0
+		out.Hunks = append(out.Hunks, part)
+	}
+	if end < at {
+		out.Next = end
+	}
+	return out
+}
+
+func hunk(start int, lines ...string) api.GitHunk {
+	return api.GitHunk{OldStart: start, OldLines: len(lines), NewStart: start, NewLines: len(lines), Lines: lines}
+}
+
+func modified(path string) api.GitChange { return api.GitChange{Path: path, Tree: "M"} }
+
+type fixture struct {
+	t      *testing.T
+	server *clienttest.Server
+	client *client.Client
+	model  *ui.Model
+	area   *Area
+	disk   *disk
+}
+
+func start(t *testing.T, width, height int, d *disk) *fixture {
+	t.Helper()
+	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") })
+	server.Answer(api.MethodGitRepos, d.list)
+	server.Answer(api.MethodGitStatus, d.status)
+	server.Answer(api.MethodGitDiff, d.diff)
+	side := &ui.Sidebar{}
+	room := ui.PaneRoom(width, height, side)
+	c, err := client.Attach(conn, room, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(c.Close)
+	area := New(c)
+	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
+	f := &fixture{t: t, server: server, client: c, model: ui.NewModel(c, room, side, area), area: area, disk: d}
+	f.send(tea.WindowSizeMsg{Width: width, Height: height})
+	f.settle()
+	sp, _ := c.Tab()
+	server.SetGit(sp.ID, api.Git{Branch: "main"})
+	f.settle()
+	server.Requests()
+	return f
+}
+
+// opened starts with the area on the screen.
+func opened(t *testing.T, width, height int, d *disk) *fixture {
+	t.Helper()
+	f := start(t, width, height, d)
+	f.click("Git")
+	return f
+}
+
+func (f *fixture) send(msgs ...tea.Msg) {
+	for _, m := range msgs {
+		_, cmd := f.model.Update(m)
+		f.run(cmd)
+	}
+}
+
+func (f *fixture) run(cmd tea.Cmd) {
+	if cmd == nil {
+		return
+	}
+	switch m := cmd().(type) {
+	case tea.BatchMsg:
+		for _, c := range m {
+			f.run(c)
+		}
+	case nil:
+	default:
+		f.send(m)
+	}
+}
+
+// idle reports that no request of the area is open.
+func (f *fixture) idle() bool {
+	if f.area.at == nil {
+		return true
+	}
+	c, ok := f.area.current().(*changes)
+	return !f.area.at.asked && (!ok || !c.asking && !c.fetching)
+}
+
+func (f *fixture) settle() {
+	f.t.Helper()
+	for range 3 {
+		answered := false
+		f.client.Call(api.MethodStateGet, nil, func(json.RawMessage, error) { answered = true })
+		testutil.WaitFor(f.t, deadline, "the answers", func() bool {
+			f.send(ui.Wake())
+			return answered && f.idle()
+		})
+	}
+}
+
+func (f *fixture) screen() []string {
+	return strings.Split(ansi.Strip(f.model.View().Content), "\n")
+}
+
+func (f *fixture) shows(want string) bool {
+	return slices.ContainsFunc(f.screen(), func(l string) bool { return strings.Contains(l, want) })
+}
+
+func (f *fixture) see(want ...string) {
+	f.t.Helper()
+	for _, w := range want {
+		if !f.shows(w) {
+			f.t.Fatalf("no %q on the screen\n%s", w, strings.Join(f.screen(), "\n"))
+		}
+	}
+}
+
+func (f *fixture) gone(want ...string) {
+	f.t.Helper()
+	for _, w := range want {
+		if f.shows(w) {
+			f.t.Fatalf("%q is on the screen\n%s", w, strings.Join(f.screen(), "\n"))
+		}
+	}
+}
+
+// find returns where the first text that reads as label is.
+func (f *fixture) find(label string) (x, y int) {
+	f.t.Helper()
+	for y, line := range f.screen() {
+		if at := strings.Index(line, label); at >= 0 {
+			return utf8.RuneCountInString(line[:at]), y
+		}
+	}
+	f.t.Fatalf("no %q to click\n%s", label, strings.Join(f.screen(), "\n"))
+	return 0, 0
+}
+
+func (f *fixture) click(label string) {
+	f.t.Helper()
+	x, y := f.find(label)
+	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
+	f.settle()
+}
+
+func (f *fixture) rightClick(label string) {
+	f.t.Helper()
+	x, y := f.find(label)
+	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseRight, X: x, Y: y})
+	f.settle()
+}
+
+func (f *fixture) press(keys ...tea.Key) {
+	f.t.Helper()
+	for _, k := range keys {
+		f.send(tea.KeyPressMsg(k), tea.KeyReleaseMsg(k))
+	}
+	f.settle()
+}
+
+func letter(r rune) tea.Key { return tea.Key{Code: r, Text: string(r)} }
+
+var (
+	down  = tea.Key{Code: tea.KeyDown}
+	enter = tea.Key{Code: tea.KeyEnter}
+	esc   = tea.Key{Code: tea.KeyEscape}
+)
+
+func (f *fixture) refresh() {
+	f.t.Helper()
+	f.send(tickMsg{f.area.beat})
+	f.settle()
+}
+
+func (f *fixture) changes() *changes { return f.area.current().(*changes) }
+
+// snapshot compares the screen with a file. QCREW_SNAP_UPDATE=1 rewrites it.
+func (f *fixture) snapshot(name string) {
+	f.t.Helper()
+	f.compare(name, f.screen())
+}
+
+// snapshotArea compares what the area alone draws in the given size.
+func (f *fixture) snapshotArea(name string, width, height int) {
+	f.t.Helper()
+	out, _ := f.area.View(width, height, true)
+	f.compare(name, strings.Split(ansi.Strip(out), "\n"))
+}
+
+func (f *fixture) compare(name string, lines []string) {
+	f.t.Helper()
+	var b strings.Builder
+	for _, line := range lines {
+		b.WriteString(strings.TrimRight(line, " ") + "\n")
+	}
+	path := filepath.Join("testdata", name+".txt")
+	if os.Getenv("QCREW_SNAP_UPDATE") == "1" {
+		if err := os.MkdirAll("testdata", 0o755); err != nil {
+			f.t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(b.String()), 0o644); err != nil {
+			f.t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(path)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	if got := b.String(); got != strings.ReplaceAll(string(want), "\r\n", "\n") {
+		f.t.Errorf("screen differs from %s\n%s", path, got)
+	}
+}
