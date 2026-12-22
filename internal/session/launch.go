@@ -30,6 +30,15 @@ type process struct {
 	kill  func()
 	ended chan struct{}
 	ok    bool // ended with status 0, valid once ended is closed
+	// release frees what watches the server. nil if there is nothing to free.
+	release func()
+}
+
+// letGo leaves the server, if there is one, to itself.
+func (p *process) letGo() {
+	if p != nil && p.release != nil {
+		p.release()
+	}
 }
 
 // command describes the server process of the session. The caller closes log.

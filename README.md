@@ -11,8 +11,7 @@ no screen for them yet: `qcrew session attach` starts a session and checks that 
 ## Sessions
 
 A session is a background server that owns programs and their terminals. It does not depend on the terminal it was
-started from: the programs go on when the window closes or an SSH connection breaks. One exception: on macOS, quitting
-the whole terminal app can end a session that was started from it.
+started from: the programs go on when the window closes, the terminal app quits or an SSH connection breaks.
 
 ```sh
 qcrew session attach        # start the session "default" if it does not run, and connect to it
