@@ -26,8 +26,18 @@ type Config struct {
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of Claude Code in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
+	// Keys is the "keys" setting, nil without one. It is read only.
+	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished.
 	Notify Notify `yaml:",inline"`
+}
+
+// Keymap returns the keys in effect.
+func (c Config) Keymap() *Keymap {
+	if c.Keys != nil {
+		return c.Keys
+	}
+	return DefaultKeymap()
 }
 
 // The values of file_editor. The external editor is the one of VISUAL or EDITOR, in a pane of its own.
@@ -94,6 +104,8 @@ func Parse(file string, data []byte) (Config, []Problem) {
 	}
 
 	var probs []Problem
+	var keys *yaml.Node
+	promptLine := 0
 	haveFormat := false
 	for i := 0; i+1 < len(root.Content); i += 2 {
 		k, v := root.Content[i], root.Content[i+1]
@@ -106,6 +118,8 @@ func Parse(file string, data []byte) (Config, []Problem) {
 					v.Value, Format, Format))}
 			}
 			haveFormat = true
+		case "keys":
+			keys = v
 		default:
 			if msg := cfg.set(k.Value, v); msg != "" {
 				line := v.Line
@@ -113,11 +127,20 @@ func Parse(file string, data []byte) (Config, []Problem) {
 					line, msg = k.Line, fmt.Sprintf("unknown setting %q. Delete the line or check the spelling.", k.Value)
 				}
 				probs = append(probs, fail(line, msg))
+			} else if k.Value == "prompt_key" {
+				promptLine = v.Line
 			}
 		}
 	}
 	if !haveFormat {
 		return Default(), []Problem{fail(0, fmt.Sprintf("missing \"format: %d\". Add it as the first line. Defaults are in use.", Format))}
+	}
+	km, promptKey := buildKeymap(keys, cfg.PromptKey, promptLine, func(line int, msg string) {
+		probs = append(probs, fail(line, msg))
+	})
+	cfg.PromptKey = promptKey
+	if keys != nil {
+		cfg.Keys = km
 	}
 	return cfg, probs
 }

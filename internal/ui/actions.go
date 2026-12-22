@@ -4,110 +4,100 @@ import (
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-// prefixKey opens the keys of prefixKeys. Pressed twice it goes to the program.
-const prefixKey = "ctrl+b"
-
-// Names of actions. The number of a tab is in the name of its action.
+// Actions that other parts of the frame ask for. config.Actions lists all.
 const (
-	actFocusLeft   = "focus_pane_left"
-	actFocusDown   = "focus_pane_down"
-	actFocusUp     = "focus_pane_up"
-	actFocusRight  = "focus_pane_right"
-	actFocusNext   = "cycle_pane_next"
-	actSwapLeft    = "swap_pane_left"
-	actSwapDown    = "swap_pane_down"
-	actSwapUp      = "swap_pane_up"
-	actSwapRight   = "swap_pane_right"
-	actSplitRight  = "split_vertical"
-	actSplitDown   = "split_horizontal"
-	actClosePane   = "close_pane"
-	actZoom        = "zoom"
-	actNewTab      = "new_tab"
-	actNextTab     = "next_tab"
-	actPrevTab     = "previous_tab"
-	actCloseTab    = "close_tab"
-	actDetach      = "detach"
-	actTab         = "switch_tab_"
-	actRenameTab   = "rename_tab"
-	actFullscreen  = "fullscreen"
-	actArea        = "cycle_area"
-	actBeside      = "toggle_area_beside"
-	actSidebar     = "toggle_sidebar"
-	actNewSpace    = "new_workspace"
-	actRenameSpace = "rename_workspace"
-	actCloseSpace  = "close_workspace"
-	actRenamePane  = "rename_pane"
-	actReload      = "reload_config"
-	actHelp        = "help"
+	actSplitRight = "split_vertical"
+	actSplitDown  = "split_horizontal"
+	actClosePane  = "close_pane"
+	actZoom       = "zoom"
+	actNewTab     = "new_tab"
+	actNextTab    = "next_tab"
+	actPrevTab    = "previous_tab"
+	actDetach     = "detach"
+	actNewSpace   = "new_workspace"
 )
 
 // keepsArea are the actions that are not about the terminals: an open area
 // stays as it is.
-var keepsArea = map[string]bool{actFullscreen: true, actArea: true, actBeside: true, actSidebar: true, actNewSpace: true,
-	actRenameSpace: true, actCloseSpace: true, actReload: true, actHelp: true, actDetach: true}
+var keepsArea = map[string]bool{"fullscreen": true, "cycle_area": true, "toggle_area_beside": true,
+	"toggle_sidebar": true, actNewSpace: true, "rename_workspace": true, "close_workspace": true,
+	"workspace_picker": true, "previous_workspace": true, "next_workspace": true, "switch_workspace": true,
+	"reload_config": true, "help": true, "settings": true, "goto": true, actDetach: true}
 
-// prefixKeys maps the keys after the prefix to actions, as herdr does.
-var prefixKeys = map[string]string{
-	"h": actFocusLeft, "j": actFocusDown, "k": actFocusUp, "l": actFocusRight,
-	"left": actFocusLeft, "down": actFocusDown, "up": actFocusUp, "right": actFocusRight,
-	"shift+h": actSwapLeft, "shift+j": actSwapDown, "shift+k": actSwapUp, "shift+l": actSwapRight,
-	"tab": actFocusNext, "v": actSplitRight, "-": actSplitDown, "x": actClosePane, "z": actZoom,
-	"f": actFullscreen, "a": actArea, "d": actBeside, "shift+t": actRenameTab,
-	"b": actSidebar, "shift+n": actNewSpace,
-	"shift+w": actRenameSpace, "shift+d": actCloseSpace, "shift+p": actRenamePane,
-	"shift+r": actReload, "?": actHelp,
-	"c": actNewTab, "n": actNextTab, "p": actPrevTab, "shift+x": actCloseTab, "q": actDetach,
-	"1": actTab + "1", "2": actTab + "2", "3": actTab + "3", "4": actTab + "4", "5": actTab + "5",
-	"6": actTab + "6", "7": actTab + "7", "8": actTab + "8", "9": actTab + "9",
-}
-
-var actions map[string]func(*Model)
+var (
+	actions map[string]func(*Model)
+	indexed map[string]func(*Model, int) // with a number from 1
+)
 
 // Set up here because actions lead back to do, which reads them.
-func init() { actions = makeActions() }
+func init() { actions, indexed = makeActions(), makeIndexed() }
 
 func makeActions() map[string]func(*Model) {
-	out := map[string]func(*Model){
-		actFocusLeft: focusTowards(api.Left), actFocusDown: focusTowards(api.Down),
-		actFocusUp: focusTowards(api.Up), actFocusRight: focusTowards(api.Right),
-		actSwapLeft: swapTowards(api.Left), actSwapDown: swapTowards(api.Down),
-		actSwapUp: swapTowards(api.Up), actSwapRight: swapTowards(api.Right),
-		actFocusNext: (*Model).focusNext, actClosePane: (*Model).closePane, actZoom: (*Model).zoom,
+	return map[string]func(*Model){
+		"focus_pane_left": focusTowards(api.Left), "focus_pane_down": focusTowards(api.Down),
+		"focus_pane_up": focusTowards(api.Up), "focus_pane_right": focusTowards(api.Right),
+		"swap_pane_left": swapTowards(api.Left), "swap_pane_down": swapTowards(api.Down),
+		"swap_pane_up": swapTowards(api.Up), "swap_pane_right": swapTowards(api.Right),
+		"resize_pane_left": resizeTowards(api.Left), "resize_pane_down": resizeTowards(api.Down),
+		"resize_pane_up": resizeTowards(api.Up), "resize_pane_right": resizeTowards(api.Right),
+		"cycle_pane_next": stepPane(1), "cycle_pane_previous": stepPane(-1),
+		actClosePane: (*Model).closePane, actZoom: (*Model).zoom,
 		actSplitRight: splitTowards(api.Right), actSplitDown: splitTowards(api.Down),
-		actNewTab: (*Model).newTab, actCloseTab: (*Model).closeTab,
+		"resize_mode": (*Model).startResize, "copy_mode": (*Model).startCopy,
+		"edit_scrollback": (*Model).editScrollback,
+		actNewTab:         (*Model).newTab, "close_tab": (*Model).closeTab,
 		actNextTab: stepTab(1), actPrevTab: stepTab(-1),
-		actDetach:    (*Model).detach,
-		actRenameTab: (*Model).renameCurrent, actFullscreen: (*Model).toggleFull,
-		actArea: (*Model).cycleArea, actBeside: (*Model).toggleBeside,
-		actSidebar: (*Model).toggleSide, actNewSpace: (*Model).newSpace,
-		actRenameSpace: func(m *Model) { sp, _ := m.client.Tab(); m.renameSpace(sp.ID) },
-		actCloseSpace:  func(m *Model) { sp, _ := m.client.Tab(); m.askCloseSpace(sp.ID) },
-		actRenamePane:  func(m *Model) { m.renamePane(m.client.Focused()) },
-		actReload:      (*Model).reloadConfig, actHelp: (*Model).showKeys,
+		"move_tab_previous": shiftTab(-1), "move_tab_next": shiftTab(1),
+		"rename_tab": (*Model).renameCurrent, "fullscreen": (*Model).toggleFull,
+		"cycle_area": (*Model).cycleArea, "toggle_area_beside": (*Model).toggleBeside,
+		"toggle_sidebar": (*Model).toggleSide, actNewSpace: (*Model).newSpace,
+		"workspace_picker": (*Model).pickSpace, "previous_workspace": stepSpace(-1), "next_workspace": stepSpace(1),
+		"previous_agent": stepAgent(-1), "next_agent": stepAgent(1),
+		"open_notification_target": (*Model).openToast,
+		"rename_workspace":         func(m *Model) { sp, _ := m.client.Tab(); m.renameSpace(sp.ID) },
+		"close_workspace":          func(m *Model) { sp, _ := m.client.Tab(); m.askCloseSpace(sp.ID) },
+		"rename_pane":              func(m *Model) { m.renamePane(m.client.Focused()) },
+		"reload_config":            (*Model).reloadConfig, "help": (*Model).showKeys,
+		actDetach:  (*Model).detach,
+		"settings": notYet("There is no settings page yet. Edit config.yaml instead."),
+		"goto":     notYet("There is no navigator yet."),
 	}
-	for i := range 9 {
-		out[actTab+string(rune('1'+i))] = func(m *Model) {
-			if sp, _ := m.client.Tab(); sp != nil && i < len(sp.Tabs) {
-				m.selectTab(sp.Tabs[i].ID)
-			}
-		}
+}
+
+func makeIndexed() map[string]func(*Model, int) {
+	return map[string]func(*Model, int){
+		"switch_tab": (*Model).switchTab, "switch_workspace": (*Model).switchSpace,
+		"focus_agent": (*Model).switchAgent,
 	}
-	return out
 }
 
 // do runs an action once the effect of everything before it is known.
-func (m *Model) do(action string) {
+func (m *Model) do(action string) { m.perform(config.Target{Action: action}) }
+
+// perform is do for what a key does, which may carry a number.
+func (m *Model) perform(t config.Target) {
 	m.client.Ordered(func() {
-		if _, tab := m.client.Tab(); tab != nil || action == actDetach {
-			if !keepsArea[action] {
+		if _, tab := m.client.Tab(); tab != nil || t.Action == actDetach {
+			if !keepsArea[t.Action] {
 				m.toTerminal()
 			}
-			actions[action](m)
+			if fn := indexed[t.Action]; fn != nil {
+				fn(m, t.Index)
+			} else if fn := actions[t.Action]; fn != nil {
+				fn(m)
+			}
 		}
 	})
+}
+
+func notYet(text string) func(*Model) {
+	return func(m *Model) {
+		m.show(&dialog{title: "Not available", lines: []string{text}, buttons: []string{"OK"}})
+	}
 }
 
 func focusTowards(direction string) func(*Model) {
@@ -134,10 +124,12 @@ func (m *Model) focusPane(id state.ID) {
 	}
 }
 
-func (m *Model) focusNext() {
-	_, tab := m.client.Tab()
-	ids := tab.PaneIDs()
-	m.focusPane(ids[(slices.Index(ids, m.client.Focused())+1)%len(ids)])
+func stepPane(by int) func(*Model) {
+	return func(m *Model) {
+		_, tab := m.client.Tab()
+		ids := tab.PaneIDs()
+		m.focusPane(ids[(slices.Index(ids, m.client.Focused())+by+len(ids))%len(ids)])
+	}
 }
 
 func (m *Model) zoom() {
@@ -169,5 +161,22 @@ func stepTab(by int) func(*Model) {
 func (m *Model) selectTab(id state.ID) {
 	if _, tab := m.client.Tab(); tab.ID != id {
 		m.client.Act(api.MethodTabSelect, api.Target{ID: id})
+	}
+}
+
+func (m *Model) switchTab(n int) {
+	if sp, _ := m.client.Tab(); sp != nil && n >= 1 && n <= len(sp.Tabs) {
+		m.selectTab(sp.Tabs[n-1].ID)
+	}
+}
+
+// shiftTab moves the shown tab one place.
+func shiftTab(by int) func(*Model) {
+	return func(m *Model) {
+		sp, tab := m.client.Tab()
+		to := min(max(slices.Index(sp.Tabs, tab)+by, 0), len(sp.Tabs)-1)
+		if to != slices.Index(sp.Tabs, tab) {
+			m.client.Act(api.MethodTabMove, api.TabMove{ID: tab.ID, Space: sp.ID, Index: to})
+		}
 	}
 }

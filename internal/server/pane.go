@@ -53,6 +53,7 @@ type pane struct {
 	emuReady chan struct{} // closed once there is an emulator or never will be
 	outputs  atomic.Uint64 // grows with every output and change of size
 	seen     uint64        // most of finished any client has seen, guarded by Server.mu
+	scratch  atomic.Value  // a file that is removed with the pane
 
 	// infoMu guards short lived data and is never held during other work.
 	infoMu  sync.Mutex
@@ -101,7 +102,14 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 }
 
 // close ends the pane's work and its program. It does not wait.
-func (p *pane) close() { p.quitOnce.Do(func() { close(p.quit) }) }
+func (p *pane) close() {
+	p.quitOnce.Do(func() {
+		close(p.quit)
+		if file, ok := p.scratch.Load().(string); ok {
+			_ = os.Remove(file)
+		}
+	})
+}
 
 func (p *pane) information() api.Pane {
 	info, _ := p.about()

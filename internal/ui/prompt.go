@@ -30,8 +30,9 @@ const (
 // Prompts is what a client needs to edit prompts. Without it the default key
 // applies and no text is kept when the client ends.
 type Prompts struct {
-	Key func() string // of the settings, "" for none
-	Dir string        // where text that was not written is kept when the client ends
+	Key  func() string         // of the settings, "" for none
+	Keys func() *config.Keymap // of the settings
+	Dir  string                // where text that was not written is kept when the client ends
 
 	// Kept and Lost are set by Run if it ended with such text.
 	Kept string

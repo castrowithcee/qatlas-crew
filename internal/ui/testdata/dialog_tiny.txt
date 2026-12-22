@@ -1,6 +1,6 @@
 |┌─ Keys ──────── × ┐|
-|│ Focus the next   │|
-|│ pane             │|
+|│ Swap with the    │|
+|│ pane on the left │|
 |└──────────────────┘|
 
 |aabbbbbbaaaaaaaabbba|

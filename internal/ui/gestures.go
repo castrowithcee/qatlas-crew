@@ -65,6 +65,7 @@ const (
 	onPopup   // the rest of it
 	onOutside // around it
 	onPrompt  // the window of a prompt and all around it
+	onMode    // the badge of copy or resize mode
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -134,6 +135,9 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	}
 	if m.full { // on the left, where no frame has a button
 		add(Surface{ID: "unfull", Rect: Rect{0, 0, fullWidth, 1}}, target{kind: onUnfull})
+	}
+	if r, _ := m.modeBox(l.panes); r.Height > 0 {
+		add(Surface{ID: "mode", Rect: r}, target{kind: onMode})
 	}
 	if l.side.Width > 0 {
 		m.placeSide(l.side, add)
@@ -285,7 +289,7 @@ func (m *Model) gesture(g Gesture) {
 		m.dragDivider(g)
 	case onAreaBody:
 		m.toArea(g)
-	case onUnfull, onNotice, onToast, onButton:
+	case onUnfull, onNotice, onToast, onButton, onMode:
 		if clicked(g) {
 			m.pushed(t)
 		}
@@ -311,6 +315,8 @@ func (m *Model) pushed(t target) {
 		m.closeNotice()
 	case onToast:
 		m.openToast()
+	case onMode:
+		m.leaveMode()
 	default:
 		m.do(t.action)
 	}

@@ -1,0 +1,138 @@
+package ui
+
+import (
+	"encoding/json"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+type modeKind int
+
+const (
+	noMode modeKind = iota
+	copyModeOn
+	resizeModeOn
+)
+
+// keyMode is a mode in which the keys do not reach the program.
+type keyMode struct {
+	kind      modeKind
+	pane      state.ID
+	selecting bool
+	search    *string // what is typed after / or ?, nil if nothing is
+	query     string  // of the last search
+	backward  bool
+	missed    bool // the last search found nothing
+}
+
+var modeStyle = uv.Style{Fg: ansi.Black, Bg: ansi.Yellow}
+
+func (m *Model) startResize() {
+	m.leaveMode()
+	m.mode = keyMode{kind: resizeModeOn, pane: m.client.Focused()}
+	m.relayout()
+}
+
+func (m *Model) modeKey(k tea.Key, name string) {
+	switch m.mode.kind {
+	case copyModeOn:
+		m.copyKey(k, name)
+	case resizeModeOn:
+		m.resizeKey(name)
+	}
+}
+
+func (m *Model) modePaste(text string) {
+	if m.mode.search != nil {
+		*m.mode.search += clean(text, false)
+		m.relayout()
+	}
+}
+
+// leaveMode ends copy or resize mode, if one is on.
+func (m *Model) leaveMode() {
+	if m.mode.kind == noMode {
+		return
+	}
+	if m.mode.kind == copyModeOn {
+		m.copyStep(m.mode.pane, api.CopyStop)
+	}
+	m.mode, m.dirty = keyMode{}, true
+	m.placeSurfaces()
+}
+
+// checkMode leaves a mode whose pane is no longer the focused one.
+func (m *Model) checkMode() {
+	if m.mode.kind != noMode && m.client.Focused() != m.mode.pane {
+		m.leaveMode()
+	}
+}
+
+func (m *Model) copyStep(pane state.ID, do string) {
+	m.client.Send(api.MethodPaneCopyMode, api.PaneCopy{Pane: pane, Do: do})
+}
+
+// modeLabel says which mode is on and how to leave it.
+func (m *Model) modeLabel() string {
+	switch {
+	case m.mode.kind == resizeModeOn:
+		return " RESIZE  hjkl, esc leaves × "
+	case m.mode.kind != copyModeOn:
+		return ""
+	case m.mode.search != nil:
+		sign := "/"
+		if m.mode.backward {
+			sign = "?"
+		}
+		return " " + sign + *m.mode.search + "_ × "
+	case m.mode.missed:
+		return " COPY  not found × "
+	}
+	return " COPY  y copies, q leaves × "
+}
+
+// modeBox returns where the badge of the mode shows, at the lower left of the
+// panes, and its text.
+func (m *Model) modeBox(area Rect) (Rect, string) {
+	text := m.modeLabel()
+	if text == "" || area.Width < 1 || area.Height < 1 {
+		return Rect{}, ""
+	}
+	if m.method.StringWidth(text) > area.Width {
+		text = m.method.Truncate(strings.TrimSpace(text), area.Width-2, "…") + " ×"
+	}
+	return Rect{area.X, area.Y + area.Height - 1, m.method.StringWidth(text), 1}, text
+}
+
+func (m *Model) drawMode(c *canvas, area Rect) Rect {
+	r, text := m.modeBox(area)
+	if r.Height > 0 {
+		c.text(r.X, r.Y, r.Width, clean(text, false), modeStyle)
+	}
+	return r
+}
+
+// editScrollback has the server open the output of the focused pane in the
+// editor.
+func (m *Model) editScrollback() {
+	req := api.PaneScrollback{Pane: m.client.Focused(), Focus: true}
+	m.client.Call(api.MethodPaneEditScrollback, req, func(res json.RawMessage, err error) {
+		var out api.ScrollbackEditing
+		if err == nil {
+			err = json.Unmarshal(res, &out)
+		}
+		why := out.Reason
+		if err != nil {
+			why = reason(err)
+		}
+		if why != "" && m.pop == nil && m.picker == nil {
+			m.show(&dialog{title: "Open output", lines: []string{"Not possible: " + clean(why, false)}, buttons: []string{"OK"}})
+		}
+	})
+}

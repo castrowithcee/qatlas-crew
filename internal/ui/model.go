@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/browser"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -40,6 +41,7 @@ type Model struct {
 	started       bool        // there was a tab to show
 
 	prefix    bool
+	mode      keyMode       // copy or resize mode
 	swallowed map[rune]bool // keys whose press did not go to the program
 	lastText  string        // typed by the last key press
 
@@ -223,12 +225,13 @@ func (m *Model) keyPress(k tea.Key) {
 		m.peek, m.dirty = false, true
 	}
 	switch {
-	case m.modalKey(k):
+	case m.modalKey(k, name):
 	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
 	case m.prefix:
 		m.afterPrefix(k, name)
-	case name == prefixKey:
+	case m.keymap().IsPrefix(name):
 		m.prefix, m.swallowed[k.Code] = true, true
+	case m.directKey(k, name):
 	case m.opensPrompt(name):
 		m.swallowed[k.Code] = true
 		m.client.Ordered(func() { m.editOrType(k) })
@@ -239,7 +242,7 @@ func (m *Model) keyPress(k tea.Key) {
 }
 
 // modalKey gives the key to what has the keyboard alone, if anything has.
-func (m *Model) modalKey(k tea.Key) bool {
+func (m *Model) modalKey(k tea.Key, name string) bool {
 	switch {
 	case m.pop != nil:
 		m.pop.key(m, k)
@@ -249,6 +252,8 @@ func (m *Model) modalKey(k tea.Key) bool {
 		m.pickerKey(k)
 	case m.rename != nil:
 		m.editRename(k)
+	case m.mode.kind != noMode:
+		m.modeKey(k, name)
 	default:
 		return false
 	}
@@ -262,14 +267,34 @@ func (m *Model) afterPrefix(k tea.Key, name string) {
 		return
 	}
 	m.prefix = false
-	if name == prefixKey {
+	if m.keymap().IsPrefix(name) {
 		m.typed(k)
 		return
 	}
 	m.swallowed[k.Code] = true
-	if action, ok := prefixKeys[name]; ok {
-		m.do(action)
+	if t, ok := m.keymap().Prefixed(name); ok {
+		m.perform(t)
 	}
+}
+
+// keymap is the keys of the settings.
+func (m *Model) keymap() *config.Keymap {
+	if p := m.side.Prompts; p != nil && p.Keys != nil {
+		return p.Keys()
+	}
+	return config.DefaultKeymap()
+}
+
+// directKey runs what a key without prefix does, if the terminal has the
+// keyboard.
+func (m *Model) directKey(k tea.Key, name string) bool {
+	t, ok := m.keymap().Direct(name)
+	if !ok || m.areaHasKeys() {
+		return false
+	}
+	m.swallowed[k.Code] = true
+	m.perform(t)
+	return true
 }
 
 // typed sends a key to whoever has the keyboard.
@@ -317,6 +342,9 @@ func (m *Model) paste(text string) {
 		return
 	case m.picker != nil:
 		m.pickerPaste(text)
+		return
+	case m.mode.kind != noMode:
+		m.modePaste(text)
 		return
 	case m.rename != nil:
 		m.rename.insert(text)
@@ -368,7 +396,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at := m.drawArea(c, l); at != nil {
 		cursor = at
 	}
-	for _, r := range [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes)} {
+	for _, r := range [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes)} {
 		if cursor != nil && r.contains(cursor.X, cursor.Y) {
 			cursor = nil
 		}

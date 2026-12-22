@@ -10,6 +10,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -272,18 +273,14 @@ func TestReloadShowsProblems(t *testing.T) {
 	}
 }
 
-func TestEveryActionHasAKeyLine(t *testing.T) {
-	listed := map[string]bool{}
-	for _, h := range actionHelp {
-		listed[h.action] = true
+func TestEveryActionCanRun(t *testing.T) {
+	for _, a := range config.Actions {
+		if a.Help == "" || (actions[a.Name] == nil) == (indexed[a.Name] == nil) || a.Indexed != (indexed[a.Name] != nil) {
+			t.Errorf("%s: description or handler wrong", a.Name)
+		}
 	}
-	for key, action := range prefixKeys {
-		if strings.HasPrefix(action, actTab) {
-			action = actTab
-		}
-		if !listed[action] {
-			t.Errorf("%s: no description of %s", key, action)
-		}
+	if n := len(actions) + len(indexed); n != len(config.Actions) {
+		t.Errorf("%d handlers for %d actions", n, len(config.Actions))
 	}
 }
 

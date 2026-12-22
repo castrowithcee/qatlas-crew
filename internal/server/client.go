@@ -32,6 +32,7 @@ type client struct {
 	sending bool // as after
 	waits   atomic.Int32
 	files   fileWork
+	copying state.ID // the pane in copy mode, only the goroutine that reads requests uses it
 
 	// Guarded by Server.mu.
 	attached   bool
@@ -109,6 +110,7 @@ func (c *client) handshake() error {
 // leave removes the client. Nothing else ends with it.
 func (c *client) leave() {
 	c.close()
+	c.endCopying()
 	_ = c.s.update(launch{}, func() error {
 		if !c.attached {
 			return nil

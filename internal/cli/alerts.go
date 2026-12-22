@@ -23,6 +23,7 @@ func alerts(s *session.Session, stdout io.Writer) (*ui.Alerts, *ui.Prompts) {
 		return nil, prompts
 	}
 	prompts.Key = func() string { return settings.Config().PromptKey }
+	prompts.Keys = func() *config.Keymap { return settings.Config().Keymap() }
 	return &ui.Alerts{
 		Settings: func() config.Notify { return settings.Config().Notify },
 		Reload:   func() { settings.Reload() },

@@ -13,6 +13,8 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"os"
+	"path/filepath"
 	"runtime/debug"
 	"sync"
 	"sync/atomic"
@@ -139,6 +141,9 @@ func New(o Options) *Server {
 		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}
 	}
 	s.openSettings()
+	if o.StateDir != "" { // left over if the last server was killed
+		_ = os.RemoveAll(filepath.Join(o.StateDir, scrollbackFolder))
+	}
 	return s
 }
 
