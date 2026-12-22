@@ -457,6 +457,8 @@ func (f *fakeTerm) ForegroundJob() ([]pty.Process, error) {
 	return f.job, nil
 }
 
+func (f *fakeTerm) Dir() string { return "" }
+
 func (f *fakeTerm) Kill() error {
 	f.mu.Lock()
 	f.killed = true

@@ -50,6 +50,9 @@ func (t *winTerm) foreground(limit int) ([]Process, error) {
 	for _, pid := range descendants(leader, parents, limit) {
 		args, err := commandLineOf(pid)
 		if err == nil && len(args) > 0 {
+			if pid == t.pid {
+				args = plainShell(args)
+			}
 			job = append(job, Process{Name: windowsName(table[pid].name), Args: args, Own: pid == t.pid})
 		} else if pid == leader {
 			return nil, ErrNoForeground

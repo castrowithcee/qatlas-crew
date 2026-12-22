@@ -92,6 +92,15 @@ func (t *unixTerm) Resize(s Size) error {
 	return nil
 }
 
+func (t *unixTerm) Dir() string {
+	select {
+	case <-t.ended:
+		return ""
+	default:
+	}
+	return processDir(t.pid)
+}
+
 func (t *unixTerm) Wait() (Result, error) {
 	<-t.ended
 	return t.res, t.waitErr
