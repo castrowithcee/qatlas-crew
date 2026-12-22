@@ -1,0 +1,312 @@
+package git
+
+import (
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+)
+
+// commit is an opened commit: its message and files, and the diff of the
+// selected one.
+type commit struct {
+	h    *history
+	info api.GitCommit
+
+	files  []api.GitChange
+	total  int
+	loaded bool
+	asking bool
+	err    string
+	sel    int // index in files
+	list   scroll
+	rows   []commitRow // of the last drawing, the message and the files
+
+	pane
+
+	opened bool // where only one of both fits, the diff is on the screen
+	width  int  // of the list, 0 while it is not there
+}
+
+// commitRow is a line of the message if file is -1.
+type commitRow struct {
+	text string
+	file int
+}
+
+func (h *history) newCommit(info api.GitCommit) *commit {
+	c := &commit{h: h, info: info}
+	c.pane = h.a.newPane(func() bool { return h.a.live(h.at, h) && h.commit == c },
+		func() (key, bool) {
+			if c.sel >= len(c.files) {
+				return key{}, false
+			}
+			return key{path: c.files[c.sel].Path, commit: info.ID}, true
+		},
+		func(k key, offset int) (string, any) {
+			return api.MethodGitCommitDiff, api.GitCommitDiffRead{GitAt: h.gitAt(), Commit: k.commit, Path: k.path, Offset: offset}
+		})
+	return c
+}
+
+// refresh reads the commit, which never changes, until it is there.
+func (c *commit) refresh() {
+	if c.loaded {
+		c.catchUp()
+		return
+	}
+	if c.asking {
+		return
+	}
+	c.asking = true
+	req := api.GitCommitRead{GitAt: c.h.gitAt(), Commit: c.info.ID}
+	ask(c.h.a, api.MethodGitCommit, req, func(res api.GitCommitFiles, err error) {
+		c.asking = false
+		switch {
+		case !c.live():
+		case err != nil:
+			c.err = reason(err)
+		default:
+			c.info, c.files, c.total = res.Commit, res.Files, res.Total
+			c.loaded, c.err = true, ""
+			c.loadDiff()
+		}
+	})
+}
+
+func (c *commit) draw(g *page, focused bool) {
+	wide := g.width >= wideFrom
+	c.width, c.diffW = 0, 0
+	switch {
+	case !wide && c.opened:
+		c.drawFile(g, 0, g.width, true)
+	case wide && len(c.files) > 0:
+		c.h.a.beside(g, func(left *page) { c.drawList(left, focused && !c.inDiff) },
+			func(right *page, x int) { c.drawFile(right, x, right.width, false) })
+	default:
+		c.drawList(g, focused)
+	}
+}
+
+func (c *commit) drawFile(g *page, x, width int, back bool) {
+	if c.sel < len(c.files) {
+		c.drawDiff(g, x, width, c.files[c.sel].Path, back)
+	}
+}
+
+// layRows makes the lines of the list: what the commit says and its files.
+func (c *commit) layRows(width int) {
+	c.rows = c.rows[:0]
+	say := func(text string) {
+		for _, l := range lines(text, width) {
+			c.rows = append(c.rows, commitRow{l, -1})
+		}
+	}
+	say(short(c.info.ID) + " " + c.h.a.date(c.info.When) + " " + c.info.Author)
+	if c.info.Refs != "" {
+		say("(" + c.info.Refs + ")")
+	}
+	if c.info.Merge {
+		say("Merge, compared with its first parent.")
+	}
+	say(strings.TrimRight(c.info.Subject+"\n\n"+c.info.Body, "\n"))
+	say("")
+	switch {
+	case c.err != "":
+		say("Could not read the commit: " + c.err)
+	case !c.loaded:
+		say("Loading…")
+	case len(c.files) < c.total:
+		say("Only " + strconv.Itoa(len(c.files)) + " of " + strconv.Itoa(c.total) + " files.")
+	default:
+		say("Files: " + strconv.Itoa(c.total))
+	}
+	for i, f := range c.files {
+		name := f.Path
+		if f.From != "" {
+			name = f.From + " -> " + name
+		}
+		name = c.h.a.styles.TruncateLeft(tui.Escape(name), max(width-4, 0))
+		c.rows = append(c.rows, commitRow{tui.Escape(f.Index) + " " + name, i})
+	}
+}
+
+func (c *commit) drawList(g *page, focused bool) {
+	g.buttons(c.h.a.styles, look.Button{ID: buttonBack, Label: "Back"}, look.Button{ID: buttonActions, Label: "Actions"})
+	c.width = g.width
+	c.layRows(g.width)
+	c.list.lay(g, len(c.rows), 1)
+	for i := c.list.top; i < len(c.rows) && g.room() > 0; i++ {
+		if r := c.rows[i]; r.file >= 0 {
+			c.h.a.row(g, r.text, r.file == c.sel, focused)
+		} else {
+			g.lines = append(g.lines, c.h.a.styles.Truncate(r.text, g.width))
+		}
+	}
+}
+
+func (c *commit) choose(file int) {
+	if file != c.sel {
+		c.sel = file
+		c.clearDiff()
+		c.loadDiff()
+	}
+}
+
+// move selects a file by steps away and keeps it on the screen. At the first
+// one it goes on to the message.
+func (c *commit) move(by int) {
+	if len(c.files) == 0 || by < 0 && c.sel == 0 {
+		c.list.by(by)
+		return
+	}
+	c.choose(max(min(c.sel+by, len(c.files)-1), 0))
+	if i := slices.IndexFunc(c.rows, func(r commitRow) bool { return r.file == c.sel }); i >= 0 {
+		c.list.reveal(i)
+	}
+}
+
+// openDiff turns to the diff of the selected file.
+func (c *commit) openDiff() {
+	if c.sel < len(c.files) {
+		c.inDiff, c.opened = true, true
+	}
+}
+
+// back goes from the diff to the files, and from them to the commits.
+func (c *commit) back() {
+	if c.inDiff || c.opened {
+		c.inDiff, c.opened = false, false
+		return
+	}
+	c.h.commit = nil
+	c.h.refresh()
+}
+
+func (c *commit) key(s string) {
+	by, moves := step(s, c.list.rows, len(c.rows))
+	switch {
+	case c.hunkKey(s):
+	case s == "m":
+		c.menu(1, c.h.top+1)
+	case s == "esc" || s == "backspace":
+		c.back()
+	case c.inDiff:
+		c.diffKey(s)
+	case s == "enter":
+		c.openDiff()
+	case s == "pgup" || s == "pgdown":
+		c.list.by(by)
+	case moves:
+		c.move(by)
+	}
+}
+
+// fileAt is the file at x, y of the area.
+func (c *commit) fileAt(x, y int) (int, bool) {
+	i, ok := c.list.at(y)
+	if !ok || x >= c.width || c.rows[i].file < 0 {
+		return 0, false
+	}
+	return c.rows[i].file, true
+}
+
+func (c *commit) longPressAt(x, y int) bool {
+	_, ok := c.fileAt(x, y)
+	return ok || c.onDiff(x, y)
+}
+
+func (c *commit) gesture(g ui.Gesture) {
+	left := g.Button == ui.Left
+	switch {
+	case g.Kind == ui.WheelStep:
+		c.wheel(g)
+	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
+		c.contextMenu(g.LX, g.LY)
+	case left && (g.Kind == ui.DragStart || g.Kind == ui.DragMove || g.Kind == ui.DragEnd):
+		c.drag(g)
+	case left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
+		c.click(g.LX, g.LY)
+	}
+}
+
+func (c *commit) wheel(g ui.Gesture) {
+	overList := g.LX < c.width
+	switch {
+	case g.Sideways && !overList:
+		c.diff.Sideways(g.Steps)
+	case g.Sideways:
+	case overList:
+		c.list.by(g.Steps * tui.WheelTextLines)
+	default:
+		c.diff.Scroll(g.Steps * tui.WheelTextLines)
+	}
+}
+
+func (c *commit) click(x, y int) {
+	if id, ok := c.h.a.clicked(x, y); ok {
+		c.press(id)
+		return
+	}
+	if i, ok := c.fileAt(x, y); ok {
+		c.choose(i)
+		c.inDiff = false
+		// Where the diff is not beside the list, it takes its place.
+		if !c.h.wide {
+			c.openDiff()
+		}
+		return
+	}
+	c.clickDiff(x, y)
+}
+
+func (c *commit) press(id string) {
+	switch id {
+	case buttonBack:
+		c.back()
+	case buttonNext, buttonSplit:
+		c.pressDiff(id)
+	case buttonActions:
+		c.menu(1, c.h.top+1)
+	}
+}
+
+func (c *commit) contextMenu(x, y int) {
+	if i, ok := c.fileAt(x, y); ok {
+		c.choose(i)
+		c.inDiff = false
+	} else if c.onDiff(x, y) {
+		c.inDiff = true
+	}
+	c.menu(x, y)
+}
+
+func (c *commit) menu(x, y int) {
+	choice := func(label, do string) ui.Choice { return ui.Choice{Label: label, Msg: action{c.h, do, ""}} }
+	var choices []ui.Choice
+	if c.sel < len(c.files) {
+		path := c.files[c.sel].Path
+		if !c.inDiff {
+			choices = append(choices, choice("Show diff", actionShow))
+		}
+		choices = append(choices, c.diffChoices(choice)...)
+		from := c.h.log
+		choices = append(choices,
+			ui.Choice{Label: "History of this file", Msg: historyMsg{c.h.at, from.from, from.label, path}},
+			ui.Choice{Label: "Copy path", Msg: action{c.h, actionCopy, path}})
+	}
+	choices = append(choices, ui.Choice{Label: "Copy hash", Msg: action{c.h, actionCopyHash, c.info.ID}},
+		choice("Back", buttonBack))
+	c.h.a.host.OpenMenu(x, y, choices)
+}
+
+// wrap breaks an escaped line.
+func wrap(line string, width int) []string {
+	return strings.Split(ansi.Wrap(line, max(width, 1), ""), "\n")
+}

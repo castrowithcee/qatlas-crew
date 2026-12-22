@@ -117,6 +117,19 @@ the panes.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
 - `esc` steps back and at last gives the keyboard to the terminal.
 
+### Git
+
+`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. It only reads.
+Switch between the three views with their buttons or `1`, `2` and `3`; `r` picks the repository. `m`, a right click or a
+long press opens the menu of a row.
+
+- `Changes` lists what is not committed, with the diff beside it or, in a narrow terminal, after it. `n` and `p` go to
+  the next and previous change, `v` puts the two sides beside each other or below each other.
+- `History` lists the commits. `Enter` or a click opens one with its message, files and diffs. `History of this file` in
+  the menu of a file shows only the commits that change it, `All files` shows all of them again.
+- `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and
+  behind the upstream. `Enter` or `Show history` opens the history of the branch.
+
 ### Copying
 
 Drag over text to select it, or double-click a word. Letting go copies it. A drag beyond the top or bottom of a
