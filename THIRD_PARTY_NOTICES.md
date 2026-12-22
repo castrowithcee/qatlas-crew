@@ -29,6 +29,22 @@ Pseudoterminal handling on Linux and macOS, version v1.1.24.
 - Source: <https://github.com/creack/pty>
 - License: MIT, Copyright (c) 2011 Keith Rarick
 
+## github.com/spf13/cobra, github.com/spf13/pflag and github.com/inconshreveable/mousetrap
+
+Command line of the control commands, through `qatlas-kit`, versions v1.10.2, v1.1.0 and v1.1.0.
+
+- Source: <https://github.com/spf13/cobra>, <https://github.com/spf13/pflag>,
+  <https://github.com/inconshreveable/mousetrap>
+- License: Apache-2.0, Copyright 2013-2023 The Cobra Authors (cobra); BSD-3-Clause, Copyright (c) 2012 Alex Ogier, The
+  Go Authors (pflag); Apache-2.0, Copyright 2022 Alan Shreve (mousetrap)
+
+## golang.org/x/term
+
+Terminal handling, used by `qatlas-kit`, version v0.49.0.
+
+- Source: <https://cs.opensource.google/go/x/term>
+- License: BSD-3-Clause, Copyright 2009 The Go Authors
+
 ## herdr
 
 Terminal multiplexer whose behavior qcrew follows. The PowerShell prompt hook that reports the directory
@@ -55,6 +71,8 @@ The user interface (`internal/ui`) takes the keys after the prefix, the titles i
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
 copying and scrolling with the mouse (`selection.go`) from herdr. The tab row (`tabbar.go`, `tabs.go`) follows it in
 the names of tabs, the overflow, the wheel, dragging and renaming.
+
+The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors

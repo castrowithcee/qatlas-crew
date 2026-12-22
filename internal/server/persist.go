@@ -179,7 +179,9 @@ func (s *Server) revive(saved state.Saved) {
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
-				panes = append(panes, newPane(s, id, savedLaunch(saved.Panes[id])))
+				p := newPane(s, id, savedLaunch(saved.Panes[id]))
+				p.env = s.paneEnv(sp.ID, t.ID, id)
+				panes = append(panes, p)
 			}
 		}
 	}
