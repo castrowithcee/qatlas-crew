@@ -40,6 +40,8 @@ type winTerm struct {
 	job   windows.Handle    // 0 after Kill
 	known map[uint32]uint64 // descendants seen so far, pid → creation time
 
+	started time.Time // no process table from before knows the program
+
 	conOnce   sync.Once
 	conClosed chan struct{} // closed when the console is gone
 
@@ -147,6 +149,7 @@ func (t *winTerm) spawn(path, cmdline string, env []uint16, dir string) error {
 	}
 	closeHandles(pi.Thread)
 	t.proc, t.pid, t.job = pi.Process, pi.ProcessId, job
+	t.started = time.Now()
 	t.known = map[uint32]uint64{pi.ProcessId: processCreated(pi.Process)}
 	return nil
 }
@@ -211,7 +214,9 @@ func (t *winTerm) watch() error {
 			return err
 		}
 		t.mu.Lock()
-		_, _, _ = t.refreshTree()
+		if table, err := recentTable(time.Now()); err == nil {
+			t.track(table)
+		}
 		t.mu.Unlock()
 		if ev != uint32(windows.WAIT_TIMEOUT) {
 			return nil

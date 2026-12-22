@@ -55,22 +55,40 @@ func readStat(pid int) (procStat, bool) {
 	return procStat{state: f[0][0], pgrp: pgrp, session: sess}, true
 }
 
-func (t *unixTerm) Foreground() (Process, error) {
-	select {
-	case <-t.ended:
-		return Process{}, ErrNoForeground
-	default:
+// groupMembers returns the pids of a process group that descend from its
+// leader, which is the first.
+func groupMembers(pgrp int) []int {
+	pids := []int{pgrp}
+	for i := 0; i < len(pids) && len(pids) < maxJob; i++ {
+		for _, pid := range children(pids[i]) {
+			if st, ok := readStat(pid); ok && st.pgrp == pgrp && st.state != 'Z' {
+				pids = append(pids, pid)
+			}
+		}
 	}
-	pgrp, err := t.foregroundGroup()
-	if err != nil || pgrp <= 0 {
-		return Process{}, ErrNoForeground
+	return pids[:min(len(pids), maxJob)]
+}
+
+// children lists the direct children of a process. A child belongs to the
+// thread that started it.
+func children(pid int) []int {
+	files, _ := filepath.Glob("/proc/" + strconv.Itoa(pid) + "/task/*/children")
+	var out []int
+	for _, f := range files {
+		b, _ := os.ReadFile(f)
+		for _, s := range strings.Fields(string(b)) {
+			if child, err := strconv.Atoi(s); err == nil {
+				out = append(out, child)
+			}
+		}
 	}
-	// The group leader's pid is the group id. A group whose leader is gone
-	// is reported as not determinable.
-	b, err := os.ReadFile(filepath.Join("/proc", strconv.Itoa(pgrp), "cmdline"))
+	return out
+}
+
+func processArgs(pid int) ([]string, bool) {
+	b, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/cmdline")
 	if err != nil || len(b) == 0 {
-		return Process{}, ErrNoForeground
+		return nil, false
 	}
-	args := strings.Split(strings.TrimSuffix(string(b), "\x00"), "\x00")
-	return processFromArgs(args), nil
+	return strings.Split(strings.TrimSuffix(string(b), "\x00"), "\x00"), true
 }

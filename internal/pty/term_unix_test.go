@@ -130,3 +130,17 @@ func TestForeground(t *testing.T) {
 		t.Fatalf("Foreground after Kill: %v", err)
 	}
 }
+
+func TestForegroundJob(t *testing.T) {
+	// The commands after sleep keep the shell from replacing itself with it.
+	term, out, _ := start(t, `echo ready; sleep 302; echo; echo`)
+	waitOutput(t, out, "ready")
+	testutil.WaitFor(t, wait, "sleep behind the shell", func() bool {
+		job, err := term.ForegroundJob()
+		return err == nil && len(job) == 2 && job[0].Own && !job[1].Own && job[1].Name == "sleep"
+	})
+	term.Kill()
+	if _, err := term.ForegroundJob(); !errors.Is(err, ErrNoForeground) {
+		t.Fatalf("ForegroundJob after Kill: %v", err)
+	}
+}
