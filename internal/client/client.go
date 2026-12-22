@@ -54,6 +54,8 @@ type Client struct {
 
 	session   state.Session
 	panes     map[state.ID]api.Pane
+	agents    map[state.ID]string // of spaces and tabs
+	git       map[state.ID]api.Git
 	screens   map[state.ID]*screen
 	view      api.View
 	seq       uint64 // of the state
@@ -79,7 +81,8 @@ func Attach(conn *proto.Conn, size api.Size, dir string) (*Client, error) {
 		in: make(chan *proto.Incoming, maxIncoming), out: make(chan *proto.Message, maxOutgoing),
 		sent:    make(chan struct{}),
 		pending: map[uint64]func(json.RawMessage, error){}, latest: map[string]*latest{},
-		panes: map[state.ID]api.Pane{}, screens: map[state.ID]*screen{},
+		panes: map[state.ID]api.Pane{}, agents: map[state.ID]string{}, git: map[state.ID]api.Git{},
+		screens: map[state.ID]*screen{},
 	}
 	go c.write(c.out)
 	var attachErr error

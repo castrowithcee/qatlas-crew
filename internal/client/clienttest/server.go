@@ -41,6 +41,9 @@ type Server struct {
 	refuse   map[string]string // method to error code
 	selected string            // the answer to pane.selection
 	link     string            // the answer to pane.link_at
+	agents   map[state.ID]string
+	git      map[state.ID]api.Git
+	dirs     api.Dirs
 }
 
 // Start returns a server and the client's end of the connection to it. setup
@@ -48,7 +51,8 @@ type Server struct {
 func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 	t.Helper()
 	near, far := net.Pipe()
-	s := &Server{t: t, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{}}
+	s := &Server{t: t, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{},
+		agents: map[state.ID]string{}, git: map[state.ID]api.Git{}}
 	if setup != nil {
 		setup(s.session)
 	}
@@ -147,6 +151,36 @@ func (s *Server) Describe(p api.Pane) {
 	s.send(events...)
 }
 
+// SetAgents sets the status of the agents in a space or tab. It reaches the
+// client with the next Describe of a pane there or the next state.
+func (s *Server) SetAgents(id state.ID, status string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.agents[id] = status
+}
+
+// SetGit sets the repository of a space, the zero value for none.
+func (s *Server) SetGit(space state.ID, info api.Git) {
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	s.mu.Lock()
+	s.git[space] = info
+	if info == (api.Git{}) {
+		delete(s.git, space)
+	}
+	_ = s.session.NoteSpace(space)
+	events := s.news()
+	s.mu.Unlock()
+	s.send(events...)
+}
+
+// SetDirs sets what the server answers when it is asked for folders.
+func (s *Server) SetDirs(dirs api.Dirs) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.dirs = dirs
+}
+
 // Show sends a screen of a pane.
 func (s *Server) Show(id state.ID, f proto.Screen) {
 	s.mu.Lock()
@@ -178,7 +212,10 @@ func (s *Server) news() []*proto.Message {
 		p := api.Event{Space: e.Space, Tab: e.Tab, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
 		if e.Kind == state.EvPaneUpdated {
 			info := s.describe(e.Pane)
-			p.Info = &info
+			p.Info, p.SpaceAgents, p.TabAgents = &info, s.agents[e.Space], s.agents[e.Tab]
+		}
+		if info, ok := s.git[e.Space]; ok && e.Kind == state.EvSpaceGit {
+			p.Git = &info
 		}
 		out = append(out, &proto.Message{Kind: proto.KindEvent, Method: e.Kind, Seq: e.Seq, Params: s.encode(p)})
 	}
@@ -235,12 +272,14 @@ func (s *Server) result(method string) any {
 		return api.SelectionText{Text: s.selected}
 	case api.MethodPaneLink:
 		return api.Link{URL: s.link}
+	case api.MethodDirList:
+		return s.dirs
 	}
 	return s.snapshot()
 }
 
 func (s *Server) snapshot() api.State {
-	st := api.State{Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}}
+	st := api.State{Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: s.agents, Git: s.git}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
@@ -306,6 +345,8 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 
 func (s *Server) change(method string, p params) error {
 	switch method {
+	case api.MethodSpaceMove:
+		return s.session.MoveSpace(p.ID, p.Index)
 	case api.MethodTabClose:
 		return s.session.CloseTab(p.ID)
 	case api.MethodTabRename:

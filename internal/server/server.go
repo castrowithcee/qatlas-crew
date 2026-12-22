@@ -66,6 +66,9 @@ type Server struct {
 	lastClient uint64
 	stopping   bool
 	active     *client // acted last, gets what programs copy
+	git        map[state.ID]api.Git
+
+	gitWake chan struct{} // capacity 1: a client has attached
 
 	paneWork, clientWork sync.WaitGroup
 }
@@ -87,6 +90,8 @@ func New(o Options) *Server {
 		session: state.New(),
 		panes:   map[state.ID]*pane{},
 		clients: map[*client]struct{}{},
+		git:     map[state.ID]api.Git{},
+		gitWake: make(chan struct{}, 1),
 	}
 }
 
@@ -103,6 +108,8 @@ func (s *Server) Serve(l proto.Listener) error {
 		s.accept(l)
 	}()
 	s.log.Info("serving")
+	s.paneWork.Add(1)
+	go s.watchGit()
 	<-s.quit
 	s.log.Info("stopping")
 	s.mu.Lock()
@@ -318,6 +325,12 @@ func (s *Server) snapshot(c *client) api.State {
 		}
 		if status := s.agentStatus(c, sp.Tabs...); status != "" {
 			st.AgentStatus[sp.ID] = status
+		}
+		if info, ok := s.git[sp.ID]; ok {
+			if st.Git == nil {
+				st.Git = map[state.ID]api.Git{}
+			}
+			st.Git[sp.ID] = info
 		}
 	}
 	if v, err := s.session.View(c.id); err == nil {

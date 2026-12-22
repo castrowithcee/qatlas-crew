@@ -41,7 +41,8 @@ func (p *pane) lookAtAgent(term pty.Terminal, now time.Time) {
 	var needed bool
 	p.withAgent(func(t *agent.Tracker) { needed = t.NeedsProgram(now, seq) })
 	if needed {
-		front := lookAtProgram(term, p.s.opts.Agents)
+		front, program := lookAtProgram(term, p.s.opts.Agents)
+		p.setInfo(func(i *api.Pane) { i.Program = cleanText(program, maxName) })
 		var forget bool
 		p.withAgent(func(t *agent.Tracker) { forget = t.Program(now, seq, front) })
 		if forget {
@@ -65,11 +66,11 @@ func (p *pane) lookAtAgent(term pty.Terminal, now time.Time) {
 }
 
 // lookAtProgram asks for the whole foreground job only if the first program is
-// neither an agent nor a waiting shell.
-func lookAtProgram(term pty.Terminal, c *agent.Catalog) agent.Front {
+// neither an agent nor a waiting shell. It also returns the name of the first.
+func lookAtProgram(term pty.Terminal, c *agent.Catalog) (agent.Front, string) {
 	leader, err := term.Foreground()
 	if err != nil {
-		return agent.Front{}
+		return agent.Front{}, ""
 	}
 	front := c.Look(leader)
 	if front.Agent == "" && !front.Prompt {
@@ -77,7 +78,7 @@ func lookAtProgram(term pty.Terminal, c *agent.Catalog) agent.Front {
 			front = c.Look(job...)
 		}
 	}
-	return front
+	return front, leader.Name
 }
 
 // withAgent runs fn on the tracker and publishes what it changed.

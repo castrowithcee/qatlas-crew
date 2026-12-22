@@ -124,6 +124,8 @@ type State struct {
 	// AgentStatus holds the most urgent status of the agents in each space and
 	// tab that has any.
 	AgentStatus map[state.ID]string `json:"agent_status"`
+	// Git holds the spaces whose directory is in a repository.
+	Git map[state.ID]Git `json:"git,omitempty"`
 }
 
 // View is what the calling client looks at. The IDs are empty while there is
@@ -185,6 +187,9 @@ type Pane struct {
 	// belongs to it. Both are empty without an agent.
 	Agent       string `json:"agent,omitempty"`
 	AgentStatus string `json:"agent_status,omitempty"`
+	// Program is the name of the program in front, such as "vim", as far as
+	// the server has looked. It is untrusted.
+	Program string `json:"program,omitempty"`
 }
 
 // Event holds the parameters of an event. Only the IDs that apply are set.
@@ -205,4 +210,6 @@ type Event struct {
 	// Space and Tab as they are now, empty without any.
 	SpaceAgents string `json:"space_agents,omitempty"`
 	TabAgents   string `json:"tab_agents,omitempty"`
+	// Git is that of Space as it is now for space.git, unset if it has none.
+	Git *Git `json:"git,omitempty"`
 }

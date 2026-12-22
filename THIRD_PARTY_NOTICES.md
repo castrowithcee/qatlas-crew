@@ -48,7 +48,8 @@ titles and progress reports. So does the order of urgency in `internal/api`. The
 The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
 `copymotion.go`) follow herdr, with test cases for selection, search and motions (`herdr_select_test.go`). The
 server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown and the wheel go, the focus
-reports, the column left to the scrollbar and the frames around panes (`internal/server`, `internal/state`).
+reports, the column left to the scrollbar and the frames around panes (`internal/server`, `internal/state`). What a
+space tells about its repository and how often it is read (`internal/server/gitinfo.go`) follow it too.
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
