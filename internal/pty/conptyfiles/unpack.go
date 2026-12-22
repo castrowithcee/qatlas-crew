@@ -7,6 +7,9 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+
+	"github.com/castrowithcee/qatlas-kit/filelock"
+	"github.com/castrowithcee/qatlas-kit/fileretry"
 )
 
 // CacheDir is the folder below cache for exactly these files, so that program
@@ -21,7 +24,8 @@ func CacheDir(cache string, files []File) string {
 
 // Unpack writes files from src into the absolute folder dir. A file that
 // already matches is never touched, because Windows cannot replace a loaded
-// DLL. Several processes may unpack into the same folder at once.
+// DLL. A lock file next to dir makes processes unpack one after the other:
+// on Windows they would deny each other access to the same file.
 func Unpack(src fs.FS, dir string, files []File) error {
 	if !filepath.IsAbs(dir) {
 		return fmt.Errorf("conpty: directory %q is not absolute", dir)
@@ -30,6 +34,17 @@ func Unpack(src fs.FS, dir string, files []File) error {
 		return fmt.Errorf("conpty: no bundled ConPTY for this architecture")
 	}
 	if err := privateDir(dir); err != nil {
+		return err
+	}
+	if _, err := Verify(dir, files); err == nil {
+		return nil
+	}
+	lock, err := os.OpenFile(dir+".lock", os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return err
+	}
+	defer lock.Close() // releases the lock
+	if err := filelock.Lock(lock); err != nil {
 		return err
 	}
 	for _, f := range files {
@@ -55,12 +70,12 @@ func unpackFile(src fs.FS, dir string, f File) error {
 	if got := fmt.Sprintf("%x", sha256.Sum256(b)); got != f.SHA256 {
 		return fmt.Errorf("conpty: source %s has checksum %s, want %s", f.Path, got, f.SHA256)
 	}
-	return replaceFile(dest, b, f.SHA256)
+	return replaceFile(dest, b)
 }
 
 // replaceFile puts b at dest through a temporary file, so that no process sees
 // half of it.
-func replaceFile(dest string, b []byte, sum string) error {
+func replaceFile(dest string, b []byte) error {
 	tmp, err := os.CreateTemp(filepath.Dir(dest), ".tmp-*")
 	if err != nil {
 		return err
@@ -76,11 +91,9 @@ func replaceFile(dest string, b []byte, sum string) error {
 	if err := os.Chmod(tmp.Name(), 0o700); err != nil {
 		return err
 	}
-	// Windows refuses to replace a file in use: another process was faster.
-	if err := os.Rename(tmp.Name(), dest); err != nil && CheckFile(dest, sum) != nil {
-		return err
-	}
-	return nil
+	// Windows refuses to replace a file that a reader or virus scanner holds.
+	return fileretry.Do(func() error { return os.Rename(tmp.Name(), dest) },
+		fileretry.Options{Transient: fileretry.Transient})
 }
 
 // privateDir creates dir for the current user only and rejects a link in its
