@@ -22,7 +22,13 @@ const framesPerSecond = 120
 // what the client was attached with.
 func Run(c *client.Client, room api.Size) error {
 	m := NewModel(c, room)
-	p := tea.NewProgram(m, tea.WithoutSignalHandler(), tea.WithFPS(framesPerSecond))
+	options, closeInput, err := openInput()
+	if err != nil {
+		return err
+	}
+	defer closeInput()
+	options = append(options, tea.WithoutSignalHandler(), tea.WithFPS(framesPerSecond))
+	p := tea.NewProgram(m, options...)
 	done := make(chan struct{})
 	defer close(done)
 
