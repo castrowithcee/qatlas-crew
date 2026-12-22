@@ -104,7 +104,15 @@ the panes.
   sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict,
   `·` ignored.
 - `Find name` searches names below the folder, `Find text` the lines of the files. A match opens the file at its line.
-- A file is read only, with syntax colors. The row below it searches the text and switches wrapping and line numbers.
+- A file opens to be read, with syntax colors. The row below it searches the text and switches wrapping and line numbers.
+- `Edit` (or `e`) changes a text file in an editor with undo, search and replace and syntax colors. `Save` or `ctrl+s`
+  writes it and keeps its rights, line endings and character set. Click to place the cursor and drag to select.
+- If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two, overwrite, load
+  the file, or keep editing.
+- Unsaved text is kept as a draft, also when you hide the files or detach, and offered again when you edit the file.
+  Leaving the editor with changes asks first.
+- `Actions`, a right-click or a long press on an entry creates a file or folder, renames or deletes (keys `n`, `N`, `r`,
+  `d`, `m` for the menu). Deleting always asks.
 - `Parent folder` leaves the folder of the space, `Back to space` returns.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
 - `esc` steps back and at last gives the keyboard to the terminal.
@@ -187,6 +195,7 @@ and the next step. The server reads the file when it starts and again with `Relo
 ```yaml
 format: 1
 scrollback_lines: 10000   # 100 to 1000000
+file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 agent_rules_update: true
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 ```

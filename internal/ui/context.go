@@ -42,6 +42,16 @@ func longPressable(k targetKind) bool {
 	return k == onSpace || k == onTab || k == onScreen || k == onFrame
 }
 
+// waitsLong reports whether a press there may become a long one.
+func (m *Model) waitsLong(s Surface, ev Event) bool {
+	t := m.targets[s.ID]
+	if t.kind == onAreaBody {
+		a, ok := m.shownArea().(LongPresser)
+		return ok && a.LongPressAt(ev.X-s.Rect.X, ev.Y-s.Rect.Y)
+	}
+	return longPressable(t.kind)
+}
+
 // longMsg says that a button may have been down long enough.
 type longMsg struct{}
 
@@ -167,6 +177,6 @@ func (m *Model) globalMenu(x, y int) {
 	m.openMenu(x, y, nil, []entry{
 		{"Keys", (*Model).showKeys},
 		{"Reload config", (*Model).reloadConfig},
-		{"Detach", func(m *Model) { m.quit(nil) }},
+		{"Detach", (*Model).detach},
 	})
 }

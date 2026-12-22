@@ -1,0 +1,303 @@
+package files
+
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+)
+
+const (
+	buttonActions = "actions"
+
+	opNewFile   = "new file"
+	opNewFolder = "new folder"
+	opRename    = "rename"
+	opDelete    = "delete"
+)
+
+// target is what an action on the list is about: the folder shown and, if one
+// is marked, an entry of it.
+type target struct {
+	place *place
+	root  string
+	dir   []string
+	name  string // "" for none
+	kind  string
+}
+
+func (t target) path(name string) string { return entryPath(t.dir, name) }
+
+type opMsg struct {
+	t    target
+	what string
+}
+
+type namedMsg struct {
+	t          target
+	what, name string
+}
+
+type deleteMsg struct {
+	t     target
+	whole bool // a folder with all that is in it
+}
+
+// browsing reports that the list shows the entries of a folder, to act on.
+func (p *place) browsing() bool {
+	return p != nil && p.file == nil && p.grep == nil && p.browser != nil && !p.searching() && p.list.failed == ""
+}
+
+// marked is the marked entry, as far as the server can take its name back.
+func (p *place) marked() target {
+	t := target{place: p, root: p.root, dir: p.browser.Dir()}
+	e, ok := p.browser.Selected()
+	if _, gone := p.browser.Vanished(); !ok || gone {
+		return t
+	}
+	if i := slices.IndexFunc(p.list.entries, func(x api.FileEntry) bool { return x.Name == e.Name }); i >= 0 {
+		t.name, t.kind = e.Name, p.list.entries[i].Kind
+	}
+	return t
+}
+
+// menu offers what can be done with the folder and the marked entry.
+func (a *Area) menu(t target, x, y int) {
+	choices := []ui.Choice{
+		{Label: "New file", Msg: opMsg{t, opNewFile}}, {Label: "New folder", Msg: opMsg{t, opNewFolder}},
+	}
+	if t.name != "" {
+		choices = append(choices, ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
+			ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
+	}
+	a.host.OpenMenu(x, y, choices)
+}
+
+// contextMenu marks the entry under the pointer and opens the menu for it.
+func (a *Area) contextMenu(p *place, x, y int) {
+	if !p.browsing() {
+		return
+	}
+	r, onEntry := a.entryAt(x, y)
+	if e, ok := p.browser.Selected(); onEntry && (!ok || string(r.Item) != strconv.Quote(e.Name)) {
+		p.browser.Click(r) // an entry that is not marked yet is only marked
+	}
+	t := p.marked()
+	if !onEntry {
+		t.name = ""
+	}
+	a.menu(t, x, y)
+}
+
+// entryAt reports whether a row of an entry is at x, y.
+func (a *Area) entryAt(x, y int) (tui.MouseResult, bool) {
+	r := tui.NewMouseMap(a.targets, true).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	// The rows of the list are named by the quoted name of their entry.
+	return r, strings.HasPrefix(string(r.Item), `"`)
+}
+
+// LongPressAt implements ui.LongPresser.
+func (a *Area) LongPressAt(x, y int) bool {
+	_, onEntry := a.entryAt(x, y)
+	return onEntry && a.at.browsing()
+}
+
+// opKey runs the actions of the list that have a key.
+func (a *Area) opKey(p *place, msg tea.KeyPressMsg) bool {
+	if !p.browsing() || p.browser.Input() == tui.InputText {
+		return false
+	}
+	for _, k := range []struct {
+		id   tui.ActionID
+		what string
+	}{{tui.ActionNew, opNewFile}, {keyNewFolder, opNewFolder}, {tui.ActionRename, opRename},
+		{tui.ActionDelete, opDelete}} {
+		if a.keys.Is(msg, k.id, tui.InputNavigation) {
+			t := p.marked()
+			if t.name != "" || k.what == opNewFile || k.what == opNewFolder {
+				a.operate(opMsg{t, k.what})
+			}
+			return true
+		}
+	}
+	if a.keys.Is(msg, tui.ActionMenu, tui.InputNavigation) {
+		a.menu(p.marked(), 1, 1)
+		return true
+	}
+	return false
+}
+
+// operate asks for what an action needs.
+func (a *Area) operate(msg opMsg) {
+	t := msg.t
+	named := func(title, label, text string) {
+		a.host.Ask(ui.Question{
+			Title: title, Text: text, Choices: []ui.Choice{{Label: label}, {Label: "Cancel"}},
+			Named: func(name string) tea.Msg { return namedMsg{t, msg.what, name} },
+		})
+	}
+	switch msg.what {
+	case opNewFile:
+		named("New file", "Create", "")
+	case opNewFolder:
+		named("New folder", "Create", "")
+	case opRename:
+		named("Rename", "Rename", t.name)
+	case opDelete:
+		if t.kind == api.FileKindDir {
+			a.countAndAsk(t)
+			return
+		}
+		lines := []string{"Delete " + t.name + "?"}
+		if t.kind == api.FileKindLink {
+			lines = append(lines, "Only the link is removed.")
+		}
+		a.confirmDelete(t, lines, false)
+	}
+}
+
+func (a *Area) countAndAsk(t target) {
+	at := api.FilesAt{Root: t.root, Path: t.path(t.name)}
+	direct(a, api.MethodFilesCount, at, func(in api.FileCount, err error) {
+		if err != nil {
+			a.tell(t.place, "Could not read the folder: "+reason(err)+".")
+			return
+		}
+		line, whole := "The folder is empty.", in.Files+in.Folders > 0 || in.More
+		if whole {
+			line = fmt.Sprintf("It holds %d files and %d folders.", in.Files, in.Folders)
+			if in.More {
+				line = fmt.Sprintf("It holds more than %d files and %d folders.", in.Files, in.Folders)
+			}
+		}
+		a.confirmDelete(t, []string{"Delete " + t.name + "?", line}, whole)
+	})
+}
+
+func (a *Area) confirmDelete(t target, lines []string, whole bool) {
+	if !a.shown {
+		return
+	}
+	if slices.ContainsFunc(a.under(t.root, t.path(t.name)), (*buffer).dirty) {
+		lines = append(lines, "Unsaved changes are lost with it.")
+	}
+	a.host.Ask(ui.Question{Title: "Delete?", Lines: lines, Choices: []ui.Choice{
+		{Label: "Delete", Msg: deleteMsg{t, whole}}, {Label: "Cancel"},
+	}})
+}
+
+// under are the buffers of the file path or of the files below the folder.
+func (a *Area) under(root, path string) (out []*buffer) {
+	for _, b := range a.buffers {
+		if b.root == root && (b.path == path || strings.HasPrefix(b.path, path+"/")) {
+			out = append(out, b)
+		}
+	}
+	return out
+}
+
+// tell shows a short line above the list.
+func (a *Area) tell(p *place, note string) { p.note = note }
+
+// act sends a change of the list and reads the folder again.
+func act[T any](a *Area, t target, method string, params any, done func(T)) {
+	a.client.Call(method, params, func(res json.RawMessage, err error) {
+		var out T
+		if err == nil {
+			err = json.Unmarshal(res, &out)
+		}
+		if err != nil {
+			a.tell(t.place, "Could not do that: "+reason(err)+".")
+			return
+		}
+		a.tell(t.place, "")
+		done(out)
+		a.refresh(t.place)
+	})
+}
+
+func (a *Area) named(msg namedMsg) {
+	t, name := msg.t, msg.name
+	switch {
+	case name == "" || msg.what == opRename && name == t.name:
+		return
+	case name == "." || name == ".." || strings.ContainsAny(name, `/\`):
+		a.tell(t.place, "That is not a name.")
+		return
+	}
+	if msg.what == opRename {
+		req := api.FilesRename{FilesAt: api.FilesAt{Root: t.root, Path: t.path(t.name)}, Name: name}
+		act(a, t, api.MethodFilesRename, req, func(api.FileRenamed) {
+			t.place.markName = name
+			a.moved(t.root, t.path(t.name), t.path(name))
+		})
+		return
+	}
+	req := api.FilesCreate{FilesAt: api.FilesAt{Root: t.root, Path: t.path(name)}, Folder: msg.what == opNewFolder}
+	act(a, t, api.MethodFilesCreate, req, func(api.FileCreated) { t.place.markName = name })
+}
+
+// moved takes the buffers along to a new name, with their drafts.
+func (a *Area) moved(root, from, to string) {
+	for _, b := range a.under(root, from) {
+		old := b.at()
+		delete(a.buffers, bufferKey(b.root, b.path))
+		b.path = to + strings.TrimPrefix(b.path, from)
+		a.buffers[bufferKey(b.root, b.path)] = b
+		for _, p := range a.places {
+			if p.edit == b && p.file != nil {
+				p.file.path = b.path
+			}
+		}
+		b.draft.kept, b.draft.stored, b.draft.tried = false, -1, -1
+		b.changes++ // an answer about the old name no longer counts
+		a.client.Send(api.MethodDraftDrop, old)
+		a.syncDraft(b)
+	}
+}
+
+func (a *Area) delete(msg deleteMsg) {
+	t := msg.t
+	p := t.place
+	a.markNeighbor(p, t)
+	at := api.FilesAt{Root: t.root, Path: t.path(t.name)}
+	act(a, t, api.MethodFilesRemove, api.FilesRemove{FilesAt: at, All: msg.whole}, func(res api.FileRemoved) {
+		if res.Status == api.FileNotEmpty {
+			a.countAndAsk(t) // it was filled meanwhile
+			return
+		}
+		for _, b := range a.under(t.root, at.Path) {
+			a.discard(b)
+		}
+		a.client.Send(api.MethodDraftDrop, at)
+	})
+}
+
+// markNeighbor moves the mark off the entry that is about to go.
+func (a *Area) markNeighbor(p *place, t target) {
+	if !p.browsing() || p.marked().name != t.name {
+		return
+	}
+	p.browser.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	if p.marked().name == t.name {
+		p.browser.Update(tea.KeyPressMsg{Code: tea.KeyUp})
+	}
+}
+
+// mark puts the mark on the entry of a name, if the list shows one.
+func (p *place) mark(name string) {
+	p.browser.Update(tea.KeyPressMsg{Code: tea.KeyHome})
+	for range len(p.list.entries) {
+		if e, ok := p.browser.Selected(); ok && e.Name == name {
+			return
+		}
+		p.browser.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	}
+}

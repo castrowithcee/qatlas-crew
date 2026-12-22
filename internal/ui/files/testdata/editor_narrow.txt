@@ -1,0 +1,12 @@
+[Back] [Save]
+main.go
+1 xpackage main
+2
+3 func main() {
+4     println("hi")
+5 }
+6
+
+
+
+[ alt+z ]  [ +7 › ]

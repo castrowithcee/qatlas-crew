@@ -65,10 +65,12 @@ type Model struct {
 	open  func(url string) error
 	copy  func(text string) // to the clipboard of this machine
 
-	syncing bool // the surfaces may be older than the state
-	bell    bool
-	done    bool
-	err     error // why it ended, nil after detaching
+	syncing  bool // the surfaces may be older than the state
+	leaving  bool // detaching once unsaved work is kept
+	signaled bool // the terminal may be gone, so nothing is asked
+	bell     bool
+	done     bool
+	err      error // why it ended, nil after detaching
 
 	dirty bool
 	view  tea.View
@@ -77,12 +79,14 @@ type Model struct {
 // NewModel returns a user interface for c, which has the given room for panes,
 // the sidebar as side says, and offers the areas on the right of the tab row.
 func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Model {
-	return &Model{
+	m := &Model{
 		areas:  areaState{list: areas},
 		side:   sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
+	m.attach()
+	return m
 }
 
 // Init implements tea.Model.
@@ -94,7 +98,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case wakeMsg:
 		m.sync()
 	case quitMsg:
-		m.quit(nil)
+		m.signaled = true
+		m.detach()
 	case tea.WindowSizeMsg:
 		m.resize(msg.Width, msg.Height)
 	case tea.ModeReportMsg:
@@ -122,6 +127,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) finish() tea.Cmd {
+	m.tryLeave()
 	if m.done {
 		return tea.Quit
 	}

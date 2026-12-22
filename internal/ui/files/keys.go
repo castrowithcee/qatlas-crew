@@ -25,6 +25,7 @@ const (
 	keyDirsFirst tui.ActionID = "folders"
 	keyHidden    tui.ActionID = "hidden"
 	keyColumns   tui.ActionID = "columns"
+	keyNewFolder tui.ActionID = "files.newfolder"
 )
 
 const (
@@ -42,7 +43,8 @@ func keymap() *tui.Keymap {
 			}
 		}
 	}
-	pick(tui.StandardActions(), tui.ActionBack, tui.ActionSearch)
+	pick(tui.StandardActions(), tui.ActionBack, tui.ActionSearch, tui.ActionEdit, tui.ActionNew,
+		tui.ActionRename, tui.ActionDelete, tui.ActionMenu)
 	pick(tui.TextViewActions(), tui.ActionTextNumbers)
 	pick(tui.LogViewActions(), tui.ActionLogNextMatch, tui.ActionLogPrevMatch, tui.ActionLogWrap)
 	for _, k := range []struct {
@@ -52,6 +54,7 @@ func keymap() *tui.Keymap {
 		{keyUp, "up"}, {keyDown, "down"}, {keyPageUp, "pgup"}, {keyPageDown, "pgdown"}, {keyFirst, "home"},
 		{keyLast, "end"}, {keyLeft, "left"}, {keyRight, "right"}, {keyEnter, "enter"}, {keyToggle, "space"},
 		{keySort, "s"}, {keyReverse, "S"}, {keyDirsFirst, "o"}, {keyHidden, "."}, {keyColumns, "v"},
+		{keyNewFolder, "N"},
 	} {
 		actions = append(actions, tui.Action{ID: k.id, Level: tui.LevelLetter, DefaultKeys: []string{k.key}, Help: tui.TextKeyEnter})
 	}

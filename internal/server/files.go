@@ -186,7 +186,7 @@ func (c *client) filesRead(p api.FilesRead) (any, error) {
 			return api.FileContent{Root: root, Revision: f.Revision, Unchanged: true}, nil
 		}
 		return api.FileContent{
-			Root: root, Revision: f.Revision, Status: string(f.Status), Text: f.Text, Encoding: f.Encoding,
+			Root: root, Revision: f.Revision, Status: string(f.Status), Text: f.Text, Encoding: f.Encoding, EOL: f.EOL,
 			Size: f.Size, Modified: millis(f.Modified),
 		}, nil
 	})

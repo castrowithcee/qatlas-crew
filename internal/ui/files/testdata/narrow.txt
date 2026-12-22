@@ -1,6 +1,7 @@
 [Find name]
 [Find text]
 [Parent folder]
+[Actions]
   demo
     NAME ▲
     ───────────────
@@ -9,4 +10,3 @@
     logo.png
   sort: name
   ▲ ascending
-  [x] folders first

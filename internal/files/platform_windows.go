@@ -2,7 +2,12 @@ package files
 
 import (
 	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
 	"syscall"
+
+	"golang.org/x/sys/windows"
 )
 
 const openFlags = 0
@@ -12,3 +17,64 @@ func hiddenAttr(info fs.FileInfo) bool {
 	data, ok := info.Sys().(*syscall.Win32FileAttributeData)
 	return ok && data.FileAttributes&syscall.FILE_ATTRIBUTE_HIDDEN != 0
 }
+
+// linkCount is how many names the file of f has.
+func linkCount(f *os.File) (uint64, error) {
+	var data syscall.ByHandleFileInformation
+	if err := syscall.GetFileInformationByHandle(syscall.Handle(f.Fd()), &data); err != nil {
+		return 0, err
+	}
+	return uint64(data.NumberOfLinks), nil
+}
+
+// keepAttributes gives f the access list and the marks of from, such as hidden.
+func keepAttributes(f, from *os.File) error {
+	info, err := from.Stat()
+	if err != nil {
+		return err
+	}
+	if data, ok := info.Sys().(*syscall.Win32FileAttributeData); ok {
+		name, err := windows.UTF16PtrFromString(f.Name())
+		if err != nil {
+			return err
+		}
+		const kept = windows.FILE_ATTRIBUTE_HIDDEN | windows.FILE_ATTRIBUTE_SYSTEM | windows.FILE_ATTRIBUTE_ARCHIVE |
+			windows.FILE_ATTRIBUTE_NOT_CONTENT_INDEXED
+		if marks := data.FileAttributes & kept; marks != 0 && windows.SetFileAttributes(name, marks) != nil {
+			return ErrRights
+		}
+	}
+	sd, err := windows.GetSecurityInfo(windows.Handle(from.Fd()), windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
+	if err != nil {
+		return ErrRights
+	}
+	list, _, err := sd.DACL()
+	if err != nil {
+		return nil // the file system has none
+	}
+	control, _, err := sd.Control()
+	if err != nil {
+		return ErrRights
+	}
+	what := windows.SECURITY_INFORMATION(windows.DACL_SECURITY_INFORMATION | windows.UNPROTECTED_DACL_SECURITY_INFORMATION)
+	if control&windows.SE_DACL_PROTECTED != 0 {
+		what = windows.DACL_SECURITY_INFORMATION | windows.PROTECTED_DACL_SECURITY_INFORMATION
+	}
+	if windows.SetNamedSecurityInfo(f.Name(), windows.SE_FILE_OBJECT, what, nil, nil, list, nil) != nil {
+		return ErrRights
+	}
+	return nil
+}
+
+// keepOwner and keepMode do nothing: whoever saves owns the new file, its rights are in the access list, and a
+// read-only one is never replaced.
+func keepOwner(*os.File, fs.FileInfo) error { return nil }
+
+func keepMode(*os.File, fs.FileInfo) error { return nil }
+
+func isAbs(target string) bool {
+	return filepath.VolumeName(target) != "" || strings.HasPrefix(slashed(target), "/")
+}
+
+// slashed is a link target with "/" between the names.
+func slashed(target string) string { return filepath.ToSlash(target) }

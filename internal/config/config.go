@@ -22,7 +22,15 @@ type Config struct {
 	// AgentRulesURL from which folder.
 	AgentRulesUpdate bool   `yaml:"agent_rules_update"`
 	AgentRulesURL    string `yaml:"agent_rules_url"`
+	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
+	FileEditor string `yaml:"file_editor"`
 }
+
+// The values of file_editor. The external editor is the one of VISUAL or EDITOR, in a pane of its own.
+const (
+	EditorBuiltin  = "builtin"
+	EditorExternal = "external"
+)
 
 const (
 	minScrollback = 100
@@ -33,7 +41,9 @@ const (
 
 // Default returns the settings used when nothing else is set.
 func Default() Config {
-	return Config{ScrollbackLines: 10000, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL}
+	return Config{
+		ScrollbackLines: 10000, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+	}
 }
 
 // validRulesURL reports whether s is an https address of a folder, without
@@ -107,6 +117,8 @@ func Parse(file string, data []byte) (Config, []Problem) {
 	return cfg, probs
 }
 
+func knownEditor(name string) bool { return name == EditorBuiltin || name == EditorExternal }
+
 const unknownSetting = "unknown"
 
 // set takes one setting. It returns what is wrong with it, "" for nothing; the
@@ -132,6 +144,13 @@ func (c *Config) set(name string, v *yaml.Node) string {
 			return "agent_rules_url must be an https:// address of a folder. Fix the value or delete the line to use the default."
 		}
 		c.AgentRulesURL = s
+	case "file_editor":
+		var editor string
+		if err := v.Decode(&editor); err != nil || !knownEditor(editor) {
+			return fmt.Sprintf("file_editor must be %q or %q. Fix the value or delete the line to use %q.",
+				EditorBuiltin, EditorExternal, c.FileEditor)
+		}
+		c.FileEditor = editor
 	default:
 		return unknownSetting
 	}
@@ -165,6 +184,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !validRulesURL(c.AgentRulesURL) {
 			return fmt.Errorf("agent_rules_url is not an https address")
+		}
+		if !knownEditor(c.FileEditor) {
+			return fmt.Errorf("file_editor unknown")
 		}
 		return nil
 	}

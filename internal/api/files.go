@@ -96,8 +96,10 @@ type FileContent struct {
 	Status    string `json:"status,omitempty"`
 	Text      string `json:"text,omitempty"`
 	Encoding  string `json:"encoding,omitempty"`
-	Size      int64  `json:"size,omitempty"`
-	Modified  int64  `json:"modified,omitempty"` // Unix time in milliseconds
+	// EOL is one of the EOL constants, empty without a line break.
+	EOL      string `json:"eol,omitempty"`
+	Size     int64  `json:"size,omitempty"`
+	Modified int64  `json:"modified,omitempty"` // Unix time in milliseconds
 }
 
 // FilesSearch searches below the folder Path, for names or contents. A new search of a connection ends the one
