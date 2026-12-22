@@ -90,15 +90,6 @@ func New(cols, rows uint16) (*Emulator, error) {
 		libghostty.WithSize(cols, rows),
 		libghostty.WithMaxScrollbackBytes(ScrollbackBytes),
 		libghostty.WithModeDefault(libghostty.ModeGraphemeCluster, true),
-		libghostty.WithTerminfoName(termName),
-		libghostty.WithWritePty(e.onReply),
-		libghostty.WithBell(func(*libghostty.Terminal) { e.emit(EventBell, "") }),
-		libghostty.WithTitleChanged(e.onTitle),
-		libghostty.WithPwdChanged(e.onPwd),
-		libghostty.WithClipboardWrite(e.onClipboardWrite),
-		libghostty.WithSizeReport(e.onSize),
-		libghostty.WithColorScheme(e.onColorScheme),
-		libghostty.WithReset(e.onReset),
 	)
 	if err != nil {
 		return nil, err
@@ -111,6 +102,17 @@ func New(cols, rows uint16) (*Emulator, error) {
 }
 
 func (e *Emulator) init() error {
+	e.term.SetEffectWritePty(e.onReply)
+	e.term.SetEffectBell(func(*libghostty.Terminal) { e.emit(EventBell, "") })
+	e.term.SetEffectTitleChanged(e.onTitle)
+	e.term.SetEffectPwdChanged(e.onPwd)
+	e.term.SetEffectClipboardWrite(e.onClipboardWrite)
+	e.term.SetEffectSize(e.onSize)
+	e.term.SetEffectColorScheme(e.onColorScheme)
+	e.term.SetEffectReset(e.onReset)
+	if err := e.term.SetTerminfoName(termName); err != nil {
+		return err
+	}
 	// Glyph and image protocols are not offered to programs.
 	if err := e.term.SetGlyphProtocol(false); err != nil {
 		return err

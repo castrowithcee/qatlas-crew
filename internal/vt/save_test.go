@@ -1,0 +1,159 @@
+package vt
+
+import (
+	"errors"
+	"fmt"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"go.mitchellh.com/libghostty"
+)
+
+const testLimit = 8 << 20
+
+// program is what a full screen agent leaves behind: modes, title, directory
+// and an alternate screen in front of a main one with scrollback.
+func program(alternate bool) string {
+	var b strings.Builder
+	for i := range 200 {
+		fmt.Fprintf(&b, "\x1b[3%dmline %d\x1b[0m\r\n", i%8, i)
+	}
+	b.WriteString("\x1b]2;the title\x07\x1b]7;file:///work/dir\x07\x1b[?2004h\x1b[?1h\x1b[?1003h\x1b[?1006h\x1b[?25l$ ")
+	if alternate {
+		b.WriteString("\x1b[?1049h\x1b[2J\x1b[3;5Hin \x1b[1mfront")
+	}
+	return b.String() + "\x1b[>5u"
+}
+
+func save(t *testing.T, e *Emulator, limit int) []byte {
+	t.Helper()
+	s, err := e.Save()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := s.Encode(limit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+func restore(t *testing.T, state []byte) (*Emulator, []Event) {
+	t.Helper()
+	e, events, err := Restore(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(e.Close)
+	return e, events
+}
+
+// checkSame compares what users and programs notice.
+func checkSame(t *testing.T, got, want *Emulator) {
+	t.Helper()
+	if g, w := screen(t, got), screen(t, want); !reflect.DeepEqual(g, w) {
+		t.Errorf("the screen differs:\n%v\nwant\n%v", g, w)
+	}
+	if g, w := got.Modes(), want.Modes(); g != w {
+		t.Errorf("modes %+v, want %+v", g, w)
+	}
+	if g, w := got.ScrollInfo(), want.ScrollInfo(); g != w {
+		t.Errorf("scrollback %+v, want %+v", g, w)
+	}
+	for what, query := range map[string]string{"keyboard": "\x1b[?u", "cursor": "\x1b[6n", "terminfo": "\x1bP+q544e\x1b\\"} {
+		g, w := got.Write([]byte(query)).Replies, want.Write([]byte(query)).Replies
+		if len(w) == 0 || string(g) != string(w) {
+			t.Errorf("%s: reply %q, want %q", what, g, w)
+		}
+	}
+}
+
+func TestSaveAndRestore(t *testing.T) {
+	for _, alternate := range []bool{false, true} {
+		e := newEmulator(t, 40, 10)
+		e.Write([]byte(program(alternate)))
+		r, events := restore(t, save(t, e, testLimit))
+		want := []Event{{EventTitle, "the title"}, {EventDir, filepath.FromSlash("/work/dir")}}
+		if !slices.Equal(events, want) {
+			t.Errorf("events %v, want %v", events, want)
+		}
+		checkSame(t, r, e)
+		// Both go on alike, back on the main screen too.
+		for _, next := range []string{" more", "\x1b[?1049l", "\x1b[Kend\r\n\x1b[?2027$p"} {
+			e.Write([]byte(next))
+			out := r.Write([]byte(next))
+			if len(out.Events) > 0 {
+				t.Errorf("after %q: events %v", next, out.Events)
+			}
+			checkSame(t, r, e)
+		}
+		if out := r.Write([]byte("\x1b]2;the title\x07\a")); len(out.Events) != 1 || out.Events[0].Kind != EventBell {
+			t.Errorf("events %v, want only the bell", out.Events)
+		}
+	}
+}
+
+// Without the snapshot the screen in view, its scrollback and the modes
+// remain.
+func TestRestoreFromOutput(t *testing.T) {
+	for _, alternate := range []bool{false, true} {
+		e := newEmulator(t, 40, 10)
+		e.Write([]byte(program(alternate)))
+		s, err := e.Save()
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.Snapshot = []byte("another format")
+		state, err := s.Encode(testLimit)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, _ := restore(t, state)
+		checkSame(t, r, e)
+		if title, _ := r.term.Title(); title != "the title" {
+			t.Errorf("title %q", title)
+		}
+	}
+}
+
+func TestSaveKeepsAModeTheProgramSwitchedOff(t *testing.T) {
+	e := newEmulator(t, 20, 5)
+	e.Write([]byte("\x1b[?2027l"))
+	r, _ := restore(t, save(t, e, testLimit))
+	if on, err := r.term.Mode(libghostty.ModeGraphemeCluster); err != nil || on {
+		t.Errorf("grapheme clusters: %v, %v", on, err)
+	}
+	r.Write([]byte("\x1bc"))
+	if on, err := r.term.Mode(libghostty.ModeGraphemeCluster); err != nil || !on {
+		t.Errorf("grapheme clusters after a reset: %v, %v", on, err)
+	}
+}
+
+func TestSaveLimits(t *testing.T) {
+	e := newEmulator(t, 40, 10)
+	e.Write([]byte(program(false)))
+	full := save(t, e, testLimit)
+	if small := save(t, e, len(full)-1); len(small) >= len(full) {
+		t.Errorf("%d bytes, not below %d", len(small), len(full))
+	}
+	s, err := e.Save()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Encode(10); !errors.Is(err, errTooLarge) {
+		t.Errorf("a tiny limit: %v", err)
+	}
+	for _, part := range []string{"\x1b[3", "1m", "\xc3", "\xa4"} {
+		e.Write([]byte(part))
+		_, err := e.Save()
+		if unfinished := part == "\x1b[3" || part == "\xc3"; errors.Is(err, ErrUnfinished) != unfinished {
+			t.Errorf("after %q: %v", part, err)
+		}
+	}
+	if _, _, err := Restore([]byte("nonsense")); err == nil {
+		t.Error("nonsense was restored")
+	}
+}
