@@ -1,0 +1,199 @@
+package cli
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+
+	"github.com/castrowithcee/qatlas-kit/cobracli"
+	"github.com/spf13/cobra"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
+)
+
+// Exit codes of "pane wait" besides 0, 1 and 2.
+const (
+	ExitTimeout   = 3
+	ExitPaneEnded = 4
+)
+
+// Variables the server sets for the programs in a pane.
+const (
+	envSession = "QCREW_SESSION"
+	envPane    = "QCREW_PANE_ID"
+)
+
+// ControlCommands are the first arguments that RunControl handles.
+var ControlCommands = []string{"space", "tab", "pane", "events", "api"}
+
+const controlLong = `Control the spaces, tabs and panes of a running session.
+
+The session is the one of --session, else of QCREW_SESSION, else "default". A command never starts one.
+
+Spaces, tabs and panes are named by their ID, such as pn_5, or by their short form, which counts
+positions in the current order: w2 is the second space, w2:t1 its first tab and w2:p3 its third pane,
+counted through all its tabs. Short forms change when things are moved or closed, IDs never do.
+
+Inside a pane a missing target means the pane itself, or its tab or space, but never for close.`
+
+// control is one run of a control command.
+type control struct {
+	stdin          io.Reader
+	stdout, stderr io.Writer
+	session        string // of --session
+	program        *cobracli.Program
+}
+
+// RunControl runs "qcrew <args>" for a command of ControlCommands and
+// returns the exit code.
+func RunControl(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	c := &control{stdin: stdin, stdout: stdout, stderr: stderr}
+	root := &cobra.Command{Use: "qcrew", Short: "agentic work in the terminal", Long: controlLong}
+	root.PersistentFlags().StringVar(&c.session, "session", "", "session to control (default $QCREW_SESSION or default)")
+	version := strings.ReplaceAll(buildinfo.Version, " ", "-")
+	p, err := cobracli.New(root, cobracli.Options{Version: version})
+	if err != nil {
+		return fail(stderr, err)
+	}
+	c.program = p
+	c.addCommands(root)
+	return p.Execute(args, stdout, stderr)
+}
+
+// link is a connection to the server of a session.
+type link struct {
+	conn    *proto.Conn
+	id      uint64
+	session string
+}
+
+func (c *control) sessionName() string {
+	for _, name := range []string{c.session, os.Getenv(envSession)} {
+		if name != "" {
+			return name
+		}
+	}
+	return session.Default
+}
+
+// open connects to the running server of the session.
+func (c *control) open() (*link, error) {
+	layout, err := store.Home()
+	if err != nil {
+		return nil, err
+	}
+	s, err := session.Open(layout, c.sessionName())
+	if err != nil {
+		return nil, err
+	}
+	conn, err := s.Connect()
+	if errors.Is(err, session.ErrUnknown) || errors.Is(err, session.ErrNotRunning) {
+		return nil, fmt.Errorf("session %q is not running, start it with 'qcrew session attach %s'", s.Name(), s.Name())
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &link{conn: conn, session: s.Name()}, nil
+}
+
+func (l *link) close() { _ = l.conn.Close() }
+
+// call runs a method and waits for its answer.
+func (l *link) call(method string, params, result any) error {
+	var raw json.RawMessage
+	if params != nil {
+		b, err := json.Marshal(params)
+		if err != nil {
+			return err
+		}
+		raw = b
+	}
+	l.id++
+	if err := l.conn.Send(&proto.Message{Kind: proto.KindRequest, ID: l.id, Method: method, Params: raw}); err != nil {
+		return err
+	}
+	for {
+		in, err := l.conn.Recv()
+		if err != nil {
+			return fmt.Errorf("the server closed the connection: %w", err)
+		}
+		m := in.Message
+		if m == nil || m.Kind == proto.KindEvent || m.ID != l.id {
+			continue
+		}
+		if m.Error != nil {
+			// The text may quote what a program or a caller sent.
+			return &proto.Error{Code: m.Error.Code, Message: visible(m.Error.Message, "")}
+		}
+		if result == nil {
+			return nil
+		}
+		return json.Unmarshal(m.Result, result)
+	}
+}
+
+// view is the state of the session, for lists and to find targets.
+type view struct {
+	api.State
+	model *state.Session // for short forms and places
+}
+
+func (l *link) state() (view, error) {
+	var v view
+	err := l.call(api.MethodStateGet, nil, &v.State)
+	v.model = &state.Session{Spaces: v.Spaces}
+	return v, err
+}
+
+func (v view) has(kind api.Kind, id state.ID) bool {
+	var err error
+	switch kind {
+	case api.KindSpace:
+		_, err = v.model.FindSpace(id)
+	case api.KindTab:
+		_, _, err = v.model.FindTab(id)
+	default:
+		_, _, err = v.model.FindPane(id)
+	}
+	return err == nil
+}
+
+// target returns the ID that in means, which is a short form or an ID. Without
+// in it is the pane the command runs in, or its tab or space.
+func (l *link) target(kind api.Kind, in string) (state.ID, error) {
+	v, err := l.state()
+	if err != nil {
+		return "", err
+	}
+	if in != "" {
+		id, err := v.model.Resolve(in)
+		if err != nil || !v.has(kind, id) {
+			return "", fmt.Errorf("no %s %q in session %q", kind, visible(in, ""), l.session)
+		}
+		return id, nil
+	}
+	// A pane ID means nothing in another session.
+	pane := state.ID(os.Getenv(envPane))
+	if pane == "" || os.Getenv(envSession) != l.session {
+		return "", cobracli.Syntax(fmt.Errorf("name the %s: this command does not run in a pane of session %q",
+			kind, l.session))
+	}
+	sp, t, err := v.model.FindPane(pane)
+	switch {
+	case err != nil:
+		return "", fmt.Errorf("the pane of this command (%s) is gone", visible(string(pane), ""))
+	case kind == api.KindSpace:
+		return sp.ID, nil
+	case kind == api.KindTab:
+		return t.ID, nil
+	}
+	return pane, nil
+}

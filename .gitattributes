@@ -5,5 +5,5 @@ internal/agent/testdata/** -text
 internal/proto/testdata/** -text
 # Screen snapshots are compared byte for byte.
 internal/ui/testdata/** -text
-# Recorded terminal output is replayed byte for byte.
+# Recorded terminal output and example output keep their bytes.
 internal/cli/testdata/** -text

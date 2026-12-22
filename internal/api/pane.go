@@ -154,6 +154,9 @@ type Key struct {
 type PaneKey struct {
 	Pane state.ID `json:"pane"`
 	Key  Key      `json:"key"`
+	// More are keys that follow Key as part of the same input, so that a wait
+	// sees all that any of them causes.
+	More []Key `json:"more,omitempty"`
 }
 
 // MouseAction says what the mouse did. A motion with a button is a drag.

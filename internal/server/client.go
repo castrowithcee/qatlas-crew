@@ -5,6 +5,7 @@ import (
 	"io"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -29,14 +30,16 @@ type client struct {
 	// goroutine that reads requests uses it.
 	after   func()
 	sending bool // as after
+	waits   atomic.Int32
 
 	// Guarded by Server.mu.
-	attached bool
-	seq      uint64              // last event fetched
-	resync   map[state.ID]bool   // panes that need a full screen
-	blurred  bool                // the client's terminal lost the focus
-	clip     *api.Event          // copied text not yet sent
-	seen     map[state.ID]uint64 // finished of each pane when the client last saw it
+	attached   bool
+	subscribed bool                // gets events without a view
+	seq        uint64              // last event fetched
+	resync     map[state.ID]bool   // panes that need a full screen
+	blurred    bool                // the client's terminal lost the focus
+	clip       *api.Event          // copied text not yet sent
+	seen       map[state.ID]uint64 // finished of each pane when the client last saw it
 }
 
 // newClient is called with s.mu held.
@@ -202,7 +205,9 @@ func (s *Server) fetch(c *client) news {
 	events, ok := s.session.EventsSince(c.seq)
 	c.seq = s.session.EventSeq
 	if !ok {
-		n.events = append(n.events, &proto.Message{Kind: proto.KindEvent, Seq: c.seq, Method: api.EventReset})
+		// An event needs a number, also in a session without any yet.
+		reset := &proto.Message{Kind: proto.KindEvent, Seq: max(c.seq, 1), Method: api.EventReset}
+		n.events = append(n.events, reset)
 	}
 	for _, e := range events {
 		n.events = append(n.events, s.eventMessage(c, e))

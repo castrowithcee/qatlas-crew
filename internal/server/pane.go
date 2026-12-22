@@ -40,6 +40,7 @@ type pane struct {
 	s      *Server
 	id     state.ID
 	launch launch
+	env    []string // where the program runs, see paneEnv
 
 	quit     chan struct{} // closed when the pane is closed
 	quitOnce sync.Once
@@ -77,6 +78,7 @@ type pane struct {
 	grid      grid
 	signals   agent.Signals
 	reports   []vt.ProgramStatus // collected while the emulator works
+	auto      automation
 }
 
 func newPane(s *Server, id state.ID, l launch) *pane {
@@ -225,7 +227,7 @@ func (p *pane) start(size pty.Size) (pty.Terminal, error) {
 		}
 	}
 	term, err := p.s.opts.Starter.Start(pty.Options{
-		Command: p.launch.Command, Dir: dir, Env: p.launch.Env, Size: size, Version: p.s.opts.Version,
+		Command: p.launch.Command, Dir: dir, Env: p.environment(), Size: size, Version: p.s.opts.Version,
 	})
 	if err != nil {
 		return nil, err
@@ -255,6 +257,7 @@ func (p *pane) fail(err error) {
 		p.emu.Write([]byte("The program could not be started: " + text))
 		p.dirty = true
 	}
+	p.ended() // no program will print anything
 	p.mu.Unlock()
 	p.setInfo(func(i *api.Pane) { i.Status, i.Error = api.StatusFailed, text })
 	p.show()
@@ -344,6 +347,8 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 	}
 	out := p.emu.Write(b)
 	p.signals.Write(b)
+	p.auto.log.write(b)
+	p.auto.wake()
 	reports := p.reports
 	p.reports = nil
 	p.dirty = true
@@ -413,6 +418,7 @@ func (p *pane) input(b []byte) error {
 func (p *pane) release() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.ended()
 	if p.emu != nil {
 		p.emu.Close()
 		p.emu = nil

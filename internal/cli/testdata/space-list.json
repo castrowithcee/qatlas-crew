@@ -1,0 +1,18 @@
+[
+  {
+    "agents": "",
+    "id": "sp#1",
+    "name": "main",
+    "panes": 3,
+    "short": "w1",
+    "tabs": 2
+  },
+  {
+    "agents": "",
+    "id": "sp#2",
+    "name": "2",
+    "panes": 1,
+    "short": "w2",
+    "tabs": 1
+  }
+]

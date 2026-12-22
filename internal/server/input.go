@@ -18,6 +18,7 @@ const (
 	maxPaste   = 1 << 20
 	maxKeyText = 64
 	maxRepeat  = 256
+	maxKeys    = 256 // in one request
 )
 
 func init() {
@@ -69,27 +70,45 @@ func vtKey(k api.Key) vt.Key {
 }
 
 func (c *client) paneKey(p api.PaneKey) (any, error) {
-	if err := checkKey(p.Key); err != nil {
-		return nil, err
+	keys := append([]api.Key{p.Key}, p.More...)
+	if len(keys) > maxKeys {
+		return nil, invalid("too many keys")
+	}
+	for _, k := range keys {
+		if err := checkKey(k); err != nil {
+			return nil, err
+		}
 	}
 	target, err := c.acting(p.Pane)
 	if err != nil {
 		return nil, err
 	}
 	var out []byte
-	scrolled := false
 	err = target.withEmulator(func(emu *vt.Emulator) error {
-		if scrolled = pageScroll(emu, p.Key); scrolled {
-			return nil
-		}
-		follow(emu)
-		out, err = emu.EncodeKey(vtKey(p.Key), inputTarget())
+		out, err = encodeKeys(emu, keys)
 		return err
 	})
-	if err != nil || scrolled || len(out) == 0 {
+	if err != nil || len(out) == 0 {
 		return nil, err
 	}
 	return nil, target.input(out)
+}
+
+// encodeKeys returns what the program gets for keys, and scrolls for those
+// that are the scrollback's.
+func encodeKeys(emu *vt.Emulator, keys []api.Key) (out []byte, err error) {
+	for _, k := range keys {
+		if pageScroll(emu, k) {
+			continue
+		}
+		follow(emu)
+		b, err := emu.EncodeKey(vtKey(k), inputTarget())
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, b...)
+	}
+	return out, nil
 }
 
 // pageScroll scrolls the scrollback for plain PageUp and PageDown when the

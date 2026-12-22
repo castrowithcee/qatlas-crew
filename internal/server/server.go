@@ -42,6 +42,8 @@ type Options struct {
 	// Logger gets events of the server's life, nil for none. It never gets
 	// pane contents, input, titles, directories, commands or environments.
 	Logger *slog.Logger
+	// Session is the name of the session told to programs.
+	Session string
 	// Version is the program version told to clients and programs.
 	Version string
 	// Agents holds the rules that tell what an agent is doing, nil for the
@@ -266,6 +268,7 @@ func (s *Server) sync(launch launch) {
 				live[id] = true
 				if s.panes[id] == nil {
 					s.panes[id] = newPane(s, id, launch)
+					s.panes[id].env = s.paneEnv(sp.ID, t.ID, id)
 					fresh = append(fresh, s.panes[id])
 				}
 			}
