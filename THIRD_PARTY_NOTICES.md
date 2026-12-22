@@ -63,7 +63,13 @@ titles and progress reports. So does the order of urgency in `internal/api`. The
 `internal/agent/identify_test.go` and `internal/vt/status_test.go` are adapted from it.
 
 The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
-`copymotion.go`) follow herdr, with test cases for selection, search and motions (`herdr_select_test.go`).
+`copymotion.go`) follow herdr, with test cases for selection, search and motions (`herdr_select_test.go`). The
+server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown and the wheel go, the focus
+reports, the column left to the scrollbar and the frames around panes (`internal/server`, `internal/state`).
+
+The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
+scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
+copying and scrolling with the mouse (`selection.go`) from herdr.
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
@@ -100,3 +106,38 @@ in the Windows program and written to the cache folder of Qatlas Crew. `just dep
 - Source: <https://github.com/microsoft/terminal/releases/tag/v1.24.11911.0>
 - Notices: <https://github.com/microsoft/terminal/blob/v1.24.11911.0/NOTICE.md>
 - License: MIT, Copyright (c) Microsoft Corporation
+
+## charm.land/bubbletea/v2
+
+Runtime of the terminal user interface: input, screen updates and the state of the terminal, version v2.3.0.
+
+- Source: <https://github.com/charmbracelet/bubbletea>
+- License: MIT, Copyright (c) 2020-2026 Charmbracelet, Inc.
+
+## github.com/charmbracelet/ultraviolet
+
+Cells and styles on which Bubble Tea draws, pinned to commit `39a299002c94`.
+
+- Source: <https://github.com/charmbracelet/ultraviolet>
+- License: MIT, Copyright (c) 2025 Charmbracelet, Inc
+
+## github.com/charmbracelet/x
+
+Helpers for escape sequences and character widths (`ansi` v0.12.0), the terminal mode (`term` v0.2.2, `termios` v0.1.1)
+and Windows consoles (`windows` v0.2.2).
+
+- Source: <https://github.com/charmbracelet/x>
+- License: MIT, Copyright (c) 2023 Charmbracelet, Inc.
+
+## Modules used by Bubble Tea
+
+- <https://github.com/charmbracelet/colorprofile> v0.4.3: MIT, Copyright (c) 2020-2024 Charmbracelet, Inc
+- <https://github.com/bits-and-blooms/bitset> v1.24.6: BSD-3-Clause, Copyright (c) 2014 the bitset authors
+- <https://github.com/clipperhouse/displaywidth> v0.11.0: MIT, Copyright (c) 2025 Matt Sherman
+- <https://github.com/clipperhouse/uax29> v2.7.0: MIT, Copyright (c) 2020 Matt Sherman
+- <https://github.com/lucasb-eyer/go-colorful> v1.4.1: MIT, Copyright (c) 2013 Lucas Beyer
+- <https://github.com/mattn/go-runewidth> v0.0.30: MIT, Copyright (c) 2016 Yasuhiro Matsumoto
+- <https://github.com/muesli/cancelreader> v0.2.2: MIT, Copyright (c) 2022 Erik Geiser and Christian Muehlhaeuser
+- <https://github.com/rivo/uniseg> v0.4.7: MIT, Copyright (c) 2019 Oliver Kuederle
+- <https://github.com/xo/terminfo> v1.0.0: MIT, Copyright (c) 2016 Anmol Sethi
+- <https://cs.opensource.google/go/x/sync> v0.24.0: BSD-3-Clause, Copyright 2009 The Go Authors

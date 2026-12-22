@@ -12,17 +12,22 @@ func blank() Cell { return Cell{} }
 func exampleFull() *Screen {
 	red := Color{Kind: ColorRGB, A: 255}
 	return &Screen{
-		Pane: "p-1", Revision: 5, Cols: 4, Rows: 2, Cursor: Cursor{X: 2, Y: 1, Visible: true},
+		Pane: "p-1", Revision: 5, Cols: 4, Rows: 2, Status: Status{
+			Cursor: Cursor{X: 2, Y: 1, Visible: true, Blinking: true, Shape: CursorBar},
+			Mouse:  MouseButtons, Scroll: Scroll{Offset: 3, Total: 9},
+			Selection: Selection{Active: true, StartX: 1, EndX: 2, EndY: 1},
+		},
 		Cells: []Cell{
 			{Text: "h", Fg: Color{Kind: ColorIndexed, A: 2}, Attrs: AttrBold}, {Text: "i"}, blank(), blank(),
-			{Text: "世", Bg: red, Attrs: AttrWide | AttrUnderline}, blank(), {Text: "é", Attrs: AttrItalic}, blank(),
+			{Text: "世", Bg: red, Attrs: AttrWide | AttrUnderline,
+				Underline: UnderlineCurly, UnderlineColor: red}, blank(), {Text: "é", Attrs: AttrItalic}, blank(),
 		},
 	}
 }
 
 func exampleDelta() *Screen {
 	return &Screen{
-		Pane: "p-1", Revision: 6, Base: 5, Delta: true, Cols: 4, Rows: 2, Cursor: Cursor{X: 3, Y: 1},
+		Pane: "p-1", Revision: 6, Base: 5, Delta: true, Cols: 4, Rows: 2, Status: Status{Cursor: Cursor{X: 3, Y: 1}},
 		Lines: []Line{{Y: 1, Cells: []Cell{{Text: "x"}, blank(), blank(), {Text: "!", Attrs: AttrInverse}}}},
 	}
 }
@@ -107,6 +112,14 @@ func TestEncodeScreenRefuses(t *testing.T) {
 		"color kind":    func(s *Screen) { s.Cells[0].Fg.Kind = 9 },
 		"base on full":  func(s *Screen) { s.Base = 1 },
 		"huge screen":   func(s *Screen) { s.Cols, s.Rows, s.Cells = 1000, 1000, make([]Cell, 1_000_000) },
+		"cursor shape":  func(s *Screen) { s.Cursor.Shape = CursorHollow + 1 },
+		"mouse mode":    func(s *Screen) { s.Mouse = MouseMotion + 1 },
+		"scroll offset": func(s *Screen) { s.Scroll.Offset = 10 },
+		"selection out": func(s *Screen) { s.Selection.EndY = 2 },
+		"reversed":      func(s *Screen) { s.Selection = Selection{Active: true, StartX: 1} },
+		"stray range":   func(s *Screen) { s.Selection.Active = false },
+		"underline":     func(s *Screen) { s.Cells[0].Attrs |= AttrUnderline },
+		"stray style":   func(s *Screen) { s.Cells[0].Underline = UnderlineSingle },
 		"delta no base": func(s *Screen) { s.Delta, s.Base, s.Cells = true, 5, nil },
 	}
 	for name, f := range mut {
@@ -134,7 +147,8 @@ func TestDecodeScreenRefuses(t *testing.T) {
 	}
 	// A header that announces 4096x4096 cells with no data must fail before allocating them.
 	huge := append([]byte{}, good[:1+1+3+8+8]...)
-	huge = append(huge, 0x10, 0, 0x10, 0, 0, 0, 0, 0, 1)
+	huge = append(huge, 0x10, 0, 0x10, 0, 0, 0, 0, 0) // size and cursor position
+	huge = append(huge, make([]byte, 1+1+4+4+1)...)   // the rest of the header
 	if _, err := DecodeScreen(huge); !errors.Is(err, ErrBadScreen) {
 		t.Errorf("announced size: %v", err)
 	}

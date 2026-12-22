@@ -981,5 +981,633 @@
       ],
       "type": "object"
     }
+  },
+  {
+    "name": "space.rename",
+    "summary": "Rename a space",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to name",
+          "type": "string"
+        },
+        "name": {
+          "description": "new name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.move",
+    "summary": "Move a space to a position in the list",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space to move",
+          "type": "string"
+        },
+        "index": {
+          "description": "position in the list, from 0",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "index"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "tab.rename",
+    "summary": "Rename a tab",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to name",
+          "type": "string"
+        },
+        "name": {
+          "description": "new name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "tab.move",
+    "summary": "Move a tab to a position, in its space or another one",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "tab to move",
+          "type": "string"
+        },
+        "index": {
+          "description": "position in the space, from 0",
+          "type": "integer"
+        },
+        "space": {
+          "description": "space it goes to",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "space",
+        "index"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.focus_direction",
+    "summary": "Focus the pane next to another one",
+    "view": "any",
+    "args": {
+      "properties": {
+        "direction": {
+          "description": "side: left, right, up or down",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane to start from",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "direction"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.rename",
+    "summary": "Name a pane, empty for no name",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to name",
+          "type": "string"
+        },
+        "name": {
+          "description": "new name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.swap",
+    "summary": "Swap a pane with another one of its tab",
+    "args": {
+      "properties": {
+        "direction": {
+          "description": "swap with the neighbor on this side",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane to swap",
+          "type": "string"
+        },
+        "with": {
+          "description": "pane of the same tab to swap with",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.ratio",
+    "summary": "Move the border on one side of a pane",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane whose border moves",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "share of the left or upper part, 0 to 1",
+          "type": "number"
+        },
+        "side": {
+          "description": "side of the border: left, right, up or down",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "side",
+        "ratio"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.zoom",
+    "summary": "Zoom a pane to the whole tab, or back",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.key",
+    "summary": "Send key presses to a pane",
+    "args": {
+      "properties": {
+        "key": {
+          "description": "the key",
+          "properties": {
+            "action": {
+              "description": "0 press, 1 repeat, 2 release",
+              "type": "integer"
+            },
+            "code": {
+              "description": "number of a named key, 0 for a character",
+              "type": "integer"
+            },
+            "composing": {
+              "description": "a dead key",
+              "type": "boolean"
+            },
+            "from_bytes": {
+              "description": "read from terminal input bytes",
+              "type": "boolean"
+            },
+            "mods": {
+              "description": "modifier bits: shift 1, ctrl 2, alt 4, super 8, hyper 16, meta 32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "repeat": {
+              "description": "grouped presses, 0 counts as 1",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rune": {
+              "description": "code point of the character",
+              "type": "integer"
+            },
+            "shifted": {
+              "description": "character with Shift",
+              "type": "integer"
+            },
+            "text": {
+              "description": "what the key typed on the user's layout",
+              "type": "string"
+            },
+            "win32": {
+              "description": "record of a Windows console",
+              "properties": {
+                "control_state": {
+                  "description": "state of the control keys",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "scan_code": {
+                  "description": "scan code",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "unicode": {
+                  "description": "UTF-16 code unit",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "virtual_key": {
+                  "description": "virtual key code",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "virtual_key",
+                "scan_code",
+                "unicode",
+                "control_state"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "pane": {
+          "description": "pane that gets the keys",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "key"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.paste",
+    "summary": "Paste text into a pane",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane to paste into",
+          "type": "string"
+        },
+        "text": {
+          "description": "text to paste",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "text"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.mouse",
+    "summary": "Send a mouse event to a pane",
+    "args": {
+      "properties": {
+        "action": {
+          "description": "0 press, 1 release, 2 motion",
+          "type": "integer"
+        },
+        "button": {
+          "description": "0 none, 1 left, 2 middle, 3 right, 4 to 7 wheel up, down, left, right",
+          "type": "integer"
+        },
+        "col": {
+          "description": "column from 0",
+          "type": "integer"
+        },
+        "mods": {
+          "description": "modifier bits",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane under the mouse",
+          "type": "string"
+        },
+        "row": {
+          "description": "row from 0",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "col",
+        "row"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "route": {
+          "description": "program, scrolled or client",
+          "type": "string"
+        }
+      },
+      "required": [
+        "route"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.scroll",
+    "summary": "Scroll the view of a pane by lines",
+    "args": {
+      "properties": {
+        "lines": {
+          "description": "rows, positive towards older output",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to scroll",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "lines"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.scroll_to",
+    "summary": "Scroll the view of a pane to an offset",
+    "args": {
+      "properties": {
+        "offset": {
+          "description": "rows above the end of the output",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to scroll",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "offset"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.select_begin",
+    "summary": "Start a selection",
+    "args": {
+      "properties": {
+        "col": {
+          "description": "column from 0",
+          "type": "integer"
+        },
+        "lines": {
+          "description": "select whole rows",
+          "type": "boolean"
+        },
+        "pane": {
+          "description": "pane",
+          "type": "string"
+        },
+        "row": {
+          "description": "row from 0",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "col",
+        "row"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "active": {
+          "description": "the pane has a visible selection",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.select_extend",
+    "summary": "Extend the selection",
+    "args": {
+      "properties": {
+        "col": {
+          "description": "column from 0",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane",
+          "type": "string"
+        },
+        "row": {
+          "description": "row from 0",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "col",
+        "row"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "active": {
+          "description": "the pane has a visible selection",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.select_word",
+    "summary": "Select a word",
+    "args": {
+      "properties": {
+        "col": {
+          "description": "column from 0",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane",
+          "type": "string"
+        },
+        "row": {
+          "description": "row from 0",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "col",
+        "row"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "active": {
+          "description": "the pane has a visible selection",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.select_clear",
+    "summary": "Drop the selection",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.selection",
+    "summary": "Read the selected text",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "text": {
+          "description": "selected text, untrusted",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.link_at",
+    "summary": "Read the link at a cell",
+    "args": {
+      "properties": {
+        "col": {
+          "description": "column from 0",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane",
+          "type": "string"
+        },
+        "row": {
+          "description": "row from 0",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "col",
+        "row"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "url": {
+          "description": "address at the cell, untrusted",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "client.focus",
+    "summary": "Report whether the client's terminal has the focus",
+    "view": "own",
+    "args": {
+      "properties": {
+        "focused": {
+          "description": "the client's terminal has the keyboard focus",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "focused"
+      ],
+      "type": "object"
+    }
   }
 ]

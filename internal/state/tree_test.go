@@ -133,3 +133,33 @@ func TestTinyTabStillTiles(t *testing.T) {
 	}
 	valid(t, s)
 }
+
+// Every border must name a pane and side with which SetBorder moves it.
+func TestBordersMoveTheirOwnSplit(t *testing.T) {
+	s, tab, a := newTab(t)
+	b, _ := s.SplitPane(a, Right, 0)
+	_, _ = s.SplitPane(a, Down, 0)
+	c, _ := s.SplitPane(a, Right, 0)
+	_, _ = s.SplitPane(b, Down, 0)
+	_, _ = s.SplitPane(c, Down, 0)
+	n := len(tab.Borders())
+	if n != len(tab.PaneIDs())-1 {
+		t.Fatalf("%d borders for %d panes", n, len(tab.PaneIDs()))
+	}
+	for i := range n {
+		at := tab.Borders()[i]
+		mustOK(t, s.SetBorder(at.Pane, at.Side, 0.25))
+		moved := tab.Borders()[i]
+		start, room := at.Area.X, at.Area.W
+		if at.Side == Down {
+			start, room = at.Area.Y, at.Area.H
+		}
+		if want := start + (room+2)/4; moved.Pos != want {
+			t.Errorf("border %d of %s sits at %d, want %d", i, at.Pane, moved.Pos, want)
+		}
+	}
+	mustOK(t, s.ToggleZoom(a))
+	if len(tab.Borders()) != 0 {
+		t.Error("borders in a zoomed tab")
+	}
+}

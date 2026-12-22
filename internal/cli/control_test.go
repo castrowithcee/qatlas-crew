@@ -17,10 +17,11 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
-// playEcho reports to the tracker and answers every line of input with it.
-func playEcho(tracker string) error {
+// playAnswer reports to the tracker and answers every line of input with it.
+func playAnswer(tracker string) error {
 	conn, err := proto.Dial(tracker)
 	if err != nil {
 		return err
@@ -121,16 +122,16 @@ func compare(t *testing.T, name, got string) {
 	}
 }
 
-// startSession starts the session with a space whose pane runs playEcho, and
+// startAnswering starts the session with a space whose pane runs playAnswer, and
 // returns the IDs. The session ends with the test, and its program with it.
-func startSession(t *testing.T, name string) (created map[string]string, output string) {
+func startAnswering(t *testing.T, name string) (l store.Layout, created map[string]string, output string) {
 	t.Helper()
-	newHome(t)
+	l = newHome(t)
 	for _, v := range []string{envSession, envPane} {
 		t.Setenv(v, "")
 	}
 	tr := track(t)
-	qcrew(t, 0, "attach", name)
+	startSession(t, l, name)
 	t.Cleanup(func() {
 		qcrew(t, 0, "stop", name)
 		tr.waitLive(t, 0)
@@ -140,16 +141,16 @@ func startSession(t *testing.T, name string) (created map[string]string, output 
 		t.Fatal(err)
 	}
 	output, _ = ctl(t, "", 0, "space", "create", "--session", name, "--name", "main", "--output", "json",
-		"--", exe, "test-echo", tr.addr)
+		"--", exe, "test-answer", tr.addr)
 	if err := json.Unmarshal([]byte(output), &created); err != nil {
 		t.Fatal(err)
 	}
 	tr.waitLive(t, 1)
-	return created, output
+	return l, created, output
 }
 
 func TestControlSendWaitRead(t *testing.T) {
-	ids, _ := startSession(t, "default")
+	_, ids, _ := startAnswering(t, "default")
 	pane := ids["pane"]
 	ctl(t, "", 0, "pane", "wait", "w1:p1", "--text", "echo ready", "--timeout", "60s")
 
@@ -195,7 +196,7 @@ func TestControlSendWaitRead(t *testing.T) {
 }
 
 func TestControlCommandsAndTargets(t *testing.T) {
-	ids, created := startSession(t, "work")
+	_, ids, created := startAnswering(t, "work")
 	ctl(t, "", 1, "pane", "list") // the default session does not run
 	t.Setenv(envSession, "work")
 	golden(t, "created.json", created)
@@ -260,7 +261,7 @@ func paneFields(t *testing.T, list string) string {
 }
 
 func TestControlEvents(t *testing.T) {
-	ids, _ := startSession(t, "default")
+	l, ids, _ := startAnswering(t, "default")
 	read, write := io.Pipe()
 	done := make(chan int)
 	go func() {
@@ -296,7 +297,7 @@ func TestControlEvents(t *testing.T) {
 	golden(t, "events.json", lines...)
 
 	// Events that are gone are told as a line of their own.
-	qcrew(t, 0, "attach") // the end of the test stops it again
+	startSession(t, l, "default") // the end of the test stops it again
 	again, write := io.Pipe()
 	var errb bytes.Buffer
 	go func() {
@@ -315,7 +316,7 @@ func TestControlEvents(t *testing.T) {
 	if code := <-done; code != 0 {
 		t.Errorf("events = %d: %s", code, errb.String())
 	}
-	qcrew(t, 0, "attach")
+	startSession(t, l, "default")
 }
 
 func TestControlWithoutSession(t *testing.T) {

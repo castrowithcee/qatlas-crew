@@ -99,6 +99,75 @@ var fieldDocs = map[string]string{
 	"state.Node.first":  "left or upper part",
 	"state.Node.second": "right or lower part",
 
+	"api.PaneKey.pane": "pane that gets the keys",
+	"api.PaneKey.key":  "the key",
+	"api.PaneKey.more": "keys that follow it as part of the same input",
+
+	"api.Key.code":       "number of a named key, 0 for a character",
+	"api.Key.rune":       "code point of the character",
+	"api.Key.mods":       "modifier bits: shift 1, ctrl 2, alt 4, super 8, hyper 16, meta 32",
+	"api.Key.action":     "0 press, 1 repeat, 2 release",
+	"api.Key.repeat":     "grouped presses, 0 counts as 1",
+	"api.Key.text":       "what the key typed on the user's layout",
+	"api.Key.shifted":    "character with Shift",
+	"api.Key.composing":  "a dead key",
+	"api.Key.win32":      "record of a Windows console",
+	"api.Key.from_bytes": "read from terminal input bytes",
+
+	"api.Win32Key.virtual_key":   "virtual key code",
+	"api.Win32Key.scan_code":     "scan code",
+	"api.Win32Key.unicode":       "UTF-16 code unit",
+	"api.Win32Key.control_state": "state of the control keys",
+
+	"api.PaneMouse.pane":   "pane under the mouse",
+	"api.PaneMouse.action": "0 press, 1 release, 2 motion",
+	"api.PaneMouse.button": "0 none, 1 left, 2 middle, 3 right, 4 to 7 wheel up, down, left, right",
+	"api.PaneMouse.mods":   "modifier bits",
+	"api.PaneMouse.col":    "column from 0",
+	"api.PaneMouse.row":    "row from 0",
+
+	"api.MouseResult.route": "program, scrolled or client",
+
+	"api.PanePaste.pane": "pane to paste into",
+	"api.PanePaste.text": "text to paste",
+
+	"api.ClientFocus.focused": "the client's terminal has the keyboard focus",
+
+	"api.PaneScroll.pane":     "pane to scroll",
+	"api.PaneScroll.lines":    "rows, positive towards older output",
+	"api.PaneScrollTo.pane":   "pane to scroll",
+	"api.PaneScrollTo.offset": "rows above the end of the output",
+
+	"api.PaneCell.pane": "pane",
+	"api.PaneCell.col":  "column from 0",
+	"api.PaneCell.row":  "row from 0",
+
+	"api.PaneSelectBegin.lines": "select whole rows",
+	"api.Selected.active":       "the pane has a visible selection",
+	"api.SelectionText.text":    "selected text, untrusted",
+	"api.Link.url":              "address at the cell, untrusted",
+
+	"api.PaneRatio.pane":  "pane whose border moves",
+	"api.PaneRatio.side":  "side of the border: left, right, up or down",
+	"api.PaneRatio.ratio": "share of the left or upper part, 0 to 1",
+
+	"api.PaneSwap.pane":      "pane to swap",
+	"api.PaneSwap.with":      "pane of the same tab to swap with",
+	"api.PaneSwap.direction": "swap with the neighbor on this side",
+
+	"api.PaneDirection.pane":      "pane to start from",
+	"api.PaneDirection.direction": "side: left, right, up or down",
+
+	"api.Rename.id":   "space, tab or pane to name",
+	"api.Rename.name": "new name",
+
+	"api.TabMove.id":    "tab to move",
+	"api.TabMove.space": "space it goes to",
+	"api.TabMove.index": "position in the space, from 0",
+
+	"api.SpaceMove.id":    "space to move",
+	"api.SpaceMove.index": "position in the list, from 0",
+
 	"state.Pane.id":   "pane",
 	"state.Pane.name": "name of the pane",
 }

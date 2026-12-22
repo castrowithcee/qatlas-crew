@@ -162,7 +162,7 @@ func (c *client) attach(p api.Size) (any, error) {
 			c.s.look(false)
 			c.seq = c.s.session.EventSeq
 		}
-		c.s.active = c.id
+		c.s.active = c
 		res = encode(c.s.snapshot(c))
 		return nil
 	})
@@ -246,7 +246,7 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 	if err := checkName(p.Name); err != nil {
 		return nil, err
 	}
-	return c.create(launch{Launch: p.Launch}, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return c.create(c.inherit(p.Launch, c.focused()), p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
 		id, err := s.NewTab(p.Space, p.Name, "")
 		if err != nil {
 			return nil, "", err
@@ -263,14 +263,26 @@ var directions = map[string]state.Direction{
 	api.Left: state.Left, api.Right: state.Right, api.Up: state.Up, api.Down: state.Down,
 }
 
-func (c *client) paneSplit(p api.PaneSplit) (any, error) {
-	l := launch{Launch: p.Launch}
-	if l.Dir == "" {
-		if from := c.s.pane(p.Pane); from != nil {
-			l.Dir, l.inheritedDir = from.directory(), true
-		}
+// inherit starts the program in the directory of another pane unless it is
+// given one.
+func (c *client) inherit(l api.Launch, from state.ID) launch {
+	out := launch{Launch: l}
+	if p := c.s.pane(from); l.Dir == "" && p != nil {
+		out.Dir, out.inheritedDir = p.directory(), true
 	}
-	return c.create(l, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return out
+}
+
+// focused returns the pane the client has focused, empty if there is none.
+func (c *client) focused() state.ID {
+	c.s.mu.Lock()
+	defer c.s.mu.Unlock()
+	v, _ := c.s.session.View(c.id)
+	return v.Pane
+}
+
+func (c *client) paneSplit(p api.PaneSplit) (any, error) {
+	return c.create(c.inherit(p.Launch, p.Pane), p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
 		id, err := s.SplitPane(p.Pane, directions[p.Direction], p.Ratio)
 		if err != nil {
 			return nil, "", err
@@ -286,33 +298,38 @@ func (s *Server) pane(id state.ID) *pane {
 	return s.panes[id]
 }
 
-// paneInput passes input on. Typing makes the client the one that decides the
-// size of the tab it looks at.
-func (c *client) paneInput(p api.PaneInput) (any, error) {
+// acting finds the pane a client acts on. Acting makes the client the one that
+// decides the size of the tab it looks at.
+func (c *client) acting(id state.ID) (*pane, error) {
 	var target *pane
 	script := false
 	err := c.s.update(launch{}, func() error {
 		script = !c.attached
-		if c.attached {
-			c.s.active = c.id
-		}
-		_, t, err := c.s.session.FindPane(p.Pane)
+		_, t, err := c.s.session.FindPane(id)
 		if err != nil {
 			return err
 		}
-		target = c.s.panes[p.Pane]
-		if v, err := c.s.session.View(c.id); err == nil && v.Tab == t.ID {
-			return c.s.session.Touch(c.id)
+		target = c.s.panes[id]
+		if v, err := c.s.session.View(c.id); err == nil {
+			c.s.active = c
+			if v.Tab == t.ID {
+				return c.s.session.Touch(c.id)
+			}
 		}
 		return nil
 	})
+	if script && err == nil {
+		target.markSent() // before the input goes to the program
+	}
+	return target, err
+}
+
+func (c *client) paneInput(p api.PaneInput) (any, error) {
+	target, err := c.acting(p.Pane)
 	if err != nil {
 		return nil, err
 	}
-	if script {
-		target.markSent()
-	}
-	return nil, target.input(p.Data)
+	return nil, target.send(p.Data)
 }
 
 func (c *client) screenResync(p api.Target) (any, error) {

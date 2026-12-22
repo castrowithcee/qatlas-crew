@@ -6,7 +6,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // maxReadText keeps an answer within a frame, even if JSON writes every byte
@@ -22,7 +21,7 @@ func (c *client) paneRead(p api.PaneRead) (any, error) {
 	if p.Lines < 0 {
 		return nil, invalid("negative number of lines")
 	}
-	pn, err := c.s.findPane(p.Pane)
+	pn, err := c.find(p.Pane)
 	if err != nil {
 		return nil, err
 	}
@@ -40,13 +39,6 @@ func (c *client) paneRead(p api.PaneRead) (any, error) {
 		return nil, errNotRunning
 	}
 	return res, nil
-}
-
-func (s *Server) findPane(id state.ID) (*pane, error) {
-	if p := s.pane(id); p != nil {
-		return p, nil
-	}
-	return nil, invalidPane(id)
 }
 
 // plainText leaves of the control characters only line breaks and tabs, and

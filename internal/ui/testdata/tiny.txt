@@ -1,0 +1,18 @@
+|┌ … ┐┌──┐|
+|│   ││  │|
+|│   │└──┘|
+|│   │┌──┐|
+|│   ││  │|
+|└───┘└──┘|
+
+|a.b.acccc|
+|a...ac..c|
+|a...acccc|
+|a...acccc|
+|a...ac..c|
+|aaaaacccc|
+
+a "\x1b[34m"
+b "\x1b[1;34m"
+c "\x1b[90m"
+cursor none

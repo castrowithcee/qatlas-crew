@@ -2,14 +2,12 @@ package server
 
 import (
 	"errors"
-	"fmt"
 	"regexp"
 	"strings"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const (
@@ -30,10 +28,6 @@ func init() {
 		err  error
 		code string
 	}{{errTimeout, api.CodeTimeout}, {errPaneEnded, api.CodePaneEnded}}...)
-}
-
-func invalidPane(id state.ID) error {
-	return fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(id), 64))
 }
 
 // automation is what a pane keeps for reads and waits. It is guarded by
@@ -256,7 +250,7 @@ func (c *client) paneWait(p api.PaneWait) (any, error) {
 	if p.TimeoutMS < 0 || p.TimeoutMS > maxTimeout {
 		return nil, invalid("timeout out of range")
 	}
-	pn, err := c.s.findPane(p.Pane)
+	pn, err := c.find(p.Pane)
 	if err != nil {
 		return nil, err
 	}

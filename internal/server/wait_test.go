@@ -8,6 +8,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
@@ -92,7 +93,8 @@ func TestPaneRead(t *testing.T) {
 	if got := read(api.PaneRead{Lines: 3, Unwrap: true}).Text; got != "filler\ngreen\n"+long {
 		t.Errorf("unwrapped: %q", got)
 	}
-	if got := read(api.PaneRead{Lines: 2}).Text; got != long[:80]+"\n"+long[80:] {
+	width := state.DefaultCols - 1 // the last column is the scrollbar's
+	if got := read(api.PaneRead{Lines: 2}).Text; got != long[:width]+"\n"+long[width:] {
 		t.Errorf("wrapped: %q", got)
 	}
 	c.wantCode(api.CodeInvalid, api.MethodPaneRead, api.PaneRead{Pane: made.Pane, Source: "all"})

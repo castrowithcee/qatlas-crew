@@ -187,3 +187,52 @@ func TestNotePane(t *testing.T) {
 	}
 	valid(t, s)
 }
+
+func TestSetBorderMovesTheNearestSplitOnThatSide(t *testing.T) {
+	s := New()
+	s.NewSpace("a", "")
+	tab := s.Spaces[0].Tabs[0]
+	a := tab.PaneIDs()[0]
+	c, _ := s.SplitPane(a, Right, 0)
+	b, _ := s.SplitPane(a, Down, 0)
+	for _, step := range []struct {
+		pane ID
+		side Direction
+		x, y int // where pane c starts and where pane b starts
+	}{{a, Right, 60, 12}, {b, Right, 60, 12}, {b, Up, 60, 18}, {c, Left, 60, 18}} {
+		ratio := 0.75
+		if err := s.SetBorder(step.pane, step.side, ratio); err != nil {
+			t.Fatal(err)
+		}
+		got := map[ID]Rect{}
+		for _, tile := range tab.Layout() {
+			got[tile.Pane] = tile.Rect
+		}
+		if got[c].X != step.x || got[b].Y != step.y {
+			t.Errorf("%v %v: %+v", step.pane, step.side, got)
+		}
+	}
+	if err := s.SetBorder(c, Right, 0.5); !errors.Is(err, ErrInvalid) {
+		t.Errorf("outer edge: %v", err)
+	}
+	if r := tab.Inner(Rect{0, 0, 10, 5}); r != (Rect{1, 1, 8, 3}) {
+		t.Errorf("framed room: %+v", r)
+	}
+}
+
+func TestZoomFollowsTheFocus(t *testing.T) {
+	s := New()
+	s.NewSpace("a", "")
+	tab := s.Spaces[0].Tabs[0]
+	a := tab.PaneIDs()[0]
+	b, _ := s.SplitPane(a, Right, 0)
+	if err := s.Attach("c1", 80, 24); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ToggleZoom(a); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.FocusPane("c1", b); err != nil || tab.Zoomed != b {
+		t.Errorf("zoomed %q, err %v", tab.Zoomed, err)
+	}
+}

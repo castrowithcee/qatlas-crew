@@ -28,6 +28,8 @@ type selState struct {
 	anchor, head *libghostty.TrackedGridRef
 	// copying means the head follows the copy cursor.
 	copying bool
+	// pending means only the anchor was set: nothing is shown as selected.
+	pending bool
 	// text is what the range held when it was last set.
 	text string
 }
@@ -80,6 +82,10 @@ func (e *Emulator) moveHead(p Pos) bool {
 	if _, ok := e.selection(); !ok || e.marks.sel.head.Set(e.term, screenPoint(p)) != nil {
 		return false
 	}
+	if h, ok := tracked(e.marks.sel.head); ok {
+		a, _ := tracked(e.marks.sel.anchor)
+		e.marks.sel.pending = e.marks.sel.pending && h == a
+	}
 	e.record()
 	return e.marks.sel != nil
 }
@@ -111,7 +117,15 @@ func (e *Emulator) dropSelection() {
 func (e *Emulator) Selection() (Selection, bool) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return e.selection()
+	return e.shownSelection()
+}
+
+func (e *Emulator) shownSelection() (Selection, bool) {
+	r, ok := e.selection()
+	if !ok || e.marks.sel.pending {
+		return Selection{}, false
+	}
+	return r, true
 }
 
 // selection drops a selection that lost its text, so it never covers other
@@ -121,7 +135,7 @@ func (e *Emulator) selection() (Selection, bool) {
 		return Selection{}, false
 	}
 	r, ok := e.selectionRange()
-	if ok {
+	if ok && !e.marks.sel.pending {
 		var text string
 		text, ok = e.textOf(r)
 		ok = ok && text == e.marks.sel.text
@@ -175,7 +189,7 @@ func (e *Emulator) wide(p Pos) libghostty.CellWide {
 func (e *Emulator) SelectedText() (string, bool) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if _, ok := e.selection(); !ok {
+	if _, ok := e.shownSelection(); !ok {
 		return "", false
 	}
 	return e.marks.sel.text, true

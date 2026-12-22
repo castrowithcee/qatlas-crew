@@ -74,9 +74,9 @@ type Server struct {
 	session    *state.Session
 	panes      map[state.ID]*pane
 	clients    map[*client]struct{}
-	active     state.ClientID // the attached client that acted last
 	lastClient uint64
 	stopping   bool
+	active     *client // acted last, gets what programs copy
 
 	paneWork, clientWork sync.WaitGroup
 
@@ -273,12 +273,15 @@ func (s *Server) sync(launch launch) {
 				}
 			}
 			for _, tile := range t.Layout() {
-				s.panes[tile.Pane].setSize(tile.Rect.W, tile.Rect.H)
+				inner := t.Inner(tile.Rect)
+				s.panes[tile.Pane].setSize(inner.W, inner.H)
 			}
 		}
 	}
+	focused := s.focused()
 	for id, p := range s.panes {
 		p.setWatchers(watchers[id])
+		p.setFocused(focused[id])
 		if !live[id] {
 			delete(s.panes, id)
 			for c := range s.clients {

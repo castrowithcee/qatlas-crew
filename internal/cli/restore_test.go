@@ -52,7 +52,7 @@ func TestSessionSurvivesAKilledServer(t *testing.T) {
 
 	kill(t, serverPID(t, l, session.Default))
 	tr.waitLive(t, 0)
-	qcrew(t, 0, "attach")
+	startSession(t, l, session.Default)
 	tr.waitLive(t, 1) // the program of the first pane runs again
 	var after api.State
 	if err := call(connect(t, l, session.Default), api.MethodStateGet, nil, &after); err != nil {

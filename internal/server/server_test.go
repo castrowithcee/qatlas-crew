@@ -29,7 +29,7 @@ func TestPaneConnectsProgramAndScreen(t *testing.T) {
 	made := c.space(api.Launch{Command: []string{"the-command", "arg"}, Dir: dir, Env: []string{"A=b"}})
 	term := fake.next(t)
 	if o := term.opts; strings.Join(o.Command, " ") != "the-command arg" || o.Dir != dir || o.Env[0] != "A=b" ||
-		o.Version != "test" || o.Size != (pty.Size{Cols: 80, Rows: 24}) {
+		o.Version != "test" || o.Size != (pty.Size{Cols: 79, Rows: 24}) {
 		t.Errorf("options %+v", o)
 	}
 	other := filepath.Join(dir, "x")
@@ -59,17 +59,18 @@ func TestPaneConnectsProgramAndScreen(t *testing.T) {
 	s.log.lacks(t, "hello", "my title", dir, "the-command", "A=b", "ls")
 }
 
+// Programs get one column less than their room, which the scrollbar takes.
 func TestSizeFollowsTheClientThatActs(t *testing.T) {
 	fake := newFake()
 	s := startServer(t, fake)
 	a, _ := s.attach(100, 30)
 	made := a.space(api.Launch{})
 	term := fake.next(t)
-	term.waitSize(t, 100, 30)
+	term.waitSize(t, 99, 30)
 	b, _ := s.attach(60, 20)
-	term.waitSize(t, 60, 20)
+	term.waitSize(t, 59, 20)
 	a.typeText(made.Pane, "x")
-	term.waitSize(t, 100, 30)
+	term.waitSize(t, 99, 30)
 	b.must(api.MethodClientResize, api.Size{Cols: 70, Rows: 20}, nil)
 	var st api.State
 	b.must(api.MethodStateGet, nil, &st)
@@ -77,19 +78,19 @@ func TestSizeFollowsTheClientThatActs(t *testing.T) {
 		t.Errorf("a client that only looks on changed the size to %dx%d", tab.Cols, tab.Rows)
 	}
 	b.must(api.MethodPaneFocus, api.Target{ID: made.Pane}, nil)
-	term.waitSize(t, 70, 20)
+	term.waitSize(t, 69, 20)
 	a.must(api.MethodTabSelect, api.Target{ID: made.Tab}, nil)
-	term.waitSize(t, 100, 30)
+	term.waitSize(t, 99, 30)
 	b.must(api.MethodPaneFocus, api.Target{ID: made.Pane}, nil)
-	term.waitSize(t, 70, 20)
+	term.waitSize(t, 69, 20)
 
 	var second api.Created
 	b.must(api.MethodPaneSplit, api.PaneSplit{Pane: made.Pane, Direction: api.Right}, &second)
-	term.waitSize(t, 35, 20)
-	b.conn.Close() // the tab goes to the client that still sees it
-	term.waitSize(t, 50, 30)
+	term.waitSize(t, 32, 18) // framed
+	b.conn.Close()           // the tab goes to the client that still sees it
+	term.waitSize(t, 47, 28)
 	a.must(api.MethodPaneClose, api.Target{ID: second.Pane}, nil)
-	term.waitSize(t, 100, 30)
+	term.waitSize(t, 99, 30)
 	a.waitEvent(state.EvTabResized, func(e api.Event) bool { return e.Tab == made.Tab })
 }
 
@@ -138,6 +139,24 @@ func (f *fakeTerm) isKilled() bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.killed
+}
+
+func TestTabStartsInTheDirectoryOfTheFocusedPane(t *testing.T) {
+	fake := newFake()
+	s := startServer(t, fake)
+	c, _ := s.attach(80, 24)
+	dir := t.TempDir()
+	made := c.space(api.Launch{Dir: dir})
+	fake.next(t)
+	c.must(api.MethodTabCreate, api.TabCreate{Space: made.Space}, nil)
+	if got := fake.next(t).opts.Dir; got != dir {
+		t.Errorf("the tab started in %q, want %q", got, dir)
+	}
+	other := s.connect() // looks at nothing
+	other.must(api.MethodTabCreate, api.TabCreate{Space: made.Space}, nil)
+	if got := fake.next(t).opts.Dir; got != "" {
+		t.Errorf("the tab of a client without a view started in %q", got)
+	}
 }
 
 func TestSplitStartsInTheDirectoryOfThePane(t *testing.T) {
@@ -245,7 +264,7 @@ func TestScreensAreChangesUntilResync(t *testing.T) {
 		return len(now) > len(fs) && !now[len(now)-1].delta
 	})
 	c.must(api.MethodClientResize, api.Size{Cols: 90, Rows: 24}, nil)
-	term.waitSize(t, 90, 24)
+	term.waitSize(t, 89, 24)
 	term.print(t, "\r\nthree")
 	c.waitScreen(made.Pane, "three")
 	plain.waitScreen(made.Pane, "three")
@@ -402,7 +421,7 @@ func TestLargestScreenFitsAFrame(t *testing.T) {
 		g := &grid{cols: cols, revision: 2, resized: 1}
 		cells := make([]proto.Cell, cols)
 		for i := range cells {
-			cells[i].Text = cluster
+			cells[i] = proto.Cell{Text: cluster, Attrs: proto.AttrUnderline, Underline: proto.UnderlineCurly}
 		}
 		for range rows {
 			g.lines = append(g.lines, gridLine{cells, 2})

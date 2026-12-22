@@ -1,0 +1,245 @@
+// Input handling follows herdr (src/server/pane_input.rs), Copyright herdr
+// contributors, licensed under the Apache License 2.0. See
+// THIRD_PARTY_NOTICES.md.
+
+package server
+
+import (
+	"runtime"
+	"unicode/utf8"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/vt"
+)
+
+const (
+	maxPaste   = 1 << 20
+	maxKeyText = 64
+	maxRepeat  = 256
+)
+
+func init() {
+	methods[api.MethodPaneKey] = handle((*client).paneKey)
+	methods[api.MethodPaneMouse] = handle((*client).paneMouse)
+	methods[api.MethodPanePaste] = handle((*client).panePaste)
+	methods[api.MethodClientFocus] = handle((*client).clientFocus)
+}
+
+// inputTarget is the kind of pseudoterminal the programs of this server have.
+func inputTarget() vt.Target {
+	if runtime.GOOS == "windows" {
+		return vt.TargetConPTY
+	}
+	return vt.TargetUnix
+}
+
+func checkKey(k api.Key) error {
+	switch {
+	case k.Code < api.KeyRune || k.Code > api.KeyF25:
+		return invalid("key code %d", k.Code)
+	case k.Code == api.KeyRune && (k.Rune <= 0 || !utf8.ValidRune(k.Rune)):
+		return invalid("key without a character")
+	case k.Shifted != 0 && !utf8.ValidRune(k.Shifted):
+		return invalid("shifted character")
+	case len(k.Text) > maxKeyText || k.Repeat > maxRepeat:
+		return invalid("key text or repeat too large")
+	case k.Action < api.KeyPress || k.Action > api.KeyRelease:
+		return invalid("key action %d", k.Action)
+	case k.Mods >= api.ModMeta<<1:
+		return invalid("modifiers %#x", k.Mods)
+	}
+	return nil
+}
+
+// vtKey converts a key. Codes, modifiers and actions have the same numbers in
+// both packages, which a test pins.
+func vtKey(k api.Key) vt.Key {
+	out := vt.Key{
+		Code: vt.KeyCode(k.Code), Rune: k.Rune, Mods: vt.Mods(k.Mods), Action: vt.KeyAction(k.Action),
+		Repeat: k.Repeat, Text: k.Text, Shifted: k.Shifted, Composing: k.Composing, FromBytes: k.FromBytes,
+	}
+	if w := k.Win32; w != nil {
+		out.Win32 = &vt.Win32Record{
+			VirtualKey: w.VirtualKey, ScanCode: w.ScanCode, Unicode: w.Unicode, ControlState: w.ControlState,
+		}
+	}
+	return out
+}
+
+func (c *client) paneKey(p api.PaneKey) (any, error) {
+	if err := checkKey(p.Key); err != nil {
+		return nil, err
+	}
+	target, err := c.acting(p.Pane)
+	if err != nil {
+		return nil, err
+	}
+	var out []byte
+	scrolled := false
+	err = target.withEmulator(func(emu *vt.Emulator) error {
+		if scrolled = pageScroll(emu, p.Key); scrolled {
+			return nil
+		}
+		follow(emu)
+		out, err = emu.EncodeKey(vtKey(p.Key), inputTarget())
+		return err
+	})
+	if err != nil || scrolled || len(out) == 0 {
+		return nil, err
+	}
+	return nil, target.input(out)
+}
+
+// pageScroll scrolls the scrollback for plain PageUp and PageDown when the
+// program would not use them, as herdr does. It reports whether the key is
+// done with.
+func pageScroll(emu *vt.Emulator, k api.Key) bool {
+	if k.Code != api.KeyPageUp && k.Code != api.KeyPageDown || k.Mods != 0 {
+		return false
+	}
+	m := emu.Modes()
+	// Bracketed paste tells a shell's line editor apart from a pager.
+	if m.Alternate || m.Mouse || m.ApplicationCursor && !m.BracketedPaste {
+		return false
+	}
+	if k.Action != api.KeyRelease {
+		page := emu.ScrollInfo().Rows
+		if k.Code == api.KeyPageUp {
+			page = -page
+		}
+		emu.ScrollBy(page)
+	}
+	return true
+}
+
+func checkMouse(m api.PaneMouse) error {
+	switch {
+	case m.Action < api.MousePress || m.Action > api.MouseMotion:
+		return invalid("mouse action %d", m.Action)
+	case m.Button < api.ButtonNone || m.Button > api.WheelRight:
+		return invalid("mouse button %d", m.Button)
+	case m.Mods >= api.ModMeta<<1:
+		return invalid("modifiers %#x", m.Mods)
+	}
+	return checkCell(m.Col, m.Row)
+}
+
+func checkCell(col, row int) error {
+	if col < 0 || row < 0 || col >= proto.MaxDim || row >= proto.MaxDim {
+		return invalid("cell %d,%d", col, row)
+	}
+	return nil
+}
+
+// hover is motion without a button: it neither takes over the tab nor moves
+// the view.
+func hover(m api.PaneMouse) bool {
+	return m.Action == api.MouseMotion && m.Button == api.ButtonNone
+}
+
+func (c *client) paneMouse(p api.PaneMouse) (any, error) {
+	if err := checkMouse(p); err != nil {
+		return nil, err
+	}
+	target, err := c.mouseTarget(p)
+	if err != nil {
+		return nil, err
+	}
+	var out []byte
+	route := api.MouseToClient
+	err = target.withEmulator(func(emu *vt.Emulator) error {
+		out, route, err = routeMouse(emu, p)
+		return err
+	})
+	if err == nil && len(out) > 0 {
+		err = target.input(out)
+	}
+	return api.MouseResult{Route: route}, err
+}
+
+func (c *client) mouseTarget(p api.PaneMouse) (*pane, error) {
+	if !hover(p) {
+		return c.acting(p.Pane)
+	}
+	return c.find(p.Pane)
+}
+
+// routeMouse decides what a mouse event does and returns the bytes for the
+// program.
+func routeMouse(emu *vt.Emulator, p api.PaneMouse) ([]byte, string, error) {
+	// Actions, buttons and modifiers have the same numbers in both packages.
+	m := vt.Mouse{
+		Action: vt.MouseAction(p.Action), Button: vt.MouseButton(p.Button), Mods: vt.Mods(p.Mods),
+		Col: uint16(p.Col), Row: uint16(p.Row),
+	}
+	if p.Button >= api.WheelUp {
+		return routeWheel(emu, m)
+	}
+	if !emu.Modes().Mouse {
+		return nil, api.MouseToClient, nil
+	}
+	out, err := emu.EncodeMouse(m)
+	if len(out) > 0 && !hover(p) {
+		follow(emu)
+	}
+	return out, api.MouseToProgram, err
+}
+
+func routeWheel(emu *vt.Emulator, m vt.Mouse) ([]byte, string, error) {
+	res, err := emu.Wheel(m, inputTarget())
+	switch {
+	case err != nil:
+		return nil, api.MouseToClient, err
+	case res.Route != vt.WheelScrollback:
+		follow(emu)
+		return res.Bytes, api.MouseToProgram, nil
+	case res.Lines == 0:
+		return nil, api.MouseToClient, nil
+	}
+	emu.ScrollBy(-res.Lines)
+	return nil, api.MouseScrolled, nil
+}
+
+func (c *client) panePaste(p api.PanePaste) (any, error) {
+	if len(p.Text) > maxPaste {
+		return nil, proto.ErrFrameTooLarge
+	}
+	target, err := c.acting(p.Pane)
+	if err != nil {
+		return nil, err
+	}
+	var out []byte
+	err = target.withEmulator(func(emu *vt.Emulator) error {
+		follow(emu)
+		out, err = emu.EncodePaste(p.Text, inputTarget())
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return nil, target.input(out)
+}
+
+func (c *client) clientFocus(p api.ClientFocus) (any, error) {
+	return nil, c.s.update(launch{}, func() error {
+		if !c.attached {
+			return errNotAttached
+		}
+		c.blurred = !p.Focused
+		if p.Focused {
+			c.s.active = c
+		}
+		c.s.sync(launch{}) // no event says that focus changed
+		return nil
+	})
+}
+
+// find returns a pane without acting on it.
+func (c *client) find(id state.ID) (*pane, error) {
+	if p := c.s.pane(id); p != nil {
+		return p, nil
+	}
+	return nil, notFound(id)
+}

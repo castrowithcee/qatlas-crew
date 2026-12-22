@@ -1,0 +1,85 @@
+package cli
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"time"
+
+	"github.com/charmbracelet/x/term"
+
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+)
+
+const (
+	// endTimeout is how long a server may take from closing a connection to
+	// its end.
+	endTimeout  = 3 * time.Second
+	endInterval = 50 * time.Millisecond
+)
+
+// attach shows a session in the terminal of this process, and starts it if it
+// does not run.
+func attach(s *session.Session, stdout io.Writer) error {
+	if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
+		return errors.New("a session can only be opened in a terminal, but input or output is redirected")
+	}
+	width, height, err := term.GetSize(os.Stdout.Fd())
+	if err != nil {
+		return fmt.Errorf("the size of the terminal is unknown: %w", err)
+	}
+	dir, err := os.Getwd()
+	if err != nil {
+		dir = "" // the directory is gone, the server has one of its own
+	}
+	conn, err := s.Start(proto.CapScreenDelta)
+	if err != nil {
+		return err
+	}
+	room := ui.PaneRoom(width, height)
+	c, err := client.Attach(conn, room, dir)
+	if err != nil {
+		return err
+	}
+	w := startWatchdog()
+	err = ui.Run(c, room)
+	w.stop()
+	c.Close()
+	return farewell(s, err, stdout)
+}
+
+// farewell says why the session is no longer on the screen.
+func farewell(s *session.Session, err error, stdout io.Writer) error {
+	switch {
+	case err == nil:
+		fmt.Fprintf(stdout, "Detached. Session %q keeps running.\n", s.Name())
+	case errors.Is(err, ui.ErrNoSpace):
+		fmt.Fprintf(stdout, "The last space of session %q was closed.\n", s.Name())
+	case !errors.Is(err, client.ErrClosed):
+		return err
+	case stopped(s):
+		fmt.Fprintf(stdout, "Session %q has stopped. Its log is %s.\n", s.Name(), s.LogFile())
+	default:
+		return fmt.Errorf("%w. Session %q still runs, attach again", err, s.Name())
+	}
+	return nil
+}
+
+// stopped waits a moment for the end of a server that closed the connection.
+func stopped(s *session.Session) bool {
+	for end := time.Now().Add(endTimeout); time.Now().Before(end); time.Sleep(endInterval) {
+		conn, err := s.Connect()
+		if err == nil {
+			_ = conn.Close()
+			return false
+		}
+		if errors.Is(err, session.ErrNotRunning) || errors.Is(err, session.ErrUnknown) {
+			return true
+		}
+	}
+	return false
+}

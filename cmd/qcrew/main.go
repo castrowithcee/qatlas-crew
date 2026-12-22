@@ -18,12 +18,13 @@ import (
 const usage = `qcrew - agentic work in the terminal
 
 Usage:
+  qcrew                      open the default session in this terminal
   qcrew session COMMAND      list, attach, stop or delete sessions that run in the background
   qcrew version              print the version
   qcrew agent explain AGENT  show which detection rule matches a screen from stdin
-  qcrew space COMMAND        list, create, focus or close spaces
-  qcrew tab COMMAND          list, create, focus or close tabs
-  qcrew pane COMMAND         list, split, focus, close, read, send to or wait for panes
+  qcrew space COMMAND        list, create, focus, rename, move or close spaces
+  qcrew tab COMMAND          list, create, focus, rename, move or close tabs
+  qcrew pane COMMAND         work with panes, send them keys and wait for output
   qcrew events               print the events of a session as JSON lines
   qcrew api                  print the methods of the server with their JSON Schemas
   qcrew help [COMMAND]       print this help or that of a command
@@ -34,11 +35,10 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
-	cmd := "help"
-	if len(args) > 0 {
-		cmd = args[0]
+	if len(args) == 0 {
+		args = []string{"session", "attach"}
 	}
-	switch cmd {
+	switch cmd := args[0]; cmd {
 	case "version", "--version":
 		fmt.Fprintf(stdout, "qcrew %s (libghostty-vt %s)\n", buildinfo.Version, vt.Version())
 	case "agent":
@@ -49,6 +49,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunServer(args[1:], stderr)
 	case "space", "tab", "pane", "events", "api":
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
+	case cli.WatchdogCommand:
+		return cli.RunWatchdog()
 	case "help", "--help", "-h":
 		if len(args) > 1 && slices.Contains(cli.ControlCommands, args[1]) {
 			return cli.RunControl(args, os.Stdin, stdout, stderr)

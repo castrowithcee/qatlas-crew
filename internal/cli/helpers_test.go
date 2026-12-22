@@ -41,12 +41,25 @@ func TestMain(m *testing.M) {
 	switch args := os.Args[2:]; os.Args[1] {
 	case session.ServerCommand:
 		os.Exit(RunServer(args, os.Stderr))
+	case WatchdogCommand:
+		os.Exit(RunWatchdog())
+	case "test-attach": // args[0] is where the process id goes
+		if err := os.WriteFile(args[0], []byte(strconv.Itoa(os.Getpid())), 0o600); err != nil {
+			exitWith(err)
+		}
+		os.Exit(RunSession([]string{"attach"}, os.Stdout, os.Stderr))
 	case "test-client":
 		exitWith(playClient(args[0], args[1]))
 	case "test-program":
 		exitWith(playProgram(args[0]))
+	case "test-answer":
+		exitWith(playAnswer(args[0]))
+	case "test-replay":
+		exitWith(playRecording(args[0], args[1]))
 	case "test-echo":
-		exitWith(playEcho(args[0]))
+		exitWith(playEcho())
+	case "test-flood":
+		exitWith(playFlood())
 	}
 	os.Exit(m.Run())
 }
@@ -321,8 +334,8 @@ func waitGone(t *testing.T, pid int) {
 	testutil.WaitFor(t, deadline, fmt.Sprintf("the end of process %d", pid), func() bool { return !alive(pid) })
 }
 
-// client is a process that starts a session, see playClient.
-type client struct {
+// clientProcess is a process that starts a session, see playClient.
+type clientProcess struct {
 	t     *testing.T
 	cmd   *exec.Cmd
 	start io.WriteCloser
@@ -332,13 +345,13 @@ type client struct {
 
 // startClient starts a client in its own working directory. It does nothing
 // until release. change adjusts the command before that.
-func startClient(t *testing.T, name string, tr *tracker, change ...func(*exec.Cmd)) *client {
+func startClient(t *testing.T, name string, tr *tracker, change ...func(*exec.Cmd)) *clientProcess {
 	t.Helper()
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := &client{t: t, cmd: exec.Command(exe, "test-client", name, tr.addr)}
+	c := &clientProcess{t: t, cmd: exec.Command(exe, "test-client", name, tr.addr)}
 	c.cmd.Dir = shortDir(t)
 	for _, fn := range change {
 		fn(c.cmd)
@@ -359,14 +372,14 @@ func startClient(t *testing.T, name string, tr *tracker, change ...func(*exec.Cm
 	return c
 }
 
-func (c *client) release() {
+func (c *clientProcess) release() {
 	c.t.Helper()
 	if _, err := io.WriteString(c.start, "\n"); err != nil {
 		c.t.Error(err)
 	}
 }
 
-func (c *client) waitReady() {
+func (c *clientProcess) waitReady() {
 	c.t.Helper()
 	line, _ := c.out.ReadString('\n') // ends with the client, which has a deadline of its own
 	if strings.TrimSpace(line) != "ready" {
@@ -377,7 +390,7 @@ func (c *client) waitReady() {
 
 // kill ends the client the hard way. Its streams must end with it: the server
 // must not have inherited them.
-func (c *client) kill() {
+func (c *clientProcess) kill() {
 	c.t.Helper()
 	if c.cmd.ProcessState != nil {
 		return
@@ -386,7 +399,7 @@ func (c *client) kill() {
 	c.waitEnd()
 }
 
-func (c *client) waitEnd() {
+func (c *clientProcess) waitEnd() {
 	c.t.Helper()
 	ended := make(chan struct{})
 	go func() {
@@ -409,6 +422,20 @@ func qcrew(t *testing.T, wantCode int, args ...string) string {
 		t.Fatalf("qcrew session %v = %d, want %d: %s", args, code, wantCode, out.String())
 	}
 	return out.String()
+}
+
+// startSession starts the server of a session without a client.
+func startSession(t *testing.T, l store.Layout, name string) {
+	t.Helper()
+	s, err := session.Open(l, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn, err := s.Start()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = conn.Close()
 }
 
 func connect(t *testing.T, l store.Layout, name string) *proto.Conn {

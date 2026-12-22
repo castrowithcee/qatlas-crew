@@ -7,6 +7,7 @@ import (
 )
 
 func TestRun(t *testing.T) {
+	t.Setenv("QCREW_HOME", t.TempDir())
 	tests := []struct {
 		args     []string
 		code     int
@@ -14,7 +15,7 @@ func TestRun(t *testing.T) {
 	}{
 		{[]string{"version"}, 0, "qcrew dev (libghostty-vt ", ""},
 		{[]string{"help"}, 0, "Usage:", ""},
-		{nil, 0, "Usage:", ""},
+		{nil, 1, "", "only be opened in a terminal"},
 		{[]string{"agent"}, 2, "", "usage: qcrew agent explain"},
 		{[]string{"session"}, 2, "", "qcrew session attach"},
 		{[]string{"server"}, 2, "", "usage: qcrew server NAME"},

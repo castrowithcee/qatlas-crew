@@ -3,5 +3,7 @@ internal/agent/manifests/** -text
 internal/agent/testdata/** -text
 # Protocol example files pin exact bytes.
 internal/proto/testdata/** -text
-# Example output must keep its line endings on every system.
+# Screen snapshots are compared byte for byte.
+internal/ui/testdata/** -text
+# Recorded terminal output and example output keep their bytes.
 internal/cli/testdata/** -text
