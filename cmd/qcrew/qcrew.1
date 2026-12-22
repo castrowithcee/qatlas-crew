@@ -1,0 +1,34 @@
+.TH QCREW 1
+.SH NAME
+qcrew \- agentic work in the terminal
+.SH SYNOPSIS
+.B qcrew
+.br
+.B qcrew session
+.I COMMAND
+.br
+.B qcrew version
+.br
+.B qcrew agent explain
+.I AGENT
+.br
+.B qcrew help
+.SH DESCRIPTION
+Without arguments, open the default session in this terminal.
+.TP
+.BI "session " COMMAND
+List, attach, stop or delete sessions that run in the background.
+.TP
+.B version
+Print the version.
+.TP
+.BI "agent explain " AGENT
+Show which detection rule matches a screen from standard input.
+.TP
+.B help
+Print the help.
+.SH ENVIRONMENT
+.TP
+.B QCREW_HOME
+Folder of settings and data, by default
+.IR ~/.qatlas/crew .

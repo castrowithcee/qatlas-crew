@@ -13,6 +13,7 @@ require (
 	github.com/pelletier/go-toml/v2 v2.4.3
 	go.mitchellh.com/libghostty v0.0.0-20261210190507-cb560b30038f
 	go.yaml.in/yaml/v3 v3.0.6
+	golang.org/x/crypto v0.61.0
 	golang.org/x/sys v0.51.0
 )
 
@@ -29,3 +30,5 @@ require (
 	github.com/xo/terminfo v1.0.0 // indirect
 	golang.org/x/sync v0.24.0 // indirect
 )
+
+tool github.com/castrowithcee/qatlas-kit/cmd/releasebuild

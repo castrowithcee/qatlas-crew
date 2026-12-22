@@ -11,9 +11,9 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
 
-// A server that another service starts for the client does not inherit the
-// client's environment. It fetches it over a local channel that only this user
-// can open, so that no value shows up in a command line, a file or a log.
+// What another service starts for the client does not inherit the client's
+// environment. It fetches it over a local channel that only this user can open,
+// so that no value shows up in a command line, a file or a log.
 
 // EnvironmentFlag is followed by the address of the channel on the command
 // line of such a server.
@@ -36,7 +36,7 @@ func offerEnvironment(l proto.Listener, env []string) error {
 	defer rw.Close()
 	stuck := time.AfterFunc(environmentTimeout, func() { _ = rw.Close() })
 	defer stuck.Stop()
-	if err := json.NewEncoder(rw).Encode(env); err != nil {
+	if err := sendEnvironment(rw, env); err != nil {
 		return err
 	}
 	// Closing the channel could discard what is not read yet.
@@ -54,12 +54,27 @@ func AdoptEnvironment(addr string) error {
 	defer rw.Close()
 	stuck := time.AfterFunc(environmentTimeout, func() { _ = rw.Close() })
 	defer stuck.Stop()
-	var env []string
-	if err := json.NewDecoder(io.LimitReader(rw, maxEnvironment)).Decode(&env); err != nil {
+	if err := receiveEnvironment(rw); err != nil {
+		return err
+	}
+	_, err = rw.Write([]byte{1})
+	return err
+}
+
+// sendEnvironment writes env as bytes, because a value need not be UTF-8.
+func sendEnvironment(w io.Writer, env []string) error {
+	return json.NewEncoder(w).Encode([]byte(strings.Join(env, "\x00")))
+}
+
+// receiveEnvironment replaces the environment of this process by the one that
+// sendEnvironment has written.
+func receiveEnvironment(r io.Reader) error {
+	var env []byte
+	if err := json.NewDecoder(io.LimitReader(r, maxEnvironment)).Decode(&env); err != nil {
 		return errors.New("cannot read the environment") // the cause may quote it
 	}
 	os.Clearenv()
-	for _, kv := range env {
+	for _, kv := range strings.Split(string(env), "\x00") {
 		// Windows keeps the current directory of each drive in entries that
 		// begin with "=".
 		if k, v, ok := strings.Cut(kv, "="); ok && k != "" {
@@ -68,6 +83,5 @@ func AdoptEnvironment(addr string) error {
 			}
 		}
 	}
-	_, err = rw.Write([]byte{1})
-	return err
+	return nil
 }
