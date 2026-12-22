@@ -7,7 +7,7 @@
                          │>   demo/
                          │    outside.txt  12 B
                          │
- + new                   │
+ + new              menu │
 ─────────────────────────│
  agents           grouped│
                          │

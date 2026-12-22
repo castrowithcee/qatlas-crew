@@ -5,7 +5,7 @@
                          │  2
                          │  3 func main() {
                          │  4     println("hi")
- + new                   │  5 }
+ + new              menu │  5 }
 ─────────────────────────│
  agents           grouped│
                          │

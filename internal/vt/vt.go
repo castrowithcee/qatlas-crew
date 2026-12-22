@@ -81,14 +81,14 @@ const (
 	SchemeLight
 )
 
-// New returns an emulator of the given size. Close releases it.
-func New(cols, rows uint16) (*Emulator, error) {
+// New returns an emulator of the given size. Close releases it. lines, if
+// given, limits the scrollback to so many lines.
+func New(cols, rows uint16, lines ...int) (*Emulator, error) {
 	cols, rows = max(cols, MinCols), max(rows, MinRows)
 	e := &Emulator{size: libghostty.SizeReportSize{Columns: cols, Rows: rows}}
 	var err error
-	e.term, err = libghostty.NewTerminal(
+	e.term, err = libghostty.NewTerminal(append(scrollback(lines),
 		libghostty.WithSize(cols, rows),
-		libghostty.WithMaxScrollbackBytes(ScrollbackBytes),
 		libghostty.WithModeDefault(libghostty.ModeGraphemeCluster, true),
 		libghostty.WithTerminfoName(termName),
 		libghostty.WithWritePty(e.onReply),
@@ -99,7 +99,7 @@ func New(cols, rows uint16) (*Emulator, error) {
 		libghostty.WithSizeReport(e.onSize),
 		libghostty.WithColorScheme(e.onColorScheme),
 		libghostty.WithReset(e.onReset),
-	)
+	)...)
 	if err != nil {
 		return nil, err
 	}
@@ -108,6 +108,18 @@ func New(cols, rows uint16) (*Emulator, error) {
 		return nil, err
 	}
 	return e, nil
+}
+
+// scrollback limits what an emulator keeps. With a number of lines the byte
+// limit grows along, so that it does not cut them short.
+func scrollback(lines []int) []libghostty.TerminalOption {
+	if len(lines) == 0 {
+		return []libghostty.TerminalOption{libghostty.WithMaxScrollbackBytes(ScrollbackBytes)}
+	}
+	return []libghostty.TerminalOption{
+		libghostty.WithMaxScrollbackBytes(uint(max(ScrollbackBytes, lines[0]*1000))),
+		libghostty.WithMaxScrollbackLines(uint(lines[0])),
+	}
 }
 
 func (e *Emulator) init() error {

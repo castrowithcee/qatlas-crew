@@ -64,7 +64,7 @@ func RunServer(args []string, stderr io.Writer) int {
 		}
 		srv := server.New(server.Options{
 			Starter: pty.Native{}, Logger: log, Version: buildinfo.Version, Agents: agents,
-			Session: s.Name(), StateDir: s.StateDir(),
+			Session: s.Name(), StateDir: s.StateDir(), ConfigFile: layout.ConfigFile(),
 		})
 		go func() {
 			log.Info("signal received", "signal", (<-stop).String())

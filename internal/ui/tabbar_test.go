@@ -95,15 +95,6 @@ func TestTabGestures(t *testing.T) {
 	f.want(fmt.Sprintf(`tab.close {"id":%q}`, id))
 }
 
-func TestLastTabStays(t *testing.T) {
-	f := start(t, 40, 3, onePane)
-	f.on("close:" + string(f.current()))
-	f.want()
-	if f.bells != 1 {
-		t.Errorf("%d bells", f.bells)
-	}
-}
-
 func TestOverflowArrows(t *testing.T) {
 	f := start(t, 40, 3, manyTabs)
 	ids := f.tabIDs()

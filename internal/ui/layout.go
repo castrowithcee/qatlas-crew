@@ -63,6 +63,7 @@ func (m *Model) relayout() {
 	m.dirty = true
 	m.checkRename()
 	m.checkArea()
+	m.checkPopup()
 	l := m.layout()
 	if room := roomOf(l); m.width > 0 && room != m.room {
 		m.room = room

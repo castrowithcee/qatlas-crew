@@ -7,7 +7,7 @@
                          │> main.go:41  the needle here
                          │
                          │
- + new                   │
+ + new              menu │
 ─────────────────────────│
  agents           grouped│
                          │

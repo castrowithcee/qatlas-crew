@@ -73,6 +73,9 @@ func (m *Model) rightItems(room int) []barItem {
 	if m.shownArea() != nil {
 		tail = slices.Insert(tail, 0, item("beside", "◫", target{kind: onBeside}, m.besideWidth() > 0))
 	}
+	if m.sideWidth() == 0 { // no sidebar to hold the menu
+		tail = slices.Insert(tail, len(tail)-1, item("menu", "≡", target{kind: onMenu}, false))
+	}
 	for _, it := range tail {
 		room -= it.w
 	}

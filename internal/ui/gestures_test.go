@@ -50,7 +50,8 @@ func TestClickFocuses(t *testing.T) {
 	f.click(60, 23) // the frame
 	f.want(focus(ids[2]))
 	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: left + 5, Y: 6}, tea.MouseReleaseMsg{Button: tea.MouseRight, X: left + 5, Y: 6})
-	f.want()
+	f.want() // it only opens the menu
+	f.send(keys("esc")...)
 	f.send(press(5, 5))
 	f.want(focus(ids[0])) // not only on release
 }

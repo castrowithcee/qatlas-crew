@@ -7,7 +7,7 @@
                          │  N docs/
                          │    logo.png         12 B
                          │  M main.go          12 B
- + new                   │    notes.txt        12 B
+ + new              menu │    notes.txt        12 B
 ─────────────────────────│
  agents           grouped│
                          │

@@ -72,6 +72,10 @@ func (c *Client) Screen(id state.ID) *proto.Screen {
 	return nil
 }
 
+// Notice returns what the server says about trouble with the saved session,
+// empty if there is none. It is untrusted.
+func (c *Client) Notice() string { return c.notice }
+
 // Copied returns the text a program put on the clipboard since the last call.
 // Of several only the last counts.
 func (c *Client) Copied() (string, bool) {
@@ -89,7 +93,7 @@ func (c *Client) setState(raw json.RawMessage) error {
 	if c.lastEvent > st.Seq {
 		c.want = c.lastEvent // the answer crossed an event
 	}
-	c.session.Spaces = st.Spaces
+	c.session.Spaces, c.notice = st.Spaces, st.Notice
 	c.view = api.View{}
 	if st.View != nil {
 		c.view = *st.View
@@ -135,18 +139,26 @@ func (c *Client) takeEvent(m *proto.Message) {
 		c.setAgents(e.Tab, e.TabAgents)
 	case state.EvSpaceGit:
 		c.setGit(e.Space, e.Git)
+	case state.EvNotice:
+		c.notice = e.Text
 	case state.EvClientView, state.EvClientFocus:
-		if e.Client != c.view.Client {
-			return
-		}
-		if _, _, err := c.session.FindPane(e.Pane); err != nil {
-			c.want = m.Seq
-			return
-		}
-		c.view.Space, c.view.Tab, c.view.Pane = e.Space, e.Tab, e.Pane
+		c.moveView(e, m.Seq)
 	default:
 		c.want = m.Seq
 	}
+}
+
+// moveView follows the client's own view. A pane it does not know yet comes
+// with the next state.
+func (c *Client) moveView(e api.Event, seq uint64) {
+	if e.Client != c.view.Client {
+		return
+	}
+	if _, _, err := c.session.FindPane(e.Pane); err != nil {
+		c.want = seq
+		return
+	}
+	c.view.Space, c.view.Tab, c.view.Pane = e.Space, e.Tab, e.Pane
 }
 
 func (c *Client) takeScreen(f *proto.Screen) {

@@ -7,7 +7,7 @@
                          │>   docs/guide.md
                          │
                          │
- + new                   │
+ + new              menu │
 ─────────────────────────│
  agents           grouped│
                          │

@@ -45,6 +45,15 @@ type Server struct {
 	git      map[state.ID]api.Git
 	dirs     api.Dirs
 	answers  map[string]Answer
+	notice   string
+	problems []string // the answer to config.reload
+}
+
+// Problems sets what a reload of the settings finds wrong.
+func (s *Server) Problems(problems ...string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.problems = problems
 }
 
 // Answer makes the result of a request from its arguments, or a refusal with a
@@ -196,6 +205,14 @@ func (s *Server) SetDirs(dirs api.Dirs) {
 	s.dirs = dirs
 }
 
+// Notify sets what the server says about the saved session.
+func (s *Server) Notify(text string) {
+	s.mu.Lock()
+	s.notice = text
+	s.mu.Unlock()
+	s.Change((*state.Session).NoteNotice)
+}
+
 // Show sends a screen of a pane.
 func (s *Server) Show(id state.ID, f proto.Screen) {
 	s.mu.Lock()
@@ -231,6 +248,9 @@ func (s *Server) news() []*proto.Message {
 		}
 		if info, ok := s.git[e.Space]; ok && e.Kind == state.EvSpaceGit {
 			p.Git = &info
+		}
+		if e.Kind == state.EvNotice {
+			p.Text = s.notice
 		}
 		out = append(out, &proto.Message{Kind: proto.KindEvent, Method: e.Kind, Seq: e.Seq, Params: s.encode(p)})
 	}
@@ -301,12 +321,17 @@ func (s *Server) result(method string) any {
 		return api.Link{URL: s.link}
 	case api.MethodDirList:
 		return s.dirs
+	case api.MethodConfigReload:
+		return api.ConfigReloaded{Problems: s.problems}
 	}
 	return s.snapshot()
 }
 
 func (s *Server) snapshot() api.State {
-	st := api.State{Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: s.agents, Git: s.git}
+	st := api.State{
+		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: s.agents, Git: s.git,
+		Notice: s.notice,
+	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
@@ -336,6 +361,18 @@ type params struct {
 	Index     int      `json:"index"`
 	Cols      int      `json:"cols"`
 	Rows      int      `json:"rows"`
+}
+
+func (s *Server) handleName(method string, p params) error {
+	switch method {
+	case api.MethodPaneClose:
+		return s.session.ClosePane(p.ID)
+	case api.MethodPaneRename:
+		return s.session.RenamePane(p.ID, p.Name)
+	case api.MethodSpaceRename:
+		return s.session.RenameSpace(p.ID, p.Name)
+	}
+	return s.session.CloseSpace(p.ID)
 }
 
 func (s *Server) handle(method string, raw json.RawMessage) error {
@@ -384,8 +421,8 @@ func (s *Server) change(method string, p params) error {
 		return s.session.MoveTab(p.ID, p.Space, p.Index)
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
-	case api.MethodPaneClose:
-		return s.session.ClosePane(p.ID)
+	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose:
+		return s.handleName(method, p)
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)
 	case api.MethodPaneZoom:

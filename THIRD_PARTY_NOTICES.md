@@ -74,6 +74,8 @@ copying and scrolling with the mouse (`selection.go`) from herdr. The tab row (`
 the names of tabs, the overflow, the wheel, dragging and renaming. The sidebar (`sidebar*.go`) takes its measures, the
 content of its rows, the sorting, scrolling, folding and dragging, the strip it leaves when hidden and what is remembered
 from herdr, with a test case for its lists.
+The context menus, the global menu and the questions about names and closing (`context.go`, `dialogs.go`) follow
+its entries and rules.
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
