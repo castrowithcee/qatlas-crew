@@ -1,3 +1,4 @@
+| 1 ×  +           ⤢ |
 |┌────────┐┌────────┐|
 |│01234567││        │|
 |│漢漢漢漢│└────────┘|
@@ -5,13 +6,15 @@
 |│        ││        │|
 |└────────┘└────────┘|
 
-|aaaaaaaaaabbbbbbbbbb|
-|a........ab........b|
-|a. . . . abbbbbbbbbb|
-|a........abbbbbbbbbb|
-|a........ab........b|
-|aaaaaaaaaabbbbbbbbbb|
+|aaaaa...............|
+|bbbbbbbbbbcccccccccc|
+|b........bc........c|
+|b. . . . bcccccccccc|
+|b........bcccccccccc|
+|b........bc........c|
+|bbbbbbbbbbcccccccccc|
 
-a "\x1b[34m"
-b "\x1b[90m"
+a "\x1b[1;7;34m"
+b "\x1b[34m"
+c "\x1b[90m"
 cursor none

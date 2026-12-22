@@ -266,6 +266,8 @@ type params struct {
 	Direction string   `json:"direction"`
 	Side      string   `json:"side"`
 	Ratio     float64  `json:"ratio"`
+	Name      string   `json:"name"`
+	Index     int      `json:"index"`
 	Cols      int      `json:"cols"`
 	Rows      int      `json:"rows"`
 }
@@ -306,6 +308,10 @@ func (s *Server) change(method string, p params) error {
 	switch method {
 	case api.MethodTabClose:
 		return s.session.CloseTab(p.ID)
+	case api.MethodTabRename:
+		return s.session.RenameTab(p.ID, p.Name)
+	case api.MethodTabMove:
+		return s.session.MoveTab(p.ID, p.Space, p.Index)
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
 	case api.MethodPaneClose:

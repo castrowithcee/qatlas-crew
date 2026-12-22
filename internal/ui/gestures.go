@@ -31,7 +31,22 @@ const (
 	onBar                      // the scrollbar of a pane
 	onBorder                   // between panes
 	onButton
+	onTab // of the tab row, up to onFull
+	onClose
+	onRename
+	onNewTab
+	onPrev
+	onNext
+	onArea
+	onBeside
+	onFull
+	onDivider
+	onAreaBody
+	onUnfull // the way out of full screen
 )
+
+// fullWidth is the width of the button that leaves full screen.
+const fullWidth = 3
 
 // target is what a surface of the router stands for.
 type target struct {
@@ -39,6 +54,8 @@ type target struct {
 	tile   tile
 	border state.Border
 	action string
+	id     state.ID // of a tab
+	area   int
 }
 
 // drag is what the held button moves. grab is where in the border or thumb it
@@ -53,13 +70,32 @@ type drag struct {
 
 // placeSurfaces tells the router what is where now.
 func (m *Model) placeSurfaces() {
-	area := paneArea(m.width, m.height)
+	l := m.layout()
 	m.targets = map[string]target{}
 	var out []Surface
 	add := func(s Surface, t target) {
 		m.targets[s.ID] = t
 		out = append(out, s)
 	}
+	if !m.covered() {
+		m.placePanes(l.panes, add)
+	}
+	for _, it := range m.bar(l.row.Width) {
+		add(Surface{ID: it.id, Rect: Rect{it.x, l.row.Y, it.w, 1}}, it.target)
+	}
+	if m.shownArea() != nil {
+		add(Surface{ID: "divider", Rect: l.divider}, target{kind: onDivider})
+		add(Surface{ID: "areabody", Rect: l.area}, target{kind: onAreaBody})
+	}
+	if m.full { // on the left, where no frame has a button
+		add(Surface{ID: "unfull", Rect: Rect{0, 0, fullWidth, 1}}, target{kind: onUnfull})
+	}
+	for _, g := range m.router.SetSurfaces(out) {
+		m.gesture(g)
+	}
+}
+
+func (m *Model) placePanes(area Rect, add func(Surface, target)) {
 	tiles := m.tiles(area)
 	for _, t := range tiles {
 		if t.framed {
@@ -80,9 +116,6 @@ func (m *Model) placeSurfaces() {
 		for i, s := range t.buttons() {
 			add(s, target{kind: onButton, action: frameButtons[i].action})
 		}
-	}
-	for _, g := range m.router.SetSurfaces(out) {
-		m.gesture(g)
 	}
 }
 
@@ -145,18 +178,39 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 }
 
 func (m *Model) route(ev Event) {
+	if m.full && ev.Kind == Motion && ev.Button == None && m.peek != (ev.Y == 0) {
+		m.peek, m.dirty = ev.Y == 0, true
+	}
 	if ev.Kind == Wheel || ev.Kind == Press && ev.Button == Left {
-		m.focusAt(ev.X, ev.Y)
+		m.focusAt(ev)
 	}
 	for _, g := range m.router.Handle(ev) {
 		m.gesture(g)
 	}
 }
 
-// focusAt focuses the pane under the pointer, if there is one.
-func (m *Model) focusAt(x, y int) {
-	s, ok := m.router.at(x, y)
-	if t := m.targets[s.ID]; ok && t.kind != onBorder && t.kind != onButton {
+// focusAt gives the keyboard to the pane or area under the pointer. A press
+// elsewhere also ends the editing of a name and hides the way out of full
+// screen.
+func (m *Model) focusAt(ev Event) {
+	s, _ := m.router.at(ev.X, ev.Y)
+	t, ok := m.targets[s.ID]
+	if ev.Kind == Press {
+		if t.kind != onRename {
+			m.commitRename()
+		}
+		if m.peek && t.kind != onUnfull {
+			m.peek, m.dirty = false, true
+		}
+	}
+	switch {
+	case !ok:
+	case t.kind == onAreaBody && ev.Kind == Press:
+		m.areas.focused, m.dirty = true, true
+	case t.kind == onFrame || t.kind == onScreen || t.kind == onBar:
+		if m.areas.focused {
+			m.areas.focused, m.dirty = false, true
+		}
 		m.focusPane(t.tile.id)
 	}
 }
@@ -167,28 +221,57 @@ func (m *Model) gesture(g Gesture) {
 		return
 	}
 	switch t.kind {
+	case onTab:
+		m.tabGesture(t.id, g)
+	case onClose, onNewTab, onPrev, onNext, onArea, onBeside, onFull:
+		m.barGesture(t, g)
+	case onDivider:
+		m.dragDivider(g)
+	case onAreaBody:
+		m.toArea(g)
+	case onUnfull:
+		if clicked(g) {
+			m.leaveFull()
+		}
 	case onButton:
-		if (g.Kind == Click || g.Kind == DoubleClick) && g.Button == Left {
+		if clicked(g) {
 			m.do(t.action)
 		}
 	case onBorder:
 		m.dragBorder(t.border, g)
 	case onBar, onScreen:
-		switch {
-		case g.Kind == Forward:
-			m.sendMouse(t.tile, g.Event, g.LX, g.LY)
-		case g.Kind == WheelStep:
-			ev := Event{Kind: Wheel, Steps: g.Steps, Sideways: g.Sideways, Mods: g.Mods}
-			m.sendMouse(t.tile, ev, g.LX, g.LY)
-			if m.mark.dragging && m.mark.pane == t.tile.id {
-				m.extendSelection(t.tile) // the view moved under the pointer
-			}
-		case t.kind == onBar:
-			m.dragBar(t.tile, g)
-		default:
-			m.selecting(t.tile, g)
-		}
+		m.paneGesture(t, g)
 	}
+}
+
+// clicked reports a click of the left button.
+func clicked(g Gesture) bool { return (g.Kind == Click || g.Kind == DoubleClick) && g.Button == Left }
+
+func (m *Model) paneGesture(t target, g Gesture) {
+	switch {
+	case g.Kind == Forward:
+		m.sendMouse(t.tile, g.Event, g.LX, g.LY)
+	case g.Kind == WheelStep:
+		ev := Event{Kind: Wheel, Steps: g.Steps, Sideways: g.Sideways, Mods: g.Mods}
+		m.sendMouse(t.tile, ev, g.LX, g.LY)
+		if m.mark.dragging && m.mark.pane == t.tile.id {
+			m.extendSelection(t.tile) // the view moved under the pointer
+		}
+	case t.kind == onBar:
+		m.dragBar(t.tile, g)
+	default:
+		m.selecting(t.tile, g)
+	}
+}
+
+// leaveFull needs a first tap to show the button where the terminal reports no
+// motion.
+func (m *Model) leaveFull() {
+	if !m.peek {
+		m.peek, m.dirty = true, true
+		return
+	}
+	m.toggleFull()
 }
 
 func wheelButton(ev Event) api.MouseButton {
@@ -257,7 +340,7 @@ func (m *Model) dragBar(t tile, g Gesture) {
 }
 
 func (m *Model) dragBorder(b state.Border, g Gesture) {
-	area := within(paneArea(m.width, m.height), b.Area)
+	area := within(m.layout().panes, b.Area)
 	at, start, from, room, side := g.X, g.StartX, area.X, area.Width, api.Right
 	if b.Side == state.Down {
 		at, start, from, room, side = g.Y, g.StartY, area.Y, area.Height, api.Down

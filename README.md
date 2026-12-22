@@ -5,8 +5,8 @@ Windows.
 
 ## Status
 
-Early development. Sessions run in the background on all three systems, and `qcrew` shows them with split panes.
-There is no tab bar and no list of spaces yet.
+Early development. Sessions run in the background on all three systems, and `qcrew` shows them with tabs and
+split panes. There is no list of spaces yet.
 
 ## First steps
 
@@ -27,12 +27,18 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `z` | zoom the pane or show all again |
 | `x` | close the pane |
 | `c`, `X` | new tab, close the tab |
+| `T` | rename the tab, `enter` keeps the name, `esc` drops it |
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
+| `f` | full screen: only the terminals, or back |
 | `q` | detach |
 | `ctrl+b` | send `ctrl+b` to the program |
 
 ### Mouse
 
+- The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
+  to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+- `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
+  the pointer to the top row and click `⤢` there.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.

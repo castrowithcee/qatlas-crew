@@ -1,3 +1,4 @@
+| 1 ×  +                                                   ⤢ |
 |┌ 長い title 長い …  │ ─ □ × ┐┌ ]0;evil長い title 長い ti… ┐|
 |│                            ││                            │|
 |│                            ││                            │|
@@ -7,16 +8,18 @@
 |│                            ││                            │|
 |└────────────────────────────┘└────────────────────────────┘|
 
-|a.b b bbbbbbbb b bb..b.b.b.b.ac.cccccccc c cccccccc c cccc.c|
-|a............................ac............................c|
-|a............................ac............................c|
-|a............................acccccccccccccccccccccccccccccc|
-|a............................acccccccccccccccccccccccccccccc|
-|a............................ac............................c|
-|a............................ac............................c|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccccc|
+|aaaaa.......................................................|
+|b.c c cccccccc c cc..c.c.c.c.bd.dddddddd d dddddddd d dddd.d|
+|b............................bd............................d|
+|b............................bd............................d|
+|b............................bdddddddddddddddddddddddddddddd|
+|b............................bdddddddddddddddddddddddddddddd|
+|b............................bd............................d|
+|b............................bd............................d|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddd|
 
-a "\x1b[34m"
-b "\x1b[1;34m"
-c "\x1b[90m"
+a "\x1b[1;7;34m"
+b "\x1b[34m"
+c "\x1b[1;34m"
+d "\x1b[90m"
 cursor none
