@@ -238,7 +238,7 @@ func (c *client) paneSplit(p api.PaneSplit) (any, error) {
 	l := launch{Launch: p.Launch}
 	if l.Dir == "" {
 		if from := c.s.pane(p.Pane); from != nil {
-			l.Dir, l.inheritedDir = from.information().Dir, true
+			l.Dir, l.inheritedDir = from.directory(), true
 		}
 	}
 	return c.create(l, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {

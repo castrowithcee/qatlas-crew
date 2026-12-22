@@ -138,7 +138,7 @@ func TestDeleteRemovesOnlyItsOwnFiles(t *testing.T) {
 	if err := s.Delete(); !errors.Is(err, ErrRunning) {
 		t.Errorf("Delete while running: %v", err)
 	}
-	if got, err := List(s.layout); err != nil || !slices.Equal(got, []Info{{"a", true}, {"a.log", false}}) {
+	if got, err := List(s.layout); err != nil || !slices.Equal(got, []Info{{"a", true, ""}, {"a.log", false, ""}}) {
 		t.Errorf("List = %v, %v", got, err)
 	}
 	lock.Close()

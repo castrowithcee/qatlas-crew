@@ -57,10 +57,11 @@ func RunServer(args []string, stderr io.Writer) int {
 		}
 		srv := server.New(server.Options{
 			Starter: pty.Native{}, Logger: log, Version: buildinfo.Version, Agents: agents,
+			StateDir: s.StateDir(),
 		})
 		go func() {
 			log.Info("signal received", "signal", (<-stop).String())
-			srv.Stop()
+			srv.Interrupt()
 		}()
 		return srv.Serve(l)
 	})
