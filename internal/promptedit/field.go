@@ -107,7 +107,7 @@ func parse(s vt.Screen) (field, error) {
 	for n := len(f.rows); n > 1 && f.rows[n-1].hint && f.rows[n-1].text == ""; n-- {
 		f.rows = f.rows[:n-1]
 	}
-	f.cursor = cursorRow(inside)
+	f.cursor = cursorRow(s.Cursor, inside, top+1)
 	f.menu = f.menuOpen(lines[:top], lines[bottom+1:])
 	return f, nil
 }
@@ -130,9 +130,13 @@ func frame(lines []string) (top, bottom int, err error) {
 	return top, bottom, nil
 }
 
-// cursorRow returns the row with the cursor, which the agent draws inverse, -1
-// if that is not clear.
-func cursorRow(rows [][]vt.Cell) int {
+// cursorRow returns the row with the cursor, given the first line of the rows,
+// -1 if that is not clear. Some versions of the agent use the cursor of the
+// terminal, others hide that and draw one inverse.
+func cursorRow(c vt.Cursor, rows [][]vt.Cell, first int) int {
+	if c.Visible && c.InView && c.Y >= first && c.Y < first+len(rows) {
+		return c.Y - first
+	}
 	at, found := -1, 0
 	for y, cells := range rows {
 		for _, c := range cells {

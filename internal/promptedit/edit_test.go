@@ -167,11 +167,13 @@ func TestReadsTypedText(t *testing.T) {
 		fmt.Fprintf(&b, "%d. Größe 日本 👍🏽 im Feld\n\n    code { %d }\n", i, i)
 	}
 	text := b.String() + strings.Repeat("ein langer Satz der umbrochen wird ", 20) + "ende"
-	for _, plain := range []bool{false, true} {
+	for cursor, agent := range map[string]fakeagent.Agent{"drawn": {}, "hidden": {Plain: true}, "native": {Plain: true, Native: true}} {
 		for _, at := range []int{0, 200, 1 << 20} {
-			t.Run(fmt.Sprintf("cursor at %d, drawn %v", at, !plain), func(t *testing.T) {
+			t.Run(fmt.Sprintf("%s cursor at %d", cursor, at), func(t *testing.T) {
 				t.Parallel()
-				p := newTestPane(t, &fakeagent.Agent{Cols: 80, Window: 15, Plain: plain})
+				agent := agent
+				agent.Cols, agent.Window = 80, 15
+				p := newTestPane(t, &agent)
 				p.lag = 30 * time.Millisecond
 				p.agent.Set(text)
 				p.agent.SetCursor(at)

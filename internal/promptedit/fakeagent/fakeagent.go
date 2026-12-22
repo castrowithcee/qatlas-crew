@@ -32,6 +32,7 @@ type Agent struct {
 	Footer   string // below the field, "" for the usual one
 	Dialog   string // shown in place of the field
 	Plain    bool   // the cursor is not drawn
+	Native   bool   // the cursor is that of the terminal; Plain must be set too
 	Swallow  int    // so many characters of every paste are lost
 	Compose  bool   // letters with separate accents become one character
 	Stubborn bool   // keys do not remove text
@@ -275,7 +276,10 @@ func (a *Agent) Draw() string {
 	}
 	rows := a.wrap()
 	y, size := a.row(rows), min(a.Window, len(rows))
-	a.top = min(max(min(a.top, y), y-size+1), len(rows)-size)
+	if y < a.top || y >= a.top+size {
+		a.top = y - size/2
+	}
+	a.top = max(min(a.top, len(rows)-size), 0)
 	line(a.rule("↑", a.top))
 	for i := a.top; i < a.top+size; i++ {
 		mark := "  "
@@ -292,6 +296,9 @@ func (a *Agent) Draw() string {
 		footer = "  ? for shortcuts"
 	}
 	b.WriteString(strings.ReplaceAll(footer, "\n", "\r\n"))
+	if a.Native {
+		fmt.Fprintf(&b, "\x1b[%d;%dH\x1b[?25h", 4+y-a.top, 3+width(a.text[rows[y].start:a.at]))
+	}
 	return b.String() + "\x1b[?2026l"
 }
 

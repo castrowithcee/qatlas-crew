@@ -257,11 +257,11 @@ func (s *scroller) take(f field) error {
 // for above.
 //
 // One row past the edge the arrow keys would replace the prompt with one of
-// the history. The cursor is somewhere in view, so it can always move by as
-// many rows as are hidden. That holds only if the field in view is the result
-// of all keys so far. Therefore every step waits until the cursor is where the
-// keys lead. If the agent does not draw it, the step waits until so few rows
-// are hidden as they must be then, wherever the cursor was, and some time more.
+// the history. See reach for how far they can go. That holds only if the field
+// in view is the result of all keys so far. Therefore every step waits until
+// the cursor is where the keys lead. If the agent does not draw it, the step
+// waits until so few rows are hidden as they must be then, wherever the cursor
+// was, and some time more.
 func (s *scroller) scroll(dir int) error {
 	key, hidden := keyDown, func(f field) int { return f.below }
 	if dir < 0 {
@@ -269,7 +269,7 @@ func (s *scroller) scroll(dir int) error {
 	}
 	most := hidden(s.f) + len(s.f.rows) - 1
 	for hidden(s.f) > 0 {
-		steps := min(hidden(s.f), len(s.f.rows)) // no row passes unseen
+		steps := s.reach(dir, hidden(s.f))
 		if err := s.p.Keys(strings.Repeat(key, steps)); err != nil {
 			return err
 		}
@@ -290,6 +290,22 @@ func (s *scroller) scroll(dir int) error {
 		}
 	}
 	return nil
+}
+
+// reach is how many rows the cursor can move towards the hidden ones without
+// leaving the text and without a row passing unseen: over the rows in view on
+// its way, and then less than half a view further, because the agent puts a
+// cursor that leaves the view into the middle of the next one. Where in view
+// the cursor is may be unknown.
+func (s *scroller) reach(dir, hidden int) int {
+	inView := 0
+	if s.f.cursor >= 0 {
+		inView = s.f.cursor
+		if dir > 0 {
+			inView = len(s.f.rows) - 1 - s.f.cursor
+		}
+	}
+	return inView + min(hidden, max((len(s.f.rows)-1)/2, 1))
 }
 
 func clearField(p Pane, now Prompt) error {
