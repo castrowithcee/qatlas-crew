@@ -51,14 +51,17 @@ type pane struct {
 	seen     uint64        // most of finished any client has seen, guarded by Server.mu
 
 	// infoMu guards short lived data and is never held during other work.
-	infoMu   sync.Mutex
-	info     api.Pane
-	want     pty.Size        // room for the pane's contents
-	alt      bool            // the program shows the alternate screen
-	focused  bool            // a client has the pane focused
-	watchers []chan struct{} // clients that see the pane
-	tracker  *agent.Tracker
-	finished uint64 // how often the agent came to rest, see agent.Status
+	infoMu  sync.Mutex
+	info    api.Pane
+	want    pty.Size // room for the pane's contents
+	alt     bool     // the program shows the alternate screen
+	focused bool     // a client has the pane focused
+	// systemDir and reportedDir are what is known of the directory, see
+	// directory.
+	systemDir, reportedDir string
+	watchers               []chan struct{} // clients that see the pane
+	tracker                *agent.Tracker
+	finished               uint64 // how often the agent came to rest, see agent.Status
 
 	// inMu keeps input in order.
 	inMu  sync.Mutex
@@ -369,7 +372,7 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 			case e.Kind == vt.EventTitle:
 				i.Title = cleanText(e.Value, maxTitle)
 			case e.Kind == vt.EventDir && validDir(e.Value):
-				i.Dir = e.Value
+				i.Dir, p.reportedDir = e.Value, e.Value
 			}
 		})
 	}

@@ -96,12 +96,18 @@ func startServerWith(t *testing.T, starter pty.Starter, agents *agent.Catalog) *
 	return serveOn(t, starter, addr, l, agents)
 }
 
-func serveOn(t *testing.T, starter pty.Starter, addr string, l proto.Listener, agents *agent.Catalog) *testServer {
+func serveOn(t *testing.T, starter pty.Starter, addr string, l proto.Listener, agents *agent.Catalog,
+	change ...func(*Options),
+) *testServer {
 	s := &testServer{t: t, addr: addr, log: &logBuffer{}, ended: make(chan struct{})}
-	s.Server = New(Options{
+	o := Options{
 		Starter: starter, Version: "test", Logger: slog.New(slog.NewTextHandler(s.log, nil)),
 		Cleanup: func() { s.cleaned.Store(true) }, Agents: agents,
-	})
+	}
+	for _, fn := range change {
+		fn(&o)
+	}
+	s.Server = New(o)
 	go func() {
 		defer close(s.ended)
 		s.err = s.Serve(l)
@@ -456,6 +462,8 @@ func (f *fakeTerm) ForegroundJob() ([]pty.Process, error) {
 	}
 	return f.job, nil
 }
+
+func (f *fakeTerm) Dir() string { return "" }
 
 func (f *fakeTerm) Kill() error {
 	f.mu.Lock()

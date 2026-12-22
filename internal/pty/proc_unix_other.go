@@ -12,3 +12,5 @@ func sessionTargets(leader, fg int) []int { return groupTargets(leader, fg) }
 func groupMembers(int) []int { return nil }
 
 func processArgs(int) ([]string, bool) { return nil, false }
+
+func processDir(int) string { return "" }

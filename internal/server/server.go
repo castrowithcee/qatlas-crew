@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"runtime/debug"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
@@ -21,6 +22,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
 const (
@@ -49,6 +51,13 @@ type Options struct {
 	// have ended and the listener is closed, before clients are disconnected:
 	// a client that sees its connection end after a stop finds nothing left.
 	Cleanup func()
+	// StateDir is where the session is saved and restored from, empty for a
+	// session that is not saved. It must exist.
+	StateDir string
+	// Now and SaveEvery replace the clock of older states and the pause
+	// between saves, for tests.
+	Now       func() time.Time
+	SaveEvery time.Duration
 }
 
 // Server runs one session.
@@ -68,6 +77,16 @@ type Server struct {
 	active     *client // acted last, gets what programs copy
 
 	paneWork, clientWork sync.WaitGroup
+
+	files     *store.Snapshots // nil if the session is not saved
+	signalled atomic.Bool      // the stop was asked for by the system
+	// saveFailed belongs to whoever saves, see write.
+	saveFailed bool
+	// Guarded by mu.
+	exited   []state.ID // see capture
+	lastExit time.Time
+	notice   string
+	loaded   string // notice from restoring, see tell
 }
 
 // New returns a server with an empty session.
@@ -81,22 +100,35 @@ func New(o Options) *Server {
 			panic(err) // the program was built with broken rules
 		}
 	}
-	return &Server{
+	s := &Server{
 		opts: o, log: o.Logger,
 		quit:    make(chan struct{}),
 		session: state.New(),
 		panes:   map[state.ID]*pane{},
 		clients: map[*client]struct{}{},
 	}
+	if o.StateDir != "" {
+		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}
+	}
+	return s
 }
 
 // Stop begins an orderly stop and returns at once. Serve returns when it is
 // done. Safe to call more than once, also before Serve.
 func (s *Server) Stop() { s.stopOnce.Do(func() { close(s.quit) }) }
 
-// Serve accepts clients on l until Stop, then ends every program with all its
-// processes, closes l and disconnects the clients.
+// Interrupt is Stop for a signal of the system, which may have ended programs
+// just before: their panes stay in the saved session.
+func (s *Server) Interrupt() {
+	s.signalled.Store(true)
+	s.Stop()
+}
+
+// Serve restores the session, accepts clients on l until Stop, then saves it,
+// ends every program with all its processes, closes l and disconnects the clients.
 func (s *Server) Serve(l proto.Listener) error {
+	s.restore()
+	saving := s.startSaving()
 	accepting := make(chan struct{})
 	go func() {
 		defer close(accepting)
@@ -105,8 +137,14 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.log.Info("serving")
 	<-s.quit
 	s.log.Info("stopping")
+	s.readDirs()
 	s.mu.Lock()
-	s.stopping = true
+	s.stopping = true // the session does not change any more
+	last := s.capture()
+	s.mu.Unlock()
+	<-saving
+	s.write(last, s.signalled.Load()) // before the programs end
+	s.mu.Lock()
 	for _, p := range s.panes {
 		p.close()
 	}
@@ -294,6 +332,7 @@ func (s *Server) paneExited(id state.ID, res pty.Result) {
 		if err := s.session.NotePane(id, state.EvPaneExited, code); err != nil {
 			return err // closed meanwhile
 		}
+		s.exited, s.lastExit = append(s.exited, id), time.Now()
 		return s.session.ClosePane(id)
 	})
 }
@@ -303,6 +342,7 @@ func (s *Server) paneExited(id state.ID, res pty.Result) {
 func (s *Server) snapshot(c *client) api.State {
 	st := api.State{
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: map[state.ID]string{},
+		Notice: s.notice,
 	}
 	if st.Spaces == nil {
 		st.Spaces = []*state.Space{}
