@@ -40,6 +40,7 @@ type pane struct {
 	s      *Server
 	id     state.ID
 	launch launch
+	env    []string // where the program runs, see paneEnv
 
 	quit     chan struct{} // closed when the pane is closed
 	quitOnce sync.Once
@@ -209,7 +210,7 @@ func (p *pane) start(size pty.Size) (pty.Terminal, error) {
 		}
 	}
 	term, err := p.s.opts.Starter.Start(pty.Options{
-		Command: p.launch.Command, Dir: dir, Env: p.launch.Env, Size: size, Version: p.s.opts.Version,
+		Command: p.launch.Command, Dir: dir, Env: p.environment(), Size: size, Version: p.s.opts.Version,
 	})
 	if err != nil {
 		return nil, err
