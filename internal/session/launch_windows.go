@@ -31,7 +31,7 @@ func launch(c launchCommand) (*process, error) {
 	if in, err := inJob(windows.CurrentProcess()); err != nil {
 		return nil, err
 	} else if !in {
-		return startDetached(c, 0)
+		return launchDirect(c)
 	}
 	limits, err := jobLimits()
 	if err != nil {
@@ -73,6 +73,8 @@ func launch(c launchCommand) (*process, error) {
 func detached(flags uint32) *syscall.SysProcAttr {
 	return &syscall.SysProcAttr{CreationFlags: windows.DETACHED_PROCESS | flags}
 }
+
+func launchDirect(c launchCommand) (*process, error) { return startDetached(c, 0) }
 
 func startDetached(c launchCommand, flags uint32) (*process, error) {
 	cmd := c.cmd()

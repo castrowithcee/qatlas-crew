@@ -45,9 +45,9 @@ func lockFile(f *os.File, exclusive bool) error {
 	return os.NewSyscallError("flock", err)
 }
 
-// launch starts the server in a session of its own: it has no controlling
+// launchDirect starts the server in a session of its own: it has no controlling
 // terminal, so neither the end of the terminal nor its keys reach it.
-func launch(c launchCommand) (*process, error) {
+func launchDirect(c launchCommand) (*process, error) {
 	keepDescriptors()
 	cmd := c.cmd()
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
