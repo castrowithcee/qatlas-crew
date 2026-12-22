@@ -36,6 +36,7 @@ type fixture struct {
 	model  *Model
 	clock  *clock
 	bells  int
+	raws   []string // other sequences for the terminal
 	copies []string // what the clipboard of the terminal got
 	local  []string // what that of this machine got
 }
@@ -76,7 +77,13 @@ func (f *fixture) run(cmd tea.Cmd) {
 	}
 	switch m := cmd().(type) {
 	case tea.RawMsg:
-		f.bells++
+		if m.Msg == "\a" {
+			f.bells++
+		} else {
+			f.raws = append(f.raws, fmt.Sprint(m.Msg))
+		}
+	case told, sounded:
+		f.send(m)
 	case tea.BatchMsg:
 		for _, c := range m {
 			f.run(c)

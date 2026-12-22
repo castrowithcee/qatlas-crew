@@ -24,6 +24,8 @@ type Config struct {
 	AgentRulesURL    string `yaml:"agent_rules_url"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
+	// Notify says how a client tells about agents that wait or have finished.
+	Notify Notify `yaml:",inline"`
 }
 
 // The values of file_editor. The external editor is the one of VISUAL or EDITOR, in a pane of its own.
@@ -43,6 +45,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+		Notify: Notify{Delivery: DeliveryOff},
 	}
 }
 
@@ -152,7 +155,7 @@ func (c *Config) set(name string, v *yaml.Node) string {
 		}
 		c.FileEditor = editor
 	default:
-		return unknownSetting
+		return c.Notify.set(name, v)
 	}
 	return ""
 }
@@ -187,6 +190,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")
+		}
+		if !knownDelivery(c.Notify.Delivery) {
+			return fmt.Errorf("notify_delivery unknown")
 		}
 		return nil
 	}

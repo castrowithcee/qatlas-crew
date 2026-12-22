@@ -46,6 +46,7 @@ type Model struct {
 	targets   map[string]target // what the surfaces of the router stand for
 	areas     areaState
 	side      sideState
+	alerts    alertState
 	picker    *picker   // nil unless the user picks a folder
 	rename    *renaming // the tab name being edited, nil if none
 	tabOver   state.ID  // where a dragged tab would go
@@ -86,6 +87,7 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
 	m.attach()
+	m.watchAlerts() // what is so now is no news
 	return m
 }
 
@@ -113,8 +115,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.PasteMsg:
 		m.paste(msg.Content)
 	case tea.FocusMsg:
+		m.alerts.unfocused = false
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
 	case tea.BlurMsg:
+		m.alerts.unfocused = true
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
 	case tea.MouseMsg:
 		m.mouse(msg)
@@ -183,6 +187,7 @@ func (m *Model) sync() {
 		m.unwanted = "" // it shows again, even with the same text
 	}
 	m.noteAgents()
+	m.watchAlerts()
 	m.relayout()
 	m.toArea(AreaSynced{})
 }
@@ -332,8 +337,10 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at := m.drawArea(c, l); at != nil {
 		cursor = at
 	}
-	if r := m.drawNotice(c, l.panes); cursor != nil && r.contains(cursor.X, cursor.Y) {
-		cursor = nil
+	for _, r := range [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes)} {
+		if cursor != nil && r.contains(cursor.X, cursor.Y) {
+			cursor = nil
+		}
 	}
 	if x, editing := m.drawBar(c, l); editing {
 		cursor = tea.NewCursor(x, l.row.Y)

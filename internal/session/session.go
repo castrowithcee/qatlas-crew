@@ -116,6 +116,9 @@ func (s *Session) dir() string { return filepath.Join(sessionsDir(s.layout), s.n
 // show it.
 func (s *Session) ClientFile() string { return filepath.Join(s.dir(), "client.json") }
 
+// ConfigFile is the settings file on this machine.
+func (s *Session) ConfigFile() string { return s.layout.ConfigFile() }
+
 // StateDir is where the server saves the session.
 func (s *Session) StateDir() string { return s.dir() }
 

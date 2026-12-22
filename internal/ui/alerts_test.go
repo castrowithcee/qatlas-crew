@@ -1,0 +1,185 @@
+package ui
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/notify"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+// teller imitates the system, so that a test never shows or plays anything.
+type teller struct {
+	out             notify.Outcome
+	notified, sound []string
+}
+
+func (t *teller) answer() <-chan notify.Outcome {
+	ch := make(chan notify.Outcome, 1)
+	ch <- t.out
+	return ch
+}
+
+func (t *teller) Notify(pane, title, body string) <-chan notify.Outcome {
+	t.notified = append(t.notified, title+" | "+body)
+	return t.answer()
+}
+
+func (t *teller) Sound(k notify.Kind, custom string) <-chan notify.Outcome {
+	t.sound = append(t.sound, k.State()+" "+custom)
+	return t.answer()
+}
+
+func (t *teller) Close() {}
+
+// telling starts a client with two tabs, the second of which does not show,
+// and returns the pane in it.
+func telling(t *testing.T, set *config.Notify, sys *teller) (*fixture, state.ID) {
+	t.Helper()
+	var hidden state.ID
+	f := start(t, wide, 16, func(s *state.Session) {
+		sp, _ := s.FindSpace(s.NewSpace("work", ""))
+		tab, err := s.NewTab(sp.ID, "", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, second, _ := s.FindTab(tab)
+		hidden = second.PaneIDs()[0]
+	})
+	f.model.side.Alerts = &Alerts{
+		Settings: func() config.Notify { return *set }, System: sys,
+		Env: func(k string) string { return map[string]string{"TERM": "xterm-kitty"}[k] },
+	}
+	f.reports(hidden, api.AgentWorking)
+	f.later(time.Second)
+	return f, hidden
+}
+
+func (f *fixture) reports(pane state.ID, status string) {
+	f.server.Describe(api.Pane{ID: pane, Status: api.StatusRunning, Agent: "claude", AgentStatus: status})
+	f.settle()
+}
+
+func (f *fixture) later(d time.Duration) {
+	f.clock.t = f.clock.t.Add(d)
+	f.send(alertTick{})
+}
+
+func (f *fixture) toast() string {
+	_, lines := f.model.toastBox(f.model.layout().panes)
+	return strings.Join(lines, " | ")
+}
+
+func TestToastLeadsToThePane(t *testing.T) {
+	f, hidden := telling(t, &config.Notify{Delivery: config.DeliveryCrew}, &teller{})
+	f.reports(hidden, api.AgentBlocked)
+	f.later(500 * time.Millisecond)
+	f.reports(hidden, api.AgentWorking)
+	f.later(time.Second)
+	if got := f.toast(); got != "" {
+		t.Fatalf("a short change shows %q", got)
+	}
+	f.reports(hidden, api.AgentBlocked)
+	room := f.model.room
+	f.later(time.Second)
+	if got := f.toast(); got != "claude needs attention | work · 2" || f.model.room != room {
+		t.Fatalf("shows %q", got)
+	}
+	f.server.Requests()
+	r, _ := f.model.toastBox(f.model.layout().panes)
+	f.click(r.X-left+1, r.Y-1)
+	f.settle()
+	if got := strings.Join(f.requests(), "\n"); !strings.Contains(got, api.MethodPaneFocus) || f.toast() != "" {
+		t.Errorf("after the click: %q, %q", got, f.toast())
+	}
+}
+
+func TestToastEndsByItself(t *testing.T) {
+	f, hidden := telling(t, &config.Notify{Delivery: config.DeliveryCrew}, &teller{})
+	f.reports(hidden, api.AgentDone)
+	f.later(time.Second)
+	if f.toast() == "" {
+		t.Fatal("nothing shows")
+	}
+	f.later(5 * time.Second)
+	if got := f.toast(); got != "" {
+		t.Errorf("still shows %q", got)
+	}
+}
+
+func TestNothingAboutTheVisibleTab(t *testing.T) {
+	set := &config.Notify{Delivery: config.DeliverySystem, Sound: true}
+	sys := &teller{}
+	f, _ := telling(t, set, sys)
+	shown := f.paneIDs()[0]
+	f.reports(shown, api.AgentWorking)
+	f.later(time.Second)
+	f.reports(shown, api.AgentDone)
+	f.later(time.Second)
+	if len(sys.notified)+len(sys.sound) != 0 {
+		t.Fatalf("told %q %q", sys.notified, sys.sound)
+	}
+	f.send(tea.BlurMsg{})
+	f.reports(shown, api.AgentWorking)
+	f.later(time.Second)
+	f.reports(shown, api.AgentDone)
+	f.later(time.Second)
+	if len(sys.notified) != 1 || len(sys.sound) != 1 {
+		t.Errorf("told %q %q without the focus", sys.notified, sys.sound)
+	}
+}
+
+func TestMissingToolsAreSaidOnce(t *testing.T) {
+	set := &config.Notify{Delivery: config.DeliverySystem, Sound: true}
+	sys := &teller{out: notify.Outcome{Missing: true, NoPlayer: true}}
+	f, hidden := telling(t, set, sys)
+	seen := map[string]int{}
+	for range 2 {
+		f.reports(hidden, api.AgentBlocked)
+		f.later(time.Second)
+		for f.toast() != "" {
+			seen[f.toast()]++
+			f.later(10 * time.Second)
+		}
+		f.reports(hidden, api.AgentWorking)
+		f.later(time.Second)
+	}
+	want := map[string]int{
+		"claude needs attention | work · 2":                                                    2,
+		"No system notification is possible here. | qcrew shows notifications itself instead.": 1,
+		"No program for sounds is installed. | qcrew rings the terminal bell instead.":         1,
+	}
+	for text, n := range want {
+		if seen[text] != n {
+			t.Errorf("%q shown %d times: %v", text, seen[text], seen)
+		}
+	}
+	if f.bells != 2 {
+		t.Errorf("%d bells", f.bells)
+	}
+}
+
+func TestTerminalAndSoundPerAgent(t *testing.T) {
+	set := &config.Notify{
+		Delivery: config.DeliveryTerminal, Sound: true, SoundPath: "/s/a.wav",
+		SoundAgents: map[string]string{"claude": "off"},
+	}
+	sys := &teller{}
+	f, hidden := telling(t, set, sys)
+	f.reports(hidden, api.AgentBlocked)
+	f.later(time.Second)
+	if len(f.raws) != 1 || !strings.Contains(f.raws[0], "claude needs attention") || len(sys.sound) != 0 {
+		t.Errorf("wrote %q, played %q", f.raws, sys.sound)
+	}
+	set.SoundAgents = nil
+	f.reports(hidden, api.AgentDone)
+	f.later(time.Second)
+	if len(sys.sound) != 1 || sys.sound[0] != "finished /s/a.wav" {
+		t.Errorf("played %q", sys.sound)
+	}
+}

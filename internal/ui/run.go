@@ -27,6 +27,9 @@ func Wake() tea.Msg { return wakeMsg{} }
 // on the right of the tab row.
 func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	m := NewModel(c, room, side, areas...)
+	if side.Alerts != nil {
+		defer side.Alerts.System.Close()
+	}
 	options, closeInput, err := openInput()
 	if err != nil {
 		return err
