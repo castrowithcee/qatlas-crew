@@ -44,6 +44,7 @@ const (
 	onAreaBody
 	onUnfull // the way out of full screen
 	onNotice
+	onToast
 	onEdge // of the sidebar, up to onAgentBar
 	onSideToggle
 	onNewSpace
@@ -124,6 +125,9 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	}
 	if r, _ := m.noticeBox(l.panes); r.Height > 0 {
 		add(Surface{ID: "notice", Rect: r}, target{kind: onNotice})
+	}
+	if r, _ := m.toastBox(l.panes); r.Height > 0 {
+		add(Surface{ID: "toast", Rect: r}, target{kind: onToast})
 	}
 	if m.full { // on the left, where no frame has a button
 		add(Surface{ID: "unfull", Rect: Rect{0, 0, fullWidth, 1}}, target{kind: onUnfull})
@@ -278,7 +282,7 @@ func (m *Model) gesture(g Gesture) {
 		m.dragDivider(g)
 	case onAreaBody:
 		m.toArea(g)
-	case onUnfull, onNotice, onButton:
+	case onUnfull, onNotice, onToast, onButton:
 		if clicked(g) {
 			m.pushed(t)
 		}
@@ -300,6 +304,8 @@ func (m *Model) pushed(t target) {
 		m.leaveFull()
 	case onNotice:
 		m.closeNotice()
+	case onToast:
+		m.openToast()
 	default:
 		m.do(t.action)
 	}

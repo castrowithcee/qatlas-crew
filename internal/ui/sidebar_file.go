@@ -16,6 +16,9 @@ const sidebarFormat = 1
 type Sidebar struct {
 	file string
 
+	// Alerts is not saved; it travels with what else the client is started with.
+	Alerts *Alerts `json:"-"`
+
 	Width  int     `json:"width,omitempty"` // 0 for the default
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default
 	Hidden bool    `json:"hidden,omitempty"`

@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -26,7 +27,7 @@ func TestParseAgentRules(t *testing.T) {
 	}
 	for _, bad := range []string{"agent_rules_url: http://example.test/", "agent_rules_url: https://u@example.test/", "agent_rules_update: maybe"} {
 		cfg, probs = Parse("config.yaml", []byte("format: 1\n"+bad+"\n"))
-		if len(probs) != 1 || probs[0].Line != 2 || cfg != Default() {
+		if len(probs) != 1 || probs[0].Line != 2 || !reflect.DeepEqual(cfg, Default()) {
 			t.Errorf("%s: %+v, %v", bad, cfg, probs)
 		}
 	}
@@ -34,7 +35,7 @@ func TestParseAgentRules(t *testing.T) {
 
 func TestParseDefaultsWhenSettingOmitted(t *testing.T) {
 	cfg, probs := Parse("config.yaml", []byte("format: 1\n"))
-	if len(probs) != 0 || cfg != Default() {
+	if len(probs) != 0 || !reflect.DeepEqual(cfg, Default()) {
 		t.Fatalf("got %+v, %v", cfg, probs)
 	}
 }
@@ -59,7 +60,7 @@ func TestParseProblems(t *testing.T) {
 			if len(probs) != 1 || !strings.Contains(probs[0].Msg, c.want) || probs[0].Line != c.line {
 				t.Fatalf("probs = %+v", probs)
 			}
-			if cfg != Default() {
+			if !reflect.DeepEqual(cfg, Default()) {
 				t.Fatalf("cfg = %+v, want defaults", cfg)
 			}
 		})
@@ -82,7 +83,7 @@ func write(t *testing.T, p, s string) {
 
 func TestManagerMissingFileUsesDefaults(t *testing.T) {
 	m, probs, err := Open(filepath.Join(t.TempDir(), "config.yaml"))
-	if err != nil || len(probs) != 0 || m.Config() != Default() {
+	if err != nil || len(probs) != 0 || !reflect.DeepEqual(m.Config(), Default()) {
 		t.Fatalf("got %+v, %v, %v", m.Config(), probs, err)
 	}
 }
@@ -99,7 +100,7 @@ func TestManagerReload(t *testing.T) {
 	}
 	write(t, p, "format: 1\nscrollback_lines: 99999999\n")
 	changed, probs := m.Reload()
-	if !changed || len(probs) != 1 || m.Config() != Default() {
+	if !changed || len(probs) != 1 || !reflect.DeepEqual(m.Config(), Default()) {
 		t.Fatalf("bad reload: %v %v %+v", changed, probs, m.Config())
 	}
 	write(t, p, "format: 1\nscrollback_lines: 400\n")
@@ -107,7 +108,7 @@ func TestManagerReload(t *testing.T) {
 		t.Fatalf("good reload: %v %v %+v", changed, probs, m.Config())
 	}
 	os.Remove(p)
-	if changed, _ := m.Reload(); !changed || m.Config() != Default() {
+	if changed, _ := m.Reload(); !changed || !reflect.DeepEqual(m.Config(), Default()) {
 		t.Fatalf("removed file should give defaults, got %+v", m.Config())
 	}
 }
@@ -137,7 +138,7 @@ func TestUnknownFormatFileStaysUnchanged(t *testing.T) {
 	const orig = "format: 42\nscrollback_lines: 200\n"
 	write(t, p, orig)
 	m, probs, _ := Open(p)
-	if len(probs) != 1 || m.Config() != Default() {
+	if len(probs) != 1 || !reflect.DeepEqual(m.Config(), Default()) {
 		t.Fatalf("probs %v cfg %+v", probs, m.Config())
 	}
 	if got, _ := os.ReadFile(p); string(got) != orig {
