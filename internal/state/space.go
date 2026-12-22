@@ -49,6 +49,16 @@ func (s *Session) MoveSpace(id ID, index int) error {
 	return nil
 }
 
+// NoteSpace reports EvSpaceGit: the repository of a space, which the model
+// does not hold, has changed.
+func (s *Session) NoteSpace(id ID) error {
+	if _, err := s.FindSpace(id); err != nil {
+		return err
+	}
+	s.emit(Event{Kind: EvSpaceGit, Space: id})
+	return nil
+}
+
 // CloseSpace removes a space with all its tabs and panes. Clients that looked
 // at it move to the neighbouring space.
 func (s *Session) CloseSpace(id ID) error {

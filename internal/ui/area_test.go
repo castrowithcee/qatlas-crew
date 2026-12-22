@@ -141,7 +141,7 @@ func TestAreaCoversOrStandsBeside(t *testing.T) {
 }
 
 func TestAreaKeysAndFocus(t *testing.T) {
-	f, files, git := withAreas(t, 80, 12)
+	f, files, git := withAreas(t, wide, 12)
 	pane := f.client.Focused()
 	key := fmt.Sprintf(`pane.key {"pane":%q,"key":{"rune":120,"text":"x","from_bytes":true}}`, pane)
 
@@ -167,7 +167,7 @@ func TestAreaKeysAndFocus(t *testing.T) {
 	f.send(keys("ctrl+b", "a")...) // back to it
 	f.send(keys("x")...)
 	f.took(files, "key x")
-	f.tap(2, 3) // into the pane
+	f.tap(left+2, 3) // into the pane
 	f.send(keys("x")...)
 	f.took(files)
 	f.want(key)

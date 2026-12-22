@@ -5,6 +5,7 @@ package pty
 import (
 	"errors"
 	"os"
+	"slices"
 	"syscall"
 	"time"
 	"unsafe"
@@ -33,10 +34,19 @@ func (t *unixTerm) Kill() error {
 }
 
 // targets returns what is still alive of the session: pids (positive) or
-// process groups (negative).
+// process groups (negative), the started program first.
 func (t *unixTerm) targets() []int {
 	fg, _ := t.foregroundGroup()
-	return sessionTargets(t.pid, fg)
+	return leaderFirst(sessionTargets(t.pid, fg), t.pid)
+}
+
+// leaderFirst moves the leader to the front. Signalled after a child, a shell
+// could still see the child die and exit normally instead of by the signal.
+func leaderFirst(targets []int, leader int) []int {
+	if i := slices.Index(targets, leader); i > 0 {
+		targets[0], targets[i] = targets[i], targets[0]
+	}
+	return targets
 }
 
 // foregroundGroup returns the foreground process group of the terminal. It

@@ -45,6 +45,8 @@ type Model struct {
 
 	targets  map[string]target // what the surfaces of the router stand for
 	areas    areaState
+	side     sideState
+	picker   *picker   // nil unless the user picks a folder
 	rename   *renaming // the tab name being edited, nil if none
 	tabOver  state.ID  // where a dragged tab would go
 	tabFirst int       // the first tab the row shows
@@ -69,11 +71,12 @@ type Model struct {
 	view  tea.View
 }
 
-// NewModel returns a user interface for c, which has the given room for panes
-// and offers the areas on the right of the tab row.
-func NewModel(c *client.Client, room api.Size, areas ...Area) *Model {
+// NewModel returns a user interface for c, which has the given room for panes,
+// the sidebar as side says, and offers the areas on the right of the tab row.
+func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Model {
 	return &Model{
 		areas:  areaState{list: areas},
+		side:   sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
@@ -166,6 +169,7 @@ func (m *Model) sync() {
 	} else if m.started && len(m.client.Spaces()) == 0 {
 		m.quit(ErrNoSpace)
 	}
+	m.noteAgents()
 	m.relayout()
 }
 
@@ -185,6 +189,9 @@ func (m *Model) keyPress(k tea.Key) {
 		m.peek, m.dirty = false, true
 	}
 	switch {
+	case m.picker != nil:
+		m.swallowed[k.Code] = true
+		m.pickerKey(k)
 	case m.rename != nil:
 		m.swallowed[k.Code] = true
 		m.editRename(k)
@@ -252,6 +259,9 @@ func (m *Model) sendKey(k tea.Key, release bool) {
 func (m *Model) paste(text string) {
 	m.clearSelection()
 	switch {
+	case m.picker != nil:
+		m.pickerPaste(text)
+		return
 	case m.rename != nil:
 		m.rename.insert(text)
 		m.relayout()
@@ -305,8 +315,12 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if x, editing := m.drawBar(c, l); editing {
 		cursor = tea.NewCursor(x, l.row.Y)
 	}
+	m.drawSide(c, l)
 	if m.full && m.peek {
 		c.text(0, 0, fullWidth, " ⤢ ", activeStyle)
+	}
+	if m.picker != nil {
+		cursor = m.drawPicker(c)
 	}
 	return cursor
 }

@@ -234,6 +234,9 @@ func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
 	if sp, err := s.session.FindSpace(e.Space); err == nil {
 		out.SpaceAgents = s.agentStatus(c, sp.Tabs...)
 	}
+	if info, ok := s.git[e.Space]; ok && e.Kind == state.EvSpaceGit {
+		out.Git = &info
+	}
 	if _, t, err := s.session.FindTab(e.Tab); err == nil {
 		out.TabAgents = s.agentStatus(c, t)
 	}
