@@ -1,0 +1,137 @@
+# Final check of main, started on demand at the end of a round of work and before every release: full tests on all
+# systems, the build of all targets and the scenarios. The check "final-check" is the evidence a release needs.
+name: Final check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A running check is never cancelled.
+concurrency:
+  group: final-check
+  cancel-in-progress: false
+
+jobs:
+  needed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.green.outputs.run }}
+    steps:
+      # A green check on a branch would count as evidence once that branch is merged.
+      - name: Refuse any branch but main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::the final check runs on main only, not on $GITHUB_REF"
+          exit 1
+
+      - name: Skip a commit that already has a green final check
+        id: green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          green=$(gh run list --workflow final-check.yml --commit "$SHA" --status success --limit 1 \
+            --json databaseId --jq 'length')
+          if [ "$green" = 0 ]; then echo run=true >>"$GITHUB_OUTPUT"; else echo run=false >>"$GITHUB_OUTPUT"; fi
+
+  test:
+    name: test (${{ matrix.os }})
+    needs: needed
+    if: needs.needed.outputs.run == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Tests
+        run: just test
+
+  build:
+    needs: needed
+    if: needs.needed.outputs.run == 'true'
+    uses: ./.github/workflows/build.yml
+
+  final-check:
+    name: final-check
+    needs: [needed, test, build]
+    # Always ends green or red: a skipped check would hide an earlier green one.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All parts green
+        env:
+          NEEDED: ${{ needs.needed.result }}
+          RUN: ${{ needs.needed.outputs.run }}
+          TEST: ${{ needs.test.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          if [ "$NEEDED" = success ] && [ "$RUN" = false ]; then
+            echo "this commit already has a green final check"
+            exit 0
+          fi
+          if [ "$TEST" != success ] || [ "$BUILD" != success ]; then
+            echo "::error::tests: $TEST, build and scenarios: $BUILD"
+            exit 1
+          fi
+
+  report:
+    needs: final-check
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ needs.final-check.result }}
+          TITLE: Final check failed on main
+        run: |
+          set -euo pipefail
+          open=$(gh issue list --state open --limit 100 --search "\"$TITLE\" in:title" --json number,title,author \
+            --jq '.[] | select(.title == env.TITLE and .author.is_bot) | .number')
+
+          if [ "$RESULT" = success ]; then
+            for n in $open; do
+              gh issue close "$n" --comment "The final check is green at $SHA: $RUN_URL"
+            done
+            exit 0
+          fi
+
+          last=$(gh run list --workflow final-check.yml --branch main --status success --limit 1 \
+            --json headSha --jq '.[0].headSha // ""')
+          if [ -n "$last" ]; then
+            commits=$(gh api "repos/$GH_REPO/compare/$last...$SHA" \
+              --jq '.commits[] | "- " + .sha[0:12] + " " + (.commit.message | split("\n")[0])')
+          else
+            commits="- no green final check on main yet"
+          fi
+          body=$(printf 'The final check failed at %s.\n\nRun: %s\n\nCommits since the last green final check:\n\n%s\n\nFix the cause in a pull request, then start the final check again.\n' \
+            "$SHA" "$RUN_URL" "$commits")
+          if [ -n "$open" ]; then
+            gh issue comment "$(head -n 1 <<<"$open")" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+          fi

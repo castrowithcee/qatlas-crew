@@ -28,41 +28,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # the repeat step compares with the base
 
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-
-      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
-        with:
-          version: 0.17.1
-          use-cache: false
-
-      # Cgo links with zig cc, which uses the GNU ABI, so buildvt builds the library for windows-gnu as well.
-      - name: Use zig cc as C compiler
-        if: runner.os == 'Windows'
-        run: echo "CC=zig cc -target x86_64-windows-gnu" >> "$GITHUB_ENV"
-        shell: bash
-
-      # The runner only has a broken pkg-config shim from Strawberry Perl, so install a working one first in PATH.
-      - name: Install pkg-config
-        if: runner.os == 'Windows'
-        run: |
-          choco install pkgconfiglite --version=0.28 --no-progress -y
-          echo "C:\\ProgramData\\chocolatey\\bin" >> "$GITHUB_PATH"
-          rm -f /c/Strawberry/perl/bin/pkg-config.bat
-        shell: bash
-
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
-
-      # The key holds the Zig version and the hash of the build tool, which pins the library version, checksums and patches.
-      - name: Cache libghostty-vt
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: build/libghostty-vt
-          key: libghostty-vt-${{ runner.os }}-${{ runner.arch }}-zig0.17.1-${{ hashFiles('tools/buildvt/*.go') }}
-
-      - name: Dependencies
-        run: just deps
+      - uses: ./.github/actions/setup
 
       - name: Tests
         run: just test
