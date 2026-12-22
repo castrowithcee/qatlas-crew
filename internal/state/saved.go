@@ -2,8 +2,6 @@ package state
 
 import (
 	"fmt"
-	"strconv"
-	"strings"
 )
 
 // maxSavedCells bounds the size of a loaded tab, which validation allocates.
@@ -69,8 +67,7 @@ func checkIDs(s *Session, panes map[ID]SavedPane) error {
 		ids = append(ids, id)
 	}
 	for _, id := range ids {
-		_, number, _ := strings.Cut(string(id), "_")
-		if n, err := strconv.ParseUint(number, 36, 64); err != nil || n > s.NextID {
+		if n, err := idNumber(id); err != nil || n > s.NextID {
 			return fmt.Errorf("%w: id %q", ErrInvalid, id)
 		}
 	}
