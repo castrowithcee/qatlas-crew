@@ -32,6 +32,13 @@ type Area interface {
 // again when the space changes.
 type AreaShown struct{ Space state.ID }
 
+// AreaHidden tells an area that it left the screen. AreaShown brings it back.
+type AreaHidden struct{}
+
+// AreaSynced tells the area on the screen that the client took in what the
+// server sent, so answers of its requests may have arrived.
+type AreaSynced struct{}
+
 const (
 	// minBeside is the least width of an area and of the panes next to it.
 	minBeside   = 20
@@ -45,6 +52,7 @@ type areaState struct {
 	beside  bool
 	width   int // the width the user dragged to, 0 for the default
 	space   state.ID
+	seen    int // the area that was last on the screen, 1 based
 }
 
 func (m *Model) space() *state.Space {
@@ -153,6 +161,22 @@ func (m *Model) toggleBeside() {
 	if m.shownArea() != nil {
 		m.areas.beside = !m.areas.beside
 		m.relayout()
+	}
+}
+
+// noteHidden tells an area that left the screen.
+func (m *Model) noteHidden() {
+	now := 0
+	if m.shownArea() != nil {
+		now = m.areas.open
+	}
+	before := m.areas.seen
+	m.areas.seen = now
+	if before != 0 && before != now {
+		if now == 0 {
+			m.areas.space = "" // so that AreaShown comes again
+		}
+		m.deliver(before, AreaHidden{})
 	}
 }
 

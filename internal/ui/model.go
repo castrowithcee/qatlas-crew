@@ -122,6 +122,7 @@ func (m *Model) finish() tea.Cmd {
 	if m.done {
 		return tea.Quit
 	}
+	m.noteHidden()
 	cmds := m.later
 	m.later = nil
 	if m.clip != "" {
@@ -171,6 +172,7 @@ func (m *Model) sync() {
 	}
 	m.noteAgents()
 	m.relayout()
+	m.toArea(AreaSynced{})
 }
 
 func (m *Model) resize(width, height int) {

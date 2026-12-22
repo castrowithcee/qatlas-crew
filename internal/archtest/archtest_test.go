@@ -49,6 +49,7 @@ func TestImportRulesCatchViolations(t *testing.T) {
 		"proto imports state":    {"internal/proto": {module + "/internal/state"}},
 		"client imports server":  {"internal/client": {module + "/internal/server/x"}},
 		"server imports client":  {"internal/server": {module + "/internal/client"}},
+		"ui imports files":       {"internal/ui/files": {module + "/internal/files"}},
 		"session imports server": {"internal/session": {module + "/internal/server"}},
 	}
 	for name, imports := range tests {

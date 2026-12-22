@@ -15,13 +15,18 @@ import (
 // at most half as many.
 const framesPerSecond = 120
 
+// Wake is the message Run sends the model when the client has something to take
+// in. Tests of an area send it themselves.
+func Wake() tea.Msg { return wakeMsg{} }
+
 // Run shows the user interface in the terminal of this process until the user
 // detaches, a signal asks for the end or the client loses its session. It
 // returns nil in the first two cases, ErrNoSpace after the last space has
 // closed, and else what went wrong. The terminal is as before then. room is
-// what the client was attached with, the PaneRoom next to side.
-func Run(c *client.Client, room api.Size, side *Sidebar) error {
-	m := NewModel(c, room, side)
+// what the client was attached with, the PaneRoom next to side. areas are offered
+// on the right of the tab row.
+func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
+	m := NewModel(c, room, side, areas...)
 	options, closeInput, err := openInput()
 	if err != nil {
 		return err
@@ -47,7 +52,7 @@ func Run(c *client.Client, room api.Size, side *Sidebar) error {
 		for {
 			select {
 			case <-c.Wake():
-				p.Send(wakeMsg{})
+				p.Send(Wake())
 			case <-done:
 				return
 			}

@@ -13,6 +13,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/files"
 )
 
 const (
@@ -50,7 +51,7 @@ func attach(s *session.Session, stdout io.Writer) error {
 		return err
 	}
 	w := startWatchdog()
-	err = ui.Run(c, room, side)
+	err = ui.Run(c, room, side, files.New(c))
 	w.stop()
 	c.Close()
 	return farewell(s, err, stdout)

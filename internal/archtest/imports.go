@@ -80,6 +80,9 @@ var apart = [][2]string{
 	{"internal/server", "internal/client"},
 	{"internal/session", "internal/server"},
 	{"internal/session", "internal/client"},
+	// The user interface asks the server for files, also for those of another machine.
+	{"internal/ui", "internal/server"},
+	{"internal/ui", "internal/files"},
 }
 
 func violation(module, dir, ip string) string {
@@ -98,7 +101,7 @@ func violation(module, dir, ip string) string {
 	}
 	for _, pair := range apart {
 		if within(dir, pair[0]) && within(target, pair[1]) {
-			return dir + " imports " + target + ", client and server never depend on each other"
+			return dir + " imports " + target + ", the two never depend on each other"
 		}
 	}
 	return ""
