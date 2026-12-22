@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 	"unicode/utf16"
 )
 
@@ -143,7 +144,7 @@ func TestRead(t *testing.T) {
 		"bom":     {[]byte("\uFEFFhé\n"), StatusText, "utf-8-bom"},
 		"le":      {utf16File(binary.LittleEndian, "hé\n"), StatusText, "utf-16le"},
 		"be":      {utf16File(binary.BigEndian, "hé\n"), StatusText, "utf-16be"},
-		"nul":     {[]byte("a\x00b"), StatusBinary, ""},
+		"zero":    {[]byte("a\x00b"), StatusBinary, ""},
 		"latin1":  {[]byte("h\xe9"), StatusBinary, ""},
 		"big":     {make([]byte, MaxRead+1), StatusTooLarge, ""},
 		"escaped": {[]byte(strings.Repeat("\x01", MaxRead)), StatusTooLarge, ""},
@@ -205,7 +206,9 @@ func TestSearch(t *testing.T) {
 	run(Query{Text: "note", Dir: "sub"}, all, EndDone, "sub/note.bin")
 	run(Query{Text: "note", Matches: 1}, all, EndMatches, "Note.txt")
 	run(Query{Text: "note", Visited: 2}, all, EndEntries, "Note.txt")
-	run(Query{Text: "note", Time: 1}, all, EndTime)
+	late, stop := context.WithDeadline(all, time.Now().Add(-time.Second))
+	defer stop()
+	run(Query{Text: "note"}, late, EndTime)
 	canceled, cancel := context.WithCancel(all)
 	cancel()
 	run(Query{Text: "note"}, canceled, EndCanceled)
