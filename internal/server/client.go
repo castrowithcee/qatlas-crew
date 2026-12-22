@@ -31,6 +31,7 @@ type client struct {
 	after   func()
 	sending bool // as after
 	waits   atomic.Int32
+	files   fileWork
 
 	// Guarded by Server.mu.
 	attached   bool

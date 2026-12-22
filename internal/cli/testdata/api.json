@@ -709,6 +709,413 @@
     }
   },
   {
+    "name": "files.list",
+    "summary": "List a folder below the folder of a space",
+    "args": {
+      "properties": {
+        "offset": {
+          "description": "number of entries to leave out, the next of the part before",
+          "type": "integer"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "revision": {
+          "description": "revision last seen, to learn only that nothing changed",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "entries": {
+          "description": "folders first, then by name",
+          "items": {
+            "properties": {
+              "broken": {
+                "description": "the name is not valid UTF-8 and cannot be used in a path",
+                "type": "boolean"
+              },
+              "hidden": {
+                "description": "starts with a dot or is hidden by the system",
+                "type": "boolean"
+              },
+              "kind": {
+                "description": "file, dir, link or other",
+                "type": "string"
+              },
+              "modified": {
+                "description": "last change, Unix time in milliseconds",
+                "type": "integer"
+              },
+              "name": {
+                "description": "name of the entry, untrusted",
+                "type": "string"
+              },
+              "open_dir": {
+                "description": "a link to a folder below the root, which can be listed",
+                "type": "boolean"
+              },
+              "size": {
+                "description": "bytes of a file",
+                "type": "integer"
+              },
+              "target": {
+                "description": "where a link points, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "kind"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "next": {
+          "description": "offset of the next part, 0 after the last",
+          "type": "integer"
+        },
+        "revision": {
+          "description": "changes with the entries of the folder",
+          "type": "string"
+        },
+        "root": {
+          "description": "the root that was used",
+          "type": "string"
+        },
+        "total": {
+          "description": "number of entries in all parts",
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "the folder holds more than is listed",
+          "type": "boolean"
+        },
+        "unchanged": {
+          "description": "the folder is as at the revision given, no entries follow",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "root",
+        "revision",
+        "entries"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.read",
+    "summary": "Read a text file",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "revision": {
+          "description": "revision last seen, to learn only that nothing changed",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "encoding": {
+          "description": "utf-8, utf-8-bom, utf-16le or utf-16be",
+          "type": "string"
+        },
+        "modified": {
+          "description": "last change, Unix time in milliseconds",
+          "type": "integer"
+        },
+        "revision": {
+          "description": "changes with the content",
+          "type": "string"
+        },
+        "root": {
+          "description": "the root that was used",
+          "type": "string"
+        },
+        "size": {
+          "description": "bytes of the file",
+          "type": "integer"
+        },
+        "status": {
+          "description": "text, binary or too_large",
+          "type": "string"
+        },
+        "text": {
+          "description": "content as UTF-8, untrusted",
+          "type": "string"
+        },
+        "unchanged": {
+          "description": "the file is as at the revision given",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "root",
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.find",
+    "summary": "Find files by name",
+    "args": {
+      "properties": {
+        "ignored": {
+          "description": "also search what git ignores",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "query": {
+          "description": "text to find, without case unless it has a capital letter",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "end": {
+          "description": "why the search stopped early: entries, time, matches or canceled",
+          "type": "string"
+        },
+        "limit": {
+          "description": "the limit that was reached, in entries, seconds or matches",
+          "type": "integer"
+        },
+        "matches": {
+          "description": "findings, near folders first",
+          "items": {
+            "properties": {
+              "hidden": {
+                "description": "the entry or a folder above it is hidden",
+                "type": "boolean"
+              },
+              "kind": {
+                "description": "file, dir, link or other",
+                "type": "string"
+              },
+              "line": {
+                "description": "line from 1, for a finding in a content",
+                "type": "integer"
+              },
+              "path": {
+                "description": "path below the root, untrusted",
+                "type": "string"
+              },
+              "text": {
+                "description": "the line, shortened, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "kind"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "root": {
+          "description": "the root that was used",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "matches"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.grep",
+    "summary": "Find lines in files",
+    "args": {
+      "properties": {
+        "ignored": {
+          "description": "also search what git ignores",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "query": {
+          "description": "text to find, without case unless it has a capital letter",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "end": {
+          "description": "why the search stopped early: entries, time, matches or canceled",
+          "type": "string"
+        },
+        "limit": {
+          "description": "the limit that was reached, in entries, seconds or matches",
+          "type": "integer"
+        },
+        "matches": {
+          "description": "findings, near folders first",
+          "items": {
+            "properties": {
+              "hidden": {
+                "description": "the entry or a folder above it is hidden",
+                "type": "boolean"
+              },
+              "kind": {
+                "description": "file, dir, link or other",
+                "type": "string"
+              },
+              "line": {
+                "description": "line from 1, for a finding in a content",
+                "type": "integer"
+              },
+              "path": {
+                "description": "path below the root, untrusted",
+                "type": "string"
+              },
+              "text": {
+                "description": "the line, shortened, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "kind"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "root": {
+          "description": "the root that was used",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "matches"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.marks",
+    "summary": "Read the git marks of a folder",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "revision": {
+          "description": "revision last seen, to learn only that nothing changed",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "ignored": {
+          "description": "git ignores the folder itself",
+          "type": "boolean"
+        },
+        "marks": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "ignored, staged, new, modified or conflict by entry name",
+          "type": "object"
+        },
+        "revision": {
+          "description": "changes with the marks",
+          "type": "string"
+        },
+        "root": {
+          "description": "the root that was used",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "there are more marks than listed",
+          "type": "boolean"
+        },
+        "unchanged": {
+          "description": "the marks are as at the revision given",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "root",
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "space.close",
     "summary": "Close a space and end its programs",
     "command": "qcrew space close",
