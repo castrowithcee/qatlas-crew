@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
 func newTestRepo(t *testing.T) string {
@@ -52,9 +53,10 @@ func TestGitOfASpace(t *testing.T) {
 	if len(st.Git) != 1 || st.Git[made.Space] != (api.Git{Branch: "main"}) {
 		t.Errorf("git %+v", st.Git)
 	}
-	if err := os.RemoveAll(filepath.Join(repo, ".git")); err != nil {
-		t.Fatal(err)
-	}
+	// On Windows a git that is reading right now keeps its files.
+	testutil.WaitFor(t, deadline, "the repository to go", func() bool {
+		return os.RemoveAll(filepath.Join(repo, ".git")) == nil
+	})
 	c.waitEvent(state.EvSpaceGit, func(e api.Event) bool { return e.Space == made.Space && e.Git == nil })
 }
 
