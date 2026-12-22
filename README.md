@@ -148,7 +148,8 @@ server reads them when it starts and ignores a broken file. `qcrew agent explain
 
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
-and the next step. The file is re-read while `qcrew` runs.
+and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
+`scrollback_lines` applies to panes opened after that.
 
 ```yaml
 format: 1
