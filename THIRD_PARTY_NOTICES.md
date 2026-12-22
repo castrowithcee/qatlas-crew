@@ -35,8 +35,8 @@ Terminal multiplexer whose behavior qcrew follows. The PowerShell prompt hook th
 (`internal/pty/shell.go`) is adapted from it. The environment variables set and removed for programs in a
 pane, the kill stages and the input queue size in `internal/pty` follow herdr, as do the Windows rules for the `cmd.exe`
 command tail, malformed environment entries and directories on `PATH`, with their test cases, from herdr's patches to
-portable-pty. The rule for session names and the start of the server through WMI from a Windows job in
-`internal/session`, and the rules that encode keys, mouse events and pasted text for programs
+portable-pty. The rule for session names and the start of the server through WMI from a Windows job and
+through launchd on macOS in `internal/session`, and the rules that encode keys, mouse events and pasted text for programs
 (`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go` and
 `internal/vt/input_*_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
 (`tools/buildvt/patch.go`) from it.
@@ -77,9 +77,9 @@ TOML reader for the detection rule files, version v2.4.3.
 
 ## Microsoft ConPTY runtime
 
-`conpty.dll` and `OpenConsole.exe` from the package Microsoft.Windows.Console.ConPTY, version 1.24.260710001, bundled
-on Windows. `just deps` fetches them with checksums. `OpenConsole.exe` contains third-party components, listed with
-their licenses in the `NOTICE.md` of the source release.
+`conpty.dll` and `OpenConsole.exe` from the package Microsoft.Windows.Console.ConPTY, version 1.24.260710001, embedded
+in the Windows program and written to the cache folder of Qatlas Crew. `just deps` fetches them with checksums.
+`OpenConsole.exe` contains third-party components, listed with their licenses in the `NOTICE.md` of the source release.
 
 - Source: <https://github.com/microsoft/terminal/releases/tag/v1.24.11911.0>
 - Notices: <https://github.com/microsoft/terminal/blob/v1.24.11911.0/NOTICE.md>
