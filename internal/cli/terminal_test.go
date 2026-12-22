@@ -43,6 +43,9 @@ func openSession(t *testing.T, cols, rows uint16) *outer {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A bundled ConPTY stays loaded in this process and would keep the home of
+	// the test from being removed. The client and its server still use it.
+	t.Setenv("QCREW_CONPTY_DIR", "none")
 	proc, err := pty.Start(pty.Options{
 		Command: []string{exe, "test-attach", filepath.Join(dir, "pid")},
 		Dir:     dir,
@@ -51,7 +54,7 @@ func openSession(t *testing.T, cols, rows uint16) *outer {
 		// the user.
 		Env: []string{
 			"SHELL=/bin/sh", "APPDATA=" + dir, "LOCALAPPDATA=" + dir, "POWERSHELL_UPDATECHECK=Off",
-			"POWERSHELL_TELEMETRY_OPTOUT=1",
+			"POWERSHELL_TELEMETRY_OPTOUT=1", "QCREW_CONPTY_DIR=",
 		},
 	})
 	if err != nil {
