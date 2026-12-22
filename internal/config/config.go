@@ -26,7 +26,7 @@ type Config struct {
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of Claude Code in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
-	// Keys is the "keys" setting, nil without one. It is read only.
+	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished.
 	Notify Notify `yaml:",inline"`
@@ -104,7 +104,7 @@ func Parse(file string, data []byte) (Config, []Problem) {
 	}
 
 	var probs []Problem
-	var keys *yaml.Node
+	var bindings [2]*yaml.Node // "keys" and "commands"
 	promptLine := 0
 	haveFormat := false
 	for i := 0; i+1 < len(root.Content); i += 2 {
@@ -119,7 +119,9 @@ func Parse(file string, data []byte) (Config, []Problem) {
 			}
 			haveFormat = true
 		case "keys":
-			keys = v
+			bindings[0] = v
+		case "commands":
+			bindings[1] = v
 		default:
 			if msg := cfg.set(k.Value, v); msg != "" {
 				line := v.Line
@@ -135,11 +137,11 @@ func Parse(file string, data []byte) (Config, []Problem) {
 	if !haveFormat {
 		return Default(), []Problem{fail(0, fmt.Sprintf("missing \"format: %d\". Add it as the first line. Defaults are in use.", Format))}
 	}
-	km, promptKey := buildKeymap(keys, cfg.PromptKey, promptLine, func(line int, msg string) {
+	km, promptKey := buildKeymap(bindings[0], bindings[1], cfg.PromptKey, promptLine, func(line int, msg string) {
 		probs = append(probs, fail(line, msg))
 	})
 	cfg.PromptKey = promptKey
-	if keys != nil {
+	if bindings != [2]*yaml.Node{} {
 		cfg.Keys = km
 	}
 	return cfg, probs

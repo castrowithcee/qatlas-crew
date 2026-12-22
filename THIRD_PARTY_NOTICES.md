@@ -82,6 +82,9 @@ its entries and rules.
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
 `keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too.
 
+Own commands, their fields and environment and the size and place of a popup (`internal/config/commands.go`,
+`internal/server/command.go`, `internal/ui/commands.go`) follow it as well.
+
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
 - Source: <https://github.com/herdrdev/herdr>

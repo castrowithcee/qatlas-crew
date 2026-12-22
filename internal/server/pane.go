@@ -33,6 +33,9 @@ type launch struct {
 	api.Launch
 	inheritedDir bool // Dir is only a wish: a program reported it
 	resume       bool // the holder may have the program already
+	// ended, if set, makes the pane that of a popup: its program is a child of
+	// the server, not saved, and ended is called in place of closing a pane.
+	ended func(pty.Result)
 }
 
 // pane connects a program with an emulator. Its fields fall under three locks
@@ -214,7 +217,7 @@ func (p *pane) run() {
 		}
 		// A session that stops keeps the pane. If the server leaves, the holder
 		// then keeps the result, so that the next one closes the pane.
-		if lost = disconnected; !lost && errors.Is(p.s.paneExited(p.id, res), errStopping) {
+		if lost = disconnected; !lost && errors.Is(p.exited(res), errStopping) {
 			<-p.quit
 		}
 	}
@@ -228,12 +231,23 @@ func (p *pane) run() {
 	}
 }
 
+// exited takes note of the end of the program.
+func (p *pane) exited(res pty.Result) error {
+	if p.launch.ended != nil {
+		p.launch.ended(res)
+		return nil
+	}
+	return p.s.paneExited(p.id, res)
+}
+
 // start creates the emulator and starts the program, or continues one that the
 // holder has. It returns the size the program has.
 func (p *pane) start() (pty.Terminal, pty.Size, error) {
 	starter := p.s.opts.Starter
 	var failed error
-	if p.s.opts.Holder != nil {
+	if p.launch.ended != nil {
+		starter = p.s.localStarter()
+	} else if p.s.opts.Holder != nil {
 		term, size, err := p.reach(&starter)
 		if term != nil {
 			close(p.emuReady)
@@ -255,7 +269,9 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 	if failed != nil {
 		return nil, size, failed
 	}
-	p.s.saveNew(p.id)
+	if p.launch.ended == nil {
+		p.s.saveNew(p.id)
+	}
 	dir := p.launch.Dir
 	if p.launch.inheritedDir {
 		if st, err := os.Stat(dir); err != nil || !st.IsDir() {

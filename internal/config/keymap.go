@@ -27,6 +27,7 @@ type Bound struct {
 type Keymap struct {
 	Prefixes []string
 	Bound    []Bound // in the order of Actions
+	Commands []CustomCommand
 
 	prefixed, direct map[string]Target
 }
@@ -50,7 +51,7 @@ func (k *Keymap) Direct(key string) (Target, bool) {
 func DefaultKeymap() *Keymap { return defaultKeymap() }
 
 var defaultKeymap = sync.OnceValue(func() *Keymap {
-	k, _ := buildKeymap(nil, "", 0, func(int, string) {})
+	k, _ := buildKeymap(nil, nil, "", 0, func(int, string) {})
 	return k
 })
 
@@ -70,10 +71,10 @@ type keymapBuilder struct {
 	fail  func(line int, msg string)
 }
 
-// buildKeymap makes the keymap of the "keys" node. promptKey is prompt_key,
+// buildKeymap makes the keymap of the "keys" and "commands" nodes. promptKey is prompt_key,
 // set on promptLine, 0 if it is the default. It returns the keymap and the
 // prompt key that is left.
-func buildKeymap(node *yaml.Node, promptKey string, promptLine int, fail func(int, string)) (*Keymap, string) {
+func buildKeymap(node, commands *yaml.Node, promptKey string, promptLine int, fail func(int, string)) (*Keymap, string) {
 	b := &keymapBuilder{out: &Keymap{prefixed: map[string]Target{}, direct: map[string]Target{}},
 		lines: map[string]int{}, fail: fail}
 	prefix, users := b.split(node)
@@ -91,6 +92,7 @@ func buildKeymap(node *yaml.Node, promptKey string, promptLine int, fail func(in
 	for _, u := range users {
 		done[u.action] = b.user(u)
 	}
+	b.commands(commands)
 	for _, a := range Actions {
 		if !done[a.Name] {
 			b.defaults(a)
@@ -265,6 +267,9 @@ func (b *keymapBuilder) clash(keys []Bound) string {
 }
 
 func (b *keymapBuilder) used(by string, line int) string {
+	if by == CommandAction {
+		by = "a command"
+	}
 	if line > 0 {
 		return fmt.Sprintf("is used already by %s on line %d", by, line)
 	}

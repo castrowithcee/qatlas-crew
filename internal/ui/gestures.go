@@ -66,6 +66,9 @@ const (
 	onOutside // around it
 	onPrompt  // the window of a prompt and all around it
 	onMode    // the badge of copy or resize mode
+	onFloat   // the screen of a popup
+	onFloatClose
+	onFloatAway // the frame of a popup and all around it
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -104,6 +107,8 @@ func (m *Model) placeSurfaces() {
 	switch {
 	case m.pop != nil:
 		m.pop.place(m, add)
+	case m.float != nil:
+		m.placeFloat(add)
 	case m.prompt != nil:
 		add(Surface{ID: "prompt", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onPrompt})
 	case m.picker != nil:
@@ -301,6 +306,8 @@ func (m *Model) gesture(g Gesture) {
 		m.overlayGesture(t, g)
 	case onPrompt:
 		m.promptGesture(g)
+	case onFloat, onFloatClose, onFloatAway:
+		m.floatGesture(t, g)
 	default:
 		m.sideGesture(t, g)
 	}

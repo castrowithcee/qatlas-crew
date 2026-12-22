@@ -58,6 +58,7 @@ type Model struct {
 	peek      bool          // the way out of full screen shows
 	drag      drag
 	pop       overlay           // the open menu or dialog, nil if none
+	float     *floating         // the popup of an own command, nil if none
 	passRight map[state.ID]bool // panes whose program gets the right button
 	mark      marking
 	link      *linkPress // a Ctrl+click the server has not answered yet
@@ -203,6 +204,7 @@ func (m *Model) sync() {
 	if m.unwanted != m.client.Notice() {
 		m.unwanted = "" // it shows again, even with the same text
 	}
+	m.commandsEnded()
 	m.noteAgents()
 	m.watchAlerts()
 	m.relayout()
@@ -225,6 +227,7 @@ func (m *Model) keyPress(k tea.Key) {
 		m.peek, m.dirty = false, true
 	}
 	switch {
+	case m.floatKey(k):
 	case m.modalKey(k, name):
 	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
 	case m.prefix:
@@ -312,6 +315,9 @@ func (m *Model) keyRelease(k tea.Key) {
 		delete(m.swallowed, k.Code)
 		return
 	}
+	if m.floatRelease(k) {
+		return
+	}
 	m.sendKey(repairShift(k, ""), true)
 }
 
@@ -337,6 +343,9 @@ func (m *Model) paste(text string) {
 	case m.pop != nil:
 		m.pop.paste(m, text)
 		return
+	case m.float != nil:
+		m.floatPaste(text)
+		return
 	case m.prompt != nil:
 		m.promptPaste(text)
 		return
@@ -354,16 +363,19 @@ func (m *Model) paste(text string) {
 		m.client.Ordered(func() { m.toArea(tea.PasteMsg{Content: text}) })
 		return
 	}
-	m.toFocused(func(id state.ID) {
-		for len(text) > 0 {
-			n := min(len(text), pasteChunk)
-			for n < len(text) && !utf8.RuneStart(text[n]) {
-				n--
-			}
-			m.client.Send(api.MethodPanePaste, api.PanePaste{Pane: id, Text: text[:n]})
-			text = text[n:]
+	m.toFocused(func(id state.ID) { m.pasteInto(id, text) })
+}
+
+// pasteInto sends a paste in pieces.
+func (m *Model) pasteInto(id state.ID, text string) {
+	for len(text) > 0 {
+		n := min(len(text), pasteChunk)
+		for n < len(text) && !utf8.RuneStart(text[n]) {
+			n--
 		}
-	})
+		m.client.Send(api.MethodPanePaste, api.PanePaste{Pane: id, Text: text[:n]})
+		text = text[n:]
+	}
 }
 
 // View implements tea.Model.
@@ -414,6 +426,9 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if m.prompt != nil {
 		cursor = nil // the editor draws its own
 		m.drawPrompt(c)
+	}
+	if m.float != nil {
+		cursor = m.drawFloat(c)
 	}
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)

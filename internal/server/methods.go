@@ -311,6 +311,10 @@ func (c *client) acting(id state.ID) (*pane, error) {
 	script := false
 	err := c.s.update(launch{}, func() error {
 		script = !c.attached
+		if c.popup != nil && c.popup.id == id {
+			target, c.s.active = c.popup, c
+			return nil
+		}
 		_, t, err := c.s.session.FindPane(id)
 		if err != nil {
 			return err
@@ -344,7 +348,7 @@ func (c *client) screenResync(p api.Target) (any, error) {
 	if !c.attached {
 		return nil, errNotAttached
 	}
-	if c.s.panes[p.ID] == nil {
+	if c.s.panes[p.ID] == nil && (c.popup == nil || c.popup.id != p.ID) {
 		return nil, fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(p.ID), 64))
 	}
 	c.resync[p.ID] = true

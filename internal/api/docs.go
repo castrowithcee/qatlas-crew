@@ -53,6 +53,17 @@ var fieldDocs = map[string]string{
 	"api.PaneMatch.position": "where to go on searching",
 	"api.PaneMatch.lost":     "output was dropped before it could be searched",
 
+	"api.CommandRun.pane":     "pane whose folder the command runs in",
+	"api.CommandRun.type":     "shell (in the background), pane or popup",
+	"api.CommandRun.command":  "line of shell text",
+	"api.CommandRun.label":    "name of the command, sent back if it fails",
+	"api.CommandRun.cols":     "width of a popup in character cells",
+	"api.CommandRun.rows":     "height of a popup in character cells",
+	"api.CommandStarted.pane": "the new pane or popup",
+	"api.PopupSize.pane":      "the popup",
+	"api.PopupSize.cols":      "width in character cells",
+	"api.PopupSize.rows":      "height in character cells",
+
 	"api.PromptOpen.pane":         "pane of the agent",
 	"api.PromptOpened.text":       "the complete prompt, untrusted",
 	"api.PromptOpened.state":      "what the field shows, for writing the prompt back",

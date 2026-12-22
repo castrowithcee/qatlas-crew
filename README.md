@@ -109,6 +109,28 @@ There is no settings page and no navigator yet: `s` and `g` only say so.
 A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
 `Reload config` applies changes at once.
 
+### Your own commands
+
+`commands` in `config.yaml` gives a key to a line of shell text. `key` and `command` are needed, the key follows the
+rules above. `type` is `shell` (the default, runs in the background and only reports a failure), `pane` (a new pane
+beside the focused one) or `popup` (a window over the panes). A popup takes all keys and the mouse, closes when its
+program ends or with `×`, and takes `width` and `height` as cells or as a share such as `"80%"`, half the screen if not
+set. `description` shows in the key list.
+
+```yaml
+commands:
+  - key: prefix+alt+g
+    command: lazygit
+    type: popup
+    description: Git
+    width: "80%"
+    height: "80%"
+```
+
+A command runs on the machine of the session, in the folder of the focused pane, with `/bin/sh -c` or `cmd.exe /c`.
+`QCREW_ACTIVE_SPACE_ID`, `QCREW_ACTIVE_TAB_ID` and `QCREW_ACTIVE_PANE_ID` name where it was called. A background
+command has no terminal to type into, and what it leaves running ends with it, at the latest with the server.
+
 ### Mouse
 
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
@@ -257,8 +279,8 @@ stops fetching; rules fetched before stay in use until you delete that cache fol
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
 and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
 `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once. The `notify_` settings,
-`prompt_key` and `keys` are read by the client, from the file on the machine you sit at, when it attaches and again with
-`Reload config`.
+`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches
+and again with `Reload config`.
 
 ```yaml
 format: 1

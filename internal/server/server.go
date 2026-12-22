@@ -190,15 +190,7 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.mu.Unlock()
 	s.write(last, s.signalled.Load()) // before the programs end
 	s.saveMu.Unlock()
-	s.mu.Lock()
-	for _, p := range s.panes {
-		if s.leaving {
-			p.leave()
-		} else {
-			p.close()
-		}
-	}
-	s.mu.Unlock()
+	s.endPanes()
 	var err error
 	if !waitTimeout(&s.paneWork, stopTimeout) {
 		err = ErrLeftover
@@ -219,6 +211,25 @@ func (s *Server) Serve(l proto.Listener) error {
 	waitTimeout(&s.clientWork, stopTimeout)
 	s.log.Info("stopped", "err", err)
 	return err
+}
+
+// endPanes ends the work of all panes, and their programs unless the server
+// leaves them running. Popups end either way.
+func (s *Server) endPanes() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, p := range s.panes {
+		if s.leaving {
+			p.leave()
+		} else {
+			p.close()
+		}
+	}
+	for c := range s.clients {
+		if c.popup != nil {
+			c.popup.close()
+		}
+	}
 }
 
 func waitTimeout(wg *sync.WaitGroup, d time.Duration) bool {
@@ -376,10 +387,7 @@ func (s *Server) paneChanged(id state.ID) {
 // paneExited closes a pane whose program has ended. During a stop the session
 // stays as it is, and the error is errStopping.
 func (s *Server) paneExited(id state.ID, res pty.Result) error {
-	code := res.ExitCode
-	if res.Signal != 0 {
-		code = 128 + res.Signal
-	}
+	code := exitCode(res)
 	return s.update(launch{}, func() error {
 		if err := s.session.NotePane(id, state.EvPaneExited, code); err != nil {
 			return err // closed meanwhile
@@ -417,6 +425,9 @@ func (s *Server) snapshot(c *client) api.State {
 			}
 			st.Git[sp.ID] = info
 		}
+	}
+	if c.popup != nil {
+		st.Panes = append(st.Panes, s.paneFor(c, c.popup))
 	}
 	if v, err := s.session.View(c.id); err == nil {
 		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}

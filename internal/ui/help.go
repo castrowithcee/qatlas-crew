@@ -25,6 +25,9 @@ func keyLines(keys *config.Keymap) []string {
 			out = append(out, keyLine(name, a.Help))
 		}
 	}
+	for _, c := range keys.Commands {
+		out = append(out, keyLine(keyLabel(c.Key, c.Prefix), clean(commandLabel(c), false)))
+	}
 	return append(out, keyLine(keys.Prefixes[0], "Send "+keys.Prefixes[0]+" to the program"))
 }
 

@@ -42,6 +42,9 @@ type client struct {
 	blurred    bool                // the client's terminal lost the focus
 	clip       *api.Event          // copied text not yet sent
 	seen       map[state.ID]uint64 // finished of each pane when the client last saw it
+	popup      *pane               // nil without one
+	popups     int                 // opened so far
+	commands   []api.Event         // ends of commands not yet sent
 }
 
 // newClient is called with s.mu held.
@@ -119,6 +122,7 @@ func (c *client) leave() {
 		return c.s.session.Detach(c.id)
 	})
 	c.s.mu.Lock()
+	c.dropPopup()
 	if c.s.active == c {
 		c.s.active = nil
 	}
@@ -221,8 +225,17 @@ func (s *Server) fetch(c *client) news {
 		})
 		c.clip = nil
 	}
+	for _, e := range c.commands {
+		n.events = append(n.events, &proto.Message{
+			Kind: proto.KindEvent, Seq: max(c.seq, 1), Method: api.EventCommandEnded, Params: encode(e),
+		})
+	}
+	c.commands = nil
 	for _, id := range s.visible(c) {
 		n.panes = append(n.panes, s.panes[id])
+	}
+	if c.popup != nil {
+		n.panes = append(n.panes, c.popup)
 	}
 	return n
 }

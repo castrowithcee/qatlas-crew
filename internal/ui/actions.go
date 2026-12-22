@@ -81,7 +81,9 @@ func (m *Model) do(action string) { m.perform(config.Target{Action: action}) }
 // perform is do for what a key does, which may carry a number.
 func (m *Model) perform(t config.Target) {
 	m.client.Ordered(func() {
-		if _, tab := m.client.Tab(); tab != nil || t.Action == actDetach {
+		if _, tab := m.client.Tab(); tab != nil && t.Action == config.CommandAction {
+			m.runCommand(t.Index)
+		} else if tab != nil || t.Action == actDetach {
 			if !keepsArea[t.Action] {
 				m.toTerminal()
 			}

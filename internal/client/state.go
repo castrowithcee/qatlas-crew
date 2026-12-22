@@ -113,13 +113,25 @@ func (c *Client) setState(raw json.RawMessage) error {
 	return nil
 }
 
+// takeAside takes an event that is not part of the event log, so its number
+// says nothing.
+func (c *Client) takeAside(m *proto.Message) {
+	var e api.Event
+	if m.Params == nil || json.Unmarshal(m.Params, &e) != nil {
+		return
+	}
+	switch {
+	case m.Method == api.EventCommandEnded:
+		c.ended = append(c.ended, e)
+	case e.Text != "":
+		c.copied = e.Text
+	}
+}
+
 func (c *Client) takeEvent(m *proto.Message) {
 	c.lastEvent = max(c.lastEvent, m.Seq)
-	if m.Method == api.EventClipboard {
-		var e api.Event // not part of the event log, so its number says nothing
-		if m.Params != nil && json.Unmarshal(m.Params, &e) == nil && e.Text != "" {
-			c.copied = e.Text
-		}
+	if m.Method == api.EventClipboard || m.Method == api.EventCommandEnded {
+		c.takeAside(m)
 		return
 	}
 	if m.Seq <= c.seq {
