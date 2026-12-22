@@ -5,8 +5,10 @@ set windows-shell := ["bash", "-euc"]
 export PKG_CONFIG_PATH := justfile_directory() / "build/libghostty-vt/lib/pkgconfig"
 # The Windows static library is linked as a .lib file.
 export CGO_LDFLAGS_ALLOW := '.*\.lib'
-# The Go build cache does not notice a rebuilt library, so the library's build stamp is part of the cgo flags.
-export CGO_CPPFLAGS := "-DQCREW_VT_BUILD=" + `ls -a build/libghostty-vt 2>/dev/null | grep '^\.built-' | tail -n 1 || true`
+# Differs per worktree. A hash, because a path can contain spaces and backslashes.
+worktree_id := sha256(justfile_directory())
+# The Go build cache notices neither a rebuilt library nor one in another worktree, so both are part of the cgo flags.
+export CGO_CPPFLAGS := "-DQCREW_WORKTREE=" + worktree_id + " -DQCREW_VT_BUILD=" + `ls -a build/libghostty-vt 2>/dev/null | grep '^\.built-' | tail -n 1 || true`
 
 # Build libghostty-vt and fetch the ConPTY runtime for Windows (both once), then fetch Go modules.
 deps:
@@ -72,7 +74,7 @@ build-target target:
     ext=""; case "{{target}}" in windows/*) ext=.exe ;; esac
     CGO_ENABLED=1 GOOS="$(dirname "{{target}}")" GOARCH="$(basename "{{target}}")" CC="$cc" \
         PKG_CONFIG_PATH="$prefix/lib/pkgconfig" \
-        CGO_CPPFLAGS="-DQCREW_VT_BUILD=$(ls -a "$prefix" | grep '^\.built-')" \
+        CGO_CPPFLAGS="-DQCREW_WORKTREE={{worktree_id}} -DQCREW_VT_BUILD=$(ls -a "$prefix" | grep '^\.built-')" \
         go build -trimpath -ldflags "-s -w" -o "build/dist/qcrew_$name$ext" ./cmd/qcrew
 
 # Test the finished program of a target in build/dist from the outside; it must run on this machine.
