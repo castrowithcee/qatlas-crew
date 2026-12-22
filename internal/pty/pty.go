@@ -110,6 +110,9 @@ type Terminal interface {
 	// started that run in the foreground with it, parents first. It costs
 	// more than Foreground and sees at most maxJob programs.
 	ForegroundJob() ([]Process, error)
+	// Dir returns the current directory of the program the terminal was
+	// started with, "" if unknown or after it has ended.
+	Dir() string
 	// Kill ends the program and all processes of its session in KillStages
 	// stages (hangup, terminate, kill), each KillStageTimeout long, and
 	// releases the terminal. It returns when none is left. It is safe to

@@ -124,6 +124,9 @@ type State struct {
 	// AgentStatus holds the most urgent status of the agents in each space and
 	// tab that has any.
 	AgentStatus map[state.ID]string `json:"agent_status"`
+	// Notice tells people about trouble with the saved session, if there is
+	// any.
+	Notice string `json:"notice,omitempty"`
 }
 
 // View is what the calling client looks at. The IDs are empty while there is

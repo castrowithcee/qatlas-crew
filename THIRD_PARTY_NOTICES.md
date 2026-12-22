@@ -31,7 +31,8 @@ Pseudoterminal handling on Linux and macOS, version v1.1.24.
 
 ## herdr
 
-Terminal multiplexer whose behavior qcrew follows. The environment variables set and removed for programs in a
+Terminal multiplexer whose behavior qcrew follows. The PowerShell prompt hook that reports the directory
+(`internal/pty/shell.go`) is adapted from it. The environment variables set and removed for programs in a
 pane, the kill stages and the input queue size in `internal/pty` follow herdr, as do the Windows rules for the `cmd.exe`
 command tail, malformed environment entries and directories on `PATH`, with their test cases, from herdr's patches to
 portable-pty. The rule for session names and the start of the server through WMI from a Windows job and
