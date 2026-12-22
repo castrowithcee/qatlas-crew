@@ -1,5 +1,6 @@
 // Command buildvt downloads libghostty-vt, verifies its checksums and builds it
 // with Zig into build/libghostty-vt, the prefix the cgo bindings link against.
+// With -target it builds for another system, into the prefix given by -prefix.
 package main
 
 import (
@@ -7,6 +8,8 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"net/http"
@@ -28,24 +31,40 @@ const (
 )
 
 func main() {
-	if err := run("build"); err != nil {
+	target := flag.String("target", "", "build for this GOOS/GOARCH, not for this machine")
+	prefix := flag.String("prefix", filepath.Join("build", "libghostty-vt"), "output directory, replaced as a whole")
+	flag.Parse()
+	if err := run(*prefix, *target); err != nil {
 		fmt.Fprintln(os.Stderr, "buildvt:", err)
 		os.Exit(1)
 	}
 }
 
-func run(root string) error {
-	root, err := filepath.Abs(root)
+// zigTargets are the Zig targets that qcrew is released for. The glibc version is the oldest that runs qcrew.
+// The justfile links with the same targets.
+var zigTargets = map[string]string{
+	"linux/amd64":   "x86_64-linux-gnu.2.28",
+	"linux/arm64":   "aarch64-linux-gnu.2.28",
+	"darwin/amd64":  "x86_64-macos.13.0",
+	"darwin/arm64":  "aarch64-macos.13.0",
+	"windows/amd64": "x86_64-windows-gnu",
+	"windows/arm64": "aarch64-windows-gnu",
+}
+
+func run(prefix, target string) error {
+	zigTarget, err := zigTargetFor(target)
 	if err != nil {
 		return err
 	}
-	prefix := filepath.Join(root, "libghostty-vt")
+	if prefix, err = filepath.Abs(prefix); err != nil {
+		return err
+	}
 	stamp := filepath.Join(prefix, stampFmt)
 	if _, err := os.Stat(stamp); err == nil {
 		return nil
 	}
 	// A fresh prefix drops the stamp of an older build.
-	work := filepath.Join(root, "vt-work")
+	work := prefix + "-work"
 	for _, dir := range []string{prefix, work} {
 		if err := os.RemoveAll(dir); err != nil {
 			return err
@@ -65,8 +84,8 @@ func run(root string) error {
 	args := []string{"build", "--prefix", prefix,
 		"--system", filepath.Join(work, srcName+"-deps"),
 		"-Doptimize=ReleaseFast", "-Dcpu=baseline"}
-	if t := zigTarget(); t != "" {
-		args = append(args, "-Dtarget="+t)
+	if zigTarget != "" {
+		args = append(args, "-Dtarget="+zigTarget)
 	}
 	cmd := exec.Command("zig", args...)
 	cmd.Dir = filepath.Join(work, srcName)
@@ -85,17 +104,21 @@ func run(root string) error {
 	return os.RemoveAll(work)
 }
 
-// zigTarget returns the Zig target override, if any. Zig builds natively for msvc on Windows, but cgo links
-// with zig cc, which uses the GNU ABI, so the library must match.
-func zigTarget() string {
-	if runtime.GOOS != "windows" {
-		return ""
+// zigTargetFor returns the Zig target for target, or for this machine if target is empty. Zig then builds
+// natively, except on Windows: natively it would build for msvc, but cgo links with zig cc, which uses the
+// GNU ABI, so the library must match.
+func zigTargetFor(target string) (string, error) {
+	if target == "" {
+		if runtime.GOOS != "windows" {
+			return "", nil
+		}
+		target = runtime.GOOS + "/" + runtime.GOARCH
 	}
-	arch := map[string]string{"amd64": "x86_64", "arm64": "aarch64"}[runtime.GOARCH]
-	if arch == "" {
-		return ""
+	t, ok := zigTargets[target]
+	if !ok {
+		return "", errors.New("unknown target " + target)
 	}
-	return arch + "-windows-gnu"
+	return t, nil
 }
 
 // fetchAndUnpack downloads name, checks its SHA-256 and unpacks it into dest.
