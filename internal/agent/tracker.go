@@ -74,7 +74,9 @@ type Tracker struct {
 	screen   Explain // last result that counted
 	scanned  bool
 	scanSeq  uint64
-	pending  pendingIdle
+	// Which rules the screen has been looked at with, and is about to be.
+	scanRules, askRules uint64
+	pending             pendingIdle
 
 	self, integration *Report
 	selfAt            time.Time
@@ -187,16 +189,18 @@ func (t *Tracker) begin(now time.Time, agent string) {
 }
 
 // NeedsScreen reports whether the screen must be evaluated. A screen without
-// new output is not looked at again.
+// new output is only looked at again with new rules.
 func (t *Tracker) NeedsScreen(now time.Time, seq uint64) bool {
-	return t.agent != "" && !t.exited && !now.Before(t.graceEnd) && (!t.scanned || seq != t.scanSeq)
+	t.askRules = t.catalog.changes.Load()
+	return t.agent != "" && !t.exited && !now.Before(t.graceEnd) &&
+		(!t.scanned || seq != t.scanSeq || t.askRules != t.scanRules)
 }
 
 // Evaluate applies the rules of the current agent. It only reads the catalog,
 // so it may run while the tracker is used elsewhere.
 func (c *Catalog) Evaluate(agent string, in Input) Explain {
-	if l := c.agents[agent]; l != nil {
-		return l.Explain(in)
+	if e := c.agents[agent]; e != nil {
+		return e.use().Explain(in)
 	}
 	return Explain{Agent: agent, State: Idle, FallbackReason: fallbackKnownAgentIdle}
 }
@@ -206,7 +210,7 @@ func (t *Tracker) Screen(now time.Time, seq uint64, ex Explain) {
 	if ex.Agent != t.agent || t.exited {
 		return // the agent has changed meanwhile
 	}
-	t.scanned, t.scanSeq = true, seq
+	t.scanned, t.scanSeq, t.scanRules = true, seq, t.askRules
 	ex.Evaluated = nil // holds parts of the screen
 	switch {
 	case ex.SkipStateUpdate:

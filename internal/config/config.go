@@ -5,6 +5,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"path/filepath"
 
 	"go.yaml.in/yaml/v3"
@@ -17,15 +18,30 @@ const Format = 1
 type Config struct {
 	// ScrollbackLines is the number of lines each pane keeps.
 	ScrollbackLines int `yaml:"scrollback_lines"`
+	// AgentRulesUpdate says whether new detection rules are fetched, and
+	// AgentRulesURL from which folder.
+	AgentRulesUpdate bool   `yaml:"agent_rules_update"`
+	AgentRulesURL    string `yaml:"agent_rules_url"`
 }
 
 const (
 	minScrollback = 100
 	maxScrollback = 1_000_000
+
+	defaultRulesURL = "https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/"
 )
 
 // Default returns the settings used when nothing else is set.
-func Default() Config { return Config{ScrollbackLines: 10000} }
+func Default() Config {
+	return Config{ScrollbackLines: 10000, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL}
+}
+
+// validRulesURL reports whether s is an https address of a folder, without
+// user, query or fragment.
+func validRulesURL(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && u.Scheme == "https" && u.Host != "" && u.User == nil && u.RawQuery == "" && u.Fragment == ""
+}
 
 // Problem is one thing wrong in the settings file. Line is 0 when the whole
 // file is meant.
@@ -75,23 +91,51 @@ func Parse(file string, data []byte) (Config, []Problem) {
 					v.Value, Format, Format))}
 			}
 			haveFormat = true
-		case "scrollback_lines":
-			var n int
-			if err := v.Decode(&n); err != nil || n < minScrollback || n > maxScrollback {
-				probs = append(probs, fail(v.Line, fmt.Sprintf(
-					"scrollback_lines must be a whole number from %d to %d. Fix the value or delete the line to use %d.",
-					minScrollback, maxScrollback, cfg.ScrollbackLines)))
-				continue
-			}
-			cfg.ScrollbackLines = n
 		default:
-			probs = append(probs, fail(k.Line, fmt.Sprintf("unknown setting %q. Delete the line or check the spelling.", k.Value)))
+			if msg := cfg.set(k.Value, v); msg != "" {
+				line := v.Line
+				if msg == unknownSetting {
+					line, msg = k.Line, fmt.Sprintf("unknown setting %q. Delete the line or check the spelling.", k.Value)
+				}
+				probs = append(probs, fail(line, msg))
+			}
 		}
 	}
 	if !haveFormat {
 		return Default(), []Problem{fail(0, fmt.Sprintf("missing \"format: %d\". Add it as the first line. Defaults are in use.", Format))}
 	}
 	return cfg, probs
+}
+
+const unknownSetting = "unknown"
+
+// set takes one setting. It returns what is wrong with it, "" for nothing; the
+// setting then keeps its value.
+func (c *Config) set(name string, v *yaml.Node) string {
+	switch name {
+	case "scrollback_lines":
+		var n int
+		if err := v.Decode(&n); err != nil || n < minScrollback || n > maxScrollback {
+			return fmt.Sprintf("scrollback_lines must be a whole number from %d to %d. Fix the value or delete the line to use %d.",
+				minScrollback, maxScrollback, c.ScrollbackLines)
+		}
+		c.ScrollbackLines = n
+	case "agent_rules_update":
+		var on bool
+		if err := v.Decode(&on); err != nil {
+			return "agent_rules_update must be true or false. Fix the value or delete the line to use true."
+		}
+		c.AgentRulesUpdate = on
+	case "agent_rules_url":
+		var s string
+		if err := v.Decode(&s); err != nil || !validRulesURL(s) {
+			return "agent_rules_url must be an https:// address of a folder. Fix the value or delete the line to use the default."
+		}
+		c.AgentRulesURL = s
+	default:
+		return unknownSetting
+	}
+	return ""
 }
 
 // problemsError joins problems into one error, or returns nil.
@@ -118,6 +162,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 	validate = func(c Config) error {
 		if c.ScrollbackLines < minScrollback || c.ScrollbackLines > maxScrollback {
 			return fmt.Errorf("scrollback_lines out of range")
+		}
+		if !validRulesURL(c.AgentRulesURL) {
+			return fmt.Errorf("agent_rules_url is not an https address")
 		}
 		return nil
 	}

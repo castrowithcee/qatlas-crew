@@ -108,14 +108,17 @@ func (g *compiledGate) lineRegexMatch(text string) bool {
 
 // Source tells which file the rules came from.
 type Source struct {
-	Kind string // "bundled" or "override"
-	Path string // the override file
+	Kind string // "bundled", "downloaded" or "override"
+	Path string // the file, empty for bundled rules
 }
 
 // Label is the text shown for the source.
 func (s Source) Label() string {
-	if s.Kind == "override" {
+	switch s.Kind {
+	case "override":
 		return s.Path
+	case "downloaded":
+		return s.Kind + " " + s.Path
 	}
 	return s.Kind
 }

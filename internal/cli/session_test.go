@@ -16,6 +16,9 @@ import (
 
 func TestSessionCommands(t *testing.T) {
 	l := newHome(t)
+	if err := os.RemoveAll(l.Root); err != nil { // only the settings of newHome
+		t.Fatal(err)
+	}
 	want := func(got, part string) {
 		t.Helper()
 		if !strings.Contains(got, part) {
@@ -30,6 +33,7 @@ func TestSessionCommands(t *testing.T) {
 	if _, err := os.Stat(l.Root); err == nil {
 		t.Error("a command that starts nothing created the data directory")
 	}
+	offline(t, l)
 
 	startSession(t, l, "default")
 	pid := serverPID(t, l, "default")

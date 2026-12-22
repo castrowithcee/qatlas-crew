@@ -20,6 +20,10 @@ deps:
 run *args:
     go run ./cmd/qcrew {{args}}
 
+# Rewrite the index of the agent detection rules after changing one.
+rule-index:
+    go run ./tools/ruleindex
+
 # Format, vet and tests, all packages unless some are given.
 test-fast *pkgs='./...':
     test -z "$(gofmt -l .)" || { gofmt -l .; echo "gofmt: files need formatting" >&2; exit 1; }

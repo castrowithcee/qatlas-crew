@@ -17,8 +17,8 @@ flags:
 `
 
 // RunCLI runs "qcrew agent <args>". Rule files in overrideDir win over the
-// bundled ones. It returns the exit code.
-func RunCLI(args []string, stdin io.Reader, stdout, stderr io.Writer, overrideDir string) int {
+// downloaded ones in cacheDir and the bundled ones. It returns the exit code.
+func RunCLI(args []string, stdin io.Reader, stdout, stderr io.Writer, overrideDir, cacheDir string) int {
 	if len(args) == 0 || args[0] != "explain" {
 		fmt.Fprintln(stderr, "usage: qcrew agent explain [flags] <agent>")
 		return 2
@@ -50,6 +50,7 @@ func RunCLI(args []string, stdin io.Reader, stdout, stderr io.Writer, overrideDi
 		fmt.Fprintln(stderr, "qcrew:", err)
 		return 1
 	}
+	cat.UseCache(cacheDir)
 	l, ok := cat.Lookup(fs.Arg(0))
 	if !ok {
 		fmt.Fprintf(stderr, "qcrew: unknown agent %q, known: %s\n", fs.Arg(0), strings.Join(cat.IDs(), ", "))
