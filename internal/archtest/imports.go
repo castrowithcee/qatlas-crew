@@ -81,6 +81,9 @@ var apart = [][2]string{
 	{"internal/server", "internal/client"},
 	{"internal/session", "internal/server"},
 	{"internal/session", "internal/client"},
+	// The user interface asks the server for files, also for those of another machine.
+	{"internal/ui", "internal/server"},
+	{"internal/ui", "internal/files"},
 	{"internal/pty", "internal/vt"},
 }
 

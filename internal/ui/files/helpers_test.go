@@ -1,0 +1,332 @@
+package files
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+	"unicode/utf8"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+)
+
+const deadline = 30 * time.Second
+
+// disk is what the imitated server has on its machine. Its fields are guarded
+// by the server, which only one goroutine of a test changes between answers.
+type disk struct {
+	change  chan func() // applied before the next answer
+	root    string
+	folders map[string][]api.FileEntry // by root and path
+	files   map[string]api.FileContent
+	marks   map[string]string
+	matches api.FileMatches
+	part    int // entries per answer, 0 for all
+}
+
+func newDisk() *disk {
+	return &disk{
+		change: make(chan func(), 16), root: "/work/demo",
+		folders: map[string][]api.FileEntry{}, files: map[string]api.FileContent{},
+	}
+}
+
+func dir(name string) api.FileEntry { return api.FileEntry{Name: name, Kind: api.FileKindDir} }
+
+func file(name string) api.FileEntry {
+	return api.FileEntry{Name: name, Kind: api.FileKindFile, Size: 12}
+}
+
+func text(s string) api.FileContent {
+	return api.FileContent{Status: api.FileText, Text: s, Size: int64(len(s))}
+}
+
+func (d *disk) rootOf(at api.FilesAt) string {
+	if at.Root != "" {
+		return at.Root
+	}
+	return d.root
+}
+
+func key(root, path string) string { return root + "|" + path }
+
+// set changes what is on the disk, safe while the server answers.
+func (d *disk) set(fn func()) { d.change <- fn }
+
+func (d *disk) apply() {
+	for {
+		select {
+		case fn := <-d.change:
+			fn()
+		default:
+			return
+		}
+	}
+}
+
+func decode[T any](raw json.RawMessage) (v T) {
+	_ = json.Unmarshal(raw, &v)
+	return v
+}
+
+func (d *disk) list(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.FilesList](raw)
+	root := d.rootOf(p.FilesAt)
+	entries, ok := d.folders[key(root, p.Path)]
+	if !ok {
+		return nil, api.CodeNotFound
+	}
+	out := api.FileList{Root: root, Revision: fmt.Sprint(len(entries), entries[:min(len(entries), 20)])}
+	if out.Revision == p.Revision {
+		out.Unchanged = true
+		return out, ""
+	}
+	out.Total, out.Entries = len(entries), entries[p.Offset:]
+	if d.part > 0 && len(out.Entries) > d.part {
+		out.Entries, out.Next = out.Entries[:d.part], p.Offset+d.part
+	}
+	return out, ""
+}
+
+func (d *disk) read(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.FilesRead](raw)
+	root := d.rootOf(p.FilesAt)
+	c, ok := d.files[key(root, p.Path)]
+	if !ok {
+		return nil, api.CodeNotFound
+	}
+	c.Root, c.Revision = root, fmt.Sprintf("%d %s", c.Size, c.Text[:min(len(c.Text), 100)])
+	if c.Revision == p.Revision {
+		return api.FileContent{Root: root, Revision: c.Revision, Unchanged: true}, ""
+	}
+	return c, ""
+}
+
+func (d *disk) gitMarks(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.FilesMarks](raw)
+	out := api.FileMarks{Root: d.rootOf(p.FilesAt), Revision: fmt.Sprint(d.marks), Marks: d.marks}
+	if out.Revision == p.Revision {
+		return api.FileMarks{Root: out.Root, Revision: out.Revision, Unchanged: true}, ""
+	}
+	return out, ""
+}
+
+func (d *disk) search(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.FilesSearch](raw)
+	if p.Query == "" {
+		return api.FileMatches{}, ""
+	}
+	out := d.matches
+	out.Root = d.rootOf(p.FilesAt)
+	return out, ""
+}
+
+// fixture is the user interface with the area of the files.
+type fixture struct {
+	t      *testing.T
+	server *clienttest.Server
+	client *client.Client
+	model  *ui.Model
+	area   *Area
+	disk   *disk
+}
+
+func start(t *testing.T, width, height int, d *disk) *fixture {
+	t.Helper()
+	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") })
+	server.Answer(api.MethodFilesList, d.list)
+	server.Answer(api.MethodFilesRead, d.read)
+	server.Answer(api.MethodFilesMarks, d.gitMarks)
+	server.Answer(api.MethodFilesFind, d.search)
+	server.Answer(api.MethodFilesGrep, d.search)
+	side := &ui.Sidebar{}
+	room := ui.PaneRoom(width, height, side)
+	c, err := client.Attach(conn, room, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(c.Close)
+	area := New(c)
+	// Tests send the refreshes themselves.
+	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
+	f := &fixture{t: t, server: server, client: c, model: ui.NewModel(c, room, side, area), area: area, disk: d}
+	f.send(tea.WindowSizeMsg{Width: width, Height: height})
+	f.settle()
+	server.Requests()
+	return f
+}
+
+// send passes messages to the model and runs what the area asks to be run.
+func (f *fixture) send(msgs ...tea.Msg) {
+	for _, m := range msgs {
+		_, cmd := f.model.Update(m)
+		f.run(cmd)
+	}
+}
+
+func (f *fixture) run(cmd tea.Cmd) {
+	if cmd == nil {
+		return
+	}
+	switch m := cmd().(type) {
+	case tea.BatchMsg:
+		for _, c := range m {
+			f.run(c)
+		}
+	case highlightedMsg:
+		f.send(m)
+	}
+}
+
+// settle takes in everything until no request of the area is open.
+func (f *fixture) settle() {
+	f.t.Helper()
+	for range 3 {
+		answered := false
+		f.client.Call(api.MethodStateGet, nil, func(json.RawMessage, error) { answered = true })
+		testutil.WaitFor(f.t, deadline, "the answers", func() bool {
+			f.wake()
+			return answered && len(f.area.busy) == 0
+		})
+	}
+}
+
+// wake lets the model take in what came, as its program does.
+func (f *fixture) wake() { f.send(ui.Wake()) }
+
+// screen is what the terminal shows, without styles.
+func (f *fixture) screen() []string {
+	return strings.Split(ansi.Strip(f.model.View().Content), "\n")
+}
+
+func (f *fixture) shows(want string) bool {
+	return slices.ContainsFunc(f.screen(), func(l string) bool { return strings.Contains(l, want) })
+}
+
+func (f *fixture) see(want ...string) {
+	f.t.Helper()
+	for _, w := range want {
+		if !f.shows(w) {
+			f.t.Fatalf("no %q on the screen\n%s", w, strings.Join(f.screen(), "\n"))
+		}
+	}
+}
+
+func (f *fixture) gone(want ...string) {
+	f.t.Helper()
+	for _, w := range want {
+		if f.shows(w) {
+			f.t.Fatalf("%q is on the screen\n%s", w, strings.Join(f.screen(), "\n"))
+		}
+	}
+}
+
+// click clicks on the first text of the screen that reads as label.
+func (f *fixture) click(label string) {
+	f.t.Helper()
+	for y, line := range f.screen() {
+		if at := strings.Index(line, label); at >= 0 {
+			x := utf8.RuneCountInString(line[:at])
+			f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
+			f.settle()
+			return
+		}
+	}
+	f.t.Fatalf("no %q to click\n%s", label, strings.Join(f.screen(), "\n"))
+}
+
+// open opens a row of the list: a click marks it, the next one opens it.
+func (f *fixture) open(label string) {
+	f.t.Helper()
+	f.click(label)
+	if f.shows(label) && f.area.at.file == nil {
+		f.click(label)
+	}
+}
+
+func (f *fixture) press(keys ...tea.Key) {
+	f.t.Helper()
+	for _, k := range keys {
+		f.send(tea.KeyPressMsg(k), tea.KeyReleaseMsg(k))
+	}
+	f.settle()
+}
+
+func (f *fixture) type_(s string) {
+	f.t.Helper()
+	for _, r := range s {
+		f.press(tea.Key{Code: r, Text: string(r)})
+	}
+}
+
+var (
+	esc   = tea.Key{Code: tea.KeyEscape}
+	enter = tea.Key{Code: tea.KeyEnter}
+)
+
+// refresh lets the time for the next refresh pass.
+func (f *fixture) refresh() {
+	f.t.Helper()
+	f.send(tickMsg{f.area.beat})
+	f.settle()
+}
+
+// requests returns the methods the server got since the last call.
+func (f *fixture) requests() []string {
+	f.t.Helper()
+	f.settle()
+	return clienttest.Methods(f.server.Requests())
+}
+
+// snapshot compares the screen with a file. QCREW_SNAP_UPDATE=1 rewrites it.
+func (f *fixture) snapshot(name string) {
+	f.t.Helper()
+	f.compare(name, f.screen())
+}
+
+func (f *fixture) compare(name string, lines []string) {
+	f.t.Helper()
+	var b strings.Builder
+	for _, line := range lines {
+		b.WriteString(strings.TrimRight(line, " ") + "\n")
+	}
+	path := filepath.Join("testdata", name+".txt")
+	if os.Getenv("QCREW_SNAP_UPDATE") == "1" {
+		if err := os.MkdirAll("testdata", 0o755); err != nil {
+			f.t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(b.String()), 0o644); err != nil {
+			f.t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(path)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	if got := b.String(); got != strings.ReplaceAll(string(want), "\r\n", "\n") {
+		f.t.Errorf("screen differs from %s\n%s", path, got)
+	}
+}
+
+// snapshotArea compares what the area alone draws in the given size.
+func (f *fixture) snapshotArea(name string, width, height int) {
+	f.t.Helper()
+	out, _ := f.area.View(width, height, true)
+	f.compare(name, strings.Split(ansi.Strip(out), "\n"))
+}

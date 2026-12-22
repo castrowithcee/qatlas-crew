@@ -95,6 +95,20 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
   with a modifier key held.
 
+### Files
+
+`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `◫` puts it beside
+the panes.
+
+- Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
+  sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict,
+  `·` ignored.
+- `Find name` searches names below the folder, `Find text` the lines of the files. A match opens the file at its line.
+- A file is read only, with syntax colors. The row below it searches the text and switches wrapping and line numbers.
+- `Parent folder` leaves the folder of the space, `Back to space` returns.
+- List and file follow changes on their own. An open file stays when the pane changes its folder.
+- `esc` steps back and at last gives the keyboard to the terminal.
+
 ### Copying
 
 Drag over text to select it, or double-click a word. Letting go copies it. A drag beyond the top or bottom of a

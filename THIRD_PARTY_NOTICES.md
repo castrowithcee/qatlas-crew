@@ -123,6 +123,20 @@ Runtime of the terminal user interface: input, screen updates and the state of t
 - Source: <https://github.com/charmbracelet/bubbletea>
 - License: MIT, Copyright (c) 2020-2026 Charmbracelet, Inc.
 
+## charm.land/lipgloss/v2
+
+Styles of the widgets the areas draw, version v2.1.1.
+
+- Source: <https://github.com/charmbracelet/lipgloss>
+- License: MIT, Copyright (c) 2021-2026 Charmbracelet, Inc.
+
+## github.com/alecthomas/chroma/v2 and github.com/dlclark/regexp2/v2
+
+Syntax colors of the file view, through `qatlas-kit`, versions v2.27.0 and v2.2.1.
+
+- Source: <https://github.com/alecthomas/chroma>, <https://github.com/dlclark/regexp2>
+- License: MIT, Copyright (C) 2017 Alec Thomas (chroma); MIT, Copyright (c) Doug Clark (regexp2)
+
 ## github.com/charmbracelet/ultraviolet
 
 Cells and styles on which Bubble Tea draws, pinned to commit `39a299002c94`.

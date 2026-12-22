@@ -44,6 +44,7 @@ type Server struct {
 	agents   map[state.ID]string
 	git      map[state.ID]api.Git
 	dirs     api.Dirs
+	answers  map[string]Answer
 	notice   string
 	problems []string // the answer to config.reload
 }
@@ -54,6 +55,10 @@ func (s *Server) Problems(problems ...string) {
 	defer s.mu.Unlock()
 	s.problems = problems
 }
+
+// Answer makes the result of a request from its arguments, or a refusal with a
+// code.
+type Answer func(params json.RawMessage) (result any, code string)
 
 // Start returns a server and the client's end of the connection to it. setup
 // prepares the session, nil leaves it empty.
@@ -183,6 +188,16 @@ func (s *Server) SetGit(space state.ID, info api.Git) {
 	s.send(events...)
 }
 
+// Answer lets fn answer a method from now on.
+func (s *Server) Answer(method string, fn Answer) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.answers == nil {
+		s.answers = map[string]Answer{}
+	}
+	s.answers[method] = fn
+}
+
 // SetDirs sets what the server answers when it is asked for folders.
 func (s *Server) SetDirs(dirs api.Dirs) {
 	s.mu.Lock()
@@ -270,18 +285,30 @@ func (s *Server) serve() {
 			s.requests = append(s.requests, Request{m.Method, string(m.Params)})
 		}
 		answer := &proto.Message{Kind: proto.KindResponse, ID: m.ID}
-		if code := s.refuse[m.Method]; code != "" {
-			answer.Error = &proto.Error{Code: code, Message: "refused"}
-		} else if err := s.handle(m.Method, m.Params); err != nil {
-			answer.Error = &proto.Error{Code: api.CodeInvalid, Message: err.Error()}
-		} else {
-			answer.Result = s.encode(s.result(m.Method))
-		}
+		s.answer(m, answer)
 		events := s.news()
 		s.mu.Unlock()
 		s.send(answer)
 		s.send(events...)
 		s.sendMu.Unlock()
+	}
+}
+
+// answer fills in the response to a request. The caller holds mu.
+func (s *Server) answer(m, out *proto.Message) {
+	if code := s.refuse[m.Method]; code != "" {
+		out.Error = &proto.Error{Code: code, Message: "refused"}
+	} else if fn := s.answers[m.Method]; fn != nil {
+		result, code := fn(m.Params)
+		if code != "" {
+			out.Error = &proto.Error{Code: code, Message: "refused"}
+			return
+		}
+		out.Result = s.encode(result)
+	} else if err := s.handle(m.Method, m.Params); err != nil {
+		out.Error = &proto.Error{Code: api.CodeInvalid, Message: err.Error()}
+	} else {
+		out.Result = s.encode(s.result(m.Method))
 	}
 }
 

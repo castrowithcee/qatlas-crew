@@ -1,0 +1,12 @@
+[Find name]
+[Find text]
+[Parent folder]
+  demo
+    NAME ▲
+    ───────────────
+>   current -> docs
+  N docs/
+    logo.png
+  sort: name
+  ▲ ascending
+  [x] folders first

@@ -1,0 +1,147 @@
+package files
+
+import (
+	"errors"
+	"strconv"
+	"strings"
+	"unicode"
+
+	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+)
+
+// maxQuery is the longest text to search for, in runes.
+const maxQuery = 200
+
+// grep is a search of the contents of the files below a folder.
+type grep struct {
+	dir     []string
+	input   []rune
+	typing  bool
+	query   string // the one the matches are for
+	running bool
+	root    string
+	matches []api.FileMatch
+	list    *tui.List
+}
+
+// find asks for the names the browser wants.
+func (a *Area) find(p *place, s tui.FileSearch) {
+	p.finding = true
+	req := api.FilesSearch{FilesAt: p.at(strings.Join(s.Dir, "/")), Query: s.Query}
+	browser := p.browser
+	ask(a, api.MethodFilesFind, req, func(res api.FileMatches, err error) {
+		if p.browser != browser {
+			return
+		}
+		var current bool
+		if err != nil {
+			current = browser.SetSearchError(s, errors.New(reason(err)))
+		} else {
+			current, _ = browser.SetMatches(s, found(res))
+		}
+		p.finding = p.finding && !current
+	})
+}
+
+var kinds = map[string]tui.FileKind{api.FileKindDir: tui.FileDir, api.FileKindLink: tui.FileLink}
+
+var ends = map[string]tui.FileSearchEnd{
+	api.SearchEntries: tui.FileSearchEntryLimit, api.SearchTime: tui.FileSearchTimeLimit,
+	api.SearchMatches: tui.FileSearchMatchLimit, api.SearchCanceled: tui.FileSearchCanceled,
+}
+
+func found(res api.FileMatches) tui.FileFound {
+	out := tui.FileFound{End: ends[res.End], Limit: res.Limit}
+	for _, m := range res.Matches {
+		out.Matches = append(out.Matches, tui.FileMatch{Path: strings.Split(m.Path, "/"), Kind: kinds[m.Kind], Hidden: m.Hidden})
+	}
+	return out
+}
+
+func (a *Area) newGrep(dir []string) *grep {
+	list, err := tui.NewList(tui.ListSpec{
+		Columns: []tui.Column{{Title: textColumnMatch}, {Title: textColumnText, Optional: true, Dimmed: true}},
+		Keys: tui.ListKeys{
+			Up: keyUp, Down: keyDown, PageUp: keyPageUp, PageDown: keyPageDown, First: keyFirst, Last: keyLast,
+			Left: keyLeft, Right: keyRight, Enter: keyEnter, Search: tui.ActionSearch, Back: tui.ActionBack,
+		},
+		Empty: textNoMatch, ClickOpens: true,
+	}, a.keys, a.text)
+	if err != nil {
+		panic("the list of matches: " + err.Error())
+	}
+	list.SetFocused(true)
+	list.SetEmpty("")
+	return &grep{dir: dir, typing: true, list: list}
+}
+
+func (g *grep) insert(text string) {
+	for _, r := range text {
+		if len(g.input) < maxQuery && !unicode.IsControl(r) {
+			g.input = append(g.input, r)
+		}
+	}
+}
+
+// run searches for what was typed.
+func (a *Area) run(p *place) {
+	g := p.grep
+	if len(g.input) == 0 {
+		return
+	}
+	g.query, g.typing, g.running, g.matches = string(g.input), false, true, nil
+	_ = g.list.SetItems(nil)
+	g.list.SetEmpty("Searching…")
+	g.list.SetNote("", false)
+	query := g.query
+	req := api.FilesSearch{FilesAt: p.at(strings.Join(g.dir, "/")), Query: query}
+	ask(a, api.MethodFilesGrep, req, func(res api.FileMatches, err error) {
+		if p.grep == g && g.query == query {
+			a.grepped(g, res, err)
+		}
+	})
+}
+
+func (a *Area) grepped(g *grep, res api.FileMatches, err error) {
+	g.running = false
+	if err != nil {
+		g.list.SetEmpty(tui.Escape("The search failed: " + reason(err)))
+		return
+	}
+	g.root, g.matches = res.Root, res.Matches
+	items := make([]tui.ListItem, len(res.Matches))
+	for i, m := range res.Matches {
+		text := strings.TrimSpace(strings.ReplaceAll(m.Text, "\t", " "))
+		items[i] = tui.ListItem{ID: tui.ItemID(strconv.Itoa(i)), Cells: []string{m.Path + ":" + strconv.Itoa(m.Line), text}}
+	}
+	_ = g.list.SetItems(items)
+	g.list.SetEmpty(a.text.Lookup(textNoMatch))
+	if res.End != "" {
+		g.list.SetNote(a.endNote(res), true)
+	}
+}
+
+func (a *Area) endNote(res api.FileMatches) string {
+	switch ends[res.End] {
+	case tui.FileSearchEntryLimit:
+		return a.text.Lookup(tui.TextFileSearchEntries, res.Limit)
+	case tui.FileSearchTimeLimit:
+		return a.text.Lookup(tui.TextFileSearchTime, res.Limit)
+	case tui.FileSearchMatchLimit:
+		return a.text.Lookup(tui.TextFileSearchMatches, res.Limit)
+	case tui.FileSearchCanceled:
+		return a.text.Lookup(tui.TextFileSearchCanceled)
+	}
+	return a.text.Lookup(tui.TextFileSearchStopped)
+}
+
+// openMatch opens the file of a match at its line.
+func (a *Area) openMatch(p *place, id tui.ItemID) {
+	i, err := strconv.Atoi(string(id))
+	if g := p.grep; err == nil && i >= 0 && i < len(g.matches) {
+		m := g.matches[i]
+		a.openFile(p, g.root, m.Path, m.Line, g.query)
+	}
+}
