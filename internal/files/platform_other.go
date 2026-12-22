@@ -50,13 +50,12 @@ func keepOwner(f *os.File, old fs.FileInfo) error {
 // accessList is the attribute that holds the access list of a file on Linux.
 const accessList = "system.posix_acl_access"
 
-// keepAttributes gives f the extended attributes of from, on Linux with its access list. Those the system
-// guards are left to it, but the access list has to be the same.
-// shortcut: the access lists of macOS are no attribute and are lost, only the C library reads them.
+// keepAttributes gives f the extended attributes and the access list of from. Attributes the system guards are
+// left to it, but the access list has to be the same.
 func keepAttributes(f, from *os.File) error {
 	names, err := attributes(from)
 	if err != nil {
-		return nil // the file system has none
+		return keepAccessList(f, from) // the file system has no attributes
 	}
 	listed := false
 	for _, name := range names {
@@ -74,7 +73,7 @@ func keepAttributes(f, from *os.File) error {
 	if !listed { // the folder may have given the new file one
 		_ = unix.Fremovexattr(int(f.Fd()), accessList)
 	}
-	return nil
+	return keepAccessList(f, from) // last: it may forbid to change attributes
 }
 
 func attributes(f *os.File) ([]string, error) {
