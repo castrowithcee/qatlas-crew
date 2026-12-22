@@ -37,6 +37,9 @@ command tail, malformed environment entries and directories on `PATH`, with thei
 portable-pty. qcrew adapts test cases (`internal/vt/herdr_test.go`) and the libghostty-vt source patch for cursor
 hyperlinks across page changes (`tools/buildvt/patch.go`) from it.
 
+The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
+`copymotion.go`) follow herdr, with test cases for selection, search and motions (`herdr_select_test.go`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 

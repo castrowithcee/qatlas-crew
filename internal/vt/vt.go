@@ -37,6 +37,7 @@ type Emulator struct {
 	title  string
 	size   libghostty.SizeReportSize
 	scheme ColorScheme
+	marks  marks
 }
 
 // Output is what one call to Write produced, in the order of the stream.
@@ -97,6 +98,7 @@ func New(cols, rows uint16) (*Emulator, error) {
 		libghostty.WithClipboardWrite(e.onClipboardWrite),
 		libghostty.WithSizeReport(e.onSize),
 		libghostty.WithColorScheme(e.onColorScheme),
+		libghostty.WithReset(e.onReset),
 	)
 	if err != nil {
 		return nil, err
@@ -136,6 +138,7 @@ func (e *Emulator) Close() {
 	if e.term == nil {
 		return
 	}
+	e.releaseMarks()
 	if e.cells != nil {
 		e.cells.Close()
 	}
@@ -153,7 +156,7 @@ func (e *Emulator) Close() {
 func (e *Emulator) Write(p []byte) Output {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	e.term.VTWrite(p)
+	e.feed(p)
 	out := e.take()
 	out.Synchronized, _ = e.term.Mode(libghostty.ModeSynchronizedOutput)
 	return out
@@ -182,6 +185,9 @@ func (e *Emulator) Resize(cols, rows uint16, cellWidth, cellHeight uint32) ([]by
 		e.size = old
 		e.take()
 		return nil, err
+	}
+	if cols != old.Columns || rows != old.Rows {
+		e.dropSelection()
 	}
 	e.setOffset(offset)
 	return e.take().Replies, nil
