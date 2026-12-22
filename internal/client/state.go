@@ -32,6 +32,10 @@ func (c *Client) Screen(id state.ID) *proto.Screen {
 	return nil
 }
 
+// Notice returns what the server says about trouble with the saved session,
+// empty if there is none. It is untrusted.
+func (c *Client) Notice() string { return c.notice }
+
 // Copied returns the text a program put on the clipboard since the last call.
 // Of several only the last counts.
 func (c *Client) Copied() (string, bool) {
@@ -49,7 +53,7 @@ func (c *Client) setState(raw json.RawMessage) error {
 	if c.lastEvent > st.Seq {
 		c.want = c.lastEvent // the answer crossed an event
 	}
-	c.session.Spaces = st.Spaces
+	c.session.Spaces, c.notice = st.Spaces, st.Notice
 	c.view = api.View{}
 	if st.View != nil {
 		c.view = *st.View
@@ -88,6 +92,8 @@ func (c *Client) takeEvent(m *proto.Message) {
 		if e.Info != nil {
 			c.panes[e.Info.ID] = *e.Info
 		}
+	case state.EvNotice:
+		c.notice = e.Text
 	case state.EvClientView, state.EvClientFocus:
 		if e.Client != c.view.Client {
 			return

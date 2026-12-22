@@ -43,6 +43,7 @@ const (
 	onDivider
 	onAreaBody
 	onUnfull // the way out of full screen
+	onNotice
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -86,6 +87,9 @@ func (m *Model) placeSurfaces() {
 	if m.shownArea() != nil {
 		add(Surface{ID: "divider", Rect: l.divider}, target{kind: onDivider})
 		add(Surface{ID: "areabody", Rect: l.area}, target{kind: onAreaBody})
+	}
+	if r, _ := m.noticeBox(l.panes); r.Height > 0 {
+		add(Surface{ID: "notice", Rect: r}, target{kind: onNotice})
 	}
 	if m.full { // on the left, where no frame has a button
 		add(Surface{ID: "unfull", Rect: Rect{0, 0, fullWidth, 1}}, target{kind: onUnfull})
@@ -232,6 +236,10 @@ func (m *Model) gesture(g Gesture) {
 	case onUnfull:
 		if clicked(g) {
 			m.leaveFull()
+		}
+	case onNotice:
+		if clicked(g) {
+			m.closeNotice()
 		}
 	case onButton:
 		if clicked(g) {

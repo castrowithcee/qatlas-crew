@@ -41,6 +41,7 @@ type Server struct {
 	refuse   map[string]string // method to error code
 	selected string            // the answer to pane.selection
 	link     string            // the answer to pane.link_at
+	notice   string
 }
 
 // Start returns a server and the client's end of the connection to it. setup
@@ -147,6 +148,14 @@ func (s *Server) Describe(p api.Pane) {
 	s.send(events...)
 }
 
+// Notify sets what the server says about the saved session.
+func (s *Server) Notify(text string) {
+	s.mu.Lock()
+	s.notice = text
+	s.mu.Unlock()
+	s.Change((*state.Session).NoteNotice)
+}
+
 // Show sends a screen of a pane.
 func (s *Server) Show(id state.ID, f proto.Screen) {
 	s.mu.Lock()
@@ -179,6 +188,9 @@ func (s *Server) news() []*proto.Message {
 		if e.Kind == state.EvPaneUpdated {
 			info := s.describe(e.Pane)
 			p.Info = &info
+		}
+		if e.Kind == state.EvNotice {
+			p.Text = s.notice
 		}
 		out = append(out, &proto.Message{Kind: proto.KindEvent, Method: e.Kind, Seq: e.Seq, Params: s.encode(p)})
 	}
@@ -240,7 +252,7 @@ func (s *Server) result(method string) any {
 }
 
 func (s *Server) snapshot() api.State {
-	st := api.State{Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}}
+	st := api.State{Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, Notice: s.notice}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
