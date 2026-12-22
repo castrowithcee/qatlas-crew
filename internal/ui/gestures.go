@@ -263,17 +263,9 @@ func (m *Model) gesture(g Gesture) {
 		m.dragDivider(g)
 	case onAreaBody:
 		m.toArea(g)
-	case onUnfull:
+	case onUnfull, onNotice, onButton:
 		if clicked(g) {
-			m.leaveFull()
-		}
-	case onNotice:
-		if clicked(g) {
-			m.closeNotice()
-		}
-	case onButton:
-		if clicked(g) {
-			m.do(t.action)
+			m.pushed(t)
 		}
 	case onBorder:
 		m.dragBorder(t.border, g)
@@ -283,6 +275,18 @@ func (m *Model) gesture(g Gesture) {
 		m.pickerGesture(t, g)
 	default:
 		m.sideGesture(t, g)
+	}
+}
+
+// pushed does what a button on top of the panes is for.
+func (m *Model) pushed(t target) {
+	switch t.kind {
+	case onUnfull:
+		m.leaveFull()
+	case onNotice:
+		m.closeNotice()
+	default:
+		m.do(t.action)
 	}
 }
 

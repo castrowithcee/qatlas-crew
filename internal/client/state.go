@@ -142,17 +142,23 @@ func (c *Client) takeEvent(m *proto.Message) {
 	case state.EvNotice:
 		c.notice = e.Text
 	case state.EvClientView, state.EvClientFocus:
-		if e.Client != c.view.Client {
-			return
-		}
-		if _, _, err := c.session.FindPane(e.Pane); err != nil {
-			c.want = m.Seq
-			return
-		}
-		c.view.Space, c.view.Tab, c.view.Pane = e.Space, e.Tab, e.Pane
+		c.moveView(e, m.Seq)
 	default:
 		c.want = m.Seq
 	}
+}
+
+// moveView follows the client's own view. A pane it does not know yet comes
+// with the next state.
+func (c *Client) moveView(e api.Event, seq uint64) {
+	if e.Client != c.view.Client {
+		return
+	}
+	if _, _, err := c.session.FindPane(e.Pane); err != nil {
+		c.want = seq
+		return
+	}
+	c.view.Space, c.view.Tab, c.view.Pane = e.Space, e.Tab, e.Pane
 }
 
 func (c *Client) takeScreen(f *proto.Screen) {
