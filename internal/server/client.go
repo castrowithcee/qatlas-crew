@@ -5,6 +5,7 @@ import (
 	"io"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -29,6 +30,7 @@ type client struct {
 	// goroutine that reads requests uses it.
 	after   func()
 	sending bool // as after
+	waits   atomic.Int32
 
 	// Guarded by Server.mu.
 	attached bool

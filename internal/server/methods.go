@@ -105,13 +105,18 @@ func (c *client) answer(m *proto.Message) error {
 	if !ok {
 		h = func(*client, json.RawMessage) (any, error) { return nil, errUnknownMethod }
 	}
-	switch res, err := h(c, m.Params); {
+	res, err := h(c, m.Params)
+	if fn, ok := res.(deferred); ok {
+		c.answerLater(reply, fn)
+		return nil
+	}
+	switch {
 	case err != nil:
 		reply.Error = wireError(err)
 	case res != nil:
 		reply.Result = encode(res)
 	}
-	err := c.conn.Send(reply)
+	err = c.conn.Send(reply)
 	if errors.Is(err, proto.ErrFrameTooLarge) {
 		reply.Result, reply.Error = nil, wireError(err)
 		err = c.conn.Send(reply)
@@ -179,7 +184,9 @@ func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Ta
 		return nil, err
 	}
 	var out api.Created
+	script := false
 	err := c.s.update(l, func() error {
+		script = !c.attached
 		if focus && !c.attached {
 			return errNotAttached
 		}
@@ -197,6 +204,11 @@ func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Ta
 		}
 		return nil
 	})
+	if script && err == nil {
+		if p := c.s.pane(out.Pane); p != nil {
+			p.markCreated()
+		}
+	}
 	return out, err
 }
 
@@ -261,7 +273,9 @@ func (s *Server) pane(id state.ID) *pane {
 // size of the tab it looks at.
 func (c *client) paneInput(p api.PaneInput) (any, error) {
 	var target *pane
+	script := false
 	err := c.s.update(launch{}, func() error {
+		script = !c.attached
 		_, t, err := c.s.session.FindPane(p.Pane)
 		if err != nil {
 			return err
@@ -274,6 +288,9 @@ func (c *client) paneInput(p api.PaneInput) (any, error) {
 	})
 	if err != nil {
 		return nil, err
+	}
+	if script {
+		target.markSent()
 	}
 	return nil, target.input(p.Data)
 }
