@@ -141,6 +141,24 @@ func (f *fakeTerm) isKilled() bool {
 	return f.killed
 }
 
+func TestTabStartsInTheDirectoryOfTheFocusedPane(t *testing.T) {
+	fake := newFake()
+	s := startServer(t, fake)
+	c, _ := s.attach(80, 24)
+	dir := t.TempDir()
+	made := c.space(api.Launch{Dir: dir})
+	fake.next(t)
+	c.must(api.MethodTabCreate, api.TabCreate{Space: made.Space}, nil)
+	if got := fake.next(t).opts.Dir; got != dir {
+		t.Errorf("the tab started in %q, want %q", got, dir)
+	}
+	other := s.connect() // looks at nothing
+	other.must(api.MethodTabCreate, api.TabCreate{Space: made.Space}, nil)
+	if got := fake.next(t).opts.Dir; got != "" {
+		t.Errorf("the tab of a client without a view started in %q", got)
+	}
+}
+
 func TestSplitStartsInTheDirectoryOfThePane(t *testing.T) {
 	fake := newFake()
 	s := startServer(t, fake)

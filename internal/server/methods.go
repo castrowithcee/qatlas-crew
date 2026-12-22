@@ -216,7 +216,7 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 	if err := checkName(p.Name); err != nil {
 		return nil, err
 	}
-	return c.create(launch{Launch: p.Launch}, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return c.create(c.inherit(p.Launch, c.focused()), p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
 		id, err := s.NewTab(p.Space, p.Name, "")
 		if err != nil {
 			return nil, "", err
@@ -233,14 +233,26 @@ var directions = map[string]state.Direction{
 	api.Left: state.Left, api.Right: state.Right, api.Up: state.Up, api.Down: state.Down,
 }
 
-func (c *client) paneSplit(p api.PaneSplit) (any, error) {
-	l := launch{Launch: p.Launch}
-	if l.Dir == "" {
-		if from := c.s.pane(p.Pane); from != nil {
-			l.Dir, l.inheritedDir = from.information().Dir, true
-		}
+// inherit starts the program in the directory of another pane unless it is
+// given one.
+func (c *client) inherit(l api.Launch, from state.ID) launch {
+	out := launch{Launch: l}
+	if p := c.s.pane(from); l.Dir == "" && p != nil {
+		out.Dir, out.inheritedDir = p.information().Dir, true
 	}
-	return c.create(l, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return out
+}
+
+// focused returns the pane the client has focused, empty if there is none.
+func (c *client) focused() state.ID {
+	c.s.mu.Lock()
+	defer c.s.mu.Unlock()
+	v, _ := c.s.session.View(c.id)
+	return v.Pane
+}
+
+func (c *client) paneSplit(p api.PaneSplit) (any, error) {
+	return c.create(c.inherit(p.Launch, p.Pane), p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
 		id, err := s.SplitPane(p.Pane, directions[p.Direction], p.Ratio)
 		if err != nil {
 			return nil, "", err

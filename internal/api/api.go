@@ -61,7 +61,7 @@ type Target struct {
 // Launch describes the program of a new pane. Paths mean the server's machine.
 type Launch struct {
 	Command []string `json:"command,omitempty"` // empty for the default shell
-	Dir     string   `json:"dir,omitempty"`     // absolute; empty for the server's, or that of the pane being split
+	Dir     string   `json:"dir,omitempty"`     // absolute; empty for the server's, or as TabCreate and PaneSplit say
 	Env     []string `json:"env,omitempty"`     // KEY=value entries on top of the default environment
 }
 
@@ -73,7 +73,8 @@ type SpaceCreate struct {
 	Launch
 }
 
-// TabCreate adds a tab with one pane to a space.
+// TabCreate adds a tab with one pane to a space. Without a directory it starts
+// in that of the pane the calling client has focused.
 type TabCreate struct {
 	Space state.ID `json:"space"`
 	Name  string   `json:"name,omitempty"`
@@ -89,7 +90,8 @@ const (
 	Down  = "down"
 )
 
-// PaneSplit adds a pane next to another one.
+// PaneSplit adds a pane next to another one. Without a directory it starts in
+// that of the other one.
 type PaneSplit struct {
 	Pane      state.ID `json:"pane"`
 	Direction string   `json:"direction"`       // side of the new pane
