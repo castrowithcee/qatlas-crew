@@ -72,9 +72,14 @@ func (t *Tab) PaneIDs() []ID {
 	return ids
 }
 
-func (t *Tab) hasPane(id ID) bool {
-	l, _ := findLeaf(t.Root, nil, id)
-	return l != nil
+func (t *Tab) hasPane(id ID) bool { return t.Pane(id) != nil }
+
+// Pane returns a pane of the tab, nil if it has none with that ID.
+func (t *Tab) Pane(id ID) *Pane {
+	if l, _ := findLeaf(t.Root, nil, id); l != nil {
+		return l.Pane
+	}
+	return nil
 }
 
 // Layout returns where each pane sits. A zoomed pane fills the tab alone.
@@ -84,6 +89,24 @@ func (t *Tab) Layout() []Tile {
 		return []Tile{{t.Zoomed, full}}
 	}
 	return t.Root.tiles(full, nil)
+}
+
+// Border is where two parts of a split meet. SetBorder moves it when given
+// Pane and Side. Area is the room of the whole split, and Pos the first column
+// or row of the second part.
+type Border struct {
+	Pane ID
+	Side Direction
+	Area Rect
+	Pos  int
+}
+
+// Borders lists the borders that show in the tab, none while a pane is zoomed.
+func (t *Tab) Borders() []Border {
+	if t.Zoomed != "" {
+		return nil
+	}
+	return t.Root.borders(Rect{0, 0, t.Cols, t.Rows}, nil)
 }
 
 // Inner is the room inside a tile of the tab for a pane's contents. A tab with

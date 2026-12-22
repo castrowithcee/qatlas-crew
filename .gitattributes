@@ -3,3 +3,5 @@ internal/agent/manifests/** -text
 internal/agent/testdata/** -text
 # Protocol example files pin exact bytes.
 internal/proto/testdata/** -text
+# Screen snapshots are compared byte for byte.
+internal/ui/testdata/** -text

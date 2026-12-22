@@ -13,12 +13,13 @@ import (
 
 const sessionUsage = `usage:
   qcrew session list           list the sessions and whether they run
-  qcrew session attach [NAME]  start the session if it does not run, and check that it answers
+  qcrew session attach [NAME]  open the session in this terminal, start it if it does not run
   qcrew session stop [NAME]    end the session with all its programs
   qcrew session delete NAME    remove the files of a session that does not run
 
 NAME is "default" if omitted. It has at most 64 letters, digits, '.', '_' and '-'.
 A session runs in the background. It goes on when the terminal closes, until it is stopped.
+In an open session, ctrl+b q detaches.
 `
 
 // RunSession runs "qcrew session <args>" and returns the exit code.
@@ -88,8 +89,7 @@ func act(cmd string, s *session.Session, stdout io.Writer) error {
 	var err error
 	switch cmd {
 	case "attach":
-		done = "is running"
-		err = attach(s)
+		return attach(s, stdout)
 	case "stop":
 		done = "stopped"
 		err = s.Stop()
@@ -101,12 +101,4 @@ func act(cmd string, s *session.Session, stdout io.Writer) error {
 		fmt.Fprintf(stdout, "Session %q %s.\n", s.Name(), done)
 	}
 	return err
-}
-
-func attach(s *session.Session) error {
-	conn, err := s.Start()
-	if err != nil {
-		return err
-	}
-	return conn.Close()
 }

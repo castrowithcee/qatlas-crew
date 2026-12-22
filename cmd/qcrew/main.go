@@ -17,6 +17,7 @@ import (
 const usage = `qcrew - agentic work in the terminal
 
 Usage:
+  qcrew                      open the default session in this terminal
   qcrew session COMMAND      list, attach, stop or delete sessions that run in the background
   qcrew version              print the version
   qcrew agent explain AGENT  show which detection rule matches a screen from stdin
@@ -28,11 +29,10 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
-	cmd := "help"
-	if len(args) > 0 {
-		cmd = args[0]
+	if len(args) == 0 {
+		args = []string{"session", "attach"}
 	}
-	switch cmd {
+	switch cmd := args[0]; cmd {
 	case "version", "--version":
 		fmt.Fprintf(stdout, "qcrew %s (libghostty-vt %s)\n", buildinfo.Version, vt.Version())
 	case "agent":
@@ -41,6 +41,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunSession(args[1:], stdout, stderr)
 	case session.ServerCommand:
 		return cli.RunServer(args[1:], stderr)
+	case cli.WatchdogCommand:
+		return cli.RunWatchdog()
 	case "help", "--help", "-h":
 		fmt.Fprint(stdout, usage)
 	default:

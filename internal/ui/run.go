@@ -1,0 +1,55 @@
+package ui
+
+import (
+	"os"
+	"os/signal"
+	"syscall"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+)
+
+// framesPerSecond keeps the way from a key to its echo short. The server sends
+// at most half as many.
+const framesPerSecond = 120
+
+// Run shows the user interface in the terminal of this process until the user
+// detaches, a signal asks for the end or the client loses its session. It
+// returns nil in the first two cases, ErrNoSpace after the last space has
+// closed, and else what went wrong. The terminal is as before then. room is
+// what the client was attached with.
+func Run(c *client.Client, room api.Size) error {
+	m := NewModel(c, room)
+	p := tea.NewProgram(m, tea.WithoutSignalHandler(), tea.WithFPS(framesPerSecond))
+	done := make(chan struct{})
+	defer close(done)
+
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+	defer signal.Stop(signals)
+	go func() {
+		select {
+		case <-signals:
+			signal.Stop(signals) // the next one ends even a program that hangs
+			p.Send(quitMsg{})
+		case <-done:
+		}
+	}()
+	go func() {
+		for {
+			select {
+			case <-c.Wake():
+				p.Send(wakeMsg{})
+			case <-done:
+				return
+			}
+		}
+	}()
+
+	if _, err := p.Run(); err != nil {
+		return err
+	}
+	return m.err
+}

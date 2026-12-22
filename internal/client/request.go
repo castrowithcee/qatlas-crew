@@ -1,0 +1,142 @@
+package client
+
+import (
+	"encoding/json"
+	"errors"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+// latest is a kind of request of which only the newest counts.
+type latest struct {
+	method string
+	params any // nil if nothing waits
+}
+
+// Call sends a request. A later Sync calls done with the result.
+func (c *Client) Call(method string, params any, done func(json.RawMessage, error)) {
+	if c.out == nil {
+		return
+	}
+	c.lastID++
+	m := &proto.Message{Kind: proto.KindRequest, ID: c.lastID, Method: method}
+	if params != nil {
+		b, err := json.Marshal(params)
+		if err != nil {
+			done(nil, err)
+			return
+		}
+		m.Params = b
+	}
+	c.pending[m.ID] = done
+	select {
+	case c.out <- m:
+	default:
+		c.end(errStuck)
+	}
+}
+
+// Send sends a request whose result does not matter.
+func (c *Client) Send(method string, params any) {
+	c.Call(method, params, func(_ json.RawMessage, err error) { c.note(err) })
+}
+
+// note remembers that the server refused something the user did. What went away
+// in the meantime is no reason to complain.
+func (c *Client) note(err error) {
+	var e *proto.Error
+	if !errors.As(err, &e) {
+		return
+	}
+	switch e.Code {
+	case api.CodeNotFound, api.CodeNotRunning, api.CodeStopping:
+	default:
+		c.refused = true
+	}
+}
+
+// Refused reports whether the server refused a request since the last call.
+func (c *Client) Refused() bool {
+	r := c.refused
+	c.refused = false
+	return r
+}
+
+// SendLatest sends a request of a kind that may come faster than the server
+// answers. While one is under way, only the newest is kept, and it always
+// reaches the server.
+func (c *Client) SendLatest(kind, method string, params any) {
+	if l := c.latest[kind]; l != nil {
+		l.method, l.params = method, params
+		return
+	}
+	c.latest[kind] = &latest{}
+	c.Call(method, params, func(_ json.RawMessage, err error) {
+		c.note(err)
+		l := c.latest[kind]
+		delete(c.latest, kind)
+		if l != nil && l.params != nil {
+			c.SendLatest(kind, l.method, l.params)
+		}
+	})
+}
+
+// Flush sends what SendLatest still holds of a kind, so that later requests
+// come after it.
+func (c *Client) Flush(kind string) {
+	if l := c.latest[kind]; l != nil && l.params != nil {
+		method, params := l.method, l.params
+		l.params = nil
+		c.Send(method, params)
+	}
+}
+
+// Act sends a request that may change what the client looks at. Until the
+// state shows the effect, Ordered holds everything back.
+func (c *Client) Act(method string, params any) {
+	c.Send(method, params)
+	c.settling = c.readState()
+}
+
+// Ordered runs fn once the effect of all requests before it is known: what the
+// user types right after a split belongs to the new pane.
+func (c *Client) Ordered(fn func()) {
+	if c.settling != 0 {
+		c.held = append(c.held, fn)
+		return
+	}
+	fn()
+}
+
+func (c *Client) release() {
+	for c.settling == 0 && len(c.held) > 0 {
+		fn := c.held[0]
+		c.held = c.held[1:]
+		fn()
+	}
+}
+
+// readState asks for the state and returns the number of the request.
+func (c *Client) readState() uint64 {
+	c.reading++
+	var id uint64
+	c.Call(api.MethodStateGet, nil, func(res json.RawMessage, err error) {
+		c.reading--
+		if err == nil {
+			err = c.setState(res)
+		}
+		c.note(err)
+		if id == c.settling {
+			c.settling = 0
+			c.release()
+		}
+	})
+	id = c.lastID
+	return id
+}
+
+func (c *Client) resync(id state.ID) {
+	c.Send(proto.MethodScreenResync, api.Target{ID: id})
+}

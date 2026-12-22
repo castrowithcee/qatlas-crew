@@ -1,0 +1,301 @@
+// Package clienttest imitates a server for tests of a client. It keeps a real
+// layout and answers like a server, but has no programs: tests say what their
+// panes show.
+package clienttest
+
+import (
+	"encoding/json"
+	"errors"
+	"net"
+	"slices"
+	"sync"
+	"testing"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+const me state.ClientID = "c1"
+
+// Request is what a client asked for.
+type Request struct {
+	Method string
+	Params string // JSON
+}
+
+// Server is one end of a connection.
+type Server struct {
+	t    testing.TB
+	conn *proto.Conn
+
+	sendMu sync.Mutex // one frame after the other, in the order of the state
+
+	mu       sync.Mutex
+	session  *state.Session
+	info     map[state.ID]api.Pane
+	revision uint64
+	sent     uint64 // events up to here
+	attached bool
+	requests []Request
+	refuse   map[string]string // method to error code
+}
+
+// Start returns a server and the client's end of the connection to it. setup
+// prepares the session, nil leaves it empty.
+func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
+	t.Helper()
+	near, far := net.Pipe()
+	s := &Server{t: t, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{}}
+	if setup != nil {
+		setup(s.session)
+	}
+	hello := proto.Hello{
+		Version: proto.Version, MinVersion: proto.MinVersion,
+		Capabilities: []string{proto.CapScreenDelta}, Program: "test",
+	}
+	ready := make(chan error, 1)
+	go func() {
+		var err error
+		s.conn, err = proto.ServerHandshake(near, hello)
+		ready <- err
+	}()
+	conn, err := proto.ClientHandshake(far, hello)
+	if err = errors.Join(err, <-ready); err != nil {
+		t.Fatal(err)
+	}
+	ended := make(chan struct{})
+	go func() {
+		defer close(ended)
+		s.serve()
+	}()
+	t.Cleanup(func() {
+		_ = conn.Close()
+		_ = s.conn.Close()
+		<-ended
+	})
+	return s, conn
+}
+
+// Close ends the connection like a server that stops.
+func (s *Server) Close() { _ = s.conn.Close() }
+
+// Refuse lets a method fail with a code from now on.
+func (s *Server) Refuse(method, code string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.refuse[method] = code
+}
+
+// Requests returns what the client asked for since the last call, apart from
+// attaching and reading the state.
+func (s *Server) Requests() []Request {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := s.requests
+	s.requests = nil
+	return out
+}
+
+// Change changes the session as another client would.
+func (s *Server) Change(fn func(*state.Session)) {
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	s.mu.Lock()
+	fn(s.session)
+	events := s.news()
+	s.mu.Unlock()
+	s.send(events...)
+}
+
+// Describe sets what the server says about a pane.
+func (s *Server) Describe(p api.Pane) {
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	s.mu.Lock()
+	s.info[p.ID] = p
+	_ = s.session.NotePane(p.ID, state.EvPaneUpdated, 0)
+	events := s.news()
+	s.mu.Unlock()
+	s.send(events...)
+}
+
+// Show sends a screen of a pane.
+func (s *Server) Show(id state.ID, f proto.Screen) {
+	s.mu.Lock()
+	s.revision++
+	f.Pane, f.Revision = string(id), s.revision
+	s.mu.Unlock()
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	if err := s.conn.SendScreen(&f); err != nil {
+		s.t.Errorf("screen: %v", err)
+	}
+}
+
+func (s *Server) send(messages ...*proto.Message) {
+	for _, m := range messages {
+		_ = s.conn.Send(m) // the client may be gone
+	}
+}
+
+// news returns the messages for new events. The caller holds mu.
+func (s *Server) news() []*proto.Message {
+	events, _ := s.session.EventsSince(s.sent)
+	s.sent = s.session.EventSeq
+	if !s.attached {
+		return nil
+	}
+	var out []*proto.Message
+	for _, e := range events {
+		p := api.Event{Space: e.Space, Tab: e.Tab, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
+		if e.Kind == state.EvPaneUpdated {
+			info := s.describe(e.Pane)
+			p.Info = &info
+		}
+		out = append(out, &proto.Message{Kind: proto.KindEvent, Method: e.Kind, Seq: e.Seq, Params: s.encode(p)})
+	}
+	return out
+}
+
+func (s *Server) encode(v any) json.RawMessage {
+	b, err := json.Marshal(v)
+	if err != nil {
+		s.t.Errorf("encode: %v", err)
+	}
+	return b
+}
+
+func (s *Server) describe(id state.ID) api.Pane {
+	if p, ok := s.info[id]; ok {
+		return p
+	}
+	return api.Pane{ID: id, Status: api.StatusRunning}
+}
+
+func (s *Server) serve() {
+	for {
+		in, err := s.conn.Recv()
+		if err != nil {
+			return
+		}
+		m := in.Message
+		s.sendMu.Lock()
+		s.mu.Lock()
+		if m.Method != api.MethodClientAttach && m.Method != api.MethodStateGet {
+			s.requests = append(s.requests, Request{m.Method, string(m.Params)})
+		}
+		answer := &proto.Message{Kind: proto.KindResponse, ID: m.ID}
+		if code := s.refuse[m.Method]; code != "" {
+			answer.Error = &proto.Error{Code: code, Message: "refused"}
+		} else if err := s.handle(m.Method, m.Params); err != nil {
+			answer.Error = &proto.Error{Code: api.CodeInvalid, Message: err.Error()}
+		} else {
+			answer.Result = s.encode(s.snapshot())
+		}
+		events := s.news()
+		s.mu.Unlock()
+		s.send(answer)
+		s.send(events...)
+		s.sendMu.Unlock()
+	}
+}
+
+func (s *Server) snapshot() api.State {
+	st := api.State{Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}}
+	for _, sp := range s.session.Spaces {
+		for _, t := range sp.Tabs {
+			for _, id := range t.PaneIDs() {
+				st.Panes = append(st.Panes, s.describe(id))
+			}
+		}
+	}
+	if v, err := s.session.View(me); err == nil {
+		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
+	}
+	return st
+}
+
+var sides = map[string]state.Direction{
+	api.Left: state.Left, api.Right: state.Right, api.Up: state.Up, api.Down: state.Down,
+}
+
+// params holds the arguments of all methods that change the layout.
+type params struct {
+	ID        state.ID `json:"id"`
+	Space     state.ID `json:"space"`
+	Pane      state.ID `json:"pane"`
+	Direction string   `json:"direction"`
+	Side      string   `json:"side"`
+	Ratio     float64  `json:"ratio"`
+	Cols      int      `json:"cols"`
+	Rows      int      `json:"rows"`
+}
+
+func (s *Server) handle(method string, raw json.RawMessage) error {
+	var p params
+	if raw != nil {
+		if err := json.Unmarshal(raw, &p); err != nil {
+			return err
+		}
+	}
+	focus := func(id state.ID, err error) error {
+		return errors.Join(err, s.session.FocusPane(me, id))
+	}
+	switch method {
+	case api.MethodClientAttach:
+		s.attached = true
+		return s.session.Attach(me, p.Cols, p.Rows)
+	case api.MethodClientResize:
+		return s.session.SetSize(me, p.Cols, p.Rows)
+	case api.MethodSpaceCreate:
+		sp, err := s.session.FindSpace(s.session.NewSpace("", ""))
+		return focus(sp.Tabs[0].PaneIDs()[0], err)
+	case api.MethodTabCreate:
+		id, err := s.session.NewTab(p.Space, "", "")
+		_, tab, findErr := s.session.FindTab(id)
+		if err = errors.Join(err, findErr); err != nil {
+			return err
+		}
+		return focus(tab.PaneIDs()[0], nil)
+	case api.MethodPaneSplit:
+		return focus(s.session.SplitPane(p.Pane, sides[p.Direction], p.Ratio))
+	}
+	return s.change(method, p)
+}
+
+func (s *Server) change(method string, p params) error {
+	switch method {
+	case api.MethodTabClose:
+		return s.session.CloseTab(p.ID)
+	case api.MethodTabSelect:
+		return s.session.SelectTab(me, p.ID)
+	case api.MethodPaneClose:
+		return s.session.ClosePane(p.ID)
+	case api.MethodPaneFocus:
+		return s.session.FocusPane(me, p.ID)
+	case api.MethodPaneZoom:
+		return s.session.ToggleZoom(p.ID)
+	case api.MethodPaneRatio:
+		return s.session.SetBorder(p.Pane, sides[p.Side], p.Ratio)
+	case api.MethodPaneFocusDirection, api.MethodPaneSwap:
+		to, ok, err := s.session.Neighbor(p.Pane, sides[p.Direction])
+		if err != nil || !ok {
+			return err
+		}
+		if method == api.MethodPaneSwap {
+			return s.session.SwapPanes(p.Pane, to)
+		}
+		return s.session.FocusPane(me, to)
+	}
+	return nil // about programs
+}
+
+// Methods returns the methods of requests.
+func Methods(requests []Request) []string {
+	var out []string
+	for _, r := range requests {
+		out = append(out, r.Method)
+	}
+	return slices.Clip(out)
+}

@@ -1,0 +1,177 @@
+package ui
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
+)
+
+const deadline = 30 * time.Second
+
+// fixture is a user interface connected to an imitated server.
+type fixture struct {
+	t      *testing.T
+	server *clienttest.Server
+	client *client.Client
+	model  *Model
+	clock  *clock
+	bells  int
+}
+
+func start(t *testing.T, width, height int, setup func(*state.Session)) *fixture {
+	t.Helper()
+	server, conn := clienttest.Start(t, setup)
+	room := PaneRoom(width, height)
+	c, err := client.Attach(conn, room, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(c.Close)
+	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room), clock: &clock{t: time.Unix(1000, 0)}}
+	f.model.now = f.clock.now
+	f.model.router = NewRouter(f.clock.now)
+	f.send(tea.WindowSizeMsg{Width: width, Height: height})
+	f.settle()
+	server.Requests()
+	return f
+}
+
+// send passes messages to the model and counts the bells it asks for.
+func (f *fixture) send(msgs ...tea.Msg) {
+	for _, m := range msgs {
+		_, cmd := f.model.Update(m)
+		f.run(cmd)
+	}
+}
+
+func (f *fixture) run(cmd tea.Cmd) {
+	if cmd == nil || f.model.drag.ticking { // tests send ratioMsg themselves
+		return
+	}
+	switch m := cmd().(type) {
+	case tea.RawMsg:
+		f.bells++
+	case tea.BatchMsg:
+		for _, c := range m {
+			f.run(c)
+		}
+	}
+}
+
+// settle takes in everything until the server has answered all requests.
+func (f *fixture) settle() {
+	f.t.Helper()
+	for range 3 { // answers may cause further requests
+		answered := false
+		f.client.Call(api.MethodStateGet, nil, func(json.RawMessage, error) { answered = true })
+		testutil.WaitFor(f.t, deadline, "the answers", func() bool {
+			f.send(wakeMsg{})
+			if f.model.err != nil {
+				f.t.Fatal(f.model.err)
+			}
+			return answered
+		})
+	}
+}
+
+// requests settles and returns what the server got since the last call, as
+// "method params".
+func (f *fixture) requests() []string {
+	f.t.Helper()
+	f.settle()
+	var out []string
+	for _, r := range f.server.Requests() {
+		out = append(out, strings.TrimSpace(r.Method+" "+r.Params))
+	}
+	return out
+}
+
+func (f *fixture) want(want ...string) {
+	f.t.Helper()
+	if got := f.requests(); !slices.Equal(got, want) {
+		f.t.Errorf("got\n  %s\nwant\n  %s", strings.Join(got, "\n  "), strings.Join(want, "\n  "))
+	}
+}
+
+func (f *fixture) paneIDs() []state.ID {
+	_, tab := f.client.Tab()
+	return tab.PaneIDs()
+}
+
+// snapshot compares the screen with a file: its text and, below, a letter for
+// the style of each cell. QCREW_SNAP_UPDATE=1 rewrites the file first.
+func (f *fixture) snapshot(name string) {
+	f.t.Helper()
+	f.settle()
+	v := f.model.View()
+	screen := uv.NewScreenBuffer(f.model.width, f.model.height)
+	screen.Method = f.model.method
+	uv.NewStyledString(v.Content).Draw(screen, screen.Bounds())
+
+	var text, styles, legend strings.Builder
+	letters := map[string]rune{"": '.'}
+	for _, line := range screen.Lines {
+		text.WriteByte('|')
+		styles.WriteByte('|')
+		for _, cell := range line {
+			if cell.Width == 0 {
+				styles.WriteByte(' ')
+				continue
+			}
+			text.WriteString(cell.Content)
+			s := ""
+			if !cell.Style.IsZero() {
+				s = cell.Style.String()
+			}
+			if _, ok := letters[s]; !ok {
+				letters[s] = rune('a' + len(letters) - 1)
+				fmt.Fprintf(&legend, "%c %q\n", letters[s], s)
+			}
+			styles.WriteRune(letters[s])
+		}
+		text.WriteString("|\n")
+		styles.WriteString("|\n")
+	}
+	cursor := "none"
+	if v.Cursor != nil {
+		cursor = fmt.Sprintf("%d,%d shape %d blink %t", v.Cursor.X, v.Cursor.Y, v.Cursor.Shape, v.Cursor.Blink)
+	}
+	got := fmt.Sprintf("%s\n%s\n%scursor %s\n", text.String(), styles.String(), legend.String(), cursor)
+
+	file := filepath.Join("testdata", name+".txt")
+	if os.Getenv("QCREW_SNAP_UPDATE") == "1" {
+		if err := os.MkdirAll("testdata", 0o755); err != nil {
+			f.t.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte(got), 0o644); err != nil {
+			f.t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(file)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	if got != string(want) {
+		f.t.Errorf("%s differs, got\n%s\nwant\n%s", file, got, want)
+	}
+	for _, line := range strings.Split(v.Content, "\n") {
+		if w := f.model.method.StringWidth(line); w > f.model.width {
+			f.t.Errorf("a line is %d columns wide: %q", w, ansi.Strip(line))
+		}
+	}
+}

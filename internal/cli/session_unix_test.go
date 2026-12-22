@@ -58,7 +58,7 @@ func TestSignals(t *testing.T) {
 
 func TestCrashIsLogged(t *testing.T) {
 	l := newHome(t)
-	qcrew(t, 0, "attach")
+	startSession(t, l, "default")
 	pid := serverPID(t, l, "default")
 	if err := syscall.Kill(pid, syscall.SIGQUIT); err != nil {
 		t.Fatal(err)
