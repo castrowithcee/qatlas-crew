@@ -128,7 +128,7 @@ type State struct {
 	// Git holds the spaces whose directory is in a repository.
 	Git map[state.ID]Git `json:"git,omitempty"`
 	// Notice tells people about trouble with the saved session, if there is
-	// any.
+	// any. It names files and must be treated as untrusted.
 	Notice string `json:"notice,omitempty"`
 }
 
@@ -206,7 +206,8 @@ type Event struct {
 	// Code is the exit status for pane.exited, 128 plus the signal number if a
 	// signal ended the program.
 	Code int `json:"code,omitempty"`
-	// Text is the copied text for pane.clipboard.
+	// Text is the copied text for pane.clipboard, and State.Notice as it is now
+	// for session.notice.
 	Text string `json:"text,omitempty"`
 	// Info is the pane as it is now for pane.updated, unset if it is gone.
 	Info *Pane `json:"info,omitempty"`

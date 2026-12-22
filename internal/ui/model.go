@@ -55,6 +55,7 @@ type Model struct {
 	drag     drag
 	mark     marking
 	link     *linkPress // a Ctrl+click the server has not answered yet
+	unwanted string     // the notice the user has closed
 
 	clip  string    // text for the clipboard of the user's terminal
 	later []tea.Cmd // waits to start
@@ -168,6 +169,9 @@ func (m *Model) sync() {
 		m.started = true
 	} else if m.started && len(m.client.Spaces()) == 0 {
 		m.quit(ErrNoSpace)
+	}
+	if m.unwanted != m.client.Notice() {
+		m.unwanted = "" // it shows again, even with the same text
 	}
 	m.noteAgents()
 	m.relayout()
@@ -311,6 +315,9 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	if at := m.drawArea(c, l); at != nil {
 		cursor = at
+	}
+	if r := m.drawNotice(c, l.panes); cursor != nil && r.contains(cursor.X, cursor.Y) {
+		cursor = nil
 	}
 	if x, editing := m.drawBar(c, l); editing {
 		cursor = tea.NewCursor(x, l.row.Y)
