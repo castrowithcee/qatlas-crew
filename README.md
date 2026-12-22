@@ -177,17 +177,27 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 files `0600`) on Linux and macOS.
 
 Own rules for detecting what an agent is doing go into `agent-detection/` in the same place, one `<agent>.toml` each. A
-server reads them when it starts and ignores a broken file. `qcrew agent explain AGENT` shows which rule matches.
+server reads them when it starts and ignores a broken file. `qcrew agent explain AGENT` shows which rule matches and
+where it comes from.
+
+A server also fetches newer rules from this repository when it starts and every 30 minutes, so that a changed agent does
+not need a new release:
+<https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/>. Only newer, valid files
+replace the rules in use, also in running panes. They are kept in `cache/agent-detection/` for starts without a
+network. Your own files always win. `agent_rules_url` names another `https://` folder, `agent_rules_update: false`
+stops fetching; rules fetched before stay in use until you delete that cache folder.
 
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
 and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
-`scrollback_lines` applies to panes opened after that.
+`scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once.
 
 ```yaml
 format: 1
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
+agent_rules_update: true
+agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 ```
 
 Saved state files carry a format number too. A file with an unknown number is reported and never overwritten.

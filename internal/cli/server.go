@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -41,6 +42,7 @@ func RunServer(args []string, stderr io.Writer) int {
 	if err != nil {
 		return fail(stderr, err)
 	}
+	agents.UseCache(layout.AgentRulesCache())
 	err = s.Host(func(l proto.Listener, log *slog.Logger) error {
 		for _, id := range agents.IDs() {
 			if l, _ := agents.Lookup(id); l.Warning != "" {
@@ -51,6 +53,7 @@ func RunServer(args []string, stderr io.Writer) int {
 		srv := server.New(server.Options{
 			Holder: s.Holder, Logger: log, Version: buildinfo.Version, Agents: agents,
 			Session: s.Name(), StateDir: s.StateDir(), ConfigFile: layout.ConfigFile(),
+			RuleClient: new(http.Client),
 		})
 		go func() {
 			log.Info("signal received", "signal", (<-stop).String())

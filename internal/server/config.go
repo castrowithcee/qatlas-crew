@@ -38,6 +38,7 @@ func (s *Server) fileEditor() string {
 }
 
 // configReload changes what new panes get. Running ones keep what they have.
+// Where detection rules come from applies at once.
 func (c *client) configReload(none) (any, error) {
 	out := api.ConfigReloaded{}
 	if c.s.settings == nil {
@@ -47,6 +48,7 @@ func (c *client) configReload(none) (any, error) {
 		return out, nil
 	}
 	_, problems := c.s.settings.Reload()
+	poke(c.s.ruleWake)
 	for _, p := range problems {
 		out.Problems = append(out.Problems, p.Error())
 	}

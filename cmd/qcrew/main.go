@@ -42,7 +42,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "version", "--version":
 		fmt.Fprintf(stdout, "qcrew %s (libghostty-vt %s)\n", buildinfo.Version, vt.Version())
 	case "agent":
-		return agent.RunCLI(args[1:], os.Stdin, stdout, stderr, agentRulesDir())
+		own, cache := agentRulesDirs()
+		return agent.RunCLI(args[1:], os.Stdin, stdout, stderr, own, cache)
 	case "session":
 		return cli.RunSession(args[1:], stdout, stderr)
 	case session.ServerCommand:
@@ -65,11 +66,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// agentRulesDir is where own detection rules live, "" without a home.
-func agentRulesDir() string {
+// agentRulesDirs are where own and downloaded detection rules live, "" without
+// a home.
+func agentRulesDirs() (own, downloaded string) {
 	layout, err := store.Home()
 	if err != nil {
-		return ""
+		return "", ""
 	}
-	return layout.AgentRules()
+	return layout.AgentRules(), layout.AgentRulesCache()
 }

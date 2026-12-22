@@ -50,6 +50,10 @@ func (l Layout) Plugins() string { return filepath.Join(l.Root, "plugins") }
 // created on its own.
 func (l Layout) AgentRules() string { return filepath.Join(l.Root, "agent-detection") }
 
+// AgentRulesCache holds downloaded detection rules. It is not created on its
+// own.
+func (l Layout) AgentRulesCache() string { return filepath.Join(l.Cache(), "agent-detection") }
+
 // Dirs lists the root and all folders Ensure creates.
 func (l Layout) Dirs() []string {
 	return []string{l.Root, l.State(), l.Cache(), l.Run(), l.Logs(), l.Plugins()}

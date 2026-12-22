@@ -5,6 +5,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"path/filepath"
 
 	"go.yaml.in/yaml/v3"
@@ -17,6 +18,10 @@ const Format = 1
 type Config struct {
 	// ScrollbackLines is the number of lines each pane keeps.
 	ScrollbackLines int `yaml:"scrollback_lines"`
+	// AgentRulesUpdate says whether new detection rules are fetched, and
+	// AgentRulesURL from which folder.
+	AgentRulesUpdate bool   `yaml:"agent_rules_update"`
+	AgentRulesURL    string `yaml:"agent_rules_url"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
 }
@@ -30,10 +35,23 @@ const (
 const (
 	minScrollback = 100
 	maxScrollback = 1_000_000
+
+	defaultRulesURL = "https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/"
 )
 
 // Default returns the settings used when nothing else is set.
-func Default() Config { return Config{ScrollbackLines: 10000, FileEditor: EditorBuiltin} }
+func Default() Config {
+	return Config{
+		ScrollbackLines: 10000, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+	}
+}
+
+// validRulesURL reports whether s is an https address of a folder, without
+// user, query or fragment.
+func validRulesURL(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && u.Scheme == "https" && u.Host != "" && u.User == nil && u.RawQuery == "" && u.Fragment == ""
+}
 
 // Problem is one thing wrong in the settings file. Line is 0 when the whole
 // file is meant.
@@ -84,10 +102,10 @@ func Parse(file string, data []byte) (Config, []Problem) {
 			}
 			haveFormat = true
 		default:
-			if msg := set(&cfg, k.Value, v); msg != "" {
+			if msg := cfg.set(k.Value, v); msg != "" {
 				line := v.Line
-				if !known(k.Value) {
-					line = k.Line
+				if msg == unknownSetting {
+					line, msg = k.Line, fmt.Sprintf("unknown setting %q. Delete the line or check the spelling.", k.Value)
 				}
 				probs = append(probs, fail(line, msg))
 			}
@@ -101,28 +119,40 @@ func Parse(file string, data []byte) (Config, []Problem) {
 
 func knownEditor(name string) bool { return name == EditorBuiltin || name == EditorExternal }
 
-func known(name string) bool { return name == "scrollback_lines" || name == "file_editor" }
+const unknownSetting = "unknown"
 
-// set applies one setting, or says what is wrong with it.
-func set(cfg *Config, name string, v *yaml.Node) string {
+// set takes one setting. It returns what is wrong with it, "" for nothing; the
+// setting then keeps its value.
+func (c *Config) set(name string, v *yaml.Node) string {
 	switch name {
 	case "scrollback_lines":
 		var n int
 		if err := v.Decode(&n); err != nil || n < minScrollback || n > maxScrollback {
-			return fmt.Sprintf(
-				"scrollback_lines must be a whole number from %d to %d. Fix the value or delete the line to use %d.",
-				minScrollback, maxScrollback, cfg.ScrollbackLines)
+			return fmt.Sprintf("scrollback_lines must be a whole number from %d to %d. Fix the value or delete the line to use %d.",
+				minScrollback, maxScrollback, c.ScrollbackLines)
 		}
-		cfg.ScrollbackLines = n
+		c.ScrollbackLines = n
+	case "agent_rules_update":
+		var on bool
+		if err := v.Decode(&on); err != nil {
+			return "agent_rules_update must be true or false. Fix the value or delete the line to use true."
+		}
+		c.AgentRulesUpdate = on
+	case "agent_rules_url":
+		var s string
+		if err := v.Decode(&s); err != nil || !validRulesURL(s) {
+			return "agent_rules_url must be an https:// address of a folder. Fix the value or delete the line to use the default."
+		}
+		c.AgentRulesURL = s
 	case "file_editor":
 		var editor string
 		if err := v.Decode(&editor); err != nil || !knownEditor(editor) {
 			return fmt.Sprintf("file_editor must be %q or %q. Fix the value or delete the line to use %q.",
-				EditorBuiltin, EditorExternal, cfg.FileEditor)
+				EditorBuiltin, EditorExternal, c.FileEditor)
 		}
-		cfg.FileEditor = editor
+		c.FileEditor = editor
 	default:
-		return fmt.Sprintf("unknown setting %q. Delete the line or check the spelling.", name)
+		return unknownSetting
 	}
 	return ""
 }
@@ -151,6 +181,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 	validate = func(c Config) error {
 		if c.ScrollbackLines < minScrollback || c.ScrollbackLines > maxScrollback {
 			return fmt.Errorf("scrollback_lines out of range")
+		}
+		if !validRulesURL(c.AgentRulesURL) {
+			return fmt.Errorf("agent_rules_url is not an https address")
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")
