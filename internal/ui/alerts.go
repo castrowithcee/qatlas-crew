@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"path/filepath"
 	"strings"
 	"time"
@@ -188,7 +189,7 @@ func soundFile(set config.Notify, k notify.Kind, dir string, env func(string) st
 		path = set.SoundPath
 	}
 	if rest, home := strings.CutPrefix(path, "~/"); home {
-		path, dir = rest, env("HOME")
+		path, dir = rest, cmp.Or(env("HOME"), env("USERPROFILE"))
 	}
 	if path == "" || filepath.IsAbs(path) {
 		return path

@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -165,8 +166,9 @@ func TestMissingToolsAreSaidOnce(t *testing.T) {
 }
 
 func TestTerminalAndSoundPerAgent(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "a.wav")
 	set := &config.Notify{
-		Delivery: config.DeliveryTerminal, Sound: true, SoundPath: "/s/a.wav",
+		Delivery: config.DeliveryTerminal, Sound: true, SoundPath: file,
 		SoundAgents: map[string]string{"claude": "off"},
 	}
 	sys := &teller{}
@@ -179,7 +181,7 @@ func TestTerminalAndSoundPerAgent(t *testing.T) {
 	set.SoundAgents = nil
 	f.reports(hidden, api.AgentDone)
 	f.later(time.Second)
-	if len(sys.sound) != 1 || sys.sound[0] != "finished /s/a.wav" {
+	if len(sys.sound) != 1 || sys.sound[0] != "finished "+file {
 		t.Errorf("played %q", sys.sound)
 	}
 }
