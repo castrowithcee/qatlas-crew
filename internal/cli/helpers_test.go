@@ -52,6 +52,12 @@ func TestMain(m *testing.M) {
 		exitWith(playClient(args[0], args[1]))
 	case "test-program":
 		exitWith(playProgram(args[0]))
+	case "test-replay":
+		exitWith(playRecording(args[0], args[1]))
+	case "test-echo":
+		exitWith(playEcho())
+	case "test-flood":
+		exitWith(playFlood())
 	}
 	os.Exit(m.Run())
 }
