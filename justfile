@@ -69,7 +69,10 @@ build-target target:
     name=$(echo "{{target}}" | tr / _)
     prefix="$PWD/build/targets/$name"
     go run ./tools/buildvt -target "{{target}}" -prefix "$prefix"
-    ext=""; case "{{target}}" in windows/*) ext=.exe ;; esac
+    ext=""
+    case "{{target}}" in
+        windows/*) ext=.exe; go run ./tools/fetchconpty ;; # the program embeds these files
+    esac
     CGO_ENABLED=1 GOOS="$(dirname "{{target}}")" GOARCH="$(basename "{{target}}")" CC="$cc" \
         PKG_CONFIG_PATH="$prefix/lib/pkgconfig" \
         CGO_CPPFLAGS="-DQCREW_VT_BUILD=$(ls -a "$prefix" | grep '^\.built-')" \

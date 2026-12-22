@@ -5,15 +5,18 @@ package pty
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
-	"path/filepath"
 	"runtime"
 	"sync"
 	"syscall"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"github.com/castrowithcee/qatlas-crew/internal/pty/conptyfiles"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
 // Undocumented but stable flags of CreatePseudoConsole, as Windows Terminal
@@ -33,8 +36,8 @@ type conptyAPI struct {
 	dir                   string // directory of a bundled runtime, empty for the system's
 }
 
-// conptyDirEnv names an absolute directory with a bundled runtime that
-// replaces the one next to the executable.
+// conptyDirEnv names an absolute directory with a runtime that replaces the
+// embedded one.
 const conptyDirEnv = "QCREW_CONPTY_DIR"
 
 var (
@@ -48,18 +51,19 @@ var (
 // has its checksum, else the one of the system. The bundled runtime knows
 // newer keyboard sequences than older systems.
 func conpty() (*conptyAPI, error) {
-	dir := os.Getenv(conptyDirEnv)
+	files := conptyfiles.Runtime[runtime.GOARCH]
+	dir, unpack := os.Getenv(conptyDirEnv), false
 	if dir == "" {
-		exe, err := os.Executable()
+		home, err := store.Home()
 		if err != nil {
 			return systemConpty()
 		}
-		dir = filepath.Join(filepath.Dir(exe), "conpty")
+		dir, unpack = conptyfiles.CacheDir(home.Cache(), files), true
 	}
 	bundledMu.Lock()
 	api, seen := bundled[dir]
 	if !seen {
-		api, _ = loadBundledConpty(dir) // any failure falls back to the system
+		api = bundledConpty(dir, files, unpack) // nil falls back to the system
 		bundled[dir] = api
 	}
 	bundledMu.Unlock()
@@ -69,11 +73,27 @@ func conpty() (*conptyAPI, error) {
 	return systemConpty()
 }
 
+// bundledConpty loads the runtime in dir, writing the embedded files there
+// first if unpack is set. It returns nil on any failure.
+func bundledConpty(dir string, files []conptyfiles.File, unpack bool) *conptyAPI {
+	if unpack {
+		src, err := fs.Sub(conptyEmbedded, conptyEmbeddedRoot)
+		if err != nil || conptyfiles.Unpack(src, dir, files) != nil {
+			return nil
+		}
+	}
+	api, err := loadBundledConpty(dir, files)
+	if err != nil {
+		return nil
+	}
+	return api
+}
+
 // loadBundledConpty verifies the runtime in dir and loads its conpty.dll by
 // absolute path. The DLL resolves its own imports from its directory and
 // System32 only. It stays loaded for the life of the process.
-func loadBundledConpty(dir string) (*conptyAPI, error) {
-	dll, err := verifyConpty(dir, ConptyRuntime[runtime.GOARCH])
+func loadBundledConpty(dir string, files []conptyfiles.File) (*conptyAPI, error) {
+	dll, err := conptyfiles.Verify(dir, files)
 	if err != nil {
 		return nil, err
 	}
