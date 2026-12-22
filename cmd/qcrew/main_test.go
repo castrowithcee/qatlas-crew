@@ -16,6 +16,8 @@ func TestRun(t *testing.T) {
 		{[]string{"help"}, 0, "Usage:", ""},
 		{nil, 0, "Usage:", ""},
 		{[]string{"agent"}, 2, "", "usage: qcrew agent explain"},
+		{[]string{"session"}, 2, "", "qcrew session attach"},
+		{[]string{"server"}, 2, "", "usage: qcrew server NAME"},
 		{[]string{"nope"}, 2, "", "unknown command"},
 	}
 	for _, tt := range tests {

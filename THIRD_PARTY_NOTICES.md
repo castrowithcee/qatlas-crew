@@ -34,8 +34,9 @@ Pseudoterminal handling on Linux and macOS, version v1.1.24.
 Terminal multiplexer whose behavior qcrew follows. The environment variables set and removed for programs in a
 pane, the kill stages and the input queue size in `internal/pty` follow herdr, as do the Windows rules for the `cmd.exe`
 command tail, malformed environment entries and directories on `PATH`, with their test cases, from herdr's patches to
-portable-pty. qcrew adapts test cases (`internal/vt/herdr_test.go`) and the libghostty-vt source patch for cursor
-hyperlinks across page changes (`tools/buildvt/patch.go`) from it.
+portable-pty. The rule for session names and the start of the server through WMI from a Windows job in
+`internal/session` follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go`) and the libghostty-vt source
+patch for cursor hyperlinks across page changes (`tools/buildvt/patch.go`) from it.
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
