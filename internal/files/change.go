@@ -74,6 +74,9 @@ func (t *Tree) Create(rel string, dir bool) (string, error) {
 	}
 	f, err := t.root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
 	if err != nil {
+		if _, there := t.root.Lstat(name); there == nil { // Windows says something else about a folder
+			return "", ErrExists
+		}
 		return "", changeError(err)
 	}
 	return hashOf(nil), f.Close()
