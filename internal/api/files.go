@@ -101,7 +101,7 @@ type FileContent struct {
 }
 
 // FilesSearch searches below the folder Path, for names or contents. A new search of a connection ends the one
-// before it.
+// before it, and an empty Query does nothing else.
 type FilesSearch struct {
 	FilesAt
 	Query string `json:"query"`

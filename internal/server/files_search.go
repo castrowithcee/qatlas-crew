@@ -16,8 +16,17 @@ func (c *client) filesGrep(p api.FilesSearch) (any, error) { return c.fileSearch
 // fileSearch ends the search before it. It is called by the goroutine that reads requests, so searches are ended
 // in the order they were asked for.
 func (c *client) fileSearch(p api.FilesSearch, content bool) (any, error) {
-	if p.Query == "" || len(p.Query) > maxPattern {
-		return nil, invalid("the query is empty or too long")
+	if p.Query == "" {
+		// Nothing to search for: this only ends the search before.
+		c.files.mu.Lock()
+		if c.files.stop != nil {
+			c.files.stop()
+		}
+		c.files.mu.Unlock()
+		return api.FileMatches{Matches: []api.FileMatch{}}, nil
+	}
+	if len(p.Query) > maxPattern {
+		return nil, invalid("the query is too long")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	c.files.mu.Lock()

@@ -136,6 +136,18 @@ func TestFileSearchEndsTheOneBefore(t *testing.T) {
 	if n := c.files.running.Load(); n != 0 {
 		t.Errorf("%d requests still counted", n)
 	}
+
+	// An empty query ends the search and starts none.
+	third, err := c.filesFind(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.filesFind(api.FilesSearch{}); err != nil {
+		t.Fatal(err)
+	}
+	if res, err := third.(deferred)(); err != nil || res.(api.FileMatches).End != api.SearchCanceled {
+		t.Errorf("stopped search: %+v, %v", res, err)
+	}
 }
 
 func listInParts(t *testing.T, c *testClient, at api.FilesAt, count int, root string) {
