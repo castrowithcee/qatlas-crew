@@ -178,8 +178,8 @@ func overlapped(h windows.Handle, start func(*windows.Overlapped) error) (uint32
 
 func connectPipe(h windows.Handle) error {
 	_, err := overlapped(h, func(ov *windows.Overlapped) error { return windows.ConnectNamedPipe(h, ov) })
-	if err == windows.ERROR_PIPE_CONNECTED {
-		return nil // the client came before we waited
+	if err == windows.ERROR_PIPE_CONNECTED || err == windows.ERROR_NO_DATA {
+		return nil // the client came, and may have left again, before we waited
 	}
 	return err
 }

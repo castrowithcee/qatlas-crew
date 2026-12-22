@@ -50,10 +50,11 @@ type Message struct {
 	Error  *Error          `json:"error,omitempty"`
 }
 
-var errBadMessage = errors.New("proto: invalid message")
+// ErrBadMessage marks a control frame that breaks the format.
+var ErrBadMessage = errors.New("proto: invalid message")
 
 func (m *Message) validate() error {
-	bad := func(why string) error { return fmt.Errorf("%w: %s %s", errBadMessage, m.Kind, why) }
+	bad := func(why string) error { return fmt.Errorf("%w: %s %s", ErrBadMessage, m.Kind, why) }
 	if len(m.Method) > maxMethod {
 		return bad("method too long")
 	}
@@ -65,7 +66,7 @@ func (m *Message) validate() error {
 		KindEvent: (*Message).validEvent, KindError: (*Message).validError,
 	}[m.Kind]
 	if !ok {
-		return fmt.Errorf("%w: unknown kind %q", errBadMessage, m.Kind)
+		return fmt.Errorf("%w: unknown kind %q", ErrBadMessage, m.Kind)
 	}
 	if !check(m) {
 		return bad("has the wrong fields")
@@ -108,7 +109,7 @@ func EncodeMessage(m *Message) ([]byte, error) {
 func DecodeMessage(b []byte) (*Message, error) {
 	var m Message
 	if err := json.Unmarshal(b, &m); err != nil {
-		return nil, fmt.Errorf("%w: %v", errBadMessage, err)
+		return nil, fmt.Errorf("%w: %v", ErrBadMessage, err)
 	}
 	if err := m.validate(); err != nil {
 		return nil, err

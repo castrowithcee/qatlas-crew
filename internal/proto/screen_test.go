@@ -101,7 +101,7 @@ func TestEncodeScreenRefuses(t *testing.T) {
 		"too wide":      func(s *Screen) { s.Cols = MaxDim + 1 },
 		"cursor out":    func(s *Screen) { s.Cursor.X = 4 },
 		"cell count":    func(s *Screen) { s.Cells = s.Cells[1:] },
-		"long text":     func(s *Screen) { s.Cells[0].Text = repeat("a", maxCellTxt+1) },
+		"long text":     func(s *Screen) { s.Cells[0].Text = repeat("a", MaxCellText+1) },
 		"bad utf8":      func(s *Screen) { s.Cells[0].Text = "\xff" },
 		"unknown attr":  func(s *Screen) { s.Cells[0].Attrs = 1 << 12 },
 		"color kind":    func(s *Screen) { s.Cells[0].Fg.Kind = 9 },

@@ -3,15 +3,17 @@ package pty
 import (
 	"io"
 	"sync"
+	"sync/atomic"
 )
 
 // inputQueue decouples writers from a program that does not read its input.
 // Write never blocks: it enqueues a copy, and one goroutine delivers entries
 // in order. A stuck delivery therefore never holds up the output side.
 type inputQueue struct {
-	ch   chan []byte
-	done chan struct{}
-	once sync.Once
+	ch    chan []byte
+	bytes atomic.Int64 // accepted and not yet delivered
+	done  chan struct{}
+	once  sync.Once
 }
 
 func newInputQueue(w io.Writer, size int) *inputQueue {
@@ -28,6 +30,7 @@ func (q *inputQueue) drain(w io.Writer) {
 				q.Close()
 				return
 			}
+			q.bytes.Add(-int64(len(b)))
 		case <-q.done:
 			return
 		}
@@ -45,12 +48,16 @@ func (q *inputQueue) Write(p []byte) (int, error) {
 	if len(p) == 0 {
 		return 0, nil
 	}
-	select {
-	case q.ch <- append([]byte(nil), p...):
-		return len(p), nil
-	default:
-		return 0, ErrInputFull
+	n := int64(len(p))
+	if q.bytes.Add(n) <= InputQueueBytes {
+		select {
+		case q.ch <- append([]byte(nil), p...):
+			return len(p), nil
+		default:
+		}
 	}
+	q.bytes.Add(-n)
+	return 0, ErrInputFull
 }
 
 // Close drops queued input and stops delivery. Safe to call more than once.
