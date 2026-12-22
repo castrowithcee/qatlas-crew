@@ -12,7 +12,11 @@ import "github.com/castrowithcee/qatlas-crew/internal/state"
 
 // Methods. Next to each: arguments, result. A dash means none.
 const (
-	MethodServerStop   = "server.stop"   // -, -; the connection ends once everything has stopped
+	MethodServerStop = "server.stop" // -, -; the connection ends once everything has stopped
+	// MethodServerHandover ends the server but not the programs. Like after a
+	// stop, the connection ends once that is done.
+	MethodServerHandover = "server.handover" // -, -
+
 	MethodStateGet     = "state.get"     // -, State
 	MethodClientAttach = "client.attach" // Size, State
 	MethodClientResize = "client.resize" // Size, -

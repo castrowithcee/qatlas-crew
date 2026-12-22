@@ -124,8 +124,8 @@ func TestDeleteRemovesOnlyItsOwnFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mine := []string{s.LogFile(), s.LogFile() + oldLog, s.lockFile(), filepath.Join(s.dir(), "saved")}
-	rest := []string{other.LogFile(), other.LogFile() + oldLog, other.lockFile(), filepath.Join(other.dir(), "saved"),
+	mine := []string{s.LogFile(), s.LogFile() + oldLog, s.lockFile(), s.holderLock(), filepath.Join(s.dir(), "saved")}
+	rest := []string{other.LogFile(), other.LogFile() + oldLog, other.lockFile(), other.holderLock(), filepath.Join(other.dir(), "saved"),
 		s.layout.ConfigFile()}
 	for _, f := range slices.Concat(mine, rest) {
 		write(t, f)
@@ -138,7 +138,7 @@ func TestDeleteRemovesOnlyItsOwnFiles(t *testing.T) {
 	if err := s.Delete(); !errors.Is(err, ErrRunning) {
 		t.Errorf("Delete while running: %v", err)
 	}
-	if got, err := List(s.layout); err != nil || !slices.Equal(got, []Info{{"a", true, ""}, {"a.log", false, ""}}) {
+	if got, err := List(s.layout); err != nil || !slices.Equal(got, []Info{{Name: "a", Running: true}, {Name: "a.log"}}) {
 		t.Errorf("List = %v, %v", got, err)
 	}
 	lock.Close()
@@ -286,9 +286,14 @@ func TestServerWithAnotherProtocol(t *testing.T) {
 	}()
 	_, startErr := s.Start()
 	for what, err := range map[string]error{"Start": startErr, "Stop": s.Stop()} {
-		if !errors.Is(err, errOtherVersion) || !strings.Contains(err.Error(), "end process ") {
+		if !errors.Is(err, errOtherVersion) || !strings.Contains(err.Error(), "end process ") ||
+			!strings.Contains(err.Error(), "qcrew session restart old") {
 			t.Errorf("%s: %v", what, err)
 		}
+	}
+	// This one holds its programs itself, so it is not replaced.
+	if err := s.Restart(); !errors.Is(err, errOtherVersion) || !strings.Contains(err.Error(), "cannot leave the programs") {
+		t.Errorf("Restart: %v", err)
 	}
 	l.Close()
 	<-done

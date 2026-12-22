@@ -2,6 +2,9 @@
 // sessions. A client uses it to reach a server, which it starts when none
 // runs, and the server process uses it to become the only one of its session.
 //
+// The programs of a session belong to one more process, the holder, which the
+// server starts and which outlives it, see package holder.
+//
 // What decides whether a server runs is a lock that the operating system
 // releases when the server process ends, however that happens. The process id
 // next to it never decides that.
@@ -53,6 +56,8 @@ type Info struct {
 	Name    string
 	Running bool
 	Notice  string // about trouble with the saved session, mostly empty
+	// Orphaned means that no server runs but programs do: it has crashed.
+	Orphaned bool
 }
 
 // Open returns the session called name. It touches no files.
@@ -172,12 +177,16 @@ func List(l store.Layout) ([]Info, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, Info{Name: s.name, Running: running, Notice: store.ReadNotice(s.dir())})
+		out = append(out, Info{
+			Name: s.name, Running: running, Notice: store.ReadNotice(s.dir()),
+			Orphaned: !running && s.HoldsPrograms(),
+		})
 	}
 	return out, nil
 }
 
-// Delete removes the files of a session that is not running.
+// Delete removes the files of a session without a server. Programs that a
+// crashed one has left are ended.
 func (s *Session) Delete() error {
 	if err := s.mustExist(); err != nil {
 		return err
@@ -192,10 +201,14 @@ func (s *Session) Delete() error {
 	if err != nil {
 		return err
 	}
+	if err := s.stopHolder(time.Now().Add(stopTimeout)); err != nil {
+		_ = lock.Close()
+		return err
+	}
 	// The directory goes last, so that a failed deletion can be repeated.
-	files := []string{s.LogFile(), s.LogFile() + oldLog}
+	files := []string{s.LogFile(), s.LogFile() + oldLog, s.holderLock()}
 	if path := s.socketFile(); path != "" {
-		files = append(files, path)
+		files = append(files, path, s.socketFile(HolderCommand))
 	}
 	for _, f := range files {
 		if err = os.Remove(f); err != nil && !errors.Is(err, os.ErrNotExist) {

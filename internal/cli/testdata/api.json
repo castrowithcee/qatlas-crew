@@ -4,6 +4,10 @@
     "summary": "Stop the server with all its programs"
   },
   {
+    "name": "server.handover",
+    "summary": "End the server and leave its programs running for the next one"
+  },
+  {
     "name": "state.get",
     "summary": "Read the spaces, tabs and panes of the session",
     "result": {

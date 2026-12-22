@@ -41,8 +41,9 @@ func (p *process) letGo() {
 	}
 }
 
-// command describes the server process of the session. The caller closes log.
-func (s *Session) command() (launchCommand, error) {
+// command describes the server of the session, or with HolderCommand the
+// process that holds its programs. The caller closes log.
+func (s *Session) command(role string) (launchCommand, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return launchCommand{}, fmt.Errorf("find the qcrew program: %w", err)
@@ -59,7 +60,7 @@ func (s *Session) command() (launchCommand, error) {
 	if runtime.GOOS != "windows" {
 		env = setEnv(env, "PWD", dir)
 	}
-	return launchCommand{exe: exe, args: []string{ServerCommand, s.name}, dir: dir, env: env, log: log}, nil
+	return launchCommand{exe: exe, args: []string{role, s.name}, dir: dir, env: env, log: log}, nil
 }
 
 // workDir is the directory of the server and of panes that name none. It is

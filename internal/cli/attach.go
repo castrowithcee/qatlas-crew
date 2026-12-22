@@ -66,6 +66,8 @@ func farewell(s *session.Session, err error, stdout io.Writer) error {
 		fmt.Fprintf(stdout, "The last space of session %q was closed.\n", s.Name())
 	case !errors.Is(err, client.ErrClosed):
 		return err
+	case stopped(s) && s.HoldsPrograms():
+		return fmt.Errorf("the server of session %q has ended, but its programs go on. Attach again, its log is %s", s.Name(), s.LogFile())
 	case stopped(s):
 		fmt.Fprintf(stdout, "Session %q has stopped. Its log is %s.\n", s.Name(), s.LogFile())
 	default:

@@ -87,6 +87,7 @@ func TestServerLeavesTheTerminalApp(t *testing.T) {
 
 			t.Logf("SSH %q, creating a job: %v", tt.ssh, noJobs)
 			checkCoalition(t, client, pid, tt.launchd)
+			checkCoalition(t, client, holderPID(t, l), tt.launchd)
 			if jobs := jobsOf(client); len(jobs) > 0 {
 				t.Errorf("jobs are left: %q", jobs)
 			}
@@ -111,7 +112,8 @@ func TestServerLeavesTheTerminalApp(t *testing.T) {
 	}
 }
 
-// checkCoalition says how the server was started and checks that it had to be.
+// checkCoalition says how the server or the holder was started and checks that
+// it had to be.
 func checkCoalition(t *testing.T, client, server int, launchd bool) {
 	t.Helper()
 	own, started := coalition(t, client), coalition(t, server)
@@ -119,9 +121,9 @@ func checkCoalition(t *testing.T, client, server int, launchd bool) {
 	if own != started {
 		how = "through launchd in " + guiDomain()
 	}
-	t.Logf("case: started %s, coalition %d of the client, %d of the server", how, own, started)
+	t.Logf("case: started %s, coalition %d of the client, %d of process %d", how, own, started, server)
 	if left := own != started; left != launchd {
-		t.Errorf("the server left the coalition of its client: %v, want %v", left, launchd)
+		t.Errorf("process %d left the coalition of its client: %v, want %v", server, left, launchd)
 	}
 }
 

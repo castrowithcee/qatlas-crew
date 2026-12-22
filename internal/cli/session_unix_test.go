@@ -11,6 +11,10 @@ import (
 	"time"
 
 	"golang.org/x/sys/unix"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
 func alive(pid int) bool { return syscall.Kill(pid, 0) != syscall.ESRCH }
@@ -27,12 +31,15 @@ func TestSignals(t *testing.T) {
 	c.release()
 	c.waitReady()
 	pid := serverPID(t, l, "signals")
-	if sid, err := unix.Getsid(pid); err != nil || sid != pid {
-		t.Errorf("the server is in session %d, %v", sid, err)
+	for _, pid := range []int{pid, holderPID(t, l)} {
+		if sid, err := unix.Getsid(pid); err != nil || sid != pid {
+			t.Errorf("process %d is in session %d, %v", pid, sid, err)
+		}
 	}
 
 	c.kill()
-	// The client had this descriptor from its parent. The server must not.
+	// The client had this descriptor from its parent. The server and the
+	// holder must not.
 	if err := inherited.SetReadDeadline(time.Now().Add(deadline)); err != nil {
 		t.Fatal(err)
 	}
@@ -67,4 +74,57 @@ func TestCrashIsLogged(t *testing.T) {
 	if log := readLog(t, l, "default"); !strings.Contains(log, "goroutine ") {
 		t.Errorf("the log lacks the crash:\n%s", log)
 	}
+	qcrew(t, 0, "stop") // the holder waits for another server
+}
+
+// A shutdown of the system signals every process at about the same time. The
+// panes stay saved, and their programs start again with the session.
+func TestShutdownKeepsPanes(t *testing.T) {
+	l := newHome(t)
+	k := startTicker(t, l)
+	server, holder, before := serverPID(t, l, session.Default), holderPID(t, l), k.pid
+	for _, pid := range []int{holder, server} {
+		if err := syscall.Kill(pid, syscall.SIGTERM); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, pid := range []int{holder, server, before} {
+		waitGone(t, pid)
+	}
+	k.pid = 0
+	startSession(t, l, session.Default)
+	testutil.WaitFor(t, deadline, "the program", func() bool { return len(k.ticks()) > 0 })
+	if k.pid == before {
+		t.Error("the program is the old one")
+	}
+	k.stop()
+}
+
+// Without its holder the server goes on, and the next program gets a new one.
+func TestServerStartsAnotherHolder(t *testing.T) {
+	l := newHome(t)
+	k := startTicker(t, l)
+	kill(t, holderPID(t, l))
+	waitGone(t, k.pid)
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	k.pid = 0
+	create := api.SpaceCreate{Launch: api.Launch{Command: []string{exe, "test-tick", k.path}}}
+	var made api.Created
+	if err := call(connect(t, l, session.Default), api.MethodSpaceCreate, create, &made); err != nil {
+		t.Fatal(err)
+	}
+	lost := k.pane
+	k.pane = made.Pane
+	testutil.WaitFor(t, deadline, "the program", func() bool { return len(k.ticks()) > 0 })
+	var st api.State
+	if err := call(connect(t, l, session.Default), api.MethodStateGet, nil, &st); err != nil {
+		t.Fatal(err)
+	}
+	if len(st.Panes) != 2 || st.Panes[0].ID != lost || st.Panes[0].Status != api.StatusFailed {
+		t.Errorf("panes %+v", st.Panes)
+	}
+	k.stop()
 }

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -12,7 +13,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
-	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/server"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
@@ -33,25 +33,11 @@ func RunServer(args []string, stderr io.Writer) int {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 
-	if len(args) == 3 && args[1] == session.EnvironmentFlag {
-		if err := session.AdoptEnvironment(args[2]); err != nil {
-			return fail(stderr, err)
-		}
-		args = args[:1]
-	}
-	if len(args) != 1 {
-		fmt.Fprintln(stderr, "usage: qcrew server NAME")
-		return 2
-	}
-	layout, err := store.Home()
-	if err != nil {
-		return fail(stderr, err)
+	s, layout, code := background(session.ServerCommand, args, stderr)
+	if s == nil {
+		return code
 	}
 	agents, err := agent.Load(layout.AgentRules())
-	if err != nil {
-		return fail(stderr, err)
-	}
-	s, err := session.Open(layout, args[0])
 	if err != nil {
 		return fail(stderr, err)
 	}
@@ -63,7 +49,7 @@ func RunServer(args []string, stderr io.Writer) int {
 			}
 		}
 		srv := server.New(server.Options{
-			Starter: pty.Native{}, Logger: log, Version: buildinfo.Version, Agents: agents,
+			Holder: s.Holder, Logger: log, Version: buildinfo.Version, Agents: agents,
 			Session: s.Name(), StateDir: s.StateDir(), ConfigFile: layout.ConfigFile(),
 		})
 		go func() {
@@ -73,6 +59,48 @@ func RunServer(args []string, stderr io.Writer) int {
 		return srv.Serve(l)
 	})
 	if err != nil && !errors.Is(err, session.ErrRunning) {
+		return fail(stderr, err)
+	}
+	return 0
+}
+
+// background opens the session for a process that qcrew starts in the
+// background as "qcrew ROLE NAME". Without a session it returns the exit code.
+func background(role string, args []string, stderr io.Writer) (*session.Session, store.Layout, int) {
+	if len(args) == 3 && args[1] == session.EnvironmentFlag {
+		if err := session.AdoptEnvironment(args[2]); err != nil {
+			return nil, store.Layout{}, fail(stderr, err)
+		}
+		args = args[:1]
+	}
+	if len(args) != 1 {
+		fmt.Fprintf(stderr, "usage: qcrew %s NAME\n", role)
+		return nil, store.Layout{}, 2
+	}
+	layout, err := store.Home()
+	if err != nil {
+		return nil, layout, fail(stderr, err)
+	}
+	s, err := session.Open(layout, args[0])
+	if err != nil {
+		return nil, layout, fail(stderr, err)
+	}
+	return s, layout, 0
+}
+
+// RunHolder runs "qcrew holder NAME", which the server starts to keep the
+// programs of its session, and returns the exit code when the session has
+// ended.
+func RunHolder(args []string, stderr io.Writer) int {
+	// Handled, not ignored: the programs would inherit that.
+	signal.Notify(make(chan os.Signal, 1), syscall.SIGHUP)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	s, _, code := background(session.HolderCommand, args, stderr)
+	if s == nil {
+		return code
+	}
+	if err := s.Hold(ctx); err != nil && !errors.Is(err, session.ErrRunning) {
 		return fail(stderr, err)
 	}
 	return 0
