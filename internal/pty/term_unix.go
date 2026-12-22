@@ -98,7 +98,12 @@ func (t *unixTerm) Dir() string {
 		return ""
 	default:
 	}
-	return processDir(t.pid)
+	dir := processDir(t.pid)
+	// The system goes on naming a deleted directory.
+	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+		return ""
+	}
+	return dir
 }
 
 func (t *unixTerm) Wait() (Result, error) {
