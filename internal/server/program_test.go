@@ -37,6 +37,8 @@ func TestMain(m *testing.M) {
 		}
 		return
 	}
+	// Use the ConPTY of the system, so that no test touches the data directory.
+	os.Setenv("QCREW_CONPTY_DIR", "none")
 	os.Exit(m.Run())
 }
 
