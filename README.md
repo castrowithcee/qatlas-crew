@@ -5,7 +5,9 @@ Windows.
 
 ## Status
 
-Early development, without a published release yet. `qcrew help` lists what works.
+Early development, without a published release yet. Sessions run in the background on all three systems, with their
+programs in real terminals. There is no screen for them yet: `qcrew session attach` starts a session and checks that it
+answers, then it returns.
 
 ## Installation
 
@@ -39,6 +41,32 @@ The program lands in `~/.local/bin/qcrew` on Linux and macOS and in `%LOCALAPPDA
 the installer adds that folder to your `PATH` if needed. Before it installs anything, it checks the signature of
 `checksums.txt` against the release key built into it and the SHA-256 of the archive. This needs `ssh-keygen`,
 part of OpenSSH.
+
+## Sessions
+
+A session is a background server that owns programs and their terminals. It does not depend on the terminal it was
+started from: the programs go on when the window closes or an SSH connection breaks. One exception: on macOS, quitting
+the whole terminal app can end a session that was started from it.
+
+```sh
+qcrew session attach        # start the session "default" if it does not run, and connect to it
+qcrew session attach work   # the same for a session called "work"
+qcrew session list          # all sessions, running or stopped
+qcrew session stop work     # end the session with all its programs
+qcrew session delete work   # remove the files of a stopped session
+```
+
+- **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
+  must answer within 15 seconds. Otherwise the error names the log file.
+- **Detach:** a client detaches when its connection ends, for whatever reason. Nothing in the session ends with it.
+- **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
+  server does the same.
+
+A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
+not allowed.
+
+Each session writes a log to `logs/NAME.log`, at most 1 MiB plus one older file. It holds events and crashes of the
+server, but no terminal contents, commands or environments.
 
 ## Build
 

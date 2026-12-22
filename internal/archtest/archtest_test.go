@@ -44,11 +44,12 @@ func TestImportRules(t *testing.T) {
 
 func TestImportRulesCatchViolations(t *testing.T) {
 	tests := map[string]map[string][]string{
-		"libghostty outside vt": {"internal/pty": {libghostty}},
-		"state imports pty":     {"internal/state": {module + "/internal/pty"}},
-		"proto imports state":   {"internal/proto": {module + "/internal/state"}},
-		"client imports server": {"internal/client": {module + "/internal/server/x"}},
-		"server imports client": {"internal/server": {module + "/internal/client"}},
+		"libghostty outside vt":  {"internal/pty": {libghostty}},
+		"state imports pty":      {"internal/state": {module + "/internal/pty"}},
+		"proto imports state":    {"internal/proto": {module + "/internal/state"}},
+		"client imports server":  {"internal/client": {module + "/internal/server/x"}},
+		"server imports client":  {"internal/server": {module + "/internal/client"}},
+		"session imports server": {"internal/session": {module + "/internal/server"}},
 	}
 	for name, imports := range tests {
 		if len(checkImports(module, imports)) != 1 {

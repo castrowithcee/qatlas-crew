@@ -32,6 +32,8 @@ var (
 const (
 	// InputQueueSize is the number of Write calls the input queue holds.
 	InputQueueSize = 1024
+	// InputQueueBytes is the number of bytes the input queue holds.
+	InputQueueBytes = 4 << 20
 	// KillStages is the number of steps Kill goes through: hangup,
 	// terminate, kill.
 	KillStages = 3
@@ -87,7 +89,8 @@ type Terminal interface {
 	// that keep the terminal open can delay io.EOF until Kill.
 	io.Reader
 	// Write sends input without blocking: the bytes go to a queue of
-	// InputQueueSize entries, delivered in order. With a full queue it
+	// InputQueueSize entries and InputQueueBytes bytes, delivered in order.
+	// With a full queue it
 	// returns 0 and ErrInputFull. After the program has ended or Kill has
 	// run it returns 0 and ErrClosed.
 	io.Writer

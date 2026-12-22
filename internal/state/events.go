@@ -20,6 +20,8 @@ const (
 	EvPaneCreated   = "pane.created"
 	EvPaneClosed    = "pane.closed"
 	EvPaneRenamed   = "pane.renamed"
+	EvPaneUpdated   = "pane.updated"
+	EvPaneExited    = "pane.exited"
 	EvLayoutChanged = "layout.changed"
 	EvClientJoined  = "client.attached"
 	EvClientLeft    = "client.detached"
@@ -39,6 +41,7 @@ type Event struct {
 	Pane   ID
 	Group  ID
 	Client ClientID
+	Code   int // exit status, EvPaneExited only
 }
 
 func (s *Session) emit(e Event) {

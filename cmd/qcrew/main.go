@@ -9,12 +9,15 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
+	"github.com/castrowithcee/qatlas-crew/internal/cli"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
 
 const usage = `qcrew - agentic work in the terminal
 
 Usage:
+  qcrew session COMMAND      list, attach, stop or delete sessions that run in the background
   qcrew version              print the version
   qcrew agent explain AGENT  show which detection rule matches a screen from stdin
   qcrew help                 print this help
@@ -34,6 +37,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "qcrew %s (libghostty-vt %s)\n", buildinfo.Version, vt.Version())
 	case "agent":
 		return agent.RunCLI(args[1:], os.Stdin, stdout, stderr, agentRulesDir())
+	case "session":
+		return cli.RunSession(args[1:], stdout, stderr)
+	case session.ServerCommand:
+		return cli.RunServer(args[1:], stderr)
 	case "help", "--help", "-h":
 		fmt.Fprint(stdout, usage)
 	default:

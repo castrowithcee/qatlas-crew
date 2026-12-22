@@ -1,0 +1,411 @@
+package cli
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
+)
+
+// The tests in this package run qcrew as real processes. The program is the
+// test binary itself: as a server, as a client and as a program in a pane.
+
+const (
+	// deadline bounds every wait. It is long because the machine may be busy.
+	deadline = 60 * time.Second
+	// lifetime ends helper processes that a broken test run has left behind.
+	lifetime = 5 * time.Minute
+	envValue = "QCREW_TEST_VALUE"
+)
+
+func TestMain(m *testing.M) {
+	if len(os.Args) < 2 {
+		os.Exit(m.Run())
+	}
+	switch args := os.Args[2:]; os.Args[1] {
+	case session.ServerCommand:
+		os.Exit(RunServer(args, os.Stderr))
+	case "test-client":
+		exitWith(playClient(args[0], args[1]))
+	case "test-program":
+		exitWith(playProgram(args[0]))
+	}
+	os.Exit(m.Run())
+}
+
+func exitWith(err error) {
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "test helper:", err)
+		os.Exit(1)
+	}
+	os.Exit(0)
+}
+
+// playClient waits for a line of input, starts the session, opens a space
+// with a program and then stays until it is killed.
+func playClient(name, tracker string) error {
+	if _, err := bufio.NewReader(os.Stdin).ReadString('\n'); err != nil {
+		return err
+	}
+	layout, err := store.Home()
+	if err != nil {
+		return err
+	}
+	s, err := session.Open(layout, name)
+	if err != nil {
+		return err
+	}
+	conn, err := s.Start()
+	if err != nil {
+		return err
+	}
+	launch := api.Launch{Command: []string{os.Args[0], "test-program", tracker}}
+	if err := call(conn, api.MethodSpaceCreate, api.SpaceCreate{Launch: launch}, nil); err != nil {
+		return err
+	}
+	fmt.Println("ready")
+	time.Sleep(lifetime)
+	return nil
+}
+
+// call runs a method on a connection that gets no events or screens.
+func call(conn *proto.Conn, method string, params, result any) error {
+	raw, err := json.Marshal(params)
+	if err != nil {
+		return err
+	}
+	if err := conn.Send(&proto.Message{Kind: proto.KindRequest, ID: 1, Method: method, Params: raw}); err != nil {
+		return err
+	}
+	in, err := conn.Recv()
+	switch {
+	case err != nil:
+		return err
+	case in.Message == nil:
+		return fmt.Errorf("%s: got a screen", method)
+	case in.Message.Error != nil:
+		return in.Message.Error
+	case result == nil:
+		return nil
+	}
+	return json.Unmarshal(in.Message.Result, result)
+}
+
+// report is what a program in a pane tells the tracker about itself.
+type report struct{ Value, Dir string }
+
+// playProgram reports to the tracker and then shows it in short intervals that
+// it still runs. It ends with the tracker.
+func playProgram(tracker string) error {
+	conn, err := proto.Dial(tracker)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	dir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	fmt.Println("program up.")
+	if err := json.NewEncoder(conn).Encode(report{os.Getenv(envValue), dir}); err != nil {
+		return err
+	}
+	for end := time.Now().Add(lifetime); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		if _, err := conn.Write([]byte{'.'}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// tracker knows which test programs run.
+type tracker struct {
+	addr string
+
+	mu      sync.Mutex
+	reports []report
+	live    int
+	beats   int
+}
+
+func track(t *testing.T) *tracker {
+	t.Helper()
+	tr := &tracker{addr: fmt.Sprintf("qcrew-cli-test-%d-%d", os.Getpid(), time.Now().UnixNano())}
+	if runtime.GOOS != "windows" {
+		tr.addr = filepath.Join(shortDir(t), "t")
+	}
+	l, err := proto.Listen(tr.addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop := make(chan struct{})
+	go func() {
+		for {
+			rw, err := l.Accept()
+			if err != nil {
+				return
+			}
+			go func() { <-stop; rw.Close() }()
+			go tr.follow(rw)
+		}
+	}()
+	t.Cleanup(func() {
+		close(stop)
+		l.Close()
+	})
+	return tr
+}
+
+func (tr *tracker) follow(rw io.ReadWriteCloser) {
+	defer rw.Close()
+	in := bufio.NewReader(rw)
+	line, err := in.ReadBytes('\n')
+	var r report
+	if err != nil || json.Unmarshal(line, &r) != nil {
+		return
+	}
+	tr.note(func() { tr.live++; tr.reports = append(tr.reports, r) })
+	defer tr.note(func() { tr.live-- })
+	for {
+		if _, err := in.ReadByte(); err != nil {
+			return
+		}
+		tr.note(func() { tr.beats++ })
+	}
+}
+
+func (tr *tracker) note(fn func()) {
+	tr.mu.Lock()
+	defer tr.mu.Unlock()
+	fn()
+}
+
+func (tr *tracker) waitLive(t *testing.T, n int) {
+	t.Helper()
+	testutil.WaitFor(t, deadline, fmt.Sprintf("%d live programs", n), func() (ok bool) {
+		tr.note(func() { ok = tr.live == n })
+		return ok
+	})
+}
+
+// waitBeats waits until the programs have run on for a while.
+func (tr *tracker) waitBeats(t *testing.T) {
+	t.Helper()
+	start := 0
+	tr.note(func() { start = tr.beats })
+	testutil.WaitFor(t, deadline, "the program to run on", func() (ok bool) {
+		tr.note(func() { ok = tr.beats >= start+20 })
+		return ok
+	})
+}
+
+// shortDir returns a directory whose path leaves room for a socket.
+func shortDir(t *testing.T) string {
+	t.Helper()
+	parent := ""
+	if runtime.GOOS != "windows" {
+		parent = "/tmp"
+	}
+	dir, err := os.MkdirTemp(parent, "qc")
+	if err == nil {
+		dir, err = filepath.EvalSymlinks(dir)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if !testutil.Wait(deadline, func() bool { return os.RemoveAll(dir) == nil }) {
+			t.Errorf("cannot remove %s: a process still uses it", dir)
+		}
+	})
+	return dir
+}
+
+// newHome gives the test a data directory and a home of its own. At the end it
+// ends servers that are left there.
+func newHome(t *testing.T) store.Layout {
+	t.Helper()
+	dir := shortDir(t)
+	t.Setenv("HOME", dir)
+	t.Setenv("USERPROFILE", dir)
+	l := store.Layout{Root: filepath.Join(dir, "crew")}
+	t.Setenv(store.EnvHome, l.Root)
+	t.Cleanup(func() {
+		sessions, err := session.List(l)
+		if err != nil {
+			t.Error(err)
+		}
+		for _, s := range sessions {
+			if s.Running {
+				t.Errorf("session %s still runs", s.Name)
+				kill(t, serverPID(t, l, s.Name))
+			}
+			if t.Failed() {
+				log, _ := os.ReadFile(filepath.Join(l.Logs(), s.Name+".log"))
+				t.Logf("log of %s:\n%s", s.Name, log)
+			}
+		}
+	})
+	return l
+}
+
+// serverPID returns the process id of a running server, which it notes in its
+// lock file.
+func serverPID(t *testing.T, l store.Layout, name string) int {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(l.Run(), name+".lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(b)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return pid
+}
+
+func kill(t *testing.T, pid int) {
+	t.Helper()
+	p, err := os.FindProcess(pid)
+	if err == nil {
+		err = p.Kill()
+	}
+	if err != nil {
+		t.Errorf("kill %d: %v", pid, err)
+	}
+	waitGone(t, pid)
+}
+
+func waitGone(t *testing.T, pid int) {
+	t.Helper()
+	testutil.WaitFor(t, deadline, fmt.Sprintf("the end of process %d", pid), func() bool { return !alive(pid) })
+}
+
+// client is a process that starts a session, see playClient.
+type client struct {
+	t     *testing.T
+	cmd   *exec.Cmd
+	start io.WriteCloser
+	out   *bufio.Reader
+	err   bytes.Buffer
+}
+
+// startClient starts a client in its own working directory. It does nothing
+// until release. change adjusts the command before that.
+func startClient(t *testing.T, name string, tr *tracker, change ...func(*exec.Cmd)) *client {
+	t.Helper()
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &client{t: t, cmd: exec.Command(exe, "test-client", name, tr.addr)}
+	c.cmd.Dir = shortDir(t)
+	for _, fn := range change {
+		fn(c.cmd)
+	}
+	c.cmd.Stderr = &c.err
+	if c.start, err = c.cmd.StdinPipe(); err != nil {
+		t.Fatal(err)
+	}
+	out, err := c.cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.out = bufio.NewReader(out)
+	if err := c.cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(c.kill)
+	return c
+}
+
+func (c *client) release() {
+	c.t.Helper()
+	if _, err := io.WriteString(c.start, "\n"); err != nil {
+		c.t.Error(err)
+	}
+}
+
+func (c *client) waitReady() {
+	c.t.Helper()
+	line, _ := c.out.ReadString('\n') // ends with the client, which has a deadline of its own
+	if strings.TrimSpace(line) != "ready" {
+		c.kill()
+		c.t.Fatalf("the client failed: %s%s", line, c.err.String())
+	}
+}
+
+// kill ends the client the hard way. Its streams must end with it: the server
+// must not have inherited them.
+func (c *client) kill() {
+	c.t.Helper()
+	if c.cmd.ProcessState != nil {
+		return
+	}
+	_ = c.cmd.Process.Kill()
+	c.waitEnd()
+}
+
+func (c *client) waitEnd() {
+	c.t.Helper()
+	ended := make(chan struct{})
+	go func() {
+		defer close(ended)
+		_, _ = io.Copy(io.Discard, c.out)
+		_ = c.cmd.Wait()
+	}()
+	select {
+	case <-ended:
+	case <-time.After(deadline):
+		c.t.Fatal("the client or its streams are still in use")
+	}
+}
+
+// qcrew runs a session command in this process.
+func qcrew(t *testing.T, wantCode int, args ...string) string {
+	t.Helper()
+	var out bytes.Buffer
+	if code := RunSession(args, &out, &out); code != wantCode {
+		t.Fatalf("qcrew session %v = %d, want %d: %s", args, code, wantCode, out.String())
+	}
+	return out.String()
+}
+
+func connect(t *testing.T, l store.Layout, name string) *proto.Conn {
+	t.Helper()
+	s, err := session.Open(l, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn, err := s.Connect()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close() })
+	return conn
+}
+
+func readLog(t *testing.T, l store.Layout, name string) string {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(l.Logs(), name+".log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}

@@ -46,6 +46,46 @@ func TestLocalSameUserConnects(t *testing.T) {
 	}
 }
 
+func TestLocalSurvivesClientThatLeavesAtOnce(t *testing.T) {
+	addr := testAddr(t)
+	l, err := listenAs(addr, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { l.Close() })
+	rw, err := dialAs(addr, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rw.Close()
+	got := make(chan error, 1)
+	go func() {
+		for {
+			rw, err := l.Accept()
+			if err != nil {
+				got <- err
+				return
+			}
+			if _, _, err := ReadFrame(rw); err == nil {
+				got <- nil
+				return
+			}
+			rw.Close()
+		}
+	}()
+	rw, err = dialAs(addr, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rw.Close()
+	if err := WriteFrame(rw, FramePing, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := waitCh(t, got); err != nil {
+		t.Fatalf("the listener broke: %v", err)
+	}
+}
+
 func TestLocalForeignClientIsRejected(t *testing.T) {
 	addr := testAddr(t)
 	l, err := listenAs(addr, true) // expects another user than us

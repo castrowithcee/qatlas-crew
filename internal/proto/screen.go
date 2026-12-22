@@ -9,10 +9,10 @@ import (
 
 // Limits of a screen frame.
 const (
-	MaxDim     = 4096 // columns and rows
-	maxPaneID  = 64
-	maxCellTxt = 32
-	minCellLen = 2 + 4 + 4 + 1
+	MaxDim      = 4096 // columns and rows
+	maxPaneID   = 64
+	MaxCellText = 32 // bytes of text in one cell
+	minCellLen  = 2 + 4 + 4 + 1
 )
 
 // Cell attributes.
@@ -108,7 +108,7 @@ func (s *Screen) validateHeader() error {
 
 func (c *Cell) validate() error {
 	switch {
-	case len(c.Text) > maxCellTxt || !utf8.ValidString(c.Text):
+	case len(c.Text) > MaxCellText || !utf8.ValidString(c.Text):
 		return badScreen("cell text")
 	case c.Attrs&^attrAll != 0:
 		return badScreen("unknown attributes %#x", c.Attrs)
