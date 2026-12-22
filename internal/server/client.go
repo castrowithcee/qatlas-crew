@@ -33,10 +33,11 @@ type client struct {
 	waits   atomic.Int32
 
 	// Guarded by Server.mu.
-	attached bool
-	seq      uint64              // last event fetched
-	resync   map[state.ID]bool   // panes that need a full screen
-	seen     map[state.ID]uint64 // finished of each pane when the client last saw it
+	attached   bool
+	subscribed bool                // gets events without a view
+	seq        uint64              // last event fetched
+	resync     map[state.ID]bool   // panes that need a full screen
+	seen       map[state.ID]uint64 // finished of each pane when the client last saw it
 }
 
 // newClient is called with s.mu held.

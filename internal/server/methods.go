@@ -142,6 +142,9 @@ func (c *client) attach(p api.Size) (any, error) {
 	}
 	var res json.RawMessage
 	err := c.s.update(launch{}, func() error {
+		if c.subscribed {
+			return invalid("the connection gets events already")
+		}
 		if err := c.s.session.Attach(c.id, p.Cols, p.Rows); err != nil {
 			return err
 		}

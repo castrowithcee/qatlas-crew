@@ -10,6 +10,10 @@ const (
 	// usable meanwhile: further requests are answered in any order. Closing it
 	// ends the wait.
 	MethodPaneWait = "pane.wait" // PaneWait, PaneMatch
+	// MethodEventsSubscribe sends the events of the session to a client that
+	// is not attached, without screens. EventReset tells it that events are
+	// lost. A connection subscribes once and cannot attach afterwards.
+	MethodEventsSubscribe = "events.subscribe" // EventsSubscribe, Subscribed
 )
 
 // Error codes of MethodPaneWait.
@@ -67,4 +71,14 @@ type PaneMatch struct {
 	// could be searched. Without a match in what is left the wait ends at once
 	// with Matched unset.
 	Lost bool `json:"lost,omitempty"`
+}
+
+// EventsSubscribe asks for events.
+type EventsSubscribe struct {
+	After *uint64 `json:"after,omitempty"` // events with a higher number, unset for new ones only
+}
+
+// Subscribed tells where the events start: all with a higher number follow.
+type Subscribed struct {
+	Seq uint64 `json:"seq"`
 }
