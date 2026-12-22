@@ -78,6 +78,10 @@ build-target target:
         CGO_CPPFLAGS="-DQCREW_VT_BUILD=$(ls -a "$prefix" | grep '^\.built-')" \
         go build -trimpath -ldflags "-s -w" -o "build/dist/qcrew_$name$ext" ./cmd/qcrew
 
+# Install the release assets in dir on this system with a throwaway signing key and check the result.
+install-check dir version:
+    QCREW_RELEASE_DIR="{{dir}}" QCREW_RELEASE_VERSION="{{version}}" CGO_ENABLED=0 go test -count=1 -v ./internal/release
+
 # Test the finished program of a target in build/dist from the outside; it must run on this machine.
 scenarios target:
     #!/usr/bin/env bash

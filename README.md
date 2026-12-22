@@ -5,8 +5,40 @@ Windows.
 
 ## Status
 
-Early scaffolding. The program builds against libghostty-vt on all three systems, and `qcrew version` and
-`qcrew help` work. The pseudoterminal interface is defined but not yet implemented.
+Early development, without a published release yet. `qcrew help` lists what works.
+
+## Installation
+
+These commands work from the first published release on. They install into your user folder, without
+administrator rights.
+
+Linux and macOS:
+
+```sh
+curl -fsSL https://github.com/castrowithcee/qatlas-crew/releases/latest/download/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://github.com/castrowithcee/qatlas-crew/releases/latest/download/install.ps1 | iex
+```
+
+These install the newest stable release. A pre-release is installed by naming its version, here with the
+invented `v1.0.0-rc.1`:
+
+```sh
+curl -fsSL https://github.com/castrowithcee/qatlas-crew/releases/download/v1.0.0-rc.1/install.sh | sh -s -- v1.0.0-rc.1
+```
+
+```powershell
+$env:QCREW_VERSION = "v1.0.0-rc.1"; irm https://github.com/castrowithcee/qatlas-crew/releases/download/v1.0.0-rc.1/install.ps1 | iex
+```
+
+The program lands in `~/.local/bin/qcrew` on Linux and macOS and in `%LOCALAPPDATA%\Programs\qcrew\bin` on Windows;
+the installer adds that folder to your `PATH` if needed. Before it installs anything, it checks the signature of
+`checksums.txt` against the release key built into it and the SHA-256 of the archive. This needs `ssh-keygen`,
+part of OpenSSH.
 
 ## Build
 

@@ -1,0 +1,189 @@
+# Builds the release assets of all six targets, merges them and installs them on each target with a throwaway
+# signing key. The release calls it; a pull request runs it only when it changes the release path, with an
+# invented pre-release version. The build and merge jobs follow .github/workflows/release.yml of qatlas-kit
+# v0.56.0, which cannot be called because its plan job runs go vet and go test without libghostty and Zig;
+# the final check covers those.
+name: Release build
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Release version, a SemVer tag name such as v1.2.3 or v1.2.3-rc.1
+        type: string
+        required: true
+      commit:
+        description: Full commit SHA to build
+        type: string
+        required: true
+  pull_request:
+    branches: [main]
+    paths:
+      - release.json
+      - .github/release-allowed-signers
+      - .github/workflows/release.yml
+      - .github/workflows/release-build.yml
+      - tools/**
+      - go.mod
+      - cmd/qcrew/qcrew.1
+      - internal/release/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # The inputs are empty on a pull request, which builds its own checkout.
+  VERSION: ${{ inputs.version || 'v0.0.0-pr.1' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+      epoch: ${{ steps.release.outputs.epoch }}
+    steps:
+      - name: Check inputs
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          version_pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          [[ "$VERSION" =~ $version_pattern ]] || { echo "::error::version must be a SemVer tag name such as v1.2.3"; exit 1; }
+          [ -z "$COMMIT" ] || [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be a full 40-character lowercase commit SHA"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Source date
+        id: release
+        run: echo "epoch=$(git show -s --format=%ct HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Plan builds
+        id: groups
+        run: |
+          set -euo pipefail
+          groups=$(go run github.com/castrowithcee/qatlas-kit/cmd/releasebuild -groups -config release.json)
+          printf 'groups=%s\n' "$groups" >> "$GITHUB_OUTPUT"
+
+  # One job per machine of the plan. It builds only its targets and uploads their archives, nothing else.
+  build:
+    name: build (${{ matrix.runner }})
+    needs: plan
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          # A restored Go build cache does not notice a rebuilt libghostty-vt.
+          cache: false
+      - name: Build release archives
+        env:
+          SOURCE_DATE_EPOCH: ${{ needs.plan.outputs.epoch }}
+          TARGETS: ${{ join(matrix.targets, ',') }}
+        run: |
+          set -euo pipefail
+          go run github.com/castrowithcee/qatlas-kit/cmd/releasebuild \
+            -config release.json -program qcrew -namespace qcrew-release -signature-asset checksums.txt.sig \
+            -allowed-signers .github/release-allowed-signers \
+            -releases-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases" -version "$VERSION" -targets "$TARGETS" -out part
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: part-${{ matrix.runner }}
+          path: part
+          if-no-files-found: error
+
+  # Merges the archives of all machines into the release assets and takes the files for the sign job from the
+  # released state.
+  merge:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: parts
+      - name: Merge release assets
+        env:
+          SOURCE_DATE_EPOCH: ${{ needs.plan.outputs.epoch }}
+        run: |
+          set -euo pipefail
+          parts=()
+          for part in parts/*/; do
+            parts+=(-part "${part%/}")
+          done
+          go run github.com/castrowithcee/qatlas-kit/cmd/releasebuild \
+            -config release.json -program qcrew -namespace qcrew-release -signature-asset checksums.txt.sig \
+            -allowed-signers .github/release-allowed-signers \
+            -releases-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases" -version "$VERSION" "${parts[@]}" -out dist
+      - name: Collect signing input
+        run: |
+          mkdir signing-input
+          cp dist/checksums.txt signing-input/checksums.txt
+          cp .github/release-allowed-signers signing-input/allowed-signers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-dist
+          path: dist
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signing-input
+          path: signing-input
+          if-no-files-found: error
+
+  install:
+    name: install (${{ matrix.target }})
+    needs: merge
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux/amd64, os: ubuntu-latest }
+          - { target: linux/arm64, os: ubuntu-24.04-arm }
+          - { target: windows/amd64, os: windows-latest }
+          - { target: windows/arm64, os: windows-11-arm }
+          - { target: darwin/amd64, os: macos-15-intel }
+          - { target: darwin/arm64, os: macos-latest }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-dist
+          path: build/release
+      - name: Install the release
+        run: just install-check build/release "$VERSION"
+        shell: bash
