@@ -1,0 +1,197 @@
+package ui
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+func threeTabs(s *state.Session) {
+	onePane(s)
+	_, _ = s.NewTab(s.Spaces[0].ID, "build", "")
+	_, _ = s.NewTab(s.Spaces[0].ID, "\x1b]0;evil\x07logs", "")
+}
+
+func manyTabs(s *state.Session) {
+	onePane(s)
+	for range 29 {
+		_, _ = s.NewTab(s.Spaces[0].ID, "", "")
+	}
+}
+
+func (f *fixture) tabIDs() []state.ID {
+	var out []state.ID
+	for _, t := range f.model.space().Tabs {
+		out = append(out, t.ID)
+	}
+	return out
+}
+
+func (f *fixture) current() state.ID {
+	_, t := f.client.Tab()
+	return t.ID
+}
+
+func TestTabRow(t *testing.T) {
+	f := start(t, 40, 3, threeTabs)
+	f.snapshot("row_tabs")
+	f.send(tea.WindowSizeMsg{Width: 18, Height: 3})
+	f.snapshot("row_narrow")
+}
+
+func TestThirtyTabs(t *testing.T) {
+	for _, width := range []int{40, 80, 120} {
+		t.Run(fmt.Sprint(width), func(t *testing.T) {
+			f := start(t, width, 3, manyTabs)
+			f.model.areas.list = []Area{&testArea{title: "Files", available: true}, &testArea{title: "Git", available: true}}
+			f.send(wakeMsg{})
+			for i, id := range f.tabIDs() {
+				f.model.client.Act("tab.select", map[string]any{"id": id})
+				f.settle()
+				f.find("tab:" + string(id))
+				for _, s := range []string{"area:1", "area:2", "full", "new"} {
+					f.find(s)
+				}
+				if i == 15 {
+					f.snapshot(fmt.Sprintf("row_thirty_%d", width))
+				}
+			}
+		})
+	}
+}
+
+func TestTabGestures(t *testing.T) {
+	f := start(t, 80, 5, threeTabs)
+	ids := f.tabIDs()
+	sel := func(id state.ID) string { return fmt.Sprintf(`tab.select {"id":%q}`, id) }
+
+	f.on("tab:" + string(ids[1]))
+	f.want(sel(ids[1])) // on release
+
+	x, y := f.find("tab:" + string(ids[0]))
+	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x + 1, Y: y})
+	f.want()
+	tx, _ := f.find("tab:" + string(ids[2]))
+	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: tx + 1, Y: y})
+	if f.model.tabOver != ids[2] {
+		t.Error("no place to drop is marked")
+	}
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: tx + 1, Y: y})
+	f.want(fmt.Sprintf(`tab.move {"id":%q,"space":%q,"index":2}`, ids[0], f.model.space().ID))
+
+	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: 1, Y: 0})
+	if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "tab.select") {
+		t.Errorf("the wheel: %v", got)
+	}
+	f.on("new")
+	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, f.model.space().ID))
+
+	id := f.tabIDs()[0]
+	f.on("close:" + string(id))
+	f.want(fmt.Sprintf(`tab.close {"id":%q}`, id))
+}
+
+func TestLastTabStays(t *testing.T) {
+	f := start(t, 40, 3, onePane)
+	f.on("close:" + string(f.current()))
+	f.want()
+	if f.bells != 1 {
+		t.Errorf("%d bells", f.bells)
+	}
+}
+
+func TestOverflowArrows(t *testing.T) {
+	f := start(t, 40, 3, manyTabs)
+	ids := f.tabIDs()
+	f.on("next")
+	f.want(fmt.Sprintf(`tab.select {"id":%q}`, ids[1]))
+	f.on("prev")
+	f.want(fmt.Sprintf(`tab.select {"id":%q}`, ids[0]))
+	f.on("prev")
+	f.want() // no going round
+}
+
+func (f *fixture) doubleClick(id string) {
+	x, y := f.find(id)
+	f.tap(x+1, y)
+	f.tap(x+1, y)
+}
+
+func (f *fixture) typeText(s string) {
+	for _, r := range s {
+		f.send(tea.KeyPressMsg{Code: r, Text: string(r)})
+	}
+}
+
+func named(id state.ID, name string) string {
+	return fmt.Sprintf(`tab.rename {"id":%q,"name":%q}`, id, name)
+}
+
+func TestRenameInPlace(t *testing.T) {
+	f := start(t, 60, 3, threeTabs)
+	ids := f.tabIDs()
+	// The number of an unnamed tab is no name of it.
+	f.send(keys("ctrl+b", "shift+t")...)
+	f.send(tea.KeyPressMsg{Code: tea.KeyEnter})
+	f.want()
+
+	f.doubleClick("tab:" + string(ids[0]))
+	f.requests()
+	f.send(tea.KeyPressMsg{Code: tea.KeyBackspace})
+	f.typeText("web")
+	f.send(tea.KeyPressMsg{Code: tea.KeyLeft}, tea.KeyPressMsg{Code: tea.KeyDelete}, tea.KeyPressMsg{Code: tea.KeyHome})
+	f.send(tea.PasteMsg{Content: "my \x1b"})
+	f.snapshot("row_rename")
+	f.want()
+	f.send(tea.KeyPressMsg{Code: tea.KeyEnter})
+	f.want(named(ids[0], "my we"))
+
+	// Escape and an empty name change nothing.
+	f.send(keys("ctrl+b", "shift+t")...)
+	f.typeText("x")
+	f.send(keys("esc")...)
+	f.want()
+	f.send(keys("ctrl+b", "shift+t")...)
+	for range 5 {
+		f.send(tea.KeyPressMsg{Code: tea.KeyBackspace})
+	}
+	f.send(tea.KeyPressMsg{Code: tea.KeyEnter})
+	f.want()
+
+	// A click elsewhere takes the name.
+	f.send(keys("ctrl+b", "shift+t")...)
+	f.typeText("!")
+	f.tap(5, 2)
+	f.want(named(ids[0], "my we!"))
+}
+
+func TestFullScreen(t *testing.T) {
+	f := start(t, 40, 6, panes)
+	f.send(keys("ctrl+b", "f")...)
+	f.want(resize(40, 6))
+	f.snapshot("full")
+
+	// A terminal without motion reports: the first tap shows the way out.
+	f.tap(1, 0)
+	f.want()
+	f.snapshot("full_peek")
+	f.tap(1, 0)
+	f.want(resize(40, 5))
+
+	// The pointer at the top shows it too.
+	f.send(keys("ctrl+b", "f")...)
+	f.want(resize(40, 6))
+	f.send(tea.MouseMotionMsg{X: 20, Y: 0})
+	f.tap(1, 0)
+	f.want(resize(40, 5))
+
+	// The button in the row enters it, the key leaves it.
+	f.on("full")
+	f.want(resize(40, 6))
+	f.send(keys("ctrl+b", "f")...)
+	f.want(resize(40, 5))
+}

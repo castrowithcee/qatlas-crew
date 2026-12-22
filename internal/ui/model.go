@@ -43,10 +43,16 @@ type Model struct {
 	swallowed map[rune]bool // keys whose press did not go to the program
 	lastText  string        // typed by the last key press
 
-	targets map[string]target // what the surfaces of the router stand for
-	drag    drag
-	mark    marking
-	link    *linkPress // a Ctrl+click the server has not answered yet
+	targets  map[string]target // what the surfaces of the router stand for
+	areas    areaState
+	rename   *renaming // the tab name being edited, nil if none
+	tabOver  state.ID  // where a dragged tab would go
+	tabFirst int       // the first tab the row shows
+	full     bool      // only the terminals show
+	peek     bool      // the way out of full screen shows
+	drag     drag
+	mark     marking
+	link     *linkPress // a Ctrl+click the server has not answered yet
 
 	clip  string    // text for the clipboard of the user's terminal
 	later []tea.Cmd // waits to start
@@ -63,24 +69,15 @@ type Model struct {
 	view  tea.View
 }
 
-// NewModel returns a user interface for c, which has the given room for panes.
-func NewModel(c *client.Client, room api.Size) *Model {
+// NewModel returns a user interface for c, which has the given room for panes
+// and offers the areas on the right of the tab row.
+func NewModel(c *client.Client, room api.Size, areas ...Area) *Model {
 	return &Model{
+		areas:  areaState{list: areas},
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
 }
-
-// PaneRoom is the room for panes in a terminal of the given size. The server
-// lays the panes out in it.
-func PaneRoom(width, height int) api.Size {
-	area := paneArea(width, height)
-	return api.Size{Cols: max(area.Width, 1), Rows: max(area.Height, 1)}
-}
-
-// paneArea is the part of the terminal that shows panes. What other areas take
-// goes off here.
-func paneArea(width, height int) Rect { return Rect{0, 0, width, height} }
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd { return nil }
@@ -112,6 +109,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.mouse(msg)
 	case timerMsg:
 		msg.fire(m)
+	default:
+		m.broadcast(msg)
 	}
 	return m, m.finish()
 }
@@ -167,16 +166,12 @@ func (m *Model) sync() {
 	} else if m.started && len(m.client.Spaces()) == 0 {
 		m.quit(ErrNoSpace)
 	}
-	m.placeSurfaces()
+	m.relayout()
 }
 
 func (m *Model) resize(width, height int) {
-	m.width, m.height, m.dirty = width, height, true
-	if room := PaneRoom(width, height); room != m.room {
-		m.room = room
-		m.client.SendLatest("size", api.MethodClientResize, room)
-	}
-	m.placeSurfaces()
+	m.width, m.height = width, height
+	m.relayout()
 }
 
 func (m *Model) keyPress(k tea.Key) {
@@ -186,26 +181,48 @@ func (m *Model) keyPress(k tea.Key) {
 	if k.Code < tea.KeyLeftShift || k.Code > tea.KeyIsoLevel5Shift {
 		m.clearSelection()
 	}
+	if m.peek {
+		m.peek, m.dirty = false, true
+	}
 	switch {
-	case k.IsRepeat && m.swallowed[k.Code]:
-	case m.prefix && k.Code >= tea.KeyLeftShift && k.Code <= tea.KeyIsoLevel5Shift:
-		m.swallowed[k.Code] = true // some terminals report Shift itself
-	case m.prefix:
-		m.prefix = false
-		if name == prefixKey {
-			m.sendKey(k, false)
-			return
-		}
+	case m.rename != nil:
 		m.swallowed[k.Code] = true
-		if action, ok := prefixKeys[name]; ok {
-			m.do(action)
-		}
+		m.editRename(k)
+	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
+	case m.prefix:
+		m.afterPrefix(k, name)
 	case name == prefixKey:
 		m.prefix, m.swallowed[k.Code] = true, true
 	default:
 		delete(m.swallowed, k.Code)
-		m.sendKey(k, false)
+		m.typed(k)
 	}
+}
+
+func (m *Model) afterPrefix(k tea.Key, name string) {
+	if k.Code >= tea.KeyLeftShift && k.Code <= tea.KeyIsoLevel5Shift {
+		m.swallowed[k.Code] = true // some terminals report Shift itself
+		return
+	}
+	m.prefix = false
+	if name == prefixKey {
+		m.typed(k)
+		return
+	}
+	m.swallowed[k.Code] = true
+	if action, ok := prefixKeys[name]; ok {
+		m.do(action)
+	}
+}
+
+// typed sends a key to whoever has the keyboard.
+func (m *Model) typed(k tea.Key) {
+	if m.areaHasKeys() {
+		m.swallowed[k.Code] = true
+		m.client.Ordered(func() { m.toArea(tea.KeyPressMsg(k)) })
+		return
+	}
+	m.sendKey(k, false)
 }
 
 func (m *Model) keyRelease(k tea.Key) {
@@ -234,6 +251,15 @@ func (m *Model) sendKey(k tea.Key, release bool) {
 
 func (m *Model) paste(text string) {
 	m.clearSelection()
+	switch {
+	case m.rename != nil:
+		m.rename.insert(text)
+		m.relayout()
+		return
+	case m.areaHasKeys():
+		m.client.Ordered(func() { m.toArea(tea.PasteMsg{Content: text}) })
+		return
+	}
 	m.toFocused(func(id state.ID) {
 		for len(text) > 0 {
 			n := min(len(text), pasteChunk)
@@ -253,12 +279,34 @@ func (m *Model) View() tea.View {
 	}
 	m.dirty = false
 	c := newCanvas(m.width, m.height, m.method)
-	tiles := m.tiles(paneArea(m.width, m.height))
-	m.drawPanes(c, tiles)
+	cursor := m.draw(c)
 	v := tea.NewView(c.render())
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
 	v.KeyboardEnhancements.ReportEventTypes, v.KeyboardEnhancements.ReportAlternateKeys = true, true
-	v.Cursor = m.cursor(tiles)
+	v.Cursor = cursor
 	m.view = v
 	return v
+}
+
+// draw draws the screen and returns where the cursor is.
+func (m *Model) draw(c *canvas) *tea.Cursor {
+	l := m.layout()
+	var cursor *tea.Cursor
+	if !m.covered() {
+		tiles := m.tiles(l.panes)
+		m.drawPanes(c, tiles)
+		if !m.areaHasKeys() {
+			cursor = m.cursor(tiles)
+		}
+	}
+	if at := m.drawArea(c, l); at != nil {
+		cursor = at
+	}
+	if x, editing := m.drawBar(c, l); editing {
+		cursor = tea.NewCursor(x, l.row.Y)
+	}
+	if m.full && m.peek {
+		c.text(0, 0, fullWidth, " ⤢ ", activeStyle)
+	}
+	return cursor
 }

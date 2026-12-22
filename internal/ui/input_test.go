@@ -70,6 +70,10 @@ var prefixCases = map[string]string{
 	"p":       `tab.select {"id":"$tab2"}`,
 	"shift+x": `tab.close {"id":"$tab1"}`,
 	"q":       "",
+	"f":       `client.resize {"cols":80,"rows":25}`,
+	"a":       "", // there is no area
+	"d":       "",
+	"shift+t": "", // edits the name in place
 	"1":       "", // is open
 	"2":       `tab.select {"id":"$tab2"}`,
 	"3":       "", "4": "", "5": "", "6": "", "7": "", "8": "", "9": "",
@@ -89,7 +93,7 @@ func TestPrefixKeys(t *testing.T) {
 			if actions[action] == nil {
 				t.Fatalf("no action %s", action)
 			}
-			f := start(t, 80, 24, twoTabs)
+			f := start(t, 80, 25, twoTabs)
 			ids, sp := f.paneIDs(), f.client.Spaces()[0]
 			want, ok := prefixCases[name]
 			if !ok {
@@ -117,7 +121,7 @@ func typed(id state.ID, text string) string {
 }
 
 func TestKeysGoToTheProgram(t *testing.T) {
-	f := start(t, 80, 24, onePane)
+	f := start(t, 80, 25, onePane)
 	id := f.client.Focused()
 	prefix := fmt.Sprintf(`pane.key {"pane":%q,"key":{"rune":98,"mods":2,"from_bytes":true}}`, id)
 	f.send(keys("a", "ctrl+b", "ctrl+b", "b")...)
@@ -141,7 +145,7 @@ func TestKeysGoToTheProgram(t *testing.T) {
 
 // Shift itself is a key press in some terminals.
 func TestShiftKeepsThePrefix(t *testing.T) {
-	f := start(t, 80, 24, twoTabs)
+	f := start(t, 80, 25, twoTabs)
 	shift := tea.Key{Code: tea.KeyLeftShift, Mod: tea.ModShift}
 	f.send(keys("ctrl+b")...)
 	f.send(tea.KeyPressMsg(shift), keys("shift+x")[0], tea.KeyReleaseMsg(shift))
@@ -152,7 +156,7 @@ func TestShiftKeepsThePrefix(t *testing.T) {
 
 // What is typed right after a split belongs to the new pane.
 func TestInputKeepsItsOrder(t *testing.T) {
-	f := start(t, 80, 24, onePane)
+	f := start(t, 80, 25, onePane)
 	first := f.client.Focused()
 	f.send(keys("a", "ctrl+b", "v", "b")...)
 	f.send(tea.PasteMsg{Content: "paste"})
@@ -170,7 +174,7 @@ func TestInputKeepsItsOrder(t *testing.T) {
 }
 
 func TestLongPasteIsSplit(t *testing.T) {
-	f := start(t, 80, 24, onePane)
+	f := start(t, 80, 25, onePane)
 	text := strings.Repeat("ä€", pasteChunk/4)
 	f.send(tea.PasteMsg{Content: text})
 	got := f.requests()
@@ -191,7 +195,7 @@ func TestLongPasteIsSplit(t *testing.T) {
 }
 
 func TestCloseRefusesTheLastOfASpace(t *testing.T) {
-	f := start(t, 80, 24, onePane)
+	f := start(t, 80, 25, onePane)
 	f.send(keys("ctrl+b", "x", "ctrl+b", "shift+x")...)
 	f.want()
 	if f.bells != 2 {
@@ -206,13 +210,13 @@ func TestCloseRefusesTheLastOfASpace(t *testing.T) {
 }
 
 func TestTerminalFocusAndSize(t *testing.T) {
-	f := start(t, 80, 24, onePane)
+	f := start(t, 80, 25, onePane)
 	f.send(tea.BlurMsg{}, tea.FocusMsg{}, tea.WindowSizeMsg{Width: 100, Height: 30}, tea.WindowSizeMsg{Width: 100, Height: 30})
-	f.want(`client.focus {"focused":false}`, `client.focus {"focused":true}`, `client.resize {"cols":100,"rows":30}`)
+	f.want(`client.focus {"focused":false}`, `client.focus {"focused":true}`, `client.resize {"cols":100,"rows":29}`)
 }
 
 func TestLastSpaceEndsTheClient(t *testing.T) {
-	f := start(t, 80, 24, onePane)
+	f := start(t, 80, 25, onePane)
 	f.server.Change(func(s *state.Session) {
 		if err := s.CloseSpace(s.Spaces[0].ID); err != nil {
 			t.Error(err)

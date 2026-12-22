@@ -31,6 +31,10 @@ const (
 	actCloseTab   = "close_tab"
 	actDetach     = "detach"
 	actTab        = "switch_tab_"
+	actRenameTab  = "rename_tab"
+	actFullscreen = "fullscreen"
+	actArea       = "cycle_area"
+	actBeside     = "toggle_area_beside"
 )
 
 // prefixKeys maps the keys after the prefix to actions, as herdr does.
@@ -39,12 +43,16 @@ var prefixKeys = map[string]string{
 	"left": actFocusLeft, "down": actFocusDown, "up": actFocusUp, "right": actFocusRight,
 	"shift+h": actSwapLeft, "shift+j": actSwapDown, "shift+k": actSwapUp, "shift+l": actSwapRight,
 	"tab": actFocusNext, "v": actSplitRight, "-": actSplitDown, "x": actClosePane, "z": actZoom,
+	"f": actFullscreen, "a": actArea, "d": actBeside, "shift+t": actRenameTab,
 	"c": actNewTab, "n": actNextTab, "p": actPrevTab, "shift+x": actCloseTab, "q": actDetach,
 	"1": actTab + "1", "2": actTab + "2", "3": actTab + "3", "4": actTab + "4", "5": actTab + "5",
 	"6": actTab + "6", "7": actTab + "7", "8": actTab + "8", "9": actTab + "9",
 }
 
-var actions = makeActions()
+var actions map[string]func(*Model)
+
+// Set up here because actions lead back to do, which reads them.
+func init() { actions = makeActions() }
 
 func makeActions() map[string]func(*Model) {
 	out := map[string]func(*Model){
@@ -56,7 +64,9 @@ func makeActions() map[string]func(*Model) {
 		actSplitRight: splitTowards(api.Right), actSplitDown: splitTowards(api.Down),
 		actNewTab: (*Model).newTab, actCloseTab: (*Model).closeTab,
 		actNextTab: stepTab(1), actPrevTab: stepTab(-1),
-		actDetach: func(m *Model) { m.quit(nil) },
+		actDetach:    func(m *Model) { m.quit(nil) },
+		actRenameTab: (*Model).renameCurrent, actFullscreen: (*Model).toggleFull,
+		actArea: (*Model).cycleArea, actBeside: (*Model).toggleBeside,
 	}
 	for i := range 9 {
 		out[actTab+string(rune('1'+i))] = func(m *Model) {
@@ -72,6 +82,9 @@ func makeActions() map[string]func(*Model) {
 func (m *Model) do(action string) {
 	m.client.Ordered(func() {
 		if _, tab := m.client.Tab(); tab != nil || action == actDetach {
+			if action != actFullscreen && action != actArea && action != actBeside {
+				m.toTerminal()
+			}
 			actions[action](m)
 		}
 	})
@@ -123,14 +136,22 @@ func (m *Model) closePane() {
 	m.client.Act(api.MethodPaneClose, api.Target{ID: m.client.Focused()})
 }
 
-// closeTab refuses the last tab of a space for the same reason.
 func (m *Model) closeTab() {
-	sp, tab := m.client.Tab()
+	_, tab := m.client.Tab()
+	m.closeTabID(tab.ID)
+}
+
+// closeTabID refuses the last tab of a space for the same reason.
+func (m *Model) closeTabID(id state.ID) {
+	sp, tab := m.tab(id)
+	if tab == nil {
+		return
+	}
 	if len(sp.Tabs) == 1 {
 		m.bell = true
 		return
 	}
-	m.client.Act(api.MethodTabClose, api.Target{ID: tab.ID})
+	m.client.Act(api.MethodTabClose, api.Target{ID: id})
 }
 
 func (m *Model) newTab() {

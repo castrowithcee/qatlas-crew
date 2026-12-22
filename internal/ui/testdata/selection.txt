@@ -1,3 +1,4 @@
+| 1 ×  +                               ⤢ |
 |┌──────────────────┐┌──────────────────┐|
 |│first line        ││other            ▕│|
 |│second            ││                 ▕│|
@@ -11,21 +12,23 @@
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
 
-|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
-|a......ccccccccccc.ab.................db|
-|accccccccccccccccc.ab.................db|
-|accccc.............ab.................db|
-|a..................ab.................bb|
-|a..................abbbbbbbbbbbbbbbbbbbb|
-|a..................abbbbbbbbbbbbbbbbbbbb|
-|a..................ab..................b|
-|a..................ab..................b|
-|a..................ab..................b|
-|a..................ab..................b|
-|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|aaaaa...................................|
+|bbbbbbbbbbbbbbbbbbbbcccccccccccccccccccc|
+|b......ddddddddddd.bc.................ec|
+|bddddddddddddddddd.bc.................ec|
+|bddddd.............bc.................ec|
+|b..................bc.................cc|
+|b..................bcccccccccccccccccccc|
+|b..................bcccccccccccccccccccc|
+|b..................bc..................c|
+|b..................bc..................c|
+|b..................bc..................c|
+|b..................bc..................c|
+|bbbbbbbbbbbbbbbbbbbbcccccccccccccccccccc|
 
-a "\x1b[34m"
-b "\x1b[90m"
-c "\x1b[7m"
-d "\x1b[2;90m"
+a "\x1b[1;7;34m"
+b "\x1b[34m"
+c "\x1b[90m"
+d "\x1b[7m"
+e "\x1b[2;90m"
 cursor none
