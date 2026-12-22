@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"time"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -36,6 +37,9 @@ type Content struct {
 	Text   string // UTF-8, without a byte order mark
 	// Encoding of the file: utf-8, utf-8-bom, utf-16le or utf-16be.
 	Encoding string
+	// EOL says how the lines of Text end: EOLLF, EOLCRLF, EOLMixed, or empty without a line break. Text holds
+	// the line breaks as the file has them; Save takes the same value back.
+	EOL      string
 	Size     int64
 	Modified time.Time
 	// Revision changes with the content. That of a file too large to read follows size and time.
@@ -69,7 +73,7 @@ func (t *Tree) Read(rel string) (Content, error) {
 		return c, nil
 	}
 	if wire, _ := json.Marshal(text); len(wire) <= maxEncoded {
-		c.Status, c.Text, c.Encoding = StatusText, text, encoding
+		c.Status, c.Text, c.Encoding, c.EOL = StatusText, text, encoding, eolOf(text)
 	}
 	return c, nil
 }
@@ -102,5 +106,9 @@ func decode(data []byte) (text, encoding string, ok bool) {
 			return "", "", false
 		}
 	}
-	return string(utf16.Decode(units)), encoding, true
+	runes := utf16.Decode(units)
+	if !slices.Equal(utf16.Encode(runes), units) { // a lone surrogate: saving would change bytes
+		return "", "", false
+	}
+	return string(runes), encoding, true
 }

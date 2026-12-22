@@ -846,6 +846,10 @@
           "description": "utf-8, utf-8-bom, utf-16le or utf-16be",
           "type": "string"
         },
+        "eol": {
+          "description": "line endings of the text: lf, crlf or mixed, none without a line break",
+          "type": "string"
+        },
         "modified": {
           "description": "last change, Unix time in milliseconds",
           "type": "integer"
@@ -1111,6 +1115,441 @@
       "required": [
         "root",
         "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.write",
+    "summary": "Save the text of a file",
+    "args": {
+      "properties": {
+        "encoding": {
+          "description": "encoding of the file, as read",
+          "type": "string"
+        },
+        "eol": {
+          "description": "line endings as read: lf, crlf, mixed or none; mixed writes the text as it is",
+          "type": "string"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "revision": {
+          "description": "revision the text replaces",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        },
+        "text": {
+          "description": "new text, UTF-8 without a byte order mark",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "revision",
+        "encoding"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "revision": {
+          "description": "revision of the file now, none if it is gone",
+          "type": "string"
+        },
+        "root": {
+          "description": "folder the path is relative to",
+          "type": "string"
+        },
+        "status": {
+          "description": "saved or changed; changed wrote nothing",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.create",
+    "summary": "Create a file or a folder",
+    "args": {
+      "properties": {
+        "folder": {
+          "description": "make a folder instead of a file",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "revision": {
+          "description": "revision of the new file",
+          "type": "string"
+        },
+        "root": {
+          "description": "folder the path is relative to",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.rename",
+    "summary": "Rename a file or a folder",
+    "args": {
+      "properties": {
+        "name": {
+          "description": "new name within the same folder",
+          "type": "string"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "path": {
+          "description": "path of the entry now",
+          "type": "string"
+        },
+        "root": {
+          "description": "folder the path is relative to",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.count",
+    "summary": "Count what a folder holds",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files and links at all depths",
+          "type": "integer"
+        },
+        "folders": {
+          "description": "folders at all depths",
+          "type": "integer"
+        },
+        "more": {
+          "description": "there is more than was counted",
+          "type": "boolean"
+        },
+        "root": {
+          "description": "folder the path is relative to",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "files",
+        "folders"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.remove",
+    "summary": "Remove a file, a link or a folder",
+    "args": {
+      "properties": {
+        "all": {
+          "description": "also remove what a folder holds",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "root": {
+          "description": "folder the path is relative to",
+          "type": "string"
+        },
+        "status": {
+          "description": "removed, or not_empty without all",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.draft.write",
+    "summary": "Keep the unsaved text of a file",
+    "args": {
+      "properties": {
+        "encoding": {
+          "description": "encoding of the file, as read",
+          "type": "string"
+        },
+        "eol": {
+          "description": "line endings, as read",
+          "type": "string"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "revision": {
+          "description": "revision the editing started from",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        },
+        "text": {
+          "description": "unsaved text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "revision",
+        "encoding"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "available": {
+          "description": "the session keeps drafts",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "available"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.draft.read",
+    "summary": "Read the unsaved text of a file",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "available": {
+          "description": "the session keeps drafts",
+          "type": "boolean"
+        },
+        "encoding": {
+          "description": "encoding of the file",
+          "type": "string"
+        },
+        "eol": {
+          "description": "line endings",
+          "type": "string"
+        },
+        "found": {
+          "description": "there is a draft of the file",
+          "type": "boolean"
+        },
+        "revision": {
+          "description": "revision the editing started from",
+          "type": "string"
+        },
+        "text": {
+          "description": "unsaved text",
+          "type": "string"
+        },
+        "time": {
+          "description": "when it was kept, Unix time in milliseconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "available"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.draft.drop",
+    "summary": "Forget the unsaved text of a file",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "available": {
+          "description": "the session keeps drafts",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "available"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "files.edit",
+    "summary": "Edit a file in $EDITOR in a pane, if the settings ask for it",
+    "args": {
+      "properties": {
+        "focus": {
+          "description": "show the pane of the editor in the view",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "external": {
+          "description": "the settings ask for the external editor",
+          "type": "boolean"
+        },
+        "pane": {
+          "description": "pane of the editor",
+          "type": "string"
+        },
+        "reason": {
+          "description": "why it was not started",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the new pane",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab of the new pane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "external"
       ],
       "type": "object"
     }

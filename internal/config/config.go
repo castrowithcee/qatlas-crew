@@ -17,7 +17,15 @@ const Format = 1
 type Config struct {
 	// ScrollbackLines is the number of lines each pane keeps.
 	ScrollbackLines int `yaml:"scrollback_lines"`
+	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
+	FileEditor string `yaml:"file_editor"`
 }
+
+// The values of file_editor. The external editor is the one of VISUAL or EDITOR, in a pane of its own.
+const (
+	EditorBuiltin  = "builtin"
+	EditorExternal = "external"
+)
 
 const (
 	minScrollback = 100
@@ -25,7 +33,7 @@ const (
 )
 
 // Default returns the settings used when nothing else is set.
-func Default() Config { return Config{ScrollbackLines: 10000} }
+func Default() Config { return Config{ScrollbackLines: 10000, FileEditor: EditorBuiltin} }
 
 // Problem is one thing wrong in the settings file. Line is 0 when the whole
 // file is meant.
@@ -75,23 +83,48 @@ func Parse(file string, data []byte) (Config, []Problem) {
 					v.Value, Format, Format))}
 			}
 			haveFormat = true
-		case "scrollback_lines":
-			var n int
-			if err := v.Decode(&n); err != nil || n < minScrollback || n > maxScrollback {
-				probs = append(probs, fail(v.Line, fmt.Sprintf(
-					"scrollback_lines must be a whole number from %d to %d. Fix the value or delete the line to use %d.",
-					minScrollback, maxScrollback, cfg.ScrollbackLines)))
-				continue
-			}
-			cfg.ScrollbackLines = n
 		default:
-			probs = append(probs, fail(k.Line, fmt.Sprintf("unknown setting %q. Delete the line or check the spelling.", k.Value)))
+			if msg := set(&cfg, k.Value, v); msg != "" {
+				line := v.Line
+				if !known(k.Value) {
+					line = k.Line
+				}
+				probs = append(probs, fail(line, msg))
+			}
 		}
 	}
 	if !haveFormat {
 		return Default(), []Problem{fail(0, fmt.Sprintf("missing \"format: %d\". Add it as the first line. Defaults are in use.", Format))}
 	}
 	return cfg, probs
+}
+
+func knownEditor(name string) bool { return name == EditorBuiltin || name == EditorExternal }
+
+func known(name string) bool { return name == "scrollback_lines" || name == "file_editor" }
+
+// set applies one setting, or says what is wrong with it.
+func set(cfg *Config, name string, v *yaml.Node) string {
+	switch name {
+	case "scrollback_lines":
+		var n int
+		if err := v.Decode(&n); err != nil || n < minScrollback || n > maxScrollback {
+			return fmt.Sprintf(
+				"scrollback_lines must be a whole number from %d to %d. Fix the value or delete the line to use %d.",
+				minScrollback, maxScrollback, cfg.ScrollbackLines)
+		}
+		cfg.ScrollbackLines = n
+	case "file_editor":
+		var editor string
+		if err := v.Decode(&editor); err != nil || !knownEditor(editor) {
+			return fmt.Sprintf("file_editor must be %q or %q. Fix the value or delete the line to use %q.",
+				EditorBuiltin, EditorExternal, cfg.FileEditor)
+		}
+		cfg.FileEditor = editor
+	default:
+		return fmt.Sprintf("unknown setting %q. Delete the line or check the spelling.", name)
+	}
+	return ""
 }
 
 // problemsError joins problems into one error, or returns nil.
@@ -118,6 +151,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 	validate = func(c Config) error {
 		if c.ScrollbackLines < minScrollback || c.ScrollbackLines > maxScrollback {
 			return fmt.Errorf("scrollback_lines out of range")
+		}
+		if !knownEditor(c.FileEditor) {
+			return fmt.Errorf("file_editor unknown")
 		}
 		return nil
 	}
