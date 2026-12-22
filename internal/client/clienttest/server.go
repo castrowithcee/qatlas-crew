@@ -328,7 +328,7 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	case api.MethodClientResize:
 		return s.session.SetSize(me, p.Cols, p.Rows)
 	case api.MethodSpaceCreate:
-		sp, err := s.session.FindSpace(s.session.NewSpace("", ""))
+		sp, err := s.session.FindSpace(s.session.NewSpace(p.Name, ""))
 		return focus(sp.Tabs[0].PaneIDs()[0], err)
 	case api.MethodTabCreate:
 		id, err := s.session.NewTab(p.Space, "", "")
@@ -345,6 +345,8 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 
 func (s *Server) change(method string, p params) error {
 	switch method {
+	case api.MethodSpaceSelect:
+		return s.session.SelectSpace(me, p.ID)
 	case api.MethodSpaceMove:
 		return s.session.MoveSpace(p.ID, p.Index)
 	case api.MethodTabClose:

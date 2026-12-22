@@ -76,13 +76,14 @@ func (m *Model) shownArea() Area {
 // besideWidth is the width of the open area beside the panes, 0 if it covers
 // them or the terminal is too narrow for both.
 func (m *Model) besideWidth() int {
-	most := m.width - minBeside - dividerWide
+	room := m.width - m.sideWidth()
+	most := room - minBeside - dividerWide
 	if !m.areas.beside || most < minBeside {
 		return 0
 	}
 	want := m.areas.width
 	if want == 0 {
-		want = m.width * 2 / 5
+		want = room * 2 / 5
 	}
 	return min(max(want, minBeside), most)
 }

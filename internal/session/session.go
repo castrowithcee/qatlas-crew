@@ -106,6 +106,10 @@ func sessionsDir(l store.Layout) string { return filepath.Join(l.State(), "sessi
 // dir holds what is saved of the session. The session exists while it does.
 func (s *Session) dir() string { return filepath.Join(sessionsDir(s.layout), s.name) }
 
+// ClientFile is where clients of the session on this machine remember how they
+// show it.
+func (s *Session) ClientFile() string { return filepath.Join(s.dir(), "client.json") }
+
 func (s *Session) lockFile() string { return filepath.Join(s.layout.Run(), s.name+".lock") }
 
 // shortHash names something in less space than its parts need.

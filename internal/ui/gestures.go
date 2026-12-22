@@ -43,6 +43,21 @@ const (
 	onDivider
 	onAreaBody
 	onUnfull // the way out of full screen
+	onEdge   // of the sidebar, up to onAgentBar
+	onSideToggle
+	onNewSpace
+	onSplit // between spaces and agents
+	onSort
+	onSpaces // the list
+	onSpace
+	onGroups // folds the groups of a space
+	onSpaceBar
+	onAgents
+	onAgent
+	onAgentBar
+	onPick // a row of the folder picker
+	onPicker
+	onAway // around it
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -54,7 +69,8 @@ type target struct {
 	tile   tile
 	border state.Border
 	action string
-	id     state.ID // of a tab
+	id     state.ID // of a tab, space, group or pane
+	row    int      // of the picker
 	area   int
 }
 
@@ -77,11 +93,22 @@ func (m *Model) placeSurfaces() {
 		m.targets[s.ID] = t
 		out = append(out, s)
 	}
+	if m.picker != nil {
+		m.placePicker(add)
+	} else {
+		m.placeAll(l, add)
+	}
+	for _, g := range m.router.SetSurfaces(out) {
+		m.gesture(g)
+	}
+}
+
+func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if !m.covered() {
 		m.placePanes(l.panes, add)
 	}
 	for _, it := range m.bar(l.row.Width) {
-		add(Surface{ID: it.id, Rect: Rect{it.x, l.row.Y, it.w, 1}}, it.target)
+		add(Surface{ID: it.id, Rect: Rect{l.row.X + it.x, l.row.Y, it.w, 1}}, it.target)
 	}
 	if m.shownArea() != nil {
 		add(Surface{ID: "divider", Rect: l.divider}, target{kind: onDivider})
@@ -90,8 +117,8 @@ func (m *Model) placeSurfaces() {
 	if m.full { // on the left, where no frame has a button
 		add(Surface{ID: "unfull", Rect: Rect{0, 0, fullWidth, 1}}, target{kind: onUnfull})
 	}
-	for _, g := range m.router.SetSurfaces(out) {
-		m.gesture(g)
+	if l.side.Width > 0 {
+		m.placeSide(l.side, add)
 	}
 }
 
@@ -218,6 +245,9 @@ func (m *Model) focusAt(ev Event) {
 func (m *Model) gesture(g Gesture) {
 	t, ok := m.targets[g.Surface]
 	if !ok {
+		if g.Kind == DragCancel { // what was dragged is gone
+			m.side.dragged, m.side.slot, m.tabOver, m.dirty = "", nil, "", true
+		}
 		return
 	}
 	switch t.kind {
@@ -241,6 +271,10 @@ func (m *Model) gesture(g Gesture) {
 		m.dragBorder(t.border, g)
 	case onBar, onScreen:
 		m.paneGesture(t, g)
+	case onPick, onPicker, onAway:
+		m.pickerGesture(t, g)
+	default:
+		m.sideGesture(t, g)
 	}
 }
 
@@ -312,31 +346,14 @@ func (m *Model) sendMouse(t tile, ev Event, x, y int) {
 	m.client.Send(api.MethodPaneMouse, out)
 }
 
-// dragBar scrolls to where the pointer takes the thumb. A click beside the
-// thumb brings its middle there.
+// dragBar scrolls to where the pointer takes the thumb.
 func (m *Model) dragBar(t tile, g Gesture) {
-	if g.Button != Left || t.screen == nil {
+	if t.screen == nil {
 		return
 	}
-	bar := newScrollbar(t.screen, t.bar.Height)
-	start := g.StartY - t.bar.Y
-	switch g.Kind {
-	case Click, DoubleClick:
-		if bar.onThumb(g.LY) {
-			return
-		}
-		m.drag.grab = bar.length / 2
-	case DragStart:
-		m.drag.grab = bar.length / 2
-		if bar.onThumb(start) {
-			m.drag.grab = start - bar.top
-		}
-	case DragMove, DragEnd:
-	default:
-		return
+	if offset, ok := newScrollbar(t.screen, t.bar.Height).drag(g, t.bar.Y, &m.drag.grab); ok {
+		m.client.SendLatest("scroll", api.MethodPaneScrollTo, api.PaneScrollTo{Pane: t.id, Offset: offset})
 	}
-	m.client.SendLatest("scroll", api.MethodPaneScrollTo,
-		api.PaneScrollTo{Pane: t.id, Offset: bar.offsetAt(g.LY - m.drag.grab)})
 }
 
 func (m *Model) dragBorder(b state.Border, g Gesture) {
