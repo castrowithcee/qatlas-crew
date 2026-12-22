@@ -1,0 +1,192 @@
+package promptedit
+
+import (
+	"iter"
+	"strings"
+	"unicode"
+	"unicode/utf16"
+
+	"github.com/charmbracelet/x/ansi"
+)
+
+// maxChunk is the most UTF-16 code units of one paste. Agents show more as a
+// placeholder. For the same reason a paste has at most one line break.
+const maxChunk = 600
+
+// Clean returns text as it is written into a prompt: line breaks and tabs are
+// the only control characters left, so that nothing in it acts as a key or ends
+// a paste.
+func Clean(text string) string {
+	text = strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(strings.ToValidUTF8(text, ""))
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) && r != '\n' && r != '\t' {
+			return -1
+		}
+		return r
+	}, text)
+}
+
+// chunks divides text into pastes. It never divides a character, however many
+// code points that has.
+func chunks(text string) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for i, line := range strings.Split(text, "\n") {
+			var b strings.Builder
+			size := 0
+			if i > 0 {
+				b.WriteByte('\n')
+				size++
+			}
+			for line != "" {
+				char, _ := ansi.FirstGraphemeCluster(line, ansi.GraphemeWidth)
+				line = line[len(char):]
+				n := len(utf16.Encode([]rune(char)))
+				if size > 0 && size+n > maxChunk {
+					if !yield(b.String()) {
+						return
+					}
+					b.Reset()
+					size = 0
+				}
+				b.WriteString(char)
+				size += n
+			}
+			if size > 0 && !yield(b.String()) {
+				return
+			}
+		}
+	}
+}
+
+// joint is what lies between two rows.
+type joint int
+
+const (
+	lineBreak joint = iota
+	space
+	nothing // one word continues
+)
+
+// between tells how the text goes on after a row. The agent breaks a line
+// where the next word has no room, and a word only if a whole row has none. A
+// line break the user made at such a place looks the same, so any result but
+// lineBreak is a guess.
+func between(r, next row, columns int) joint {
+	switch {
+	case r.width == 0 || next.head == 0 || r.width+1+next.head <= columns:
+		return lineBreak
+	case r.tail+next.head > columns && r.width+next.first > columns:
+		return nothing
+	}
+	return space
+}
+
+// unwrap returns the text of the rows, and in how many places a line break of
+// the user could have been taken for one of the agent.
+func unwrap(rows []row, columns int) (text string, unsure int) {
+	var b strings.Builder
+	for i, r := range rows {
+		if i > 0 {
+			switch between(rows[i-1], r, columns) {
+			case lineBreak:
+				b.WriteByte('\n')
+				unsure--
+			case space:
+				b.WriteByte(' ')
+			}
+			unsure++
+		}
+		b.WriteString(r.text)
+	}
+	return b.String(), unsure
+}
+
+// shows reports whether rows can be what the agent shows for text. Every
+// character and line break must be there. Blanks at the end of a row and
+// characters without a width cannot be seen and are not compared. With
+// columns, a line may only go on in the next row where it had to.
+func shows(rows []row, text string, columns int) bool {
+	rest := visible(text)
+	for i, r := range rows {
+		var ok bool
+		if rest, ok = consume(rest, visible(r.text)); !ok {
+			return false
+		}
+		for len(rest) > 0 && (rest[0] == ' ' || rest[0] == '\t') {
+			rest = rest[1:]
+		}
+		switch {
+		case i == len(rows)-1:
+		case len(rest) > 0 && rest[0] == '\n':
+			rest = rest[1:]
+		case len(rest) == 0 || columns > 0 && between(r, rows[i+1], columns) == lineBreak:
+			return false
+		}
+	}
+	return len(rest) == 0
+}
+
+// consume removes a row from the start of text. The agent may show a tab as
+// any number of blanks, and a letter with separate accents as one character.
+func consume(text, row []rune) ([]rune, bool) {
+	for len(row) > 0 {
+		if len(text) == 0 {
+			return nil, false
+		}
+		accents := 1
+		for accents < len(text) && unicode.Is(unicode.Mn, text[accents]) {
+			accents++
+		}
+		switch {
+		case text[0] == '\t':
+			for len(row) > 0 && row[0] == ' ' {
+				row = row[1:]
+			}
+			text = text[1:]
+		case text[0] == row[0]:
+			text, row = text[1:], row[1:]
+		case accents > 1 && row[0] >= 0x80 && unicode.IsLetter(row[0]):
+			text, row = text[accents:], row[1:]
+		default:
+			return nil, false
+		}
+	}
+	return text, true
+}
+
+// visible drops characters without a width that terminals or agents may lose.
+func visible(s string) []rune {
+	return []rune(strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Cf, r) || unicode.Is(unicode.Variation_Selector, r) {
+			return -1
+		}
+		if r == '\u00a0' {
+			return ' '
+		}
+		return r
+	}, s))
+}
+
+// mayEnd reports whether text can end with the rows. It looks only at what
+// every agent and terminal shows the same way, to see that all of a text has
+// arrived.
+func mayEnd(text string, rows []row) bool {
+	var b strings.Builder
+	for _, r := range rows {
+		b.WriteString(r.text)
+	}
+	all, end := plain(text), plain(b.String())
+	return strings.HasSuffix(all, end) && (end != "" || all == "")
+}
+
+// plain returns the visible ASCII characters without an accent.
+func plain(s string) string {
+	var b strings.Builder
+	runes := []rune(s)
+	for i, r := range runes {
+		if r > ' ' && r < 0x7f && (i == len(runes)-1 || !unicode.Is(unicode.Mn, runes[i+1])) {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}

@@ -1,0 +1,6 @@
+ Select model
+
+ ❯ 1. Default
+   2. Other
+
+ Enter to confirm · Esc to exit

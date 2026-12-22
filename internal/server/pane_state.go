@@ -42,7 +42,11 @@ func (p *pane) reportFocus(gained bool) {
 	}
 	p.mu.Unlock()
 	if len(report) > 0 {
-		_ = p.input(report) // dropped like a reply if the program does not read
+		// The focus is no input of anybody, and gets through a claim: the program
+		// is told only once. It is dropped like a reply if the program does not read.
+		p.inMu.Lock()
+		defer p.inMu.Unlock()
+		_ = p.write(report)
 	}
 }
 

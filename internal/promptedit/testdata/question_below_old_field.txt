@@ -1,0 +1,9 @@
+────────────────────────────────────────
+❯ an older question
+
+────────────────────────────────────────
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. No
+
+ Enter to select · Esc to cancel

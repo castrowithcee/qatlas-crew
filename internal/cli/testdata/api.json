@@ -2650,6 +2650,78 @@
     }
   },
   {
+    "name": "prompt.open",
+    "summary": "Read the prompt from the input field of an agent",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "state": {
+          "description": "what the field shows, for writing the prompt back",
+          "type": "string"
+        },
+        "text": {
+          "description": "the complete prompt, untrusted",
+          "type": "string"
+        },
+        "unsure": {
+          "description": "places where the user may have made a line break that the text lacks",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text",
+        "state"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "prompt.write",
+    "summary": "Replace the prompt in the input field of an agent without sending it",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "state": {
+          "description": "state from opening the prompt",
+          "type": "string"
+        },
+        "text": {
+          "description": "the new prompt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "state",
+        "text"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "unchanged": {
+          "description": "the text is as it was opened, nothing was sent",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "config.reload",
     "summary": "Read the settings file again",
     "result": {

@@ -6,5 +6,7 @@ internal/proto/testdata/** -text
 internal/pty/holder/testdata/** -text
 # Screen snapshots are compared byte for byte.
 internal/ui/testdata/** -text
+# Screens of an agent and an example prompt.
+internal/promptedit/testdata/** -text
 # Recorded terminal output and example output keep their bytes.
 internal/cli/testdata/** -text

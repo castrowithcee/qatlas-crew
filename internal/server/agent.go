@@ -86,6 +86,9 @@ func (p *pane) withAgent(fn func(*agent.Tracker)) {
 	p.setInfo(func(i *api.Pane) {
 		fn(p.tracker)
 		s := p.tracker.Status()
+		if s.Agent != i.Agent {
+			p.agentRuns++
+		}
 		i.Agent, i.AgentStatus, p.finished = s.Agent, "", s.Finished
 		if s.Agent != "" {
 			i.AgentStatus = string(s.State)

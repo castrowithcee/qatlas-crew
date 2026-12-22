@@ -98,15 +98,21 @@ func (p *pane) refresh() bool {
 	if !p.dirty {
 		return true
 	}
+	_, ok := p.look()
+	return ok
+}
+
+// look reads the screen, and takes it into the grid as refresh does.
+func (p *pane) look() (vt.Screen, bool) {
 	s, err := p.emu.Screen()
 	if err != nil || s.Cols == 0 || s.Rows == 0 {
 		p.s.log.Warn("reading a screen failed", "pane", p.id, "err", err)
 		p.grid.cols = 0 // some changes may be lost: read all lines next time
-		return false
+		return s, false
 	}
 	p.dirty = false
 	p.grid.update(s)
-	return true
+	return s, true
 }
 
 func wireCursor(s vt.Screen) proto.Cursor {

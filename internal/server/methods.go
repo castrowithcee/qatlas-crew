@@ -38,6 +38,10 @@ var errorCodes = []struct {
 const maxErrorText = 512
 
 func wireError(err error) *proto.Error {
+	var pe *promptError
+	if errors.As(err, &pe) {
+		return pe.wire()
+	}
 	for _, c := range errorCodes {
 		if errors.Is(err, c.err) {
 			return &proto.Error{Code: c.code, Message: truncate(err.Error(), maxErrorText)}
