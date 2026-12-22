@@ -230,6 +230,9 @@ func TestEnvironmentIsHandedOver(t *testing.T) {
 	}
 	long := strings.Repeat("wide ü ", 4000) // Windows allows 32767 characters
 	env := []string{`=C:=C:\`, "QC_A=1=2", "QC_EMPTY=", "QC_1=" + long, "QC_2=" + long, "QC_3=" + long, "QC_LAST=" + long}
+	if runtime.GOOS != "windows" {
+		env = append(env, "QC_RAW=\xff\xfe")
+	}
 	offered := make(chan error, 1)
 	go func() { offered <- offerEnvironment(l, env) }()
 	os.Setenv("QC_GONE", "x")
@@ -241,6 +244,9 @@ func TestEnvironmentIsHandedOver(t *testing.T) {
 	}
 	if os.Getenv("QC_A") != "1=2" || os.Getenv("QC_LAST") != long || os.Getenv("QC_GONE") != "" {
 		t.Error("the environment differs")
+	}
+	if raw := os.Getenv("QC_RAW"); runtime.GOOS != "windows" && raw != "\xff\xfe" {
+		t.Errorf("a value that is not UTF-8 became %q", raw)
 	}
 }
 

@@ -109,6 +109,7 @@ func (s *Session) Start(capabilities ...string) (*proto.Conn, error) {
 		return nil, err
 	}
 	var server *process
+	defer func() { server.letGo() }()
 	for {
 		conn, err := s.dial(deadline, capabilities)
 		if err == nil || errors.Is(err, errOtherVersion) {
@@ -136,6 +137,7 @@ func (s *Session) launchOnce(server *process) (*process, error) {
 	if server != nil {
 		select {
 		case <-server.ended:
+			server.letGo()
 			if !server.ok {
 				return nil, fmt.Errorf("the server of session %q could not start. See %s", s.name, s.LogFile())
 			}

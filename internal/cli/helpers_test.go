@@ -108,7 +108,11 @@ func call(conn *proto.Conn, method string, params, result any) error {
 }
 
 // report is what a program in a pane tells the tracker about itself.
-type report struct{ Value, Dir string }
+type report struct {
+	Value, Dir string
+	Service    string      // XPC_SERVICE_NAME, which launchd sets
+	Mode       os.FileMode // of a new file, shows the umask
+}
 
 // playProgram reports to the tracker and then shows it in short intervals that
 // it still runs. It ends with the tracker.
@@ -122,8 +126,12 @@ func playProgram(tracker string) error {
 	if err != nil {
 		return err
 	}
+	mode, err := newFileMode(fmt.Sprintf("mode-%d", os.Getpid()))
+	if err != nil {
+		return err
+	}
 	fmt.Println("program up.")
-	if err := json.NewEncoder(conn).Encode(report{os.Getenv(envValue), dir}); err != nil {
+	if err := json.NewEncoder(conn).Encode(report{os.Getenv(envValue), dir, os.Getenv("XPC_SERVICE_NAME"), mode}); err != nil {
 		return err
 	}
 	for end := time.Now().Add(lifetime); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
@@ -132,6 +140,20 @@ func playProgram(tracker string) error {
 		}
 	}
 	return nil
+}
+
+func newFileMode(path string) (os.FileMode, error) {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
+	if err != nil {
+		return 0, err
+	}
+	defer os.Remove(path)
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return 0, err
+	}
+	return st.Mode().Perm(), nil
 }
 
 // tracker knows which test programs run.
