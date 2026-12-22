@@ -1124,6 +1124,741 @@
     }
   },
   {
+    "name": "git.repos",
+    "summary": "List the repositories in the folder of a space",
+    "args": {
+      "properties": {
+        "space": {
+          "description": "space whose folder is searched",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "repos": {
+          "description": "paths of the repositories from the root, empty for the root itself, ../ for the one the root is a folder in, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "root": {
+          "description": "the folder of the space",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "there are more repositories than listed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "root",
+        "repos"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.status",
+    "summary": "Read the changes of a repository",
+    "args": {
+      "properties": {
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "revision last seen, to learn only that nothing changed",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "ahead": {
+          "description": "commits only the branch has",
+          "type": "integer"
+        },
+        "behind": {
+          "description": "commits only its upstream has",
+          "type": "integer"
+        },
+        "branch": {
+          "description": "branch, or the short commit without one, untrusted",
+          "type": "string"
+        },
+        "changes": {
+          "description": "changed files by path",
+          "items": {
+            "properties": {
+              "from": {
+                "description": "path a renamed or copied file had, untrusted",
+                "type": "string"
+              },
+              "index": {
+                "description": "what is staged, or what a commit changes: M, T, A, D, R or C",
+                "type": "string"
+              },
+              "path": {
+                "description": "path below the repository, untrusted",
+                "type": "string"
+              },
+              "submodule": {
+                "description": "a repository of its own",
+                "type": "boolean"
+              },
+              "tree": {
+                "description": "what the working tree changes beyond the index",
+                "type": "string"
+              },
+              "unmerged": {
+                "description": "has a conflict",
+                "type": "boolean"
+              },
+              "untracked": {
+                "description": "in no commit and not staged",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "commit": {
+          "description": "last commit, empty before the first",
+          "type": "string"
+        },
+        "detached": {
+          "description": "no branch is checked out",
+          "type": "boolean"
+        },
+        "merging": {
+          "description": "the next commit ends a merge",
+          "type": "boolean"
+        },
+        "revision": {
+          "description": "changes with the status and the content of the changed files",
+          "type": "string"
+        },
+        "total": {
+          "description": "number of all changed files",
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "there are more changes than listed",
+          "type": "boolean"
+        },
+        "unchanged": {
+          "description": "all is as at the revision given, nothing else is set",
+          "type": "boolean"
+        },
+        "upstream": {
+          "description": "branch on the remote, untrusted",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.diff",
+    "summary": "Read the diff of a change",
+    "args": {
+      "properties": {
+        "offset": {
+          "description": "number of lines to leave out, the next of the part before",
+          "type": "integer"
+        },
+        "path": {
+          "description": "path of a change of git.status",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        },
+        "staged": {
+          "description": "the staged side instead of the working tree",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "space",
+        "path"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "binary": {
+          "description": "git compares no lines",
+          "type": "boolean"
+        },
+        "cut": {
+          "description": "the diff is too long and lacks its end",
+          "type": "boolean"
+        },
+        "hunks": {
+          "description": "changed parts of the file",
+          "items": {
+            "properties": {
+              "lines": {
+                "description": "lines that start with space, + or -, untrusted",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "new_lines": {
+                "description": "lines of the new side",
+                "type": "integer"
+              },
+              "new_start": {
+                "description": "first line of the new side, from 1",
+                "type": "integer"
+              },
+              "no_break": {
+                "description": "lines after which the file ends without a line break",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "old_lines": {
+                "description": "lines of the old side",
+                "type": "integer"
+              },
+              "old_start": {
+                "description": "first line of the old side, from 1",
+                "type": "integer"
+              },
+              "resumed": {
+                "description": "continues the last hunk of the part before",
+                "type": "boolean"
+              },
+              "section": {
+                "description": "what git names the part by, untrusted",
+                "type": "string"
+              },
+              "shortened": {
+                "description": "lines that lack their end because they are too long",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "old_start",
+              "old_lines",
+              "new_start",
+              "new_lines",
+              "lines"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "new_mode": {
+          "description": "mode after",
+          "type": "string"
+        },
+        "next": {
+          "description": "offset of the next part, 0 after the last",
+          "type": "integer"
+        },
+        "old_mode": {
+          "description": "mode before, where the modes differ or a side is missing",
+          "type": "string"
+        },
+        "revision": {
+          "description": "changes with the diff",
+          "type": "string"
+        },
+        "total": {
+          "description": "number of lines in all parts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.log",
+    "summary": "Read a page of the history",
+    "args": {
+      "properties": {
+        "from": {
+          "description": "branch or commit to start at, the one checked out if empty",
+          "type": "string"
+        },
+        "limit": {
+          "description": "commits of a page, 100 if 0, at most 500",
+          "type": "integer"
+        },
+        "path": {
+          "description": "only commits that change this path below the repository",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "skip": {
+          "description": "number of commits to leave out, the next of the page before",
+          "type": "integer"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "commits": {
+          "description": "newest first",
+          "items": {
+            "properties": {
+              "author": {
+                "description": "name of the author, untrusted",
+                "type": "string"
+              },
+              "body": {
+                "description": "rest of the message, shortened, untrusted",
+                "type": "string"
+              },
+              "id": {
+                "description": "hash",
+                "type": "string"
+              },
+              "merge": {
+                "description": "has more than one parent",
+                "type": "boolean"
+              },
+              "parent": {
+                "description": "hash of the first parent, empty without one",
+                "type": "string"
+              },
+              "refs": {
+                "description": "branches and tags on it, untrusted",
+                "type": "string"
+              },
+              "subject": {
+                "description": "first paragraph of the message, untrusted",
+                "type": "string"
+              },
+              "when": {
+                "description": "time of writing, Unix time in milliseconds",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "author",
+              "when",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "next": {
+          "description": "skip of the next page, 0 after the last",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "commits"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.commit",
+    "summary": "Read a commit and the files it changes",
+    "args": {
+      "properties": {
+        "commit": {
+          "description": "hash of the commit",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "commit"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "commit": {
+          "description": "the commit",
+          "properties": {
+            "author": {
+              "description": "name of the author, untrusted",
+              "type": "string"
+            },
+            "body": {
+              "description": "rest of the message, shortened, untrusted",
+              "type": "string"
+            },
+            "id": {
+              "description": "hash",
+              "type": "string"
+            },
+            "merge": {
+              "description": "has more than one parent",
+              "type": "boolean"
+            },
+            "parent": {
+              "description": "hash of the first parent, empty without one",
+              "type": "string"
+            },
+            "refs": {
+              "description": "branches and tags on it, untrusted",
+              "type": "string"
+            },
+            "subject": {
+              "description": "first paragraph of the message, untrusted",
+              "type": "string"
+            },
+            "when": {
+              "description": "time of writing, Unix time in milliseconds",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "author",
+            "when",
+            "subject"
+          ],
+          "type": "object"
+        },
+        "files": {
+          "description": "files it changes against its first parent",
+          "items": {
+            "properties": {
+              "from": {
+                "description": "path a renamed or copied file had, untrusted",
+                "type": "string"
+              },
+              "index": {
+                "description": "what is staged, or what a commit changes: M, T, A, D, R or C",
+                "type": "string"
+              },
+              "path": {
+                "description": "path below the repository, untrusted",
+                "type": "string"
+              },
+              "submodule": {
+                "description": "a repository of its own",
+                "type": "boolean"
+              },
+              "tree": {
+                "description": "what the working tree changes beyond the index",
+                "type": "string"
+              },
+              "unmerged": {
+                "description": "has a conflict",
+                "type": "boolean"
+              },
+              "untracked": {
+                "description": "in no commit and not staged",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "total": {
+          "description": "number of all files",
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "there are more files than listed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "commit",
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.commit.diff",
+    "summary": "Read the diff of a file in a commit",
+    "args": {
+      "properties": {
+        "commit": {
+          "description": "hash of the commit",
+          "type": "string"
+        },
+        "offset": {
+          "description": "number of lines to leave out, the next of the part before",
+          "type": "integer"
+        },
+        "path": {
+          "description": "path of a file of git.commit",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "commit",
+        "path"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "binary": {
+          "description": "git compares no lines",
+          "type": "boolean"
+        },
+        "cut": {
+          "description": "the diff is too long and lacks its end",
+          "type": "boolean"
+        },
+        "hunks": {
+          "description": "changed parts of the file",
+          "items": {
+            "properties": {
+              "lines": {
+                "description": "lines that start with space, + or -, untrusted",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "new_lines": {
+                "description": "lines of the new side",
+                "type": "integer"
+              },
+              "new_start": {
+                "description": "first line of the new side, from 1",
+                "type": "integer"
+              },
+              "no_break": {
+                "description": "lines after which the file ends without a line break",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "old_lines": {
+                "description": "lines of the old side",
+                "type": "integer"
+              },
+              "old_start": {
+                "description": "first line of the old side, from 1",
+                "type": "integer"
+              },
+              "resumed": {
+                "description": "continues the last hunk of the part before",
+                "type": "boolean"
+              },
+              "section": {
+                "description": "what git names the part by, untrusted",
+                "type": "string"
+              },
+              "shortened": {
+                "description": "lines that lack their end because they are too long",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "old_start",
+              "old_lines",
+              "new_start",
+              "new_lines",
+              "lines"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "new_mode": {
+          "description": "mode after",
+          "type": "string"
+        },
+        "next": {
+          "description": "offset of the next part, 0 after the last",
+          "type": "integer"
+        },
+        "old_mode": {
+          "description": "mode before, where the modes differ or a side is missing",
+          "type": "string"
+        },
+        "revision": {
+          "description": "changes with the diff",
+          "type": "string"
+        },
+        "total": {
+          "description": "number of lines in all parts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.branches",
+    "summary": "List the branches of a repository",
+    "args": {
+      "properties": {
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "revision last seen, to learn only that nothing changed",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "branches": {
+          "description": "those changed last first",
+          "items": {
+            "properties": {
+              "ahead": {
+                "description": "commits only the branch has",
+                "type": "integer"
+              },
+              "behind": {
+                "description": "commits only its upstream has",
+                "type": "integer"
+              },
+              "current": {
+                "description": "checked out",
+                "type": "boolean"
+              },
+              "gone": {
+                "description": "the upstream no longer exists",
+                "type": "boolean"
+              },
+              "name": {
+                "description": "name without refs/heads/ or refs/remotes/, untrusted",
+                "type": "string"
+              },
+              "remote": {
+                "description": "a copy of a branch on a remote",
+                "type": "boolean"
+              },
+              "subject": {
+                "description": "first line of the last commit, untrusted",
+                "type": "string"
+              },
+              "upstream": {
+                "description": "remote branch it follows, untrusted",
+                "type": "string"
+              },
+              "when": {
+                "description": "time of the last commit, Unix time in milliseconds",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "when"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "description": "changes with the branches",
+          "type": "string"
+        },
+        "total": {
+          "description": "number of all branches",
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "there are more branches than listed",
+          "type": "boolean"
+        },
+        "unchanged": {
+          "description": "the branches are as at the revision given",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "files.write",
     "summary": "Save the text of a file",
     "args": {

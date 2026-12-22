@@ -1,0 +1,24 @@
+ spaces                  │ 1 ×  +                                                                             Git  ◫  ⤢
+                         │[Changes] [• History] [Branches]
+▎· demo                  │[Actions] [All files]
+▎  main                  │File: docs/new.md
+                         │> 0000040 2026-02-10 Ada Example    (HEAD -> main) Commit number 40
+                         │  0000038 2026-02-08 Ada Example    Commit number 38
+                         │  0000036 2026-02-06 Ada Example    Commit number 36
+                         │  0000034 2026-02-04 Ada Example    Commit number 34
+                         │  0000032 2026-02-02 Ada Example    Commit number 32
+                         │  0000030 2026-01-31 Ada Example    Commit number 30
+                         │  0000028 2026-01-29 Ada Example    Commit number 28
+ + new              menu │  0000026 2026-01-27 Ada Example    Commit number 26
+─────────────────────────│  0000024 2026-01-25 Ada Example    Commit number 24
+ agents           grouped│  0000022 2026-01-23 Ada Example    Commit number 22
+                         │  0000020 2026-01-21 Ada Example    Commit number 20
+                         │  0000018 2026-01-19 Ada Example    Commit number 18
+                         │  0000016 2026-01-17 Ada Example    Commit number 16
+                         │  0000014 2026-01-15 Ada Example    Commit number 14
+                         │  0000012 2026-01-13 Ada Example    Commit number 12
+                         │  0000010 2026-01-11 Ada Example    Commit number 10
+                         │  0000008 2026-01-09 Ada Example    Commit number 8
+                         │  0000006 2026-01-07 Ada Example    Commit number 6
+                         │  0000004 2026-01-05 Ada Example    Commit number 4
+                        «│  0000002 2026-01-03 Ada Example    Commit number 2

@@ -117,6 +117,19 @@ the panes.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
 - `esc` steps back and at last gives the keyboard to the terminal.
 
+### Git
+
+`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. It only reads.
+Switch between the three views with their buttons or `1`, `2` and `3`; `r` picks the repository. `m`, a right click or a
+long press opens the menu of a row.
+
+- `Changes` lists what is not committed, with the diff beside it or, in a narrow terminal, after it. `n` and `p` go to
+  the next and previous change, `v` puts the two sides beside each other or below each other.
+- `History` lists the commits. `Enter` or a click opens one with its message, files and diffs. `History of this file` in
+  the menu of a file shows only the commits that change it, `All files` shows all of them again.
+- `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and
+  behind the upstream. `Enter` or `Show history` opens the history of the branch.
+
 ### Copying
 
 Drag over text to select it, or double-click a word. Letting go copies it. A drag beyond the top or bottom of a
@@ -190,7 +203,8 @@ stops fetching; rules fetched before stay in use until you delete that cache fol
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
 and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
-`scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once.
+`scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once. The `notify_` settings
+are read by the client, from the file on the machine you sit at, when it attaches and again with `Reload config`.
 
 ```yaml
 format: 1
@@ -198,7 +212,28 @@ scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 agent_rules_update: true
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
+notify_delivery: off      # off, crew, terminal or system
+notify_sound: false
+notify_sound_path: all.wav              # own file for both sounds; without these three lines the system sounds play
+notify_sound_done_path: done.wav        # relative to the folder of config.yaml
+notify_sound_request_path: request.wav
+notify_sound_agents:      # per agent: default, on or off
+  codex: off
 ```
+
+### Notifications
+
+`qcrew` can tell you when an agent needs an answer or has finished, once that has lasted a second. It says nothing about
+the tab you look at. While your terminal does not have the focus, `terminal`, `system` and the sound count that tab too.
+
+- `crew`: a short message at the lower right that goes away by itself. A click goes to the pane.
+- `terminal`: the notification of the terminal (OSC 9 in Ghostty, iTerm2 and WezTerm, OSC 99 in kitty).
+- `system`: `notify-send` on Linux, `terminal-notifier` or `osascript` on macOS, a toast through PowerShell on Windows.
+  Only on Linux does a click go to the pane, and only if `notify-send` and your notification service support actions.
+
+Sounds are played with `paplay`, `pw-play` or `aplay` (WAV and AU only) on Linux, `afplay` on macOS and PowerShell
+(WAV only) on Windows. Where a way or a program is missing, and in a session through SSH, `qcrew` shows the message
+itself or rings the terminal bell.
 
 Saved state files carry a format number too. A file with an unknown number is reported and never overwritten.
 

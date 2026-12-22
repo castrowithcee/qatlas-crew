@@ -61,6 +61,9 @@ func (m *Model) showKeys() { m.show(&dialog{title: "Keys", lines: keyLines()}) }
 // reloadConfig has the server read the settings file again and shows how that
 // went.
 func (m *Model) reloadConfig() {
+	if a := m.side.Alerts; a != nil && a.Reload != nil {
+		a.Reload()
+	}
 	m.client.Call(api.MethodConfigReload, nil, func(res json.RawMessage, err error) {
 		var out api.ConfigReloaded
 		if err == nil {

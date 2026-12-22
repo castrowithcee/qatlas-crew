@@ -254,7 +254,7 @@ func TestLogAndCommit(t *testing.T) {
 	write(t, dir, "a.txt", "one\ntwo\n")
 	gitIn(t, dir, "add", "-A")
 	gitIn(t, dir, "commit", "-q", "-m", "second line\n\nbody text\nmore")
-	all, err := git.Log(ctx, dir, "", 0, 10)
+	all, err := git.Log(ctx, dir, "", "", 0, 10)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -262,7 +262,7 @@ func TestLogAndCommit(t *testing.T) {
 		all[1].Parent != "" || all[0].Author != "Tester" || all[0].Merge {
 		t.Fatalf("log = %+v", all)
 	}
-	if page, _ := git.Log(ctx, dir, "", 1, 10); len(page) != 1 || page[0].ID != all[1].ID {
+	if page, _ := git.Log(ctx, dir, "", "", 1, 10); len(page) != 1 || page[0].ID != all[1].ID {
 		t.Errorf("skip = %+v", page)
 	}
 	checkCommit(t, dir, all)
