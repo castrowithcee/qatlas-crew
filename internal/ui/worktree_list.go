@@ -191,8 +191,9 @@ func (l *treeList) drawRow(m *Model, c *canvas, r Rect, w api.GitWorktree, selec
 	if len(tags) > 0 {
 		tag = " " + strings.Join(tags, ", ")
 	}
-	name := m.pad(m.method.Truncate(branch, listBranch, "…"), listBranch)
-	room := max(r.Width-listBranch-3-len(tag), 0)
+	column := min(listBranch, r.Width/2)
+	name := m.pad(m.method.Truncate(branch, column, "…"), column)
+	room := max(r.Width-column-3-len(tag), 0)
 	path := clean(w.Path, false)
 	if over := m.method.StringWidth(path) - room; over > 0 {
 		path = m.method.TruncateLeft(path, over+1, "…")

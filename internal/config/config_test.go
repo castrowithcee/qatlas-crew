@@ -212,3 +212,16 @@ func TestWorktreeDirectory(t *testing.T) {
 		t.Errorf("relative: %q %v", cfg.WorktreeDirectory, probs)
 	}
 }
+
+func TestNarrowWidth(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nnarrow_width: 40\n"))
+	if len(probs) != 0 || cfg.NarrowWidth != 40 {
+		t.Errorf("set: %d %v", cfg.NarrowWidth, probs)
+	}
+	for _, bad := range []string{"19", "201", "wide"} {
+		cfg, probs = Parse("config.yaml", []byte("format: 1\nnarrow_width: "+bad+"\n"))
+		if len(probs) != 1 || probs[0].Line != 2 || cfg.NarrowWidth != DefaultNarrowWidth {
+			t.Errorf("%s: %d %v", bad, cfg.NarrowWidth, probs)
+		}
+	}
+}

@@ -19,6 +19,9 @@ type Sidebar struct {
 	// Alerts is not saved; it travels with what else the client is started with.
 	Alerts  *Alerts  `json:"-"`
 	Prompts *Prompts `json:"-"`
+	// Narrow is the widest terminal that gets the narrow view, nil for the
+	// default.
+	Narrow func() int `json:"-"`
 
 	Width  int     `json:"width,omitempty"` // 0 for the default
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default

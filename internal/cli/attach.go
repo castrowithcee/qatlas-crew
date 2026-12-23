@@ -42,7 +42,7 @@ func attach(s *session.Session, stdout io.Writer) error {
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
-	side.Alerts, side.Prompts = alerts(s, stdout)
+	side.Alerts, side.Prompts, side.Narrow = alerts(s, stdout)
 	conn, err := s.Start(proto.CapScreenDelta)
 	if err != nil {
 		return err

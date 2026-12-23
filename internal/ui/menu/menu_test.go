@@ -3,6 +3,9 @@ package menu
 import (
 	"slices"
 	"testing"
+
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func shown(m *Menu, w, h int) (out []int) {
@@ -31,6 +34,26 @@ func TestMenuStaysOnTheScreenAndScrolls(t *testing.T) {
 			if b := m.Box(w, h); b.X < 0 || b.Y < 0 || b.X+b.Width > w || b.Y+b.Height > h {
 				t.Errorf("box %v outside %dx%d", b, w, h)
 			}
+		}
+	}
+}
+
+func TestLabelsBeyondASCII(t *testing.T) {
+	m := &Menu{Labels: []string{"Größe", "漢字 x"}, Method: ansi.GraphemeWidth}
+	if b := m.Box(80, 24); b.Width != 10 {
+		t.Fatalf("width %d", b.Width)
+	}
+	screen := uv.NewScreenBuffer(10, 4)
+	m.Draw(screen, 10, 4, uv.Style{}, uv.Style{})
+	for y, want := range map[int]string{1: "│ Größe  │", 2: "│ 漢字 x │"} {
+		got := ""
+		for x := range 10 {
+			if c := screen.CellAt(x, y); c != nil && c.Width > 0 {
+				got += c.Content
+			}
+		}
+		if got != want {
+			t.Errorf("row %d = %q, want %q", y, got, want)
 		}
 	}
 }

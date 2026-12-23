@@ -3,12 +3,17 @@
 // nothing of what its choices do.
 package menu
 
-import uv "github.com/charmbracelet/ultraviolet"
+import (
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
+)
 
 // Menu is a list of choices. X, Y is where it opened and At the selected one.
-// Labels are drawn as they are: they must be fixed ASCII text.
+// Labels are drawn as they are: they must hold no control characters. Method is
+// how the screen measures them.
 type Menu struct {
 	Labels []string
+	Method ansi.Method
 	X, Y   int
 	At     int
 	first  int
@@ -21,7 +26,7 @@ type Rect struct{ X, Y, Width, Height int }
 func (m *Menu) Box(width, height int) Rect {
 	w := 0
 	for _, l := range m.Labels {
-		w = max(w, len(l))
+		w = max(w, m.Method.StringWidth(l))
 	}
 	w, h := max(min(w+4, width), 0), max(min(len(m.Labels)+2, height), 0)
 	return Rect{max(min(m.X, width-w), 0), max(min(m.Y, height-h), 0), w, h}
@@ -84,13 +89,19 @@ func (m *Menu) Draw(s Cells, width, height int, frame, selected uv.Style) {
 		if i == m.At {
 			style = selected
 		}
-		line := " " + m.Labels[i]
 		for x := range r.Width {
-			text := " "
-			if x < len(line) {
-				text = line[x : x+1]
+			set(r.X+x, r.Y, " ", style)
+		}
+		rest := m.Labels[i]
+		for x := 1; rest != ""; {
+			text, w := ansi.FirstGraphemeCluster(rest, m.Method)
+			if text == "" || x+w > r.Width {
+				break
 			}
-			set(r.X+x, r.Y, text, style)
+			if w > 0 {
+				s.SetCell(r.X+x, r.Y, &uv.Cell{Content: text, Width: w, Style: style})
+			}
+			x, rest = x+w, rest[len(text):]
 		}
 	})
 }

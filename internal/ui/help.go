@@ -82,6 +82,7 @@ func (m *Model) showKeys() {
 func (m *Model) reloadConfig() {
 	if a := m.side.Alerts; a != nil && a.Reload != nil {
 		a.Reload()
+		m.relayout() // the width of the narrow view may differ
 	}
 	m.client.Call(api.MethodConfigReload, nil, func(res json.RawMessage, err error) {
 		var out api.ConfigReloaded

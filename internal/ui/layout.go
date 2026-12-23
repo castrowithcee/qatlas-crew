@@ -5,6 +5,7 @@ import "github.com/castrowithcee/qatlas-crew/internal/api"
 // layout is where the parts of the screen are. An empty Rect is a part that
 // does not show.
 type layout struct {
+	head    Rect // of the narrow view
 	side    Rect // spaces and agents
 	row     Rect // the tabs and the areas
 	panes   Rect // the room the server lays the panes out in
@@ -37,6 +38,9 @@ func arrange(width, height int, full bool, side int, open bool, beside int) layo
 }
 
 func (m *Model) layout() layout {
+	if m.narrow() {
+		return narrowArrange(m.width, m.height, m.full, m.shownArea() != nil)
+	}
 	return arrange(m.width, m.height, m.full, m.sideWidth(), m.shownArea() != nil, m.besideWidth())
 }
 
@@ -51,6 +55,9 @@ func (m *Model) sideWidth() int {
 // PaneRoom is the room for panes in a terminal of the given size, next to the
 // sidebar. The server lays the panes out in it.
 func PaneRoom(width, height int, side *Sidebar) api.Size {
+	if width <= side.narrowLimit() {
+		return roomOf(narrowArrange(width, height, false, false))
+	}
 	return roomOf(arrange(width, height, false, sideWidth(width, side), false, 0))
 }
 
@@ -62,6 +69,7 @@ func roomOf(l layout) api.Size {
 func (m *Model) relayout() {
 	m.dirty = true
 	m.checkRename()
+	m.followNarrow()
 	m.checkArea()
 	m.checkPopup()
 	m.checkPrompt()

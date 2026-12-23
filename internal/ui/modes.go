@@ -101,7 +101,7 @@ func (m *Model) modeLabel() string {
 // panes, and its text.
 func (m *Model) modeBox(area Rect) (Rect, string) {
 	text := m.modeLabel()
-	if text == "" || area.Width < 1 || area.Height < 1 {
+	if text == "" || m.narrow() || area.Width < 1 || area.Height < 1 {
 		return Rect{}, ""
 	}
 	if m.method.StringWidth(text) > area.Width {

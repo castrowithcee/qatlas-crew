@@ -417,6 +417,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 		cursor = tea.NewCursor(x, l.row.Y)
 	}
 	m.drawSide(c, l)
+	m.drawHead(c, l)
 	if m.full && m.peek {
 		c.text(0, 0, fullWidth, " ⤢ ", activeStyle)
 	}

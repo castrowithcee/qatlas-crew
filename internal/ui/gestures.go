@@ -69,6 +69,10 @@ const (
 	onFloat   // the screen of a popup
 	onFloatClose
 	onFloatAway // the frame of a popup and all around it
+	onSwitch    // the head of the narrow view, up to onModeKey
+	onBack
+	onModeKey
+	onSwitchItem // a line of the switcher
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -125,6 +129,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if !m.covered() {
 		m.placePanes(l.panes, add)
 	}
+	m.placeHead(l, add)
 	for _, it := range m.bar(l.row.Width) {
 		add(Surface{ID: it.id, Rect: Rect{l.row.X + it.x, l.row.Y, it.w, 1}}, it.target)
 	}
@@ -302,7 +307,7 @@ func (m *Model) gesture(g Gesture) {
 		m.dragBorder(t.border, g)
 	case onBar, onScreen:
 		m.paneGesture(t, g)
-	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside:
+	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey:
 		m.overlayGesture(t, g)
 	case onPrompt:
 		m.promptGesture(g)

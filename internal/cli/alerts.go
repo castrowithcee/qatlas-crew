@@ -14,13 +14,13 @@ import (
 
 // alerts is how the client of s tells about agents. The settings are those of
 // this machine, where the user sits. The server reports what is wrong in them.
-func alerts(s *session.Session, stdout io.Writer) (*ui.Alerts, *ui.Prompts) {
+func alerts(s *session.Session, stdout io.Writer) (*ui.Alerts, *ui.Prompts, func() int) {
 	// The server keeps the texts that never arrived in the same folder.
 	prompts := &ui.Prompts{Dir: filepath.Join(s.StateDir(), "prompts")}
 	settings, _, err := config.Open(s.ConfigFile())
 	if err != nil {
 		fmt.Fprintf(stdout, "Notifications are off: %v\n", err)
-		return nil, prompts
+		return nil, prompts, nil
 	}
 	prompts.Key = func() string { return settings.Config().PromptKey }
 	prompts.Keys = func() *config.Keymap { return settings.Config().Keymap() }
@@ -30,5 +30,5 @@ func alerts(s *session.Session, stdout io.Writer) (*ui.Alerts, *ui.Prompts) {
 		Dir:      filepath.Dir(s.ConfigFile()),
 		Env:      os.Getenv,
 		System:   notify.NewSystem(),
-	}, prompts
+	}, prompts, func() int { return settings.Config().NarrowWidth }
 }

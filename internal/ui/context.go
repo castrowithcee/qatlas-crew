@@ -39,7 +39,7 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 // longPressable are the surfaces that wait for a long press. Everywhere else a
 // slow click stays a click.
 func longPressable(k targetKind) bool {
-	return k == onSpace || k == onTab || k == onScreen || k == onFrame
+	return k == onSpace || k == onTab || k == onScreen || k == onFrame || k == onSwitchItem
 }
 
 // waitsLong reports whether a press there may become a long one.
@@ -97,7 +97,7 @@ func (m *Model) spaceMenu(id state.ID, x, y int) {
 		{closing, func(m *Model) { m.askCloseSpace(id) }},
 	}
 	entries = append(entries, m.worktreeEntries(sp)...)
-	if len(sp.Groups) > 0 && !m.side.Hidden {
+	if len(sp.Groups) > 0 && !m.flat() && !m.narrow() {
 		fold := "Collapse"
 		if m.collapsed(sp) {
 			fold = "Expand"

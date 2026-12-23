@@ -1,0 +1,42 @@
+| switch                                                 × close |
+|────────────────────────────────────────────────────────────────|
+| agents ───────────────────────────────────────────────────────▕|
+|  ● one  claude                                                ▕|
+| spaces ───────────────────────────────────────────────────────▕|
+|  · one                                                        ▕|
+|  + new space                                                  ▕|
+| tabs ─────────────────────────────────────────────────────────▕|
+|  · 1                                                          ▕|
+|  + new tab                                                    ▕|
+| menu ─────────────────────────────────────────────────────────▕|
+|  Files                                                        ▕|
+|  Pane…                                                        ▕|
+|  Move and resize…                                             ▕|
+|  Tab…                                                         ▕|
+|  Space…                                                       ▕|
+
+|aaaaaaa................................................bbbbbbbbb|
+|cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|dddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|..effffcccccccc................................................c|
+|dddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|cccffff........................................................c|
+|...............................................................c|
+|dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|..cff..........................................................c|
+|...............................................................c|
+|dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|...............................................................g|
+|...............................................................g|
+|...............................................................g|
+|...............................................................g|
+|...............................................................g|
+
+a "\x1b[1m"
+b "\x1b[1;7;34m"
+c "\x1b[90m"
+d "\x1b[1;90m"
+e "\x1b[31m"
+f "\x1b[1;34m"
+g "\x1b[2;90m"
+cursor none

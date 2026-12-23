@@ -1,0 +1,41 @@
+| · one · 1                              |
+| ● 1 blocked                   ≡ switch |
+|┌ vim main.go ─────┐┌──────────────────┐|
+|│left              ││upper right       │|
+|│pane              ││                  │|
+|┌─ Close space? ──────────────────── × ┐|
+|│ All programs in "one" will end.      │|
+|│                                      │|
+|│  Close    Cancel                     │|
+|└──────────────────────────────────────┘|
+|│                  ││                  │|
+|│                  ││                  │|
+|│                  ││                  │|
+|│                  ││                  │|
+|│                  ││                  │|
+|└──────────────────┘└──────────────────┘|
+
+|.abbbbaaaa....................cccccccccc|
+|.daaaaaaaaaa..................cccccccccc|
+|e.fffffffffff.eeeeeeaaaaaaaaaaaaaaaaaaaa|
+|e..................ea..................a|
+|e..................ea..................a|
+|eebbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeebbbe|
+|e......................................e|
+|e......................................e|
+|e.ccccccc..bbbbbbbb....................e|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|e..................ea..................a|
+|e..................ea..................a|
+|e..................ea..................a|
+|e..................ea..................a|
+|e..................ea..................a|
+|eeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaa|
+
+a "\x1b[90m"
+b "\x1b[1m"
+c "\x1b[1;7;34m"
+d "\x1b[31m"
+e "\x1b[34m"
+f "\x1b[1;34m"
+cursor none

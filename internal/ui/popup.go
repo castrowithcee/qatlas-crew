@@ -42,6 +42,8 @@ func (m *Model) checkPopup() {
 // opens the global menu.
 func (m *Model) overlayGesture(t target, g Gesture) {
 	switch {
+	case t.kind == onSwitch || t.kind == onBack || t.kind == onModeKey:
+		m.headGesture(t, g)
 	case t.kind == onPick || t.kind == onPicker || t.kind == onAway:
 		m.pickerGesture(t, g)
 	case t.kind == onMenu:
@@ -67,7 +69,7 @@ type contextMenu struct {
 }
 
 func (m *Model) openMenu(x, y int, lost func(*Model) bool, entries []entry) {
-	c := &contextMenu{menu: menu.Menu{X: x, Y: y}, entries: entries, lost: lost}
+	c := &contextMenu{menu: menu.Menu{X: x, Y: y, Method: m.method}, entries: entries, lost: lost}
 	for _, e := range entries {
 		c.menu.Labels = append(c.menu.Labels, e.label)
 	}
