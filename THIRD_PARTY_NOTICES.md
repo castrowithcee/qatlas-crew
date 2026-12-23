@@ -89,7 +89,9 @@ Own commands, their fields and environment and the size and place of a popup (`i
 
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
-(`src/app/theme_sync/tests.rs`).
+(`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
+with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow
+herdr (`src/app/theme_sync.rs`, `src/app/theme_sync/tests.rs`, `src/platform`).
 
 The colors of the themes that the kit does not have (`internal/ui/look/schemes.go`) are taken from herdr, and the
 queries for light and dark of the terminal (`internal/ui/appearance`) follow it.

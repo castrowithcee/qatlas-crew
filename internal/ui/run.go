@@ -32,6 +32,7 @@ func Wake() tea.Msg { return wakeMsg{} }
 func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	m := NewModel(c, room, side, areas...)
 	m.colors.profile = tui.DetectColorProfile(os.Stdout, os.Environ())
+	m.colors.terminal.Palette = asksPalette()
 	m.restyle()
 	// As in herdr, a Windows console is not asked.
 	m.cell.query, m.cell.window = runtime.GOOS != "windows", windowPixels
