@@ -48,6 +48,8 @@ const (
 	MethodTabMove            = "tab.move"             // TabMove, -
 	MethodSpaceRename        = "space.rename"         // Rename, -
 	MethodSpaceMove          = "space.move"           // SpaceMove, -
+	MethodSpacePin           = "space.pin"            // Target, -
+	MethodSpaceUnpin         = "space.unpin"          // Target, -
 )
 
 // EventClipboard carries text a program copied (OSC 52) in Event.Text, with

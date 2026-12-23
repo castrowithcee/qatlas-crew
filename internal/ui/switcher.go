@@ -48,7 +48,12 @@ func action(id, label string, run func(*Model)) switchItem {
 func (m *Model) switchItems() []switchItem {
 	out := m.agentItems()
 	out = append(out, heading("spaces"))
-	for _, e := range m.spaceEntries() {
+	entries := m.spaceEntries()
+	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
+	for i, e := range entries {
+		if i > 0 && i == cut {
+			out = append(out, cutItem())
+		}
 		out = append(out, m.spaceItem(e))
 	}
 	out = append(out, action("newspace", "+ new space", func(m *Model) { m.do(actNewSpace) }), heading("tabs"))
@@ -63,7 +68,11 @@ func (m *Model) agentItems() []switchItem {
 		return nil
 	}
 	out := []switchItem{heading("agents")}
-	for _, e := range agents {
+	cut := cutAt(len(agents), func(i int) bool { return agents[i].space.Pinned })
+	for i, e := range agents {
+		if i > 0 && i == cut {
+			out = append(out, cutItem())
+		}
 		id := e.info.ID
 		place := e.space.Name
 		if len(e.space.Tabs) > 1 {
@@ -93,9 +102,13 @@ func (m *Model) spaceItem(e sideEntry) switchItem {
 			indent = "  └─ "
 		}
 	}
+	spans := []span{{indent, look.Current().Quiet}, dot(e.status), {" " + clean(name, false), uv.Style{}}}
+	if e.group == nil && e.space.Pinned {
+		spans = append(spans, span{" " + pinSign, look.Current().Quiet})
+	}
 	return switchItem{
 		id:    "space:" + string(id),
-		spans: []span{{indent, look.Current().Quiet}, dot(e.status), {" " + clean(name, false), uv.Style{}}},
+		spans: spans,
 		on:    id == m.currentEntry(),
 		run: func(m *Model) {
 			m.toTerminal()

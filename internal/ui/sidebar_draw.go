@@ -143,6 +143,7 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 	list.each(func(i int, r Rect) {
 		e := entries[i]
 		current := e.id() == m.currentEntry()
+		drawCut(c, list, i, r)
 		if p.strip {
 			drawStripRow(c, r, i, e.status, current)
 			return
@@ -164,7 +165,11 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 				on(span{branch, look.Current().Quiet}, dot(e.status), span{text: " "}, span{clean(e.group.Name, false), name})...)
 			return
 		}
-		c.line(r.X+1, r.Y, r.Width-3, on(dot(e.status), span{text: " "}, span{clean(e.space.Name, false), name})...)
+		room := r.Width - 3
+		if e.space.Pinned {
+			room = drawPin(c, r, len(e.space.Groups) > 0, on)
+		}
+		c.line(r.X+1, r.Y, room, on(dot(e.status), span{text: " "}, span{clean(e.space.Name, false), name})...)
 		if len(e.space.Groups) > 0 {
 			fold := "▾"
 			if m.collapsed(e.space) {
@@ -204,6 +209,7 @@ func (m *Model) drawAgents(c *canvas, p sideParts) {
 	list.each(func(i int, r Rect) {
 		e := entries[i]
 		current := e.info.ID == m.client.Focused()
+		drawCut(c, list, i, r)
 		if p.strip {
 			drawStripRow(c, r, i, e.info.AgentStatus, current)
 			return
