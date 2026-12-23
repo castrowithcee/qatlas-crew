@@ -398,6 +398,9 @@ var fieldDocs = map[string]string{
 
 	"api.PanePaste.pane": "pane to paste into",
 	"api.PanePaste.text": "text to paste",
+	"api.PanePaste.path": "the text is a path, quoted for the shell in front",
+	"api.PathAt.pane":    "pane whose folder is meant",
+	"api.FullPath.path":  "absolute path",
 
 	"api.ClientFocus.focused": "the client's terminal has the keyboard focus",
 

@@ -5093,6 +5093,10 @@
           "description": "pane to paste into",
           "type": "string"
         },
+        "path": {
+          "description": "the text is a path, quoted for the shell in front",
+          "type": "boolean"
+        },
         "text": {
           "description": "text to paste",
           "type": "string"
@@ -5101,6 +5105,43 @@
       "required": [
         "pane",
         "text"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "path.of",
+    "summary": "Read the full path of a folder or file",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane whose folder is meant",
+          "type": "string"
+        },
+        "path": {
+          "description": "path below the root with / between names, empty for the root",
+          "type": "string"
+        },
+        "root": {
+          "description": "another absolute folder as the root, to leave that of the space on purpose",
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder is the root, not needed with root",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "path": {
+          "description": "absolute path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
       ],
       "type": "object"
     }
