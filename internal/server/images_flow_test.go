@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -63,23 +64,31 @@ func TestSlowClientAndImages(t *testing.T) {
 	}
 }
 
+// stopAtPixels lets the client read nothing after the next pixels until resume
+// is called.
+func (c *testClient) stopAtPixels() (stopped <-chan struct{}, resume func()) {
+	reached, goOn := make(chan struct{}), make(chan struct{})
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.stop = func() { close(reached); <-goOn }
+	resume = sync.OnceFunc(func() { close(goOn) })
+	c.t.Cleanup(resume)
+	return reached, resume
+}
+
 // The transfer of an image ends when the image goes, and screens pass it.
 func TestImageGoesDuringItsTransfer(t *testing.T) {
 	p := newImagePane(t)
-	p.mu.Lock()
+	stopped, resume := p.stopAtPixels()
 	p.term.flood(t, bigImage(1, bigSide, 1))
-	at := p.s.pane(p.id)
-	testutil.WaitFor(t, deadline, "the image to be read", func() bool {
-		at.mu.Lock()
-		defer at.mu.Unlock()
-		return at.images.revision == 1
-	})
-	p.mu.Unlock()
-	testutil.WaitFor(t, deadline, "the first pixels", func() bool { _, all := p.received(0); return all > 0 })
-	p.mu.Lock()
+	select {
+	case <-stopped:
+	case <-time.After(deadline):
+		t.Fatal("no pixels came")
+	}
 	p.term.print(t, deleteAll+"\x1b[Hgone")
 	p.term.print(t, "") // taken
-	p.mu.Unlock()
+	resume()
 	p.waitScreen(p.id, "gone")
 	p.settle()
 	p.none("deleted")

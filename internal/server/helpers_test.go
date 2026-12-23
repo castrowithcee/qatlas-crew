@@ -167,6 +167,7 @@ type testClient struct {
 	images  proto.ImageStore
 	pixels  map[uint64]int // bytes received of each image
 	lists   int            // of placements
+	stop    func()         // runs once after the next pixels, before anything else is read
 }
 
 func (s *testServer) connect(caps ...string) *testClient {
@@ -210,7 +211,16 @@ func (c *testClient) read() {
 		} else {
 			c.takeMessage(in.Message)
 		}
+		stop := c.stop
+		if in.Image == nil {
+			stop = nil
+		} else {
+			c.stop = nil
+		}
 		c.mu.Unlock()
+		if stop != nil {
+			stop()
+		}
 	}
 }
 
