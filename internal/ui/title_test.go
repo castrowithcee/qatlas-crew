@@ -1,8 +1,12 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 	"testing"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -17,8 +21,7 @@ func startTitle(t *testing.T, format *string, prepare func(*state.Session)) *fix
 
 func (f *fixture) wantTitle(want string) {
 	f.t.Helper()
-	f.model.dirty = true
-	if got := f.model.View().WindowTitle; got != want {
+	if got := f.model.wantedTitle(); got != want {
 		f.t.Errorf("title = %q, want %q", got, want)
 	}
 }
@@ -67,6 +70,34 @@ func TestWindowTitleFollowsTheSpace(t *testing.T) {
 	if after := f.model.View().WindowTitle; before == after || before+after != "apiweb" && before+after != "webapi" {
 		t.Errorf("the title went from %q to %q", before, after)
 	}
+}
+
+func TestEmptyFormatGivesTheTitleBack(t *testing.T) {
+	format := ""
+	f := startTitle(t, &format, onePane)
+	step := func(now, title string, raw ...string) {
+		t.Helper()
+		format = now
+		f.model.dirty = true
+		f.model.noteTitle()
+		var got []string
+		for _, cmd := range f.model.later {
+			if msg, ok := cmd().(tea.RawMsg); ok {
+				got = append(got, msg.Msg.(string))
+			}
+		}
+		f.model.later = nil
+		if set := f.model.View().WindowTitle; set != title || !slices.Equal(got, raw) {
+			t.Errorf("format %q: title %q and %q, want %q and %q", now, set, got, title, raw)
+		}
+	}
+	step("", "")
+	step("a", "a")
+	step("", "a", restoreTitle+saveTitle) // the same title in the view, so the renderer sends none
+	step("", "a")
+	step("a", "a", ansi.SetWindowTitle("a"))
+	step("", "a", restoreTitle+saveTitle)
+	step("b", "b")
 }
 
 func TestWithoutActivity(t *testing.T) {

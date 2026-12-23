@@ -6,6 +6,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
@@ -19,8 +20,32 @@ var (
 	restoreTitle = ansi.WindowOp(23, 2)
 )
 
-// windowTitle is the title of the window of the terminal, "" to leave it alone.
-func (m *Model) windowTitle() string {
+// windowTitle is what the terminal was told. The renderer clears the title when a view has none, so set stays
+// after the terminal got its own title back.
+type windowTitle struct {
+	set  string
+	back bool // the terminal shows its own
+}
+
+func (m *Model) noteTitle() {
+	if !m.dirty {
+		return
+	}
+	t := &m.title
+	switch title := m.wantedTitle(); {
+	case title != "":
+		if t.back && title == t.set { // which the renderer takes for shown
+			m.later = append(m.later, tea.Raw(ansi.SetWindowTitle(title)))
+		}
+		t.set, t.back = title, false
+	case t.set != "" && !t.back:
+		m.later = append(m.later, tea.Raw(restoreTitle+saveTitle))
+		t.back = true
+	}
+}
+
+// wantedTitle is the title of the window of the terminal, "" to leave it alone.
+func (m *Model) wantedTitle() string {
 	if m.side.WindowTitle == nil {
 		return ""
 	}

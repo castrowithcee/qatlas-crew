@@ -40,6 +40,7 @@ type Model struct {
 	now    func() time.Time
 
 	hostname      string // of this machine
+	title         windowTitle
 	width, height int
 	method        ansi.Method // how the renderer measures text
 	room          api.Size    // told to the server
@@ -167,6 +168,7 @@ func (m *Model) finish() tea.Cmd {
 	}
 	m.noteHidden()
 	m.switchPixels()
+	m.noteTitle()
 	cmds := m.later
 	m.later = nil
 	if m.prompt != nil && m.prompt.editor != nil {
@@ -420,7 +422,7 @@ func (m *Model) View() tea.View {
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
 	v.KeyboardEnhancements.ReportEventTypes, v.KeyboardEnhancements.ReportAlternateKeys = true, true
 	v.Cursor = cursor
-	v.WindowTitle = m.windowTitle()
+	v.WindowTitle = m.title.set
 	m.view = v
 	return v
 }
