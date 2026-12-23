@@ -63,6 +63,11 @@ func (c *client) commitNow(ctx context.Context, p api.GitCommitCreate) (api.GitC
 	if err != nil {
 		return api.GitCommitted{}, err
 	}
+	unlock, err := c.s.lockRepo(ctx, root)
+	if err != nil {
+		return api.GitCommitted{}, err
+	}
+	defer unlock()
 	n, err := readNow(ctx, root)
 	if err != nil {
 		return api.GitCommitted{}, err

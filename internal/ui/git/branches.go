@@ -9,7 +9,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -102,7 +101,10 @@ func (b *branches) draw(g *page, focused bool) {
 		g.text(b.a.styles, tui.StyleHint, "No branches.")
 		return
 	}
-	g.buttons(b.a.styles, look.Button{ID: buttonLog, Label: "Show history"}, look.Button{ID: buttonActions, Label: "Actions"})
+	g.buttons(b.a.styles, b.buttons()...)
+	if n, ok := b.checkedOut(); ok {
+		g.text(b.a.styles, tui.StyleHint, against(n))
+	}
 	if b.all.Truncated {
 		g.text(b.a.styles, tui.StyleWarn, "Only "+strconv.Itoa(len(b.all.Branches))+" of "+
 			strconv.Itoa(b.all.Total)+" branches.")
@@ -149,6 +151,9 @@ func (b *branches) drawBranch(g *page, n api.GitBranch, selected, focused bool) 
 	}
 }
 
+// branchKeys are the keys that change something.
+var branchKeys = map[string]string{"s": actionSwitch, "n": actionNew, "f": actionFetch, "p": actionPull, "P": actionPush}
+
 func (b *branches) key(msg tea.KeyPressMsg) (done bool) {
 	s := msg.String()
 	if by, ok := step(s, b.list.rows, len(b.all.Branches)); ok {
@@ -163,11 +168,16 @@ func (b *branches) key(msg tea.KeyPressMsg) (done bool) {
 		b.press(buttonLog)
 	case "m":
 		b.menu(1, b.top+1)
+	default:
+		b.do(branchKeys[s])
 	}
 	return false
 }
 
 func (b *branches) take(msg tea.Msg) {
+	if m, ok := msg.(newBranchMsg); ok && m.view == b {
+		b.create(m.name)
+	}
 	if m, ok := msg.(action); ok && m.view == b {
 		if m.do == actionName {
 			b.a.host.Copy(m.path)
@@ -179,6 +189,7 @@ func (b *branches) take(msg tea.Msg) {
 
 func (b *branches) press(id string) {
 	switch {
+	case b.do(id):
 	case id == buttonActions:
 		b.menu(1, b.top+1)
 	case id == buttonLog && b.sel < len(b.all.Branches):
@@ -229,10 +240,18 @@ func (b *branches) menu(x, y int) {
 	if b.sel >= len(b.all.Branches) {
 		return
 	}
-	b.a.host.OpenMenu(x, y, []ui.Choice{
-		{Label: "History of this branch", Msg: action{b, actionLog, ""}},
-		{Label: "Copy name", Msg: action{b, actionName, b.all.Branches[b.sel].Name}},
-	})
+	choice := func(label, do string) ui.Choice { return ui.Choice{Label: label, Msg: action{b, do, ""}} }
+	n := b.all.Branches[b.sel]
+	var choices []ui.Choice
+	if !n.Current {
+		choices = append(choices, choice("Switch to this branch", actionSwitch))
+	}
+	choices = append(choices, choice("History of this branch", actionLog), choice("New branch...", actionNew),
+		choice("Fetch", actionFetch))
+	if _, ok := b.checkedOut(); ok {
+		choices = append(choices, choice("Pull", actionPull), choice("Push", actionPush))
+	}
+	b.a.host.OpenMenu(x, y, append(choices, ui.Choice{Label: "Copy name", Msg: action{b, actionName, n.Name}}))
 }
 
 func (b *branches) typing() bool { return false }

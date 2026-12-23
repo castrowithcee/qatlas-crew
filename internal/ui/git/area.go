@@ -267,7 +267,7 @@ func (a *Area) took(p *place, res api.GitRepos) {
 // open shows a repository from the start.
 func (a *Area) open(p *place, repo string) {
 	p.repo = repo
-	p.views = []view{a.newChanges(p, repo), a.newHistory(p, repo), a.newBranches(p, repo)}
+	p.views = []view{a.newChanges(p, repo), a.newHistory(p, repo), a.newBranches(p, repo), a.newStashes(p, repo)}
 	p.view = min(p.view, len(p.views)-1)
 	p.views[p.view].refresh()
 }
@@ -293,7 +293,7 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 		a.repoMenu(1, 1)
 		return false
 	}
-	if i := slices.Index([]string{"1", "2", "3"}, msg.String()); i >= 0 && i < len(a.at.views) {
+	if i := slices.Index([]string{"1", "2", "3", "4"}, msg.String()); i >= 0 && i < len(a.at.views) {
 		a.turn(i)
 		return false
 	}

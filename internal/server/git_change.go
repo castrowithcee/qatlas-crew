@@ -85,6 +85,11 @@ func (n now) files(root string, p api.GitFiles, staged bool) ([]git.Change, erro
 // alterLater reads the repository and hands it to fn.
 func (c *client) alterLater(at api.GitAt, fn func(ctx context.Context, root string, n now) error) (any, error) {
 	return c.repoLater(at, func(ctx context.Context, root string) (any, error) {
+		unlock, err := c.s.lockRepo(ctx, root)
+		if err != nil {
+			return nil, err
+		}
+		defer unlock()
 		n, err := readNow(ctx, root)
 		if err != nil {
 			return nil, err

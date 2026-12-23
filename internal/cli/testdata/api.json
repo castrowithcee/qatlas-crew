@@ -2128,6 +2128,583 @@
     }
   },
   {
+    "name": "git.branch.create",
+    "summary": "Create a branch and switch to it",
+    "args": {
+      "properties": {
+        "name": {
+          "description": "name of the new branch",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "name"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "hint": {
+          "description": "what to do next after a failure",
+          "type": "string"
+        },
+        "output": {
+          "description": "what git said, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "done or failed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.branch.switch",
+    "summary": "Switch to a branch",
+    "args": {
+      "properties": {
+        "name": {
+          "description": "name of a branch of git.branches",
+          "type": "string"
+        },
+        "remote": {
+          "description": "the branch is one of a remote",
+          "type": "boolean"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "name"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "hint": {
+          "description": "what to do next after a failure",
+          "type": "string"
+        },
+        "output": {
+          "description": "what git said, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "done or failed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.stash.list",
+    "summary": "List the stash of a repository",
+    "args": {
+      "properties": {
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "revision last seen, to learn only that nothing changed",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "revision": {
+          "description": "changes with the stash",
+          "type": "string"
+        },
+        "stashes": {
+          "description": "entries, the newest first",
+          "items": {
+            "properties": {
+              "message": {
+                "description": "message of the entry, untrusted",
+                "type": "string"
+              },
+              "ref": {
+                "description": "name of the entry, such as stash@{0}",
+                "type": "string"
+              },
+              "when": {
+                "description": "when it was made, Unix time in milliseconds",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "ref",
+              "message",
+              "when"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "total": {
+          "description": "number of all entries",
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "there are more entries than listed",
+          "type": "boolean"
+        },
+        "unchanged": {
+          "description": "all is as at the revision given, nothing else is set",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.stash.push",
+    "summary": "Stash the changes",
+    "args": {
+      "properties": {
+        "message": {
+          "description": "message of the entry, may be empty",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        },
+        "untracked": {
+          "description": "take new files along",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "hint": {
+          "description": "what to do next after a failure",
+          "type": "string"
+        },
+        "output": {
+          "description": "what git said, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "done or failed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.stash.apply",
+    "summary": "Apply a stash and keep it",
+    "args": {
+      "properties": {
+        "confirm": {
+          "description": "needed to drop: the entry is lost",
+          "type": "boolean"
+        },
+        "ref": {
+          "description": "entry of git.stash.list",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "of that list",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "ref",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "hint": {
+          "description": "what to do next after a failure",
+          "type": "string"
+        },
+        "output": {
+          "description": "what git said, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "done or failed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.stash.pop",
+    "summary": "Apply a stash and drop it",
+    "args": {
+      "properties": {
+        "confirm": {
+          "description": "needed to drop: the entry is lost",
+          "type": "boolean"
+        },
+        "ref": {
+          "description": "entry of git.stash.list",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "of that list",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "ref",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "hint": {
+          "description": "what to do next after a failure",
+          "type": "string"
+        },
+        "output": {
+          "description": "what git said, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "done or failed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.stash.drop",
+    "summary": "Delete a stash",
+    "args": {
+      "properties": {
+        "confirm": {
+          "description": "needed to drop: the entry is lost",
+          "type": "boolean"
+        },
+        "ref": {
+          "description": "entry of git.stash.list",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "of that list",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "ref",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "hint": {
+          "description": "what to do next after a failure",
+          "type": "string"
+        },
+        "output": {
+          "description": "what git said, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "done or failed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.fetch",
+    "summary": "Start fetching from the remotes",
+    "args": {
+      "properties": {
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "job": {
+          "description": "job to read with git.job.read",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.pull",
+    "summary": "Start pulling the branch",
+    "args": {
+      "properties": {
+        "branch": {
+          "description": "the checked out branch",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "branch"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "job": {
+          "description": "job to read with git.job.read",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.push",
+    "summary": "Start pushing the branch, never by force",
+    "args": {
+      "properties": {
+        "branch": {
+          "description": "the checked out branch",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "branch"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "job": {
+          "description": "job to read with git.job.read",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.job.read",
+    "summary": "Read the output of a fetch, pull or push",
+    "args": {
+      "properties": {
+        "from": {
+          "description": "number of the first line wanted",
+          "type": "integer"
+        },
+        "job": {
+          "description": "job of git.fetch, git.pull or git.push",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "done": {
+          "description": "the job has ended",
+          "type": "boolean"
+        },
+        "failed": {
+          "description": "it failed or was cancelled",
+          "type": "boolean"
+        },
+        "hint": {
+          "description": "what to do next after a failure",
+          "type": "string"
+        },
+        "lines": {
+          "description": "what git said from the line asked for, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next": {
+          "description": "line to ask for next",
+          "type": "integer"
+        },
+        "percent": {
+          "description": "share of that progress",
+          "type": "integer"
+        },
+        "progress": {
+          "description": "latest line of progress, untrusted",
+          "type": "string"
+        }
+      },
+      "required": [
+        "next"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.job.cancel",
+    "summary": "Stop a fetch, pull or push",
+    "args": {
+      "properties": {
+        "job": {
+          "description": "job of git.fetch, git.pull or git.push",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "files.write",
     "summary": "Save the text of a file",
     "args": {

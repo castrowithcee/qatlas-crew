@@ -1,5 +1,5 @@
  spaces                  │ 1 ×  +                                     Git  ◫  ⤢
-                         │[• Changes] [History] [Branches]
+                         │[• Changes] [History] [Branches] [Stashes]
 ▎· demo                  │[Back] [Next change] [Stage hunk]
 ▎  main                  │docs/guide.md
                          │>@@ -1,2 +1,2 @@

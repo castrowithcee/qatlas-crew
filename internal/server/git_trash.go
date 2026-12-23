@@ -10,11 +10,28 @@ import (
 	"time"
 )
 
-// discardedFolder of the state folder holds what was discarded.
-// shortcut: nothing removes old copies, add a limit once they take noticeable room.
-const discardedFolder = "discarded"
+// discardedFolder of the state folder holds what was discarded, for discardedAge.
+const (
+	discardedFolder = "discarded"
+	discardedAge    = 30 * 24 * time.Hour
+)
 
 var errNoKeep = errors.New("the server keeps no state, so no copy of the file could be kept")
+
+// dropOldDiscarded removes the copies in dir that are older than discardedAge. Each lies in a folder of its own,
+// which keeps the time of the discard.
+func dropOldDiscarded(dir string, now time.Time) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	for _, e := range entries {
+		info, err := e.Info()
+		if err == nil && e.IsDir() && now.Sub(info.ModTime()) > discardedAge {
+			_ = os.RemoveAll(filepath.Join(dir, e.Name()))
+		}
+	}
+}
 
 // keepDiscarded moves the file or link name into the state folder.
 func (s *Server) keepDiscarded(_ context.Context, name string) error {

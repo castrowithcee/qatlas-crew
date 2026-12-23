@@ -1,5 +1,5 @@
  spaces                  │ 1 ×  +                                                                             Git  ◫  ⤢
-                         │[Changes] [• History] [Branches]
+                         │[Changes] [• History] [Branches] [Stashes]
 ▎· demo                  │[Actions] [All files]
 ▎  main                  │File: docs/new.md
                          │> 0000040 2026-02-10 Ada Example    (HEAD -> main) Commit number 40

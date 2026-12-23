@@ -1,4 +1,4 @@
-[• Changes] [History] [Branches]
+[• Changes] [History] [Branches] [Stashes]
 [Stage] [Discard] [Commit] [Actions]        │[Next change] [Below each other] [Stage hunk]
 Conflicts                                   │main.go
   ! bad.go                                  │>@@ -1,6 +1,6 @@ package main

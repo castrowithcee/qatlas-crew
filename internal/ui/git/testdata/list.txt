@@ -1,5 +1,5 @@
  spaces                  │ 1 ×  +                                                                             Git  ◫  ⤢
-                         │[• Changes] [History] [Branches]
+                         │[• Changes] [History] [Branches] [Stashes]
 ▎· demo                  │[Stage] [Discard] [Commit] [Actions] │[Next change] [Stage hunk]
 ▎  main                  │Conflicts                            │main.go
                          │  ! bad.go                           │>@@ -1,6 +1,6 @@ package main
