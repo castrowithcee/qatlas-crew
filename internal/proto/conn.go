@@ -1,8 +1,10 @@
 package proto
 
 import (
+	"encoding/binary"
 	"fmt"
 	"io"
+	"net"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -10,8 +12,10 @@ import (
 
 // Incoming is one received frame that carries data: exactly one field is set.
 type Incoming struct {
-	Message *Message
-	Screen  *Screen
+	Message    *Message
+	Screen     *Screen
+	Image      *ImageChunk
+	Placements *Placements
 }
 
 // Conn is a negotiated connection. Send methods may be called from several
@@ -79,7 +83,39 @@ func (c *Conn) SendScreen(s *Screen) error {
 	return c.write(FrameScreen, b)
 }
 
-// Recv returns the next message or screen frame. Heartbeat frames are handled
+// SendImageChunk writes a part of an image. It needs the agreed
+// CapScreenImages. The pixels are written without being copied.
+func (c *Conn) SendImageChunk(m *ImageChunk) error {
+	if !c.agreed.Has(CapScreenImages) {
+		return fmt.Errorf("%w: image without the capability", ErrBadImage)
+	}
+	if err := m.validate(); err != nil {
+		return err
+	}
+	head := appendChunkHead(make([]byte, headerLen), m)
+	binary.BigEndian.PutUint32(head, uint32(len(head)-headerLen+len(m.Data)))
+	head[4] = byte(FrameImage)
+	c.wmu.Lock()
+	defer c.wmu.Unlock()
+	frame := net.Buffers{head, m.Data}
+	_, err := frame.WriteTo(c.rw)
+	return err
+}
+
+// SendPlacements writes the placements of a pane. It needs the agreed
+// CapScreenImages.
+func (c *Conn) SendPlacements(p *Placements) error {
+	if !c.agreed.Has(CapScreenImages) {
+		return fmt.Errorf("%w: placements without the capability", ErrBadImage)
+	}
+	b, err := EncodePlacements(p)
+	if err != nil {
+		return err
+	}
+	return c.write(FramePlacements, b)
+}
+
+// Recv returns the next message, screen or image frame. Heartbeat frames are handled
 // inside. Any error, including a malformed frame, closes this connection and
 // nothing else.
 func (c *Conn) Recv() (*Incoming, error) {
@@ -112,8 +148,22 @@ func (c *Conn) recvOne() (*Incoming, error) {
 	case FrameScreen:
 		s, err := DecodeScreen(p)
 		return &Incoming{Screen: s}, err
+	case FrameImage, FramePlacements:
+		return c.decodeImages(t, p)
 	}
 	return nil, ErrBadFrame
+}
+
+func (c *Conn) decodeImages(t FrameType, p []byte) (*Incoming, error) {
+	if !c.agreed.Has(CapScreenImages) {
+		return nil, fmt.Errorf("%w: image frame without the capability", ErrBadImage)
+	}
+	if t == FrameImage {
+		m, err := DecodeImageChunk(p)
+		return &Incoming{Image: m}, err
+	}
+	m, err := DecodePlacements(p)
+	return &Incoming{Placements: m}, err
 }
 
 // Heartbeat pings every interval and closes the connection when no frame

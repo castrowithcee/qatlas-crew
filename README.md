@@ -385,7 +385,8 @@ section. A change applies at once, without a restart, and is written to `config.
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
 typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a
 file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
-again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
+again, not overwritten. `keys`, `commands`, the sound files, `agent_rules_url` and `terminal_images` are edited in the
+file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
@@ -404,6 +405,11 @@ once. `theme`, the `notify_` and `tab_` settings, `confirm_close`, `narrow_width
 client, from the file on the machine you sit at, when it attaches, after a change on its settings page and with
 `Reload config`.
 
+With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
+data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
+passes the images on, but the user interface does not draw them yet, so programs would show an empty area. Leave it off
+unless you work on a client of your own.
+
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
@@ -414,6 +420,7 @@ confirm_close: running    # ask before closing a tab or pane: running, always or
 tab_ask_name: true        # whether a new tab asks for its name
 tab_close_sign: active    # which tabs have the close sign: active, every or none
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
+terminal_images: false    # whether programs in new panes may send images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
