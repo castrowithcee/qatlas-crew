@@ -4740,6 +4740,43 @@
           "minimum": 0,
           "type": "integer"
         },
+        "offset": {
+          "description": "position within the cell, for programs that want pixels",
+          "properties": {
+            "cell": {
+              "description": "size of the cell on the client's terminal",
+              "properties": {
+                "height": {
+                  "description": "height in pixels, 0 if unknown",
+                  "type": "integer"
+                },
+                "width": {
+                  "description": "width in pixels, 0 if unknown",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "width",
+                "height"
+              ],
+              "type": "object"
+            },
+            "x": {
+              "description": "pixels from the left of the cell",
+              "type": "integer"
+            },
+            "y": {
+              "description": "pixels from the top of the cell",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "cell"
+          ],
+          "type": "object"
+        },
         "pane": {
           "description": "pane under the mouse",
           "type": "string"

@@ -55,6 +55,10 @@ func checkPixelMouse(t *testing.T, c *testClient, term *fakeTerm, pane state.ID)
 	term.print(t, "\x1b[?1000h\x1b[?1006h\x1b[?1016h")
 	c.must(api.MethodPaneMouse, api.PaneMouse{Pane: pane, Button: api.ButtonLeft, Col: 2, Row: 1}, nil)
 	term.waitInput(t, "\x1b[<0;25;31M")
+	// The exact pixel of a client with cells twice the size.
+	at := &api.MouseOffset{X: 6, Y: 40, Cell: state.Cell{Width: 20, Height: 42}}
+	c.must(api.MethodPaneMouse, api.PaneMouse{Pane: pane, Button: api.ButtonLeft, Col: 2, Row: 1, Offset: at}, nil)
+	term.waitInput(t, "\x1b[<0;24;42M")
 	term.print(t, "\x1b[?1000l\x1b[?1016l")
 	term.takeInput(t, "M")
 }

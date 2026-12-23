@@ -39,6 +39,7 @@ type Model struct {
 	method        ansi.Method // how the renderer measures text
 	room          api.Size    // told to the server
 	cell          cellSize
+	pixels        pixelMouse
 	started       bool // there was a tab to show
 
 	prefix    bool
@@ -97,7 +98,7 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 }
 
 // Init implements tea.Model.
-func (m *Model) Init() tea.Cmd { return m.quietLook() }
+func (m *Model) Init() tea.Cmd { return tea.Batch(m.askPixelMouse(), m.quietLook()) }
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -111,6 +112,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.readCell(msg.Width, msg.Height)
 		m.resize(msg.Width, msg.Height)
 	case tea.ModeReportMsg:
+		m.pixelReport(msg)
 		if msg.Mode == ansi.ModeUnicodeCore && msg.Value != ansi.ModeNotRecognized && msg.Value != ansi.ModePermanentlyReset {
 			m.method, m.dirty = ansi.GraphemeWidth, true
 		}
@@ -150,6 +152,7 @@ func (m *Model) finish() tea.Cmd {
 		return tea.Quit
 	}
 	m.noteHidden()
+	m.switchPixels()
 	cmds := m.later
 	m.later = nil
 	if m.prompt != nil && m.prompt.editor != nil {

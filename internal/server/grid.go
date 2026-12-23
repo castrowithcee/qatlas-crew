@@ -140,6 +140,7 @@ func wireStatus(s vt.Screen) proto.Status {
 	case s.Modes.Mouse:
 		out.Mouse = proto.MouseButtons
 	}
+	out.MousePixels = out.Mouse != proto.MouseOff && s.Modes.MousePixels
 	if s.Selected {
 		out.Selection = proto.Selection{
 			Active: true,

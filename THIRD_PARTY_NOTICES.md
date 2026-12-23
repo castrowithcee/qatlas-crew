@@ -91,7 +91,9 @@ The suggested branch name and folder of a new worktree (`internal/server/worktre
 
 The default cell size and the size of a pseudoterminal in pixels (`internal/pty/pty.go`) and how a cell size follows
 from the pixels of a window (`internal/ui/cell.go`) follow herdr (`src/client/terminal_geometry.rs`,
-`src/pty/fd.rs`).
+`src/pty/fd.rs`). So does the mouse in pixels: when the mode of the user's terminal is on
+(`internal/ui/pixelmouse.go`) and where a pixel lands in a pane (`internal/vt/input_mouse.go`), with a test case
+(`src/client/terminal_setup.rs`, `src/input/mouse.rs`).
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 

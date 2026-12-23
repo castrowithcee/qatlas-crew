@@ -391,6 +391,11 @@ var fieldDocs = map[string]string{
 	"api.PaneMouse.mods":   "modifier bits",
 	"api.PaneMouse.col":    "column from 0",
 	"api.PaneMouse.row":    "row from 0",
+	"api.PaneMouse.offset": "position within the cell, for programs that want pixels",
+
+	"api.MouseOffset.x":    "pixels from the left of the cell",
+	"api.MouseOffset.y":    "pixels from the top of the cell",
+	"api.MouseOffset.cell": "size of the cell on the client's terminal",
 
 	"api.MouseResult.route": "program, scrolled or client",
 

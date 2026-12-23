@@ -38,6 +38,7 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 		return err
 	}
 	defer closeInput()
+	defer m.restoreMouse(os.Stdout)
 	options = append(options, tea.WithoutSignalHandler(), tea.WithFPS(framesPerSecond))
 	p := tea.NewProgram(m, options...)
 	done := make(chan struct{})
