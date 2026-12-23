@@ -341,6 +341,10 @@ qcrew session delete work   # remove the files of a stopped session
 
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.
+- **Environment:** new panes get `DISPLAY` and `WAYLAND_DISPLAY` as the client that attached last has them. On Linux
+  and macOS, `SSH_AUTH_SOCK` of panes and of the git that `qcrew` runs is a fixed path per session that leads to the SSH
+  agent of that client, so programs that run already reach it too. A client without an agent leaves the one before as
+  long as it answers. Windows has one fixed SSH agent service.
 - **Detach:** a client detaches when its connection ends, for whatever reason. Nothing in the session ends with it.
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
@@ -411,11 +415,16 @@ colors of `terminal` show, which are those of your terminal. The other values ar
 `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
 one made in the file after `Reload config`.
 
+`window_title` is the title of the window of your terminal while you are attached. `{hostname}` stands for the machine of
+the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the name you gave the pane and
+`{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
+detaching, terminals that can remember a title show the earlier one again.
+
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `update_check`,
+once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `update_check`,
 `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches,
 after a change on its settings page and with `Reload config`.
 
@@ -427,6 +436,7 @@ unless you work on a client of your own.
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
+window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" for none
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/

@@ -12,10 +12,9 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
-// alerts is how the client of s tells about agents. The settings are those of
-// this machine, where the user sits. The server reports what is wrong in them.
-// It hands them to side and returns whether to look for new versions.
-func alerts(s *session.Session, stdout io.Writer, side *ui.Sidebar) (updateCheck func() bool) {
+// readSettings has side follow the settings of this machine, where the user sits. The server reports what is
+// wrong in them. The result says whether to look for new versions, nil without settings.
+func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func() bool {
 	// The server keeps the texts that never arrived in the same folder.
 	side.Prompts = &ui.Prompts{Dir: filepath.Join(s.StateDir(), "prompts")}
 	settings, _, err := config.Open(s.ConfigFile())
@@ -36,5 +35,6 @@ func alerts(s *session.Session, stdout io.Writer, side *ui.Sidebar) (updateCheck
 	side.Tabs = func() config.Tabs { return settings.Config().Tabs }
 	side.Settings = func() config.SidebarSettings { return settings.Config().Sidebar }
 	side.Theme = func() string { return settings.Config().Theme }
+	side.WindowTitle = func() string { return settings.Config().WindowTitle }
 	return func() bool { return settings.Config().UpdateCheck }
 }
