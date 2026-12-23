@@ -46,6 +46,11 @@ type row struct {
 	// character.
 	width, head, tail, first int
 	hint                     bool // the agent has added text of its own
+	// Set for Codex only, which wraps after some characters too: that it is one
+	// of its rows, whether it ends in such a place, and the width of the first
+	// part that can end the row before.
+	codex, open bool
+	fragment    int
 }
 
 // field is the part of the input field that the screen shows.
@@ -56,6 +61,11 @@ type field struct {
 	columns      int // room for text in a row
 	cursor       int // the row in view that has the cursor, -1 if that is not to be seen
 	menu         bool
+	// Set for Codex only: that the menu is certainly one, the column of the
+	// cursor in the text, and how many rows of the screen are above the field.
+	listed        bool
+	column, space int
+	kind          Kind
 }
 
 func (f field) total() int { return f.above + len(f.rows) + f.below }
@@ -69,7 +79,7 @@ func (f field) blank() bool {
 }
 
 // empty means that there is nothing to remove.
-func (f field) empty() bool { return f.mark == promptMark && f.blank() }
+func (f field) empty() bool { return f.mark != "" && f.mark != shellMark && f.blank() }
 
 // look is what the field shows, to recognize it later.
 func (f field) look() string {
@@ -82,7 +92,7 @@ func (f field) look() string {
 }
 
 // parse finds the input field on a screen.
-func parse(s vt.Screen) (field, error) {
+func parse(s vt.Screen, kind Kind) (field, error) {
 	lines := make([]string, len(s.Lines))
 	for y, cells := range s.Lines {
 		lines[y] = lineText(cells)
@@ -91,16 +101,28 @@ func parse(s vt.Screen) (field, error) {
 	if err != nil {
 		return field{}, err
 	}
-	f := field{
-		above: count(hiddenAbove, lines[top]), below: count(hiddenBelow, lines[bottom]),
-		columns: max(lineWidth(s.Lines[top]), lineWidth(s.Lines[bottom])) - unused,
-	}
+	f := field{kind: kind}
+	rule := max(lineWidth(s.Lines[top]), lineWidth(s.Lines[bottom]))
 	inside := s.Lines[top+1 : bottom]
-	if len(inside) == 0 || !f.margins(inside) {
+	if len(inside) == 0 {
+		return field{}, ErrNoField
+	}
+	if kind == Codex {
+		f.columns = rule - codexUnused
+		inside = f.scrollMarks(inside, rule-1)
+	} else {
+		f.above, f.below = count(hiddenAbove, lines[top]), count(hiddenBelow, lines[bottom])
+		f.columns = rule - unused
+	}
+	if !f.margins(inside) {
 		return field{}, ErrNoField
 	}
 	for _, cells := range inside {
 		r := readRow(cells[indent:])
+		if kind == Codex {
+			r.codex = true
+			r.breakFacts(cells[indent:])
+		}
 		f.rows = append(f.rows, r)
 		f.columns = max(f.columns, r.width)
 	}
@@ -108,7 +130,16 @@ func parse(s vt.Screen) (field, error) {
 		f.rows = f.rows[:n-1]
 	}
 	f.cursor = cursorRow(s.Cursor, inside, top+1)
-	f.menu = f.menuOpen(lines[:top], lines[bottom+1:])
+	if kind == Codex {
+		// A question takes the place of the field and has no cursor in it.
+		if f.cursor < 0 {
+			return field{}, ErrNoField
+		}
+		f.column, f.space = s.Cursor.X-indent, top
+		f.menu, f.listed = f.codexMenu(lines[:top])
+	} else {
+		f.menu = f.menuOpen(lines[:top], lines[bottom+1:])
+	}
 	return f, nil
 }
 
@@ -158,9 +189,14 @@ func (f *field) margins(rows [][]vt.Cell) bool {
 		if len(cells) <= indent || !isBlank(cells[1]) {
 			return false
 		}
+		mark := promptMark
+		if f.kind == Codex {
+			mark = codexMark
+		}
+		// Codex shows the mark in the first row in view, also after scrolling.
 		switch first := cells[0].Text; {
-		case y == 0 && f.above == 0:
-			if first != promptMark && first != shellMark {
+		case y == 0 && (f.above == 0 || f.kind == Codex):
+			if first != mark && first != shellMark {
 				return false
 			}
 			f.mark = first

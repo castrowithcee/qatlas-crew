@@ -43,6 +43,8 @@ func newTestPane(t *testing.T, a *fakeagent.Agent) *testPane {
 
 func (p *testPane) draw() { p.emu.Write([]byte(p.agent.Draw())) }
 
+func (p *testPane) Idle() bool { return !p.agent.Working }
+
 func (p *testPane) Screen() (vt.Screen, error) { return p.emu.Screen() }
 
 func (p *testPane) Keys(s string) error {
@@ -102,9 +104,16 @@ func (p *testPane) unharmed() {
 	}
 }
 
+func (p *testPane) kind() Kind {
+	if p.agent.Codex {
+		return Codex
+	}
+	return Claude
+}
+
 func (p *testPane) read(last string) Prompt {
 	p.t.Helper()
-	got, err := Read(p, last)
+	got, err := Read(p, p.kind(), last)
 	if err != nil {
 		p.t.Fatalf("reading: %v", err)
 	}

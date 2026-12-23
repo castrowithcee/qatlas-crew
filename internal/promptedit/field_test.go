@@ -69,7 +69,7 @@ func TestRecordedScreens(t *testing.T) {
 		"output_between_rules":     {err: ErrNoField},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f, err := parse(recorded(t, name))
+			f, err := parse(recorded(t, name), Claude)
 			switch {
 			case err == nil && f.folded():
 				err = ErrFolded
