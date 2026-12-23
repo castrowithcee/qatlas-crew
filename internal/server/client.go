@@ -120,6 +120,7 @@ func (c *client) handshake() error {
 func (c *client) leave() {
 	c.close()
 	c.endCopying()
+	c.s.ssh.leave(c.id)
 	_ = c.s.update(launch{}, func() error {
 		if !c.attached {
 			return nil
