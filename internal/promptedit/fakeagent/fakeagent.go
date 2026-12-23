@@ -1,5 +1,5 @@
 // Package fakeagent plays an agent with an input field like that of Claude
-// Code, for tests. It has no program and no terminal: tests pass it input and
+// Code or Codex, for tests. It has no program and no terminal: tests pass it input and
 // feed what it prints to an emulator.
 package fakeagent
 
@@ -26,6 +26,7 @@ const (
 // Agent is the state of the agent. The fields in the first part may be set
 // before it is used.
 type Agent struct {
+	Codex    bool // the field of Codex instead of that of Claude Code
 	Cols     int
 	Window   int    // most rows of text in view
 	Hint     string // shown in an empty field
@@ -36,11 +37,14 @@ type Agent struct {
 	Swallow  int    // so many characters of every paste are lost
 	Compose  bool   // letters with separate accents become one character
 	Stubborn bool   // keys do not remove text
+	Working  bool   // escape would interrupt it, see Interrupts
 
-	Submits int      // how often the prompt was sent
-	History int      // how often an arrow key left the prompt
-	Unknown []string // input that a field would not expect
-	Pastes  []string
+	Submits int // how often the prompt was sent
+	History int // how often an arrow key left the prompt
+	// Interrupts is how often escape reached Codex at work with no list to close.
+	Interrupts int
+	Unknown    []string // input that a field would not expect
+	Pastes     []string
 
 	shell  bool
 	text   []string // characters
@@ -48,6 +52,8 @@ type Agent struct {
 	top    int      // first row in view
 	folded int
 	rest   string // input that is not complete
+	// The start of the word whose list was closed with escape, plus one.
+	dismissed int
 }
 
 // Set replaces the prompt and puts the cursor to its end.
@@ -91,7 +97,11 @@ func (a *Agent) insert(text string) {
 }
 
 var keys = map[string]func(*Agent){
-	"\x15": func(a *Agent) { // to the start of the row
+	"\x15": func(a *Agent) {
+		if a.Codex {
+			a.clearLine()
+			return
+		}
 		start := a.wrap()[a.Row()].start
 		if start == a.at && a.at > 0 {
 			start--
@@ -117,6 +127,16 @@ var keys = map[string]func(*Agent){
 	"\x1b[3~": func(a *Agent) { a.remove(a.at, min(a.at+1, len(a.text))) },
 	"\x1b[A":  func(a *Agent) { a.vertical(-1) },
 	"\x1b[B":  func(a *Agent) { a.vertical(1) },
+	"\x1b": func(a *Agent) {
+		switch at := a.listed(); {
+		case a.Codex && at >= 0:
+			a.dismissed = at + 1
+		case a.Codex && a.Working:
+			a.Interrupts++
+		default:
+			a.Unknown = append(a.Unknown, "\x1b")
+		}
+	},
 	"\x05": func(a *Agent) {
 		for a.at < len(a.text) && a.text[a.at] != "\n" {
 			a.at++
@@ -166,6 +186,10 @@ func (a *Agent) Input(b string) {
 func (a *Agent) paste(text string) {
 	a.Pastes = append(a.Pastes, text)
 	text = strings.ReplaceAll(text, "\r\n", "\n") // from ConPTY
+	if a.Codex {
+		a.codexPaste(text)
+		return
+	}
 	lines := strings.Count(text, "\n")
 	if len(utf16.Encode([]rune(text))) > maxPaste || lines > maxPasteLines {
 		a.folded++
@@ -183,6 +207,10 @@ func (a *Agent) remove(from, to int) {
 }
 
 func (a *Agent) vertical(dir int) {
+	if a.Codex {
+		a.codexArrow(dir)
+		return
+	}
 	rows := a.wrap()
 	y := a.row(rows)
 	if y+dir < 0 || y+dir >= len(rows) {
@@ -205,7 +233,10 @@ func width(chars []string) int { return ansi.StringWidth(strings.Join(chars, "")
 // that is longer than a row. Blanks at the start of a continued row are not
 // shown.
 func (a *Agent) wrap() (rows []wrapped) {
-	room := a.Cols - 4
+	room, fit := a.Cols-4, a.fit
+	if a.Codex {
+		room, fit = a.Cols-3, a.codexFit
+	}
 	start := 0
 	for start <= len(a.text) {
 		end := start
@@ -213,7 +244,7 @@ func (a *Agent) wrap() (rows []wrapped) {
 			end++
 		}
 		for from := start; ; {
-			to := a.fit(from, end, room)
+			to := fit(from, end, room)
 			rows = append(rows, wrapped{from, to})
 			if to == end {
 				break
@@ -265,6 +296,9 @@ func (a *Agent) row(rows []wrapped) int {
 // Draw returns what the agent prints to show itself. Like the real one it
 // jumps over blanks instead of printing them.
 func (a *Agent) Draw() string {
+	if a.Codex {
+		return a.drawCodex()
+	}
 	var b strings.Builder
 	b.WriteString("\x1b[?2026h\x1b[?25l\x1b[H\x1b[2J")
 	line := func(s string) { b.WriteString(s + "\x1b[m\r\n") }

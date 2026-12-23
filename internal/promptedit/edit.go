@@ -29,6 +29,9 @@ const (
 	ErrNotEmpty  Refusal = "the old prompt could not be removed"
 	ErrNotShown  Refusal = "the input field does not show the text as it was written"
 	ErrUnchecked Refusal = "a list opened with the new text, so that not all of it could be checked"
+	ErrAmbiguous Refusal = "rows of the input field repeat, so they cannot be put together safely"
+	ErrSmall     Refusal = "the pane is too small to read all of the input field"
+	ErrBusy      Refusal = "not all of the input field can be read while the agent works, try again when it is done"
 )
 
 // Pane is where the agent runs. While a prompt is read or written, nobody else
@@ -45,6 +48,9 @@ type Pane interface {
 	Paste(string) error
 	// Wait returns when the screen may have changed, at the latest after d.
 	Wait(d time.Duration) error
+	// Idle reports whether the agent is certainly at rest now. Only then may
+	// escape be sent where there might be nothing for it to close.
+	Idle() bool
 }
 
 const (
@@ -73,13 +79,14 @@ type Prompt struct {
 	// Look changes whenever the field shows something else.
 	Look string
 	rows int
+	kind Kind
 }
 
-// Read returns the complete prompt. It scrolls through a long one and returns
+// Read returns the complete prompt of an agent. It scrolls through a long one and returns
 // the cursor to its row. A prompt that still looks like last, the text written
 // before, is that text exactly.
-func Read(p Pane, last string) (Prompt, error) {
-	f, err := settled(p, nil)
+func Read(p Pane, kind Kind, last string) (Prompt, error) {
+	f, err := settled(p, kind, nil)
 	if err != nil {
 		return Prompt{}, err
 	}
@@ -89,7 +96,7 @@ func Read(p Pane, last string) (Prompt, error) {
 	if f, _, err = readAll(p, f); err != nil {
 		return Prompt{}, err
 	}
-	out := Prompt{Look: f.look(), rows: len(f.rows)}
+	out := Prompt{Look: f.look(), rows: len(f.rows), kind: kind}
 	if f.blank() {
 		if f.mark == shellMark {
 			out.Text = shellMark
@@ -126,7 +133,7 @@ func Write(p Pane, now Prompt, text string) error {
 			return err
 		}
 	}
-	return confirm(p, text)
+	return confirm(p, now.kind, text)
 }
 
 // shows is the function of that name for a complete field.
@@ -150,7 +157,7 @@ func (f field) folded() bool {
 // settled reads the field until it stays the same and done, if given, accepts
 // it. It fails with ErrUnsettled after reactTime, with done only if that passed
 // without any change.
-func settled(p Pane, done func(field) bool) (field, error) {
+func settled(p Pane, kind Kind, done func(field) bool) (field, error) {
 	var last field
 	var bad error
 	start := time.Now()
@@ -160,7 +167,7 @@ func settled(p Pane, done func(field) bool) (field, error) {
 		if err != nil {
 			return field{}, err
 		}
-		f, problem := parse(s)
+		f, problem := parse(s, kind)
 		now := time.Now()
 		if first || problem != bad || !f.equal(last) {
 			since = now
@@ -200,6 +207,9 @@ type scroller struct {
 func readAll(p Pane, f field) (all field, moved bool, err error) {
 	if f.above == 0 && f.below == 0 {
 		return f, false, nil
+	}
+	if f.kind == Codex {
+		return readCodex(p, f)
 	}
 	s := &scroller{p: p, f: f, rows: make([]row, f.total()), seen: make([]bool, f.total())}
 	if err = s.take(f); err == nil {
@@ -276,7 +286,7 @@ func (s *scroller) scroll(dir int) error {
 		s.moved += dir * steps
 		most -= steps
 		target, sent := s.f.above+s.f.cursor+dir*steps, time.Now()
-		f, err := settled(s.p, func(f field) bool {
+		f, err := settled(s.p, s.f.kind, func(f field) bool {
 			if s.f.cursor >= 0 && f.cursor >= 0 {
 				return f.above+f.cursor == target
 			}
@@ -315,7 +325,7 @@ func clearField(p Pane, now Prompt) error {
 	if err := p.Keys(strings.Repeat(keysClearBefore, n) + strings.Repeat(keysClearAfter, n)); err != nil {
 		return err
 	}
-	_, err := settled(p, field.empty)
+	_, err := settled(p, now.kind, field.empty)
 	if errors.Is(err, ErrUnsettled) {
 		return ErrNotEmpty
 	}
@@ -323,12 +333,12 @@ func clearField(p Pane, now Prompt) error {
 }
 
 // confirm waits until the field shows text, and compares all of it.
-func confirm(p Pane, text string) error {
+func confirm(p Pane, kind Kind, text string) error {
 	arrived := func(f field) bool { return f.folded() || f.below == 0 && mayEnd(text, f.rows) }
 	var before field
 	var end time.Time
 	for {
-		f, err := settled(p, arrived)
+		f, err := settled(p, kind, arrived)
 		if errors.Is(err, ErrUnsettled) {
 			return ErrNotShown
 		}
@@ -353,6 +363,13 @@ func confirm(p Pane, text string) error {
 // compare reports whether the field, of which f is in view, shows text. It
 // fails if it never will.
 func compare(p Pane, f field, text string) (bool, error) {
+	if f.menu && f.kind == Codex {
+		// It would take the arrow keys, and Enter later on.
+		if !f.listed && !p.Idle() {
+			return false, ErrBusy
+		}
+		return false, p.Keys(keyEscape)
+	}
 	if f.menu && f.above > 0 {
 		return false, ErrUnchecked // the arrow keys would not move the cursor
 	}

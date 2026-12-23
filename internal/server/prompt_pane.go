@@ -4,6 +4,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/promptedit"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
@@ -38,8 +39,9 @@ type promptPane struct {
 	claim  *claim
 	gone   <-chan struct{} // the client has left
 	wake   chan struct{}   // capacity 1: there is output
-	run    uint64          // see pane.agentRun
-	looked time.Time       // at the program in front
+	agent  string
+	run    uint64    // see pane.agentRun
+	looked time.Time // at the program in front
 }
 
 // openPrompt claims the pane until close.
@@ -99,17 +101,17 @@ func (p *pane) rememberPrompt(c *claim, text string) {
 // ready checks that the agent is there and asks nothing.
 func (t *promptPane) ready() error {
 	agent, run := t.p.agentRun()
-	if agent != promptAgent {
+	if !promptedit.Supports(agent) {
 		return errNoAgent
 	}
-	t.run = run
+	t.agent, t.run = agent, run
 	if err := t.inFront(); err != nil {
 		return err
 	}
 	if _, err := t.Screen(); err != nil { // the question must be in view
 		return err
 	}
-	if t.p.asks() {
+	if t.p.asks(t.agent) {
 		return promptedit.ErrQuestion
 	}
 	return nil
@@ -130,7 +132,7 @@ func (t *promptPane) inFront() error {
 		if _, run := t.p.agentRun(); run != t.run {
 			return errNoAgent
 		}
-		if front, _ := lookAtProgram(term, t.p.s.opts.Agents); front.Agent == promptAgent {
+		if front, _ := lookAtProgram(term, t.p.s.opts.Agents); front.Agent == t.agent {
 			t.looked = time.Now()
 			return nil
 		}
@@ -141,6 +143,20 @@ func (t *promptPane) inFront() error {
 			return err
 		}
 	}
+}
+
+// Idle reports whether the agent is certainly at rest: its status says so, and
+// the screen shows it now. Seeing no sign of work is not enough.
+func (t *promptPane) Idle() bool {
+	if info, _ := t.p.about(); info.AgentStatus != api.AgentIdle {
+		return false
+	}
+	in, ok := t.p.agentInput()
+	if !ok {
+		return false
+	}
+	ex := t.p.s.opts.Agents.Evaluate(t.agent, in)
+	return ex.VisibleIdle && !ex.VisibleWorking && !ex.VisibleBlocker
 }
 
 // check reports why the prompt must not be touched any more.

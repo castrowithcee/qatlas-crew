@@ -12,8 +12,6 @@ import (
 )
 
 const (
-	// promptAgent is the id of the agent whose input field is known.
-	promptAgent = "claude"
 	// promptTime bounds how long a pane takes no other input.
 	promptTime = time.Minute
 	maxPrompt  = 128 << 10
@@ -84,7 +82,7 @@ func (c *client) withPrompt(id state.ID, fn func(*promptPane, promptedit.Prompt)
 	if err := t.ready(); err != nil {
 		return err
 	}
-	now, err := promptedit.Read(t, p.lastPrompt())
+	now, err := promptedit.Read(t, promptedit.Kind(t.agent), p.lastPrompt())
 	if err != nil {
 		return err
 	}
@@ -151,9 +149,9 @@ func (c *client) replacePrompt(id state.ID, look, text string) error {
 
 // asks reports whether the agent shows a question. The keys for the input
 // field would answer it.
-func (p *pane) asks() bool {
+func (p *pane) asks(agent string) bool {
 	in, ok := p.agentInput()
-	return ok && p.s.opts.Agents.Evaluate(promptAgent, in).VisibleBlocker
+	return ok && p.s.opts.Agents.Evaluate(agent, in).VisibleBlocker
 }
 
 // agentRun returns the agent of the pane and a number that changes when

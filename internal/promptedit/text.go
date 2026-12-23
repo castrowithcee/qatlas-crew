@@ -72,6 +72,9 @@ const (
 // line break the user made at such a place looks the same, so any result but
 // lineBreak is a guess.
 func between(r, next row, columns int) joint {
+	if r.codex {
+		return codexBetween(r, next, columns)
+	}
 	switch {
 	case r.width == 0 || next.head == 0 || r.width+1+next.head <= columns:
 		return lineBreak
