@@ -128,7 +128,8 @@ func (r *reader) status(s *Status) error {
 	s.Cursor.Blinking = flags&cursorBlinking != 0
 	s.Cursor.Shape = CursorShape(flags >> cursorShapeBit) // too large a value fails validation
 	mouse := r.u8()
-	s.Mouse, s.MousePixels = MouseMode(mouse&^mousePixelsBit), mouse&mousePixelsBit != 0
+	s.Mouse, s.MousePixels = MouseMode(mouse&^(mousePixelsBit|allKeysBit)), mouse&mousePixelsBit != 0
+	s.AllKeys = mouse&allKeysBit != 0
 	s.Scroll = Scroll{Offset: r.u32(), Total: r.u32()}
 	switch r.u8() {
 	case 0:

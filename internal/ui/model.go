@@ -50,6 +50,7 @@ type Model struct {
 	mode      keyMode       // copy or resize mode
 	swallowed map[rune]bool // keys whose press did not go to the program
 	lastText  string        // typed by the last key press
+	kbd       keyboard
 
 	targets   map[string]target // what the surfaces of the router stand for
 	areas     areaState
@@ -138,6 +139,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
 	case tea.BlurMsg:
 		m.alerts.unfocused = true
+		m.leaveTerminal()
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
 	case tea.MouseMsg:
 		m.mouse(msg)
@@ -160,8 +162,10 @@ func (m *Model) other(msg tea.Msg) {
 func (m *Model) finish() tea.Cmd {
 	m.tryLeave()
 	if m.done {
+		m.letGo("")
 		return tea.Quit
 	}
+	m.followKeyboard()
 	m.noteHidden()
 	m.switchPixels()
 	cmds := m.later
@@ -235,12 +239,14 @@ func (m *Model) resize(width, height int) {
 }
 
 func (m *Model) keyPress(k tea.Key) {
-	k = repairShift(k, m.lastText)
+	k = repairShift(plainKey(k), m.lastText)
+	if loneModifier(k.Code) {
+		m.modifierPress(k)
+		return
+	}
 	m.lastText = k.Text
 	name := keyName(k)
-	if k.Code < tea.KeyLeftShift || k.Code > tea.KeyIsoLevel5Shift {
-		m.clearSelection()
-	}
+	m.clearSelection()
 	if m.peek {
 		m.peek, m.dirty = false, true
 	}
@@ -284,10 +290,6 @@ func (m *Model) modalKey(k tea.Key, name string) bool {
 }
 
 func (m *Model) afterPrefix(k tea.Key, name string) {
-	if k.Code >= tea.KeyLeftShift && k.Code <= tea.KeyIsoLevel5Shift {
-		m.swallowed[k.Code] = true // some terminals report Shift itself
-		return
-	}
 	m.endPrefix()
 	if m.keymap().IsPrefix(name) {
 		m.typed(k)
@@ -337,14 +339,20 @@ func (m *Model) typed(k tea.Key) {
 }
 
 func (m *Model) keyRelease(k tea.Key) {
+	k = repairShift(plainKey(k), "")
+	m.kbd.releases = true
 	if m.swallowed[k.Code] {
 		delete(m.swallowed, k.Code)
 		return
 	}
-	if m.floatRelease(k) {
-		return
-	}
-	m.sendKey(repairShift(k, ""), true)
+	m.client.Ordered(func() {
+		switch i := m.leaseOf(k.Code); {
+		case i >= 0:
+			m.giveKey(m.kbd.held[i].pane, k, true)
+		case !m.floatRelease(k):
+			m.sendKey(k, true)
+		}
+	})
 }
 
 // toFocused runs fn with the pane that has the focus once everything before
@@ -358,9 +366,7 @@ func (m *Model) toFocused(fn func(state.ID)) {
 }
 
 func (m *Model) sendKey(k tea.Key, release bool) {
-	if key, ok := wireKey(k, release); ok {
-		m.toFocused(func(id state.ID) { m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key}) })
-	}
+	m.toFocused(func(id state.ID) { m.giveKey(id, k, release) })
 }
 
 func (m *Model) paste(text string) {
@@ -415,7 +421,10 @@ func (m *Model) View() tea.View {
 	cursor := m.draw(c)
 	v := tea.NewView(c.render())
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
-	v.KeyboardEnhancements.ReportEventTypes, v.KeyboardEnhancements.ReportAlternateKeys = true, true
+	v.KeyboardEnhancements = tea.KeyboardEnhancements{
+		ReportEventTypes: true, ReportAlternateKeys: true,
+		ReportAllKeysAsEscapeCodes: m.kbd.allKeys, ReportAssociatedText: m.kbd.allKeys,
+	}
 	v.Cursor = cursor
 	m.view = v
 	return v

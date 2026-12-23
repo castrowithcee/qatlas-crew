@@ -160,7 +160,7 @@ func (r *Router) abort() []Gesture {
 	case h == nil || h.dead:
 		return nil
 	case h.forward:
-		return []Gesture{r.forward(h.surface, Event{Kind: Release, Button: h.button, X: h.x, Y: h.y})}
+		return []Gesture{r.forward(h.surface, Event{Kind: Release, Button: h.button, X: h.x, Y: h.y, Mods: h.mods})}
 	case h.dragging:
 		return []Gesture{r.drag(DragCancel, h, h.x, h.y)}
 	case h.long:
@@ -230,6 +230,7 @@ func (r *Router) onMotion(ev Event) []Gesture {
 	case h.dead || h.long || h.button != Left && !h.forward:
 		return nil
 	case h.forward:
+		h.x, h.y = ev.X, ev.Y // where a release would be made up
 		return []Gesture{r.forward(h.surface, ev)}
 	case h.dragging:
 		if ev.Repeat {

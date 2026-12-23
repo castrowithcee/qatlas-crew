@@ -76,6 +76,11 @@ func (c *Conn) SendScreen(s *Screen) error {
 		plain.MousePixels = false
 		s = &plain
 	}
+	if s.AllKeys && !c.agreed.Has(CapAllKeys) {
+		plain := *s
+		plain.AllKeys = false
+		s = &plain
+	}
 	b, err := EncodeScreen(s)
 	if err != nil {
 		return err

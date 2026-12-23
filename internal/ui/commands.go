@@ -171,9 +171,7 @@ func (m *Model) floatKey(k tea.Key) bool {
 		return true // still the key that opened it
 	}
 	delete(m.swallowed, k.Code)
-	if key, ok := wireKey(k, false); ok {
-		m.toFloat(func(id state.ID) { m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key}) })
-	}
+	m.toFloat(func(id state.ID) { m.giveKey(id, k, false) })
 	return true
 }
 
@@ -181,9 +179,7 @@ func (m *Model) floatRelease(k tea.Key) bool {
 	if m.float == nil || m.pop != nil {
 		return false
 	}
-	if key, ok := wireKey(repairShift(k, ""), true); ok {
-		m.toFloat(func(id state.ID) { m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key}) })
-	}
+	m.toFloat(func(id state.ID) { m.giveKey(id, k, true) })
 	return true
 }
 

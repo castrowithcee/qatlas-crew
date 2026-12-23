@@ -124,9 +124,8 @@ func (m *Model) failedPrompt(id state.ID, key *tea.Key, err error) {
 	m.prompt = nil
 	var e *proto.Error
 	if errors.As(err, &e) && e.Code == api.CodeNoAgent && key != nil {
-		if wired, ok := wireKey(*key, false); ok {
-			m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: wired})
-		}
+		delete(m.swallowed, key.Code) // its release is the program's again
+		m.giveKey(id, *key, false)
 		m.relayout()
 		return
 	}

@@ -103,6 +103,10 @@ from the pixels of a window (`internal/ui/cell.go`) follow herdr (`src/client/te
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
+Asking the user's terminal for every key as an escape code while the focused program wants that and releasing held
+keys (`internal/ui/keyboard.go`) follow herdr (`src/client/shell_runtime.rs`, `src/client/shell/input.rs`), with test
+cases from `src/raw_input.rs` (`keyboard_test.go`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 
