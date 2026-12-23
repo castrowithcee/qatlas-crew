@@ -20,10 +20,19 @@ const (
 	copiedText  = "Copied to clipboard"
 )
 
-// copyHint says for a while that text went to the clipboard.
+// copyHint says for a while what was done with text: that it went to the
+// clipboard, which can be switched off, or what text says.
 type copyHint struct {
 	shows bool
 	n     int // counts hints, so that a late wait leaves a newer one alone
+	text  string
+}
+
+func (h copyHint) said() string {
+	if h.text == "" {
+		return copiedText
+	}
+	return h.text
 }
 
 type copiedMsg struct{ n int }
@@ -48,8 +57,17 @@ func (m *Model) hintCopied() tea.Cmd {
 	if on, _ := m.copiedSettings(); !on {
 		return nil
 	}
+	return m.showHint("")
+}
+
+// hintSay shows text for a while, whatever the settings say about copying.
+func (m *Model) hintSay(text string) {
+	m.later = append(m.later, m.showHint(clean(text, false)))
+}
+
+func (m *Model) showHint(text string) tea.Cmd {
 	n := m.hint.n + 1
-	m.hint, m.dirty = copyHint{true, n}, true
+	m.hint, m.dirty = copyHint{true, n, text}, true
 	return m.after(copiedShown, func(time.Time) tea.Msg { return copiedMsg{n} })
 }
 
@@ -57,10 +75,10 @@ func (m *Model) hintCopied() tea.Cmd {
 // past what is said there already, and stays away if that leaves no room.
 func (m *Model) copiedBox(area Rect, said []Rect) Rect {
 	on, at := m.copiedSettings()
-	if !m.hint.shows || !on || area.Width < 3 || area.Height < 3 {
+	if !m.hint.shows || m.hint.text == "" && !on || area.Width < 3 || area.Height < 3 {
 		return Rect{}
 	}
-	r := Rect{area.X, area.Y, min(m.method.StringWidth(copiedText)+4, area.Width), 3}
+	r := Rect{area.X, area.Y, min(m.method.StringWidth(m.hint.said())+4, area.Width), 3}
 	switch {
 	case strings.HasSuffix(string(at), "center"):
 		r.X += (area.Width - r.Width) / 2
@@ -102,6 +120,6 @@ func (m *Model) drawCopied(c *canvas, area Rect, said []Rect) Rect {
 	c.ClearArea(uv.Rect(r.X, r.Y, r.Width, r.Height))
 	ok := uv.Style{Fg: look.Current().Idle}
 	drawBox(c, r, ok)
-	c.line(r.X+1, r.Y+1, r.Width-2, span{"● ", ok}, span{copiedText, uv.Style{Attrs: uv.AttrBold}})
+	c.line(r.X+1, r.Y+1, r.Width-2, span{"● ", ok}, span{m.hint.said(), uv.Style{Attrs: uv.AttrBold}})
 	return r
 }

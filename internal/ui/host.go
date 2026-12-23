@@ -19,6 +19,11 @@ type Host interface {
 	Ask(q Question)
 	// Copy puts text on the clipboard.
 	Copy(text string)
+	// CopyPath copies a path, unless it has control characters.
+	CopyPath(path string)
+	// PathChoices are the menu entries about a path on the server's machine: to copy it and to insert it
+	// into the focused pane. at.Space is the space it belongs to.
+	PathChoices(at api.FilesAt) []Choice
 	// ToTerminal gives the keyboard back to the panes, closing an area that hides them.
 	ToTerminal()
 	// OpenRepo opens the area that shows repositories with one of them, named as git.repos does.
@@ -102,7 +107,9 @@ func (h areaHost) OpenMenu(x, y int, choices []Choice) {
 
 func (h areaHost) sending(msg tea.Msg) func(*Model) {
 	return func(m *Model) {
-		if msg != nil {
+		if f, ok := msg.(frameChoice); ok {
+			f(m)
+		} else if msg != nil {
 			m.deliver(h.i, msg)
 		}
 	}
@@ -131,6 +138,16 @@ func (h areaHost) Ask(q Question) {
 }
 
 func (h areaHost) Copy(text string) { h.m.clip = text }
+
+func (h areaHost) CopyPath(path string) { h.m.copyPath(path) }
+
+func (h areaHost) PathChoices(at api.FilesAt) []Choice {
+	var out []Choice
+	for _, e := range h.m.pathEntries(api.PathAt{FilesAt: at}) {
+		out = append(out, Choice{e.label, frameChoice(e.run)})
+	}
+	return out
+}
 
 func (h areaHost) ToTerminal() {
 	if h.i == h.m.areas.open && h.m.areaHasKeys() {

@@ -29,6 +29,8 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 		open = func() { m.tabMenu(t.id, g.X, g.Y) }
 	case onScreen, onFrame:
 		open = func() { m.paneMenu(t.tile.id, g.X, g.Y) }
+	case onAgent:
+		open = func() { m.agentMenu(t.id, g.X, g.Y) }
 	default:
 		return false
 	}
@@ -39,7 +41,7 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 // longPressable are the surfaces that wait for a long press. Everywhere else a
 // slow click stays a click.
 func longPressable(k targetKind) bool {
-	return k == onSpace || k == onTab || k == onScreen || k == onFrame || k == onSwitchItem
+	return k == onSpace || k == onTab || k == onScreen || k == onFrame || k == onAgent || k == onSwitchItem
 }
 
 // waitsLong reports whether a press there may become a long one.
@@ -92,11 +94,10 @@ func (m *Model) spaceMenu(id state.ID, x, y int) {
 	if len(sp.Groups) > 0 {
 		closing = "Close group"
 	}
-	entries := []entry{
+	entries := append(m.pathEntries(api.PathAt{FilesAt: api.FilesAt{Space: id}}),
 		m.pinEntry(sp),
-		{"Rename", func(m *Model) { m.renameSpace(id) }},
-		{closing, func(m *Model) { m.askCloseSpace(id) }},
-	}
+		entry{"Rename", func(m *Model) { m.renameSpace(id) }},
+		entry{closing, func(m *Model) { m.askCloseSpace(id) }})
 	entries = append(entries, m.worktreeEntries(sp)...)
 	if len(sp.Groups) > 0 && !m.flat() && !m.narrow() {
 		fold := "Collapse"
@@ -119,13 +120,33 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 			m.toTerminal()
 			m.client.Act(api.MethodTabCreate, api.TabCreate{Space: space, Group: group, Focus: true})
 		}},
-		{"Rename", func(m *Model) {
-			m.toTerminal()
-			m.selectTab(id) // the name is edited in the row of its tab
-			m.client.Ordered(func() { m.startRename(id) })
-		}},
+		{"Rename", func(m *Model) { m.editTabName(id) }},
+		m.copyPathEntry(api.PathAt{Pane: t.PaneIDs()[0]}),
 		{"Close", func(m *Model) { m.closeTabID(id) }},
 	})
+}
+
+// editTabName starts to rename a tab, which is edited in its row.
+func (m *Model) editTabName(id state.ID) {
+	m.toTerminal()
+	m.selectTab(id)
+	m.client.Ordered(func() { m.startRename(id) })
+}
+
+// agentMenu opens the menu of an agent in the list of agents.
+func (m *Model) agentMenu(id state.ID, x, y int) {
+	_, t := m.paneByID(id)
+	if t == nil {
+		return
+	}
+	tab := t.ID
+	entries := []entry{{"Go to agent", func(m *Model) {
+		m.toTerminal()
+		m.focusPane(id)
+	}}}
+	entries = append(entries, m.pathEntries(api.PathAt{Pane: id})...)
+	entries = append(entries, entry{"Rename tab", func(m *Model) { m.editTabName(tab) }})
+	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, entries)
 }
 
 func (m *Model) paneMenu(id state.ID, x, y int) {
@@ -133,7 +154,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 	if tab == nil {
 		return
 	}
-	entries := m.promptEntries(id)
+	entries := append(m.promptEntries(id), m.copyPathEntry(api.PathAt{Pane: id}))
 	entries = append(entries, entry{"Rename pane", func(m *Model) { m.renamePane(id) }})
 	if tab.Pane(id).Name != "" {
 		entries = append(entries, entry{"Clear pane name", func(m *Model) {

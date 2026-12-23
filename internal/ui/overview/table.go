@@ -104,6 +104,7 @@ func (a *Area) table(out []listLine, p *place, entries []entry, width int, focus
 				open = w.Repo
 			}
 			out = append(out, a.tableLine(p, open, width, focused, func() string { return a.treeRow(c, w) }))
+			a.items[len(a.items)-1].tree = w.Path
 		}
 	}
 	return out
