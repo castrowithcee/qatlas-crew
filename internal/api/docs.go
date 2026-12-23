@@ -3,12 +3,6 @@ package api
 // fieldDocs describes every field of the arguments and results of Methods,
 // keyed by type and JSON name.
 var fieldDocs = map[string]string{
-	"api.Size.cols":     "width in character cells",
-	"api.Size.rows":     "height in character cells",
-	"api.Size.cell":     "size of a character cell in pixels",
-	"state.Cell.width":  "width in pixels, 0 if unknown",
-	"state.Cell.height": "height in pixels, 0 if unknown",
-
 	"api.ConfigReloaded.problems": "what is wrong in the settings file, with the line, untrusted",
 
 	"api.Target.id": "space, tab or pane to act on",
@@ -66,15 +60,6 @@ var fieldDocs = map[string]string{
 	"api.PopupSize.pane":      "the popup",
 	"api.PopupSize.cols":      "width in character cells",
 	"api.PopupSize.rows":      "height in character cells",
-
-	"api.PromptOpen.pane":         "pane of the agent",
-	"api.PromptOpened.text":       "the complete prompt, untrusted",
-	"api.PromptOpened.state":      "what the field shows, for writing the prompt back",
-	"api.PromptOpened.unsure":     "places where the user may have made a line break that the text lacks",
-	"api.PromptWrite.pane":        "pane of the agent",
-	"api.PromptWrite.state":       "state from opening the prompt",
-	"api.PromptWrite.text":        "the new prompt",
-	"api.PromptWritten.unchanged": "the text is as it was opened, nothing was sent",
 
 	"api.EventsSubscribe.after": "send events with a higher number, new ones only if unset",
 	"api.Subscribed.seq":        "events with a higher number follow",
