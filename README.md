@@ -309,8 +309,9 @@ long press opens the menu of a row.
 
 ### Copying
 
-Drag over text to select it, or double-click a word. Letting go copies it. A drag beyond the top or bottom of a
-pane scrolls on.
+Drag over text to select it, or double-click a word. Hold the second click and drag to take whole words. Letting go
+copies what is selected then, even if the program changed it meanwhile. A drag beyond the top or bottom of a pane
+scrolls on.
 
 Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.

@@ -33,6 +33,8 @@ type client struct {
 	waits   atomic.Int32
 	files   fileWork
 	copying state.ID // the pane in copy mode, only the goroutine that reads requests uses it
+	// dragging is the pane last dragged in, for the same goroutine.
+	dragging state.ID
 
 	// Guarded by Server.mu.
 	attached   bool
@@ -120,6 +122,7 @@ func (c *client) handshake() error {
 func (c *client) leave() {
 	c.close()
 	c.endCopying()
+	c.endDrag("")
 	c.s.ssh.leave(c.id)
 	_ = c.s.update(launch{}, func() error {
 		if !c.attached {
