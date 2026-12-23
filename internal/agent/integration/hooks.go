@@ -5,11 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"reflect"
+	"os"
+	"slices"
 )
 
-// hookEvent is the only event an integration hooks.
-const hookEvent = "SessionStart"
+// sessionStart is the name most agents give the event of a new session.
+const sessionStart = "SessionStart"
 
 type hookGroup struct {
 	Matcher string      `json:"matcher,omitempty"`
@@ -20,18 +21,28 @@ type hookEntry struct {
 	Type    string `json:"type"`
 	Command string `json:"command"`
 	Timeout int    `json:"timeout"`
+	Quiet   bool   `json:"quiet,omitempty"`
 }
 
-func newGroup(matcher, command string) hookGroup {
-	return hookGroup{Matcher: matcher, Hooks: []hookEntry{{Type: "command", Command: command, Timeout: 10}}}
+// hookSpec is what an integration adds to a file with hooks.
+type hookSpec struct {
+	events  []string
+	command string
+	item    any  // what the list of each event gets
+	grouped bool // item is a group with a list of hooks of its own
+	version bool // the file needs "version": 1, as that of Cursor
 }
 
-func (g hookGroup) command() string { return g.Hooks[0].Command }
+// grouped is a spec in the shape of Claude Code.
+func grouped(command, matcher string, timeout int, events ...string) hookSpec {
+	group := hookGroup{Matcher: matcher, Hooks: []hookEntry{{Type: "command", Command: command, Timeout: timeout}}}
+	return hookSpec{events: events, command: command, item: group, grouped: true}
+}
 
 var byteOrderMark = []byte("\ufeff")
 
-// hooksDocument is a settings file with hooks in the shape of Claude Code and
-// Codex: {"hooks": {EVENT: [{"matcher": M, "hooks": [{...}]}]}}.
+// hooksDocument is a settings file with hooks: {"hooks": {EVENT: [...]}}. The
+// list holds hooks, or groups such as {"matcher": M, "hooks": [{...}]}.
 type hooksDocument struct {
 	data  []byte
 	root  *jsonNode
@@ -64,7 +75,15 @@ func readHooks(data []byte) (hooksDocument, error) {
 
 // ownHook is where an entry with the command of qcrew is.
 type ownHook struct {
-	event, group, entry int
+	event, item int
+	entry       int // in the group, -1 if the item is the hook itself
+}
+
+// runs reports whether the hook at n runs command.
+func (d hooksDocument) runs(n *jsonNode, command string) bool {
+	var h struct{ Type, Command, Bash, Powershell any }
+	return json.Unmarshal(d.data[n.start:n.end], &h) == nil && (h.Type == nil || h.Type == "command") &&
+		(h.Command == command || h.Bash == command || h.Powershell == command)
 }
 
 func (d hooksDocument) own(command string) []ownHook {
@@ -73,15 +92,18 @@ func (d hooksDocument) own(command string) []ownHook {
 		return nil
 	}
 	for e, event := range d.hooks.items {
-		for g, group := range event.val.items {
-			list := group.val.get("hooks")
+		for i, item := range event.val.items {
+			if d.runs(item.val, command) {
+				out = append(out, ownHook{e, i, -1})
+				continue
+			}
+			list := item.val.get("hooks")
 			if list == nil || list.kind != '[' {
 				continue
 			}
-			for i, item := range list.items {
-				var h struct{ Type, Command any }
-				if json.Unmarshal(d.data[item.val.start:item.val.end], &h) == nil && h.Type == "command" && h.Command == command {
-					out = append(out, ownHook{e, g, i})
+			for j, hook := range list.items {
+				if d.runs(hook.val, command) {
+					out = append(out, ownHook{e, i, j})
 				}
 			}
 		}
@@ -89,50 +111,61 @@ func (d hooksDocument) own(command string) []ownHook {
 	return out
 }
 
-// strip takes every entry with command out, with the group and the event
-// that are empty then. The event keep stays.
-func strip(data []byte, command, keep string) ([]byte, error) {
+// strip takes every entry of spec out, with the group and the event that are
+// empty then. With keep the events of spec stay.
+func strip(data []byte, spec hookSpec, keep bool) ([]byte, error) {
 	for {
 		d, err := readHooks(data)
 		if err != nil {
 			return nil, err
 		}
-		found := d.own(command)
+		found := d.own(spec.command)
 		if len(found) == 0 {
 			return data, nil
 		}
 		at := found[0]
 		event := d.hooks.items[at.event]
-		list := event.val.items[at.group].val.get("hooks")
+		var list *jsonNode
+		if at.entry >= 0 {
+			list = event.val.items[at.item].val.get("hooks")
+		}
 		switch {
-		case len(list.items) > 1:
+		case list != nil && len(list.items) > 1:
 			data = removeItem(data, list, at.entry)
-		case len(event.val.items) > 1 || event.key == keep:
-			data = removeItem(data, event.val, at.group)
+		case len(event.val.items) > 1 || keep && slices.Contains(spec.events, event.key):
+			data = removeItem(data, event.val, at.item)
 		default:
 			data = removeItem(data, d.hooks, at.event)
 		}
 	}
 }
 
-// installed reports whether exactly the entry of group is there, once.
-func (d hooksDocument) installed(group hookGroup) bool {
-	found := d.own(group.command())
-	if len(found) != 1 || d.hooks.items[found[0].event].key != hookEvent {
+// installed reports whether exactly the entries of spec are there, each once.
+func (d hooksDocument) installed(spec hookSpec) bool {
+	found := d.own(spec.command)
+	if len(found) != len(spec.events) || spec.version && d.root.get("version") == nil {
 		return false
 	}
-	node := d.hooks.items[found[0].event].val.items[found[0].group].val
-	var have, want any
-	wanted, err := json.Marshal(group)
-	if err != nil || json.Unmarshal(wanted, &want) != nil || json.Unmarshal(d.data[node.start:node.end], &have) != nil {
+	want, err := json.Marshal(spec.item)
+	if err != nil {
 		return false
 	}
-	return reflect.DeepEqual(have, want)
+	seen := map[string]bool{}
+	for _, at := range found {
+		event := d.hooks.items[at.event]
+		node := event.val.items[at.item].val
+		if seen[event.key] || !slices.Contains(spec.events, event.key) || (at.entry >= 0) != spec.grouped ||
+			!sameJSON(d.data[node.start:node.end], want) {
+			return false
+		}
+		seen[event.key] = true
+	}
+	return true
 }
 
-// addHook returns the file with the entry of group. All other bytes stay. A
+// addHook returns the file with the entries of spec. All other bytes stay. A
 // nil file does not exist yet.
-func addHook(file []byte, group hookGroup) ([]byte, error) {
+func addHook(file []byte, spec hookSpec) ([]byte, error) {
 	if file == nil {
 		file = []byte("{\n}\n")
 	}
@@ -141,33 +174,50 @@ func addHook(file []byte, group hookGroup) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if d.installed(group) {
+	if d.installed(spec) {
 		return file, nil
 	}
-	if data, err = strip(data, group.command(), hookEvent); err != nil {
+	if data, err = strip(data, spec, true); err != nil {
 		return nil, err
 	}
-	if d, err = readHooks(data); err != nil {
-		return nil, err
+	if spec.version {
+		if data, err = setVersion(data); err != nil {
+			return nil, err
+		}
 	}
-	switch {
-	case d.hooks == nil:
-		data, err = appendItem(data, d.root, "hooks", map[string]any{hookEvent: []hookGroup{group}})
-	case d.hooks.get(hookEvent) == nil:
-		data, err = appendItem(data, d.hooks, hookEvent, []hookGroup{group})
-	default:
-		data, err = appendItem(data, d.hooks.get(hookEvent), "", group)
-	}
-	if err != nil {
-		return nil, err
+	for _, event := range spec.events {
+		if data, err = appendHook(data, event, spec.item); err != nil {
+			return nil, err
+		}
 	}
 	return withMark(data, marked), nil
 }
 
-// removeHook returns the file without the entry of group.
-func removeHook(file []byte, group hookGroup) ([]byte, error) {
+func setVersion(data []byte) ([]byte, error) {
+	d, err := readHooks(data)
+	if err != nil || d.root.get("version") != nil {
+		return data, err
+	}
+	return appendItem(data, d.root, "version", 1)
+}
+
+func appendHook(data []byte, event string, item any) ([]byte, error) {
+	d, err := readHooks(data)
+	switch {
+	case err != nil:
+		return nil, err
+	case d.hooks == nil:
+		return appendItem(data, d.root, "hooks", map[string]any{event: []any{item}})
+	case d.hooks.get(event) == nil:
+		return appendItem(data, d.hooks, event, []any{item})
+	}
+	return appendItem(data, d.hooks.get(event), "", item)
+}
+
+// removeHook returns the file without the entries of spec.
+func removeHook(file []byte, spec hookSpec) ([]byte, error) {
 	data, marked := bytes.CutPrefix(file, byteOrderMark)
-	data, err := strip(data, group.command(), "")
+	data, err := strip(data, spec, false)
 	if err != nil {
 		return nil, err
 	}
@@ -179,4 +229,67 @@ func withMark(data []byte, marked bool) []byte {
 		return append(bytes.Clone(byteOrderMark), data...)
 	}
 	return data
+}
+
+func planHooks(path string, spec hookSpec, remove bool) (*edit, error) {
+	return planFile(path, remove,
+		func(file []byte) ([]byte, error) { return addHook(file, spec) },
+		func(file []byte) ([]byte, error) { return removeHook(file, spec) })
+}
+
+// rewrite makes a file into another one.
+type rewrite func([]byte) ([]byte, error)
+
+// planFile plans a settings file: add puts the own entries in, drop takes them
+// out.
+func planFile(path string, remove bool, add, drop rewrite) (*edit, error) {
+	f, err := readConfig(path)
+	if err != nil {
+		return nil, err
+	}
+	if remove {
+		err = f.planRemoval(add, drop)
+	} else {
+		f.data, err = add(f.old)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return f, nil
+}
+
+// planRemoval takes the own entries out. If the file is what installing made
+// of a backup, or of no file, that is restored to the byte.
+func (f *edit) planRemoval(add, drop rewrite) error {
+	f.data = f.old
+	if !f.exists {
+		return nil
+	}
+	rest, err := drop(f.old)
+	if err != nil || bytes.Equal(rest, f.old) {
+		return err
+	}
+	f.data = rest
+	installs := func(before []byte) bool {
+		after, err := add(before)
+		return err == nil && bytes.Equal(after, f.old)
+	}
+	backups, err := f.store.Backups()
+	if err != nil {
+		return err
+	}
+	for _, b := range backups {
+		before, err := f.store.ReadBackup(b.Name)
+		if err != nil {
+			return err
+		}
+		if clean, err := drop(before); err == nil && bytes.Equal(clean, before) && installs(before) {
+			f.data = before
+			return nil
+		}
+	}
+	if info, err := os.Lstat(f.path); err == nil && info.Mode().IsRegular() && installs(nil) {
+		f.remove = true
+	}
+	return nil
 }

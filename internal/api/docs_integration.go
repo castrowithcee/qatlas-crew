@@ -7,11 +7,11 @@ func init() { maps.Copy(fieldDocs, integrationDocs) }
 var integrationDocs = map[string]string{
 	"api.PaneReportAgent.pane":         "pane of the agent",
 	"api.PaneReportAgent.source":       "integration that reports, qcrew:AGENT",
-	"api.PaneReportAgent.agent_name":   "claude or codex",
+	"api.PaneReportAgent.agent_name":   "agent of the integration, such as claude",
 	"api.PaneReportAgent.seq":          "number from 1 that grows with every report",
 	"api.PaneReportAgent.session_id":   "id of the agent's session",
 	"api.PaneReportAgent.session_path": "absolute path of the agent's session",
-	"api.PaneReportAgent.start":        "why the session started: startup, clear, resume or compact",
+	"api.PaneReportAgent.start":        "why the session started, such as startup, clear or resume",
 	"api.PaneReportAgent.state":        "working, blocked or idle",
 	"api.PaneReportAgent.resume":       "program and arguments that continue the session, one per flag",
 

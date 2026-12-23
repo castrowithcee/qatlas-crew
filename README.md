@@ -237,25 +237,36 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
 ### Integrations
 
 An integration makes an agent report its session through a hook, so that `qcrew` knows which conversation runs in which
-pane. There is one for Claude Code and one for Codex. `Settings`, `Integrations` installs, updates and removes them and
-shows how each stands: installed, older version, not installed or not found. The command does the same:
+pane. `Settings`, `Integrations` installs, updates and removes them and shows how each stands: installed, older version,
+not installed or not found. The command does the same:
 
 ```sh
 qcrew integration list
-qcrew integration install claude   # or codex; also updates
+qcrew integration install claude   # or another id of the list; also updates
 qcrew integration remove codex
 ```
 
 Nothing is installed by itself. Both ways first show the files they change and ask; without a terminal to ask in, the
 command changes nothing unless `--yes` is given. The files are on the machine of the server:
 
-- Claude Code, in `~/.claude` or `CLAUDE_CONFIG_DIR`: `settings.json` and the script `hooks/qcrew-agent-state.sh`.
-- Codex, in `~/.codex` or `CODEX_HOME`: `hooks.json`, `config.toml`, where the switch `hooks` is turned on, and the
-  script `qcrew-agent-state.sh`.
+| Id | Agent | Folder | Settings files | Hook script |
+| --- | --- | --- | --- | --- |
+| `claude` | Claude Code | `~/.claude` or `CLAUDE_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `codex` | Codex | `~/.codex` or `CODEX_HOME` | `hooks.json`, `config.toml` (switch `hooks` on) | the folder |
+| `copilot` | GitHub Copilot CLI | `~/.copilot` or `COPILOT_HOME` | `settings.json` | `hooks/` |
+| `devin` | Devin CLI | `devin` in `XDG_CONFIG_HOME`, `%APPDATA%` on Windows, else `~/.config` | `config.json` | the folder |
+| `droid` | Droid | `~/.factory` | `settings.json` | `hooks/` |
+| `qodercli` | Qoder CLI | `~/.qoder` or `QODER_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `qwen` | Qwen Code | `~/.qwen` or `QWEN_HOME` | `settings.json` | `hooks/` |
+| `cursor` | Cursor Agent | `~/.cursor` or `CURSOR_CONFIG_DIR` | `hooks.json` | the folder |
+| `agy` | Antigravity CLI | `~/.gemini/config` or `ANTIGRAVITY_CLI_CONFIG_DIR` | `hooks.json`, its block `qcrew` | `hooks/` |
+| `grok` | Grok CLI | `~/.grok` or `GROK_HOME` | `hooks/qcrew.json` | `hooks/` |
+| `letta` | Letta Code, not on Windows | `~/.letta` | `settings.json` | `hooks/` |
 
-On Windows the script ends in `.ps1`. Your own hooks and settings stay. A settings file is copied to `backups/` beside
-it before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since
-other hooks may need it.
+The script is `qcrew-agent-state.sh`, on Windows `qcrew-agent-state.ps1`. Your own hooks and settings stay; only the
+block `qcrew` of Antigravity is replaced and removed as a whole. A settings file is copied to `backups/` beside it
+before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since other
+hooks may need it. If a hook of Devin names no session, `qcrew` asks `devin list` for the newest one of the project.
 
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.

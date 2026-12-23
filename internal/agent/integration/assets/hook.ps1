@@ -1,6 +1,6 @@
 # installed by qcrew
 # managed by qcrew; updating the integration overwrites this file.
-# QCREW_INTEGRATION_ID=codex
+# QCREW_INTEGRATION_ID=@AGENT@
 # QCREW_INTEGRATION_VERSION=1
 # Adapted from herdr (Apache-2.0).
 
@@ -10,7 +10,7 @@ try {
     if ([string]::IsNullOrWhiteSpace($bin) -or -not (Test-Path -LiteralPath $bin -PathType Leaf)) { $bin = "qcrew" }
     $start = New-Object System.Diagnostics.ProcessStartInfo
     $start.FileName = $bin
-    $start.Arguments = "pane report-agent --hook codex"
+    $start.Arguments = "pane report-agent --hook @AGENT@"
     $start.UseShellExecute = $false
     $start.RedirectStandardInput = $true
     $start.RedirectStandardOutput = $true

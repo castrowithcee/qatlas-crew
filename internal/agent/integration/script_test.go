@@ -27,9 +27,16 @@ func TestHookScripts(t *testing.T) {
 	}
 	record := filepath.Join(dir, "record")
 	fake := fakeProgram(t, dir, record)
-	for _, id := range []string{"claude", "codex"} {
+	for _, agent := range targets {
+		if !agent.supported(runtime.GOOS) {
+			continue
+		}
+		id, reply := agent.id, ""
+		if agent.replies != nil && agent.replies(runtime.GOOS) {
+			reply = "{}"
+		}
 		script := filepath.Join(dir, id+filepath.Ext(scriptName(runtime.GOOS)))
-		data, err := asset(id, runtime.GOOS)
+		data, err := agent.asset(runtime.GOOS)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -45,7 +52,7 @@ func TestHookScripts(t *testing.T) {
 			cmd.Env = append(os.Environ(), env...)
 			cmd.Stdin = strings.NewReader(`{"session_id":"abc"}` + "\n")
 			out, err := cmd.CombinedOutput()
-			if err != nil || len(out) != 0 {
+			if err != nil || strings.TrimSpace(string(out)) != reply {
 				t.Fatalf("%s: %v, output %q", id, err, out)
 			}
 			got, _ := os.ReadFile(record)

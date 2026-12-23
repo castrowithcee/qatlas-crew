@@ -79,11 +79,13 @@ type Change struct {
 	Backup string
 }
 
-// Statuses returns every integration.
+// Statuses returns every integration this system can have.
 func Statuses(e Env) []Status {
 	out := make([]Status, 0, len(targets))
 	for _, t := range targets {
-		out = append(out, t.status(e))
+		if t.supported(e.GOOS) {
+			out = append(out, t.status(e))
+		}
 	}
 	return out
 }
@@ -114,9 +116,13 @@ func run(e Env, id string, remove bool) ([]Change, error) {
 
 func planFor(e Env, id string, remove bool) ([]*edit, error) {
 	for _, t := range targets {
-		if t.id == id {
-			return t.plan(e, remove)
+		if t.id != id {
+			continue
 		}
+		if !t.supported(e.GOOS) {
+			return nil, fmt.Errorf("%s has no integration on %s", t.name, e.GOOS)
+		}
+		return t.plan(e, remove)
 	}
 	return nil, fmt.Errorf("unknown integration %q", id)
 }
@@ -206,7 +212,11 @@ func (t target) plan(e Env, remove bool) ([]*edit, error) {
 	if err != nil {
 		return nil, err
 	}
-	settings, err := t.settings(dir, hookCommand(e.GOOS, script.path), remove)
+	command := t.command
+	if command == nil {
+		command = hookCommand
+	}
+	settings, err := t.settings(e, dir, command(e.GOOS, script.path), remove)
 	if err != nil {
 		return nil, err
 	}
@@ -232,7 +242,7 @@ func (t target) planScript(e Env, dir string, remove bool) (*edit, error) {
 	case remove:
 		f.remove = f.exists
 	default:
-		if f.data, err = asset(t.id, e.GOOS); err != nil {
+		if f.data, err = t.asset(e.GOOS); err != nil {
 			return nil, err
 		}
 	}

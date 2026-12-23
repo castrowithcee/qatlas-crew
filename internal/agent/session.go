@@ -30,8 +30,17 @@ const (
 // for a start that let a new session replace the one of the pane. Any other
 // start with another session is taken for a subagent or a nested run.
 var replacingStarts = map[string][]string{
-	"claude": {"clear", "resume", "compact"},
-	"codex":  {"startup", "clear", "resume", "compact"},
+	"claude":   {"clear", "resume", "compact"},
+	"codex":    {"startup", "clear", "resume", "compact"},
+	"copilot":  nil,
+	"devin":    nil,
+	"droid":    nil,
+	"qodercli": nil,
+	"qwen":     {"startup", "clear", "resume", "compact", "branch"},
+	"cursor":   nil,
+	"agy":      {""}, // Antigravity gives no reason
+	"grok":     {"new"},
+	"letta":    nil,
 }
 
 // knownStarts are the reasons for a start that may take a pane over from the
@@ -155,7 +164,8 @@ func (t *Tracker) Report(now time.Time, r SessionReport) {
 		switch cur := k.current; {
 		case cur == nil:
 		case cur.Source != r.Source:
-			if !slices.Contains(knownStarts, start) {
+			// Grok never takes a pane over from another agent.
+			if r.Agent == "grok" || !slices.Contains(knownStarts, start) {
 				return
 			}
 		case !sameSession(cur, next) && !slices.Contains(replacingStarts[r.Agent], start):

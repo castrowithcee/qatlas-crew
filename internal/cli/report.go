@@ -24,7 +24,8 @@ func (c *control) reportCommand(m api.Method, cmd *cobra.Command) {
 	cmd.Annotations = map[string]string{hookCommand: ""}
 	cmd.Long = "Report the session of an agent. Integrations run it from a hook in the agent's pane, which\n" +
 		"QCREW_PANE_ID and QCREW_SESSION name. It never starts a server, gives up after " + hookTimeout.String() + "\n" +
-		"and always exits with 0; why a report was not delivered goes to standard error.\n" +
+		"(later for devin, whose sessions it may have to list) and always exits with 0; why a report\n" +
+		"was not delivered goes to standard error.\n" +
 		"With --hook it takes the report from what the hook passes on standard input, and no other flags."
 	values := map[string]func() any{}
 	for _, f := range api.Fields(reflect.TypeOf(m.Args)) {
@@ -33,7 +34,7 @@ func (c *control) reportCommand(m api.Method, cmd *cobra.Command) {
 		}
 	}
 	var hook string
-	cmd.Flags().StringVar(&hook, "hook", "", "report what the hook of claude or codex passes on standard input")
+	cmd.Flags().StringVar(&hook, "hook", "", "report what the hook of this agent, an integration id, passes on standard input")
 	// The hook input carries what the required flags would.
 	// Required flags are checked after the arguments.
 	cmd.Args = func(cmd *cobra.Command, args []string) error {
@@ -56,6 +57,10 @@ func (c *control) reportCommand(m api.Method, cmd *cobra.Command) {
 			return errors.New("not in a pane: the report is dropped")
 		}
 		params[m.Command.IDField] = pane
+		limit := hookTimeout
+		if hook == "devin" {
+			limit += integration.DevinListTimeout
+		}
 		done := make(chan error, 1)
 		go func() {
 			if hook != "" && !c.hookParams(hook, params) {
@@ -67,8 +72,8 @@ func (c *control) reportCommand(m api.Method, cmd *cobra.Command) {
 		select {
 		case err := <-done:
 			return err
-		case <-time.After(hookTimeout):
-			return fmt.Errorf("no answer within %s", hookTimeout)
+		case <-time.After(limit):
+			return fmt.Errorf("no answer within %s", limit)
 		}
 	}
 }
