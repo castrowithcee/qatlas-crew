@@ -41,15 +41,7 @@ func (p *pane) lookAtAgent(term pty.Terminal, now time.Time) {
 	var needed bool
 	p.withAgent(func(t *agent.Tracker) { needed = t.NeedsProgram(now, seq) })
 	if needed {
-		front, program := lookAtProgram(term, p.s.opts.Agents)
-		p.setInfo(func(i *api.Pane) { i.Program = cleanText(program, maxName) })
-		var forget bool
-		p.withAgent(func(t *agent.Tracker) { forget = t.Program(now, seq, front) })
-		if forget {
-			p.mu.Lock()
-			p.signals.Forget()
-			p.mu.Unlock()
-		}
+		p.lookAtFront(term, now, seq)
 	}
 	var name string
 	p.withAgent(func(t *agent.Tracker) {
@@ -63,6 +55,19 @@ func (p *pane) lookAtAgent(term pty.Terminal, now time.Time) {
 		}
 	}
 	p.withAgent(func(t *agent.Tracker) { t.Confirm(now) })
+}
+
+// lookAtFront takes a look at the program in the foreground.
+func (p *pane) lookAtFront(term pty.Terminal, now time.Time, seq uint64) {
+	front, program := lookAtProgram(term, p.s.opts.Agents)
+	p.setInfo(func(i *api.Pane) { i.Program = cleanText(program, maxName) })
+	var forget bool
+	p.withAgent(func(t *agent.Tracker) { forget = t.Program(now, seq, front) })
+	if forget {
+		p.mu.Lock()
+		p.signals.Forget()
+		p.mu.Unlock()
+	}
 }
 
 // lookAtProgram asks for the whole foreground job only if the first program is

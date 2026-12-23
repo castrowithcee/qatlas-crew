@@ -3,10 +3,10 @@ package server
 import (
 	"bytes"
 	"encoding/json"
-	"os"
 	"slices"
 	"time"
 
+	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
@@ -35,7 +35,7 @@ func (s *Server) capture() capture {
 	panes, ids := map[state.ID]state.SavedPane{}, map[state.ID]bool{}
 	for id, p := range s.panes {
 		ids[id] = true
-		panes[id] = state.SavedPane{Dir: p.lastDir(), Command: p.launch.Command}
+		panes[id] = state.SavedPane{Dir: p.lastDir(), Command: p.launch.Command, Session: p.session()}
 	}
 	data, _ := json.Marshal(state.Capture(s.session, panes)) // always encodes
 	return capture{data: data, panes: ids, exited: slices.Clone(s.exited), recent: time.Since(s.lastExit) < settle}
@@ -224,10 +224,12 @@ func (s *Server) revive(saved state.Saved) {
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
-				l := savedLaunch(saved.Panes[id])
-				l.resume = true
-				p := newPane(s, id, l)
+				was := saved.Panes[id]
+				p := newPane(s, id, launch{
+					Launch: api.Launch{Command: was.Command, Dir: was.Dir}, inheritedDir: true, resume: true, restored: true,
+				})
 				p.env = s.paneEnv(sp.ID, t.ID, id)
+				p.tracker.RestoreSession(saved.Panes[id].Session)
 				panes = append(panes, p)
 			}
 		}
@@ -243,17 +245,6 @@ func (s *Server) revive(saved state.Saved) {
 		s.paneWork.Add(1)
 		go p.run()
 	}
-}
-
-// savedLaunch is what a restored pane starts: without its directory only a
-// default shell.
-func savedLaunch(p state.SavedPane) launch {
-	if p.Dir != "" {
-		if st, err := os.Stat(p.Dir); err != nil || !st.IsDir() {
-			return launch{}
-		}
-	}
-	return launch{Launch: api.Launch{Command: p.Command, Dir: p.Dir}, inheritedDir: true}
 }
 
 // checkSaved applies to a loaded session what applies to requests.
@@ -276,9 +267,13 @@ func checkSaved(v *state.Saved) error {
 			return err
 		}
 	}
-	for _, p := range v.Panes {
+	for id, p := range v.Panes {
 		if err := checkLaunch(api.Launch{Command: p.Command, Dir: p.Dir}); err != nil {
 			return err
+		}
+		if p.Session != nil && agent.CheckSession(p.Session) != nil {
+			p.Session = nil // only the session is lost
+			v.Panes[id] = p
 		}
 	}
 	return nil

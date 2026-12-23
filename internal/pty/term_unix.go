@@ -114,6 +114,29 @@ func (t *unixTerm) Wait() (Result, error) {
 	return t.res, t.waitErr
 }
 
+func (t *unixTerm) Others() ([]Process, error) {
+	select {
+	case <-t.ended:
+		return nil, ErrNoForeground
+	default:
+	}
+	var out []Process
+	for _, pid := range t.targets() {
+		switch {
+		case pid < 0: // only process groups are known here
+			return nil, ErrNoForeground
+		case pid == t.pid || len(out) == maxJob:
+		default:
+			var p Process
+			if args, ok := processArgs(pid); ok {
+				p = processFromArgs(args)
+			}
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+
 // processFromArgs builds a Process from an argument vector.
 func processFromArgs(args []string) Process {
 	name := args[0]

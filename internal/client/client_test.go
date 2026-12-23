@@ -203,17 +203,22 @@ func TestScreenGapAsksForAFullOne(t *testing.T) {
 func TestRefused(t *testing.T) {
 	s, c := attach(t, oneSpace)
 	settle(t, c)
-	s.Refuse("gone", api.CodeNotFound)
-	c.Send("gone", nil)
-	settle(t, c)
-	if c.Refused() {
-		t.Error("complains about something that is gone")
+	for _, code := range []string{api.CodeNotFound, api.CodeNotRunning, api.CodeStopping, api.CodePaneBusy} {
+		s.Refuse("gone", code)
+		c.Send("gone", nil)
+		settle(t, c)
+		if got := c.Refused(); got != "" {
+			t.Errorf("%s: complains %q", code, got)
+		}
 	}
 	s.Refuse("full", api.CodeInputFull)
 	c.Send("full", nil)
 	settle(t, c)
-	if !c.Refused() || c.Refused() {
-		t.Error("a refusal is reported once")
+	if got := c.Refused(); got != "refused" {
+		t.Errorf("got %q", got)
+	}
+	if got := c.Refused(); got != "" {
+		t.Errorf("reported twice: %q", got)
 	}
 }
 

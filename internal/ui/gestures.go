@@ -31,6 +31,7 @@ const (
 	onBar                      // the scrollbar of a pane
 	onBorder                   // between panes
 	onButton
+	onRetry
 	onTab // of the tab row, up to onFull
 	onClose
 	onRename
@@ -39,6 +40,7 @@ const (
 	onNext
 	onArea
 	onBeside
+	onSplitButton
 	onEditPrompt
 	onFull
 	onDivider
@@ -51,6 +53,8 @@ const (
 	onNewSpace
 	onSplit // between spaces and agents
 	onSort
+	onSpacesTab
+	onAgentsTab
 	onSpaces // the list
 	onSpace
 	onGroups // folds the groups of a space
@@ -175,6 +179,9 @@ func (m *Model) placePanes(area Rect, add func(Surface, target)) {
 	for _, t := range tiles {
 		wants := t.screen != nil && t.screen.Mouse != proto.MouseOff
 		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants, PassRight: m.passRight[t.id]}, target{kind: onScreen, tile: t})
+		if r := m.retryButton(t, m.client.Pane(t.id)); r.Width > 0 {
+			add(Surface{ID: "retry:" + string(t.id), Rect: r}, target{kind: onRetry, id: t.id})
+		}
 		if t.bar.Width > 0 {
 			add(Surface{ID: "bar:" + string(t.id), Rect: t.bar}, target{kind: onBar, tile: t})
 		}
@@ -230,6 +237,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 		if m.syncing {
 			m.placeSurfaces()
 		}
+		m.hoverMouse(ev)
 		if m.link != nil && (ev.Button == Left || ev.Kind == Release) {
 			m.link.events = append(m.link.events, ev)
 			return
@@ -291,6 +299,7 @@ func (m *Model) gesture(g Gesture) {
 	if !ok {
 		if g.Kind == DragCancel { // what was dragged is gone
 			m.side.dragged, m.side.slot, m.tabOver, m.dirty = "", nil, "", true
+			m.dropDrag() // its pane is out of view
 		}
 		return
 	}
@@ -300,13 +309,13 @@ func (m *Model) gesture(g Gesture) {
 	switch t.kind {
 	case onTab:
 		m.tabGesture(t.id, g)
-	case onClose, onNewTab, onPrev, onNext, onArea, onBeside, onEditPrompt, onFull:
+	case onClose, onNewTab, onPrev, onNext, onArea, onBeside, onSplitButton, onEditPrompt, onFull:
 		m.barGesture(t, g)
 	case onDivider:
 		m.dragDivider(g)
 	case onAreaBody:
 		m.toArea(g)
-	case onUnfull, onNotice, onToast, onButton, onMode:
+	case onUnfull, onNotice, onToast, onButton, onRetry, onMode:
 		if clicked(g) {
 			m.pushed(t)
 		}
@@ -337,6 +346,9 @@ func (m *Model) pushed(t target) {
 		m.openToast()
 	case onMode:
 		m.leaveMode()
+	case onRetry:
+		m.client.Act(api.MethodPaneFocus, api.Target{ID: t.id})
+		m.client.Send(api.MethodPaneRetry, api.Target{ID: t.id})
 	default:
 		m.do(t.action)
 	}

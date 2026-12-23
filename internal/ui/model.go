@@ -16,7 +16,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -72,7 +71,9 @@ type Model struct {
 	passRight map[state.ID]bool // panes whose program gets the right button
 	mark      marking
 	link      *linkPress // a Ctrl+click the server has not answered yet
+	hover     linkHover  // the link under the pointer while Ctrl is held
 	unwanted  string     // the notice the user has closed
+	problems  []string   // of the settings files, until closed
 
 	clip  string    // text for the clipboard of the user's terminal
 	hint  copyHint  // says that it was copied
@@ -107,17 +108,24 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 	m.restyle()
 	m.attach()
 	m.watchAlerts() // what is so now is no news
+	m.checkConfig()
 	return m
 }
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.askPixelMouse(), m.quietLook(), appearance.Request())
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request())
 }
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	m.noteTerminal(msg)
+	if !m.noteTerminal(msg) {
+		m.take(msg)
+	}
+	return m, m.finish()
+}
+
+func (m *Model) take(msg tea.Msg) {
 	switch msg := msg.(type) {
 	case wakeMsg:
 		m.sync()
@@ -143,6 +151,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
 	case tea.BlurMsg:
 		m.alerts.unfocused = true
+		m.endHover()
+		m.cancelDrag() // the release may never arrive
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
 	case tea.MouseMsg:
 		m.mouse(msg)
@@ -151,7 +161,6 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	default:
 		m.other(msg)
 	}
-	return m, m.finish()
 }
 
 // other takes the terminal's answers about its size, and any message the frame
@@ -215,8 +224,8 @@ func (m *Model) sync() {
 		m.quit(err)
 		return
 	}
-	refused, rang := m.client.Refused(), m.client.Rang()
-	m.bell = m.bell || refused || rang
+	m.bell = m.client.Rang() || m.bell
+	m.refused(m.client.Refused())
 	if text, ok := m.client.Copied(); ok {
 		m.clip = text
 	}
@@ -232,6 +241,7 @@ func (m *Model) sync() {
 	m.noteAgents()
 	m.watchAlerts()
 	m.relayout()
+	m.askHover()
 	m.toArea(AreaSynced{})
 }
 
@@ -241,8 +251,12 @@ func (m *Model) resize(width, height int) {
 }
 
 func (m *Model) keyPress(k tea.Key) {
+	if m.cutKey(k) {
+		return
+	}
 	k = repairShift(k, m.lastText)
 	m.lastText = k.Text
+	m.hoverKey(k, true)
 	name := keyName(k)
 	if k.Code < tea.KeyLeftShift || k.Code > tea.KeyIsoLevel5Shift {
 		m.clearSelection()
@@ -343,6 +357,7 @@ func (m *Model) typed(k tea.Key) {
 }
 
 func (m *Model) keyRelease(k tea.Key) {
+	m.hoverKey(k, false)
 	if m.swallowed[k.Code] {
 		delete(m.swallowed, k.Code)
 		return
@@ -365,7 +380,13 @@ func (m *Model) toFocused(fn func(state.ID)) {
 
 func (m *Model) sendKey(k tea.Key, release bool) {
 	if key, ok := wireKey(k, release); ok {
-		m.toFocused(func(id state.ID) { m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key}) })
+		m.toFocused(func(id state.ID) {
+			if k.Code == tea.KeyEnter && !release && m.client.Pane(id).Retry {
+				m.client.Send(api.MethodPaneRetry, api.Target{ID: id})
+				return
+			}
+			m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key})
+		})
 	}
 }
 
@@ -417,6 +438,7 @@ func (m *Model) View() tea.View {
 	}
 	m.dirty = false
 	c := newCanvas(m.width, m.height, m.method)
+	c.profile = m.colors.profile
 	c.paint(look.Current().Ground)
 	cursor := m.draw(c)
 	v := tea.NewView(c.render())

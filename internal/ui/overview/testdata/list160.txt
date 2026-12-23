@@ -1,7 +1,7 @@
- spaces                  │ 1 ×   +                                                                                                       Overview   Git   ◫   ⤢
-                         │/ filter by name, folder, branch, language   ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
- · demo                  │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last
-   main                  │  Agents here
+  Spaces 1    Agents 1   │  1   ×   +                                                                                           Overview   Git   + Terminal   ⤢
+ · demo                  │/ filter by name, folder, branch, language   ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
+   main                  │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last
+                         │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  ● claude working · tab 1
                          │
@@ -14,12 +14,12 @@
                          │  choir-calendar                                   main                          clean     =        ████████████████████    6.1k    7d
                          │  dentist-forms                                    main                          clean     ↓4       ████████████████████    9.4k    5d
                          │  garden-shop                                      feat/checkout                 7         ↑2       ████████████████████   28.7k    4d
- + New              Menu │  museum-guide                                     main                          1         =        ████████████████████   22.8k    6d
-─────────────────────────│
- agents           grouped│  infra 3
+                         │  museum-guide                                     main                          1         =        ████████████████████   22.8k    6d
+                         │
+                         │  infra 3
                          │  backup-job                                       fix/disk-full                 2         ↓2       ████████████████████    3.1k    8d
- ● demo                  │  dns-zones                                        main                          clean     =        ████████████████████    1.2k    9d
-   claude                │  server-setup                                     main                          clean     ↑3       ████████████████████    7.6k   10d
+                         │  dns-zones                                        main                          clean     =        ████████████████████    1.2k    9d
+                         │  server-setup                                     main                          clean     ↑3       ████████████████████    7.6k   10d
                          │
                          │  tools 5
                          │  imgsize                                          main                          clean     =        ████████████████████     900   11d
@@ -30,5 +30,5 @@
                          │
                          │
                          │
-                         │
-                       « │ Cards   Filter   Sort: Name
+ + New   Menu            │
+      « Hide sidebar       Cards   Filter   Sort: Name

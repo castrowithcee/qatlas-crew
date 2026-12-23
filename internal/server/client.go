@@ -33,6 +33,8 @@ type client struct {
 	waits   atomic.Int32
 	files   fileWork
 	copying state.ID // the pane in copy mode, only the goroutine that reads requests uses it
+	// dragging is the pane last dragged in, for the same goroutine.
+	dragging state.ID
 
 	// Guarded by Server.mu.
 	attached   bool
@@ -40,6 +42,7 @@ type client struct {
 	seq        uint64              // last event fetched
 	resync     map[state.ID]bool   // panes that need a full screen
 	blurred    bool                // the client's terminal lost the focus
+	theme      *hostTheme          // of its terminal, nil while it has named nothing
 	clip       *api.Event          // copied text not yet sent
 	bell       *api.Event          // a bell not yet sent
 	rangAt     time.Time           // of the last bell
@@ -108,8 +111,9 @@ func (c *client) handshake() error {
 	defer limit.Stop()
 	conn, err := proto.ServerHandshake(c.rw, proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages},
-		Program:      c.s.opts.Version,
+		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
+			proto.CapScreenLinks},
+		Program: c.s.opts.Version,
 	})
 	c.conn = conn
 	return err
@@ -119,6 +123,7 @@ func (c *client) handshake() error {
 func (c *client) leave() {
 	c.close()
 	c.endCopying()
+	c.endDrag("")
 	c.s.ssh.leave(c.id)
 	_ = c.s.update(launch{}, func() error {
 		if !c.attached {

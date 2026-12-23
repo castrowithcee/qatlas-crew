@@ -1,4 +1,4 @@
-| 1 ×  +        ≡  ⤢ |
+|  1   ×  +     ≡  ⤢ |
 |┌────────┐┌────────┐|
 |│abc     ││        │|
 |│        │└────────┘|
@@ -6,7 +6,7 @@
 |│        ││        │|
 |└────────┘└────────┘|
 
-|aaaaabbb......bbbbbb|
+|aaaaaaaabbb...bbbbbb|
 |ccccccccccdddddddddd|
 |c........cd........d|
 |c........cdddddddddd|

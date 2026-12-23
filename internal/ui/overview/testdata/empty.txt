@@ -1,7 +1,7 @@
- spaces                  │ 1 ×   +                                           Overview   Git   ◫   ⤢
-                         │  demo  /work/demo
- · demo                  │
-   main                  │  State
+  Spaces 1    Agents 0   │  1   ×   +                               Overview   Git   + Terminal   ⤢
+ · demo                  │  demo  /work/demo
+   main                  │
+                         │  State
                          │  ────────────────────────────────────────────────────────────────────────
                          │  Branch       main
                          │  Changes      none
@@ -12,9 +12,9 @@
                          │  No code yet.
                          │
                          │  Activity
- + New              Menu │  ────────────────────────────────────────────────────────────────────────
-─────────────────────────│  No commits yet.
- agents           grouped│
+                         │  ────────────────────────────────────────────────────────────────────────
+                         │  No commits yet.
+                         │
                          │  Recent commits
                          │  ────────────────────────────────────────────────────────────────────────
                          │  No commits yet.
@@ -26,5 +26,5 @@
                          │
                          │
                          │
-                         │
-                       « │ Git   Files   Open as space   Copy path
+ + New   Menu            │
+      « Hide sidebar       Git   Files   Open as space   Copy path

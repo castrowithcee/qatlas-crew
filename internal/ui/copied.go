@@ -1,6 +1,6 @@
-// The hint after copying follows herdr (src/ui/status.rs, src/client/shell),
-// Copyright herdr contributors, licensed under the Apache License 2.0. See
-// THIRD_PARTY_NOTICES.md.
+// The hint after copying and after a refusal follows herdr (src/ui/status.rs,
+// src/client/shell), Copyright herdr contributors, licensed under the Apache
+// License 2.0. See THIRD_PARTY_NOTICES.md.
 
 package ui
 
@@ -16,8 +16,10 @@ import (
 )
 
 const (
-	copiedShown = 2 * time.Second
-	copiedText  = "Copied to clipboard"
+	copiedShown  = 2 * time.Second
+	refusedShown = 3 * time.Second
+	hintMost     = 3 // lines of a hint
+	copiedText   = "Copied to clipboard"
 )
 
 // copyHint says for a while what was done with text: that it went to the
@@ -26,6 +28,7 @@ type copyHint struct {
 	shows bool
 	n     int // counts hints, so that a late wait leaves a newer one alone
 	text  string
+	bad   bool // says why something did not work
 }
 
 func (h copyHint) said() string {
@@ -57,18 +60,52 @@ func (m *Model) hintCopied() tea.Cmd {
 	if on, _ := m.copiedSettings(); !on {
 		return nil
 	}
-	return m.showHint("")
+	return m.showHint(copyHint{}, copiedShown)
 }
 
 // hintSay shows text for a while, whatever the settings say about copying.
 func (m *Model) hintSay(text string) {
-	m.later = append(m.later, m.showHint(clean(text, false)))
+	m.later = append(m.later, m.showHint(copyHint{text: clean(text, false)}, copiedShown))
 }
 
-func (m *Model) showHint(text string) tea.Cmd {
-	n := m.hint.n + 1
-	m.hint, m.dirty = copyHint{true, n, text}, true
-	return m.after(copiedShown, func(time.Time) tea.Msg { return copiedMsg{n} })
+// hintRefused shows for a while why something did not work. text is untrusted.
+func (m *Model) hintRefused(text string) {
+	text = m.method.Truncate(clean(text, false), maxReason, "…")
+	m.later = append(m.later, m.showHint(copyHint{text: text, bad: true}, refusedShown))
+}
+
+// refused rings and says why the server refused something, if why is not empty.
+func (m *Model) refused(why string) {
+	if why != "" {
+		m.bell = true
+		m.hintRefused("Not possible: " + why)
+	}
+}
+
+func (m *Model) showHint(h copyHint, shown time.Duration) tea.Cmd {
+	h.shows, h.n = true, m.hint.n+1
+	m.hint, m.dirty = h, true
+	return m.after(shown, func(time.Time) tea.Msg { return copiedMsg{h.n} })
+}
+
+// hintLines is the hint in lines beside its mark, in a box of at most width.
+func (m *Model) hintLines(width int) []string {
+	room := max(width-4, 1)
+	lines := strings.Split(m.method.Wrap(m.hint.said(), room, ""), "\n")
+	if len(lines) > hintMost {
+		lines = lines[:hintMost]
+		lines[hintMost-1] = m.method.Truncate(lines[hintMost-1], room-1, "") + "…"
+	}
+	return lines
+}
+
+// hintSize is the box of the hint at the upper left of area.
+func (m *Model) hintSize(area Rect) Rect {
+	lines, widest := m.hintLines(area.Width), 0
+	for _, line := range lines {
+		widest = max(widest, m.method.StringWidth(line))
+	}
+	return Rect{area.X, area.Y, min(widest+4, area.Width), len(lines) + 2}
 }
 
 // copiedBox returns where the hint shows in area. It moves away from its edge
@@ -78,7 +115,7 @@ func (m *Model) copiedBox(area Rect, said []Rect) Rect {
 	if !m.hint.shows || m.hint.text == "" && !on || area.Width < 3 || area.Height < 3 {
 		return Rect{}
 	}
-	r := Rect{area.X, area.Y, min(m.method.StringWidth(m.hint.said())+4, area.Width), 3}
+	r := m.hintSize(area)
 	switch {
 	case strings.HasSuffix(string(at), "center"):
 		r.X += (area.Width - r.Width) / 2
@@ -118,8 +155,15 @@ func (m *Model) drawCopied(c *canvas, area Rect, said []Rect) Rect {
 		return r
 	}
 	c.ClearArea(uv.Rect(r.X, r.Y, r.Width, r.Height))
-	ok := uv.Style{Fg: look.Current().Idle}
-	drawBox(c, r, ok)
-	c.line(r.X+1, r.Y+1, r.Width-2, span{"● ", ok}, span{m.hint.said(), uv.Style{Attrs: uv.AttrBold}})
+	mark := uv.Style{Fg: look.Current().Idle}
+	if m.hint.bad {
+		mark.Fg = look.Current().Blocked
+	}
+	drawBox(c, r, mark)
+	sign := "● "
+	for i, line := range m.hintLines(area.Width) {
+		c.line(r.X+1, r.Y+1+i, r.Width-2, span{sign, mark}, span{line, uv.Style{Attrs: uv.AttrBold}})
+		sign = "  "
+	}
 	return r
 }

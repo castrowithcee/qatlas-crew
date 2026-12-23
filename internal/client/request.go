@@ -1,6 +1,7 @@
 package client
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 
@@ -43,41 +44,55 @@ func (c *Client) Send(method string, params any) {
 	c.Call(method, params, func(_ json.RawMessage, err error) { c.note(err) })
 }
 
-// note remembers that the server refused something the user did. What went away
-// in the meantime is no reason to complain, nor is input a pane drops while its
-// prompt is read or written.
-func (c *Client) note(err error) {
+// Complaint is why the server refused something the user did, "" if err is no
+// reason to complain: what went away in the meantime, and input a pane drops
+// while its prompt is read or written.
+func Complaint(err error) string {
 	var e *proto.Error
 	if !errors.As(err, &e) {
-		return
+		return ""
 	}
 	switch e.Code {
 	case api.CodeNotFound, api.CodeNotRunning, api.CodeStopping, api.CodePaneBusy:
-	default:
-		c.refused = true
+		return ""
 	}
+	return cmp.Or(e.Message, e.Code)
 }
 
-// Refused reports whether the server refused a request since the last call.
-func (c *Client) Refused() bool {
-	r := c.refused
-	c.refused = false
+func (c *Client) note(err error) {
+	c.refusal = cmp.Or(Complaint(err), c.refusal)
+}
+
+// Refused returns why the server refused the last request since the last call,
+// "" if none was. The text is untrusted.
+func (c *Client) Refused() string {
+	r := c.refusal
+	c.refusal = ""
 	return r
 }
 
 // SendLatest sends a request of a kind that may come faster than the server
 // answers. While one is under way, only the newest is kept, and it always
-// reaches the server.
+// reaches the server. A server that does not know the method is not asked
+// again, and nothing is said about it.
 func (c *Client) SendLatest(kind, method string, params any) {
+	if c.unknown[method] {
+		return
+	}
 	if l := c.latest[kind]; l != nil {
 		l.method, l.params = method, params
 		return
 	}
 	c.latest[kind] = &latest{}
 	c.Call(method, params, func(_ json.RawMessage, err error) {
-		c.note(err)
 		l := c.latest[kind]
 		delete(c.latest, kind)
+		var e *proto.Error
+		if errors.As(err, &e) && e.Code == api.CodeUnknownMethod {
+			c.unknown[method] = true
+		} else {
+			c.note(err)
+		}
 		if l != nil && l.params != nil {
 			c.SendLatest(kind, l.method, l.params)
 		}
@@ -92,6 +107,20 @@ func (c *Client) Flush(kind string) {
 		l.params = nil
 		c.Send(method, params)
 	}
+}
+
+// Ask sends a request and holds back what Ordered gets until done has run.
+func (c *Client) Ask(method string, params any, done func(json.RawMessage, error)) {
+	var id uint64
+	c.Call(method, params, func(res json.RawMessage, err error) {
+		done(res, err)
+		if id == c.settling {
+			c.settling = 0
+			c.release()
+		}
+	})
+	id = c.lastID
+	c.settling = id
 }
 
 // Act sends a request that may change what the client looks at. Until the

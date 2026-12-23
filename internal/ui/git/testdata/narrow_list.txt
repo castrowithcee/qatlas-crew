@@ -1,20 +1,20 @@
- spaces                  │ 1 ×   +                                  Git   ◫   ⤢
-                         │ Changes   History   Branches   Stashes
- · demo                  │ Stage   Commit   Actions
-   main                  │Conflicts
+  Spaces 1    Agents 0   │  1   ×   +                      Git   + Terminal   ⤢
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Stage   Commit   Actions
+                         │Conflicts
                          │  ! bad.go
                          │Staged
                          │  M main.go
                          │  R old.go -> moved.go
                          │Changes
- + New              Menu │  M main.go
-─────────────────────────│  M docs/guide.md
- agents           grouped│Untracked
+                         │  M main.go
+                         │  M docs/guide.md
+                         │Untracked
                          │  ? new.txt
                          │
                          │
                          │
                          │
                          │
-                         │
-                       « │
+ + New   Menu            │
+      « Hide sidebar

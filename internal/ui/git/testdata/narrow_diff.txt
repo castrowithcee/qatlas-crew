@@ -1,15 +1,12 @@
- spaces                  │ 1 ×   +                                  Git   ◫   ⤢
-                         │ Changes   History   Branches   Stashes
- · demo                  │ Back   Next change   Stage hunk
-   main                  │docs/guide.md
+  Spaces 1    Agents 0   │  1   ×   +                      Git   + Terminal   ⤢
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Back   Next change   Stage hunk
+                         │docs/guide.md
                          │>@@ -1,2 +1,2 @@
                          │   1    - # Guide
                          │      1 + # The guide
                          │
                          │
- + New              Menu │
-─────────────────────────│
- agents           grouped│
                          │
                          │
                          │
@@ -17,4 +14,7 @@
                          │
                          │
                          │
-                       « │
+                         │
+                         │
+ + New   Menu            │
+      « Hide sidebar

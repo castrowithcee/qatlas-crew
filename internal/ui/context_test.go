@@ -106,6 +106,7 @@ func TestTabMenu(t *testing.T) {
 	f.rightClick("tab:" + string(ids[1]))
 	f.wantEntries("New tab", "Rename", "Copy path", "Close")
 	f.choose("New tab")
+	f.press("enter")
 	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, sp.ID))
 
 	f.rightClick("tab:" + string(ids[1]))
@@ -268,7 +269,7 @@ func TestReloadShowsProblems(t *testing.T) {
 	f.server.Problems("config.yaml:2: broken\x1b[31m")
 	f.press("ctrl+b", "shift+r")
 	d, ok := f.model.pop.(*dialog)
-	if !ok || !slices.Equal(d.lines, []string{"config.yaml:2: broken[31m"}) {
+	if !ok || !slices.Equal(d.lines, []string{"1 error in the settings", "config.yaml:2: broken[31m"}) {
 		t.Errorf("dialog = %+v", f.model.pop)
 	}
 }

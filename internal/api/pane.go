@@ -22,11 +22,12 @@ const (
 	MethodPaneScroll   = "pane.scroll"    // PaneScroll, -
 	MethodPaneScrollTo = "pane.scroll_to" // PaneScrollTo, -
 
-	// A selection is shown in the screen frames. It is dropped when its text
-	// changes, so a result may say that there is none any more.
+	// A selection is shown in the screen frames. Unless it is being dragged, it
+	// is dropped when its text changes, so a result may say that there is none
+	// any more.
 	MethodPaneSelectBegin  = "pane.select_begin"  // PaneSelectBegin, Selected
 	MethodPaneSelectExtend = "pane.select_extend" // PaneCell, Selected
-	MethodPaneSelectWord   = "pane.select_word"   // PaneCell, Selected
+	MethodPaneSelectWord   = "pane.select_word"   // PaneSelectWord, Selected
 	MethodPaneSelectClear  = "pane.select_clear"  // Target, -
 	MethodPaneSelection    = "pane.selection"     // Target, SelectionText
 	MethodPaneLink         = "pane.link_at"       // PaneCell, Link
@@ -38,6 +39,7 @@ const (
 	// MethodPaneRatio moves the border on one side of a pane.
 	MethodPaneRatio = "pane.ratio" // PaneRatio, -
 	MethodPaneZoom  = "pane.zoom"  // Target, -
+	MethodPaneRetry = "pane.retry" // Target, -
 	MethodPaneSwap  = "pane.swap"  // PaneSwap, -
 	// MethodPaneRename sets the pane's name, empty for none.
 	MethodPaneRename = "pane.rename" // Rename, -
@@ -267,6 +269,16 @@ type PaneCell struct {
 type PaneSelectBegin struct {
 	PaneCell
 	Lines bool `json:"lines,omitempty"` // whole rows
+	// Drag keeps the selection while its text changes, until it is cleared,
+	// replaced or the client disconnects.
+	Drag bool `json:"drag,omitempty"`
+}
+
+// PaneSelectWord selects the word at a cell. With Drag the selection is kept as
+// for PaneSelectBegin and extends by whole words.
+type PaneSelectWord struct {
+	PaneCell
+	Drag bool `json:"drag,omitempty"`
 }
 
 // Selected says whether the pane has a visible selection.
@@ -283,6 +295,17 @@ type SelectionText struct {
 // comes from a program and must be treated as untrusted.
 type Link struct {
 	URL string `json:"url,omitempty"`
+	// Spans are the cells of an address written in the text. A hyperlink is in
+	// the cells of the screen frames instead.
+	Spans []LinkSpan `json:"spans,omitempty"`
+}
+
+// LinkSpan is the cells of a row of the screen from Start to End, both
+// included.
+type LinkSpan struct {
+	Row   int `json:"row"`
+	Start int `json:"start"`
+	End   int `json:"end"`
 }
 
 // PaneRatio sets the share of the first (left or upper) part of the nearest

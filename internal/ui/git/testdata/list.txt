@@ -1,7 +1,7 @@
- spaces                  │ 1 ×   +                                                                          Git   ◫   ⤢
-                         │ Changes   History   Branches   Stashes
- · demo                  │ Stage   Discard   Commit   Actions  │ Next change   Stage hunk
-   main                  │Conflicts                            │main.go
+  Spaces 1    Agents 0   │  1   ×   +                                                              Git   + Terminal   ⤢
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Stage   Discard   Commit   Actions  │ Next change   Stage hunk
+                         │Conflicts                            │main.go
                          │  ! bad.go                           │>@@ -1,6 +1,6 @@ package main
                          │Staged                               │   1  1   package main
                          │  M main.go                          │   2  2
@@ -9,9 +9,9 @@
                          │Changes                              │      3 + func main() {
                          │  M main.go                          │      4 +     println("hi \u202e\x1b[31m")
                          │  M docs/guide.md                    │      5 + } (no line break)
- + New              Menu │Untracked                            │ @@ -40,4 +40,4 @@
-─────────────────────────│  ? new.txt                          │  40 40   a
- agents           grouped│                                     │  41    - b
+                         │Untracked                            │ @@ -40,4 +40,4 @@
+                         │  ? new.txt                          │  40 40   a
+                         │                                     │  41    - b
                          │                                     │     41 + c
                          │                                     │  42 42   d
                          │                                     │
@@ -20,5 +20,5 @@
                          │                                     │
                          │                                     │
                          │                                     │
-                         │                                     │
-                       « │                                     │
+ + New   Menu            │                                     │
+      « Hide sidebar                                           │

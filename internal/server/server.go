@@ -73,6 +73,9 @@ type Options struct {
 	// have ended and the listener is closed, before clients are disconnected:
 	// a client that sees its connection end after a stop finds nothing left.
 	Cleanup func()
+	// Environ is the environment in which integrations find the agents and
+	// their files, nil for that of the process. Tests set a temporary one.
+	Environ []string
 	// StateDir is where the session is saved and restored from, empty for a
 	// session that is not saved. It must exist.
 	StateDir string
@@ -99,7 +102,8 @@ type Server struct {
 	clients    map[*client]struct{}
 	lastClient uint64
 	stopping   bool
-	active     *client // acted last, gets what programs copy
+	active     *client                   // acted last, gets what programs copy
+	theme      atomic.Pointer[hostTheme] // colors in force, see retheme
 	git        map[state.ID]api.Git
 	gitFolders map[state.ID]api.GitFolder
 
@@ -116,6 +120,8 @@ type Server struct {
 	ssh       sshAgent
 	signalled atomic.Bool // the stop was asked for by the system
 	held      held
+
+	integrationMu sync.Mutex // one look at or change of the files of agents at a time
 
 	saveMu     sync.Mutex // one save at a time, see write
 	saveFailed bool
@@ -330,6 +336,7 @@ func (s *Server) update(launch launch, fn func() error) error {
 			poke(s.gitWake) // the focused pane may be another one
 		}
 	}
+	s.retheme(s.active)
 	return err
 }
 

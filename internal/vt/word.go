@@ -27,10 +27,15 @@ func (e *Emulator) SelectWord(at Pos) bool {
 
 func (e *Emulator) selectWord(at Pos) bool {
 	e.dropSelection()
-	at = e.clamp(at)
-	cells, clicked := e.wordLine(at)
+	from, to, ok := e.wordBounds(e.clamp(at))
+	return ok && e.selectRange(SelectChars, from, to) == nil
+}
+
+// wordBounds returns the first and last cell of the word at p.
+func (e *Emulator) wordBounds(p Pos) (from, to Pos, ok bool) {
+	cells, clicked := e.wordLine(p)
 	if clicked < 0 {
-		return false
+		return from, to, false
 	}
 	lo, hi, ok := urlSpan(cells, clicked)
 	if !ok {
@@ -39,7 +44,10 @@ func (e *Emulator) selectWord(at Pos) bool {
 	if !ok {
 		lo, hi, ok = tokenSpan(cells, clicked)
 	}
-	return ok && e.selectRange(SelectChars, cells[lo].start, cells[hi].end) == nil
+	if !ok {
+		return from, to, false
+	}
+	return cells[lo].start, cells[hi].end, true
 }
 
 // wordLine reads the logical line at p and finds the cell that covers p.

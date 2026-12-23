@@ -7,9 +7,7 @@ package ui
 import (
 	"cmp"
 	"image/color"
-	"math"
 	"slices"
-	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -20,7 +18,7 @@ const (
 	sideDefault = 26
 	sideLeast   = 18
 	sideMost    = 36
-	sideStrip   = 4 // while hidden
+	sideStrip   = 5 // while hidden
 
 	// narrowWidth is the widest terminal without a sidebar, also in the wide
 	// view of a client with a lower limit for the narrow one.
@@ -33,6 +31,13 @@ const (
 	newSpaceLabel = " + New "
 	menuLabel     = " Menu "
 	newMenuLabel  = " Menu ↑ " // while there is a newer version
+	hideLabel     = "« Hide sidebar"
+	showLabel     = "» Sidebar" // in the tab row while nothing of the sidebar shows
+
+	stripToggle = 3 // the rows of the button that brings the sidebar back
+	// stackedLeast is the least height that holds both lists; a lower sidebar
+	// has tabs.
+	stackedLeast = 9
 )
 
 // agentLook is how a status shows. The zero value stands for an unknown one.
@@ -88,61 +93,12 @@ func sideWidth(width int, s *Sidebar) int {
 	switch {
 	case width <= max(narrowWidth, s.narrowLimit()):
 		return 0
+	case s.Hidden && s.gone():
+		return 0
 	case s.Hidden:
 		return sideStrip
 	}
 	return s.width()
-}
-
-// sideParts is where the parts of the sidebar are. Its last column is the edge.
-type sideParts struct {
-	spacesHead, spaces, add Rect
-	split                   Rect // the line between spaces and agents
-	agentsHead, agents      Rect
-	toggle, edge            Rect
-	menu                    Rect // opens the global menu
-	strip, splits           bool // splits: the line between them can move
-}
-
-func (s *Sidebar) parts(r Rect) sideParts {
-	w := r.Width - 1
-	at := func(y, height int) Rect { return Rect{r.X, r.Y + y, w, max(min(height, r.Height-y), 0)} }
-	p := sideParts{edge: Rect{r.X + w, r.Y, 1, r.Height}, strip: s.Hidden}
-	if s.Hidden {
-		p.menu = at(r.Height-1, 1)
-		p.toggle = p.menu
-		p.menu.Width, p.toggle.X, p.toggle.Width = 1, p.toggle.X+1, max(w-1, 0)
-		p.spaces = at(0, r.Height-1)
-		if r.Height >= 7 {
-			top := (r.Height + 1) / 2
-			p.spaces, p.split, p.agents = at(0, top), at(top, 1), at(top+1, r.Height-top-2)
-		}
-		return p
-	}
-	top := (r.Height + 1) / 2
-	if p.splits = r.Height >= 6; p.splits {
-		top = int(math.Round(float64(r.Height) * s.split()))
-		top = min(max(top, 3), r.Height-3)
-	}
-	p.spacesHead, p.spaces = at(0, 1), at(2, top-3)
-	if top > 1 {
-		p.add = at(top-1, 1)
-		p.menu = p.add
-		p.add.Width = min(len(newSpaceLabel), w)
-		p.menu.Width = min(utf8.RuneCountInString(s.menuLabel()), w-p.add.Width)
-		p.menu.X += w - p.menu.Width
-	}
-	p.split, p.agentsHead, p.agents = at(top, 1), at(top+1, 1), at(top+3, r.Height-top-3)
-	p.toggle = at(r.Height-1, 1)
-	p.toggle.X, p.toggle.Width = p.toggle.X+w-3, 3
-	return p
-}
-
-func (s *Sidebar) menuLabel() string {
-	if s.newVersion() != "" {
-		return newMenuLabel
-	}
-	return menuLabel
 }
 
 // sideList is a list of which only some entries show, from first on.
@@ -294,7 +250,7 @@ func (m *Model) spaceList(p sideParts) ([]sideEntry, sideList) {
 	heights := make([]int, len(entries))
 	for i, e := range entries {
 		heights[i] = 1
-		if _, ok := m.client.Git(e.space.ID); ok && e.group == nil && !p.strip {
+		if e.group == nil && !p.strip && m.hasGit(e.space.ID) {
 			heights[i] = 2
 		}
 	}
@@ -341,6 +297,12 @@ func (m *Model) agentList(p sideParts) ([]agentEntry, sideList) {
 	}
 	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
 	return entries, newCutList(p.agents, heights, m.side.firstAgent, cut)
+}
+
+func (m *Model) hasGit(space state.ID) bool {
+	_, repo := m.client.Git(space)
+	_, folder := m.client.Folder(space)
+	return repo || folder
 }
 
 // noteAgents remembers the order in which agents changed. The server does not

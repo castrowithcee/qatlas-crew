@@ -1,7 +1,7 @@
- spaces                  │ 1 ×   +                                                                                                       Overview   Git   ◫   ⤢
-                         │  demo  /work/demo
- · demo                  │
-   main                  │  State                                                               Code
+  Spaces 1    Agents 1   │  1   ×   +                                                                                           Overview   Git   + Terminal   ⤢
+ · demo                  │  demo  /work/demo
+   main                  │
+                         │  State                                                               Code
                          │  ───────────────────────────────────────────────────────────────     ───────────────────────────────────────────────────────────────
                          │  Branch       main                                                   Lines        42.3k
                          │  Changes      3                                                      Go           ██████████████ 71%
@@ -17,12 +17,11 @@
                          │  Worktrees                                                           1234567 3d   Add a thing\u202e\x1b[31m
                          │  ───────────────────────────────────────────────────────────────
                          │  tree feature · clean · no upstream
- + New              Menu │  far fix · clean · up to date
-─────────────────────────│
- agents           grouped│  Agents here
+                         │  far fix · clean · up to date
+                         │
+                         │  Agents here
                          │  ───────────────────────────────────────────────────────────────
- ● demo                  │  ● claude working · tab 1
-   claude                │
+                         │  ● claude working · tab 1
                          │
                          │
                          │
@@ -37,4 +36,5 @@
                          │
                          │
                          │
-                       « │ Git   Files   Open as space   Copy path
+ + New   Menu            │
+      « Hide sidebar       Git   Files   Open as space   Copy path

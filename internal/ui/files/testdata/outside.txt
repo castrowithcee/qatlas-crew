@@ -1,20 +1,20 @@
- spaces                  │ 1 ×   +                                          Files   ◫   ⤢
-                         │Outside the space: /work
- · demo                  │ Back to space   Find name   Find text   Parent folder
+  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
+ · demo                  │Outside the space: /work
+                         │ Back to space   Find name   Find text   Parent folder
                          │ Actions
                          │  work
                          │    NAME ▲       SIZE  MODIFIED
                          │    ───────────────────────────
                          │>   demo/
                          │    outside.txt  12 B
- + New              Menu │
-─────────────────────────│
- agents           grouped│
                          │
                          │
                          │
                          │
                          │
                          │
-                         │  sort: name · ▲ ascending · [x] folders first
-                       « │  [ ] hidden entries · columns
+                         │
+                         │
+                         │
+ + New   Menu            │  sort: name · ▲ ascending · [x] folders first
+      « Hide sidebar        [ ] hidden entries · columns
