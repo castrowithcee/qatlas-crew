@@ -1,0 +1,35 @@
+| 1 ×   +                                          ≡   ⤢ |
+|                                                        |
+|                                                        |
+|                                                        |
+|                                                        |
+|                                                        |
+|                                                        |
+|                                                        |
+|                                                        |
+|┌──────────────────────────────────────────────────────┐|
+|│● Not possible: a very long reason a very long reason │|
+|│  a very long reason a very long reason a very long   │|
+|│  reason a very long reason a very long reason a very…│|
+|└──────────────────────────────────────────────────────┘|
+
+|aaaaa.bbb........................................bbb.bbb|
+|........................................................|
+|........................................................|
+|........................................................|
+|........................................................|
+|........................................................|
+|........................................................|
+|........................................................|
+|........................................................|
+|cccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|cccddddddddddddddddddddddddddddddddddddddddddddddddddd.c|
+|cccddddddddddddddddddddddddddddddddddddddddddddddddd...c|
+|cccddddddddddddddddddddddddddddddddddddddddddddddddddddc|
+|cccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[31m"
+d "\x1b[1m"
+cursor none

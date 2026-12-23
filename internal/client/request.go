@@ -1,6 +1,7 @@
 package client
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 
@@ -43,25 +44,30 @@ func (c *Client) Send(method string, params any) {
 	c.Call(method, params, func(_ json.RawMessage, err error) { c.note(err) })
 }
 
-// note remembers that the server refused something the user did. What went away
-// in the meantime is no reason to complain, nor is input a pane drops while its
-// prompt is read or written.
-func (c *Client) note(err error) {
+// Complaint is why the server refused something the user did, "" if err is no
+// reason to complain: what went away in the meantime, and input a pane drops
+// while its prompt is read or written.
+func Complaint(err error) string {
 	var e *proto.Error
 	if !errors.As(err, &e) {
-		return
+		return ""
 	}
 	switch e.Code {
 	case api.CodeNotFound, api.CodeNotRunning, api.CodeStopping, api.CodePaneBusy:
-	default:
-		c.refused = true
+		return ""
 	}
+	return cmp.Or(e.Message, e.Code)
 }
 
-// Refused reports whether the server refused a request since the last call.
-func (c *Client) Refused() bool {
-	r := c.refused
-	c.refused = false
+func (c *Client) note(err error) {
+	c.refusal = cmp.Or(Complaint(err), c.refusal)
+}
+
+// Refused returns why the server refused the last request since the last call,
+// "" if none was. The text is untrusted.
+func (c *Client) Refused() string {
+	r := c.refusal
+	c.refusal = ""
 	return r
 }
 

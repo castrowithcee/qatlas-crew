@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -161,6 +162,7 @@ func (m *Model) edge() (tile, int) {
 func (m *Model) copySelection(id state.ID) {
 	m.client.Flush("select")
 	m.client.Call(api.MethodPaneSelection, api.Target{ID: id}, func(res json.RawMessage, err error) {
+		m.refused(client.Complaint(err))
 		var out api.SelectionText
 		if err == nil && json.Unmarshal(res, &out) == nil && out.Text != "" {
 			m.clip = out.Text

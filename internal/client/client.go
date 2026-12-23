@@ -52,7 +52,7 @@ type Client struct {
 	lastID  uint64
 	pending map[uint64]func(json.RawMessage, error)
 	latest  map[string]*latest
-	refused bool
+	refusal string      // why the server refused
 	copied  string      // by a program, not yet taken
 	rang    bool        // a program rang the bell, not yet taken
 	ended   []api.Event // of commands, not yet taken
