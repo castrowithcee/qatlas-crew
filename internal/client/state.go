@@ -36,6 +36,23 @@ func (c *Client) Git(space state.ID) (info api.Git, ok bool) {
 	return info, ok
 }
 
+// Folder returns the sums of a space whose directory is in no repository but
+// holds some. ok is false for any other.
+func (c *Client) Folder(space state.ID) (sum api.GitFolder, ok bool) {
+	sum, ok = c.folders[space]
+	return sum, ok
+}
+
+// PaneGit returns how the directory of the focused pane stands. ok is false
+// until the server has told. Its Pane says whom it is about, which may lag
+// behind Focused. The names are untrusted.
+func (c *Client) PaneGit() (at api.PaneGit, ok bool) {
+	if c.paneGit == nil {
+		return api.PaneGit{}, false
+	}
+	return *c.paneGit, true
+}
+
 // ListDirs asks for the folders in a folder of the server's machine, empty for
 // the home folder. A later Sync calls done with the answer.
 func (c *Client) ListDirs(path string, done func(api.Dirs, error)) {
@@ -56,11 +73,14 @@ func (c *Client) setAgents(id state.ID, status string) {
 	}
 }
 
-func (c *Client) setGit(space state.ID, info *api.Git) {
-	if info == nil {
-		delete(c.git, space)
-	} else {
+func (c *Client) setGit(space state.ID, info *api.Git, folder *api.GitFolder) {
+	delete(c.git, space)
+	delete(c.folders, space)
+	if info != nil {
 		c.git[space] = *info
+	}
+	if folder != nil {
+		c.folders[space] = *folder
 	}
 }
 
@@ -101,6 +121,8 @@ func (c *Client) setState(raw json.RawMessage) error {
 	c.agents, c.git = map[state.ID]string{}, map[state.ID]api.Git{}
 	maps.Copy(c.agents, st.AgentStatus)
 	maps.Copy(c.git, st.Git)
+	c.folders, c.paneGit = map[state.ID]api.GitFolder{}, st.PaneGit
+	maps.Copy(c.folders, st.Folders)
 	c.panes = make(map[state.ID]api.Pane, len(st.Panes))
 	for _, p := range st.Panes {
 		c.panes[p.ID] = p
@@ -121,6 +143,8 @@ func (c *Client) takeAside(m *proto.Message) {
 		return
 	}
 	switch {
+	case m.Method == api.EventPaneGit:
+		c.paneGit = e.PaneGit
 	case m.Method == api.EventCommandEnded:
 		c.ended = append(c.ended, e)
 	case e.Text != "":
@@ -130,7 +154,7 @@ func (c *Client) takeAside(m *proto.Message) {
 
 func (c *Client) takeEvent(m *proto.Message) {
 	c.lastEvent = max(c.lastEvent, m.Seq)
-	if m.Method == api.EventClipboard || m.Method == api.EventCommandEnded {
+	if m.Method == api.EventClipboard || m.Method == api.EventCommandEnded || m.Method == api.EventPaneGit {
 		c.takeAside(m)
 		return
 	}
@@ -150,7 +174,7 @@ func (c *Client) takeEvent(m *proto.Message) {
 		c.setAgents(e.Space, e.SpaceAgents)
 		c.setAgents(e.Tab, e.TabAgents)
 	case state.EvSpaceGit:
-		c.setGit(e.Space, e.Git)
+		c.setGit(e.Space, e.Git, e.Folder)
 	case state.EvNotice:
 		c.notice = e.Text
 	case state.EvClientView, state.EvClientFocus:

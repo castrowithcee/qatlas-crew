@@ -60,6 +60,8 @@ type Client struct {
 	panes     map[state.ID]api.Pane
 	agents    map[state.ID]string // of spaces and tabs
 	git       map[state.ID]api.Git
+	folders   map[state.ID]api.GitFolder
+	paneGit   *api.PaneGit // nil until the server has looked
 	screens   map[state.ID]*screen
 	view      api.View
 	notice    string
@@ -87,6 +89,7 @@ func Attach(conn *proto.Conn, size api.Size, dir string) (*Client, error) {
 		sent:    make(chan struct{}),
 		pending: map[uint64]func(json.RawMessage, error){}, latest: map[string]*latest{},
 		panes: map[state.ID]api.Pane{}, agents: map[state.ID]string{}, git: map[state.ID]api.Git{},
+		folders: map[state.ID]api.GitFolder{},
 		screens: map[state.ID]*screen{},
 	}
 	go c.write(c.out)
