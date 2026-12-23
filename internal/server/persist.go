@@ -47,7 +47,11 @@ func (s *Server) write(c capture, hold bool) {
 	if s.files == nil || hold && onlyExits(s.files.Last(), c) {
 		return
 	}
-	if err := s.files.Save(c.data); err != nil {
+	save := s.files.Save
+	if onlyPlace(s.files.Last(), c.data) {
+		save = s.files.Replace
+	}
+	if err := save(c.data); err != nil {
 		if !s.saveFailed { // once, not at every retry
 			s.log.Warn("saving the session failed", "err", cause(err))
 		}
@@ -64,8 +68,8 @@ func (s *Server) write(c capture, hold bool) {
 }
 
 // onlyExits reports whether closing the exited panes is all that leads from
-// the saved data to c. Tab sizes do not count: they follow the clients, which
-// a shutdown ends as well.
+// the saved data to c. What follows the clients, which a shutdown ends as well,
+// does not count.
 func onlyExits(saved []byte, c capture) bool {
 	var before, now state.Saved
 	if len(c.exited) == 0 || json.Unmarshal(saved, &before) != nil || before.Session == nil ||
@@ -76,13 +80,30 @@ func onlyExits(saved []byte, c capture) bool {
 		_ = before.Session.ClosePane(id) // newer than the save, or closed with another
 		delete(before.Panes, id)
 	}
-	return bytes.Equal(withoutSizes(before), withoutSizes(now))
+	return bytes.Equal(content(before), content(now))
 }
 
-func withoutSizes(v state.Saved) []byte {
+// onlyPlace reports whether data differs from the saved data in nothing but
+// where the clients are, which is not worth keeping an older state for.
+func onlyPlace(saved, data []byte) bool {
+	if bytes.Equal(saved, data) { // the usual case, every few seconds
+		return true
+	}
+	var before, now state.Saved
+	return json.Unmarshal(saved, &before) == nil && before.Session != nil &&
+		json.Unmarshal(data, &now) == nil && bytes.Equal(content(before), content(now))
+}
+
+// content is v without what follows the clients: the panes they used, tab sizes
+// and which pane a zoom is on.
+func content(v state.Saved) []byte {
+	v.Session.Recent = nil
 	for _, sp := range v.Session.Spaces {
 		for _, t := range sp.Tabs {
 			t.Cols, t.Rows = 0, 0
+			if t.Zoomed != "" {
+				t.Zoomed = "zoomed"
+			}
 		}
 	}
 	data, _ := json.Marshal(state.Capture(v.Session, v.Panes))

@@ -19,9 +19,13 @@ type Session struct {
 	Spaces   []*Space `json:"spaces"`
 	NextID   uint64   `json:"next_id"`
 	EventSeq uint64   `json:"event_seq"`
+	// Recent is the panes the client that acted last has used, newest first.
+	// A new client starts from it.
+	Recent []ID `json:"recent,omitempty"`
 
-	clients map[ClientID]*client
-	log     []Event
+	clients    map[ClientID]*client
+	lastActive ClientID
+	log        []Event
 }
 
 // Space is a named set of tabs. Host names the machine it runs on and is
