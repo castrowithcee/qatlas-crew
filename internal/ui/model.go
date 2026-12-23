@@ -111,9 +111,13 @@ func (m *Model) Init() tea.Cmd {
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	if m.noteTerminal(msg) {
-		return m, m.finish()
+	if !m.noteTerminal(msg) {
+		m.take(msg)
 	}
+	return m, m.finish()
+}
+
+func (m *Model) take(msg tea.Msg) {
 	switch msg := msg.(type) {
 	case wakeMsg:
 		m.sync()
@@ -147,7 +151,6 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	default:
 		m.other(msg)
 	}
-	return m, m.finish()
 }
 
 // other takes the terminal's answers about its size, and any message the frame
