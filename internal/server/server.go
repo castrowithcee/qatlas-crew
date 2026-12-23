@@ -179,7 +179,7 @@ func (s *Server) Serve(l proto.Listener) error {
 		defer close(accepting)
 		s.accept(l)
 	}()
-	s.log.Info("serving")
+	s.log.Info("serving", "version", s.opts.Version)
 	s.paneWork.Add(1)
 	go s.watchGit()
 	if s.opts.RuleClient != nil {

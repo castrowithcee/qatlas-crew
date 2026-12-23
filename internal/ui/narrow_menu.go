@@ -45,7 +45,7 @@ var narrowMenus = []narrowMenu{
 var narrowDirect = []narrowAction{
 	{"previous_agent", "Previous agent"}, {"next_agent", "Next agent"},
 	{"open_notification_target", "Go to notification"}, {"fullscreen", "Full screen"},
-	{"help", "Keys"}, {"reload_config", "Reload config"}, {actDetach, "Detach"},
+	{"help", "Keys"}, {"reload_config", "Reload config"}, {"update", ""}, {actDetach, "Detach"},
 }
 
 func (m *Model) openSubmenu(menu narrowMenu) {

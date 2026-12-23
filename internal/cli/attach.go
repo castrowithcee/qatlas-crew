@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/files"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/git"
@@ -26,14 +27,29 @@ const (
 )
 
 // attach shows a session in the terminal of this process, and starts it if it
-// does not run.
+// does not run. A client that is asked to update leaves for it, and comes back
+// with this program if the update fails.
 func attach(s *session.Session, stdout io.Writer) error {
+	for {
+		version, err := showSession(s, stdout)
+		if version == "" || err != nil {
+			return err
+		}
+		if again, err := updateClient(s, version, stdout); !again {
+			return err
+		}
+	}
+}
+
+// showSession returns the version the user wants to update to, "" if the client
+// ended for another reason.
+func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
-		return errors.New("a session can only be opened in a terminal, but input or output is redirected")
+		return "", errors.New("a session can only be opened in a terminal, but input or output is redirected")
 	}
 	width, height, err := term.GetSize(os.Stdout.Fd())
 	if err != nil {
-		return fmt.Errorf("the size of the terminal is unknown: %w", err)
+		return "", fmt.Errorf("the size of the terminal is unknown: %w", err)
 	}
 	dir, err := os.Getwd()
 	if err != nil {
@@ -43,24 +59,36 @@ func attach(s *session.Session, stdout io.Writer) error {
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
-	side.Alerts, side.Prompts, side.Narrow = alerts(s, stdout)
+	var check func() bool
+	side.Alerts, side.Prompts, side.Narrow, check = alerts(s, stdout)
+	layout, err := store.Home()
+	if err != nil {
+		return "", err
+	}
+	side.Updates = updates(layout, check)
 	conn, err := s.Start(proto.CapScreenDelta)
 	if err != nil {
-		return err
+		return "", err
 	}
 	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, dir)
 	if err != nil {
-		return err
+		return "", err
 	}
 	w := startWatchdog()
 	repos := git.New(c)
 	err = ui.Run(c, room, side, overview.New(c, repos), files.New(c), repos)
 	w.stop()
 	c.Close()
-	err = farewell(s, err, stdout)
+	version := ""
+	if err == nil {
+		version = side.Updates.Chosen
+	}
+	if version == "" {
+		err = farewell(s, err, stdout)
+	}
 	sayKept(side.Prompts, stdout)
-	return err
+	return version, err
 }
 
 // sayKept says where the text of a prompt is that was still open at the end.

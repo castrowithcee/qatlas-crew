@@ -22,6 +22,10 @@ func TestRun(t *testing.T) {
 		{[]string{"holder"}, 2, "", "usage: qcrew holder NAME"},
 		{[]string{"pane"}, 0, "wait", ""},
 		{[]string{"help", "pane", "wait"}, 0, "Exit codes: 0 found", ""},
+		{[]string{"help", "update"}, 0, "--check", ""},
+		{[]string{"update"}, 1, "", "development build"},
+		{[]string{"update", "extra"}, 2, "", "usage"},
+		{[]string{"transition", "v0.0.1"}, 0, "", ""},
 		{[]string{"nope"}, 2, "", "unknown command"},
 	}
 	for _, tt := range tests {

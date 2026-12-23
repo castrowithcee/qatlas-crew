@@ -177,9 +177,10 @@ func (m *Model) togglePassRight(id state.ID) {
 }
 
 func (m *Model) globalMenu(x, y int) {
-	m.openMenu(x, y, nil, append(m.promptEntries(m.client.Focused()),
+	entries := append(m.promptEntries(m.client.Focused()),
 		entry{"Keys", (*Model).showKeys},
 		entry{"Reload config", (*Model).reloadConfig},
-		entry{"Detach", (*Model).detach},
-	))
+	)
+	entries = append(entries, m.updateEntries()...)
+	m.openMenu(x, y, nil, append(entries, entry{"Detach", (*Model).detach}))
 }

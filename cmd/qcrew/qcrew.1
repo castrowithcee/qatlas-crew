@@ -7,6 +7,10 @@ qcrew \- agentic work in the terminal
 .B qcrew session
 .I COMMAND
 .br
+.B qcrew update
+.RB [ \-\-check ]
+.RB [ \-\-yes ]
+.br
 .B qcrew version
 .br
 .B qcrew agent explain
@@ -45,6 +49,17 @@ or
 brings it back.
 .B stop
 ends the session with all its programs.
+.TP
+.B update
+Install the newest stable release in place of this one, after a question that
+.B \-\-yes
+answers. The signature and the checksum of the release are checked first, and if
+the update fails, this version stays. Afterwards the servers of the running
+sessions are replaced as with
+.BR "session restart" ,
+so their programs go on.
+.B \-\-check
+only shows whether there is a newer version.
 .TP
 .B version
 Print the version.

@@ -10,6 +10,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/cli"
+	"github.com/castrowithcee/qatlas-crew/internal/release"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
@@ -20,6 +21,7 @@ const usage = `qcrew - agentic work in the terminal
 Usage:
   qcrew                      open the default session in this terminal
   qcrew session COMMAND      list, attach, restart, stop or delete sessions that run in the background
+  qcrew update               install the newest release, the programs in running sessions go on
   qcrew version              print the version
   qcrew agent explain AGENT  show which detection rule matches a screen from stdin
   qcrew space COMMAND        list, create, focus, rename, move or close spaces
@@ -54,15 +56,27 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case cli.WatchdogCommand:
 		return cli.RunWatchdog()
+	case "update":
+		return cli.RunUpdate(args[1:], stdout, stderr)
+	case release.TransitionCommand:
+		return release.RunTransitionStep(stderr)
 	case "help", "--help", "-h":
-		if len(args) > 1 && slices.Contains(cli.ControlCommands, args[1]) {
-			return cli.RunControl(args, os.Stdin, stdout, stderr)
-		}
-		fmt.Fprint(stdout, usage)
+		return help(args, stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "qcrew: unknown command %q\n\n%s", cmd, usage)
 		return 2
 	}
+	return 0
+}
+
+func help(args []string, stdout, stderr io.Writer) int {
+	switch {
+	case len(args) > 1 && slices.Contains(cli.ControlCommands, args[1]):
+		return cli.RunControl(args, os.Stdin, stdout, stderr)
+	case len(args) > 1 && args[1] == "update":
+		return cli.RunUpdate([]string{"--help"}, stdout, stderr)
+	}
+	fmt.Fprint(stdout, usage)
 	return 0
 }
 

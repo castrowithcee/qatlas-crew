@@ -62,6 +62,7 @@ var Actions = []Action{
 	{Name: "toggle_area_beside", Defaults: []string{"prefix+d"}, Help: "Area beside the panes"},
 	{Name: "reload_config", Defaults: []string{"prefix+shift+r"}, Help: "Reload config"},
 	{Name: "help", Defaults: []string{"prefix+?"}, Help: "Keys"},
+	{Name: "update", Help: "Update qcrew"},
 	{Name: "detach", Defaults: []string{"prefix+q"}, Help: "Detach"},
 	{Name: "settings", Defaults: []string{"prefix+s"}, Help: "Settings", Hidden: true},
 	{Name: "goto", Defaults: []string{"prefix+g"}, Help: "Navigator", Hidden: true},
