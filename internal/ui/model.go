@@ -192,7 +192,8 @@ func (m *Model) sync() {
 		m.quit(err)
 		return
 	}
-	m.bell = m.bell || m.client.Refused()
+	refused, rang := m.client.Refused(), m.client.Rang()
+	m.bell = m.bell || refused || rang
 	if text, ok := m.client.Copied(); ok {
 		m.clip = text
 	}

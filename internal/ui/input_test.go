@@ -202,3 +202,16 @@ func TestRepairShift(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 }
+
+func TestBellOfAProgramRings(t *testing.T) {
+	f := start(t, wide, 25, onePane)
+	f.server.Ring(f.client.Focused())
+	f.settle()
+	if f.bells != 1 {
+		t.Errorf("%d bells", f.bells)
+	}
+	f.settle()
+	if f.bells != 1 {
+		t.Errorf("%d bells after more news", f.bells)
+	}
+}
