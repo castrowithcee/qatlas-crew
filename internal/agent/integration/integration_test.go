@@ -165,7 +165,7 @@ func TestStates(t *testing.T) {
 		t.Errorf("with an old entry: %v", s)
 	}
 	must(t)(Install(e, "claude"))
-	if got := read(t, path); strings.Count(got, "qcrew-agent-state") != 1 || strings.Contains(got, "99") {
+	if got := read(t, path); strings.Count(got, "qcrew-agent-state") != 1 || strings.Contains(got, `"timeout": 99`) {
 		t.Errorf("an update did not replace the entry: %s", got)
 	}
 	write(t, path, "{")
