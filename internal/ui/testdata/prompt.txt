@@ -1,4 +1,4 @@
-| spaces                  │  1   ×   +                                                         ◫ Split   ⤢ |
+| spaces                  │  1   ×   +                                           Edit prompt   ◫ Split   ⤢ |
 |  ┌─ Edit prompt ─────────────────────────────────────────────────────────────────────────────────── × ┐  |
 | ·│ Apply ctrl+e   Cancel esc   Copy all                                                               │  |
 |  │# Plan                                                                                              │  |
@@ -23,7 +23,7 @@
 |  └────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
 |                       « │                                                                                |
 
-|aaaaaaa..................bcccccccc.ddd.......................................................ddddddddd.ddd|
+|aaaaaaa..................bcccccccc.ddd.........................................ddddddddddddd.ddddddddd.ddd|
 |..eefffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeddde..|
 |ggecccccccccccccc.dddddddddddd.dddddddddd..............................................................e..|
 |..ehiiiii..............................................................................................e..|
