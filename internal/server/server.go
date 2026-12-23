@@ -68,6 +68,9 @@ type Options struct {
 	// have ended and the listener is closed, before clients are disconnected:
 	// a client that sees its connection end after a stop finds nothing left.
 	Cleanup func()
+	// Environ is the environment in which integrations find the agents and
+	// their files, nil for that of the process. Tests set a temporary one.
+	Environ []string
 	// StateDir is where the session is saved and restored from, empty for a
 	// session that is not saved. It must exist.
 	StateDir string
@@ -107,6 +110,8 @@ type Server struct {
 	files     *store.Snapshots // nil if the session is not saved
 	signalled atomic.Bool      // the stop was asked for by the system
 	held      held
+
+	integrationMu sync.Mutex // one look at or change of the files of agents at a time
 
 	saveMu     sync.Mutex // one save at a time, see write
 	saveFailed bool

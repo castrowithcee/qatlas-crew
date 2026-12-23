@@ -1,11 +1,11 @@
 | spac┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
 |     │ Appearance       │ config.yaml:1: unknown format "9", this version reads format 1. The file  │     |
 |▎· on│ Terminal         │ was not changed. Update qcrew or set "format: 1". Defaults are in use.    │     |
+|     │ Integrations     │                                                                           │     |
 |     │ Prompt editor    │                                                                           │     |
 |     │ Files            │                                                                           │     |
 |     │ Notifications    │                                                                           │     |
 |     │ Updates          │                                                                           │     |
-|     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |

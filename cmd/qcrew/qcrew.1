@@ -25,6 +25,9 @@ qcrew \- agentic work in the terminal
 .B qcrew pane
 .I COMMAND
 .br
+.B qcrew integration
+.I COMMAND
+.br
 .B qcrew events
 .RB [ \-\-after
 .IR N ]
@@ -96,6 +99,19 @@ or a single character.
 .B pane report-agent
 Report the session of an agent. Hooks of an integration run it inside the pane of the agent. It always exits with 0.
 .TP
+.BR "integration list"
+Show for each agent whether its integration is installed, an older version, not installed, or whether the agent was not
+found on the machine of the server.
+.TP
+.BR "integration install " "AGENT, " "integration remove " AGENT
+Install or update, or remove, the hook through which the agent
+.RB ( claude " or " codex )
+reports its session. The files that change are shown first and a settings file is copied to
+.I backups/
+beside it before it is changed. Without a terminal to ask in,
+.B \-\-yes
+is needed.
+.TP
 .B events
 Print one JSON line for each event of the session. The event
 .B state.reset
@@ -133,6 +149,11 @@ exits with 3 on a timeout and 4 if the pane ended.
 .TP
 .BR QCREW_SESSION ", " QCREW_PANE_ID
 Set in every pane, they are the default session and target of commands there.
+.TP
+.B QCREW_BIN_PATH
+Set in every pane: the
+.B qcrew
+program of the session, which hooks of integrations run.
 .TP
 .B QCREW_HOME
 Folder of settings and data, by default

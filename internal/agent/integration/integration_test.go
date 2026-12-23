@@ -270,7 +270,20 @@ func TestLinks(t *testing.T) {
 	if err := os.Symlink(real, path); err != nil {
 		t.Skip("no symbolic links:", err)
 	}
+	preview := must(t)(Preview(e, "claude", false))
 	must(t)(Install(e, "claude"))
+	// The copy is where the preview says: beside the link, not beside its target.
+	backups := filepath.Join(filepath.Dir(path), "backups")
+	var said string
+	for _, c := range preview {
+		if c.Path == path {
+			said = c.Backup
+		}
+	}
+	entries, err := os.ReadDir(backups)
+	if said != backups || err != nil || len(entries) == 0 {
+		t.Errorf("preview names %q, copies in %s: %v, %v", said, backups, entries, err)
+	}
 	if info, err := os.Lstat(path); err != nil || info.Mode()&os.ModeSymlink == 0 {
 		t.Errorf("the link is gone: %v", err)
 	}

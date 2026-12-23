@@ -20,6 +20,8 @@ var groups = map[string]string{
 	"space": "List, create, focus, rename, move and close spaces",
 	"tab":   "List, create, focus, rename, move and close tabs",
 	"pane":  "List, split, arrange, focus, close, read and drive panes",
+
+	"integration": "List, install and remove the integrations through which agents report their sessions",
 }
 
 // runner is the work of a command beyond what its table entry says.
@@ -35,13 +37,17 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodPaneWait:        (*control).waitCommand,
 	api.MethodEventsSubscribe: (*control).eventsCommand,
 	api.MethodPaneReportAgent: (*control).reportCommand,
+
+	api.MethodIntegrationList:    (*control).integrationList,
+	api.MethodIntegrationInstall: (*control).integrationChange,
+	api.MethodIntegrationRemove:  (*control).integrationChange,
 }
 
 // addCommands builds the tree from the method table and the commands that only
 // show the state.
 func (c *control) addCommands(root *cobra.Command) {
 	parents := map[string]*cobra.Command{}
-	for _, name := range []string{"space", "tab", "pane"} {
+	for _, name := range []string{"space", "tab", "pane", "integration"} {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}

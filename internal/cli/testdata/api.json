@@ -5335,6 +5335,206 @@
     }
   },
   {
+    "name": "integration.list",
+    "summary": "List the integrations of agents and how they stand",
+    "command": "qcrew integration list",
+    "result": {
+      "properties": {
+        "integrations": {
+          "description": "integrations of the server's machine",
+          "items": {
+            "properties": {
+              "dir": {
+                "description": "settings folder of the agent, untrusted",
+                "type": "string"
+              },
+              "id": {
+                "description": "integration, such as claude",
+                "type": "string"
+              },
+              "name": {
+                "description": "name of the agent",
+                "type": "string"
+              },
+              "problem": {
+                "description": "why its files cannot be changed, untrusted",
+                "type": "string"
+              },
+              "state": {
+                "description": "installed, outdated, available or not found",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "state"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "integrations"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.preview",
+    "summary": "Read which files installing or removing an integration changes",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "integration, such as claude",
+          "type": "string"
+        },
+        "remove": {
+          "description": "what removing changes, else installing or updating",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files of the change",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "create, modify or delete",
+                "type": "string"
+              },
+              "backup": {
+                "description": "folder that gets a copy of the file first, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "file, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.install",
+    "summary": "Install or update the integration of an agent",
+    "command": "qcrew integration install",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "integration, such as claude",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files of the change",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "create, modify or delete",
+                "type": "string"
+              },
+              "backup": {
+                "description": "folder that gets a copy of the file first, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "file, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.remove",
+    "summary": "Remove the integration of an agent",
+    "command": "qcrew integration remove",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "integration, such as claude",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files of the change",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "create, modify or delete",
+                "type": "string"
+              },
+              "backup": {
+                "description": "folder that gets a copy of the file first, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "file, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "prompt.open",
     "summary": "Read the prompt from the input field of an agent",
     "args": {
