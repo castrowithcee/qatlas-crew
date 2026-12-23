@@ -138,6 +138,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
 	case tea.BlurMsg:
 		m.alerts.unfocused = true
+		m.cancelDrag() // the release may never arrive
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
 	case tea.MouseMsg:
 		m.mouse(msg)

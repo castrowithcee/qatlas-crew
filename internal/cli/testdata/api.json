@@ -5271,6 +5271,10 @@
           "description": "column from 0",
           "type": "integer"
         },
+        "drag": {
+          "description": "keep it while its text changes",
+          "type": "boolean"
+        },
         "lines": {
           "description": "select whole rows",
           "type": "boolean"
@@ -5350,6 +5354,10 @@
         "col": {
           "description": "column from 0",
           "type": "integer"
+        },
+        "drag": {
+          "description": "keep it while its text changes and extend by words",
+          "type": "boolean"
         },
         "pane": {
           "description": "pane",

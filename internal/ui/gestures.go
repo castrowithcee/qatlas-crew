@@ -289,6 +289,7 @@ func (m *Model) gesture(g Gesture) {
 	if !ok {
 		if g.Kind == DragCancel { // what was dragged is gone
 			m.side.dragged, m.side.slot, m.tabOver, m.dirty = "", nil, "", true
+			m.dropDrag() // its pane is out of view
 		}
 		return
 	}

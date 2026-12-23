@@ -186,7 +186,7 @@ var Methods = []Method{
 	{Name: MethodPaneScrollTo, Summary: "Scroll the view of a pane to an offset", Args: PaneScrollTo{}},
 	{Name: MethodPaneSelectBegin, Summary: "Start a selection", Args: PaneSelectBegin{}, Result: Selected{}},
 	{Name: MethodPaneSelectExtend, Summary: "Extend the selection", Args: PaneCell{}, Result: Selected{}},
-	{Name: MethodPaneSelectWord, Summary: "Select a word", Args: PaneCell{}, Result: Selected{}},
+	{Name: MethodPaneSelectWord, Summary: "Select a word", Args: PaneSelectWord{}, Result: Selected{}},
 	{Name: MethodPaneSelectClear, Summary: "Drop the selection", Args: Target{}},
 	{Name: MethodPaneSelection, Summary: "Read the selected text", Args: Target{}, Result: SelectionText{}},
 	{Name: MethodPaneCopyMode, Summary: "Take a step in the copy mode of a pane", Args: PaneCopy{}, Result: CopyResult{}},
