@@ -402,7 +402,8 @@ func TestNoOtherInputWhileAPromptIsWritten(t *testing.T) {
 		defer p.term.agentMu.Unlock()
 		return p.term.queue
 	}
-	testutil.WaitFor(t, deadline, "the first keys", func() bool { return queued() != "" })
+	// The keys of the writer come in several parts, its text is the last.
+	testutil.WaitFor(t, deadline, "the text of the writer", func() bool { return strings.HasSuffix(queued(), "new\x1b[201~") })
 	before := queued()
 	for _, c := range []*testClient{other, script} {
 		c.wantCode(api.CodePaneBusy, api.MethodPaneInput, api.PaneInput{Pane: p.pane, Data: []byte("\r")})
