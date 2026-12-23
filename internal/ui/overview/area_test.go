@@ -333,7 +333,6 @@ func TestCodeIsAskedOncePerCommit(t *testing.T) {
 	f := start(t, 100, 30, d)
 	f.server.Requests()
 	f.open()
-	f.wait("the lines", func() bool { return f.shows("12.3k lines (incomplete)") })
 	codes := func() (n int) {
 		for _, r := range f.server.Requests() {
 			if r.Method == api.MethodOverviewCode {
@@ -342,7 +341,11 @@ func TestCodeIsAskedOncePerCommit(t *testing.T) {
 		}
 		return n
 	}
-	codes()
+	first := 0 // one for each of the two with a commit, and the second is never answered
+	f.wait("both requests", func() bool { first += codes(); return first >= 2 })
+	if first != 2 || !f.shows("12.3k lines (incomplete)") {
+		t.Errorf("%d requests\n%s", first, strings.Join(f.screen(), "\n"))
+	}
 	for range 3 {
 		f.send(tickMsg{f.area.beat})
 		f.sync()
