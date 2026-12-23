@@ -22,6 +22,9 @@ const (
 	FrameScreen  FrameType = 2
 	FramePing    FrameType = 3
 	FramePong    FrameType = 4
+	FrameImage   FrameType = 5
+	// FramePlacements carries the placements of the images of a pane.
+	FramePlacements FrameType = 6
 )
 
 // Errors for frames the reader or writer refuses.
@@ -30,7 +33,7 @@ var (
 	ErrBadFrame      = errors.New("proto: malformed frame")
 )
 
-func (t FrameType) valid() bool { return t >= FrameControl && t <= FramePong }
+func (t FrameType) valid() bool { return t >= FrameControl && t <= FramePlacements }
 
 func (t FrameType) empty() bool { return t == FramePing || t == FramePong }
 
