@@ -64,7 +64,7 @@ var Actions = []Action{
 	{Name: "help", Defaults: []string{"prefix+?"}, Help: "Keys"},
 	{Name: "update", Help: "Update qcrew"},
 	{Name: "detach", Defaults: []string{"prefix+q"}, Help: "Detach"},
-	{Name: "settings", Defaults: []string{"prefix+s"}, Help: "Settings", Hidden: true},
+	{Name: "settings", Defaults: []string{"prefix+s"}, Help: "Settings"},
 	{Name: "goto", Defaults: []string{"prefix+g"}, Help: "Navigator", Hidden: true},
 }
 
