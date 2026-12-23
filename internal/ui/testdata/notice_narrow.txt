@@ -1,4 +1,4 @@
-| 1 ×  +                            ≡  ⤢ |
+| 1 ×   +                          ≡   ⤢ |
 | The saved session could not be read. × |
 | An older state was restored. A copy    |
 | is in                                  |
@@ -15,25 +15,26 @@
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
 
-|aaaaa...................................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|c..................cd..................d|
-|c..................cd..................d|
-|c..................cdddddddddddddddddddd|
-|c..................cdddddddddddddddddddd|
-|c..................cd..................d|
-|c..................cd..................d|
-|c..................cd..................d|
-|c..................cd..................d|
-|c..................cd..................d|
-|ccccccccccccccccccccdddddddddddddddddddd|
+|aaaaa.bbb........................bbb.bbb|
+|cccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccc|
+|d..................de..................e|
+|d..................de..................e|
+|d..................deeeeeeeeeeeeeeeeeeee|
+|d..................deeeeeeeeeeeeeeeeeeee|
+|d..................de..................e|
+|d..................de..................e|
+|d..................de..................e|
+|d..................de..................e|
+|d..................de..................e|
+|ddddddddddddddddddddeeeeeeeeeeeeeeeeeeee|
 
 a "\x1b[1;7;34m"
-b "\x1b[1;30;43m"
-c "\x1b[34m"
-d "\x1b[90m"
+b "\x1b[2;7m"
+c "\x1b[1;30;43m"
+d "\x1b[34m"
+e "\x1b[90m"
 cursor none

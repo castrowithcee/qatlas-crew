@@ -55,7 +55,10 @@ portable-pty. The rule for session names and the start of the server through WMI
 through launchd on macOS in `internal/session`, and the rules that encode keys, mouse events and pasted text for programs
 (`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go` and
 `internal/vt/input_*_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
-(`tools/buildvt/patch.go`) from it.
+(`tools/buildvt/patch.go`) from it. The image limits and the choice of images kept
+outside the view (`internal/vt/images.go`, `imageview.go`) follow it, as do the limits of the image frames and the
+list of kept images beside the placements (`internal/proto/images.go`). Which images a client keeps while they are out
+of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`).
 
 The rules for the sessions that integrations report (`internal/agent/session.go`), with their test cases
 (`internal/agent/session_test.go`), follow it as well. So do the integrations (`internal/agent/integration`): the hook
@@ -92,6 +95,9 @@ Own commands, their fields and environment and the size and place of a popup (`i
 `internal/server/command.go`, `internal/ui/commands.go`) follow it as well.
 
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
+
+The colors of the themes that the kit does not have (`internal/ui/look/schemes.go`) are taken from herdr, and the
+queries for light and dark of the terminal (`internal/ui/appearance`) follow it.
 
 The default cell size and the size of a pseudoterminal in pixels (`internal/pty/pty.go`) and how a cell size follows
 from the pixels of a window (`internal/ui/cell.go`) follow herdr (`src/client/terminal_geometry.rs`,

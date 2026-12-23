@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // scroll is the part of a list on the screen, counted in entries of height
@@ -67,14 +67,11 @@ func step(key string, rows, total int) (by int, ok bool) {
 // row draws an entry of a list, marked if it is the selected one.
 func (a *Area) row(g *page, text string, selected, focused bool) {
 	text = a.styles.Truncate(text, max(g.width-2, 0))
-	switch {
-	case selected && focused:
-		g.lines = append(g.lines, a.styles.Render(tui.StyleActiveRow, tui.Pad("> "+text, g.width)))
-	case selected:
-		g.lines = append(g.lines, "> "+text)
-	default:
-		g.lines = append(g.lines, "  "+text)
+	if selected {
+		g.lines = append(g.lines, look.Row("  "+text, g.width, focused))
+		return
 	}
+	g.lines = append(g.lines, "  "+text)
 }
 
 // date is the day of a time of the server, which is in milliseconds.

@@ -1,11 +1,11 @@
  ‹ Terminal  Overview          ≡ switch
 / filter by name, folder, branch, langu…
-[● all 15] [○ changed 5] [○ to push 3]
-[○ to pull 2]
+ ● all 15   ○ changed 5   ○ to push 3
+ ○ to pull 2
   Name▾                Changes   Remote
   Agents here
   ──────────────────────────────────────
-> ● claude working · tab 1
+  ● claude working · tab 1
 
   demo 2
   docs-site            clean     =
@@ -31,4 +31,4 @@
   漢字-repo            clean     =
 
 
-[Cards] [Filter] [Sort: Name]
+ Cards   Filter   Sort: Name

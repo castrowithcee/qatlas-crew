@@ -30,22 +30,22 @@
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
-|aaaaaaaaaaaaaaa.........................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
 |.cccccccccccccccccccccccccccccccccccc...|
 |.ccccccccccccccccccccccccccccccccccccc..|
 |.cccccccccccccccccccccccccccccccc.......|
 |........................................|
 |.aaaaaaaaaaaccccccccccccccc.............|
-|.dddddddd.aaaaaaaa......................|
+|.dddddddd.bbbbbbbb......................|
 |........................................|
 |.aaaaaccccccccccccccc...................|
-|.aaaaaaaaa..............................|
+|.bbbbbbbbb..............................|
 |........................................|
 |.aaaaaaaaccccccccccc....................|
 |........................................|
 |.aaaaaaccccccccccc......................|
-|.aaaaaaaa...............................|
+|.bbbbbbbb...............................|
 |........................................|
 |........................................|
 |........................................|
@@ -61,7 +61,7 @@
 |........................................|
 
 a "\x1b[1m"
-b "\x1b[1;7;34m"
+b "\x1b[2;7m"
 c "\x1b[90m"
 d "\x1b[1;7;4;34m"
 cursor none

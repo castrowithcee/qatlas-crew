@@ -32,6 +32,16 @@ func TestSidebarStateFollowsEvents(t *testing.T) {
 	s.SetGit(space.ID, api.Git{})
 	until("no branch", func() bool { _, ok := c.Git(space.ID); return !ok })
 
+	s.SetFolder(space.ID, api.GitFolder{Repos: 3, Dirty: 1})
+	until("the folder", func() bool { got, ok := c.Folder(space.ID); return ok && got.Repos == 3 })
+	s.SetFolder(space.ID, api.GitFolder{})
+	until("no folder", func() bool { _, ok := c.Folder(space.ID); return !ok })
+	s.SetPaneGit(api.PaneGit{Pane: c.Focused(), Dir: "/work", Git: &api.Git{Branch: "main", Files: 2}})
+	until("the pane", func() bool {
+		at, ok := c.PaneGit()
+		return ok && at.Pane == c.Focused() && at.Git != nil && at.Git.Files == 2
+	})
+
 	s.SetDirs(api.Dirs{Path: "/work"})
 	var listed api.Dirs
 	c.ListDirs("", func(d api.Dirs, err error) {

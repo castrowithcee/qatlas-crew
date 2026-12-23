@@ -1,7 +1,7 @@
- spaces                  │ 1 ×  +                           Overview  Git  ◫  ⤢
+ spaces                  │ 1 ×   +                       Overview   Git   ◫   ⤢
                          │  demo  /work/demo
-▎· demo                  │
-▎  main                  │  State
+ · demo                  │
+   main                  │  State
                          │  ────────────────────────────────────────────────────
                          │  Branch       main
                          │  Changes      3
@@ -22,16 +22,16 @@
                          │
                          │  Activity
                          │  ────────────────────────────────────────────────────
- + new              menu │  12 weeks     ·▄·█▄▄·▄█▄▄▄
+ + New              Menu │  12 weeks     ·▄·█▄▄·▄█▄▄▄
 ─────────────────────────│  Commits      11 of 12
  agents           grouped│
                          │  Recent commits
-▎● demo                  │  ────────────────────────────────────────────────────
-▎  claude                │  1234567 3d   Add a thing\u202e\x1b[31m
+ ● demo                  │  ────────────────────────────────────────────────────
+   claude                │  1234567 3d   Add a thing\u202e\x1b[31m
                          │
                          │  Worktrees
                          │  ────────────────────────────────────────────────────
-                         │> tree feature · clean · no upstream
+                         │  tree feature · clean · no upstream
                          │  far fix · clean · up to date
                          │
                          │  Agents here
@@ -47,4 +47,4 @@
                          │
                          │
                          │
-                        «│[Git] [Files] [Open as space] [Copy path]
+                       « │ Git   Files   Open as space   Copy path

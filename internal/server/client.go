@@ -47,6 +47,8 @@ type client struct {
 	popup      *pane               // nil without one
 	popups     int                 // opened so far
 	commands   []api.Event         // ends of commands not yet sent
+	paneGit    paneStand           // of the focused pane, zero until looked at
+	paneGitDue bool                // paneGit is not yet sent
 }
 
 // newClient is called with s.mu held.
@@ -106,7 +108,8 @@ func (c *client) handshake() error {
 	defer limit.Stop()
 	conn, err := proto.ServerHandshake(c.rw, proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse}, Program: c.s.opts.Version,
+		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages},
+		Program:      c.s.opts.Version,
 	})
 	c.conn = conn
 	return err
@@ -138,78 +141,73 @@ func (c *client) send() {
 	defer c.s.clientWork.Done()
 	defer c.close()
 	defer c.s.guard("sending to a client")
-	sent := map[state.ID]uint64{}
-	for {
-		select {
-		case <-c.wake:
-		case <-c.done:
-			return
-		}
-		found, err := c.flush(sent)
+	b := &book{panes: map[state.ID]*shown{}}
+	for await(c, b, c.wake) {
+		found, err := c.flush(b)
 		if err != nil {
 			return
 		}
-		if !found {
-			continue // the echo of a key must not wait for a round without news
-		}
-		select {
-		case <-time.After(frameGap):
-		case <-c.done:
+		// The echo of a key must not wait for a round without news.
+		if found && !await(c, b, time.After(frameGap)) {
 			return
 		}
 	}
 }
 
-// flush sends what is new and reports whether there was anything. sent holds
-// the revision the client has of each pane.
-func (c *client) flush(sent map[state.ID]uint64) (found bool, err error) {
-	news := c.s.fetch(c)
+// flush sends what is new, except for pixels, and reports whether there was
+// anything.
+func (c *client) flush(b *book) (found bool, err error) {
+	news := c.s.fetch(c, b)
 	found = len(news.events) > 0
 	for _, m := range news.events {
 		if err := c.conn.Send(m); err != nil {
 			return found, err
 		}
 	}
-	visible := map[state.ID]bool{}
-	for _, p := range news.panes {
-		visible[p.id] = true
-		if news.resync[p.id] {
-			delete(sent, p.id)
-		}
-		f := p.frame(sent[p.id], c.conn.Agreed().Has(proto.CapScreenDelta))
-		if f == nil {
-			continue
-		}
-		found = true
-		err := c.conn.SendScreen(f)
-		if errors.Is(err, proto.ErrFrameTooLarge) {
-			shortenText(f)
-			err = c.conn.SendScreen(f)
-		}
-		if err != nil {
-			return found, err
-		}
-		sent[p.id] = f.Revision
+	if err := c.forget(b, news.closed); err != nil {
+		return found, err
 	}
-	for id := range sent {
-		if !visible[id] {
-			delete(sent, id)
+	b.look(news)
+	for _, sh := range b.visible {
+		f, images := sh.p.frame(sh, c.conn.Agreed())
+		if f != nil {
+			found = true
+			if err := c.sendScreen(f); err != nil {
+				return found, err
+			}
+			sh.revision = f.Revision
+		}
+		if images != nil {
+			found = true
+			if err := c.conn.SendPlacements(images); err != nil {
+				return found, err
+			}
 		}
 	}
 	return found, nil
+}
+
+func (c *client) sendScreen(f *proto.Screen) error {
+	err := c.conn.SendScreen(f)
+	if errors.Is(err, proto.ErrFrameTooLarge) {
+		shortenText(f)
+		err = c.conn.SendScreen(f)
+	}
+	return err
 }
 
 type news struct {
 	events []*proto.Message
 	panes  []*pane
 	resync map[state.ID]bool
+	closed []*shown
 }
 
 // fetch takes everything new for an attached client.
-func (s *Server) fetch(c *client) news {
+func (s *Server) fetch(c *client, b *book) news {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	n := news{resync: c.resync}
+	n := news{resync: c.resync, closed: s.closed(c, b)}
 	c.resync = map[state.ID]bool{}
 	events, ok := s.session.EventsSince(c.seq)
 	c.seq = s.session.EventSeq
@@ -239,6 +237,13 @@ func (s *Server) fetch(c *client) news {
 		})
 	}
 	c.commands = nil
+	if c.paneGitDue {
+		n.events = append(n.events, &proto.Message{
+			Kind: proto.KindEvent, Seq: max(c.seq, 1), Method: api.EventPaneGit,
+			Params: encode(api.Event{Pane: c.paneGit.pane, PaneGit: c.paneGit.wire()}),
+		})
+		c.paneGitDue = false
+	}
 	for _, id := range s.visible(c) {
 		n.panes = append(n.panes, s.panes[id])
 	}
@@ -263,6 +268,9 @@ func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
 	}
 	if info, ok := s.git[e.Space]; ok && e.Kind == state.EvSpaceGit {
 		out.Git = &info
+	}
+	if sum, ok := s.gitFolders[e.Space]; ok && e.Kind == state.EvSpaceGit {
+		out.Folder = &sum
 	}
 	if _, t, err := s.session.FindTab(e.Tab); err == nil {
 		out.TabAgents = s.agentStatus(c, t)

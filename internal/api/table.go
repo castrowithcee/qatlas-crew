@@ -180,6 +180,7 @@ var Methods = []Method{
 	{Name: MethodPanePaste, Summary: "Paste text into a pane", Args: PanePaste{},
 		Command: &Command{Path: "pane paste", Target: KindPane, IDField: "pane",
 			Example: "qcrew pane paste w1:p2 'two lines'"}},
+	{Name: MethodPathOf, Summary: "Read the full path of a folder or file", Args: PathAt{}, Result: FullPath{}},
 	{Name: MethodPaneMouse, Summary: "Send a mouse event to a pane", Args: PaneMouse{}, Result: MouseResult{}},
 	{Name: MethodPaneScroll, Summary: "Scroll the view of a pane by lines", Args: PaneScroll{}},
 	{Name: MethodPaneScrollTo, Summary: "Scroll the view of a pane to an offset", Args: PaneScrollTo{}},

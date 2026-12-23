@@ -16,6 +16,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -212,7 +213,7 @@ func (m *Model) floatGesture(t target, g Gesture) {
 
 func (m *Model) drawFloat(c *canvas) *tea.Cursor {
 	t := m.floatTile()
-	r, style := t.outer, uv.Style{Fg: focusColor}
+	r, style := t.outer, look.Current().Focus
 	for y := r.Y; y < r.Y+r.Height; y++ {
 		for x := r.X; x < r.X+r.Width; x++ {
 			c.SetCell(x, y, &uv.EmptyCell)
@@ -222,7 +223,7 @@ func (m *Model) drawFloat(c *canvas) *tea.Cursor {
 	style.Attrs = uv.AttrBold
 	c.text(r.X+2, r.Y, max(r.Width-7, 0), clean(m.float.title, false), style)
 	at := closeBox(r)
-	c.text(at.X, at.Y, at.Width, " × ", style)
+	c.text(at.X, at.Y, at.Width, " × ", look.Current().Button)
 	if t.screen == nil {
 		return nil
 	}

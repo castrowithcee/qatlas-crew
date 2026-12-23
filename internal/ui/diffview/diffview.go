@@ -74,6 +74,9 @@ func New(styles tui.Styles, syntax *code.Highlighter) *View {
 	return &View{styles: styles, syntax: syntax, colors: map[chunk][][]tui.TextSpan{}, marks: map[Pick]bool{}, digits: 2}
 }
 
+// SetStyles changes the look, after the theme changed.
+func (v *View) SetStyles(styles tui.Styles) { v.styles = styles }
+
 // Set shows another diff, at the line that was at the top if it is still there.
 func (v *View) Set(d Diff) {
 	a := v.anchor()

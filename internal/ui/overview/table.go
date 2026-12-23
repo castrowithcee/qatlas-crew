@@ -104,6 +104,7 @@ func (a *Area) table(out []listLine, p *place, entries []entry, width int, focus
 				open = w.Repo
 			}
 			out = append(out, a.tableLine(p, open, width, focused, func() string { return a.treeRow(c, w) }))
+			a.items[len(a.items)-1].tree = w.Path
 		}
 	}
 	return out
@@ -114,13 +115,11 @@ func (a *Area) tableLine(p *place, repo string, width int, focused bool, draw fu
 	i := len(a.items)
 	a.items = append(a.items, target{repo: repo})
 	return listLine{hits: []hit{{0, width, i}}, draw: func() string {
-		switch {
-		case i != p.sel:
-			return ansi.Truncate("  "+draw(), width, "…")
-		case focused:
-			return a.styles.Render(tui.StyleActiveRow, fit("> "+ansi.Strip(draw()), width, false))
+		text := ansi.Truncate("  "+draw(), width, "…")
+		if i == p.sel {
+			text = look.Fill(text, width, focused)
 		}
-		return ansi.Truncate("> "+draw(), width, "…")
+		return text
 	}}
 }
 

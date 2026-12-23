@@ -166,6 +166,10 @@ type testClient struct {
 	views   map[state.ID]*proto.View
 	events  []event
 	frames  []frame
+	images  proto.ImageStore
+	pixels  map[uint64]int // bytes received of each image
+	lists   int            // of placements
+	stop    func()         // runs once after the next pixels, before anything else is read
 }
 
 func (s *testServer) connect(caps ...string) *testClient {
@@ -179,7 +183,7 @@ func (s *testServer) connect(caps ...string) *testClient {
 		s.t.Fatal(err)
 	}
 	c := &testClient{t: s.t, conn: conn, ended: make(chan struct{}),
-		replies: map[uint64]chan *proto.Message{}, views: map[state.ID]*proto.View{}}
+		replies: map[uint64]chan *proto.Message{}, views: map[state.ID]*proto.View{}, pixels: map[uint64]int{}}
 	go c.read()
 	s.t.Cleanup(func() { conn.Close() })
 	return c
@@ -204,10 +208,21 @@ func (c *testClient) read() {
 		c.mu.Lock()
 		if in.Screen != nil {
 			c.takeScreen(in.Screen)
+		} else if in.Message == nil {
+			c.takeImages(in)
 		} else {
 			c.takeMessage(in.Message)
 		}
+		stop := c.stop
+		if in.Image == nil {
+			stop = nil
+		} else {
+			c.stop = nil
+		}
 		c.mu.Unlock()
+		if stop != nil {
+			stop()
+		}
 	}
 }
 
@@ -395,6 +410,7 @@ type fakeTerm struct {
 
 	mu     sync.Mutex
 	input  strings.Builder
+	dir    string // as the system tells it
 	size   pty.Size
 	full   bool
 	killed bool
@@ -467,7 +483,17 @@ func (f *fakeTerm) ForegroundJob() ([]pty.Process, error) {
 	return f.job, nil
 }
 
-func (f *fakeTerm) Dir() string { return "" }
+func (f *fakeTerm) Dir() string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.dir
+}
+
+func (f *fakeTerm) setDir(dir string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.dir = dir
+}
 
 func (f *fakeTerm) Kill() error {
 	f.mu.Lock()
