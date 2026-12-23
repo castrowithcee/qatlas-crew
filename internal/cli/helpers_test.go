@@ -30,8 +30,9 @@ const (
 	// deadline bounds every wait. It is long because the machine may be busy.
 	deadline = 60 * time.Second
 	// lifetime ends helper processes that a broken test run has left behind.
-	lifetime = 5 * time.Minute
-	envValue = "QCREW_TEST_VALUE"
+	lifetime  = 5 * time.Minute
+	envValue  = "QCREW_TEST_VALUE"
+	envBroken = "QCREW_TEST_BROKEN_SERVER" // servers end at once
 )
 
 func TestMain(m *testing.M) {
@@ -39,8 +40,8 @@ func TestMain(m *testing.M) {
 		os.Exit(m.Run())
 	}
 	switch args := os.Args[2:]; os.Args[1] {
-	case session.ServerCommand:
-		os.Exit(RunServer(args, os.Stderr))
+	case session.ServerCommand, "session":
+		os.Exit(runProgram(os.Args[1], args))
 	case session.HolderCommand:
 		os.Exit(RunHolder(args, os.Stderr))
 	case WatchdogCommand:
@@ -68,6 +69,16 @@ func TestMain(m *testing.M) {
 		exitWith(playFlood())
 	}
 	os.Exit(m.Run())
+}
+
+func runProgram(command string, args []string) int {
+	switch {
+	case command == "session":
+		return RunSession(args, os.Stdout, os.Stderr)
+	case os.Getenv(envBroken) != "":
+		return 1
+	}
+	return RunServer(args, os.Stderr)
 }
 
 func exitWith(err error) {
@@ -300,7 +311,7 @@ func newHome(t *testing.T) store.Layout {
 				t.Errorf("session %s still runs", s.Name)
 				kill(t, serverPID(t, l, s.Name))
 			}
-			if pid := holderPID(t, l); pid != 0 && !testutil.Wait(endTimeout, func() bool { return !alive(pid) }) {
+			if pid := holderPID(t, l); pid != 0 && !testutil.Wait(endTimeout, func() bool { return !testutil.Alive(pid) }) {
 				t.Errorf("the holder of session %s still runs", s.Name)
 				kill(t, pid)
 			}
@@ -353,7 +364,7 @@ func holderPID(t *testing.T, l store.Layout) int {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if pid, err := strconv.Atoi(strings.TrimSpace(string(b))); err == nil && alive(pid) {
+		if pid, err := strconv.Atoi(strings.TrimSpace(string(b))); err == nil && testutil.Alive(pid) {
 			return pid
 		}
 	}
@@ -374,7 +385,7 @@ func kill(t *testing.T, pid int) {
 
 func waitGone(t *testing.T, pid int) {
 	t.Helper()
-	testutil.WaitFor(t, deadline, fmt.Sprintf("the end of process %d", pid), func() bool { return !alive(pid) })
+	testutil.WaitFor(t, deadline, fmt.Sprintf("the end of process %d", pid), func() bool { return !testutil.Alive(pid) })
 }
 
 // clientProcess is a process that starts a session, see playClient.
