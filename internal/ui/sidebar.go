@@ -9,6 +9,7 @@ import (
 	"image/color"
 	"math"
 	"slices"
+	"unicode/utf8"
 
 	"github.com/charmbracelet/x/ansi"
 
@@ -32,6 +33,7 @@ const (
 
 	newSpaceLabel = " + new "
 	menuLabel     = "menu "
+	newMenuLabel  = "↑ menu " // while there is a newer version
 )
 
 // agentLook is how a status shows. The zero value stands for an unknown one.
@@ -119,13 +121,20 @@ func (s *Sidebar) parts(r Rect) sideParts {
 		p.add = at(top-1, 1)
 		p.menu = p.add
 		p.add.Width = min(len(newSpaceLabel), w)
-		p.menu.Width = min(len(menuLabel), w-p.add.Width)
+		p.menu.Width = min(utf8.RuneCountInString(s.menuLabel()), w-p.add.Width)
 		p.menu.X += w - p.menu.Width
 	}
 	p.split, p.agentsHead, p.agents = at(top, 1), at(top+1, 1), at(top+3, r.Height-top-3)
 	p.toggle = at(r.Height-1, 1)
 	p.toggle.X, p.toggle.Width = p.toggle.X+w-2, 2
 	return p
+}
+
+func (s *Sidebar) menuLabel() string {
+	if s.newVersion() != "" {
+		return newMenuLabel
+	}
+	return menuLabel
 }
 
 // sideList is a list of which only some entries show, from first on.

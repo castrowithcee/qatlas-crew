@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"slices"
@@ -56,6 +57,10 @@ func RunSession(args []string, stdout, stderr io.Writer) int {
 	default:
 		fmt.Fprint(stderr, sessionUsage)
 		return 2
+	}
+	var status exitStatus
+	if errors.As(err, &status) {
+		return int(status)
 	}
 	if err != nil {
 		return fail(stderr, err)

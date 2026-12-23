@@ -19,6 +19,7 @@ type Sidebar struct {
 	// Alerts is not saved; it travels with what else the client is started with.
 	Alerts  *Alerts  `json:"-"`
 	Prompts *Prompts `json:"-"`
+	Updates *Updates `json:"-"`
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`

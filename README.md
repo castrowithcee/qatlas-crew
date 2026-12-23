@@ -54,6 +54,11 @@ Afterwards it replaces the servers of the running sessions, and their programs g
 pane. Open clients end, `qcrew` opens the session again. If a session could not be restarted, the message names the
 command that tries again. `--yes` answers the question in scripts.
 
+When there is a newer version, the menu button of the sidebar shows `↑` and the menu has `Update to VERSION...`,
+also in the narrow view. After a question, the client leaves the session, updates like `qcrew update` and opens the
+session again with the new version. If that fails, you read why and return to the session with the version you have.
+Without a newer version, the menu has `Check for updates...`, which asks the release server at once.
+
 It only updates what the installer has installed. A pre-release is not offered, install it as above.
 
 ## First steps
@@ -342,13 +347,17 @@ replace the rules in use, also in running panes. They are kept in `cache/agent-d
 network. Your own files always win. `agent_rules_url` names another `https://` folder, `agent_rules_update: false`
 stops fetching; rules fetched before stay in use until you delete that cache folder.
 
+A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server
+at most twice a day. The answer is kept in `cache/update.json`. `update_check: false` stops these looks, the action
+`update` still looks when you use it.
+
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
 and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
 `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once. The `notify_` settings,
-`narrow_width`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at,
+`narrow_width`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at,
 when it attaches and again with `Reload config`.
 
 ```yaml
@@ -359,6 +368,7 @@ worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per 
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
+update_check: true        # whether a client looks for a new version of qcrew
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
 notify_sound: false

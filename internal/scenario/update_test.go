@@ -160,7 +160,7 @@ func newMachine(t *testing.T, program []byte) *machine {
 	for name, body := range files {
 		m.write(filepath.Join("prefix", filepath.FromSlash(name)), body)
 	}
-	m.write("crew/config.yaml", []byte("format: 1\nagent_rules_update: false\n")) // no network
+	m.write("crew/config.yaml", []byte("format: 1\nagent_rules_update: false\nkeys:\n  update: prefix+u\n")) // no network
 	return m
 }
 
@@ -278,8 +278,14 @@ func (m *machine) wantProgramGoesOn(word string) {
 // wantServer checks the version of the server, and that it is another process than before.
 func (m *machine) wantServer(version string, before int) int {
 	m.t.Helper()
-	pid, got, holders := m.serverNow()
-	if got != version || pid == before || holders != 1 {
+	var pid, holders int
+	var got string
+	// What a server logs can take a moment to show.
+	testutil.WaitFor(m.t, deadline, "the new server in the log", func() bool {
+		pid, got, holders = m.serverNow()
+		return pid != before
+	})
+	if got != version || holders != 1 {
 		m.t.Errorf("the server is %s in process %d (before: %d) with %d holders, want %s and one", got, pid, before, holders, version)
 	}
 	testutil.WaitFor(m.t, deadline, "the end of the old server", func() bool { return !testutil.Alive(before) })
@@ -334,6 +340,11 @@ func TestUpdateKeepsPrograms(t *testing.T) {
 	m.wantServer(newVersion, server)
 	m.wantProgramGoesOn("second")
 
+	server, _, _ = m.serverNow()
+	m.updateFromInterface(after)
+	m.wantServer(newVersion, server)
+	m.wantProgramGoesOn("third")
+
 	m.wantNothingLeft()
 }
 
@@ -381,9 +392,67 @@ func (m *machine) updateInPane() {
 	if code != "0" || !strings.Contains(out, "Installed qcrew "+newVersion) || !strings.Contains(out, `Session "default" restarted`) {
 		m.t.Errorf("the update in a pane ended with %s:\n%s", code, out)
 	}
+	m.qcrew(0, "pane", "close", pane) // a server that restores it would run the update again
 	if out := m.qcrew(0, "version"); !strings.Contains(out, newVersion) {
 		m.t.Errorf("the installed program is %s", out)
 	}
+}
+
+// updateFromInterface updates from a client in a pane, first without and then with success. The client comes back
+// each time, and the server of its session is replaced only by the update that works.
+func (m *machine) updateFromInterface(after []byte) {
+	m.t.Helper()
+	const hint = "↑ (menu|switch)"
+	m.server.Publish("v0.0.4", []byte("nothing that runs"))
+	done := filepath.Join(m.root, "detached")
+	pane := m.openPane("test-run", done, m.program(), "session", "attach", "ui")
+	shows := func(regex string) {
+		m.t.Helper()
+		m.qcrew(0, "pane", "wait", pane, "--regex", regex, "--timeout", deadline.String())
+	}
+	press := func(keys ...string) { m.t.Helper(); m.qcrew(0, append([]string{"pane", "keys", pane}, keys...)...) }
+
+	shows(hint)
+	press("ctrl+b", "u")
+	shows(`to v0\.0\.4`)
+	press("enter")
+	shows("does not run on this machine")
+	shows("Press Enter to return")
+	press("enter")
+	shows(hint)
+	if n := m.servers("ui"); n != 1 {
+		m.t.Errorf("%d servers after a failed update", n)
+	}
+
+	m.server.Publish("v0.0.5", after)
+	press("ctrl+b", "u")
+	shows(`to v0\.0\.5`)
+	press("enter")
+	testutil.WaitFor(m.t, deadline, "the new server", func() bool { return m.servers("ui") == 2 })
+	shows(hint) // the client is back
+	press("ctrl+b", "q")
+	testutil.WaitFor(m.t, deadline, "the end of the client", func() bool {
+		b, _ := os.ReadFile(done)
+		return strings.TrimSpace(string(b)) == "0"
+	})
+	// A server that restores the pane later would run the client again.
+	m.qcrew(0, "pane", "close", pane)
+	m.qcrew(0, "session", "stop", "ui")
+}
+
+// servers returns how many servers the session has had, and notes their processes and those of its holders.
+func (m *machine) servers(session string) int {
+	m.t.Helper()
+	log, err := os.ReadFile(filepath.Join(m.root, "crew", "logs", session+".log"))
+	if err != nil {
+		m.t.Fatal(err)
+	}
+	all := serving.FindAllSubmatch(log, -1)
+	for _, found := range append(holding.FindAllSubmatch(log, -1), all...) {
+		n, _ := strconv.Atoi(string(found[1]))
+		m.pids = append(m.pids, n)
+	}
+	return len(all)
 }
 
 // wantNothingLeft stops the session and checks that no process and no file of an older version is left.

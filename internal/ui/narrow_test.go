@@ -245,6 +245,11 @@ var ways = map[string]way{
 		f.line("do:help")
 		f.asks("Keys")
 	},
+	"update": func(f *fixture, _ state.ID) {
+		updating(f, "v1.1.0")
+		f.line("do:update")
+		f.asks(updateTitle)
+	},
 	"detach": func(f *fixture, _ state.ID) {
 		f.on("switch")
 		f.wheelTo("sw:do:detach")

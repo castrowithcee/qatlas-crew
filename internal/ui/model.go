@@ -96,7 +96,7 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 }
 
 // Init implements tea.Model.
-func (m *Model) Init() tea.Cmd { return nil }
+func (m *Model) Init() tea.Cmd { return m.quietLook() }
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {

@@ -141,6 +141,11 @@ func (m *Model) menuItems() []switchItem {
 		out = append(out, action("menu:Commands", "Commands…", (*Model).openCommands))
 	}
 	for _, a := range narrowDirect {
+		if a.action == "update" {
+			if a.label = m.side.updateLabel(); a.label == "" {
+				continue
+			}
+		}
 		out = append(out, action("do:"+a.action, a.label, func(m *Model) { m.do(a.action) }))
 	}
 	return out

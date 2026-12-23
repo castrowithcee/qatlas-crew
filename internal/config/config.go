@@ -23,6 +23,8 @@ type Config struct {
 	// AgentRulesURL from which folder.
 	AgentRulesUpdate bool   `yaml:"agent_rules_update"`
 	AgentRulesURL    string `yaml:"agent_rules_url"`
+	// UpdateCheck says whether a client looks for a new version of qcrew.
+	UpdateCheck bool `yaml:"update_check"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of Claude Code or Codex in a window, "" for no key.
@@ -69,7 +71,7 @@ const (
 // Default returns the settings used when nothing else is set.
 func Default() Config {
 	return Config{
-		ScrollbackLines: 10000, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Notify: Notify{Delivery: DeliveryOff},
 	}
 }
@@ -208,6 +210,8 @@ func (c *Config) set(name string, v *yaml.Node) string {
 // setOwnKind takes the settings that have a method of their own.
 func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	switch name {
+	case "update_check":
+		return c.setUpdateCheck(v)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
 	case "worktree_directory":
@@ -216,6 +220,15 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setPromptKey(v)
 	}
 	return c.Notify.set(name, v)
+}
+
+func (c *Config) setUpdateCheck(v *yaml.Node) string {
+	var on bool
+	if err := v.Decode(&on); err != nil {
+		return "update_check must be true or false. Fix the value or delete the line to use true."
+	}
+	c.UpdateCheck = on
+	return ""
 }
 
 func (c *Config) setNarrowWidth(v *yaml.Node) string {

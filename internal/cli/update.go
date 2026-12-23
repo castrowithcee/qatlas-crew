@@ -76,27 +76,38 @@ func (u *update) run(ctx context.Context) error {
 }
 
 func (u *update) install(ctx context.Context, up *release.Updater, latest string) error {
-	// Not earlier: an interrupt has to end the question too.
+	_, restarted, err := installAndRestart(ctx, up, latest, u.progress(latest))
+	if err != nil {
+		return err
+	}
+	return u.report(latest, true, true, restarted)
+}
+
+// installAndRestart installs version and restarts the running sessions. installed reports that the new program is in
+// place and its data is ready, which can be so with an error.
+func installAndRestart(ctx context.Context, up *release.Updater, version string,
+	progress func(done, total int64)) (installed bool, restarted []string, err error) {
+	// Not earlier: an interrupt has to end a question too.
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	defer stop()
 	layout, err := store.Home()
 	if err != nil {
-		return err
+		return false, nil, err
 	}
-	err = up.Install(ctx, latest, u.progress(latest))
+	err = up.Install(ctx, version, progress)
 	var unfinished *release.UnfinishedError
 	if errors.As(err, &unfinished) {
-		return fmt.Errorf("version %s is installed, but its data is not ready (%w). Running sessions keep the version "+
-			"before. 'qcrew session restart NAME' tries again", latest, err)
+		return false, nil, fmt.Errorf("version %s is installed, but its data is not ready (%w). Running sessions keep "+
+			"the version before. 'qcrew session restart NAME' tries again", version, err)
 	}
 	if err != nil {
-		return fmt.Errorf("%w. This is still version %s", err, buildinfo.Version)
+		return false, nil, fmt.Errorf("%w. This is still version %s", err, buildinfo.Version)
 	}
-	restarted, err := session.RestartRunning(layout, up.Program())
+	restarted, err = session.RestartRunning(layout, up.Program())
 	if err != nil {
-		return fmt.Errorf("version %s is installed. %w", latest, err)
+		return true, restarted, fmt.Errorf("version %s is installed. %w", version, err)
 	}
-	return u.report(latest, true, true, restarted)
+	return true, restarted, nil
 }
 
 // report prints the result, in sentences unless another format is asked for.
@@ -128,15 +139,20 @@ func (u *update) progress(latest string) func(done, total int64) {
 	if !ok || !term.IsTerminal(f.Fd()) || u.program.Agent() {
 		return nil
 	}
+	return downloadProgress(f, latest)
+}
+
+// downloadProgress writes to w how much of the download of version is done.
+func downloadProgress(w io.Writer, version string) func(done, total int64) {
 	last := int64(-1)
 	return func(done, total int64) {
 		if total <= 0 || done*100/total == last {
 			return
 		}
 		last = done * 100 / total
-		fmt.Fprintf(f, "\rDownloading %s: %d%%", latest, last)
+		fmt.Fprintf(w, "\rDownloading %s: %d%%", version, last)
 		if done == total {
-			fmt.Fprintln(f)
+			fmt.Fprintln(w)
 		}
 	}
 }
