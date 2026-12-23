@@ -317,7 +317,7 @@ func TestLongPressInTheNarrowView(t *testing.T) {
 	f, _ := tapped(t)
 	f.on("switch")
 	f.longPress("sw:space:" + string(f.space("two").ID))
-	f.wantEntries("Rename", "Close")
+	f.wantEntries("Pin to top", "Rename", "Close")
 	f.press("esc")
 	f.on("switch")
 	f.longPress("sw:tab:" + string(f.secondTab()))
