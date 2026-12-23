@@ -165,6 +165,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   columns. Narrower ones get the [narrow view](#narrow-view).
 - Click a space to show it, drag it to reorder, and click `▾` to fold its worktrees. Click an agent to go to its pane.
   The wheel scrolls both lists, `grouped` or `priority` sorts the agents.
+- `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
+  order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
+  use `qcrew space pin`, `unpin` and `move`.
 - `+ new` opens a space: pick its folder in the list, or type to filter. `esc` or a click beside the list cancels.
 - Drag the edge of the sidebar or the line between its lists, double-click them for the default. `«` hides it, `»` in
   the strip brings it back. `qcrew` remembers this for each session.

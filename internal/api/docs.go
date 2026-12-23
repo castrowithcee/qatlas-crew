@@ -347,6 +347,7 @@ var fieldDocs = map[string]string{
 	"state.Space.host":   "machine of the space, empty for this one",
 	"state.Space.tabs":   "tabs in their order",
 	"state.Space.groups": "tab groups",
+	"state.Space.pinned": "listed above the spaces that are not pinned",
 
 	"state.Group.id":     "group",
 	"state.Group.name":   "name of the group",

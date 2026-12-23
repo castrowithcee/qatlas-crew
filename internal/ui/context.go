@@ -93,6 +93,7 @@ func (m *Model) spaceMenu(id state.ID, x, y int) {
 		closing = "Close group"
 	}
 	entries := []entry{
+		m.pinEntry(sp),
 		{"Rename", func(m *Model) { m.renameSpace(id) }},
 		{closing, func(m *Model) { m.askCloseSpace(id) }},
 	}

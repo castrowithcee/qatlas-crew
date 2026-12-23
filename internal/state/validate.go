@@ -18,7 +18,10 @@ func (s *Session) Validate() error {
 	}
 	use(s.ID)
 	tabs := map[ID]*Tab{}
-	for _, sp := range s.Spaces {
+	for i, sp := range s.Spaces {
+		if sp.Pinned && i > 0 && !s.Spaces[i-1].Pinned {
+			errs = append(errs, fmt.Errorf("pinned space %s is below an unpinned one", sp.ID))
+		}
 		use(sp.ID)
 		errs = append(errs, validateSpace(sp, use)...)
 		for _, t := range sp.Tabs {
