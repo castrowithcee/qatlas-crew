@@ -67,18 +67,6 @@ var fieldDocs = map[string]string{
 	"api.PopupSize.cols":      "width in character cells",
 	"api.PopupSize.rows":      "height in character cells",
 
-	"api.PromptOpen.pane":         "pane of the agent",
-	"api.PromptOpened.text":       "the complete prompt, untrusted",
-	"api.PromptOpened.state":      "what the field shows, for writing the prompt back",
-	"api.PromptOpened.unsure":     "places where the user may have made a line break that the text lacks",
-	"api.PromptOpened.insert":     "the field cannot be read, prompt.insert takes the new text",
-	"api.PromptInsert.pane":       "pane of the agent",
-	"api.PromptInsert.text":       "text to paste at the cursor",
-	"api.PromptWrite.pane":        "pane of the agent",
-	"api.PromptWrite.state":       "state from opening the prompt",
-	"api.PromptWrite.text":        "the new prompt",
-	"api.PromptWritten.unchanged": "the text is as it was opened, nothing was sent",
-
 	"api.EventsSubscribe.after": "send events with a higher number, new ones only if unset",
 	"api.Subscribed.seq":        "events with a higher number follow",
 
