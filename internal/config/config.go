@@ -36,7 +36,7 @@ type Config struct {
 	NarrowWidth int `yaml:"narrow_width"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
-	// Notify says how a client tells about agents that wait or have finished.
+	// Notify says how a client tells about agents that wait or have finished and about copied text.
 	Notify Notify `yaml:",inline"`
 }
 
@@ -72,7 +72,8 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Notify: Notify{Delivery: DeliveryOff},
+		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth,
+		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
 
@@ -299,6 +300,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !knownDelivery(c.Notify.Delivery) {
 			return fmt.Errorf("notify_delivery unknown")
+		}
+		if !c.Notify.CopiedPosition.known() {
+			return fmt.Errorf("notify_copied_position unknown")
 		}
 		return nil
 	}

@@ -285,6 +285,9 @@ long press opens the menu of a row.
 Drag over text to select it, or double-click a word. Letting go copies it. A drag beyond the top or bottom of a
 pane scrolls on.
 
+Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
+[settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.
+
 `qcrew` copies with the OSC 52 sequence, which also works through SSH, and passes on what programs copy this way.
 Your terminal has to support it. Inside tmux, set `set -g set-clipboard on`. On your own machine `qcrew` also uses the
 tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
@@ -391,6 +394,8 @@ notify_sound_done_path: done.wav        # relative to the folder of config.yaml
 notify_sound_request_path: request.wav
 notify_sound_agents:      # per agent: default, on or off
   codex: off
+notify_copied: true       # whether a hint shows after copying
+notify_copied_position: bottom-center   # top or bottom, each with left, center or right
 ```
 
 ### Notifications
