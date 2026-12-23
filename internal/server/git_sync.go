@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -43,6 +44,10 @@ type gitSyncs struct {
 
 // lockRepo waits until no other action changes the repository root.
 func (s *Server) lockRepo(ctx context.Context, root string) (unlock func(), err error) {
+	// A link or a short name must not give the same folder a second lock.
+	if real, err := filepath.EvalSymlinks(root); err == nil {
+		root = real
+	}
 	s.syncs.mu.Lock()
 	if s.syncs.locks == nil {
 		s.syncs.locks = map[string]chan struct{}{}

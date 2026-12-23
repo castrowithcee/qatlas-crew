@@ -201,3 +201,14 @@ func TestPromptKey(t *testing.T) {
 		}
 	}
 }
+
+func TestWorktreeDirectory(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nworktree_directory: ~/trees\n"))
+	if len(probs) != 0 || cfg.WorktreeDirectory != "~/trees" {
+		t.Errorf("home: %q %v", cfg.WorktreeDirectory, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nworktree_directory: trees\n"))
+	if len(probs) != 1 || probs[0].Line != 2 || cfg.WorktreeDirectory != Default().WorktreeDirectory {
+		t.Errorf("relative: %q %v", cfg.WorktreeDirectory, probs)
+	}
+}

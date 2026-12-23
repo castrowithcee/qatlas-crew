@@ -152,6 +152,31 @@ func (s *Session) FindPane(id ID) (*Space, *Tab, error) {
 	return nil, nil, fmt.Errorf("%w: pane %q", ErrNotFound, id)
 }
 
+// FindPlace returns the space id names, or the worktree group and the space it is under. The group is nil for a space.
+func (s *Session) FindPlace(id ID) (*Space, *Group, error) {
+	for _, sp := range s.Spaces {
+		if sp.ID == id {
+			return sp, nil, nil
+		}
+		for _, g := range sp.Groups {
+			if g.ID == id {
+				return sp, g, nil
+			}
+		}
+	}
+	return nil, nil, fmt.Errorf("%w: space %q", ErrNotFound, id)
+}
+
+// HomeTab is the tab that stands for the folder of the space: the first one outside every group, else the first one.
+func (sp *Space) HomeTab() *Tab {
+	for _, t := range sp.Tabs {
+		if t.Group == "" {
+			return t
+		}
+	}
+	return sp.Tabs[0]
+}
+
 func checkName(name string) error {
 	if strings.TrimSpace(name) == "" {
 		return fmt.Errorf("%w: empty name", ErrInvalid)

@@ -89,7 +89,7 @@ func RemoveWorktree(ctx context.Context, root, path string, force bool) error {
 		return err
 	}
 	for _, w := range list {
-		if !samePath(w.Path, path) {
+		if !SamePath(w.Path, path) {
 			continue
 		}
 		if w.Main {
@@ -104,8 +104,8 @@ func RemoveWorktree(ctx context.Context, root, path string, force bool) error {
 	return &Error{Text: "there is no working tree at " + path}
 }
 
-// samePath reports whether a and b are one place, also where a link or the case of a name tells them apart.
-func samePath(a, b string) bool {
+// SamePath reports whether a and b are one place, also where a link or the case of a name tells them apart.
+func SamePath(a, b string) bool {
 	if filepath.Clean(a) == filepath.Clean(b) {
 		return true
 	}
@@ -133,7 +133,7 @@ func Linked(ctx context.Context, roots []string) (map[string][]Worktree, error) 
 		}
 		key := list[0].Path
 		for _, r := range roots {
-			if samePath(r, key) {
+			if SamePath(r, key) {
 				key = r
 				break
 			}

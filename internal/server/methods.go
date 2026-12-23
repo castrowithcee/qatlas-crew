@@ -252,8 +252,13 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 	if err := checkName(p.Name); err != nil {
 		return nil, err
 	}
-	return c.create(c.inherit(p.Launch, c.focused()), p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
-		id, err := s.NewTab(p.Space, p.Name, "")
+	from := c.inherit(p.Launch, c.focused())
+	if dir := c.groupDir(p.Group, ""); dir != "" && p.Dir == "" {
+		from = launch{Launch: from.Launch, inheritedDir: true}
+		from.Dir = dir
+	}
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+		id, err := s.NewTab(p.Space, p.Name, p.Group)
 		if err != nil {
 			return nil, "", err
 		}
@@ -288,7 +293,11 @@ func (c *client) focused() state.ID {
 }
 
 func (c *client) paneSplit(p api.PaneSplit) (any, error) {
-	return c.create(c.inherit(p.Launch, p.Pane), p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	from := c.inherit(p.Launch, p.Pane)
+	if dir := c.groupDir("", p.Pane); dir != "" && p.Dir == "" {
+		from.Dir, from.inheritedDir = dir, true
+	}
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
 		id, err := s.SplitPane(p.Pane, directions[p.Direction], p.Ratio)
 		if err != nil {
 			return nil, "", err
@@ -296,6 +305,21 @@ func (c *client) paneSplit(p api.PaneSplit) (any, error) {
 		_, t, err := s.FindPane(id)
 		return t, id, err
 	})
+}
+
+// groupDir is the folder of the worktree of the group, or of the group of the tab that holds the pane, "" without one.
+func (c *client) groupDir(group, pane state.ID) string {
+	c.s.mu.Lock()
+	defer c.s.mu.Unlock()
+	if pane != "" {
+		if _, t, err := c.s.session.FindPane(pane); err == nil {
+			group = t.Group
+		}
+	}
+	if _, g, err := c.s.session.FindPlace(group); err == nil && g != nil && validDir(g.Path) {
+		return g.Path
+	}
+	return ""
 }
 
 func (s *Server) pane(id state.ID) *pane {

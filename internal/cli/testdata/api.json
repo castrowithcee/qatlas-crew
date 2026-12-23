@@ -1871,6 +1871,641 @@
     }
   },
   {
+    "name": "git.worktrees",
+    "summary": "List the worktrees of the repository of a space",
+    "args": {
+      "properties": {
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "root": {
+          "description": "folder of the main worktree",
+          "type": "string"
+        },
+        "worktrees": {
+          "description": "worktrees, the main one first",
+          "items": {
+            "properties": {
+              "branch": {
+                "description": "branch that is checked out, untrusted",
+                "type": "string"
+              },
+              "detached": {
+                "description": "no branch is checked out",
+                "type": "boolean"
+              },
+              "group": {
+                "description": "group that has it open",
+                "type": "string"
+              },
+              "locked": {
+                "description": "git keeps it from being removed",
+                "type": "boolean"
+              },
+              "locked_by": {
+                "description": "reason of the lock, untrusted",
+                "type": "string"
+              },
+              "main": {
+                "description": "the worktree of the repository itself",
+                "type": "boolean"
+              },
+              "path": {
+                "description": "folder, untrusted",
+                "type": "string"
+              },
+              "prunable": {
+                "description": "its folder is gone or no longer linked",
+                "type": "boolean"
+              },
+              "space": {
+                "description": "space of the group that has it open",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "root",
+        "worktrees"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.worktree.suggest",
+    "summary": "Suggest a branch and a folder for a new worktree",
+    "args": {
+      "properties": {
+        "branch": {
+          "description": "branch to suggest a folder for, empty for a new name",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "branch": {
+          "description": "branch",
+          "type": "string"
+        },
+        "path": {
+          "description": "folder below the directory of the settings",
+          "type": "string"
+        }
+      },
+      "required": [
+        "branch",
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.worktree.create",
+    "summary": "Create a worktree and open it as a group",
+    "args": {
+      "properties": {
+        "branch": {
+          "description": "branch of the new worktree",
+          "type": "string"
+        },
+        "focus": {
+          "description": "show the new pane",
+          "type": "boolean"
+        },
+        "new": {
+          "description": "create the branch at the checked out commit, else it must exist and be free",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "absolute folder that must not exist, empty for the suggested one",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "branch"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "branch": {
+          "description": "branch of the worktree",
+          "type": "string"
+        },
+        "group": {
+          "description": "group of the worktree",
+          "type": "string"
+        },
+        "hint": {
+          "description": "next step",
+          "type": "string"
+        },
+        "output": {
+          "description": "what git said, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pane": {
+          "description": "pane of that tab",
+          "type": "string"
+        },
+        "path": {
+          "description": "folder of the worktree if it exists",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the group",
+          "type": "string"
+        },
+        "status": {
+          "description": "done or failed",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab of the group",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.worktree.open",
+    "summary": "Open a worktree as a group, or show the group it has",
+    "args": {
+      "properties": {
+        "focus": {
+          "description": "show the group",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "folder of a worktree of git.worktrees",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "path"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "branch": {
+          "description": "branch of the worktree",
+          "type": "string"
+        },
+        "group": {
+          "description": "group of the worktree",
+          "type": "string"
+        },
+        "hint": {
+          "description": "next step",
+          "type": "string"
+        },
+        "output": {
+          "description": "what git said, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pane": {
+          "description": "pane of that tab",
+          "type": "string"
+        },
+        "path": {
+          "description": "folder of the worktree if it exists",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the group",
+          "type": "string"
+        },
+        "status": {
+          "description": "done or failed",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab of the group",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.worktree.check",
+    "summary": "Read what removing a worktree would end and lose",
+    "args": {
+      "properties": {
+        "path": {
+          "description": "folder of a worktree of git.worktrees",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "path"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "added": {
+          "description": "number of new files",
+          "type": "integer"
+        },
+        "agents": {
+          "description": "agents that run in the worktree",
+          "items": {
+            "properties": {
+              "group": {
+                "description": "the pane belongs to the group of the worktree, so its program is ended",
+                "type": "boolean"
+              },
+              "name": {
+                "description": "agent or program, untrusted",
+                "type": "string"
+              },
+              "pane": {
+                "description": "pane",
+                "type": "string"
+              },
+              "space": {
+                "description": "space of the pane",
+                "type": "string"
+              },
+              "status": {
+                "description": "status of the agent",
+                "type": "string"
+              }
+            },
+            "required": [
+              "space",
+              "pane",
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "branch": {
+          "description": "branch, which removing keeps",
+          "type": "string"
+        },
+        "detached": {
+          "description": "no branch holds the checked out commit for sure",
+          "type": "boolean"
+        },
+        "files": {
+          "description": "some of the changed and new files, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ignored": {
+          "description": "number of ignored files and folders, which are removed too",
+          "type": "integer"
+        },
+        "ignored_names": {
+          "description": "some of them, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "modified": {
+          "description": "number of changed files",
+          "type": "integer"
+        },
+        "needs_confirm": {
+          "description": "removing loses changes, submodules or a detached commit, or an agent runs",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "folder of the worktree",
+          "type": "string"
+        },
+        "programs": {
+          "description": "other programs that run there",
+          "items": {
+            "properties": {
+              "group": {
+                "description": "the pane belongs to the group of the worktree, so its program is ended",
+                "type": "boolean"
+              },
+              "name": {
+                "description": "agent or program, untrusted",
+                "type": "string"
+              },
+              "pane": {
+                "description": "pane",
+                "type": "string"
+              },
+              "space": {
+                "description": "space of the pane",
+                "type": "string"
+              },
+              "status": {
+                "description": "status of the agent",
+                "type": "string"
+              }
+            },
+            "required": [
+              "space",
+              "pane",
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "description": "stand to remove the worktree with",
+          "type": "string"
+        },
+        "submodules": {
+          "description": "the worktree has submodules",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "revision",
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.worktree.remove",
+    "summary": "Remove a worktree and keep its branch",
+    "args": {
+      "properties": {
+        "confirm": {
+          "description": "the person accepts what needs_confirm stands for",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "folder of a worktree of git.worktrees",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "revision of git.worktree.check",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "path",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "check": {
+          "description": "the new stand, if the one given is out of date",
+          "properties": {
+            "added": {
+              "description": "number of new files",
+              "type": "integer"
+            },
+            "agents": {
+              "description": "agents that run in the worktree",
+              "items": {
+                "properties": {
+                  "group": {
+                    "description": "the pane belongs to the group of the worktree, so its program is ended",
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "agent or program, untrusted",
+                    "type": "string"
+                  },
+                  "pane": {
+                    "description": "pane",
+                    "type": "string"
+                  },
+                  "space": {
+                    "description": "space of the pane",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "status of the agent",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "space",
+                  "pane",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "branch": {
+              "description": "branch, which removing keeps",
+              "type": "string"
+            },
+            "detached": {
+              "description": "no branch holds the checked out commit for sure",
+              "type": "boolean"
+            },
+            "files": {
+              "description": "some of the changed and new files, untrusted",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "ignored": {
+              "description": "number of ignored files and folders, which are removed too",
+              "type": "integer"
+            },
+            "ignored_names": {
+              "description": "some of them, untrusted",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "modified": {
+              "description": "number of changed files",
+              "type": "integer"
+            },
+            "needs_confirm": {
+              "description": "removing loses changes, submodules or a detached commit, or an agent runs",
+              "type": "boolean"
+            },
+            "path": {
+              "description": "folder of the worktree",
+              "type": "string"
+            },
+            "programs": {
+              "description": "other programs that run there",
+              "items": {
+                "properties": {
+                  "group": {
+                    "description": "the pane belongs to the group of the worktree, so its program is ended",
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "agent or program, untrusted",
+                    "type": "string"
+                  },
+                  "pane": {
+                    "description": "pane",
+                    "type": "string"
+                  },
+                  "space": {
+                    "description": "space of the pane",
+                    "type": "string"
+                  },
+                  "status": {
+                    "description": "status of the agent",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "space",
+                  "pane",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "revision": {
+              "description": "stand to remove the worktree with",
+              "type": "string"
+            },
+            "submodules": {
+              "description": "the worktree has submodules",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "revision",
+            "path"
+          ],
+          "type": "object"
+        },
+        "hint": {
+          "description": "what exists now and the next step",
+          "type": "string"
+        },
+        "output": {
+          "description": "what git said, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "done or failed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "group.close",
+    "summary": "Close a worktree group and end its programs, the folder stays",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "git.stage",
     "summary": "Stage a file or all changes",
     "args": {
@@ -3245,6 +3880,10 @@
         "focus": {
           "description": "show the new pane in the view",
           "type": "boolean"
+        },
+        "group": {
+          "description": "worktree group of the space the tab belongs to",
+          "type": "string"
         },
         "name": {
           "description": "name of the tab",

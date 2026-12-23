@@ -293,6 +293,8 @@ replace the rules in use, also in running panes. They are kept in `cache/agent-d
 network. Your own files always win. `agent_rules_url` names another `https://` folder, `agent_rules_update: false`
 stops fetching; rules fetched before stay in use until you delete that cache folder.
 
+`worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
+
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
 and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
@@ -304,6 +306,7 @@ and again with `Reload config`.
 format: 1
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
+worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/

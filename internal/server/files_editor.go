@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -60,16 +61,23 @@ func (c *client) editedFile(at api.FilesAt) (string, error) {
 	return filepath.Join(root, filepath.FromSlash(name)), nil
 }
 
-// besideSpace splits the focused pane of the space, else its first one.
+// besideSpace splits the focused pane of the space or group, else its first one.
 func (c *client) besideSpace(space state.ID) func(*state.Session) (*state.Tab, state.ID, error) {
 	focused := c.focused()
 	return func(s *state.Session) (*state.Tab, state.ID, error) {
-		sp, err := s.FindSpace(space)
+		sp, group, err := s.FindPlace(space)
 		if err != nil {
 			return nil, "", err
 		}
-		at := sp.Tabs[0].PaneIDs()[0]
-		for _, t := range sp.Tabs {
+		tabs := sp.Tabs
+		if group != nil {
+			tabs = slices.DeleteFunc(slices.Clone(tabs), func(t *state.Tab) bool { return t.Group != group.ID })
+		}
+		if len(tabs) == 0 {
+			return nil, "", fmt.Errorf("%w: the group has no tab", state.ErrNotFound)
+		}
+		at := tabs[0].PaneIDs()[0]
+		for _, t := range tabs {
 			if slices.Contains(t.PaneIDs(), focused) {
 				at = focused
 			}

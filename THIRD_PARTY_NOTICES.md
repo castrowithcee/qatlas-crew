@@ -85,6 +85,8 @@ The actions, their default keys and names, the syntax of own bindings (`internal
 Own commands, their fields and environment and the size and place of a popup (`internal/config/commands.go`,
 `internal/server/command.go`, `internal/ui/commands.go`) follow it as well.
 
+The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
+
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
 - Source: <https://github.com/herdrdev/herdr>

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"path/filepath"
+	"strings"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -26,6 +27,9 @@ type Config struct {
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of Claude Code or Codex in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
+	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
+	// starts with ~.
+	WorktreeDirectory string `yaml:"worktree_directory"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished.
@@ -50,6 +54,8 @@ const (
 	minScrollback = 100
 	maxScrollback = 1_000_000
 
+	defaultWorktrees = "~/.qatlas/crew/worktrees/"
+
 	defaultRulesURL = "https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/"
 )
 
@@ -57,8 +63,13 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, Notify: Notify{Delivery: DeliveryOff},
+		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, Notify: Notify{Delivery: DeliveryOff},
 	}
+}
+
+// validWorktreeDirectory reports whether s is absolute or below the home folder.
+func validWorktreeDirectory(s string) bool {
+	return s == "~" || strings.HasPrefix(s, "~/") || strings.HasPrefix(s, `~\`) || filepath.IsAbs(s)
 }
 
 // validRulesURL reports whether s is an https address of a folder, without
@@ -181,11 +192,23 @@ func (c *Config) set(name string, v *yaml.Node) string {
 				EditorBuiltin, EditorExternal, c.FileEditor)
 		}
 		c.FileEditor = editor
+	case "worktree_directory":
+		return c.setWorktreeDirectory(v)
 	case "prompt_key":
 		return c.setPromptKey(v)
 	default:
 		return c.Notify.set(name, v)
 	}
+	return ""
+}
+
+func (c *Config) setWorktreeDirectory(v *yaml.Node) string {
+	var s string
+	if err := v.Decode(&s); err != nil || !validWorktreeDirectory(s) {
+		return fmt.Sprintf("worktree_directory must be an absolute path or start with ~/, not a relative path. "+
+			"Fix the value or delete the line to use %q.", c.WorktreeDirectory)
+	}
+	c.WorktreeDirectory = s
 	return ""
 }
 
@@ -219,6 +242,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if _, ok := promptKeyName(c.PromptKey); !ok {
 			return fmt.Errorf("prompt_key is not allowed")
+		}
+		if !validWorktreeDirectory(c.WorktreeDirectory) {
+			return fmt.Errorf("worktree_directory is relative")
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")
