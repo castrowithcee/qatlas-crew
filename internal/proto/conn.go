@@ -76,6 +76,11 @@ func (c *Conn) SendScreen(s *Screen) error {
 		plain.MousePixels = false
 		s = &plain
 	}
+	if s.AllKeys && !c.agreed.Has(CapAllKeys) {
+		plain := *s
+		plain.AllKeys = false
+		s = &plain
+	}
 	var links *linkTable
 	if c.agreed.Has(CapScreenLinks) {
 		links = &linkTable{}

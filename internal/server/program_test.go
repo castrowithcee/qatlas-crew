@@ -43,6 +43,9 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+// systemPrograms are test programs of one operating system.
+var systemPrograms = map[string]func() error{}
+
 // playProgram runs in a pane. Its connection to the tracker ends with the
 // process, however that ends.
 func playProgram(name string) error {
@@ -53,6 +56,9 @@ func playProgram(name string) error {
 	defer life.Close()
 	if _, err := life.Write([]byte{1}); err != nil {
 		return err
+	}
+	if play := systemPrograms[name]; play != nil {
+		return play()
 	}
 	switch name {
 	case "count":

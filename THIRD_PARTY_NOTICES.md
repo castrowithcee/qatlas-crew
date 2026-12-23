@@ -118,6 +118,14 @@ The stable path for the SSH agent of the attached clients (`internal/server/ssha
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
+Asking the user's terminal for every key as an escape code while the focused program wants that and releasing held
+keys (`internal/ui/keyboard.go`) follow herdr (`src/client/shell_runtime.rs`, `src/client/shell/input.rs`), with test
+cases from `src/raw_input.rs` (`keyboard_test.go`).
+
+Telling keys from terminal sequences in the records of a Windows console and what such a record means
+(`internal/ui/console.go`, `consolekey.go`) follow herdr (`src/client/input/windows_vti.rs`), with test cases from it
+(`console_test.go`, `consolekey_test.go`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 
