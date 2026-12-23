@@ -229,10 +229,16 @@ func (c *client) panePaste(p api.PanePaste) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	text := p.Text
+	if p.Path {
+		if text, err = target.asArgument(text); err != nil {
+			return nil, err
+		}
+	}
 	var out []byte
 	err = target.withEmulator(func(emu *vt.Emulator) error {
 		follow(emu)
-		out, err = emu.EncodePaste(p.Text, inputTarget())
+		out, err = emu.EncodePaste(text, inputTarget())
 		return err
 	})
 	if err != nil {

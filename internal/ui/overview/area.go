@@ -46,6 +46,7 @@ type Area struct {
 	// of the last drawing
 	owners []int // the item on each line, -1 for none
 	items  []string
+	trees  []string
 }
 
 // place is what the area keeps for one space.
@@ -283,11 +284,39 @@ func (a *Area) gesture(g ui.Gesture) {
 	case g.Kind == ui.WheelStep:
 		a.at.top += g.Steps * tui.WheelTextLines
 	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
-		if g.LY >= 0 && g.LY < len(a.owners) && a.owners[g.LY] >= 0 {
-			a.at.sel = a.owners[g.LY]
-			a.open(a.at.sel)
+		if i, ok := a.itemAt(g.LY); ok {
+			a.at.sel = i
+			a.open(i)
+		}
+	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
+		if i, ok := a.itemAt(g.LY); ok {
+			a.at.sel = i
+			a.menu(i, g.LX, g.LY)
 		}
 	}
+}
+
+// itemAt is the item drawn on line y.
+func (a *Area) itemAt(y int) (int, bool) {
+	if y < 0 || y >= len(a.owners) || a.owners[y] < 0 || a.owners[y] >= len(a.items) {
+		return 0, false
+	}
+	return a.owners[y], true
+}
+
+// LongPressAt implements ui.LongPresser.
+func (a *Area) LongPressAt(_, y int) bool {
+	_, ok := a.itemAt(y)
+	return ok
+}
+
+// menu offers the path of the repository or worktree of item i.
+func (a *Area) menu(i, x, y int) {
+	at := api.FilesAt{Space: a.at.space, Path: a.items[i]}
+	if a.trees[i] != "" {
+		at = api.FilesAt{Space: a.at.space, Root: a.trees[i]}
+	}
+	a.host.OpenMenu(x, y, a.host.PathChoices(at))
 }
 
 // open shows the repository of item i in the area of repositories.

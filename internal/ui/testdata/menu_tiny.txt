@@ -1,8 +1,8 @@
 |┌──────────────────┐|
+|│ Copy path        │|
 |│ Rename pane      │|
 |│ Swap with focused│|
 |│ Split right      │|
-|│ Split down       │|
 |└──────────────────┘|
 
 |aaaaaaaaaaaaaaaaaaaa|

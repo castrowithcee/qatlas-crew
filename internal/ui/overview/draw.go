@@ -25,6 +25,7 @@ type line struct {
 type sheet struct {
 	lines []line
 	items []string // the repository each item opens
+	trees []string // the worktree an item stands for, empty for a repository
 }
 
 func (s *sheet) add(style tui.TextStyle, item int, text string) {
@@ -33,7 +34,7 @@ func (s *sheet) add(style tui.TextStyle, item int, text string) {
 
 // item starts an openable item with its first line.
 func (s *sheet) item(style tui.TextStyle, repo, text string) int {
-	s.items = append(s.items, repo)
+	s.items, s.trees = append(s.items, repo), append(s.trees, "")
 	s.add(style, len(s.items)-1, text)
 	s.lines[len(s.lines)-1].head = true
 	return len(s.items) - 1
@@ -47,7 +48,7 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 		a.agents(s, p)
 		a.repoLines(s, p)
 	}
-	a.items = s.items
+	a.items, a.trees = s.items, s.trees
 	return a.cut(s, width, height, focused), nil
 }
 
@@ -185,7 +186,7 @@ func (a *Area) repo(s *sheet, p *place, repo string) {
 		if w.Error != "" {
 			text = "worktree " + look.BaseName(w.Path) + " · could not read: " + w.Error
 		}
-		s.item(tui.StyleKey, open, text)
+		s.trees[s.item(tui.StyleKey, open, text)] = w.Path
 	}
 }
 

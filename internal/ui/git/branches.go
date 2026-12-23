@@ -180,7 +180,7 @@ func (b *branches) take(msg tea.Msg) {
 	}
 	if m, ok := msg.(action); ok && m.view == b {
 		if m.do == actionName {
-			b.a.host.Copy(m.path)
+			b.a.host.CopyPath(m.path)
 		} else {
 			b.press(m.do)
 		}

@@ -73,6 +73,7 @@ func (m *Model) agentItems() []switchItem {
 				m.toTerminal()
 				m.focusPane(id)
 			},
+			menu: func(m *Model, x, y int) { m.agentMenu(id, x, y) },
 		})
 	}
 	return out

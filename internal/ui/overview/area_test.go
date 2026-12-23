@@ -373,3 +373,60 @@ func TestSharesAddUpTo100(t *testing.T) {
 		t.Errorf("narrow: %q", got)
 	}
 }
+
+func TestRepositoryMenuCopiesAndInsertsThePath(t *testing.T) {
+	f := start(t, 140, 40, demo())
+	f.open()
+	f.wait("the worktrees", func() bool { return f.shows("worktree far") })
+	var asked []api.PathAt
+	f.server.Answer(api.MethodPathOf, func(raw json.RawMessage) (any, string) {
+		var at api.PathAt
+		_ = json.Unmarshal(raw, &at)
+		asked = append(asked, at)
+		return api.FullPath{Path: "/work/demo/code"}, ""
+	})
+	menu := func(label string, button tea.MouseButton) {
+		t.Helper()
+		for y, line := range f.screen() {
+			if at := strings.Index(line, label); at >= 0 {
+				x := len([]rune(line[:at]))
+				_, cmd := f.model.Update(tea.MouseClickMsg{Button: button, X: x, Y: y})
+				if button == tea.MouseLeft {
+					f.run(cmd) // the wait for a long press
+				}
+				f.send(tea.MouseReleaseMsg{Button: button, X: x, Y: y})
+				return
+			}
+		}
+		t.Fatalf("no %q\n%s", label, strings.Join(f.screen(), "\n"))
+	}
+	menu("code", tea.MouseRight)
+	f.click("Copy path")
+	f.sync()
+	menu("worktree far", tea.MouseRight)
+	f.click("Insert path into shell")
+	f.sync()
+	f.open()                    // inserting went back to the terminal
+	menu("code", tea.MouseLeft) // held: a long press
+	f.click("Copy path")
+	f.sync()
+	if len(asked) != 3 || asked[0].Path != "code" || asked[1].Root != "/elsewhere/far" || asked[2].Path != "code" {
+		t.Errorf("asked %+v", asked)
+	}
+}
+
+// run does what a command asks for and passes on what comes of it.
+func (f *fixture) run(cmd tea.Cmd) {
+	if cmd == nil {
+		return
+	}
+	switch m := cmd().(type) {
+	case tea.BatchMsg:
+		for _, c := range m {
+			f.run(c)
+		}
+	case nil:
+	default:
+		f.send(m)
+	}
+}
