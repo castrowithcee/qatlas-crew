@@ -20,6 +20,22 @@ const promptReport = `if ($null -eq $global:__QcrewPrompt) { $global:__QcrewProm
 	`try { [Environment]::CurrentDirectory = $loc.ProviderPath } catch {}; ` +
 	`$esc = [string][char]27; $out += $esc + ']9;9;' + $loc.ProviderPath + $esc + '\' }; $out } }`
 
+// CommandShell runs a line of shell text in the usual shell of the system.
+func CommandShell(command string) []string {
+	return commandShell(runtime.GOOS, os.Getenv("ComSpec"), command)
+}
+
+func commandShell(goos, comspec, command string) []string {
+	if goos != "windows" {
+		return []string{"/bin/sh", "-c", command}
+	}
+	if comspec == "" {
+		comspec = "cmd.exe"
+	}
+	// Passed as written, see windowsCommandLine. With /s cmd removes just the outer quotes.
+	return []string{comspec, "/d", "/s", "/c", `"` + command + `"`}
+}
+
 // shellCommand is DefaultCommand as Start runs it: PowerShell reports its
 // directory. A shell named in Options.Command is left as it is.
 func shellCommand() []string {

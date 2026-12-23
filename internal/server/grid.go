@@ -111,6 +111,7 @@ func (p *pane) look() (vt.Screen, bool) {
 		return s, false
 	}
 	p.dirty = false
+	copyCursor(p.emu, &s)
 	p.grid.update(s)
 	return s, true
 }

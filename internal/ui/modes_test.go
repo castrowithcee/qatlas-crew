@@ -1,0 +1,138 @@
+package ui
+
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
+)
+
+func copyStep(f *fixture, do string) string {
+	return fmt.Sprintf(`pane.copy_mode {"pane":%q,"do":%q}`, f.client.Focused(), do)
+}
+
+func TestCopyModeKeys(t *testing.T) {
+	f := start(t, wide, 25, onePane)
+	f.press("ctrl+b", "[")
+	f.want(copyStep(f, "start"))
+	f.press("j", "shift+g", "w", "ctrl+u", "v")
+	f.want(copyStep(f, "down"), copyStep(f, "bottom"), copyStep(f, "next_word"), copyStep(f, "half_page_up"),
+		copyStep(f, "select"))
+	f.press("esc") // drops the selection, the second one leaves
+	f.want(copyStep(f, "unselect"))
+	f.press("esc", "z")
+	f.want(copyStep(f, "stop"), typed(f.client.Focused(), "z"))
+}
+
+func TestCopyModeCopiesAndSearches(t *testing.T) {
+	f := start(t, wide, 25, onePane)
+	f.server.Answer(api.MethodPaneCopyMode, func(params json.RawMessage) (any, string) {
+		var in api.PaneCopy
+		_ = json.Unmarshal(params, &in)
+		if in.Do == api.CopyYank {
+			return api.CopyResult{Text: "copied"}, ""
+		}
+		return api.CopyResult{}, ""
+	})
+	f.press("ctrl+b", "[", "/", "a", "b", "backspace", "enter")
+	pane := f.client.Focused()
+	f.want(copyStep(f, "start"), fmt.Sprintf(`pane.copy_mode {"pane":%q,"do":"search","text":"a"}`, pane))
+	if !f.model.mode.missed {
+		t.Error("a failed search does not show")
+	}
+	f.press("shift+n")
+	f.want(fmt.Sprintf(`pane.copy_mode {"pane":%q,"do":"search","text":"a","backward":true}`, pane))
+	f.press("y")
+	f.want(copyStep(f, "copy"))
+	if f.model.mode.kind != noMode || len(f.copies) != 1 || f.copies[0] != "copied" {
+		t.Errorf("mode %v, copies %q", f.model.mode.kind, f.copies)
+	}
+}
+
+func TestModesAreLeftWithTheMouse(t *testing.T) {
+	f := start(t, wide, 25, panes)
+	for _, enter := range []string{"[", "r"} {
+		f.press("ctrl+b", enter)
+		if f.model.modeLabel() == "" {
+			t.Fatalf("%s: nothing says that the mode runs", enter)
+		}
+		x, y := f.find("mode")
+		f.tap(x, y)
+		f.settle()
+		if f.model.mode.kind != noMode {
+			t.Errorf("%s: still in the mode", enter)
+		}
+	}
+	f.requests()
+	f.press("ctrl+b", "[")
+	f.requests()
+	other := f.paneIDs()[1]
+	x, y := f.find("pane:" + string(other))
+	f.tap(x+1, y+1) // the mode ends with the focus
+	f.settle()
+	if f.model.mode.kind != noMode {
+		t.Error("copy mode outlived its focus")
+	}
+}
+
+func TestResizeMode(t *testing.T) {
+	f := start(t, wide, 25, panes)
+	ids := f.paneIDs()
+	f.press("ctrl+b", "r", "l")
+	f.want(fmt.Sprintf(`pane.ratio {"pane":%q,"side":"right","ratio":0.55}`, ids[0]))
+	f.press("h", "h")
+	f.want(fmt.Sprintf(`pane.ratio {"pane":%q,"side":"right","ratio":0.5}`, ids[0]),
+		fmt.Sprintf(`pane.ratio {"pane":%q,"side":"right","ratio":0.45}`, ids[0]))
+	f.press("j", "x", "enter") // no border below, and other keys do nothing
+	f.want()
+	if f.model.mode.kind != noMode {
+		t.Error("enter does not leave")
+	}
+}
+
+func ownKeys(t *testing.T, f *fixture, text string) {
+	t.Helper()
+	cfg, probs := config.Parse("config.yaml", []byte("format: 1\nkeys:\n"+text))
+	if len(probs) != 0 {
+		t.Fatal(probs)
+	}
+	f.model.side.Prompts = &Prompts{Key: func() string { return cfg.PromptKey }, Keys: cfg.Keymap}
+}
+
+func TestOwnKeysAndReload(t *testing.T) {
+	f := start(t, wide, 25, twoTabs)
+	id, sp := f.client.Focused(), f.client.Spaces()[0]
+	ownKeys(t, f, "  prefix: ctrl+a\n  zoom: [ctrl+alt+z, prefix+y]\n  switch_tab: alt+1..9\n")
+	zoom := fmt.Sprintf(`pane.zoom {"id":%q}`, id)
+	f.press("ctrl+a", "y")
+	f.want(zoom)
+	f.send(altCtrl('z'))
+	f.want(zoom)
+	f.send(alt('2'))
+	f.want(fmt.Sprintf(`tab.select {"id":%q}`, sp.Tabs[1].ID))
+	f.press("ctrl+b") // no prefix any more
+	if f.model.prefix {
+		t.Error("ctrl+b is still the prefix")
+	}
+	f.requests()
+	// New keys apply as soon as the settings give them, without a restart.
+	ownKeys(t, f, "  new_tab: prefix+t\n")
+	f.press("ctrl+b", "t")
+	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, sp.ID))
+}
+
+func TestActionsWithoutDefault(t *testing.T) {
+	f := start(t, wide, 25, spacesNamed("api", "web"))
+	ownKeys(t, f, "  next_workspace: prefix+m\n  switch_workspace: prefix+alt+1..9\n  resize_pane_left: prefix+y\n")
+	web := fmt.Sprintf(`space.select {"id":%q}`, f.space("web").ID)
+	f.press("ctrl+b", "m")
+	f.want(web)
+}
+
+func alt(r rune) tea.Msg { return tea.KeyPressMsg{Code: r, Mod: tea.ModAlt} }
+
+func altCtrl(r rune) tea.Msg { return tea.KeyPressMsg{Code: r, Mod: tea.ModAlt | tea.ModCtrl} }
