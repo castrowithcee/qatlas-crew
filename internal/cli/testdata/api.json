@@ -1216,6 +1216,10 @@
                 "description": "path below the repository, untrusted",
                 "type": "string"
               },
+              "revision": {
+                "description": "changes with the file, its content and what is staged of it",
+                "type": "string"
+              },
               "submodule": {
                 "description": "a repository of its own",
                 "type": "boolean"
@@ -1254,6 +1258,10 @@
         },
         "revision": {
           "description": "changes with the status and the content of the changed files",
+          "type": "string"
+        },
+        "staged": {
+          "description": "changes with what the next commit holds",
           "type": "string"
         },
         "total": {
@@ -1590,6 +1598,10 @@
                 "description": "path below the repository, untrusted",
                 "type": "string"
               },
+              "revision": {
+                "description": "changes with the file, its content and what is staged of it",
+                "type": "string"
+              },
               "submodule": {
                 "description": "a repository of its own",
                 "type": "boolean"
@@ -1854,6 +1866,263 @@
       },
       "required": [
         "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.stage",
+    "summary": "Stage a file or all changes",
+    "args": {
+      "properties": {
+        "all": {
+          "description": "every change instead of one, without conflicts and nested repositories",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "path of a change of git.status",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "of the file in git.status, for all that of the status to stage and staged to take back",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.unstage",
+    "summary": "Take a file or everything out of the next commit",
+    "args": {
+      "properties": {
+        "all": {
+          "description": "every change instead of one, without conflicts and nested repositories",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "path of a change of git.status",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "of the file in git.status, for all that of the status to stage and staged to take back",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.lines",
+    "summary": "Stage or take back lines of a diff",
+    "args": {
+      "properties": {
+        "lines": {
+          "description": "lines to move, lines of both sides count for nothing",
+          "items": {
+            "properties": {
+              "hunk": {
+                "description": "number of the hunk in all parts, from 0",
+                "type": "integer"
+              },
+              "line": {
+                "description": "number of the line in the hunk, from 0",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "hunk",
+              "line"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "path of a change of git.status",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "of the diff shown",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        },
+        "staged": {
+          "description": "take lines back from the staged side instead of staging",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "space",
+        "path",
+        "revision",
+        "lines"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.discard",
+    "summary": "Discard the unstaged changes of a file",
+    "args": {
+      "properties": {
+        "confirm": {
+          "description": "needed: what the working tree changes is lost, a copy stays on the server",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "path of a change of git.status",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "revision": {
+          "description": "of the file in git.status",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "path",
+        "revision"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.commit.last",
+    "summary": "Read the message of the last commit",
+    "args": {
+      "properties": {
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "message": {
+          "description": "message of the last commit, untrusted",
+          "type": "string"
+        },
+        "published": {
+          "description": "a remote branch holds the commit",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "git.commit.create",
+    "summary": "Commit what is staged, or amend the last commit",
+    "args": {
+      "properties": {
+        "amend": {
+          "description": "replace the last commit",
+          "type": "boolean"
+        },
+        "message": {
+          "description": "message of the commit",
+          "type": "string"
+        },
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "rewrite": {
+          "description": "amend although a remote has the commit",
+          "type": "boolean"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        },
+        "staged": {
+          "description": "staged of git.status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "message",
+        "staged"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "hint": {
+          "description": "what to do next after a failure",
+          "type": "string"
+        },
+        "output": {
+          "description": "what hooks and git said after a failure, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "committed, failed, or published if amending needs rewrite",
+          "type": "string"
+        },
+        "summary": {
+          "description": "what git says about the commit, untrusted",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
       ],
       "type": "object"
     }

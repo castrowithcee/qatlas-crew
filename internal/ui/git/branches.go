@@ -234,3 +234,5 @@ func (b *branches) menu(x, y int) {
 		{Label: "Copy name", Msg: action{b, actionName, b.all.Branches[b.sel].Name}},
 	})
 }
+
+func (b *branches) typing() bool { return false }

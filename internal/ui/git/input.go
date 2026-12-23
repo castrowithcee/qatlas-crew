@@ -20,6 +20,18 @@ const (
 )
 
 func (c *changes) take(msg tea.Msg) {
+	switch m := msg.(type) {
+	case discardMsg:
+		c.takeDiscard(m)
+	case rewriteMsg:
+		if m.view == c {
+			c.submit(m.m, true)
+		}
+	case dropMsg:
+		if m.view == c {
+			c.dropped(m.m)
+		}
+	}
 	if m, ok := msg.(action); ok && m.view == c {
 		switch m.do {
 		case actionCopy:
@@ -42,25 +54,60 @@ func (c *changes) open() {
 func (c *changes) back() { c.inDiff, c.opened = false, false }
 
 func (c *changes) key(msg tea.KeyPressMsg) (done bool) {
+	if c.writing != nil {
+		c.messageKey(c.writing, msg)
+		return false
+	}
 	switch s := msg.String(); {
 	case c.hunkKey(s):
 	case s == "m":
 		c.menu(1, c.layout.top+1)
 	case c.inDiff && c.layout.wide || !c.layout.wide && c.opened:
-		if s == "esc" || s == "backspace" {
-			c.back()
-		} else {
-			c.diffKey(s)
-		}
+		c.openKey(s)
 	default:
 		return c.listKey(s)
 	}
 	return false
 }
 
+// openKey takes the keys while the diff has them.
+func (c *changes) openKey(s string) {
+	switch s {
+	case "esc", "backspace":
+		if len(c.diff.Marks()) > 0 {
+			c.diff.ClearMarks()
+		} else {
+			c.back()
+		}
+	case "up", "k":
+		c.diff.MoveCursor(-1)
+	case "down", "j":
+		c.diff.MoveCursor(1)
+	case "space":
+		c.diff.MarkCursor()
+	case "s":
+		c.do(actionLines)
+	case "S":
+		c.do(actionHunk)
+	case "d":
+		c.do(actionDiscard)
+	default:
+		c.diffKey(s)
+	}
+}
+
+// listKeys are the keys of the list that change something.
+var listKeys = map[string]string{
+	"space": actionStage, "a": actionStageAll, "u": actionNoneAll, "d": actionDiscard, "c": actionWrite, "C": actionAmend,
+}
+
 func (c *changes) listKey(s string) (done bool) {
 	if by, ok := step(s, c.layout.listRows, len(c.entries)); ok {
 		c.move(by)
+		return false
+	}
+	if id, ok := listKeys[s]; ok {
+		c.do(id)
 		return false
 	}
 	switch s {
@@ -83,6 +130,9 @@ func (c *changes) entryAt(x, y int) (index int, ok bool) {
 }
 
 func (c *changes) longPressAt(x, y int) bool {
+	if c.writing != nil {
+		return false
+	}
 	_, ok := c.entryAt(x, y)
 	return ok || c.onDiff(x, y)
 }
@@ -95,7 +145,7 @@ func (c *changes) gesture(g ui.Gesture) {
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		c.contextMenu(g.LX, g.LY)
 	case left && (g.Kind == ui.DragStart || g.Kind == ui.DragMove || g.Kind == ui.DragEnd):
-		c.drag(g)
+		c.markDrag(g)
 	case left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
 		c.click(g.LX, g.LY)
 	}
@@ -128,7 +178,31 @@ func (c *changes) click(x, y int) {
 		}
 		return
 	}
-	c.clickDiff(x, y)
+	c.pickDiff(x, y)
+}
+
+// pickDiff marks the line clicked, or all of the hunk on its head.
+func (c *changes) pickDiff(x, y int) {
+	if !c.onDiff(x, y) || c.diff.OnBar(x-c.diffX) || !c.canPick() {
+		c.clickDiff(x, y)
+		return
+	}
+	c.inDiff = true
+	c.diff.ToggleAt(x-c.diffX, y-c.diffTop)
+}
+
+// markDrag marks the lines a drag goes over, unless it holds the scrollbar.
+func (c *changes) markDrag(g ui.Gesture) {
+	x, y := g.StartX-g.X+g.LX, g.StartY-g.Y+g.LY
+	if !c.onDiff(x, y) || c.diff.OnBar(x-c.diffX) || !c.canPick() {
+		c.drag(g)
+		return
+	}
+	if g.Kind == ui.DragStart {
+		c.marked = c.diff.Marks()
+		c.inDiff = true
+	}
+	c.diff.MarkRange(c.marked, y-c.diffTop, g.LY-c.diffTop)
 }
 
 func (c *changes) press(id string) {
@@ -139,6 +213,8 @@ func (c *changes) press(id string) {
 		c.pressDiff(id)
 	case buttonActions:
 		c.menu(1, c.layout.top+1)
+	default:
+		c.do(id)
 	}
 }
 
@@ -152,8 +228,34 @@ func (c *changes) contextMenu(x, y int) {
 	}
 	if c.onDiff(x, y) {
 		c.inDiff = true
+		c.diff.Point(y - c.diffTop)
 		c.menu(x, y)
 	}
+}
+
+// changeChoices are the entries of a menu that change something.
+func (c *changes) changeChoices(choice func(label, do string) ui.Choice) (out []ui.Choice) {
+	e, ok := c.current()
+	if !ok {
+		return nil
+	}
+	verb := "Stage"
+	if e.staged {
+		verb = "Unstage"
+	}
+	if c.inDiff && c.canPick() {
+		lines := verb + " line"
+		if len(c.diff.Marks()) > 0 {
+			lines = verb + " marked lines"
+		}
+		out = append(out, choice(lines, actionLines), choice(verb+" hunk", actionHunk))
+	}
+	out = append(out, choice(verb+" file", actionStage))
+	if canDiscard(e) {
+		out = append(out, choice("Discard changes...", actionDiscard))
+	}
+	return append(out, choice("Stage all", actionStageAll), choice("Unstage all", actionNoneAll),
+		choice("Commit...", actionWrite), choice("Amend last commit...", actionAmend))
 }
 
 // menu offers what can be done with the selected entry.
@@ -168,6 +270,7 @@ func (c *changes) menu(x, y int) {
 	if !c.inDiff {
 		choices = append(choices, choice("Show diff", actionShow))
 	}
+	choices = append(choices, c.changeChoices(choice)...)
 	choices = append(choices, c.diffChoices(choice)...)
 	if e := c.entries[c.selected()]; e.group != groupUntracked {
 		choices = append(choices, ui.Choice{Label: "History of this file", Msg: historyMsg{place: c.at, path: c.sel.path}})

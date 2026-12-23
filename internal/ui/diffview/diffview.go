@@ -62,12 +62,16 @@ type View struct {
 	top, left     int
 	width, height int // of the last drawing
 
+	selectable bool
+	cursor     int // row
+	marks      map[Pick]bool
+
 	drawn, colored int // lines formatted and colored, to check that only the visible ones are
 }
 
 // New returns a view without a diff.
 func New(styles tui.Styles, syntax *code.Highlighter) *View {
-	return &View{styles: styles, syntax: syntax, colors: map[chunk][][]tui.TextSpan{}, digits: 2}
+	return &View{styles: styles, syntax: syntax, colors: map[chunk][][]tui.TextSpan{}, marks: map[Pick]bool{}, digits: 2}
 }
 
 // Set shows another diff, at the line that was at the top if it is still there.
@@ -75,15 +79,18 @@ func (v *View) Set(d Diff) {
 	a := v.anchor()
 	v.diff = d
 	clear(v.colors)
+	clear(v.marks)
 	v.count()
 	v.lay()
 	v.restore(a)
+	v.cursor = max(min(v.cursor, len(v.rows)-1), 0)
 }
 
 // Reset shows nothing, from the top.
 func (v *View) Reset() {
-	v.diff, v.rows, v.at, v.top, v.left = Diff{}, nil, nil, 0, 0
+	v.diff, v.rows, v.at, v.top, v.left, v.cursor = Diff{}, nil, nil, 0, 0, 0
 	clear(v.colors)
+	clear(v.marks)
 }
 
 // Empty reports that there is nothing to show.
@@ -268,14 +275,14 @@ func (v *View) NextHunk(by int) {
 	if by > 0 {
 		for i := v.top + 1; i < len(v.rows); i++ {
 			if v.rows[i].old < 0 && v.rows[i].now < 0 {
-				v.top = i
+				v.top, v.cursor = i, i
 				break
 			}
 		}
 	} else {
 		for i := min(v.top, len(v.rows)) - 1; i >= 0; i-- {
 			if v.rows[i].old < 0 && v.rows[i].now < 0 {
-				v.top = i
+				v.top, v.cursor = i, i
 				break
 			}
 		}

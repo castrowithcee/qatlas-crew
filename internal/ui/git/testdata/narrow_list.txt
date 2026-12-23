@@ -1,6 +1,6 @@
  spaces                  │ 1 ×  +                                     Git  ◫  ⤢
                          │[• Changes] [History] [Branches]
-▎· demo                  │[Actions]
+▎· demo                  │[Stage] [Commit] [Actions]
 ▎  main                  │Conflicts
                          │> ! bad.go
                          │Staged

@@ -52,6 +52,8 @@ type GitStatus struct {
 	Changes   []GitChange `json:"changes,omitempty"`
 	Total     int         `json:"total,omitempty"`
 	Truncated bool        `json:"truncated,omitempty"`
+	// Staged changes with what the next commit holds.
+	Staged string `json:"staged,omitempty"`
 }
 
 // GitChange is a file that differs. Index and Tree hold the letters of git, such as M, A, D, R, C or T.
@@ -63,6 +65,8 @@ type GitChange struct {
 	Untracked bool   `json:"untracked,omitempty"`
 	Unmerged  bool   `json:"unmerged,omitempty"`
 	Submodule bool   `json:"submodule,omitempty"`
+	// Revision changes with the file, its content and what is staged of it.
+	Revision string `json:"revision,omitempty"`
 }
 
 // GitDiffRead asks for the diff of a changed file of GitStatus, from line Offset on.

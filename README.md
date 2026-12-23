@@ -194,12 +194,18 @@ the panes.
 
 ### Git
 
-`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. It only reads.
+`Git` at the right of the top row shows the repositories in the folder of the space and the one around it.
 Switch between the three views with their buttons or `1`, `2` and `3`; `r` picks the repository. `m`, a right click or a
 long press opens the menu of a row.
 
 - `Changes` lists what is not committed, with the diff beside it or, in a narrow terminal, after it. `n` and `p` go to
   the next and previous change, `v` puts the two sides beside each other or below each other.
+  - Stage or unstage a file with its button or `space`, everything with `a` and `u`. In the diff, click or drag over
+    lines (a click on a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows, mark with
+    `space` and press `s`; `S` stages the hunk.
+  - `Discard` (`d`) gives up what is not staged, after asking. The server keeps a copy in its state folder.
+  - `Commit` (`c`) opens the message, `ctrl+s` commits. `C` changes the last commit; one that is already on a remote
+    needs a second yes, since there is no force push. Git cannot ask for input here: a signing key has to be unlocked.
 - `History` lists the commits. `Enter` or a click opens one with its message, files and diffs. `History of this file` in
   the menu of a file shows only the commits that change it, `All files` shows all of them again.
 - `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and

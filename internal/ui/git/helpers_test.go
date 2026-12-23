@@ -41,6 +41,11 @@ type disk struct {
 	now    time.Time
 	fail   bool // the repositories cannot be read
 
+	sent      []string         // the changing requests, "method params"
+	refuse    bool             // changes are refused
+	committed api.GitCommitted // the answer of the next commit
+	last      api.GitLast
+
 	commits  int // of the history, numbered from 1, the oldest
 	branches []api.GitBranch
 }
@@ -178,6 +183,23 @@ func (d *disk) branchList(raw json.RawMessage) (any, string) {
 	return api.GitBranches{Revision: rev, Branches: slices.Clone(d.branches), Total: len(d.branches) + 1, Truncated: true}, ""
 }
 
+// changed records a request that changes something and answers it.
+func (d *disk) changed(method string) func(json.RawMessage) (any, string) {
+	return func(raw json.RawMessage) (any, string) {
+		d.apply()
+		d.sent = append(d.sent, method+" "+string(raw))
+		switch {
+		case d.refuse:
+			return nil, api.CodeInvalid
+		case method == api.MethodGitCommitLast:
+			return d.last, ""
+		case method == api.MethodGitCommitCreate:
+			return d.committed, ""
+		}
+		return struct{}{}, ""
+	}
+}
+
 // slice cuts the part of n lines from offset on out of a diff, as the server does.
 func slice(all api.GitDiff, offset, n int) api.GitDiff {
 	out := all
@@ -225,6 +247,10 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	server.Answer(api.MethodGitCommit, d.commit)
 	server.Answer(api.MethodGitCommitDiff, d.commitDiff)
 	server.Answer(api.MethodGitBranches, d.branchList)
+	for _, m := range []string{api.MethodGitStage, api.MethodGitUnstage, api.MethodGitLines, api.MethodGitDiscard,
+		api.MethodGitCommitCreate, api.MethodGitCommitLast} {
+		server.Answer(m, d.changed(m))
+	}
 	side := &ui.Sidebar{}
 	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")

@@ -297,3 +297,5 @@ func lines(message string, width int) (all []string) {
 	}
 	return all
 }
+
+func (h *history) typing() bool { return false }

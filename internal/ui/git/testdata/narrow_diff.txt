@@ -1,10 +1,10 @@
  spaces                  │ 1 ×  +                                     Git  ◫  ⤢
                          │[• Changes] [History] [Branches]
-▎· demo                  │[Back] [Next change]
+▎· demo                  │[Back] [Next change] [Stage hunk]
 ▎  main                  │docs/guide.md
-                         │@@ -1,2 +1,2 @@
-                         │ 1    - # Guide
-                         │    1 + # The guide
+                         │>@@ -1,2 +1,2 @@
+                         │   1    - # Guide
+                         │      1 + # The guide
                          │
                          │
  + new              menu │

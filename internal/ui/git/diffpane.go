@@ -9,7 +9,7 @@ import (
 
 // drawDiff draws the diff of the selected entry into g, which starts at column
 // x of the area, under its title.
-func (p *pane) drawDiff(g *page, x, width int, title string, back bool) {
+func (p *pane) drawDiff(g *page, x, width int, title string, back bool, more ...look.Button) {
 	p.diff.Arrange(width)
 	var buttons []look.Button
 	if back {
@@ -25,6 +25,7 @@ func (p *pane) drawDiff(g *page, x, width int, title string, back bool) {
 			buttons = append(buttons, look.Button{ID: buttonSplit, Label: label})
 		}
 	}
+	buttons = append(buttons, more...)
 	if len(buttons) > 0 {
 		g.buttons(p.a.styles, buttons...)
 	}

@@ -122,12 +122,21 @@ func Discard(ctx context.Context, root string, c Change, trash func(context.Cont
 // as in a shell, but nothing can ask a question of them. said gets what the hooks and git say on their error output,
 // and may be nil.
 func Commit(ctx context.Context, root, message string, said io.Writer) (string, error) {
+	return commit(ctx, root, message, said)
+}
+
+// Amend is Commit that replaces the last commit, with what is staged added to it.
+func Amend(ctx context.Context, root, message string, said io.Writer) (string, error) {
+	return commit(ctx, root, message, said, "--amend")
+}
+
+func commit(ctx context.Context, root, message string, said io.Writer, options ...string) (string, error) {
 	var out, errs bytes.Buffer
 	j := job{dir: root, env: environment(slices.Concat(baseEnv, actEnv, changeEnv)...), in: strings.NewReader(message), out: &out, err: &errs, detach: true}
 	if said != nil {
 		j.err = io.MultiWriter(&errs, said)
 	}
-	end, err := start(ctx, j, "--no-pager", "-c", "core.fsmonitor=false", "commit", "--file=-")
+	end, err := start(ctx, j, append([]string{"--no-pager", "-c", "core.fsmonitor=false", "commit", "--file=-"}, options...)...)
 	switch {
 	case err != nil:
 		return "", err
