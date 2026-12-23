@@ -2,7 +2,7 @@
 |│ Copy path        │|
 |│ Rename pane      │|
 |│ Swap with focused│|
-|│ Split right      │|
+|│ Move to…         │|
 |└──────────────────┘|
 
 |aaaaaaaaaaaaaaaaaaaa|

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"math/rand/v2"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -61,6 +62,7 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.SwapPanes(f.pick(x.pn), f.pick(x.pn)) },
+	movePane, movePane, movePane,
 	func(f *fuzzer, x *opCtx) { _ = f.s.SetRatio(f.pick(x.pn), f.rnd.Float64()*1.4-0.2) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.ToggleZoom(f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.Attach(x.c, 20+f.rnd.IntN(100), 5+f.rnd.IntN(40)) },
@@ -78,6 +80,29 @@ var ops = []func(f *fuzzer, x *opCtx){
 func split(f *fuzzer, x *opCtx) {
 	if len(x.pn) < 14 {
 		_, _ = f.s.SplitPane(f.pick(x.pn), x.dir, f.rnd.Float64())
+	}
+}
+
+// movePane moves a pane and expects the set of panes to stay.
+func movePane(f *fuzzer, x *opCtx) {
+	m := Move{Side: x.dir, Client: x.c}
+	switch f.rnd.IntN(4) {
+	case 0:
+		m.Tab = f.pick(x.tb)
+	case 1:
+		m.Space, m.Side = f.pick(x.sp), 0
+	case 2:
+		m.NewSpace, m.Side = len(x.sp) < 4, 0
+	case 3:
+		m.Tab, m.Target, m.Client = f.pick(x.tb), f.pick(x.pn), ""
+	}
+	pane := f.pick(x.pn)
+	err := f.s.MovePane(pane, m)
+	_, _, after, _ := f.all()
+	slices.Sort(after)
+	slices.Sort(x.pn)
+	if !slices.Equal(after, x.pn) {
+		f.t.Fatalf("move of %s (%v) changed the panes: %v, was %v", pane, err, after, x.pn)
 	}
 }
 

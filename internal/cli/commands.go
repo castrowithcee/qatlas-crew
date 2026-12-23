@@ -200,7 +200,7 @@ func collect(cmd *cobra.Command, spec *api.Command, values map[string]func() any
 		}
 	}
 	if len(spec.OneOf) > 0 && given != 1 {
-		return cobracli.Syntax(fmt.Errorf("give one of --%s", strings.Join(spec.OneOf, " and --")))
+		return cobracli.Syntax(fmt.Errorf("give one of --%s", flagName(strings.Join(spec.OneOf, " and --"))))
 	}
 	return nil
 }

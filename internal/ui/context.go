@@ -166,6 +166,9 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 			m.client.Act(api.MethodPaneSwap, api.PaneSwap{Pane: m.client.Focused(), With: id})
 		}})
 	}
+	if tab.Zoomed == "" {
+		entries = append(entries, entry{"Move to…", func(m *Model) { m.moveMenu(id, x, y) }})
+	}
 	split := func(direction string) func(*Model) {
 		return func(m *Model) {
 			m.toTerminal()

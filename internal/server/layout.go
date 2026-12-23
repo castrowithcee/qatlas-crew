@@ -13,6 +13,7 @@ func init() {
 		return s.ToggleZoom(id)
 	})
 	methods[api.MethodPaneSwap] = handle((*client).paneSwap)
+	methods[api.MethodPaneMove] = handle((*client).paneMove)
 	methods[api.MethodPaneRename] = renaming((*state.Session).RenamePane)
 	methods[api.MethodPaneFocusDirection] = handle((*client).focusDirection)
 	methods[api.MethodTabRename] = renaming((*state.Session).RenameTab)
@@ -76,6 +77,49 @@ func (c *client) paneSwap(p api.PaneSwap) (any, error) {
 		}
 		return s.SwapPanes(p.Pane, with)
 	})
+}
+
+func (c *client) paneMove(p api.PaneMove) (any, error) {
+	m := state.Move{Tab: p.Tab, Space: p.Space, NewSpace: p.NewSpace, Target: p.Target, Ratio: p.Ratio,
+		Name: p.Name, TabName: p.TabName}
+	if p.Direction != "" {
+		var err error
+		if m.Side, err = direction(p.Direction); err != nil {
+			return nil, err
+		}
+	}
+	if math.IsNaN(p.Ratio) || p.Ratio < 0 || p.Ratio > 1 {
+		return nil, invalid("ratio %g", p.Ratio)
+	}
+	if err := checkName(p.Name); err != nil {
+		return nil, err
+	}
+	if err := checkName(p.TabName); err != nil {
+		return nil, err
+	}
+	var out api.Created
+	_, err := c.change(func(s *state.Session) error {
+		if p.Focus {
+			viewer, err := c.viewer()
+			if err != nil {
+				return err
+			}
+			m.Client = viewer
+		}
+		if err := s.MovePane(p.Pane, m); err != nil {
+			return err
+		}
+		sp, t, err := s.FindPane(p.Pane)
+		if err != nil {
+			return err
+		}
+		out = api.Created{Space: sp.ID, Tab: t.ID, Pane: p.Pane}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *client) focusDirection(p api.PaneDirection) (any, error) {

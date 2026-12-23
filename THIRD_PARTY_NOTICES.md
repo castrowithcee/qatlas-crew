@@ -71,7 +71,8 @@ server follows herdr in what input does to a scrolled back pane, where PageUp an
 reports, the column left to the scrollbar and the frames around panes (`internal/server`, `internal/state`). What a
 space tells about its repository and how often it is read (`internal/server/gitinfo.go`) follow it too. The
 rules for notifications and the ways they take, including the escape sequences for terminals (`internal/notify`), and
-the settings for them follow it as well.
+the settings for them follow it as well. The places a pane moves to, the refusal to move out of or into a zoomed tab
+(`internal/state/move.go`) follow it too.
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,

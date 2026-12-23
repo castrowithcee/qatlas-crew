@@ -174,6 +174,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
+- `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
+  A tab or space it leaves empty goes away. Scripts use
+  `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send

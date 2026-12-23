@@ -145,7 +145,8 @@ func TestPaneMenu(t *testing.T) {
 	f := start(t, wide, 24, panes)
 	ids := f.paneIDs()
 	f.rightClick("pane:" + string(ids[1]))
-	f.wantEntries("Copy path", "Rename pane", "Swap with focused pane", "Split right", "Split down", "Zoom",
+	f.wantEntries("Copy path", "Rename pane", "Swap with focused pane", "Move to…",
+		"Split right", "Split down", "Zoom",
 		"Send right-clicks to pane", "Close pane")
 	for label, want := range map[string]string{
 		"Split right": `pane.split {"pane":%q,"direction":"right","focus":true}`,
@@ -167,6 +168,31 @@ func TestPaneMenuSwaps(t *testing.T) {
 	f.rightClick("pane:" + string(ids[1]))
 	f.choose("Swap with focused pane")
 	f.want(fmt.Sprintf(`pane.swap {"pane":%q,"with":%q}`, ids[0], ids[1]))
+}
+
+func TestPaneMenuMoves(t *testing.T) {
+	f := start(t, wide, 24, func(s *state.Session) {
+		panes(s)
+		s.NewSpace("two", "")
+	})
+	ids := f.paneIDs()
+	two := f.space("two")
+	open := func() {
+		f.rightClick("pane:" + string(ids[1]))
+		f.choose("Move to…")
+		f.wantEntries("one · new tab", "two · 1", "two · new tab", "New space")
+	}
+	open()
+	f.choose("two · 1")
+	f.wantEntries("Right", "Down", "Left", "Up")
+	f.choose("Down")
+	f.want(fmt.Sprintf(`pane.move {"pane":%q,"tab":%q,"direction":"down","focus":true}`, ids[1], two.Tabs[0].ID))
+	open()
+	f.choose("two · new tab")
+	f.want(fmt.Sprintf(`pane.move {"pane":%q,"space":%q,"focus":true}`, ids[1], two.ID))
+	open()
+	f.choose("New space")
+	f.want(fmt.Sprintf(`pane.move {"pane":%q,"new_space":true,"focus":true}`, ids[1]))
 }
 
 func TestPaneName(t *testing.T) {
@@ -217,7 +243,8 @@ func TestLongPressMenus(t *testing.T) {
 	}
 	pane := f.paneIDs()[0]
 	hold("pane:" + string(pane))
-	f.wantEntries("Copy path", "Rename pane", "Split right", "Split down", "Send right-clicks to pane", "Close pane")
+	f.wantEntries("Copy path", "Rename pane", "Move to…", "Split right", "Split down",
+		"Send right-clicks to pane", "Close pane")
 	f.press("esc")
 	hold("space:" + string(f.space("api").ID))
 	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
