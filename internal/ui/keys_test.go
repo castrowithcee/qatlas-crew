@@ -51,7 +51,7 @@ var prefixCases = map[string]keyCase{
 	"-":         asks(`pane.split {"pane":"$1","direction":"down","focus":true}`),
 	"x":         asks(`pane.close {"id":"$1"}`),
 	"z":         asks(`pane.zoom {"id":"$1"}`),
-	"c":         asks(`tab.create {"space":"$space","focus":true}`),
+	"c":         dialogTitled("New tab"),
 	"n":         asks(`tab.select {"id":"$tab2"}`),
 	"p":         asks(`tab.select {"id":"$tab2"}`),
 	"shift+g":   asks(`git.repos {"space":"$space"}`),

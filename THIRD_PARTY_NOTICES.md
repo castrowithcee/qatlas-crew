@@ -58,7 +58,8 @@ through launchd on macOS in `internal/session`, and the rules that encode keys, 
 (`tools/buildvt/patch.go`) from it. The image limits and the choice of images kept
 outside the view (`internal/vt/images.go`, `imageview.go`) follow it, as do the limits of the image frames and the
 list of kept images beside the placements (`internal/proto/images.go`). Which images a client keeps while they are out
-of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`).
+of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`). Which cells a
+hovered hyperlink covers (`internal/ui/links.go`) follows it as well.
 
 The rules for the sessions that integrations report (`internal/agent/session.go`), with their test cases
 (`internal/agent/session_test.go`), follow it as well. So do the integrations (`internal/agent/integration`): the hook

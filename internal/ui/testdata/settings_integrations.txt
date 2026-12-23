@@ -1,12 +1,12 @@
 | spac┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
 |     │ Appearance       │ With an integration an agent reports its session, so that Crew knows      │     |
-| · on│ Terminal         │ which conversation runs in which pane.                                    │     |
-|     │ Integrations     │                                                                           │     |
-|     │ Prompt editor    │ Claude Code  older version                                                │     |
-|     │ Files            │  Update   Remove                                                          │     |
-|     │ Notifications    │                                                                           │     |
-|     │ Updates          │ Codex  not installed                                                      │     |
-|     │                  │  Install                                                                  │     |
+| · on│ Tabs             │ which conversation runs in which pane.                                    │     |
+|     │ Terminal         │                                                                           │     |
+|     │ Integrations     │ Claude Code  older version                                                │     |
+|     │ Prompt editor    │  Update   Remove                                                          │     |
+|     │ Files            │                                                                           │     |
+|     │ Notifications    │ Codex  not installed                                                      │     |
+|     │ Updates          │  Install                                                                  │     |
 |     │                  │                                                                           │     |
 |     │                  │ OpenCode  not found                                                       │     |
 | + Ne│                  │                                                                           │     |
@@ -23,11 +23,11 @@
 |     │                                                                                   esc Close  │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeb..eee|
+|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |.....b..................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd......b.....|
 |fffggb..................d.dddddddddddddddddddddddddddddddddddddd....................................b.....|
-|.....bffffffffffffffffffd...........................................................................b.....|
-|.....b..................d.cccccccccccddddddddddddddd................................................b.....|
+|.....b..................d...........................................................................b.....|
+|.....bffffffffffffffffffd.cccccccccccddddddddddddddd................................................b.....|
 |.....b..................d.hhhhhhhh.eeeeeeee.........................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.cccccddddddddddddddd......................................................b.....|

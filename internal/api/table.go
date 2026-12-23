@@ -153,6 +153,7 @@ var Methods = []Method{
 	{Name: MethodPaneSplit, Summary: "Add a pane next to another one", Args: PaneSplit{}, Result: Created{},
 		Command: &Command{Path: "pane split", Target: KindPane, IDField: "pane", Required: []string{"direction"},
 			Choices: sides, Example: "qcrew pane split w1:p1 --direction down -- htop"}},
+	{Name: MethodCloseCheck, Summary: "Read what closing a tab or pane would end", Args: Target{}, Result: CloseCheck{}},
 	{Name: MethodPaneClose, Summary: "Close a pane and end its program", Args: Target{},
 		Command: &Command{Path: "pane close", Target: KindPane, IDField: "id", Explicit: true,
 			Example: "qcrew pane close w1:p2"}},
