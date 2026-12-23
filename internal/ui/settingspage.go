@@ -150,7 +150,7 @@ func (p *settingsPage) controlLines(m *Model, l *settingsLayout, controls []sett
 		if x > 0 && x+w > width {
 			l.lines, line, x = append(l.lines, line), settingsLine{}, 0
 		}
-		style := uv.Style{Attrs: uv.AttrBold}
+		style := look.Current().Button
 		if c.on {
 			style = look.Current().ButtonAccent
 		}
@@ -355,14 +355,14 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 	l := p.layout(m)
 	c.ClearArea(uv.Rect(l.box.X, l.box.Y, l.box.Width, l.box.Height))
 	if m.narrow() {
-		p.drawNarrowHead(c, l)
+		p.drawNarrowHead(m, c, l)
 	} else {
 		p.drawFrame(c, l)
 	}
 	for i, r := range l.sections {
 		style := uv.Style{}
 		if i == p.section {
-			style = look.Current().ButtonAccent
+			style = look.Current().Selected
 		}
 		c.line(r.X, r.Y, r.Width, span{m.pad(" "+settingsSections[i].name, r.Width), style})
 	}
@@ -380,22 +380,22 @@ func (p *settingsPage) drawFrame(c *canvas, l settingsLayout) {
 	drawBox(c, l.box, look.Current().Focus)
 	c.line(l.box.X+2, l.box.Y, l.box.Width-7,
 		span{" Settings ", bold}, span{"saved to config.yaml at once ", look.Current().Quiet})
-	c.line(l.close.X, l.close.Y, l.close.Width, span{" × ", bold})
-	c.line(l.button.X, l.button.Y, l.button.Width, span{settingsClose, bold})
+	c.line(l.close.X, l.close.Y, l.close.Width, span{" × ", look.Current().Button})
+	c.line(l.button.X, l.button.Y, l.button.Width, span{settingsClose, look.Current().Button})
 	for y := l.body.Y; y < l.body.Y+l.body.Height && l.box.Width > settingsNav+4; y++ {
 		c.line(l.box.X+settingsNav+1, y, 1, span{"│", look.Current().Quiet})
 	}
 }
 
-func (p *settingsPage) drawNarrowHead(c *canvas, l settingsLayout) {
+func (p *settingsPage) drawNarrowHead(m *Model, c *canvas, l settingsLayout) {
 	c.line(0, 0, l.box.Width, span{" Settings", uv.Style{Attrs: uv.AttrBold}})
-	c.line(l.close.X, l.close.Y, l.close.Width, span{closeSwitch, look.Current().ButtonAccent})
+	c.line(l.close.X, l.close.Y, l.close.Width, span{closeSwitch, look.Current().Button})
 	arrow := " ▾"
 	if p.picking {
 		arrow = " ▴"
 	}
 	c.line(l.selector.X, l.selector.Y, l.selector.Width,
-		span{" " + settingsSections[p.section].name + arrow, uv.Style{Attrs: uv.AttrBold}})
+		span{m.pad(" "+settingsSections[p.section].name+arrow, l.selector.Width), look.Current().Button})
 	c.rule(l.rule, look.Current().Quiet)
 }
 

@@ -1,7 +1,13 @@
 package ui
 
 import (
+	"cmp"
 	"image/color"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -36,5 +42,53 @@ func TestClearedCellsKeepTheGround(t *testing.T) {
 	c.ClearArea(uv.Rect(0, 0, 4, 2))
 	if got := c.CellAt(1, 1).Style.Bg; got != ground.Bg {
 		t.Errorf("a cleared cell has the background %v, want %v", got, ground.Bg)
+	}
+}
+
+// The same screen with a selection in the sidebar, tabs, an area and a dialog
+// whose keyboard is on the second button.
+func TestThemeScreens(t *testing.T) {
+	for _, c := range []struct {
+		snapshot, theme string
+		profile         tui.ColorProfile
+		ground          color.Color
+	}{
+		{"theme_dark", "auto", tui.ProfileTrueColor, color.Black},
+		{"theme_light", "auto", tui.ProfileTrueColor, color.White},
+		{"theme_16", "terminal", tui.ProfileANSI16, color.Black},
+		{"theme_no_color", "auto", tui.ProfileMono, color.Black},
+	} {
+		f := startSide(t, wide, 16, &Sidebar{Theme: func() string { return c.theme }}, grouped)
+		t.Cleanup(func() { look.Use(look.Resolve("terminal", tui.ProfileANSI16, appearance.State{})) })
+		f.model.areas.list = []Area{&testArea{title: "Files", available: true}, &testArea{title: "Git", available: true}}
+		f.model.colors.profile = c.profile
+		f.send(tea.BackgroundColorMsg{Color: c.ground}, wakeMsg{})
+		f.on("area:1")
+		f.send(keys("ctrl+b", "d")...)
+		f.send(keys("ctrl+b", "shift+d", "tab")...)
+		f.snapshot(c.snapshot)
+	}
+}
+
+// Colors come from the theme: beside package look only the colors of programs
+// are turned into colors, in canvas.go.
+func TestNoFixedColorBesideTheTheme(t *testing.T) {
+	fixed := regexp.MustCompile(`ansi\.(Bright)?(Black|Red|Green|Yellow|Blue|Magenta|Cyan|White)\b|` +
+		`ansi\.(BasicColor|IndexedColor)\(|lipgloss\.Color\(|color\.N?RGBA(64)?\{`)
+	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
+		switch {
+		case err != nil || d.IsDir() && path == "look":
+			return cmp.Or(err, filepath.SkipDir)
+		case d.IsDir() || path == "canvas.go" || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go"):
+			return nil
+		}
+		source, err := os.ReadFile(path)
+		if found := fixed.Find(source); found != nil {
+			t.Errorf("%s sets the color %s", path, found)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }

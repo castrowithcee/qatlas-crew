@@ -1,13 +1,13 @@
- spaces                  │ 1 ×  +                                     Git  ◫  ⤢
-                         │[• Changes] [History] [Branches] [Stashes]
-▎· demo                  │[Back] [Next change] [Stage hunk]
-▎  main                  │docs/guide.md
+ spaces                  │ 1 ×   +                                  Git   ◫   ⤢
+                         │ Changes   History   Branches   Stashes
+ · demo                  │ Back   Next change   Stage hunk
+   main                  │docs/guide.md
                          │>@@ -1,2 +1,2 @@
                          │   1    - # Guide
                          │      1 + # The guide
                          │
                          │
- + new              menu │
+ + New              Menu │
 ─────────────────────────│
  agents           grouped│
                          │
@@ -17,4 +17,4 @@
                          │
                          │
                          │
-                        «│
+                       « │

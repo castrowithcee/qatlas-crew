@@ -60,10 +60,7 @@ func (a *Area) head(g *page, p *place) {
 	if len(p.views) > 1 {
 		for i, v := range p.views {
 			label := v.name()
-			if i == p.view {
-				label = "• " + label
-			}
-			buttons = append(buttons, look.Button{ID: buttonView + strconv.Itoa(i), Label: label})
+			buttons = append(buttons, look.Button{ID: buttonView + strconv.Itoa(i), Label: label, Accent: i == p.view})
 		}
 	}
 	if len(p.repos) > 1 {

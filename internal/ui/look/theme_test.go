@@ -66,6 +66,9 @@ func TestWithoutColorsButtonsAndSelectionShow(t *testing.T) {
 					t.Errorf("%s in profile %d: %v does not show", name, profile, s)
 				}
 			}
+			if th.Button == th.ButtonAccent || th.Button == th.Selected {
+				t.Errorf("%s in profile %d: a button does not stand apart", name, profile)
+			}
 			if th.Ground != (uv.Style{}) {
 				t.Errorf("%s in profile %d paints", name, profile)
 			}

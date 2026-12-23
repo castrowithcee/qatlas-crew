@@ -347,11 +347,11 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
 	popupFrame(c, l.box, "New worktree")
 	choice := func(row int, text string, on bool) {
-		style := uv.Style{Attrs: uv.AttrBold}
+		style := look.Current().Button
 		if on {
-			style = look.Current().ButtonAccent
-			if f.focus != focusMode {
-				style = uv.Style{Attrs: uv.AttrBold | uv.AttrReverse}
+			style = look.Current().Selected
+			if f.focus == focusMode {
+				style.Underline = uv.UnderlineSingle
 			}
 		}
 		if r, ok := l.parts[row]; ok {
@@ -378,7 +378,7 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 		row   int
 		label string
 	}{{formCreate, " Create "}, {formCancel, " Cancel "}} {
-		style := uv.Style{Attrs: uv.AttrBold}
+		style := look.Current().Button
 		if b.row == formCreate {
 			style = look.Current().ButtonAccent
 		}
@@ -398,7 +398,7 @@ func (f *createForm) drawBranches(m *Model, c *canvas, r Rect) {
 		if at := f.first + i; at < len(f.branches) {
 			style := uv.Style{}
 			if at == f.pick {
-				style = look.Current().ButtonAccent
+				style = look.Current().Selected
 			}
 			name := m.method.Truncate(clean(f.branches[at], false), max(r.Width-2, 0), "…")
 			c.line(r.X, r.Y+i, r.Width, span{" " + m.pad(name, r.Width-2) + " ", style})

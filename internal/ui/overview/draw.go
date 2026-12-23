@@ -73,14 +73,10 @@ func (a *Area) cut(s *sheet, width, height int, focused bool) string {
 	var out []string
 	for _, l := range s.lines[p.top:min(p.top+height, len(s.lines))] {
 		a.owners = append(a.owners, l.item)
-		mark := "  "
-		if l.head && l.item == p.sel {
-			mark = "> "
-		}
-		text := a.styles.Truncate(mark+tui.Escape(l.text), width)
+		text := a.styles.Truncate("  "+tui.Escape(l.text), width)
 		switch {
-		case l.head && l.item == p.sel && focused:
-			out = append(out, a.styles.Render(tui.StyleActiveRow, tui.Pad(text, width)))
+		case l.head && l.item == p.sel:
+			out = append(out, look.Row(text, width, focused))
 		default:
 			out = append(out, a.styles.Render(l.style, text))
 		}

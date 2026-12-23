@@ -210,7 +210,7 @@ func (m *Model) drawHead(c *canvas, l layout) {
 	}
 	for _, b := range m.headButtons(l) {
 		if b.label != "" {
-			c.line(b.at.X, b.at.Y, b.at.Width, span{b.label, look.Current().ButtonAccent})
+			c.line(b.at.X, b.at.Y, b.at.Width, span{b.label, look.Current().Button})
 		}
 	}
 }

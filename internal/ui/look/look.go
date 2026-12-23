@@ -13,8 +13,12 @@ import (
 // buttonRef starts the item of the target of a button.
 const buttonRef = "\x00b"
 
-// Button is something to click.
-type Button struct{ ID, Label string }
+// Button is something to click. Accent marks the active tab and the main
+// action of a dialog.
+type Button struct {
+	ID, Label string
+	Accent    bool
+}
 
 // Buttons draws the buttons side by side in lines of at most width cells and
 // returns a target for each.
@@ -27,7 +31,7 @@ func Buttons(styles tui.Styles, width int, buttons []Button) (lines []string, ta
 		x = 0
 	}
 	for _, b := range buttons {
-		label := styles.Truncate("["+b.Label+"]", max(width, 0))
+		label := styles.Truncate(" "+b.Label+" ", max(width, 0))
 		w := lipgloss.Width(label)
 		if x > 0 && x+1+w > width {
 			flush()
@@ -39,7 +43,11 @@ func Buttons(styles tui.Styles, width int, buttons []Button) (lines []string, ta
 		targets = append(targets, tui.Target{
 			Rect: tui.Rect{X: x, Y: len(lines), Width: w, Height: 1}, Zone: tui.ZoneRows, Item: buttonRef + b.ID,
 		})
-		line.WriteString(styles.Render(tui.StyleKey, label))
+		style := Current().Button
+		if b.Accent {
+			style = Current().ButtonAccent
+		}
+		line.WriteString(style.Styled(label))
 		x += w
 	}
 	if x > 0 {

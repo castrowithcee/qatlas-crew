@@ -427,7 +427,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	m.drawSide(c, l)
 	m.drawHead(c, l)
 	if m.full && m.peek {
-		c.text(0, 0, fullWidth, " ⤢ ", look.Current().ButtonAccent)
+		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
 	}
 	if m.picker != nil {
 		cursor = m.drawPicker(c)

@@ -92,6 +92,17 @@ func buttonRows(labels []string, width int) []int {
 	return rows
 }
 
+// main is the button of the action the dialog is about: the first that does
+// something.
+func (d *dialog) main() int {
+	for i, run := range d.picks {
+		if run != nil {
+			return i
+		}
+	}
+	return 0
+}
+
 func (d *dialog) gone(m *Model) bool { return d.lost != nil && d.lost(m) }
 
 func (d *dialog) scroll(m *Model, by int) {
@@ -194,15 +205,19 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	if l.box.Width >= 3 && l.box.Height >= 3 {
 		drawBox(c, l.box, look.Current().Focus)
 		c.line(l.box.X+2, l.box.Y, l.box.Width-7, span{" " + d.title + " ", bold})
-		c.line(l.box.X+l.box.Width-4, l.box.Y, 3, span{" × ", bold})
+		c.line(l.box.X+l.box.Width-4, l.box.Y, 3, span{" × ", look.Current().Button})
 	}
 	for i := range l.text.Height {
 		c.line(l.text.X, l.text.Y+i, l.text.Width, span{text: l.lines[d.first+i]})
 	}
+	main := d.main()
 	for i, r := range l.buttons {
-		style := bold
-		if i == d.at {
+		style := look.Current().Button
+		if i == main {
 			style = look.Current().ButtonAccent
+		}
+		if i == d.at && i != main { // the keyboard is elsewhere
+			style.Underline = uv.UnderlineSingle
 		}
 		c.line(r.X, r.Y, r.Width, span{" " + d.buttons[i] + " ", style})
 	}

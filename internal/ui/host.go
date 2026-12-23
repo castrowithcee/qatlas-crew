@@ -101,7 +101,11 @@ func (h areaHost) Ask(q Question) {
 	}
 	for _, c := range q.Choices {
 		d.buttons = append(d.buttons, c.Label)
-		d.picks = append(d.picks, h.sending(c.Msg))
+		var pick func(*Model) // nil only closes
+		if c.Msg != nil {
+			pick = h.sending(c.Msg)
+		}
+		d.picks = append(d.picks, pick)
 	}
 	if q.Named != nil {
 		text := []rune(clean(q.Text, false))

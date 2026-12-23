@@ -1,5 +1,5 @@
-| 1 ×  +                                                ≡  ⤢ |
-|┌ 長い title 長い …  │ ─ □ × ┐┌ ]0;evil長い title 長い ti… ┐|
+| 1 ×   +                                              ≡   ⤢ |
+|┌ 長い title … ─  │  ─  □  × ┐┌ ]0;evil長い title 長い ti… ┐|
 |│                            ││                            │|
 |│                            ││                            │|
 |│                            │└────────────────────────────┘|
@@ -8,18 +8,19 @@
 |│                            ││                            │|
 |└────────────────────────────┘└────────────────────────────┘|
 
-|aaaaa.......................................................|
-|b.c c cccccccc c cc..c.c.c.c.bd.dddddddd d dddddddd d dddd.d|
-|b............................bd............................d|
-|b............................bd............................d|
-|b............................bdddddddddddddddddddddddddddddd|
-|b............................bdddddddddddddddddddddddddddddd|
-|b............................bd............................d|
-|b............................bd............................d|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddd|
+|aaaaa.bbb............................................bbb.bbb|
+|c.d d dddddddd.c.bbbbbbbbbbbbce.eeeeeeee e eeeeeeee e eeee.e|
+|c............................ce............................e|
+|c............................ce............................e|
+|c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|c............................ce............................e|
+|c............................ce............................e|
+|cccccccccccccccccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 
 a "\x1b[1;7;34m"
-b "\x1b[34m"
-c "\x1b[1;34m"
-d "\x1b[90m"
+b "\x1b[2;7m"
+c "\x1b[34m"
+d "\x1b[1;34m"
+e "\x1b[90m"
 cursor none

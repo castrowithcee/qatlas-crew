@@ -24,33 +24,34 @@
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
-|aaaaaaaaaaaaa...........................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
 |cccccccccccccccccccccccccccccccccccccccc|
-|.aaaaa.................................c|
-|.dddddd.aaaaaaaaaa.aaaaaaaaaaaaaaaaaa..c|
-|.aaaaaaaaaaaaaaaaaa.aaaaaa.............c|
-|.aaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaa......c|
-|.aaaaaaaaaaa.aaaaaaaaaaaaaaaa..........c|
-|.aaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaa....c|
-|.aaaaaaaaaaaaaaaa.aaaaaaaaaaaaa........c|
-|.aaaaaaaaaaaaaaaaa.aaaaaaaaa.aaaaaaaaa.c|
-|.aaaaaaaaaaaaaaa.aaaaaaaaaaa...........c|
-|.aaaaaaaaaaaaaaaaa.aaaaaaaaaa..........c|
-|.aaaaaaaaaaaaaaaa.aaaaaaaa.............e|
-|.cccccccccccccccccccccccccccccccccc....e|
-|.cccccccc..............................e|
-|.......................................e|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|dddddddddddddddddddddddddddddddddddddddd|
+|.aaaaa.................................d|
+|.eeeeee.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb..d|
+|.bbbbbbbbbbbbbbbbbb.bbbbbb.............d|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb......d|
+|.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........d|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.d|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........d|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........d|
+|.bbbbbbbbbbbbbbbb.bbbbbbbb.............f|
+|.dddddddddddddddddddddddddddddddddd....f|
+|.dddddddd..............................f|
+|.......................................f|
 |........................................|
 
 a "\x1b[1m"
-b "\x1b[1;7;34m"
-c "\x1b[90m"
-d "\x1b[1;7;4;34m"
-e "\x1b[2;90m"
+b "\x1b[2;7m"
+c "\x1b[7m"
+d "\x1b[90m"
+e "\x1b[1;7;4;34m"
+f "\x1b[2;90m"
 cursor none

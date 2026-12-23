@@ -130,6 +130,6 @@ func (c *contextMenu) gesture(m *Model, t target, g Gesture) {
 }
 
 func (c *contextMenu) draw(m *Model, to *canvas) *tea.Cursor {
-	c.menu.Draw(to, m.width, m.height, look.Current().Focus, look.Current().ButtonAccent)
+	c.menu.Draw(to, m.width, m.height, look.Current().Focus, look.Current().Selected)
 	return nil
 }

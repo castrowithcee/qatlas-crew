@@ -15,7 +15,7 @@
 |│ z             Zoom the pane                      │|
 |└──────────────────────────────────────────────────┘|
 
-|aabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbba|
+|aabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccca|
 |a..................................................a|
 |a..................................................a|
 |a..................................................a|
@@ -34,4 +34,5 @@
 
 a "\x1b[34m"
 b "\x1b[1m"
+c "\x1b[2;7m"
 cursor none

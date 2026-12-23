@@ -217,7 +217,7 @@ func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 	drawBox(c, box, look.Current().Focus)
 	bold := uv.Style{Attrs: uv.AttrBold}
 	c.line(box.X+2, box.Y, box.Width-7, span{" New space ", bold})
-	c.line(box.X+box.Width-4, box.Y, 3, span{" × ", bold})
+	c.line(box.X+box.Width-4, box.Y, 3, span{" × ", look.Current().Button})
 
 	x, w := box.X+2, max(box.Width-4, 0)
 	path := clean(p.dirs.Path, false)
@@ -260,7 +260,7 @@ func (p *picker) note(rows int) string {
 func (m *Model) drawPickRow(c *canvas, r Rect, row pickRow, selected bool) {
 	style, quiet := uv.Style{}, look.Current().Quiet
 	if selected {
-		style, quiet = look.Current().ButtonAccent, look.Current().ButtonAccent
+		style, quiet = look.Current().OnSelected(style), look.Current().OnSelected(quiet)
 	}
 	tag := ""
 	if row.repo {

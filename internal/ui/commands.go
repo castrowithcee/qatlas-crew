@@ -223,7 +223,7 @@ func (m *Model) drawFloat(c *canvas) *tea.Cursor {
 	style.Attrs = uv.AttrBold
 	c.text(r.X+2, r.Y, max(r.Width-7, 0), clean(m.float.title, false), style)
 	at := closeBox(r)
-	c.text(at.X, at.Y, at.Width, " × ", style)
+	c.text(at.X, at.Y, at.Width, " × ", look.Current().Button)
 	if t.screen == nil {
 		return nil
 	}

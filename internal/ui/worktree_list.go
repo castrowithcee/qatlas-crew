@@ -172,7 +172,7 @@ func (l *treeList) draw(m *Model, c *canvas) *tea.Cursor {
 func (l *treeList) drawRow(m *Model, c *canvas, r Rect, w api.GitWorktree, selected bool) {
 	style, quiet := uv.Style{}, look.Current().Quiet
 	if selected {
-		style, quiet = look.Current().ButtonAccent, look.Current().ButtonAccent
+		style, quiet = look.Current().OnSelected(style), look.Current().OnSelected(quiet)
 	}
 	branch := clean(w.Branch, false)
 	if w.Detached || branch == "" {
@@ -218,7 +218,7 @@ func popupFrame(c *canvas, box Rect, title string) {
 	bold := uv.Style{Attrs: uv.AttrBold}
 	drawBox(c, box, look.Current().Focus)
 	c.line(box.X+2, box.Y, box.Width-7, span{" " + title + " ", bold})
-	c.line(box.X+box.Width-4, box.Y, 3, span{" × ", bold})
+	c.line(box.X+box.Width-4, box.Y, 3, span{" × ", look.Current().Button})
 }
 
 func splitLines(s string) []string { return strings.Split(s, "\n") }

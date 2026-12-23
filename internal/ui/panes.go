@@ -32,7 +32,7 @@ var frameButtons = []button{
 }
 
 const (
-	buttonWidth = 2
+	buttonWidth = 3
 	// minButtonFrame is the width from which a frame has buttons.
 	minButtonFrame = 24
 )
@@ -113,8 +113,7 @@ func drawFrame(c *canvas, t tile, title string) {
 		room = buttons[0].Rect.X - r.X - 4
 		c.SetCell(buttons[0].Rect.X-1, r.Y, &uv.EmptyCell)
 		for i, b := range frameButtons {
-			c.SetCell(buttons[i].Rect.X, r.Y, &uv.Cell{Content: b.symbol, Width: 1, Style: style})
-			c.SetCell(buttons[i].Rect.X+1, r.Y, &uv.EmptyCell)
+			c.text(buttons[i].Rect.X, r.Y, buttonWidth, " "+b.symbol+" ", look.Current().Button)
 		}
 	}
 	if title = strings.TrimSpace(title); title != "" && room > 0 {

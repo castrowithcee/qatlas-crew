@@ -98,7 +98,7 @@ func themeOf(kit tui.Styles) Theme {
 	t := Theme{
 		Kit: kit, Quiet: quiet, Head: quiet, Frame: uv.Style{Fg: colorOf(p.Border)},
 		Focus: uv.Style{Fg: colorOf(p.BorderFocus)}, Accent: uv.Style{Fg: colorOf(p.Accent), Attrs: uv.AttrBold},
-		Button: filled(p.Surface, p.Text), ButtonAccent: accented(p), Selected: filled(p.Selection, p.Text),
+		Button: dimmed(filled(p.Surface, p.Text)), ButtonAccent: accented(p), Selected: filled(p.Selection, p.Text),
 		Toast: banner(p.Brand[3], p), Notice: banner(p.Warn, p), Mode: banner(p.Warn, p),
 		Idle: colorOf(p.OK), Working: colorOf(p.Warn), Done: colorOf(p.Brand[3]), Blocked: colorOf(p.Fail),
 	}
@@ -137,6 +137,15 @@ func filled(bg, text tui.Color) uv.Style {
 		return uv.Style{Attrs: uv.AttrReverse}
 	}
 	return uv.Style{Fg: colorOf(text), Bg: colorOf(bg)}
+}
+
+// dimmed tells a button without a fill from the selection and the accent,
+// which are reversed too.
+func dimmed(s uv.Style) uv.Style {
+	if s.Attrs&uv.AttrReverse != 0 {
+		s.Attrs |= uv.AttrFaint
+	}
+	return s
 }
 
 func accented(p tui.Palette) uv.Style {

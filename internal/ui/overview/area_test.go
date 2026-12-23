@@ -248,7 +248,7 @@ func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f.snapshot("narrow")
 	f.click("code")
 	f.sync()
-	if !f.shows("[Repo: code]") {
+	if !f.shows(" Repo: code ") {
 		t.Errorf("the repository is not shown\n%s", strings.Join(f.screen(), "\n"))
 	}
 }
@@ -258,14 +258,14 @@ func TestClickAndEnterOpenTheRepository(t *testing.T) {
 	f.open()
 	f.click("12 commits")
 	f.sync()
-	if !f.shows("[Repo: demo]") {
+	if !f.shows(" Repo: demo ") {
 		t.Fatalf("the folder of the space is not shown\n%s", strings.Join(f.screen(), "\n"))
 	}
 	f.click("Overview")
 	f.sync()
 	f.click("worktree tree") // inside the space, so it opens itself
 	f.sync()
-	if !f.shows("[Repo: tree]") {
+	if !f.shows(" Repo: tree ") {
 		t.Fatalf("the worktree is not shown\n%s", strings.Join(f.screen(), "\n"))
 	}
 	f.click("Overview")
@@ -274,7 +274,7 @@ func TestClickAndEnterOpenTheRepository(t *testing.T) {
 		f.send(tea.KeyPressMsg(k))
 	}
 	f.sync()
-	if !f.shows("[Repo: code]") {
+	if !f.shows(" Repo: code ") {
 		t.Fatalf("enter did not open the selected repository\n%s", strings.Join(f.screen(), "\n"))
 	}
 }

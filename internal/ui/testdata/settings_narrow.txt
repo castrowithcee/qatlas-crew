@@ -24,24 +24,24 @@
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
-|aaaaaaaaaaaaa...........................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
 |.aaaaa..................................|
-|.dddddd.aaaaaaaaaa.aaaaaaaaaaaaaaaaaa...|
-|.aaaaaaaaaaaaaaaaaa.aaaaaa..............|
-|.aaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaa.......|
-|.aaaaaaaaaaa.aaaaaaaaaaaaaaaa...........|
-|.aaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaa.....|
-|.aaaaaaaaaaaaaaaa.aaaaaaaaaaaaa.........|
-|.aaaaaaaaaaaaaaaaa.aaaaaaaaa.aaaaaaaaa..|
-|.aaaaaaaaaaaaaaa.aaaaaaaaaaa............|
-|.aaaaaaaaaaaaaaaaa.aaaaaaaaaa...........|
-|.aaaaaaaaaaaaaaaa.aaaaaaaa..............|
+|.dddddd.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb...|
+|.bbbbbbbbbbbbbbbbbb.bbbbbb..............|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb.......|
+|.bbbbbbbbbbb.bbbbbbbbbbbbbbbb...........|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb.....|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb.........|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb..|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbb............|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb...........|
+|.bbbbbbbbbbbbbbbb.bbbbbbbb..............|
 |.cccccccccccccccccccccccccccccccccc.....|
 |.cccccccc...............................|
 |........................................|
 |.aaaaaaaaaaaaaaaaaa.....................|
-|.aaaa...................................|
+|.bbbb...................................|
 |.cccccccccccccccccccccccccccccccccccc...|
 |.cccc...................................|
 |........................................|
@@ -49,7 +49,7 @@
 |........................................|
 
 a "\x1b[1m"
-b "\x1b[1;7;34m"
+b "\x1b[2;7m"
 c "\x1b[90m"
 d "\x1b[1;7;4;34m"
 cursor none

@@ -1,6 +1,6 @@
 | · one · 1                                                      |
 | ● 1 blocked                                           ≡ switch |
-|┌ vim main.go ──────── │ ─ □ × ┐┌──────────────────────────────┐|
+|┌ vim main.go ────  │  ─  □  × ┐┌──────────────────────────────┐|
 |│left                          ││upper right                   │|
 |│pane                          ││                              │|
 |│   ┌─ Close space? ──────────────────────────────────── × ┐   │|
@@ -17,13 +17,13 @@
 
 |.abbbbaaaa............................................cccccccccc|
 |.daaaaaaaaaa..........................................cccccccccc|
-|e.fffffffffff.eeeeeeee.f.f.f.f.eaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|e.fffffffffff.eeee.ggggggggggggeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |e..............................ea..............................a|
 |e..............................ea..............................a|
-|e...eebbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbe...a|
+|e...eebbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeggge...a|
 |e...e......................................................e...a|
 |e...e......................................................e...a|
-|e...e.ccccccc..bbbbbbbb....................................eaaaa|
+|e...e.ccccccc..gggggggg....................................eaaaa|
 |e...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaa|
 |e..............................ea..............................a|
 |e..............................ea..............................a|
@@ -38,4 +38,5 @@ c "\x1b[1;7;34m"
 d "\x1b[31m"
 e "\x1b[34m"
 f "\x1b[1;34m"
+g "\x1b[2;7m"
 cursor none

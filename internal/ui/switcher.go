@@ -28,6 +28,7 @@ type switcher struct{ first int }
 type switchItem struct {
 	id    string
 	spans []span
+	on    bool // the one that is current
 	run   func(*Model)
 	menu  func(m *Model, x, y int) // for a long press, nil if there is none
 }
@@ -69,10 +70,11 @@ func (m *Model) agentItems() []switchItem {
 			place += " · " + tabName(e.space, e.tab)
 		}
 		spans := []span{{"  ", uv.Style{}}, dot(e.info.AgentStatus),
-			{" " + clean(place, false), mark(id == m.client.Focused())}, {"  " + clean(e.info.Agent, false), look.Current().Quiet}}
+			{" " + clean(place, false), uv.Style{}}, {"  " + clean(e.info.Agent, false), look.Current().Quiet}}
 		out = append(out, switchItem{
 			id:    "agent:" + string(id),
 			spans: spans,
+			on:    id == m.client.Focused(),
 			run: func(m *Model) {
 				m.toTerminal()
 				m.focusPane(id)
@@ -80,13 +82,6 @@ func (m *Model) agentItems() []switchItem {
 		})
 	}
 	return out
-}
-
-func mark(current bool) uv.Style {
-	if current {
-		return look.Current().Accent
-	}
-	return uv.Style{}
 }
 
 func (m *Model) spaceItem(e sideEntry) switchItem {
@@ -100,7 +95,8 @@ func (m *Model) spaceItem(e sideEntry) switchItem {
 	}
 	return switchItem{
 		id:    "space:" + string(id),
-		spans: []span{{indent, look.Current().Quiet}, dot(e.status), {" " + clean(name, false), mark(id == m.currentEntry())}},
+		spans: []span{{indent, look.Current().Quiet}, dot(e.status), {" " + clean(name, false), uv.Style{}}},
+		on:    id == m.currentEntry(),
 		run: func(m *Model) {
 			m.toTerminal()
 			m.openEntry(id)
@@ -119,7 +115,8 @@ func (m *Model) tabEntries() []switchItem {
 		id := t.ID
 		out = append(out, switchItem{
 			id:    "tab:" + string(id),
-			spans: []span{{"  ", uv.Style{}}, dot(m.client.AgentStatus(id)), {" " + m.tabLabel(sp, t), mark(t == current)}},
+			spans: []span{{"  ", uv.Style{}}, dot(m.client.AgentStatus(id)), {" " + m.tabLabel(sp, t), uv.Style{}}},
+			on:    t == current,
 			run: func(m *Model) {
 				m.toTerminal()
 				if _, t := m.tab(id); t != nil {
@@ -239,7 +236,7 @@ func (s *switcher) draw(m *Model, c *canvas) *tea.Cursor {
 	c.ClearArea(uv.Rect(0, 0, m.width, m.height))
 	c.line(0, 0, m.width, span{" switch", uv.Style{Attrs: uv.AttrBold}})
 	at := closeArea(m.width)
-	c.line(at.X, at.Y, at.Width, span{closeSwitch, look.Current().ButtonAccent})
+	c.line(at.X, at.Y, at.Width, span{closeSwitch, look.Current().Button})
 	c.rule(Rect{0, 1, m.width, 1}, look.Current().Quiet)
 	items, l := s.list(m)
 	l.each(func(i int, r Rect) {
@@ -247,6 +244,9 @@ func (s *switcher) draw(m *Model, c *canvas) *tea.Cursor {
 		if items[i].run == nil {
 			rest := max(r.Width-m.method.StringWidth(spans[0].text)-1, 0)
 			spans = append(slices.Clone(spans), span{" " + strings.Repeat("─", rest), look.Current().Quiet})
+		}
+		if items[i].on {
+			spans = m.selected(c, r, spans)
 		}
 		c.line(r.X, r.Y, r.Width, spans...)
 	})

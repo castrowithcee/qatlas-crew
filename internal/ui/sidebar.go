@@ -30,9 +30,9 @@ const (
 	splitLeast   = 0.1
 	splitMost    = 0.9
 
-	newSpaceLabel = " + new "
-	menuLabel     = "menu "
-	newMenuLabel  = "↑ menu " // while there is a newer version
+	newSpaceLabel = " + New "
+	menuLabel     = " Menu "
+	newMenuLabel  = " Menu ↑ " // while there is a newer version
 )
 
 // agentLook is how a status shows. The zero value stands for an unknown one.
@@ -125,7 +125,7 @@ func (s *Sidebar) parts(r Rect) sideParts {
 	}
 	p.split, p.agentsHead, p.agents = at(top, 1), at(top+1, 1), at(top+3, r.Height-top-3)
 	p.toggle = at(r.Height-1, 1)
-	p.toggle.X, p.toggle.Width = p.toggle.X+w-2, 2
+	p.toggle.X, p.toggle.Width = p.toggle.X+w-3, 3
 	return p
 }
 

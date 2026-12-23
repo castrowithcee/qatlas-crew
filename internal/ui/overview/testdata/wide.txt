@@ -1,8 +1,8 @@
- spaces                  │ 1 ×  +                                               Overview  Git  ◫  ⤢
+ spaces                  │ 1 ×   +                                           Overview   Git   ◫   ⤢
                          │  Agents
-▎· demo                  │  claude working
-▎  main                  │
-                         │> demo
+ · demo                  │  claude working
+   main                  │
+                         │  demo
                          │  main · 3 changes · ahead 1, behind 2
                          │  12 commits · 2 branches
                          │  12.3k lines (incomplete) · Go 81% · Shell 12% · YAML 7% · other <1%
@@ -12,12 +12,12 @@
                          │
                          │  code
                          │  trunk · clean · no commits yet
- + new              menu │
+ + New              Menu │
 ─────────────────────────│  broken
  agents           grouped│  Could not read: not a repository
                          │
-▎● demo                  │
-▎  claude                │
+ ● demo                  │
+   claude                │
                          │
                          │
                          │
@@ -27,4 +27,4 @@
                          │
                          │
                          │
-                        «│
+                       « │

@@ -2,7 +2,7 @@
   Agents
   No agents running.
 
-> demo
+  demo
   main · 3 changes · ahead 1, behind 2
   12 commits · 2 branches
   12.3k lines (incomplete) · Go 81% · other 19%
