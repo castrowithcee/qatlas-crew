@@ -176,6 +176,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
+  Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
+  programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
   with a modifier key held.
@@ -401,13 +403,18 @@ colors of `terminal` show, which are those of your terminal. The other values ar
 `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
 one made in the file after `Reload config`.
 
+`window_title` is the title of the window of your terminal while you are attached. `{hostname}` stands for the machine of
+the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the name you gave the pane and
+`{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
+detaching, terminals that can remember a title show the earlier one again.
+
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, the `notify_` settings, `narrow_width`, `update_check`, `prompt_key`, `keys` and `commands` are read by the
-client, from the file on the machine you sit at, when it attaches, after a change on its settings page and with
-`Reload config`.
+once. `theme`, `window_title`, the `notify_` settings, `narrow_width`, `update_check`, `prompt_key`, `keys` and
+`commands` are read by the client, from the file on the machine you sit at, when it attaches, after a change on its
+settings page and with `Reload config`.
 
 With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
 data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
@@ -417,6 +424,7 @@ unless you work on a client of your own.
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
+window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" for none
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/

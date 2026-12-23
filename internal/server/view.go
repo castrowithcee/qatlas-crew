@@ -154,7 +154,11 @@ func (c *client) selection(p api.Target) (any, error) {
 func (c *client) linkAt(p api.PaneCell) (any, error) {
 	var out api.Link
 	err := c.onCell(p, func(emu *vt.Emulator, at vt.ViewPos) error {
-		out.URL = emu.LinkAt(at)
+		url, spans := emu.Link(at)
+		out.URL = url
+		for _, s := range spans {
+			out.Spans = append(out.Spans, api.LinkSpan{Row: s.Row, Start: s.Start, End: s.End})
+		}
 		return nil
 	})
 	return out, err

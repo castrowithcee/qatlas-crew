@@ -414,6 +414,10 @@ var fieldDocs = map[string]string{
 	"api.Selected.active":       "the pane has a visible selection",
 	"api.SelectionText.text":    "selected text, untrusted",
 	"api.Link.url":              "address at the cell, untrusted",
+	"api.Link.spans":            "cells of an address written in the text",
+	"api.LinkSpan.row":          "row of the screen",
+	"api.LinkSpan.start":        "first column",
+	"api.LinkSpan.end":          "last column",
 
 	"api.PaneRatio.pane":  "pane whose border moves",
 	"api.PaneRatio.side":  "side of the border: left, right, up or down",

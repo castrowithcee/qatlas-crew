@@ -60,15 +60,14 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
-	var check func() bool
-	side.Alerts, side.Prompts, side.Narrow, check, side.Theme = alerts(s, stdout)
+	check := readSettings(s, side, stdout)
 	side.ConfigFile = s.ConfigFile()
 	layout, err := store.Home()
 	if err != nil {
 		return "", err
 	}
 	side.Updates = updates(layout, check)
-	conn, err := s.Start(proto.CapScreenDelta, proto.CapPixelMouse)
+	conn, err := s.Start(proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenLinks)
 	if err != nil {
 		return "", err
 	}
