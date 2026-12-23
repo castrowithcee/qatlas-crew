@@ -19,6 +19,14 @@ type Host interface {
 	Copy(text string)
 	// ToTerminal gives the keyboard back to the panes, closing an area that hides them.
 	ToTerminal()
+	// OpenRepo opens the area that shows repositories with one of them, named as git.repos does.
+	OpenRepo(space state.ID, repo string)
+}
+
+// RepoShower is an area that can show a repository it is asked for.
+type RepoShower interface {
+	Area
+	ShowRepo(space state.ID, repo string)
 }
 
 // Choice is an entry of a menu or a button of a question. Without Msg it only closes.
@@ -109,6 +117,17 @@ func (h areaHost) Copy(text string) { h.m.clip = text }
 func (h areaHost) ToTerminal() {
 	if h.i == h.m.areas.open && h.m.areaHasKeys() {
 		h.m.toTerminal()
+	}
+}
+
+func (h areaHost) OpenRepo(space state.ID, repo string) {
+	sp := h.m.areaSpace()
+	for i, a := range h.m.areas.list {
+		if r, ok := a.(RepoShower); ok && sp != nil && sp.ID == space && a.Available(sp) {
+			r.ShowRepo(space, repo)
+			h.m.openArea(i + 1)
+			return
+		}
 	}
 }
 

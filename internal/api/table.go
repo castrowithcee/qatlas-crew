@@ -77,6 +77,7 @@ var Methods = []Method{
 	{Name: MethodFilesGrep, Summary: "Find lines in files", Args: FilesSearch{}, Result: FileMatches{}},
 	{Name: MethodFilesMarks, Summary: "Read the git marks of a folder", Args: FilesMarks{}, Result: FileMarks{}},
 	{Name: MethodGitRepos, Summary: "List the repositories in the folder of a space", Args: GitReposList{}, Result: GitRepos{}},
+	{Name: MethodOverviewRepo, Summary: "Read how a repository stands", Args: GitAt{}, Result: OverviewRepo{}},
 	{Name: MethodGitStatus, Summary: "Read the changes of a repository", Args: GitStatusRead{}, Result: GitStatus{}},
 	{Name: MethodGitDiff, Summary: "Read the diff of a change", Args: GitDiffRead{}, Result: GitDiff{}},
 	{Name: MethodGitLog, Summary: "Read a page of the history", Args: GitLogRead{}, Result: GitHistory{}},
