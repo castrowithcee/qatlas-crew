@@ -10,20 +10,15 @@ notify_sound_done_path: done.wav
 notify_sound_agents:
   codex: off
   claude: default
-notify_copied: false
-notify_copied_position: top-right
 `))
 	n := cfg.Notify
 	if len(probs) != 0 || n.Delivery != DeliverySystem || n.SoundDonePath != "done.wav" ||
-		n.SoundFor("codex") || !n.SoundFor("claude") || n.Copied || n.CopiedPosition != TopRight {
+		n.SoundFor("codex") || !n.SoundFor("claude") {
 		t.Errorf("got %+v, %v", n, probs)
 	}
 	def := Default().Notify
 	if def.Delivery != DeliveryOff || def.SoundFor("claude") {
 		t.Errorf("not off by default: %+v", def)
-	}
-	if !def.Copied || def.CopiedPosition != BottomCenter {
-		t.Errorf("the hint after copying is not on by default: %+v", def)
 	}
 	cfg, probs = Parse("config.yaml", []byte(`format: 1
 notify_delivery: herdr
@@ -31,10 +26,25 @@ notify_sound: maybe
 notify_sound_path: ""
 notify_sound_agents:
   codex: loud
-notify_copied: maybe
-notify_copied_position: middle
 `))
-	if len(probs) != 6 || !cfg.Notify.Copied || cfg.Notify.CopiedPosition != BottomCenter || cfg.Notify.Delivery != DeliveryOff || cfg.Notify.SoundAgents != nil {
+	if len(probs) != 4 || cfg.Notify.Delivery != DeliveryOff || cfg.Notify.SoundAgents != nil {
 		t.Errorf("got %+v, %v", cfg.Notify, probs)
+	}
+}
+
+func TestCopiedSettings(t *testing.T) {
+	for file, want := range map[string]struct {
+		on       bool
+		at       Position
+		problems int
+	}{
+		"": {true, BottomCenter, 0},
+		"notify_copied: false\nnotify_copied_position: top-right\n": {false, TopRight, 0},
+		"notify_copied: maybe\nnotify_copied_position: middle\n":    {true, BottomCenter, 2},
+	} {
+		cfg, probs := Parse("config.yaml", []byte("format: 1\n"+file))
+		if n := cfg.Notify; n.Copied != want.on || n.CopiedPosition != want.at || len(probs) != want.problems {
+			t.Errorf("%q: got %+v, %v", file, n, probs)
+		}
 	}
 }
