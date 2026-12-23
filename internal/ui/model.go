@@ -194,7 +194,8 @@ func (m *Model) sync() {
 		m.quit(err)
 		return
 	}
-	m.bell = m.bell || m.client.Refused()
+	refused, rang := m.client.Refused(), m.client.Rang()
+	m.bell = m.bell || refused || rang
 	if text, ok := m.client.Copied(); ok {
 		m.clip = text
 	}
@@ -411,11 +412,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 		cursor = at
 	}
 	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes)}
-	for _, r := range said {
-		if cursor != nil && r.contains(cursor.X, cursor.Y) {
-			cursor = nil
-		}
-	}
+	cursor = uncovered(cursor, said[:]...)
 	if x, editing := m.drawBar(c, l); editing {
 		cursor = tea.NewCursor(x, l.row.Y)
 	}
@@ -434,11 +431,19 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if m.float != nil {
 		cursor = m.drawFloat(c)
 	}
-	if r := m.drawCopied(c, l.panes, said[:]); cursor != nil && r.contains(cursor.X, cursor.Y) {
-		cursor = nil
-	}
+	cursor = uncovered(cursor, m.drawCopied(c, l.panes, said[:]))
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)
+	}
+	return cursor
+}
+
+// uncovered returns cursor, nil if one of rects lies over it.
+func uncovered(cursor *tea.Cursor, rects ...Rect) *tea.Cursor {
+	for _, r := range rects {
+		if cursor != nil && r.contains(cursor.X, cursor.Y) {
+			return nil
+		}
 	}
 	return cursor
 }
