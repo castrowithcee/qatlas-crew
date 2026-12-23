@@ -70,7 +70,7 @@ qcrew                 # open the session "default" and start it if it does not r
 Split the pane, work, detach with `ctrl+b` `q`. The programs keep running; `qcrew` shows them again as you left them.
 
 Press `ctrl+b`, then one of these keys. All other keys go to the program in the focused pane, apart from
-[`ctrl+e` in Claude Code and Codex](#editing-the-prompt-of-claude-code-and-codex).
+[`ctrl+e` in a pane with an agent](#editing-the-prompt-of-an-agent).
 
 | Key | Action |
 |---|---|
@@ -157,7 +157,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
 - `menu` at the bottom of the spaces opens the settings, lists the keys, reads the settings again and detaches. It
   shrinks to `≡` in the strip and, without a sidebar, in the top row.
-- Closing a space asks first, and so does closing its last tab or pane.
+- Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
+  menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
+  `qcrew` also asks if it cannot tell. `confirm_close` changes this. Commands and scripts never ask.
 - The sidebar lists the spaces, each with its branch, and the agents that run in them. The dot is the status: red needs
   you, yellow works, cyan is done and not yet looked at, a green circle is idle. It shows in terminals wider than 64
   columns. Narrower ones get the [narrow view](#narrow-view).
@@ -170,12 +172,19 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Drag the edge of the sidebar or the line between its lists, double-click them for the default. `«` hides it, `»` in
   the strip brings it back. `qcrew` remembers this for each session.
 - The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
-  to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+  on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+- A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
+  `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
+  the least width of a tab. The menu of a tab always has `Close`.
+- `◫ Split` at the right of the top row, shown while a terminal is, splits the focused pane to the right or
+  downwards. A very narrow row leaves it out; the menu of the pane splits too.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
+  Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
+  programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
   with a modifier key held.
@@ -191,13 +200,19 @@ another limit, from 20 to 200.
 - `‹ Terminal` leads back from an open area.
 - In copy and resize mode the top rows hold the buttons to move, select, copy and leave. Long-press a pane for its menu.
 
-### Editing the prompt of Claude Code and Codex
+### Editing the prompt of an agent
 
-`ctrl+e` in a pane with Claude Code or Codex, or `Edit prompt` in the menu of the pane or in `menu`, opens the text of
-its input field in a window with a full editor and Markdown colors. `Apply` or `ctrl+e` puts it back without sending
-it, `Cancel` or `esc` drops it and asks first if you have changed it. In other panes `ctrl+e` goes to the program.
+`ctrl+e` in a pane with an agent, `Edit prompt` in the tab row, in the menu of the pane or in `menu`, and in the
+switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel` or `esc` drops the text and
+asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
 
-- A field with a collapsed block of pasted text or an image is not opened, and the reason is shown.
+With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
+sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
+your text at the cursor, without sending it and without removing what the field holds. If the program does not take
+pasted text as one block, text of more than one line is not pasted; copy it instead.
+
+- A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
+  new text and paste it, as it does whenever reading fails.
 - A line break of yours can look like one the agent made to fit its field. The window says in how many places it
   may have read one as something else.
 - Codex does not say how many rows of a long prompt are out of view, so the window reads it row by row. It does not
@@ -205,8 +220,9 @@ it, `Cancel` or `esc` drops it and asks first if you have changed it. In other p
   high.
 - A `$name` or `@file` in a long prompt can open a list in Codex that is not drawn. While Codex works, the window then
   does not open, as closing a list that is not there would interrupt it.
-- If writing fails, the window stays and names the file that keeps your text. A window with changes that is open when
-  the client ends saves them to a file too and names it then. Both are in `state/sessions/NAME/prompts/`.
+- If writing fails, the window stays and names the file that keeps your text. If pasting fails, the window stays and
+  holds it. A window with changes that is open when the client ends saves them to a file and names it then. These
+  files are in `state/sessions/NAME/prompts/`.
 
 `prompt_key` in `config.yaml` sets another key, `""` for none.
 
@@ -245,8 +261,8 @@ contents, which are not fetched.
 
 ### Files
 
-`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `◫` puts it beside
-the panes.
+`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `+ Terminal`, or
+`+ >_` where the row is short of room, shows the panes beside it.
 
 - Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
   sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict,
@@ -319,6 +335,10 @@ qcrew session delete work   # remove the files of a stopped session
 
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.
+- **Environment:** new panes get `DISPLAY` and `WAYLAND_DISPLAY` as the client that attached last has them. On Linux
+  and macOS, `SSH_AUTH_SOCK` of panes and of the git that `qcrew` runs is a fixed path per session that leads to the SSH
+  agent of that client, so programs that run already reach it too. A client without an agent leaves the one before as
+  long as it answers. Windows has one fixed SSH agent service.
 - **Detach:** a client detaches when its connection ends, for whatever reason. Nothing in the session ends with it.
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
@@ -389,13 +409,18 @@ colors of `terminal` show, which are those of your terminal. The other values ar
 `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
 one made in the file after `Reload config`.
 
+`window_title` is the title of the window of your terminal while you are attached. `{hostname}` stands for the machine of
+the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the name you gave the pane and
+`{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
+detaching, terminals that can remember a title show the earlier one again.
+
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, the `notify_` settings, `narrow_width`, `update_check`, `prompt_key`, `keys` and `commands` are read by the
-client, from the file on the machine you sit at, when it attaches, after a change on its settings page and with
-`Reload config`.
+once. `theme`, `window_title`, the `notify_` and `tab_` settings, `confirm_close`, `narrow_width`, `update_check`,
+`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches,
+after a change on its settings page and with `Reload config`.
 
 With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
 data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
@@ -405,9 +430,14 @@ unless you work on a client of your own.
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
+window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" for none
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
+confirm_close: running    # ask before closing a tab or pane: running, always or never
+tab_ask_name: true        # whether a new tab asks for its name
+tab_close_sign: active    # which tabs have the close sign: active, every or none
+tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 terminal_images: false    # whether programs in new panes may send images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none

@@ -81,7 +81,9 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 		}
 	}()
 
+	_, _ = io.WriteString(os.Stdout, saveTitle)
 	_, err = p.Run()
+	_, _ = io.WriteString(os.Stdout, restoreTitle)
 	_, _ = io.WriteString(os.Stdout, appearance.Stop) // the terminal may be gone
 	if err != nil {
 		m.keepPrompt()

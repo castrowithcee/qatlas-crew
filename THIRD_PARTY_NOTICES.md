@@ -58,7 +58,8 @@ through launchd on macOS in `internal/session`, and the rules that encode keys, 
 (`tools/buildvt/patch.go`) from it. The image limits and the choice of images kept
 outside the view (`internal/vt/images.go`, `imageview.go`) follow it, as do the limits of the image frames and the
 list of kept images beside the placements (`internal/proto/images.go`). Which images a client keeps while they are out
-of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`).
+of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`). Which cells a
+hovered hyperlink covers (`internal/ui/links.go`) follows it as well.
 
 Finding the agent in a pane and following its status in `internal/agent` (`identify.go`, `tracker.go`, `signals.go`)
 follows it too: the ways through wrappers, the intervals and grace periods, the order of the sources and the reader for
@@ -90,6 +91,9 @@ The actions, their default keys and names, the syntax of own bindings (`internal
 Own commands, their fields and environment and the size and place of a popup (`internal/config/commands.go`,
 `internal/server/command.go`, `internal/ui/commands.go`) follow it as well.
 
+The title of the window, its placeholders and what is dropped from the title of a program (`internal/config/title.go`,
+`internal/ui/title.go`) follow it, with test cases.
+
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
 
 The colors of the themes that the kit does not have (`internal/ui/look/schemes.go`) are taken from herdr, and the
@@ -100,6 +104,9 @@ from the pixels of a window (`internal/ui/cell.go`) follow herdr (`src/client/te
 `src/pty/fd.rs`). So does the mouse in pixels: when the mode of the user's terminal is on
 (`internal/ui/pixelmouse.go`) and where a pixel lands in a pane (`internal/vt/input_mouse.go`), with a test case
 (`src/client/terminal_setup.rs`, `src/input/mouse.rs`).
+
+The stable path for the SSH agent of the attached clients (`internal/server/sshagent.go`) follows herdr
+(`src/platform/ssh_agent.rs`).
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 

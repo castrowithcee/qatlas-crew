@@ -1,4 +1,4 @@
-| spaces                  ┌─ Keys ──────────────────────────────────────────── × ┐                       ⤢ |
+| spaces                  ┌─ Keys ──────────────────────────────────────────── × ┐             ◫ Split   ⤢ |
 |                         │ All keys follow ctrl+b.                              │────────────────────────┐|
 | · one                   │ v             Split right                            │                        │|
 |                         │ -             Split down                             │                        │|
@@ -15,7 +15,7 @@
 |                         │ z             Zoom the pane                          │                        │|
 |                       « └──────────────────────────────────────────────────────┘────────────────────────┘|
 
-|aaaaaaa..................bbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddb......................ddd|
+|aaaaaaa..................bbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddb............ddddddddd.ddd|
 |.........................b......................................................beeeeeeeeeeeeeeeeeeeeeeeee|
 |fffgggfffffffffffffffffffb......................................................b........................e|
 |.........................b......................................................b........................e|

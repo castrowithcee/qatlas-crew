@@ -166,6 +166,7 @@ func TestBarShowsTheKeysInEffect(t *testing.T) {
 		}
 	}
 	f.send(alt('t')) // works after the prefix too
+	f.press("enter")
 	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, f.client.Spaces()[0].ID))
 }
 

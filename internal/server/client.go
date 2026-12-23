@@ -108,8 +108,9 @@ func (c *client) handshake() error {
 	defer limit.Stop()
 	conn, err := proto.ServerHandshake(c.rw, proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages},
-		Program:      c.s.opts.Version,
+		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
+			proto.CapScreenLinks},
+		Program: c.s.opts.Version,
 	})
 	c.conn = conn
 	return err
@@ -119,6 +120,7 @@ func (c *client) handshake() error {
 func (c *client) leave() {
 	c.close()
 	c.endCopying()
+	c.s.ssh.leave(c.id)
 	_ = c.s.update(launch{}, func() error {
 		if !c.attached {
 			return nil

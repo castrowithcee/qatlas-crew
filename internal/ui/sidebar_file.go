@@ -5,6 +5,7 @@ import (
 	"os"
 	"slices"
 
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
@@ -23,8 +24,12 @@ type Sidebar struct {
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`
+	// Tabs are the settings of the tabs, nil for their defaults.
+	Tabs func() config.Tabs `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
+	// WindowTitle returns the window_title setting, nil for no title.
+	WindowTitle func() string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 

@@ -18,7 +18,7 @@ const (
 	MethodServerHandover = "server.handover" // -, -
 
 	MethodStateGet     = "state.get"     // -, State
-	MethodClientAttach = "client.attach" // Size, State
+	MethodClientAttach = "client.attach" // ClientAttach, State
 	MethodClientResize = "client.resize" // Size, -
 	MethodSpaceCreate  = "space.create"  // SpaceCreate, Created
 	MethodSpaceClose   = "space.close"   // Target, -
@@ -27,6 +27,7 @@ const (
 	MethodTabClose     = "tab.close"     // Target, -
 	MethodTabSelect    = "tab.select"    // Target, -
 	MethodPaneSplit    = "pane.split"    // PaneSplit, Created
+	MethodCloseCheck   = "close.check"   // Target, CloseCheck
 	MethodPaneClose    = "pane.close"    // Target, -
 	MethodPaneFocus    = "pane.focus"    // Target, -
 	MethodPaneInput    = "pane.input"    // PaneInput, -
@@ -57,6 +58,21 @@ type Size struct {
 	Rows int `json:"rows"`
 	// Cell is the size of a cell in pixels, zero if the client does not know it.
 	Cell state.Cell `json:"cell,omitempty,omitzero"`
+}
+
+// ClientAttach is the room of a client and, from one with a person at it,
+// what it knows about their surroundings.
+type ClientAttach struct {
+	Size
+	Env *ClientEnv `json:"env,omitempty"` // unset to change nothing
+}
+
+// ClientEnv holds the variables of the client that connected last. An empty one
+// is one the client lacks.
+type ClientEnv struct {
+	SSHAuthSock    string `json:"ssh_auth_sock,omitempty"` // socket of the SSH agent
+	Display        string `json:"display,omitempty"`
+	WaylandDisplay string `json:"wayland_display,omitempty"`
 }
 
 // Target names the space, tab or pane a method acts on.

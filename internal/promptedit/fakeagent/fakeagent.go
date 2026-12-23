@@ -38,6 +38,7 @@ type Agent struct {
 	Compose  bool   // letters with separate accents become one character
 	Stubborn bool   // keys do not remove text
 	Working  bool   // escape would interrupt it, see Interrupts
+	Unfolded bool   // long pastes stay as text
 
 	Submits int // how often the prompt was sent
 	History int // how often an arrow key left the prompt
@@ -191,7 +192,7 @@ func (a *Agent) paste(text string) {
 		return
 	}
 	lines := strings.Count(text, "\n")
-	if len(utf16.Encode([]rune(text))) > maxPaste || lines > maxPasteLines {
+	if !a.Unfolded && (len(utf16.Encode([]rune(text))) > maxPaste || lines > maxPasteLines) {
 		a.folded++
 		a.insert(fmt.Sprintf("[Pasted text #%d +%d lines]", a.folded, lines))
 		return

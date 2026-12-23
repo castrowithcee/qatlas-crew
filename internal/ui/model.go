@@ -2,6 +2,7 @@ package ui
 
 import (
 	"errors"
+	"os"
 	"time"
 	"unicode/utf8"
 
@@ -38,6 +39,8 @@ type Model struct {
 	router *Router
 	now    func() time.Time
 
+	hostname      string // of this machine
+	title         windowTitle
 	width, height int
 	method        ansi.Method // how the renderer measures text
 	room          api.Size    // told to the server
@@ -68,6 +71,7 @@ type Model struct {
 	passRight map[state.ID]bool // panes whose program gets the right button
 	mark      marking
 	link      *linkPress // a Ctrl+click the server has not answered yet
+	hover     linkHover  // the link under the pointer while Ctrl is held
 	unwanted  string     // the notice the user has closed
 
 	clip  string    // text for the clipboard of the user's terminal
@@ -98,6 +102,7 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
+	m.hostname, _ = os.Hostname()
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
 	m.attach()
@@ -138,6 +143,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
 	case tea.BlurMsg:
 		m.alerts.unfocused = true
+		m.endHover()
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
 	case tea.MouseMsg:
 		m.mouse(msg)
@@ -164,6 +170,7 @@ func (m *Model) finish() tea.Cmd {
 	}
 	m.noteHidden()
 	m.switchPixels()
+	m.noteTitle()
 	cmds := m.later
 	m.later = nil
 	if m.prompt != nil && m.prompt.editor != nil {
@@ -226,6 +233,7 @@ func (m *Model) sync() {
 	m.noteAgents()
 	m.watchAlerts()
 	m.relayout()
+	m.askHover()
 	m.toArea(AreaSynced{})
 }
 
@@ -237,6 +245,7 @@ func (m *Model) resize(width, height int) {
 func (m *Model) keyPress(k tea.Key) {
 	k = repairShift(k, m.lastText)
 	m.lastText = k.Text
+	m.hoverKey(k, true)
 	name := keyName(k)
 	if k.Code < tea.KeyLeftShift || k.Code > tea.KeyIsoLevel5Shift {
 		m.clearSelection()
@@ -337,6 +346,7 @@ func (m *Model) typed(k tea.Key) {
 }
 
 func (m *Model) keyRelease(k tea.Key) {
+	m.hoverKey(k, false)
 	if m.swallowed[k.Code] {
 		delete(m.swallowed, k.Code)
 		return
@@ -418,6 +428,7 @@ func (m *Model) View() tea.View {
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
 	v.KeyboardEnhancements.ReportEventTypes, v.KeyboardEnhancements.ReportAlternateKeys = true, true
 	v.Cursor = cursor
+	v.WindowTitle = m.title.set
 	m.view = v
 	return v
 }

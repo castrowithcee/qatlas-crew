@@ -119,6 +119,7 @@ func TestRandomOperations(t *testing.T) {
 				t.Fatalf("seed %d step %d: %v", seed, i, err)
 			}
 			f.record()
+			f.checkRecent(seed, i)
 		}
 		// IDs are never reused, even after objects closed.
 		before := len(f.ids)
@@ -128,6 +129,17 @@ func TestRandomOperations(t *testing.T) {
 			t.Fatalf("seed %d: new objects reused an ID", seed)
 		}
 		roundTrip(t, f.s)
+	}
+}
+
+// checkRecent requires that only panes that exist are remembered, each once.
+func (f *fuzzer) checkRecent(seed uint64, step int) {
+	seen := map[ID]bool{}
+	for _, id := range f.s.Recent {
+		if _, _, err := f.s.FindPane(id); err != nil || seen[id] {
+			f.t.Fatalf("seed %d step %d: bad recent pane %s", seed, step, id)
+		}
+		seen[id] = true
 	}
 }
 

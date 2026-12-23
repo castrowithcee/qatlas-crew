@@ -1,11 +1,11 @@
 | spac┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
 |     │ Appearance       │ Tell about waiting agents                                                 │     |
-| · on│ Terminal         │  off   in crew   terminal   system                                        │     |
-|     │ Prompt editor    │                                                                           │     |
-|     │ Files            │ Sound                                                                     │     |
-|     │ Notifications    │  on   off                                                                 │     |
-|     │ Updates          │                                                                           │     |
-|     │                  │ Say that text was copied                                                  │     |
+| · on│ Tabs             │  off   in crew   terminal   system                                        │     |
+|     │ Terminal         │                                                                           │     |
+|     │ Prompt editor    │ Sound                                                                     │     |
+|     │ Files            │  on   off                                                                 │     |
+|     │ Notifications    │                                                                           │     |
+|     │ Updates          │ Say that text was copied                                                  │     |
 |     │                  │  on   off                                                                 │     |
 |     │                  │                                                                           │     |
 |     │                  │ Where to say it                                                           │     |
@@ -23,13 +23,13 @@
 |     │                                                                                   esc Close  │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeb..eee|
+|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |.....b..................d.ccccccccccccccccccccccccc.................................................b.....|
 |fffggb..................d.eeeee.hhhhhhhhh.eeeeeeeeee.eeeeeeee.......................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccc.....................................................................b.....|
-|.....bffffffffffffffffffd.eeee.iiiii................................................................b.....|
-|.....b..................d...........................................................................b.....|
+|.....b..................d.eeee.iiiii................................................................b.....|
+|.....bffffffffffffffffffd...........................................................................b.....|
 |.....b..................d.cccccccccccccccccccccccc..................................................b.....|
 |.....b..................d.iiii.eeeee................................................................b.....|
 |.....b..................d...........................................................................b.....|
