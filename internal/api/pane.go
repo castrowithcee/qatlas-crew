@@ -41,6 +41,8 @@ const (
 	MethodPaneSwap  = "pane.swap"  // PaneSwap, -
 	// MethodPaneMove takes a pane to another tab, a new tab or a new space.
 	MethodPaneMove = "pane.move" // PaneMove, Created
+	// MethodPaneFocusLast focuses the pane the view used before this one.
+	MethodPaneFocusLast = "pane.focus_last" // -, -
 	// MethodPaneRename sets the pane's name, empty for none.
 	MethodPaneRename = "pane.rename" // Rename, -
 	// MethodPaneFocusDirection focuses the pane next to another one and

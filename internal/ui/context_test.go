@@ -145,7 +145,7 @@ func TestPaneMenu(t *testing.T) {
 	f := start(t, wide, 24, panes)
 	ids := f.paneIDs()
 	f.rightClick("pane:" + string(ids[1]))
-	f.wantEntries("Copy path", "Rename pane", "Swap with focused pane", "Move to…",
+	f.wantEntries("Copy path", "Rename pane", "Swap with focused pane", "Move to…", "Last pane",
 		"Split right", "Split down", "Zoom",
 		"Send right-clicks to pane", "Close pane")
 	for label, want := range map[string]string{
@@ -193,6 +193,9 @@ func TestPaneMenuMoves(t *testing.T) {
 	open()
 	f.choose("New space")
 	f.want(fmt.Sprintf(`pane.move {"pane":%q,"new_space":true,"focus":true}`, ids[1]))
+	f.rightClick("pane:" + string(ids[1]))
+	f.choose("Last pane")
+	f.want("pane.focus_last")
 }
 
 func TestPaneName(t *testing.T) {
@@ -243,7 +246,7 @@ func TestLongPressMenus(t *testing.T) {
 	}
 	pane := f.paneIDs()[0]
 	hold("pane:" + string(pane))
-	f.wantEntries("Copy path", "Rename pane", "Move to…", "Split right", "Split down",
+	f.wantEntries("Copy path", "Rename pane", "Move to…", "Last pane", "Split right", "Split down",
 		"Send right-clicks to pane", "Close pane")
 	f.press("esc")
 	hold("space:" + string(f.space("api").ID))

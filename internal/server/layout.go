@@ -14,6 +14,7 @@ func init() {
 	})
 	methods[api.MethodPaneSwap] = handle((*client).paneSwap)
 	methods[api.MethodPaneMove] = handle((*client).paneMove)
+	methods[api.MethodPaneFocusLast] = handle((*client).focusLast)
 	methods[api.MethodPaneRename] = renaming((*state.Session).RenamePane)
 	methods[api.MethodPaneFocusDirection] = handle((*client).focusDirection)
 	methods[api.MethodTabRename] = renaming((*state.Session).RenameTab)
@@ -120,6 +121,16 @@ func (c *client) paneMove(p api.PaneMove) (any, error) {
 		return nil, err
 	}
 	return out, nil
+}
+
+func (c *client) focusLast(none) (any, error) {
+	return c.change(func(s *state.Session) error {
+		viewer, err := c.viewer()
+		if err != nil {
+			return err
+		}
+		return s.FocusLast(viewer)
+	})
 }
 
 func (c *client) focusDirection(p api.PaneDirection) (any, error) {

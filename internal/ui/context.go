@@ -169,6 +169,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 	if tab.Zoomed == "" {
 		entries = append(entries, entry{"Move to…", func(m *Model) { m.moveMenu(id, x, y) }})
 	}
+	entries = append(entries, entry{"Last pane", func(m *Model) { m.do("last_pane") }})
 	split := func(direction string) func(*Model) {
 		return func(m *Model) {
 			m.toTerminal()

@@ -66,10 +66,18 @@ func TestMovePaneKeepsTheProgramRunning(t *testing.T) {
 	}
 }
 
-func TestPaneMoveRefusals(t *testing.T) {
+func TestPaneMoveRefusalsAndLastPane(t *testing.T) {
 	s := startServer(t, newFake())
 	c, _ := s.attach(80, 24)
 	first := c.space(api.Launch{})
+	second := c.space(api.Launch{})
 	c.wantCode(api.CodeInvalid, api.MethodPaneMove, api.PaneMove{Pane: first.Pane})
 	c.wantCode(api.CodeNotFound, api.MethodPaneMove, api.PaneMove{Pane: first.Pane, Tab: "missing"})
+	c.must(api.MethodPaneFocusLast, nil, nil)
+	var st api.State
+	c.must(api.MethodStateGet, nil, &st)
+	at(t, st, first.Pane)
+	c.must(api.MethodPaneFocusLast, nil, nil)
+	c.must(api.MethodStateGet, nil, &st)
+	at(t, st, second.Pane)
 }

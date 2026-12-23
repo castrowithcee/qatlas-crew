@@ -4928,6 +4928,11 @@
     }
   },
   {
+    "name": "pane.focus_last",
+    "summary": "Focus the pane used before this one",
+    "view": "any"
+  },
+  {
     "name": "pane.ratio",
     "summary": "Move the border on one side of a pane",
     "command": "qcrew pane resize",

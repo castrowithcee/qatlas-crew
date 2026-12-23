@@ -173,6 +173,7 @@ var Methods = []Method{
 			IDFlags: map[string]Kind{"tab": KindTab, "space": KindSpace, "target": KindPane},
 			OneOf:   []string{"tab", "space", "new_space"}, Choices: sides,
 			Example: "qcrew pane move w1:p2 --tab w1:t2 --direction down"}},
+	{Name: MethodPaneFocusLast, Summary: "Focus the pane used before this one", View: AnyView},
 	{Name: MethodPaneRatio, Summary: "Move the border on one side of a pane", Args: PaneRatio{},
 		Command: &Command{Path: "pane resize", Target: KindPane, IDField: "pane", Required: []string{"side", "ratio"},
 			Choices: map[string][]string{"side": {Left, Right, Up, Down}},

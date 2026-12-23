@@ -160,3 +160,28 @@ func TestRefusedMoveChangesNothing(t *testing.T) {
 		valid(t, s)
 	}
 }
+
+func TestFocusLastGoesBackAndForthAcrossSpaces(t *testing.T) {
+	s := New()
+	a, b := s.NewSpace("a", ""), s.NewSpace("b", "")
+	mustOK(t, s.Attach("c1", 80, 24))
+	spA, _ := s.FindSpace(a)
+	spB, _ := s.FindSpace(b)
+	first, second := spA.Tabs[0].PaneIDs()[0], spB.Tabs[0].PaneIDs()[0]
+	mustOK(t, s.FocusPane("c1", first))
+	mustOK(t, s.FocusPane("c1", second))
+	for _, want := range []ID{first, second, first} {
+		mustOK(t, s.FocusLast("c1"))
+		at(t, s, "c1", want)
+	}
+	// Moving the focused pane keeps the one before.
+	mustOK(t, s.MovePane(first, Move{NewSpace: true, Client: "c1"}))
+	mustOK(t, s.FocusLast("c1"))
+	at(t, s, "c1", second)
+	mustOK(t, s.ClosePane(first))
+	mustOK(t, s.FocusLast("c1"))
+	at(t, s, "c1", second)
+	if err := s.FocusLast("missing"); !errors.Is(err, ErrNotFound) {
+		t.Error(err)
+	}
+}
