@@ -32,9 +32,15 @@ func writeText(t *testing.T, path, text string) {
 	}
 }
 
-// copies fills a folder with n copies of the repository repo.
+// copies fills a folder with n copies of the repository repo. It first removes
+// what git can do without, because many small files take long on Windows.
 func copies(t *testing.T, repo string, n int) string {
 	t.Helper()
+	for _, name := range []string{"hooks", "info", "logs", "description", "COMMIT_EDITMSG"} {
+		if err := os.RemoveAll(filepath.Join(repo, ".git", name)); err != nil {
+			t.Fatal(err)
+		}
+	}
 	folder := t.TempDir()
 	for i := range n {
 		dir := filepath.Join(folder, fmt.Sprintf("r%03d", i))
