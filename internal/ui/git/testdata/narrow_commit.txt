@@ -1,20 +1,20 @@
- spaces                  │  1   ×   +            Git   + Terminal   ⤢
-                         │ Changes   History   Branches   Stashes
- · demo                  │ Back   Actions
-   main                  │0000040 2026-02-10 Ada Example
+  Spaces 1    Agents 0   │  1   ×   +            Git   + Terminal   ⤢
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Back   Actions
+                         │0000040 2026-02-10 Ada Example
                          │Commit number 40
                          │
                          │Why it was done,
                          │in two lines \u202e.
                          │
- + New              Menu │Only 2 of 3 files.
-─────────────────────────│  M main.go
- agents           grouped│  R docs/old.md -> docs/new.md
+                         │Only 2 of 3 files.
+                         │  M main.go
+                         │  R docs/old.md -> docs/new.md
                          │
                          │
                          │
                          │
                          │
                          │
-                         │
-                       « │
+ + New   Menu            │
+      « Hide sidebar

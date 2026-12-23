@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
@@ -21,6 +22,8 @@ import (
 )
 
 const (
+	// envInPane is "1" for the programs in a pane.
+	envInPane = "QCREW"
 	// endTimeout is how long a server may take from closing a connection to
 	// its end.
 	endTimeout  = 3 * time.Second
@@ -31,6 +34,9 @@ const (
 // does not run. A client that is asked to update leaves for it, and comes back
 // with this program if the update fails.
 func attach(s *session.Session, stdout io.Writer) error {
+	if err := refuseNested(s); err != nil {
+		return err
+	}
 	for {
 		version, err := showSession(s, stdout)
 		if version == "" || err != nil {
@@ -40,6 +46,19 @@ func attach(s *session.Session, stdout io.Writer) error {
 			return err
 		}
 	}
+}
+
+// refuseNested keeps qcrew from opening a session in one of its own panes. As
+// in herdr, a setting allows it.
+func refuseNested(s *session.Session) error {
+	if os.Getenv(envInPane) != "1" {
+		return nil
+	}
+	if settings, _, err := config.Open(s.ConfigFile()); err == nil && settings.Config().AllowNested {
+		return nil
+	}
+	return errors.New("this terminal is a pane of qcrew, and a session is not opened inside another unless " +
+		"config.yaml has \"allow_nested: true\"")
 }
 
 // showSession returns the version the user wants to update to, "" if the client

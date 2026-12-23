@@ -50,6 +50,13 @@ func (m *Model) bar(width int) []barItem {
 		return nil
 	}
 	gap := barGap(width)
+	var lead []barItem
+	left := 0
+	if m.side.Hidden && m.side.gone() && !m.full && m.width > max(narrowWidth, m.side.narrowLimit()) {
+		show := m.barButton("sidetoggle", showLabel, target{kind: onSideToggle}, false)
+		lead, left = []barItem{show}, show.w+gap
+		width = max(width-left, 0)
+	}
 	right := m.rightItems(width-minTabRoom, gap)
 	room := width
 	for _, it := range right {
@@ -62,7 +69,10 @@ func (m *Model) bar(width int) []barItem {
 		it.x, x = x, x+it.w+gap
 		out = append(out, it)
 	}
-	return out
+	for i := range out {
+		out[i].x += left
+	}
+	return append(lead, out...)
 }
 
 func barGap(width int) int {

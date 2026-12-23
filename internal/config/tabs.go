@@ -57,10 +57,10 @@ func (t *Tabs) set(name string, v *yaml.Node) string {
 		}
 		t.AskName = on
 	case "confirm_close":
-		return t.setText(name, v, &t.ConfirmClose, knownConfirm,
+		return setOneOf(name, v, &t.ConfirmClose, knownConfirm,
 			fmt.Sprintf("%q, %q or %q", ConfirmRunning, ConfirmAlways, ConfirmNever))
 	case "tab_close_sign":
-		return t.setText(name, v, &t.CloseSign, knownCloseSign,
+		return setOneOf(name, v, &t.CloseSign, knownCloseSign,
 			fmt.Sprintf("%q, %q or %q", CloseSignActive, CloseSignEvery, CloseSignNone))
 	case "tab_min_width":
 		var n int
@@ -74,7 +74,8 @@ func (t *Tabs) set(name string, v *yaml.Node) string {
 	return ""
 }
 
-func (*Tabs) setText(name string, v *yaml.Node, into *string, known func(string) bool, values string) string {
+// setOneOf takes a setting whose value is one of a few words.
+func setOneOf(name string, v *yaml.Node, into *string, known func(string) bool, values string) string {
 	var s string
 	if err := v.Decode(&s); err != nil || !known(s) {
 		return fmt.Sprintf("%s must be %s. Fix the value or delete the line to use %q.", name, values, *into)
