@@ -1,13 +1,13 @@
- spaces                  │ 1 ×  +                                             Files  ◫  ⤢
+ spaces                  │ 1 ×   +                                          Files   ◫   ⤢
                          │  demo
-▎· demo                  │/ *gui
+ · demo                  │/ *gui
                          │    NAME           SIZE  MODIFIED
                          │    ─────────────────────────────
                          │>   docs/guide.md
                          │
                          │
                          │
- + new              menu │
+ + New              Menu │
 ─────────────────────────│
  agents           grouped│
                          │
@@ -17,4 +17,4 @@
                          │  Only the first 1 matches are shown.
                          │  [ ] hidden entries · columns
                          │────────────────────────────────────────────────────────────────
-                        «│  enter Apply   esc Cancel
+                       « │  enter Apply   esc Cancel

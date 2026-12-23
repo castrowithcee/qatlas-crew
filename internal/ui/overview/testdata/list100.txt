@@ -1,10 +1,10 @@
- spaces                  │ 1 ×  +                                               Overview  Git  ◫  ⤢
+ spaces                  │ 1 ×   +                                           Overview   Git   ◫   ⤢
                          │/ filter by name, folder, branch, language
-▎· demo                  │● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
-▎  main                  │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
+ · demo                  │● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
+   main                  │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
                          │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────
-                         │> ● claude working · tab 1
+                         │  ● claude working · tab 1
                          │
                          │  demo 2
                          │  docs-site         main        clean     =        █████████   18.9k    2d
@@ -14,12 +14,12 @@
                          │  bakery-web        main        clean     =        █████████   15.2k    3d
                          │  choir-calendar    main        clean     =        █████████    6.1k    7d
                          │  dentist-forms     main        clean     ↓4       █████████    9.4k    5d
- + new              menu │  garden-shop       feat/chec…  7         ↑2       █████████   28.7k    4d
+ + New              Menu │  garden-shop       feat/chec…  7         ↑2       █████████   28.7k    4d
 ─────────────────────────│  museum-guide      main        1         =        █████████   22.8k    6d
  agents           grouped│
                          │  infra 3
-▎● demo                  │  backup-job        fix/disk-…  2         ↓2       █████████    3.1k    8d
-▎  claude                │  dns-zones         main        clean     =        █████████    1.2k    9d
+ ● demo                  │  backup-job        fix/disk-…  2         ↓2       █████████    3.1k    8d
+   claude                │  dns-zones         main        clean     =        █████████    1.2k    9d
                          │  server-setup      main        clean     ↑3       █████████    7.6k   10d
                          │
                          │  tools 5
@@ -31,4 +31,4 @@
                          │
                          │
                          │──────────────────────────────────────────────────────────────────────────
-                        «│  v Cards   / Filter   s Sort: Name   c Next selection   m Menu
+                       « │  v Cards   / Filter   s Sort: Name   c Next selection   m Menu

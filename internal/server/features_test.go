@@ -19,7 +19,10 @@ func onePane(t *testing.T) (*testServer, *fakeStarter, *testClient, *fakeTerm, s
 	s := startServer(t, fake)
 	c, _ := s.attach(80, 24)
 	made := c.space(api.Launch{})
-	return s, fake, c, fake.next(t), made.Pane
+	term := fake.next(t)
+	// Until then the server keeps input back.
+	testutil.WaitFor(t, deadline, "the program", func() bool { return c.state().Panes[0].Status == api.StatusRunning })
+	return s, fake, c, term, made.Pane
 }
 
 func (c *testClient) status(pane state.ID) (out proto.Status) {

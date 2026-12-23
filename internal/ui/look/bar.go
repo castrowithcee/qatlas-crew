@@ -15,21 +15,15 @@ const actionRef = "\x00k"
 // Action is an entry of the bar: the key that does it, which is also what a click sends, and what it does.
 type Action struct{ Key, Label string }
 
-// barColors are the colors of the bar, kept here alone.
-func barColors(styles tui.Styles) (key, label lipgloss.Style) {
-	const dim = "8"
-	return styles.Style(tui.StyleActive).Background(lipgloss.Color(dim)),
-		styles.Style(tui.StyleText).Background(lipgloss.Color(dim))
-}
-
 // KeyBar draws the bar below an area of height lines: a rule, then the entries in lines of at most width cells, with a
 // target for each. It takes at most half of the height, giving up the rule first and then the last entries, whose keys
 // still work. It draws nothing without entries.
-func KeyBar(styles tui.Styles, width, height int, buttons []Action) (lines []string, targets []tui.Target) {
+func KeyBar(width, height int, buttons []Action) (lines []string, targets []tui.Target) {
 	if len(buttons) == 0 || width <= 0 {
 		return nil, nil
 	}
-	keyStyle, labelStyle := barColors(styles)
+	theme := Current()
+	styles := theme.Kit
 	lines = []string{styles.Render(tui.StyleBorder, strings.Repeat("─", width))}
 	var line strings.Builder
 	x := 0
@@ -52,7 +46,7 @@ func KeyBar(styles tui.Styles, width, height int, buttons []Action) (lines []str
 		targets = append(targets, tui.Target{
 			Rect: tui.Rect{X: x, Y: len(lines), Width: w, Height: 1}, Zone: tui.ZoneRows, Item: actionRef + b.Key,
 		})
-		line.WriteString(keyStyle.Render(key) + labelStyle.Render(label))
+		line.WriteString(theme.ButtonKey.Styled(key) + theme.Button.Styled(label))
 		x += w
 	}
 	flush()

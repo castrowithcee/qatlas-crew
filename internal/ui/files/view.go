@@ -34,7 +34,8 @@ func (g *page) body(view string, targets []tui.Target) { g.add(strings.Split(vie
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	a.width, a.height, a.bars = width, height, nil
-	bar, barTargets := look.KeyBar(a.styles, width, height, a.barButtons())
+	a.styles = look.Styles() // the theme may have changed
+	bar, barTargets := look.KeyBar(width, height, a.barButtons())
 	g := &page{width: width, height: max(height-len(bar), 0)}
 	var cursor *tea.Cursor
 	switch p := a.at; {
@@ -62,7 +63,8 @@ func (a *Area) viewList(g *page, p *place) {
 	}
 	switch {
 	case p.browser != nil:
-		g.body(p.browser.View(a.styles, g.width, g.room()))
+		view, targets := p.browser.View(a.styles, g.width, g.room())
+		g.body(look.Unbarred(a.styles, view), targets)
 	case p.list.failed != "":
 		g.text(a.styles, tui.StyleHint, "Could not read this folder.")
 		g.text(a.styles, tui.StyleHint, p.list.failed)
@@ -86,7 +88,7 @@ func (a *Area) viewFile(g *page, d *document) {
 		if d.jump() {
 			out, targets = d.view.View(a.styles, g.width, g.room())
 		}
-		g.body(out, targets)
+		g.body(look.Restyle(out, targets), targets)
 	}
 }
 
@@ -101,7 +103,8 @@ func (a *Area) viewGrep(g *page, s *grep) (cursor *tea.Cursor) {
 	}
 	g.lines = append(g.lines, a.styles.Render(tui.StyleHint, label)+string(input))
 	if s.query != "" {
-		g.body(s.list.View(a.styles, g.width, g.room()))
+		view, targets := s.list.View(a.styles, g.width, g.room())
+		g.body(look.Unbarred(a.styles, view), targets)
 	}
 	return cursor
 }

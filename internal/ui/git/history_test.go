@@ -79,7 +79,7 @@ func TestNewCommitsDoNotMoveTheSelection(t *testing.T) {
 	}
 	f.press(tea.Key{Code: tea.KeyUp}, tea.Key{Code: tea.KeyUp})
 	id := f.selectedCommit()
-	_, y := f.find("> " + id[:7])
+	_, y := f.find(id[:7])
 	loaded := len(f.history().log.all)
 	f.logs()
 	d.set(func() { d.commits += 3 })
@@ -90,7 +90,7 @@ func TestNewCommitsDoNotMoveTheSelection(t *testing.T) {
 	if f.selectedCommit() != id || len(f.history().log.all) != loaded+3 {
 		t.Errorf("selected %s of %d commits", f.selectedCommit()[:7], len(f.history().log.all))
 	}
-	if _, now := f.find("> " + id[:7]); now != y {
+	if _, now := f.find(id[:7]); now != y {
 		t.Errorf("the row moved from %d to %d", y, now)
 	}
 	// Near the top only the first page is read again.

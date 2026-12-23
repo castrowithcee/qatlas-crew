@@ -31,7 +31,7 @@
 
   Worktrees
   ──────────────────────────────────────
-> tree feature · clean · no upstream
+  tree feature · clean · no upstream
   far fix · clean · up to date
 
   Agents here

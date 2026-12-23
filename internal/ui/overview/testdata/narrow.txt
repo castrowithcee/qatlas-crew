@@ -3,7 +3,7 @@
 ● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
   Name▾                          Changes   Remote
   demo 3
-> broken        Could not read: not a repository
+  broken        Could not read: not a repository
   code                           clean     none
   demo                           3         ↑1 ↓2
   └ worktree tree                clean     none

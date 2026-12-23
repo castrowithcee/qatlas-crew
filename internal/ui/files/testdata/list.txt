@@ -1,13 +1,13 @@
- spaces                  │ 1 ×  +                                             Files  ◫  ⤢
+ spaces                  │ 1 ×   +                                          Files   ◫   ⤢
                          │  demo
-▎· demo                  │    NAME ▲           SIZE  MODIFIED
+ · demo                  │    NAME ▲           SIZE  MODIFIED
                          │    ───────────────────────────────
                          │>   current -> docs
                          │  N docs/
                          │    logo.png         12 B
                          │  M main.go          12 B
                          │    notes.txt        12 B
- + new              menu │
+ + New              Menu │
 ─────────────────────────│
  agents           grouped│
                          │
@@ -17,4 +17,4 @@
                          │  [ ] hidden entries · columns
                          │────────────────────────────────────────────────────────────────
                          │  enter Open   n New   m Actions   / Filter   f Find name
-                        «│  ctrl+f Find text   u Parent folder
+                       « │  ctrl+f Find text   u Parent folder

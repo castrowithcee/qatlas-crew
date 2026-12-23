@@ -132,7 +132,7 @@ func (a *Area) list(p *place, width, height int, focused bool) (string, *tea.Cur
 	shown, counts := p.entries()
 	head, cursor := a.header(p, width, counts)
 	cards := a.prefs.CardsView()
-	below, keys := look.KeyBar(a.styles, width, height, a.listButtons(p, cards))
+	below, keys := look.KeyBar(width, height, a.listButtons(p, cards))
 	a.bodyY = len(head)
 	if !cards {
 		a.bodyY++ // the titles
@@ -234,10 +234,10 @@ func (a *Area) agentLines(p *place, width int, focused bool) []listLine {
 		l := plain(c.text)
 		if i := c.item; i >= 0 {
 			l = listLine{hits: []hit{{0, width, i}}, draw: func() string {
-				if i != p.sel || !focused {
+				if i != p.sel {
 					return c.text
 				}
-				return a.styles.Render(tui.StyleKey, ">") + strings.TrimPrefix(c.text, " ")
+				return look.Fill(c.text, width, focused)
 			}}
 		}
 		out = append(out, l)

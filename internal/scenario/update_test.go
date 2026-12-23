@@ -402,7 +402,7 @@ func (m *machine) updateInPane() {
 // each time, and the server of its session is replaced only by the update that works.
 func (m *machine) updateFromInterface(after []byte) {
 	m.t.Helper()
-	const hint = "↑ (menu|switch)"
+	const hint = "(Menu ↑|↑ switch)"
 	m.server.Publish("v0.0.4", []byte("nothing that runs"))
 	done := filepath.Join(m.root, "detached")
 	pane := m.openPane("test-run", done, m.program(), "session", "attach", "ui")

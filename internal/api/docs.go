@@ -3,8 +3,11 @@ package api
 // fieldDocs describes every field of the arguments and results of Methods,
 // keyed by type and JSON name.
 var fieldDocs = map[string]string{
-	"api.Size.cols": "width in character cells",
-	"api.Size.rows": "height in character cells",
+	"api.Size.cols":     "width in character cells",
+	"api.Size.rows":     "height in character cells",
+	"api.Size.cell":     "size of a character cell in pixels",
+	"state.Cell.width":  "width in pixels, 0 if unknown",
+	"state.Cell.height": "height in pixels, 0 if unknown",
 
 	"api.ConfigReloaded.problems": "what is wrong in the settings file, with the line, untrusted",
 
@@ -81,7 +84,6 @@ var fieldDocs = map[string]string{
 	"api.State.panes":        "what is known about each pane",
 	"api.State.view":         "what the calling client looks at, only if attached",
 	"api.State.agent_status": "most urgent agent status of each space and tab",
-	"api.State.git":          "repository of each space whose directory is in one",
 	"api.State.notice":       "trouble with the saved session",
 
 	"api.View.client": "the calling client",
@@ -97,11 +99,6 @@ var fieldDocs = map[string]string{
 	"api.Pane.agent":        "agent in the pane",
 	"api.Pane.agent_status": "blocked, done, working, idle or unknown",
 	"api.Pane.program":      "program in the foreground, untrusted",
-
-	"api.Git.branch":   "branch, or the short commit without one, untrusted",
-	"api.Git.detached": "no branch is checked out",
-	"api.Git.ahead":    "commits only the branch has",
-	"api.Git.behind":   "commits only its upstream has",
 
 	"api.GitReposList.space": "space whose folder is searched",
 	"api.GitRepos.root":      "the folder of the space",
@@ -344,6 +341,7 @@ var fieldDocs = map[string]string{
 	"state.Space.host":   "machine of the space, empty for this one",
 	"state.Space.tabs":   "tabs in their order",
 	"state.Space.groups": "tab groups",
+	"state.Space.pinned": "listed above the spaces that are not pinned",
 
 	"state.Group.id":     "group",
 	"state.Group.name":   "name of the group",
@@ -390,11 +388,19 @@ var fieldDocs = map[string]string{
 	"api.PaneMouse.mods":   "modifier bits",
 	"api.PaneMouse.col":    "column from 0",
 	"api.PaneMouse.row":    "row from 0",
+	"api.PaneMouse.offset": "position within the cell, for programs that want pixels",
+
+	"api.MouseOffset.x":    "pixels from the left of the cell",
+	"api.MouseOffset.y":    "pixels from the top of the cell",
+	"api.MouseOffset.cell": "size of the cell on the client's terminal",
 
 	"api.MouseResult.route": "program, scrolled or client",
 
 	"api.PanePaste.pane": "pane to paste into",
 	"api.PanePaste.text": "text to paste",
+	"api.PanePaste.path": "the text is a path, quoted for the shell in front",
+	"api.PathAt.pane":    "pane whose folder is meant",
+	"api.FullPath.path":  "absolute path",
 
 	"api.ClientFocus.focused": "the client's terminal has the keyboard focus",
 

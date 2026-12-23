@@ -1,14 +1,18 @@
 package ui
 
 import (
+	"io"
 	"os"
 	"os/signal"
+	"runtime"
 	"syscall"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
 )
 
 // framesPerSecond keeps the way from a key to its echo short. The server sends
@@ -27,6 +31,10 @@ func Wake() tea.Msg { return wakeMsg{} }
 // on the right of the tab row.
 func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	m := NewModel(c, room, side, areas...)
+	m.colors.profile = tui.DetectColorProfile(os.Stdout, os.Environ())
+	m.restyle()
+	// As in herdr, a Windows console is not asked.
+	m.cell.query, m.cell.window = runtime.GOOS != "windows", windowPixels
 	if side.Alerts != nil {
 		defer side.Alerts.System.Close()
 	}
@@ -35,6 +43,7 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 		return err
 	}
 	defer closeInput()
+	defer m.restoreMouse(os.Stdout)
 	options = append(options, tea.WithoutSignalHandler(), tea.WithFPS(framesPerSecond))
 	p := tea.NewProgram(m, options...)
 	done := make(chan struct{})
@@ -62,7 +71,9 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 		}
 	}()
 
-	if _, err := p.Run(); err != nil {
+	_, err = p.Run()
+	_, _ = io.WriteString(os.Stdout, appearance.Stop) // the terminal may be gone
+	if err != nil {
 		m.keepPrompt()
 		return err
 	}

@@ -75,7 +75,7 @@ func (a *Area) page(p *place, repo string, width, height int, focused bool) stri
 	for _, b := range actions {
 		buttons = append(buttons, look.Action{Key: b.key, Label: b.label})
 	}
-	below, keys := look.KeyBar(a.styles, width, height, buttons)
+	below, keys := look.KeyBar(width, height, buttons)
 	room := max(height-len(below), 0)
 	a.keys = append(a.keys, tui.OffsetTargets(keys, 0, room)...)
 
@@ -119,8 +119,8 @@ func (a *Area) scrolled(r *row, lines []cell, width, room int, focused bool) []s
 		}
 		a.hits = append(a.hits, hits)
 		text := c.text
-		if c.item == r.sel && focused && c.item >= 0 {
-			text = a.styles.Render(tui.StyleKey, ">") + strings.TrimPrefix(text, " ")
+		if c.item == r.sel && c.item >= 0 {
+			text = look.Fill(text, click, focused)
 		}
 		if a.bar.Shown() {
 			text = pad(text, width) + a.bar.Cell(a.styles, i-r.top)

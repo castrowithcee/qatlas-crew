@@ -1,13 +1,13 @@
- spaces                  │ 1 ×  +                                     Git  ◫  ⤢
+ spaces                  │ 1 ×   +                                  Git   ◫   ⤢
                          │demo  Changes
-▎· demo                  │docs/guide.md
-▎  main                  │>@@ -1,2 +1,2 @@
+ · demo                  │docs/guide.md
+   main                  │>@@ -1,2 +1,2 @@
                          │   1    - # Guide
                          │      1 + # The guide
                          │
                          │
                          │
- + new              menu │
+ + New              Menu │
 ─────────────────────────│
  agents           grouped│
                          │
@@ -17,4 +17,4 @@
                          │──────────────────────────────────────────────────────
                          │  esc Back   n Next change   space Mark
                          │  s Stage line   S Stage hunk   d Discard   m Actions
-                        «│  2 History   3 Branches   4 Stashes
+                       « │  2 History   3 Branches   4 Stashes

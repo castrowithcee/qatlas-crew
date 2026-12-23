@@ -1,6 +1,6 @@
- spaces                  │ 1 ×  +                                                       Files  ◫  ⤢
+ spaces                  │ 1 ×   +                                                    Files   ◫   ⤢
                          │main.go
-▎· demo                  │Changed on disk.
+ · demo                  │Changed on disk.
                          │Not saved.
                          │- on disk  + yours
                          │- package other
@@ -9,7 +9,7 @@
                          │+ func main() {
                          │+     println("hi")
                          │+ }
- + new              menu │
+ + New              Menu │
 ─────────────────────────│
  agents           grouped│
                          │
@@ -21,4 +21,4 @@
                          │
                          │
                          │──────────────────────────────────────────────────────────────────────────
-                        «│  esc Back   ctrl+o Overwrite   ctrl+r Load file
+                       « │  esc Back   ctrl+o Overwrite   ctrl+r Load file

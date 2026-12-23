@@ -200,7 +200,7 @@ func (c *client) openPopup(at invocation) (any, error) {
 	l.ended = func(res pty.Result) { c.popupEnded(p, res) }
 	p = newPane(s, id, l)
 	p.env = c.options(at).Env
-	p.setSize(at.Cols, at.Rows)
+	p.setSize(at.Cols, at.Rows, s.session.CellOf(c.id))
 	p.setWatchers([]chan struct{}{c.wake})
 	p.setFocused(true)
 	c.popup = p
@@ -242,7 +242,10 @@ func (c *client) popupResize(p api.PopupSize) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	target.setSize(p.Cols, p.Rows)
+	c.s.mu.Lock()
+	cell := c.s.session.CellOf(c.id)
+	c.s.mu.Unlock()
+	target.setSize(p.Cols, p.Rows, cell)
 	return nil, nil
 }
 

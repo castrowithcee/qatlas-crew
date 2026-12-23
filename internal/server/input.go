@@ -193,6 +193,9 @@ func routeMouse(emu *vt.Emulator, p api.PaneMouse) ([]byte, string, error) {
 		Action: vt.MouseAction(p.Action), Button: vt.MouseButton(p.Button), Mods: vt.Mods(p.Mods),
 		Col: uint16(p.Col), Row: uint16(p.Row),
 	}
+	if o := p.Offset; o != nil { // vt keeps it within the cell
+		m.Offset = vt.CellOffset{X: o.X, Y: o.Y, Width: o.Cell.Width, Height: o.Cell.Height}
+	}
 	if p.Button >= api.WheelUp {
 		return routeWheel(emu, m)
 	}
@@ -229,10 +232,16 @@ func (c *client) panePaste(p api.PanePaste) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	text := p.Text
+	if p.Path {
+		if text, err = target.asArgument(text); err != nil {
+			return nil, err
+		}
+	}
 	var out []byte
 	err = target.withEmulator(func(emu *vt.Emulator) error {
 		follow(emu)
-		out, err = emu.EncodePaste(p.Text, inputTarget())
+		out, err = emu.EncodePaste(text, inputTarget())
 		return err
 	})
 	if err != nil {

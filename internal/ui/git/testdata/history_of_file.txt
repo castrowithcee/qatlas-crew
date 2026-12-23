@@ -1,7 +1,7 @@
- spaces                  │ 1 ×  +                                                                             Git  ◫  ⤢
+ spaces                  │ 1 ×   +                                                                          Git   ◫   ⤢
                          │demo  History
-▎· demo                  │File: docs/new.md
-▎  main                  │> 0000040 2026-02-10 Ada Example    (HEAD -> main) Commit number 40                          ▐
+ · demo                  │File: docs/new.md
+   main                  │  0000040 2026-02-10 Ada Example    (HEAD -> main) Commit number 40                          ▐
                          │  0000038 2026-02-08 Ada Example    Commit number 38                                         ▐
                          │  0000036 2026-02-06 Ada Example    Commit number 36                                         ▐
                          │  0000034 2026-02-04 Ada Example    Commit number 34                                         ▐
@@ -9,7 +9,7 @@
                          │  0000030 2026-01-31 Ada Example    Commit number 30                                         ▐
                          │  0000028 2026-01-29 Ada Example    Commit number 28                                         ▐
                          │  0000026 2026-01-27 Ada Example    Commit number 26                                         ▐
- + new              menu │  0000024 2026-01-25 Ada Example    Commit number 24                                         ▐
+ + New              Menu │  0000024 2026-01-25 Ada Example    Commit number 24                                         ▐
 ─────────────────────────│  0000022 2026-01-23 Ada Example    Commit number 22                                         ▐
  agents           grouped│  0000020 2026-01-21 Ada Example    Commit number 20                                         ▐
                          │  0000018 2026-01-19 Ada Example    Commit number 18                                         ▐
@@ -21,4 +21,4 @@
                          │  0000006 2026-01-07 Ada Example    Commit number 6                                          ▐
                          │  0000004 2026-01-05 Ada Example    Commit number 4                                          ▕
                          │──────────────────────────────────────────────────────────────────────────────────────────────
-                        «│  enter Show commit   esc All files   m Actions   1 Changes   3 Branches   4 Stashes
+                       « │  enter Show commit   esc All files   m Actions   1 Changes   3 Branches   4 Stashes

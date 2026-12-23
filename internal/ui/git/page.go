@@ -28,7 +28,8 @@ func (g *page) text(styles tui.Styles, style tui.TextStyle, s string) {
 
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
-	bar, barTargets := look.KeyBar(a.styles, width, height, a.barActions(width))
+	a.styles = look.Styles() // the theme may have changed
+	bar, barTargets := look.KeyBar(width, height, a.barActions(width))
 	g := &page{width: width, height: max(height-len(bar), 0)}
 	if p := a.at; p != nil {
 		a.repoTitle(g, p)

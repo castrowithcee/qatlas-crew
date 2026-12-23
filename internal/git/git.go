@@ -150,31 +150,3 @@ func run(ctx context.Context, dir string, settings []string, args ...string) (st
 	}
 	return out.String(), nil
 }
-
-// noFilters are the settings that switch off every text filter the configuration names. An empty command is none.
-func noFilters(ctx context.Context, dir string) ([]string, error) {
-	// Without a match git ends with a code, so the one key that is always set by look stands in.
-	out, err := run(ctx, dir, nil, "config", "--null", "--name-only", "--get-regexp", `^(filter\..*|core\.hookspath)$`)
-	if err != nil {
-		return nil, err
-	}
-	var settings []string
-	seen := map[string]bool{}
-	for _, key := range strings.Split(out, "\x00") {
-		name, ok := strings.CutPrefix(key, "filter.")
-		end := strings.LastIndexByte(name, '.')
-		if !ok || end < 0 || seen[name[:end]] {
-			continue
-		}
-		name = name[:end]
-		seen[name] = true
-		if strings.Contains(name, "=") {
-			// -c ends the key at the first "=", so this filter could not be switched off.
-			return nil, &Error{Text: fmt.Sprintf("the name of the text filter %q is not supported", name)}
-		}
-		for _, off := range []string{".clean=", ".smudge=", ".process=", ".required=false"} {
-			settings = append(settings, "filter."+name+off)
-		}
-	}
-	return settings, nil
-}

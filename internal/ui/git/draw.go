@@ -4,6 +4,8 @@ import (
 	"strconv"
 
 	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -124,12 +126,8 @@ func (c *changes) listLine(r listRow, width int, focused bool) string {
 		name = e.change.From + " -> " + name
 	}
 	name = styles.TruncateLeft(tui.Escape(name), max(width-4, 0))
-	mark := "  "
 	if c.has && e.key == c.sel {
-		mark = "> "
-		if focused {
-			return styles.Render(tui.StyleActiveRow, tui.Pad(mark+tui.Escape(letter)+" "+name, width))
-		}
+		return look.Row("  "+tui.Escape(letter)+" "+name, width, focused)
 	}
-	return mark + styles.Render(style, tui.Escape(letter)) + " " + name
+	return "  " + styles.Render(style, tui.Escape(letter)) + " " + name
 }

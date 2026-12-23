@@ -1,13 +1,13 @@
- spaces                  │ 1 ×  +                           Git  ◫  ⤢
+ spaces                  │ 1 ×   +                        Git   ◫   ⤢
                          │demo  History
-▎· demo                  │0000040 2026-02-10 Ada Example
-▎  main                  │Commit number 40
+ · demo                  │0000040 2026-02-10 Ada Example
+   main                  │Commit number 40
                          │
                          │Why it was done,
                          │in two lines \u202e.
                          │
                          │Only 2 of 3 files.
- + new              menu │> M main.go
+ + New              Menu │  M main.go
 ─────────────────────────│  R docs/old.md -> docs/new.md
  agents           grouped│
                          │
@@ -17,4 +17,4 @@
                          │
                          │────────────────────────────────────────────
                          │  esc Back   enter Diff   m Actions
-                        «│  1 Changes   3 Branches   4 Stashes
+                       « │  1 Changes   3 Branches   4 Stashes

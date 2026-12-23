@@ -11,6 +11,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -26,13 +28,16 @@ type switcher struct{ first int }
 type switchItem struct {
 	id    string
 	spans []span
+	on    bool // the one that is current
 	run   func(*Model)
 	menu  func(m *Model, x, y int) // for a long press, nil if there is none
 }
 
 func (m *Model) openSwitcher() { m.show(&switcher{}) }
 
-func heading(text string) switchItem { return switchItem{spans: []span{{" " + text, headStyle}}} }
+func heading(text string) switchItem {
+	return switchItem{spans: []span{{" " + text, look.Current().Head}}}
+}
 
 // action is a line that does run.
 func action(id, label string, run func(*Model)) switchItem {
@@ -43,7 +48,12 @@ func action(id, label string, run func(*Model)) switchItem {
 func (m *Model) switchItems() []switchItem {
 	out := m.agentItems()
 	out = append(out, heading("spaces"))
-	for _, e := range m.spaceEntries() {
+	entries := m.spaceEntries()
+	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
+	for i, e := range entries {
+		if i > 0 && i == cut {
+			out = append(out, cutItem())
+		}
 		out = append(out, m.spaceItem(e))
 	}
 	out = append(out, action("newspace", "+ new space", func(m *Model) { m.do(actNewSpace) }), heading("tabs"))
@@ -58,31 +68,30 @@ func (m *Model) agentItems() []switchItem {
 		return nil
 	}
 	out := []switchItem{heading("agents")}
-	for _, e := range agents {
+	cut := cutAt(len(agents), func(i int) bool { return agents[i].space.Pinned })
+	for i, e := range agents {
+		if i > 0 && i == cut {
+			out = append(out, cutItem())
+		}
 		id := e.info.ID
 		place := e.space.Name
 		if len(e.space.Tabs) > 1 {
 			place += " · " + TabName(e.space, e.tab)
 		}
 		spans := []span{{"  ", uv.Style{}}, dot(e.info.AgentStatus),
-			{" " + clean(place, false), mark(id == m.client.Focused())}, {"  " + clean(e.info.Agent, false), quietStyle}}
+			{" " + clean(place, false), uv.Style{}}, {"  " + clean(e.info.Agent, false), look.Current().Quiet}}
 		out = append(out, switchItem{
 			id:    "agent:" + string(id),
 			spans: spans,
+			on:    id == m.client.Focused(),
 			run: func(m *Model) {
 				m.toTerminal()
 				m.focusPane(id)
 			},
+			menu: func(m *Model, x, y int) { m.agentMenu(id, x, y) },
 		})
 	}
 	return out
-}
-
-func mark(current bool) uv.Style {
-	if current {
-		return uv.Style{Fg: focusColor, Attrs: uv.AttrBold}
-	}
-	return uv.Style{}
 }
 
 func (m *Model) spaceItem(e sideEntry) switchItem {
@@ -94,9 +103,14 @@ func (m *Model) spaceItem(e sideEntry) switchItem {
 			indent = "  └─ "
 		}
 	}
+	spans := []span{{indent, look.Current().Quiet}, dot(e.status), {" " + clean(name, false), uv.Style{}}}
+	if e.group == nil && e.space.Pinned {
+		spans = append(spans, span{" " + pinSign, look.Current().Quiet})
+	}
 	return switchItem{
 		id:    "space:" + string(id),
-		spans: []span{{indent, quietStyle}, dot(e.status), {" " + clean(name, false), mark(id == m.currentEntry())}},
+		spans: spans,
+		on:    id == m.currentEntry(),
 		run: func(m *Model) {
 			m.toTerminal()
 			m.openEntry(id)
@@ -115,7 +129,8 @@ func (m *Model) tabEntries() []switchItem {
 		id := t.ID
 		out = append(out, switchItem{
 			id:    "tab:" + string(id),
-			spans: []span{{"  ", uv.Style{}}, dot(m.client.AgentStatus(id)), {" " + m.tabLabel(sp, t), mark(t == current)}},
+			spans: []span{{"  ", uv.Style{}}, dot(m.client.AgentStatus(id)), {" " + m.tabLabel(sp, t), uv.Style{}}},
+			on:    t == current,
 			run: func(m *Model) {
 				m.toTerminal()
 				if _, t := m.tab(id); t != nil {
@@ -235,14 +250,17 @@ func (s *switcher) draw(m *Model, c *canvas) *tea.Cursor {
 	c.ClearArea(uv.Rect(0, 0, m.width, m.height))
 	c.line(0, 0, m.width, span{" switch", uv.Style{Attrs: uv.AttrBold}})
 	at := closeArea(m.width)
-	c.line(at.X, at.Y, at.Width, span{closeSwitch, activeStyle})
-	c.rule(Rect{0, 1, m.width, 1}, quietStyle)
+	c.line(at.X, at.Y, at.Width, span{closeSwitch, look.Current().Button})
+	c.rule(Rect{0, 1, m.width, 1}, look.Current().Quiet)
 	items, l := s.list(m)
 	l.each(func(i int, r Rect) {
 		spans := items[i].spans
 		if items[i].run == nil {
 			rest := max(r.Width-m.method.StringWidth(spans[0].text)-1, 0)
-			spans = append(slices.Clone(spans), span{" " + strings.Repeat("─", rest), quietStyle})
+			spans = append(slices.Clone(spans), span{" " + strings.Repeat("─", rest), look.Current().Quiet})
+		}
+		if items[i].on {
+			spans = m.selected(c, r, spans)
 		}
 		c.line(r.X, r.Y, r.Width, spans...)
 	})

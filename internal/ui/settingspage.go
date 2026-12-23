@@ -8,6 +8,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -127,13 +128,13 @@ func (p *settingsPage) content(m *Model, l *settingsLayout) {
 		wrap(it.label, uv.Style{Attrs: uv.AttrBold})
 		if it.key != "" && it.key == p.editing {
 			text, _ := p.input.shown(m, max(width-2, 1))
-			l.lines = append(l.lines, settingsLine{spans: []span{{"> ", quietStyle}, {text: text}}, input: true})
+			l.lines = append(l.lines, settingsLine{spans: []span{{"> ", look.Current().Quiet}, {text: text}}, input: true})
 			control += len(it.controls)
 		} else {
 			control = p.controlLines(m, l, it.controls, control, width)
 		}
 		if it.hint != "" {
-			wrap(it.hint, quietStyle)
+			wrap(it.hint, look.Current().Quiet)
 		}
 		l.lines = append(l.lines, settingsLine{})
 	}
@@ -148,9 +149,9 @@ func (p *settingsPage) controlLines(m *Model, l *settingsLayout, controls []sett
 		if x > 0 && x+w > width {
 			l.lines, line, x = append(l.lines, line), settingsLine{}, 0
 		}
-		style := uv.Style{Attrs: uv.AttrBold}
+		style := look.Current().Button
 		if c.on {
-			style = activeStyle
+			style = look.Current().ButtonAccent
 		}
 		if first+i == p.at {
 			style.Underline = uv.UnderlineSingle
@@ -340,19 +341,19 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 	l := p.layout(m)
 	c.ClearArea(uv.Rect(l.box.X, l.box.Y, l.box.Width, l.box.Height))
 	if m.narrow() {
-		p.drawNarrowHead(c, l)
+		p.drawNarrowHead(m, c, l)
 	} else {
 		p.drawFrame(c, l)
 	}
 	for i, r := range l.sections {
 		style := uv.Style{}
 		if i == p.section {
-			style = activeStyle
+			style = look.Current().Selected
 		}
 		c.line(r.X, r.Y, r.Width, span{m.pad(" "+settingsSections[i].name, r.Width), style})
 	}
 	for i := range min(len(l.notes), l.note.Height) {
-		c.line(l.note.X, l.note.Y+i, l.note.Width, span{l.notes[i], modeStyle})
+		c.line(l.note.X, l.note.Y+i, l.note.Width, span{l.notes[i], look.Current().Mode})
 	}
 	return p.drawBody(m, c, l)
 }
@@ -362,26 +363,26 @@ func (p *settingsPage) drawFrame(c *canvas, l settingsLayout) {
 		return
 	}
 	bold := uv.Style{Attrs: uv.AttrBold}
-	drawBox(c, l.box, uv.Style{Fg: focusColor})
+	drawBox(c, l.box, look.Current().Focus)
 	c.line(l.box.X+2, l.box.Y, l.box.Width-7,
-		span{" Settings ", bold}, span{"saved to config.yaml at once ", quietStyle})
-	c.line(l.close.X, l.close.Y, l.close.Width, span{" × ", bold})
-	c.line(l.button.X, l.button.Y, l.button.Width, span{settingsClose, bold})
+		span{" Settings ", bold}, span{"saved to config.yaml at once ", look.Current().Quiet})
+	c.line(l.close.X, l.close.Y, l.close.Width, span{" × ", look.Current().Button})
+	c.line(l.button.X, l.button.Y, l.button.Width, span{settingsClose, look.Current().Button})
 	for y := l.body.Y; y < l.body.Y+l.body.Height && l.box.Width > settingsNav+4; y++ {
-		c.line(l.box.X+settingsNav+1, y, 1, span{"│", quietStyle})
+		c.line(l.box.X+settingsNav+1, y, 1, span{"│", look.Current().Quiet})
 	}
 }
 
-func (p *settingsPage) drawNarrowHead(c *canvas, l settingsLayout) {
+func (p *settingsPage) drawNarrowHead(m *Model, c *canvas, l settingsLayout) {
 	c.line(0, 0, l.box.Width, span{" Settings", uv.Style{Attrs: uv.AttrBold}})
-	c.line(l.close.X, l.close.Y, l.close.Width, span{closeSwitch, activeStyle})
+	c.line(l.close.X, l.close.Y, l.close.Width, span{closeSwitch, look.Current().Button})
 	arrow := " ▾"
 	if p.picking {
 		arrow = " ▴"
 	}
 	c.line(l.selector.X, l.selector.Y, l.selector.Width,
-		span{" " + settingsSections[p.section].name + arrow, uv.Style{Attrs: uv.AttrBold}})
-	c.rule(l.rule, quietStyle)
+		span{m.pad(" "+settingsSections[p.section].name+arrow, l.selector.Width), look.Current().Button})
+	c.rule(l.rule, look.Current().Quiet)
 }
 
 func (p *settingsPage) drawBody(m *Model, c *canvas, l settingsLayout) *tea.Cursor {

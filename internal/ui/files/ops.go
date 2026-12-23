@@ -76,6 +76,8 @@ func (a *Area) menu(t target, x, y int) {
 		choices = append([]ui.Choice{{Label: "Edit", Msg: opMsg{t, opEdit}}}, choices...)
 	}
 	if t.name != "" {
+		at := api.FilesAt{Space: t.place.space, Root: t.root, Path: t.path(t.name)}
+		choices = append(choices, a.host.PathChoices(at)...)
 		choices = append(choices, ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
 			ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
 	}

@@ -29,7 +29,7 @@ func TestPaneConnectsProgramAndScreen(t *testing.T) {
 	made := c.space(api.Launch{Command: []string{"the-command", "arg"}, Dir: dir, Env: []string{"A=b"}})
 	term := fake.next(t)
 	if o := term.opts; strings.Join(o.Command, " ") != "the-command arg" || o.Dir != dir || o.Env[0] != "A=b" ||
-		o.Version != "test" || o.Size != (pty.Size{Cols: 79, Rows: 24}) {
+		o.Version != "test" || o.Size != (pty.Size{Cols: 79, Rows: 24}).WithCell(0, 0) {
 		t.Errorf("options %+v", o)
 	}
 	other := filepath.Join(dir, "x")
@@ -337,10 +337,15 @@ func TestEventsAreNumberedWithoutGap(t *testing.T) {
 	c.waitEvent(state.EvSpaceCreated, func(e api.Event) bool { return e.Space == last.Space })
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	next := st.Seq + 1
 	for i, e := range c.events {
-		if e.seq != st.Seq+uint64(i)+1 {
-			t.Fatalf("event %d (%s) has number %d, the state had %d", i, e.name, e.seq, st.Seq)
+		if e.name == api.EventPaneGit {
+			continue // not part of the event log
 		}
+		if e.seq != next {
+			t.Fatalf("event %d (%s) has number %d, want %d, the state had %d", i, e.name, e.seq, next, st.Seq)
+		}
+		next++
 	}
 	if len(other.events) != 0 {
 		t.Error("a client that is not attached got events")

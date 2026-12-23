@@ -1,15 +1,15 @@
- spaces                  │ 1 ×  +                                                                             Git  ◫  ⤢
+ spaces                  │ 1 ×   +                                                                          Git   ◫   ⤢
                          │demo  Changes
-▎· demo                  │Conflicts                            │main.go
-▎  main                  │  ! bad.go                           │>@@ -1,6 +1,6 @@ package main
+ · demo                  │Conflicts                            │main.go
+   main                  │  ! bad.go                           │>@@ -1,6 +1,6 @@ package main
                          │Staged                               │   1  1   package main
                          │  M main.go                          │   2  2
                          │  R old.go -> moved.go               │   3    - func main() {}
                          │Changes                              │      3 + func main() {
-                         │> M main.go                          │      4 +     println("hi \u202e\x1b[31m")
+                         │  M main.go                          │      4 +     println("hi \u202e\x1b[31m")
                          │  M docs/guide.md                    │      5 + } (no line break)
                          │Untracked                            │ @@ -40,4 +40,4 @@
- + new              menu │  ? new.txt                          │  40 40   a
+ + New              Menu │  ? new.txt                          │  40 40   a
 ─────────────────────────│                                     │  41    - b
  agents           grouped│                                     │     41 + c
                          │                                     │  42 42   d
@@ -21,4 +21,4 @@
                          │                                     │
                          │──────────────────────────────────────────────────────────────────────────────────────────────
                          │  space Stage   d Discard   c Commit   S Stage hunk   n Next change   m Actions   2 History
-                        «│  3 Branches   4 Stashes
+                       « │  3 Branches   4 Stashes

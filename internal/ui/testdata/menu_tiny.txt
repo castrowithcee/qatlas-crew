@@ -1,8 +1,8 @@
 |┌──────────────────┐|
+|│ Copy path        ▐|
 |│ Rename pane      ▐|
-|│ Swap with focused▐|
+|│ Swap with focused▕|
 |│ Split right      ▕|
-|│ Split down       ▕|
 |└──────────────────┘|
 
 |aaaaaaaaaaaaaaaaaaaa|
@@ -13,6 +13,6 @@
 |aaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
-b "\x1b[1;7;34m"
+b "\x1b[7m"
 c "\x1b[90m"
 cursor none

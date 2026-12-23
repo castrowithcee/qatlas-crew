@@ -4,7 +4,7 @@
 ○ to pull 2
   Agents here                          ▐
   ─────────────────────────────────────▐
-> ● claude working · tab 1             ▐
+  ● claude working · tab 1             ▐
                                        ▐
   demo 2                               ▐
   docs-site main                       ▐

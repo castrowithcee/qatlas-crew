@@ -1,5 +1,6 @@
 // Package look holds what the areas of the user interface share to draw the
-// widgets of qatlas-kit: the styles, the buttons and the bar below an area.
+// widgets of qatlas-kit and the frame around them: the themes, which hold every
+// color of the user interface, the buttons and the bar below an area.
 package look
 
 import (
@@ -12,19 +13,12 @@ import (
 // buttonRef starts the item of the target of a button.
 const buttonRef = "\x00b"
 
-// Styles are the styles of the kit in the sixteen colors of the terminal, as
-// the frame around the areas uses them.
-func Styles() tui.Styles {
-	set, err := tui.NewThemeSet(nil)
-	if err != nil {
-		panic(err) // the themes are those of the kit
-	}
-	styles, _ := set.Resolve(tui.ThemeTerminal, tui.ProfileANSI16, tui.CharsetUnicode, nil)
-	return styles
+// Button is something to click. Accent marks the active tab and the main
+// action of a dialog.
+type Button struct {
+	ID, Label string
+	Accent    bool
 }
-
-// Button is something to click.
-type Button struct{ ID, Label string }
 
 // Buttons draws the buttons side by side in lines of at most width cells and
 // returns a target for each.
@@ -37,7 +31,7 @@ func Buttons(styles tui.Styles, width int, buttons []Button) (lines []string, ta
 		x = 0
 	}
 	for _, b := range buttons {
-		label := styles.Truncate("["+b.Label+"]", max(width, 0))
+		label := styles.Truncate(" "+b.Label+" ", max(width, 0))
 		w := lipgloss.Width(label)
 		if x > 0 && x+1+w > width {
 			flush()
@@ -49,7 +43,11 @@ func Buttons(styles tui.Styles, width int, buttons []Button) (lines []string, ta
 		targets = append(targets, tui.Target{
 			Rect: tui.Rect{X: x, Y: len(lines), Width: w, Height: 1}, Zone: tui.ZoneRows, Item: buttonRef + b.ID,
 		})
-		line.WriteString(styles.Render(tui.StyleKey, label))
+		style := Current().Button
+		if b.Accent {
+			style = Current().ButtonAccent
+		}
+		line.WriteString(style.Styled(label))
 		x += w
 	}
 	if x > 0 {

@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -96,8 +97,11 @@ type Server struct {
 	stopping   bool
 	active     *client // acted last, gets what programs copy
 	git        map[state.ID]api.Git
+	gitFolders map[state.ID]api.GitFolder
 
-	gitWake  chan struct{} // capacity 1: a client has attached
+	gitWake  chan struct{} // capacity 1: look at git now
+	gitSlots chan struct{} // one held for each repository that is watched right now
+	folders  *folderWatch
 	ruleWake chan struct{} // capacity 1: the settings were read again
 
 	settings *config.Manager // nil without a settings file
@@ -134,14 +138,17 @@ func New(o Options) *Server {
 	}
 	s := &Server{
 		opts: o, log: o.Logger,
-		quit:     make(chan struct{}),
-		session:  state.New(),
-		panes:    map[state.ID]*pane{},
-		clients:  map[*client]struct{}{},
-		git:      map[state.ID]api.Git{},
-		gitWake:  make(chan struct{}, 1),
-		ruleWake: make(chan struct{}, 1),
-		counting: make(chan struct{}, 1),
+		quit:       make(chan struct{}),
+		session:    state.New(),
+		panes:      map[state.ID]*pane{},
+		clients:    map[*client]struct{}{},
+		git:        map[state.ID]api.Git{},
+		gitWake:    make(chan struct{}, 1),
+		gitSlots:   make(chan struct{}, gitParallel),
+		folders:    newFolderWatch(),
+		gitFolders: map[state.ID]api.GitFolder{},
+		ruleWake:   make(chan struct{}, 1),
+		counting:   make(chan struct{}, 1),
 	}
 	if o.StateDir != "" {
 		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}
@@ -310,8 +317,15 @@ func (s *Server) update(launch launch, fn func() error) error {
 	if s.session.EventSeq != before {
 		s.look(true)
 		s.sync(launch)
+		if events, _ := s.session.EventsSince(before); slices.ContainsFunc(events, movesView) {
+			poke(s.gitWake) // the focused pane may be another one
+		}
 	}
 	return err
+}
+
+func movesView(e state.Event) bool {
+	return e.Kind == state.EvClientFocus || e.Kind == state.EvClientView
 }
 
 // sync makes the running panes match the session. The caller holds s.mu.
@@ -325,6 +339,9 @@ func (s *Server) sync(launch launch) {
 		}
 		for _, id := range s.visible(c) {
 			watchers[id] = append(watchers[id], c.wake)
+		}
+		if c.popup != nil {
+			c.popup.setCell(s.session.CellOf(c.id))
 		}
 	}
 	live := map[state.ID]bool{}
@@ -341,7 +358,7 @@ func (s *Server) sync(launch launch) {
 			}
 			for _, tile := range t.Layout() {
 				inner := t.Inner(tile.Rect)
-				s.panes[tile.Pane].setSize(inner.W, inner.H)
+				s.panes[tile.Pane].setSize(inner.W, inner.H, t.Cell())
 			}
 		}
 	}
@@ -432,9 +449,18 @@ func (s *Server) snapshot(c *client) api.State {
 			}
 			st.Git[sp.ID] = info
 		}
+		if sum, ok := s.gitFolders[sp.ID]; ok {
+			if st.Folders == nil {
+				st.Folders = map[state.ID]api.GitFolder{}
+			}
+			st.Folders[sp.ID] = sum
+		}
 	}
 	if c.popup != nil {
 		st.Panes = append(st.Panes, s.paneFor(c, c.popup))
+	}
+	if c.paneGit != (paneStand{}) {
+		st.PaneGit = c.paneGit.wire()
 	}
 	if v, err := s.session.View(c.id); err == nil {
 		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}

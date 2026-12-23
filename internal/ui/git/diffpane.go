@@ -9,6 +9,7 @@ import (
 // drawDiff draws the diff of the selected entry into g, which starts at column
 // x of the area, under its title.
 func (p *pane) drawDiff(g *page, x, width int, title string) {
+	p.diff.SetStyles(p.a.styles)
 	p.diff.Arrange(width)
 	g.lines = append(g.lines, p.a.styles.Render(tui.StyleTitle, p.a.styles.TruncateLeft(tui.Escape(title), width)))
 	for _, note := range p.doc.notes {

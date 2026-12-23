@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -14,6 +15,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // pasteChunk keeps a paste below the size of a request however it is encoded.
@@ -38,9 +41,12 @@ type Model struct {
 	width, height int
 	method        ansi.Method // how the renderer measures text
 	room          api.Size    // told to the server
-	started       bool        // there was a tab to show
+	cell          cellSize
+	pixels        pixelMouse
+	started       bool // there was a tab to show
 
 	prefix    bool
+	keys      keyBar        // over the screen while the prefix waits
 	mode      keyMode       // copy or resize mode
 	swallowed map[rune]bool // keys whose press did not go to the program
 	lastText  string        // typed by the last key press
@@ -79,8 +85,9 @@ type Model struct {
 	done     bool
 	err      error // why it ended, nil after detaching
 
-	dirty bool
-	view  tea.View
+	colors colorState
+	dirty  bool
+	view   tea.View
 }
 
 // NewModel returns a user interface for c, which has the given room for panes,
@@ -92,16 +99,21 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
+	m.colors.profile = tui.ProfileANSI16 // until Run knows better
+	m.restyle()
 	m.attach()
 	m.watchAlerts() // what is so now is no news
 	return m
 }
 
 // Init implements tea.Model.
-func (m *Model) Init() tea.Cmd { return m.quietLook() }
+func (m *Model) Init() tea.Cmd {
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), appearance.Request())
+}
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	m.noteTerminal(msg)
 	switch msg := msg.(type) {
 	case wakeMsg:
 		m.sync()
@@ -109,8 +121,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.signaled = true
 		m.detach()
 	case tea.WindowSizeMsg:
+		m.readCell(msg.Width, msg.Height)
 		m.resize(msg.Width, msg.Height)
 	case tea.ModeReportMsg:
+		m.pixelReport(msg)
 		if msg.Mode == ansi.ModeUnicodeCore && msg.Value != ansi.ModeNotRecognized && msg.Value != ansi.ModePermanentlyReset {
 			m.method, m.dirty = ansi.GraphemeWidth, true
 		}
@@ -136,10 +150,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, m.finish()
 }
 
-// other takes a message the frame does not know: of the editor of the prompt
-// or of an area.
+// other takes the terminal's answers about its size, and any message the frame
+// does not know: of the editor of the prompt or of an area.
 func (m *Model) other(msg tea.Msg) {
-	if !m.promptMessage(msg) {
+	if !m.cellMessage(msg) && !m.promptMessage(msg) {
 		m.broadcast(msg)
 	}
 }
@@ -150,6 +164,7 @@ func (m *Model) finish() tea.Cmd {
 		return tea.Quit
 	}
 	m.noteHidden()
+	m.switchPixels()
 	cmds := m.later
 	m.later = nil
 	if m.prompt != nil && m.prompt.editor != nil {
@@ -237,7 +252,8 @@ func (m *Model) keyPress(k tea.Key) {
 	case m.prefix:
 		m.afterPrefix(k, name)
 	case m.keymap().IsPrefix(name):
-		m.prefix, m.swallowed[k.Code] = true, true
+		m.swallowed[k.Code] = true
+		m.startPrefix()
 	case m.directKey(k, name):
 	case m.opensPrompt(name):
 		m.swallowed[k.Code] = true
@@ -273,14 +289,21 @@ func (m *Model) afterPrefix(k tea.Key, name string) {
 		m.swallowed[k.Code] = true // some terminals report Shift itself
 		return
 	}
-	m.prefix = false
+	m.endPrefix()
 	if m.keymap().IsPrefix(name) {
 		m.typed(k)
 		return
 	}
 	m.swallowed[k.Code] = true
-	if t, ok := m.keymap().Prefixed(name); ok {
+	t, ok := m.keymap().Prefixed(name)
+	if !ok {
+		t, ok = m.keymap().Direct(name)
+	}
+	switch {
+	case ok:
 		m.perform(t)
+	case name == m.promptKey() && m.useful(actPrompt):
+		m.barAction(actPrompt)
 	}
 }
 
@@ -389,6 +412,7 @@ func (m *Model) View() tea.View {
 	}
 	m.dirty = false
 	c := newCanvas(m.width, m.height, m.method)
+	c.paint(look.Current().Ground)
 	cursor := m.draw(c)
 	v := tea.NewView(c.render())
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
@@ -412,7 +436,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at := m.drawArea(c, l); at != nil {
 		cursor = at
 	}
-	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes)}
+	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes), m.keyBarBox()}
 	cursor = uncovered(cursor, said[:]...)
 	if x, editing := m.drawBar(c, l); editing {
 		cursor = tea.NewCursor(x, l.row.Y)
@@ -420,7 +444,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	m.drawSide(c, l)
 	m.drawHead(c, l)
 	if m.full && m.peek {
-		c.text(0, 0, fullWidth, " ⤢ ", activeStyle)
+		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
 	}
 	if m.picker != nil {
 		cursor = m.drawPicker(c)
@@ -432,6 +456,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if m.float != nil {
 		cursor = m.drawFloat(c)
 	}
+	m.drawKeyBar(c)
 	cursor = uncovered(cursor, m.drawCopied(c, l.panes, said[:]))
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)
