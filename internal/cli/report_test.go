@@ -18,6 +18,7 @@ func TestReportAgentNeverFails(t *testing.T) {
 		"unknown flag":   append(report, "--unknown"),
 		"unknown state":  append(report, "--state", "done"),
 		"session before": append([]string{"--session", "x"}, report...),
+		"hook, no pane":  {"pane", "report-agent", "--hook", "claude"},
 	} {
 		var out, errOut bytes.Buffer
 		if code := RunControl(args, strings.NewReader(""), &out, &errOut); code != 0 || out.Len() != 0 {
@@ -29,5 +30,19 @@ func TestReportAgentNeverFails(t *testing.T) {
 	var out, errOut bytes.Buffer
 	if code := RunControl(report, strings.NewReader(""), &out, &errOut); code != 0 || out.Len() != 0 || errOut.Len() == 0 {
 		t.Errorf("no server: exit %d, output %q, %q", code, out.String(), errOut.String())
+	}
+
+	// A hook that has nothing to report does not reach for the server.
+	hook := []string{"pane", "report-agent", "--hook", "claude"}
+	for input, delivers := range map[string]bool{
+		`{"hook_event_name":"Stop","session_id":"a"}`:         false,
+		`{"hook_event_name":"SessionStart","session_id":"a"}`: true,
+	} {
+		out.Reset()
+		errOut.Reset()
+		code := RunControl(hook, strings.NewReader(input), &out, &errOut)
+		if code != 0 || out.Len() != 0 || (errOut.Len() > 0) != delivers {
+			t.Errorf("%s: exit %d, output %q, %q", input, code, out.String(), errOut.String())
+		}
 	}
 }
