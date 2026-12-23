@@ -188,6 +188,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
   downwards. A very narrow row leaves it out; the menu of the pane splits too.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
+- The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
+  commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
+  many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
+  repositories. On its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
+  `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
+  of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
@@ -210,9 +216,9 @@ another limit, from 20 to 200.
 
 ### Editing the prompt of an agent
 
-`ctrl+e` in a pane with an agent, `Edit prompt` in the tab row, in the menu of the pane or in `menu`, and in the
-switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel` or `esc` drops the text and
-asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
+`ctrl+e` in a pane with an agent, `Edit prompt` in the status line, or in the tab row without one, in the menu of the
+pane or in `menu`, and in the switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel`
+or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
 sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
@@ -233,6 +239,32 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
   files are in `state/sessions/NAME/prompts/`.
 
 `prompt_key` in `config.yaml` sets another key, `""` for none.
+
+### Integrations
+
+An integration makes an agent report its session through a hook, so that `qcrew` knows which conversation runs in which
+pane. There is one for Claude Code and one for Codex. `Settings`, `Integrations` installs, updates and removes them and
+shows how each stands: installed, older version, not installed or not found. The command does the same:
+
+```sh
+qcrew integration list
+qcrew integration install claude   # or codex; also updates
+qcrew integration remove codex
+```
+
+Nothing is installed by itself. Both ways first show the files they change and ask; without a terminal to ask in, the
+command changes nothing unless `--yes` is given. The files are on the machine of the server:
+
+- Claude Code, in `~/.claude` or `CLAUDE_CONFIG_DIR`: `settings.json` and the script `hooks/qcrew-agent-state.sh`.
+- Codex, in `~/.codex` or `CODEX_HOME`: `hooks.json`, `config.toml`, where the switch `hooks` is turned on, and the
+  script `qcrew-agent-state.sh`.
+
+On Windows the script ends in `.ps1`. Your own hooks and settings stay. A settings file is copied to `backups/` beside
+it before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since
+other hooks may need it.
+
+Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
+program of the session, which the hook runs.
 
 ### Worktrees
 
@@ -448,9 +480,9 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `update_check`,
-`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches,
-after a change on its settings page and with `Reload config`.
+once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
+`status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
+you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
 format: 1
@@ -467,6 +499,7 @@ sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
+status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew

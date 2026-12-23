@@ -5,7 +5,6 @@
 | /home/someone/.qatlas/crew/state/mai   |
 | n/unreadable.                          |
 |│                  ││                  │|
-|│                  ││                  │|
 |│                  │└──────────────────┘|
 |│                  │┌──────────────────┐|
 |│                  ││                  │|
@@ -14,6 +13,7 @@
 |│                  ││                  │|
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
+|                            ctrl+b Keys |
 
 |aaaaaaaa.bbb...........bbbbbbbbb.bbb.bbb|
 |cccccccccccccccccccccccccccccccccccccccc|
@@ -21,7 +21,6 @@
 |cccccccccccccccccccccccccccccccccccccccc|
 |cccccccccccccccccccccccccccccccccccccccc|
 |cccccccccccccccccccccccccccccccccccccccc|
-|d..................de..................e|
 |d..................de..................e|
 |d..................deeeeeeeeeeeeeeeeeeee|
 |d..................deeeeeeeeeeeeeeeeeeee|
@@ -31,10 +30,12 @@
 |d..................de..................e|
 |d..................de..................e|
 |ddddddddddddddddddddeeeeeeeeeeeeeeeeeeee|
+|............................ffffff......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[1;30;43m"
 d "\x1b[34m"
 e "\x1b[90m"
+f "\x1b[1;34m"
 cursor none

@@ -38,8 +38,10 @@ type Config struct {
 	// TerminalImages says whether programs in new panes may show images.
 	TerminalImages bool `yaml:"terminal_images"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
-	NarrowWidth int  `yaml:"narrow_width"`
-	Tabs        Tabs `yaml:",inline"`
+	NarrowWidth int `yaml:"narrow_width"`
+	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
+	StatusLine bool `yaml:"status_line"`
+	Tabs       Tabs `yaml:",inline"`
 	// Sidebar says how the sidebar of a client is built.
 	Sidebar SidebarSettings `yaml:",inline"`
 	// Theme is one of Themes.
@@ -85,7 +87,7 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
-		WindowTitle: defaultWindowTitle, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
+		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -242,6 +244,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return setSwitch(name, v, &c.AllowNested)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
+	case "status_line":
+		return setSwitch(name, v, &c.StatusLine)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
 	case "prompt_key":

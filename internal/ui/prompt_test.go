@@ -381,13 +381,26 @@ func TestPromptOfferedAfterAFailedRead(t *testing.T) {
 	}
 }
 
+// The button is in the status line, or in the tab row without one.
 func TestPromptButton(t *testing.T) {
-	f, id := claude(t, wide, 24)
-	f.on("prompt")
-	f.settle()
-	f.want(opened(id))
-	if f.promptText() != promptText {
-		t.Fatal("not open")
+	for _, line := range []bool{true, false} {
+		f, id := claude(t, wide, 24)
+		f.model.side.StatusLine = func() bool { return line }
+		f.model.relayout()
+		f.settle()
+		f.server.Requests()
+		f.mustHave(line, "status:"+actPrompt)
+		f.mustHave(!line, "prompt")
+		if line {
+			f.on("status:" + actPrompt)
+		} else {
+			f.on("prompt")
+		}
+		f.settle()
+		f.want(opened(id))
+		if f.promptText() != promptText {
+			t.Fatal("not open")
+		}
 	}
 }
 

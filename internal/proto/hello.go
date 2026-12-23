@@ -22,6 +22,9 @@ const (
 	// CapPixelMouse lets screen frames say that a program wants the mouse in
 	// pixels. An older peer would reject the flag.
 	CapPixelMouse = "screen.pixel-mouse"
+	// CapAllKeys lets screen frames say that a program wants every key as an
+	// escape code.
+	CapAllKeys = "screen.all-keys"
 	// CapScreenImages allows image and placements frames.
 	CapScreenImages = "screen.images"
 	// CapScreenLinks lets screen frames carry the hyperlinks of their cells.

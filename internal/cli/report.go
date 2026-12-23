@@ -1,0 +1,97 @@
+package cli
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"reflect"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/castrowithcee/qatlas-crew/internal/agent/integration"
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+)
+
+// hookTimeout is how long a report may hold up the hook of an agent.
+const hookTimeout = 2 * time.Second
+
+// hookCommand marks a command that hooks of agents run. It always exits with
+// 0: an agent takes other codes of a hook for an error, or blocks on them.
+const hookCommand = "hook"
+
+func (c *control) reportCommand(m api.Method, cmd *cobra.Command) {
+	cmd.Annotations = map[string]string{hookCommand: ""}
+	cmd.Long = "Report the session of an agent. Integrations run it from a hook in the agent's pane, which\n" +
+		"QCREW_PANE_ID and QCREW_SESSION name. It never starts a server, gives up after " + hookTimeout.String() + "\n" +
+		"and always exits with 0; why a report was not delivered goes to standard error.\n" +
+		"With --hook it takes the report from what the hook passes on standard input, and no other flags."
+	values := map[string]func() any{}
+	for _, f := range api.Fields(reflect.TypeOf(m.Args)) {
+		if f.Name != m.Command.IDField {
+			values[f.Name] = addFlag(cmd, m.Command, f)
+		}
+	}
+	var hook string
+	cmd.Flags().StringVar(&hook, "hook", "", "report what the hook of claude or codex passes on standard input")
+	// The hook input carries what the required flags would.
+	// Required flags are checked after the arguments.
+	cmd.Args = func(cmd *cobra.Command, args []string) error {
+		for _, name := range m.Command.Required {
+			if hook != "" {
+				delete(cmd.Flags().Lookup(flagName(name)).Annotations, cobra.BashCompOneRequiredFlag)
+			}
+		}
+		return cobra.NoArgs(cmd, args)
+	}
+	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		params := map[string]any{}
+		if hook == "" {
+			if err := collect(cmd, m.Command, values, params); err != nil {
+				return err
+			}
+		}
+		pane, session := os.Getenv(envPane), os.Getenv(envSession)
+		if pane == "" || session == "" {
+			return errors.New("not in a pane: the report is dropped")
+		}
+		params[m.Command.IDField] = pane
+		done := make(chan error, 1)
+		go func() {
+			if hook != "" && !c.hookParams(hook, params) {
+				done <- nil // not for reporting
+				return
+			}
+			done <- reportTo(session, m.Name, params)
+		}()
+		select {
+		case err := <-done:
+			return err
+		case <-time.After(hookTimeout):
+			return fmt.Errorf("no answer within %s", hookTimeout)
+		}
+	}
+}
+
+// hookParams puts the report of the hook of agent into params. The number is
+// the time in nanoseconds.
+func (c *control) hookParams(agent string, params map[string]any) bool {
+	h, ok := integration.ReadHook(agent, c.stdin, os.LookupEnv)
+	if !ok {
+		return false
+	}
+	params["source"], params["agent_name"] = "qcrew:"+agent, agent
+	params["seq"] = uint64(time.Now().UnixNano())
+	params["session_id"], params["start"] = h.SessionID, h.Start
+	return true
+}
+
+// reportTo calls the method on the running server of the session of the pane.
+func reportTo(session, method string, params map[string]any) error {
+	l, err := (&control{session: session}).open()
+	if err != nil {
+		return err
+	}
+	defer l.close()
+	return l.call(method, params, nil)
+}

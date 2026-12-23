@@ -254,6 +254,17 @@ func TestNarrowWidth(t *testing.T) {
 	}
 }
 
+func TestStatusLineSetting(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nstatus_line: false\n"))
+	if len(probs) != 0 || cfg.StatusLine {
+		t.Errorf("off: %t %v", cfg.StatusLine, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nstatus_line: often\n"))
+	if len(probs) != 1 || !cfg.StatusLine {
+		t.Errorf("wrong: %t %v", cfg.StatusLine, probs)
+	}
+}
+
 func TestSidebarSettings(t *testing.T) {
 	cfg, probs := Parse("config.yaml", []byte("format: 1\nsidebar_content: stacked\nsidebar_when_hidden: gone\n"))
 	if len(probs) != 0 || cfg.Sidebar != (SidebarSettings{Content: SidebarStacked, WhenHidden: SidebarGone}) {

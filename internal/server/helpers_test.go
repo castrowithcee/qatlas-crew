@@ -103,6 +103,8 @@ func serveOn(t *testing.T, starter pty.Starter, addr string, l proto.Listener, a
 	o := Options{
 		Starter: starter, Version: "test", Logger: slog.New(slog.NewTextHandler(s.log, nil)),
 		Cleanup: func() { s.cleaned.Store(true) }, Agents: agents,
+		// Integrations must never reach the real home, also in a test that forgets it.
+		Environ: []string{"HOME=" + t.TempDir()},
 	}
 	for _, fn := range change {
 		fn(&o)
@@ -190,7 +192,7 @@ func (s *testServer) connect(caps ...string) *testClient {
 // attach connects a client that can take deltas and attaches it.
 func (s *testServer) attach(cols, rows int) (*testClient, api.State) {
 	s.t.Helper()
-	c := s.connect(proto.CapScreenDelta)
+	c := s.connect(proto.CapScreenDelta, proto.CapAllKeys)
 	var st api.State
 	c.must(api.MethodClientAttach, api.Size{Cols: cols, Rows: rows}, &st)
 	return c, st

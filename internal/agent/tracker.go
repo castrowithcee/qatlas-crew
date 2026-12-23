@@ -80,6 +80,8 @@ type Tracker struct {
 
 	self, integration *Report
 	selfAt            time.Time
+
+	sessions sessionKeeper
 }
 
 // pendingIdle is a change to idle that is not certain yet.
@@ -150,6 +152,9 @@ func (c *Catalog) Look(job ...pty.Process) Front {
 // was at seq. It reports whether what the pane told about its last agent, such
 // as the title, must be forgotten.
 func (t *Tracker) Program(now time.Time, seq uint64, f Front) (forget bool) {
+	if now.Before(t.sessions.reported) {
+		return false // the look began before what an integration told since
+	}
 	t.probed, t.probedAt, t.probeSeq = true, now, seq
 	t.other = f.Other
 	before, found := t.agent, f.Agent
@@ -174,6 +179,7 @@ func (t *Tracker) Program(now time.Time, seq uint64, f Front) (forget bool) {
 	if f.Prompt && !t.selfAt.After(now) {
 		t.self = nil // the program that reported has ended
 	}
+	t.followSession(before, f)
 	t.settle()
 	return before != "" && before != t.agent
 }

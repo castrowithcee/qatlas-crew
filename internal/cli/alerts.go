@@ -33,6 +33,7 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 		System:   notify.NewSystem(),
 	}
 	side.Narrow = func() int { return settings.Config().NarrowWidth }
+	side.StatusLine = func() bool { return settings.Config().StatusLine }
 	side.Tabs = func() config.Tabs { return settings.Config().Tabs }
 	side.Settings = func() config.SidebarSettings { return settings.Config().Sidebar }
 	side.Theme = func() string { return settings.Config().Theme }
