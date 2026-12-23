@@ -30,6 +30,8 @@ type Config struct {
 	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
 	// starts with ~.
 	WorktreeDirectory string `yaml:"worktree_directory"`
+	// NarrowWidth is the widest terminal that gets the single column view of the client.
+	NarrowWidth int `yaml:"narrow_width"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished.
@@ -54,6 +56,11 @@ const (
 	minScrollback = 100
 	maxScrollback = 1_000_000
 
+	// DefaultNarrowWidth is the default of narrow_width.
+	DefaultNarrowWidth = 64
+	minNarrowWidth     = 20
+	maxNarrowWidth     = 200
+
 	defaultWorktrees = "~/.qatlas/crew/worktrees/"
 
 	defaultRulesURL = "https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/"
@@ -63,7 +70,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, Notify: Notify{Delivery: DeliveryOff},
+		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Notify: Notify{Delivery: DeliveryOff},
 	}
 }
 
@@ -192,13 +199,32 @@ func (c *Config) set(name string, v *yaml.Node) string {
 				EditorBuiltin, EditorExternal, c.FileEditor)
 		}
 		c.FileEditor = editor
+	default:
+		return c.setOwnKind(name, v)
+	}
+	return ""
+}
+
+// setOwnKind takes the settings that have a method of their own.
+func (c *Config) setOwnKind(name string, v *yaml.Node) string {
+	switch name {
+	case "narrow_width":
+		return c.setNarrowWidth(v)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
 	case "prompt_key":
 		return c.setPromptKey(v)
-	default:
-		return c.Notify.set(name, v)
 	}
+	return c.Notify.set(name, v)
+}
+
+func (c *Config) setNarrowWidth(v *yaml.Node) string {
+	var n int
+	if err := v.Decode(&n); err != nil || n < minNarrowWidth || n > maxNarrowWidth {
+		return fmt.Sprintf("narrow_width must be a whole number from %d to %d. Fix the value or delete the line to use %d.",
+			minNarrowWidth, maxNarrowWidth, c.NarrowWidth)
+	}
+	c.NarrowWidth = n
 	return ""
 }
 
@@ -236,6 +262,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 	validate = func(c Config) error {
 		if c.ScrollbackLines < minScrollback || c.ScrollbackLines > maxScrollback {
 			return fmt.Errorf("scrollback_lines out of range")
+		}
+		if c.NarrowWidth < minNarrowWidth || c.NarrowWidth > maxNarrowWidth {
+			return fmt.Errorf("narrow_width out of range")
 		}
 		if !validRulesURL(c.AgentRulesURL) {
 			return fmt.Errorf("agent_rules_url is not an https address")

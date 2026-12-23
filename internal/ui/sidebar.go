@@ -21,7 +21,9 @@ const (
 	sideLeast   = 18
 	sideMost    = 36
 	sideStrip   = 4 // while hidden
-	// narrowWidth is the widest terminal without a sidebar.
+
+	// narrowWidth is the widest terminal without a sidebar, also in the wide
+	// view of a client with a lower limit for the narrow one.
 	narrowWidth = 64
 
 	splitDefault = 0.5
@@ -74,7 +76,7 @@ type dropSlot struct {
 // sideWidth is the width of the sidebar in a terminal.
 func sideWidth(width int, s *Sidebar) int {
 	switch {
-	case width <= narrowWidth:
+	case width <= max(narrowWidth, s.narrowLimit()):
 		return 0
 	case s.Hidden:
 		return sideStrip
@@ -211,7 +213,13 @@ func (e sideEntry) groupID() state.ID {
 	return ""
 }
 
-func (m *Model) collapsed(sp *state.Space) bool { return slices.Contains(m.side.Collapsed, sp.ID) }
+// flat reports that the sidebar shows no worktree groups. The narrow view has
+// no sidebar and lists all of them.
+func (m *Model) flat() bool { return m.side.Hidden && !m.narrow() }
+
+func (m *Model) collapsed(sp *state.Space) bool {
+	return !m.narrow() && slices.Contains(m.side.Collapsed, sp.ID)
+}
 
 // spaceEntries lists the spaces with their groups. Of a collapsed space only
 // the group the client looks at shows.
@@ -219,7 +227,7 @@ func (m *Model) spaceEntries() []sideEntry {
 	_, tab := m.client.Tab()
 	var out []sideEntry
 	for _, sp := range m.client.Spaces() {
-		if m.side.Hidden || len(sp.Groups) == 0 {
+		if m.flat() || len(sp.Groups) == 0 {
 			out = append(out, sideEntry{space: sp, status: m.client.AgentStatus(sp.ID)})
 			continue
 		}
@@ -253,7 +261,7 @@ func (m *Model) currentEntry() state.ID {
 	switch {
 	case tab == nil:
 		return ""
-	case tab.Group != "" && !m.side.Hidden:
+	case tab.Group != "" && !m.flat():
 		return tab.Group
 	}
 	return sp.ID

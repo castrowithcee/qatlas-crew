@@ -174,7 +174,7 @@ func (m *Model) toggleSide() {
 }
 
 func (m *Model) spaceGesture(id state.ID, g Gesture) {
-	movable := !m.side.Hidden && slices.ContainsFunc(m.client.Spaces(), func(sp *state.Space) bool { return sp.ID == id })
+	movable := !m.flat() && slices.ContainsFunc(m.client.Spaces(), func(sp *state.Space) bool { return sp.ID == id })
 	switch {
 	case clicked(g):
 		m.client.Ordered(func() { m.openEntry(id) })
@@ -254,7 +254,7 @@ func (m *Model) openEntry(id state.ID) {
 	}
 	e := entries[i]
 	var tab state.ID
-	if len(e.space.Groups) > 0 && !m.side.Hidden {
+	if len(e.space.Groups) > 0 && !m.flat() {
 		for _, t := range e.space.Tabs {
 			if t.Group == e.groupID() && (tab == "" || t.ID == m.side.tabs[id]) {
 				tab = t.ID

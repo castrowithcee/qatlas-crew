@@ -41,10 +41,16 @@ type fixture struct {
 	local  []string // what that of this machine got
 }
 
+// start is a user interface in the wide view, also in the small terminals the
+// tests of its parts use.
 func start(t *testing.T, width, height int, setup func(*state.Session)) *fixture {
 	t.Helper()
+	return startSide(t, width, height, &Sidebar{Narrow: func() int { return 0 }}, setup)
+}
+
+func startSide(t *testing.T, width, height int, side *Sidebar, setup func(*state.Session)) *fixture {
+	t.Helper()
 	server, conn := clienttest.Start(t, setup)
-	side := &Sidebar{}
 	room := PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
 	if err != nil {

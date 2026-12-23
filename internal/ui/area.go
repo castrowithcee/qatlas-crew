@@ -103,7 +103,7 @@ func (m *Model) shownArea() Area {
 func (m *Model) besideWidth() int {
 	room := m.width - m.sideWidth()
 	most := room - minBeside - dividerWide
-	if !m.areas.beside || most < minBeside {
+	if !m.areas.beside || m.narrow() || most < minBeside {
 		return 0
 	}
 	want := m.areas.width

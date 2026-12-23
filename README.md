@@ -139,7 +139,7 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Closing a space asks first, and so does closing its last tab or pane.
 - The sidebar lists the spaces, each with its branch, and the agents that run in them. The dot is the status: red needs
   you, yellow works, cyan is done and not yet looked at, a green circle is idle. It shows in terminals wider than 64
-  columns.
+  columns. Narrower ones get the [narrow view](#narrow-view).
 - Click a space to show it, drag it to reorder, and click `▾` to fold its worktrees. Click an agent to go to its pane.
   The wheel scrolls both lists, `grouped` or `priority` sorts the agents.
 - `+ new` opens a space: pick its folder in the list, or type to filter. `esc` or a click beside the list cancels.
@@ -155,6 +155,17 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
   with a modifier key held.
+
+### Narrow view
+
+A terminal of up to 64 columns, such as a phone, shows one column that is worked by tapping. `narrow_width` sets
+another limit, from 20 to 200.
+
+- The two rows at the top show the space, the tab and the agents. Tap them, or `switch`, for the switcher: agents,
+  spaces with their worktrees, tabs, the areas and menus with every action. Swipe to scroll, tap to go there, long-press
+  a space or a tab for its menu.
+- `‹ Terminal` leads back from an open area.
+- In copy and resize mode the top rows hold the buttons to move, select, copy and leave. Long-press a pane for its menu.
 
 ### Editing the prompt of Claude Code and Codex
 
@@ -311,14 +322,15 @@ stops fetching; rules fetched before stay in use until you delete that cache fol
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
 and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
 `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once. The `notify_` settings,
-`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches
-and again with `Reload config`.
+`narrow_width`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at,
+when it attaches and again with `Reload config`.
 
 ```yaml
 format: 1
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
+narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/

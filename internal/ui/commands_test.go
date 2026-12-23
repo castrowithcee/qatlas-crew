@@ -90,7 +90,7 @@ func TestPopupWindow(t *testing.T) {
 	}
 	// Closed with the mouse.
 	open()
-	at := closeBox(f.model.float.outer(f.model.width, f.model.height))
+	at := closeBox(f.model.float.outer(f.model.width, f.model.height, false))
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: at.X + 1, Y: at.Y},
 		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: at.X + 1, Y: at.Y})
 	f.want(`popup.close {"id":"popup:c1:1"}`)

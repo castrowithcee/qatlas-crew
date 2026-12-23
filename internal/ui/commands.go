@@ -58,7 +58,7 @@ func (m *Model) runCommand(n int) {
 
 func (m *Model) openFloat(c config.CustomCommand, req api.CommandRun) {
 	f := &floating{title: commandLabel(c), width: c.Width, height: c.Height}
-	outer := f.outer(m.width, m.height)
+	outer := f.outer(m.width, m.height, m.narrow())
 	if outer.Width < minFloatWidth || outer.Height < minFloatHeight {
 		m.commandFailed(req.Label, "the window is too small")
 		return
@@ -114,19 +114,24 @@ func (m *Model) closeFloat() {
 }
 
 // outer is the frame of the popup, centred, half of the screen unless set.
-func (f *floating) outer(width, height int) Rect {
-	w := min(max(cmp.Or(f.width.Of(width), width/2), minFloatWidth), width)
-	h := min(max(cmp.Or(f.height.Of(height), height/2), minFloatHeight), height)
+// The narrow view has no room for half a screen, so it takes all unless set.
+func (f *floating) outer(width, height int, narrow bool) Rect {
+	part := 2
+	if narrow {
+		part = 1
+	}
+	w := min(max(cmp.Or(f.width.Of(width), width/part), minFloatWidth), width)
+	h := min(max(cmp.Or(f.height.Of(height), height/part), minFloatHeight), height)
 	return Rect{(width - w) / 2, (height - h) / 2, w, h}
 }
 
-func (f *floating) tile(width, height int) tile {
-	r := f.outer(width, height)
+func (f *floating) tile(width, height int, narrow bool) tile {
+	r := f.outer(width, height, narrow)
 	return tile{id: f.pane, outer: r, inner: Rect{r.X + 1, r.Y + 1, max(r.Width-2, 0), max(r.Height-2, 0)}, focused: true}
 }
 
 func (m *Model) floatTile() tile {
-	t := m.float.tile(m.width, m.height)
+	t := m.float.tile(m.width, m.height, m.narrow())
 	if m.float.pane != "" {
 		t.screen = m.client.Screen(m.float.pane)
 	}
