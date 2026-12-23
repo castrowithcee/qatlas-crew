@@ -166,7 +166,7 @@ func (m *Model) refusedPrompt(id state.ID, e *proto.Error, why string) *dialog {
 func (m *Model) insertPrompt(id state.ID) {
 	editor, err := newPromptEditor("")
 	if err != nil {
-		m.hintSay("Not possible: " + err.Error())
+		m.hintRefused("Not possible: " + err.Error())
 		return
 	}
 	m.prompt = &promptWindow{pane: id, insert: true, editor: editor}

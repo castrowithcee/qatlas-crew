@@ -220,6 +220,7 @@ var Methods = []Method{
 		Result: CommandStarted{}, View: OwnView},
 	{Name: MethodPopupResize, Summary: "Change the size of the popup", Args: PopupSize{}, View: OwnView},
 	{Name: MethodPopupClose, Summary: "Close the popup and end its program", Args: Target{}, View: OwnView},
+	{Name: MethodConfigCheck, Summary: "Report what is wrong in the settings file", Result: ConfigReloaded{}},
 	{Name: MethodConfigReload, Summary: "Read the settings file again", Result: ConfigReloaded{}},
 	{Name: MethodEventsSubscribe, Summary: "Receive the events of the session", Args: EventsSubscribe{},
 		Result: Subscribed{}, Command: &Command{Path: "events", Example: "qcrew events --after 120"}},

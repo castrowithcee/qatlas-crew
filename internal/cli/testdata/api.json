@@ -5995,6 +5995,22 @@
     }
   },
   {
+    "name": "config.check",
+    "summary": "Report what is wrong in the settings file",
+    "result": {
+      "properties": {
+        "problems": {
+          "description": "what is wrong in the settings file, with the line, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "config.reload",
     "summary": "Read the settings file again",
     "result": {

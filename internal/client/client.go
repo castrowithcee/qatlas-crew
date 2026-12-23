@@ -53,10 +53,10 @@ type Client struct {
 	pending map[uint64]func(json.RawMessage, error)
 	latest  map[string]*latest
 	unknown map[string]bool // methods the server does not have
-	refused bool
-	copied  string      // by a program, not yet taken
-	rang    bool        // a program rang the bell, not yet taken
-	ended   []api.Event // of commands, not yet taken
+	refusal string          // why the server refused
+	copied  string          // by a program, not yet taken
+	rang    bool            // a program rang the bell, not yet taken
+	ended   []api.Event     // of commands, not yet taken
 
 	session   state.Session
 	panes     map[state.ID]api.Pane

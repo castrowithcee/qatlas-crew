@@ -54,7 +54,7 @@ func (m *Model) hostOf(at api.PathAt) string {
 func (m *Model) withPath(at api.PathAt, then func(*Model, string)) {
 	request(m, api.MethodPathOf, at, func(res api.FullPath, err error) {
 		if err != nil {
-			m.hintSay("No path: " + reasonOf(err))
+			m.hintRefused("No path: " + reasonOf(err))
 			return
 		}
 		then(m, res.Path)
@@ -63,7 +63,7 @@ func (m *Model) withPath(at api.PathAt, then func(*Model, string)) {
 
 func (m *Model) copyPath(path string) {
 	if !api.PlainPath(path) {
-		m.hintSay(badPathText)
+		m.hintRefused(badPathText)
 		return
 	}
 	m.clip = path
@@ -72,14 +72,14 @@ func (m *Model) copyPath(path string) {
 // insertPath pastes path into a pane, never with a line break.
 func (m *Model) insertPath(id state.ID, path string) {
 	if !api.PlainPath(path) {
-		m.hintSay(badPathText)
+		m.hintRefused(badPathText)
 		return
 	}
 	m.toTerminal()
 	m.focusPane(id)
 	m.client.Call(api.MethodPanePaste, api.PanePaste{Pane: id, Text: path, Path: true}, func(_ json.RawMessage, err error) {
 		if err != nil {
-			m.hintSay("Not inserted: " + reasonOf(err))
+			m.hintRefused("Not inserted: " + reasonOf(err))
 			return
 		}
 		m.hintSay("Inserted " + path)

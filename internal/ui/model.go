@@ -72,6 +72,7 @@ type Model struct {
 	link      *linkPress // a Ctrl+click the server has not answered yet
 	hover     linkHover  // the link under the pointer while Ctrl is held
 	unwanted  string     // the notice the user has closed
+	problems  []string   // of the settings files, until closed
 
 	clip  string    // text for the clipboard of the user's terminal
 	hint  copyHint  // says that it was copied
@@ -106,6 +107,7 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 	m.restyle()
 	m.attach()
 	m.watchAlerts() // what is so now is no news
+	m.checkConfig()
 	return m
 }
 
@@ -221,8 +223,8 @@ func (m *Model) sync() {
 		m.quit(err)
 		return
 	}
-	refused, rang := m.client.Refused(), m.client.Rang()
-	m.bell = m.bell || refused || rang
+	m.bell = m.client.Rang() || m.bell
+	m.refused(m.client.Refused())
 	if text, ok := m.client.Copied(); ok {
 		m.clip = text
 	}
