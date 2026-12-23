@@ -148,6 +148,16 @@ func TestPartialAnswersAreGatheredAndOnlyNewsIsReported(t *testing.T) {
 	f.wantThemes()
 }
 
+// 256 answers come at once, with the first keys behind them.
+func TestAnswersAboutThePaletteDrawNothing(t *testing.T) {
+	f, _, _ := withAreas(t, wide, 12)
+	f.model.View()
+	f.send(uv.UnknownOscEvent("\x1b]4;1;rgb:11/11/11\a"))
+	if f.model.dirty {
+		t.Error("the screen is drawn anew")
+	}
+}
+
 func TestOldServerIsNotAskedAgain(t *testing.T) {
 	f := start(t, wide, 30, nil)
 	f.server.Refuse(api.MethodClientTheme, api.CodeUnknownMethod)

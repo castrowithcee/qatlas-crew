@@ -111,7 +111,9 @@ func (m *Model) Init() tea.Cmd {
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	m.noteTerminal(msg)
+	if m.noteTerminal(msg) {
+		return m, m.finish()
+	}
 	switch msg := msg.(type) {
 	case wakeMsg:
 		m.sync()
