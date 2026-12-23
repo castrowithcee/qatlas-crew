@@ -362,11 +362,11 @@ func TestLostEventsBecomeAReset(t *testing.T) {
 		}
 	}
 	c := s.newClient(nil)
-	n := s.fetch(c)
+	n := s.fetch(c, &book{})
 	if len(n.events) != 1 || n.events[0].Method != api.EventReset || n.events[0].Seq != s.session.EventSeq {
 		t.Errorf("events %+v", n.events)
 	}
-	if n = s.fetch(c); len(n.events) != 0 {
+	if n = s.fetch(c, &book{}); len(n.events) != 0 {
 		t.Errorf("events after the reset: %+v", n.events)
 	}
 }
@@ -388,7 +388,8 @@ func TestProgramHoldsItsScreen(t *testing.T) {
 	p.mu.Lock()
 	base := p.grid.revision
 	p.mu.Unlock()
-	if f := p.frame(base, true); f != nil {
+	can := proto.Agreed{Capabilities: []string{proto.CapScreenDelta}}
+	if f, _ := p.frame(&shown{revision: base}, can); f != nil {
 		t.Errorf("a half drawn screen was sent: %+v", f)
 	}
 	term.print(t, " done\x1b[?2026l")
