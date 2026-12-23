@@ -25,6 +25,8 @@ type Sidebar struct {
 	Narrow func() int `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
+	// ConfigFile is the settings file the settings page changes, "" for none.
+	ConfigFile string `json:"-"`
 
 	Width  int     `json:"width,omitempty"` // 0 for the default
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default

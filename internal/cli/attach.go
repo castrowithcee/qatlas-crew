@@ -61,6 +61,7 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	}
 	var check func() bool
 	side.Alerts, side.Prompts, side.Narrow, check, side.Theme = alerts(s, stdout)
+	side.ConfigFile = s.ConfigFile()
 	layout, err := store.Home()
 	if err != nil {
 		return "", err

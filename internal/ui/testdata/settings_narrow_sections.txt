@@ -1,0 +1,56 @@
+| Settings                       × close |
+| Appearance ▴                           |
+| Appearance                             |
+| Terminal                               |
+| Prompt editor                          |
+| Files                                  |
+| Notifications                          |
+| Updates                                |
+|────────────────────────────────────────|
+| Theme                                 ▕|
+|  auto   terminal   catppuccin mocha   ▕|
+|  catppuccin latte   nord              ▕|
+|  atom one dark   atom one light       ▕|
+|  rose pine   rose pine dawn           ▕|
+|  selenized dark   selenized light     ▕|
+|  tomorrow night   tokyo night         ▕|
+|  tokyo night day   dracula   gruvbox  ▕|
+|  gruvbox light   solarized            ▕|
+|  solarized light   kanagawa           ▕|
+|  kanagawa lotus   vesper              ▕|
+| auto follows light and dark of the    ▕|
+| terminal                              ▕|
+|                                       ▕|
+|                                        |
+
+|aaaaaaaaa......................bbbbbbbbb|
+|aaaaaaaaaaaaa...........................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|cccccccccccccccccccccccccccccccccccccccc|
+|.aaaaa.................................c|
+|.dddddd.aaaaaaaaaa.aaaaaaaaaaaaaaaaaa..c|
+|.aaaaaaaaaaaaaaaaaa.aaaaaa.............c|
+|.aaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaa......c|
+|.aaaaaaaaaaa.aaaaaaaaaaaaaaaa..........c|
+|.aaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaa....c|
+|.aaaaaaaaaaaaaaaa.aaaaaaaaaaaaa........c|
+|.aaaaaaaaaaaaaaaaa.aaaaaaaaa.aaaaaaaaa.c|
+|.aaaaaaaaaaaaaaa.aaaaaaaaaaa...........c|
+|.aaaaaaaaaaaaaaaaa.aaaaaaaaaa..........c|
+|.aaaaaaaaaaaaaaaa.aaaaaaaa.............e|
+|.cccccccccccccccccccccccccccccccccc....e|
+|.cccccccc..............................e|
+|.......................................e|
+|........................................|
+
+a "\x1b[1m"
+b "\x1b[1;7;34m"
+c "\x1b[90m"
+d "\x1b[1;7;4;34m"
+e "\x1b[2;90m"
+cursor none

@@ -1,0 +1,55 @@
+| Settings                       × close |
+| Appearance ▾                           |
+|────────────────────────────────────────|
+| Theme                                  |
+|  auto   terminal   catppuccin mocha    |
+|  catppuccin latte   nord               |
+|  atom one dark   atom one light        |
+|  rose pine   rose pine dawn            |
+|  selenized dark   selenized light      |
+|  tomorrow night   tokyo night          |
+|  tokyo night day   dracula   gruvbox   |
+|  gruvbox light   solarized             |
+|  solarized light   kanagawa            |
+|  kanagawa lotus   vesper               |
+| auto follows light and dark of the     |
+| terminal                               |
+|                                        |
+| Widest narrow view                     |
+|  50                                    |
+| Columns. This terminal is 40 columns   |
+| wide                                   |
+|                                        |
+|                                        |
+|                                        |
+
+|aaaaaaaaa......................bbbbbbbbb|
+|aaaaaaaaaaaaa...........................|
+|cccccccccccccccccccccccccccccccccccccccc|
+|.aaaaa..................................|
+|.dddddd.aaaaaaaaaa.aaaaaaaaaaaaaaaaaa...|
+|.aaaaaaaaaaaaaaaaaa.aaaaaa..............|
+|.aaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaa.......|
+|.aaaaaaaaaaa.aaaaaaaaaaaaaaaa...........|
+|.aaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaa.....|
+|.aaaaaaaaaaaaaaaa.aaaaaaaaaaaaa.........|
+|.aaaaaaaaaaaaaaaaa.aaaaaaaaa.aaaaaaaaa..|
+|.aaaaaaaaaaaaaaa.aaaaaaaaaaa............|
+|.aaaaaaaaaaaaaaaaa.aaaaaaaaaa...........|
+|.aaaaaaaaaaaaaaaa.aaaaaaaa..............|
+|.cccccccccccccccccccccccccccccccccc.....|
+|.cccccccc...............................|
+|........................................|
+|.aaaaaaaaaaaaaaaaaa.....................|
+|.aaaa...................................|
+|.cccccccccccccccccccccccccccccccccccc...|
+|.cccc...................................|
+|........................................|
+|........................................|
+|........................................|
+
+a "\x1b[1m"
+b "\x1b[1;7;34m"
+c "\x1b[90m"
+d "\x1b[1;7;4;34m"
+cursor none

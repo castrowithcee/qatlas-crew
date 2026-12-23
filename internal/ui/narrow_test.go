@@ -241,6 +241,10 @@ var ways = map[string]way{
 		f.line("do:reload_config")
 		f.sends(api.MethodConfigReload)
 	},
+	"settings": func(f *fixture, _ state.ID) {
+		f.line("do:settings")
+		f.asks("Settings") // there is no file here
+	},
 	"help": func(f *fixture, _ state.ID) {
 		f.line("do:help")
 		f.asks("Keys")

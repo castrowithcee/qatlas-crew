@@ -1,0 +1,200 @@
+package ui
+
+import (
+	"encoding/json"
+	"errors"
+	"strconv"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
+)
+
+// settingsSection is a part of the settings page. A section with content of its own gives its own items, the
+// others list rows of settings.
+type settingsSection struct {
+	name  string
+	items func(m *Model, p *settingsPage) []settingsItem
+}
+
+// settingsItem is one thing of a section with what can be clicked in it.
+type settingsItem struct {
+	key         string // of the setting whose value is typed, "" for none
+	label, hint string
+	controls    []settingsControl
+}
+
+type settingsControl struct {
+	label string
+	on    bool // the value in effect
+	run   func(m *Model, p *settingsPage)
+}
+
+// settingRow is a setting with a simple value. Without choices it is typed.
+type settingRow struct {
+	key, label, hint string // {columns} in the hint is the width of the terminal
+	choices          []settingChoice
+}
+
+type settingChoice struct {
+	label string
+	value any
+}
+
+var onOff = []settingChoice{{"on", true}, {"off", false}}
+
+var settingsSections = []settingsSection{
+	{"Appearance", settingRows(
+		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
+		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
+	)},
+	{"Terminal", settingRows(
+		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
+	)},
+	{"Prompt editor", settingRows(
+		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
+	)},
+	{"Files", settingRows(
+		settingRow{"file_editor", "Edit with", "",
+			[]settingChoice{{"builtin", config.EditorBuiltin}, {"$EDITOR", config.EditorExternal}}},
+		settingRow{"worktree_directory", "Folder for new worktrees", "Absolute, or starting with ~", nil},
+	)},
+	{"Notifications", settingRows(
+		settingRow{"notify_delivery", "Tell about waiting agents", "", []settingChoice{{"off", config.DeliveryOff},
+			{"in crew", config.DeliveryCrew}, {"terminal", config.DeliveryTerminal}, {"system", config.DeliverySystem}}},
+		settingRow{"notify_sound", "Sound", "", onOff},
+		settingRow{"notify_copied", "Say that text was copied", "", onOff},
+		settingRow{"notify_copied_position", "Where to say it", "", positions(config.TopLeft, config.TopCenter,
+			config.TopRight, config.BottomLeft, config.BottomCenter, config.BottomRight)},
+	)},
+	{"Updates", settingRows(
+		settingRow{"update_check", "Look for new versions", "", onOff},
+		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "", onOff},
+	)},
+}
+
+func themeChoices() []settingChoice {
+	var out []settingChoice
+	for _, name := range config.Themes() {
+		out = append(out, settingChoice{name, name})
+	}
+	return out
+}
+
+func positions(list ...config.Position) []settingChoice {
+	var out []settingChoice
+	for _, p := range list {
+		out = append(out, settingChoice{string(p), string(p)})
+	}
+	return out
+}
+
+func settingRows(list ...settingRow) func(*Model, *settingsPage) []settingsItem {
+	return func(m *Model, p *settingsPage) []settingsItem {
+		var out []settingsItem
+		for _, r := range list {
+			out = append(out, r.item(m, p.file.Value(r.key)))
+		}
+		return out
+	}
+}
+
+func (r settingRow) item(m *Model, now any) settingsItem {
+	it := settingsItem{label: r.label, hint: strings.ReplaceAll(r.hint, "{columns}", strconv.Itoa(m.width))}
+	for _, c := range r.choices {
+		it.controls = append(it.controls, settingsControl{c.label, c.value == now, func(m *Model, p *settingsPage) {
+			if c.value != now {
+				m.saveSetting(p, r.key, c.value)
+			}
+		}})
+	}
+	if r.choices != nil {
+		return it
+	}
+	it.key = r.key
+	var text string
+	switch v := now.(type) {
+	case int:
+		text = strconv.Itoa(v)
+	case string:
+		text = v
+	}
+	label := clean(text, false)
+	if label == "" {
+		label = "none"
+	}
+	it.controls = []settingsControl{{label: label, run: func(m *Model, p *settingsPage) { p.edit(m, r.key, text) }}}
+	return it
+}
+
+func (m *Model) openSettings() {
+	if m.side.ConfigFile == "" {
+		m.show(&dialog{title: "Settings", lines: []string{"There is no settings file here."}, buttons: []string{"OK"}})
+		return
+	}
+	m.show(&settingsPage{path: m.side.ConfigFile, file: config.ReadFile(m.side.ConfigFile)})
+}
+
+// saveSetting writes one setting and reads the file again. It reports whether it was written.
+func (m *Model) saveSetting(p *settingsPage, key string, value any) bool {
+	err := p.file.Set(key, value)
+	p.file = config.ReadFile(p.path)
+	switch {
+	case errors.Is(err, config.ErrChanged):
+		p.note = "The file was changed meanwhile and has been read again. Nothing was written."
+	case err != nil:
+		p.note, _, _ = strings.Cut(clean(err.Error(), false), ". Fix the value")
+		m.relayout()
+		return false
+	default:
+		p.note = ""
+	}
+	m.applySettings(p, key)
+	return err == nil
+}
+
+// applySettings has the client and the server read the file, so that it holds at once.
+func (m *Model) applySettings(p *settingsPage, key string) {
+	if a := m.side.Alerts; a != nil && a.Reload != nil {
+		a.Reload()
+		m.restyle()
+	}
+	m.client.Call(api.MethodConfigReload, nil, func(_ json.RawMessage, err error) {
+		if err != nil {
+			p.note = "The server did not read the settings: " + clean(err.Error(), false)
+			m.relayout()
+		}
+	})
+	if key == "update_check" {
+		m.lookAgain()
+	}
+	m.relayout()
+}
+
+// settingValue is what was typed as the kind of value the setting has.
+func settingValue(now any, typed string) any {
+	typed = strings.TrimSpace(typed)
+	if _, number := now.(int); number {
+		if n, err := strconv.Atoi(typed); err == nil {
+			return n
+		}
+	}
+	return typed
+}
+
+// updateChecked is a look for a new version after the settings have changed. Unlike updateSeen it plans no
+// further look.
+type updateChecked struct{ version string }
+
+func (u updateChecked) fire(m *Model) {
+	m.side.Updates.newer = u.version
+	m.relayout()
+}
+
+func (m *Model) lookAgain() {
+	if u := m.side.Updates; u != nil && u.Newer != nil {
+		m.later = append(m.later, func() tea.Msg { return updateChecked{u.Newer()} })
+	}
+}
