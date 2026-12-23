@@ -15,8 +15,8 @@
 |  selenized dark   selenized light     ▐|
 |  tomorrow night   tokyo night         ▐|
 |  tokyo night day   dracula   gruvbox  ▐|
-|  gruvbox light   solarized            ▐|
-|  solarized light   kanagawa           ▐|
+|  gruvbox light   solarized            ▕|
+|  solarized light   kanagawa           ▕|
 |  kanagawa lotus   vesper              ▕|
 | auto follows light and dark of the    ▕|
 | terminal                              ▕|
@@ -40,8 +40,8 @@
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb.....|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb.........|
 |.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb..|
-|.bbbbbbbbbbbbbbb.bbbbbbbbbbb............|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb...........|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........d|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbb.............d|
 |.dddddddddddddddddddddddddddddddddd....d|
 |.dddddddd..............................d|

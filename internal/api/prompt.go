@@ -2,15 +2,23 @@ package api
 
 import "github.com/castrowithcee/qatlas-crew/internal/state"
 
-// Methods to edit the prompt in the input field of an agent, so far of Claude
-// Code. A client opens the prompt, lets the user edit it and writes it back.
-// The prompt is never sent to the model. Both methods are answered when they
+// Methods to edit the prompt in the input field of an agent. A client opens the
+// prompt, lets the user edit it and writes it back. The fields of Claude Code
+// and Codex are read and replaced. For every other agent and after a failed
+// read, PromptInsert pastes new text instead.
+// The prompt is never sent to the model. The methods are answered when they
 // are done, further requests meanwhile in any order. As long as one of them
-// works, other input to the pane fails with CodePaneBusy. Between the two the
-// pane is free, and PromptWrite fails if the field has changed.
+// works, other input to the pane fails with CodePaneBusy. In between the pane
+// is free, and PromptWrite fails if the field has changed.
+//
+// PromptInsert pastes at the cursor in one paste and keeps what the field holds.
+// Text with a line break is refused if the program does not take bracketed
+// pastes.
 const (
 	MethodPromptOpen  = "prompt.open"  // PromptOpen, PromptOpened
 	MethodPromptWrite = "prompt.write" // PromptWrite, PromptWritten
+	// PromptInsert, no result.
+	MethodPromptInsert = "prompt.insert"
 )
 
 // Error codes about prompts.
@@ -36,6 +44,15 @@ type PromptOpened struct {
 	// Unsure counts the places where a line break of the user would look the
 	// same as one the agent made to fit its field. Text has none there.
 	Unsure int `json:"unsure,omitempty"`
+	// Insert is set if the field of this agent cannot be read. Text and State
+	// are empty then, and PromptInsert takes the new text.
+	Insert bool `json:"insert,omitempty"`
+}
+
+// PromptInsert pastes text into the input field without sending it.
+type PromptInsert struct {
+	Pane state.ID `json:"pane"`
+	Text string   `json:"text"`
 }
 
 // PromptWrite replaces the prompt.

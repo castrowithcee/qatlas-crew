@@ -41,6 +41,19 @@ func checkName(name string) error {
 	return nil
 }
 
+// checkClientEnv refuses what no environment of a program can hold.
+func checkClientEnv(e *api.ClientEnv) error {
+	if e == nil {
+		return nil
+	}
+	for _, v := range []string{e.SSHAuthSock, e.Display, e.WaylandDisplay} {
+		if len(v) > maxClientValue || strings.ContainsRune(v, 0) {
+			return invalid("variable of the client")
+		}
+	}
+	return nil
+}
+
 func checkLaunch(l api.Launch) error {
 	switch {
 	case len(l.Command) > maxLaunchList || len(l.Env) > maxLaunchList:

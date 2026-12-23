@@ -1,26 +1,26 @@
 | Settings                       × close |
 | Appearance ▾                           |
 |────────────────────────────────────────|
-| Theme                                  |
-|  auto   terminal   catppuccin mocha    |
-|  catppuccin latte   nord               |
-|  atom one dark   atom one light        |
-|  rose pine   rose pine dawn            |
-|  selenized dark   selenized light      |
-|  tomorrow night   tokyo night          |
-|  tokyo night day   dracula   gruvbox   |
-|  gruvbox light   solarized             |
-|  solarized light   kanagawa            |
-|  kanagawa lotus   vesper               |
-| auto follows light and dark of the     |
-| terminal                               |
-|                                        |
-| Widest narrow view                     |
-|  50                                    |
-| Columns. This terminal is 40 columns   |
-| wide                                   |
-|                                        |
-|                                        |
+| Theme                                 ▐|
+|  auto   terminal   catppuccin mocha   ▐|
+|  catppuccin latte   nord              ▐|
+|  atom one dark   atom one light       ▐|
+|  rose pine   rose pine dawn           ▐|
+|  selenized dark   selenized light     ▐|
+|  tomorrow night   tokyo night         ▐|
+|  tokyo night day   dracula   gruvbox  ▐|
+|  gruvbox light   solarized            ▐|
+|  solarized light   kanagawa           ▐|
+|  kanagawa lotus   vesper              ▐|
+| auto follows light and dark of the    ▐|
+| terminal                              ▐|
+|                                       ▐|
+| Widest narrow view                    ▐|
+|  50                                   ▐|
+| Columns. This terminal is 40 columns  ▕|
+| wide                                  ▕|
+|                                       ▕|
+| Window title                          ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
@@ -42,10 +42,10 @@
 |........................................|
 |.aaaaaaaaaaaaaaaaaa.....................|
 |.bbbb...................................|
-|.cccccccccccccccccccccccccccccccccccc...|
-|.cccc...................................|
-|........................................|
-|........................................|
+|.cccccccccccccccccccccccccccccccccccc..c|
+|.cccc..................................c|
+|.......................................c|
+|.aaaaaaaaaaaa..........................c|
 |........................................|
 
 a "\x1b[1m"

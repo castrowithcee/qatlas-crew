@@ -9,6 +9,7 @@ import (
 
 	"github.com/charmbracelet/x/term"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
@@ -59,8 +60,7 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
-	var check func() bool
-	side.Alerts, side.Prompts, side.Narrow, check, side.Theme = alerts(s, stdout)
+	check := readSettings(s, side, stdout)
 	side.ConfigFile = s.ConfigFile()
 	layout, err := store.Home()
 	if err != nil {
@@ -72,7 +72,9 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 		return "", err
 	}
 	room := ui.PaneRoom(width, height, side)
-	c, err := client.Attach(conn, room, dir)
+	c, err := client.Attach(conn, room, dir, api.ClientEnv{
+		SSHAuthSock: os.Getenv("SSH_AUTH_SOCK"), Display: os.Getenv("DISPLAY"), WaylandDisplay: os.Getenv("WAYLAND_DISPLAY"),
+	})
 	if err != nil {
 		return "", err
 	}

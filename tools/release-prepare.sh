@@ -11,7 +11,8 @@ Darwin-arm64) host=aarch64-macos sum=75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8
 *) echo "no Zig archive with a known checksum for $(uname -s) $(uname -m)" >&2; exit 1 ;;
 esac
 mkdir "$1/zig"
-curl -fsSL --retry 3 -o "$1/zig.tar.xz" "https://ziglang.org/download/$version/zig-$host-$version.tar.xz"
+# A stalled transfer ends after a minute and is tried again.
+curl -fsSL --retry 3 --connect-timeout 30 --speed-limit 1000 --speed-time 60 -o "$1/zig.tar.xz" "https://ziglang.org/download/$version/zig-$host-$version.tar.xz"
 if command -v sha256sum >/dev/null 2>&1; then got=$(sha256sum "$1/zig.tar.xz"); else got=$(shasum -a 256 "$1/zig.tar.xz"); fi
 [ "${got%% *}" = "$sum" ] || { echo "the Zig download does not match the expected SHA-256" >&2; exit 1; }
 tar -xJf "$1/zig.tar.xz" -C "$1/zig" --strip-components=1

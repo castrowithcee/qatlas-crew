@@ -18,6 +18,7 @@ type client struct {
 	cell       Cell
 	focus      map[ID]ID // tab -> focused pane
 	active     map[ID]ID // space -> last viewed tab
+	recent     []ID      // panes, newest first
 }
 
 // ClientView is what a client currently looks at.
@@ -38,7 +39,7 @@ func (s *Session) client(id ClientID) (*client, error) {
 }
 
 // Attach registers a client with its screen size, or updates the size of a
-// known one. A new client looks at the first tab.
+// known one. A new client starts where the client that acted last was.
 func (s *Session) Attach(id ClientID, cols, rows int) error {
 	if id == "" {
 		return fmt.Errorf("%w: empty client id", ErrInvalid)
@@ -50,6 +51,8 @@ func (s *Session) Attach(id ClientID, cols, rows int) error {
 	if !ok {
 		c = &client{id: id, focus: map[ID]ID{}, active: map[ID]ID{}}
 		s.clients[id] = c
+		s.resume(c)
+		s.lastActive = id
 	}
 	c.cols, c.rows = max(cols, 1), max(rows, 1)
 	s.normalize()
@@ -130,6 +133,8 @@ func (s *Session) Touch(id ClientID) error {
 	if err != nil {
 		return err
 	}
+	s.lastActive = id
+	s.remember(c)
 	s.act(c)
 	return nil
 }
@@ -173,13 +178,7 @@ func (s *Session) SelectSpace(id ClientID, space ID) error {
 	if err != nil {
 		return err
 	}
-	tab := sp.Tabs[0].ID
-	if last, ok := c.active[space]; ok {
-		if _, _, err := s.FindTab(last); err == nil {
-			tab = last
-		}
-	}
-	return s.SelectTab(id, tab)
+	return s.SelectTab(id, c.lastTab(sp))
 }
 
 // FocusPane focuses a pane for a client and shows its tab. A zoom moves to the
@@ -205,6 +204,7 @@ func (s *Session) FocusPane(id ClientID, pane ID) error {
 }
 
 func (s *Session) view(c *client, kind string) {
+	s.lastActive = c.id
 	s.normalize()
 	s.act(c)
 	sp, t, _ := s.FindTab(c.tab)

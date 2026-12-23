@@ -48,6 +48,7 @@ type promptWindow struct {
 	gone    bool   // the pane has closed
 	note    string // why the last write failed, or what else went wrong
 	kept    bool   // the text is in a file of the client
+	insert  bool   // the field is not read, the text is pasted into it
 }
 
 func (w *promptWindow) modified() bool { return w.editor != nil && w.editor.Modified() }
@@ -63,12 +64,19 @@ func (m *Model) opensPrompt(name string) bool {
 	return name != "" && name == m.promptKey() && !m.areaHasKeys()
 }
 
-// editsPrompt reports whether the prompt of an agent can be edited, see
-// promptedit.Supports.
-func editsPrompt(agent string) bool { return agent == "claude" || agent == "codex" }
+// editsPrompt reports whether the prompt of an agent can be edited: that of
+// every agent can.
+func editsPrompt(agent string) bool { return agent != "" }
+
+// offersPrompt reports whether the focused pane shows with an agent, so that
+// there is a button or a line for its prompt.
+func (m *Model) offersPrompt() bool {
+	id := m.client.Focused()
+	return id != "" && m.shownArea() == nil && editsPrompt(m.client.Pane(id).Agent)
+}
 
 // editOrType opens the prompt of the focused pane, or passes the key on to a
-// pane without an agent whose prompt it knows.
+// pane without an agent.
 func (m *Model) editOrType(k tea.Key) {
 	id := m.client.Focused()
 	if id != "" && editsPrompt(m.client.Pane(id).Agent) {
@@ -108,6 +116,7 @@ func (m *Model) openPrompt(id state.ID, key *tea.Key) {
 			err = json.Unmarshal(res, &out)
 		}
 		if err == nil {
+			w.insert = out.Insert
 			w.editor, err = newPromptEditor(out.Text)
 		}
 		if err != nil {
@@ -134,7 +143,34 @@ func (m *Model) failedPrompt(id state.ID, key *tea.Key, err error) {
 	if errors.Is(err, tui.ErrEditorTooLarge) {
 		why = "the text is too long to edit"
 	}
-	m.show(&dialog{title: "Edit prompt", lines: []string{"Not possible: " + clean(why, false)}, buttons: []string{"OK"}})
+	m.show(m.refusedPrompt(id, e, clean(why, false)))
+}
+
+// refusedPrompt says why the field was not read and, while the pane has an
+// agent, offers to write new text for it.
+func (m *Model) refusedPrompt(id state.ID, e *proto.Error, why string) *dialog {
+	d := &dialog{title: "Edit prompt", lines: []string{"Not possible: " + why}, buttons: []string{"OK"}}
+	if e != nil {
+		switch e.Code {
+		case api.CodeNoAgent, api.CodeNotFound, api.CodeNotRunning, api.CodePaneEnded, api.CodeStopping:
+			return d
+		}
+	}
+	d.lines = append(d.lines, "You can write new text here and paste it at the cursor of the agent.")
+	d.buttons = []string{"Write text", "Cancel"}
+	d.picks = []func(*Model){func(m *Model) { m.insertPrompt(id) }, nil}
+	return d
+}
+
+// insertPrompt opens an empty window whose text is pasted into the field.
+func (m *Model) insertPrompt(id state.ID) {
+	editor, err := newPromptEditor("")
+	if err != nil {
+		m.hintSay("Not possible: " + err.Error())
+		return
+	}
+	m.prompt = &promptWindow{pane: id, insert: true, editor: editor}
+	m.relayout()
 }
 
 // reason is what the server says about an error.
@@ -163,8 +199,8 @@ func newPromptEditor(text string) (*tui.Editor, error) {
 	return e, e.Load(text)
 }
 
-// writePrompt puts the text into the input field. The window stays until the
-// server says that it is there.
+// writePrompt puts the text into the input field, or pastes it there. The
+// window stays until the server says that it is done.
 func (m *Model) writePrompt() {
 	w := m.prompt
 	if w.editor == nil || w.writing || w.gone {
@@ -174,8 +210,13 @@ func (m *Model) writePrompt() {
 	w.writing, w.note = true, ""
 	w.editor.SetReadOnly(true)
 	m.dirty = true
-	req := api.PromptWrite{Pane: w.pane, State: w.state, Text: text}
-	m.client.Call(api.MethodPromptWrite, req, func(_ json.RawMessage, err error) {
+	method, failed := api.MethodPromptWrite, "Not written: "
+	var req any = api.PromptWrite{Pane: w.pane, State: w.state, Text: text}
+	if w.insert {
+		method, failed = api.MethodPromptInsert, "Not pasted: "
+		req = api.PromptInsert{Pane: w.pane, Text: text}
+	}
+	m.client.Call(method, req, func(_ json.RawMessage, err error) {
 		if m.prompt != w {
 			return
 		}
@@ -184,7 +225,7 @@ func (m *Model) writePrompt() {
 		if err == nil {
 			m.prompt = nil
 		} else {
-			w.note = "Not written: " + reason(err)
+			w.note = failed + reason(err)
 		}
 		m.relayout()
 	})

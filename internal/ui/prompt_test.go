@@ -8,10 +8,12 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // The agent of most tests here.
@@ -255,7 +257,9 @@ func TestPromptMenus(t *testing.T) {
 	f.press("esc")
 
 	for agent, entries := range map[string][]string{
-		"codex": {"Edit prompt", "Settings", "Keys", "Reload config", "Detach"}, "gemini": {"Settings", "Keys", "Reload config", "Detach"},
+		"":       {"Settings", "Keys", "Reload config", "Detach"},
+		"codex":  {"Edit prompt", "Settings", "Keys", "Reload config", "Detach"},
+		"gemini": {"Edit prompt", "Settings", "Keys", "Reload config", "Detach"},
 	} {
 		f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: agent})
 		f.settle()
@@ -304,5 +308,93 @@ func TestPromptFailsAfterThePaneHasClosed(t *testing.T) {
 	f.settle()
 	if w := f.model.prompt; w == nil || !w.gone || !strings.Contains(w.note, "/tmp/x.v1.md") {
 		t.Fatalf("screen\n%s", f.screen())
+	}
+}
+
+func TestPromptOfAnUnreadableField(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: "gemini"})
+	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {
+		return api.PromptOpened{Insert: true}, ""
+	})
+	f.server.Answer(api.MethodPromptInsert, func(json.RawMessage) (any, string) {
+		return "a line break would send it. Copy the text instead", api.CodePromptRefused
+	})
+	f.press("ctrl+e")
+	if f.promptText() != "" {
+		t.Fatalf("text %q", f.promptText())
+	}
+	f.typeText("one")
+	f.press("enter")
+	f.typeText("two")
+	f.snapshot("prompt_insert")
+	f.server.Requests()
+	f.press("ctrl+e")
+	req, _ := json.Marshal(api.PromptInsert{Pane: id, Text: "one\ntwo"})
+	f.want("prompt.insert " + string(req))
+	if f.promptText() != "one\ntwo" || !strings.Contains(f.screen(), "Not pasted: a line break") {
+		t.Fatalf("screen\n%s", f.screen())
+	}
+	if !strings.Contains(f.screen(), "Copy all") {
+		t.Fatal("no way to copy")
+	}
+	f.model.promptClick(promptTarget(f, promptCopy))
+	if f.model.clip != "one\ntwo" {
+		t.Errorf("copied %q", f.model.clip)
+	}
+}
+
+// promptTarget is a click on a button of the prompt window.
+func promptTarget(f *fixture, id string) Gesture {
+	f.t.Helper()
+	for y := range f.model.height {
+		for x := range f.model.width {
+			mouse := tui.NewMouseMap(f.model.promptPage().targets, true, nil)
+			at := Gesture{Button: Left, X: x, Y: y}
+			if got, ok := look.Clicked(mouse.Handle(tea.MouseClickMsg(mouseAt(at, x, y)))); ok && got == id {
+				return at
+			}
+		}
+	}
+	f.t.Fatalf("no button %q", id)
+	return Gesture{}
+}
+
+func TestPromptOfferedAfterAFailedRead(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {
+		return "the prompt holds a folded text", api.CodePromptRefused
+	})
+	f.server.Answer(api.MethodPromptInsert, func(json.RawMessage) (any, string) { return nil, "" })
+	f.press("ctrl+e")
+	f.press("enter")
+	if f.promptText() != "" || !f.model.prompt.insert {
+		t.Fatalf("screen\n%s", f.screen())
+	}
+	f.typeText("x")
+	f.server.Requests()
+	f.press("ctrl+e")
+	req, _ := json.Marshal(api.PromptInsert{Pane: id, Text: "x"})
+	f.want("prompt.insert " + string(req))
+	if f.model.prompt != nil {
+		t.Error("window still open")
+	}
+}
+
+func TestPromptButton(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.on("prompt")
+	f.settle()
+	f.want(opened(id))
+	if f.promptText() != promptText {
+		t.Fatal("not open")
+	}
+}
+
+func TestPromptInTheSwitcher(t *testing.T) {
+	f, _ := claude(t, 50, 40)
+	f.model.openSwitcher()
+	if !strings.Contains(f.screen(), "Edit prompt") {
+		t.Errorf("screen\n%s", f.screen())
 	}
 }
