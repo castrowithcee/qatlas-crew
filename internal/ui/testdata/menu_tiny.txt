@@ -13,5 +13,5 @@
 |aaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
-b "\x1b[1;7;34m"
+b "\x1b[7m"
 cursor none

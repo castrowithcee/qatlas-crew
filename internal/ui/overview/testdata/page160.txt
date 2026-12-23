@@ -1,4 +1,4 @@
-  Spaces 1    Agents 1   │  1   ×  +                                                                                               Overview  Git  + Terminal  ⤢
+  Spaces 1    Agents 1   │  1   ×   +                                                                                           Overview   Git   + Terminal   ⤢
  · demo                  │  demo  /work/demo
    main                  │
                          │  State                                                               Code
@@ -16,7 +16,7 @@
                          │                                                                      ───────────────────────────────────────────────────────────────
                          │  Worktrees                                                           1234567 3d   Add a thing\u202e\x1b[31m
                          │  ───────────────────────────────────────────────────────────────
-                         │> tree feature · clean · no upstream
+                         │  tree feature · clean · no upstream
                          │  far fix · clean · up to date
                          │
                          │  Agents here
@@ -37,4 +37,4 @@
                          │
                          │
  + New   Menu            │
-      « Hide sidebar      [Git] [Files] [Open as space] [Copy path]
+      « Hide sidebar       Git   Files   Open as space   Copy path

@@ -259,6 +259,21 @@ func (f *fixture) tap(x, y int) {
 	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
 }
 
+// choose clicks on a button of the question, which stands below the buttons of
+// the area that read the same.
+func (f *fixture) choose(label string) {
+	f.t.Helper()
+	lines := f.screen()
+	for y := len(lines) - 1; y >= 0; y-- {
+		if at := strings.Index(lines[y], label); at >= 0 {
+			f.tap(utf8.RuneCountInString(lines[y][:at]), y)
+			f.settle()
+			return
+		}
+	}
+	f.t.Fatalf("no %q to click\n%s", label, strings.Join(lines, "\n"))
+}
+
 // click clicks on the first text of the screen that reads as label.
 func (f *fixture) click(label string) {
 	f.t.Helper()

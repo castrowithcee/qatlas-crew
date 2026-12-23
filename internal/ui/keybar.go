@@ -12,16 +12,12 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // keyBarDelay is how long the prefix waits for its second key before the bar
 // shows, so that who knows the key never sees it.
 const keyBarDelay = 300 * time.Millisecond
-
-var (
-	keyBarStyle = uv.Style{Fg: frameColor, Attrs: uv.AttrReverse}
-	keyBarKey   = uv.Style{Fg: frameColor, Attrs: uv.AttrReverse | uv.AttrBold}
-)
 
 // keyBar is the bar with the most important keys after the prefix.
 type keyBar struct {
@@ -193,8 +189,8 @@ func (m *Model) drawKeyBar(c *canvas) {
 		return
 	}
 	c.ClearArea(uv.Rect(box.X, box.Y, box.Width, box.Height))
-	c.rule(Rect{box.X, box.Y, box.Width, 1}, uv.Style{Fg: focusColor})
+	c.rule(Rect{box.X, box.Y, box.Width, 1}, look.Current().Focus)
 	for _, b := range buttons {
-		c.line(b.at.X, b.at.Y, b.at.Width, span{" " + b.key, keyBarKey}, span{" " + b.label + " ", keyBarStyle})
+		c.line(b.at.X, b.at.Y, b.at.Width, span{" " + b.key, look.Current().ButtonKey}, span{" " + b.label + " ", look.Current().Button})
 	}
 }

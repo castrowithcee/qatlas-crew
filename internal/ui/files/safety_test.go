@@ -35,7 +35,7 @@ func TestContentCannotActOnTheTerminal(t *testing.T) {
 	f.harmless()
 	f.open("link ->")
 	f.harmless() // the message of a file that is not there
-	f.click("[Back]")
+	f.click(" Back ")
 	f.click("Find text")
 	f.type_("a")
 	f.press(enter)
@@ -83,7 +83,7 @@ func TestSmallAndNarrow(t *testing.T) {
 	f.snapshotArea("narrow", 20, 12)
 	f.open("main.go")
 	draw(20, 4)
-	f.click("[Back]")
+	f.click(" Back ")
 	f.click("Find text")
 	f.type_("g")
 	f.press(enter)

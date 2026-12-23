@@ -69,17 +69,10 @@ func cardHeight(e entry) int {
 	return 2
 }
 
-// card is what one repository says in width cells, the first two of which are for the mark.
+// card is what one repository says in width cells.
 func (a *Area) card(p *place, e entry, width int, selected, focused bool) []string {
 	hint := func(s string) string { return a.styles.Render(tui.StyleHint, s) }
 	name := a.styles.Render(tui.StyleTitle, tui.Escape(p.displayName(e)))
-	mark := "  "
-	if selected {
-		mark = "> "
-		if focused {
-			name = a.styles.Render(tui.StyleActiveRow, ansi.Strip(name))
-		}
-	}
 	d := e.data()
 	if d != nil {
 		name += " " + hint(branchText(d.Tree))
@@ -102,11 +95,10 @@ func (a *Area) card(p *place, e entry, width int, selected, focused bool) []stri
 		}
 	}
 	for i := range lines {
-		lead := "  "
-		if i == 0 {
-			lead = mark
+		lines[i] = ansi.Truncate("  "+lines[i], width, "…")
+		if selected {
+			lines[i] = look.Fill(lines[i], width, focused)
 		}
-		lines[i] = ansi.Truncate(lead+lines[i], width, "…")
 	}
 	return lines
 }

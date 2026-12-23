@@ -1,5 +1,5 @@
-|  Spaces 1    Agents 0   │  1   ×  +                                                           ◫ Split  ⤢ |
-| · one                   │┌───────────────────────────── │ ─ □ × ┐┌──────────────────────────────────────┐|
+|  Spaces 1    Agents 0   │  1   ×   +                                                         ◫ Split   ⤢ |
+| · one                   │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
@@ -15,15 +15,15 @@
 | + New   Menu            ││                                      ││                                      │|
 |      « Hide sidebar      └──────────────────────────────────────┘└──────────────────────────────────────┘|
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa........................................................................|
-|dddeeedddddddddddddddddddcffffffffffffffffffffffffffffff.g.g.g.g.fcccccccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................bbbbbbbbb.bbb|
+|dddeeedddddddddddddddddddcffffffffffffffffffffffffff.bbbbbbbbbbbbfcccccccccccccccccccccccccccccccccccccccc|
 |.........................cf......................................fc......................................c|
 |.........................cf......................................fc......................................c|
 |.........................cf......................................fc......................................c|
-|.........................ffhhhhhhhhhhhhhhffffffffffffffffffffffffffffffffffffhhhf........................c|
+|.........................ffggggggggggggggffffffffffffffffffffffffffffffffffffbbbf........................c|
 |.........................f......................................................f........................c|
 |.........................f......................................................f........................c|
-|.........................f.aaaaaaa..hhhhhhhh....................................fccccccccccccccccccccccccc|
+|.........................f.aaaaaaa..bbbbbbbb....................................fccccccccccccccccccccccccc|
 |.........................ffffffffffffffffffffffffffffffffffffffffffffffffffffffffccccccccccccccccccccccccc|
 |.........................cf......................................fc......................................c|
 |.........................cf......................................fc......................................c|
@@ -33,11 +33,10 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbbffffffffffffffffffffffffffffffffffffffffcccccccccccccccccccccccccccccccccccccccc|
 
 a "\x1b[1;7;34m"
-b "\x1b[7;90m"
+b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[100m"
-e "\x1b[1;100m"
+d "\x1b[7m"
+e "\x1b[1;7m"
 f "\x1b[34m"
-g "\x1b[1;34m"
-h "\x1b[1m"
+g "\x1b[1m"
 cursor none

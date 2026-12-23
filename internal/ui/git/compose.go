@@ -202,7 +202,7 @@ func (c *changes) drawMessage(g *page, m *message, focused bool) {
 	m.editor.SetFocused(focused)
 	view, targets := m.editor.View(styles, g.width, g.room())
 	g.targets = append(g.targets, tui.OffsetTargets(targets, 0, len(g.lines))...)
-	g.lines = append(g.lines, strings.Split(view, "\n")...)
+	g.lines = append(g.lines, strings.Split(look.Restyle(view, targets), "\n")...)
 }
 
 func (c *changes) messageKey(m *message, msg tea.KeyPressMsg) {

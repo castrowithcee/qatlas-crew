@@ -1,8 +1,8 @@
-  Spaces 1    Agents 0   │  1   ×  +                                           Files  + Terminal  ⤢
- · demo                  │[Back]
+  Spaces 1    Agents 0   │  1   ×   +                                        Files   + Terminal   ⤢
+ · demo                  │ Back
                          │main.go
                          │Changed on disk.
-                         │[Overwrite] [Load file]
+                         │ Overwrite   Load file
                          │Not saved.
                          │- on disk  + yours
                          │- package other

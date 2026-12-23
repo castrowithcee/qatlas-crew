@@ -1,4 +1,4 @@
-|    Spaces 2          Agents 0     │  1   ×    2       3       4     +                   ◫ Split  ⤢ |
+|    Spaces 2          Agents 0     │  1   ×     2        3        4      +              ◫ Split   ⤢ |
 | · app                            ▾│                                                                |
 |   feature/a-rather-long-… 14 ↑2 ↓1│                                                                |
 |   ├─ · login                      │                                                                |
@@ -19,7 +19,7 @@
 | + New   Menu                      │                                                                |
 |           « Hide sidebar                                                                           |
 
-|aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbcaaaaaaaa........................................................|
+|aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbcaaaaaaaa.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbb............bbbbbbbbb.bbb|
 |dddeeeddddddddddddddddddddddddddddfc................................................................|
 |dddfffffffffffffffffffffffggghhhiiic................................................................|
 |.cccccc............................c................................................................|
@@ -41,14 +41,14 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................................|
 
 a "\x1b[1;7;34m"
-b "\x1b[7;90m"
+b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[100m"
-e "\x1b[1;100m"
-f "\x1b[34;100m"
-g "\x1b[33;100m"
-h "\x1b[32;100m"
-i "\x1b[31;100m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[7;34m"
+g "\x1b[7;33m"
+h "\x1b[7;32m"
+i "\x1b[7;31m"
 j "\x1b[34m"
 k "\x1b[33m"
 cursor none

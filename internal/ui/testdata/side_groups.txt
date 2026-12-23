@@ -1,4 +1,4 @@
-|  Spaces 2    Agents 3   │  1   ×    2       3       4     +                             ◫ Split  ⤢ |
+|  Spaces 2    Agents 3   │  1   ×     2        3        4      +                        ◫ Split   ⤢ |
 | ○ app                  ▾│                                                                          |
 |   ├─ ● login            │                                                                          |
 |   └─ ● search           │                                                                          |
@@ -29,7 +29,7 @@
 | + New   Menu            │                                                                          |
 |      « Hide sidebar                                                                                |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa..................................................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbb......................bbbbbbbbb.bbb|
 |dedfffddddddddddddddddddgc..........................................................................|
 |.ccccch..................c..........................................................................|
 |.ccccci..................c..........................................................................|
@@ -61,12 +61,12 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbb..........................................................................|
 
 a "\x1b[1;7;34m"
-b "\x1b[7;90m"
+b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[100m"
-e "\x1b[32;100m"
-f "\x1b[1;100m"
-g "\x1b[34;100m"
+d "\x1b[7m"
+e "\x1b[7;32m"
+f "\x1b[1;7m"
+g "\x1b[7;34m"
 h "\x1b[33m"
 i "\x1b[31m"
 cursor none

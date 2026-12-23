@@ -1,8 +1,8 @@
-  Spaces 1    Agents 0   │  1   ×  +                         Git  + Terminal  ⤢
- · demo                  │[• Changes] [History] [Branches] [Stashes]
-   main                  │[Stage] [Commit] [Actions]
+  Spaces 1    Agents 0   │  1   ×   +                      Git   + Terminal   ⤢
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Stage   Commit   Actions
                          │Conflicts
-                         │> ! bad.go
+                         │  ! bad.go
                          │Staged
                          │  M main.go
                          │  R old.go -> moved.go

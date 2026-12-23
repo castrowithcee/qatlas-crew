@@ -1,4 +1,4 @@
-|  Spaces 1    Agents 0   ┌─ Keys ──────────────────────────────────────────── × ┐              ◫ Split  ⤢ |
+|  Spaces 1    Agents 0   ┌─ Keys ──────────────────────────────────────────── × ┐             ◫ Split   ⤢ |
 | · one                   │ shift+w       Rename the space                       │────────────────────────┐|
 |                         │ shift+d       Close the space                        │                        │|
 |                         │ shift+g       New worktree                           │                        │|
@@ -15,7 +15,7 @@
 | + New   Menu            │ ctrl+e        Edit the prompt, without ctrl+b        │                        │|
 |      « Hide sidebar     └──────────────────────────────────────────────────────┘────────────────────────┘|
 
-|aaaaaaaaaaaabbbbbbbbbbbbbccddddddccccccccccccccccccccccccccccccccccccccccccccdddc.........................|
+|aaaaaaaaaaaabbbbbbbbbbbbbccddddddccccccccccccccccccccccccccccccccccccccccccccbbbc............bbbbbbbbb.bbb|
 |eeefffeeeeeeeeeeeeeeeeeeec......................................................cggggggggggggggggggggggggg|
 |.........................c......................................................c........................g|
 |.........................c......................................................c........................g|
@@ -33,10 +33,10 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccggggggggggggggggggggggggg|
 
 a "\x1b[1;7;34m"
-b "\x1b[7;90m"
+b "\x1b[2;7m"
 c "\x1b[34m"
 d "\x1b[1m"
-e "\x1b[100m"
-f "\x1b[1;100m"
+e "\x1b[7m"
+f "\x1b[1;7m"
 g "\x1b[90m"
 cursor none

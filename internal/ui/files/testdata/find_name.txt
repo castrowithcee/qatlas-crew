@@ -1,5 +1,5 @@
-  Spaces 1    Agents 0   │  1   ×  +                                 Files  + Terminal  ⤢
- · demo                  │[Find name] [Find text] [Parent folder]
+  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
+ · demo                  │ Find name   Find text   Parent folder
                          │  demo
                          │/ *gui
                          │    NAME           SIZE  MODIFIED

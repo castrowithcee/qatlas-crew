@@ -1,6 +1,6 @@
-  Spaces 1    Agents 0   │  1   ×  +               Git  + Terminal  ⤢
- · demo                  │[Changes] [• History] [Branches] [Stashes]
-   main                  │[Back] [Actions]
+  Spaces 1    Agents 0   │  1   ×   +            Git   + Terminal   ⤢
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Back   Actions
                          │0000040 2026-02-10 Ada Example
                          │Commit number 40
                          │
@@ -8,7 +8,7 @@
                          │in two lines \u202e.
                          │
                          │Only 2 of 3 files.
-                         │> M main.go
+                         │  M main.go
                          │  R docs/old.md -> docs/new.md
                          │
                          │

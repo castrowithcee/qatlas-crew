@@ -10,19 +10,20 @@
 |│            ││            │|
 |└────────────┘└────────────┘|
 
-|aaaaaaaa....................|
-|bbbbbbbbbbbbbbcccccccccccccc|
-|b. . .. . ...bc............c|
-|b............bc............c|
-|b. .. .......bc............c|
-|b. . . . . ..bcccccccccccccc|
-|b............bcccccccccccccc|
-|b............bc............c|
-|b............bc............c|
-|b............bc............c|
-|bbbbbbbbbbbbbbcccccccccccccc|
+|aaaaaaaabbb..bbbbbbbbbbbbbbb|
+|ccccccccccccccdddddddddddddd|
+|c. . .. . ...cd............d|
+|c............cd............d|
+|c. .. .......cd............d|
+|c. . . . . ..cdddddddddddddd|
+|c............cdddddddddddddd|
+|c............cd............d|
+|c............cd............d|
+|c............cd............d|
+|ccccccccccccccdddddddddddddd|
 
 a "\x1b[1;7;34m"
-b "\x1b[34m"
-c "\x1b[90m"
+b "\x1b[2;7m"
+c "\x1b[34m"
+d "\x1b[90m"
 cursor none
