@@ -1,18 +1,18 @@
 |┌─ New space ───────────── × ┐|
 |│ …y/long/path/to/the/folder │|
 |│ >  type to filter          │|
-|│ ..                         │|
-|│ one                        │|
-|│ two                        │|
+|│ ..                        ▕│|
+|│ one                       ▐│|
+|│ two                       ▕│|
 |│                            │|
 |└────────────────────────────┘|
 
 |aabbbbbbbbbbbaaaaaaaaaaaaabbba|
 |a.bbbbbbbbbbbbbbbbbbbbbbbbbb.a|
 |a.cc.cccccccccccccc..........a|
-|a...........................ca|
-|a...........................ca|
-|adddddddddddddddddddddddddddda|
+|a..........................cca|
+|a..........................c.a|
+|adddddddddddddddddddddddddddca|
 |a............................a|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 

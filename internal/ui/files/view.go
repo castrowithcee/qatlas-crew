@@ -33,7 +33,7 @@ func (g *page) body(view string, targets []tui.Target) { g.add(strings.Split(vie
 
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
-	a.width, a.height = width, height
+	a.width, a.height, a.bars = width, height, nil
 	g := &page{width: width, height: height}
 	var cursor *tea.Cursor
 	switch p := a.at; {

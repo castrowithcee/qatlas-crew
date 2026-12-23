@@ -1,13 +1,14 @@
 |┌─ Keys ──────── × ┐|
-|│ pane on the left │|
-|│ shift+j          │|
+|│ pane on the left▐│|
+|│ shift+j         ▕│|
 |└──────────────────┘|
 
 |aabbbbbbaaaaaaaabbba|
 |a..................a|
-|a..................a|
+|a.................ca|
 |aaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
 b "\x1b[1m"
+c "\x1b[90m"
 cursor none

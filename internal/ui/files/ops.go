@@ -98,7 +98,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 
 // entryAt reports whether a row of an entry is at x, y.
 func (a *Area) entryAt(x, y int) (tui.MouseResult, bool) {
-	r := tui.NewMouseMap(a.targets, true).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	r := tui.NewMouseMap(a.targets, true, nil).Hit(x, y)
 	// The rows of the list are named by the quoted name of their entry.
 	return r, strings.HasPrefix(string(r.Item), `"`)
 }

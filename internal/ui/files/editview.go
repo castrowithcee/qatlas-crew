@@ -148,7 +148,7 @@ func mouseAt(g ui.Gesture, x, y int) tea.Mouse {
 // editClick takes a click: the buttons first, then the text, then the row of
 // the editor.
 func (a *Area) editClick(b *buffer, g ui.Gesture) {
-	m := tui.NewMouseMap(a.targets, true)
+	m := tui.NewMouseMap(a.targets, true, nil)
 	click := tea.MouseClickMsg(mouseAt(g, g.LX, g.LY))
 	r := m.Handle(click)
 	if id, ok := look.Clicked(r); ok {
@@ -171,7 +171,7 @@ func (a *Area) drag(b *buffer, g ui.Gesture) {
 	if b.compare != nil || g.Button != ui.Left {
 		return
 	}
-	m := tui.NewMouseMap(a.targets, true)
+	m := tui.NewMouseMap(a.targets, true, nil)
 	move := tea.MouseMotionMsg(mouseAt(g, g.LX, g.LY))
 	switch g.Kind {
 	case ui.DragStart:

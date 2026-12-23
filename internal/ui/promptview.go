@@ -162,6 +162,7 @@ func (m *Model) promptGesture(g Gesture) {
 		if w.editor != nil && !g.Sideways {
 			w.editor.Wheel(g.Steps)
 		}
+	case w.editor != nil && m.grip.Kit(m.promptPage().targets, g, g.X, g.Y):
 	case clicked(g):
 		m.promptClick(g)
 	case w.editor != nil && g.Button == Left:
@@ -177,7 +178,7 @@ func (m *Model) promptClick(g Gesture) {
 		m.cancelPrompt()
 		return
 	}
-	mouse := tui.NewMouseMap(p.targets, true)
+	mouse := tui.NewMouseMap(p.targets, true, nil)
 	click := tea.MouseClickMsg(mouseAt(g, g.X, g.Y))
 	r := mouse.Handle(click)
 	if id, ok := look.Clicked(r); ok {
@@ -204,7 +205,7 @@ func (m *Model) promptClick(g Gesture) {
 
 // promptDrag selects text.
 func (m *Model) promptDrag(g Gesture) {
-	e, mouse := m.prompt.editor, tui.NewMouseMap(m.promptPage().targets, true)
+	e, mouse := m.prompt.editor, tui.NewMouseMap(m.promptPage().targets, true, nil)
 	move := tea.MouseMotionMsg(mouseAt(g, g.X, g.Y))
 	switch g.Kind {
 	case DragStart:

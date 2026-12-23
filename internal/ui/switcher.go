@@ -246,8 +246,5 @@ func (s *switcher) draw(m *Model, c *canvas) *tea.Cursor {
 		}
 		c.line(r.X, r.Y, r.Width, spans...)
 	})
-	if bar, at := l.bar(); l.scrolls() {
-		bar.draw(c, at.X, at.Y, false)
-	}
 	return nil
 }

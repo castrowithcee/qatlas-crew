@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -15,6 +16,7 @@ type page struct {
 	width, height int
 	lines         []string
 	targets       []tui.Target
+	bars          []ui.Bar // the scroll bars the area draws
 }
 
 func (g *page) room() int { return max(g.height-len(g.lines), 0) }
@@ -49,7 +51,7 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 			g.text(a.styles, tui.StyleHint, "Loading…")
 		}
 	}
-	a.targets = g.targets
+	a.targets, a.bars = g.targets, g.bars
 	return strings.Join(g.lines[:min(len(g.lines), height)], "\n"), nil
 }
 

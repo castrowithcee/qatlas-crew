@@ -249,6 +249,7 @@ func (c *changes) messageGesture(m *message, g ui.Gesture) {
 	switch {
 	case g.Kind == ui.WheelStep:
 		m.editor.Wheel(g.Steps)
+	case c.a.grip.Kit(c.a.targets, g, g.LX, g.LY):
 	case g.Button != ui.Left:
 	case g.Kind == ui.Click || g.Kind == ui.DoubleClick:
 		c.messageClick(m, g)
@@ -258,7 +259,7 @@ func (c *changes) messageGesture(m *message, g ui.Gesture) {
 }
 
 func (c *changes) messageClick(m *message, g ui.Gesture) {
-	mouse := tui.NewMouseMap(c.a.targets, true)
+	mouse := tui.NewMouseMap(c.a.targets, true, nil)
 	click := tea.MouseClickMsg(mouseAt(g, g.LX, g.LY))
 	r := mouse.Handle(click)
 	if id, ok := look.Clicked(r); ok {
@@ -283,7 +284,7 @@ func (c *changes) messageClick(m *message, g ui.Gesture) {
 }
 
 func (c *changes) messageDrag(m *message, g ui.Gesture) {
-	mouse := tui.NewMouseMap(c.a.targets, true)
+	mouse := tui.NewMouseMap(c.a.targets, true, nil)
 	move := tea.MouseMotionMsg(mouseAt(g, g.LX, g.LY))
 	switch g.Kind {
 	case ui.DragStart:

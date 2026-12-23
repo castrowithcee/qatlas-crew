@@ -123,7 +123,7 @@ func (a *Area) scrolled(r *row, lines []cell, width, room int, focused bool) []s
 			text = a.styles.Render(tui.StyleKey, ">") + strings.TrimPrefix(text, " ")
 		}
 		if a.bar.Shown() {
-			text = pad(text, width) + a.styles.Render(tui.StyleHint, a.bar.Mark(i-r.top))
+			text = pad(text, width) + a.bar.Cell(a.styles, i-r.top)
 		}
 		out = append(out, text)
 	}

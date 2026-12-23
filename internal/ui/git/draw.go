@@ -86,6 +86,7 @@ func (a *Area) beside(g *page, list func(left *page), detail func(right *page, x
 		g.lines = append(g.lines, tui.Pad(l, width)+bar+r)
 	}
 	g.targets = append(g.targets, left.targets...)
+	g.bars = append(g.bars, left.bars...)
 	g.targets = append(g.targets, tui.OffsetTargets(right.targets, width+1, 0)...)
 }
 
@@ -105,10 +106,14 @@ func (c *changes) drawList(g *page, width int, focused bool) {
 	}
 	l := &c.layout
 	l.listWidth, l.listTop, l.listRows = width, len(g.lines), g.room()
-	c.top = max(min(c.top, len(c.rows)-l.listRows), 0)
-	for i := c.top; i < min(c.top+l.listRows, len(c.rows)); i++ {
-		g.lines = append(g.lines, c.listLine(c.rows[i], width, focused))
-	}
+	s := &scroll{y: l.listTop, lines: l.listRows, rows: l.listRows, total: len(c.rows), height: 1, top: c.top}
+	s.clamp()
+	c.top = s.top
+	g.entries(c.a.styles, s, func() {
+		for i := c.top; i < min(c.top+l.listRows, len(c.rows)); i++ {
+			g.lines = append(g.lines, c.listLine(c.rows[i], g.width, focused))
+		}
+	}, func() { c.top = s.top })
 }
 
 // listButtons offer what is done with the selection and the commit.

@@ -9,4 +9,4 @@ main.go
 
 
 
-[ alt+z ]  [ +7 › ]
+  alt+z      +7 ›

@@ -156,12 +156,14 @@ func (h *history) drawList(g *page, focused bool) {
 		height = 2
 	}
 	l.list.lay(g, len(l.all), height)
-	for i := l.list.top; i < len(l.all) && g.room() > 0; i++ {
-		h.drawCommit(g, l.all[i], i == l.sel, focused)
-	}
-	if l.more && g.room() > 0 {
-		g.text(h.a.styles, tui.StyleHint, "  Loading more…")
-	}
+	g.entries(h.a.styles, &l.list, func() {
+		for i := l.list.top; i < len(l.all) && g.room() > 0; i++ {
+			h.drawCommit(g, l.all[i], i == l.sel, focused)
+		}
+		if l.more && g.room() > 0 {
+			g.text(h.a.styles, tui.StyleHint, "  Loading more…")
+		}
+	}, h.pump)
 }
 
 func (h *history) drawCommit(g *page, c api.GitCommit, selected, focused bool) {

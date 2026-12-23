@@ -5,8 +5,8 @@
   demo
     NAME ▲
     ───────────────
->   current -> docs
-  N docs/
-    logo.png
+>   current -> docs▐
+  N docs/          ▐
+    logo.png       ▕
   sort: name
   ▲ ascending

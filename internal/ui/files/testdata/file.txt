@@ -13,4 +13,4 @@
                          │
                          │
                          │
-                        «│[ / search ]  [ w wrap lines off ]  [ # on ]      lines 1-5 of 5
+                        «│  / search      w wrap lines off      # on        lines 1-5 of 5

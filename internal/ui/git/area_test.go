@@ -272,7 +272,7 @@ func TestMouseScrollsAndAHiddenAreaCatchesUp(t *testing.T) {
 	d.byName[""].diffs["docs/guide.md"] = api.GitDiff{Hunks: []api.GitHunk{hunk(1, long...)}}
 	f := opened(t, 120, 20, d)
 	f.click("docs/guide.md")
-	x, y := f.find("┃")
+	x, y := f.find("▐")
 	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}) // its command waits for a long press
 	f.send(
 		tea.MouseMotionMsg{Button: tea.MouseLeft, X: x, Y: 19}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: 19})

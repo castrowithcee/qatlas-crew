@@ -222,7 +222,7 @@ func TestBackKeepsFilterSortAndPlace(t *testing.T) {
 func TestScrollbarOfTheListDrags(t *testing.T) {
 	f := start(t, 100, 20, many(200))
 	f.load()
-	f.has("┃")
+	f.has("▐")
 	side := 100 - f.area.width
 	y := f.area.bodyY + 1
 	x := side + f.area.width - 1

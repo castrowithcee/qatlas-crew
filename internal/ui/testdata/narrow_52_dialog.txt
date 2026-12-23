@@ -1,18 +1,18 @@
 |┌─ Keys ──────────────────────────────────────── × ┐|
-|│ All keys follow ctrl+b.                          │|
-|│ v             Split right                        │|
-|│ -             Split down                         │|
-|│ h, left       Focus the pane on the left         │|
-|│ j, down       Focus the pane below               │|
-|│ k, up         Focus the pane above               │|
-|│ l, right      Focus the pane on the right        │|
-|│ tab           Focus the next pane                │|
-|│ shift+tab     Focus the previous pane            │|
-|│ shift+h       Swap with the pane on the left     │|
-|│ shift+j       Swap with the pane below           │|
-|│ shift+k       Swap with the pane above           │|
-|│ shift+l       Swap with the pane on the right    │|
-|│ z             Zoom the pane                      │|
+|│ All keys follow ctrl+b.                         ▐│|
+|│ v             Split right                       ▐│|
+|│ -             Split down                        ▐│|
+|│ h, left       Focus the pane on the left        ▐│|
+|│ j, down       Focus the pane below              ▕│|
+|│ k, up         Focus the pane above              ▕│|
+|│ l, right      Focus the pane on the right       ▕│|
+|│ tab           Focus the next pane               ▕│|
+|│ shift+tab     Focus the previous pane           ▕│|
+|│ shift+h       Swap with the pane on the left    ▕│|
+|│ shift+j       Swap with the pane below          ▕│|
+|│ shift+k       Swap with the pane above          ▕│|
+|│ shift+l       Swap with the pane on the right   ▕│|
+|│ z             Zoom the pane                     ▕│|
 |└──────────────────────────────────────────────────┘|
 
 |aabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbba|
@@ -20,18 +20,19 @@
 |a..................................................a|
 |a..................................................a|
 |a..................................................a|
-|a..................................................a|
-|a..................................................a|
-|a..................................................a|
-|a..................................................a|
-|a..................................................a|
-|a..................................................a|
-|a..................................................a|
-|a..................................................a|
-|a..................................................a|
-|a..................................................a|
+|a.................................................ca|
+|a.................................................ca|
+|a.................................................ca|
+|a.................................................ca|
+|a.................................................ca|
+|a.................................................ca|
+|a.................................................ca|
+|a.................................................ca|
+|a.................................................ca|
+|a.................................................ca|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
 b "\x1b[1m"
+c "\x1b[90m"
 cursor none

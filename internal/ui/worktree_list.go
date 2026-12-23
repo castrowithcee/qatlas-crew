@@ -155,9 +155,10 @@ func (l *treeList) place(m *Model, add func(Surface, target)) {
 func (l *treeList) draw(m *Model, c *canvas) *tea.Cursor {
 	box, rows, notes := l.layout(m)
 	popupFrame(c, box, "Open worktree")
+	narrow := beside(rows, len(l.trees))
 	for i := range rows.Height {
 		if at := l.first + i; at < len(l.trees) {
-			l.drawRow(m, c, Rect{rows.X, rows.Y + i, rows.Width, 1}, l.trees[at], at == l.pick)
+			l.drawRow(m, c, Rect{rows.X, rows.Y + i, narrow.Width, 1}, l.trees[at], at == l.pick)
 		}
 	}
 	for i, line := range notes {
