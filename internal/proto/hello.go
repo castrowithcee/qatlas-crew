@@ -22,6 +22,8 @@ const (
 	// CapPixelMouse lets screen frames say that a program wants the mouse in
 	// pixels. An older peer would reject the flag.
 	CapPixelMouse = "screen.pixel-mouse"
+	// CapScreenImages allows image and placements frames.
+	CapScreenImages = "screen.images"
 )
 
 const (

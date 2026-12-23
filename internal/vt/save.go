@@ -17,8 +17,8 @@ var (
 	errTooLarge   = errors.New("vt: the state is too large")
 )
 
-// Saved is an emulator at one moment, without selection, copy mode and scroll
-// position. gob skips fields that one side does not know, so fields can be
+// Saved is an emulator at one moment, without selection, copy mode, scroll
+// position and images. gob skips fields that one side does not know, so fields can be
 // added.
 type Saved struct {
 	Cols, Rows uint16
@@ -49,9 +49,11 @@ func (e *Emulator) Save() (*Saved, error) {
 		return nil, err
 	}
 	s.Dir = reportedDir(pwd)
-	if s.Snapshot, err = e.term.Snapshot(); err != nil {
+	var snapshot bytes.Buffer
+	if _, err = e.term.SnapshotWriteTo(&imageStripper{w: &snapshot}); err != nil {
 		return nil, err
 	}
+	s.Snapshot = snapshot.Bytes()
 	f, err := libghostty.NewFormatter(e.term,
 		libghostty.WithFormatterFormat(libghostty.FormatterFormatVT),
 		libghostty.WithFormatterExtras(libghostty.FormatterExtrasAll&^(libghostty.FormatterExtraPwd|libghostty.FormatterExtraPalette)))

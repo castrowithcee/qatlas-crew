@@ -32,6 +32,8 @@ type Emulator struct {
 	rs    *libghostty.RenderState
 	rows  *libghostty.RenderStateRowIterator
 	cells *libghostty.RenderStateRowCells
+	// images is nil unless EnableImages was called.
+	images *libghostty.RenderStateImageIterator
 
 	// out collects replies and events while libghostty runs callbacks.
 	out    Output
@@ -125,7 +127,7 @@ func (e *Emulator) init() error {
 	if err := e.term.SetTerminfoName(termName); err != nil {
 		return err
 	}
-	// Glyph and image protocols are not offered to programs.
+	// The glyph protocol is not offered to programs, images only by EnableImages.
 	if err := e.term.SetGlyphProtocol(false); err != nil {
 		return err
 	}
@@ -153,6 +155,7 @@ func (e *Emulator) Close() {
 		return
 	}
 	e.releaseMarks()
+	e.images.Close()
 	if e.cells != nil {
 		e.cells.Close()
 	}
@@ -163,7 +166,7 @@ func (e *Emulator) Close() {
 		e.rs.Close()
 	}
 	e.term.Close()
-	e.term, e.cells, e.rows, e.rs = nil, nil, nil, nil
+	e.term, e.cells, e.rows, e.rs, e.images = nil, nil, nil, nil, nil
 }
 
 // Write feeds program output to the emulator.
