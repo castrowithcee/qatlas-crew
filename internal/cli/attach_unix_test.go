@@ -19,7 +19,7 @@ import (
 // atTerminal opens the default session from a shell at a terminal. The shell
 // says how qcrew ended and then waits. It returns the terminal and the process
 // id of qcrew.
-func atTerminal(t *testing.T) (*ptytest.Terminal, int) {
+func atTerminal(t *testing.T, env ...string) (*ptytest.Terminal, int) {
 	t.Helper()
 	exe, err := os.Executable()
 	if err != nil {
@@ -30,10 +30,10 @@ func atTerminal(t *testing.T) (*ptytest.Terminal, int) {
 	term, err := ptytest.Start(ptytest.Command{
 		Path: "/bin/sh",
 		Args: []string{"-c", `"$0" test-attach "$1"; echo "code $?"; read line`, exe, pidFile},
-		Env: []string{
+		Env: append([]string{
 			"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME"), "SHELL=/bin/sh", "TERM=xterm-256color",
 			store.EnvHome + "=" + os.Getenv(store.EnvHome),
-		},
+		}, env...),
 		Dir: dir,
 	})
 	if err != nil {
@@ -52,6 +52,18 @@ func atTerminal(t *testing.T) (*ptytest.Terminal, int) {
 		t.Fatal(err)
 	}
 	return term, pid
+}
+
+func TestSessionInsideAPaneIfAllowed(t *testing.T) {
+	allowNested(t, newHome(t))
+	term, _ := atTerminal(t, envInPane+"=1")
+	if _, err := term.Write([]byte("\x02q")); err != nil {
+		t.Fatal(err)
+	}
+	if err := term.WaitForText(deadline, "code 0"); err != nil {
+		t.Fatalf("%v\n%q", err, term.Output())
+	}
+	qcrew(t, 0, "stop")
 }
 
 // Whatever ends the client, the terminal is as before and the session goes on.

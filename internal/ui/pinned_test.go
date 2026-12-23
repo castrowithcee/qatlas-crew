@@ -28,6 +28,7 @@ func TestPinSpaces(t *testing.T) {
 	app, docs := f.space("app"), f.space("docs")
 	f.agent(app.Tabs[0], "claude", api.AgentBlocked)
 	f.agent(docs.Tabs[0], "codex", api.AgentIdle)
+	f.stack()
 	f.snapshot("side_pinned")
 	f.server.Requests()
 

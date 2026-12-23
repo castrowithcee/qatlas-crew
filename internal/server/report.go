@@ -21,12 +21,12 @@ func (c *client) paneReportAgent(p api.PaneReportAgent) (any, error) {
 	if target == nil {
 		return nil, fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(p.Pane), 64))
 	}
-	target.report(r)
+	target.reportAgent(r)
 	return nil, nil
 }
 
-// report takes what an integration says about the agent of the pane.
-func (p *pane) report(r agent.SessionReport) {
+// reportAgent takes what an integration says about the agent of the pane.
+func (p *pane) reportAgent(r agent.SessionReport) {
 	p.inMu.Lock()
 	term := p.term
 	p.inMu.Unlock()

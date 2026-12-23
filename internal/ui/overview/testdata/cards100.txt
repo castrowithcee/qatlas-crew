@@ -1,7 +1,7 @@
- spaces                  │  1   ×   +                               Overview   Git   + Terminal   ⤢
-                         │/ filter by name, folder, branch, language
- · demo                  │ ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
-   main                  │  Agents here                                                            ┃
+  Spaces 1    Agents 1   │  1   ×   +                               Overview   Git   + Terminal   ⤢
+ · demo                  │/ filter by name, folder, branch, language
+   main                  │ ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
+                         │  Agents here                                                            ┃
                          │  ───────────────────────────────────────────────────────────────────────┃
                          │  ● claude working · tab 1                                               ┃
                          │                                                                         ┃
@@ -14,12 +14,12 @@
                          │  clients 5                                                              ┃
                          │  bakery-web main                     choir-calendar main                ┃
                          │  clean  =  3d ago                    clean  =  7d ago                   ┃
- + New              Menu │  ██████████████████████████████      ██████████████████████████████     ┃
-─────────────────────────│  15.2k lines  Go 75%  Shell 25%      6.1k lines  Go 75%  Shell 25%      ┃
- agents           grouped│                                                                         ┃
+                         │  ██████████████████████████████      ██████████████████████████████     ┃
+                         │  15.2k lines  Go 75%  Shell 25%      6.1k lines  Go 75%  Shell 25%      ┃
+                         │                                                                         ┃
                          │  dentist-forms main                  garden-shop feat/checkout          ┃
- ● demo                  │  clean  ↓4  5d ago                   7 changes  ↑2  4d ago              │
-   claude                │  ██████████████████████████████      ██████████████████████████████     │
+                         │  clean  ↓4  5d ago                   7 changes  ↑2  4d ago              │
+                         │  ██████████████████████████████      ██████████████████████████████     │
                          │  9.4k lines  Go 75%  Shell 25%       28.7k lines  Go 75%  Shell 25%     │
                          │                                                                         │
                          │  museum-guide main                                                      │
@@ -30,5 +30,5 @@
                          │  infra 3                                                                │
                          │  backup-job fix/disk-full            dns-zones main                     │
                          │  2 changes  ↓2  8d ago               clean  =  9d ago                   │
-                         │  ██████████████████████████████      ██████████████████████████████     │
-                       « │ Table   Filter   Sort: Name
+ + New   Menu            │  ██████████████████████████████      ██████████████████████████████     │
+      « Hide sidebar       Table   Filter   Sort: Name

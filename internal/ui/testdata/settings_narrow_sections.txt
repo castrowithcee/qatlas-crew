@@ -1,6 +1,7 @@
 | Settings                       × close |
 | Appearance ▴                           |
 | Appearance                             |
+| Sidebar                                |
 | Tabs                                   |
 | Terminal                               |
 | Integrations                           |
@@ -20,12 +21,12 @@
 |  gruvbox light   solarized            ▕|
 |  solarized light   kanagawa           ▕|
 |  kanagawa lotus   vesper              ▕|
-| auto follows light and dark of the    ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
+|........................................|
 |........................................|
 |........................................|
 |........................................|
@@ -39,13 +40,12 @@
 |.bbbbbbbbbbbbbbbbbb.bbbbbb.............d|
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb......d|
 |.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....f|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........f|
 |.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.f|
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........f|
 |.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........f|
 |.bbbbbbbbbbbbbbbb.bbbbbbbb.............f|
-|.dddddddddddddddddddddddddddddddddd....f|
 |........................................|
 
 a "\x1b[1m"

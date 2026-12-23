@@ -1,17 +1,17 @@
-| spac┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
-|     │ Appearance       │ With an integration an agent reports its session, so that Crew knows      │     |
-| · on│ Tabs             │ which conversation runs in which pane.                                    │     |
-|     │ Terminal         │                                                                           │     |
-|     │ Integrations     │ Claude Code  older version                                                │     |
-|     │ Prompt editor    │  Update   Remove                                                          │     |
-|     │ Files            │                                                                           │     |
-|     │ Notifications    │ Codex  not installed                                                      │     |
-|     │ Updates          │  Install                                                                  │     |
-|     │                  │                                                                           │     |
+|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
+| · on│ Appearance       │ With an integration an agent reports its session, so that Crew knows      │     |
+|     │ Sidebar          │ which conversation runs in which pane.                                    │     |
+|     │ Tabs             │                                                                           │     |
+|     │ Terminal         │ Claude Code  older version                                                │     |
+|     │ Integrations     │  Update   Remove                                                          │     |
+|     │ Prompt editor    │                                                                           │     |
+|     │ Files            │ Codex  not installed                                                      │     |
+|     │ Notifications    │  Install                                                                  │     |
+|     │ Updates          │                                                                           │     |
 |     │                  │ OpenCode  not found                                                       │     |
-| + Ne│                  │                                                                           │     |
-|─────│                  │ Cursor  installed                                                         │     |
-| agen│                  │  Remove                                                                   │     |
+|     │                  │                                                                           │     |
+|     │                  │ Cursor  installed                                                         │     |
+|     │                  │  Remove                                                                   │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
@@ -20,23 +20,23 @@
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
-|     │                                                                                   esc Close  │     |
+| + Ne│                                                                                   esc Close  │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
-|.....b..................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd......b.....|
-|fffggb..................d.dddddddddddddddddddddddddddddddddddddd....................................b.....|
+|fffggb..................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd......b.....|
+|.....b..................d.dddddddddddddddddddddddddddddddddddddd....................................b.....|
 |.....b..................d...........................................................................b.....|
-|.....bffffffffffffffffffd.cccccccccccddddddddddddddd................................................b.....|
-|.....b..................d.hhhhhhhh.eeeeeeee.........................................................b.....|
+|.....b..................d.cccccccccccddddddddddddddd................................................b.....|
+|.....bffffffffffffffffffd.hhhhhhhh.eeeeeeee.........................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.cccccddddddddddddddd......................................................b.....|
 |.....b..................d.eeeeeeeee.................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccccccddddddddddd.......................................................b.....|
-|eeeeeb..................d...........................................................................b.....|
-|dddddb..................d.ccccccddddddddddd.........................................................b.....|
-|aaaaab..................d.eeeeeeee..................................................................b.....|
+|.....b..................d...........................................................................b.....|
+|.....b..................d.ccccccddddddddddd.........................................................b.....|
+|.....b..................d.eeeeeeee..................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
@@ -45,10 +45,10 @@
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
-|.....b..................................................................................eeeeeeeeeee.b.....|
-|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|eeeeeb..................................................................................eeeeeeeeeee.b.....|
+|eeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
-a "\x1b[1;90m"
+a "\x1b[1;7;34m"
 b "\x1b[34m"
 c "\x1b[1m"
 d "\x1b[90m"

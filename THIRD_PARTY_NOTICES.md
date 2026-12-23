@@ -71,12 +71,12 @@ titles and progress reports. So does the order of urgency in `internal/api`. The
 `internal/agent/identify_test.go` and `internal/vt/status_test.go` are adapted from it.
 
 The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
-`copymotion.go`) follow herdr, with test cases for selection, search and motions (`herdr_select_test.go`). The
-server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown and the wheel go, the focus
-reports, the column left to the scrollbar and the frames around panes (`internal/server`, `internal/state`). What a
-space tells about its repository and how often it is read (`internal/server/gitinfo.go`) follow it too. The
-rules for notifications and the ways they take, including the escape sequences for terminals (`internal/notify`), and
-the settings for them follow it as well.
+`copymotion.go`) and dragging by words (`drag.go`) follow herdr, with test cases for selection, search and motions
+(`herdr_select_test.go`). The server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown
+and the wheel go, the focus reports, the column left to the scrollbar and the frames around panes (`internal/server`,
+`internal/state`). What a space tells about its repository and how often it is read (`internal/server/gitinfo.go`)
+follow it too. The rules for notifications and the ways they take, including the escape sequences for terminals
+(`internal/notify`), and the settings for them follow it as well.
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
@@ -99,6 +99,10 @@ The title of the window, its placeholders and what is dropped from the title of 
 `internal/ui/title.go`) follow it, with test cases.
 
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
+The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
+(`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
+with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow
+herdr (`src/app/theme_sync.rs`, `src/app/theme_sync/tests.rs`, `src/platform`).
 
 The colors of the themes that the kit does not have (`internal/ui/look/schemes.go`) are taken from herdr, and the
 queries for light and dark of the terminal (`internal/ui/appearance`) follow it.
