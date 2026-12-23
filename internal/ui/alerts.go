@@ -176,7 +176,7 @@ func place(sp *state.Space, t *state.Tab) string {
 	if len(sp.Tabs) < 2 {
 		return sp.Name
 	}
-	return sp.Name + " · " + tabName(sp, t)
+	return sp.Name + " · " + TabName(sp, t)
 }
 
 // soundFile is the own sound file for k, empty for that of the system.

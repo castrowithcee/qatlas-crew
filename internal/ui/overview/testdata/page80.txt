@@ -1,0 +1,50 @@
+ spaces                  │ 1 ×  +                           Overview  Git  ◫  ⤢
+                         │  demo  /work/demo
+▎· demo                  │
+▎  main                  │  State
+                         │  ────────────────────────────────────────────────────
+                         │  Branch       main
+                         │  Changes      3
+                         │  To push      ↑1
+                         │  To pull      ↓2
+                         │  Last commit  3d ago
+                         │
+                         │  Code
+                         │  ────────────────────────────────────────────────────
+                         │  Lines        42.3k
+                         │  Go           ██████████████ 71%
+                         │  SQL          ██ 12%
+                         │  Shell        █ 7%
+                         │  YAML         █ 3%
+                         │  Markdown     █ 3%
+                         │  CSS          █ 2%
+                         │  other        █ 2%
+                         │
+                         │  Activity
+                         │  ────────────────────────────────────────────────────
+ + new              menu │  12 weeks     ·▄·█▄▄·▄█▄▄▄
+─────────────────────────│  Commits      11 of 12
+ agents           grouped│
+                         │  Recent commits
+▎● demo                  │  ────────────────────────────────────────────────────
+▎  claude                │  1234567 3d   Add a thing\u202e\x1b[31m
+                         │
+                         │  Worktrees
+                         │  ────────────────────────────────────────────────────
+                         │> tree feature · clean · no upstream
+                         │  far fix · clean · up to date
+                         │
+                         │  Agents here
+                         │  ────────────────────────────────────────────────────
+                         │  ● claude working · tab 1
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                        «│[Git] [Files] [Open as space] [Copy path]

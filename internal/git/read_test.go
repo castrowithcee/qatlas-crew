@@ -7,7 +7,9 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/git"
 )
@@ -360,5 +362,22 @@ func TestRepos(t *testing.T) {
 	cancel()
 	if _, err := git.Repos(c, root); !errors.Is(err, context.Canceled) {
 		t.Errorf("canceled: err = %v", err)
+	}
+}
+
+func TestWeekly(t *testing.T) {
+	now := time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)
+	at := func(days int) { t.Setenv("GIT_COMMITTER_DATE", now.AddDate(0, 0, -days).Format(time.RFC3339)) }
+	at(100) // older than what is counted
+	dir := newRepo(t)
+	for i, days := range []int{20, 8, 1, 0} {
+		at(days)
+		write(t, dir, "a.txt", strings.Repeat("x\n", i+1))
+		commit(t, dir, "change")
+	}
+	got, err := git.Weekly(ctx, dir, now, 12)
+	want := []int{0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2}
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("Weekly = %v, %v, want %v", got, err, want)
 	}
 }

@@ -8,6 +8,8 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -32,27 +34,15 @@ func (v *View) Draw(width, height int) []string {
 		out = append(out, v.pointer(i)+v.drawRow(v.rows[i], body-len(v.pointer(i))))
 	}
 	if body < width {
-		from, size := v.thumb()
 		for y := range out {
-			mark := "│"
-			if y >= from && y < from+size {
-				mark = "┃"
-			}
-			out[y] = tui.Pad(out[y], body) + v.styles.Render(tui.StyleHint, mark)
+			out[y] = tui.Pad(out[y], body) + v.styles.Render(tui.StyleHint, v.bar().Mark(y))
 		}
 	}
 	return out
 }
 
-// thumb is where the thumb of the scrollbar is and how long.
-func (v *View) thumb() (from, size int) {
-	all := len(v.rows)
-	if all <= v.height || v.height <= 0 {
-		return 0, 0
-	}
-	size = max(v.height*v.height/all, 1)
-	hidden := all - v.height
-	return (v.top*(v.height-size) + hidden/2) / hidden, size
+func (v *View) bar() look.Scrollbar {
+	return look.Scrollbar{Total: len(v.rows), Height: v.height, Top: v.top}
 }
 
 // OnBar reports that the column x of the last drawing holds the scrollbar.
@@ -60,12 +50,7 @@ func (v *View) OnBar(x int) bool { return len(v.rows) > v.height && x == v.width
 
 // Drag takes the thumb to the row y of the last drawing.
 func (v *View) Drag(y int) {
-	_, size := v.thumb()
-	room := v.height - size
-	if room <= 0 {
-		return
-	}
-	v.top = (min(max(y-size/2, 0), room)*(len(v.rows)-v.height) + room/2) / room
+	v.top = v.bar().TopAt(y)
 	v.clamp()
 }
 
