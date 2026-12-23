@@ -22,9 +22,10 @@ const maxCrashText = 1 << 20
 const allWell = "\x00"
 
 // resetTerminal undoes what the user interface may have switched on: a frame
-// that was not finished, keyboard protocols, mouse, focus and paste reports,
-// character widths, cursor, colors and the alternate screen.
-const resetTerminal = "\x1b[?2026l\x1b[>4m\x1b[<1u" +
+// that was not finished, keyboard protocols (9001 is that of Windows), mouse,
+// focus and paste reports, character widths, cursor, colors and the alternate
+// screen.
+const resetTerminal = "\x1b[?2026l\x1b[>4m\x1b[<1u\x1b[?9001l" +
 	"\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1004l\x1b[?2004l" +
 	"\x1b[?2027l\x1b[0 q\x1b[?25h\x1b[m\x1b[?1049l"
 

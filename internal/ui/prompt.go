@@ -8,7 +8,6 @@ import (
 	"strings"
 	"time"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/highlight/code"
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -69,7 +68,7 @@ func editsPrompt(agent string) bool { return agent == "claude" || agent == "code
 
 // editOrType opens the prompt of the focused pane, or passes the key on to a
 // pane without an agent whose prompt it knows.
-func (m *Model) editOrType(k tea.Key) {
+func (m *Model) editOrType(k hostKey) {
 	id := m.client.Focused()
 	if id != "" && editsPrompt(m.client.Pane(id).Agent) {
 		m.openPrompt(id, &k)
@@ -89,7 +88,7 @@ func (m *Model) promptEntries(id state.ID) []entry {
 
 // openPrompt reads the prompt of a pane. key is what asked for it, nil for a
 // menu.
-func (m *Model) openPrompt(id state.ID, key *tea.Key) {
+func (m *Model) openPrompt(id state.ID, key *hostKey) {
 	m.commitRename()
 	m.clearSelection()
 	w := &promptWindow{pane: id}
@@ -120,7 +119,7 @@ func (m *Model) openPrompt(id state.ID, key *tea.Key) {
 	m.relayout()
 }
 
-func (m *Model) failedPrompt(id state.ID, key *tea.Key, err error) {
+func (m *Model) failedPrompt(id state.ID, key *hostKey, err error) {
 	m.prompt = nil
 	var e *proto.Error
 	if errors.As(err, &e) && e.Code == api.CodeNoAgent && key != nil {

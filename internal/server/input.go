@@ -101,7 +101,9 @@ func encodeKeys(emu *vt.Emulator, keys []api.Key) (out []byte, err error) {
 		if pageScroll(emu, k) {
 			continue
 		}
-		follow(emu)
+		if !quiet(k) {
+			follow(emu)
+		}
 		b, err := emu.EncodeKey(vtKey(k), inputTarget())
 		if err != nil {
 			return nil, err
@@ -109,6 +111,13 @@ func encodeKeys(emu *vt.Emulator, keys []api.Key) (out []byte, err error) {
 		out = append(out, b...)
 	}
 	return out, nil
+}
+
+// quiet reports a release or a modifier alone, which leaves a scrolled back view
+// where it is.
+func quiet(k api.Key) bool {
+	return k.Action == api.KeyRelease || k.Code >= api.KeyLeftShift && k.Code <= api.KeyRightSuper ||
+		k.Code == api.KeyCapsLock || k.Code == api.KeyScrollLock || k.Code == api.KeyNumLock
 }
 
 // pageScroll scrolls the scrollback for plain PageUp and PageDown when the

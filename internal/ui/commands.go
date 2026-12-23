@@ -163,7 +163,7 @@ func (m *Model) toFloat(fn func(state.ID)) {
 }
 
 // floatKey gives every key to the popup, if one is open.
-func (m *Model) floatKey(k tea.Key) bool {
+func (m *Model) floatKey(k hostKey) bool {
 	if m.float == nil || m.pop != nil {
 		return false
 	}
@@ -175,7 +175,7 @@ func (m *Model) floatKey(k tea.Key) bool {
 	return true
 }
 
-func (m *Model) floatRelease(k tea.Key) bool {
+func (m *Model) floatRelease(k hostKey) bool {
 	if m.float == nil || m.pop != nil {
 		return false
 	}

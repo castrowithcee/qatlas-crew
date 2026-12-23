@@ -17,15 +17,41 @@ import (
 
 // keyboard is what the outer terminal is asked for and what programs hold.
 type keyboard struct {
-	allKeys  bool    // every key is to arrive as a sequence
-	releases bool    // the terminal has reported a key being let go
-	held     []lease // in the order of the presses
+	allKeys  bool                 // every key is to arrive as a sequence
+	releases bool                 // the terminal has reported a key being let go
+	held     []lease              // in the order of the presses
+	console  map[physical]hostKey // what keys mean whose release comes as a record
+}
+
+// hostKey is a key of the user's terminal.
+type hostKey struct {
+	tea.Key
+	record *api.Win32Key // of a Windows console, else nil
+	dead   bool          // types nothing before the next key
+}
+
+// wire describes the key for the server like wireKey.
+func (k hostKey) wire(release bool) (out api.Key, ok bool) {
+	out, ok = wireKey(k.Key, release)
+	out.Win32, out.Composing = k.record, k.dead
+	return out, ok
+}
+
+// letGo is the release to make up for the key.
+func (k hostKey) letGo() hostKey {
+	k.Text = ""
+	if k.record != nil {
+		up := *k.record
+		up.ControlState &^= modifierStates[k.Code]
+		k.record = &up
+	}
+	return k
 }
 
 // lease is a key whose press a program got.
 type lease struct {
 	pane state.ID
-	key  tea.Key
+	key  hostKey
 	// final means that no release can be expected, so none is made up.
 	final bool
 }
@@ -60,9 +86,9 @@ func (m *Model) keyTarget() state.ID {
 	return m.client.Focused()
 }
 
-// modifierPress passes a modifier on to a program. For the client it means
-// nothing: it ends no prefix, selection or anything else.
-func (m *Model) modifierPress(k tea.Key) {
+// modifierPress passes a modifier or a dead key on to a program. For the client
+// it means nothing: it ends no prefix, selection or anything else.
+func (m *Model) modifierPress(k hostKey) {
 	switch {
 	case m.prefix || m.keyTarget() == "":
 		m.swallowed[k.Code] = true
@@ -77,7 +103,7 @@ func (m *Model) modifierPress(k tea.Key) {
 
 // giveKey sends a key to a pane. What follows a press belongs to the pane
 // that got it.
-func (m *Model) giveKey(id state.ID, k tea.Key, release bool) {
+func (m *Model) giveKey(id state.ID, k hostKey, release bool) {
 	i := m.leaseOf(k.Code)
 	if i >= 0 {
 		if release || k.IsRepeat {
@@ -85,14 +111,14 @@ func (m *Model) giveKey(id state.ID, k tea.Key, release bool) {
 		}
 		m.kbd.held = slices.Delete(m.kbd.held, i, i+1)
 	}
-	key, ok := wireKey(k, release)
+	key, ok := k.wire(release)
 	if !ok {
 		return
 	}
 	if !release {
 		// Composed text has no release, and a terminal that never reported one
-		// may not report any.
-		final := k.Code == tea.KeyExtended || !m.kbd.releases && !loneModifier(k.Code)
+		// may not report any. The key of a console record always has one.
+		final := k.Code == tea.KeyExtended || !m.kbd.releases && !loneModifier(k.Code) && k.record == nil
 		m.kbd.held = append(m.kbd.held, lease{id, k, final})
 	}
 	m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key})
@@ -114,8 +140,7 @@ func (m *Model) letGo(keep state.ID) {
 	})
 	for _, l := range slices.Backward(gone) {
 		m.swallowed[l.key.Code] = true // the real release, should it come
-		if key, ok := wireKey(l.key, true); ok {
-			key.Text = ""
+		if key, ok := l.key.letGo().wire(true); ok {
 			m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: l.pane, Key: key})
 		}
 	}

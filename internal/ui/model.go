@@ -129,9 +129,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.method, m.dirty = ansi.GraphemeWidth, true
 		}
 	case tea.KeyPressMsg:
-		m.keyPress(tea.Key(msg))
+		m.keyPress(hostKey{Key: tea.Key(msg)})
 	case tea.KeyReleaseMsg:
-		m.keyRelease(tea.Key(msg))
+		m.keyRelease(hostKey{Key: tea.Key(msg)})
 	case tea.PasteMsg:
 		m.paste(msg.Content)
 	case tea.FocusMsg:
@@ -151,10 +151,13 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, m.finish()
 }
 
-// other takes the terminal's answers about its size, and any message the frame
-// does not know: of the editor of the prompt or of an area.
+// other takes the keys of a Windows console, the terminal's answers about its
+// size, and any message the frame does not know: of the editor of the prompt or
+// of an area.
 func (m *Model) other(msg tea.Msg) {
-	if !m.cellMessage(msg) && !m.promptMessage(msg) {
+	if k, ok := msg.(consoleKey); ok {
+		m.consoleKey(k)
+	} else if !m.cellMessage(msg) && !m.promptMessage(msg) {
 		m.broadcast(msg)
 	}
 }
@@ -238,28 +241,28 @@ func (m *Model) resize(width, height int) {
 	m.relayout()
 }
 
-func (m *Model) keyPress(k tea.Key) {
-	k = repairShift(plainKey(k), m.lastText)
-	if loneModifier(k.Code) {
+func (m *Model) keyPress(k hostKey) {
+	k.Key = repairShift(plainKey(k.Key), m.lastText)
+	if k.dead || loneModifier(k.Code) {
 		m.modifierPress(k)
 		return
 	}
 	m.lastText = k.Text
-	name := keyName(k)
+	name := keyName(k.Key)
 	m.clearSelection()
 	if m.peek {
 		m.peek, m.dirty = false, true
 	}
 	switch {
 	case m.floatKey(k):
-	case m.modalKey(k, name):
+	case m.modalKey(k.Key, name):
 	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
 	case m.prefix:
 		m.afterPrefix(k, name)
 	case m.keymap().IsPrefix(name):
 		m.swallowed[k.Code] = true
 		m.startPrefix()
-	case m.directKey(k, name):
+	case m.directKey(k.Key, name):
 	case m.opensPrompt(name):
 		m.swallowed[k.Code] = true
 		m.client.Ordered(func() { m.editOrType(k) })
@@ -289,7 +292,7 @@ func (m *Model) modalKey(k tea.Key, name string) bool {
 	return true
 }
 
-func (m *Model) afterPrefix(k tea.Key, name string) {
+func (m *Model) afterPrefix(k hostKey, name string) {
 	m.endPrefix()
 	if m.keymap().IsPrefix(name) {
 		m.typed(k)
@@ -329,18 +332,18 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 }
 
 // typed sends a key to whoever has the keyboard.
-func (m *Model) typed(k tea.Key) {
+func (m *Model) typed(k hostKey) {
 	if m.areaHasKeys() {
 		m.swallowed[k.Code] = true
-		m.client.Ordered(func() { m.toArea(tea.KeyPressMsg(k)) })
+		m.client.Ordered(func() { m.toArea(tea.KeyPressMsg(k.Key)) })
 		return
 	}
 	m.sendKey(k, false)
 }
 
-func (m *Model) keyRelease(k tea.Key) {
-	k = repairShift(plainKey(k), "")
-	m.kbd.releases = true
+func (m *Model) keyRelease(k hostKey) {
+	k.Key = repairShift(plainKey(k.Key), "")
+	m.kbd.releases = m.kbd.releases || k.record == nil
 	if m.swallowed[k.Code] {
 		delete(m.swallowed, k.Code)
 		return
@@ -365,7 +368,7 @@ func (m *Model) toFocused(fn func(state.ID)) {
 	})
 }
 
-func (m *Model) sendKey(k tea.Key, release bool) {
+func (m *Model) sendKey(k hostKey, release bool) {
 	m.toFocused(func(id state.ID) { m.giveKey(id, k, release) })
 }
 
