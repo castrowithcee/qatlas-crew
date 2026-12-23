@@ -1498,6 +1498,10 @@
           "description": "the repository is a linked worktree",
           "type": "boolean"
         },
+        "path": {
+          "description": "folder of the working tree, untrusted",
+          "type": "string"
+        },
         "recent": {
           "description": "last commits, without their bodies",
           "items": {
@@ -1582,6 +1586,13 @@
             }
           },
           "type": "object"
+        },
+        "weeks": {
+          "description": "commits in each of the last twelve weeks, the oldest first",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
         },
         "worktrees": {
           "description": "linked worktrees of the repository",

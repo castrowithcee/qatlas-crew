@@ -54,6 +54,7 @@ type Client struct {
 	latest  map[string]*latest
 	refused bool
 	copied  string      // by a program, not yet taken
+	rang    bool        // a program rang the bell, not yet taken
 	ended   []api.Event // of commands, not yet taken
 
 	session   state.Session

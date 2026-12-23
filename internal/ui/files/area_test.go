@@ -236,3 +236,12 @@ func TestFoldersAboveARoot(t *testing.T) {
 		}
 	}
 }
+
+func TestShowDirStartsInTheFolder(t *testing.T) {
+	f := opened(t, 90, 20, demo())
+	f.press(esc)
+	sp, _ := f.client.Tab()
+	f.area.ShowDir(sp.ID, []string{"docs"})
+	f.click("Files")
+	f.see("guide.md", "demo / docs")
+}

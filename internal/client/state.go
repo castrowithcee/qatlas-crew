@@ -104,6 +104,13 @@ func (c *Client) Copied() (string, bool) {
 	return text, text != ""
 }
 
+// Rang reports whether a program rang the bell since the last call.
+func (c *Client) Rang() bool {
+	rang := c.rang
+	c.rang = false
+	return rang
+}
+
 func (c *Client) setState(raw json.RawMessage) error {
 	var st api.State
 	if err := json.Unmarshal(raw, &st); err != nil {
@@ -154,8 +161,12 @@ func (c *Client) takeAside(m *proto.Message) {
 
 func (c *Client) takeEvent(m *proto.Message) {
 	c.lastEvent = max(c.lastEvent, m.Seq)
-	if m.Method == api.EventClipboard || m.Method == api.EventCommandEnded || m.Method == api.EventPaneGit {
+	switch m.Method {
+	case api.EventClipboard, api.EventCommandEnded, api.EventPaneGit:
 		c.takeAside(m)
+		return
+	case api.EventBell:
+		c.rang = true
 		return
 	}
 	if m.Seq <= c.seq {

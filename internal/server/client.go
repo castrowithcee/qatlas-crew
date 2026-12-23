@@ -41,6 +41,8 @@ type client struct {
 	resync     map[state.ID]bool   // panes that need a full screen
 	blurred    bool                // the client's terminal lost the focus
 	clip       *api.Event          // copied text not yet sent
+	bell       *api.Event          // a bell not yet sent
+	rangAt     time.Time           // of the last bell
 	seen       map[state.ID]uint64 // finished of each pane when the client last saw it
 	popup      *pane               // nil without one
 	popups     int                 // opened so far
@@ -226,6 +228,12 @@ func (s *Server) fetch(c *client) news {
 			Kind: proto.KindEvent, Seq: c.seq, Method: api.EventClipboard, Params: encode(c.clip),
 		})
 		c.clip = nil
+	}
+	if c.bell != nil {
+		n.events = append(n.events, &proto.Message{
+			Kind: proto.KindEvent, Seq: c.seq, Method: api.EventBell, Params: encode(c.bell),
+		})
+		c.bell = nil
 	}
 	for _, e := range c.commands {
 		n.events = append(n.events, &proto.Message{

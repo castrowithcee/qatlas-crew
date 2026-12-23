@@ -77,7 +77,7 @@ func (m *Model) renameTabDialog(input *renaming) {
 	if t == nil {
 		return
 	}
-	before := tabName(sp, t)
+	before := TabName(sp, t)
 	m.pop = &dialog{
 		title: "Rename tab", input: input, buttons: []string{"Save", "Cancel"},
 		lost: func(m *Model) bool { _, t := m.tab(id); return t == nil },
