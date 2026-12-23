@@ -37,9 +37,17 @@ func answers(t *testing.T, term *fakeTerm, ask string) string {
 	var got string
 	testutil.WaitFor(t, deadline, "the answers", func() bool {
 		got += term.taken()
-		return strings.HasSuffix(got, "R")
+		return strings.Contains(got, "R")
 	})
+	got = got[:strings.Index(got, "R")] // a report may follow
 	return got[:strings.LastIndex(got, "\x1b[")]
+}
+
+// followScheme has the program follow the appearance, and waits until that is known.
+func followScheme(t *testing.T, term *fakeTerm) {
+	t.Helper()
+	term.print(t, follow2031)
+	term.print(t, "") // taken
 }
 
 // colorAnswers is the answer to askColors. Colors are given as in a report.
@@ -66,7 +74,7 @@ func TestProgramsSeeTheColorsOfTheClient(t *testing.T) {
 	if got := answers(t, term, "\x1b]10;?\x07\x1b]11;?\x07\x1b]12;?\x07"+askScheme); got != "" {
 		t.Errorf("answered %q before a report", got)
 	}
-	term.print(t, follow2031)
+	followScheme(t, term)
 	c.must(api.MethodClientTheme, darkTheme, nil)
 	waitReport(t, term, nowDark)
 	if got, want := answers(t, term, askColors+askScheme), colorAnswers(darkTheme)+nowDark; got != want {
@@ -84,7 +92,7 @@ func TestProgramsSeeTheColorsOfTheClient(t *testing.T) {
 	if got := answers(t, inPopup, askColors); got != colorAnswers(darkTheme) {
 		t.Errorf("a popup answers %q", got)
 	}
-	inPopup.print(t, follow2031)
+	followScheme(t, inPopup)
 	term.taken()
 	c.must(api.MethodClientTheme, lightTheme, nil)
 	waitReport(t, term, nowLight)
@@ -97,7 +105,7 @@ func TestProgramsSeeTheColorsOfTheClient(t *testing.T) {
 // THIRD_PARTY_NOTICES.md.
 func TestAppearanceAndBackgroundArriveTogether(t *testing.T) {
 	_, _, c, term, _ := onePane(t)
-	term.print(t, follow2031)
+	followScheme(t, term)
 	c.must(api.MethodClientTheme, api.ClientTheme{Background: "#111111", Scheme: api.SchemeDark}, nil)
 	waitReport(t, term, nowDark)
 	c.must(api.MethodClientTheme, api.ClientTheme{Background: "#ffffff", Scheme: api.SchemeLight}, nil)
@@ -114,16 +122,17 @@ func TestColorsOfAProgramStayInItsPane(t *testing.T) {
 	_, fake, c, term, _ := onePane(t)
 	c.space(api.Launch{})
 	other := fake.next(t)
-	term.print(t, "\x1b]10;#010101\x07\x1b]11;#020202\x07\x1b]12;#030303\x07\x1b]4;1;#040404\x07"+follow2031)
+	term.print(t, "\x1b]10;#010101\x07\x1b]11;#020202\x07\x1b]12;#030303\x07\x1b]4;1;#040404\x07")
 	own := api.ClientTheme{Foreground: "#010101", Background: "#020202", Cursor: "#030303",
 		Palette: map[uint8]string{1: "#040404"}}
+	schemes := map[string]string{api.SchemeDark: nowDark, api.SchemeLight: nowLight}
 	for _, th := range []api.ClientTheme{darkTheme, lightTheme} {
 		c.must(api.MethodClientTheme, th, nil)
 		testutil.WaitFor(t, deadline, "the other pane", func() bool {
 			return answers(t, other, askColors) == colorAnswers(th)
 		})
 		testutil.WaitFor(t, deadline, "the scheme", func() bool {
-			return answers(t, term, askScheme) != ""
+			return answers(t, term, askScheme) == schemes[th.Scheme]
 		})
 		if got := answers(t, term, askColors); got != colorAnswers(own) {
 			t.Errorf("own colors %q", got)
@@ -134,7 +143,7 @@ func TestColorsOfAProgramStayInItsPane(t *testing.T) {
 func TestColorsOfTheClientThatActedLast(t *testing.T) {
 	s, fake, c, term, pane := onePane(t)
 	second, _ := s.attach(80, 24)
-	term.print(t, follow2031)
+	followScheme(t, term)
 	c.typeText(pane, "a")
 	term.taken()
 	c.must(api.MethodClientTheme, darkTheme, nil)
@@ -149,7 +158,10 @@ func TestColorsOfTheClientThatActedLast(t *testing.T) {
 	waitReport(t, term, nowLight)
 	term.taken()
 	c.typeText(pane, "a")
-	waitReport(t, term, "a"+nowDark)
+	testutil.WaitFor(t, deadline, "the input and the report", func() bool {
+		got := term.typed() // in either order
+		return got == "a"+nowDark || got == nowDark+"a"
+	})
 
 	// A client that names nothing keeps the last colors.
 	third, _ := s.attach(80, 24)
