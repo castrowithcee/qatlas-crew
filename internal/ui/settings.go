@@ -63,6 +63,7 @@ var settingsSections = []settingsSection{
 	)},
 	{"Terminal", settingRows(
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
+		settingRow{"terminal_images", "Images of programs", "For new panes", onOff},
 	)},
 	{"Prompt editor", settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},

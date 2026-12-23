@@ -24,6 +24,11 @@ type canvas struct {
 	ground uv.Style
 	// link is the last hyperlink drawn, since neighbors mostly share theirs.
 	link uv.Link
+	// images are the pictures of the panes. covered holds the layer in which
+	// qcrew drew each cell last, nil without pictures.
+	images  []drawnImage
+	covered []uint16
+	layer   uint16
 }
 
 // hyperlink is the link of a cell for the terminal, none for an address that
@@ -70,6 +75,11 @@ func (c *canvas) SetCell(x, y int, cell *uv.Cell) {
 		}
 		cell = &painted
 	}
+	width := 1
+	if cell != nil {
+		width = cell.Width
+	}
+	c.cover(x, y, width)
 	c.Buffer.SetCell(x, y, cell)
 }
 

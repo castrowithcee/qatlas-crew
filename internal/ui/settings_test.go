@@ -186,3 +186,17 @@ func TestSettingsScroll(t *testing.T) {
 		t.Errorf("first line %d", f.page().first)
 	}
 }
+
+func TestSettingsSwitchImagesOff(t *testing.T) {
+	f, path := startSettings(t, wide, 24, "format: 1\n")
+	f.press("ctrl+b", "s")
+	f.section("Terminal")
+	p := f.page()
+	l := p.layout(f.model)
+	if len(l.controls) != 3 || !l.controls[1].on {
+		t.Fatalf("controls %+v", l.controls)
+	}
+	p.run(f.model, 2)
+	f.settle()
+	f.wantFile(path, "format: 1\nterminal_images: false\n")
+}

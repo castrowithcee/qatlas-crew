@@ -80,7 +80,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
+		PromptKey: DefaultPromptKey, TerminalImages: true, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, Tabs: DefaultTabs(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
@@ -259,7 +259,7 @@ func (c *Config) setUpdateCheck(v *yaml.Node) string {
 func (c *Config) setTerminalImages(v *yaml.Node) string {
 	var on bool
 	if err := v.Decode(&on); err != nil {
-		return "terminal_images must be true or false. Fix the value or delete the line to use false."
+		return "terminal_images must be true or false. Fix the value or delete the line to use true."
 	}
 	c.TerminalImages = on
 	return ""
