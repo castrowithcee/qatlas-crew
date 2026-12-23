@@ -19,6 +19,8 @@ type Modes struct {
 	// Mouse means the program asked for mouse reports, MouseMotion that it
 	// also wants motion without a button.
 	Mouse, MouseMotion bool
+	// MousePixels is mode 1016: positions in pixels.
+	MousePixels bool
 	// Alternate means the alternate screen is shown.
 	Alternate bool
 	// ApplicationCursor and BracketedPaste are modes 1 and 2004.
@@ -41,6 +43,7 @@ func (e *Emulator) modes() Modes {
 	screen, err := e.term.ActiveScreen()
 	return Modes{
 		Mouse: mouse, MouseMotion: on(libghostty.ModeMouseEventAny),
+		MousePixels:       on(libghostty.ModeMouseFormatSGRPixels),
 		Alternate:         err == nil && screen == libghostty.ScreenAlternate,
 		ApplicationCursor: on(libghostty.ModeCursorKeys),
 		BracketedPaste:    on(libghostty.ModeBracketedPaste),

@@ -222,6 +222,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 	if !ok {
 		return
 	}
+	m.toCells(&ev)
 	m.client.Ordered(func() {
 		if m.syncing {
 			m.placeSurfaces()
@@ -389,6 +390,10 @@ func (m *Model) sendMouse(t tile, ev Event, x, y int) {
 	out := api.PaneMouse{
 		Pane: t.id, Mods: ev.Mods, Button: api.MouseButton(ev.Button), // same numbers, a test pins them
 		Col: min(max(x, 0), int(t.screen.Cols)-1), Row: min(max(y, 0), int(t.screen.Rows)-1),
+		Offset: mouseOffset(t, ev, x, y),
+	}
+	if ev.Repeat && out.Offset == nil {
+		return
 	}
 	switch ev.Kind {
 	case Motion:

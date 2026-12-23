@@ -50,6 +50,15 @@ func TestEncodeMouseSGRPixels(t *testing.T) {
 	}{
 		{Mouse{Action: MouseMotion, HasPixels: true, X: 48, Y: 139}, "\x1b[<35;48;139M"},
 		{Mouse{Action: MouseMotion, Col: 4, Row: 6}, "\x1b[<35;45;130M"},
+		// Case of herdr: the first pixel of a cell, then cells of another size.
+		{Mouse{Action: MouseMotion, Col: 0, Row: 0, Offset: CellOffset{Width: 10, Height: 20}}, "\x1b[<35;1;1M"},
+		{Mouse{Action: MouseMotion, Col: 4, Row: 6, Offset: CellOffset{X: 10, Y: 39, Width: 20, Height: 40}},
+			"\x1b[<35;46;140M"},
+		// Outside the cell is its edge, the last pixel of the pane included.
+		{Mouse{Action: MouseMotion, Col: 79, Row: 23, Offset: CellOffset{X: 999, Y: 999, Width: 10, Height: 20}},
+			"\x1b[<35;800;480M"},
+		{Mouse{Action: MouseMotion, Col: 4, Row: 6, Offset: CellOffset{X: -5, Y: -5, Width: 10, Height: 20}},
+			"\x1b[<35;41;121M"},
 	} {
 		got, err := e.EncodeMouse(c.mouse)
 		if err != nil {

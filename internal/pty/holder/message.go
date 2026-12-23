@@ -39,9 +39,12 @@ type wireLaunch struct {
 	Version string   `json:"version,omitempty"`
 }
 
+// wireSize mirrors pty.Size. The cell size is missing from earlier versions.
 type wireSize struct {
-	Cols uint16 `json:"cols"`
-	Rows uint16 `json:"rows"`
+	Cols       uint16 `json:"cols"`
+	Rows       uint16 `json:"rows"`
+	CellWidth  uint16 `json:"cell_width,omitempty"`
+	CellHeight uint16 `json:"cell_height,omitempty"`
 }
 
 type wireExit struct {

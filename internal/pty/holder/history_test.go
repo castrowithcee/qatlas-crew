@@ -10,10 +10,12 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 )
 
+func grid(s pty.Size) string { return fmt.Sprintf("{%d %d}", s.Cols, s.Rows) }
+
 // steps renders a replay as text: output as is, sizes in brackets.
 func (r *Replay) String() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s@%d%v", r.State, r.Pos, r.Size)
+	fmt.Fprintf(&b, "%s@%d%s", r.State, r.Pos, grid(r.Size))
 	if r.Lost > 0 {
 		fmt.Fprintf(&b, " lost %d", r.Lost)
 	}
@@ -22,7 +24,7 @@ func (r *Replay) String() string {
 		if s.Data != nil {
 			b.Write(s.Data)
 		} else {
-			fmt.Fprintf(&b, "%v", s.Size)
+			b.WriteString(grid(s.Size))
 		}
 	}
 	return b.String()
