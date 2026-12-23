@@ -3,11 +3,11 @@
 |     │ Sidebar          │ was not changed. Update qcrew or set "format: 1". Defaults are in use.    │     |
 |     │ Tabs             │                                                                           │     |
 |     │ Terminal         │                                                                           │     |
+|     │ Integrations     │                                                                           │     |
 |     │ Prompt editor    │                                                                           │     |
 |     │ Files            │                                                                           │     |
 |     │ Notifications    │                                                                           │     |
 |     │ Updates          │                                                                           │     |
-|     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |

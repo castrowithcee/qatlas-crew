@@ -234,6 +234,32 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
 
 `prompt_key` in `config.yaml` sets another key, `""` for none.
 
+### Integrations
+
+An integration makes an agent report its session through a hook, so that `qcrew` knows which conversation runs in which
+pane. There is one for Claude Code and one for Codex. `Settings`, `Integrations` installs, updates and removes them and
+shows how each stands: installed, older version, not installed or not found. The command does the same:
+
+```sh
+qcrew integration list
+qcrew integration install claude   # or codex; also updates
+qcrew integration remove codex
+```
+
+Nothing is installed by itself. Both ways first show the files they change and ask; without a terminal to ask in, the
+command changes nothing unless `--yes` is given. The files are on the machine of the server:
+
+- Claude Code, in `~/.claude` or `CLAUDE_CONFIG_DIR`: `settings.json` and the script `hooks/qcrew-agent-state.sh`.
+- Codex, in `~/.codex` or `CODEX_HOME`: `hooks.json`, `config.toml`, where the switch `hooks` is turned on, and the
+  script `qcrew-agent-state.sh`.
+
+On Windows the script ends in `.ps1`. Your own hooks and settings stay. A settings file is copied to `backups/` beside
+it before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since
+other hooks may need it.
+
+Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
+program of the session, which the hook runs.
+
 ### Worktrees
 
 A worktree is another checkout of a repository with its own branch, so several agents can work on it side by side. It

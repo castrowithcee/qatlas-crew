@@ -3,11 +3,11 @@
 |     │ Sidebar          │  auto   terminal   catppuccin mocha   catppuccin latte   nord             │     |
 |     │ Tabs             │  atom one dark   atom one light   rose pine   rose pine dawn              │     |
 |     │ Terminal         │  selenized dark   selenized light   tomorrow night   tokyo night          │     |
-|     │ Prompt editor    │  tokyo night day   dracula   gruvbox   gruvbox light   solarized          │     |
-|     │ Files            │  solarized light   kanagawa   kanagawa lotus   vesper                     │     |
-|     │ Notifications    │ auto follows light and dark of the terminal                               │     |
-|     │ Updates          │                                                                           │     |
-|     │                  │ Widest narrow view                                                        │     |
+|     │ Integrations     │  tokyo night day   dracula   gruvbox   gruvbox light   solarized          │     |
+|     │ Prompt editor    │  solarized light   kanagawa   kanagawa lotus   vesper                     │     |
+|     │ Files            │ auto follows light and dark of the terminal                               │     |
+|     │ Notifications    │                                                                           │     |
+|     │ Updates          │ Widest narrow view                                                        │     |
 |     │                  │ > 9                                                                       │     |
 |     │                  │ Columns. This terminal is 106 columns wide                                │     |
 |     │                  │                                                                           │     |

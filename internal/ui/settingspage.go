@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -31,6 +32,8 @@ type settingsPage struct {
 	editing string // the key whose value is typed
 	input   renaming
 	note    string // why the last change was not made
+
+	agents []api.Integration // of the section Integrations, nil until the server has answered
 }
 
 // settingsLine is a line of the content with what can be clicked in it.
@@ -117,7 +120,7 @@ func (p *settingsPage) content(m *Model, l *settingsLayout) {
 	for _, problem := range p.file.Problems {
 		wrap(clean(problem.Error(), false), uv.Style{})
 	}
-	if p.file.Blocked != "" {
+	if p.file.Blocked != "" && settingsSections[p.section].load == nil {
 		if len(p.file.Problems) == 0 {
 			wrap(clean(p.file.Blocked, false), uv.Style{})
 		}
@@ -126,12 +129,18 @@ func (p *settingsPage) content(m *Model, l *settingsLayout) {
 	}
 	control := 0
 	for _, it := range l.items {
-		wrap(it.label, uv.Style{Attrs: uv.AttrBold})
+		switch {
+		case it.state != "":
+			l.lines = append(l.lines, settingsLine{spans: []span{
+				{m.method.Truncate(it.label, width, "…"), uv.Style{Attrs: uv.AttrBold}}, {"  " + it.state, look.Current().Quiet}}})
+		case it.label != "":
+			wrap(it.label, uv.Style{Attrs: uv.AttrBold})
+		}
 		if it.key != "" && it.key == p.editing {
 			text, _ := p.input.shown(m, max(width-2, 1))
 			l.lines = append(l.lines, settingsLine{spans: []span{{"> ", look.Current().Quiet}, {text: text}}, input: true})
 			control += len(it.controls)
-		} else {
+		} else if len(it.controls) > 0 {
 			control = p.controlLines(m, l, it.controls, control, width)
 		}
 		if it.hint != "" {
@@ -176,6 +185,9 @@ func (p *settingsPage) show(m *Model, section int) {
 	n := len(settingsSections)
 	p.section, p.picking = (section+n)%n, false
 	p.at, p.first, p.editing, p.note = 0, 0, "", ""
+	if load := settingsSections[p.section].load; load != nil {
+		load(m, p)
+	}
 	m.relayout()
 }
 
@@ -194,15 +206,18 @@ func (p *settingsPage) focus(m *Model, control int) {
 	m.relayout()
 }
 
-// step is the first control of the item before or after the one with the keyboard.
+// step is the first control of the item before or after the one with the keyboard. Items without controls are skipped.
 func (l settingsLayout) step(at, by int) int {
 	var starts []int
 	item, n := 0, 0
-	for i, it := range l.items {
-		starts = append(starts, n)
-		if at >= n {
-			item = i
+	for _, it := range l.items {
+		if len(it.controls) == 0 {
+			continue
 		}
+		if at >= n {
+			item = len(starts)
+		}
+		starts = append(starts, n)
 		n += len(it.controls)
 	}
 	if len(starts) == 0 {
