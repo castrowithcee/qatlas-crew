@@ -23,21 +23,18 @@ jobs:
           go vet ./internal/server
           go test -c -o build/server.test.exe ./internal/server
           go test -count=1 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui > /dev/null || true
-          failed=0
-          measure() { (cd internal/server && ../../build/server.test.exe -test.v -test.count="$2" -test.run "$3") > out.txt 2>&1 || { failed=1; echo "RED $1"; }
-            echo "== $1"; grep -E 'MEASURE|nominal|^(---|panic|FAIL)|want less' out.txt || tail -n 40 out.txt; }
-          measure "idle machine, rates" 2 '^TestRates$'
-          measure "idle machine" 2 '^TestIdleAgentsCostLittle$'
-          for n in 4 8; do
-            pids=
-            for _ in $(seq "$n"); do bash -c 'while :; do :; done' & pids="$pids $!"; done
-            sleep 1
-            measure "$n busy processes, rates" 5 '^TestRates$'
-            measure "$n busy processes" 5 '^TestIdleAgentsCostLittle$'
-            kill $pids; wait $pids 2>/dev/null || true
+          measure() {
+            echo "== $1"
+            (cd internal/server && MEASURE_PROFILE="$RUNNER_TEMP/cpu.prof" ../../build/server.test.exe -test.v -test.run "$2") > out.txt 2>&1 || echo RED
+            grep -E 'MEASURE|nominal|^(---|panic|FAIL)|want less' out.txt || tail -n 40 out.txt
+            go tool pprof -top -nodecount=22 build/server.test.exe "$RUNNER_TEMP/cpu.prof" 2>/dev/null
+            go tool pprof -top -cum -nodecount=45 build/server.test.exe "$RUNNER_TEMP/cpu.prof" 2>/dev/null
+          }
+          measure "idle machine" '^TestIdleAgentsCostLittle$'
+          for load in ./internal/cli ./internal/ui "./internal/pty/..." ./internal/git "-p=4 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui"; do
+            touch run
+            (while [ -e run ]; do go test -count=1 $load; done) > /dev/null 2>&1 &
+            sleep 5
+            measure "next to $load" '^TestIdleAgentsCostLittle$'
+            rm run; wait || true
           done
-          touch run
-          (while [ -e run ]; do go test -count=1 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui; done) > /dev/null 2>&1 &
-          measure "other test packages" 5 '^(TestRates|TestIdleAgentsCostLittle)$'
-          rm run; wait || true
-          exit $failed

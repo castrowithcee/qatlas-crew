@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/pprof"
 	"slices"
 	"strings"
 	"testing"
@@ -293,12 +294,23 @@ func TestIdleAgentsCostLittle(t *testing.T) {
 	runtime.GC() // the start is not part of it
 
 	best := 100.0
+	profile, err := os.Create(os.Getenv("MEASURE_PROFILE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer profile.Close()
+	if err := pprof.StartCPUProfile(profile); err != nil {
+		t.Fatal(err)
+	}
+	defer pprof.StopCPUProfile()
 	for range 6 {
 		cpu, ticks, start := cpuTime(t), processTimes(t), time.Now()
 		<-time.After(window)
 		took := float64(time.Since(start))
 		cost := 100 * float64(cpuTime(t)-cpu) / took
 		best = min(best, cost)
+		n, threads, read := processCount(t)
+		t.Logf("MEASURE %d processes, %d threads, one table costs %v", n, threads, read)
 		t.Logf("MEASURE cost %.2f %%, by ticks %.2f %%", cost, 100*float64(processTimes(t)-ticks)/took)
 	}
 	t.Logf("MEASURE best %.2f %%", best)

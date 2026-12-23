@@ -93,3 +93,19 @@ func processTimes(t *testing.T) time.Duration {
 func TestRates(t *testing.T) {
 	t.Logf("nominal %.0f, measured %.0f million cycles per second", cyclesPerSecond(t)/1e6, oldCyclesPerSecond(t)/1e6)
 }
+
+// processCount returns how many processes and threads the system runs, and what counting processes costs.
+func processCount(t *testing.T) (n, threads int, took time.Duration) {
+	start := cpuTime(t)
+	snap, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer windows.CloseHandle(snap)
+	e := windows.ProcessEntry32{Size: uint32(unsafe.Sizeof(windows.ProcessEntry32{}))}
+	for err = windows.Process32First(snap, &e); err == nil; err = windows.Process32Next(snap, &e) {
+		n++
+		threads += int(e.Threads)
+	}
+	return n, threads, cpuTime(t) - start
+}
