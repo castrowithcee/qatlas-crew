@@ -81,7 +81,11 @@ func (c *Conn) SendScreen(s *Screen) error {
 		plain.AllKeys = false
 		s = &plain
 	}
-	b, err := EncodeScreen(s)
+	var links *linkTable
+	if c.agreed.Has(CapScreenLinks) {
+		links = &linkTable{}
+	}
+	b, err := encodeScreen(s, links)
 	if err != nil {
 		return err
 	}
@@ -151,12 +155,19 @@ func (c *Conn) recvOne() (*Incoming, error) {
 		m, err := DecodeMessage(p)
 		return &Incoming{Message: m}, err
 	case FrameScreen:
-		s, err := DecodeScreen(p)
-		return &Incoming{Screen: s}, err
+		return c.decodeScreen(p)
 	case FrameImage, FramePlacements:
 		return c.decodeImages(t, p)
 	}
 	return nil, ErrBadFrame
+}
+
+func (c *Conn) decodeScreen(p []byte) (*Incoming, error) {
+	if len(p) > 0 && p[0]&kindLinks != 0 && !c.agreed.Has(CapScreenLinks) {
+		return nil, fmt.Errorf("%w: links without the capability", ErrBadScreen)
+	}
+	s, err := DecodeScreen(p)
+	return &Incoming{Screen: s}, err
 }
 
 func (c *Conn) decodeImages(t FrameType, p []byte) (*Incoming, error) {

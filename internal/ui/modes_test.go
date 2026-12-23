@@ -122,6 +122,7 @@ func TestOwnKeysAndReload(t *testing.T) {
 	// New keys apply as soon as the settings give them, without a restart.
 	ownKeys(t, f, "  new_tab: prefix+t\n")
 	f.press("ctrl+b", "t")
+	f.press("enter")
 	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, sp.ID))
 }
 

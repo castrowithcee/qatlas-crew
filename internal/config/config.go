@@ -36,9 +36,12 @@ type Config struct {
 	// TerminalImages says whether programs in new panes may show images.
 	TerminalImages bool `yaml:"terminal_images"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
-	NarrowWidth int `yaml:"narrow_width"`
+	NarrowWidth int  `yaml:"narrow_width"`
+	Tabs        Tabs `yaml:",inline"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
+	// WindowTitle is the format of the title of the terminal's window, see ExpandTitle. "" leaves the title alone.
+	WindowTitle string `yaml:"window_title"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished and about copied text.
@@ -78,6 +81,7 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
+		WindowTitle: defaultWindowTitle, Tabs: DefaultTabs(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -224,6 +228,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	switch name {
 	case "theme":
 		return c.setTheme(v)
+	case "window_title":
+		return c.setWindowTitle(v)
 	case "update_check":
 		return c.setUpdateCheck(v)
 	case "terminal_images":
@@ -234,6 +240,9 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setWorktreeDirectory(v)
 	case "prompt_key":
 		return c.setPromptKey(v)
+	}
+	if msg := c.Tabs.set(name, v); msg != unknownSetting {
+		return msg
 	}
 	return c.Notify.set(name, v)
 }
@@ -313,8 +322,14 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
+		if err := c.Tabs.validate(); err != nil {
+			return err
+		}
 		if !slices.Contains(themes, c.Theme) {
 			return fmt.Errorf("theme unknown")
+		}
+		if err := checkTitle(c.WindowTitle); err != nil {
+			return fmt.Errorf("window_title %w", err)
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")

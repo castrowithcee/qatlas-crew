@@ -1,7 +1,10 @@
 package server
 
 import (
+	"fmt"
 	"slices"
+	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -190,7 +193,31 @@ func wireCell(c *vt.Cell) proto.Cell {
 	if c.Width == 2 {
 		out.Attrs |= proto.AttrWide
 	}
+	out.Link = wireLink(c.Link)
 	return out
+}
+
+// wireLink escapes what is not ASCII and drops an address a client would not
+// take.
+func wireLink(url string) string {
+	if url == "" || len(url) > proto.MaxLinkLen || strings.ContainsFunc(url, unicode.IsControl) {
+		return ""
+	}
+	if !proto.SafeLink(url) {
+		var b strings.Builder
+		for i := range len(url) {
+			if url[i] < 0x80 {
+				b.WriteByte(url[i])
+			} else {
+				fmt.Fprintf(&b, "%%%02X", url[i])
+			}
+		}
+		url = b.String()
+	}
+	if !proto.SafeLink(url) {
+		return ""
+	}
+	return url
 }
 
 func wireColor(c vt.Color) proto.Color {
@@ -204,14 +231,14 @@ func wireColor(c vt.Color) proto.Color {
 }
 
 // shortenText cuts the text of every cell to one character and drops the
-// underlines, so that a frame of up to maxArea cells always fits. Only screens
+// underlines and links, so that a frame of up to maxArea cells always fits. Only screens
 // full of long clusters need it.
 func shortenText(f *proto.Screen) {
 	cut := func(cells []proto.Cell) []proto.Cell {
 		cells = slices.Clone(cells) // the grid shares them
 		for i := range cells {
 			cells[i].Attrs &^= proto.AttrUnderline
-			cells[i].Underline, cells[i].UnderlineColor = 0, proto.Color{}
+			cells[i].Underline, cells[i].UnderlineColor, cells[i].Link = 0, proto.Color{}, ""
 			if len(cells[i].Text) > utf8.UTFMax {
 				_, n := utf8.DecodeRuneInString(cells[i].Text)
 				cells[i].Text = cells[i].Text[:n]

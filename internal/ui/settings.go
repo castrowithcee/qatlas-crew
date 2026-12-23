@@ -49,6 +49,17 @@ var settingsSections = []settingsSection{
 	{"Appearance", settingRows(
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
+		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
+	)},
+	{"Tabs", settingRows(
+		settingRow{"tab_ask_name", "Ask for a name", "The number is filled in, enter takes it", onOff},
+		settingRow{"confirm_close", "Ask before closing", "An idle shell closes at once",
+			[]settingChoice{{"when a program runs", config.ConfirmRunning}, {"always", config.ConfirmAlways},
+				{"never", config.ConfirmNever}}},
+		settingRow{"tab_close_sign", "Close sign ×", "The menu of the tab always has Close",
+			[]settingChoice{{"active tab", config.CloseSignActive}, {"every tab", config.CloseSignEvery},
+				{"none", config.CloseSignNone}}},
+		settingRow{"tab_min_width", "Least width", "Columns", []settingChoice{{"4", 4}, {"8", 8}, {"12", 12}}},
 	)},
 	{"Terminal", settingRows(
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},

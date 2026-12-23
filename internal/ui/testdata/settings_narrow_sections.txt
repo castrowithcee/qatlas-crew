@@ -1,6 +1,7 @@
 | Settings                       × close |
 | Appearance ▴                           |
 | Appearance                             |
+| Tabs                                   |
 | Terminal                               |
 | Prompt editor                          |
 | Files                                  |
@@ -20,12 +21,12 @@
 |  kanagawa lotus   vesper              ▕|
 | auto follows light and dark of the    ▕|
 | terminal                              ▕|
-|                                       ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
+|........................................|
 |........................................|
 |........................................|
 |........................................|
@@ -39,13 +40,12 @@
 |.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........d|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.d|
-|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........d|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........d|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.f|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........f|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........f|
 |.bbbbbbbbbbbbbbbb.bbbbbbbb.............f|
 |.dddddddddddddddddddddddddddddddddd....f|
 |.dddddddd..............................f|
-|.......................................f|
 |........................................|
 
 a "\x1b[1m"

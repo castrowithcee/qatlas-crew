@@ -27,6 +27,8 @@ const (
 	CapAllKeys = "screen.all-keys"
 	// CapScreenImages allows image and placements frames.
 	CapScreenImages = "screen.images"
+	// CapScreenLinks lets screen frames carry the hyperlinks of their cells.
+	CapScreenLinks = "screen.links"
 )
 
 const (

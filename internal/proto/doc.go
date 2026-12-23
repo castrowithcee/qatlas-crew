@@ -48,7 +48,9 @@
 //
 // All integers are big endian. A screen frame starts with:
 //
-//	kind        uint8   1 full screen, 2 change against a base revision
+//	kind        uint8   1 full screen, 2 change against a base revision,
+//	                    plus 128 if a link table follows the header, only
+//	                    with the capability CapScreenLinks
 //	pane        uint8 length (1..64), then that many bytes of opaque pane id
 //	revision    uint64  revision this frame leads to, never 0
 //	base        uint64  for kind 2 the revision the change applies to, else 0
@@ -67,16 +69,22 @@
 //	selection   uint8   0 none, 1 followed by start x, start y, end x, end y
 //	                    (uint16 each), inside the screen, in reading order
 //
+// A link table is a uint16 count (1..MaxLinks), then for each address a uint16
+// length and that many bytes, see SafeLink, MaxLinkBytes in all, no address
+// twice. Every entry is used by a cell, first uses in table order.
+//
 // A full screen then holds cols*rows cells in row order. A change holds
 // lines: uint16 count, then for each line uint16 row (strictly ascending),
 // followed by cols cells. A cell is:
 //
-//	attrs  uint16  bit set, see the Attr constants, unknown bits are invalid
+//	attrs  uint16  bit set, see the Attr constants, unknown bits are invalid.
+//	       Bit 15 says that the cell ends with a link
 //	fg, bg 4 bytes each: kind (0 default, 1 palette index in byte 2,
 //	       2 RGB in bytes 2 to 4)
 //	underline, only if attrs has AttrUnderline: style uint8 (1 single,
 //	       2 double, 3 curly, 4 dotted, 5 dashed) and a color like fg
 //	text   uint8 length (0..32), then UTF-8 bytes of one grapheme cluster
+//	link   only with bit 15 of attrs: uint16 index into the link table
 //
 // A change only applies to a view at exactly its base revision, with the same
 // pane and size. Otherwise View.Apply reports ErrGap and the client asks for

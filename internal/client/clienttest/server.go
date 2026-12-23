@@ -75,8 +75,8 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 	}
 	hello := proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages, proto.CapAllKeys},
-		Program:      "test",
+		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
+			proto.CapAllKeys, proto.CapScreenLinks}, Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {
@@ -302,7 +302,7 @@ func (s *Server) serve() {
 		m := in.Message
 		s.sendMu.Lock()
 		s.mu.Lock()
-		if m.Method != api.MethodClientAttach && m.Method != api.MethodStateGet {
+		if m.Method != api.MethodClientAttach && m.Method != api.MethodStateGet && m.Method != api.MethodCloseCheck {
 			s.requests = append(s.requests, Request{m.Method, string(m.Params)})
 		}
 		answer := &proto.Message{Kind: proto.KindResponse, ID: m.ID}
