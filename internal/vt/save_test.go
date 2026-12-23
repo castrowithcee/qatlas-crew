@@ -177,3 +177,33 @@ func TestRestoreLimitsTheScrollback(t *testing.T) {
 		t.Errorf("scrollback %+v, want %+v", g, w)
 	}
 }
+
+// Without a usable snapshot the host's palette must not turn into the program's.
+func TestRestoredScreenFollowsTheHostsPalette(t *testing.T) {
+	e, err := New(20, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	if err := e.SetTheme(Theme{Palette: map[uint8]RGB{1: {1, 1, 1}}}); err != nil {
+		t.Fatal(err)
+	}
+	e.Write([]byte("\x1b]4;2;rgb:02/02/02\x07"))
+	saved, err := e.Save()
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved.Snapshot = nil
+	r, err := saved.emulator(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	if err := r.SetTheme(Theme{Palette: map[uint8]RGB{1: {3, 3, 3}, 2: {4, 4, 4}}}); err != nil {
+		t.Fatal(err)
+	}
+	want := "\x1b]4;1;rgb:0303/0303/0303\x07\x1b]4;2;rgb:0202/0202/0202\x07"
+	if got := r.Write([]byte("\x1b]4;1;?\x07\x1b]4;2;?\x07")).Replies; string(got) != want {
+		t.Errorf("colors %q, want %q", got, want)
+	}
+}

@@ -70,8 +70,17 @@ func (c *client) selectBegin(p api.PaneSelectBegin) (any, error) {
 		kind = vt.SelectLines
 	}
 	var out api.Selected
+	if p.Drag {
+		c.endDrag(p.Pane)
+	}
 	err := c.onCell(p.PaneCell, func(emu *vt.Emulator, at vt.ViewPos) error {
-		if err := emu.AnchorAt(kind, at); err != nil {
+		var err error
+		if p.Drag {
+			err = c.drag(p.Pane, emu, at, kind, false)
+		} else {
+			err = emu.AnchorAt(kind, at)
+		}
+		if err != nil {
 			return err
 		}
 		_, out.Active = emu.Selection()
@@ -89,13 +98,41 @@ func (c *client) selectExtend(p api.PaneCell) (any, error) {
 	return out, err
 }
 
-func (c *client) selectWord(p api.PaneCell) (any, error) {
+func (c *client) selectWord(p api.PaneSelectWord) (any, error) {
 	var out api.Selected
-	err := c.onCell(p, func(emu *vt.Emulator, at vt.ViewPos) error {
-		out.Active = emu.WordAt(at)
-		return nil
+	if p.Drag {
+		c.endDrag(p.Pane)
+	}
+	err := c.onCell(p.PaneCell, func(emu *vt.Emulator, at vt.ViewPos) error {
+		if !p.Drag {
+			out.Active = emu.WordAt(at)
+			return nil
+		}
+		err := c.drag(p.Pane, emu, at, vt.SelectChars, true)
+		_, out.Active = emu.Selection()
+		return err
 	})
 	return out, err
+}
+
+// drag starts a selection that ends with the connection at the latest. endDrag
+// comes first, outside the lock of this emulator.
+func (c *client) drag(id state.ID, emu *vt.Emulator, at vt.ViewPos, kind vt.SelectionKind, words bool) error {
+	c.dragging = id
+	return emu.DragAt(at, kind, words, string(c.id))
+}
+
+// endDrag drops what the client still drags in another pane than keep.
+func (c *client) endDrag(keep state.ID) {
+	if c.dragging == "" || c.dragging == keep {
+		return
+	}
+	id := c.dragging
+	c.dragging = ""
+	_ = c.onEmulator(id, func(emu *vt.Emulator) error {
+		emu.EndDrag(string(c.id))
+		return nil
+	})
 }
 
 func (c *client) selectClear(p api.Target) (any, error) {

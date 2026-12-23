@@ -73,17 +73,26 @@ func (c *Client) Refused() string {
 
 // SendLatest sends a request of a kind that may come faster than the server
 // answers. While one is under way, only the newest is kept, and it always
-// reaches the server.
+// reaches the server. A server that does not know the method is not asked
+// again, and nothing is said about it.
 func (c *Client) SendLatest(kind, method string, params any) {
+	if c.unknown[method] {
+		return
+	}
 	if l := c.latest[kind]; l != nil {
 		l.method, l.params = method, params
 		return
 	}
 	c.latest[kind] = &latest{}
 	c.Call(method, params, func(_ json.RawMessage, err error) {
-		c.note(err)
 		l := c.latest[kind]
 		delete(c.latest, kind)
+		var e *proto.Error
+		if errors.As(err, &e) && e.Code == api.CodeUnknownMethod {
+			c.unknown[method] = true
+		} else {
+			c.note(err)
+		}
 		if l != nil && l.params != nil {
 			c.SendLatest(kind, l.method, l.params)
 		}

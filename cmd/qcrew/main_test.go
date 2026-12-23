@@ -8,6 +8,7 @@ import (
 
 func TestRun(t *testing.T) {
 	t.Setenv("QCREW_HOME", t.TempDir())
+	t.Setenv("QCREW", "") // the tests may run in a pane themselves
 	tests := []struct {
 		args     []string
 		code     int

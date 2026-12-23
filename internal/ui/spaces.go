@@ -8,6 +8,7 @@ import (
 
 // pickSpace opens a menu of the spaces and their groups, on the shown one.
 func (m *Model) pickSpace() {
+	m.showList(false)
 	var entries []entry
 	at := 0
 	for i, e := range m.spaceEntries() {
@@ -30,6 +31,7 @@ func (m *Model) pickSpace() {
 
 func stepSpace(by int) func(*Model) {
 	return func(m *Model) {
+		m.showList(false)
 		spaces := m.client.Spaces()
 		current, _ := m.client.Tab()
 		i := slices.IndexFunc(spaces, func(s *state.Space) bool { return s.ID == current.ID })
@@ -38,6 +40,7 @@ func stepSpace(by int) func(*Model) {
 }
 
 func (m *Model) switchSpace(n int) {
+	m.showList(false)
 	if spaces := m.client.Spaces(); n >= 1 && n <= len(spaces) {
 		m.openEntry(spaces[n-1].ID)
 	}
@@ -50,6 +53,7 @@ func (m *Model) showAgent(e agentEntry) {
 
 func stepAgent(by int) func(*Model) {
 	return func(m *Model) {
+		m.showList(true)
 		agents := m.agentEntries()
 		n := len(agents)
 		if n == 0 {
@@ -67,6 +71,7 @@ func stepAgent(by int) func(*Model) {
 }
 
 func (m *Model) switchAgent(n int) {
+	m.showList(true)
 	if agents := m.agentEntries(); n >= 1 && n <= len(agents) {
 		m.showAgent(agents[n-1])
 	}

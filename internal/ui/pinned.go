@@ -44,12 +44,12 @@ func drawCut(c *canvas, l sideList, i int, r Rect) {
 
 // drawPin marks a pinned space at the right of its row, left of the fold mark,
 // and returns the room that is left for the name.
-func drawPin(c *canvas, r Rect, folds bool, on func(...span) []span) int {
+func drawPin(c *canvas, r Rect, folds bool) int {
 	x := r.X + r.Width - 1
 	if folds {
 		x -= 2
 	}
-	c.line(x, r.Y, 1, on(span{pinSign, look.Current().Quiet})...)
+	c.line(x, r.Y, 1, span{pinSign, look.Current().Quiet})
 	return x - r.X - 2
 }
 
