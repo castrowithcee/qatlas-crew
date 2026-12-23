@@ -234,10 +234,10 @@ func (a *Area) agentLines(p *place, width int, focused bool) []listLine {
 		l := plain(c.text)
 		if i := c.item; i >= 0 {
 			l = listLine{hits: []hit{{0, width, i}}, draw: func() string {
-				if i != p.sel || !focused {
+				if i != p.sel {
 					return c.text
 				}
-				return a.styles.Render(tui.StyleKey, ">") + strings.TrimPrefix(c.text, " ")
+				return look.Fill(c.text, width, focused)
 			}}
 		}
 		out = append(out, l)

@@ -1,6 +1,6 @@
 | ←   ↓   ↑   →   pg↑   pg↓   |←   →|                |
 | select   lines   copy   exit                       |
-|┌ vim main.go ── │ ─ □ × ┐┌────────────────────────┐|
+|┌ vim main…   │  ─  □  × ┐┌────────────────────────┐|
 |│left                    ││upper right             │|
 |│pane                    ││                        │|
 |│                        ││                        │|
@@ -17,7 +17,7 @@
 
 |aaa.aaa.aaa.aaa.aaaaa.aaaaa.aaaa.aaaa...............|
 |aaaaaaaa.aaaaaaa.aaaaaa.aaaaaa......................|
-|b.ccccccccccc.bb.c.c.c.c.bdddddddddddddddddddddddddd|
+|b.ccccccccc..aaaaaaaaaaaabdddddddddddddddddddddddddd|
 |b........................bd........................d|
 |b........................bd........................d|
 |b........................bd........................d|
@@ -32,7 +32,7 @@
 |b........................bd........................d|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddd|
 
-a "\x1b[1;7;34m"
+a "\x1b[2;7m"
 b "\x1b[34m"
 c "\x1b[1;34m"
 d "\x1b[90m"

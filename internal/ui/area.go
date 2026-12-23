@@ -8,6 +8,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // Area is something the user can put in the place of the terminals or beside
@@ -240,7 +241,7 @@ func (m *Model) drawArea(c *canvas, l layout) *tea.Cursor {
 		return nil
 	}
 	for y := range l.divider.Height {
-		c.SetCell(l.divider.X, l.divider.Y+y, &uv.Cell{Content: "│", Width: 1, Style: uv.Style{Fg: frameColor}})
+		c.SetCell(l.divider.X, l.divider.Y+y, &uv.Cell{Content: "│", Width: 1, Style: look.Current().Frame})
 	}
 	text, cursor := a.View(l.area.Width, l.area.Height, m.areaHasKeys())
 	drawStyled(c, l.area, text)

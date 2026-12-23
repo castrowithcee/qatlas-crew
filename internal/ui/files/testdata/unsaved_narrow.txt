@@ -1,5 +1,5 @@
  ‹ Termin… ≡ switch
-[Back] [Save]
+ Back   Save
 ┌─ Unsaved cha…─ × ┐
 │ main.go has      │
 │ unsaved changes. │

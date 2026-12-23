@@ -1,5 +1,5 @@
 |┌─ Edit prompt ─────────────────────────────── × ┐|
-|│[Apply ctrl+e] [Cancel esc] [Copy all]          │|
+|│ Apply ctrl+e   Cancel esc   Copy all           │|
 |│Not written: the field has changed. Your text is│|
 |│kept in                                         │|
 |│/home/someone/.qatlas/crew/state/sessions/defaul│|
@@ -29,15 +29,15 @@
 |│  alt+z undo      +7 ›                     ● 1:2│|
 |└────────────────────────────────────────────────┘|
 
-|aabbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbba|
-|abbbbbbbbbbbbbb.bbbbbbbbbbbb.bbbbbbbbbb..........a|
-|acccccccccccccccccccccccccccccccccccccccccccccccca|
-|accccccc.........................................a|
-|acccccccccccccccccccccccccccccccccccccccccccccccca|
-|accccccccccccccccccccccccccccccccccccccccccc.....a|
-|a.d..............................................a|
+|aabbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccca|
+|adddddddddddddd.cccccccccccc.cccccccccc..........a|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aeeeeeee.........................................a|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....a|
+|a.f..............................................a|
 |a................................................a|
-|a.....................eeeee......................a|
+|a.....................ggggg......................a|
 |a....... ........................................a|
 |a................................................a|
 |a................................................a|
@@ -57,15 +57,17 @@
 |a................................................a|
 |a................................................a|
 |a................................................a|
-|affgggggfffffff..ffffffff...................hhhhha|
+|ahhiiiiihhhhhhh..hhhhhhhh...................jjjjja|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
 b "\x1b[1m"
-c "\x1b[1;33m"
-d "\x1b[7;4m"
-e "\x1b[32m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-h "\x1b[90m"
+c "\x1b[2;7m"
+d "\x1b[1;7;34m"
+e "\x1b[1;33m"
+f "\x1b[7;4m"
+g "\x1b[32m"
+h "\x1b[7m"
+i "\x1b[1;7m"
+j "\x1b[90m"
 cursor none

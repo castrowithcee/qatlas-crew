@@ -64,7 +64,7 @@ func (m *Model) promptPage() promptPage {
 	if room := in.Height - len(out.lines); room > 0 {
 		view, targets := w.editor.View(styles, in.Width, room)
 		out.targets = append(out.targets, tui.OffsetTargets(targets, in.X, in.Y+len(out.lines))...)
-		out.lines = append(out.lines, strings.Split(view, "\n")...)
+		out.lines = append(out.lines, strings.Split(look.Restyle(view, targets), "\n")...)
 	}
 	return out
 }
@@ -77,7 +77,7 @@ func (m *Model) promptButtons() []look.Button {
 		if key := m.promptKey(); key != "" {
 			label += " " + key
 		}
-		out = append(out, look.Button{ID: promptApply, Label: label})
+		out = append(out, look.Button{ID: promptApply, Label: label, Accent: true})
 	}
 	if !w.writing {
 		out = append(out, look.Button{ID: promptCancel, Label: "Cancel esc"})
@@ -93,9 +93,9 @@ func (m *Model) drawPrompt(c *canvas) {
 	c.ClearArea(uv.Rect(p.box.X, p.box.Y, p.box.Width, p.box.Height))
 	if p.box.Width >= 3 && p.box.Height >= 3 {
 		bold := uv.Style{Attrs: uv.AttrBold}
-		drawBox(c, p.box, uv.Style{Fg: focusColor})
+		drawBox(c, p.box, look.Current().Focus)
 		c.line(p.box.X+2, p.box.Y, p.box.Width-7, span{" Edit prompt ", bold})
-		c.line(p.box.X+p.box.Width-4, p.box.Y, 3, span{" × ", bold})
+		c.line(p.box.X+p.box.Width-4, p.box.Y, 3, span{" × ", look.Current().Button})
 	}
 	if p.inner.Width <= 0 || p.inner.Height <= 0 {
 		return

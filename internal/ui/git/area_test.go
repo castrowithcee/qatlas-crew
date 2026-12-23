@@ -72,13 +72,13 @@ func TestNarrowShowsOneAfterTheOther(t *testing.T) {
 	f := opened(t, 80, 20, demo())
 	f.snapshot("narrow_list")
 	f.click("docs/guide.md")
-	f.see("[Back]", "+ # The guide")
+	f.see(" Back ", "+ # The guide")
 	f.gone("Untracked")
 	f.snapshot("narrow_diff")
-	f.click("[Back]")
+	f.click(" Back ")
 	f.see("Untracked")
 	f.press(enter)
-	f.see("[Back]")
+	f.see(" Back ")
 	f.press(esc)
 	f.see("Untracked")
 }
@@ -252,13 +252,13 @@ func TestRefreshKeepsTheSelectedRowOfALongList(t *testing.T) {
 	f.screen() // the list knows its height once drawn
 	f.press(tea.Key{Code: tea.KeyPgDown}, tea.Key{Code: tea.KeyPgDown}, down)
 	name := f.changes().sel.path
-	_, y := f.find("> M " + name)
+	_, y := f.find("M " + name)
 	d.set(func() {
 		r.changes = append([]api.GitChange{modified("aaa"), modified("bbb")}, r.changes...)
 		r.diffs["aaa"], r.diffs["bbb"] = api.GitDiff{}, api.GitDiff{}
 	})
 	f.refresh()
-	if _, now := f.find("> M " + name); now != y {
+	if _, now := f.find("M " + name); now != y {
 		t.Errorf("the selected row moved from %d to %d", y, now)
 	}
 }

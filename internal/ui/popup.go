@@ -4,8 +4,8 @@ import (
 	"strconv"
 
 	tea "charm.land/bubbletea/v2"
-	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/menu"
 )
 
@@ -135,6 +135,6 @@ func (c *contextMenu) gesture(m *Model, t target, g Gesture) {
 }
 
 func (c *contextMenu) draw(m *Model, to *canvas) *tea.Cursor {
-	c.menu.Draw(to, m.width, m.height, uv.Style{Fg: focusColor}, activeStyle)
+	c.menu.Draw(to, m.width, m.height, look.Current().Focus, look.Current().Selected)
 	return nil
 }

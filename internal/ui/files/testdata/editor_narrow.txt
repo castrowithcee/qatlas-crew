@@ -1,4 +1,4 @@
-[Back] [Save]
+ Back   Save
 main.go
 1 xpackage main
 2

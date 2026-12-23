@@ -1,10 +1,10 @@
  ‹ Terminal  Overview          ≡ switch
 / filter by name, folder, branch, langu…
-[● all 15] [○ changed 5] [○ to push 3]
-[○ to pull 2]
+ ● all 15   ○ changed 5   ○ to push 3
+ ○ to pull 2
   Agents here                          ▐
   ─────────────────────────────────────▐
-> ● claude working · tab 1             ▐
+  ● claude working · tab 1             ▐
                                        ▐
   demo 2                               ▐
   docs-site main                       ▐
@@ -31,4 +31,4 @@
   dentist-forms main                   ▕
   clean  ↓4  5d ago                    ▕
   ██████████████████████████████       ▕
-[Table] [Filter] [Sort: Name]
+ Table   Filter   Sort: Name

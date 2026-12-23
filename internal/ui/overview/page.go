@@ -119,8 +119,8 @@ func (a *Area) scrolled(r *row, lines []cell, width, room int, focused bool) []s
 		}
 		a.hits = append(a.hits, hits)
 		text := c.text
-		if c.item == r.sel && focused && c.item >= 0 {
-			text = a.styles.Render(tui.StyleKey, ">") + strings.TrimPrefix(text, " ")
+		if c.item == r.sel && c.item >= 0 {
+			text = look.Fill(text, click, focused)
 		}
 		if a.bar.Shown() {
 			text = pad(text, width) + a.bar.Cell(a.styles, i-r.top)

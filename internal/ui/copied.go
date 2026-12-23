@@ -10,17 +10,15 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
 	copiedShown = 2 * time.Second
 	copiedText  = "Copied to clipboard"
 )
-
-var copiedColor = ansi.Green
 
 // copyHint says for a while what was done with text: that it went to the
 // clipboard, which can be switched off, or what text says.
@@ -120,7 +118,8 @@ func (m *Model) drawCopied(c *canvas, area Rect, said []Rect) Rect {
 		return r
 	}
 	c.ClearArea(uv.Rect(r.X, r.Y, r.Width, r.Height))
-	drawBox(c, r, uv.Style{Fg: copiedColor})
-	c.line(r.X+1, r.Y+1, r.Width-2, span{"● ", uv.Style{Fg: copiedColor}}, span{m.hint.said(), uv.Style{Attrs: uv.AttrBold}})
+	ok := uv.Style{Fg: look.Current().Idle}
+	drawBox(c, r, ok)
+	c.line(r.X+1, r.Y+1, r.Width-2, span{"● ", ok}, span{m.hint.said(), uv.Style{Attrs: uv.AttrBold}})
 	return r
 }
