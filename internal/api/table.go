@@ -196,6 +196,8 @@ var Methods = []Method{
 	{Name: MethodPaneLink, Summary: "Read the link at a cell", Args: PaneCell{}, Result: Link{}},
 	{Name: MethodClientFocus, Summary: "Report whether the client's terminal has the focus",
 		Args: ClientFocus{}, View: OwnView},
+	{Name: MethodClientTheme, Summary: "Report the colors of the client's terminal",
+		Args: ClientTheme{}, View: OwnView},
 	{Name: MethodPaneInput, Summary: "Send input to the program of a pane", Args: PaneInput{},
 		Command: &Command{Path: "pane send", Target: KindPane, IDField: "pane",
 			Example: "qcrew pane send w1:p2 'make test' --enter"}},

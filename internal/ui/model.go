@@ -16,7 +16,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -112,12 +111,18 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.askPixelMouse(), m.quietLook(), appearance.Request())
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request())
 }
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	m.noteTerminal(msg)
+	if !m.noteTerminal(msg) {
+		m.take(msg)
+	}
+	return m, m.finish()
+}
+
+func (m *Model) take(msg tea.Msg) {
 	switch msg := msg.(type) {
 	case wakeMsg:
 		m.sync()
@@ -153,7 +158,6 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	default:
 		m.other(msg)
 	}
-	return m, m.finish()
 }
 
 // other takes the terminal's answers about its size, and any message the frame
@@ -244,6 +248,9 @@ func (m *Model) resize(width, height int) {
 }
 
 func (m *Model) keyPress(k tea.Key) {
+	if m.cutKey(k) {
+		return
+	}
 	k = repairShift(k, m.lastText)
 	m.lastText = k.Text
 	m.hoverKey(k, true)

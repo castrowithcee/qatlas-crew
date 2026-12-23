@@ -43,13 +43,19 @@ func (p *pane) reportFocus(gained bool) {
 		report = p.emu.EncodeFocus(gained)
 	}
 	p.mu.Unlock()
-	if len(report) > 0 {
-		// The focus is no input of anybody, and gets through a claim: the program
-		// is told only once. It is dropped like a reply if the program does not read.
-		p.inMu.Lock()
-		defer p.inMu.Unlock()
-		_ = p.write(report)
+	p.report(report)
+}
+
+// report tells the program something that is no input of anybody. It gets
+// through a claim, because the program is told only once. It is dropped like a
+// reply if the program does not read.
+func (p *pane) report(b []byte) {
+	if len(b) == 0 {
+		return
 	}
+	p.inMu.Lock()
+	defer p.inMu.Unlock()
+	_ = p.write(b)
 }
 
 // withEmulator runs fn on the emulator and shows what it changed.

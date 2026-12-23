@@ -99,7 +99,8 @@ type Server struct {
 	clients    map[*client]struct{}
 	lastClient uint64
 	stopping   bool
-	active     *client // acted last, gets what programs copy
+	active     *client                   // acted last, gets what programs copy
+	theme      atomic.Pointer[hostTheme] // colors in force, see retheme
 	git        map[state.ID]api.Git
 	gitFolders map[state.ID]api.GitFolder
 
@@ -330,6 +331,7 @@ func (s *Server) update(launch launch, fn func() error) error {
 			poke(s.gitWake) // the focused pane may be another one
 		}
 	}
+	s.retheme(s.active)
 	return err
 }
 

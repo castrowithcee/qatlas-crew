@@ -42,6 +42,7 @@ type client struct {
 	seq        uint64              // last event fetched
 	resync     map[state.ID]bool   // panes that need a full screen
 	blurred    bool                // the client's terminal lost the focus
+	theme      *hostTheme          // of its terminal, nil while it has named nothing
 	clip       *api.Event          // copied text not yet sent
 	bell       *api.Event          // a bell not yet sent
 	rangAt     time.Time           // of the last bell
