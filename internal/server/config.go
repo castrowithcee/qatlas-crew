@@ -1,6 +1,10 @@
 package server
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 )
@@ -35,6 +39,22 @@ func (s *Server) fileEditor() string {
 		return config.Default().FileEditor
 	}
 	return s.settings.Config().FileEditor
+}
+
+// worktreeDirectory is the folder of the settings, with ~ replaced by the home folder.
+func (s *Server) worktreeDirectory() (string, error) {
+	dir := config.Default().WorktreeDirectory
+	if s.settings != nil {
+		dir = s.settings.Config().WorktreeDirectory
+	}
+	if rest, ok := strings.CutPrefix(dir, "~"); ok {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", invalid("the home folder is not known, set worktree_directory")
+		}
+		dir = filepath.Join(home, filepath.FromSlash(rest))
+	}
+	return filepath.Clean(dir), nil
 }
 
 // configReload changes what new panes get. Running ones keep what they have.

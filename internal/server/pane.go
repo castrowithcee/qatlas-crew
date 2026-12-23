@@ -48,6 +48,7 @@ type pane struct {
 
 	quit     chan struct{} // closed when the pane is closed
 	quitOnce sync.Once
+	gone     chan struct{} // closed once the program has ended and the pane does no more work
 	left     bool          // the program goes on without the pane, valid once quit is closed
 	redraw   bool          // the screen is incomplete, set before control runs
 	resized  chan struct{} // capacity 1: want has changed
@@ -94,7 +95,7 @@ type pane struct {
 func newPane(s *Server, id state.ID, l launch) *pane {
 	return &pane{
 		s: s, id: id, launch: l,
-		quit: make(chan struct{}), resized: make(chan struct{}, 1), changed: make(chan struct{}, 1),
+		quit: make(chan struct{}), gone: make(chan struct{}), resized: make(chan struct{}, 1), changed: make(chan struct{}, 1),
 		refocus: make(chan struct{}, 1), emuReady: make(chan struct{}),
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows},
@@ -177,6 +178,7 @@ func (p *pane) wanted() pty.Size {
 // run is the life of the pane.
 func (p *pane) run() {
 	defer p.s.paneWork.Done()
+	defer close(p.gone)
 	defer p.release()
 	defer p.s.guard("pane")
 	term, size, err := p.start()

@@ -59,7 +59,7 @@ func (s *Server) gitDirs() (dirs map[state.ID]string, watched bool) {
 		watched = watched || c.attached
 	}
 	for _, sp := range s.session.Spaces {
-		if p := s.panes[sp.Tabs[0].PaneIDs()[0]]; watched && p != nil && sp.Host == "" {
+		if p := s.panes[sp.HomeTab().PaneIDs()[0]]; watched && p != nil && sp.Host == "" {
 			first[sp.ID] = p
 		}
 	}

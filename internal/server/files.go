@@ -62,7 +62,8 @@ func (c *client) fileLater(ctx context.Context, cancel context.CancelFunc, fn fu
 	}), nil
 }
 
-// fileRoot returns the folder the request starts in: the one it names, else that of the space, as git reads it.
+// fileRoot returns the folder the request starts in: the one it names, else that of the space, as git reads it, or of
+// the worktree of the group it names.
 func (c *client) fileRoot(at api.FilesAt) (string, error) {
 	if at.Root != "" {
 		if !validDir(at.Root) {
@@ -71,19 +72,25 @@ func (c *client) fileRoot(at api.FilesAt) (string, error) {
 		return filepath.Clean(at.Root), nil
 	}
 	c.s.mu.Lock()
-	sp, err := c.s.session.FindSpace(at.Space)
+	sp, group, err := c.s.session.FindPlace(at.Space)
 	var p *pane
+	folder := ""
 	if err == nil && sp.Host == "" {
-		p = c.s.panes[sp.Tabs[0].PaneIDs()[0]]
+		if group != nil {
+			folder = group.Path
+		} else {
+			p = c.s.panes[sp.HomeTab().PaneIDs()[0]]
+		}
 	}
 	c.s.mu.Unlock()
 	if err != nil {
 		return "", err
 	}
 	if p != nil {
-		if dir := p.directory(); validDir(dir) {
-			return filepath.Clean(dir), nil
-		}
+		folder = p.directory()
+	}
+	if validDir(folder) {
+		return filepath.Clean(folder), nil
 	}
 	return "", invalid("the folder of the space is not known")
 }

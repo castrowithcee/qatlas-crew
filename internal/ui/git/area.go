@@ -112,7 +112,7 @@ func (a *Area) Available(space *state.Space) bool {
 	if space == nil {
 		return false
 	}
-	if _, ok := a.client.Git(space.ID); ok {
+	if _, ok := a.client.Git(space.ID); ok || isGroup(space) {
 		return true
 	}
 	p := a.placeOf(space.ID)
@@ -121,6 +121,15 @@ func (a *Area) Available(space *state.Space) bool {
 	}
 	return p.found
 }
+
+// isGroup reports that space stands for a worktree group, which is always a
+// repository, though the client hears nothing about it.
+func isGroup(space *state.Space) bool {
+	return slices.ContainsFunc(space.Groups, func(g *state.Group) bool { return g.ID == space.ID })
+}
+
+// HasRepos implements ui.RepoArea.
+func (a *Area) HasRepos(space *state.Space) bool { return a.Available(space) }
 
 func (a *Area) placeOf(space state.ID) *place {
 	p := a.places[space]

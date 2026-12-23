@@ -11,7 +11,8 @@ import (
 const dialogWidth = 56
 
 // dialog is a framed question or list in the middle of the screen. Its first
-// button accepts it, as enter does.
+// button accepts it. Enter presses the chosen one, the first unless tab or the
+// arrows have moved on.
 type dialog struct {
 	title   string
 	lines   []string // wrapped to the width, they scroll
@@ -21,6 +22,7 @@ type dialog struct {
 	picks   []func(*Model)    // what each button does instead of accept
 	lost    func(*Model) bool // its object is gone, nil if it has none
 	first   int               // the first line that shows
+	at      int               // the chosen button
 }
 
 // dialogLayout is where the parts of a dialog are.
@@ -120,7 +122,9 @@ func (d *dialog) key(m *Model, k tea.Key) {
 	case k.Code == tea.KeyEscape:
 		m.closePopup()
 	case k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter:
-		d.press(m, 0)
+		d.press(m, d.at)
+	case d.moveChoice(k):
+		m.relayout()
 	case k.Code == tea.KeyUp || k.Code == tea.KeyKpUp:
 		d.scroll(m, -1)
 	case k.Code == tea.KeyDown || k.Code == tea.KeyKpDown:
@@ -133,6 +137,23 @@ func (d *dialog) key(m *Model, k tea.Key) {
 		d.input.edit(k)
 		m.relayout()
 	}
+}
+
+// moveChoice takes the keys that go from one button to the next. In a text
+// input the arrows belong to the text.
+func (d *dialog) moveChoice(k tea.Key) bool {
+	by := 0
+	switch {
+	case k.Code == tea.KeyTab && k.Mod&tea.ModShift != 0, k.Code == tea.KeyLeft && d.input == nil:
+		by = -1
+	case k.Code == tea.KeyTab, k.Code == tea.KeyRight && d.input == nil:
+		by = 1
+	}
+	if by == 0 || len(d.buttons) == 0 {
+		return false
+	}
+	d.at = (d.at + by + len(d.buttons)) % len(d.buttons)
+	return true
 }
 
 func (d *dialog) paste(m *Model, text string) {
@@ -178,7 +199,7 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	}
 	for i, r := range l.buttons {
 		style := bold
-		if i == 0 {
+		if i == d.at {
 			style = activeStyle
 		}
 		c.line(r.X, r.Y, r.Width, span{" " + d.buttons[i] + " ", style})

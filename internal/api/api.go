@@ -84,6 +84,8 @@ type TabCreate struct {
 	Space state.ID `json:"space"`
 	Name  string   `json:"name,omitempty"`
 	Focus bool     `json:"focus,omitempty"` // as in SpaceCreate
+	// Group puts the tab into a worktree group of the space, and it starts in the folder of that worktree.
+	Group state.ID `json:"group,omitempty"`
 	Launch
 }
 

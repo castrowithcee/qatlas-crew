@@ -386,10 +386,17 @@ type params struct {
 	Index     int      `json:"index"`
 	Cols      int      `json:"cols"`
 	Rows      int      `json:"rows"`
+	Group     state.ID `json:"group"`
 }
 
 func (s *Server) handleName(method string, p params) error {
 	switch method {
+	case api.MethodGroupClose:
+		sp, _, err := s.session.FindPlace(p.ID)
+		if err != nil {
+			return err
+		}
+		return s.session.RemoveGroup(sp.ID, p.ID)
 	case api.MethodPaneClose:
 		return s.session.ClosePane(p.ID)
 	case api.MethodPaneRename:
@@ -420,7 +427,7 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 		sp, err := s.session.FindSpace(s.session.NewSpace(p.Name, ""))
 		return focus(sp.Tabs[0].PaneIDs()[0], err)
 	case api.MethodTabCreate:
-		id, err := s.session.NewTab(p.Space, "", "")
+		id, err := s.session.NewTab(p.Space, "", p.Group)
 		_, tab, findErr := s.session.FindTab(id)
 		if err = errors.Join(err, findErr); err != nil {
 			return err
@@ -446,7 +453,7 @@ func (s *Server) change(method string, p params) error {
 		return s.session.MoveTab(p.ID, p.Space, p.Index)
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
-	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose:
+	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose:
 		return s.handleName(method, p)
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)

@@ -87,17 +87,17 @@ func TestSpaceMenuWithWorktrees(t *testing.T) {
 	f := start(t, wide, 24, grouped)
 	app := f.space("app").ID
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Rename", "Close group", "Collapse")
+	f.wantEntries("Rename", "Close group", "New worktree...", "Open worktree...", "Collapse")
 	f.choose("Collapse")
 	if !f.model.collapsed(f.space("app")) {
 		t.Error("not collapsed")
 	}
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Rename", "Close group", "Expand")
+	f.wantEntries("Rename", "Close group", "New worktree...", "Open worktree...", "Expand")
 	f.choose("Expand")
 	f.settle()
 	f.rightClick("space:" + string(f.space("app").Groups[0].ID))
-	f.wantEntries() // a group has no menu yet
+	f.wantEntries("Open", "Close", "Delete worktree checkout...")
 }
 
 func TestTabMenu(t *testing.T) {
