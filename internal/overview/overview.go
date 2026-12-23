@@ -3,12 +3,16 @@ package overview
 
 import (
 	"context"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/git"
 )
 
 // recentCommits is how many of the last commits are read.
 const recentCommits = 3
+
+// activeWeeks is how many weeks of commits are counted.
+const activeWeeks = 12
 
 // Tree is how a working tree stands. Without a commit, Commit is empty.
 type Tree struct {
@@ -34,13 +38,14 @@ type Repo struct {
 	Commits  int
 	Branches int // local ones
 	Recent   []git.LogEntry
+	Weeks    []int // commits in each of the last weeks, the oldest first
 	// Linked says that root is a linked working tree, whose repository lists the others.
 	Linked    bool
 	Worktrees []Worktree
 }
 
 // Read asks for everything about the working tree root, one git after the other.
-func Read(ctx context.Context, root string) (Repo, error) {
+func Read(ctx context.Context, root string, now time.Time) (Repo, error) {
 	var r Repo
 	var err error
 	if r.Tree, err = tree(ctx, root); err != nil {
@@ -51,6 +56,9 @@ func Read(ctx context.Context, root string) (Repo, error) {
 			return r, err
 		}
 		if r.Recent, err = git.Log(ctx, root, "", "", 0, recentCommits); err != nil {
+			return r, err
+		}
+		if r.Weeks, err = git.Weekly(ctx, root, now, activeWeeks); err != nil {
 			return r, err
 		}
 	}

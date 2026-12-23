@@ -42,11 +42,23 @@ type Area struct {
 	counting bool
 	width    int // of the last drawing
 	cmds     []tea.Cmd
+	dragging bool // the thumb of the scrollbar is held
 
 	// of the last drawing
-	owners []int // the item on each line, -1 for none
-	items  []string
-	trees  []string
+	owners  []int // the item on each line, -1 for none
+	items   []target
+	paged   bool   // the page of one repository is drawn
+	drawn   string // which
+	clickW  int    // the columns that open an item
+	bar     look.Scrollbar
+	buttons []tui.Target
+}
+
+// target is what an item opens: a pane, or else a repository. tree is the
+// folder of the worktree the item stands for, empty for others.
+type target struct {
+	repo, tree string
+	pane       state.ID
 }
 
 // place is what the area keeps for one space.
@@ -72,6 +84,7 @@ type row struct {
 	code    *api.OverviewCode
 	codeErr bool
 	codeFor string // the commit code and codeErr are of
+	top     int    // first line shown of its page
 }
 
 type tickMsg struct{ beat int }
@@ -105,6 +118,8 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		}
 	case tea.KeyPressMsg:
 		done = a.key(msg.String())
+	case actionMsg:
+		a.act(msg.space, msg.repo, msg.do)
 	case ui.Gesture:
 		a.gesture(msg)
 	}
@@ -257,71 +272,139 @@ func (a *Area) key(key string) (done bool) {
 	case "esc":
 		return true
 	case "up", "k":
-		a.choose(p.sel - 1)
+		a.choose(p.sel-1, -1)
 	case "down", "j":
-		a.choose(p.sel + 1)
+		a.choose(p.sel+1, 1)
 	case "home":
-		a.choose(0)
+		a.choose(0, -1<<30)
 	case "end":
-		a.choose(len(a.items))
+		a.choose(len(a.items), 1<<30)
 	case "pgup":
-		p.top -= 10
+		*a.top() -= 10
 	case "pgdown":
-		p.top += 10
+		*a.top() += 10
 	case "enter":
 		a.open(p.sel)
+	default:
+		if a.paged {
+			for _, b := range actions {
+				if b.key == key {
+					a.act(p.space, a.drawn, b.id)
+				}
+			}
+		}
 	}
 	return false
 }
 
-func (a *Area) choose(i int) {
-	a.at.sel, a.at.reveal = max(min(i, len(a.items)-1), 0), true
+// top is the scroll position of what is drawn.
+func (a *Area) top() *int {
+	if a.paged {
+		return &a.rowOf(a.at, a.drawn).top
+	}
+	return &a.at.top
+}
+
+// choose selects item i. Where the selection cannot move, a page scrolls by scroll lines instead.
+func (a *Area) choose(i, scroll int) {
+	i = max(min(i, len(a.items)-1), 0)
+	if a.paged && (i == a.at.sel || len(a.items) == 0) {
+		*a.top() += scroll
+		return
+	}
+	a.at.sel, a.at.reveal = i, true
 }
 
 func (a *Area) gesture(g ui.Gesture) {
 	switch {
 	case a.at == nil:
 	case g.Kind == ui.WheelStep:
-		a.at.top += g.Steps * tui.WheelTextLines
+		*a.top() += g.Steps * tui.WheelTextLines
+	case g.Kind == ui.DragStart:
+		a.dragging = a.paged && a.onBar(g.LX-(g.X-g.StartX))
+		a.drag(g.LY)
+	case g.Kind == ui.DragMove || g.Kind == ui.DragEnd:
+		a.drag(g.LY)
+		a.dragging = a.dragging && g.Kind == ui.DragMove
+	case g.Kind == ui.DragCancel:
+		a.dragging = false
 	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
-		if i, ok := a.itemAt(g.LY); ok {
-			a.at.sel = i
-			a.open(i)
-		}
+		a.click(g)
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
-		if i, ok := a.itemAt(g.LY); ok {
-			a.at.sel = i
-			a.menu(i, g.LX, g.LY)
-		}
+		a.menuAt(g.LX, g.LY)
 	}
 }
 
-// itemAt is the item drawn on line y.
-func (a *Area) itemAt(y int) (int, bool) {
-	if y < 0 || y >= len(a.owners) || a.owners[y] < 0 || a.owners[y] >= len(a.items) {
+// itemAt is the item drawn at a place.
+func (a *Area) itemAt(x, y int) (int, bool) {
+	if y < 0 || y >= len(a.owners) || a.owners[y] < 0 || a.owners[y] >= len(a.items) || a.paged && x >= a.clickW {
 		return 0, false
 	}
 	return a.owners[y], true
 }
 
 // LongPressAt implements ui.LongPresser.
-func (a *Area) LongPressAt(_, y int) bool {
-	_, ok := a.itemAt(y)
+func (a *Area) LongPressAt(x, y int) bool {
+	if a.paged {
+		return y < a.bar.Height && !a.onBar(x) // the rest are buttons
+	}
+	_, ok := a.itemAt(x, y)
 	return ok
 }
 
-// menu offers the path of the repository or worktree of item i.
-func (a *Area) menu(i, x, y int) {
-	at := api.FilesAt{Space: a.at.space, Path: a.items[i]}
-	if a.trees[i] != "" {
-		at = api.FilesAt{Space: a.at.space, Root: a.trees[i]}
+// menuAt opens the menu of the repository or worktree at a place, on the page
+// of a repository else that of the page.
+func (a *Area) menuAt(x, y int) {
+	i, ok := a.itemAt(x, y)
+	if ok {
+		a.at.sel = i
 	}
-	a.host.OpenMenu(x, y, a.host.PathChoices(at))
+	switch {
+	case ok && a.items[i].tree != "":
+		a.host.OpenMenu(x, y, a.host.PathChoices(api.FilesAt{Space: a.at.space, Root: a.items[i].tree}))
+	case a.paged:
+		a.menu(x, y)
+	case ok && a.items[i].pane == "":
+		a.host.OpenMenu(x, y, a.host.PathChoices(api.FilesAt{Space: a.at.space, Path: a.items[i].repo}))
+	}
 }
 
-// open shows the repository of item i in the area of repositories.
+func (a *Area) onBar(x int) bool { return a.bar.Shown() && x == a.width-1 }
+
+func (a *Area) drag(y int) {
+	if a.dragging && a.paged {
+		*a.top() = a.bar.TopAt(y)
+	}
+}
+
+func (a *Area) click(g ui.Gesture) {
+	if a.paged {
+		for _, t := range a.buttons {
+			if g.LY == t.Rect.Y && g.LX >= t.Rect.X && g.LX < t.Rect.X+t.Rect.Width {
+				if id, ok := look.Clicked(tui.MouseResult{Item: t.Item}); ok && g.Kind == ui.Click {
+					a.act(a.at.space, a.drawn, id) // once, a double click would do it twice
+				}
+				return
+			}
+		}
+		if a.onBar(g.LX) && g.LY < a.bar.Height {
+			*a.top() = a.bar.TopAt(g.LY)
+			return
+		}
+	}
+	if i, ok := a.itemAt(g.LX, g.LY); ok {
+		a.at.sel = i
+		a.open(i)
+	}
+}
+
+// open shows what item i names: the pane of an agent, or a repository in the area of repositories.
 func (a *Area) open(i int) {
-	if i >= 0 && i < len(a.items) {
-		a.host.OpenRepo(a.at.space, a.items[i])
+	switch {
+	case i < 0 || i >= len(a.items):
+	case a.items[i].pane != "":
+		a.host.FocusPane(a.items[i].pane)
+	default:
+		a.host.OpenRepo(a.at.space, a.items[i].repo)
 	}
 }

@@ -259,6 +259,8 @@ var fieldDocs = map[string]string{
 	"api.OverviewRepo.commits":    "number of commits of the branch checked out",
 	"api.OverviewRepo.branches":   "number of local branches",
 	"api.OverviewRepo.recent":     "last commits, without their bodies",
+	"api.OverviewRepo.path":       "folder of the working tree, untrusted",
+	"api.OverviewRepo.weeks":      "commits in each of the last twelve weeks, the oldest first",
 	"api.OverviewRepo.linked":     "the repository is a linked worktree",
 	"api.OverviewRepo.worktrees":  "linked worktrees of the repository",
 	"api.OverviewTree.branch":     "branch, or the short commit without one, untrusted",

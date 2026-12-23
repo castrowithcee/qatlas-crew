@@ -73,6 +73,8 @@ const (
 	onBack
 	onModeKey
 	onSwitchItem // a line of the switcher
+	onKeyBar     // the bar after the prefix
+	onKeyBarAway // around it
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -119,6 +121,7 @@ func (m *Model) placeSurfaces() {
 		m.placePicker(add)
 	default:
 		m.placeAll(l, add)
+		m.placeKeyBar(add)
 	}
 	for _, g := range m.router.SetSurfaces(out) {
 		m.gesture(g)
@@ -307,7 +310,8 @@ func (m *Model) gesture(g Gesture) {
 		m.dragBorder(t.border, g)
 	case onBar, onScreen:
 		m.paneGesture(t, g)
-	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey:
+	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey,
+		onKeyBar, onKeyBarAway:
 		m.overlayGesture(t, g)
 	case onPrompt:
 		m.promptGesture(g)

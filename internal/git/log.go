@@ -71,6 +71,29 @@ func Count(ctx context.Context, root string) (int, error) {
 	return strconv.Atoi(strings.TrimSpace(out))
 }
 
+// Weekly returns how many commits that lead to the one checked out were made in each of the weeks before now, the
+// oldest week first. There must be a commit.
+func Weekly(ctx context.Context, root string, now time.Time, weeks int) ([]int, error) {
+	const week = 7 * 24 * time.Hour
+	// shortcut: only the newest 20000 commits of the time count, raise it if a repository is that busy.
+	out, err := run(ctx, root, nil, "log", "--no-show-signature", "--max-count=20000", "--format=%ct",
+		"--since="+now.Add(-time.Duration(weeks)*week).UTC().Format(time.RFC3339), "--end-of-options", "HEAD", "--")
+	if err != nil {
+		return nil, err
+	}
+	counts := make([]int, weeks)
+	for _, field := range strings.Fields(out) {
+		seconds, err := strconv.ParseInt(field, 10, 64)
+		if err != nil {
+			return nil, err
+		}
+		if ago := int(max(now.Sub(time.Unix(seconds, 0)), 0) / week); ago < weeks {
+			counts[weeks-1-ago]++
+		}
+	}
+	return counts, nil
+}
+
 // treeArgs compare a commit with its parent, or all of it where it has none.
 func treeArgs(id, parent string, options ...string) []string {
 	args := append([]string{"diff-tree", "-r", "--root", "--no-commit-id", "--find-renames"}, options...)

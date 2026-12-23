@@ -38,14 +38,16 @@ func (m *Model) checkPopup() {
 	}
 }
 
-// overlayGesture handles the folder picker, the open menu or dialog and what
-// opens the global menu.
+// overlayGesture handles the folder picker, the bar after the prefix, the open
+// menu or dialog and what opens the global menu.
 func (m *Model) overlayGesture(t target, g Gesture) {
 	switch {
 	case t.kind == onSwitch || t.kind == onBack || t.kind == onModeKey:
 		m.headGesture(t, g)
 	case t.kind == onPick || t.kind == onPicker || t.kind == onAway:
 		m.pickerGesture(t, g)
+	case t.kind == onKeyBar || t.kind == onKeyBarAway:
+		m.keyBarGesture(t, g)
 	case t.kind == onMenu:
 		if clicked(g) {
 			m.globalMenu(g.X, g.Y)
