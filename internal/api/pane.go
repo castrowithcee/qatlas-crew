@@ -56,6 +56,11 @@ const (
 // several copies a slow client gets only the last.
 const EventClipboard = "pane.clipboard"
 
+// EventBell says that a program rang the bell, with the pane in Event.Pane. It
+// goes to the client that acted last and is not part of the event log, like
+// EventClipboard. Bells shortly after each other are one.
+const EventBell = "pane.bell"
+
 // KeyCode names a key. KeyRune, the zero value, is a character key. KeyF1 to
 // KeyF25 are consecutive.
 type KeyCode int
