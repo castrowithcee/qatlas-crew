@@ -33,9 +33,8 @@ type Config struct {
 	// starts with ~.
 	WorktreeDirectory string `yaml:"worktree_directory"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
-	NarrowWidth int `yaml:"narrow_width"`
-	// ConfirmClose says when closing a tab or pane asks first: ConfirmRunning, ConfirmAlways or ConfirmNever.
-	ConfirmClose string `yaml:"confirm_close"`
+	NarrowWidth int  `yaml:"narrow_width"`
+	Tabs        Tabs `yaml:",inline"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished and about copied text.
@@ -56,17 +55,6 @@ const (
 	EditorExternal = "external"
 )
 
-// The values of confirm_close. The last tab or pane of a space always asks.
-const (
-	ConfirmRunning = "running" // while a program runs in it
-	ConfirmAlways  = "always"
-	ConfirmNever   = "never"
-)
-
-func knownConfirm(s string) bool {
-	return s == ConfirmRunning || s == ConfirmAlways || s == ConfirmNever
-}
-
 const (
 	minScrollback = 100
 	maxScrollback = 1_000_000
@@ -86,8 +74,8 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth,
-		ConfirmClose: ConfirmRunning,
-		Notify:       Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
+		Tabs:   DefaultTabs(),
+		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
 
@@ -239,8 +227,9 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setWorktreeDirectory(v)
 	case "prompt_key":
 		return c.setPromptKey(v)
-	case "confirm_close":
-		return c.setConfirmClose(v)
+	}
+	if msg := c.Tabs.set(name, v); msg != unknownSetting {
+		return msg
 	}
 	return c.Notify.set(name, v)
 }
@@ -261,16 +250,6 @@ func (c *Config) setNarrowWidth(v *yaml.Node) string {
 			minNarrowWidth, maxNarrowWidth, c.NarrowWidth)
 	}
 	c.NarrowWidth = n
-	return ""
-}
-
-func (c *Config) setConfirmClose(v *yaml.Node) string {
-	var s string
-	if err := v.Decode(&s); err != nil || !knownConfirm(s) {
-		return fmt.Sprintf("confirm_close must be %q, %q or %q. Fix the value or delete the line to use %q.",
-			ConfirmRunning, ConfirmAlways, ConfirmNever, c.ConfirmClose)
-	}
-	c.ConfirmClose = s
 	return ""
 }
 
@@ -321,8 +300,8 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if !knownConfirm(c.ConfirmClose) {
-			return fmt.Errorf("confirm_close unknown")
+		if err := c.Tabs.validate(); err != nil {
+			return err
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")

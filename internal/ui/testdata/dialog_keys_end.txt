@@ -1,4 +1,4 @@
-| spaces                  ┌─ Keys ──────────────────────────────────────────── × ┐                       ⤢ |
+| spaces                  ┌─ Keys ──────────────────────────────────────────── × ┐              ◫ Split  ⤢ |
 |                         │ shift+w       Rename the space                       │────────────────────────┐|
 |▎· one                   │ shift+d       Close the space                        │                        │|
 |                         │ shift+g       New worktree                           │                        │|

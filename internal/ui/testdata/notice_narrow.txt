@@ -1,4 +1,4 @@
-| 1 ×  +                            ≡  ⤢ |
+|  1   ×  +                ◫ Split  ≡  ⤢ |
 | The saved session could not be read. × |
 | An older state was restored. A copy    |
 | is in                                  |
@@ -15,7 +15,7 @@
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
 
-|aaaaa...................................|
+|aaaaaaaa................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

@@ -106,6 +106,7 @@ func TestTabMenu(t *testing.T) {
 	f.rightClick("tab:" + string(ids[1]))
 	f.wantEntries("New tab", "Rename", "Close")
 	f.choose("New tab")
+	f.press("enter")
 	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, sp.ID))
 
 	f.rightClick("tab:" + string(ids[1]))

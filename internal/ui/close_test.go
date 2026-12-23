@@ -14,7 +14,11 @@ import (
 // what runs with found, or fails with code.
 func startClose(t *testing.T, when string, found api.CloseCheck, code string) *fixture {
 	t.Helper()
-	side := &Sidebar{Narrow: func() int { return 0 }, ConfirmClose: func() string { return when }}
+	side := &Sidebar{Narrow: func() int { return 0 }, Tabs: func() config.Tabs {
+		t := config.DefaultTabs()
+		t.ConfirmClose = when
+		return t
+	}}
 	f := startSide(t, wide, 24, side, threeTabs)
 	f.server.Answer(api.MethodCloseCheck, func(json.RawMessage) (any, string) { return found, code })
 	return f

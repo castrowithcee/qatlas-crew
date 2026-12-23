@@ -1,4 +1,4 @@
-| spaces                  │ 1 ×  +                                                                 ⤢ |
+| spaces                  │  1   ×  +                                                     ◫ Split  ⤢ |
 |                         │┌── The saved session could not be read. An older state was restored. A × |
 |▎· one                   ││le copy is in /home/someone/.qatlas/crew/state/main/unreadable.          |
 |                         ││pane                               ││                                   │|
@@ -15,7 +15,7 @@
 |                         ││                                   ││                                   │|
 |                        «│└───────────────────────────────────┘└───────────────────────────────────┘|
 
-|aaaaaaa..................bccccc.....................................................................|
+|aaaaaaa..................bcccccccc..................................................................|
 |.........................bdddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |db.fff...................bd..eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |.........................bd...................................db...................................b|

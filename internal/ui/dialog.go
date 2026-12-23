@@ -208,7 +208,11 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 		return nil
 	}
 	text, column := d.input.shown(m, l.input.Width-2)
-	c.line(l.input.X, l.input.Y, l.input.Width, span{"> ", quietStyle}, span{text: text})
+	var style uv.Style
+	if d.input.selected {
+		style.Attrs = uv.AttrReverse
+	}
+	c.line(l.input.X, l.input.Y, l.input.Width, span{"> ", quietStyle}, span{text, style})
 	if x := l.input.X + 2 + column; x < m.width {
 		return tea.NewCursor(x, l.input.Y)
 	}

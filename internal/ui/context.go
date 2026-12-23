@@ -116,7 +116,7 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(id); return t == nil }, []entry{
 		{"New tab", func(m *Model) {
 			m.toTerminal()
-			m.client.Act(api.MethodTabCreate, api.TabCreate{Space: space, Group: group, Focus: true})
+			m.newTabIn(space, group)
 		}},
 		{"Rename", func(m *Model) {
 			m.toTerminal()
@@ -144,13 +144,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 			m.client.Act(api.MethodPaneSwap, api.PaneSwap{Pane: m.client.Focused(), With: id})
 		}})
 	}
-	split := func(direction string) func(*Model) {
-		return func(m *Model) {
-			m.toTerminal()
-			m.client.Act(api.MethodPaneSplit, api.PaneSplit{Pane: id, Direction: direction, Focus: true})
-		}
-	}
-	entries = append(entries, entry{"Split right", split(api.Right)}, entry{"Split down", split(api.Down)})
+	entries = append(entries, splitEntries(id)...)
 	if len(tab.PaneIDs()) > 1 {
 		entries = append(entries, entry{"Zoom", func(m *Model) {
 			m.client.Act(api.MethodPaneZoom, api.Target{ID: id})
@@ -164,6 +158,22 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 		entry{pass, func(m *Model) { m.togglePassRight(id) }},
 		entry{"Close pane", func(m *Model) { m.closePaneID(id) }})
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, entries)
+}
+
+func splitEntries(id state.ID) []entry {
+	split := func(label, direction string) entry {
+		return entry{label, func(m *Model) {
+			m.toTerminal()
+			m.client.Act(api.MethodPaneSplit, api.PaneSplit{Pane: id, Direction: direction, Focus: true})
+		}}
+	}
+	return []entry{split("Split right", api.Right), split("Split down", api.Down)}
+}
+
+// splitMenu is the menu of the button that splits the focused pane.
+func (m *Model) splitMenu(x, y int) {
+	id := m.client.Focused()
+	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, splitEntries(id))
 }
 
 // togglePassRight lets the program of a pane have the right button, or takes

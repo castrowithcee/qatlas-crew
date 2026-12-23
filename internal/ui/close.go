@@ -47,17 +47,10 @@ func (m *Model) closePaneID(id state.ID) {
 	m.closeAsking(c)
 }
 
-func (m *Model) confirmClose() string {
-	if m.side.ConfirmClose == nil {
-		return config.ConfirmRunning
-	}
-	return m.side.ConfirmClose()
-}
-
 // closeAsking has the server look at what runs, then asks or closes. The last
 // tab or pane of a space always asks.
 func (m *Model) closeAsking(c closing) {
-	when, method, target := m.confirmClose(), c.method, api.Target{ID: c.id}
+	when, method, target := m.tabSettings().ConfirmClose, c.method, api.Target{ID: c.id}
 	if when == config.ConfirmNever {
 		if c.space == "" {
 			m.client.Act(method, target)

@@ -16,6 +16,8 @@ type renaming struct {
 	tab  state.ID
 	text []rune
 	pos  int // of the cursor
+	// selected says that the whole text is selected: what is typed replaces it.
+	selected bool
 }
 
 // shown is the part of the text that fits in w cells with the cursor in it,
@@ -35,6 +37,9 @@ func (r *renaming) insert(s string) {
 		}
 		return c
 	}, s))
+	if r.selected && len(add) > 0 {
+		r.text, r.pos, r.selected = nil, 0, false
+	}
 	r.text = slices.Insert(r.text, r.pos, add...)
 	r.pos += len(add)
 }
@@ -42,6 +47,15 @@ func (r *renaming) insert(s string) {
 // edit applies a key and reports whether the editing ends, and if so whether
 // the name is to be taken.
 func (r *renaming) edit(k tea.Key) (done, commit bool) {
+	if r.selected {
+		switch k.Code {
+		case tea.KeyBackspace, tea.KeyDelete:
+			r.text, r.pos, r.selected = nil, 0, false
+			return false, false
+		case tea.KeyLeft, tea.KeyRight, tea.KeyHome, tea.KeyEnd:
+			r.selected = false
+		}
+	}
 	switch k.Code {
 	case tea.KeyEnter, tea.KeyKpEnter:
 		return true, true
@@ -177,18 +191,19 @@ func (m *Model) moveTab(id state.ID, over target) {
 // barGesture handles the rest of the tab row.
 func (m *Model) barGesture(t target, g Gesture) {
 	switch {
-	case g.Kind == WheelStep && !g.Sideways && t.kind != onArea && t.kind != onBeside && t.kind != onFull:
+	case g.Kind == WheelStep && !g.Sideways && t.kind != onArea && t.kind != onBeside && t.kind != onSplitButton && t.kind != onFull:
 		action := actNextTab
 		if g.Steps < 0 {
 			action = actPrevTab
 		}
 		m.do(action)
 	case clicked(g):
-		m.client.Ordered(func() { m.barClick(t) })
+		m.client.Ordered(func() { m.barClick(t, g.X, g.Y) })
 	}
 }
 
-func (m *Model) barClick(t target) {
+// barClick does what a click at x, y in the tab row is for.
+func (m *Model) barClick(t target, x, y int) {
 	switch t.kind {
 	case onClose:
 		m.toTerminal()
@@ -207,6 +222,8 @@ func (m *Model) barClick(t target) {
 		}
 	case onBeside:
 		m.toggleBeside()
+	case onSplitButton:
+		m.splitMenu(x, y)
 	case onFull:
 		m.toggleFull()
 	}
