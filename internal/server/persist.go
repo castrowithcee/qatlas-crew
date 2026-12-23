@@ -3,7 +3,6 @@ package server
 import (
 	"bytes"
 	"encoding/json"
-	"os"
 	"slices"
 	"time"
 
@@ -224,9 +223,10 @@ func (s *Server) revive(saved state.Saved) {
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
-				l := savedLaunch(saved.Panes[id])
-				l.resume = true
-				p := newPane(s, id, l)
+				was := saved.Panes[id]
+				p := newPane(s, id, launch{
+					Launch: api.Launch{Command: was.Command, Dir: was.Dir}, inheritedDir: true, resume: true, restored: true,
+				})
 				p.env = s.paneEnv(sp.ID, t.ID, id)
 				panes = append(panes, p)
 			}
@@ -243,17 +243,6 @@ func (s *Server) revive(saved state.Saved) {
 		s.paneWork.Add(1)
 		go p.run()
 	}
-}
-
-// savedLaunch is what a restored pane starts: without its directory only a
-// default shell.
-func savedLaunch(p state.SavedPane) launch {
-	if p.Dir != "" {
-		if st, err := os.Stat(p.Dir); err != nil || !st.IsDir() {
-			return launch{}
-		}
-	}
-	return launch{Launch: api.Launch{Command: p.Command, Dir: p.Dir}, inheritedDir: true}
 }
 
 // checkSaved applies to a loaded session what applies to requests.

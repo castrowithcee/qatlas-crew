@@ -377,7 +377,13 @@ func (m *Model) toFocused(fn func(state.ID)) {
 
 func (m *Model) sendKey(k tea.Key, release bool) {
 	if key, ok := wireKey(k, release); ok {
-		m.toFocused(func(id state.ID) { m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key}) })
+		m.toFocused(func(id state.ID) {
+			if k.Code == tea.KeyEnter && !release && m.client.Pane(id).Retry {
+				m.client.Send(api.MethodPaneRetry, api.Target{ID: id})
+				return
+			}
+			m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key})
+		})
 	}
 }
 
