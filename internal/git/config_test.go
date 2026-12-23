@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,6 +24,7 @@ func TestCounterSeesNewFilter(t *testing.T) {
 			write(t, dir, ".gitattributes", "*.txt filter=spy\n")
 			gitIn(t, dir, "config", "include.path", "included") // not there yet
 			counter := git.NewCounter(dir)
+			t.Cleanup(counter.Close)
 			read := func() {
 				t.Helper()
 				if _, err := counter.Read(context.Background()); err != nil {
@@ -48,6 +51,9 @@ func TestCounterSeesNewFilter(t *testing.T) {
 func processes(t *testing.T, trace string) (n int) {
 	t.Helper()
 	f, err := os.Open(trace)
+	if errors.Is(err, fs.ErrNotExist) {
+		return 0
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,11 +67,12 @@ func processes(t *testing.T, trace string) (n int) {
 	return n
 }
 
-func TestCounterRunsOneGitWithoutAChange(t *testing.T) {
+func TestCounterRunsAtMostOneGitWithoutAChange(t *testing.T) {
 	dir := newRepo(t)
 	write(t, dir, "new.txt", "a\n")
 	gitIn(t, dir, "config", "include.path", "included")
 	counter := git.NewCounter(dir)
+	t.Cleanup(counter.Close)
 	read := func() {
 		t.Helper()
 		if _, err := counter.Read(context.Background()); err != nil {
@@ -79,7 +86,7 @@ func TestCounterRunsOneGitWithoutAChange(t *testing.T) {
 	for range 3 {
 		read()
 	}
-	if got := processes(t, trace); got != 3 {
+	if got := processes(t, trace); got > 3 {
 		t.Errorf("%d git processes for 3 reads", got)
 	}
 }

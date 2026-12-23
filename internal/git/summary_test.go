@@ -12,6 +12,7 @@ func TestSummary(t *testing.T) {
 	dir := newRepo(t)
 	gitIn(t, dir, "config", "core.autocrlf", "false")
 	counter := git.NewCounter(dir)
+	t.Cleanup(counter.Close)
 	want := func(w git.Summary) {
 		t.Helper()
 		for range 2 { // also with the lines from memory
@@ -70,7 +71,9 @@ func TestSummaryWithoutCommit(t *testing.T) {
 	gitIn(t, dir, "add", "staged.txt")
 	write(t, dir, "staged.txt", "one\ntwo\nthree\n")
 	write(t, dir, "new.txt", "x\n")
-	got, err := git.NewCounter(dir).Read(context.Background())
+	counter := git.NewCounter(dir)
+	t.Cleanup(counter.Close)
+	got, err := counter.Read(context.Background())
 	if want := (git.Summary{Branch: "main", Files: 2, Added: 4}); err != nil || got != want {
 		t.Errorf("got %+v %v, want %+v", got, err, want)
 	}

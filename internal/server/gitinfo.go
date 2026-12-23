@@ -72,6 +72,7 @@ func (s *Server) watchGit() {
 	timer := time.NewTimer(gitEvery)
 	defer timer.Stop()
 	known := map[string]*git.Counter{}
+	defer closeCounters(known)
 	var looked time.Time
 	for {
 		select {
@@ -97,6 +98,7 @@ func (s *Server) lookAtGit(ctx context.Context, known map[string]*git.Counter) b
 	spaces, panes, watched := s.gitTargets()
 	if !watched {
 		s.folders.want(nil)
+		closeCounters(known)
 		return false
 	}
 	read, plain := s.readGit(ctx, spaces, panes, known)
@@ -187,6 +189,10 @@ func (s *Server) readGit(ctx context.Context, spaces map[state.ID]string, panes 
 			}
 		}
 	}
+	for root := range known {
+		delete(before, root)
+	}
+	closeCounters(before)
 	repos := s.readRepos(ctx, known)
 	for dir, root := range roots {
 		if info, ok := repos[root]; ok {
@@ -194,6 +200,13 @@ func (s *Server) readGit(ctx context.Context, spaces map[state.ID]string, panes 
 		}
 	}
 	return read, plain
+}
+
+func closeCounters(known map[string]*git.Counter) {
+	for root, counter := range known {
+		counter.Close()
+		delete(known, root)
+	}
 }
 
 // readRepos reads the repositories side by side, as far as there are slots.

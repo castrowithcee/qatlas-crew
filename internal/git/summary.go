@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Summary is how a working tree stands, in numbers.
@@ -53,13 +54,44 @@ type Counter struct {
 	config         configCache
 	seen           string // what the lines were counted from
 	added, removed int
+
+	watch *changeWatch // nil without one
+	last  Summary
+	at    time.Time // when last was read, zero to read again
 }
 
-// NewCounter returns a Counter of the working tree root.
+// NewCounter returns a Counter of the working tree root, to be closed.
 func NewCounter(root string) *Counter { return &Counter{root: root} }
+
+// Close ends the watch for changes.
+func (c *Counter) Close() {
+	if c.watch != nil {
+		c.watch.close()
+	}
+	c.watch, c.at = nil, time.Time{}
+}
 
 // Read returns how the working tree stands now.
 func (c *Counter) Read(ctx context.Context) (Summary, error) {
+	if c.watch == nil {
+		dirs := []string{c.root}
+		if own, common := gitDirs(c.root); own != "" && own != filepath.Join(c.root, ".git") {
+			dirs = append(dirs, common) // holds the folder of the linked working tree too
+		}
+		c.watch = watchChanges(dirs...)
+	} else if quiet := c.watch.quiet(); quiet && !c.at.IsZero() && time.Since(c.at) < keepSettings {
+		return c.last, nil
+	}
+	c.at = time.Time{}
+	now := time.Now()
+	s, err := c.read(ctx)
+	if err == nil {
+		c.last, c.at = s, now
+	}
+	return s, err
+}
+
+func (c *Counter) read(ctx context.Context) (Summary, error) {
 	settings, err := c.config.noFilters(ctx, c.root)
 	if err != nil {
 		return Summary{}, err
