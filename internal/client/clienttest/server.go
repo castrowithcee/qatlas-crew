@@ -206,6 +206,11 @@ func (s *Server) SetGit(space state.ID, info api.Git) {
 	s.send(events...)
 }
 
+// Silent is the result of an Answer that is never sent, as from a server that hangs.
+const Silent = "no answer"
+
+func (s *Server) silent() string { return string(s.encode(Silent)) }
+
 // Answer lets fn answer a method from now on.
 func (s *Server) Answer(method string, fn Answer) {
 	s.mu.Lock()
@@ -306,7 +311,9 @@ func (s *Server) serve() {
 		s.answer(m, answer)
 		events := s.news()
 		s.mu.Unlock()
-		s.send(answer)
+		if string(answer.Result) != s.silent() {
+			s.send(answer)
+		}
 		s.send(events...)
 		s.sendMu.Unlock()
 	}

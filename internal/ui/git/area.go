@@ -86,6 +86,7 @@ type place struct {
 	err    string
 	views  []view // of repo, made anew for another one
 	view   int
+	wanted *string // the repository to show next, set by ShowRepo
 
 	job      *job // covers the view while not nil
 	messages map[draftKey]*message
@@ -201,9 +202,29 @@ func (a *Area) show(space state.ID) {
 	a.beat++
 	a.schedule()
 	a.loadRepos(p)
+	if a.takeWanted(p) {
+		return
+	}
 	if v := a.current(); v != nil {
 		v.refresh()
 	}
+}
+
+// ShowRepo implements ui.RepoShower.
+func (a *Area) ShowRepo(space state.ID, repo string) { a.placeOf(space).wanted = &repo }
+
+// takeWanted opens the repository ShowRepo asked for, once it is known.
+func (a *Area) takeWanted(p *place) bool {
+	if p.wanted == nil || p.job != nil || !slices.Contains(p.repos, *p.wanted) {
+		return false
+	}
+	repo := *p.wanted
+	p.wanted = nil
+	if repo == p.repo && p.views != nil {
+		return false
+	}
+	a.open(p, repo)
+	return true
 }
 
 func (a *Area) schedule() {
@@ -264,6 +285,7 @@ func (a *Area) took(p *place, res api.GitRepos) {
 	switch {
 	case len(res.Repos) == 0:
 		p.views = nil
+	case a.takeWanted(p):
 	case moved || p.views == nil || !slices.Contains(res.Repos, p.repo):
 		repo := res.Repos[0]
 		if slices.Contains(res.Repos, "") {
@@ -363,7 +385,7 @@ func (a *Area) repoMenu(x, y int) {
 	p := a.at
 	choices := make([]ui.Choice, len(p.repos))
 	for i, repo := range p.repos {
-		label := p.repoName(repo)
+		label := look.RepoName(p.root, repo)
 		if repo == p.repo {
 			label += " (shown)"
 		}
@@ -372,44 +394,8 @@ func (a *Area) repoMenu(x, y int) {
 	a.host.OpenMenu(x, y, choices)
 }
 
-// repoName is what a repository is called: the folder of the space and one
-// around it by their names, the others by their path.
-func (p *place) repoName(repo string) string {
-	name := p.root
-	for part := range strings.SplitSeq(repo, "/") {
-		switch part {
-		case "":
-		case "..":
-			name = parentOf(name)
-		default:
-			return repo
-		}
-	}
-	return baseName(name)
-}
-
 // ascii writes a name as the labels of a menu want it.
 func ascii(s string) string {
 	q := strconv.QuoteToASCII(s)
 	return q[1 : len(q)-1]
-}
-
-func baseName(path string) string {
-	trimmed := strings.TrimRight(path, `/\`)
-	if i := strings.LastIndexAny(trimmed, `/\`); i >= 0 {
-		return trimmed[i+1:]
-	}
-	if trimmed == "" {
-		return path
-	}
-	return trimmed
-}
-
-func parentOf(path string) string {
-	trimmed := strings.TrimRight(path, `/\`)
-	i := strings.LastIndexAny(trimmed, `/\`)
-	if i <= 0 {
-		return path[:min(len(path), 1)]
-	}
-	return trimmed[:i]
 }

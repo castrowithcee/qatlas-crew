@@ -213,6 +213,14 @@ shows as a group below its space.
 - New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
 - Deleting always asks first and names what is lost and what still runs. The branch is kept.
 
+### Overview
+
+`Overview` at the right of the top row shows every repository in the folder of the space and the one around it, with
+its linked worktrees below it, and the agents running in the space. Each repository shows its branch, the number of
+changes, how far it is ahead of or behind its upstream, the number of commits and branches and its last commits.
+Nothing is fetched, the values come from the local repositories and are read only while the overview shows. A click or
+`Enter` on a repository opens it in `Git`, the wheel, the arrows and `PgUp`/`PgDn` scroll.
+
 ### Files
 
 `Files` at the right of the top row shows the folder of the space, the one its first pane is in. `◫` puts it beside

@@ -1,0 +1,30 @@
+ spaces                  │ 1 ×  +                                               Overview  Git  ◫  ⤢
+                         │  Agents
+▎· demo                  │  claude working
+▎  main                  │
+                         │> demo
+                         │  main · 3 changes · ahead 1, behind 2
+                         │  12 commits · 2 branches
+                         │  1234567 3d Add a thing\u202e\x1b[31m
+                         │  worktree tree · feature · clean · no upstream
+                         │  worktree far · fix · clean · up to date
+                         │
+                         │  code
+                         │  trunk · clean · no commits yet
+                         │
+ + new              menu │  broken
+─────────────────────────│  Could not read: not a repository
+ agents           grouped│
+                         │
+▎● demo                  │
+▎  claude                │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                        «│

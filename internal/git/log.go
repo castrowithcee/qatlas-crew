@@ -62,6 +62,15 @@ func Log(ctx context.Context, root, from, path string, skip, n int) ([]LogEntry,
 	return all, nil
 }
 
+// Count returns the number of commits that lead to the one checked out. There must be one.
+func Count(ctx context.Context, root string) (int, error) {
+	out, err := run(ctx, root, nil, "rev-list", "--count", "HEAD", "--")
+	if err != nil {
+		return 0, err
+	}
+	return strconv.Atoi(strings.TrimSpace(out))
+}
+
 // treeArgs compare a commit with its parent, or all of it where it has none.
 func treeArgs(id, parent string, options ...string) []string {
 	args := append([]string{"diff-tree", "-r", "--root", "--no-commit-id", "--find-renames"}, options...)

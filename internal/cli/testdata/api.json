@@ -1164,6 +1164,198 @@
     }
   },
   {
+    "name": "overview.repo",
+    "summary": "Read how a repository stands",
+    "args": {
+      "properties": {
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "branches": {
+          "description": "number of local branches",
+          "type": "integer"
+        },
+        "commits": {
+          "description": "number of commits of the branch checked out",
+          "type": "integer"
+        },
+        "linked": {
+          "description": "the repository is a linked worktree",
+          "type": "boolean"
+        },
+        "recent": {
+          "description": "last commits, without their bodies",
+          "items": {
+            "properties": {
+              "author": {
+                "description": "name of the author, untrusted",
+                "type": "string"
+              },
+              "body": {
+                "description": "rest of the message, shortened, untrusted",
+                "type": "string"
+              },
+              "id": {
+                "description": "hash",
+                "type": "string"
+              },
+              "merge": {
+                "description": "has more than one parent",
+                "type": "boolean"
+              },
+              "parent": {
+                "description": "hash of the first parent, empty without one",
+                "type": "string"
+              },
+              "refs": {
+                "description": "branches and tags on it, untrusted",
+                "type": "string"
+              },
+              "subject": {
+                "description": "first paragraph of the message, untrusted",
+                "type": "string"
+              },
+              "when": {
+                "description": "time of writing, Unix time in milliseconds",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "author",
+              "when",
+              "subject"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "tree": {
+          "description": "branch and state of the working tree",
+          "properties": {
+            "ahead": {
+              "description": "commits only the branch has",
+              "type": "integer"
+            },
+            "behind": {
+              "description": "commits only its upstream has",
+              "type": "integer"
+            },
+            "branch": {
+              "description": "branch, or the short commit without one, untrusted",
+              "type": "string"
+            },
+            "changes": {
+              "description": "number of paths that are not committed",
+              "type": "integer"
+            },
+            "detached": {
+              "description": "no branch is checked out",
+              "type": "boolean"
+            },
+            "gone": {
+              "description": "the upstream no longer exists",
+              "type": "boolean"
+            },
+            "unborn": {
+              "description": "there is no commit yet",
+              "type": "boolean"
+            },
+            "upstream": {
+              "description": "remote branch it follows, untrusted",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "worktrees": {
+          "description": "linked worktrees of the repository",
+          "items": {
+            "properties": {
+              "error": {
+                "description": "why the worktree could not be read, untrusted",
+                "type": "string"
+              },
+              "inside": {
+                "description": "the worktree is one of git.repos",
+                "type": "boolean"
+              },
+              "path": {
+                "description": "folder of the worktree, untrusted",
+                "type": "string"
+              },
+              "repo": {
+                "description": "its name there",
+                "type": "string"
+              },
+              "tree": {
+                "description": "branch and state of the worktree",
+                "properties": {
+                  "ahead": {
+                    "description": "commits only the branch has",
+                    "type": "integer"
+                  },
+                  "behind": {
+                    "description": "commits only its upstream has",
+                    "type": "integer"
+                  },
+                  "branch": {
+                    "description": "branch, or the short commit without one, untrusted",
+                    "type": "string"
+                  },
+                  "changes": {
+                    "description": "number of paths that are not committed",
+                    "type": "integer"
+                  },
+                  "detached": {
+                    "description": "no branch is checked out",
+                    "type": "boolean"
+                  },
+                  "gone": {
+                    "description": "the upstream no longer exists",
+                    "type": "boolean"
+                  },
+                  "unborn": {
+                    "description": "there is no commit yet",
+                    "type": "boolean"
+                  },
+                  "upstream": {
+                    "description": "remote branch it follows, untrusted",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "path",
+              "tree"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tree"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "git.status",
     "summary": "Read the changes of a repository",
     "args": {
