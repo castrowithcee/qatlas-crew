@@ -3,6 +3,8 @@ package ui
 import (
 	"strings"
 
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -66,4 +68,14 @@ func (m *Model) noticeText() string {
 func (m *Model) closeNotice() {
 	m.unwanted, m.problems = m.client.Notice(), nil
 	m.relayout()
+}
+
+// uncovered returns cursor, nil if one of rects lies over it.
+func uncovered(cursor *tea.Cursor, rects ...Rect) *tea.Cursor {
+	for _, r := range rects {
+		if cursor != nil && r.contains(cursor.X, cursor.Y) {
+			return nil
+		}
+	}
+	return cursor
 }
