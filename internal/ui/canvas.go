@@ -18,6 +18,47 @@ type canvas struct {
 	width ansi.Method
 	fg    paint
 	bg    paint
+	// ground colors the cells of qcrew that name no color of their own.
+	ground uv.Style
+}
+
+// paint covers the canvas with ground.
+func (c *canvas) paint(ground uv.Style) {
+	c.ground = ground
+	if ground.IsZero() {
+		return
+	}
+	for y := range c.Height() {
+		for x := range c.Width() {
+			c.SetCell(x, y, &uv.EmptyCell)
+		}
+	}
+}
+
+// SetCell sets a cell of qcrew itself. Cells of programs go to the buffer as
+// they are.
+func (c *canvas) SetCell(x, y int, cell *uv.Cell) {
+	if cell != nil && !c.ground.IsZero() {
+		painted := *cell
+		if painted.Style.Fg == nil {
+			painted.Style.Fg = c.ground.Fg
+		}
+		if painted.Style.Bg == nil {
+			painted.Style.Bg = c.ground.Bg
+		}
+		cell = &painted
+	}
+	c.Buffer.SetCell(x, y, cell)
+}
+
+// ClearArea empties cells for something of qcrew on top. That of the buffer
+// would not paint them.
+func (c *canvas) ClearArea(area uv.Rectangle) {
+	for y := area.Min.Y; y < area.Max.Y; y++ {
+		for x := area.Min.X; x < area.Max.X; x++ {
+			c.SetCell(x, y, &uv.EmptyCell)
+		}
+	}
 }
 
 // paint remembers the last color, since neighbors mostly share theirs.
@@ -90,19 +131,19 @@ func (c *canvas) row(x, y, w int, cells []proto.Cell, selected func(col int) boo
 			style.Attrs ^= uv.AttrReverse
 		}
 		if p.Attrs&proto.AttrWide == 0 {
-			c.SetCell(x+col, y, &uv.Cell{Content: c.fit(p.Text, 1), Width: 1, Style: style})
+			c.Buffer.SetCell(x+col, y, &uv.Cell{Content: c.fit(p.Text, 1), Width: 1, Style: style})
 			continue
 		}
 		if col+1 >= w || col+1 >= len(cells) { // half of it is cut off
-			c.SetCell(x+col, y, &uv.Cell{Content: " ", Width: 1, Style: style})
+			c.Buffer.SetCell(x+col, y, &uv.Cell{Content: " ", Width: 1, Style: style})
 			continue
 		}
 		if text := c.fit(p.Text, 2); text != "" {
-			c.SetCell(x+col, y, &uv.Cell{Content: text, Width: 2, Style: style})
+			c.Buffer.SetCell(x+col, y, &uv.Cell{Content: text, Width: 2, Style: style})
 		} else {
 			// The terminal draws it narrow or not at all.
-			c.SetCell(x+col, y, &uv.Cell{Content: c.fit(p.Text, 1), Width: 1, Style: style})
-			c.SetCell(x+col+1, y, &uv.Cell{Content: " ", Width: 1, Style: style})
+			c.Buffer.SetCell(x+col, y, &uv.Cell{Content: c.fit(p.Text, 1), Width: 1, Style: style})
+			c.Buffer.SetCell(x+col+1, y, &uv.Cell{Content: " ", Width: 1, Style: style})
 		}
 		col++
 	}

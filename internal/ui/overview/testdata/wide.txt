@@ -1,10 +1,10 @@
- spaces                  │  1   ×  +                                   Overview  Git  + Terminal  ⤢
+ spaces                  │  1   ×   +                               Overview   Git   + Terminal   ⤢
                          │/ filter by name, folder, branch, language
-▎· demo                  │[● all 3] [○ changed 1] [○ to push 1] [○ to pull 1]
-▎  main                  │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
+ · demo                  │ ● all 3   ○ changed 1   ○ to push 1   ○ to pull 1
+   main                  │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
                          │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────
-                         │> ● claude working · tab 1
+                         │  ● claude working · tab 1
                          │
                          │  demo 3
                          │  broken        Could not read: not a repository
@@ -12,12 +12,12 @@
                          │  demo              main        3         ↑1 ↓2    █████████  ~12.3k    3d
                          │  └ worktree tree   feature     clean     none
                          │  └ worktree far    fix         clean     =
- + new              menu │
+ + New              Menu │
 ─────────────────────────│
  agents           grouped│
                          │
-▎● demo                  │
-▎  claude                │
+ ● demo                  │
+   claude                │
                          │
                          │
                          │
@@ -27,4 +27,4 @@
                          │
                          │
                          │
-                        «│[Cards] [Filter] [Sort: Name]
+                       « │ Cards   Filter   Sort: Name

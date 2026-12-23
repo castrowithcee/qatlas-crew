@@ -1,12 +1,13 @@
-| spaces                  │‹    15     16  ×  › +         Files  Git  ◫ Split  ⤢ |
-| + new              menu │                                                      |
-|─────────────────────── «│                                                      |
+| spaces                  │ ‹    16  ×   ›   +         Files   Git   ◫ Split   ⤢ |
+| + New              Menu │                                                      |
+|────────────────────── « │                                                      |
 
-|aaaaaaa..................b..........cccccccc....................................|
-|bbbbbbb.............bbbbbb......................................................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................|
+|aaaaaaa..................bccc.dddddddd.ccc.ccc.......ccccccc.ccccc.ccccccccc.ccc|
+|ccccccc............ccccccb......................................................|
+|bbbbbbbbbbbbbbbbbbbbbbcccb......................................................|
 
 a "\x1b[1;90m"
 b "\x1b[90m"
-c "\x1b[1;7;34m"
+c "\x1b[2;7m"
+d "\x1b[1;7;34m"
 cursor none

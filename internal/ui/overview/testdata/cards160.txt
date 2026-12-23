@@ -1,8 +1,8 @@
- spaces                  │  1   ×  +                                                                                               Overview  Git  + Terminal  ⤢
-                         │/ filter by name, folder, branch, language  [● all 15] [○ changed 5] [○ to push 3] [○ to pull 2]
-▎· demo                  │  Agents here                                                                                                                        ┃
-▎  main                  │  ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┃
-                         │> ● claude working · tab 1                                                                                                           ┃
+ spaces                  │  1   ×   +                                                                                           Overview   Git   + Terminal   ⤢
+                         │/ filter by name, folder, branch, language   ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
+ · demo                  │  Agents here                                                                                                                        ┃
+   main                  │  ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┃
+                         │  ● claude working · tab 1                                                                                                           ┃
                          │                                                                                                                                     ┃
                          │  demo 2                                                                                                                             ┃
                          │  docs-site main                              shop-api main                                                                          ┃
@@ -14,12 +14,12 @@
                          │  bakery-web main                             choir-calendar main                         dentist-forms main                         ┃
                          │  clean  =  3d ago                            clean  =  7d ago                            clean  ↓4  5d ago                          ┃
                          │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             ┃
- + new              menu │  15.2k lines  Go 75%  Shell 25%              6.1k lines  Go 75%  Shell 25%               9.4k lines  Go 75%  Shell 25%              ┃
+ + New              Menu │  15.2k lines  Go 75%  Shell 25%              6.1k lines  Go 75%  Shell 25%               9.4k lines  Go 75%  Shell 25%              ┃
 ─────────────────────────│                                                                                                                                     ┃
  agents           grouped│  garden-shop feat/checkout                   museum-guide main                                                                      ┃
                          │  7 changes  ↑2  4d ago                       1 change  =  6d ago                                                                    ┃
-▎● demo                  │  ██████████████████████████████              ██████████████████████████████                                                         ┃
-▎  claude                │  28.7k lines  Go 75%  Shell 25%              22.8k lines  Go 75%  Shell 25%                                                         ┃
+ ● demo                  │  ██████████████████████████████              ██████████████████████████████                                                         ┃
+   claude                │  28.7k lines  Go 75%  Shell 25%              22.8k lines  Go 75%  Shell 25%                                                         ┃
                          │                                                                                                                                     ┃
                          │  infra 3                                                                                                                            ┃
                          │  backup-job fix/disk-full                    dns-zones main                              server-setup main                          ┃
@@ -31,4 +31,4 @@
                          │  imgsize main                                logcut main                                 mailcheck main                             │
                          │  clean  =  11d ago                           clean  =  12d ago                           3 changes  =  13d ago                      │
                          │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             │
-                        «│[Table] [Filter] [Sort: Name]
+                       « │ Table   Filter   Sort: Name

@@ -28,9 +28,9 @@ func TestSearchNames(t *testing.T) {
 	f.refresh()
 	f.see("docs/guide.md")
 	f.open("docs/guide.md")
-	f.see("# Guide", "[Back]")
+	f.see("# Guide", " Back ")
 
-	f.click("[Back]")
+	f.click(" Back ")
 	f.click("Find name")
 	f.type_("gui")
 	f.press(esc) // leaves the matches and opens nothing
@@ -50,13 +50,13 @@ func TestSearchContents(t *testing.T) {
 	f.type_("needlx")
 	f.press(tea.Key{Code: tea.KeyBackspace})
 	f.type_("e")
-	f.click("[Search]")
+	f.click(" Search ")
 	f.see("main.go:41", "the needle here", "Stopped after 10 seconds, more may exist.")
 	f.snapshot("find_text")
 	f.refresh()
 	f.click("main.go:41")
 	f.see("the needle here", "match 1/1", " 41 ")
-	f.click("[Back]")
+	f.click(" Back ")
 	f.see("main.go:41")
 	f.press(enter)
 	f.see("match 1/1")
@@ -78,8 +78,8 @@ func TestStopAndEmptySearch(t *testing.T) {
 	f.send(tea.KeyPressMsg(enter)) // the answer is not taken in yet
 	f.see("Searching…")
 	f.server.Requests()
-	f.click("[Stop]")
-	f.click("[Back]")
+	f.click(" Stop ")
+	f.click(" Back ")
 	f.see("Find name")
 }
 

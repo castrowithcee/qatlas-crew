@@ -17,6 +17,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -25,8 +26,10 @@ const (
 	// and closeWidth the close sign with its blank.
 	tabExtra   = 2
 	closeWidth = 2
-	arrowWidth = 2
 	newWidth   = 3
+	// gapFrom is the width from which the fills of neighbours are kept apart. A
+	// narrower row needs every cell, also the outer blank of its arrows.
+	gapFrom = 30
 	// minTabRoom is what the areas leave to the tabs.
 	minTabRoom = 12
 )
@@ -40,76 +43,84 @@ type barItem struct {
 	style  uv.Style
 }
 
-var activeStyle = uv.Style{Fg: focusColor, Attrs: uv.AttrReverse | uv.AttrBold}
-
 // bar is the tab row: the tabs of the space on the left, the areas on the
 // right. The areas keep their room however many tabs there are.
 func (m *Model) bar(width int) []barItem {
 	if width <= 0 {
 		return nil
 	}
-	right := m.rightItems(width - minTabRoom)
+	gap := barGap(width)
+	right := m.rightItems(width-minTabRoom, gap)
 	room := width
 	for _, it := range right {
-		room -= it.w
+		room -= it.w + gap
 	}
-	out := m.tabItems(max(room, 0))
+	room += gap // nothing follows the last one
+	out := m.tabItems(max(room, 0), gap)
 	x := max(room, 0)
 	for _, it := range right {
-		it.x, x = x, x+it.w
+		it.x, x = x, x+it.w+gap
 		out = append(out, it)
 	}
 	return out
 }
 
+func barGap(width int) int {
+	if width < gapFrom {
+		return 0
+	}
+	return 1
+}
+
 // rightItems are the areas and the buttons behind them in at most room cells.
 // Areas that do not fit are left out, and the button to split before any area.
-func (m *Model) rightItems(room int) []barItem {
+func (m *Model) rightItems(room, gap int) []barItem {
 	tail := []barItem{m.barButton("full", "⤢", target{kind: onFull}, false)}
 	if m.sideWidth() == 0 { // no sidebar to hold the menu
 		tail = slices.Insert(tail, 0, m.barButton("menu", "≡", target{kind: onMenu}, false))
 	}
 	for _, it := range tail {
-		room -= it.w
+		room -= it.w + gap
 	}
-	areas, need := m.areaItems()
+	areas, need := m.areaItems(gap)
 	at := 0 // of the button to split, behind the one of the area
 	if m.shownArea() != nil {
 		on := m.besideWidth() > 0
 		beside := m.barButton("beside", "+ Terminal", target{kind: onBeside}, on)
-		if need+beside.w > room {
+		if need+beside.w+gap > room {
 			beside = m.barButton("beside", "+ >_", target{kind: onBeside}, on)
 		}
 		tail = slices.Insert(tail, 0, beside)
-		room, at = room-beside.w, 1
+		room, at = room-beside.w-gap, 1
 	}
 	var out []barItem
 	for _, it := range areas {
-		if room -= it.w; room >= 0 {
+		if room -= it.w + gap; room >= 0 {
 			out = append(out, it)
 		}
 	}
 	// The menu of a pane splits too where the row has no room left.
-	if split := m.barButton("splitpane", "◫ Split", target{kind: onSplitButton}, false); !m.covered() && room >= split.w {
+	if split := m.barButton("splitpane", "◫ Split", target{kind: onSplitButton}, false); !m.covered() && room >= split.w+gap {
 		tail = slices.Insert(tail, at, split)
 	}
 	return append(out, tail...)
 }
 
-// areaItems are the buttons of the areas and the cells all of them take.
-func (m *Model) areaItems() (out []barItem, width int) {
+// areaItems are the buttons of the areas and the cells all of them take with
+// the gaps between them.
+func (m *Model) areaItems(gap int) (out []barItem, width int) {
 	for _, i := range m.available() {
 		title := m.method.Truncate(clean(m.areas.list[i-1].Title(), false), maxTabName, "…")
 		it := m.barButton("area:"+strconv.Itoa(i), title, target{kind: onArea, area: i}, i == m.areas.open)
-		out, width = append(out, it), width+it.w
+		out, width = append(out, it), width+it.w+gap
 	}
 	return out, width
 }
 
 func (m *Model) barButton(id, text string, t target, active bool) barItem {
-	it := barItem{id: id, target: t, text: " " + text + " ", w: m.method.StringWidth(text) + 2}
+	it := barItem{id: id, target: t, text: " " + text + " ", w: m.method.StringWidth(text) + 2, style: look.Current().Button}
 	if active {
-		it.style = activeStyle
+		it.style = look.Current().ButtonAccent
 	}
 	return it
 }
@@ -151,7 +162,7 @@ func window(widths []int, first, active, room int) (lo, hi int) {
 	return lo, hi
 }
 
-func (m *Model) tabItems(width int) []barItem {
+func (m *Model) tabItems(width, gap int) []barItem {
 	sp, current := m.client.Tab()
 	if sp == nil {
 		return nil
@@ -159,13 +170,17 @@ func (m *Model) tabItems(width int) []barItem {
 	widths := make([]int, len(sp.Tabs))
 	total := 0
 	for i, t := range sp.Tabs {
-		widths[i] = m.tabWidth(sp, t, t == current)
+		widths[i] = m.tabWidth(sp, t, t == current) + gap
 		total += widths[i]
+	}
+	arrowWidth, prev, next := 3, " ‹ ", " › "
+	if gap == 0 {
+		arrowWidth, prev, next = 2, "‹ ", " ›"
 	}
 	room, lo, hi := width-newWidth, 0, len(sp.Tabs)-1
 	overflow := total > room
 	if overflow {
-		room -= 2 * arrowWidth
+		room -= 2 * (arrowWidth + gap)
 		lo, hi = window(widths, m.tabFirst, slices.Index(sp.Tabs, current), room)
 	}
 	m.tabFirst = lo
@@ -175,16 +190,20 @@ func (m *Model) tabItems(width int) []barItem {
 		out = append(out, barItem{id: id, target: t, x: x, w: w, text: text, style: style})
 		x += w
 	}
+	button := look.Current().Button
 	if overflow {
-		add("prev", "‹ ", arrowWidth, target{kind: onPrev}, uv.Style{})
+		add("prev", prev, arrowWidth, target{kind: onPrev}, button)
+		x += gap
 	}
 	for i := lo; i <= hi; i++ {
-		m.addTab(add, sp, sp.Tabs[i], sp.Tabs[i] == current, min(widths[i], max(room, tabExtra+closeWidth+1)))
+		m.addTab(add, sp, sp.Tabs[i], sp.Tabs[i] == current, min(widths[i]-gap, max(room-gap, tabExtra+closeWidth+1)))
+		x += gap
 	}
 	if overflow {
-		add("next", " ›", arrowWidth, target{kind: onNext}, uv.Style{})
+		add("next", next, arrowWidth, target{kind: onNext}, button)
+		x += gap
 	}
-	add("new", " + ", newWidth, target{kind: onNewTab}, uv.Style{})
+	add("new", " + ", newWidth, target{kind: onNewTab}, button)
 	return out
 }
 
@@ -210,9 +229,9 @@ func (m *Model) tabWidth(sp *state.Space, t *state.Tab, active bool) int {
 // addTab adds a tab of w cells: its name in the middle and the close sign, or
 // its name as the user types it.
 func (m *Model) addTab(add func(string, string, int, target, uv.Style), sp *state.Space, t *state.Tab, active bool, w int) {
-	style := uv.Style{}
+	style := look.Current().Button
 	if active {
-		style = activeStyle
+		style = look.Current().ButtonAccent
 	}
 	if m.tabOver == t.ID {
 		style.Underline = uv.UnderlineSingle

@@ -1,13 +1,13 @@
- spaces                  │  1   ×  +                         Git  + Terminal  ⤢
-                         │[• Changes] [History] [Branches] [Stashes]
-▎· demo                  │[Stage] [Commit] [Actions]
-▎  main                  │Conflicts
-                         │> ! bad.go
+ spaces                  │  1   ×   +                      Git   + Terminal   ⤢
+                         │ Changes   History   Branches   Stashes
+ · demo                  │ Stage   Commit   Actions
+   main                  │Conflicts
+                         │  ! bad.go
                          │Staged
                          │  M main.go
                          │  R old.go -> moved.go
                          │Changes
- + new              menu │  M main.go
+ + New              Menu │  M main.go
 ─────────────────────────│  M docs/guide.md
  agents           grouped│Untracked
                          │  ? new.txt
@@ -17,4 +17,4 @@
                          │
                          │
                          │
-                        «│
+                       « │

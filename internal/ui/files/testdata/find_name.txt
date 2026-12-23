@@ -1,13 +1,13 @@
- spaces                  │  1   ×  +                                 Files  + Terminal  ⤢
-                         │[Find name] [Find text] [Parent folder]
-▎· demo                  │  demo
+ spaces                  │  1   ×   +                              Files   + Terminal   ⤢
+                         │ Find name   Find text   Parent folder
+ · demo                  │  demo
                          │/ *gui
                          │    NAME           SIZE  MODIFIED
                          │    ─────────────────────────────
                          │>   docs/guide.md
                          │
                          │
- + new              menu │
+ + New              Menu │
 ─────────────────────────│
  agents           grouped│
                          │
@@ -17,4 +17,4 @@
                          │
                          │
                          │  Only the first 1 matches are shown.
-                        «│  [ ] hidden entries · columns
+                       « │  [ ] hidden entries · columns

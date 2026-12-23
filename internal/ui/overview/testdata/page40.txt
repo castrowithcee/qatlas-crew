@@ -31,7 +31,7 @@
 
   Worktrees
   ──────────────────────────────────────
-> tree feature · clean · no upstream
+  tree feature · clean · no upstream
   far fix · clean · up to date
 
   Agents here
@@ -52,5 +52,5 @@
 
 
 
-[Git] [Files] [Open as space]
-[Copy path]
+ Git   Files   Open as space
+ Copy path

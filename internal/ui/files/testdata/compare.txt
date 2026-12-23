@@ -1,15 +1,15 @@
- spaces                  │  1   ×  +                                           Files  + Terminal  ⤢
-                         │[Back]
-▎· demo                  │main.go
+ spaces                  │  1   ×   +                                        Files   + Terminal   ⤢
+                         │ Back
+ · demo                  │main.go
                          │Changed on disk.
-                         │[Overwrite] [Load file]
+                         │ Overwrite   Load file
                          │Not saved.
                          │- on disk  + yours
                          │- package other
                          │+ mine package main
                          │+
                          │+ func main() {
- + new              menu │+     println("hi")
+ + New              Menu │+     println("hi")
 ─────────────────────────│+ }
  agents           grouped│
                          │
@@ -21,4 +21,4 @@
                          │
                          │
                          │
-                        «│
+                       « │
