@@ -5,6 +5,8 @@
 package server
 
 import (
+	"time"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
@@ -101,23 +103,39 @@ func (s *Server) focused() map[state.ID]bool {
 	return out
 }
 
-// copied passes text a program put on the clipboard to the client that acted
-// last, or to any attached one if that is gone.
+// front returns the attached client that acted last, or any attached one if that
+// is gone, else nil. The caller holds s.mu.
+func (s *Server) front() *client {
+	if s.active != nil && s.active.attached {
+		return s.active
+	}
+	for c := range s.clients {
+		if c.attached {
+			return c
+		}
+	}
+	return nil
+}
+
+// copied passes text a program put on the clipboard to the client in front.
 func (s *Server) copied(pane state.ID, text string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	to := s.active
-	if to == nil || !to.attached {
-		to = nil
-		for c := range s.clients {
-			if c.attached {
-				to = c
-				break
-			}
-		}
-	}
-	if to != nil {
+	if to := s.front(); to != nil {
 		to.clip = &api.Event{Pane: pane, Text: text}
+		poke(to.wake)
+	}
+}
+
+// bellGap is the shortest time between two bells for a client.
+const bellGap = 100 * time.Millisecond
+
+// rang passes the bell of a program to the client in front.
+func (s *Server) rang(pane state.ID) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if to := s.front(); to != nil && time.Since(to.rangAt) >= bellGap {
+		to.bell, to.rangAt = &api.Event{Pane: pane}, time.Now()
 		poke(to.wake)
 	}
 }

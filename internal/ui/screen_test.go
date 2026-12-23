@@ -59,6 +59,23 @@ func TestOnePaneHasNoFrame(t *testing.T) {
 	f.snapshot("one_pane")
 }
 
+// Programs erase whole areas in a color.
+func TestColoredAreas(t *testing.T) {
+	f := start(t, 30, 6, onePane)
+	f.show(f.client.Focused(), func(s *proto.Screen) {
+		cols := int(s.Cols)
+		for i := range s.Cells {
+			switch x, y := i%cols, i/cols; {
+			case y == 0:
+				s.Cells[i].Bg = proto.Color{Kind: proto.ColorIndexed, A: 4}
+			case y < 4 && x > 3 && x < 20:
+				s.Cells[i].Bg = proto.Color{Kind: proto.ColorRGB, A: 30, B: 30, C: 46}
+			}
+		}
+	}, " Title", "", "      a card")
+	f.snapshot("colored_areas")
+}
+
 func TestSplitTab(t *testing.T) {
 	f := start(t, 60, 13, panes)
 	ids := f.paneIDs()
