@@ -15,6 +15,7 @@ import (
 
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
+	a.styles = look.Styles() // the theme may have changed
 	a.width, a.paged, a.backed, a.bodyY = width, false, false, 0
 	a.items, a.hits, a.spots, a.bar = nil, a.hits[:0], a.spots[:0], look.Scrollbar{}
 	p := a.at

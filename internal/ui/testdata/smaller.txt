@@ -6,15 +6,16 @@
 |│        ││        │|
 |└────────┘└────────┘|
 
-|aaaaa...............|
-|bbbbbbbbbbcccccccccc|
-|b........bc........c|
-|b........bcccccccccc|
-|b........bcccccccccc|
-|b........bc........c|
-|bbbbbbbbbbcccccccccc|
+|aaaaabbb......bbbbbb|
+|ccccccccccdddddddddd|
+|c........cd........d|
+|c........cdddddddddd|
+|c........cdddddddddd|
+|c........cd........d|
+|ccccccccccdddddddddd|
 
 a "\x1b[1;7;34m"
-b "\x1b[34m"
-c "\x1b[90m"
+b "\x1b[2;7m"
+c "\x1b[34m"
+d "\x1b[90m"
 cursor none

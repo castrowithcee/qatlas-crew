@@ -1,6 +1,6 @@
 | · one · 1                                          |
 | ● 1 blocked                               ≡ switch |
-|┌ vim main.go ── │ ─ □ × ┐┌────────────────────────┐|
+|┌ vim main…   │  ─  □  × ┐┌────────────────────────┐|
 |│left                    ││upper right             │|
 |│pane                    ││                        │|
 |│                        ││                        │|
@@ -17,7 +17,7 @@
 
 |.abbbbaaaa................................cccccccccc|
 |.daaaaaaaaaa..............................cccccccccc|
-|e.fffffffffff.ee.f.f.f.f.eaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|e.fffffffff..ggggggggggggeaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |e........................ea........................a|
 |e........................ea........................a|
 |e........................ea........................a|
@@ -38,4 +38,5 @@ c "\x1b[1;7;34m"
 d "\x1b[31m"
 e "\x1b[34m"
 f "\x1b[1;34m"
+g "\x1b[2;7m"
 cursor 4,4 shape 0 blink false

@@ -3,11 +3,12 @@
 |│ Swap with the    │|
 |└──────────────────┘|
 
-|aabbbbbbaaaaaaaabbba|
+|aabbbbbbaaaaaaaaccca|
 |a..................a|
 |a..................a|
 |aaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
 b "\x1b[1m"
+c "\x1b[2;7m"
 cursor none
