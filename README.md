@@ -226,6 +226,11 @@ changes, how far it is ahead of or behind its upstream, the number of commits an
 Nothing is fetched, the values come from the local repositories and are read only while the overview shows. A click or
 `Enter` on a repository opens it in `Git`, the wheel, the arrows and `PgUp`/`PgDn` scroll.
 
+A further line shows the lines of code and the largest languages of the commit checked out. Blank and comment lines,
+prose, data such as JSON, lockfiles, links and submodules do not count. It is counted in the background at low
+priority, one repository at a time, and only new file contents are read again. `incomplete` means that a partial clone
+lacks contents, which are not fetched.
+
 ### Files
 
 `Files` at the right of the top row shows the folder of the space, the one its first pane is in. `◫` puts it beside

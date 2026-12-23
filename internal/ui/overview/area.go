@@ -38,7 +38,10 @@ type Area struct {
 	shown   bool
 	beat    int // which chain of refreshes counts
 	running int // requests of repositories that are open
-	cmds    []tea.Cmd
+	// counting is set while the one request for code lines is open.
+	counting bool
+	width    int // of the last drawing
+	cmds     []tea.Cmd
 
 	// of the last drawing
 	owners []int // the item on each line, -1 for none
@@ -64,6 +67,10 @@ type row struct {
 	data   *api.OverviewRepo
 	err    string
 	asking bool
+
+	code    *api.OverviewCode
+	codeErr bool
+	codeFor string // the commit code and codeErr are of
 }
 
 type tickMsg struct{ beat int }
@@ -115,7 +122,13 @@ func (a *Area) show(space state.ID) {
 	a.at, a.shown = p, true
 	a.beat++
 	a.schedule()
+	for _, r := range p.rows { // what could not be counted in full is tried once more
+		if r.codeErr || r.code != nil && r.code.Incomplete {
+			r.codeFor = ""
+		}
+	}
 	a.load(p)
+	a.count()
 }
 
 func (a *Area) schedule() {
@@ -196,7 +209,42 @@ func (a *Area) read(p *place, repo string, r *row) {
 			r.data, r.err = &res, ""
 		}
 		a.pump()
+		a.count()
 	})
+}
+
+// head is the commit checked out in the repository of r, empty while it is not known or has none.
+func (r *row) head() string {
+	if r == nil || r.data == nil || len(r.data.Recent) == 0 {
+		return ""
+	}
+	return r.data.Recent[0].ID
+}
+
+// count asks for the code lines of one repository whose commit has changed. The server answers when it is done, so
+// nothing is asked twice.
+func (a *Area) count() {
+	if !a.shown || a.counting {
+		return
+	}
+	p := a.at
+	for _, repo := range p.repos {
+		r := p.rows[repo]
+		head := r.head()
+		if head == "" || r.codeFor == head {
+			continue
+		}
+		a.counting = true
+		ask(a, api.MethodOverviewCode, api.GitAt{Space: p.space, Repo: repo}, func(res api.OverviewCode, err error) {
+			a.counting = false
+			r.codeFor, r.codeErr = head, err != nil
+			if r.code = &res; err != nil {
+				r.code = nil
+			}
+			a.count()
+		})
+		return
+	}
 }
 
 func (a *Area) key(key string) (done bool) {

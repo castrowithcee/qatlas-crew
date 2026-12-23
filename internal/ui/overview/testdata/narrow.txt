@@ -5,6 +5,7 @@
 > demo
   main · 3 changes · ahead 1, behind 2
   12 commits · 2 branches
+  12.3k lines (incomplete) · Go 81% · other 19%
   1234567 3d Add a thing\u202e\x1b[31m
   worktree tree · feature · clean · no upstream
   worktree far · fix · clean · up to date
@@ -14,7 +15,6 @@
 
   broken
   Could not read: not a repository
-
 
 
 

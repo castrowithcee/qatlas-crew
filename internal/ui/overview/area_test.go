@@ -33,6 +33,7 @@ type fake struct {
 	byName map[string]api.OverviewRepo
 	silent map[string]bool
 	gate   chan struct{} // holds the answers of repositories back until closed
+	code   map[string]api.OverviewCode
 }
 
 func (d *fake) list(json.RawMessage) (any, string) {
@@ -59,6 +60,19 @@ func (d *fake) repo(raw json.RawMessage) (any, string) {
 	return r, ""
 }
 
+// lines answers for the code of a repository, and with silent not at all.
+func (d *fake) lines(raw json.RawMessage) (any, string) {
+	var p api.GitAt
+	_ = json.Unmarshal(raw, &p)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	c, ok := d.code[p.Repo]
+	if !ok {
+		return clienttest.Silent, ""
+	}
+	return c, ""
+}
+
 func simple(branch string) api.OverviewRepo {
 	return api.OverviewRepo{Tree: api.OverviewTree{Branch: branch}, Commits: 1, Branches: 1}
 }
@@ -78,8 +92,12 @@ func demo() *fake {
 	code.Commits, code.Branches = 0, 0
 	tree := simple("feature")
 	tree.Linked = true
+	tree.Recent = []api.GitCommit{{ID: "abcdef0", Subject: "Grow", When: now.UnixMilli()}}
+	lines := api.OverviewCode{Commit: "1234567890", Lines: 12345, Incomplete: true, Languages: []api.OverviewLanguage{
+		{Name: "Go", Lines: 10000}, {Name: "Shell", Lines: 1500}, {Name: "YAML", Lines: 800}, {Name: "CSS", Lines: 45}}}
 	return &fake{repos: []string{"", "code", "broken", "tree"},
-		byName: map[string]api.OverviewRepo{"": ops, "code": code, "tree": tree}}
+		byName: map[string]api.OverviewRepo{"": ops, "code": code, "tree": tree},
+		code:   map[string]api.OverviewCode{"": lines}}
 }
 
 type fixture struct {
@@ -95,6 +113,7 @@ func start(t *testing.T, width, height int, d *fake) *fixture {
 	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") })
 	server.Answer(api.MethodGitRepos, d.list)
 	server.Answer(api.MethodOverviewRepo, d.repo)
+	server.Answer(api.MethodOverviewCode, d.lines)
 	server.Answer(api.MethodGitStatus, func(json.RawMessage) (any, string) { return api.GitStatus{Revision: "1", Branch: "main"}, "" })
 	side := &ui.Sidebar{}
 	room := ui.PaneRoom(width, height, side)
@@ -306,5 +325,51 @@ func TestNothingNewIsReadAfterLeaving(t *testing.T) {
 	}
 	if total != parallel {
 		t.Errorf("%d repositories were read, want %d", total, parallel)
+	}
+}
+
+func TestCodeIsAskedOncePerCommit(t *testing.T) {
+	d := demo()
+	f := start(t, 100, 30, d)
+	f.server.Requests()
+	f.open()
+	codes := func() (n int) {
+		for _, r := range f.server.Requests() {
+			if r.Method == api.MethodOverviewCode {
+				n++
+			}
+		}
+		return n
+	}
+	first := 0 // one for each of the two with a commit, and the second is never answered
+	f.wait("both requests", func() bool { first += codes(); return first >= 2 })
+	if first != 2 || !f.shows("12.3k lines (incomplete)") {
+		t.Errorf("%d requests\n%s", first, strings.Join(f.screen(), "\n"))
+	}
+	for range 3 {
+		f.send(tickMsg{f.area.beat})
+		f.sync()
+	}
+	if n := codes(); n != 0 {
+		t.Errorf("%d more requests while one is open or nothing changed", n)
+	}
+}
+
+func TestSharesAddUpTo100(t *testing.T) {
+	for _, lines := range [][]int{{1, 1, 1}, {10000, 1500, 800, 45}, {999, 1}, {5}} {
+		total := 0
+		for _, p := range percents(lines) {
+			total += p
+		}
+		if total != 100 {
+			t.Errorf("%v: %d", lines, total)
+		}
+	}
+	c := &api.OverviewCode{Lines: 1000, Languages: []api.OverviewLanguage{{Name: "Go", Lines: 999}, {Name: "C", Lines: 1}}}
+	if got := codeLine(&row{code: c}, 80); got != "1.0k lines · Go 100% · C <1%" {
+		t.Errorf("%q", got)
+	}
+	if got := codeLine(&row{code: c}, 25); got != "1.0k lines · Go 100% · other <1%" && got != "1.0k lines" {
+		t.Errorf("narrow: %q", got)
 	}
 }

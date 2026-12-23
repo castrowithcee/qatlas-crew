@@ -42,6 +42,7 @@ func (s *sheet) item(style tui.TextStyle, repo, text string) int {
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	s := &sheet{}
+	a.width = width
 	if p := a.at; p != nil {
 		a.agents(s, p)
 		a.repoLines(s, p)
@@ -168,6 +169,9 @@ func (a *Area) repo(s *sheet, p *place, repo string) {
 	s.add(tui.StyleKey, i, standing(d.Tree))
 	if !d.Tree.Unborn {
 		s.add(tui.StyleHint, i, count(d.Commits, "commit", "commits")+" · "+count(d.Branches, "branch", "branches"))
+	}
+	if r.head() != "" {
+		s.add(tui.StyleHint, i, codeLine(r, a.width-2)) // 2 for the mark
 	}
 	for _, c := range d.Recent {
 		s.add(tui.StyleHint, i, c.ID[:min(len(c.ID), 7)]+" "+a.age(c.When)+" "+c.Subject)

@@ -86,6 +86,8 @@ type job struct {
 	out, err io.Writer
 	// detach takes the controlling terminal from git and what it starts, see detach.
 	detach bool
+	// low runs git with a low priority, see runLow.
+	low bool
 }
 
 // start runs git with args, without a shell. It ends when git does, or when ctx ends and git is killed. A git that
@@ -101,7 +103,12 @@ func start(ctx context.Context, j job, args ...string) (ended, error) {
 		detach(cmd)
 	}
 	cmd.WaitDelay = killDelay
-	err := cmd.Run()
+	var err error
+	if j.low {
+		err = runLow(cmd)
+	} else {
+		err = cmd.Run()
+	}
 	end := ended{said: said.String()}
 	var exit *exec.ExitError
 	switch {
@@ -123,6 +130,12 @@ func look(ctx context.Context, dir string, settings []string, out io.Writer, arg
 		line = append(line, "-c", s)
 	}
 	return start(ctx, job{dir: dir, env: environment(slices.Concat(baseEnv, readEnv)...), out: out}, append(line, args...)...)
+}
+
+// lowLook is look with a low priority and, where in is not nil, an input.
+func lowLook(ctx context.Context, dir string, in io.Reader, out io.Writer, args ...string) (ended, error) {
+	env := environment(slices.Concat(baseEnv, readEnv)...)
+	return start(ctx, job{dir: dir, env: env, in: in, out: out, low: true}, append(readSettings(), args...)...)
 }
 
 // run starts a git that only reads in dir and returns its output. Any exit code beside 0 is an *Error.

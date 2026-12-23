@@ -57,7 +57,7 @@ func RunServer(args []string, stderr io.Writer) int {
 		}
 		srv := server.New(server.Options{
 			Holder: s.Holder, Logger: log, Version: buildinfo.Version, Agents: agents,
-			Session: s.Name(), StateDir: s.StateDir(), ConfigFile: layout.ConfigFile(),
+			Session: s.Name(), StateDir: s.StateDir(), CacheDir: layout.Cache(), ConfigFile: layout.ConfigFile(),
 			RuleClient: new(http.Client),
 		})
 		go func() {
