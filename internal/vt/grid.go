@@ -1,6 +1,10 @@
 package vt
 
-import "go.mitchellh.com/libghostty"
+import (
+	"strings"
+
+	"go.mitchellh.com/libghostty"
+)
 
 // Screen is the visible grid of an emulator.
 type Screen struct {
@@ -16,6 +20,9 @@ type Screen struct {
 	// They are cells of this screen, cut to it.
 	Selected         bool
 	SelStart, SelEnd ViewPos
+	// Images changes whenever the images of the screen or their places may
+	// have, for comparing for equality only. It stays 0 without EnableImages.
+	Images uint64
 }
 
 // Cell is one grid position.
@@ -133,6 +140,11 @@ func (e *Emulator) Screen() (Screen, error) {
 	if err := e.rs.SetDirty(libghostty.RenderStateDirtyFalse); err != nil {
 		return Screen{}, err
 	}
+	if e.images != nil {
+		if s.Images, err = e.rs.ImagePlacementsGeneration(); err != nil {
+			return Screen{}, err
+		}
+	}
 	s.Rows = len(s.Lines)
 	if s.Rows > 0 {
 		s.Cols = len(s.Lines[0])
@@ -164,6 +176,10 @@ func (e *Emulator) readLine(y int) ([]Cell, error) {
 		}
 		c := cellStyle(style)
 		c.Text = string(text)
+		if e.images != nil && strings.HasPrefix(c.Text, placeholder) {
+			// The colors of the text name the image and the placement.
+			c.Text, c.Underline, c.UnderlineColor = "", UnderlineNone, Color{}
+		}
 		if c.Text == "" {
 			if bg, err := contentBg(raw); err != nil {
 				return nil, err

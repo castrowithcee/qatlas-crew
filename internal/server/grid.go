@@ -77,14 +77,19 @@ func (g *grid) since(pane string, base uint64, delta bool) *proto.Screen {
 	return f
 }
 
-// frame returns what a client at revision base is missing, nil for nothing.
-func (p *pane) frame(base uint64, delta bool) *proto.Screen {
+// frame returns what a client is missing of the screen and of the places of
+// its images, nil for nothing.
+func (p *pane) frame(sh *shown, can proto.Agreed) (*proto.Screen, *proto.Placements) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.emu != nil && !p.held() && !p.refresh() {
-		return nil
+		return nil, nil
 	}
-	return p.grid.since(string(p.id), base, delta)
+	f := p.grid.since(string(p.id), sh.revision, can.Has(proto.CapScreenDelta))
+	if p.grid.revision == 0 || !can.Has(proto.CapScreenImages) {
+		return f, nil
+	}
+	return f, p.placements(&sh.images, sh.revision == 0)
 }
 
 var wireShapes = map[vt.CursorShape]proto.CursorShape{
@@ -113,6 +118,7 @@ func (p *pane) look() (vt.Screen, bool) {
 	p.dirty = false
 	copyCursor(p.emu, &s)
 	p.grid.update(s)
+	p.readImages(s.Images)
 	return s, true
 }
 
