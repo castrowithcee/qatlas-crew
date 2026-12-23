@@ -85,7 +85,7 @@ func TestStopAndEmptySearch(t *testing.T) {
 
 func TestEscapeGivesTheKeyboardBackAtLast(t *testing.T) {
 	f := opened(t, 90, 20, demo())
-	f.click("◫") // beside the panes
+	f.click("+ Terminal")
 	f.click("main.go")
 	f.open("docs/")
 	f.press(esc)

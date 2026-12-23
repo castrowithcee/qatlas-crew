@@ -1,4 +1,4 @@
- spaces                  │ 1 ×  +                           Overview  Git  ◫  ⤢
+ spaces                  │  1   ×  +               Overview  Git  + Terminal  ⤢
                          │  demo  /work/demo
 ▎· demo                  │
 ▎  main                  │  State
