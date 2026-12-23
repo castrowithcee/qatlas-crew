@@ -222,3 +222,68 @@ func TestWorktreeSuggestion(t *testing.T) {
 		t.Errorf("branch %q", got.Branch)
 	}
 }
+
+func TestWorktreeSplitStartsBesidePane(t *testing.T) {
+	c, at, dir, trees := treeSpace(t)
+	made := addTree(t, c, at, "topic", true, filepath.Join(trees, "topic"))
+	sub := filepath.Join(made.Path, "sub")
+	if err := os.Mkdir(sub, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for start, want := range map[string]string{sub: sub, dir: made.Path} {
+		var tab, split api.Created
+		c.must(api.MethodTabCreate, api.TabCreate{Space: made.Space, Group: made.Group, Launch: api.Launch{Dir: start}}, &tab)
+		c.must(api.MethodPaneSplit, api.PaneSplit{Pane: tab.Pane, Direction: api.Right}, &split)
+		var st api.State
+		c.must(api.MethodStateGet, nil, &st)
+		for _, p := range st.Panes {
+			if p.ID == split.Pane && !git.SamePath(p.Dir, want) {
+				t.Errorf("split of a pane in %q starts in %q, want %q", start, p.Dir, want)
+			}
+		}
+	}
+}
+
+func TestWorktreeRemoveFailureKeepsGroup(t *testing.T) {
+	dir, trees := t.TempDir(), t.TempDir()
+	repo := filepath.Join(dir, "a")
+	gitAt(t, repo, "init", "-q", "-b", "main")
+	put(t, filepath.Join(repo, "kept"), "one\n")
+	commitAll(t, repo, "first")
+	fake := newFake()
+	c, _ := startServer(t, fake).attach(80, 24)
+	at := api.GitAt{Space: c.space(api.Launch{Dir: dir}).Space, Repo: "a"}
+	fake.next(t)
+	made := addTree(t, c, at, "topic", true, filepath.Join(trees, "topic"))
+	term := fake.next(t)
+	now := checkTree(t, c, at, made.Path)
+	// git refuses to remove a worktree with submodules without force, which nothing here would give.
+	put(t, filepath.Join(repo, ".git", "worktrees", "topic", "modules", "x"), "x\n")
+	out := removeTree(t, c, at, made.Path, now.Revision, true)
+	if out.Status != api.ActionFailed || len(out.Output) == 0 || out.Hint == "" {
+		t.Fatalf("remove: %+v", out)
+	}
+	fake.next(t) // the program of the group runs again
+	term.mu.Lock()
+	killed := term.killed
+	term.mu.Unlock()
+	if !killed || len(groups(c)) != 1 {
+		t.Errorf("killed %v, groups %d", killed, len(groups(c)))
+	}
+	if _, err := os.Stat(made.Path); err != nil || !branchExists(repo, "topic") {
+		t.Errorf("folder %v, branch %v", err, branchExists(repo, "topic"))
+	}
+}
+
+func TestWorktreeInsideAnotherIsKept(t *testing.T) {
+	c, at, dir, trees := treeSpace(t)
+	outer := addTree(t, c, at, "outer", true, filepath.Join(trees, "outer"))
+	inner := filepath.Join(outer.Path, "inner")
+	gitAt(t, filepath.Join(dir, "a"), "worktree", "add", "-q", "-b", "inner", inner)
+	c.wantCode(api.CodeInvalid, api.MethodGitWorktreeCheck, api.WorktreeAt{GitAt: at, Path: outer.Path})
+	c.wantCode(api.CodeInvalid, api.MethodGitWorktreeRemove,
+		api.WorktreeRemove{GitAt: at, Path: outer.Path, Confirm: true})
+	if _, err := os.Stat(inner); err != nil {
+		t.Error(err)
+	}
+}

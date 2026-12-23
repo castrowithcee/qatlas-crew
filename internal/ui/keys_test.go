@@ -54,6 +54,7 @@ var prefixCases = map[string]keyCase{
 	"c":         asks(`tab.create {"space":"$space","focus":true}`),
 	"n":         asks(`tab.select {"id":"$tab2"}`),
 	"p":         asks(`tab.select {"id":"$tab2"}`),
+	"shift+g":   asks(`git.repos {"space":"$space"}`),
 	"shift+x":   asks(`tab.close {"id":"$tab1"}`),
 	"f":         asks(`client.resize {"cols":106,"rows":25}`),
 	"b":         asks(`client.resize {"cols":102,"rows":24}`),

@@ -77,7 +77,8 @@ the names of tabs, the overflow, the wheel, dragging and renaming. The sidebar (
 content of its rows, the sorting, scrolling, folding and dragging, the strip it leaves when hidden and what is remembered
 from herdr, with a test case for its lists.
 The context menus, the global menu and the questions about names and closing (`context.go`, `dialogs.go`) follow
-its entries and rules.
+its entries and rules. So do the worktree entries
+(`worktree.go`).
 
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
 `keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too.

@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -60,9 +61,25 @@ func (m *Model) space() *state.Space {
 	return sp
 }
 
+// areaSpace is what the areas show. In a worktree group the group stands for
+// the space: it has its ID, and Groups holds that group alone.
+func (m *Model) areaSpace() *state.Space {
+	sp, tab := m.client.Tab()
+	if sp == nil || tab.Group == "" {
+		return sp
+	}
+	i := slices.IndexFunc(sp.Groups, func(g *state.Group) bool { return g.ID == tab.Group })
+	if i < 0 {
+		return sp
+	}
+	out := *sp
+	out.ID, out.Groups = tab.Group, sp.Groups[i:i+1]
+	return &out
+}
+
 // available lists the areas, 1 based, that the row offers now.
 func (m *Model) available() []int {
-	sp := m.space()
+	sp := m.areaSpace()
 	var out []int
 	for i, a := range m.areas.list {
 		if sp != nil && a.Available(sp) {
@@ -74,7 +91,7 @@ func (m *Model) available() []int {
 
 // shownArea is the open area, nil if there is none on the screen.
 func (m *Model) shownArea() Area {
-	sp := m.space()
+	sp := m.areaSpace()
 	if m.areas.open == 0 || m.full || sp == nil || !m.areas.list[m.areas.open-1].Available(sp) {
 		return nil
 	}
@@ -107,7 +124,7 @@ func (m *Model) areaHasKeys() bool {
 // checkArea closes an area its space has no use for and tells the open one
 // about a new space.
 func (m *Model) checkArea() {
-	sp := m.space()
+	sp := m.areaSpace()
 	if m.areas.open == 0 || sp == nil || m.full {
 		return
 	}

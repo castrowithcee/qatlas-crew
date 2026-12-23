@@ -294,7 +294,8 @@ func (c *client) focused() state.ID {
 
 func (c *client) paneSplit(p api.PaneSplit) (any, error) {
 	from := c.inherit(p.Launch, p.Pane)
-	if dir := c.groupDir("", p.Pane); dir != "" && p.Dir == "" {
+	// In a worktree the new pane starts where the split one is, unless that is outside of it.
+	if dir := c.groupDir("", p.Pane); dir != "" && p.Dir == "" && !within(dir, from.Dir) {
 		from.Dir, from.inheritedDir = dir, true
 	}
 	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {

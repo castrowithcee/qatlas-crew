@@ -261,6 +261,10 @@ func (m *Model) openEntry(id state.ID) {
 			}
 		}
 	}
+	if tab == "" && e.group != nil {
+		m.client.Act(api.MethodTabCreate, api.TabCreate{Space: e.space.ID, Group: e.group.ID, Focus: true})
+		return
+	}
 	if tab == "" {
 		m.client.Act(api.MethodSpaceSelect, api.Target{ID: e.space.ID})
 		return

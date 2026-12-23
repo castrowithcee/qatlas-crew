@@ -81,10 +81,11 @@ func (m *Model) paneByID(id state.ID) (*state.Space, *state.Tab) {
 	return nil, nil
 }
 
-// spaceMenu opens the menu of a space. A worktree group has none yet.
+// spaceMenu opens the menu of a space or of a worktree group.
 func (m *Model) spaceMenu(id state.ID, x, y int) {
 	sp := m.spaceByID(id)
 	if sp == nil {
+		m.groupMenu(id, x, y)
 		return
 	}
 	closing := "Close"
@@ -95,6 +96,7 @@ func (m *Model) spaceMenu(id state.ID, x, y int) {
 		{"Rename", func(m *Model) { m.renameSpace(id) }},
 		{closing, func(m *Model) { m.askCloseSpace(id) }},
 	}
+	entries = append(entries, m.worktreeEntries(sp)...)
 	if len(sp.Groups) > 0 && !m.side.Hidden {
 		fold := "Collapse"
 		if m.collapsed(sp) {
@@ -110,11 +112,11 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 	if t == nil {
 		return
 	}
-	space := sp.ID
+	space, group := sp.ID, t.Group
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(id); return t == nil }, []entry{
 		{"New tab", func(m *Model) {
 			m.toTerminal()
-			m.client.Act(api.MethodTabCreate, api.TabCreate{Space: space, Focus: true})
+			m.client.Act(api.MethodTabCreate, api.TabCreate{Space: space, Group: group, Focus: true})
 		}},
 		{"Rename", func(m *Model) {
 			m.toTerminal()

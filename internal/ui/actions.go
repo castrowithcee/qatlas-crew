@@ -26,7 +26,8 @@ const (
 var keepsArea = map[string]bool{"fullscreen": true, "cycle_area": true, "toggle_area_beside": true,
 	"toggle_sidebar": true, actNewSpace: true, "rename_workspace": true, "close_workspace": true,
 	"workspace_picker": true, "previous_workspace": true, "next_workspace": true, "switch_workspace": true,
-	"reload_config": true, "help": true, "settings": true, "goto": true, actDetach: true}
+	"reload_config": true, "help": true, "new_worktree": true, "open_worktree": true,
+	"remove_worktree": true, "settings": true, "goto": true, actDetach: true}
 
 var (
 	actions map[string]func(*Model)
@@ -60,8 +61,10 @@ func makeActions() map[string]func(*Model) {
 		"open_notification_target": (*Model).openToast,
 		"rename_workspace":         func(m *Model) { sp, _ := m.client.Tab(); m.renameSpace(sp.ID) },
 		"close_workspace":          func(m *Model) { sp, _ := m.client.Tab(); m.askCloseSpace(sp.ID) },
-		"rename_pane":              func(m *Model) { m.renamePane(m.client.Focused()) },
-		"reload_config":            (*Model).reloadConfig, "help": (*Model).showKeys,
+		"new_worktree":             newWorktreeAction, "open_worktree": openWorktreeAction,
+		"remove_worktree": removeWorktreeAction,
+		"rename_pane":     func(m *Model) { m.renamePane(m.client.Focused()) },
+		"reload_config":   (*Model).reloadConfig, "help": (*Model).showKeys,
 		actDetach:  (*Model).detach,
 		"settings": notYet("There is no settings page yet. Edit config.yaml instead."),
 		"goto":     notYet("There is no navigator yet."),
@@ -148,8 +151,8 @@ func (m *Model) closeTab() {
 }
 
 func (m *Model) newTab() {
-	sp, _ := m.client.Tab()
-	m.client.Act(api.MethodTabCreate, api.TabCreate{Space: sp.ID, Focus: true})
+	space, group := m.currentGroup()
+	m.client.Act(api.MethodTabCreate, api.TabCreate{Space: space, Group: group, Focus: true})
 }
 
 func stepTab(by int) func(*Model) {

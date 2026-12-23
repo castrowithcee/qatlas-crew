@@ -175,6 +175,18 @@ it, `Cancel` or `esc` drops it and asks first if you have changed it. In other p
 
 `prompt_key` in `config.yaml` sets another key, `""` for none.
 
+### Worktrees
+
+A worktree is another checkout of a repository with its own branch, so several agents can work on it side by side. It
+shows as a group below its space.
+
+- The menu of a space with a repository has `New worktree...` (`prefix+shift+g`) and `Open worktree...`. The menu of a
+  group has `Open`, `Close` (the folder stays) and `Delete worktree checkout...`. `keys` can bind `open_worktree` and
+  `remove_worktree`.
+- A new worktree takes a new branch or a free one. Its folder follows the branch name until you change it.
+- New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
+- Deleting always asks first and names what is lost and what still runs. The branch is kept.
+
 ### Files
 
 `Files` at the right of the top row shows the folder of the space, the one its first pane is in. `◫` puts it beside
