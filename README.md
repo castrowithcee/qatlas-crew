@@ -91,6 +91,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
 | `f` | full screen: only the terminals, or back |
+| `s` | open the [settings](#settings-and-data) |
 | `R` | read the settings file again |
 | `?` | list all keys |
 | `q` | detach |
@@ -124,7 +125,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `swap_pane_left` (and so
 on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`, `split_horizontal`, `close_pane`, `zoom`,
 `resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
-There is no settings page and no navigator yet: `s` and `g` only say so.
+There is no navigator yet: `g` only says so.
 
 A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
 `Reload config` applies changes at once.
@@ -154,8 +155,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 ### Mouse
 
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
-- `menu` at the bottom of the spaces lists the keys, reads the settings again and detaches. It shrinks to `≡` in the
-  strip and, without a sidebar, in the top row.
+- `menu` at the bottom of the spaces opens the settings, lists the keys, reads the settings again and detaches. It
+  shrinks to `≡` in the strip and, without a sidebar, in the top row.
 - Closing a space asks first, and so does closing its last tab or pane.
 - The sidebar lists the spaces, each with its branch, and the agents that run in them. The dot is the status: red needs
   you, yellow works, cyan is done and not yet looked at, a green circle is idle. It shows in terminals wider than 64
@@ -368,12 +369,20 @@ at most twice a day. The answer is kept in `cache/update.json`. `update_check: f
 
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
+`Settings` in the menu, `ctrl+b` `s` or `settings` in the switcher of the narrow view open a page with the settings by
+section. A change applies at once, without a restart, and is written to `config.yaml`; comments, order and all other
+entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
+typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a
+file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
+again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
+
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
-file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line
-and the next step. The server reads the file when it starts and again with `Reload config` in the menu or `ctrl+b` `R`.
-`scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once. The `notify_` settings,
-`narrow_width`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at,
-when it attaches and again with `Reload config`.
+file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
+the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
+in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
+once. The `notify_` settings, `narrow_width`, `update_check`, `prompt_key`, `keys` and `commands` are read by the
+client, from the file on the machine you sit at, when it attaches, after a change on its settings page and with
+`Reload config`.
 
 ```yaml
 format: 1

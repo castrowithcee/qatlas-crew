@@ -95,8 +95,8 @@ func (m *Model) rightItems(room int) []barItem {
 	return append(out, tail...)
 }
 
-// tabName is the name of a tab, its number if it has none.
-func tabName(sp *state.Space, t *state.Tab) string {
+// TabName is the name of a tab, its number if it has none.
+func TabName(sp *state.Space, t *state.Tab) string {
 	if t.Name != "" {
 		return clean(t.Name, false)
 	}
@@ -104,7 +104,7 @@ func tabName(sp *state.Space, t *state.Tab) string {
 }
 
 func (m *Model) tabLabel(sp *state.Space, t *state.Tab) string {
-	label := m.method.Truncate(tabName(sp, t), maxTabName, "…")
+	label := m.method.Truncate(TabName(sp, t), maxTabName, "…")
 	if t.Zoomed != "" {
 		label += " Z"
 	}

@@ -90,7 +90,7 @@ func (m *Model) startRename(id state.ID) {
 	if t == nil {
 		return
 	}
-	name := []rune(tabName(sp, t))
+	name := []rune(TabName(sp, t))
 	m.full, m.rename = false, &renaming{tab: id, text: name, pos: len(name)}
 	m.relayout()
 }
@@ -104,7 +104,7 @@ func (m *Model) commitRename() {
 	}
 	m.rename = nil
 	sp, t := m.tab(r.tab)
-	if name := strings.TrimSpace(string(r.text)); t != nil && name != "" && name != tabName(sp, t) {
+	if name := strings.TrimSpace(string(r.text)); t != nil && name != "" && name != TabName(sp, t) {
 		m.client.Act(api.MethodTabRename, api.Rename{ID: r.tab, Name: name})
 	}
 	m.relayout()

@@ -36,11 +36,15 @@ type OverviewTree struct {
 
 // OverviewRepo is how a repository stands.
 type OverviewRepo struct {
+	// Path is the root of the working tree on the machine of the server.
+	Path     string       `json:"path,omitempty"`
 	Tree     OverviewTree `json:"tree"`
 	Commits  int          `json:"commits,omitempty"`
 	Branches int          `json:"branches,omitempty"`
 	// Recent are the last commits, without their bodies.
-	Recent    []GitCommit        `json:"recent,omitempty"`
+	Recent []GitCommit `json:"recent,omitempty"`
+	// Weeks counts the commits of each of the last twelve weeks, the oldest first.
+	Weeks     []int              `json:"weeks,omitempty"`
 	Linked    bool               `json:"linked,omitempty"`
 	Worktrees []OverviewWorktree `json:"worktrees,omitempty"`
 }
