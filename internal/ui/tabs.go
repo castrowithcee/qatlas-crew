@@ -177,7 +177,7 @@ func (m *Model) moveTab(id state.ID, over target) {
 // barGesture handles the rest of the tab row.
 func (m *Model) barGesture(t target, g Gesture) {
 	switch {
-	case g.Kind == WheelStep && !g.Sideways && t.kind != onArea && t.kind != onBeside && t.kind != onFull:
+	case g.Kind == WheelStep && !g.Sideways && t.kind != onArea && t.kind != onBeside && t.kind != onEditPrompt && t.kind != onFull:
 		action := actNextTab
 		if g.Steps < 0 {
 			action = actPrevTab
@@ -207,6 +207,8 @@ func (m *Model) barClick(t target) {
 		}
 	case onBeside:
 		m.toggleBeside()
+	case onEditPrompt:
+		m.openPrompt(m.client.Focused(), nil)
 	case onFull:
 		m.toggleFull()
 	}

@@ -94,22 +94,18 @@ func (s *Session) NoteSpace(id ID) error {
 }
 
 // CloseSpace removes a space with all its tabs and panes. Clients that looked
-// at it move to the neighbouring space.
+// at it move to the neighbouring space, on the tab they used there last.
 func (s *Session) CloseSpace(id ID) error {
 	sp, err := s.FindSpace(id)
 	if err != nil {
 		return err
 	}
 	i := slices.Index(s.Spaces, sp)
-	var to ID
-	if len(s.Spaces) > 1 {
-		to = s.Spaces[max(i-1, 0)+b2i(i == 0)].Tabs[0].ID
+	for _, c := range s.clients {
+		if len(s.Spaces) > 1 && slices.ContainsFunc(sp.Tabs, func(t *Tab) bool { return t.ID == c.tab }) {
+			c.tab = c.lastTab(s.Spaces[max(i-1, 0)+b2i(i == 0)])
+		}
 	}
-	gone := map[ID]bool{}
-	for _, t := range sp.Tabs {
-		gone[t.ID] = true
-	}
-	s.redirect(gone, to)
 	s.Spaces = slices.Delete(s.Spaces, i, i+1)
 	s.emit(Event{Kind: EvSpaceClosed, Space: id})
 	s.normalize()
@@ -193,7 +189,7 @@ func (s *Session) CloseTab(id ID) error {
 		return s.CloseSpace(sp.ID)
 	}
 	i := slices.Index(sp.Tabs, t)
-	s.redirect(map[ID]bool{id: true}, sp.Tabs[max(i-1, 0)+b2i(i == 0)].ID)
+	s.redirect(id, sp.Tabs[max(i-1, 0)+b2i(i == 0)].ID)
 	sp.Tabs = slices.Delete(sp.Tabs, i, i+1)
 	s.emit(Event{Kind: EvTabClosed, Space: sp.ID, Tab: id})
 	s.normalize()
