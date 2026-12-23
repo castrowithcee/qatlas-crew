@@ -272,7 +272,7 @@ func TestDetachKeepsTheDraftOrAsks(t *testing.T) {
 	g := editing(t, 100, 24, lost, mainGo)
 	g.type_("a")
 	g.press(ctrl('b'), tea.Key{Code: 'q', Text: "q"})
-	g.see("Detach?", "will be lost")
+	g.see("Detach?", "cannot be kept")
 	if g.quit {
 		t.Fatal("detached without asking")
 	}
