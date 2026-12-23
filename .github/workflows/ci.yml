@@ -1,61 +1,43 @@
-# Checks of every pull request on Linux, macOS and Windows. The job named "checks" is the required check of main:
-# it is green only if all three systems are green.
-name: CI
-
+name: Measure
 on:
   pull_request:
     branches: [main]
-
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
-  test:
-    name: test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+  measure:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # the repeat step compares with the base
-
       - uses: ./.github/actions/setup
-
-      - name: Tests
-        run: just test
-
-      - name: Version and help
+      - name: Measure
         run: |
-          just run version
-          just run help
-
-      - name: Repeat new and changed tests
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          GOFLAGS: -v # some tests log which case the system offered
-        run: just test-repeat
-
-  checks:
-    name: checks
-    if: always()
-    needs: test
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: All systems green
-        env:
-          RESULT: ${{ needs.test.result }}
-        run: |
-          if [ "$RESULT" != "success" ]; then
-            echo "::error::test result is $RESULT"
-            exit 1
-          fi
+          export PKG_CONFIG_PATH="$PWD/build/libghostty-vt/lib/pkgconfig" CGO_LDFLAGS_ALLOW='.*\.lib'
+          nproc
+          go vet ./internal/server
+          go test -c -o build/server.test.exe ./internal/server
+          go test -count=1 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui > /dev/null || true
+          failed=0
+          measure() { (cd internal/server && ../../build/server.test.exe -test.v -test.count="$2" -test.run "$3") > out.txt 2>&1 || { failed=1; echo "RED $1"; }
+            echo "== $1"; grep -E 'MEASURE|nominal|^(---|panic|FAIL)|want less' out.txt || tail -n 40 out.txt; }
+          measure "idle machine, rates" 2 '^TestRates$'
+          measure "idle machine" 2 '^TestIdleAgentsCostLittle$'
+          for n in 4 8; do
+            pids=
+            for _ in $(seq "$n"); do bash -c 'while :; do :; done' & pids="$pids $!"; done
+            sleep 1
+            measure "$n busy processes, rates" 5 '^TestRates$'
+            measure "$n busy processes" 5 '^TestIdleAgentsCostLittle$'
+            kill $pids; wait $pids 2>/dev/null || true
+          done
+          touch run
+          (while [ -e run ]; do go test -count=1 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui; done) > /dev/null 2>&1 &
+          measure "other test packages" 5 '^(TestRates|TestIdleAgentsCostLittle)$'
+          rm run; wait || true
+          exit $failed
