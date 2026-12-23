@@ -49,6 +49,7 @@ var settingsSections = []settingsSection{
 	{"Appearance", settingRows(
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
+		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
 	)},
 	{"Tabs", settingRows(
 		settingRow{"tab_ask_name", "Ask for a name", "The number is filled in, enter takes it", onOff},

@@ -109,11 +109,19 @@ func (s *Snapshots) setAside(path string) error {
 
 // Save stores data, which must be compact JSON, unless it is what is stored
 // already or a file of a newer format is in the way.
-func (s *Snapshots) Save(data []byte) error {
+func (s *Snapshots) Save(data []byte) error { return s.save(data, s.keep) }
+
+// Replace is like Save for a change that is too small to keep the current state
+// as an older one.
+func (s *Snapshots) Replace(data []byte) error {
+	return s.save(data, func() error { return nil })
+}
+
+func (s *Snapshots) save(data []byte, keep func() error) error {
 	if s.blocked || bytes.Equal(data, s.last) {
 		return nil
 	}
-	err := s.keep()
+	err := keep()
 	if werr := WriteState(filepath.Join(s.Dir, currentFile), s.Format, json.RawMessage(data)); werr != nil {
 		return werr
 	}

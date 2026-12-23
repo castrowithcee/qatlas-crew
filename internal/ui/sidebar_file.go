@@ -28,6 +28,8 @@ type Sidebar struct {
 	Tabs func() config.Tabs `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
+	// WindowTitle returns the window_title setting, nil for no title.
+	WindowTitle func() string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 

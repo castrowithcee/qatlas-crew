@@ -151,8 +151,11 @@ func (c *client) stateGet(none) (any, error) {
 	return encode(c.s.snapshot(c)), nil
 }
 
-func (c *client) attach(p api.Size) (any, error) {
-	if err := checkSize(p); err != nil {
+func (c *client) attach(p api.ClientAttach) (any, error) {
+	if err := checkSize(p.Size); err != nil {
+		return nil, err
+	}
+	if err := checkClientEnv(p.Env); err != nil {
 		return nil, err
 	}
 	var res json.RawMessage
@@ -177,6 +180,9 @@ func (c *client) attach(p api.Size) (any, error) {
 		res = encode(c.s.snapshot(c))
 		return nil
 	})
+	if err == nil && p.Env != nil {
+		c.s.ssh.attach(c.id, *p.Env) // outside of the lock: it connects to sockets
+	}
 	if err == nil && !c.sending {
 		c.sending = true
 		// The state must reach the client before the first event.

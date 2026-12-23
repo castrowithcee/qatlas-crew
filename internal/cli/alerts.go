@@ -12,26 +12,28 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
-// alerts is how the client of s tells about agents. The settings are those of
-// this machine, where the user sits. The server reports what is wrong in them.
-func alerts(s *session.Session, stdout io.Writer) (*ui.Alerts, *ui.Prompts, func() int, func() config.Tabs, func() bool, func() string) {
+// readSettings has side follow the settings of this machine, where the user sits. The server reports what is
+// wrong in them. The result says whether to look for new versions, nil without settings.
+func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func() bool {
 	// The server keeps the texts that never arrived in the same folder.
-	prompts := &ui.Prompts{Dir: filepath.Join(s.StateDir(), "prompts")}
+	side.Prompts = &ui.Prompts{Dir: filepath.Join(s.StateDir(), "prompts")}
 	settings, _, err := config.Open(s.ConfigFile())
 	if err != nil {
 		fmt.Fprintf(stdout, "Notifications are off: %v\n", err)
-		return nil, prompts, nil, nil, nil, nil
+		return nil
 	}
-	prompts.Key = func() string { return settings.Config().PromptKey }
-	prompts.Keys = func() *config.Keymap { return settings.Config().Keymap() }
-	return &ui.Alerts{
-			Settings: func() config.Notify { return settings.Config().Notify },
-			Reload:   func() { settings.Reload() },
-			Dir:      filepath.Dir(s.ConfigFile()),
-			Env:      os.Getenv,
-			System:   notify.NewSystem(),
-		}, prompts, func() int { return settings.Config().NarrowWidth },
-		func() config.Tabs { return settings.Config().Tabs },
-		func() bool { return settings.Config().UpdateCheck },
-		func() string { return settings.Config().Theme }
+	side.Prompts.Key = func() string { return settings.Config().PromptKey }
+	side.Prompts.Keys = func() *config.Keymap { return settings.Config().Keymap() }
+	side.Alerts = &ui.Alerts{
+		Settings: func() config.Notify { return settings.Config().Notify },
+		Reload:   func() { settings.Reload() },
+		Dir:      filepath.Dir(s.ConfigFile()),
+		Env:      os.Getenv,
+		System:   notify.NewSystem(),
+	}
+	side.Narrow = func() int { return settings.Config().NarrowWidth }
+	side.Tabs = func() config.Tabs { return settings.Config().Tabs }
+	side.Theme = func() string { return settings.Config().Theme }
+	side.WindowTitle = func() string { return settings.Config().WindowTitle }
+	return func() bool { return settings.Config().UpdateCheck }
 }

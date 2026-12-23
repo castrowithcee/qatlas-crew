@@ -2,6 +2,7 @@ package state
 
 import (
 	"fmt"
+	"slices"
 )
 
 // SplitPane splits a pane and returns the new pane. d says on which side the
@@ -42,7 +43,7 @@ func (s *Session) ClosePane(pane ID) error {
 	if sibling == leaf {
 		sibling = parent.Second
 	}
-	s.refocus(t.ID, pane, sibling.firstLeaf().ID)
+	s.refocus(t, pane, sibling.firstLeaf().ID)
 	*parent = *sibling
 	if t.Zoomed == pane {
 		t.Zoomed = ""
@@ -178,20 +179,25 @@ func (s *Session) Neighbor(pane ID, d Direction) (id ID, ok bool, err error) {
 	return id, ok, nil
 }
 
-// redirect points every client whose tab is in gone at tab to.
-func (s *Session) redirect(gone map[ID]bool, to ID) {
+// redirect points every client that looks at tab gone at tab to.
+func (s *Session) redirect(gone, to ID) {
 	for _, c := range s.clients {
-		if gone[c.tab] {
+		if c.tab == gone {
 			c.tab = to
 		}
 	}
 }
 
-// refocus moves the focus of clients from one pane of a tab to another.
-func (s *Session) refocus(tab, from, to ID) {
+// refocus moves the focus of clients away from a pane of a tab: back to the
+// pane of that tab used before it, to other if there is none.
+func (s *Session) refocus(t *Tab, from, other ID) {
 	for _, c := range s.clients {
-		if c.focus[tab] == from {
-			c.focus[tab] = to
+		if c.focus[t.ID] != from {
+			continue
+		}
+		c.focus[t.ID] = other
+		if i := slices.IndexFunc(c.recent, func(p ID) bool { return p != from && t.hasPane(p) }); i >= 0 {
+			c.focus[t.ID] = c.recent[i]
 		}
 	}
 }
