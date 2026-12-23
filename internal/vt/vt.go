@@ -34,6 +34,9 @@ type Emulator struct {
 	cells *libghostty.RenderStateRowCells
 	// images is nil unless EnableImages was called.
 	images *libghostty.RenderStateImageIterator
+	// sources is nil unless EnableImages was called.
+	sources     *sourceScan
+	sourcesHeld bool
 
 	// out collects replies and events while libghostty runs callbacks.
 	out    Output
@@ -173,7 +176,7 @@ func (e *Emulator) Close() {
 func (e *Emulator) Write(p []byte) Output {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	e.feed(p)
+	e.input(p)
 	out := e.take()
 	out.Synchronized, _ = e.term.Mode(libghostty.ModeSynchronizedOutput)
 	return out
