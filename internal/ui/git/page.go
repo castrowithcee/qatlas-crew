@@ -1,14 +1,12 @@
 package git
 
 import (
-	"errors"
 	"strconv"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
-	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -68,7 +66,7 @@ func (a *Area) head(g *page, p *place) {
 		}
 	}
 	if len(p.repos) > 1 {
-		buttons = append(buttons, look.Button{ID: buttonRepo, Label: "Repo: " + tui.Escape(p.repoName(p.repo))})
+		buttons = append(buttons, look.Button{ID: buttonRepo, Label: "Repo: " + tui.Escape(look.RepoName(p.root, p.repo))})
 	}
 	if len(buttons) > 0 {
 		g.buttons(a.styles, buttons...)
@@ -76,10 +74,4 @@ func (a *Area) head(g *page, p *place) {
 }
 
 // reason is what the server said, without its code.
-func reason(err error) string {
-	var e *proto.Error
-	if errors.As(err, &e) && e.Message != "" {
-		return e.Message
-	}
-	return err.Error()
-}
+var reason = look.Reason
