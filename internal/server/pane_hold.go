@@ -118,12 +118,19 @@ func (p *pane) replay(r *holder.Replay) (pty.Size, error) {
 		}
 	}
 	p.open(emu)
-	size, partial := r.Size, r.Lost > 0
+	// A holder or a server of an earlier version names no cell size.
+	size, partial := r.Size.WithCell(int(r.Size.CellWidth), int(r.Size.CellHeight)), r.Lost > 0
+	p.mu.Lock()
+	_, err := p.fit(size) // a saved screen has no cell size
+	p.mu.Unlock()
+	if err != nil {
+		return size, err
+	}
 	for _, step := range r.Steps {
 		if step.Size != (pty.Size{}) {
-			size = step.Size
+			size = step.Size.WithCell(int(step.Size.CellWidth), int(step.Size.CellHeight))
 			p.mu.Lock()
-			_, err := emu.Resize(size.Cols, size.Rows, 0, 0)
+			_, err := p.fit(size)
 			p.mu.Unlock()
 			if err != nil {
 				return size, err
@@ -230,6 +237,7 @@ func (p *pane) checkpoint(t *holder.Terminal) {
 	pos := p.trail.pos
 	c := checkpoint{Title: p.signals.Title, Progress: p.signals.Progress, Said: p.trail.said}
 	saved, err := p.emu.Save()
+	fitted := p.fitted
 	p.mu.Unlock()
 	if errors.Is(err, vt.ErrUnfinished) {
 		return // the next output comes back to it
@@ -242,7 +250,8 @@ func (p *pane) checkpoint(t *holder.Terminal) {
 		err = gob.NewEncoder(&b).Encode(c)
 	}
 	if err == nil {
-		err = t.Checkpoint(pos, b.Bytes(), pty.Size{Cols: saved.Cols, Rows: saved.Rows})
+		fitted.Cols, fitted.Rows = saved.Cols, saved.Rows
+		err = t.Checkpoint(pos, b.Bytes(), fitted)
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()

@@ -95,6 +95,7 @@ func (m *Model) spaceMenu(id state.ID, x, y int) {
 		closing = "Close group"
 	}
 	entries := append(m.pathEntries(api.PathAt{FilesAt: api.FilesAt{Space: id}}),
+		m.pinEntry(sp),
 		entry{"Rename", func(m *Model) { m.renameSpace(id) }},
 		entry{closing, func(m *Model) { m.askCloseSpace(id) }})
 	entries = append(entries, m.worktreeEntries(sp)...)

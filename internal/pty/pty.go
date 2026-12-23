@@ -10,6 +10,7 @@ package pty
 import (
 	"errors"
 	"io"
+	"math"
 	"time"
 )
 
@@ -44,9 +45,37 @@ const (
 	DefaultCols, DefaultRows = 80, 24
 )
 
-// Size is the terminal size in character cells.
+// DefaultCellWidth and DefaultCellHeight are the cell size in pixels while none
+// is known. They and Pixels follow herdr, see THIRD_PARTY_NOTICES.md.
+const DefaultCellWidth, DefaultCellHeight = 8, 16
+
+// Size is the terminal size in character cells, and the size of a cell in
+// pixels, zero if unknown.
 type Size struct {
-	Cols, Rows uint16
+	Cols, Rows            uint16
+	CellWidth, CellHeight uint16
+}
+
+// WithCell returns s with cells of w by h pixels, the default ones if either is
+// not positive.
+func (s Size) WithCell(w, h int) Size {
+	if w <= 0 || h <= 0 {
+		w, h = DefaultCellWidth, DefaultCellHeight
+	}
+	s.CellWidth, s.CellHeight = uint16(min(w, math.MaxUint16)), uint16(min(h, math.MaxUint16))
+	return s
+}
+
+// Cell returns the size of a cell in pixels.
+func (s Size) Cell() (w, h uint16) {
+	s = s.WithCell(int(s.CellWidth), int(s.CellHeight))
+	return s.CellWidth, s.CellHeight
+}
+
+// Pixels returns the size of the terminal in pixels, cut to what fits.
+func (s Size) Pixels() (w, h uint16) {
+	cw, ch := s.Cell()
+	return uint16(min(uint32(s.Cols)*uint32(cw), math.MaxUint16)), uint16(min(uint32(s.Rows)*uint32(ch), math.MaxUint16))
 }
 
 // Options describe the program to start.

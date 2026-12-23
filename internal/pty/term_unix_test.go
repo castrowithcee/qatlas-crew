@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	cpty "github.com/creack/pty"
+
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
@@ -143,4 +145,23 @@ func TestForegroundJob(t *testing.T) {
 	if _, err := term.ForegroundJob(); !errors.Is(err, ErrNoForeground) {
 		t.Fatalf("ForegroundJob after Kill: %v", err)
 	}
+}
+
+func TestPixelSize(t *testing.T) {
+	term, _, _ := start(t, "read x")
+	check := func(cols, rows, x, y uint16) {
+		t.Helper()
+		got, err := cpty.GetsizeFull(term.(*unixTerm).master)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := (cpty.Winsize{Rows: rows, Cols: cols, X: x, Y: y}); *got != want {
+			t.Errorf("winsize %+v, want %+v", *got, want)
+		}
+	}
+	check(80, 24, 640, 384)
+	if err := term.Resize(Size{Cols: 100, Rows: 30, CellWidth: 9, CellHeight: 20}); err != nil {
+		t.Fatal(err)
+	}
+	check(100, 30, 900, 600)
 }

@@ -56,6 +56,8 @@
 //	                    (0 block, 1 bar, 2 underline, 3 hollow block)
 //	mouse       uint8   0 the program wants no mouse, 1 buttons and wheel,
 //	                    2 also motion without a button
+//	                    bit 7 the program wants positions in pixels, only
+//	                    set when the capability CapPixelMouse was agreed
 //	offset      uint32  rows of scrollback below the view
 //	total       uint32  rows including the visible ones, not below offset
 //	selection   uint8   0 none, 1 followed by start x, start y, end x, end y

@@ -67,7 +67,7 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 		return "", err
 	}
 	side.Updates = updates(layout, check)
-	conn, err := s.Start(proto.CapScreenDelta)
+	conn, err := s.Start(proto.CapScreenDelta, proto.CapPixelMouse)
 	if err != nil {
 		return "", err
 	}
@@ -78,7 +78,7 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	}
 	w := startWatchdog()
 	repos := git.New(c)
-	err = ui.Run(c, room, side, overview.New(c, repos), files.New(c), repos)
+	err = ui.Run(c, room, side, overview.New(c, repos, side), files.New(c), repos)
 	w.stop()
 	c.Close()
 	version := ""

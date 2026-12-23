@@ -3,8 +3,11 @@ package api
 // fieldDocs describes every field of the arguments and results of Methods,
 // keyed by type and JSON name.
 var fieldDocs = map[string]string{
-	"api.Size.cols": "width in character cells",
-	"api.Size.rows": "height in character cells",
+	"api.Size.cols":     "width in character cells",
+	"api.Size.rows":     "height in character cells",
+	"api.Size.cell":     "size of a character cell in pixels",
+	"state.Cell.width":  "width in pixels, 0 if unknown",
+	"state.Cell.height": "height in pixels, 0 if unknown",
 
 	"api.ConfigReloaded.problems": "what is wrong in the settings file, with the line, untrusted",
 
@@ -344,6 +347,7 @@ var fieldDocs = map[string]string{
 	"state.Space.host":   "machine of the space, empty for this one",
 	"state.Space.tabs":   "tabs in their order",
 	"state.Space.groups": "tab groups",
+	"state.Space.pinned": "listed above the spaces that are not pinned",
 
 	"state.Group.id":     "group",
 	"state.Group.name":   "name of the group",
@@ -390,6 +394,11 @@ var fieldDocs = map[string]string{
 	"api.PaneMouse.mods":   "modifier bits",
 	"api.PaneMouse.col":    "column from 0",
 	"api.PaneMouse.row":    "row from 0",
+	"api.PaneMouse.offset": "position within the cell, for programs that want pixels",
+
+	"api.MouseOffset.x":    "pixels from the left of the cell",
+	"api.MouseOffset.y":    "pixels from the top of the cell",
+	"api.MouseOffset.cell": "size of the cell on the client's terminal",
 
 	"api.MouseResult.route": "program, scrolled or client",
 

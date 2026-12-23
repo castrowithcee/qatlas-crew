@@ -63,7 +63,7 @@ func TestSpaceMenu(t *testing.T) {
 	f := start(t, wide, 24, spacesNamed("api", "web"))
 	web := f.space("web").ID
 	f.rightClick("space:" + string(web))
-	f.wantEntries("Copy path", "Insert path into shell", "Rename", "Close")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
 	f.choose("Rename")
 	f.typeText("2")
 	f.press("enter")
@@ -87,13 +87,13 @@ func TestSpaceMenuWithWorktrees(t *testing.T) {
 	f := start(t, wide, 24, grouped)
 	app := f.space("app").ID
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Copy path", "Insert path into shell", "Rename", "Close group", "New worktree...", "Open worktree...", "Collapse")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close group", "New worktree...", "Open worktree...", "Collapse")
 	f.choose("Collapse")
 	if !f.model.collapsed(f.space("app")) {
 		t.Error("not collapsed")
 	}
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Copy path", "Insert path into shell", "Rename", "Close group", "New worktree...", "Open worktree...", "Expand")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close group", "New worktree...", "Open worktree...", "Expand")
 	f.choose("Expand")
 	f.settle()
 	f.rightClick("space:" + string(f.space("app").Groups[0].ID))
@@ -220,7 +220,7 @@ func TestLongPressMenus(t *testing.T) {
 	f.wantEntries("Copy path", "Rename pane", "Split right", "Split down", "Send right-clicks to pane", "Close pane")
 	f.press("esc")
 	hold("space:" + string(f.space("api").ID))
-	f.wantEntries("Copy path", "Insert path into shell", "Rename", "Close")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
 	f.press("esc")
 
 	screen := clienttest.Screen(80, 23, "vim")

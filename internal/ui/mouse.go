@@ -44,6 +44,10 @@ type Event struct {
 	Steps    int
 	Sideways bool
 	Mods     api.Mods
+	// Offset is the pixel within the cell, its Cell zero if unknown. Repeat is a
+	// motion within the cell of the event before, which only pixels tell apart.
+	Offset api.MouseOffset
+	Repeat bool
 }
 
 // Rect is a block of screen cells.
