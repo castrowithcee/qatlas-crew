@@ -101,6 +101,48 @@ func (m *Model) modifierPress(k hostKey) {
 	}
 }
 
+// typed sends a key to whoever has the keyboard.
+func (m *Model) typed(k hostKey) {
+	if m.areaHasKeys() {
+		m.swallowed[k.Code] = true
+		m.client.Ordered(func() { m.toArea(tea.KeyPressMsg(k.Key)) })
+		return
+	}
+	m.sendKey(k, false)
+}
+
+func (m *Model) keyRelease(k hostKey) {
+	k.Key = repairShift(plainKey(k.Key), "")
+	m.kbd.releases = m.kbd.releases || k.record == nil
+	m.hoverKey(k.Key, false)
+	if m.swallowed[k.Code] {
+		delete(m.swallowed, k.Code)
+		return
+	}
+	m.client.Ordered(func() {
+		switch i := m.leaseOf(k.Code); {
+		case i >= 0:
+			m.giveKey(m.kbd.held[i].pane, k, true)
+		case !m.floatRelease(k):
+			m.sendKey(k, true)
+		}
+	})
+}
+
+// toFocused runs fn with the pane that has the focus once everything before
+// has taken effect.
+func (m *Model) toFocused(fn func(state.ID)) {
+	m.client.Ordered(func() {
+		if id := m.client.Focused(); id != "" {
+			fn(id)
+		}
+	})
+}
+
+func (m *Model) sendKey(k hostKey, release bool) {
+	m.toFocused(func(id state.ID) { m.giveKey(id, k, release) })
+}
+
 // giveKey sends a key to a pane. What follows a press belongs to the pane
 // that got it.
 func (m *Model) giveKey(id state.ID, k hostKey, release bool) {

@@ -52,6 +52,8 @@ const (
 	onNewSpace
 	onSplit // between spaces and agents
 	onSort
+	onSpacesTab
+	onAgentsTab
 	onSpaces // the list
 	onSpace
 	onGroups // folds the groups of a space
@@ -291,6 +293,7 @@ func (m *Model) gesture(g Gesture) {
 	if !ok {
 		if g.Kind == DragCancel { // what was dragged is gone
 			m.side.dragged, m.side.slot, m.tabOver, m.dirty = "", nil, "", true
+			m.dropDrag() // its pane is out of view
 		}
 		return
 	}

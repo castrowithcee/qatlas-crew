@@ -16,7 +16,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -113,12 +112,18 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.askPixelMouse(), m.quietLook(), appearance.Request())
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request())
 }
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	m.noteTerminal(msg)
+	if !m.noteTerminal(msg) {
+		m.take(msg)
+	}
+	return m, m.finish()
+}
+
+func (m *Model) take(msg tea.Msg) {
 	switch msg := msg.(type) {
 	case wakeMsg:
 		m.sync()
@@ -146,6 +151,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.alerts.unfocused = true
 		m.leaveTerminal()
 		m.endHover()
+		m.cancelDrag() // the release may never arrive
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
 	case tea.MouseMsg:
 		m.mouse(msg)
@@ -154,7 +160,6 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	default:
 		m.other(msg)
 	}
-	return m, m.finish()
 }
 
 // other takes the keys of a Windows console, the terminal's answers about its
@@ -250,6 +255,9 @@ func (m *Model) resize(width, height int) {
 }
 
 func (m *Model) keyPress(k hostKey) {
+	if m.cutKey(k.Key) {
+		return
+	}
 	k.Key = repairShift(plainKey(k.Key), m.lastText)
 	m.hoverKey(k.Key, true)
 	if k.dead || loneModifier(k.Code) {
@@ -338,48 +346,6 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 	m.swallowed[k.Code] = true
 	m.perform(t)
 	return true
-}
-
-// typed sends a key to whoever has the keyboard.
-func (m *Model) typed(k hostKey) {
-	if m.areaHasKeys() {
-		m.swallowed[k.Code] = true
-		m.client.Ordered(func() { m.toArea(tea.KeyPressMsg(k.Key)) })
-		return
-	}
-	m.sendKey(k, false)
-}
-
-func (m *Model) keyRelease(k hostKey) {
-	k.Key = repairShift(plainKey(k.Key), "")
-	m.kbd.releases = m.kbd.releases || k.record == nil
-	m.hoverKey(k.Key, false)
-	if m.swallowed[k.Code] {
-		delete(m.swallowed, k.Code)
-		return
-	}
-	m.client.Ordered(func() {
-		switch i := m.leaseOf(k.Code); {
-		case i >= 0:
-			m.giveKey(m.kbd.held[i].pane, k, true)
-		case !m.floatRelease(k):
-			m.sendKey(k, true)
-		}
-	})
-}
-
-// toFocused runs fn with the pane that has the focus once everything before
-// has taken effect.
-func (m *Model) toFocused(fn func(state.ID)) {
-	m.client.Ordered(func() {
-		if id := m.client.Focused(); id != "" {
-			fn(id)
-		}
-	})
-}
-
-func (m *Model) sendKey(k hostKey, release bool) {
-	m.toFocused(func(id state.ID) { m.giveKey(id, k, release) })
 }
 
 func (m *Model) paste(text string) {

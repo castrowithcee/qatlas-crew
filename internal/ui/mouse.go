@@ -99,4 +99,5 @@ type Gesture struct {
 	Sideways       bool
 	Mods           api.Mods
 	Event          Event
+	Double         bool // a drag that began with the second press of a double click
 }

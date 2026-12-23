@@ -409,6 +409,8 @@ var fieldDocs = map[string]string{
 	"api.PaneCell.row":  "row from 0",
 
 	"api.PaneSelectBegin.lines": "select whole rows",
+	"api.PaneSelectBegin.drag":  "keep it while its text changes",
+	"api.PaneSelectWord.drag":   "keep it while its text changes and extend by words",
 	"api.Selected.active":       "the pane has a visible selection",
 	"api.SelectionText.text":    "selected text, untrusted",
 	"api.Link.url":              "address at the cell, untrusted",

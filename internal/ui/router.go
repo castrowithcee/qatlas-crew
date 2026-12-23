@@ -17,6 +17,7 @@ type held struct {
 	dragging bool
 	long     bool // long press reported: release is no click
 	dead     bool // drag cancelled: ignore everything up to the release
+	double   bool // pressed soon after a click at the same place
 }
 
 type lastClick struct {
@@ -145,7 +146,7 @@ func (r *Router) forward(s Surface, ev Event) Gesture {
 
 func (r *Router) drag(k GestureKind, h *held, x, y int) Gesture {
 	g := r.gesture(k, h.surface, Event{X: x, Y: y, Button: h.button, Mods: h.mods})
-	g.StartX, g.StartY = h.x, h.y
+	g.StartX, g.StartY, g.Double = h.x, h.y, h.double
 	if o, ok := r.at(x, y); ok {
 		g.Over = o.ID
 	}
@@ -169,6 +170,12 @@ func (r *Router) abort() []Gesture {
 	return r.click(h, h.x, h.y)
 }
 
+// again reports a place that was clicked a moment ago.
+func (r *Router) again(s Surface, x, y int) bool {
+	l := r.last
+	return l != nil && l.surface == s.ID && l.x == x && l.y == y && r.now().Sub(l.at) <= DoubleClickWindow
+}
+
 // click is a Click, or the DoubleClick that a second left click close to the first makes.
 func (r *Router) click(h *held, x, y int) []Gesture {
 	s := h.surface
@@ -177,7 +184,7 @@ func (r *Router) click(h *held, x, y int) []Gesture {
 	if h.button != Left {
 		return []Gesture{r.gesture(Click, s, ev)}
 	}
-	if l := r.last; l != nil && l.surface == s.ID && l.x == x && l.y == y && now.Sub(l.at) <= DoubleClickWindow {
+	if r.again(s, x, y) {
 		r.last = nil
 		return []Gesture{r.gesture(DoubleClick, s, ev)}
 	}
@@ -192,6 +199,7 @@ func (r *Router) onPress(ev Event) []Gesture {
 		return out
 	}
 	h := &held{surface: s, button: ev.Button, mods: ev.Mods, x: ev.X, y: ev.Y, at: r.now()}
+	h.double = ev.Button == Left && r.again(s, ev.X, ev.Y)
 	r.held = h
 	if s.Passthrough && (ev.Button != Right || s.PassRight && ev.Mods == 0) {
 		h.forward = true
@@ -238,7 +246,7 @@ func (r *Router) onMotion(ev Event) []Gesture {
 		}
 		return []Gesture{r.drag(DragMove, h, ev.X, ev.Y)}
 	case ev.X != h.x || ev.Y != h.y:
-		h.dragging = true
+		h.dragging, r.last = true, nil
 		return []Gesture{r.drag(DragStart, h, ev.X, ev.Y)}
 	}
 	return nil

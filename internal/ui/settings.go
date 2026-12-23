@@ -51,6 +51,12 @@ var settingsSections = []settingsSection{
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
 		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
 	)},
+	{"Sidebar", settingRows(
+		settingRow{"sidebar_content", "Content", "tabs: one list at full height. stacked: spaces above agents",
+			[]settingChoice{{"tabs", config.SidebarTabs}, {"stacked", config.SidebarStacked}}},
+		settingRow{"sidebar_when_hidden", "When hidden", "The button to bring it back stays in the tab row",
+			[]settingChoice{{"narrow strip", config.SidebarStrip}, {"gone", config.SidebarGone}}},
+	)},
 	{"Tabs", settingRows(
 		settingRow{"tab_ask_name", "Ask for a name", "The number is filled in, enter takes it", onOff},
 		settingRow{"confirm_close", "Ask before closing", "An idle shell closes at once",
@@ -63,6 +69,7 @@ var settingsSections = []settingsSection{
 	)},
 	{"Terminal", settingRows(
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
+		settingRow{"allow_nested", "Open qcrew inside its own panes", "", onOff},
 	)},
 	{"Prompt editor", settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},

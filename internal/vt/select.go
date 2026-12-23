@@ -30,16 +30,27 @@ type selState struct {
 	copying bool
 	// pending means only the anchor was set: nothing is shown as selected.
 	pending bool
-	// text is what the range held when it was last set.
+	// holder is who drags the selection, "" once it is finished.
+	holder string
+	// first and last are the ends of the word a drag by words began on.
+	first, last *libghostty.TrackedGridRef
+	// text is what the range held when it was last read.
 	text string
+}
+
+// end is where a tracked end is now. While dragged, one on a dropped line is
+// at the oldest line, so there is always a range left to copy.
+func (s *selState) end(r *libghostty.TrackedGridRef) (Pos, bool) {
+	p, ok := tracked(r)
+	return p, ok || s.holder != ""
 }
 
 var errEmptyScreen = errors.New("vt: nothing to select")
 
 // Select replaces the selection. It stays on its text while output arrives and
-// the viewport scrolls. It ends on a resize, a screen switch, a reset and as
-// soon as its range no longer holds that text, because the line was dropped or
-// the program moved or overwrote it.
+// the viewport scrolls. It ends on a resize, a screen switch, a reset and,
+// unless it is being dragged, as soon as its range no longer holds that text,
+// because the line was dropped or the program moved or overwrote it.
 func (e *Emulator) Select(kind SelectionKind, anchor, head Pos) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -79,7 +90,13 @@ func (e *Emulator) record() {
 
 // moveHead moves the free end of an intact selection.
 func (e *Emulator) moveHead(p Pos) bool {
-	if _, ok := e.selection(); !ok || e.marks.sel.head.Set(e.term, screenPoint(p)) != nil {
+	if _, ok := e.selection(); !ok {
+		return false
+	}
+	if e.marks.sel.first != nil {
+		p = e.wordDrag(p)
+	}
+	if e.marks.sel.head.Set(e.term, screenPoint(p)) != nil {
 		return false
 	}
 	if h, ok := tracked(e.marks.sel.head); ok {
@@ -109,6 +126,8 @@ func (e *Emulator) dropSelection() {
 	if s := e.marks.sel; s != nil {
 		s.anchor.Close()
 		s.head.Close()
+		s.first.Close()
+		s.last.Close()
 		e.marks.sel = nil
 	}
 }
@@ -128,8 +147,8 @@ func (e *Emulator) shownSelection() (Selection, bool) {
 	return r, true
 }
 
-// selection drops a selection that lost its text, so it never covers other
-// text.
+// selection drops a finished selection that lost its text, so it never covers
+// other text. A dragged one takes what its range holds now.
 func (e *Emulator) selection() (Selection, bool) {
 	if e.marks.sel == nil {
 		return Selection{}, false
@@ -138,7 +157,10 @@ func (e *Emulator) selection() (Selection, bool) {
 	if ok && !e.marks.sel.pending {
 		var text string
 		text, ok = e.textOf(r)
-		ok = ok && text == e.marks.sel.text
+		ok = ok && (e.marks.sel.holder != "" || text == e.marks.sel.text)
+		if ok {
+			e.marks.sel.text = text
+		}
 	}
 	if !ok {
 		e.dropSelection()
@@ -149,8 +171,8 @@ func (e *Emulator) selection() (Selection, bool) {
 
 func (e *Emulator) selectionRange() (Selection, bool) {
 	s := e.marks.sel
-	start, ok1 := tracked(s.anchor)
-	end, ok2 := tracked(s.head)
+	start, ok1 := s.end(s.anchor)
+	end, ok2 := s.end(s.head)
 	if !ok1 || !ok2 {
 		return Selection{}, false
 	}
