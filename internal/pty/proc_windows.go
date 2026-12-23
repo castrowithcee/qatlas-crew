@@ -22,6 +22,32 @@ func (t *winTerm) Foreground() (Process, error) {
 
 func (t *winTerm) ForegroundJob() ([]Process, error) { return t.foreground(maxJob) }
 
+func (t *winTerm) Others() ([]Process, error) {
+	select {
+	case <-t.ended:
+		return nil, ErrNoForeground
+	default:
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	table, err := recentTable(t.started)
+	if err != nil {
+		return nil, ErrNoForeground
+	}
+	var out []Process
+	for _, pid := range t.track(table) {
+		if pid == t.pid || len(out) == maxJob {
+			continue
+		}
+		var p Process
+		if args, err := commandLineOf(pid); err == nil && len(args) > 0 {
+			p = Process{Name: windowsName(table[pid].name), Args: args}
+		}
+		out = append(out, p)
+	}
+	return out, nil
+}
+
 // foreground returns the foreground program and its running descendants, up to
 // limit programs in all.
 func (t *winTerm) foreground(limit int) ([]Process, error) {

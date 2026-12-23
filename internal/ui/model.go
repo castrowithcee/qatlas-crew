@@ -71,6 +71,7 @@ type Model struct {
 	passRight map[state.ID]bool // panes whose program gets the right button
 	mark      marking
 	link      *linkPress // a Ctrl+click the server has not answered yet
+	hover     linkHover  // the link under the pointer while Ctrl is held
 	unwanted  string     // the notice the user has closed
 	problems  []string   // of the settings files, until closed
 
@@ -144,6 +145,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
 	case tea.BlurMsg:
 		m.alerts.unfocused = true
+		m.endHover()
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
 	case tea.MouseMsg:
 		m.mouse(msg)
@@ -233,6 +235,7 @@ func (m *Model) sync() {
 	m.noteAgents()
 	m.watchAlerts()
 	m.relayout()
+	m.askHover()
 	m.toArea(AreaSynced{})
 }
 
@@ -244,6 +247,7 @@ func (m *Model) resize(width, height int) {
 func (m *Model) keyPress(k tea.Key) {
 	k = repairShift(k, m.lastText)
 	m.lastText = k.Text
+	m.hoverKey(k, true)
 	name := keyName(k)
 	if k.Code < tea.KeyLeftShift || k.Code > tea.KeyIsoLevel5Shift {
 		m.clearSelection()
@@ -344,6 +348,7 @@ func (m *Model) typed(k tea.Key) {
 }
 
 func (m *Model) keyRelease(k tea.Key) {
+	m.hoverKey(k, false)
 	if m.swallowed[k.Code] {
 		delete(m.swallowed, k.Code)
 		return

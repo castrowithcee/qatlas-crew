@@ -77,6 +77,7 @@ func (m *Model) drawPanes(c *canvas, tiles []tile) {
 			drawMessage(c, t.inner, "This program could not start: "+clean(info.Error, true))
 		case t.screen != nil:
 			drawScreen(c, t)
+			m.underlineLink(c, t)
 		}
 	}
 }

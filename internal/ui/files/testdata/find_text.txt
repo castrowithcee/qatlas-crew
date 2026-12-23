@@ -1,4 +1,4 @@
- spaces                  │ 1 ×   +                                          Files   ◫   ⤢
+ spaces                  │  1   ×   +                              Files   + Terminal   ⤢
                          │ Back   New search
  · demo                  │Text: needle
                          │  ⚠ Stopped after 10 seconds, more may exist.

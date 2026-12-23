@@ -66,6 +66,9 @@ type Cell struct {
 	// AttrUnderline. The default color means that of the text.
 	Underline      UnderlineStyle
 	UnderlineColor Color
+	// Link is the target of a hyperlink, empty for none. It is only sent to a
+	// peer with CapScreenLinks, see SafeLink.
+	Link string
 }
 
 // CursorShape is the shape a program asked for.
@@ -198,23 +201,37 @@ func (c *Cell) validate() error {
 		return badScreen("underline style")
 	case c.Attrs&AttrUnderline == 0 && (c.Underline != 0 || c.UnderlineColor != Color{}):
 		return badScreen("underline on a cell without one")
+	case c.Link != "" && !SafeLink(c.Link):
+		return badScreen("link")
 	}
 	return nil
 }
 
-func appendCell(b []byte, c *Cell) []byte {
-	b = binary.BigEndian.AppendUint16(b, c.Attrs)
+func appendCell(b []byte, c *Cell, links *linkTable) []byte {
+	attrs := c.Attrs
+	link, linked := links.add(c.Link)
+	if linked {
+		attrs |= attrLink
+	}
+	b = binary.BigEndian.AppendUint16(b, attrs)
 	b = append(b, byte(c.Fg.Kind), c.Fg.A, c.Fg.B, c.Fg.C, byte(c.Bg.Kind), c.Bg.A, c.Bg.B, c.Bg.C)
 	if c.Attrs&AttrUnderline != 0 {
 		u := c.UnderlineColor
 		b = append(b, byte(c.Underline), byte(u.Kind), u.A, u.B, u.C)
 	}
 	b = append(b, byte(len(c.Text)))
-	return append(b, c.Text...)
+	b = append(b, c.Text...)
+	if linked {
+		b = binary.BigEndian.AppendUint16(b, uint16(link))
+	}
+	return b
 }
 
 // EncodeScreen validates s and returns its binary form.
-func EncodeScreen(s *Screen) ([]byte, error) {
+func EncodeScreen(s *Screen) ([]byte, error) { return encodeScreen(s, &linkTable{}) }
+
+// encodeScreen is EncodeScreen with links, or without them for a nil table.
+func encodeScreen(s *Screen, links *linkTable) ([]byte, error) {
 	if err := s.validateHeader(); err != nil {
 		return nil, err
 	}
@@ -229,15 +246,21 @@ func EncodeScreen(s *Screen) ([]byte, error) {
 		b = binary.BigEndian.AppendUint16(b, v)
 	}
 	b = appendStatus(b, &s.Status)
+	var body []byte
 	var err error
 	if s.Delta {
-		b, err = appendLines(b, s)
+		body, err = appendLines(nil, s, links)
 	} else {
-		b, err = appendCells(b, s.Cells, int(s.Cols)*int(s.Rows))
+		body, err = appendCells(nil, s.Cells, int(s.Cols)*int(s.Rows), links)
 	}
 	if err != nil {
 		return nil, err
 	}
+	if links != nil && len(links.list) > 0 {
+		b[0] |= kindLinks
+		b = links.append(b)
+	}
+	b = append(b, body...)
 	if len(b) > MaxFrame {
 		return nil, ErrFrameTooLarge
 	}
@@ -277,7 +300,7 @@ func appendStatus(b []byte, s *Status) []byte {
 	return b
 }
 
-func appendCells(b []byte, cells []Cell, want int) ([]byte, error) {
+func appendCells(b []byte, cells []Cell, want int, links *linkTable) ([]byte, error) {
 	if len(cells) != want {
 		return nil, badScreen("%d cells, want %d", len(cells), want)
 	}
@@ -285,12 +308,12 @@ func appendCells(b []byte, cells []Cell, want int) ([]byte, error) {
 		if err := cells[i].validate(); err != nil {
 			return nil, err
 		}
-		b = appendCell(b, &cells[i])
+		b = appendCell(b, &cells[i], links)
 	}
 	return b, nil
 }
 
-func appendLines(b []byte, s *Screen) ([]byte, error) {
+func appendLines(b []byte, s *Screen, links *linkTable) ([]byte, error) {
 	if len(s.Lines) > int(s.Rows) || len(s.Cells) != 0 {
 		return nil, badScreen("delta lines")
 	}
@@ -301,7 +324,7 @@ func appendLines(b []byte, s *Screen) ([]byte, error) {
 		}
 		b = binary.BigEndian.AppendUint16(b, l.Y)
 		var err error
-		if b, err = appendCells(b, l.Cells, int(s.Cols)); err != nil {
+		if b, err = appendCells(b, l.Cells, int(s.Cols), links); err != nil {
 			return nil, err
 		}
 	}

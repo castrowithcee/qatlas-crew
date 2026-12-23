@@ -294,12 +294,15 @@ func TestWorktreeRemoveKeyAndNewTabs(t *testing.T) {
 	f.requests()
 	want := fmt.Sprintf(`tab.create {"space":%q,"focus":true,"group":%q}`, app, group)
 	f.press("ctrl+b", "c")
+	f.press("enter")
 	f.want(want)
 	f.tapped("new")
+	f.press("enter")
 	f.want(want)
 	_, tab = f.client.Tab()
 	f.rightClick("tab:" + string(tab.ID))
 	f.pick("New tab")
+	f.press("enter")
 	if got := f.sent(api.MethodTabCreate); len(got) != 1 || "tab.create "+got[0] != want {
 		t.Errorf("sent %q", got)
 	}

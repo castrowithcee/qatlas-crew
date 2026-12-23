@@ -75,7 +75,8 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 	}
 	hello := proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages}, Program: "test",
+		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
+			proto.CapScreenLinks}, Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {
@@ -302,7 +303,7 @@ func (s *Server) serve() {
 		s.sendMu.Lock()
 		s.mu.Lock()
 		switch m.Method {
-		case api.MethodClientAttach, api.MethodStateGet, api.MethodConfigCheck: // not asked for by the user
+		case api.MethodClientAttach, api.MethodStateGet, api.MethodCloseCheck, api.MethodConfigCheck: // not asked for by the user
 		default:
 			s.requests = append(s.requests, Request{m.Method, string(m.Params)})
 		}

@@ -1,4 +1,4 @@
-| spaces                  │ 1 ×   +       Files   Edit prompt   ⤢ |
+| spaces                  │  1   ×   +        Files   ◫ Split   ⤢ |
 |                         │┌ vim main.go ─────┐┌─────────────────┐|
 | · one                   ││left              ││upper right      │|
 |                         ││pane              ││                 │|
@@ -15,7 +15,7 @@
 |                         ││                  ││                 │|
 |                       « │└──────────────────┘└─────────────────┘|
 
-|aaaaaaa..................bccccc.ddd.....ddddddd.ddddddddddddd.ddd|
+|aaaaaaa..................bcccccccc.ddd......ddddddd.ddddddddd.ddd|
 |.........................be.fffffffffff.eeeeeebbbbbbbbbbbbbbbbbbb|
 |ggghhhgggggggggggggggggggbe..................eb.................b|
 |.........................be..................eb.................b|

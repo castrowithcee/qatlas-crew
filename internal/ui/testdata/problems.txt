@@ -1,4 +1,4 @@
-| spaces                  │ 1 ×   +                                                                ⤢ |
+| spaces                  │  1   ×   +                                                   ◫ Split   ⤢ |
 |                         │    2 errors in the settings                                            × |
 | · one                   │    config.yaml:2: scrollback_lines must be a whole number from 100 to    |
 |                         │    1000000. Fix the value or delete the line to use 10000.               |
@@ -19,7 +19,7 @@
 |                         │                                                                          |
 |                       « │                                                                          |
 
-|aaaaaaa..................bccccc.ddd..............................................................ddd|
+|aaaaaaa..................bcccccccc.ddd.................................................ddddddddd.ddd|
 |.........................b...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |fffgggfffffffffffffffffffb...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |.........................b...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
