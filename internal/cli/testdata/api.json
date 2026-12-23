@@ -276,6 +276,24 @@
     "summary": "Give the connection a view of its own, with screens and events",
     "args": {
       "properties": {
+        "cell": {
+          "description": "size of a character cell in pixels",
+          "properties": {
+            "height": {
+              "description": "height in pixels, 0 if unknown",
+              "type": "integer"
+            },
+            "width": {
+              "description": "width in pixels, 0 if unknown",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "type": "object"
+        },
         "cols": {
           "description": "width in character cells",
           "type": "integer"
@@ -558,6 +576,24 @@
     "view": "own",
     "args": {
       "properties": {
+        "cell": {
+          "description": "size of a character cell in pixels",
+          "properties": {
+            "height": {
+              "description": "height in pixels, 0 if unknown",
+              "type": "integer"
+            },
+            "width": {
+              "description": "width in pixels, 0 if unknown",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "type": "object"
+        },
         "cols": {
           "description": "width in character cells",
           "type": "integer"

@@ -3,6 +3,7 @@ package ui
 import (
 	"os"
 	"os/signal"
+	"runtime"
 	"syscall"
 
 	tea "charm.land/bubbletea/v2"
@@ -27,6 +28,8 @@ func Wake() tea.Msg { return wakeMsg{} }
 // on the right of the tab row.
 func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	m := NewModel(c, room, side, areas...)
+	// As in herdr, a Windows console is not asked.
+	m.cell.query, m.cell.window = runtime.GOOS != "windows", windowPixels
 	if side.Alerts != nil {
 		defer side.Alerts.System.Close()
 	}

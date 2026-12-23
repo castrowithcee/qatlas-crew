@@ -76,7 +76,9 @@ func (m *Model) relayout() {
 	m.checkMode()
 	m.checkFloat()
 	l := m.layout()
-	if room := roomOf(l); m.width > 0 && room != m.room {
+	room := roomOf(l)
+	room.Cell = m.cell.size
+	if m.width > 0 && room != m.room {
 		m.room = room
 		m.client.SendLatest("size", api.MethodClientResize, room)
 	}

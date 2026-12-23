@@ -55,6 +55,8 @@ const (
 type Size struct {
 	Cols int `json:"cols"`
 	Rows int `json:"rows"`
+	// Cell is the size of a cell in pixels, zero if the client does not know it.
+	Cell state.Cell `json:"cell,omitempty,omitzero"`
 }
 
 // Target names the space, tab or pane a method acts on.

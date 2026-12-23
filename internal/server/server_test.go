@@ -29,7 +29,7 @@ func TestPaneConnectsProgramAndScreen(t *testing.T) {
 	made := c.space(api.Launch{Command: []string{"the-command", "arg"}, Dir: dir, Env: []string{"A=b"}})
 	term := fake.next(t)
 	if o := term.opts; strings.Join(o.Command, " ") != "the-command arg" || o.Dir != dir || o.Env[0] != "A=b" ||
-		o.Version != "test" || o.Size != (pty.Size{Cols: 79, Rows: 24}) {
+		o.Version != "test" || o.Size != (pty.Size{Cols: 79, Rows: 24}).WithCell(0, 0) {
 		t.Errorf("options %+v", o)
 	}
 	other := filepath.Join(dir, "x")

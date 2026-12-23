@@ -491,6 +491,6 @@ func (f *fakeTerm) waitSize(t *testing.T, cols, rows uint16) {
 	testutil.WaitFor(t, deadline, fmt.Sprintf("size %dx%d", cols, rows), func() bool {
 		f.mu.Lock()
 		defer f.mu.Unlock()
-		return f.size == pty.Size{Cols: cols, Rows: rows}
+		return f.size.Cols == cols && f.size.Rows == rows
 	})
 }

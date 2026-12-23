@@ -3,8 +3,11 @@ package api
 // fieldDocs describes every field of the arguments and results of Methods,
 // keyed by type and JSON name.
 var fieldDocs = map[string]string{
-	"api.Size.cols": "width in character cells",
-	"api.Size.rows": "height in character cells",
+	"api.Size.cols":     "width in character cells",
+	"api.Size.rows":     "height in character cells",
+	"api.Size.cell":     "size of a character cell in pixels",
+	"state.Cell.width":  "width in pixels, 0 if unknown",
+	"state.Cell.height": "height in pixels, 0 if unknown",
 
 	"api.ConfigReloaded.problems": "what is wrong in the settings file, with the line, untrusted",
 

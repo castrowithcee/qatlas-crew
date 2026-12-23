@@ -83,6 +83,7 @@ type pane struct {
 	// mu guards the emulator and what was read from it.
 	mu        sync.Mutex
 	emu       *vt.Emulator // nil before the start and after the end
+	fitted    pty.Size     // the size of emu
 	dirty     bool         // the emulator has something the grid does not
 	heldUntil time.Time    // the program holds its screen, zero if not
 	grid      grid
@@ -98,7 +99,7 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 		quit: make(chan struct{}), gone: make(chan struct{}), resized: make(chan struct{}, 1), changed: make(chan struct{}, 1),
 		refocus: make(chan struct{}, 1), emuReady: make(chan struct{}),
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
-		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows},
+		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows}.WithCell(0, 0),
 
 		tracker: agent.NewTracker(s.opts.Agents),
 		trail:   trail{due: make(chan struct{}, 1)},
@@ -150,29 +151,6 @@ func (p *pane) show() {
 	for _, w := range p.watchers {
 		poke(w)
 	}
-}
-
-// setSize asks for a size. The pane applies the latest one on its own.
-func (p *pane) setSize(cols, rows int) {
-	want := pty.Size{Cols: uint16(max(cols, vt.MinCols)), Rows: uint16(max(rows, vt.MinRows))}
-	p.infoMu.Lock()
-	defer p.infoMu.Unlock()
-	if p.want != want {
-		p.want = want
-		poke(p.resized)
-	}
-}
-
-// wanted is the size the program should have. As in herdr, the last column is
-// left to the scrollbar, except on the alternate screen, which has none.
-func (p *pane) wanted() pty.Size {
-	p.infoMu.Lock()
-	defer p.infoMu.Unlock()
-	size := p.want
-	if !p.alt && size.Cols > vt.MinCols {
-		size.Cols--
-	}
-	return size
 }
 
 // run is the life of the pane.
@@ -266,6 +244,13 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 			return nil, size, err
 		}
 		p.open(emu)
+	}
+	p.mu.Lock()
+	_, err := p.fit(size)
+	p.mu.Unlock()
+	if err != nil {
+		close(p.emuReady)
+		return nil, size, err
 	}
 	close(p.emuReady)
 	if failed != nil {
@@ -372,27 +357,6 @@ func (p *pane) control(term pty.Terminal, size pty.Size) {
 			p.s.paneChanged(p.id)
 		}
 	}
-}
-
-func (p *pane) resize(term pty.Terminal, size pty.Size) {
-	var replies []byte
-	p.mu.Lock()
-	if p.emu != nil {
-		var err error
-		if replies, err = p.emu.Resize(size.Cols, size.Rows, 0, 0); err != nil {
-			p.s.log.Warn("resizing the emulator failed", "pane", p.id, "err", err)
-		}
-		p.dirty = true
-	}
-	p.mu.Unlock()
-	p.outputs.Add(1)
-	if term != nil {
-		_, _ = term.Write(replies)
-		if err := term.Resize(size); err != nil && !errors.Is(err, pty.ErrClosed) {
-			p.s.log.Warn("resizing the terminal failed", "pane", p.id, "err", cause(err))
-		}
-	}
-	p.show()
 }
 
 func (p *pane) read(term pty.Terminal) {

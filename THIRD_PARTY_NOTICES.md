@@ -89,6 +89,10 @@ Own commands, their fields and environment and the size and place of a popup (`i
 
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
 
+The default cell size and the size of a pseudoterminal in pixels (`internal/pty/pty.go`) and how a cell size follows
+from the pixels of a window (`internal/ui/cell.go`) follow herdr (`src/client/terminal_geometry.rs`,
+`src/pty/fd.rs`).
+
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
 - Source: <https://github.com/herdrdev/herdr>
