@@ -5195,6 +5195,62 @@
     }
   },
   {
+    "name": "pane.report_agent",
+    "summary": "Report the session of an agent, for hooks in its pane",
+    "command": "qcrew pane report-agent",
+    "args": {
+      "properties": {
+        "agent_name": {
+          "description": "claude or codex",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "resume": {
+          "description": "program and arguments that continue the session, one per flag",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "seq": {
+          "description": "number from 1 that grows with every report",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "session_id": {
+          "description": "id of the agent's session",
+          "type": "string"
+        },
+        "session_path": {
+          "description": "absolute path of the agent's session",
+          "type": "string"
+        },
+        "source": {
+          "description": "integration that reports, qcrew:AGENT",
+          "type": "string"
+        },
+        "start": {
+          "description": "why the session started: startup, clear, resume or compact",
+          "type": "string"
+        },
+        "state": {
+          "description": "working, blocked or idle",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "source",
+        "agent_name",
+        "seq"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "prompt.open",
     "summary": "Read the prompt from the input field of an agent",
     "args": {

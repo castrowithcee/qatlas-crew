@@ -1,6 +1,7 @@
 package state
 
 import (
+	"encoding/json"
 	"fmt"
 )
 
@@ -18,6 +19,29 @@ type Saved struct {
 type SavedPane struct {
 	Dir     string   `json:"dir,omitempty"`     // last reported
 	Command []string `json:"command,omitempty"` // empty for the default shell
+	// Session is that of the agent in the pane, nil for none.
+	Session *AgentSession `json:"session,omitempty"`
+}
+
+// AgentSession is the session an agent told about through its integration. It
+// is data from outside: check it before use.
+type AgentSession struct {
+	Source string   `json:"source"`
+	Agent  string   `json:"agent"`
+	ID     string   `json:"id,omitempty"`
+	Path   string   `json:"path,omitempty"`
+	Resume []string `json:"resume,omitempty"` // the command that continues it
+}
+
+// UnmarshalJSON leaves s empty if it cannot be read, so that it never makes
+// the saved state around it unreadable.
+func (s *AgentSession) UnmarshalJSON(b []byte) error {
+	type plain AgentSession
+	var v plain
+	if json.Unmarshal(b, &v) == nil {
+		*s = AgentSession(v)
+	}
+	return nil
 }
 
 // Capture returns what of s is saved. It shares the spaces with s. Runtime

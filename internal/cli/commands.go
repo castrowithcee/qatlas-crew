@@ -34,6 +34,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodPanePaste:       (*control).pasteCommand,
 	api.MethodPaneWait:        (*control).waitCommand,
 	api.MethodEventsSubscribe: (*control).eventsCommand,
+	api.MethodPaneReportAgent: (*control).reportCommand,
 }
 
 // addCommands builds the tree from the method table and the commands that only

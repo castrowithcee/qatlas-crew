@@ -65,7 +65,13 @@ func RunControl(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	c.program = p
 	c.addCommands(root)
-	return p.Execute(args, stdout, stderr)
+	code := p.Execute(args, stdout, stderr)
+	if cmd, _, err := root.Find(args); err == nil {
+		if _, hook := cmd.Annotations[hookCommand]; hook {
+			return 0
+		}
+	}
+	return code
 }
 
 // link is a connection to the server of a session.

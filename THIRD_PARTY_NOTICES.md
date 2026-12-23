@@ -57,6 +57,9 @@ through launchd on macOS in `internal/session`, and the rules that encode keys, 
 `internal/vt/input_*_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
 (`tools/buildvt/patch.go`) from it.
 
+The rules for the sessions that integrations report (`internal/agent/session.go`), with their test cases
+(`internal/agent/session_test.go`), follow it as well.
+
 Finding the agent in a pane and following its status in `internal/agent` (`identify.go`, `tracker.go`, `signals.go`)
 follows it too: the ways through wrappers, the intervals and grace periods, the order of the sources and the reader for
 titles and progress reports. So does the order of urgency in `internal/api`. The test cases in
