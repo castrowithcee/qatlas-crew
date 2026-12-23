@@ -1,6 +1,7 @@
   Spaces 1    Agents 0   │  1   ×   +                      Git   + Terminal   ⤢
- · demo                  │demo  Changes
-   main                  │docs/guide.md
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Back   Next change   Stage hunk
+                         │docs/guide.md
                          │>@@ -1,2 +1,2 @@
                          │   1    - # Guide
                          │      1 + # The guide
@@ -14,7 +15,6 @@
                          │
                          │
                          │
-                         │──────────────────────────────────────────────────────
-                         │  esc Back   n Next change   space Mark
- + New   Menu            │  s Stage line   S Stage hunk   d Discard   m Actions
-      « Hide sidebar        2 History   3 Branches   4 Stashes
+ + New   Menu            │
+      « Hide sidebar
+                                                                    ctrl+b Keys

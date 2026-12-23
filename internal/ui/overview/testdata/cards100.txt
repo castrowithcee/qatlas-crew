@@ -1,6 +1,6 @@
   Spaces 1    Agents 1   │  1   ×   +                               Overview   Git   + Terminal   ⤢
  · demo                  │/ filter by name, folder, branch, language
-   main                  │● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
+   main                  │ ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
                          │  Agents here                                                            ▐
                          │  ───────────────────────────────────────────────────────────────────────▐
                          │  ● claude working · tab 1                                               ▐
@@ -29,6 +29,6 @@
                          │                                                                         ▕
                          │  infra 3                                                                ▕
                          │  backup-job fix/disk-full            dns-zones main                     ▕
-                         │  2 changes  ↓2  8d ago               clean  =  9d ago                   ▕
- + New   Menu            │──────────────────────────────────────────────────────────────────────────
-      « Hide sidebar        v Table   / Filter   s Sort: Name   c Next selection   m Menu
+ + New   Menu            │  2 changes  ↓2  8d ago               clean  =  9d ago                   ▕
+      « Hide sidebar       Table   Filter   Sort: Name
+                                                                                        ctrl+b Keys

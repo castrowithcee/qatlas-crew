@@ -1,5 +1,6 @@
   Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
- · demo                  │  demo
+ · demo                  │ Find name   Find text   Parent folder   Actions
+                         │  demo
                          │    NAME ▲           SIZE  MODIFIED
                          │    ───────────────────────────────
                          │>   current -> docs
@@ -13,8 +14,7 @@
                          │
                          │
                          │
-                         │  sort: name · ▲ ascending · [x] folders first
-                         │  [ ] hidden entries · columns
-                         │────────────────────────────────────────────────────────────────
- + New   Menu            │  enter Open   n New   m Actions   / Filter   f Find name
-      « Hide sidebar        ctrl+f Find text   u Parent folder
+                         │
+ + New   Menu            │  sort: name · ▲ ascending · [x] folders first
+      « Hide sidebar        [ ] hidden entries · columns
+                                                                              ctrl+b Keys

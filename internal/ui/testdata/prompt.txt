@@ -1,4 +1,4 @@
-|  Spaces 1    Agents 1   │  1   ×   +                                           Edit prompt   ◫ Split   ⤢ |
+|  Spaces 1    Agents 1   │  1   ×   +                                                         ◫ Split   ⤢ |
 | ·┌─ Edit prompt ─────────────────────────────────────────────────────────────────────────────────── × ┐  |
 |  │ Apply ctrl+e   Cancel esc   Copy all                                                               │  |
 |  │# Plan                                                                                              │  |
@@ -19,11 +19,11 @@
 |  │                                                                                                    │  |
 |  │                                                                                                    │  |
 |  │                                                                                                    │  |
-|  │  alt+z undo      alt+s search      ctrl+y redo      +5 ›                           line 1, column 1│  |
-| +└────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
-|      « Hide sidebar                                                                                      |
+| +│  alt+z undo      alt+s search      ctrl+y redo      +5 ›                           line 1, column 1│  |
+|  └────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
+|                                                                        ctrl+e Edit prompt    ctrl+b Keys |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.........................................bbbbbbbbbbbbb.bbbbbbbbb.bbb|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................bbbbbbbbb.bbb|
 |ddeefffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbe..|
 |..eaaaaaaaaaaaaaa.bbbbbbbbbbbb.bbbbbbbbbb..............................................................e..|
 |..eghhhhh..............................................................................................e..|
@@ -44,9 +44,9 @@
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
-|..ebbjjjjjbbbbbbb..bbjjjjjbbbbbbbbb..bbjjjjjjbbbbbbb..bbbbbbbb.........................cccccccccccccccce..|
+|bbebbjjjjjbbbbbbb..bbjjjjjbbbbbbbbb..bbjjjjjjbbbbbbb..bbbbbbbb.........................cccccccccccccccce..|
 |bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..|
-|bbbbbbbbbbbbbbbbbbbbbbbbbb................................................................................|
+|........................................................................kkkkkk................kkkkkk......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
@@ -58,4 +58,5 @@ g "\x1b[7;4m"
 h "\x1b[35m"
 i "\x1b[32m"
 j "\x1b[1;2;7m"
+k "\x1b[1;34m"
 cursor none

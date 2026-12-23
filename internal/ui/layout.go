@@ -11,6 +11,7 @@ type layout struct {
 	panes   Rect // the room the server lays the panes out in
 	divider Rect // between the panes and an area beside them
 	area    Rect // equal to panes if the area covers them
+	status  Rect // the status line, under the whole width
 }
 
 // arrange splits a terminal. side is the width of the sidebar, beside that of
@@ -37,11 +38,25 @@ func arrange(width, height int, full bool, side int, open bool, beside int) layo
 	return l
 }
 
+// minStatusHeight is the lowest terminal that has a row left for the status line.
+const minStatusHeight = 3
+
+// wideArrange is arrange for the wide view, with the status line under it if
+// there is one. Full screen has none.
+func wideArrange(width, height int, full bool, side int, open bool, beside int, status bool) layout {
+	if full || !status || height < minStatusHeight {
+		return arrange(width, height, full, side, open, beside)
+	}
+	l := arrange(width, height-1, false, side, open, beside)
+	l.status = Rect{0, height - 1, width, 1}
+	return l
+}
+
 func (m *Model) layout() layout {
 	if m.narrow() {
 		return narrowArrange(m.width, m.height, m.full, m.shownArea() != nil)
 	}
-	return arrange(m.width, m.height, m.full, m.sideWidth(), m.shownArea() != nil, m.besideWidth())
+	return wideArrange(m.width, m.height, m.full, m.sideWidth(), m.shownArea() != nil, m.besideWidth(), m.side.statusLine())
 }
 
 // sideWidth is that of the sidebar, 0 if there is none.
@@ -58,7 +73,7 @@ func PaneRoom(width, height int, side *Sidebar) api.Size {
 	if width <= side.narrowLimit() {
 		return roomOf(narrowArrange(width, height, false, false))
 	}
-	return roomOf(arrange(width, height, false, sideWidth(width, side), false, 0))
+	return roomOf(wideArrange(width, height, false, sideWidth(width, side), false, 0, side.statusLine()))
 }
 
 func roomOf(l layout) api.Size {

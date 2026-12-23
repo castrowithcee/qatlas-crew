@@ -14,7 +14,7 @@
 |  auto   terminal   catppuccin mocha   ▐|
 |  catppuccin latte   nord              ▐|
 |  atom one dark   atom one light       ▐|
-|  rose pine   rose pine dawn           ▐|
+|  rose pine   rose pine dawn           ▕|
 |  selenized dark   selenized light     ▕|
 |  tomorrow night   tokyo night         ▕|
 |  tokyo night day   dracula   gruvbox  ▕|
@@ -39,7 +39,7 @@
 |.eeeeee.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb...|
 |.bbbbbbbbbbbbbbbbbb.bbbbbb..............|
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb.......|
-|.bbbbbbbbbbb.bbbbbbbbbbbbbbbb...........|
+|.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........d|
 |.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.d|

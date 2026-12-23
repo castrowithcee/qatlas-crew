@@ -1,5 +1,6 @@
   Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
- · demo                  │Text: needle
+ · demo                  │ Back   New search
+                         │Text: needle
                          │  ⚠ Stopped after 10 seconds, more may exist.
                          │  MATCH       TEXT
                          │  ───────────────────────────
@@ -14,7 +15,6 @@
                          │
                          │
                          │
-                         │
-                         │
- + New   Menu            │────────────────────────────────────────────────────────────────
-      « Hide sidebar        esc Back   enter Open   ctrl+f New search
+ + New   Menu            │
+      « Hide sidebar
+                                                                              ctrl+b Keys

@@ -48,7 +48,7 @@ func withHistory(t *testing.T, width, height, commits int) (*fixture, *disk) {
 }
 
 func TestHistoryLoadsPageByPage(t *testing.T) {
-	f, _ := withHistory(t, 120, 24, 100000)
+	f, _ := withHistory(t, 120, 25, 100000)
 	f.click("History")
 	f.see("Commit number 100000", "(HEAD -> main)")
 	if got := f.logs(); len(got) != 1 || got[0].Limit != commitsPage || got[0].Skip != 0 {

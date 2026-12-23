@@ -1,6 +1,7 @@
   Spaces 1    Agents 0   │  1   ×   +                                                              Git   + Terminal   ⤢
- · demo                  │demo  History
-   main                  │File: docs/new.md
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Actions   All files
+                         │File: docs/new.md
                          │  0000040 2026-02-10 Ada Example    (HEAD -> main) Commit number 40                          ▐
                          │  0000038 2026-02-08 Ada Example    Commit number 38                                         ▐
                          │  0000036 2026-02-06 Ada Example    Commit number 36                                         ▐
@@ -18,7 +19,6 @@
                          │  0000012 2026-01-13 Ada Example    Commit number 12                                         ▐
                          │  0000010 2026-01-11 Ada Example    Commit number 10                                         ▐
                          │  0000008 2026-01-09 Ada Example    Commit number 8                                          ▐
-                         │  0000006 2026-01-07 Ada Example    Commit number 6                                          ▐
-                         │  0000004 2026-01-05 Ada Example    Commit number 4                                          ▕
- + New   Menu            │──────────────────────────────────────────────────────────────────────────────────────────────
-      « Hide sidebar        enter Show commit   esc All files   m Actions   1 Changes   3 Branches   4 Stashes
+ + New   Menu            │  0000006 2026-01-07 Ada Example    Commit number 6                                          ▐
+      « Hide sidebar        0000004 2026-01-05 Ada Example    Commit number 4                                          ▕
+                                                                                                            ctrl+b Keys
