@@ -75,7 +75,6 @@ var fieldDocs = map[string]string{
 	"api.State.panes":        "what is known about each pane",
 	"api.State.view":         "what the calling client looks at, only if attached",
 	"api.State.agent_status": "most urgent agent status of each space and tab",
-	"api.State.git":          "repository of each space whose directory is in one",
 	"api.State.notice":       "trouble with the saved session",
 
 	"api.View.client": "the calling client",
@@ -91,11 +90,6 @@ var fieldDocs = map[string]string{
 	"api.Pane.agent":        "agent in the pane",
 	"api.Pane.agent_status": "blocked, done, working, idle or unknown",
 	"api.Pane.program":      "program in the foreground, untrusted",
-
-	"api.Git.branch":   "branch, or the short commit without one, untrusted",
-	"api.Git.detached": "no branch is checked out",
-	"api.Git.ahead":    "commits only the branch has",
-	"api.Git.behind":   "commits only its upstream has",
 
 	"api.GitReposList.space": "space whose folder is searched",
 	"api.GitRepos.root":      "the folder of the space",
