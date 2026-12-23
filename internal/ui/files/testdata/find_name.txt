@@ -1,10 +1,10 @@
  spaces                  │ 1 ×  +                                             Files  ◫  ⤢
-                         │[Find name] [Find text] [Parent folder]
-▎· demo                  │  demo
-                         │/ *gui
+                         │  demo
+▎· demo                  │/ *gui
                          │    NAME           SIZE  MODIFIED
                          │    ─────────────────────────────
                          │>   docs/guide.md
+                         │
                          │
                          │
  + new              menu │
@@ -14,7 +14,7 @@
                          │
                          │
                          │
-                         │
-                         │
                          │  Only the first 1 matches are shown.
-                        «│  [ ] hidden entries · columns
+                         │  [ ] hidden entries · columns
+                         │────────────────────────────────────────────────────────────────
+                        «│  enter Apply   esc Cancel

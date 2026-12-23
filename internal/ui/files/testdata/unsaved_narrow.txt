@@ -1,5 +1,5 @@
  ‹ Termin… ≡ switch
-[Back] [Save]
+main.go
 ┌─ Unsaved cha…─ × ┐
 │ main.go has      │
 │ unsaved changes. │
@@ -8,5 +8,5 @@
 │  Discard         │
 │  Cancel          │
 └──────────────────┘
-
-  alt+z      +7 ›
+  ctrl+s Save
+  esc Cancel

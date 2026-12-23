@@ -119,7 +119,7 @@ func TestListScreens(t *testing.T) {
 		}
 		f.load()
 		f.snapshot(fmt.Sprintf("list%d", width))
-		f.click("[Cards]")
+		f.click("v Cards")
 		f.snapshot(fmt.Sprintf("cards%d", width))
 	}
 }
@@ -152,12 +152,12 @@ func TestFilterAndQuickSelectionWorkTogether(t *testing.T) {
 	f.has("dentist-forms")
 	f.hasNot("garden-shop")
 	f.click("all 16")
-	f.click("[Clear filter]")
+	f.click("x Clear filter")
 	f.press("/", "c", "h", "e", "c", "k", "o", "u", "t") // a branch
 	f.has("garden-shop")
 	f.hasNot("shop-api")
 	f.press("esc")
-	f.click("[Clear filter]")
+	f.click("x Clear filter")
 	f.press("/", "z", "z", "z")
 	f.has("No repository matches.")
 	f.press("esc")
@@ -207,13 +207,13 @@ func TestBackKeepsFilterSortAndPlace(t *testing.T) {
 	}
 	before := strings.Join(f.screen(), "\n")
 	f.press("enter")
-	f.has("[Back]", "Branch")
+	f.has("esc Back", "Branch")
 	f.press("esc")
 	if after := strings.Join(f.screen(), "\n"); after != before {
 		t.Errorf("not the same place\n%s\n%s", before, after)
 	}
 	f.press("enter")
-	f.click("[Back]")
+	f.click("esc Back")
 	if after := strings.Join(f.screen(), "\n"); after != before {
 		t.Errorf("not the same place by click\n%s", after)
 	}
@@ -241,7 +241,7 @@ func TestMenuOfARepository(t *testing.T) {
 	f.has("Details", "Open as space")
 	f.click("Details")
 	f.sync()
-	f.has("[Back]")
+	f.has("esc Back")
 }
 
 func TestWorktreesShowOnceBelowTheirRepository(t *testing.T) {
@@ -250,7 +250,7 @@ func TestWorktreesShowOnceBelowTheirRepository(t *testing.T) {
 	f.has("all 3", "└ worktree tree", "└ worktree far")
 	f.click("worktree tree")
 	f.sync()
-	f.has("(worktree)", "[Back]")
+	f.has("(worktree)", "esc Back")
 }
 
 func TestViewIsRemembered(t *testing.T) {

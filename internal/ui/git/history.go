@@ -8,7 +8,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // The buttons of the history.
@@ -122,14 +121,6 @@ func (h *history) draw(g *page, focused bool) {
 		return
 	}
 	l := h.log
-	buttons := []look.Button{{ID: buttonActions, Label: "Actions"}}
-	if l.path != "" {
-		buttons = append(buttons, look.Button{ID: buttonAllFiles, Label: "All files"})
-	}
-	if l.from != "" {
-		buttons = append(buttons, look.Button{ID: buttonCurrent, Label: "Current branch"})
-	}
-	g.buttons(h.a.styles, buttons...)
 	if l.from != "" {
 		g.text(h.a.styles, tui.StyleTitle, "Branch: "+l.label)
 	}
@@ -201,6 +192,10 @@ func (h *history) key(msg tea.KeyPressMsg) (done bool) {
 		h.enter()
 	case "m":
 		h.menu(1, h.top+1)
+	case keyCurrent:
+		if l.from != "" {
+			h.press(buttonCurrent)
+		}
 	case "esc", "backspace":
 		switch {
 		case l.path != "":
@@ -263,9 +258,7 @@ func (h *history) gesture(g ui.Gesture) {
 			h.menu(g.LX, g.LY)
 		}
 	case g.Button == ui.Left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
-		if id, ok := h.a.clicked(g.LX, g.LY); ok {
-			h.press(id)
-		} else if on {
+		if on {
 			l.sel = i
 			h.enter()
 		}

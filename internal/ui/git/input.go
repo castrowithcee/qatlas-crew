@@ -98,7 +98,8 @@ func (c *changes) openKey(s string) {
 
 // listKeys are the keys of the list that change something.
 var listKeys = map[string]string{
-	"space": actionStage, "a": actionStageAll, "u": actionNoneAll, "d": actionDiscard, "c": actionWrite, "C": actionAmend,
+	"s": actionLines, "S": actionHunk, "space": actionStage, "a": actionStageAll, "u": actionNoneAll, "d": actionDiscard,
+	"c": actionWrite, "C": actionAmend,
 }
 
 func (c *changes) listKey(s string) (done bool) {
@@ -107,7 +108,9 @@ func (c *changes) listKey(s string) (done bool) {
 		return false
 	}
 	if id, ok := listKeys[s]; ok {
-		c.do(id)
+		if id != actionLines && id != actionHunk || c.layout.wide {
+			c.do(id) // lines and hunks only where the diff shows beside the list
+		}
 		return false
 	}
 	switch s {
@@ -166,10 +169,6 @@ func (c *changes) wheel(g ui.Gesture) {
 }
 
 func (c *changes) click(x, y int) {
-	if id, ok := c.a.clicked(x, y); ok {
-		c.press(id)
-		return
-	}
 	if i, ok := c.entryAt(x, y); ok {
 		c.choose(i)
 		c.inDiff = false

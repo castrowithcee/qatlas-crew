@@ -211,7 +211,7 @@ func (f *fixture) run(cmd tea.Cmd) {
 // settle takes in everything until no request of the area is open.
 func (f *fixture) settle() {
 	f.t.Helper()
-	for range 3 {
+	for range 6 { // each answer may cause a further request, most when editing from the list
 		answered := false
 		f.client.Call(api.MethodStateGet, nil, func(json.RawMessage, error) { answered = true })
 		testutil.WaitFor(f.t, deadline, "the answers", func() bool {

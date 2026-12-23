@@ -2,7 +2,7 @@
                          │  demo  /work/demo                                   ▐
 ▎· demo                  │                                                     ▐
 ▎  main                  │  State                                              ▐
-                         │  ───────────────────────────────────────────────────▐
+                         │  ───────────────────────────────────────────────────▕
                          │  Branch       local                                 ▕
  + new              menu │  Changes      none                                  ▕
 ─────────────────────────│  Upstream     no upstream                           ▕
@@ -10,5 +10,5 @@
                          │                                                     ▕
                          │  Code                                               ▕
                          │  ───────────────────────────────────────────────────▕
-                         │  Lines        42.3k                                 ▕
-                        «│[Git] [Files] [Open as space] [Copy path]
+                         │──────────────────────────────────────────────────────
+                        «│  g Git   f Files   o Open as space   y Copy path

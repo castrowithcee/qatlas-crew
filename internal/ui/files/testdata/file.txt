@@ -1,16 +1,16 @@
  spaces                  │ 1 ×  +                                             Files  ◫  ⤢
-                         │[Back] [Edit]
-▎· demo                  │main.go
-                         │  1 package main
+                         │main.go
+▎· demo                  │  1 package main
                          │  2
                          │  3 func main() {
                          │  4     println("hi")
- + new              menu │  5 }
+                         │  5 }
+ + new              menu │
 ─────────────────────────│
  agents           grouped│
                          │
                          │
                          │
-                         │
-                         │
-                        «│  / search      w wrap lines off      # on        lines 1-5 of 5
+                         │  / search      w wrap lines off      # on        lines 1-5 of 5
+                         │────────────────────────────────────────────────────────────────
+                        «│  esc Back   e Edit

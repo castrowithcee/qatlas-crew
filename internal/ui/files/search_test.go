@@ -28,9 +28,9 @@ func TestSearchNames(t *testing.T) {
 	f.refresh()
 	f.see("docs/guide.md")
 	f.open("docs/guide.md")
-	f.see("# Guide", "[Back]")
+	f.see("# Guide", "esc Back")
 
-	f.click("[Back]")
+	f.click("esc Back")
 	f.click("Find name")
 	f.type_("gui")
 	f.press(esc) // leaves the matches and opens nothing
@@ -50,13 +50,14 @@ func TestSearchContents(t *testing.T) {
 	f.type_("needlx")
 	f.press(tea.Key{Code: tea.KeyBackspace})
 	f.type_("e")
-	f.click("[Search]")
+	f.click("enter Search")
 	f.see("main.go:41", "the needle here", "Stopped after 10 seconds, more may exist.")
 	f.snapshot("find_text")
 	f.refresh()
 	f.click("main.go:41")
 	f.see("the needle here", "match 1/1", " 41 ")
-	f.click("[Back]")
+	f.click("esc Back") // clears the search of the text
+	f.click("esc Back")
 	f.see("main.go:41")
 	f.press(enter)
 	f.see("match 1/1")
@@ -78,8 +79,8 @@ func TestStopAndEmptySearch(t *testing.T) {
 	f.send(tea.KeyPressMsg(enter)) // the answer is not taken in yet
 	f.see("Searching…")
 	f.server.Requests()
-	f.click("[Stop]")
-	f.click("[Back]")
+	f.click("x Stop")
+	f.click("esc Back")
 	f.see("Find name")
 }
 
@@ -104,6 +105,7 @@ func TestFindNameStartsAnewAndTakesAPaste(t *testing.T) {
 	f := opened(t, 90, 20, d)
 	f.click("Find name")
 	f.type_("old")
+	f.press(esc, esc) // while typing the bar offers only what applies to the filter
 	f.click("Find name")
 	f.requests()
 	f.send(tea.PasteMsg{Content: "guide"})

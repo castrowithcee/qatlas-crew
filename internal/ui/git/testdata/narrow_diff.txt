@@ -1,10 +1,10 @@
  spaces                  │ 1 ×  +                                     Git  ◫  ⤢
-                         │[• Changes] [History] [Branches] [Stashes]
-▎· demo                  │[Back] [Next change] [Stage hunk]
-▎  main                  │docs/guide.md
-                         │>@@ -1,2 +1,2 @@
+                         │demo  Changes
+▎· demo                  │docs/guide.md
+▎  main                  │>@@ -1,2 +1,2 @@
                          │   1    - # Guide
                          │      1 + # The guide
+                         │
                          │
                          │
  + new              menu │
@@ -14,7 +14,7 @@
                          │
                          │
                          │
-                         │
-                         │
-                         │
-                        «│
+                         │──────────────────────────────────────────────────────
+                         │  esc Back   n Next change   space Mark
+                         │  s Stage line   S Stage hunk   d Discard   m Actions
+                        «│  2 History   3 Branches   4 Stashes

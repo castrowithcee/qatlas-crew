@@ -1,10 +1,10 @@
  spaces                  │ 1 ×  +                                             Files  ◫  ⤢
-                         │[Back] [New search]
-▎· demo                  │Text: needle
-                         │  ⚠ Stopped after 10 seconds, more may exist.
+                         │Text: needle
+▎· demo                  │  ⚠ Stopped after 10 seconds, more may exist.
                          │  MATCH       TEXT
                          │  ───────────────────────────
                          │> main.go:41  the needle here
+                         │
                          │
                          │
  + new              menu │
@@ -16,5 +16,5 @@
                          │
                          │
                          │
-                         │
-                        «│
+                         │────────────────────────────────────────────────────────────────
+                        «│  esc Back   enter Open   ctrl+f New search

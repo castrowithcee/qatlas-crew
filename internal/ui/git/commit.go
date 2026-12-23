@@ -10,7 +10,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // commit is an opened commit: its message and files, and the diff of the
@@ -85,18 +84,18 @@ func (c *commit) draw(g *page, focused bool) {
 	c.width, c.diffW = 0, 0
 	switch {
 	case !wide && c.opened:
-		c.drawFile(g, 0, g.width, true)
+		c.drawFile(g, 0, g.width)
 	case wide && len(c.files) > 0:
 		c.h.a.beside(g, func(left *page) { c.drawList(left, focused && !c.inDiff) },
-			func(right *page, x int) { c.drawFile(right, x, right.width, false) })
+			func(right *page, x int) { c.drawFile(right, x, right.width) })
 	default:
 		c.drawList(g, focused)
 	}
 }
 
-func (c *commit) drawFile(g *page, x, width int, back bool) {
+func (c *commit) drawFile(g *page, x, width int) {
 	if c.sel < len(c.files) {
-		c.drawDiff(g, x, width, c.files[c.sel].Path, back)
+		c.drawDiff(g, x, width, c.files[c.sel].Path)
 	}
 }
 
@@ -138,7 +137,6 @@ func (c *commit) layRows(width int) {
 }
 
 func (c *commit) drawList(g *page, focused bool) {
-	g.buttons(c.h.a.styles, look.Button{ID: buttonBack, Label: "Back"}, look.Button{ID: buttonActions, Label: "Actions"})
 	c.width = g.width
 	c.layRows(g.width)
 	c.list.lay(g, len(c.rows), 1)
@@ -256,10 +254,6 @@ func (c *commit) wheel(g ui.Gesture) {
 }
 
 func (c *commit) click(x, y int) {
-	if id, ok := c.h.a.clicked(x, y); ok {
-		c.press(id)
-		return
-	}
 	if i, ok := c.fileAt(x, y); ok {
 		c.choose(i)
 		c.inDiff = false

@@ -4,31 +4,12 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // drawDiff draws the diff of the selected entry into g, which starts at column
 // x of the area, under its title.
-func (p *pane) drawDiff(g *page, x, width int, title string, back bool, more ...look.Button) {
+func (p *pane) drawDiff(g *page, x, width int, title string) {
 	p.diff.Arrange(width)
-	var buttons []look.Button
-	if back {
-		buttons = append(buttons, look.Button{ID: buttonBack, Label: "Back"})
-	}
-	if !p.diff.Empty() {
-		buttons = append(buttons, look.Button{ID: buttonNext, Label: "Next change"})
-		if p.diff.CanSplit() {
-			label := "Side by side"
-			if p.diff.Split() {
-				label = "Below each other"
-			}
-			buttons = append(buttons, look.Button{ID: buttonSplit, Label: label})
-		}
-	}
-	buttons = append(buttons, more...)
-	if len(buttons) > 0 {
-		g.buttons(p.a.styles, buttons...)
-	}
 	g.lines = append(g.lines, p.a.styles.Render(tui.StyleTitle, p.a.styles.TruncateLeft(tui.Escape(title), width)))
 	for _, note := range p.doc.notes {
 		g.text(p.a.styles, tui.StyleWarn, note)

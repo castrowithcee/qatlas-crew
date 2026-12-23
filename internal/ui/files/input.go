@@ -1,26 +1,12 @@
 package files
 
 import (
-	"slices"
 	"strconv"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
-)
-
-// The buttons of the area.
-const (
-	buttonClose  = "close"
-	buttonName   = "name"
-	buttonText   = "text"
-	buttonParent = "parent"
-	buttonSpace  = "space"
-	buttonTop    = "top"
-	buttonRun    = "run"
-	buttonStop   = "stop"
 )
 
 // key takes a key and reports that the area is done with the keyboard.
@@ -59,6 +45,7 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 	g := p.grep
 	back := a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
 	switch {
+	case a.grepBarKey(p, msg):
 	case g.typing && msg.Code == tea.KeyEnter:
 		a.run(p)
 	case g.typing && msg.Code == tea.KeyBackspace:
@@ -82,7 +69,7 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 
 func (a *Area) listKey(p *place, msg tea.KeyPressMsg) (done bool) {
 	back := a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
-	if a.opKey(p, msg) {
+	if a.opKey(p, msg) || a.listBarKey(p, msg) {
 		return false
 	}
 	if p.browser != nil {
@@ -198,6 +185,7 @@ func (a *Area) gesture(g ui.Gesture) {
 		a.wheel(p, g.Steps)
 	case a.grip.Own(a.bars, g, g.LX, g.LY) || a.grip.Kit(a.targets, g, g.LX, g.LY):
 		p.clicked = ""
+	case a.barClick(g):
 	case p.edit != nil:
 		a.editGesture(p.edit, g)
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
@@ -226,10 +214,6 @@ func (a *Area) wheel(p *place, steps int) {
 
 func (a *Area) click(p *place, x, y int) {
 	r := tui.NewMouseMap(a.targets, true, nil).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
-	if id, ok := look.Clicked(r); ok {
-		a.press(p, id)
-		return
-	}
 	switch {
 	case p.file != nil:
 		if p.file.view != nil {
@@ -272,43 +256,4 @@ func (a *Area) again(p *place, r tui.MouseResult) tui.MouseResult {
 	}
 	p.clicked = r.Item
 	return r
-}
-
-// press does what a button says.
-func (a *Area) press(p *place, id string) {
-	switch id {
-	case buttonEdit:
-		a.startEdit(p)
-	case buttonActions:
-		if p.browsing() {
-			a.menu(p.marked(), 1, 1)
-		}
-	case buttonClose:
-		switch {
-		case p.file != nil:
-			a.closeFile(p)
-		case p.grep != nil:
-			a.closeGrep(p)
-		}
-	case buttonName:
-		if p.browser != nil {
-			// A filter that starts with "*" searches below the folder.
-			p.browser.Act(tui.ActionSearch)
-			p.browser.Update(tea.KeyPressMsg{Code: 'u', Mod: tea.ModCtrl}) // drops an older filter
-			p.browser.Update(tea.KeyPressMsg{Code: '*', Text: "*"})
-		}
-	case buttonText:
-		p.grep = a.newGrep(slices.Clone(p.dir()))
-	case buttonParent:
-		a.leave(p, parentOf(p.root))
-	case buttonSpace:
-		a.leave(p, "")
-	case buttonTop:
-		p.browser = nil
-		a.open(p, nil)
-	case buttonRun:
-		a.run(p)
-	case buttonStop:
-		a.cancelSearch() // the answer says that it was canceled
-	}
 }

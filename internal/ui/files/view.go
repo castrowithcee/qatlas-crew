@@ -34,7 +34,8 @@ func (g *page) body(view string, targets []tui.Target) { g.add(strings.Split(vie
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	a.width, a.height, a.bars = width, height, nil
-	g := &page{width: width, height: height}
+	bar, barTargets := look.KeyBar(a.styles, width, height, a.barButtons())
+	g := &page{width: width, height: max(height-len(bar), 0)}
 	var cursor *tea.Cursor
 	switch p := a.at; {
 	case p == nil:
@@ -47,30 +48,15 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	default:
 		a.viewList(g, p)
 	}
-	a.targets = g.targets
-	return strings.Join(g.lines[:min(len(g.lines), height)], "\n"), cursor
-}
-
-func (a *Area) buttons(g *page, buttons ...look.Button) {
-	g.add(look.Buttons(a.styles, g.width, buttons))
+	lines, targets := look.Dock(g.lines, g.targets, height, bar, barTargets)
+	a.targets = targets
+	return strings.Join(lines, "\n"), cursor
 }
 
 func (a *Area) viewList(g *page, p *place) {
-	buttons := []look.Button{{ID: buttonName, Label: "Find name"}, {ID: buttonText, Label: "Find text"}}
-	if p.browser != nil && len(p.browser.Dir()) == 0 && parentOf(p.root) != "" {
-		buttons = append(buttons, look.Button{ID: buttonParent, Label: "Parent folder"})
-	}
-	if p.list.failed != "" && len(p.dir()) > 0 {
-		buttons = append(buttons, look.Button{ID: buttonTop, Label: "Top folder"})
-	}
-	if p.browsing() {
-		buttons = append(buttons, look.Button{ID: buttonActions, Label: "Actions"})
-	}
 	if p.outside != "" {
 		g.text(a.styles, tui.StyleWarn, "Outside the space: "+p.outside)
-		buttons = append([]look.Button{{ID: buttonSpace, Label: "Back to space"}}, buttons...)
 	}
-	a.buttons(g, buttons...)
 	if p.note != "" {
 		g.text(a.styles, tui.StyleWarn, p.note)
 	}
@@ -86,11 +72,6 @@ func (a *Area) viewList(g *page, p *place) {
 }
 
 func (a *Area) viewFile(g *page, d *document) {
-	buttons := []look.Button{{ID: buttonClose, Label: "Back"}}
-	if d.editable() {
-		buttons = append(buttons, look.Button{ID: buttonEdit, Label: "Edit"})
-	}
-	a.buttons(g, buttons...)
 	a.title(g, d.path)
 	if d.note != "" {
 		g.text(a.styles, tui.StyleHint, d.note)
@@ -110,16 +91,6 @@ func (a *Area) viewFile(g *page, d *document) {
 }
 
 func (a *Area) viewGrep(g *page, s *grep) (cursor *tea.Cursor) {
-	buttons := []look.Button{{ID: buttonClose, Label: "Back"}}
-	switch {
-	case s.typing:
-		buttons = append(buttons, look.Button{ID: buttonRun, Label: "Search"})
-	case s.running:
-		buttons = append(buttons, look.Button{ID: buttonStop, Label: "Stop"})
-	default:
-		buttons = append(buttons, look.Button{ID: buttonText, Label: "New search"})
-	}
-	a.buttons(g, buttons...)
 	const label = "Text: "
 	input := []rune(tui.Escape(string(s.input)))
 	for len(input) > 0 && lipgloss.Width(label+string(input)) >= g.width {

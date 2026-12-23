@@ -1,5 +1,5 @@
 // Package look holds what the areas of the user interface share to draw the
-// widgets of qatlas-kit: the styles and the buttons.
+// widgets of qatlas-kit: the styles, the buttons and the bar below an area.
 package look
 
 import (

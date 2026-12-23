@@ -1,5 +1,5 @@
  spaces                  │ 1 ×  +                                                                                                           Overview  Git  ◫  ⤢
-                         │/ filter by name, folder, branch, language  [● all 15] [○ changed 5] [○ to push 3] [○ to pull 2]
+                         │/ filter by name, folder, branch, language  ● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
 ▎· demo                  │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last
 ▎  main                  │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -30,5 +30,5 @@
                          │
                          │
                          │
-                         │
-                        «│[Cards] [Filter] [Sort: Name]
+                         │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                        «│  v Cards   / Filter   s Sort: Name   c Next selection   m Menu

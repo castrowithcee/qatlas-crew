@@ -1,20 +1,20 @@
  spaces                  │ 1 ×  +                                             Files  ◫  ⤢
                          │Outside the space: /work
-▎· demo                  │[Back to space] [Find name] [Find text] [Parent folder]
-                         │[Actions]
-                         │  work
+▎· demo                  │  work
                          │    NAME ▲       SIZE  MODIFIED
                          │    ───────────────────────────
                          │>   demo/
                          │    outside.txt  12 B
+                         │
+                         │
  + new              menu │
 ─────────────────────────│
  agents           grouped│
                          │
                          │
                          │
-                         │
-                         │
-                         │
                          │  sort: name · ▲ ascending · [x] folders first
-                        «│  [ ] hidden entries · columns
+                         │  [ ] hidden entries · columns
+                         │────────────────────────────────────────────────────────────────
+                         │  enter Open   n New   m Actions   / Filter   f Find name
+                        «│  ctrl+f Find text   u Parent folder   b Back to space
