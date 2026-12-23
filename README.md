@@ -176,6 +176,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
+  Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
+  programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
   with a modifier key held.

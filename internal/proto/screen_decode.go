@@ -10,6 +10,9 @@ import (
 type reader struct {
 	b   []byte
 	bad bool
+	// links is the table of the frame, used counts the entries cells named.
+	links []string
+	used  int
 }
 
 func (r *reader) take(n int) []byte {
@@ -64,6 +67,10 @@ func (r *reader) cell() Cell {
 		c.Underline, c.UnderlineColor = UnderlineStyle(r.u8()), r.color()
 	}
 	c.Text = string(r.take(int(r.u8())))
+	if c.Attrs&attrLink != 0 {
+		c.Attrs &^= attrLink
+		c.Link = r.link()
+	}
 	return c
 }
 
@@ -90,6 +97,8 @@ func (r *reader) cells(n int) ([]Cell, error) {
 func DecodeScreen(b []byte) (*Screen, error) {
 	r := &reader{b: b}
 	kind := r.u8()
+	linked := kind&kindLinks != 0
+	kind &^= kindLinks
 	s := &Screen{Delta: kind == 2}
 	if kind != 1 && kind != 2 {
 		return nil, badScreen("kind %d", kind)
@@ -103,14 +112,11 @@ func DecodeScreen(b []byte) (*Screen, error) {
 	if err := s.validateHeader(); err != nil {
 		return nil, err
 	}
-	var err error
-	if s.Delta {
-		err = r.lines(s)
-	} else {
-		s.Cells, err = r.cells(int(s.Cols) * int(s.Rows))
-	}
-	if err != nil {
+	if err := r.body(s, linked); err != nil {
 		return nil, err
+	}
+	if r.used != len(r.links) {
+		return nil, badScreen("unused links")
 	}
 	if r.bad {
 		return nil, badScreen("truncated")
@@ -119,6 +125,20 @@ func DecodeScreen(b []byte) (*Screen, error) {
 		return nil, badScreen("%d trailing bytes", len(r.b))
 	}
 	return s, nil
+}
+
+// body reads what follows the status.
+func (r *reader) body(s *Screen, linked bool) (err error) {
+	if linked {
+		if err := r.linkTable(); err != nil {
+			return err
+		}
+	}
+	if s.Delta {
+		return r.lines(s)
+	}
+	s.Cells, err = r.cells(int(s.Cols) * int(s.Rows))
+	return err
 }
 
 func (r *reader) status(s *Status) error {
