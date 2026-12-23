@@ -15,6 +15,6 @@
                          │
                          │
                          │
-                         │
  + New   Menu            │  Only the first 1 matches are shown.
       « Hide sidebar        [ ] hidden entries · columns
+                                                                              ctrl+b Keys

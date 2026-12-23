@@ -44,6 +44,7 @@ type Model struct {
 	method        ansi.Method // how the renderer measures text
 	room          api.Size    // told to the server
 	cell          cellSize
+	home          string // of the server's user, "" if unknown
 	pixels        pixelMouse
 	started       bool // there was a tab to show
 
@@ -103,6 +104,9 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
+	// The client runs on the server's machine as its user: they talk over a
+	// local socket, so this home is the server's.
+	m.home, _ = os.UserHomeDir()
 	m.hostname, _ = os.Hostname()
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
@@ -433,6 +437,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 		cursor = tea.NewCursor(x, l.row.Y)
 	}
 	m.drawSide(c, l)
+	m.drawStatusLine(c, l.status)
 	m.drawHead(c, l)
 	if m.full && m.peek {
 		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
@@ -451,16 +456,6 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	cursor = uncovered(cursor, m.drawCopied(c, l.panes, said[:]))
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)
-	}
-	return cursor
-}
-
-// uncovered returns cursor, nil if one of rects lies over it.
-func uncovered(cursor *tea.Cursor, rects ...Rect) *tea.Cursor {
-	for _, r := range rects {
-		if cursor != nil && r.contains(cursor.X, cursor.Y) {
-			return nil
-		}
 	}
 	return cursor
 }

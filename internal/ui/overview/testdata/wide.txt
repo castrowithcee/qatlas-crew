@@ -25,6 +25,6 @@
                          │
                          │
                          │
-                         │
  + New   Menu            │
       « Hide sidebar       Cards   Filter   Sort: Name
+                                                                                        ctrl+b Keys

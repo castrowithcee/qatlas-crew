@@ -9,8 +9,8 @@
 |│                            ││This program could not      │|
 |│                            ││start: exec: "nope":[2J not │|
 |│                            ││found                       │|
-|│                            ││in PATH                     │|
 |└────────────────────────────┘└────────────────────────────┘|
+|                                                ctrl+b Keys |
 
 |aaaaaaaa.bbb...............................bbbbbbbbb.bbb.bbb|
 |c.ddddddddddd.cc.bbbbbbbbbbbbceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
@@ -23,8 +23,8 @@
 |c............................ce............................e|
 |c............................ce............................e|
 |c............................ce............................e|
-|c............................ce............................e|
 |cccccccccccccccccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|................................................dddddd......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
