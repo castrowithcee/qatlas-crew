@@ -3,6 +3,7 @@ package ui
 import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // Pinned spaces come first in the session. A line separates them and their
@@ -37,18 +38,18 @@ func (l sideList) cuts(i int) bool { return i > 0 && i == l.cut && l.height(i) >
 // drawCut draws the line above entry i, whose own room is r.
 func drawCut(c *canvas, l sideList, i int, r Rect) {
 	if l.cuts(i) {
-		c.rule(Rect{r.X, r.Y - 1, r.Width, 1}, quietStyle)
+		c.rule(Rect{r.X, r.Y - 1, r.Width, 1}, look.Current().Quiet)
 	}
 }
 
 // drawPin marks a pinned space at the right of its row, left of the fold mark,
 // and returns the room that is left for the name.
-func drawPin(c *canvas, r Rect, folds bool) int {
+func drawPin(c *canvas, r Rect, folds bool, on func(...span) []span) int {
 	x := r.X + r.Width - 1
 	if folds {
 		x -= 2
 	}
-	c.line(x, r.Y, 1, span{pinSign, quietStyle})
+	c.line(x, r.Y, 1, on(span{pinSign, look.Current().Quiet})...)
 	return x - r.X - 2
 }
 
@@ -78,7 +79,7 @@ func (m *Model) dropsBefore(dragged state.ID, entries []sideEntry) func(int) boo
 }
 
 // cutItem is the line between the pinned entries of the switcher and the rest.
-func cutItem() switchItem { return switchItem{spans: []span{{"  ", quietStyle}}} }
+func cutItem() switchItem { return switchItem{spans: []span{{"  ", look.Current().Quiet}}} }
 
 func (m *Model) pinEntry(sp *state.Space) entry {
 	label, method := "Pin to top", api.MethodSpacePin

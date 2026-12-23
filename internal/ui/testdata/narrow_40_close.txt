@@ -20,10 +20,10 @@
 |e.fffffffffff.eeeeeeaaaaaaaaaaaaaaaaaaaa|
 |e..................ea..................a|
 |e..................ea..................a|
-|eebbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeebbbe|
+|eebbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeggge|
 |e......................................e|
 |e......................................e|
-|e.ccccccc..bbbbbbbb....................e|
+|e.ccccccc..gggggggg....................e|
 |eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |e..................ea..................a|
 |e..................ea..................a|
@@ -38,4 +38,5 @@ c "\x1b[1;7;34m"
 d "\x1b[31m"
 e "\x1b[34m"
 f "\x1b[1;34m"
+g "\x1b[2;7m"
 cursor none

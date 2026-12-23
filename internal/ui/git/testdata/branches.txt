@@ -1,13 +1,13 @@
- spaces                  │ 1 ×  +                                                                             Git  ◫  ⤢
-                         │[Changes] [History] [• Branches] [Stashes]
-▎· demo                  │[Show history] [New branch] [Fetch] [Pull ↓1] [Push ↑2] [Actions]
-▎  main                  │main and origin/main: 2 ahead, 1 behind.
+ spaces                  │ 1 ×   +                                                                          Git   ◫   ⤢
+                         │ Changes   History   Branches   Stashes
+ · demo                  │ Show history   New branch   Fetch   Pull ↓1   Push ↑2   Actions
+   main                  │main and origin/main: 2 ahead, 1 behind.
                          │Only 3 of 4 branches.
-                         │> * main                          ↑2 ↓1       5m   Newest work
+                         │  * main                          ↑2 ↓1       5m   Newest work
                          │    old/\u202eidea                gone        12mo Left
                          │    remote origin/main                        2d   Published
                          │
- + new              menu │
+ + New              Menu │
 ─────────────────────────│
  agents           grouped│
                          │
@@ -17,4 +17,4 @@
                          │
                          │
                          │
-                        «│
+                       « │

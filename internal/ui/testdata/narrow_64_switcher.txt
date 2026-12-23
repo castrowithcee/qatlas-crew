@@ -18,12 +18,12 @@
 |aaaaaaa................................................bbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
 |dddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|..effffcccccccc................................................c|
+|eefeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeec|
 |dddddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|cccffff........................................................c|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeec|
 |...............................................................c|
 |dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|..cff..........................................................c|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeec|
 |...............................................................c|
 |dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
 |...............................................................g|
@@ -33,10 +33,10 @@
 |...............................................................g|
 
 a "\x1b[1m"
-b "\x1b[1;7;34m"
+b "\x1b[2;7m"
 c "\x1b[90m"
 d "\x1b[1;90m"
-e "\x1b[31m"
-f "\x1b[1;34m"
+e "\x1b[7m"
+f "\x1b[7;31m"
 g "\x1b[2;90m"
 cursor none

@@ -11,10 +11,9 @@ import (
 	"slices"
 	"unicode/utf8"
 
-	"github.com/charmbracelet/x/ansi"
-
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -31,29 +30,32 @@ const (
 	splitLeast   = 0.1
 	splitMost    = 0.9
 
-	newSpaceLabel = " + new "
-	menuLabel     = "menu "
-	newMenuLabel  = "↑ menu " // while there is a newer version
+	newSpaceLabel = " + New "
+	menuLabel     = " Menu "
+	newMenuLabel  = " Menu ↑ " // while there is a newer version
 )
 
 // agentLook is how a status shows. The zero value stands for an unknown one.
 type agentLook struct {
 	rank  int
 	dot   string
-	color color.Color
+	color func(look.Theme) color.Color
 }
 
 var agentLooks = map[string]agentLook{
-	api.AgentIdle:    {1, "○", ansi.Green},
-	api.AgentWorking: {2, "●", ansi.Yellow},
-	api.AgentDone:    {3, "●", ansi.Cyan},
-	api.AgentBlocked: {4, "●", ansi.Red},
+	api.AgentIdle:    {1, "○", func(t look.Theme) color.Color { return t.Idle }},
+	api.AgentWorking: {2, "●", func(t look.Theme) color.Color { return t.Working }},
+	api.AgentDone:    {3, "●", func(t look.Theme) color.Color { return t.Done }},
+	api.AgentBlocked: {4, "●", func(t look.Theme) color.Color { return t.Blocked }},
 }
 
 // AgentDot is the symbol and colour of an agent status, as the sidebar shows it.
 func AgentDot(status string) (string, color.Color) {
-	look := agentLooks[status]
-	return cmp.Or(look.dot, "·"), cmp.Or(look.color, frameColor)
+	of := agentLooks[status]
+	if of.color == nil {
+		return "·", look.Current().Frame.Fg
+	}
+	return of.dot, of.color(look.Current())
 }
 
 // sideState is the sidebar of a running client.
@@ -132,7 +134,7 @@ func (s *Sidebar) parts(r Rect) sideParts {
 	}
 	p.split, p.agentsHead, p.agents = at(top, 1), at(top+1, 1), at(top+3, r.Height-top-3)
 	p.toggle = at(r.Height-1, 1)
-	p.toggle.X, p.toggle.Width = p.toggle.X+w-2, 2
+	p.toggle.X, p.toggle.Width = p.toggle.X+w-3, 3
 	return p
 }
 
