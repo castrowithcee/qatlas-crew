@@ -183,7 +183,19 @@ func (p *pane) load(b []byte) (*vt.Emulator, []vt.Event) {
 
 // afterGap skips the rest of a line or sequence whose start is missing.
 func afterGap(b []byte) []byte {
-	return b[max(bytes.IndexAny(b[:min(len(b), maxPartial)], "\n\x1b"), 0):]
+	if end := bytes.IndexAny(b[:min(len(b), maxPartial)], "\n\x1b"); end >= 0 {
+		return b[end:]
+	}
+	if len(b) > maxPartial && !bytes.ContainsFunc(b[:maxPartial], notBase64) {
+		// The middle of an image, which may still go on. As a string sequence
+		// the emulator ignores it to its end.
+		return append([]byte("\x1b_"), b...)
+	}
+	return b
+}
+
+func notBase64(r rune) bool {
+	return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '+' || r == '/' || r == '=')
 }
 
 // nudge makes the program draw its screen anew.
@@ -290,6 +302,7 @@ func (p *pane) letGo(term pty.Terminal, lost bool) {
 	select {
 	case <-p.quit:
 		if t, ok := term.(*holder.Terminal); ok && p.left {
+			p.checkpoint(t) // after a flood, such as a large image, the holder has not all of it
 			t.Detach()
 			p.s.log.Info("program left running", "pane", p.id)
 			return

@@ -62,6 +62,7 @@ type Client struct {
 	agents    map[state.ID]string // of spaces and tabs
 	git       map[state.ID]api.Git
 	screens   map[state.ID]*screen
+	images    proto.ImageStore
 	view      api.View
 	notice    string
 	seq       uint64 // of the state
@@ -249,6 +250,8 @@ func (c *Client) take(in *proto.Incoming) {
 	switch m := in.Message; {
 	case in.Screen != nil:
 		c.takeScreen(in.Screen)
+	case in.Image != nil || in.Placements != nil:
+		c.takeImages(in)
 	case m.Kind == proto.KindEvent:
 		c.takeEvent(m)
 	case m.Kind == proto.KindResponse:

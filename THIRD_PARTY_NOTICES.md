@@ -57,7 +57,8 @@ through launchd on macOS in `internal/session`, and the rules that encode keys, 
 `internal/vt/input_*_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
 (`tools/buildvt/patch.go`) from it. The image limits and the choice of images kept
 outside the view (`internal/vt/images.go`, `imageview.go`) follow it, as do the limits of the image frames and the
-list of kept images beside the placements (`internal/proto/images.go`).
+list of kept images beside the placements (`internal/proto/images.go`). Which images a client keeps while they are out
+of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`).
 
 Finding the agent in a pane and following its status in `internal/agent` (`identify.go`, `tracker.go`, `signals.go`)
 follows it too: the ways through wrappers, the intervals and grace periods, the order of the sources and the reader for

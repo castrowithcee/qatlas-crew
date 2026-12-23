@@ -161,6 +161,26 @@ func TestImagesKeyAndPixelsOnDemand(t *testing.T) {
 	}
 }
 
+func TestCopyPixels(t *testing.T) {
+	e := imageEmulator(t)
+	e.Write([]byte(kitty("a=T,i=1,f=24,s=2,v=1,q=2", []byte{1, 2, 3, 4, 5, 6})))
+	img, _ := one(t, e)
+	buf := make([]byte, 4)
+	copied := func(ref ImageRef, offset int) string { return string(buf[:e.CopyPixels(ref, offset, buf)]) }
+	for offset, want := range map[int]string{0: "\x01\x02\x03\x04", 4: "\x05\x06", 6: "", 7: "", -1: ""} {
+		if got := copied(img.ImageRef, offset); got != want {
+			t.Errorf("from %d: %q", offset, got)
+		}
+	}
+	if got := copied(ImageRef{ID: 1, Key: img.Key + 1}, 0); got != "" {
+		t.Errorf("another key gives %q", got)
+	}
+	e.Write([]byte("\x1b_Ga=d,d=A,q=2\x1b\\"))
+	if got := copied(img.ImageRef, 0); got != "" {
+		t.Errorf("a deleted image gives %q", got)
+	}
+}
+
 func TestImagesChanges(t *testing.T) {
 	e := imageEmulator(t)
 	last := screen(t, e).Images

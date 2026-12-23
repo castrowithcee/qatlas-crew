@@ -141,6 +141,30 @@ func readImage(g *libghostty.KittyGraphics, ref ImageRef, want func(ImageRef) bo
 	return img, true, nil
 }
 
+// CopyPixels copies pixels of a stored image into buf, from offset on, and
+// returns how many bytes. It returns 0 for an image that is gone or belongs to
+// the other screen.
+func (e *Emulator) CopyPixels(ref ImageRef, offset int, buf []byte) int {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.images == nil {
+		return 0
+	}
+	graphics, err := e.term.KittyGraphics()
+	if err != nil {
+		return 0
+	}
+	stored := graphics.Image(ref.ID)
+	if stored == nil {
+		return 0
+	}
+	info, err := stored.Info()
+	if err != nil || info.Generation != ref.Key || offset < 0 || offset > len(info.Pixels) {
+		return 0
+	}
+	return copy(buf, info.Pixels[offset:])
+}
+
 func placement(ref ImageRef, i *libghostty.RenderStateImageInfo) Placement {
 	// libghostty puts placeholder images behind the text, but their cells are
 	// blank and nothing but the image shows there.

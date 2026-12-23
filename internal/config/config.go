@@ -32,6 +32,8 @@ type Config struct {
 	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
 	// starts with ~.
 	WorktreeDirectory string `yaml:"worktree_directory"`
+	// TerminalImages says whether programs in new panes may show images.
+	TerminalImages bool `yaml:"terminal_images"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int `yaml:"narrow_width"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
@@ -219,6 +221,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	switch name {
 	case "update_check":
 		return c.setUpdateCheck(v)
+	case "terminal_images":
+		return c.setTerminalImages(v)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
 	case "worktree_directory":
@@ -235,6 +239,15 @@ func (c *Config) setUpdateCheck(v *yaml.Node) string {
 		return "update_check must be true or false. Fix the value or delete the line to use true."
 	}
 	c.UpdateCheck = on
+	return ""
+}
+
+func (c *Config) setTerminalImages(v *yaml.Node) string {
+	var on bool
+	if err := v.Decode(&on); err != nil {
+		return "terminal_images must be true or false. Fix the value or delete the line to use false."
+	}
+	c.TerminalImages = on
 	return ""
 }
 

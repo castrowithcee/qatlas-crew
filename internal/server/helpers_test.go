@@ -164,6 +164,9 @@ type testClient struct {
 	views   map[state.ID]*proto.View
 	events  []event
 	frames  []frame
+	images  proto.ImageStore
+	pixels  map[uint64]int // bytes received of each image
+	lists   int            // of placements
 }
 
 func (s *testServer) connect(caps ...string) *testClient {
@@ -177,7 +180,7 @@ func (s *testServer) connect(caps ...string) *testClient {
 		s.t.Fatal(err)
 	}
 	c := &testClient{t: s.t, conn: conn, ended: make(chan struct{}),
-		replies: map[uint64]chan *proto.Message{}, views: map[state.ID]*proto.View{}}
+		replies: map[uint64]chan *proto.Message{}, views: map[state.ID]*proto.View{}, pixels: map[uint64]int{}}
 	go c.read()
 	s.t.Cleanup(func() { conn.Close() })
 	return c
@@ -202,6 +205,8 @@ func (c *testClient) read() {
 		c.mu.Lock()
 		if in.Screen != nil {
 			c.takeScreen(in.Screen)
+		} else if in.Message == nil {
+			c.takeImages(in)
 		} else {
 			c.takeMessage(in.Message)
 		}
