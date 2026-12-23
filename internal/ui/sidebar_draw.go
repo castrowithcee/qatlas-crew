@@ -6,19 +6,26 @@ package ui
 
 import (
 	"cmp"
-	"fmt"
+	"image/color"
 	"strconv"
 	"strings"
 
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 var (
 	quietStyle = uv.Style{Fg: frameColor}
 	headStyle  = uv.Style{Fg: frameColor, Attrs: uv.AttrBold}
+
+	// The styles of the entries of the sidebar.
+	branchStyle              = uv.Style{Fg: focusColor}
+	changedStyle             = uv.Style{Fg: ansi.Yellow}
+	aheadStyle               = uv.Style{Fg: ansi.Green}
+	behindStyle              = uv.Style{Fg: ansi.Red}
+	chosenBg     color.Color = ansi.BrightBlack // behind the current entry
 )
 
 // span is a piece of a line in one style.
@@ -51,53 +58,112 @@ func (m *Model) drawSide(c *canvas, l layout) {
 		c.SetCell(p.edge.X, p.edge.Y+y, &uv.Cell{Content: "│", Width: 1, Style: quietStyle})
 	}
 	c.rule(p.split, quietStyle)
-	if p.spacesHead.Height > 0 {
-		c.line(p.spacesHead.X, p.spacesHead.Y, p.spacesHead.Width, span{" spaces", headStyle})
-	}
-	if p.add.Height > 0 {
-		c.line(p.add.X, p.add.Y, p.add.Width, span{newSpaceLabel, quietStyle})
-	}
-	if p.menu.Height > 0 {
-		label, style := m.side.menuLabel(), quietStyle
-		if p.strip {
-			label = "≡"
-		}
-		if m.side.newVersion() != "" {
-			style = uv.Style{Fg: focusColor, Attrs: uv.AttrBold}
-			if p.strip {
-				label = "↑"
-			}
-		}
-		c.line(p.menu.X, p.menu.Y, p.menu.Width, span{label, style})
-	}
-	if p.agentsHead.Height > 0 {
-		c.line(p.agentsHead.X, p.agentsHead.Y, p.agentsHead.Width, span{" agents", headStyle})
-		at := m.sortButton(p)
-		c.line(at.X, at.Y, at.Width, span{m.sortLabel(), headStyle})
-	}
+	m.drawSideHeads(c, p)
 	m.drawSpaces(c, p)
 	m.drawAgents(c, p)
 	if s := m.side.slot; s != nil {
 		c.rule(Rect{p.spaces.X, s.row, p.spaces.Width, 1}, uv.Style{Fg: focusColor})
 	}
-	toggle := " «"
-	if p.strip {
-		toggle = " »"
+	m.drawSideButtons(c, p)
+}
+
+// drawSideHeads draws the tabs or the headings of the lists and the sort button.
+func (m *Model) drawSideHeads(c *canvas, p sideParts) {
+	spacesTab, agentsTab := m.sideTabs(p)
+	spaces, agents := m.tabLabels()
+	m.drawSideTab(c, spacesTab, spaces, !m.side.Agents)
+	m.drawSideTab(c, agentsTab, agents, m.side.Agents)
+	if p.spacesHead.Height > 0 {
+		c.line(p.spacesHead.X, p.spacesHead.Y, p.spacesHead.Width, span{" Spaces", headStyle})
 	}
-	c.line(p.toggle.X, p.toggle.Y, p.toggle.Width, span{toggle, quietStyle})
+	if p.agentsHead.Height > 0 {
+		c.line(p.agentsHead.X, p.agentsHead.Y, p.agentsHead.Width, span{" Agents", headStyle})
+	}
+	if at := m.sortButton(p); at.Height > 0 {
+		c.line(at.X, at.Y, at.Width, span{m.sortLabel(), quietStyle})
+	}
+}
+
+// drawSideTab fills r with a button that has its label in the middle.
+func (m *Model) drawSideTab(c *canvas, r Rect, label string, active bool) {
+	if r.Width <= 0 || r.Height == 0 {
+		return
+	}
+	style := keyBarStyle
+	if active {
+		style = activeStyle
+	}
+	c.line(r.X, r.Y, r.Width, span{m.centered(label, r.Width), style})
+}
+
+func (m *Model) centered(text string, width int) string {
+	before := max(width-m.method.StringWidth(text), 0) / 2
+	return m.pad(strings.Repeat(" ", before)+text, width)
+}
+
+func (m *Model) drawSideButtons(c *canvas, p sideParts) {
+	if p.add.Height > 0 {
+		c.line(p.add.X, p.add.Y, p.add.Width, span{newSpaceLabel, keyBarStyle})
+	}
+	newer := m.side.newVersion() != ""
+	if p.menu.Height > 0 {
+		label, style := m.side.menuLabel(), keyBarStyle
+		if p.strip {
+			label = m.centered("≡", p.menu.Width)
+			if newer {
+				label = m.centered("↑", p.menu.Width)
+			}
+		}
+		if newer {
+			style = uv.Style{Fg: focusColor, Attrs: uv.AttrReverse | uv.AttrBold}
+		}
+		c.line(p.menu.X, p.menu.Y, p.menu.Width, span{label, style})
+	}
+	label := hideLabel
+	if p.strip {
+		label = "»"
+	}
+	for y := range p.toggle.Height {
+		text := ""
+		if y == p.toggle.Height/2 {
+			text = label
+		}
+		c.line(p.toggle.X, p.toggle.Y+y, p.toggle.Width, span{m.centered(text, p.toggle.Width), keyBarStyle})
+	}
 }
 
 func (m *Model) sortLabel() string {
 	if m.side.Urgent {
-		return "priority"
+		return "by urgency ▾"
 	}
-	return "grouped"
+	return "by space ▾"
 }
 
+// sortButton is at the right of its row, a column away from the edge.
 func (m *Model) sortButton(p sideParts) Rect {
-	r := p.agentsHead
-	w := min(len(m.sortLabel()), r.Width)
-	return Rect{r.X + r.Width - w, r.Y, w, r.Height}
+	r := p.sort
+	if r.Height == 0 {
+		return Rect{}
+	}
+	w := min(m.method.StringWidth(m.sortLabel()), r.Width)
+	return Rect{r.X + max(r.Width-w-1, 0), r.Y, w, 1}
+}
+
+// shade lays the background of the current entry under r. Quiet text would not
+// show on it.
+func (c *canvas) shade(r Rect) {
+	for y := r.Y; y < r.Y+r.Height; y++ {
+		for x := r.X; x < r.X+r.Width; x++ {
+			if cell := c.CellAt(x, y); cell != nil {
+				shaded := *cell
+				shaded.Style.Bg = chosenBg
+				if shaded.Style.Fg == frameColor {
+					shaded.Style.Fg = nil
+				}
+				c.SetCell(x, y, &shaded)
+			}
+		}
+	}
 }
 
 func dot(status string) span {
@@ -105,25 +171,26 @@ func dot(status string) span {
 	return span{cmp.Or(look.dot, "·"), uv.Style{Fg: cmp.Or(look.color, frameColor)}}
 }
 
-// drawStripRow is all that shows of an entry while the sidebar is hidden.
-func drawStripRow(c *canvas, r Rect, i int, status string, current bool) {
-	style := quietStyle
-	if current {
-		style = uv.Style{Fg: focusColor, Attrs: uv.AttrBold}
+// drawStripRow is all that shows of an entry while the sidebar is hidden: the
+// status and the first letter of its space.
+func (m *Model) drawStripRow(c *canvas, r Rect, status, space string, current bool) {
+	name := clean(space, false)
+	first := m.method.Truncate(name, 1, "")
+	if first == "" {
+		first = m.method.Truncate(name, 2, "")
 	}
-	c.line(r.X, r.Y, min(r.Width, 2), span{fmt.Sprintf("%-2d", i+1), style})
-	c.line(r.X+2, r.Y, r.Width-2, dot(status))
+	c.line(r.X, r.Y, r.Width, dot(status), span{text: " " + first})
+	if current {
+		c.shade(r)
+	}
 }
 
-// drawMark marks an entry as the current one and returns the style of its name.
-func drawMark(c *canvas, r Rect, current bool) uv.Style {
-	if !current {
-		return uv.Style{}
+// entryName is the style of the name of an entry.
+func entryName(current bool) uv.Style {
+	if current {
+		return uv.Style{Attrs: uv.AttrBold}
 	}
-	for y := range r.Height {
-		c.line(r.X, r.Y+y, 1, span{"▎", uv.Style{Fg: focusColor}})
-	}
-	return uv.Style{Attrs: uv.AttrBold}
+	return uv.Style{}
 }
 
 func (m *Model) drawSpaces(c *canvas, p sideParts) {
@@ -133,35 +200,12 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 		current := e.id() == m.currentEntry()
 		drawCut(c, list, i, r)
 		if p.strip {
-			drawStripRow(c, r, i, e.status, current)
+			m.drawStripRow(c, r, e.status, e.space.Name, current)
 			return
 		}
-		name := drawMark(c, r, current)
-		if e.space.ID == m.side.dragged {
-			name.Attrs |= uv.AttrReverse
-		}
-		if e.group != nil {
-			branch := "  ├─ "
-			if e.last {
-				branch = "  └─ "
-			}
-			c.line(r.X+1, r.Y, r.Width-3, span{branch, quietStyle}, dot(e.status), span{text: " "}, span{clean(e.group.Name, false), name})
-			return
-		}
-		room := r.Width - 3
-		if e.space.Pinned {
-			room = drawPin(c, r, len(e.space.Groups) > 0)
-		}
-		c.line(r.X+1, r.Y, room, dot(e.status), span{text: " "}, span{clean(e.space.Name, false), name})
-		if len(e.space.Groups) > 0 {
-			fold := "▾"
-			if m.collapsed(e.space) {
-				fold = "▸"
-			}
-			c.line(r.X+r.Width-1, r.Y, 1, span{fold, uv.Style{Fg: focusColor}})
-		}
-		if info, ok := m.client.Git(e.space.ID); ok && r.Height > 1 {
-			m.drawGit(c, Rect{r.X + 3, r.Y + 1, r.Width - 5, 1}, info)
+		m.drawSpace(c, r, e, current)
+		if current {
+			c.shade(r)
 		}
 	})
 	if bar, at := list.bar(); list.scrolls() {
@@ -169,22 +213,62 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 	}
 }
 
-func (m *Model) drawGit(c *canvas, r Rect, info api.Git) {
+// drawSpace draws the row of a space or of one of its worktree groups.
+func (m *Model) drawSpace(c *canvas, r Rect, e sideEntry, current bool) {
+	name := entryName(current)
+	if e.space.ID == m.side.dragged {
+		name.Attrs |= uv.AttrReverse
+	}
+	if e.group != nil {
+		branch := "  ├─ "
+		if e.last {
+			branch = "  └─ "
+		}
+		c.line(r.X+1, r.Y, r.Width-2, span{branch, quietStyle}, dot(e.status), span{text: " "}, span{clean(e.group.Name, false), name})
+		return
+	}
+	room := r.Width - 2
+	if e.space.Pinned {
+		room = drawPin(c, r, len(e.space.Groups) > 0)
+	}
+	c.line(r.X+1, r.Y, room, dot(e.status), span{text: " "}, span{clean(e.space.Name, false), name})
+	if len(e.space.Groups) > 0 {
+		fold := "▾"
+		if m.collapsed(e.space) {
+			fold = "▸"
+		}
+		c.line(r.X+r.Width-1, r.Y, 1, span{fold, uv.Style{Fg: focusColor}})
+	}
+	if r.Height > 1 {
+		m.drawGit(c, Rect{r.X + 3, r.Y + 1, r.Width - 3, 1}, e.space.ID)
+	}
+}
+
+// drawGit shows the branch of a space, or the number of repositories in its
+// folder, the changed files and the commits to push and pull. The numbers keep
+// their room; the branch is cut.
+func (m *Model) drawGit(c *canvas, r Rect, space state.ID) {
+	var head string
 	var counts []span
 	room := r.Width
-	for _, n := range []struct {
-		sign  string
-		n     int
-		style uv.Style
-	}{{" ↑", info.Ahead, uv.Style{Fg: ansi.Green}}, {" ↓", info.Behind, uv.Style{Fg: ansi.Red}}} {
-		if n.n > 0 {
-			s := span{n.sign + strconv.Itoa(n.n), n.style}
+	count := func(sign string, n int, style uv.Style) {
+		if n > 0 {
+			s := span{" " + sign + strconv.Itoa(n), style}
 			counts = append(counts, s)
 			room -= m.method.StringWidth(s.text)
 		}
 	}
-	branch := m.method.Truncate(clean(info.Branch, false), max(room, 1), "…")
-	c.line(r.X, r.Y, r.Width, append([]span{{branch, quietStyle}}, counts...)...)
+	if info, ok := m.client.Git(space); ok {
+		head = clean(info.Branch, false)
+		count("", info.Files, changedStyle)
+		count("↑", info.Ahead, aheadStyle)
+		count("↓", info.Behind, behindStyle)
+	} else if sum, ok := m.client.Folder(space); ok {
+		head = strconv.Itoa(sum.Repos) + " repos"
+		count("", sum.Files, changedStyle)
+	}
+	head = m.method.Truncate(head, max(room, 1), "…")
+	c.line(r.X, r.Y, r.Width, append([]span{{head, branchStyle}}, counts...)...)
 }
 
 func (m *Model) drawAgents(c *canvas, p sideParts) {
@@ -194,14 +278,20 @@ func (m *Model) drawAgents(c *canvas, p sideParts) {
 		current := e.info.ID == m.client.Focused()
 		drawCut(c, list, i, r)
 		if p.strip {
-			drawStripRow(c, r, i, e.info.AgentStatus, current)
+			m.drawStripRow(c, r, e.info.AgentStatus, e.space.Name, current)
 			return
 		}
-		name := drawMark(c, r, current)
-		name.Attrs |= uv.AttrBold
+		name := uv.Style{Attrs: uv.AttrBold}
 		c.line(r.X+1, r.Y, r.Width-1, append([]span{dot(e.info.AgentStatus), {text: " "}}, m.agentPlace(e, r.Width-3, name)...)...)
 		if r.Height > 1 {
-			c.line(r.X+3, r.Y+1, r.Width-3, span{clean(e.info.Agent, false), quietStyle})
+			second := clean(e.info.Agent, false)
+			if host := clean(e.space.Host, false); host != "" {
+				second += " · " + host
+			}
+			c.line(r.X+3, r.Y+1, r.Width-3, span{second, quietStyle})
+		}
+		if current {
+			c.shade(r)
 		}
 	})
 	if bar, at := list.bar(); list.scrolls() {
@@ -209,19 +299,16 @@ func (m *Model) drawAgents(c *canvas, p sideParts) {
 	}
 }
 
-// agentPlace says where an agent is: its machine, space, worktree and tab, as
-// far as they tell something.
+// agentPlace says where an agent is: its space, worktree and tab.
 func (m *Model) agentPlace(e agentEntry, room int, name uv.Style) []span {
 	const between = " · "
-	texts := []span{{clean(e.space.Host, false), quietStyle}, {clean(e.space.Name, false), name}}
+	texts := []span{{clean(e.space.Name, false), name}}
 	for _, g := range e.space.Groups {
 		if g.ID == e.tab.Group {
 			texts = append(texts, span{clean(g.Name, false), quietStyle})
 		}
 	}
-	if _, err := strconv.Atoi(e.tab.Name); err != nil || len(e.space.Tabs) > 1 { // the default name is a number
-		texts = append(texts, span{TabName(e.space, e.tab), quietStyle})
-	}
+	texts = append(texts, span{TabName(e.space, e.tab), quietStyle})
 	var parts []span
 	var widths []int
 	for _, s := range texts {

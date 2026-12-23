@@ -35,6 +35,8 @@ type Config struct {
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int  `yaml:"narrow_width"`
 	Tabs        Tabs `yaml:",inline"`
+	// Sidebar says how the sidebar of a client is built.
+	Sidebar SidebarSettings `yaml:",inline"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished and about copied text.
@@ -74,7 +76,7 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth,
-		Tabs:   DefaultTabs(),
+		Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -231,6 +233,9 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	if msg := c.Tabs.set(name, v); msg != unknownSetting {
 		return msg
 	}
+	if msg := c.Sidebar.set(name, v); msg != unknownSetting {
+		return msg
+	}
 	return c.Notify.set(name, v)
 }
 
@@ -302,6 +307,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if err := c.Tabs.validate(); err != nil {
 			return err
+		}
+		if !knownContent(c.Sidebar.Content) || !knownWhenHidden(c.Sidebar.WhenHidden) {
+			return fmt.Errorf("sidebar_content or sidebar_when_hidden unknown")
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")

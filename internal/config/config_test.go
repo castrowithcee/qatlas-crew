@@ -225,3 +225,16 @@ func TestNarrowWidth(t *testing.T) {
 		}
 	}
 }
+
+func TestSidebarSettings(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nsidebar_content: stacked\nsidebar_when_hidden: gone\n"))
+	if len(probs) != 0 || cfg.Sidebar != (SidebarSettings{Content: SidebarStacked, WhenHidden: SidebarGone}) {
+		t.Errorf("set: %+v %v", cfg.Sidebar, probs)
+	}
+	for _, bad := range []string{"sidebar_content: both", "sidebar_when_hidden: 3"} {
+		cfg, probs = Parse("config.yaml", []byte("format: 1\n"+bad+"\n"))
+		if len(probs) != 1 || probs[0].Line != 2 || cfg.Sidebar != DefaultSidebar() {
+			t.Errorf("%s: %+v %v", bad, cfg.Sidebar, probs)
+		}
+	}
+}

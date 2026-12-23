@@ -41,6 +41,9 @@ func (m *Model) placeSide(r Rect, add func(Surface, target)) {
 	}
 	put("newspace", p.add, onNewSpace)
 	put("menu", p.menu, onMenu)
+	spacesTab, agentsTab := m.sideTabs(p)
+	put("spacestab", spacesTab, onSpacesTab)
+	put("agentstab", agentsTab, onAgentsTab)
 	put("sort", m.sortButton(p), onSort)
 	if p.splits {
 		put("split", p.split, onSplit)
@@ -83,6 +86,8 @@ func (m *Model) sideClick(t target) {
 		m.side.Urgent, m.side.firstAgent = !m.side.Urgent, 0
 		m.side.save()
 		m.relayout()
+	case onSpacesTab, onAgentsTab:
+		m.showList(t.kind == onAgentsTab)
 	case onGroups:
 		m.side.toggleGroups(t.id)
 		m.side.save()
@@ -90,6 +95,15 @@ func (m *Model) sideClick(t target) {
 	case onAgent:
 		m.toTerminal()
 		m.focusPane(t.id)
+	}
+}
+
+// showList shows the tab of the spaces or of the agents.
+func (m *Model) showList(agents bool) {
+	if m.side.Agents != agents {
+		m.side.Agents = agents
+		m.side.save()
+		m.relayout()
 	}
 }
 
@@ -165,7 +179,7 @@ func (m *Model) endSideDrag(g Gesture) {
 }
 
 func (m *Model) toggleSide() {
-	if m.sideWidth() == 0 {
+	if m.full || m.width <= max(narrowWidth, m.side.narrowLimit()) {
 		return // in full screen or too narrow a terminal nothing would show
 	}
 	m.side.Hidden = !m.side.Hidden

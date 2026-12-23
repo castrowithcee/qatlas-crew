@@ -48,6 +48,13 @@ func (m *Model) bar(width int) []barItem {
 	if width <= 0 {
 		return nil
 	}
+	var lead []barItem
+	left := 0
+	if m.side.Hidden && m.side.gone() && !m.full && m.width > max(narrowWidth, m.side.narrowLimit()) {
+		show := m.barButton("sidetoggle", showLabel, target{kind: onSideToggle}, false)
+		show.style = keyBarStyle
+		lead, left, width = []barItem{show}, show.w, max(width-show.w, 0)
+	}
 	right := m.rightItems(width - minTabRoom)
 	room := width
 	for _, it := range right {
@@ -59,7 +66,10 @@ func (m *Model) bar(width int) []barItem {
 		it.x, x = x, x+it.w
 		out = append(out, it)
 	}
-	return out
+	for i := range out {
+		out[i].x += left
+	}
+	return append(lead, out...)
 }
 
 // rightItems are the areas and the buttons behind them in at most room cells.

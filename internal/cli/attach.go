@@ -59,8 +59,7 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
-	var check func() bool
-	side.Alerts, side.Prompts, side.Narrow, side.Tabs, check = alerts(s, stdout)
+	check := alerts(s, stdout, side)
 	side.ConfigFile = s.ConfigFile()
 	layout, err := store.Home()
 	if err != nil {

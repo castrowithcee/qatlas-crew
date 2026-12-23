@@ -1,15 +1,12 @@
- spaces                  │  1   ×  +                                                                 Git  + Terminal  ⤢
-                         │[Changes] [History] [• Branches] [Stashes]
-▎· demo                  │[Show history] [New branch] [Fetch] [Pull ↓1] [Push ↑2] [Actions]
-▎  main                  │main and origin/main: 2 ahead, 1 behind.
+  Spaces 1    Agents 0   │  1   ×  +                                                                 Git  + Terminal  ⤢
+ · demo                  │[Changes] [History] [• Branches] [Stashes]
+   main                  │[Show history] [New branch] [Fetch] [Pull ↓1] [Push ↑2] [Actions]
+                         │main and origin/main: 2 ahead, 1 behind.
                          │Only 3 of 4 branches.
                          │> * main                          ↑2 ↓1       5m   Newest work
                          │    old/\u202eidea                gone        12mo Left
                          │    remote origin/main                        2d   Published
                          │
- + new              menu │
-─────────────────────────│
- agents           grouped│
                          │
                          │
                          │
@@ -17,4 +14,7 @@
                          │
                          │
                          │
-                        «│
+                         │
+                         │
+ + New   Menu            │
+      « Hide sidebar

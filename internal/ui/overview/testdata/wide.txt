@@ -1,7 +1,7 @@
- spaces                  │  1   ×  +                                   Overview  Git  + Terminal  ⤢
-                         │/ filter by name, folder, branch, language
-▎· demo                  │[● all 3] [○ changed 1] [○ to push 1] [○ to pull 1]
-▎  main                  │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
+  Spaces 1    Agents 1   │  1   ×  +                                   Overview  Git  + Terminal  ⤢
+ · demo                  │/ filter by name, folder, branch, language
+   main                  │[● all 3] [○ changed 1] [○ to push 1] [○ to pull 1]
+                         │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
                          │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────
                          │> ● claude working · tab 1
@@ -12,12 +12,6 @@
                          │  demo              main        3         ↑1 ↓2    █████████  ~12.3k    3d
                          │  └ worktree tree   feature     clean     none
                          │  └ worktree far    fix         clean     =
- + new              menu │
-─────────────────────────│
- agents           grouped│
-                         │
-▎● demo                  │
-▎  claude                │
                          │
                          │
                          │
@@ -27,4 +21,10 @@
                          │
                          │
                          │
-                        «│[Cards] [Filter] [Sort: Name]
+                         │
+                         │
+                         │
+                         │
+                         │
+ + New   Menu            │
+      « Hide sidebar      [Cards] [Filter] [Sort: Name]
