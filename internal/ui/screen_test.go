@@ -96,6 +96,23 @@ func TestSplitTab(t *testing.T) {
 	f.snapshot("zoom")
 }
 
+func TestFailedPaneStartsAgain(t *testing.T) {
+	f := start(t, 60, 13, panes)
+	ids := f.paneIDs()
+	f.server.Describe(api.Pane{ID: ids[2], Status: api.StatusFailed, Retry: true,
+		Error: "the saved folder /mnt/drive\x1b[2J is not available"})
+	f.settle()
+	f.snapshot("failed_retry")
+	f.server.Requests()
+
+	f.send(keys("enter")...)
+	f.want(`pane.key {"pane":"` + string(ids[0]) + `","key":{"code":1,"from_bytes":true}}`)
+	f.on("retry:" + string(ids[2]))
+	f.send(keys("enter")...)
+	retry := `pane.retry {"id":"` + string(ids[2]) + `"}`
+	f.want(`pane.focus {"id":"`+string(ids[2])+`"}`, retry, retry)
+}
+
 func TestLongTitle(t *testing.T) {
 	f := start(t, 60, 9, panes)
 	ids := f.paneIDs()

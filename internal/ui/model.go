@@ -381,7 +381,13 @@ func (m *Model) toFocused(fn func(state.ID)) {
 
 func (m *Model) sendKey(k tea.Key, release bool) {
 	if key, ok := wireKey(k, release); ok {
-		m.toFocused(func(id state.ID) { m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key}) })
+		m.toFocused(func(id state.ID) {
+			if k.Code == tea.KeyEnter && !release && m.client.Pane(id).Retry {
+				m.client.Send(api.MethodPaneRetry, api.Target{ID: id})
+				return
+			}
+			m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key})
+		})
 	}
 }
 
@@ -483,16 +489,6 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	cursor = uncovered(cursor, m.drawCopied(c, l.panes, said[:]))
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)
-	}
-	return cursor
-}
-
-// uncovered returns cursor, nil if one of rects lies over it.
-func uncovered(cursor *tea.Cursor, rects ...Rect) *tea.Cursor {
-	for _, r := range rects {
-		if cursor != nil && r.contains(cursor.X, cursor.Y) {
-			return nil
-		}
 	}
 	return cursor
 }
