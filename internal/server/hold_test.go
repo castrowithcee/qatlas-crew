@@ -133,8 +133,8 @@ func TestNextServerContinuesPrograms(t *testing.T) {
 	testutil.WaitFor(t, deadline, "a new reply", func() bool { return strings.HasSuffix(term.typed(), "R") })
 	c.mu.Lock()
 	for _, e := range c.events {
-		if e.name == api.EventClipboard {
-			t.Error("the clipboard was set again")
+		if e.name == api.EventClipboard || e.name == api.EventBell {
+			t.Errorf("%s happened again", e.name)
 		}
 	}
 	c.mu.Unlock()
