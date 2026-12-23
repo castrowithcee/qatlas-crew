@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
@@ -42,19 +43,30 @@ type actionMsg struct {
 }
 
 func (a *Area) menu(x, y int) {
-	choices := make([]ui.Choice, len(actions))
-	for i, b := range actions {
-		choices[i] = ui.Choice{Label: b.label, Msg: actionMsg{a.at.space, a.drawn, b.id}}
+	var choices []ui.Choice
+	for _, b := range actions {
+		if b.id != actionCopy { // it is among those about the path
+			choices = append(choices, ui.Choice{Label: b.label, Msg: actionMsg{a.at.space, a.drawn, b.id}})
+		}
 	}
-	a.host.OpenMenu(x, y, choices)
+	a.host.OpenMenu(x, y, append(choices, a.pathChoices(target{repo: a.drawn})...))
+}
+
+// pathChoices are those about the folder of a repository or working tree.
+func (a *Area) pathChoices(t target) []ui.Choice {
+	at := api.FilesAt{Space: a.at.space, Path: t.repo}
+	if t.tree != "" {
+		at = api.FilesAt{Space: a.at.space, Root: t.tree}
+	}
+	return a.host.PathChoices(at)
 }
 
 // repoMenu is the menu of a repository in the list.
-func (a *Area) repoMenu(x, y int, repo string) {
-	a.host.OpenMenu(x, y, []ui.Choice{
-		{Label: "Details", Msg: actionMsg{a.at.space, repo, actionShow}},
-		{Label: "Open as space", Msg: actionMsg{a.at.space, repo, actionSpace}},
-	})
+func (a *Area) repoMenu(x, y int, t target) {
+	a.host.OpenMenu(x, y, append([]ui.Choice{
+		{Label: "Details", Msg: actionMsg{a.at.space, t.repo, actionShow}},
+		{Label: "Open as space", Msg: actionMsg{a.at.space, t.repo, actionSpace}},
+	}, a.pathChoices(t)...))
 }
 
 // press does what a button or title names.
@@ -113,6 +125,6 @@ func (a *Area) act(space state.ID, repo, do string) {
 	case do == actionSpace:
 		a.host.OpenSpace(path)
 	case do == actionCopy:
-		a.host.Copy(path)
+		a.host.CopyPath(path)
 	}
 }

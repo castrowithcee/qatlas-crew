@@ -58,6 +58,8 @@ type Work struct {
 	// Merging says that the next commit ends a merge.
 	Merging bool
 	Changes []Change
+	// compared says that git could count Ahead and Behind, which it cannot without an upstream that exists.
+	compared bool
 }
 
 // Status asks for everything that is not committed in the working tree root. It changes nothing and runs
@@ -67,12 +69,10 @@ func Status(ctx context.Context, root string) (Work, error) {
 	if err != nil {
 		return Work{}, err
 	}
-	out, err := run(ctx, root, settings, "status", "--porcelain=v2", "-z", "--branch", "--ahead-behind", "--find-renames",
-		"--untracked-files=all", "--ignore-submodules=dirty")
+	w, err := status(ctx, root, settings)
 	if err != nil {
 		return Work{}, err
 	}
-	w := parseWork(out)
 	_, err = run(ctx, root, nil, "rev-parse", "--quiet", "--verify", "MERGE_HEAD")
 	var none *Error
 	if err != nil && !errors.As(err, &none) {
@@ -80,6 +80,16 @@ func Status(ctx context.Context, root string) (Work, error) {
 	}
 	w.Merging = err == nil
 	return w, nil
+}
+
+// status is Status without the merge, with the settings that keep git from running filters.
+func status(ctx context.Context, root string, settings []string) (Work, error) {
+	out, err := run(ctx, root, settings, "status", "--porcelain=v2", "-z", "--branch", "--ahead-behind", "--find-renames",
+		"--untracked-files=all", "--ignore-submodules=dirty")
+	if err != nil {
+		return Work{}, err
+	}
+	return parseWork(out), nil
 }
 
 func parseWork(out string) Work {
@@ -132,6 +142,7 @@ func (w *Work) header(text string) {
 		ahead, behind, _ := strings.Cut(value, " ")
 		w.Ahead, _ = strconv.Atoi(strings.TrimPrefix(ahead, "+"))
 		w.Behind, _ = strconv.Atoi(strings.TrimPrefix(behind, "-"))
+		w.compared = true
 	}
 }
 

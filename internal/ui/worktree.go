@@ -94,11 +94,11 @@ func (m *Model) groupMenu(id state.ID, x, y int) {
 		return
 	}
 	lost := func(m *Model) bool { _, g := m.groupByID(id); return g == nil }
-	m.openMenu(x, y, lost, []entry{
-		{"Open", func(m *Model) { m.openEntry(id) }},
-		{"Close", func(m *Model) { m.askCloseGroup(id) }},
-		{"Delete worktree checkout...", func(m *Model) { m.removeWorktree(id) }},
-	})
+	entries := []entry{{"Open", func(m *Model) { m.openEntry(id) }}}
+	entries = append(entries, m.pathEntries(api.PathAt{FilesAt: api.FilesAt{Space: id}})...)
+	m.openMenu(x, y, lost, append(entries,
+		entry{"Close", func(m *Model) { m.askCloseGroup(id) }},
+		entry{"Delete worktree checkout...", func(m *Model) { m.removeWorktree(id) }}))
 }
 
 func (m *Model) askCloseGroup(id state.ID) {

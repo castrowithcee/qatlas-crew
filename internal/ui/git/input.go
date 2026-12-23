@@ -35,7 +35,7 @@ func (c *changes) take(msg tea.Msg) {
 	if m, ok := msg.(action); ok && m.view == c {
 		switch m.do {
 		case actionCopy:
-			c.a.host.Copy(m.path)
+			c.a.host.CopyPath(m.path)
 		case actionShow:
 			c.open()
 		default:
