@@ -437,6 +437,7 @@ func (m *Model) View() tea.View {
 	}
 	m.dirty = false
 	c := newCanvas(m.width, m.height, m.method)
+	c.profile = m.colors.profile
 	c.paint(look.Current().Ground)
 	cursor := m.draw(c)
 	v := tea.NewView(c.render())

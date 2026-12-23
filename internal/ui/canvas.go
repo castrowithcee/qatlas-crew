@@ -7,6 +7,8 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/colorprofile"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 
@@ -22,6 +24,8 @@ type canvas struct {
 	bg    paint
 	// ground colors the cells of qcrew that name no color of their own.
 	ground uv.Style
+	// profile is what the cells of qcrew are reduced to.
+	profile tui.ColorProfile
 	// link is the last hyperlink drawn, since neighbors mostly share theirs.
 	link uv.Link
 }
@@ -60,17 +64,38 @@ func (c *canvas) paint(ground uv.Style) {
 // SetCell sets a cell of qcrew itself. Cells of programs go to the buffer as
 // they are.
 func (c *canvas) SetCell(x, y int, cell *uv.Cell) {
-	if cell != nil && !c.ground.IsZero() {
-		painted := *cell
-		if painted.Style.Fg == nil {
-			painted.Style.Fg = c.ground.Fg
-		}
-		if painted.Style.Bg == nil {
-			painted.Style.Bg = c.ground.Bg
-		}
-		cell = &painted
+	if cell == nil {
+		c.Buffer.SetCell(x, y, nil)
+		return
 	}
-	c.Buffer.SetCell(x, y, cell)
+	painted := *cell
+	s := &painted.Style
+	if !c.ground.IsZero() {
+		if s.Fg == nil {
+			s.Fg = c.ground.Fg
+		}
+		if s.Bg == nil {
+			s.Bg = c.ground.Bg
+		}
+	}
+	s.Fg, s.Bg, s.UnderlineColor = c.reduce(s.Fg), c.reduce(s.Bg), c.reduce(s.UnderlineColor)
+	c.Buffer.SetCell(x, y, &painted)
+}
+
+// reduce returns the color for a terminal of the profile of the canvas.
+func (c *canvas) reduce(from color.Color) color.Color {
+	if from == nil {
+		return nil
+	}
+	switch c.profile {
+	case tui.ProfileMono:
+		return nil
+	case tui.ProfileANSI16:
+		return colorprofile.ANSI.Convert(from)
+	case tui.ProfileANSI256:
+		return colorprofile.ANSI256.Convert(from)
+	}
+	return from
 }
 
 // ClearArea empties cells for something of qcrew on top. That of the buffer
@@ -181,6 +206,7 @@ func (c *canvas) fit(text string, columns int) string {
 	if columns == 1 && len(text) == 1 && text[0] >= ' ' && text[0] < 0x7f {
 		return text
 	}
+	text = strings.ToValidUTF8(text, string(unicode.ReplacementChar))
 	if text != "" && !strings.ContainsFunc(text, harmful) {
 		if c.width.StringWidth(text) == columns {
 			return text
@@ -201,7 +227,7 @@ func (c *canvas) fit(text string, columns int) string {
 // harmful reports characters that would act on the terminal or reorder text
 // around them.
 func harmful(r rune) bool {
-	return unicode.IsControl(r) || r == unicode.ReplacementChar || unicode.In(r, unicode.Bidi_Control, unicode.Zl, unicode.Zp)
+	return unicode.IsControl(r) || unicode.In(r, unicode.Bidi_Control, unicode.Zl, unicode.Zp)
 }
 
 // clean makes text from a program safe to print. Line breaks stay if asked.
