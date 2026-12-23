@@ -1,4 +1,4 @@
- spaces                  │ 1 ×  +                                     Git  ◫  ⤢
+ spaces                  │  1   ×  +                         Git  + Terminal  ⤢
                          │[• Changes] [History] [Branches] [Stashes]
 ▎· demo                  │[Stage] [Commit] [Actions]
 ▎  main                  │Conflicts

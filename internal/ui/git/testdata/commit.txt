@@ -1,4 +1,4 @@
- spaces                  │ 1 ×  +                                                                             Git  ◫  ⤢
+ spaces                  │  1   ×  +                                                                 Git  + Terminal  ⤢
                          │[Changes] [• History] [Branches] [Stashes]
 ▎· demo                  │[Back] [Actions]                     │[Next change]
 ▎  main                  │0000039 2026-02-09 Ada Example       │main.go

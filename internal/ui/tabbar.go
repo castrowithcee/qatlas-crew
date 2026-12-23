@@ -11,17 +11,20 @@ package ui
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const (
 	maxTabName = 24
-	// tabExtra is what a tab takes beside its name: a blank on each side of it
-	// and the close sign with its blank.
-	tabExtra   = 4
+	// tabExtra is what a tab takes beside its name, a blank on each side of it,
+	// and closeWidth the close sign with its blank.
+	tabExtra   = 2
+	closeWidth = 2
 	arrowWidth = 2
 	newWidth   = 3
 	// minTabRoom is what the areas leave to the tabs.
@@ -60,34 +63,55 @@ func (m *Model) bar(width int) []barItem {
 }
 
 // rightItems are the areas and the buttons behind them in at most room cells.
-// Areas that do not fit are left out.
+// Areas that do not fit are left out, and the button to split before any area.
 func (m *Model) rightItems(room int) []barItem {
-	item := func(id, text string, t target, active bool) barItem {
-		it := barItem{id: id, target: t, text: " " + text + " ", w: m.method.StringWidth(text) + 2}
-		if active {
-			it.style = activeStyle
-		}
-		return it
-	}
-	tail := []barItem{item("full", "⤢", target{kind: onFull}, false)}
-	if m.shownArea() != nil {
-		tail = slices.Insert(tail, 0, item("beside", "◫", target{kind: onBeside}, m.besideWidth() > 0))
-	}
+	tail := []barItem{m.barButton("full", "⤢", target{kind: onFull}, false)}
 	if m.sideWidth() == 0 { // no sidebar to hold the menu
-		tail = slices.Insert(tail, len(tail)-1, item("menu", "≡", target{kind: onMenu}, false))
+		tail = slices.Insert(tail, 0, m.barButton("menu", "≡", target{kind: onMenu}, false))
 	}
 	for _, it := range tail {
 		room -= it.w
 	}
+	areas, need := m.areaItems()
+	at := 0 // of the button to split, behind the one of the area
+	if m.shownArea() != nil {
+		on := m.besideWidth() > 0
+		beside := m.barButton("beside", "+ Terminal", target{kind: onBeside}, on)
+		if need+beside.w > room {
+			beside = m.barButton("beside", "+ >_", target{kind: onBeside}, on)
+		}
+		tail = slices.Insert(tail, 0, beside)
+		room, at = room-beside.w, 1
+	}
 	var out []barItem
-	for _, i := range m.available() {
-		title := m.method.Truncate(clean(m.areas.list[i-1].Title(), false), maxTabName, "…")
-		it := item("area:"+strconv.Itoa(i), title, target{kind: onArea, area: i}, i == m.areas.open)
+	for _, it := range areas {
 		if room -= it.w; room >= 0 {
 			out = append(out, it)
 		}
 	}
+	// The menu of a pane splits too where the row has no room left.
+	if split := m.barButton("splitpane", "◫ Split", target{kind: onSplitButton}, false); !m.covered() && room >= split.w {
+		tail = slices.Insert(tail, at, split)
+	}
 	return append(out, tail...)
+}
+
+// areaItems are the buttons of the areas and the cells all of them take.
+func (m *Model) areaItems() (out []barItem, width int) {
+	for _, i := range m.available() {
+		title := m.method.Truncate(clean(m.areas.list[i-1].Title(), false), maxTabName, "…")
+		it := m.barButton("area:"+strconv.Itoa(i), title, target{kind: onArea, area: i}, i == m.areas.open)
+		out, width = append(out, it), width+it.w
+	}
+	return out, width
+}
+
+func (m *Model) barButton(id, text string, t target, active bool) barItem {
+	it := barItem{id: id, target: t, text: " " + text + " ", w: m.method.StringWidth(text) + 2}
+	if active {
+		it.style = activeStyle
+	}
+	return it
 }
 
 // TabName is the name of a tab, its number if it has none.
@@ -135,10 +159,7 @@ func (m *Model) tabItems(width int) []barItem {
 	widths := make([]int, len(sp.Tabs))
 	total := 0
 	for i, t := range sp.Tabs {
-		widths[i] = m.method.StringWidth(m.tabLabel(sp, t)) + tabExtra
-		if m.rename != nil && m.rename.tab == t.ID {
-			widths[i] = m.method.StringWidth(string(m.rename.text)) + tabExtra
-		}
+		widths[i] = m.tabWidth(sp, t, t == current)
 		total += widths[i]
 	}
 	room, lo, hi := width-newWidth, 0, len(sp.Tabs)-1
@@ -158,7 +179,7 @@ func (m *Model) tabItems(width int) []barItem {
 		add("prev", "‹ ", arrowWidth, target{kind: onPrev}, uv.Style{})
 	}
 	for i := lo; i <= hi; i++ {
-		m.addTab(add, sp, sp.Tabs[i], sp.Tabs[i] == current, min(widths[i], max(room, tabExtra+1)))
+		m.addTab(add, sp, sp.Tabs[i], sp.Tabs[i] == current, min(widths[i], max(room, tabExtra+closeWidth+1)))
 	}
 	if overflow {
 		add("next", " ›", arrowWidth, target{kind: onNext}, uv.Style{})
@@ -167,8 +188,27 @@ func (m *Model) tabItems(width int) []barItem {
 	return out
 }
 
-// addTab adds a tab of w cells: its name and the close sign, or its name as
-// the user types it.
+// closes reports whether a tab has the close sign.
+func (m *Model) closes(active bool) bool {
+	sign := m.tabSettings().CloseSign
+	return sign == config.CloseSignEvery || active && sign == config.CloseSignActive
+}
+
+func (m *Model) tabWidth(sp *state.Space, t *state.Tab, active bool) int {
+	var w int
+	if m.rename != nil && m.rename.tab == t.ID {
+		w = m.method.StringWidth(string(m.rename.text)) + tabExtra + closeWidth
+	} else {
+		w = m.method.StringWidth(m.tabLabel(sp, t)) + tabExtra
+		if m.closes(active) {
+			w += closeWidth
+		}
+	}
+	return max(w, m.tabSettings().MinWidth)
+}
+
+// addTab adds a tab of w cells: its name in the middle and the close sign, or
+// its name as the user types it.
 func (m *Model) addTab(add func(string, string, int, target, uv.Style), sp *state.Space, t *state.Tab, active bool, w int) {
 	style := uv.Style{}
 	if active {
@@ -183,9 +223,16 @@ func (m *Model) addTab(add func(string, string, int, target, uv.Style), sp *stat
 		add("tab:"+id, " "+m.pad(text, w-2)+" ", w, target{kind: onRename, id: t.ID}, style)
 		return
 	}
+	closes := m.closes(active)
+	if closes {
+		w -= closeWidth
+	}
 	name := m.method.Truncate(m.tabLabel(sp, t), w-tabExtra, "…")
-	add("tab:"+id, " "+m.pad(name, w-tabExtra)+" ", w-2, target{kind: onTab, id: t.ID}, style)
-	add("close:"+id, "× ", 2, target{kind: onClose, id: t.ID}, style)
+	before := (w - m.method.StringWidth(name)) / 2
+	add("tab:"+id, m.pad(strings.Repeat(" ", before)+name, w), w, target{kind: onTab, id: t.ID}, style)
+	if closes {
+		add("close:"+id, "× ", closeWidth, target{kind: onClose, id: t.ID}, style)
+	}
 }
 
 // pad fills text with blanks to w cells.

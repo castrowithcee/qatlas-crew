@@ -1,4 +1,4 @@
- spaces                  │ 1 ×  +                                             Files  ◫  ⤢
+ spaces                  │  1   ×  +                                 Files  + Terminal  ⤢
                          │[Find name] [Find text] [Parent folder] [Actions]
 ▎· demo                  │  demo
                          │    NAME ▲           SIZE  MODIFIED

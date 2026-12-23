@@ -1,4 +1,4 @@
- spaces                  │ 1 ×  +                                             Files  ◫  ⤢
+ spaces                  │  1   ×  +                                 Files  + Terminal  ⤢
                          │[Back] [Edit]
 ▎· demo                  │main.go
                          │  1 package main

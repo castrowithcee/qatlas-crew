@@ -1,4 +1,4 @@
- spaces                  │ 1 ×  +                                               Overview  Git  ◫  ⤢
+ spaces                  │  1   ×  +                                   Overview  Git  + Terminal  ⤢
                          │/ filter by name, folder, branch, language
 ▎· demo                  │[● all 15] [○ changed 5] [○ to push 3] [○ to pull 2]
 ▎  main                  │  Name▾             Branch      Changes   Remote   Languages   Lines  Last

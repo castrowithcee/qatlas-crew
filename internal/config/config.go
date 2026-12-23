@@ -33,7 +33,8 @@ type Config struct {
 	// starts with ~.
 	WorktreeDirectory string `yaml:"worktree_directory"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
-	NarrowWidth int `yaml:"narrow_width"`
+	NarrowWidth int  `yaml:"narrow_width"`
+	Tabs        Tabs `yaml:",inline"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished and about copied text.
@@ -73,6 +74,7 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth,
+		Tabs:   DefaultTabs(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -226,6 +228,9 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	case "prompt_key":
 		return c.setPromptKey(v)
 	}
+	if msg := c.Tabs.set(name, v); msg != unknownSetting {
+		return msg
+	}
 	return c.Notify.set(name, v)
 }
 
@@ -294,6 +299,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
+		}
+		if err := c.Tabs.validate(); err != nil {
+			return err
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")

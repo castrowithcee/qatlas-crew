@@ -1,11 +1,11 @@
-| spac┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
+| spac┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐t  ⤢ |
 |     │ Appearance       │ Widest narrow view                                                        │     |
-|▎· on│ Terminal         │ > 9                                                                       │     |
-|     │ Prompt editor    │ Columns. This terminal is 106 columns wide                                │     |
+|▎· on│ Tabs             │ > 9                                                                       │     |
+|     │ Terminal         │ Columns. This terminal is 106 columns wide                                │     |
+|     │ Prompt editor    │                                                                           │     |
 |     │ Files            │                                                                           │     |
 |     │ Notifications    │                                                                           │     |
 |     │ Updates          │                                                                           │     |
-|     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |

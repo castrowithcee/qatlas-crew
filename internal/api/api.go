@@ -27,6 +27,7 @@ const (
 	MethodTabClose     = "tab.close"     // Target, -
 	MethodTabSelect    = "tab.select"    // Target, -
 	MethodPaneSplit    = "pane.split"    // PaneSplit, Created
+	MethodCloseCheck   = "close.check"   // Target, CloseCheck
 	MethodPaneClose    = "pane.close"    // Target, -
 	MethodPaneFocus    = "pane.focus"    // Target, -
 	MethodPaneInput    = "pane.input"    // PaneInput, -
