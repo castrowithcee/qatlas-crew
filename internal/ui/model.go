@@ -489,13 +489,3 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	return cursor
 }
-
-// uncovered returns cursor, nil if one of rects lies over it.
-func uncovered(cursor *tea.Cursor, rects ...Rect) *tea.Cursor {
-	for _, r := range rects {
-		if cursor != nil && r.contains(cursor.X, cursor.Y) {
-			return nil
-		}
-	}
-	return cursor
-}
