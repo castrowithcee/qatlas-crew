@@ -2,6 +2,7 @@ package pty
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -29,6 +30,22 @@ func TestBuildEnv(t *testing.T) {
 	}
 	if n := len(got); n != len(want) {
 		t.Errorf("got %d entries, want %d: %v", n, len(want), got)
+	}
+}
+
+func TestBuildEnvKeepsOwnClaudeSettings(t *testing.T) {
+	got := BuildEnv([]string{
+		"CLAUDE_CODE_USE_BEDROCK=1", "CLAUDE_CODE_CHILD_SESSION=1", "CLAUDE_CODE_SESSION_ID=s",
+		"CLAUDE_CODE_MESSAGING_TOKEN=t",
+	}, nil, "")
+	var names []string
+	for _, kv := range got {
+		if k := envKey(kv); strings.HasPrefix(k, "CLAUDE") {
+			names = append(names, k)
+		}
+	}
+	if !slices.Equal(names, []string{"CLAUDE_CODE_USE_BEDROCK"}) {
+		t.Errorf("got %v", names)
 	}
 }
 

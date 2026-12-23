@@ -22,8 +22,8 @@ var (
 		"KITTY_WINDOW_ID", "WT_SESSION", "TMUX", "TMUX_PANE", "STY",
 		"ZELLIJ", "ZELLIJ_SESSION_NAME", "ZELLIJ_PANE_ID",
 		"CODEX_THREAD_ID", "OMPCODE", "CLAUDECODE",
+		"CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_MESSAGING_TOKEN",
 	}
-	envRemovedPrefix = "CLAUDE_CODE_"
 )
 
 // BuildEnv returns the environment of a program: base without the handles of
@@ -83,7 +83,7 @@ func envIsRemoved(key string) bool {
 			return true
 		}
 	}
-	return len(key) >= len(envRemovedPrefix) && envSame(key[:len(envRemovedPrefix)], envRemovedPrefix)
+	return false
 }
 
 // envPut sets kv, replacing an entry with the same name.
