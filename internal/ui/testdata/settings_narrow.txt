@@ -1,55 +1,57 @@
 | Settings                       × close |
 | Appearance ▾                           |
 |────────────────────────────────────────|
-| Theme                                 ▐|
-|  auto   terminal   catppuccin mocha   ▐|
-|  catppuccin latte   nord              ▐|
-|  atom one dark   atom one light       ▐|
-|  rose pine   rose pine dawn           ▐|
-|  selenized dark   selenized light     ▐|
-|  tomorrow night   tokyo night         ▐|
-|  tokyo night day   dracula   gruvbox  ▐|
-|  gruvbox light   solarized            ▐|
-|  solarized light   kanagawa           ▐|
-|  kanagawa lotus   vesper              ▐|
-| auto follows light and dark of the    ▐|
-| terminal                              ▐|
-|                                       ▐|
-| Widest narrow view                    ▐|
-|  50                                   ▐|
-| Columns. This terminal is 40 columns  ▕|
-| wide                                  ▕|
+| Theme                                 ▕|
+|  auto   terminal   catppuccin mocha   ▕|
+|  catppuccin latte   nord              ▕|
+|  atom one dark   atom one light       ▕|
+|  rose pine   rose pine dawn           ▕|
+|  selenized dark   selenized light     ▕|
+|  tomorrow night   tokyo night         ▕|
+|  tokyo night day   dracula   gruvbox  ▕|
+|  gruvbox light   solarized            ▕|
+|  solarized light   kanagawa           ▕|
+|  kanagawa lotus   vesper              ▕|
+| auto follows light and dark of the    ▕|
+| terminal                              ▕|
 |                                       ▕|
-| Window title                          ▕|
+| Status line                           ▕|
+|  on   off                             ▕|
+| Branch, changes and push state of the ▕|
+| folder you work in                    ▕|
+|                                       ▕|
+| Widest narrow view                    ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
-|.aaaaa..................................|
-|.dddddd.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb...|
-|.bbbbbbbbbbbbbbbbbb.bbbbbb..............|
-|.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb.......|
-|.bbbbbbbbbbb.bbbbbbbbbbbbbbbb...........|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb.....|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb.........|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb..|
-|.bbbbbbbbbbbbbbb.bbbbbbbbbbb............|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb...........|
-|.bbbbbbbbbbbbbbbb.bbbbbbbb..............|
-|.cccccccccccccccccccccccccccccccccc.....|
-|.cccccccc...............................|
-|........................................|
-|.aaaaaaaaaaaaaaaaaa.....................|
-|.bbbb...................................|
-|.cccccccccccccccccccccccccccccccccccc..c|
-|.cccc..................................c|
+|.aaaaa.................................c|
+|.dddddd.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb..c|
+|.bbbbbbbbbbbbbbbbbb.bbbbbb.............c|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb......c|
+|.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........c|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....c|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........c|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.c|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........c|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........c|
+|.bbbbbbbbbbbbbbbb.bbbbbbbb.............c|
+|.cccccccccccccccccccccccccccccccccc....c|
+|.cccccccc..............................c|
 |.......................................c|
-|.aaaaaaaaaaaa..........................c|
+|.aaaaaaaaaaa...........................e|
+|.ffff.bbbbb............................e|
+|.ccccccccccccccccccccccccccccccccccccc.e|
+|.cccccccccccccccccc....................e|
+|.......................................e|
+|.aaaaaaaaaaaaaaaaaa....................e|
 |........................................|
 
 a "\x1b[1m"
 b "\x1b[2;7m"
 c "\x1b[90m"
 d "\x1b[1;7;4;34m"
+e "\x1b[2;90m"
+f "\x1b[1;7;34m"
 cursor none

@@ -5,6 +5,7 @@
 |                    |
 |                    |
 |                    |
+|        ctrl+b Keys |
 
 |aaaaaaaabbb...bbbbbb|
 |cccccccccccccccccccc|
@@ -13,8 +14,10 @@
 |....................|
 |....................|
 |....................|
+|........dddddd......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[1;30;43m"
+d "\x1b[1;34m"
 cursor none

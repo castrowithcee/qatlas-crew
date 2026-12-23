@@ -5,8 +5,8 @@
 |│                            │└────────────────────────────┘|
 |│                            │┌────────────────────────────┐|
 |│                            ││                            │|
-|│                            ││                            │|
 |└────────────────────────────┘└────────────────────────────┘|
+|                                                ctrl+b Keys |
 
 |aaaaaaaa.bbb...............................bbbbbbbbb.bbb.bbb|
 |c.d d dddddddd.c.bbbbbbbbbbbbce.eeeeeeee e eeeeeeee e eeee.e|
@@ -15,8 +15,8 @@
 |c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |c............................ce............................e|
-|c............................ce............................e|
 |cccccccccccccccccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|................................................dddddd......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"

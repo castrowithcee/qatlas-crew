@@ -1,20 +1,20 @@
   Spaces 1    Agents 0   │  1   ×   +            Git   + Terminal   ⤢
  · demo                  │ Changes   History   Branches   Stashes
    main                  │ Actions
-                         │  0000040 2026-02-10 Ada Example           ▐
-                         │    (HEAD -> main) Commit number 40        ▐
-                         │  0000039 2026-02-09 Ada Example           ▐
-                         │    Commit number 39                       ▕
-                         │  0000038 2026-02-08 Ada Example           ▕
-                         │    Commit number 38                       ▕
-                         │  0000037 2026-02-07 Ada Example           ▕
-                         │    Commit number 37                       ▕
-                         │  0000036 2026-02-06 Ada Example           ▕
-                         │    Commit number 36                       ▕
-                         │  0000035 2026-02-05 Ada Example           ▕
-                         │    Commit number 35                       ▕
-                         │  0000034 2026-02-04 Ada Example           ▕
-                         │    Commit number 34                       ▕
-                         │  0000033 2026-02-03 Ada Example           ▕
- + New   Menu            │    Commit number 33                       ▕
-      « Hide sidebar        0000032 2026-02-02 Ada Example           ▕
+                         │  0000040 2026-02-10 Ada Example
+                         │    (HEAD -> main) Commit number 40
+                         │  0000039 2026-02-09 Ada Example
+                         │    Commit number 39
+                         │  0000038 2026-02-08 Ada Example
+                         │    Commit number 38
+                         │  0000037 2026-02-07 Ada Example
+                         │    Commit number 37
+                         │  0000036 2026-02-06 Ada Example
+                         │    Commit number 36
+                         │  0000035 2026-02-05 Ada Example
+                         │    Commit number 35
+                         │  0000034 2026-02-04 Ada Example
+                         │    Commit number 34
+ + New   Menu            │  0000033 2026-02-03 Ada Example
+      « Hide sidebar          Commit number 33
+                                                          ctrl+b Keys

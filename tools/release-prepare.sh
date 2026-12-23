@@ -11,10 +11,17 @@ Darwin-arm64) host=aarch64-macos sum=75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8
 *) echo "no Zig archive with a known checksum for $(uname -s) $(uname -m)" >&2; exit 1 ;;
 esac
 mkdir "$1/zig"
-# A stalled transfer ends after a minute and is tried again.
-curl -fsSL --retry 3 --connect-timeout 30 --speed-limit 1000 --speed-time 60 -o "$1/zig.tar.xz" "https://ziglang.org/download/$version/zig-$host-$version.tar.xz"
-if command -v sha256sum >/dev/null 2>&1; then got=$(sha256sum "$1/zig.tar.xz"); else got=$(shasum -a 256 "$1/zig.tar.xz"); fi
-[ "${got%% *}" = "$sum" ] || { echo "the Zig download does not match the expected SHA-256" >&2; exit 1; }
+# ziglang.org can be very slow, so its community mirrors come first. The sum above decides, wherever the archive
+# comes from.
+got=
+for base in https://pkg.hexops.org/zig https://zig.squirl.dev https://zigmirror.com "https://ziglang.org/download/$version"; do
+	curl -fsSL --connect-timeout 20 --max-time 600 -o "$1/zig.tar.xz" \
+		"$base/zig-$host-$version.tar.xz?source=qatlas-crew" || continue
+	if command -v sha256sum >/dev/null 2>&1; then got=$(sha256sum "$1/zig.tar.xz"); else got=$(shasum -a 256 "$1/zig.tar.xz"); fi
+	[ "${got%% *}" != "$sum" ] || break
+	echo "the Zig download from $base does not match the expected SHA-256" >&2
+done
+[ "${got%% *}" = "$sum" ] || { echo "no source has the expected Zig archive" >&2; exit 1; }
 tar -xJf "$1/zig.tar.xz" -C "$1/zig" --strip-components=1
 rm "$1/zig.tar.xz"
 
