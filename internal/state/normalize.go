@@ -15,7 +15,10 @@ func (s *Session) normalize() {
 			}
 		}
 	}
+	panes := paneSet(tabs)
+	s.Recent = keepPanes(s.Recent, panes)
 	for _, c := range s.clients {
+		c.recent = keepPanes(c.recent, panes)
 		if tabs[c.tab] == nil {
 			c.tab = ""
 			if first != nil {
@@ -23,6 +26,7 @@ func (s *Session) normalize() {
 			}
 		}
 		fixFocus(c, tabs)
+		s.remember(c)
 	}
 	for _, t := range tabs {
 		if o, ok := s.clients[t.sizeOwner]; !ok || o.tab != t.ID {

@@ -453,6 +453,24 @@
           "description": "width in character cells",
           "type": "integer"
         },
+        "env": {
+          "description": "surroundings of the person at the client, unset to change nothing",
+          "properties": {
+            "display": {
+              "description": "DISPLAY for new panes, removed from them if empty",
+              "type": "string"
+            },
+            "ssh_auth_sock": {
+              "description": "socket of the SSH agent, used if the server finds a socket of this user there",
+              "type": "string"
+            },
+            "wayland_display": {
+              "description": "WAYLAND_DISPLAY for new panes, removed from them if empty",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "rows": {
           "description": "height in character cells",
           "type": "integer"
@@ -5936,6 +5954,10 @@
     },
     "result": {
       "properties": {
+        "insert": {
+          "description": "the field cannot be read, prompt.insert takes the new text",
+          "type": "boolean"
+        },
         "state": {
           "description": "what the field shows, for writing the prompt back",
           "type": "string"
@@ -5988,6 +6010,27 @@
           "type": "boolean"
         }
       },
+      "type": "object"
+    }
+  },
+  {
+    "name": "prompt.insert",
+    "summary": "Paste text into the input field of an agent without sending it",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "text": {
+          "description": "text to paste at the cursor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "text"
+      ],
       "type": "object"
     }
   },
