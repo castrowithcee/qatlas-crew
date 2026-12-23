@@ -41,6 +41,7 @@ type Model struct {
 	started       bool        // there was a tab to show
 
 	prefix    bool
+	keys      keyBar        // over the screen while the prefix waits
 	mode      keyMode       // copy or resize mode
 	swallowed map[rune]bool // keys whose press did not go to the program
 	lastText  string        // typed by the last key press
@@ -236,7 +237,8 @@ func (m *Model) keyPress(k tea.Key) {
 	case m.prefix:
 		m.afterPrefix(k, name)
 	case m.keymap().IsPrefix(name):
-		m.prefix, m.swallowed[k.Code] = true, true
+		m.swallowed[k.Code] = true
+		m.startPrefix()
 	case m.directKey(k, name):
 	case m.opensPrompt(name):
 		m.swallowed[k.Code] = true
@@ -272,14 +274,21 @@ func (m *Model) afterPrefix(k tea.Key, name string) {
 		m.swallowed[k.Code] = true // some terminals report Shift itself
 		return
 	}
-	m.prefix = false
+	m.endPrefix()
 	if m.keymap().IsPrefix(name) {
 		m.typed(k)
 		return
 	}
 	m.swallowed[k.Code] = true
-	if t, ok := m.keymap().Prefixed(name); ok {
+	t, ok := m.keymap().Prefixed(name)
+	if !ok {
+		t, ok = m.keymap().Direct(name)
+	}
+	switch {
+	case ok:
 		m.perform(t)
+	case name == m.promptKey() && m.useful(actPrompt):
+		m.barAction(actPrompt)
 	}
 }
 
@@ -411,7 +420,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at := m.drawArea(c, l); at != nil {
 		cursor = at
 	}
-	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes)}
+	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes), m.keyBarBox()}
 	cursor = uncovered(cursor, said[:]...)
 	if x, editing := m.drawBar(c, l); editing {
 		cursor = tea.NewCursor(x, l.row.Y)
@@ -431,6 +440,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if m.float != nil {
 		cursor = m.drawFloat(c)
 	}
+	m.drawKeyBar(c)
 	cursor = uncovered(cursor, m.drawCopied(c, l.panes, said[:]))
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)

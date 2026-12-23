@@ -24,7 +24,7 @@ type line struct {
 // sheet collects the lines and the items of a drawing.
 type sheet struct {
 	lines []line
-	items []string // the repository each item opens
+	items []target // what each item opens
 }
 
 func (s *sheet) add(style tui.TextStyle, item int, text string) {
@@ -33,7 +33,7 @@ func (s *sheet) add(style tui.TextStyle, item int, text string) {
 
 // item starts an openable item with its first line.
 func (s *sheet) item(style tui.TextStyle, repo, text string) int {
-	s.items = append(s.items, repo)
+	s.items = append(s.items, target{repo: repo})
 	s.add(style, len(s.items)-1, text)
 	s.lines[len(s.lines)-1].head = true
 	return len(s.items) - 1
@@ -42,8 +42,12 @@ func (s *sheet) item(style tui.TextStyle, repo, text string) int {
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	s := &sheet{}
-	a.width = width
+	a.width, a.paged = width, false
+	a.buttons = a.buttons[:0]
 	if p := a.at; p != nil {
+		if repo, ok := p.single(); ok {
+			return a.page(p, repo, width, height, focused), nil
+		}
 		a.agents(s, p)
 		a.repoLines(s, p)
 	}
@@ -95,27 +99,15 @@ var statusStyles = map[string]tui.TextStyle{
 // agents lists the agents that run in the space, or in the worktree group that stands for it.
 func (a *Area) agents(s *sheet, p *place) {
 	s.add(tui.StyleTitle, -1, "Agents")
-	n := 0
-	for _, sp := range a.client.Spaces() {
-		for _, t := range sp.Tabs {
-			if sp.ID != p.space && t.Group != p.space {
-				continue
-			}
-			for _, id := range t.PaneIDs() {
-				info := a.client.Pane(id)
-				if info.Agent == "" {
-					continue
-				}
-				n++
-				text := info.Agent + " " + info.AgentStatus
-				if info.Title != "" {
-					text += " · " + info.Title
-				}
-				s.add(statusStyles[info.AgentStatus], -1, text)
-			}
+	all := a.agentsOf(p)
+	for _, g := range all {
+		text := g.info.Agent + " " + g.info.AgentStatus
+		if g.info.Title != "" {
+			text += " · " + g.info.Title
 		}
+		s.add(statusStyles[g.info.AgentStatus], -1, text)
 	}
-	if n == 0 {
+	if len(all) == 0 {
 		s.add(tui.StyleHint, -1, "No agents running.")
 	}
 }
@@ -129,18 +121,7 @@ func (a *Area) repoLines(s *sheet, p *place) {
 	case len(p.repos) == 0:
 		s.add(tui.StyleHint, -1, "No repository here.")
 	}
-	// A linked working tree inside the space shows under its repository.
-	under := map[string]bool{}
-	for _, r := range p.rows {
-		if r.data == nil {
-			continue
-		}
-		for _, w := range r.data.Worktrees {
-			if w.Inside {
-				under[w.Repo] = true
-			}
-		}
-	}
+	under := p.under()
 	for _, repo := range p.repos {
 		if !under[repo] {
 			s.add(tui.StyleHint, -1, "")

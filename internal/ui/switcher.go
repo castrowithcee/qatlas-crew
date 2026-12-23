@@ -71,7 +71,7 @@ func (m *Model) agentItems() []switchItem {
 		id := e.info.ID
 		place := e.space.Name
 		if len(e.space.Tabs) > 1 {
-			place += " · " + tabName(e.space, e.tab)
+			place += " · " + TabName(e.space, e.tab)
 		}
 		spans := []span{{"  ", uv.Style{}}, dot(e.info.AgentStatus),
 			{" " + clean(place, false), mark(id == m.client.Focused())}, {"  " + clean(e.info.Agent, false), quietStyle}}

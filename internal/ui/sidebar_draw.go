@@ -220,7 +220,7 @@ func (m *Model) agentPlace(e agentEntry, room int, name uv.Style) []span {
 		}
 	}
 	if _, err := strconv.Atoi(e.tab.Name); err != nil || len(e.space.Tabs) > 1 { // the default name is a number
-		texts = append(texts, span{tabName(e.space, e.tab), quietStyle})
+		texts = append(texts, span{TabName(e.space, e.tab), quietStyle})
 	}
 	var parts []span
 	var widths []int
