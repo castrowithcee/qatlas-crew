@@ -10,6 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 )
 
 // copyMotions are the keys that move the cursor, by name or typed character.
@@ -93,6 +94,7 @@ func (m *Model) yank() {
 	m.mode, m.dirty = keyMode{}, true
 	m.client.Call(api.MethodPaneCopyMode, api.PaneCopy{Pane: pane, Do: api.CopyYank},
 		func(res json.RawMessage, err error) {
+			m.refused(client.Complaint(err))
 			var out api.CopyResult
 			if err == nil && json.Unmarshal(res, &out) == nil && out.Text != "" {
 				m.clip = out.Text
@@ -127,6 +129,7 @@ func (m *Model) find(backward bool) {
 	mode := m.mode.pane
 	req := api.PaneCopy{Pane: mode, Do: api.CopyFind, Text: m.mode.query, Backward: backward}
 	m.client.Call(api.MethodPaneCopyMode, req, func(res json.RawMessage, err error) {
+		m.refused(client.Complaint(err))
 		var out api.CopyResult
 		if err == nil && json.Unmarshal(res, &out) == nil && m.mode.kind == copyModeOn && m.mode.pane == mode {
 			m.mode.missed = !out.Found

@@ -367,6 +367,9 @@ qcrew session delete work   # remove the files of a stopped session
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
   `attach` brings it back.
+- **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
+  mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
+  starts it once the folder is back. The same works for every program that could not start.
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
 

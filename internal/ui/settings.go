@@ -180,6 +180,7 @@ func (m *Model) applySettings(p *settingsPage, key string) {
 		a.Reload()
 		m.restyle()
 	}
+	m.problems = nil // the page shows them
 	m.client.Call(api.MethodConfigReload, nil, func(_ json.RawMessage, err error) {
 		if err != nil {
 			p.note = "The server did not read the settings: " + clean(err.Error(), false)
