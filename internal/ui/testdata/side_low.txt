@@ -1,10 +1,10 @@
-| spaces                  │ 1 ×   +                              Edit prompt   ⤢ |
+| spaces                  │  1   ×   +                 Edit prompt   ◫ Split   ⤢ |
 |                         │                                                      |
 | + New              Menu │                                                      |
 |─────────────────────────│                                                      |
 | agents           grou « │                                                      |
 
-|aaaaaaa..................bccccc.ddd............................ddddddddddddd.ddd|
+|aaaaaaa..................bcccccccc.ddd...............ddddddddddddd.ddddddddd.ddd|
 |.........................b......................................................|
 |ddddddd............ddddddb......................................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................|

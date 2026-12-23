@@ -94,6 +94,20 @@ func (c *Client) Flush(kind string) {
 	}
 }
 
+// Ask sends a request and holds back what Ordered gets until done has run.
+func (c *Client) Ask(method string, params any, done func(json.RawMessage, error)) {
+	var id uint64
+	c.Call(method, params, func(res json.RawMessage, err error) {
+		done(res, err)
+		if id == c.settling {
+			c.settling = 0
+			c.release()
+		}
+	})
+	id = c.lastID
+	c.settling = id
+}
+
 // Act sends a request that may change what the client looks at. Until the
 // state shows the effect, Ordered holds everything back.
 func (c *Client) Act(method string, params any) {

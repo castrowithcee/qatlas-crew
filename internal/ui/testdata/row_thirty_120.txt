@@ -1,8 +1,8 @@
-| spaces                  │ ‹   8 ×   9 ×   10 ×   11 ×   12 ×   13 ×   14 ×   15 ×   16 ×   ›   +       Files   Git   ⤢ |
+| spaces                  │ ‹     11       12       13       14       15      16  ×   ›   +    Files   Git   ◫ Split   ⤢ |
 | + New              Menu │                                                                                              |
 |────────────────────── « │                                                                                              |
 
-|aaaaaaa..................bccc.ccccc.ccccc.cccccc.cccccc.cccccc.cccccc.cccccc.cccccc.dddddd.ccc.ccc.....ccccccc.ccccc.ccc|
+|aaaaaaa..................bccc.cccccccc.cccccccc.cccccccc.cccccccc.cccccccc.dddddddd.ccc.ccc..ccccccc.ccccc.ccccccccc.ccc|
 |ccccccc............ccccccb..............................................................................................|
 |bbbbbbbbbbbbbbbbbbbbbbcccb..............................................................................................|
 

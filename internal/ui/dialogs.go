@@ -74,29 +74,3 @@ func (m *Model) askCloseSpace(id state.ID) {
 func lastDetail(sp *state.Space, what string) string {
 	return "This is the last " + what + ` of "` + clean(sp.Name, false) + `", so the space closes with it.`
 }
-
-// closeTabID asks first if the space would close with the tab.
-func (m *Model) closeTabID(id state.ID) {
-	sp, tab := m.tab(id)
-	switch {
-	case tab == nil:
-	case len(sp.Tabs) == 1:
-		m.askClose("Close tab?", lastDetail(sp, "tab"), api.MethodTabClose, id, sp.ID,
-			func(m *Model) bool { _, t := m.tab(id); return t == nil })
-	default:
-		m.client.Act(api.MethodTabClose, api.Target{ID: id})
-	}
-}
-
-// closePaneID asks first if the space would close with the pane.
-func (m *Model) closePaneID(id state.ID) {
-	sp, tab := m.paneByID(id)
-	switch {
-	case tab == nil:
-	case len(sp.Tabs) == 1 && len(tab.PaneIDs()) == 1:
-		m.askClose("Close pane?", lastDetail(sp, "pane"), api.MethodPaneClose, id, sp.ID,
-			func(m *Model) bool { _, t := m.paneByID(id); return t == nil })
-	default:
-		m.client.Act(api.MethodPaneClose, api.Target{ID: id})
-	}
-}

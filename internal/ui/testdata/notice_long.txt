@@ -1,4 +1,4 @@
-| 1 ×  +        ≡  ⤢ |
+|  1   ×  +     ≡  ⤢ |
 | [2Jab            × |
 | 漢字/漢字/漢字/    |
 | 漢字/漢字/漢字/…   |
@@ -6,7 +6,7 @@
 |                    |
 |                    |
 
-|aaaaabbb......bbbbbb|
+|aaaaaaaabbb...bbbbbb|
 |cccccccccccccccccccc|
 |cc c cc c cc c ccccc|
 |cc c cc c cc c ccccc|
