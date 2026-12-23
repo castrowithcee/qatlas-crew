@@ -74,10 +74,38 @@ func (m *Model) drawPanes(c *canvas, tiles []tile) {
 		}
 		switch {
 		case info.Status == api.StatusFailed:
-			drawMessage(c, t.inner, "This program could not start: "+clean(info.Error, true))
+			m.drawFailed(c, t, info)
 		case t.screen != nil:
 			drawScreen(c, t)
 		}
+	}
+}
+
+// retryWidth is that of the button that starts a failed program again.
+const (
+	retryKey   = " enter"
+	retryLabel = " Try again "
+	retryWidth = len(retryKey) + len(retryLabel)
+)
+
+// failure is the text of a failed pane.
+func failure(info api.Pane) string { return "This program could not start: " + clean(info.Error, true) }
+
+// retryButton is below the text of a failed pane, over its end if there is no
+// room.
+func (m *Model) retryButton(t tile, info api.Pane) Rect {
+	if info.Status != api.StatusFailed || !info.Retry || t.inner.Width <= 0 || t.inner.Height <= 0 {
+		return Rect{}
+	}
+	lines := strings.Count(m.method.Wrap(failure(info), t.inner.Width, ""), "\n") + 1
+	return Rect{t.inner.X, t.inner.Y + min(lines+1, t.inner.Height-1), min(retryWidth, t.inner.Width), 1}
+}
+
+func (m *Model) drawFailed(c *canvas, t tile, info api.Pane) {
+	drawMessage(c, t.inner, failure(info))
+	if r := m.retryButton(t, info); r.Width > 0 {
+		used := c.text(r.X, r.Y, r.Width, retryKey, look.Current().ButtonKey)
+		c.text(r.X+used, r.Y, r.Width-used, retryLabel, look.Current().Button)
 	}
 }
 

@@ -156,6 +156,8 @@ var Methods = []Method{
 	{Name: MethodPaneClose, Summary: "Close a pane and end its program", Args: Target{},
 		Command: &Command{Path: "pane close", Target: KindPane, IDField: "id", Explicit: true,
 			Example: "qcrew pane close w1:p2"}},
+	{Name: MethodPaneRetry, Summary: "Start the program of a pane again after a failed start", Args: Target{},
+		Command: &Command{Path: "pane retry", Target: KindPane, IDField: "id", Example: "qcrew pane retry w1:p2"}},
 	{Name: MethodPaneFocus, Summary: "Focus a pane in the view", Args: Target{}, View: AnyView,
 		Command: &Command{Path: "pane focus", Target: KindPane, IDField: "id", Example: "qcrew pane focus w1:p2"}},
 	{Name: MethodPaneFocusDirection, Summary: "Focus the pane next to another one", Args: PaneDirection{},

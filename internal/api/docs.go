@@ -96,6 +96,7 @@ var fieldDocs = map[string]string{
 	"api.Pane.title":        "title set by the program, untrusted",
 	"api.Pane.dir":          "working directory, untrusted",
 	"api.Pane.error":        "why the program did not start, untrusted",
+	"api.Pane.retry":        "whether the failed program can be started again",
 	"api.Pane.agent":        "agent in the pane",
 	"api.Pane.agent_status": "blocked, done, working, idle or unknown",
 	"api.Pane.program":      "program in the foreground, untrusted",

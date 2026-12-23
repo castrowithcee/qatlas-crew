@@ -279,14 +279,7 @@ func (s *Server) startAgain(panes []*pane) {
 			}
 			l := old.launch
 			l.Dir, l.inheritedDir, l.resume = old.lastDir(), true, false
-			p := newPane(s, old.id, l)
-			p.env = old.env
-			s.panes[old.id] = p
-			s.paneWork.Add(1)
-			go p.run()
-			for c := range s.clients {
-				c.resync[old.id] = true
-			}
+			s.replace(old, l)
 		}
 		s.sync(launch{})
 		return nil

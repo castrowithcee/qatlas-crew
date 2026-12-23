@@ -230,6 +230,10 @@
                 "description": "program in the foreground, untrusted",
                 "type": "string"
               },
+              "retry": {
+                "description": "whether the failed program can be started again",
+                "type": "boolean"
+              },
               "status": {
                 "description": "starting, running or failed",
                 "type": "string"
@@ -683,6 +687,10 @@
               "program": {
                 "description": "program in the foreground, untrusted",
                 "type": "string"
+              },
+              "retry": {
+                "description": "whether the failed program can be started again",
+                "type": "boolean"
               },
               "status": {
                 "description": "starting, running or failed",
@@ -4721,6 +4729,23 @@
     "name": "pane.close",
     "summary": "Close a pane and end its program",
     "command": "qcrew pane close",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.retry",
+    "summary": "Start the program of a pane again after a failed start",
+    "command": "qcrew pane retry",
     "args": {
       "properties": {
         "id": {
