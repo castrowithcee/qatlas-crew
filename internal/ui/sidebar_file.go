@@ -26,6 +26,8 @@ type Sidebar struct {
 	Narrow func() int `json:"-"`
 	// Tabs are the settings of the tabs, nil for their defaults.
 	Tabs func() config.Tabs `json:"-"`
+	// Settings say how the sidebar is built, nil for their defaults.
+	Settings func() config.SidebarSettings `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
 	// WindowTitle returns the window_title setting, nil for no title.
@@ -37,6 +39,7 @@ type Sidebar struct {
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default
 	Hidden bool    `json:"hidden,omitempty"`
 	Urgent bool    `json:"urgent,omitempty"` // agents by urgency, not by space
+	Agents bool    `json:"agents,omitempty"` // the tab of the agents, not of the spaces
 	// Collapsed are the spaces that hide their worktree groups.
 	Collapsed []state.ID `json:"collapsed,omitempty"`
 	// Cards shows the repositories of a space as cards, not as a table.
@@ -73,6 +76,16 @@ func (s *Sidebar) save() {
 		_ = store.WriteState(s.file, sidebarFormat, s)
 	}
 }
+
+func (s *Sidebar) settings() config.SidebarSettings {
+	if s.Settings == nil {
+		return config.DefaultSidebar()
+	}
+	return s.Settings()
+}
+
+// gone reports that hiding leaves nothing of the sidebar.
+func (s *Sidebar) gone() bool { return s.settings().WhenHidden == config.SidebarGone }
 
 func (s *Sidebar) width() int {
 	if s.Width == 0 {

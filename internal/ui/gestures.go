@@ -52,6 +52,8 @@ const (
 	onNewSpace
 	onSplit // between spaces and agents
 	onSort
+	onSpacesTab
+	onAgentsTab
 	onSpaces // the list
 	onSpace
 	onGroups // folds the groups of a space
