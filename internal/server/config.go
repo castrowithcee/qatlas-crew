@@ -9,7 +9,12 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 )
 
-func init() { methods[api.MethodConfigReload] = handle((*client).configReload) }
+const unreadableSettings = "The settings file cannot be read. Defaults are in use."
+
+func init() {
+	methods[api.MethodConfigReload] = handle((*client).configReload)
+	methods[api.MethodConfigCheck] = handle((*client).configCheck)
+}
 
 // openSettings loads the settings file once. Without one the defaults apply.
 func (s *Server) openSettings() {
@@ -57,13 +62,29 @@ func (s *Server) worktreeDirectory() (string, error) {
 	return filepath.Clean(dir), nil
 }
 
+// configCheck reads the file anew, so that what it says is true of the file now.
+func (c *client) configCheck(none) (any, error) {
+	out := api.ConfigReloaded{}
+	if c.s.opts.ConfigFile == "" {
+		return out, nil
+	}
+	_, problems, err := config.Open(c.s.opts.ConfigFile)
+	if err != nil {
+		out.Problems = []string{unreadableSettings}
+	}
+	for _, p := range problems {
+		out.Problems = append(out.Problems, p.Error())
+	}
+	return out, nil
+}
+
 // configReload changes what new panes get. Running ones keep what they have.
 // Where detection rules come from applies at once.
 func (c *client) configReload(none) (any, error) {
 	out := api.ConfigReloaded{}
 	if c.s.settings == nil {
 		if c.s.opts.ConfigFile != "" {
-			out.Problems = []string{"The settings file cannot be read. Defaults are in use."}
+			out.Problems = []string{unreadableSettings}
 		}
 		return out, nil
 	}

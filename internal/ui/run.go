@@ -9,6 +9,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/colorprofile"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
@@ -18,6 +19,15 @@ import (
 // framesPerSecond keeps the way from a key to its echo short. The server sends
 // at most half as many.
 const framesPerSecond = 120
+
+// programOptions let every color through: those of programs must arrive as they
+// were set, whatever COLORTERM and NO_COLOR say. The canvas reduces the colors
+// of qcrew itself.
+func programOptions() []tea.ProgramOption {
+	return []tea.ProgramOption{
+		tea.WithoutSignalHandler(), tea.WithFPS(framesPerSecond), tea.WithColorProfile(colorprofile.TrueColor),
+	}
+}
 
 // Wake is the message Run sends the model when the client has something to take
 // in. Tests of an area send it themselves.
@@ -45,7 +55,7 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	}
 	defer closeInput()
 	defer m.restoreMouse(os.Stdout)
-	options = append(options, tea.WithoutSignalHandler(), tea.WithFPS(framesPerSecond))
+	options = append(options, programOptions()...)
 	p := tea.NewProgram(m, options...)
 	done := make(chan struct{})
 	defer close(done)

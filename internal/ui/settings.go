@@ -17,12 +17,15 @@ import (
 type settingsSection struct {
 	name  string
 	items func(m *Model, p *settingsPage) []settingsItem
+	// load asks for what the section shows that is not in the settings file, nil for none.
+	load func(m *Model, p *settingsPage)
 }
 
 // settingsItem is one thing of a section with what can be clicked in it.
 type settingsItem struct {
 	key         string // of the setting whose value is typed, "" for none
 	label, hint string
+	state       string // follows the label
 	controls    []settingsControl
 }
 
@@ -46,19 +49,19 @@ type settingChoice struct {
 var onOff = []settingChoice{{"on", true}, {"off", false}}
 
 var settingsSections = []settingsSection{
-	{"Appearance", settingRows(
+	{name: "Appearance", items: settingRows(
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
 		settingRow{"status_line", "Status line", "Branch, changes and push state of the folder you work in", onOff},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
 		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
 	)},
-	{"Sidebar", settingRows(
+	{name: "Sidebar", items: settingRows(
 		settingRow{"sidebar_content", "Content", "tabs: one list at full height. stacked: spaces above agents",
 			[]settingChoice{{"tabs", config.SidebarTabs}, {"stacked", config.SidebarStacked}}},
 		settingRow{"sidebar_when_hidden", "When hidden", "The button to bring it back stays in the tab row",
 			[]settingChoice{{"narrow strip", config.SidebarStrip}, {"gone", config.SidebarGone}}},
 	)},
-	{"Tabs", settingRows(
+	{name: "Tabs", items: settingRows(
 		settingRow{"tab_ask_name", "Ask for a name", "The number is filled in, enter takes it", onOff},
 		settingRow{"confirm_close", "Ask before closing", "An idle shell closes at once",
 			[]settingChoice{{"when a program runs", config.ConfirmRunning}, {"always", config.ConfirmAlways},
@@ -68,19 +71,20 @@ var settingsSections = []settingsSection{
 				{"none", config.CloseSignNone}}},
 		settingRow{"tab_min_width", "Least width", "Columns", []settingChoice{{"4", 4}, {"8", 8}, {"12", 12}}},
 	)},
-	{"Terminal", settingRows(
+	{name: "Terminal", items: settingRows(
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
 		settingRow{"allow_nested", "Open qcrew inside its own panes", "", onOff},
 	)},
-	{"Prompt editor", settingRows(
+	{name: "Integrations", items: integrationItems, load: (*Model).loadIntegrations},
+	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
 	)},
-	{"Files", settingRows(
+	{name: "Files", items: settingRows(
 		settingRow{"file_editor", "Edit with", "",
 			[]settingChoice{{"builtin", config.EditorBuiltin}, {"$EDITOR", config.EditorExternal}}},
 		settingRow{"worktree_directory", "Folder for new worktrees", "Absolute, or starting with ~", nil},
 	)},
-	{"Notifications", settingRows(
+	{name: "Notifications", items: settingRows(
 		settingRow{"notify_delivery", "Tell about waiting agents", "", []settingChoice{{"off", config.DeliveryOff},
 			{"in crew", config.DeliveryCrew}, {"terminal", config.DeliveryTerminal}, {"system", config.DeliverySystem}}},
 		settingRow{"notify_sound", "Sound", "", onOff},
@@ -88,7 +92,7 @@ var settingsSections = []settingsSection{
 		settingRow{"notify_copied_position", "Where to say it", "", positions(config.TopLeft, config.TopCenter,
 			config.TopRight, config.BottomLeft, config.BottomCenter, config.BottomRight)},
 	)},
-	{"Updates", settingRows(
+	{name: "Updates", items: settingRows(
 		settingRow{"update_check", "Look for new versions", "", onOff},
 		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "", onOff},
 	)},
@@ -180,6 +184,7 @@ func (m *Model) applySettings(p *settingsPage, key string) {
 		a.Reload()
 		m.restyle()
 	}
+	m.problems = nil // the page shows them
 	m.client.Call(api.MethodConfigReload, nil, func(_ json.RawMessage, err error) {
 		if err != nil {
 			p.note = "The server did not read the settings: " + clean(err.Error(), false)

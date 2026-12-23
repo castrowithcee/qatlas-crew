@@ -235,6 +235,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 		term, size, err := p.reach(&starter)
 		if term != nil {
 			close(p.emuReady)
+			p.withAgent((*agent.Tracker).ContinueSession) // before the pane is watched
 			p.started(term)
 			return term, size, nil
 		}
