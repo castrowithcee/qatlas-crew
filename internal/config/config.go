@@ -28,7 +28,7 @@ type Config struct {
 	UpdateCheck bool `yaml:"update_check"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
-	// PromptKey opens the prompt of Claude Code or Codex in a window, "" for no key.
+	// PromptKey opens the prompt of an agent in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
 	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
 	// starts with ~.
@@ -41,6 +41,8 @@ type Config struct {
 	AllowNested bool `yaml:"allow_nested"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
+	// WindowTitle is the format of the title of the terminal's window, see ExpandTitle. "" leaves the title alone.
+	WindowTitle string `yaml:"window_title"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished and about copied text.
@@ -80,7 +82,8 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
-		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
+		WindowTitle: defaultWindowTitle,
+		Notify:      Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
 
@@ -226,6 +229,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	switch name {
 	case "theme":
 		return c.setTheme(v)
+	case "window_title":
+		return c.setWindowTitle(v)
 	case "update_check":
 		return setSwitch(name, v, &c.UpdateCheck)
 	case "terminal_images":
@@ -310,6 +315,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !slices.Contains(themes, c.Theme) {
 			return fmt.Errorf("theme unknown")
+		}
+		if err := checkTitle(c.WindowTitle); err != nil {
+			return fmt.Errorf("window_title %w", err)
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")

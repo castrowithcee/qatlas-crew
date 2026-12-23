@@ -70,7 +70,7 @@ qcrew                 # open the session "default" and start it if it does not r
 Split the pane, work, detach with `ctrl+b` `q`. The programs keep running; `qcrew` shows them again as you left them.
 
 Press `ctrl+b`, then one of these keys. All other keys go to the program in the focused pane, apart from
-[`ctrl+e` in Claude Code and Codex](#editing-the-prompt-of-claude-code-and-codex).
+[`ctrl+e` in a pane with an agent](#editing-the-prompt-of-an-agent).
 
 | Key | Action |
 |---|---|
@@ -191,13 +191,19 @@ another limit, from 20 to 200.
 - `‹ Terminal` leads back from an open area.
 - In copy and resize mode the top rows hold the buttons to move, select, copy and leave. Long-press a pane for its menu.
 
-### Editing the prompt of Claude Code and Codex
+### Editing the prompt of an agent
 
-`ctrl+e` in a pane with Claude Code or Codex, or `Edit prompt` in the menu of the pane or in `menu`, opens the text of
-its input field in a window with a full editor and Markdown colors. `Apply` or `ctrl+e` puts it back without sending
-it, `Cancel` or `esc` drops it and asks first if you have changed it. In other panes `ctrl+e` goes to the program.
+`ctrl+e` in a pane with an agent, `Edit prompt` in the tab row, in the menu of the pane or in `menu`, and in the
+switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel` or `esc` drops the text and
+asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
 
-- A field with a collapsed block of pasted text or an image is not opened, and the reason is shown.
+With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
+sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
+your text at the cursor, without sending it and without removing what the field holds. If the program does not take
+pasted text as one block, text of more than one line is not pasted; copy it instead.
+
+- A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
+  new text and paste it, as it does whenever reading fails.
 - A line break of yours can look like one the agent made to fit its field. The window says in how many places it
   may have read one as something else.
 - Codex does not say how many rows of a long prompt are out of view, so the window reads it row by row. It does not
@@ -205,8 +211,9 @@ it, `Cancel` or `esc` drops it and asks first if you have changed it. In other p
   high.
 - A `$name` or `@file` in a long prompt can open a list in Codex that is not drawn. While Codex works, the window then
   does not open, as closing a list that is not there would interrupt it.
-- If writing fails, the window stays and names the file that keeps your text. A window with changes that is open when
-  the client ends saves them to a file too and names it then. Both are in `state/sessions/NAME/prompts/`.
+- If writing fails, the window stays and names the file that keeps your text. If pasting fails, the window stays and
+  holds it. A window with changes that is open when the client ends saves them to a file and names it then. These
+  files are in `state/sessions/NAME/prompts/`.
 
 `prompt_key` in `config.yaml` sets another key, `""` for none.
 
@@ -319,6 +326,10 @@ qcrew session delete work   # remove the files of a stopped session
 
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.
+- **Environment:** new panes get `DISPLAY` and `WAYLAND_DISPLAY` as the client that attached last has them. On Linux
+  and macOS, `SSH_AUTH_SOCK` of panes and of the git that `qcrew` runs is a fixed path per session that leads to the SSH
+  agent of that client, so programs that run already reach it too. A client without an agent leaves the one before as
+  long as it answers. Windows has one fixed SSH agent service.
 - **Detach:** a client detaches when its connection ends, for whatever reason. Nothing in the session ends with it.
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
@@ -393,13 +404,18 @@ colors of `terminal` show, which are those of your terminal. The other values ar
 `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
 one made in the file after `Reload config`.
 
+`window_title` is the title of the window of your terminal while you are attached. `{hostname}` stands for the machine of
+the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the name you gave the pane and
+`{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
+detaching, terminals that can remember a title show the earlier one again.
+
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, the `notify_` settings, `narrow_width`, `allow_nested`, `update_check`, `prompt_key`, `keys` and
-`commands` are read by the client, from the file on the machine you sit at, when it attaches, after a change on its
-settings page and with `Reload config`.
+once. `theme`, `window_title`, the `notify_` settings, `narrow_width`, `allow_nested`, `update_check`, `prompt_key`,
+`keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches, after a change
+on its settings page and with `Reload config`.
 
 With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
 data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
@@ -409,6 +425,7 @@ unless you work on a client of your own.
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
+window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" for none
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/

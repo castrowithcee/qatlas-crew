@@ -55,6 +55,9 @@ func (m *Model) promptPage() promptPage {
 	case w.writing:
 		say(tui.StyleHint, "Writing…")
 	}
+	if w.insert {
+		say(tui.StyleHint, "The input of this program cannot be read. Your text is pasted at its cursor.")
+	}
 	if w.note != "" {
 		say(tui.StyleWarn, w.note)
 	}
@@ -74,6 +77,9 @@ func (m *Model) promptButtons() []look.Button {
 	var out []look.Button
 	if w.editor != nil && !w.writing && !w.gone {
 		label := "Apply"
+		if w.insert {
+			label = "Paste"
+		}
 		if key := m.promptKey(); key != "" {
 			label += " " + key
 		}
