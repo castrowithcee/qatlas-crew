@@ -133,7 +133,7 @@ func TestRefusalRingsTheBell(t *testing.T) {
 func TestTerminalFocusAndSize(t *testing.T) {
 	f := start(t, wide, 25, onePane)
 	f.send(tea.BlurMsg{}, tea.FocusMsg{}, tea.WindowSizeMsg{Width: 100 + left, Height: 30}, tea.WindowSizeMsg{Width: 100 + left, Height: 30})
-	f.want(`client.focus {"focused":false}`, `client.focus {"focused":true}`, `client.resize {"cols":100,"rows":29}`)
+	f.want(`client.focus {"focused":false}`, `client.focus {"focused":true}`, `client.resize {"cols":100,"rows":28}`)
 }
 
 func TestLastSpaceEndsTheClient(t *testing.T) {

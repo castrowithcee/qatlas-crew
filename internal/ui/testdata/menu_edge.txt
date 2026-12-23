@@ -5,15 +5,15 @@
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
 |                         ││                                      ││          ┌───────────────────────────┐|
-|                         ││                                      ││          │ Copy path                 │|
-|                         ││                                      │└──────────│ Rename pane               │|
-|                         ││                                      │┌──────────│ Swap with focused pane    │|
+|                         ││                                      │└──────────│ Copy path                 │|
+|                         ││                                      │┌──────────│ Rename pane               │|
+|                         ││                                      ││          │ Swap with focused pane    │|
 |                         ││                                      ││          │ Split right               │|
 |                         ││                                      ││          │ Split down                │|
 |                         ││                                      ││          │ Zoom                      │|
-|                         ││                                      ││          │ Send right-clicks to pane │|
-| + New   Menu            ││                                      ││          │ Close pane                │|
-|      « Hide sidebar      └──────────────────────────────────────┘└──────────└───────────────────────────┘|
+| + New   Menu            ││                                      ││          │ Send right-clicks to pane │|
+|      « Hide sidebar      └──────────────────────────────────────┘└──────────│ Close pane                │|
+|                                                                             └───────────────────────────┘|
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa........................................................................|
 |dddeeedddddddddddddddddddcffffffffffffffffffffffffffffff.g.g.g.g.fcccccccccccccccccccccccccccccccccccccccc|
@@ -22,15 +22,15 @@
 |.........................cf......................................fc......................................c|
 |.........................cf......................................fc......................................c|
 |.........................cf......................................fc..........fffffffffffffffffffffffffffff|
-|.........................cf......................................fc..........faaaaaaaaaaaaaaaaaaaaaaaaaaaf|
-|.........................cf......................................fcccccccccccf...........................f|
+|.........................cf......................................fcccccccccccfaaaaaaaaaaaaaaaaaaaaaaaaaaaf|
 |.........................cf......................................fcccccccccccf...........................f|
 |.........................cf......................................fc..........f...........................f|
 |.........................cf......................................fc..........f...........................f|
 |.........................cf......................................fc..........f...........................f|
 |.........................cf......................................fc..........f...........................f|
 |bbbbbbb.bbbbbb...........cf......................................fc..........f...........................f|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbffffffffffffffffffffffffffffffffffffffffcccccccccccfffffffffffffffffffffffffffff|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbffffffffffffffffffffffffffffffffffffffffcccccccccccf...........................f|
+|dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfffffffffffffffffffffffffffff|
 
 a "\x1b[1;7;34m"
 b "\x1b[7;90m"

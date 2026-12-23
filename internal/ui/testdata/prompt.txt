@@ -19,9 +19,9 @@
 |  │                                                                                                    │  |
 |  │                                                                                                    │  |
 |  │                                                                                                    │  |
-|  │[ alt+z undo ]  [ alt+s search ]  [ ctrl+y redo ]  [ +5 › ]                         line 1, column 1│  |
-| +└────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
-|      « Hide sidebar                                                                                      |
+| +│[ alt+z undo ]  [ alt+s search ]  [ ctrl+y redo ]  [ +5 › ]                         line 1, column 1│  |
+|  └────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
+|                                                                        ctrl+e Edit prompt    ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa........................................................................|
 |ddeefffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffe..|
@@ -44,9 +44,9 @@
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
-|..e....................................................................................cccccccccccccccce..|
+|bbe....................................................................................cccccccccccccccce..|
 |bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..|
-|bbbbbbbbbbbbbbbbbbbbbbbbbb................................................................................|
+|ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddjjjjjjddddddddddddddddjjjjjjdddddd|
 
 a "\x1b[1;7;34m"
 b "\x1b[7;90m"
@@ -57,4 +57,5 @@ f "\x1b[1m"
 g "\x1b[7;4m"
 h "\x1b[35m"
 i "\x1b[32m"
+j "\x1b[1;34;100m"
 cursor none

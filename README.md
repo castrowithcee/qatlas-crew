@@ -188,6 +188,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
   downwards. A very narrow row leaves it out; the menu of the pane splits too.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
+- The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
+  commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
+  many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
+  repositories. On its right are `Edit prompt` for Claude Code and Codex, and `Keys` for the keys after the prefix.
+  `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
+  of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
@@ -399,7 +405,7 @@ again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. The `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `update_check`, `prompt_key`,
+once. The `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `status_line`, `update_check`, `prompt_key`,
 `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches, after a change
 on its settings page and with `Reload config`.
 
@@ -415,6 +421,7 @@ tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
+status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew

@@ -7,8 +7,8 @@
 |│ab          │┌────────────┐|
 |│            ││            │|
 |│            ││            │|
-|│            ││            │|
 |└────────────┘└────────────┘|
+|                ctrl+b Keys |
 
 |aaaaaaaa....................|
 |bbbbbbbbbbbbbbcccccccccccccc|
@@ -19,10 +19,12 @@
 |b............bcccccccccccccc|
 |b............bc............c|
 |b............bc............c|
-|b............bc............c|
 |bbbbbbbbbbbbbbcccccccccccccc|
+|ddddddddddddddddeeeeeedddddd|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
 c "\x1b[90m"
+d "\x1b[100m"
+e "\x1b[1;34;100m"
 cursor none

@@ -29,6 +29,6 @@
                          │  漢字-repo                                        main                          clean     =        ████████████████████     100   15d
                          │
                          │
-                         │
  + New   Menu            │
       « Hide sidebar      [Cards] [Filter] [Sort: Name]
+                                                                                                                                                    ctrl+b Keys

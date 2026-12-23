@@ -160,7 +160,7 @@ func TestSidebarScrolls(t *testing.T) {
 	for i := range 30 {
 		names = append(names, fmt.Sprintf("space-%02d", i))
 	}
-	f := start(t, 80, 20, spacesNamed(names...))
+	f := start(t, 80, 21, spacesNamed(names...))
 	for _, sp := range f.client.Spaces() {
 		f.agent(sp.Tabs[0], "claude", api.AgentIdle)
 	}
@@ -347,7 +347,7 @@ func TestWorktreeGroups(t *testing.T) {
 }
 
 func TestSidebarWidth(t *testing.T) {
-	f := start(t, 100, 20, onePane)
+	f := start(t, 100, 21, onePane)
 	x, y := f.find("edge")
 	if x != sideDefault-1 {
 		t.Fatalf("the edge is at %d", x)
@@ -369,7 +369,7 @@ func TestSidebarWidth(t *testing.T) {
 }
 
 func TestSidebarSplit(t *testing.T) {
-	f := start(t, 100, 20, onePane)
+	f := start(t, 100, 21, onePane)
 	f.stack()
 	split := func(want int) {
 		t.Helper()
@@ -391,7 +391,7 @@ func TestSidebarSplit(t *testing.T) {
 }
 
 func TestHideSidebar(t *testing.T) {
-	f := start(t, 100, 20, grouped)
+	f := start(t, 100, 21, grouped)
 	f.agent(f.space("app").Tabs[1], "claude", api.AgentWorking)
 	f.on("sidetoggle")
 	f.want(resize(100-sideStrip, 19))
@@ -405,7 +405,7 @@ func TestHideSidebar(t *testing.T) {
 	f.send(keys("ctrl+b", "b")...)
 	f.want(resize(100-sideStrip, 19))
 	f.send(keys("ctrl+b", "f")...)
-	f.want(resize(100, 20))
+	f.want(resize(100, 21))
 	f.mustHave(false, "sidetoggle")
 	f.send(keys("ctrl+b", "b")...) // nothing to hide
 	f.want()
@@ -459,7 +459,7 @@ func TestSidebarIsRemembered(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(side, &Sidebar{file: file}) {
 		t.Fatalf("a missing file: %+v, %v", side, err)
 	}
-	f := start(t, 100, 20, grouped)
+	f := start(t, 100, 21, grouped)
 	f.model.side.Sidebar = side
 	f.stack()
 	f.drag(sideDefault-1, 5, [2]int{27, 5}, [2]int{29, 5})

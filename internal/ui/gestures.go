@@ -78,6 +78,7 @@ const (
 	onSwitchItem // a line of the switcher
 	onKeyBar     // the bar after the prefix
 	onKeyBarAway // around it
+	onStatus     // a part of the status line
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -158,6 +159,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if l.side.Width > 0 {
 		m.placeSide(l.side, add)
 	}
+	m.placeStatus(l.status, add)
 }
 
 func (m *Model) placePanes(area Rect, add func(Surface, target)) {
@@ -306,7 +308,7 @@ func (m *Model) gesture(g Gesture) {
 		m.dragDivider(g)
 	case onAreaBody:
 		m.toArea(g)
-	case onUnfull, onNotice, onToast, onButton, onMode:
+	case onUnfull, onNotice, onToast, onButton, onMode, onStatus:
 		if clicked(g) {
 			m.pushed(t)
 		}
@@ -337,6 +339,8 @@ func (m *Model) pushed(t target) {
 		m.openToast()
 	case onMode:
 		m.leaveMode()
+	case onStatus:
+		m.client.Ordered(func() { m.statusClick(t.action) })
 	default:
 		m.do(t.action)
 	}

@@ -9,8 +9,8 @@
 |│                                                          │|
 |│                                                          │|
 |│                                                          │|
-|│                                                          │|
 |└──────────────────────────────────────────────────────────┘|
+|                                                ctrl+b Keys |
 
 |aaaaaaaa....................................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.c.c.c.c.b|
@@ -23,10 +23,12 @@
 |b..........................................................b|
 |b..........................................................b|
 |b..........................................................b|
-|b..........................................................b|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|ddddddddddddddddddddddddddddddddddddddddddddddddeeeeeedddddd|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
 c "\x1b[1;34m"
+d "\x1b[100m"
+e "\x1b[1;34;100m"
 cursor 2,3 shape 0 blink false

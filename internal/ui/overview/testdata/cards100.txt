@@ -17,7 +17,7 @@
                          │  ██████████████████████████████      ██████████████████████████████     ┃
                          │  15.2k lines  Go 75%  Shell 25%      6.1k lines  Go 75%  Shell 25%      ┃
                          │                                                                         ┃
-                         │  dentist-forms main                  garden-shop feat/checkout          ┃
+                         │  dentist-forms main                  garden-shop feat/checkout          │
                          │  clean  ↓4  5d ago                   7 changes  ↑2  4d ago              │
                          │  ██████████████████████████████      ██████████████████████████████     │
                          │  9.4k lines  Go 75%  Shell 25%       28.7k lines  Go 75%  Shell 25%     │
@@ -29,6 +29,6 @@
                          │                                                                         │
                          │  infra 3                                                                │
                          │  backup-job fix/disk-full            dns-zones main                     │
-                         │  2 changes  ↓2  8d ago               clean  =  9d ago                   │
- + New   Menu            │  ██████████████████████████████      ██████████████████████████████     │
+ + New   Menu            │  2 changes  ↓2  8d ago               clean  =  9d ago                   │
       « Hide sidebar      [Table] [Filter] [Sort: Name]
+                                                                                        ctrl+b Keys

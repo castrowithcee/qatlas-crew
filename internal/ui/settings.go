@@ -47,6 +47,7 @@ var onOff = []settingChoice{{"on", true}, {"off", false}}
 
 var settingsSections = []settingsSection{
 	{"Appearance", settingRows(
+		settingRow{"status_line", "Status line", "Branch, changes and push state of the folder you work in", onOff},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
 	)},
 	{"Sidebar", settingRows(

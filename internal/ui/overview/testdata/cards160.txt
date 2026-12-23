@@ -24,11 +24,11 @@
                          │  infra 3                                                                                                                            ┃
                          │  backup-job fix/disk-full                    dns-zones main                              server-setup main                          ┃
                          │  2 changes  ↓2  8d ago                       clean  =  9d ago                            clean  ↑3  10d ago                         ┃
-                         │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             ┃
+                         │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             │
                          │  3.1k lines  Go 75%  Shell 25%               1.2k lines  Go 75%  Shell 25%               7.6k lines  Go 75%  Shell 25%              │
                          │                                                                                                                                     │
                          │  tools 5                                                                                                                            │
                          │  imgsize main                                logcut main                                 mailcheck main                             │
-                         │  clean  =  11d ago                           clean  =  12d ago                           3 changes  =  13d ago                      │
- + New   Menu            │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             │
+ + New   Menu            │  clean  =  11d ago                           clean  =  12d ago                           3 changes  =  13d ago                      │
       « Hide sidebar      [Table] [Filter] [Sort: Name]
+                                                                                                                                                    ctrl+b Keys

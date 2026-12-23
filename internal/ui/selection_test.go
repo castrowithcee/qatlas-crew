@@ -124,10 +124,10 @@ func TestSelectionScrollsAtTheEdges(t *testing.T) {
 		f.send(autoscrollMsg{})
 		f.want(scrolled(ids[0], 1), extend(ids[0], 2, 0))
 	}
-	f.send(move(3, 23))
-	f.want(scrolled(ids[0], -3), extend(ids[0], 2, 21))
+	f.send(move(3, 22))
+	f.want(scrolled(ids[0], -3), extend(ids[0], 2, 20))
 	f.send(autoscrollMsg{})
-	f.want(scrolled(ids[0], -1), extend(ids[0], 2, 21))
+	f.want(scrolled(ids[0], -1), extend(ids[0], 2, 20))
 	f.send(move(3, 10), autoscrollMsg{})
 	f.want(extend(ids[0], 2, 9))
 	f.send(wheel(tea.MouseWheelUp, 3, 10))

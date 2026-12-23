@@ -1,11 +1,11 @@
 |  1   ×  +            Files  Git  + Terminal  ◫ Split  ≡  ⤢ |
 |                                   │Files loaded            |
-|                                   │24x7 focused true       |
+|                                   │24x6 focused true       |
 |                                   │bold evil               |
 |                                   │                        |
 |                                   │                        |
 |                                   │                        |
-|                                   │                        |
+|                                                ctrl+b Keys |
 
 |aaaaaaaa.............aaaaaaa.....aaaaaaaaaaaa...............|
 |...................................b........................|
@@ -14,9 +14,11 @@
 |...................................b........................|
 |...................................b........................|
 |...................................b........................|
-|...................................b........................|
+|ddddddddddddddddddddddddddddddddddddddddddddddddeeeeeedddddd|
 
 a "\x1b[1;7;34m"
 b "\x1b[90m"
 c "\x1b[1m"
+d "\x1b[100m"
+e "\x1b[1;34;100m"
 cursor 37,2 shape 0 blink true

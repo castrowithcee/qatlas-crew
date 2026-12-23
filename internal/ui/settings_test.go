@@ -25,6 +25,7 @@ func startSettings(t *testing.T, width, height int, content string) (*fixture, s
 	side := &Sidebar{
 		ConfigFile: path,
 		Narrow:     func() int { return settings.Config().NarrowWidth },
+		StatusLine: func() bool { return settings.Config().StatusLine },
 		Alerts: &Alerts{Settings: func() config.Notify { return settings.Config().Notify },
 			Reload: func() { settings.Reload() }},
 	}
@@ -118,7 +119,7 @@ func TestSettingsClickAppliesAtOnce(t *testing.T) {
 func TestSettingsTypedValue(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
 	f.press("ctrl+b", "s")
-	f.press("enter")
+	f.press("down", "enter")
 	f.press("backspace", "backspace")
 	f.typeText("9")
 	f.press("enter") // too small

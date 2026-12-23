@@ -61,7 +61,7 @@ func TestNoticeStaysClosedUntilItChanges(t *testing.T) {
 }
 
 func TestNoticeIsCleanAndLeavesRoom(t *testing.T) {
-	f := start(t, 20, 7, onePane)
+	f := start(t, 20, 8, onePane)
 	f.server.Notify("\x1b[2Ja\u202eb\n\n" + strings.Repeat("漢字/", 60))
 	f.settle()
 	r, lines := f.model.noticeBox(f.model.layout().panes)

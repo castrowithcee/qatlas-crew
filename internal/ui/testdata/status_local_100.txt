@@ -1,0 +1,28 @@
+|  Spaces 1    Agents 1   │  1   ×  +                                      Overview  Git  ◫ Split  ⤢ |
+| · one                   │                                                                          |
+|                         │                                                                          |
+|                         │                                                                          |
+|                         │                                                                          |
+| + New   Menu            │                                                                          |
+|      « Hide sidebar                                                                                |
+| ⎇ topic  1 change +0 −0  ~/repos/shop-api                        ctrl+e Edit prompt    ctrl+b Keys |
+
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa..................................................................|
+|dddeeedddddddddddddddddddc..........................................................................|
+|.........................c..........................................................................|
+|.........................c..........................................................................|
+|.........................c..........................................................................|
+|bbbbbbb.bbbbbb...........c..........................................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbb..........................................................................|
+|dddeeeeeddffffffffdggdhhddddddddddddddddddddddddddddddddddddddddddiiiiiiddddddddddddddddiiiiiidddddd|
+
+a "\x1b[1;7;34m"
+b "\x1b[7;90m"
+c "\x1b[90m"
+d "\x1b[100m"
+e "\x1b[1;100m"
+f "\x1b[33;100m"
+g "\x1b[32;100m"
+h "\x1b[31;100m"
+i "\x1b[1;34;100m"
+cursor none

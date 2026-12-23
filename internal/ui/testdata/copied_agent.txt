@@ -8,10 +8,10 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|                         │                                                                                |
 |                         │                            ┌─────────────────────┐                             |
 | + New   Menu            │                            │● Copied to clipboard│      claude needs attention |
 |      « Hide sidebar                                  └─────────────────────┘      work · 2               |
+|                                                                                              ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa........................................................................|
 |dddeeeeddddddddddddddddddc................................................................................|
@@ -23,10 +23,10 @@
 |.........................c................................................................................|
 |.........................c................................................................................|
 |.........................c................................................................................|
-|.........................c................................................................................|
 |.........................c............................fffffffffffffffffffffff.............................|
 |bbbbbbb.bbbbbb...........c............................fffgggggggggggggggggggf.....hhhhhhhhhhhhhhhhhhhhhhhh|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb............................fffffffffffffffffffffff.....hhhhhhhhhhhhhhhhhhhhhhhh|
+|ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddiiiiiidddddd|
 
 a "\x1b[1;7;34m"
 b "\x1b[7;90m"
@@ -36,4 +36,5 @@ e "\x1b[1;100m"
 f "\x1b[32m"
 g "\x1b[1m"
 h "\x1b[30;46m"
+i "\x1b[1;34;100m"
 cursor none

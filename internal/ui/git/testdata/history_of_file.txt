@@ -19,6 +19,6 @@
                          │  0000012 2026-01-13 Ada Example    Commit number 12
                          │  0000010 2026-01-11 Ada Example    Commit number 10
                          │  0000008 2026-01-09 Ada Example    Commit number 8
-                         │  0000006 2026-01-07 Ada Example    Commit number 6
- + New   Menu            │  0000004 2026-01-05 Ada Example    Commit number 4
-      « Hide sidebar        0000002 2026-01-03 Ada Example    Commit number 2
+ + New   Menu            │  0000006 2026-01-07 Ada Example    Commit number 6
+      « Hide sidebar        0000004 2026-01-05 Ada Example    Commit number 4
+                                                                                                            ctrl+b Keys

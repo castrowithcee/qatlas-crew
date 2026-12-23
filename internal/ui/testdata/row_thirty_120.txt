@@ -1,12 +1,14 @@
 |  Spaces 1    Agents 0   │‹    10      11      12      13      14      15     16  ×  › +         Files  Git  ◫ Split  ⤢ |
-| + New   Menu            │                                                                                              |
 |      « Hide sidebar                                                                                                    |
+|                                                                                                            ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbc..................................................aaaaaaaa....................................|
-|bbbbbbb.bbbbbb...........c..............................................................................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb..............................................................................................|
+|ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeeeeeedddddd|
 
 a "\x1b[1;7;34m"
 b "\x1b[7;90m"
 c "\x1b[90m"
+d "\x1b[100m"
+e "\x1b[1;34;100m"
 cursor none

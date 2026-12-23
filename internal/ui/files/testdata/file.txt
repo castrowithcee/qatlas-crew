@@ -11,6 +11,6 @@
                          │
                          │
                          │
-                         │
  + New   Menu            │
       « Hide sidebar      [ / search ]  [ w wrap lines off ]  [ # on ]      lines 1-5 of 5
+                                                                              ctrl+b Keys

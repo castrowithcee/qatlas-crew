@@ -5,19 +5,18 @@
 |                         │ h, left       Focus the pane on the left             │                        │|
 |                         │ j, down       Focus the pane below                   │                        │|
 |                         │ k, up         Focus the pane above                   │                        │|
-|                         │ l, right      Focus the pane on the right            │                        │|
-|                         │ tab           Focus the next pane                    │────────────────────────┘|
-|                         │ shift+tab     Focus the previous pane                │────────────────────────┐|
+|                         │ l, right      Focus the pane on the right            │────────────────────────┘|
+|                         │ tab           Focus the next pane                    │────────────────────────┐|
+|                         │ shift+tab     Focus the previous pane                │                        │|
 |                         │ shift+h       Swap with the pane on the left         │                        │|
 |                         │ shift+j       Swap with the pane below               │                        │|
 |                         │ shift+k       Swap with the pane above               │                        │|
-|                         │ shift+l       Swap with the pane on the right        │                        │|
-| + New   Menu            │ z             Zoom the pane                          │                        │|
-|      « Hide sidebar     └──────────────────────────────────────────────────────┘────────────────────────┘|
+| + New   Menu            │ shift+l       Swap with the pane on the right        │                        │|
+|      « Hide sidebar     │ z             Zoom the pane                          │────────────────────────┘|
+|                         └──────────────────────────────────────────────────────┘             ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbccddddddccccccccccccccccccccccccccccccccccccccccccccdddc.........................|
 |eeefffeeeeeeeeeeeeeeeeeeec......................................................cggggggggggggggggggggggggg|
-|.........................c......................................................c........................g|
 |.........................c......................................................c........................g|
 |.........................c......................................................c........................g|
 |.........................c......................................................c........................g|
@@ -30,7 +29,8 @@
 |.........................c......................................................c........................g|
 |.........................c......................................................c........................g|
 |bbbbbbb.bbbbbb...........c......................................................c........................g|
-|bbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccggggggggggggggggggggggggg|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc......................................................cggggggggggggggggggggggggg|
+|eeeeeeeeeeeeeeeeeeeeeeeeecccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeeeeeeeeeeehhhhhheeeeee|
 
 a "\x1b[1;7;34m"
 b "\x1b[7;90m"
@@ -39,4 +39,5 @@ d "\x1b[1m"
 e "\x1b[100m"
 f "\x1b[1;100m"
 g "\x1b[90m"
+h "\x1b[1;34;100m"
 cursor none

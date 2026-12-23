@@ -3,17 +3,16 @@
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
-|                         ││                                      ││                                      │|
 |                         ││                                      │└──────────────────────────────────────┘|
 |                         ││                                      │┌──────────────────────────────────────┐|
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
 | + New   Menu ↑          ││                                      ││                                      │|
 |      « Hide sidebar      └──────────────────────────────────────┘└──────────────────────────────────────┘|
+|                                                                                              ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa........................................................................|
 |dddeeedddddddddddddddddddcffffffffffffffffffffffffffffff.g.g.g.g.fcccccccccccccccccccccccccccccccccccccccc|
-|.........................cf......................................fc......................................c|
 |.........................cf......................................fc......................................c|
 |.........................cf......................................fc......................................c|
 |.........................cf......................................fc......................................c|
@@ -23,6 +22,7 @@
 |.........................cf......................................fc......................................c|
 |bbbbbbb.aaaaaaaa.........cf......................................fc......................................c|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbffffffffffffffffffffffffffffffffffffffffcccccccccccccccccccccccccccccccccccccccc|
+|ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhhhhhhdddddd|
 
 a "\x1b[1;7;34m"
 b "\x1b[7;90m"
@@ -31,4 +31,5 @@ d "\x1b[100m"
 e "\x1b[1;100m"
 f "\x1b[34m"
 g "\x1b[1;34m"
+h "\x1b[1;34;100m"
 cursor none

@@ -2,6 +2,7 @@ package ui
 
 import (
 	"errors"
+	"os"
 	"time"
 	"unicode/utf8"
 
@@ -39,6 +40,7 @@ type Model struct {
 	method        ansi.Method // how the renderer measures text
 	room          api.Size    // told to the server
 	cell          cellSize
+	home          string // of the server's user, "" if unknown
 	pixels        pixelMouse
 	started       bool // there was a tab to show
 
@@ -94,6 +96,9 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
+	// The client runs on the server's machine as its user: they talk over a
+	// local socket, so this home is the server's.
+	m.home, _ = os.UserHomeDir()
 	m.attach()
 	m.watchAlerts() // what is so now is no news
 	return m
@@ -431,6 +436,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 		cursor = tea.NewCursor(x, l.row.Y)
 	}
 	m.drawSide(c, l)
+	m.drawStatusLine(c, l.status)
 	m.drawHead(c, l)
 	if m.full && m.peek {
 		c.text(0, 0, fullWidth, " ⤢ ", activeStyle)

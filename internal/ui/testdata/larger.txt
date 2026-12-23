@@ -3,18 +3,20 @@
 |│01234567││        │|
 |│漢漢漢漢│└────────┘|
 |│        │┌────────┐|
-|│        ││        │|
 |└────────┘└────────┘|
+|        ctrl+b Keys |
 
 |aaaaaaaa............|
 |bbbbbbbbbbcccccccccc|
 |b........bc........c|
 |b. . . . bcccccccccc|
 |b........bcccccccccc|
-|b........bc........c|
 |bbbbbbbbbbcccccccccc|
+|ddddddddeeeeeedddddd|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
 c "\x1b[90m"
+d "\x1b[100m"
+e "\x1b[1;34;100m"
 cursor none

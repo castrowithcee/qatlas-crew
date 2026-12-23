@@ -33,8 +33,10 @@ type Config struct {
 	// starts with ~.
 	WorktreeDirectory string `yaml:"worktree_directory"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
-	NarrowWidth int  `yaml:"narrow_width"`
-	Tabs        Tabs `yaml:",inline"`
+	NarrowWidth int `yaml:"narrow_width"`
+	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
+	StatusLine bool `yaml:"status_line"`
+	Tabs       Tabs `yaml:",inline"`
 	// Sidebar says how the sidebar of a client is built.
 	Sidebar SidebarSettings `yaml:",inline"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
@@ -75,7 +77,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth,
+		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, StatusLine: true,
 		Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
@@ -225,6 +227,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setUpdateCheck(v)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
+	case "status_line":
+		return c.setStatusLine(v)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
 	case "prompt_key":
@@ -245,6 +249,15 @@ func (c *Config) setUpdateCheck(v *yaml.Node) string {
 		return "update_check must be true or false. Fix the value or delete the line to use true."
 	}
 	c.UpdateCheck = on
+	return ""
+}
+
+func (c *Config) setStatusLine(v *yaml.Node) string {
+	var on bool
+	if err := v.Decode(&on); err != nil {
+		return "status_line must be true or false. Fix the value or delete the line to use true."
+	}
+	c.StatusLine = on
 	return ""
 }
 

@@ -33,6 +33,7 @@ func alerts(s *session.Session, stdout io.Writer, side *ui.Sidebar) (updateCheck
 		System:   notify.NewSystem(),
 	}
 	side.Narrow = func() int { return settings.Config().NarrowWidth }
+	side.StatusLine = func() bool { return settings.Config().StatusLine }
 	side.Tabs = func() config.Tabs { return settings.Config().Tabs }
 	side.Settings = func() config.SidebarSettings { return settings.Config().Sidebar }
 	return func() bool { return settings.Config().UpdateCheck }
