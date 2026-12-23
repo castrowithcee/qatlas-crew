@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -234,5 +235,54 @@ func TestZoomFollowsTheFocus(t *testing.T) {
 	}
 	if err := s.FocusPane("c1", b); err != nil || tab.Zoomed != b {
 		t.Errorf("zoomed %q, err %v", tab.Zoomed, err)
+	}
+}
+
+func TestPinnedSpacesStayAbove(t *testing.T) {
+	s := New()
+	a, b := s.NewSpace("a", ""), s.NewSpace("b", "")
+	c, d := s.NewSpace("c", ""), s.NewSpace("d", "host")
+	order := func(want ...ID) {
+		t.Helper()
+		var got []ID
+		for _, sp := range s.Spaces {
+			got = append(got, sp.ID)
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("order %v, want %v", got, want)
+		}
+		valid(t, s)
+	}
+	mustOK(t, s.PinSpace(c, true))
+	mustOK(t, s.PinSpace(d, true))
+	order(c, d, a, b)
+	seq := s.EventSeq
+	mustOK(t, s.PinSpace(d, true))
+	if s.EventSeq != seq {
+		t.Error("pinning twice reports a change")
+	}
+
+	// Moving across the border stops at it.
+	mustOK(t, s.MoveSpace(c, 99))
+	order(d, c, a, b)
+	mustOK(t, s.MoveSpace(b, 0))
+	order(d, c, b, a)
+	mustOK(t, s.MoveSpace(c, -1))
+	order(c, d, b, a)
+
+	mustOK(t, s.PinSpace(c, false))
+	order(d, c, b, a)
+	if s.PinSpace("nope", true) == nil {
+		t.Error("unknown space accepted")
+	}
+
+	// A restart keeps both, and a saved session without the field loads.
+	data, err := json.Marshal(Capture(s, nil))
+	mustOK(t, err)
+	var saved Saved
+	mustOK(t, json.Unmarshal(data, &saved))
+	mustOK(t, saved.Check())
+	if !saved.Session.Spaces[0].Pinned || saved.Session.Spaces[1].Pinned {
+		t.Errorf("saved %s", data)
 	}
 }

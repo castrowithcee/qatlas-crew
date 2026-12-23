@@ -48,6 +48,8 @@ const (
 	MethodTabMove            = "tab.move"             // TabMove, -
 	MethodSpaceRename        = "space.rename"         // Rename, -
 	MethodSpaceMove          = "space.move"           // SpaceMove, -
+	MethodSpacePin           = "space.pin"            // Target, -
+	MethodSpaceUnpin         = "space.unpin"          // Target, -
 )
 
 // EventClipboard carries text a program copied (OSC 52) in Event.Text, with
@@ -197,6 +199,16 @@ type PaneMouse struct {
 	Mods   Mods        `json:"mods,omitempty"`
 	Col    int         `json:"col"`
 	Row    int         `json:"row"`
+	// Offset is where in the cell the pointer is, if the client knows.
+	Offset *MouseOffset `json:"offset,omitempty"`
+}
+
+// MouseOffset is a pixel within a cell, counted from 0, and the size of that
+// cell on the client's terminal.
+type MouseOffset struct {
+	X    int        `json:"x"`
+	Y    int        `json:"y"`
+	Cell state.Cell `json:"cell"`
 }
 
 // Routes of a mouse event.

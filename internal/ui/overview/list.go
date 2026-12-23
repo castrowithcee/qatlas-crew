@@ -1,0 +1,306 @@
+package overview
+
+import (
+	"cmp"
+	"path"
+	"slices"
+	"strconv"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+)
+
+const (
+	orderName = iota
+	orderChanges
+	orderLines
+)
+
+var sortNames = []string{"Name", "Changes", "Lines"}
+
+var quickNames = []string{"all", "changed", "to push", "to pull"}
+
+// quick reports whether a repository belongs to each quick selection.
+func quick(d *api.OverviewRepo) [4]bool {
+	if d == nil {
+		return [4]bool{true}
+	}
+	return [4]bool{true, d.Tree.Changes > 0, d.Tree.Ahead > 0, d.Tree.Behind > 0}
+}
+
+// entry is a repository of the list.
+type entry struct {
+	repo, dir, name string // dir is the folder it is in, empty for that of the space
+	r               *row   // nil while nothing is known
+}
+
+func (e entry) data() *api.OverviewRepo {
+	if e.r == nil {
+		return nil
+	}
+	return e.r.data
+}
+
+func (e entry) lines() int {
+	if e.r == nil || e.r.code == nil {
+		return -1
+	}
+	return e.r.code.Lines
+}
+
+func (e entry) changes() int {
+	if d := e.data(); d != nil {
+		return d.Tree.Changes
+	}
+	return -1
+}
+
+// matches reports whether all words are in the name, folder, branch or languages of e or its working trees.
+func (e entry) matches(words []string) bool {
+	if len(words) == 0 {
+		return true
+	}
+	all := []string{e.repo, e.name}
+	if d := e.data(); d != nil {
+		all = append(all, d.Tree.Branch)
+		for _, w := range d.Worktrees {
+			all = append(all, look.BaseName(w.Path), w.Tree.Branch)
+		}
+	}
+	if e.r != nil && e.r.code != nil {
+		for _, l := range e.r.code.Languages {
+			all = append(all, l.Name)
+		}
+	}
+	text := strings.ToLower(strings.Join(all, "\n"))
+	return !slices.ContainsFunc(words, func(w string) bool { return !strings.Contains(text, w) })
+}
+
+// entries are the repositories the list shows, in its order, and how many each quick selection has in all. Linked
+// working trees inside the space show with their repository and are not counted.
+func (p *place) entries() (shown []entry, counts [4]int) {
+	under, words := p.under(), strings.Fields(strings.ToLower(p.query))
+	for _, repo := range p.repos {
+		if under[repo] {
+			continue
+		}
+		e := entry{repo: repo, name: look.RepoName(p.root, repo), r: p.rows[repo]}
+		if !strings.HasPrefix(repo, "..") && strings.Contains(repo, "/") {
+			e.dir, e.name = path.Dir(repo), path.Base(repo)
+		}
+		in := quick(e.data())
+		for i, yes := range in {
+			if yes {
+				counts[i]++
+			}
+		}
+		if in[p.only] && e.matches(words) {
+			shown = append(shown, e)
+		}
+	}
+	slices.SortStableFunc(shown, p.compare)
+	return shown, counts
+}
+
+// compare is the order of the list. By name it goes folder by folder.
+func (p *place) compare(a, b entry) int {
+	byName := cmp.Compare(strings.ToLower(a.name), strings.ToLower(b.name))
+	switch p.order {
+	case orderChanges:
+		return cmp.Or(cmp.Compare(b.changes(), a.changes()), byName)
+	case orderLines:
+		return cmp.Or(cmp.Compare(b.lines(), a.lines()), byName)
+	}
+	return cmp.Or(cmp.Compare(a.dir, b.dir), byName)
+}
+
+// listLine is a line of the scrolled part of the list, drawn only when it shows.
+type listLine struct {
+	draw func() string
+	hits []hit
+}
+
+func plain(text string) listLine { return listLine{draw: func() string { return text }} }
+
+// list draws the filter, the repositories and the buttons.
+func (a *Area) list(p *place, width, height int, focused bool) (string, *tea.Cursor) {
+	shown, counts := p.entries()
+	head, cursor := a.header(p, width, counts)
+	cards := a.prefs.CardsView()
+	below, spots := a.buttonsBelow(width, a.listButtons(p, cards))
+	a.bodyY = len(head)
+	if !cards {
+		a.bodyY++ // the titles
+	}
+	room := max(height-a.bodyY-len(below), 0)
+
+	body := width
+	lines := a.body(p, shown, body, cards, focused)
+	if len(lines) > room {
+		body--
+		lines = a.body(p, shown, body, cards, focused)
+	}
+	if !cards {
+		head = append(head, a.titles(p, body, len(head)))
+	}
+	a.spots = append(a.spots, offset(spots, 0, a.bodyY+room)...)
+	out := append(head, a.window(p, lines, body, room)...)
+	for len(out) < a.bodyY+room {
+		out = append(out, "")
+	}
+	out = append(out, below...)
+	if !focused || !p.typing {
+		cursor = nil
+	}
+	return strings.Join(out[:max(min(len(out), height), 0)], "\n"), cursor
+}
+
+// window is the part of lines that shows.
+func (a *Area) window(p *place, lines []listLine, width, room int) []string {
+	p.sel = max(min(p.sel, len(a.items)-1), 0)
+	if p.reveal {
+		p.reveal = false
+		selected := func(l listLine) bool { return slices.ContainsFunc(l.hits, func(h hit) bool { return h.item == p.sel }) }
+		if first := slices.IndexFunc(lines, selected); first >= 0 {
+			last := first
+			for last+1 < len(lines) && selected(lines[last+1]) {
+				last++
+			}
+			p.top = min(max(p.top, last-room+1), first)
+		}
+	}
+	p.top = max(min(p.top, len(lines)-room), 0)
+	a.bar = look.Scrollbar{Total: len(lines), Height: room, Top: p.top}
+	var out []string
+	for i := p.top; i < min(p.top+room, len(lines)); i++ {
+		a.hits = append(a.hits, lines[i].hits)
+		text := lines[i].draw()
+		if a.bar.Shown() {
+			text = pad(text, width) + a.styles.Render(tui.StyleHint, a.bar.Mark(i-p.top))
+		}
+		out = append(out, text)
+	}
+	return out
+}
+
+// body are the agents and the repositories.
+func (a *Area) body(p *place, shown []entry, width int, cards, focused bool) []listLine {
+	a.items = a.items[:0]
+	out := a.agentLines(p, width, focused)
+	note := func(style tui.TextStyle, text string) []listLine {
+		return append(out, plain(a.line(width, style, text).text))
+	}
+	switch {
+	case p.err != "":
+		return note(tui.StyleWarn, "Could not read the repositories: "+p.err)
+	case !p.known:
+		return note(tui.StyleHint, "Loading…")
+	case len(p.repos) == 0:
+		return note(tui.StyleHint, "No repository here.")
+	case len(shown) == 0:
+		return note(tui.StyleHint, "No repository matches.")
+	}
+	for len(shown) > 0 {
+		n := len(shown)
+		if p.order == orderName {
+			if other := slices.IndexFunc(shown, func(e entry) bool { return e.dir != shown[0].dir }); other >= 0 {
+				n = other
+			}
+			out = append(out, a.group(p, shown[0].dir, n, width))
+		}
+		if cards {
+			out = a.cards(out, p, shown[:n], width, focused)
+		} else {
+			out = a.table(out, p, shown[:n], width, focused)
+		}
+		out = append(out, plain(""))
+		shown = shown[n:]
+	}
+	return out[:len(out)-1]
+}
+
+// agentLines are the agents of the space, above the list as long as it is not filtered.
+func (a *Area) agentLines(p *place, width int, focused bool) []listLine {
+	var out []listLine
+	if p.query != "" || p.only != 0 || len(a.agentsOf(p)) == 0 {
+		return out
+	}
+	for _, c := range a.agentSection(p, width) {
+		l := plain(c.text)
+		if i := c.item; i >= 0 {
+			l = listLine{hits: []hit{{0, width, i}}, draw: func() string {
+				if i != p.sel || !focused {
+					return c.text
+				}
+				return a.styles.Render(tui.StyleKey, ">") + strings.TrimPrefix(c.text, " ")
+			}}
+		}
+		out = append(out, l)
+	}
+	return out
+}
+
+func (a *Area) group(p *place, dir string, n, width int) listLine {
+	name := dir
+	if name == "" {
+		name = look.BaseName(p.root)
+	}
+	return listLine{draw: func() string {
+		return ansi.Truncate("  "+a.styles.Render(tui.StyleActive, tui.Escape(name))+" "+
+			a.styles.Render(tui.StyleHint, strconv.Itoa(n)), width, "…")
+	}}
+}
+
+// header is the filter and the quick selections, with the cursor of the filter.
+func (a *Area) header(p *place, width int, counts [4]int) ([]string, *tea.Cursor) {
+	const hint = "filter by name, folder, branch, language"
+	chips := make([]look.Button, len(quickNames))
+	for i, name := range quickNames {
+		mark := "○ "
+		if i == p.only {
+			mark = "● "
+		}
+		chips[i] = look.Button{ID: spotOnly + strconv.Itoa(i), Label: mark + name + " " + strconv.Itoa(counts[i])}
+	}
+	lines, spots := a.buttonsBelow(width, chips)
+	field := min(width, len(hint)+4)
+	beside := len(lines) == 1 && field+ansi.StringWidth(lines[0]) <= width
+	if !beside {
+		field = width
+	}
+	room := max(field-3, 0) // "/ " and the cursor
+	text, style := tui.Escape(p.query), tui.StyleText
+	if over := ansi.StringWidth(text) - room; over > 0 {
+		text = ansi.TruncateLeft(text, over+1, "…")
+	}
+	cursor := tea.NewCursor(min(2+ansi.StringWidth(text), max(width-1, 0)), 0)
+	if p.query == "" {
+		text, style = hint, tui.StyleHint
+	}
+	line := ansi.Truncate(a.styles.Render(tui.StyleKey, "/ ")+a.styles.Render(style, text), field, "…")
+	a.spots = append(a.spots, spot{tui.Rect{Width: field, Height: 1}, spotFilter})
+	if beside {
+		a.spots = append(a.spots, offset(spots, field, 0)...)
+		return []string{pad(line, field) + lines[0]}, cursor
+	}
+	a.spots = append(a.spots, offset(spots, 0, 1)...)
+	return append([]string{line}, lines...), cursor
+}
+
+func (a *Area) listButtons(p *place, cards bool) []look.Button {
+	view := "Cards"
+	if cards {
+		view = "Table"
+	}
+	out := []look.Button{{ID: spotView, Label: view}, {ID: spotFilter, Label: "Filter"},
+		{ID: spotSort, Label: "Sort: " + sortNames[p.order]}}
+	if p.query != "" {
+		out = append(out, look.Button{ID: spotClear, Label: "Clear filter"})
+	}
+	return out
+}

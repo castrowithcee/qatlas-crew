@@ -111,10 +111,13 @@ type Scroll struct {
 
 // Status is everything a screen says besides its cells.
 type Status struct {
-	Cursor    Cursor
-	Mouse     MouseMode
-	Scroll    Scroll
-	Selection Selection
+	Cursor Cursor
+	Mouse  MouseMode
+	// MousePixels means the program wants mouse positions in pixels. It is only
+	// sent to a peer with CapPixelMouse.
+	MousePixels bool
+	Scroll      Scroll
+	Selection   Selection
 }
 
 // Line is one changed row of a delta.
@@ -245,6 +248,7 @@ const (
 	cursorVisible  = 1
 	cursorBlinking = 2
 	cursorShapeBit = 2 // the shape takes the two bits above the flags
+	mousePixelsBit = 0x80
 )
 
 // appendStatus writes what follows the cursor position.
@@ -256,7 +260,11 @@ func appendStatus(b []byte, s *Status) []byte {
 	if s.Cursor.Blinking {
 		flags |= cursorBlinking
 	}
-	b = append(b, flags, byte(s.Mouse))
+	mouse := byte(s.Mouse)
+	if s.MousePixels {
+		mouse |= mousePixelsBit
+	}
+	b = append(b, flags, mouse)
 	b = binary.BigEndian.AppendUint32(b, s.Scroll.Offset)
 	b = binary.BigEndian.AppendUint32(b, s.Scroll.Total)
 	if !s.Selection.Active {

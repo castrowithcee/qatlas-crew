@@ -232,6 +232,9 @@ func (r *Router) onMotion(ev Event) []Gesture {
 	case h.forward:
 		return []Gesture{r.forward(h.surface, ev)}
 	case h.dragging:
+		if ev.Repeat {
+			return nil
+		}
 		return []Gesture{r.drag(DragMove, h, ev.X, ev.Y)}
 	case ev.X != h.x || ev.Y != h.y:
 		h.dragging = true
