@@ -124,11 +124,18 @@ func (s *Server) Link(url string) {
 
 // Copy sends text a program in a pane put on the clipboard.
 func (s *Server) Copy(pane state.ID, text string) {
+	s.aside(api.EventClipboard, api.Event{Pane: pane, Text: text})
+}
+
+// Ring sends the bell of a program in a pane.
+func (s *Server) Ring(pane state.ID) { s.aside(api.EventBell, api.Event{Pane: pane}) }
+
+// aside sends an event that is not part of the event log.
+func (s *Server) aside(method string, e api.Event) {
 	s.sendMu.Lock()
 	defer s.sendMu.Unlock()
 	s.mu.Lock()
-	p := s.encode(api.Event{Pane: pane, Text: text})
-	m := &proto.Message{Kind: proto.KindEvent, Method: api.EventClipboard, Seq: s.sent, Params: p}
+	m := &proto.Message{Kind: proto.KindEvent, Method: method, Seq: s.sent, Params: s.encode(e)}
 	s.mu.Unlock()
 	s.send(m)
 }

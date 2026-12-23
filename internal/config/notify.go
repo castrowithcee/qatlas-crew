@@ -6,8 +6,9 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// Notify holds the settings for agents that wait or have finished. Ways, sound
-// switches and file names follow ui.toast and ui.sound of herdr.
+// Notify holds the settings for agents that wait or have finished and for the
+// hint after copying. Ways, sound switches, file names and positions follow
+// ui.toast and ui.sound of herdr.
 type Notify struct {
 	// Delivery is one of the Delivery values.
 	Delivery string `yaml:"notify_delivery"`
@@ -20,6 +21,30 @@ type Notify struct {
 	SoundRequestPath string `yaml:"notify_sound_request_path,omitempty"`
 	// SoundAgents switches the sound per agent id: default, on or off.
 	SoundAgents map[string]string `yaml:"notify_sound_agents,omitempty"`
+	// Copied says whether a hint shows after copying, CopiedPosition where.
+	Copied         bool     `yaml:"notify_copied"`
+	CopiedPosition Position `yaml:"notify_copied_position"`
+}
+
+// Position is a place at the edge of the panes.
+type Position string
+
+// The values of notify_copied_position.
+const (
+	TopLeft      Position = "top-left"
+	TopCenter    Position = "top-center"
+	TopRight     Position = "top-right"
+	BottomLeft   Position = "bottom-left"
+	BottomCenter Position = "bottom-center"
+	BottomRight  Position = "bottom-right"
+)
+
+func (p Position) known() bool {
+	switch p {
+	case TopLeft, TopCenter, TopRight, BottomLeft, BottomCenter, BottomRight:
+		return true
+	}
+	return false
 }
 
 // The values of notify_delivery.
@@ -64,6 +89,19 @@ func (n *Notify) set(name string, v *yaml.Node) string {
 		return setPath(name, v, &n.SoundRequestPath)
 	case "notify_sound_agents":
 		return n.setAgents(v)
+	case "notify_copied":
+		var on bool
+		if err := v.Decode(&on); err != nil {
+			return "notify_copied must be true or false. Fix the value or delete the line to use true."
+		}
+		n.Copied = on
+	case "notify_copied_position":
+		var p Position
+		if err := v.Decode(&p); err != nil || !p.known() {
+			return fmt.Sprintf("notify_copied_position must be %q, %q, %q, %q, %q or %q. Fix the value or delete the line to use %q.",
+				TopLeft, TopCenter, TopRight, BottomLeft, BottomCenter, BottomRight, n.CopiedPosition)
+		}
+		n.CopiedPosition = p
 	default:
 		return unknownSetting
 	}

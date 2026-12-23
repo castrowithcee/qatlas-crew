@@ -384,12 +384,19 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 	if len(out.Replies) > 0 {
 		_, _ = term.Write(out.Replies)
 	}
+	rang := false
 	for _, e := range out.Events {
-		if e.Kind == vt.EventClipboard {
+		switch e.Kind {
+		case vt.EventClipboard:
 			p.s.copied(p.id, e.Value)
-			continue
+		case vt.EventBell:
+			rang = true
+		default:
+			p.note(e)
 		}
-		p.note(e)
+	}
+	if rang {
+		p.s.rang(p.id)
 	}
 	p.reported(out.reports)
 	if !out.held {

@@ -1,0 +1,18 @@
+| 1 ×  +                  ≡  ⤢ |
+| Title                        |
+|                              |
+|      a card                  |
+|                              |
+|                              |
+
+|aaaaa.........................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|....cccccccccccccccc..........|
+|....cccccccccccccccc..........|
+|....cccccccccccccccc..........|
+|..............................|
+
+a "\x1b[1;7;34m"
+b "\x1b[44m"
+c "\x1b[48;2;30;30;46m"
+cursor none

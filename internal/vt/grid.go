@@ -164,6 +164,13 @@ func (e *Emulator) readLine(y int) ([]Cell, error) {
 		}
 		c := cellStyle(style)
 		c.Text = string(text)
+		if c.Text == "" {
+			if bg, err := contentBg(raw); err != nil {
+				return nil, err
+			} else if bg.Kind != ColorDefault {
+				c.Bg = bg
+			}
+		}
 		c.Width = cellWidth(raw)
 		if c.Link, err = e.link(raw, x, y); err != nil {
 			return nil, err
@@ -171,6 +178,24 @@ func (e *Emulator) readLine(y int) ([]Cell, error) {
 		line = append(line, c)
 	}
 	return line, nil
+}
+
+// contentBg is the background of an erased cell. libghostty keeps it in place
+// of the text, not in the style.
+func contentBg(raw *libghostty.Cell) (Color, error) {
+	tag, err := raw.ContentTag()
+	if err != nil {
+		return Color{}, err
+	}
+	switch tag {
+	case libghostty.CellContentBgColorPalette:
+		index, err := raw.ColorPalette()
+		return Color{Kind: ColorPalette, Index: index}, err
+	case libghostty.CellContentBgColorRGB:
+		c, err := raw.ColorRGB()
+		return Color{Kind: ColorRGB, RGB: RGB{c.R, c.G, c.B}}, err
+	}
+	return Color{}, nil
 }
 
 func cellWidth(raw *libghostty.Cell) uint8 {
