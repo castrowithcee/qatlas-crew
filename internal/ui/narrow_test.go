@@ -177,6 +177,7 @@ var ways = map[string]way{
 	"close_pane":      paneEntry("Pane", "Close pane", api.MethodPaneClose),
 	"new_tab": func(f *fixture, _ state.ID) {
 		f.line("newtab")
+		f.press("enter")
 		f.sends(api.MethodTabCreate)
 	},
 	"next_tab":     paneEntry("Tab", "Next tab", api.MethodTabSelect),

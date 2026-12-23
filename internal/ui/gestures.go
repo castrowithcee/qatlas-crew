@@ -39,6 +39,7 @@ const (
 	onNext
 	onArea
 	onBeside
+	onSplitButton
 	onEditPrompt
 	onFull
 	onDivider
@@ -228,6 +229,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 		if m.syncing {
 			m.placeSurfaces()
 		}
+		m.hoverMouse(ev)
 		if m.link != nil && (ev.Button == Left || ev.Kind == Release) {
 			m.link.events = append(m.link.events, ev)
 			return
@@ -298,7 +300,7 @@ func (m *Model) gesture(g Gesture) {
 	switch t.kind {
 	case onTab:
 		m.tabGesture(t.id, g)
-	case onClose, onNewTab, onPrev, onNext, onArea, onBeside, onEditPrompt, onFull:
+	case onClose, onNewTab, onPrev, onNext, onArea, onBeside, onSplitButton, onEditPrompt, onFull:
 		m.barGesture(t, g)
 	case onDivider:
 		m.dragDivider(g)

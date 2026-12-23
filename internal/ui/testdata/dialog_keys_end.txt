@@ -1,4 +1,4 @@
-| spaces                  ┌─ Keys ──────────────────────────────────────────── × ┐                       ⤢ |
+| spaces                  ┌─ Keys ──────────────────────────────────────────── × ┐             ◫ Split   ⤢ |
 |                         │ shift+w       Rename the space                       │────────────────────────┐|
 | · one                   │ shift+d       Close the space                        │                        │|
 |                         │ shift+g       New worktree                           │                        │|
@@ -15,7 +15,7 @@
 |                         │ ctrl+e        Edit the prompt, without ctrl+b        │                        │|
 |                       « └──────────────────────────────────────────────────────┘────────────────────────┘|
 
-|aaaaaaa..................bbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddb......................ddd|
+|aaaaaaa..................bbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddb............ddddddddd.ddd|
 |.........................b......................................................beeeeeeeeeeeeeeeeeeeeeeeee|
 |fffgggfffffffffffffffffffb......................................................b........................e|
 |.........................b......................................................b........................e|
