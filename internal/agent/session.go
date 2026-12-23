@@ -41,6 +41,9 @@ var replacingStarts = map[string][]string{
 	"agy":      {""}, // Antigravity gives no reason
 	"grok":     {"new"},
 	"letta":    nil,
+	"kimi":     nil,
+	// MastraCode names every start "startup".
+	"mastracode": {"startup"},
 }
 
 // knownStarts are the reasons for a start that may take a pane over from the
@@ -149,7 +152,8 @@ type sessionKeeper struct {
 func (t *Tracker) Running(agent string) bool { return t.agent == agent && !t.exited }
 
 // Report takes a report that passed Check. It is dropped unless its agent is
-// the one in the pane and it is newer than the last one of its source.
+// the one in the pane and it is newer than the last one of its source. A state
+// counts even where the pane keeps its session.
 func (t *Tracker) Report(now time.Time, r SessionReport) {
 	k := &t.sessions
 	if !t.Running(r.Agent) || r.Seq <= k.seqs[r.Source] {
@@ -159,24 +163,35 @@ func (t *Tracker) Report(now time.Time, r SessionReport) {
 		k.seqs = map[string]uint64{}
 	}
 	k.seqs[r.Source] = r.Seq
-	start := strings.TrimSpace(r.Start)
 	if next := r.session(); next != nil {
-		switch cur := k.current; {
-		case cur == nil:
-		case cur.Source != r.Source:
-			// Grok never takes a pane over from another agent.
-			if r.Agent == "grok" || !slices.Contains(knownStarts, start) {
-				return
-			}
-		case !sameSession(cur, next) && !slices.Contains(replacingStarts[r.Agent], start):
+		switch {
+		case t.takes(r):
+			k.current, k.live = next, true
+		case r.State == "":
 			return
 		}
-		k.current, k.live = next, true
 	}
 	k.reported = now
 	if r.State != "" {
 		t.SetIntegration(&Report{Agent: r.Agent, State: r.State})
 	}
+}
+
+// takes reports whether the session of r becomes that of the pane.
+func (t *Tracker) takes(r SessionReport) bool {
+	cur, start := t.sessions.current, strings.TrimSpace(r.Start)
+	switch {
+	case cur == nil:
+		return true
+	case cur.Source != r.Source:
+		// Grok never takes a pane over from another agent. A state with a
+		// session does without a start.
+		return r.Agent != "grok" && (r.State != "" || slices.Contains(knownStarts, start))
+	case sameSession(cur, r.session()) || slices.Contains(replacingStarts[r.Agent], start):
+		return true
+	}
+	// The first state of MastraCode names the session that runs now.
+	return r.Agent == "mastracode" && r.State != "" && t.integration == nil
 }
 
 func sameSession(a, b *saved.AgentSession) bool {

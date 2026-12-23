@@ -193,7 +193,8 @@ func TestListPerSystem(t *testing.T) {
 		}
 		return out
 	}
-	windows := []string{"claude", "codex", "copilot", "devin", "droid", "qodercli", "qwen", "cursor", "agy", "grok"}
+	windows := []string{"claude", "codex", "copilot", "devin", "droid", "qodercli", "qwen", "cursor", "agy", "grok",
+		"kimi", "mastracode"}
 	if got := list("windows"); !slices.Equal(got, windows) {
 		t.Errorf("windows: %v", got)
 	}
@@ -258,7 +259,7 @@ func TestReadAgentHooks(t *testing.T) {
 		{"letta", `{"conversation_id":"default"}`, nil, "", ""},
 	}
 	for _, tt := range tests {
-		h, ok := ReadHook(tt.agent, strings.NewReader(tt.input), lookupIn(tt.env))
+		h, ok := ReadHook(tt.agent, "", strings.NewReader(tt.input), lookupIn(tt.env))
 		if ok != (tt.id != "") || ok && h != (Hook{SessionID: tt.id, Start: tt.start}) {
 			t.Errorf("%s %s: %v %v", tt.agent, tt.input, h, ok)
 		}
@@ -289,13 +290,13 @@ func TestReadDevinHook(t *testing.T) {
 		`{"hook_event_name":"SessionStart","source":"startup"}`: "",
 		`{"hook_event_name":"UserPromptSubmit"}`:                "",
 	} {
-		h, ok := ReadHook("devin", strings.NewReader(input), lookupIn(map[string]string{"DEVIN_PROJECT_DIR": project}))
+		h, ok := ReadHook("devin", "", strings.NewReader(input), lookupIn(map[string]string{"DEVIN_PROJECT_DIR": project}))
 		if ok != (want != "") || h.SessionID != want {
 			t.Errorf("%q: %v %v", input, h, ok)
 		}
 	}
 	fail = errors.New("no devin")
-	if _, ok := ReadHook("devin", strings.NewReader("{}"), lookupIn(nil)); ok {
+	if _, ok := ReadHook("devin", "", strings.NewReader("{}"), lookupIn(nil)); ok {
 		t.Error("reported without a session")
 	}
 }

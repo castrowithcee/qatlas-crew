@@ -15,15 +15,36 @@ const maxHookInput = 1 << 20
 type Hook struct {
 	SessionID string
 	Start     string // why the session started
+	State     string // "working", "blocked" or "idle", "" for a session only
 }
 
-// ReadHook reads the input of the hook of agent. It is false for what must not
-// be reported: other events, subagents, other programs that run the same hooks
-// and nested runs. lookup is os.LookupEnv of the hook.
-func ReadHook(agent string, stdin io.Reader, lookup func(string) (string, bool)) (Hook, bool) {
+// actionAgents tell in their hook entries what happened, the input only names
+// the session.
+var actionAgents = map[string]bool{"kimi": true, "mastracode": true}
+
+// ReadHook reads the input of the hook of agent, with action the argument of
+// its entry, if it has one. It is false for what must not be reported: other
+// events, subagents, other programs that run the same hooks and nested runs.
+// lookup is os.LookupEnv of the hook.
+func ReadHook(agent, action string, stdin io.Reader, lookup func(string) (string, bool)) (Hook, bool) {
 	read := hookReaders[agent]
+	if actionAgents[agent] {
+		read = readAction(action)
+	}
+	if read == nil {
+		return Hook{}, false
+	}
 	data, err := io.ReadAll(io.LimitReader(stdin, maxHookInput+1))
-	if read == nil || err != nil || len(data) > maxHookInput {
+	switch {
+	case err != nil:
+		return Hook{}, false
+	case len(data) <= maxHookInput:
+	case actionAgents[agent]:
+		// The state counts without the input of a large tool call. Read it
+		// all, so that the agent can write it.
+		_, _ = io.Copy(io.Discard, stdin)
+		data = nil
+	default:
 		return Hook{}, false
 	}
 	// Windows PowerShell may put a byte order mark around the input.
@@ -37,7 +58,7 @@ func ReadHook(agent string, stdin io.Reader, lookup func(string) (string, bool))
 		input = hookInput{}
 	}
 	h, ok := read(input, lookup)
-	if !ok || h.SessionID == "" {
+	if !ok || h.SessionID == "" && h.State == "" {
 		return Hook{}, false
 	}
 	return h, true
@@ -69,6 +90,22 @@ var hookReaders = map[string]hookReader{
 	"agy":      readAgy,
 	"grok":     readGrok,
 	"letta":    readLetta,
+}
+
+// readAction reads the hooks of Kimi Code and MastraCode.
+func readAction(action string) hookReader {
+	return func(in hookInput, _ func(string) (string, bool)) (Hook, bool) {
+		h := Hook{SessionID: in.text("session_id")}
+		switch action {
+		case "session":
+			h.Start = "startup"
+			return h, true
+		case "working", "blocked", "idle":
+			h.State = action
+			return h, true
+		}
+		return h, false
+	}
 }
 
 func readClaude(in hookInput, lookup func(string) (string, bool)) (Hook, bool) {

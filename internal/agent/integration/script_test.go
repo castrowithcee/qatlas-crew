@@ -41,13 +41,10 @@ func TestHookScripts(t *testing.T) {
 			t.Fatal(err)
 		}
 		write(t, script, string(data))
+		args, want := scriptRun(agent, script)
 		run := func(env ...string) string {
 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
-			args := []string{script}
-			if runtime.GOOS == "windows" {
-				args = []string{"-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script}
-			}
 			cmd := exec.CommandContext(ctx, shell, args...)
 			cmd.Env = append(os.Environ(), env...)
 			cmd.Stdin = strings.NewReader(`{"session_id":"abc"}` + "\n")
@@ -63,10 +60,22 @@ func TestHookScripts(t *testing.T) {
 			t.Errorf("%s without a pane: %q", id, got)
 		}
 		got := run("QCREW_PANE_ID=p", "QCREW_SESSION=s", "QCREW_BIN_PATH="+fake)
-		if !strings.Contains(got, "pane report-agent --hook "+id) || !strings.Contains(got, `"session_id":"abc"`) {
+		if !strings.Contains(got, want) || !strings.Contains(got, `"session_id":"abc"`) {
 			t.Errorf("%s: %q", id, got)
 		}
 	}
+}
+
+// scriptRun returns how to run the script and what qcrew must be called with.
+func scriptRun(agent target, script string) (args []string, want string) {
+	args, want = []string{script}, "pane report-agent --hook "+agent.id
+	if runtime.GOOS == "windows" {
+		args = []string{"-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script}
+	}
+	if agent.actions {
+		args, want = append(args, "blocked"), want+" blocked"
+	}
+	return args, want
 }
 
 // fakeProgram writes its arguments and its input to record.

@@ -20,8 +20,15 @@ func encodedCommand(goos, path string) string {
 	if goos != "windows" {
 		return hookCommand(goos, path)
 	}
+	return encodePowershell(powershellCall(path))
+}
+
+// powershellCall is the PowerShell expression that runs the script at path.
+func powershellCall(path string) string { return "& '" + strings.ReplaceAll(path, "'", "''") + "'" }
+
+func encodePowershell(expression string) string {
 	var script []byte
-	for _, u := range utf16.Encode([]rune("& '" + strings.ReplaceAll(path, "'", "''") + "'")) {
+	for _, u := range utf16.Encode([]rune(expression)) {
 		script = binary.LittleEndian.AppendUint16(script, u)
 	}
 	return "powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand " +

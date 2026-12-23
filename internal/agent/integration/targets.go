@@ -21,6 +21,12 @@ type target struct {
 	version  int // of the hook script
 	// noWindows keeps the integration off the list on Windows.
 	noWindows bool
+	// actions means each hook entry tells the script what happened.
+	actions bool
+	// createsDir installs for an agent that has not made its folder yet.
+	createsDir bool
+	// minVersion of the agent, "" for any.
+	minVersion string
 	// replies means the agent reads a JSON object from the output of a hook.
 	replies func(goos string) bool
 	// dir is the settings folder of the agent.
@@ -91,6 +97,16 @@ var targets = []target{
 		id: "grok", name: "Grok CLI", version: 1,
 		dir: configDir("GROK_HOME", ".grok"), found: program("grok"),
 		script: inHooks, command: grokCommand, settings: grokSettings,
+	},
+	{
+		id: "kimi", name: "Kimi Code", version: 1, actions: true, minVersion: "0.14.0",
+		dir: configDir("KIMI_CODE_HOME", ".kimi-code"), found: program("kimi"),
+		script: inHooks, settings: kimiSettings,
+	},
+	{
+		id: "mastracode", name: "MastraCode", version: 1, actions: true, createsDir: true,
+		dir: configDir("", ".mastracode"), found: program("mastracode"),
+		script: inHooks, command: mastracodeCommand, settings: mastracodeSettings,
 	},
 	{
 		id: "letta", name: "Letta Code", version: 1, noWindows: true,
@@ -166,7 +182,15 @@ func (t target) asset(goos string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	text := strings.ReplaceAll(string(data), "@AGENT@", t.id)
+	text := string(data)
+	if t.actions {
+		argument := `"$1"`
+		if goos == "windows" {
+			argument = `$($args[0])`
+		}
+		text = strings.ReplaceAll(text, "--hook @AGENT@", "--hook @AGENT@ "+argument)
+	}
+	text = strings.ReplaceAll(text, "@AGENT@", t.id)
 	if t.replies != nil && t.replies(goos) {
 		// Every way out of the script answers.
 		reply := "echo '{}'; exit 0"
@@ -183,7 +207,10 @@ func ownScript(data []byte, id string) bool {
 		bytes.Contains(data, []byte("# QCREW_INTEGRATION_ID="+id+"\r\n"))
 }
 
-func onPath(e Env, name string) bool {
+func onPath(e Env, name string) bool { return findOnPath(e, name) != "" }
+
+// findOnPath returns the program name on the search path of e, "" for none.
+func findOnPath(e Env, name string) string {
 	names := []string{name}
 	if e.GOOS == "windows" {
 		names = []string{name, name + ".exe", name + ".cmd", name + ".bat", name + ".ps1"}
@@ -193,12 +220,12 @@ func onPath(e Env, name string) bool {
 			continue
 		}
 		for _, n := range names {
-			if executable(e.GOOS, filepath.Join(dir, n)) {
-				return true
+			if path := filepath.Join(dir, n); executable(e.GOOS, path) {
+				return path
 			}
 		}
 	}
-	return false
+	return ""
 }
 
 func executable(goos, path string) bool {

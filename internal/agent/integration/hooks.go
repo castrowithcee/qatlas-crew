@@ -31,6 +31,7 @@ type hookSpec struct {
 	item    any  // what the list of each event gets
 	grouped bool // item is a group with a list of hooks of its own
 	version bool // the file needs "version": 1, as that of Cursor
+	flat    bool // the events are at the root, not under "hooks", as in MastraCode
 }
 
 // grouped is a spec in the shape of Claude Code.
@@ -49,7 +50,7 @@ type hooksDocument struct {
 	hooks *jsonNode // nil without one
 }
 
-func readHooks(data []byte) (hooksDocument, error) {
+func readHooks(data []byte, spec hookSpec) (hooksDocument, error) {
 	d := hooksDocument{data: data}
 	root, err := parseJSON(data)
 	if err != nil {
@@ -59,6 +60,16 @@ func readHooks(data []byte) (hooksDocument, error) {
 		return d, errors.New("the file does not hold a JSON object")
 	}
 	d.root, d.hooks = root, root.get("hooks")
+	if spec.flat {
+		// Other keys of the root may hold anything.
+		for _, event := range spec.events {
+			if list := root.get(event); list != nil && list.kind != '[' {
+				return d, fmt.Errorf("the hooks of %q are not a list", event)
+			}
+		}
+		d.hooks = root
+		return d, nil
+	}
 	if d.hooks == nil {
 		return d, nil
 	}
@@ -92,6 +103,9 @@ func (d hooksDocument) own(command string) []ownHook {
 		return nil
 	}
 	for e, event := range d.hooks.items {
+		if event.val.kind != '[' {
+			continue
+		}
 		for i, item := range event.val.items {
 			if d.runs(item.val, command) {
 				out = append(out, ownHook{e, i, -1})
@@ -115,7 +129,7 @@ func (d hooksDocument) own(command string) []ownHook {
 // empty then. With keep the events of spec stay.
 func strip(data []byte, spec hookSpec, keep bool) ([]byte, error) {
 	for {
-		d, err := readHooks(data)
+		d, err := readHooks(data, spec)
 		if err != nil {
 			return nil, err
 		}
@@ -170,7 +184,7 @@ func addHook(file []byte, spec hookSpec) ([]byte, error) {
 		file = []byte("{\n}\n")
 	}
 	data, marked := bytes.CutPrefix(file, byteOrderMark)
-	d, err := readHooks(data)
+	d, err := readHooks(data, spec)
 	if err != nil {
 		return nil, err
 	}
@@ -186,7 +200,7 @@ func addHook(file []byte, spec hookSpec) ([]byte, error) {
 		}
 	}
 	for _, event := range spec.events {
-		if data, err = appendHook(data, event, spec.item); err != nil {
+		if data, err = appendHook(data, spec, event); err != nil {
 			return nil, err
 		}
 	}
@@ -194,15 +208,16 @@ func addHook(file []byte, spec hookSpec) ([]byte, error) {
 }
 
 func setVersion(data []byte) ([]byte, error) {
-	d, err := readHooks(data)
+	d, err := readHooks(data, hookSpec{})
 	if err != nil || d.root.get("version") != nil {
 		return data, err
 	}
 	return appendItem(data, d.root, "version", 1)
 }
 
-func appendHook(data []byte, event string, item any) ([]byte, error) {
-	d, err := readHooks(data)
+func appendHook(data []byte, spec hookSpec, event string) ([]byte, error) {
+	item := spec.item
+	d, err := readHooks(data, spec)
 	switch {
 	case err != nil:
 		return nil, err

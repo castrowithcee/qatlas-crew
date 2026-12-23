@@ -122,6 +122,11 @@ func planFor(e Env, id string, remove bool) ([]*edit, error) {
 		if !t.supported(e.GOOS) {
 			return nil, fmt.Errorf("%s has no integration on %s", t.name, e.GOOS)
 		}
+		if !remove {
+			if err := t.checkVersion(e); err != nil {
+				return nil, err
+			}
+		}
 		return t.plan(e, remove)
 	}
 	return nil, fmt.Errorf("unknown integration %q", id)
@@ -202,7 +207,7 @@ func (t target) plan(e Env, remove bool) ([]*edit, error) {
 	if err != nil {
 		return nil, err
 	}
-	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+	if info, err := os.Stat(dir); (err != nil || !info.IsDir()) && (remove || !t.createsDir || !t.found(e, dir)) {
 		if remove {
 			return nil, nil
 		}

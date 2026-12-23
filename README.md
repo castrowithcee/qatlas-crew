@@ -237,8 +237,9 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
 ### Integrations
 
 An integration makes an agent report its session through a hook, so that `qcrew` knows which conversation runs in which
-pane. `Settings`, `Integrations` installs, updates and removes them and shows how each stands: installed, older version,
-not installed or not found. The command does the same:
+pane. Those of Kimi Code and MastraCode also report whether the agent works, is blocked or is idle. `Settings`,
+`Integrations` installs, updates and removes them and shows how each stands: installed, older version, not installed or
+not found. The command does the same:
 
 ```sh
 qcrew integration list
@@ -262,11 +263,18 @@ command changes nothing unless `--yes` is given. The files are on the machine of
 | `agy` | Antigravity CLI | `~/.gemini/config` or `ANTIGRAVITY_CLI_CONFIG_DIR` | `hooks.json`, its block `qcrew` | `hooks/` |
 | `grok` | Grok CLI | `~/.grok` or `GROK_HOME` | `hooks/qcrew.json` | `hooks/` |
 | `letta` | Letta Code, not on Windows | `~/.letta` | `settings.json` | `hooks/` |
+| `kimi` | Kimi Code 0.14.0 or newer | `~/.kimi-code` or `KIMI_CODE_HOME` | `config.toml`, a marked block | `hooks/` |
+| `mastracode` | MastraCode, the folder is made if missing | `~/.mastracode` | `hooks.json` | `hooks/` |
 
 The script is `qcrew-agent-state.sh`, on Windows `qcrew-agent-state.ps1`. Your own hooks and settings stay; only the
 block `qcrew` of Antigravity is replaced and removed as a whole. A settings file is copied to `backups/` beside it
 before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since other
 hooks may need it. If a hook of Devin names no session, `qcrew` asks `devin list` for the newest one of the project.
+
+A reported state of Kimi Code or MastraCode decides the status of the pane, also over what the screen shows, until the
+agent ends. MastraCode has no screen rules, so without its integration it always counts as idle. The lines between the
+two markers of qcrew in `config.toml` of Kimi Code are replaced and removed as a whole; a setting that has to move with
+them is refused.
 
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
