@@ -51,6 +51,12 @@ type changes struct {
 
 	opened bool // where only one of both fits, the diff is on the screen
 	layout layout
+
+	busy    bool     // a change is under way
+	again   bool     // ask for the status once more
+	note    string   // the last thing to tell
+	writing *message // the commit message on the screen
+	marked  [][2]int // before the drag that marks lines
 }
 
 // listRow is a heading if entry is -1.
@@ -63,10 +69,13 @@ func (a *Area) newChanges(p *place, repo string) view {
 		func(k key, offset int) (string, any) {
 			return api.MethodGitDiff, api.GitDiffRead{GitAt: c.gitAt(), Path: k.path, Staged: k.staged, Offset: offset}
 		})
+	c.diff.SetSelectable(true)
 	return c
 }
 
 func (c *changes) name() string { return "Changes" }
+
+func (c *changes) typing() bool { return c.writing != nil }
 
 func (c *changes) gitAt() api.GitAt { return api.GitAt{Space: c.at.space, Repo: c.repo} }
 
@@ -79,6 +88,7 @@ func (c *changes) refresh() {
 	req := api.GitStatusRead{GitAt: c.gitAt(), Revision: c.status.Revision}
 	ask(c.a, api.MethodGitStatus, req, func(res api.GitStatus, err error) {
 		c.asking = false
+		defer c.askAgain()
 		switch {
 		case !c.a.live(c.at, c):
 		case err != nil:
@@ -87,6 +97,13 @@ func (c *changes) refresh() {
 			c.took(res)
 		}
 	})
+}
+
+func (c *changes) askAgain() {
+	if c.again {
+		c.again = false
+		c.refresh()
+	}
 }
 
 func (c *changes) failed(why string) {
@@ -105,6 +122,14 @@ func (c *changes) took(res api.GitStatus) {
 	c.status, c.loaded, c.err = res, true, ""
 	c.entries, c.rows = list(res.Changes)
 	found := slices.IndexFunc(c.entries, func(e entry) bool { return c.has && e.key == c.sel })
+	// The same file may only be on the other side now, after staging all of it.
+	if found < 0 && c.has {
+		found = slices.IndexFunc(c.entries, func(e entry) bool { return e.path == c.sel.path })
+		if found >= 0 {
+			c.sel = c.entries[found].key
+			c.clearDiff()
+		}
+	}
 	switch {
 	case found >= 0:
 		c.top = c.rowOf(found) - offset

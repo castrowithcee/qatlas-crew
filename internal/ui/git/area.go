@@ -49,6 +49,8 @@ type view interface {
 	longPressAt(x, y int) bool
 	// take gets the choices of its menus.
 	take(msg tea.Msg)
+	// typing reports that every key belongs to the view.
+	typing() bool
 }
 
 // Area shows the repositories of a space.
@@ -84,6 +86,9 @@ type place struct {
 	err    string
 	views  []view // of repo, made anew for another one
 	view   int
+
+	job      *job // covers the view while not nil
+	messages map[draftKey]*message
 }
 
 type tickMsg struct{ beat int }
@@ -142,6 +147,10 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		a.tick(msg)
 	case tea.KeyPressMsg:
 		done = a.key(msg)
+	case tea.PasteMsg:
+		if c, ok := a.current().(*changes); ok && a.at.job == nil {
+			c.paste(msg.Content)
+		}
 	case ui.Gesture:
 		a.gesture(msg)
 	case repoMsg:
@@ -162,7 +171,7 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 // LongPressAt implements ui.LongPresser.
 func (a *Area) LongPressAt(x, y int) bool {
 	v := a.current()
-	return v != nil && v.longPressAt(x, y)
+	return v != nil && a.at.job == nil && v.longPressAt(x, y)
 }
 
 func (a *Area) current() view {
@@ -258,7 +267,7 @@ func (a *Area) took(p *place, res api.GitRepos) {
 // open shows a repository from the start.
 func (a *Area) open(p *place, repo string) {
 	p.repo = repo
-	p.views = []view{a.newChanges(p, repo), a.newHistory(p, repo), a.newBranches(p, repo)}
+	p.views = []view{a.newChanges(p, repo), a.newHistory(p, repo), a.newBranches(p, repo), a.newStashes(p, repo)}
 	p.view = min(p.view, len(p.views)-1)
 	p.views[p.view].refresh()
 }
@@ -274,11 +283,17 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	if v == nil {
 		return msg.String() == "esc"
 	}
+	if a.at.job != nil {
+		return a.jobKey(msg)
+	}
+	if v.typing() {
+		return v.key(msg)
+	}
 	if msg.String() == "r" && len(a.at.repos) > 1 {
 		a.repoMenu(1, 1)
 		return false
 	}
-	if i := slices.Index([]string{"1", "2", "3"}, msg.String()); i >= 0 && i < len(a.at.views) {
+	if i := slices.Index([]string{"1", "2", "3", "4"}, msg.String()); i >= 0 && i < len(a.at.views) {
 		a.turn(i)
 		return false
 	}
@@ -293,6 +308,14 @@ func (a *Area) turn(i int) {
 
 func (a *Area) gesture(g ui.Gesture) {
 	if a.at == nil {
+		return
+	}
+	if a.at.job != nil {
+		a.jobGesture(g)
+		return
+	}
+	if c, ok := a.current().(*changes); ok && c.writing != nil && a.at.job == nil {
+		c.messageGesture(c.writing, g)
 		return
 	}
 	if (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left {

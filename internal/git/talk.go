@@ -35,7 +35,19 @@ const (
 // progressLine is a line such as "Receiving objects:  45% (450/1000)" in any language.
 var progressLine = regexp.MustCompile(`^[^%]+?:\s+(\d{1,3})% \(\d+/\d+\)`)
 
+// credentials and query are the parts of a remote address that may hold a secret.
+var (
+	credentials = regexp.MustCompile(`([A-Za-z][A-Za-z0-9+.-]*://)[^/\s'"]*@`)
+	query       = regexp.MustCompile(`([A-Za-z][A-Za-z0-9+.-]*://[^\s'"?]*\?)[^\s'"]+`)
+)
+
+// redact takes the secrets out of the addresses in line.
+func redact(line string) string {
+	return query.ReplaceAllString(credentials.ReplaceAllString(line, "${1}***@"), "${1}***")
+}
+
 func (t *talk) take(line string) {
+	line = redact(line)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if m := progressLine.FindStringSubmatch(strings.TrimSpace(line)); m != nil {

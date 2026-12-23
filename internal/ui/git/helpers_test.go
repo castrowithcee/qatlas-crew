@@ -41,8 +41,16 @@ type disk struct {
 	now    time.Time
 	fail   bool // the repositories cannot be read
 
+	sent      []string         // the changing requests, "method params"
+	refuse    bool             // changes are refused
+	committed api.GitCommitted // the answer of the next commit
+	last      api.GitLast
+
 	commits  int // of the history, numbered from 1, the oldest
 	branches []api.GitBranch
+	stashes  []api.GitStash
+	done     api.GitDone // the answer of the next action
+	job      api.GitJob  // the answer of every read of a job, with Done once it is cancelled
 }
 
 func newDisk() *disk {
@@ -178,6 +186,48 @@ func (d *disk) branchList(raw json.RawMessage) (any, string) {
 	return api.GitBranches{Revision: rev, Branches: slices.Clone(d.branches), Total: len(d.branches) + 1, Truncated: true}, ""
 }
 
+func (d *disk) stashList(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.GitStashRead](raw)
+	rev := fmt.Sprint(d.stashes)
+	if rev == p.Revision {
+		return api.GitStashes{Revision: rev, Unchanged: true}, ""
+	}
+	return api.GitStashes{Revision: rev, Stashes: slices.Clone(d.stashes), Total: len(d.stashes)}, ""
+}
+
+func (d *disk) jobRead(raw json.RawMessage) (any, string) {
+	d.apply()
+	p := decode[api.GitJobRead](raw)
+	out := d.job
+	out.Lines = out.Lines[min(p.From, len(out.Lines)):]
+	out.Next = len(d.job.Lines)
+	return out, ""
+}
+
+// changed records a request that changes something and answers it.
+func (d *disk) changed(method string) func(json.RawMessage) (any, string) {
+	return func(raw json.RawMessage) (any, string) {
+		d.apply()
+		d.sent = append(d.sent, method+" "+string(raw))
+		switch {
+		case d.refuse:
+			return nil, api.CodeInvalid
+		case method == api.MethodGitCommitLast:
+			return d.last, ""
+		case method == api.MethodGitCommitCreate:
+			return d.committed, ""
+		case method == api.MethodGitFetch || method == api.MethodGitPull || method == api.MethodGitPush:
+			return api.GitStarted{Job: "1"}, ""
+		case method == api.MethodGitJobCancel:
+			d.job.Done, d.job.Failed, d.job.Hint = true, true, "Cancelled."
+		case strings.HasPrefix(method, "git.branch.") || strings.HasPrefix(method, "git.stash."):
+			return d.done, ""
+		}
+		return struct{}{}, ""
+	}
+}
+
 // slice cuts the part of n lines from offset on out of a diff, as the server does.
 func slice(all api.GitDiff, offset, n int) api.GitDiff {
 	out := all
@@ -225,6 +275,14 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	server.Answer(api.MethodGitCommit, d.commit)
 	server.Answer(api.MethodGitCommitDiff, d.commitDiff)
 	server.Answer(api.MethodGitBranches, d.branchList)
+	server.Answer(api.MethodGitStashList, d.stashList)
+	server.Answer(api.MethodGitJobRead, d.jobRead)
+	for _, m := range []string{api.MethodGitStage, api.MethodGitUnstage, api.MethodGitLines, api.MethodGitDiscard,
+		api.MethodGitCommitCreate, api.MethodGitCommitLast, api.MethodGitBranchCreate, api.MethodGitBranchSwitch,
+		api.MethodGitStashPush, api.MethodGitStashApply, api.MethodGitStashPop, api.MethodGitStashDrop,
+		api.MethodGitFetch, api.MethodGitPull, api.MethodGitPush, api.MethodGitJobCancel} {
+		server.Answer(m, d.changed(m))
+	}
 	side := &ui.Sidebar{}
 	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
@@ -294,6 +352,8 @@ func busy(v view) bool {
 		c := v.commit
 		return v.log.asking || v.log.loading || c != nil && (c.asking || c.fetching)
 	case *branches:
+		return v.asking
+	case *stashes:
 		return v.asking
 	}
 	return false

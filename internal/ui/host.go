@@ -169,7 +169,7 @@ func (m *Model) tryLeave() {
 func (m *Model) askLose() {
 	m.leaving = false
 	m.show(&dialog{
-		title: "Detach?", lines: []string{"Unsaved changes in Files cannot be kept as a draft and will be lost."},
+		title: "Detach?", lines: []string{"Unsaved changes cannot be kept as a draft and will be lost."},
 		buttons: []string{"Cancel", "Detach"}, picks: []func(*Model){nil, func(m *Model) { m.quit(nil) }},
 	})
 }
@@ -185,7 +185,7 @@ func (m *Model) keepNote(space state.ID) []string {
 	}
 	m.store()
 	if work == WorkAtRisk {
-		return []string{"Unsaved changes in Files will be lost."}
+		return []string{"Unsaved changes will be lost."}
 	}
 	return []string{"Unsaved changes in Files are kept as a draft."}
 }

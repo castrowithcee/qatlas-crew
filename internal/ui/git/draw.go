@@ -34,6 +34,14 @@ type layout struct {
 func (c *changes) draw(g *page, focused bool) {
 	c.layout = layout{wide: g.width >= wideFrom, top: len(g.lines)}
 	c.diffW = 0
+	if c.writing != nil {
+		c.drawMessage(g, c.writing, focused)
+		return
+	}
+	if c.note != "" {
+		g.text(c.a.styles, tui.StyleWarn, c.note)
+		c.layout.top = len(g.lines)
+	}
 	switch {
 	case c.err != "":
 		g.text(c.a.styles, tui.StyleHint, "Could not read the changes.")
@@ -42,6 +50,7 @@ func (c *changes) draw(g *page, focused bool) {
 		g.text(c.a.styles, tui.StyleHint, "Loading…")
 	case len(c.entries) == 0:
 		g.text(c.a.styles, tui.StyleHint, "Nothing to commit.")
+		g.buttons(c.a.styles, look.Button{ID: actionAmend, Label: "Amend"})
 	case c.layout.wide:
 		c.drawBoth(g, focused)
 	case c.opened:
@@ -85,11 +94,11 @@ func (c *changes) drawFile(g *page, x, width int) {
 	if c.sel.staged {
 		title += " (staged)"
 	}
-	c.drawDiff(g, x, width, title, !c.layout.wide)
+	c.drawDiff(g, x, width, title, !c.layout.wide, c.pickButtons()...)
 }
 
 func (c *changes) drawList(g *page, width int, focused bool) {
-	g.buttons(c.a.styles, look.Button{ID: buttonActions, Label: "Actions"})
+	c.listButtons(g)
 	if c.status.Truncated {
 		g.text(c.a.styles, tui.StyleWarn, "Only "+strconv.Itoa(len(c.status.Changes))+" of "+
 			strconv.Itoa(c.status.Total)+" changes.")
@@ -100,6 +109,23 @@ func (c *changes) drawList(g *page, width int, focused bool) {
 	for i := c.top; i < min(c.top+l.listRows, len(c.rows)); i++ {
 		g.lines = append(g.lines, c.listLine(c.rows[i], width, focused))
 	}
+}
+
+// listButtons offer what is done with the selection and the commit.
+func (c *changes) listButtons(g *page) {
+	var buttons []look.Button
+	if e, ok := c.current(); ok {
+		id, label := actionStage, "Stage"
+		if e.staged {
+			id, label = actionUnstage, "Unstage"
+		}
+		buttons = append(buttons, look.Button{ID: id, Label: label})
+		if canDiscard(e) {
+			buttons = append(buttons, look.Button{ID: actionDiscard, Label: "Discard"})
+		}
+	}
+	buttons = append(buttons, look.Button{ID: actionWrite, Label: "Commit"}, look.Button{ID: buttonActions, Label: "Actions"})
+	g.buttons(c.a.styles, buttons...)
 }
 
 func (c *changes) listLine(r listRow, width int, focused bool) string {
@@ -130,4 +156,19 @@ func (c *changes) listLine(r listRow, width int, focused bool) string {
 		}
 	}
 	return mark + styles.Render(style, tui.Escape(letter)) + " " + name
+}
+
+// pickButtons stage the marked lines or the hunk at the cursor.
+func (c *changes) pickButtons() []look.Button {
+	if !c.canPick() {
+		return nil
+	}
+	verb := "Stage"
+	if c.sel.staged {
+		verb = "Unstage"
+	}
+	if len(c.diff.Marks()) > 0 {
+		return []look.Button{{ID: actionLines, Label: verb + " lines"}}
+	}
+	return []look.Button{{ID: actionHunk, Label: verb + " hunk"}}
 }

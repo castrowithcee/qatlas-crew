@@ -114,6 +114,8 @@ type Server struct {
 	lastExit time.Time
 	notice   string
 	loaded   string // notice from restoring, see tell
+
+	syncs gitSyncs
 }
 
 // New returns a server with an empty session.
@@ -143,6 +145,7 @@ func New(o Options) *Server {
 	s.openSettings()
 	if o.StateDir != "" { // left over if the last server was killed
 		_ = os.RemoveAll(filepath.Join(o.StateDir, scrollbackFolder))
+		dropOldDiscarded(filepath.Join(o.StateDir, discardedFolder), time.Now())
 	}
 	return s
 }

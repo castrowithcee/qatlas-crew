@@ -42,19 +42,28 @@ func (c *client) gitLater(fn func(context.Context) (any, error)) (any, error) {
 // repoLater runs fn with the root of the repository at names.
 func (c *client) repoLater(at api.GitAt, fn func(ctx context.Context, root string) (any, error)) (any, error) {
 	return c.gitLater(func(ctx context.Context) (any, error) {
-		dir, err := c.fileRoot(api.FilesAt{Space: at.Space})
+		root, err := c.repository(at)
 		if err != nil {
 			return nil, err
 		}
-		root, ok := git.Repo(dir, at.Repo)
-		if around, rel := repoAround(dir); rel != "" && rel == at.Repo {
-			root, ok = around, true
-		}
-		if !ok {
-			return nil, fmt.Errorf("%w: no such repository in the space", state.ErrNotFound)
-		}
 		return fn(ctx, root)
 	})
+}
+
+// repository is the root of the repository at names, which lies in the folder of its space or around it.
+func (c *client) repository(at api.GitAt) (string, error) {
+	dir, err := c.fileRoot(api.FilesAt{Space: at.Space})
+	if err != nil {
+		return "", err
+	}
+	root, ok := git.Repo(dir, at.Repo)
+	if around, rel := repoAround(dir); rel != "" && rel == at.Repo {
+		root, ok = around, true
+	}
+	if !ok {
+		return "", fmt.Errorf("%w: no such repository in the space", state.ErrNotFound)
+	}
+	return root, nil
 }
 
 // repoAround returns the repository dir is a folder in, and the path from dir to it, such as "../..". Both are empty
@@ -174,6 +183,14 @@ func (c *client) gitStatus(p api.GitStatusRead) (any, error) {
 			Changes: fitting(wireChanges(w.Changes)), Total: len(w.Changes),
 		}
 		out.Truncated = len(out.Changes) < out.Total
+		staged, err := git.Staged(ctx, root)
+		if err != nil {
+			return nil, err
+		}
+		for i, rev := range fileRevisions(root, w.Changes[:len(out.Changes)], staged) {
+			out.Changes[i].Revision = rev
+		}
+		out.Staged = stagedRevision(w, staged)
 		return out, nil
 	})
 }

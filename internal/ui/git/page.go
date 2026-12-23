@@ -38,6 +38,8 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	if p := a.at; p != nil {
 		a.head(g, p)
 		switch v := a.current(); {
+		case v != nil && p.job != nil:
+			a.drawJob(g, p.job)
 		case v != nil:
 			v.draw(g, focused)
 		case p.err != "":

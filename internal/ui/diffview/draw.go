@@ -29,7 +29,7 @@ func (v *View) Draw(width, height int) []string {
 	}
 	out := make([]string, 0, min(height, len(v.rows)))
 	for i := v.top; i < min(v.top+height, len(v.rows)); i++ {
-		out = append(out, v.drawRow(v.rows[i], body))
+		out = append(out, v.pointer(i)+v.drawRow(v.rows[i], body-len(v.pointer(i))))
 	}
 	if body < width {
 		from, size := v.thumb()
@@ -77,7 +77,7 @@ func (v *View) drawRow(r row, width int) string {
 	}
 	if !v.split {
 		at := v.at[r.hunk][r.old]
-		gutter := v.number(at.old) + " " + v.number(at.now) + " "
+		gutter := v.mark(r.hunk, r.old) + v.number(at.old) + " " + v.number(at.now) + " "
 		return v.styles.Render(tui.StyleHint, gutter) + v.cell(r.hunk, r.old, width-len(gutter))
 	}
 	half := (width - 1) / 2
@@ -89,7 +89,7 @@ func (v *View) drawRow(r row, width int) string {
 		if old {
 			n = v.at[r.hunk][j].old
 		}
-		gutter := v.number(n) + " "
+		gutter := v.mark(r.hunk, j) + v.number(n) + " "
 		return v.styles.Render(tui.StyleHint, gutter) + v.cell(r.hunk, j, width-len(gutter))
 	}
 	return tui.Pad(side(r.old, true, half), half) + v.styles.Render(tui.StyleHint, "│") + side(r.now, false, width-half-1)
