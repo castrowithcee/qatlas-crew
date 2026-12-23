@@ -44,7 +44,7 @@
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
-|..eggkkkkkggggggg..ggkkkkkggggggggg..ggkkkkkkggggggg..gggggggg.........................bbbbbbbbbbbbbbbbe..|
+|..eddkkkkkddddddd..ddkkkkkddddddddd..ddkkkkkkddddddd..dddddddd.........................bbbbbbbbbbbbbbbbe..|
 |..eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..|
 |......................dddb................................................................................|
 
@@ -58,5 +58,5 @@ g "\x1b[7m"
 h "\x1b[7;4m"
 i "\x1b[35m"
 j "\x1b[32m"
-k "\x1b[1;7m"
+k "\x1b[1;2;7m"
 cursor none
