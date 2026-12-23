@@ -67,6 +67,11 @@ func (c *Conn) SendScreen(s *Screen) error {
 	if s.Delta && !c.agreed.Has(CapScreenDelta) {
 		return fmt.Errorf("%w: delta without the capability", ErrBadScreen)
 	}
+	if s.MousePixels && !c.agreed.Has(CapPixelMouse) {
+		plain := *s
+		plain.MousePixels = false
+		s = &plain
+	}
 	b, err := EncodeScreen(s)
 	if err != nil {
 		return err

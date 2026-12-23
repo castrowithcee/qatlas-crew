@@ -162,6 +162,9 @@ func (c *client) attach(p api.Size) (any, error) {
 		if err := c.s.session.Attach(c.id, p.Cols, p.Rows); err != nil {
 			return err
 		}
+		if err := c.s.session.SetCell(c.id, p.Cell); err != nil {
+			return err
+		}
 		if !c.attached {
 			c.attached = true
 			c.s.inherit(c)
@@ -192,7 +195,10 @@ func (c *client) resize(p api.Size) (any, error) {
 		if !c.attached {
 			return errNotAttached
 		}
-		return c.s.session.SetSize(c.id, p.Cols, p.Rows)
+		if err := c.s.session.SetSize(c.id, p.Cols, p.Rows); err != nil {
+			return err
+		}
+		return c.s.session.SetCell(c.id, p.Cell)
 	})
 }
 
