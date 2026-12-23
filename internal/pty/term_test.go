@@ -180,3 +180,19 @@ func TestInputNeverBlocksOutput(t *testing.T) {
 	before := strings.Count(out.String(), "tick")
 	testutil.WaitFor(t, wait, "output after the flood", func() bool { return strings.Count(out.String(), "tick") > before })
 }
+
+func TestSizeInPixels(t *testing.T) {
+	for _, c := range []struct {
+		size Size
+		w, h uint16
+	}{
+		{Size{Cols: 80, Rows: 24}, 640, 384},
+		{Size{Cols: 80, Rows: 24, CellWidth: 9}, 640, 384},
+		{Size{Cols: 80, Rows: 24}.WithCell(10, 20), 800, 480},
+		{Size{Cols: 4096, Rows: 4096}.WithCell(1<<30, 16), 65535, 65535},
+	} {
+		if w, h := c.size.Pixels(); w != c.w || h != c.h {
+			t.Errorf("%+v: %dx%d pixels, want %dx%d", c.size, w, h, c.w, c.h)
+		}
+	}
+}

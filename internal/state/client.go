@@ -2,10 +2,20 @@ package state
 
 import "fmt"
 
+// Cell is the size of a character cell in pixels, zero if unknown.
+type Cell struct {
+	Width  int `json:"width"`
+	Height int `json:"height"`
+}
+
+// maxCell is more than any font needs.
+const maxCell = 512
+
 type client struct {
 	id         ClientID
 	tab        ID
 	cols, rows int
+	cell       Cell
 	focus      map[ID]ID // tab -> focused pane
 	active     map[ID]ID // space -> last viewed tab
 }
@@ -57,6 +67,9 @@ func (s *Session) Detach(id ClientID) error {
 	}
 	delete(s.clients, id)
 	s.normalize()
+	if len(s.clients) == 0 {
+		s.forgetCells()
+	}
 	s.emit(Event{Kind: EvClientLeft, Client: id})
 	return nil
 }
@@ -73,6 +86,41 @@ func (s *Session) SetSize(id ClientID, cols, rows int) error {
 		s.act(c)
 	}
 	return nil
+}
+
+// SetCell records the cell size of a client's terminal, which counts for a tab
+// as the size does. A client cannot be trusted with it: a size that is none
+// means unknown, a huge one is cut down.
+func (s *Session) SetCell(id ClientID, cell Cell) error {
+	c, err := s.client(id)
+	if err != nil {
+		return err
+	}
+	if cell.Width <= 0 || cell.Height <= 0 {
+		cell = Cell{}
+	}
+	c.cell = Cell{Width: min(cell.Width, maxCell), Height: min(cell.Height, maxCell)}
+	return s.SetSize(id, c.cols, c.rows)
+}
+
+// CellOf returns the cell size of a client's terminal, zero if unknown.
+func (s *Session) CellOf(id ClientID) Cell {
+	if c, ok := s.clients[id]; ok {
+		return c.cell
+	}
+	return Cell{}
+}
+
+// forgetCells drops the cell sizes once no terminal is left that has them.
+func (s *Session) forgetCells() {
+	for _, sp := range s.Spaces {
+		for _, t := range sp.Tabs {
+			if t.cell != (Cell{}) {
+				t.cell = Cell{}
+				s.emit(Event{Kind: EvTabResized, Space: sp.ID, Tab: t.ID})
+			}
+		}
+	}
 }
 
 // Touch marks a client as the one acting on its tab, for example when it
@@ -93,8 +141,8 @@ func (s *Session) act(c *client) {
 		return
 	}
 	t.sizeOwner = c.id
-	if t.Cols != c.cols || t.Rows != c.rows {
-		t.Cols, t.Rows = c.cols, c.rows
+	if t.Cols != c.cols || t.Rows != c.rows || t.cell != c.cell {
+		t.Cols, t.Rows, t.cell = c.cols, c.rows, c.cell
 		s.emit(Event{Kind: EvTabResized, Space: sp.ID, Tab: t.ID, Client: c.id})
 	}
 }
