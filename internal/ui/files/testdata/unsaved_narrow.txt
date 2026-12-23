@@ -1,4 +1,4 @@
- 1 ×  +     ◫  ≡  ⤢
+ ‹ Termin… ≡ switch
 [Back] [Save]
 ┌─ Unsaved cha…─ × ┐
 │ main.go has      │
