@@ -27,7 +27,7 @@ type Config struct {
 	UpdateCheck bool `yaml:"update_check"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
-	// PromptKey opens the prompt of Claude Code or Codex in a window, "" for no key.
+	// PromptKey opens the prompt of an agent in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
 	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
 	// starts with ~.

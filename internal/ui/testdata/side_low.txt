@@ -1,4 +1,4 @@
-| spaces                  │ 1 ×  +                                             ⤢ |
+| spaces                  │ 1 ×  +                                Edit prompt  ⤢ |
 |                         │                                                      |
 | + new              menu │                                                      |
 |─────────────────────────│                                                      |

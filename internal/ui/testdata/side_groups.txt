@@ -1,4 +1,4 @@
-| spaces                  │ 1 ×  2 ×  3 ×  4 ×  +                                                  ⤢ |
+| spaces                  │ 1 ×  2 ×  3 ×  4 ×  +                                     Edit prompt  ⤢ |
 |                         │                                                                          |
 |▎○ app                  ▾│                                                                          |
 |   ├─ ● login            │                                                                          |

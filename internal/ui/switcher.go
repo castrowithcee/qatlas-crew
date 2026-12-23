@@ -132,6 +132,9 @@ func (m *Model) tabEntries() []switchItem {
 // menuItems are the areas, the submenus and the actions that are always there.
 func (m *Model) menuItems() []switchItem {
 	var out []switchItem
+	if entries := m.promptEntries(m.client.Focused()); len(entries) > 0 {
+		out = append(out, action("prompt", entries[0].label, entries[0].run))
+	}
 	for _, i := range m.available() {
 		out = append(out, action("area:"+strconv.Itoa(i), clean(m.areas.list[i-1].Title(), false), func(m *Model) { m.openArea(i) }))
 	}

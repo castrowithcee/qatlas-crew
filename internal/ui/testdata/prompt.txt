@@ -1,4 +1,4 @@
-| spaces                  │ 1 ×  +                                                                       ⤢ |
+| spaces                  │ 1 ×  +                                                          Edit prompt  ⤢ |
 |  ┌─ Edit prompt ─────────────────────────────────────────────────────────────────────────────────── × ┐  |
 |▎·│[Apply ctrl+e] [Cancel esc] [Copy all]                                                              │  |
 |  │# Plan                                                                                              │  |

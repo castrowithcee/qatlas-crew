@@ -1,4 +1,4 @@
-| spaces                  │ 1 ×  +                                             ⤢ |
+| spaces                  │ 1 ×  +                                Edit prompt  ⤢ |
 |                         │                                                      |
 |▎· space-00             ▕│                                                      |
 | · space-01             ▕│                                                      |
