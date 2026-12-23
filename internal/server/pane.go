@@ -54,6 +54,7 @@ type pane struct {
 	resized  chan struct{} // capacity 1: want has changed
 	changed  chan struct{} // capacity 1: info has changed
 	refocus  chan struct{} // capacity 1: focused has changed
+	themed   chan struct{} // capacity 1: the colors in force have changed
 	emuReady chan struct{} // closed once there is an emulator or never will be
 	outputs  atomic.Uint64 // grows with every output and change of size
 	seen     uint64        // most of finished any client has seen, guarded by Server.mu
@@ -97,7 +98,7 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 	return &pane{
 		s: s, id: id, launch: l,
 		quit: make(chan struct{}), gone: make(chan struct{}), resized: make(chan struct{}, 1), changed: make(chan struct{}, 1),
-		refocus: make(chan struct{}, 1), emuReady: make(chan struct{}),
+		refocus: make(chan struct{}, 1), themed: make(chan struct{}, 1), emuReady: make(chan struct{}),
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows}.WithCell(0, 0),
 
@@ -245,6 +246,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 		}
 		p.open(emu)
 	}
+	p.restyle() // before the program can ask; it follows nothing yet
 	p.mu.Lock()
 	_, err := p.fit(size)
 	p.mu.Unlock()
@@ -331,6 +333,7 @@ func (p *pane) control(term pty.Terminal, size pty.Size) {
 	var report <-chan time.Time
 	focused := false
 	poke(p.resized) // size may be that of an earlier server
+	poke(p.themed)  // as may the colors, or they have changed during the start
 	if p.redraw && term != nil {
 		p.nudge(term, size)
 	}
@@ -343,6 +346,8 @@ func (p *pane) control(term pty.Terminal, size pty.Size) {
 				size = want
 				p.resize(term, size)
 			}
+		case <-p.themed:
+			p.report(p.restyle())
 		case <-p.refocus:
 			if now := p.isFocused(); now != focused {
 				focused = now

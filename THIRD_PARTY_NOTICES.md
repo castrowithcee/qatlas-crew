@@ -88,6 +88,8 @@ Own commands, their fields and environment and the size and place of a popup (`i
 `internal/server/command.go`, `internal/ui/commands.go`) follow it as well.
 
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
+The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
+(`src/app/theme_sync/tests.rs`).
 
 The default cell size and the size of a pseudoterminal in pixels (`internal/pty/pty.go`) and how a cell size follows
 from the pixels of a window (`internal/ui/cell.go`) follow herdr (`src/client/terminal_geometry.rs`,

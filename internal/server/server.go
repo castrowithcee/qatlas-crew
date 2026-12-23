@@ -94,7 +94,8 @@ type Server struct {
 	clients    map[*client]struct{}
 	lastClient uint64
 	stopping   bool
-	active     *client // acted last, gets what programs copy
+	active     *client                   // acted last, gets what programs copy
+	theme      atomic.Pointer[hostTheme] // colors in force, see retheme
 	git        map[state.ID]api.Git
 
 	gitWake  chan struct{} // capacity 1: a client has attached
@@ -311,6 +312,7 @@ func (s *Server) update(launch launch, fn func() error) error {
 		s.look(true)
 		s.sync(launch)
 	}
+	s.retheme(s.active)
 	return err
 }
 

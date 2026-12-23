@@ -26,6 +26,7 @@ func init() {
 	methods[api.MethodPaneMouse] = handle((*client).paneMouse)
 	methods[api.MethodPanePaste] = handle((*client).panePaste)
 	methods[api.MethodClientFocus] = handle((*client).clientFocus)
+	methods[api.MethodClientTheme] = handle((*client).clientTheme)
 }
 
 // inputTarget is the kind of pseudoterminal the programs of this server have.
