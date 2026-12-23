@@ -26,7 +26,7 @@ func gitOut(t *testing.T, dir string, args ...string) string {
 }
 
 // changeSpace is gitSpace on a server that keeps state, in a repository with its own identity and no global settings.
-func changeSpace(t *testing.T) (c *testClient, at api.GitAt, repo, state string) {
+func changeSpace(t *testing.T, change ...func(*Options)) (c *testClient, at api.GitAt, repo, state string) {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -44,7 +44,12 @@ func changeSpace(t *testing.T) (c *testClient, at api.GitAt, repo, state string)
 	put(t, filepath.Join(repo, "kept"), "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n")
 	commitAll(t, repo, "first")
 	state = t.TempDir()
-	s := startServerWithOptions(t, func(o *Options) { o.StateDir = state })
+	s := startServerWithOptions(t, func(o *Options) {
+		o.StateDir = state
+		for _, fn := range change {
+			fn(o)
+		}
+	})
 	c, _ = s.attach(80, 24)
 	return c, api.GitAt{Space: c.space(api.Launch{Dir: dir}).Space, Repo: "a"}, repo, state
 }
