@@ -19,7 +19,7 @@ func FuzzReadFrame(f *testing.F) {
 }
 
 func FuzzDecodeScreen(f *testing.F) {
-	for _, s := range []*Screen{exampleFull(), exampleDelta()} {
+	for _, s := range []*Screen{exampleFull(), exampleDelta(), exampleLinks()} {
 		b, _ := EncodeScreen(s)
 		f.Add(b)
 	}
