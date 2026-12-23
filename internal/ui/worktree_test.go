@@ -244,8 +244,8 @@ func TestWorktreeRemoveAtRisk(t *testing.T) {
 	f, _, group := repoFixture(t)
 	f.server.Answer(api.MethodGitWorktreeCheck, answer(check(true)))
 	askToRemove(f, group)
-	for _, want := range []string{"changed (1) and new (1)", "  a.go", "claude (working)", "vim, outside this group",
-		"ignored files", "and 11 more"} {
+	for _, want := range []string{"lost: 1 changed, 1 new", "  a.go", "claude (working)", "vim, outside this group",
+		"Ignored files", "and 11 more"} {
 		if !strings.Contains(f.lines(), want) {
 			t.Errorf("no %q in\n%s", want, f.lines())
 		}

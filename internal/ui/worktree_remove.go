@@ -92,11 +92,11 @@ func (m *Model) askRemove(at api.GitAt, id state.ID, check api.WorktreeCheck, hi
 // removeLines says what a removal ends and loses.
 func removeLines(c api.WorktreeCheck) []string {
 	lines := []string{c.Path}
-	named := func(n int, what string, names []string) {
+	named := func(n int, title string, names []string) {
 		if n == 0 {
 			return
 		}
-		lines = append(lines, fmt.Sprintf("%d %s:", n, what))
+		lines = append(lines, title)
 		for _, name := range names {
 			lines = append(lines, "  "+name)
 		}
@@ -105,8 +105,8 @@ func removeLines(c api.WorktreeCheck) []string {
 		}
 	}
 	named(c.Modified+c.Added,
-		fmt.Sprintf("changed (%d) and new (%d) files will be lost", c.Modified, c.Added), c.Files)
-	named(c.Ignored, "ignored files will be deleted", c.IgnoredNames)
+		fmt.Sprintf("Files that will be lost: %d changed, %d new", c.Modified, c.Added), c.Files)
+	named(c.Ignored, fmt.Sprintf("Ignored files that will be deleted: %d", c.Ignored), c.IgnoredNames)
 	if c.Submodules {
 		lines = append(lines, "Its submodules and their changes will be deleted.")
 	}
