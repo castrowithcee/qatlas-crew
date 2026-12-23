@@ -327,11 +327,8 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if err := c.Tabs.validate(); err != nil {
+		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate()); err != nil {
 			return err
-		}
-		if !knownContent(c.Sidebar.Content) || !knownWhenHidden(c.Sidebar.WhenHidden) {
-			return fmt.Errorf("sidebar_content or sidebar_when_hidden unknown")
 		}
 		if !slices.Contains(themes, c.Theme) {
 			return fmt.Errorf("theme unknown")
