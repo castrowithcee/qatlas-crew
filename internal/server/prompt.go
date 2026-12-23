@@ -19,9 +19,13 @@ const (
 
 var errNoAgent = errors.New("the pane has no agent whose prompt can be edited")
 
+const errPasteLines = promptedit.Refusal("the program does not accept pasted text right now, " +
+	"and without that a line break would send it. Copy the text instead")
+
 func init() {
 	methods[api.MethodPromptOpen] = handle((*client).promptOpen)
 	methods[api.MethodPromptWrite] = handle((*client).promptWrite)
+	methods[api.MethodPromptInsert] = handle((*client).promptInsert)
 	errorCodes = append(errorCodes, []struct {
 		err  error
 		code string
@@ -67,9 +71,9 @@ func (c *client) promptLater(fn func() (any, error)) (any, error) {
 	}), nil
 }
 
-// withPrompt reads the prompt of a pane and hands it to fn, while nobody else
-// can send input to the pane.
-func (c *client) withPrompt(id state.ID, fn func(*promptPane, promptedit.Prompt) error) error {
+// claimed hands the pane of an agent to fn, while nobody else can send input
+// to it.
+func (c *client) claimed(id state.ID, fn func(*promptPane) error) error {
 	p, err := c.find(id)
 	if err != nil {
 		return err
@@ -79,10 +83,27 @@ func (c *client) withPrompt(id state.ID, fn func(*promptPane, promptedit.Prompt)
 		return err
 	}
 	defer t.close()
-	if err := t.ready(); err != nil {
+	if err := t.present(); err != nil {
 		return err
 	}
-	now, err := promptedit.Read(t, promptedit.Kind(t.agent), p.lastPrompt())
+	return fn(t)
+}
+
+// withPrompt reads the prompt of a pane and hands it to fn under its claim.
+func (c *client) withPrompt(id state.ID, fn func(*promptPane, promptedit.Prompt) error) error {
+	return c.claimed(id, func(t *promptPane) error { return t.read(fn) })
+}
+
+func (t *promptPane) readable() bool { return !t.reported && promptedit.Supports(t.agent) }
+
+func (t *promptPane) read(fn func(*promptPane, promptedit.Prompt) error) error {
+	if !t.readable() {
+		return errNoAgent
+	}
+	if err := t.unasked(); err != nil {
+		return err
+	}
+	now, err := promptedit.Read(t, promptedit.Kind(t.agent), t.p.lastPrompt())
 	if err != nil {
 		return err
 	}
@@ -97,9 +118,15 @@ func (t *promptPane) look(now promptedit.Prompt) string {
 func (c *client) promptOpen(p api.PromptOpen) (any, error) {
 	return c.promptLater(func() (any, error) {
 		var out api.PromptOpened
-		err := c.withPrompt(p.Pane, func(t *promptPane, now promptedit.Prompt) error {
-			out = api.PromptOpened{Text: now.Text, State: t.look(now) + revision(now.Text), Unsure: now.Unsure}
-			return nil
+		err := c.claimed(p.Pane, func(t *promptPane) error {
+			if !t.readable() {
+				out.Insert = true
+				return nil
+			}
+			return t.read(func(t *promptPane, now promptedit.Prompt) error {
+				out = api.PromptOpened{Text: now.Text, State: t.look(now) + revision(now.Text), Unsure: now.Unsure}
+				return nil
+			})
 		})
 		if err != nil {
 			return nil, &promptError{err: err}
@@ -147,6 +174,27 @@ func (c *client) replacePrompt(id state.ID, look, text string) error {
 	})
 }
 
+// promptInsert keeps no file: it removes nothing, and the client holds the
+// text until it has the answer.
+func (c *client) promptInsert(p api.PromptInsert) (any, error) {
+	text := promptedit.Clean(p.Text)
+	return c.promptLater(func() (any, error) {
+		if len(text) > maxPrompt {
+			return nil, &promptError{err: promptedit.Refusal("the text is too long for an input field")}
+		}
+		err := c.claimed(p.Pane, func(t *promptPane) error {
+			if err := t.unasked(); err != nil {
+				return err
+			}
+			return t.insert(text)
+		})
+		if err != nil {
+			return nil, &promptError{err: err}
+		}
+		return nil, nil
+	})
+}
+
 // asks reports whether the agent shows a question. The keys for the input
 // field would answer it.
 func (p *pane) asks(agent string) bool {
@@ -160,4 +208,12 @@ func (p *pane) agentRun() (string, uint64) {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
 	return p.info.Agent, p.agentRuns
+}
+
+// agentReported reports that the agent of the pane is known only from what a
+// program says about itself, not from the program in front.
+func (p *pane) agentReported() bool {
+	p.infoMu.Lock()
+	defer p.infoMu.Unlock()
+	return p.info.Agent != "" && p.tracker.Detected() == ""
 }

@@ -70,7 +70,7 @@ qcrew                 # open the session "default" and start it if it does not r
 Split the pane, work, detach with `ctrl+b` `q`. The programs keep running; `qcrew` shows them again as you left them.
 
 Press `ctrl+b`, then one of these keys. All other keys go to the program in the focused pane, apart from
-[`ctrl+e` in Claude Code and Codex](#editing-the-prompt-of-claude-code-and-codex).
+[`ctrl+e` in a pane with an agent](#editing-the-prompt-of-an-agent).
 
 | Key | Action |
 |---|---|
@@ -191,7 +191,7 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. On its right are `Edit prompt` for Claude Code and Codex, and `Keys` for the keys after the prefix.
+  repositories. On its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
@@ -212,13 +212,19 @@ another limit, from 20 to 200.
 - `‹ Terminal` leads back from an open area.
 - In copy and resize mode the top rows hold the buttons to move, select, copy and leave. Long-press a pane for its menu.
 
-### Editing the prompt of Claude Code and Codex
+### Editing the prompt of an agent
 
-`ctrl+e` in a pane with Claude Code or Codex, or `Edit prompt` in the menu of the pane or in `menu`, opens the text of
-its input field in a window with a full editor and Markdown colors. `Apply` or `ctrl+e` puts it back without sending
-it, `Cancel` or `esc` drops it and asks first if you have changed it. In other panes `ctrl+e` goes to the program.
+`ctrl+e` in a pane with an agent, `Edit prompt` in the status line, or in the tab row without one, in the menu of the
+pane or in `menu`, and in the switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel`
+or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
 
-- A field with a collapsed block of pasted text or an image is not opened, and the reason is shown.
+With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
+sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
+your text at the cursor, without sending it and without removing what the field holds. If the program does not take
+pasted text as one block, text of more than one line is not pasted; copy it instead.
+
+- A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
+  new text and paste it, as it does whenever reading fails.
 - A line break of yours can look like one the agent made to fit its field. The window says in how many places it
   may have read one as something else.
 - Codex does not say how many rows of a long prompt are out of view, so the window reads it row by row. It does not
@@ -226,8 +232,9 @@ it, `Cancel` or `esc` drops it and asks first if you have changed it. In other p
   high.
 - A `$name` or `@file` in a long prompt can open a list in Codex that is not drawn. While Codex works, the window then
   does not open, as closing a list that is not there would interrupt it.
-- If writing fails, the window stays and names the file that keeps your text. A window with changes that is open when
-  the client ends saves them to a file too and names it then. Both are in `state/sessions/NAME/prompts/`.
+- If writing fails, the window stays and names the file that keeps your text. If pasting fails, the window stays and
+  holds it. A window with changes that is open when the client ends saves them to a file and names it then. These
+  files are in `state/sessions/NAME/prompts/`.
 
 `prompt_key` in `config.yaml` sets another key, `""` for none.
 
@@ -399,7 +406,8 @@ section. A change applies at once, without a restart, and is written to `config.
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
 typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a
 file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
-again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
+again, not overwritten. `keys`, `commands`, the sound files, `agent_rules_url` and `terminal_images` are edited in the
+file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
@@ -417,6 +425,11 @@ once. `theme`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `
 `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when
 it attaches, after a change on its settings page and with `Reload config`.
 
+With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
+data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
+passes the images on, but the user interface does not draw them yet, so programs would show an empty area. Leave it off
+unless you work on a client of your own.
+
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
@@ -429,6 +442,7 @@ tab_close_sign: active    # which tabs have the close sign: active, every or non
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
+terminal_images: false    # whether programs in new panes may send images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none

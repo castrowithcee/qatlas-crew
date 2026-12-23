@@ -28,11 +28,13 @@ type Config struct {
 	UpdateCheck bool `yaml:"update_check"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
-	// PromptKey opens the prompt of Claude Code or Codex in a window, "" for no key.
+	// PromptKey opens the prompt of an agent in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
 	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
 	// starts with ~.
 	WorktreeDirectory string `yaml:"worktree_directory"`
+	// TerminalImages says whether programs in new panes may show images.
+	TerminalImages bool `yaml:"terminal_images"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int `yaml:"narrow_width"`
 	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
@@ -231,6 +233,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setTheme(v)
 	case "update_check":
 		return c.setUpdateCheck(v)
+	case "terminal_images":
+		return c.setTerminalImages(v)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
 	case "status_line":
@@ -264,6 +268,15 @@ func (c *Config) setStatusLine(v *yaml.Node) string {
 		return "status_line must be true or false. Fix the value or delete the line to use true."
 	}
 	c.StatusLine = on
+	return ""
+}
+
+func (c *Config) setTerminalImages(v *yaml.Node) string {
+	var on bool
+	if err := v.Decode(&on); err != nil {
+		return "terminal_images must be true or false. Fix the value or delete the line to use false."
+	}
+	c.TerminalImages = on
 	return ""
 }
 

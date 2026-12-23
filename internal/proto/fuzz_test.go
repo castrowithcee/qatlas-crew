@@ -36,6 +36,47 @@ func FuzzDecodeScreen(f *testing.F) {
 	})
 }
 
+func FuzzDecodeImageChunk(f *testing.F) {
+	for _, c := range []*ImageChunk{exampleChunk(), {Pane: "p", Width: 1, Height: 1, Format: PixelRGB, Total: 3,
+		Offset: 2, Data: []byte{1}}} {
+		b, _ := EncodeImageChunk(c)
+		f.Add(b)
+	}
+	f.Fuzz(func(t *testing.T, in []byte) {
+		c, err := DecodeImageChunk(in)
+		if err != nil {
+			return
+		}
+		out, err := EncodeImageChunk(c)
+		if err != nil || !bytes.Equal(out, in) {
+			t.Fatalf("accepted input does not round trip: %v", err)
+		}
+		var s ImageStore
+		_ = s.Add(c)
+	})
+}
+
+func FuzzDecodePlacements(f *testing.F) {
+	for _, p := range []*Placements{examplePlacements(), {Pane: "p", Revision: 1}} {
+		b, _ := EncodePlacements(p)
+		f.Add(b)
+	}
+	f.Fuzz(func(t *testing.T, in []byte) {
+		p, err := DecodePlacements(in)
+		if err != nil {
+			return
+		}
+		out, err := EncodePlacements(p)
+		if err != nil || !bytes.Equal(out, in) {
+			t.Fatalf("accepted input does not round trip: %v", err)
+		}
+		var s ImageStore
+		if err := s.Place(p); err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
 func FuzzDecodeMessage(f *testing.F) {
 	for _, m := range exampleMessages() {
 		b, _ := EncodeMessage(m)

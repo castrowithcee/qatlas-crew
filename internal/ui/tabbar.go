@@ -84,7 +84,8 @@ func barGap(width int) int {
 }
 
 // rightItems are the areas and the buttons behind them in at most room cells.
-// Areas that do not fit are left out, and the button to split before any area.
+// Areas that do not fit are left out, and before any area the button to split
+// and the way to the prompt.
 func (m *Model) rightItems(room, gap int) []barItem {
 	tail := []barItem{m.barButton("full", "⤢", target{kind: onFull}, false)}
 	if m.sideWidth() == 0 { // no sidebar to hold the menu
@@ -113,6 +114,11 @@ func (m *Model) rightItems(room, gap int) []barItem {
 	// The menu of a pane splits too where the row has no room left.
 	if split := m.barButton("splitpane", "◫ Split", target{kind: onSplitButton}, false); !m.covered() && room >= split.w+gap {
 		tail = slices.Insert(tail, at, split)
+		room -= split.w + gap
+	}
+	if it := m.barButton("prompt", "Edit prompt", target{kind: onEditPrompt}, false); m.offersPrompt() &&
+		m.layout().status.Height == 0 && room >= it.w+gap { // else the status line has it
+		tail = slices.Insert(tail, at, it)
 	}
 	return append(out, tail...)
 }
