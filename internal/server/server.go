@@ -52,6 +52,10 @@ type Options struct {
 	// Logger gets events of the server's life, nil for none. It never gets
 	// pane contents, input, titles, directories, commands or environments.
 	Logger *slog.Logger
+	// AgentLink is where a link to the SSH agent of the client that connected
+	// last is kept, empty for none. The server then sets SSH_AUTH_SOCK of its own
+	// process and of new panes to it.
+	AgentLink string
 	// Session is the name of the session told to programs.
 	Session string
 	// Version is the program version told to clients and programs.
@@ -109,7 +113,8 @@ type Server struct {
 	paneWork, clientWork sync.WaitGroup
 
 	files     *store.Snapshots // nil if the session is not saved
-	signalled atomic.Bool      // the stop was asked for by the system
+	ssh       sshAgent
+	signalled atomic.Bool // the stop was asked for by the system
 	held      held
 
 	saveMu     sync.Mutex // one save at a time, see write
@@ -154,6 +159,7 @@ func New(o Options) *Server {
 		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}
 	}
 	s.openSettings()
+	s.openSSHAgent()
 	if o.StateDir != "" { // left over if the last server was killed
 		_ = os.RemoveAll(filepath.Join(o.StateDir, scrollbackFolder))
 		dropOldDiscarded(filepath.Join(o.StateDir, discardedFolder), time.Now())
@@ -210,6 +216,9 @@ func (s *Server) Serve(l proto.Listener) error {
 		err = ErrLeftover
 	}
 	s.endHolder(s.leaving)
+	if !s.leaving {
+		s.ssh.remove()
+	}
 	if cerr := l.Close(); err == nil {
 		err = cerr
 	}

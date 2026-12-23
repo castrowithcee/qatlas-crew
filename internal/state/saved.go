@@ -24,7 +24,7 @@ type SavedPane struct {
 // data, the event number included, is left out, so that an unchanged session
 // gives equal results.
 func Capture(s *Session, panes map[ID]SavedPane) Saved {
-	return Saved{Session: &Session{ID: s.ID, Spaces: s.Spaces, NextID: s.NextID}, Panes: panes}
+	return Saved{Session: &Session{ID: s.ID, Spaces: s.Spaces, NextID: s.NextID, Recent: s.Recent}, Panes: panes}
 }
 
 // Check reports whether loaded data is a usable session. It is not trusted:
