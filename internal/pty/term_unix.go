@@ -46,7 +46,10 @@ func startNative(opts Options) (Terminal, error) {
 	return t, nil
 }
 
-func winsize(s Size) *cpty.Winsize { return &cpty.Winsize{Cols: s.Cols, Rows: s.Rows} }
+func winsize(s Size) *cpty.Winsize {
+	x, y := s.Pixels()
+	return &cpty.Winsize{Cols: s.Cols, Rows: s.Rows, X: x, Y: y}
+}
 
 func (t *unixTerm) reap(cmd *exec.Cmd) {
 	t.waitErr = cmd.Wait()

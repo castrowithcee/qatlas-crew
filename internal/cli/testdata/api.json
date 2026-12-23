@@ -297,6 +297,10 @@
                 "description": "name of the space",
                 "type": "string"
               },
+              "pinned": {
+                "description": "listed above the spaces that are not pinned",
+                "type": "boolean"
+              },
               "tabs": {
                 "description": "tabs in their order",
                 "items": {
@@ -427,6 +431,24 @@
     "summary": "Give the connection a view of its own, with screens and events",
     "args": {
       "properties": {
+        "cell": {
+          "description": "size of a character cell in pixels",
+          "properties": {
+            "height": {
+              "description": "height in pixels, 0 if unknown",
+              "type": "integer"
+            },
+            "width": {
+              "description": "width in pixels, 0 if unknown",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "type": "object"
+        },
         "cols": {
           "description": "width in character cells",
           "type": "integer"
@@ -729,6 +751,10 @@
                 "description": "name of the space",
                 "type": "string"
               },
+              "pinned": {
+                "description": "listed above the spaces that are not pinned",
+                "type": "boolean"
+              },
               "tabs": {
                 "description": "tabs in their order",
                 "items": {
@@ -860,6 +886,24 @@
     "view": "own",
     "args": {
       "properties": {
+        "cell": {
+          "description": "size of a character cell in pixels",
+          "properties": {
+            "height": {
+              "description": "height in pixels, 0 if unknown",
+              "type": "integer"
+            },
+            "width": {
+              "description": "width in pixels, 0 if unknown",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "type": "object"
+        },
         "cols": {
           "description": "width in character cells",
           "type": "integer"
@@ -4396,7 +4440,7 @@
   },
   {
     "name": "space.move",
-    "summary": "Move a space to a position in the list",
+    "summary": "Move a space to a position in the list, within the pinned or the other spaces",
     "command": "qcrew space move",
     "args": {
       "properties": {
@@ -4412,6 +4456,40 @@
       "required": [
         "id",
         "index"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.pin",
+    "summary": "Pin a space above the others",
+    "command": "qcrew space pin",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.unpin",
+    "summary": "Unpin a space",
+    "command": "qcrew space unpin",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
       ],
       "type": "object"
     }
@@ -5016,6 +5094,43 @@
           "description": "modifier bits",
           "minimum": 0,
           "type": "integer"
+        },
+        "offset": {
+          "description": "position within the cell, for programs that want pixels",
+          "properties": {
+            "cell": {
+              "description": "size of the cell on the client's terminal",
+              "properties": {
+                "height": {
+                  "description": "height in pixels, 0 if unknown",
+                  "type": "integer"
+                },
+                "width": {
+                  "description": "width in pixels, 0 if unknown",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "width",
+                "height"
+              ],
+              "type": "object"
+            },
+            "x": {
+              "description": "pixels from the left of the cell",
+              "type": "integer"
+            },
+            "y": {
+              "description": "pixels from the top of the cell",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "cell"
+          ],
+          "type": "object"
         },
         "pane": {
           "description": "pane under the mouse",

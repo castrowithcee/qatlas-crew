@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
-	"slices"
 	"sync"
 	"testing"
 
@@ -76,7 +75,7 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 	}
 	hello := proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: []string{proto.CapScreenDelta}, Program: "test",
+		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse}, Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {
@@ -408,6 +407,8 @@ func (s *Server) handleName(method string, p params) error {
 		return s.session.RenamePane(p.ID, p.Name)
 	case api.MethodSpaceRename:
 		return s.session.RenameSpace(p.ID, p.Name)
+	case api.MethodSpacePin, api.MethodSpaceUnpin:
+		return s.session.PinSpace(p.ID, method == api.MethodSpacePin)
 	}
 	return s.session.CloseSpace(p.ID)
 }
@@ -458,7 +459,8 @@ func (s *Server) change(method string, p params) error {
 		return s.session.MoveTab(p.ID, p.Space, p.Index)
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
-	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose:
+	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose,
+		api.MethodSpacePin, api.MethodSpaceUnpin:
 		return s.handleName(method, p)
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)
@@ -477,13 +479,4 @@ func (s *Server) change(method string, p params) error {
 		return s.session.FocusPane(me, to)
 	}
 	return nil // about programs
-}
-
-// Methods returns the methods of requests.
-func Methods(requests []Request) []string {
-	var out []string
-	for _, r := range requests {
-		out = append(out, r.Method)
-	}
-	return slices.Clip(out)
 }

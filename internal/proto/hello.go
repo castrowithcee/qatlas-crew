@@ -19,6 +19,9 @@ const (
 const (
 	// CapScreenDelta allows screen frames as changes against a base revision.
 	CapScreenDelta = "screen.delta"
+	// CapPixelMouse lets screen frames say that a program wants the mouse in
+	// pixels. An older peer would reject the flag.
+	CapPixelMouse = "screen.pixel-mouse"
 )
 
 const (

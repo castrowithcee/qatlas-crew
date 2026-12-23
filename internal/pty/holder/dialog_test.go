@@ -63,7 +63,7 @@ func dialog(f *fakes) [][]dialogStep {
 			hello,
 			ask(&message{Op: "list", ID: 1}),
 			ask(&message{Op: "start", ID: 2, Key: "p1", Launch: &wireLaunch{
-				Command: []string{"sh", "-c", "x"}, Dir: "/work", Env: []string{"A=1"}, Size: wireSize{80, 24}, Version: "0.1.0",
+				Command: []string{"sh", "-c", "x"}, Dir: "/work", Env: []string{"A=1"}, Size: wireSize{Cols: 80, Rows: 24}, Version: "0.1.0",
 			}}),
 			prints("one\r\n"),
 			{send: []frame{{t: frameInput, payload: []byte("hi\r")}}, answers: 1},
@@ -73,12 +73,12 @@ func dialog(f *fakes) [][]dialogStep {
 			{send: []frame{control(&message{Op: "ack", Pos: 5})}},
 			{send: []frame{
 				{t: frameState, payload: []byte("\x1b[H")},
-				control(&message{Op: "checkpoint", ID: 6, Pos: 5, Size: &wireSize{80, 24}}),
+				control(&message{Op: "checkpoint", ID: 6, Pos: 5, Size: &wireSize{Cols: 80, Rows: 24}}),
 			}, answers: 1},
 			prints("two"),
-			ask(&message{Op: "resize", ID: 7, Size: &wireSize{100, 30}}),
+			ask(&message{Op: "resize", ID: 7, Size: &wireSize{Cols: 100, Rows: 30}}),
 			prints("three"),
-			ask(&message{Op: "resize", ID: 8, Size: &wireSize{0, 0}}),
+			ask(&message{Op: "resize", ID: 8, Size: &wireSize{Cols: 0, Rows: 0}}),
 			ask(&message{Op: "unheard-of", ID: 9}),
 		},
 		{
