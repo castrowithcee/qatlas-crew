@@ -283,6 +283,17 @@ type SelectionText struct {
 // comes from a program and must be treated as untrusted.
 type Link struct {
 	URL string `json:"url,omitempty"`
+	// Spans are the cells of an address written in the text. A hyperlink is in
+	// the cells of the screen frames instead.
+	Spans []LinkSpan `json:"spans,omitempty"`
+}
+
+// LinkSpan is the cells of a row of the screen from Start to End, both
+// included.
+type LinkSpan struct {
+	Row   int `json:"row"`
+	Start int `json:"start"`
+	End   int `json:"end"`
 }
 
 // PaneRatio sets the share of the first (left or upper) part of the nearest

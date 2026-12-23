@@ -231,6 +231,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 		if m.syncing {
 			m.placeSurfaces()
 		}
+		m.hoverMouse(ev)
 		if m.link != nil && (ev.Button == Left || ev.Kind == Release) {
 			m.link.events = append(m.link.events, ev)
 			return
