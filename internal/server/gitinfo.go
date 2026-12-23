@@ -1,6 +1,6 @@
-// The interval and reading the repository of a space only while somebody can
-// see it follow herdr (src/app/git_refresh.rs), Copyright herdr contributors,
-// licensed under the Apache License 2.0. See THIRD_PARTY_NOTICES.md.
+// Reading the repository of a space only while somebody can see it follows
+// herdr (src/app/git_refresh.rs), Copyright herdr contributors, licensed under
+// the Apache License 2.0. See THIRD_PARTY_NOTICES.md.
 
 package server
 
@@ -17,89 +17,214 @@ import (
 )
 
 const (
-	gitEvery    = 1500 * time.Millisecond
+	// gitEvery is the pause between two looks, short enough that a change shows within three seconds.
+	gitEvery = 2500 * time.Millisecond
+	// gitGap is the least time between two looks, however often one is asked for.
+	gitGap      = 500 * time.Millisecond
 	gitTimeout  = 5 * time.Second
 	gitParallel = 4
 )
 
-// watchGit keeps what is known about the repositories of the spaces current
-// until the stop. Without an attached client it sleeps until one attaches.
+// gitStand is how a directory stands: repo in a repository, folder with
+// repositories in it, and the zero value without git.
+type gitStand struct {
+	repo   api.Git
+	folder api.GitFolder
+}
+
+// paneStand is the stand of the pane a client has focused.
+type paneStand struct {
+	pane  state.ID
+	dir   string
+	stand gitStand
+}
+
+func (p paneStand) wire() *api.PaneGit {
+	out := &api.PaneGit{Pane: p.pane, Dir: p.dir}
+	if p.stand.repo != (api.Git{}) {
+		out.Git = &p.stand.repo
+	}
+	if p.stand.folder != (api.GitFolder{}) {
+		out.Folder = &p.stand.folder
+	}
+	return out
+}
+
+// watchGit keeps what is known about the repositories of the spaces and of the
+// focused panes current until the stop. Without an attached client it sleeps
+// until one attaches.
 func (s *Server) watchGit() {
 	defer s.paneWork.Done()
 	defer s.guard("git")
 	ctx, cancel := context.WithCancel(context.Background())
+	var folders sync.WaitGroup
+	defer folders.Wait()
 	defer cancel()
 	go func() {
 		<-s.quit
 		cancel()
 	}()
+	folders.Add(1)
+	go func() {
+		defer folders.Done()
+		s.watchFolders(ctx)
+	}()
 	timer := time.NewTimer(gitEvery)
 	defer timer.Stop()
-	known := map[string]*git.Tracker{}
+	known := map[string]*git.Counter{}
+	defer closeCounters(known)
+	var looked time.Time
 	for {
 		select {
 		case <-s.quit:
 			return
 		case <-s.gitWake:
+			if wait := gitGap - time.Since(looked); wait > 0 {
+				timer.Reset(wait)
+				continue
+			}
 		case <-timer.C:
 		}
-		if dirs, watched := s.gitDirs(); watched {
-			s.noteGit(dirs, s.readGit(ctx, dirs, known))
+		looked = time.Now()
+		if s.lookAtGit(ctx, known) {
 			timer.Reset(gitEvery)
 		}
 	}
 }
 
-// gitDirs returns the directory of each local space. watched is false while
-// no client is attached.
-func (s *Server) gitDirs() (dirs map[state.ID]string, watched bool) {
-	first := map[state.ID]*pane{}
-	s.mu.Lock()
-	for c := range s.clients {
-		watched = watched || c.attached
+// lookAtGit reads once what somebody looks at. It reports false without an
+// attached client.
+func (s *Server) lookAtGit(ctx context.Context, known map[string]*git.Counter) bool {
+	spaces, panes, watched := s.gitTargets()
+	if !watched {
+		s.folders.want(nil)
+		closeCounters(known)
+		return false
 	}
+	read, plain := s.readGit(ctx, spaces, panes, known)
+	s.folders.want(plain)
+	s.noteGit(spaces, read)
+	s.notePaneGit(panes, read)
+	return true
+}
+
+func (s *Server) watched() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.attachedClients()
+}
+
+// attachedClients is called with s.mu held.
+func (s *Server) attachedClients() bool {
+	for c := range s.clients {
+		if c.attached {
+			return true
+		}
+	}
+	return false
+}
+
+// gitTargets returns the directory of each local space and of the focused pane
+// of each attached client. watched is false while there is none.
+func (s *Server) gitTargets() (spaces map[state.ID]string, panes map[*client]paneStand, watched bool) {
+	first, focused := map[state.ID]*pane{}, map[*client]*pane{}
+	s.mu.Lock()
+	watched = s.attachedClients()
 	for _, sp := range s.session.Spaces {
 		if p := s.panes[sp.HomeTab().PaneIDs()[0]]; watched && p != nil && sp.Host == "" {
 			first[sp.ID] = p
 		}
 	}
-	s.mu.Unlock()
-	dirs = map[state.ID]string{}
-	for id, p := range first {
-		dirs[id] = p.directory()
+	for c := range s.clients {
+		v, err := s.session.View(c.id)
+		if !c.attached || err != nil {
+			continue
+		}
+		if sp, err := s.session.FindSpace(v.Space); err == nil && sp.Host == "" && s.panes[v.Pane] != nil {
+			focused[c] = s.panes[v.Pane]
+		}
 	}
-	return dirs, watched
+	s.mu.Unlock()
+	spaces, panes = map[state.ID]string{}, map[*client]paneStand{}
+	for id, p := range first {
+		spaces[id] = p.directory()
+	}
+	for c, p := range focused {
+		panes[c] = paneStand{pane: p.id, dir: p.directory()}
+	}
+	return spaces, panes, watched
 }
 
-// readGit asks once for each directory. A directory without a repository gets
-// the zero value, one that could not be read is left out. known holds what is
-// kept of the directories from one call to the next.
-func (s *Server) readGit(ctx context.Context, dirs map[state.ID]string, known map[string]*git.Tracker) map[string]api.Git {
+// readGit asks once for each repository. A directory that could not be read,
+// or whose folder is not summed up yet, is left out. plain are the directories
+// outside of every repository. known holds the counters from one call to the
+// next.
+func (s *Server) readGit(ctx context.Context, spaces map[state.ID]string, panes map[*client]paneStand,
+	known map[string]*git.Counter,
+) (read map[string]gitStand, plain map[string]bool) {
+	roots := map[string]string{} // by directory
+	for _, dir := range spaces {
+		roots[dir] = ""
+	}
+	for _, p := range panes {
+		roots[p.dir] = ""
+	}
+	read, plain = map[string]gitStand{}, map[string]bool{}
+	before := maps.Clone(known)
+	clear(known)
+	for dir := range roots {
+		root := repoRoot(dir)
+		switch {
+		case root != "":
+			roots[dir] = root
+			if known[root] = before[root]; known[root] == nil {
+				known[root] = git.NewCounter(root)
+			}
+		case !validDir(dir):
+			read[dir] = gitStand{}
+		default:
+			plain[dir] = true
+			if sum, ok := s.folders.get(dir); ok {
+				read[dir] = gitStand{folder: sum}
+			}
+		}
+	}
+	for root := range known {
+		delete(before, root)
+	}
+	closeCounters(before)
+	repos := s.readRepos(ctx, known)
+	for dir, root := range roots {
+		if info, ok := repos[root]; ok {
+			read[dir] = gitStand{repo: info}
+		}
+	}
+	return read, plain
+}
+
+func closeCounters(known map[string]*git.Counter) {
+	for root, counter := range known {
+		counter.Close()
+		delete(known, root)
+	}
+}
+
+// readRepos reads the repositories side by side, as far as there are slots.
+func (s *Server) readRepos(ctx context.Context, known map[string]*git.Counter) map[string]api.Git {
 	var mu sync.Mutex
 	var work sync.WaitGroup
 	out := map[string]api.Git{}
-	before := maps.Clone(known)
-	clear(known)
-	slots := make(chan struct{}, gitParallel)
-	for _, dir := range dirs {
-		if known[dir] != nil {
-			continue
-		}
-		root, tracker := repoRoot(dir), before[dir]
-		if tracker == nil || tracker.Root() != root {
-			tracker = git.NewTracker(root)
-		}
-		known[dir] = tracker
-		slots <- struct{}{}
+	for root, counter := range known {
+		s.gitSlots <- struct{}{}
 		work.Add(1)
 		go func() {
 			defer work.Done()
-			defer func() { <-slots }()
+			defer func() { <-s.gitSlots }()
 			defer s.guard("git")
-			if info, ok := gitInfo(ctx, tracker); ok {
+			if info, ok := gitInfo(ctx, counter); ok {
 				mu.Lock()
 				defer mu.Unlock()
-				out[dir] = info
+				out[root] = info
 			}
 		}()
 	}
@@ -107,18 +232,16 @@ func (s *Server) readGit(ctx context.Context, dirs map[state.ID]string, known ma
 	return out
 }
 
-func gitInfo(ctx context.Context, tracker *git.Tracker) (api.Git, bool) {
-	if tracker.Root() == "" {
-		return api.Git{}, true
-	}
+func gitInfo(ctx context.Context, counter *git.Counter) (api.Git, bool) {
 	ctx, cancel := context.WithTimeout(ctx, gitTimeout)
 	defer cancel()
-	t, err := tracker.Read(ctx)
+	r, err := counter.Read(ctx)
 	if err != nil {
 		return api.Git{}, false
 	}
 	return api.Git{
-		Branch: cleanText(t.Branch, maxName), Detached: t.Detached, Ahead: t.Ahead, Behind: t.Behind,
+		Branch: cleanText(r.Branch, maxName), Detached: r.Detached, Upstream: r.Upstream, Ahead: r.Ahead,
+		Behind: r.Behind, Files: r.Files, Added: r.Added, Removed: r.Removed,
 	}, true
 }
 
@@ -136,25 +259,56 @@ func repoRoot(dir string) string {
 	return dir
 }
 
-// noteGit keeps what was read and tells the clients about changes.
-func (s *Server) noteGit(dirs map[state.ID]string, read map[string]api.Git) {
+// noteGit keeps what was read for the spaces and tells the clients about
+// changes.
+func (s *Server) noteGit(dirs map[state.ID]string, read map[string]gitStand) {
 	_ = s.update(launch{}, func() error {
-		for id := range s.git {
-			if _, err := s.session.FindSpace(id); err != nil {
-				delete(s.git, id)
-			}
-		}
+		s.dropClosedGit()
 		for id, dir := range dirs {
-			info, ok := read[dir]
-			if !ok || s.git[id] == info || s.session.NoteSpace(id) != nil {
+			now, ok := read[dir]
+			if !ok || (gitStand{s.git[id], s.gitFolders[id]}) == now || s.session.NoteSpace(id) != nil {
 				continue
 			}
-			if info == (api.Git{}) {
-				delete(s.git, id)
-			} else {
-				s.git[id] = info
+			delete(s.git, id)
+			delete(s.gitFolders, id)
+			if now.repo != (api.Git{}) {
+				s.git[id] = now.repo
+			}
+			if now.folder != (api.GitFolder{}) {
+				s.gitFolders[id] = now.folder
 			}
 		}
 		return nil
 	})
+}
+
+// dropClosedGit is called with s.mu held.
+func (s *Server) dropClosedGit() {
+	for id := range s.git {
+		if _, err := s.session.FindSpace(id); err != nil {
+			delete(s.git, id)
+		}
+	}
+	for id := range s.gitFolders {
+		if _, err := s.session.FindSpace(id); err != nil {
+			delete(s.gitFolders, id)
+		}
+	}
+}
+
+// notePaneGit keeps what was read for the focused panes and wakes the clients
+// it is news for.
+func (s *Server) notePaneGit(panes map[*client]paneStand, read map[string]gitStand) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for c, p := range panes {
+		now, ok := read[p.dir]
+		if !ok || !c.attached {
+			continue
+		}
+		if p.stand = now; p != c.paneGit {
+			c.paneGit, c.paneGitDue = p, true
+			poke(c.wake)
+		}
+	}
 }

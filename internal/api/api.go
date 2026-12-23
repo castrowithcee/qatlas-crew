@@ -136,6 +136,12 @@ type State struct {
 	AgentStatus map[state.ID]string `json:"agent_status"`
 	// Git holds the spaces whose directory is in a repository.
 	Git map[state.ID]Git `json:"git,omitempty"`
+	// Folders holds the spaces whose directory is in no repository but has
+	// some in it.
+	Folders map[state.ID]GitFolder `json:"folders,omitempty"`
+	// PaneGit is that of the focused pane, only for an attached client and
+	// once the server has looked.
+	PaneGit *PaneGit `json:"pane_git,omitempty"`
 	// Notice tells people about trouble with the saved session, if there is
 	// any. It names files and must be treated as untrusted.
 	Notice string `json:"notice,omitempty"`
@@ -226,4 +232,8 @@ type Event struct {
 	TabAgents   string `json:"tab_agents,omitempty"`
 	// Git is that of Space as it is now for space.git, unset if it has none.
 	Git *Git `json:"git,omitempty"`
+	// Folder is that of Space as it is now for space.git, unset if it has none.
+	Folder *GitFolder `json:"folder,omitempty"`
+	// PaneGit is State.PaneGit as it is now for client.git.
+	PaneGit *PaneGit `json:"pane_git,omitempty"`
 }

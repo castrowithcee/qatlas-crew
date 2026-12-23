@@ -181,7 +181,7 @@ func (a *Area) treeSection(repo string, d *api.OverviewRepo, width int) []cell {
 		if w.Error != "" {
 			text = "could not read: " + w.Error
 		}
-		a.items = append(a.items, target{repo: open})
+		a.items = append(a.items, target{repo: open, tree: w.Path})
 		lines = append(lines, a.styled(width, len(a.items)-1, a.styles.Render(tui.StyleTitle, tui.Escape(look.BaseName(w.Path)))+
 			" "+a.styles.Render(tui.StyleHint, tui.Escape(text))))
 	}
