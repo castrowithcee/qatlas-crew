@@ -2,7 +2,7 @@
  · demo                  │  demo  /work/demo                                   ▐
    main                  │                                                     ▐
                          │  State                                              ▐
-                         │  ───────────────────────────────────────────────────▐
+                         │  ───────────────────────────────────────────────────▕
                          │  Branch       local                                 ▕
                          │  Changes      none                                  ▕
                          │  Upstream     no upstream                           ▕
@@ -10,5 +10,5 @@
                          │                                                     ▕
                          │  Code                                               ▕
                          │  ───────────────────────────────────────────────────▕
- + New   Menu            │  Lines        42.3k                                 ▕
-      « Hide sidebar       Git   Files   Open as space   Copy path
+ + New   Menu            │──────────────────────────────────────────────────────
+      « Hide sidebar        g Git   f Files   o Open as space   y Copy path

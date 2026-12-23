@@ -1,7 +1,6 @@
   Spaces 1    Agents 0   │  1   ×   +            Git   + Terminal   ⤢
- · demo                  │ Changes   History   Branches   Stashes
-   main                  │ Back   Actions
-                         │0000040 2026-02-10 Ada Example
+ · demo                  │demo  History
+   main                  │0000040 2026-02-10 Ada Example
                          │Commit number 40
                          │
                          │Why it was done,
@@ -16,5 +15,6 @@
                          │
                          │
                          │
- + New   Menu            │
-      « Hide sidebar
+                         │────────────────────────────────────────────
+ + New   Menu            │  esc Back   enter Diff   m Actions
+      « Hide sidebar        1 Changes   3 Branches   4 Stashes

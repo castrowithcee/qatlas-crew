@@ -1,7 +1,6 @@
   Spaces 1    Agents 0   │  1   ×   +                                                              Git   + Terminal   ⤢
- · demo                  │ Changes   History   Branches   Stashes
-   main                  │ Stage   Discard   Commit   Actions  │ Next change   Stage hunk
-                         │Conflicts                            │main.go
+ · demo                  │demo  Changes
+   main                  │Conflicts                            │main.go
                          │  ! bad.go                           │>@@ -1,6 +1,6 @@ package main
                          │Staged                               │   1  1   package main
                          │  M main.go                          │   2  2
@@ -20,5 +19,6 @@
                          │                                     │
                          │                                     │
                          │                                     │
- + New   Menu            │                                     │
-      « Hide sidebar                                           │
+                         │──────────────────────────────────────────────────────────────────────────────────────────────
+ + New   Menu            │  space Stage   d Discard   c Commit   S Stage hunk   n Next change   m Actions   2 History
+      « Hide sidebar        3 Branches   4 Stashes

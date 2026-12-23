@@ -1,5 +1,5 @@
   Spaces 1    Agents 1   │  1   ×   +                                                                                           Overview   Git   + Terminal   ⤢
- · demo                  │/ filter by name, folder, branch, language   ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
+ · demo                  │/ filter by name, folder, branch, language  ● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
    main                  │  Agents here                                                                                                                        ▐
                          │  ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────▐
                          │  ● claude working · tab 1                                                                                                           ▐
@@ -24,11 +24,11 @@
                          │  infra 3                                                                                                                            ▐
                          │  backup-job fix/disk-full                    dns-zones main                              server-setup main                          ▐
                          │  2 changes  ↓2  8d ago                       clean  =  9d ago                            clean  ↑3  10d ago                         ▐
-                         │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             ▐
+                         │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             ▕
                          │  3.1k lines  Go 75%  Shell 25%               1.2k lines  Go 75%  Shell 25%               7.6k lines  Go 75%  Shell 25%              ▕
                          │                                                                                                                                     ▕
                          │  tools 5                                                                                                                            ▕
                          │  imgsize main                                logcut main                                 mailcheck main                             ▕
                          │  clean  =  11d ago                           clean  =  12d ago                           3 changes  =  13d ago                      ▕
- + New   Menu            │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             ▕
-      « Hide sidebar       Table   Filter   Sort: Name
+ + New   Menu            │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+      « Hide sidebar        v Table   / Filter   s Sort: Name   c Next selection   m Menu

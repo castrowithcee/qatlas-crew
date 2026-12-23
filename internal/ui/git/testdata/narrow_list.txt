@@ -1,7 +1,6 @@
   Spaces 1    Agents 0   │  1   ×   +                      Git   + Terminal   ⤢
- · demo                  │ Changes   History   Branches   Stashes
-   main                  │ Stage   Commit   Actions
-                         │Conflicts
+ · demo                  │demo  Changes
+   main                  │Conflicts
                          │  ! bad.go
                          │Staged
                          │  M main.go
@@ -16,5 +15,6 @@
                          │
                          │
                          │
- + New   Menu            │
-      « Hide sidebar
+                         │──────────────────────────────────────────────────────
+ + New   Menu            │  space Stage   c Commit   enter Diff   m Actions
+      « Hide sidebar        2 History   3 Branches   4 Stashes

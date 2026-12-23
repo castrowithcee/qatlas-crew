@@ -1,6 +1,5 @@
   Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
- · demo                  │ Back   Edit
-                         │main.go
+ · demo                  │main.go
                          │  1 package main
                          │  2
                          │  3 func main() {
@@ -12,5 +11,6 @@
                          │
                          │
                          │
- + New   Menu            │
-      « Hide sidebar        / search      w wrap lines off      # on        lines 1-5 of 5
+                         │  / search      w wrap lines off      # on        lines 1-5 of 5
+ + New   Menu            │────────────────────────────────────────────────────────────────
+      « Hide sidebar        esc Back   e Edit

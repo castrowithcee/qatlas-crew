@@ -46,5 +46,5 @@
                          │
                          │
                          │
- + New   Menu            │
-      « Hide sidebar       Git   Files   Open as space   Copy path
+ + New   Menu            │──────────────────────────────────────────────────────
+      « Hide sidebar        g Git   f Files   o Open as space   y Copy path
