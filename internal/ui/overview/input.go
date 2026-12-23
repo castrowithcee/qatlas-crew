@@ -1,0 +1,258 @@
+package overview
+
+import (
+	"slices"
+	"strconv"
+	"strings"
+	"unicode"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+)
+
+func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
+	p, key := a.at, msg.String()
+	switch {
+	case p == nil:
+		return key == "esc"
+	case p.typing && !a.paged:
+		a.typed(msg)
+	case a.move(key):
+	case a.paged:
+		return a.pageKey(key)
+	default:
+		return a.listKey(key)
+	}
+	return false
+}
+
+func (a *Area) pageKey(key string) (done bool) {
+	switch {
+	case key == "esc" && !a.backed:
+		return true
+	case a.backed && (key == "esc" || key == "backspace"):
+		a.press(spotBack)
+	}
+	for _, b := range actions {
+		if b.key == key {
+			a.press(b.id)
+		}
+	}
+	return false
+}
+
+func (a *Area) listKey(key string) (done bool) {
+	switch p := a.at; key {
+	case "esc":
+		return true
+	case "left":
+		a.choose(p.sel-1, -1)
+	case "right":
+		a.choose(p.sel+1, 1)
+	case "/":
+		a.press(spotFilter)
+	case "v":
+		a.press(spotView)
+	case "s":
+		a.press(spotSort)
+	case "c":
+		a.press(spotOnly + strconv.Itoa((p.only+1)%len(quickNames)))
+	case "m":
+		a.menuOfSelected()
+	}
+	return false
+}
+
+// move takes the keys that move the selection and open it.
+func (a *Area) move(key string) bool {
+	sel := *a.sel()
+	switch key {
+	case "up", "k":
+		a.choose(sel-1, -1)
+	case "down", "j":
+		a.choose(sel+1, 1)
+	case "home":
+		a.choose(0, -1<<30)
+	case "end":
+		a.choose(len(a.items), 1<<30)
+	case "pgup":
+		*a.top() -= 10
+	case "pgdown":
+		*a.top() += 10
+	case "enter":
+		a.open(sel)
+	default:
+		return false
+	}
+	return true
+}
+
+// typed takes a key while the filter has the keyboard, where no key of the list is one.
+func (a *Area) typed(msg tea.KeyPressMsg) {
+	p := a.at
+	switch key := msg.String(); key {
+	case "esc", "enter":
+		p.typing = false
+	case "up", "down", "pgup", "pgdown":
+		a.move(key)
+	case "backspace":
+		if r := []rune(p.query); len(r) > 0 {
+			a.filter(string(r[:len(r)-1]))
+		}
+	case "ctrl+u":
+		a.filter("")
+	default:
+		if msg.Text != "" && msg.Mod&^tea.ModShift == 0 {
+			a.filter(p.query + printable(msg.Text))
+		}
+	}
+}
+
+func printable(text string) string {
+	return strings.Map(func(r rune) rune {
+		if !unicode.IsPrint(r) {
+			return -1
+		}
+		return r
+	}, text)
+}
+
+// filter shows what matches query, from its start.
+func (a *Area) filter(query string) {
+	a.at.query, a.at.sel, a.at.top = query, 0, 0
+}
+
+// top is the scroll position of what is drawn.
+func (a *Area) top() *int {
+	if a.paged {
+		return &a.rowOf(a.at, a.drawn).top
+	}
+	return &a.at.top
+}
+
+// sel is the selected item of what is drawn.
+func (a *Area) sel() *int {
+	if a.paged {
+		return &a.rowOf(a.at, a.drawn).sel
+	}
+	return &a.at.sel
+}
+
+// choose selects item i. Where the selection cannot move, the view scrolls by scroll lines instead.
+func (a *Area) choose(i, scroll int) {
+	i = max(min(i, len(a.items)-1), 0)
+	if i == *a.sel() || len(a.items) == 0 {
+		*a.top() += scroll
+		return
+	}
+	*a.sel(), a.at.reveal = i, true
+}
+
+func (a *Area) gesture(g ui.Gesture) {
+	switch {
+	case a.at == nil:
+	case g.Kind == ui.WheelStep:
+		*a.top() += g.Steps * tui.WheelTextLines
+	case g.Kind == ui.DragStart:
+		a.dragging = a.onBar(g.LX-(g.X-g.StartX), g.LY-(g.Y-g.StartY))
+		a.drag(g.LY)
+	case g.Kind == ui.DragMove || g.Kind == ui.DragEnd:
+		a.drag(g.LY)
+		a.dragging = a.dragging && g.Kind == ui.DragMove
+	case g.Kind == ui.DragCancel:
+		a.dragging = false
+	case g.Kind == ui.Click && g.Button == ui.Right:
+		a.context(g.LX, g.LY)
+	case g.Kind == ui.Click && g.Button == ui.Left: // a double click has come as a click before
+		a.click(g.LX, g.LY)
+	}
+}
+
+func (a *Area) onBar(x, y int) bool {
+	return a.bar.Shown() && x == a.width-1 && y >= a.bodyY && y < a.bodyY+a.bar.Height
+}
+
+func (a *Area) drag(y int) {
+	if a.dragging {
+		*a.top() = a.bar.TopAt(y - a.bodyY)
+	}
+}
+
+// itemAt is the item at x, y of the area, -1 for none.
+func (a *Area) itemAt(x, y int) int {
+	if y -= a.bodyY; y < 0 || y >= len(a.hits) {
+		return -1
+	}
+	i := slices.IndexFunc(a.hits[y], func(h hit) bool { return x >= h.from && x < h.to })
+	if i < 0 {
+		return -1
+	}
+	return a.hits[y][i].item
+}
+
+func (a *Area) click(x, y int) {
+	for _, s := range a.spots {
+		if y == s.rect.Y && x >= s.rect.X && x < s.rect.X+s.rect.Width {
+			a.press(s.id)
+			return
+		}
+	}
+	a.at.typing = false
+	if a.onBar(x, y) {
+		*a.top() = a.bar.TopAt(y - a.bodyY)
+		return
+	}
+	if i := a.itemAt(x, y); i >= 0 {
+		*a.sel() = i
+		a.open(i)
+	}
+}
+
+// open shows what item i names: the pane of an agent, the page of a repository of the list, or from such a page a
+// working tree in the area of repositories.
+func (a *Area) open(i int) {
+	switch {
+	case i < 0 || i >= len(a.items):
+	case a.items[i].pane != "":
+		a.host.FocusPane(a.items[i].pane)
+	case a.paged:
+		a.host.OpenRepo(a.at.space, a.items[i].repo)
+	default:
+		a.details(a.at, a.items[i].repo)
+	}
+}
+
+// details opens the page of a repository of the list.
+func (a *Area) details(p *place, repo string) {
+	p.detail, p.opened, p.typing = true, repo, false
+}
+
+// context opens the menu of what is at x, y.
+func (a *Area) context(x, y int) {
+	if a.paged {
+		a.menu(x, y)
+		return
+	}
+	if i := a.itemAt(x, y); i >= 0 && a.items[i].pane == "" {
+		a.at.sel = i
+		a.repoMenu(x, y, a.items[i].repo)
+	}
+}
+
+// menuOfSelected opens the menu of the selected repository of the list at its line.
+func (a *Area) menuOfSelected() {
+	sel := a.at.sel
+	if sel < 0 || sel >= len(a.items) || a.items[sel].pane != "" {
+		return
+	}
+	for y, line := range a.hits {
+		for _, h := range line {
+			if h.item == sel {
+				a.repoMenu(h.from+2, a.bodyY+y, a.items[sel].repo)
+				return
+			}
+		}
+	}
+}

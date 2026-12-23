@@ -1,6 +1,7 @@
 package overview
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -13,6 +14,18 @@ const (
 	actionFiles = "files"
 	actionSpace = "space"
 	actionCopy  = "copy"
+	actionShow  = "details"
+)
+
+// What else can be clicked.
+const (
+	spotBack   = "back"
+	spotView   = "view"
+	spotFilter = "filter"
+	spotClear  = "clear"
+	spotSort   = "sort"  // the next order
+	spotBy     = "by:"   // one order
+	spotOnly   = "only:" // one quick selection
 )
 
 var actions = []struct{ id, key, label string }{
@@ -36,6 +49,44 @@ func (a *Area) menu(x, y int) {
 	a.host.OpenMenu(x, y, choices)
 }
 
+// repoMenu is the menu of a repository in the list.
+func (a *Area) repoMenu(x, y int, repo string) {
+	a.host.OpenMenu(x, y, []ui.Choice{
+		{Label: "Details", Msg: actionMsg{a.at.space, repo, actionShow}},
+		{Label: "Open as space", Msg: actionMsg{a.at.space, repo, actionSpace}},
+	})
+}
+
+// press does what a button or title names.
+func (a *Area) press(id string) {
+	p := a.at
+	if n, ok := strings.CutPrefix(id, spotBy); ok {
+		p.order, _ = strconv.Atoi(n)
+		p.sel, p.top = 0, 0
+		return
+	}
+	if n, ok := strings.CutPrefix(id, spotOnly); ok {
+		p.only, _ = strconv.Atoi(n)
+		p.sel, p.top = 0, 0
+		return
+	}
+	switch id {
+	case spotBack:
+		p.detail = false
+	case spotView:
+		a.prefs.SetCardsView(!a.prefs.CardsView())
+		p.reveal = true
+	case spotFilter:
+		p.typing = true
+	case spotClear:
+		a.filter("")
+	case spotSort:
+		a.press(spotBy + strconv.Itoa((p.order+1)%len(sortNames)))
+	default:
+		a.act(p.space, a.drawn, id)
+	}
+}
+
 // act runs an action on a repository. Those with a path wait for the server to have named it.
 func (a *Area) act(space state.ID, repo, do string) {
 	path := ""
@@ -45,6 +96,10 @@ func (a *Area) act(space state.ID, repo, do string) {
 		}
 	}
 	switch {
+	case do == actionShow:
+		if p := a.places[space]; p != nil {
+			a.details(p, repo)
+		}
 	case do == actionGit:
 		a.host.OpenRepo(space, repo)
 	case do == actionFiles:

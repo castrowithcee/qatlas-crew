@@ -11,8 +11,8 @@ import (
 
 const sidebarFormat = 1
 
-// Sidebar is what a client remembers about its sidebar. The zero value has the
-// default looks and is not saved.
+// Sidebar is what a client remembers about its sidebar and its other views. The
+// zero value has the default looks and is not saved.
 type Sidebar struct {
 	file string
 
@@ -30,6 +30,8 @@ type Sidebar struct {
 	Urgent bool    `json:"urgent,omitempty"` // agents by urgency, not by space
 	// Collapsed are the spaces that hide their worktree groups.
 	Collapsed []state.ID `json:"collapsed,omitempty"`
+	// Cards shows the repositories of a space as cards, not as a table.
+	Cards bool `json:"cards,omitempty"`
 }
 
 // LoadSidebar reads what was saved in file. Changes are saved there again. The
@@ -45,6 +47,15 @@ func LoadSidebar(file string) (*Sidebar, error) {
 	}
 	s.file = file
 	return s, err
+}
+
+// CardsView reports whether repositories show as cards.
+func (s *Sidebar) CardsView() bool { return s.Cards }
+
+// SetCardsView chooses between cards and table and remembers it.
+func (s *Sidebar) SetCardsView(cards bool) {
+	s.Cards = cards
+	s.save()
 }
 
 // save ignores a failure: all that is lost is the look at the next start.

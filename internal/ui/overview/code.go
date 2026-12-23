@@ -5,52 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
-	"strings"
-
-	"github.com/charmbracelet/x/ansi"
-
-	"github.com/castrowithcee/qatlas-crew/internal/api"
 )
-
-// shownLanguages is how many languages are named at most, the others are summed up.
-const shownLanguages = 3
-
-// codeLine is the line about the code of a repository, with as many languages as fit into width.
-func codeLine(r *row, width int) string {
-	switch c := r.code; {
-	case r.codeErr:
-		return "lines could not be counted"
-	case c == nil:
-		return "counting…"
-	default:
-		n := shownLanguages
-		text := codeText(c, n)
-		for n > 0 && ansi.StringWidth(text) > width {
-			n--
-			text = codeText(c, n)
-		}
-		return text
-	}
-}
-
-// codeText names the lines and the n largest languages of c.
-func codeText(c *api.OverviewCode, n int) string {
-	text := short(c.Lines) + " lines"
-	if c.Lines == 1 {
-		text = "1 line"
-	}
-	if c.Incomplete {
-		text += " (incomplete)"
-	}
-	if n == 0 || len(c.Languages) == 0 {
-		return text
-	}
-	parts := []string{text}
-	for _, s := range shares(c, n) {
-		parts = append(parts, s.name+" "+percentText(s.percent))
-	}
-	return strings.Join(parts, " · ")
-}
 
 // percents shares 100 among lines: each gets its whole percent, what is left goes to the largest remainders.
 func percents(lines []int) []int {
