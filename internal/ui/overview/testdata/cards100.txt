@@ -1,6 +1,6 @@
   Spaces 1    Agents 1   │  1   ×   +                               Overview   Git   + Terminal   ⤢
  · demo                  │/ filter by name, folder, branch, language
-   main                  │ ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
+   main                  │● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
                          │  Agents here                                                            ▐
                          │  ───────────────────────────────────────────────────────────────────────▐
                          │  ● claude working · tab 1                                               ▐
@@ -16,7 +16,7 @@
                          │  clean  =  3d ago                    clean  =  7d ago                   ▐
                          │  ██████████████████████████████      ██████████████████████████████     ▐
                          │  15.2k lines  Go 75%  Shell 25%      6.1k lines  Go 75%  Shell 25%      ▐
-                         │                                                                         ▐
+                         │                                                                         ▕
                          │  dentist-forms main                  garden-shop feat/checkout          ▕
                          │  clean  ↓4  5d ago                   7 changes  ↑2  4d ago              ▕
                          │  ██████████████████████████████      ██████████████████████████████     ▕
@@ -29,6 +29,6 @@
                          │                                                                         ▕
                          │  infra 3                                                                ▕
                          │  backup-job fix/disk-full            dns-zones main                     ▕
- + New   Menu            │  2 changes  ↓2  8d ago               clean  =  9d ago                   ▕
-      « Hide sidebar       Table   Filter   Sort: Name
+ + New   Menu            │──────────────────────────────────────────────────────────────────────────
+      « Hide sidebar        v Table   / Filter   s Sort: Name   c Next selection   m Menu
                                                                                         ctrl+b Keys
