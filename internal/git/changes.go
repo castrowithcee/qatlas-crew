@@ -65,7 +65,11 @@ type Work struct {
 // Status asks for everything that is not committed in the working tree root. It changes nothing and runs
 // nothing of the repository.
 func Status(ctx context.Context, root string) (Work, error) {
-	w, _, err := status(ctx, root)
+	settings, err := noFilters(ctx, root)
+	if err != nil {
+		return Work{}, err
+	}
+	w, err := status(ctx, root, settings)
 	if err != nil {
 		return Work{}, err
 	}
@@ -78,18 +82,14 @@ func Status(ctx context.Context, root string) (Work, error) {
 	return w, nil
 }
 
-// status is Status without the merge. It also returns the settings that keep git from running filters.
-func status(ctx context.Context, root string) (Work, []string, error) {
-	settings, err := noFilters(ctx, root)
-	if err != nil {
-		return Work{}, nil, err
-	}
+// status is Status without the merge, with the settings that keep git from running filters.
+func status(ctx context.Context, root string, settings []string) (Work, error) {
 	out, err := run(ctx, root, settings, "status", "--porcelain=v2", "-z", "--branch", "--ahead-behind", "--find-renames",
 		"--untracked-files=all", "--ignore-submodules=dirty")
 	if err != nil {
-		return Work{}, nil, err
+		return Work{}, err
 	}
-	return parseWork(out), settings, nil
+	return parseWork(out), nil
 }
 
 func parseWork(out string) Work {

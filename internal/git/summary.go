@@ -28,7 +28,11 @@ type Summary struct {
 
 // Brief returns the Summary of the working tree root without the lines, which take another run of git.
 func Brief(ctx context.Context, root string) (Summary, error) {
-	w, _, err := status(ctx, root)
+	settings, err := noFilters(ctx, root)
+	if err != nil {
+		return Summary{}, err
+	}
+	w, err := status(ctx, root, settings)
 	if err != nil {
 		return Summary{}, err
 	}
@@ -42,10 +46,11 @@ func summary(w Work) Summary {
 	}
 }
 
-// Counter reads the Summary of one working tree again and again. It counts the lines only after something has
-// changed. It is not for use by several goroutines.
+// Counter reads the Summary of one working tree again and again. It asks for the configuration and counts the lines
+// only after something has changed, because starting programs is what costs. It is not for use by several goroutines.
 type Counter struct {
 	root           string
+	config         configCache
 	seen           string // what the lines were counted from
 	added, removed int
 }
@@ -55,7 +60,11 @@ func NewCounter(root string) *Counter { return &Counter{root: root} }
 
 // Read returns how the working tree stands now.
 func (c *Counter) Read(ctx context.Context) (Summary, error) {
-	w, settings, err := status(ctx, c.root)
+	settings, err := c.config.noFilters(ctx, c.root)
+	if err != nil {
+		return Summary{}, err
+	}
+	w, err := status(ctx, c.root, settings)
 	if err != nil {
 		return Summary{}, err
 	}

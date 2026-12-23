@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -316,8 +317,15 @@ func (s *Server) update(launch launch, fn func() error) error {
 	if s.session.EventSeq != before {
 		s.look(true)
 		s.sync(launch)
+		if events, _ := s.session.EventsSince(before); slices.ContainsFunc(events, movesView) {
+			poke(s.gitWake) // the focused pane may be another one
+		}
 	}
 	return err
+}
+
+func movesView(e state.Event) bool {
+	return e.Kind == state.EvClientFocus || e.Kind == state.EvClientView
 }
 
 // sync makes the running panes match the session. The caller holds s.mu.

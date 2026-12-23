@@ -1,6 +1,6 @@
-// The interval and reading the repository of a space only while somebody can
-// see it follow herdr (src/app/git_refresh.rs), Copyright herdr contributors,
-// licensed under the Apache License 2.0. See THIRD_PARTY_NOTICES.md.
+// Reading the repository of a space only while somebody can see it follows
+// herdr (src/app/git_refresh.rs), Copyright herdr contributors, licensed under
+// the Apache License 2.0. See THIRD_PARTY_NOTICES.md.
 
 package server
 
@@ -17,7 +17,10 @@ import (
 )
 
 const (
-	gitEvery    = 1500 * time.Millisecond
+	// gitEvery is the pause between two looks, short enough that a change shows within three seconds.
+	gitEvery = 2500 * time.Millisecond
+	// gitGap is the least time between two looks, however often one is asked for.
+	gitGap      = 500 * time.Millisecond
 	gitTimeout  = 5 * time.Second
 	gitParallel = 4
 )
@@ -69,24 +72,38 @@ func (s *Server) watchGit() {
 	timer := time.NewTimer(gitEvery)
 	defer timer.Stop()
 	known := map[string]*git.Counter{}
+	var looked time.Time
 	for {
 		select {
 		case <-s.quit:
 			return
 		case <-s.gitWake:
+			if wait := gitGap - time.Since(looked); wait > 0 {
+				timer.Reset(wait)
+				continue
+			}
 		case <-timer.C:
 		}
-		spaces, panes, watched := s.gitTargets()
-		if !watched {
-			s.folders.want(nil)
-			continue
+		looked = time.Now()
+		if s.lookAtGit(ctx, known) {
+			timer.Reset(gitEvery)
 		}
-		read, plain := s.readGit(ctx, spaces, panes, known)
-		s.folders.want(plain)
-		s.noteGit(spaces, read)
-		s.notePaneGit(panes, read)
-		timer.Reset(gitEvery)
 	}
+}
+
+// lookAtGit reads once what somebody looks at. It reports false without an
+// attached client.
+func (s *Server) lookAtGit(ctx context.Context, known map[string]*git.Counter) bool {
+	spaces, panes, watched := s.gitTargets()
+	if !watched {
+		s.folders.want(nil)
+		return false
+	}
+	read, plain := s.readGit(ctx, spaces, panes, known)
+	s.folders.want(plain)
+	s.noteGit(spaces, read)
+	s.notePaneGit(panes, read)
+	return true
 }
 
 func (s *Server) watched() bool {
