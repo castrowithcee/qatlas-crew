@@ -3,8 +3,11 @@ package api
 // fieldDocs describes every field of the arguments and results of Methods,
 // keyed by type and JSON name.
 var fieldDocs = map[string]string{
-	"api.Size.cols": "width in character cells",
-	"api.Size.rows": "height in character cells",
+	"api.Size.cols":     "width in character cells",
+	"api.Size.rows":     "height in character cells",
+	"api.Size.cell":     "size of a character cell in pixels",
+	"state.Cell.width":  "width in pixels, 0 if unknown",
+	"state.Cell.height": "height in pixels, 0 if unknown",
 
 	"api.ConfigReloaded.problems": "what is wrong in the settings file, with the line, untrusted",
 
@@ -259,6 +262,8 @@ var fieldDocs = map[string]string{
 	"api.OverviewRepo.commits":    "number of commits of the branch checked out",
 	"api.OverviewRepo.branches":   "number of local branches",
 	"api.OverviewRepo.recent":     "last commits, without their bodies",
+	"api.OverviewRepo.path":       "folder of the working tree, untrusted",
+	"api.OverviewRepo.weeks":      "commits in each of the last twelve weeks, the oldest first",
 	"api.OverviewRepo.linked":     "the repository is a linked worktree",
 	"api.OverviewRepo.worktrees":  "linked worktrees of the repository",
 	"api.OverviewTree.branch":     "branch, or the short commit without one, untrusted",
@@ -388,6 +393,11 @@ var fieldDocs = map[string]string{
 	"api.PaneMouse.mods":   "modifier bits",
 	"api.PaneMouse.col":    "column from 0",
 	"api.PaneMouse.row":    "row from 0",
+	"api.PaneMouse.offset": "position within the cell, for programs that want pixels",
+
+	"api.MouseOffset.x":    "pixels from the left of the cell",
+	"api.MouseOffset.y":    "pixels from the top of the cell",
+	"api.MouseOffset.cell": "size of the cell on the client's terminal",
 
 	"api.MouseResult.route": "program, scrolled or client",
 

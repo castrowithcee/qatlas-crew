@@ -45,24 +45,9 @@ func codeText(c *api.OverviewCode, n int) string {
 	if n == 0 || len(c.Languages) == 0 {
 		return text
 	}
-	var names []string
-	var lines []int
-	rest := c.Lines
-	for _, l := range c.Languages[:min(n, len(c.Languages))] {
-		names = append(names, l.Name)
-		lines = append(lines, l.Lines)
-		rest -= l.Lines
-	}
-	if rest > 0 {
-		names, lines = append(names, "other"), append(lines, rest)
-	}
 	parts := []string{text}
-	for i, p := range percents(lines) {
-		share := strconv.Itoa(p) + "%"
-		if p == 0 {
-			share = "<1%"
-		}
-		parts = append(parts, names[i]+" "+share)
+	for _, s := range shares(c, n) {
+		parts = append(parts, s.name+" "+percentText(s.percent))
 	}
 	return strings.Join(parts, " · ")
 }

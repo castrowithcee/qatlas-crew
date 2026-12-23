@@ -1,0 +1,30 @@
+ spaces                  │ 1 ×   +                                           Overview   Git   ◫   ⤢
+                         │  demo  /work/demo
+ · demo                  │
+   main                  │  State
+                         │  ────────────────────────────────────────────────────────────────────────
+                         │  Branch       main
+                         │  Changes      none
+                         │  Commits      no commits yet
+                         │
+                         │  Code
+                         │  ────────────────────────────────────────────────────────────────────────
+                         │  No code yet.
+                         │
+                         │  Activity
+ + New              Menu │  ────────────────────────────────────────────────────────────────────────
+─────────────────────────│  No commits yet.
+ agents           grouped│
+                         │  Recent commits
+                         │  ────────────────────────────────────────────────────────────────────────
+                         │  No commits yet.
+                         │
+                         │  Agents here
+                         │  ────────────────────────────────────────────────────────────────────────
+                         │  No agents running.
+                         │
+                         │
+                         │
+                         │
+                         │
+                       « │ Git   Files   Open as space   Copy path

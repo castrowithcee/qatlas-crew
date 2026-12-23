@@ -35,6 +35,7 @@ type Theme struct {
 	Accent uv.Style // text that stands out
 
 	Button       uv.Style // something to click, dimmed
+	ButtonKey    uv.Style // the key named on a Button
 	ButtonAccent uv.Style // the active tab or area and the main action
 	Selected     uv.Style // the selected entry, over its whole width
 
@@ -44,6 +45,8 @@ type Theme struct {
 
 	// Status of agents, and commits ahead and behind.
 	Idle, Working, Done, Blocked color.Color
+	// Series are the colors of the parts of a chart.
+	Series [6]color.Color
 }
 
 var set = sync.OnceValue(func() *tui.ThemeSet {
@@ -102,6 +105,8 @@ func themeOf(kit tui.Styles) Theme {
 		Toast: banner(p.Brand[3], p), Notice: banner(p.Warn, p), Mode: banner(p.Warn, p),
 		Idle: colorOf(p.OK), Working: colorOf(p.Warn), Done: colorOf(p.Brand[3]), Blocked: colorOf(p.Fail),
 	}
+	t.ButtonKey = keyOn(t.Button, p.Accent)
+	t.Series = [...]color.Color{t.Done, t.Working, t.Idle, colorOf(p.Brand[4]), t.Blocked, colorOf(p.Accent)}
 	t.Head.Attrs, t.Notice.Attrs = uv.AttrBold, t.Notice.Attrs|uv.AttrBold
 	if kit.Paints() {
 		t.Ground = uv.Style{Fg: colorOf(p.Text), Bg: colorOf(p.Base)}
@@ -146,6 +151,15 @@ func dimmed(s uv.Style) uv.Style {
 		s.Attrs |= uv.AttrFaint
 	}
 	return s
+}
+
+// keyOn is a key on a button, in the accent where that reads.
+func keyOn(button uv.Style, accent tui.Color) uv.Style {
+	if button.Bg != nil && known(accent) && contrast(colorOf(accent), button.Bg) >= minContrast {
+		button.Fg = colorOf(accent)
+	}
+	button.Attrs |= uv.AttrBold
+	return button
 }
 
 func accented(p tui.Palette) uv.Style {

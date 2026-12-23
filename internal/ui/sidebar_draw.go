@@ -5,7 +5,6 @@
 package ui
 
 import (
-	"cmp"
 	"fmt"
 	"strconv"
 	"strings"
@@ -96,11 +95,8 @@ func (m *Model) sortButton(p sideParts) Rect {
 }
 
 func dot(status string) span {
-	style, of := look.Current().Frame, agentLooks[status]
-	if of.color != nil {
-		style = uv.Style{Fg: of.color(look.Current())}
-	}
-	return span{cmp.Or(of.dot, "·"), style}
+	symbol, color := AgentDot(status)
+	return span{symbol, uv.Style{Fg: color}}
 }
 
 // drawStripRow is all that shows of an entry while the sidebar is hidden.
@@ -235,7 +231,7 @@ func (m *Model) agentPlace(e agentEntry, room int, name uv.Style) []span {
 		}
 	}
 	if _, err := strconv.Atoi(e.tab.Name); err != nil || len(e.space.Tabs) > 1 { // the default name is a number
-		texts = append(texts, span{tabName(e.space, e.tab), look.Current().Quiet})
+		texts = append(texts, span{TabName(e.space, e.tab), look.Current().Quiet})
 	}
 	var parts []span
 	var widths []int

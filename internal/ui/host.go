@@ -5,6 +5,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -21,6 +23,18 @@ type Host interface {
 	ToTerminal()
 	// OpenRepo opens the area that shows repositories with one of them, named as git.repos does.
 	OpenRepo(space state.ID, repo string)
+	// OpenFiles opens the area that shows files with a folder of the space, named by its parts.
+	OpenFiles(space state.ID, dir []string)
+	// OpenSpace makes a space for a folder of the server and shows it.
+	OpenSpace(dir string)
+	// FocusPane goes to a pane and gives it the keyboard.
+	FocusPane(pane state.ID)
+}
+
+// DirShower is an area that can show a folder it is asked for.
+type DirShower interface {
+	Area
+	ShowDir(space state.ID, dir []string)
 }
 
 // RepoShower is an area that can show a repository it is asked for.
@@ -133,6 +147,28 @@ func (h areaHost) OpenRepo(space state.ID, repo string) {
 			return
 		}
 	}
+}
+
+func (h areaHost) OpenFiles(space state.ID, dir []string) {
+	sp := h.m.areaSpace()
+	for i, a := range h.m.areas.list {
+		if d, ok := a.(DirShower); ok && sp != nil && sp.ID == space && a.Available(sp) {
+			d.ShowDir(space, dir)
+			h.m.openArea(i + 1)
+			return
+		}
+	}
+}
+
+func (h areaHost) OpenSpace(dir string) {
+	h.ToTerminal()
+	h.m.client.Act(api.MethodSpaceCreate,
+		api.SpaceCreate{Name: client.SpaceName(dir), Focus: true, Launch: api.Launch{Dir: dir}})
+}
+
+func (h areaHost) FocusPane(pane state.ID) {
+	h.ToTerminal()
+	h.m.client.Act(api.MethodPaneFocus, api.Target{ID: pane})
 }
 
 // attach hands every area that wants it its way to the frame.

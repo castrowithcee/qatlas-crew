@@ -1,10 +1,12 @@
 package look
 
 import (
+	"image/color"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/tui"
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // quietContrast is the least contrast secondary text keeps on the selection.
@@ -13,7 +15,7 @@ const quietContrast = 3
 // OnSelected is s on a selected entry: on its fill, or reversed with it where
 // the theme has none. Colors of status stay, secondary text reads either way.
 func (t Theme) OnSelected(s uv.Style) uv.Style {
-	quiet := s.Fg != nil && (s.Fg == t.Quiet.Fg || s.Fg == t.Frame.Fg)
+	quiet := same(s.Fg, t.Quiet.Fg) || same(s.Fg, t.Frame.Fg)
 	if t.Selected.Attrs&uv.AttrReverse != 0 {
 		if quiet {
 			s.Fg = nil
@@ -26,6 +28,36 @@ func (t Theme) OnSelected(s uv.Style) uv.Style {
 	}
 	s.Bg = t.Selected.Bg
 	return s
+}
+
+// same compares colors by what they show, since a parsed one has another type.
+func same(a, b color.Color) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	ar, ag, ab, _ := a.RGBA()
+	br, bg, bb, _ := b.RGBA()
+	return ar == br && ag == bg && ab == bb
+}
+
+// Fill puts the first width cells of a styled line on the fill of a selected
+// entry and keeps their colors.
+func Fill(line string, width int, focused bool) string {
+	t := Current()
+	cells := uv.NewScreenBuffer(max(ansi.StringWidth(line), width), 1)
+	uv.NewStyledString(line).Draw(cells, cells.Bounds())
+	for x := range width {
+		cell := cells.CellAt(x, 0)
+		if cell == nil || cell.Width == 0 {
+			continue // the second half of a wide one
+		}
+		style := cell.Style
+		if focused {
+			style.Attrs |= uv.AttrBold
+		}
+		cell.Style = t.OnSelected(style)
+	}
+	return cells.Render()
 }
 
 // Row is a selected line of an area over width cells, bold while the list has

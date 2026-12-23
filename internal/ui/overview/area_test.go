@@ -93,6 +93,8 @@ func demo() *fake {
 	tree := simple("feature")
 	tree.Linked = true
 	tree.Recent = []api.GitCommit{{ID: "abcdef0", Subject: "Grow", When: now.UnixMilli()}}
+	ops.Path = "/work/demo"
+	ops.Weeks = []int{0, 1, 0, 2, 1, 1, 0, 1, 2, 1, 1, 1}
 	lines := api.OverviewCode{Commit: "1234567890", Lines: 12345, Incomplete: true, Languages: []api.OverviewLanguage{
 		{Name: "Go", Lines: 10000}, {Name: "Shell", Lines: 1500}, {Name: "YAML", Lines: 800}, {Name: "CSS", Lines: 45}}}
 	return &fake{repos: []string{"", "code", "broken", "tree"},
@@ -372,4 +374,99 @@ func TestSharesAddUpTo100(t *testing.T) {
 	if got := codeLine(&row{code: c}, 25); got != "1.0k lines · Go 100% · other <1%" && got != "1.0k lines" {
 		t.Errorf("narrow: %q", got)
 	}
+}
+
+// single is a space with one repository, which has linked working trees and many languages.
+func single() *fake {
+	d := demo()
+	d.repos = []string{"", "tree"}
+	d.code[""] = api.OverviewCode{Commit: "1234567890", Lines: 42300, Languages: []api.OverviewLanguage{
+		{Name: "Go", Lines: 30000}, {Name: "SQL", Lines: 5000}, {Name: "Shell", Lines: 3000}, {Name: "YAML", Lines: 1500},
+		{Name: "Markdown", Lines: 1200}, {Name: "CSS", Lines: 800}, {Name: "HTML", Lines: 500}, {Name: "Nix", Lines: 300}}}
+	return d
+}
+
+func (f *fixture) openPage() {
+	f.t.Helper()
+	f.open()
+	f.wait("the code lines", func() bool { return f.shows("42.3k") })
+}
+
+func TestPageInColumns(t *testing.T) {
+	f := start(t, 160, 40, single())
+	agent(f)
+	f.openPage()
+	f.snapshot("page160")
+}
+
+func TestPageInOneColumn(t *testing.T) {
+	f := start(t, 80, 50, single())
+	agent(f)
+	f.openPage()
+	f.snapshot("page80")
+}
+
+func TestPageOnAPhone(t *testing.T) {
+	f := start(t, 40, 56, single())
+	agent(f)
+	f.click("switch")
+	f.openPage()
+	f.snapshot("page40")
+}
+
+func TestPageOfAnEmptyRepository(t *testing.T) {
+	d := &fake{repos: []string{""}, byName: map[string]api.OverviewRepo{"": {Path: "/work/demo",
+		Tree: api.OverviewTree{Branch: "main", Unborn: true}}}}
+	f := start(t, 100, 30, d)
+	f.open()
+	f.snapshot("empty")
+}
+
+func TestPageWithoutUpstreamScrolls(t *testing.T) {
+	d := single()
+	r := d.byName[""]
+	r.Tree = api.OverviewTree{Branch: "local"}
+	r.Worktrees = nil
+	d.byName[""] = r
+	d.repos = []string{""}
+	f := start(t, 80, 14, d)
+	f.open()
+	f.snapshot("short")
+	if !f.shows("no upstream") || !f.shows("┃") {
+		t.Fatal("no upstream or no scrollbar")
+	}
+	x := f.area.width - 1
+	side := 80 - f.area.width
+	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: side + x, Y: 2},
+		tea.MouseMotionMsg{Button: tea.MouseLeft, X: side + x, Y: 9},
+		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: side + x, Y: 9})
+	if f.shows("Branch") || f.area.rowOf(f.area.at, "").top == 0 {
+		t.Errorf("dragging did not scroll\n%s", strings.Join(f.screen(), "\n"))
+	}
+}
+
+func TestPageActions(t *testing.T) {
+	f := start(t, 100, 40, single())
+	agent(f)
+	f.openPage()
+	f.server.Requests()
+	f.click("claude working")
+	f.sync()
+	f.sent(api.MethodPaneFocus)
+	f.click("Overview")
+	f.sync()
+	f.click(" Open as space ")
+	f.sync()
+	f.sent(api.MethodSpaceCreate)
+}
+
+func (f *fixture) sent(method string) {
+	f.t.Helper()
+	all := f.server.Requests()
+	for _, r := range all {
+		if r.Method == method {
+			return
+		}
+	}
+	f.t.Errorf("no %s among %v", method, all)
 }

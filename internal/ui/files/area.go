@@ -63,10 +63,11 @@ type place struct {
 	finding bool // a search for names is under way
 	// openMarked opens the marked file once the folder of a match is listed.
 	openMarked bool
-	markName   string  // the entry to mark once the folder is listed
-	note       string  // above the list
-	edit       *buffer // in place of the file
-	opening    bool    // the editor is on the way
+	markName   string    // the entry to mark once the folder is listed
+	wanted     *[]string // the folder ShowDir asked for
+	note       string    // above the list
+	edit       *buffer   // in place of the file
+	opening    bool      // the editor is on the way
 }
 
 type tickMsg struct{ beat int }
@@ -174,6 +175,7 @@ func (a *Area) show(space state.ID) {
 	a.git, _ = a.client.Git(space)
 	a.beat++
 	a.schedule()
+	a.takeWanted(p)
 	switch {
 	case p.edit != nil:
 		a.watch(p.edit)
@@ -185,6 +187,25 @@ func (a *Area) show(space state.ID) {
 		a.refresh(p)
 		a.askMarks(p)
 	}
+}
+
+// ShowDir implements ui.DirShower.
+func (a *Area) ShowDir(space state.ID, dir []string) {
+	p := a.places[space]
+	if p == nil {
+		p = &place{space: space}
+		a.places[space] = p
+	}
+	p.wanted = &dir
+}
+
+// takeWanted starts over in the folder ShowDir asked for. A file being edited stays, so that nothing of it is lost.
+func (a *Area) takeWanted(p *place) {
+	if p.wanted != nil && p.edit == nil {
+		p.outside, p.root, p.browser, p.grep, p.file, p.note = "", "", nil, nil, nil, ""
+		p.list = listing{seq: p.list.seq, want: *p.wanted}
+	}
+	p.wanted = nil
 }
 
 func (a *Area) schedule() {

@@ -52,6 +52,14 @@ type Mouse struct {
 	// HasPixels says that X and Y hold the exact position in pixels.
 	HasPixels bool
 	X, Y      uint32
+	// Offset places the pointer within the cell, for programs that want pixels.
+	Offset CellOffset
+}
+
+// CellOffset is a pixel within a cell of Width by Height pixels, counted from
+// 0. Without a size it says nothing.
+type CellOffset struct {
+	X, Y, Width, Height int
 }
 
 // WheelRoute is where a wheel step goes.
@@ -221,7 +229,7 @@ func (e *Emulator) placeMouse(enc *libghostty.MouseEncoder, m Mouse) (libghostty
 }
 
 // placeMousePixels uses the pane's size in pixels. A cell without an exact
-// position stands for its center.
+// position or offset stands for its center.
 func (e *Emulator) placeMousePixels(
 	enc *libghostty.MouseEncoder, m Mouse, cols, rows uint16, pixels bool,
 ) (libghostty.MousePosition, bool, error) {
@@ -240,6 +248,9 @@ func (e *Emulator) placeMousePixels(
 			return none, false, nil
 		}
 		x, y = cellCenter(m.Col, cols, width), cellCenter(m.Row, rows, height)
+		if o := m.Offset; pixels && o.Width > 0 && o.Height > 0 {
+			x, y = cellPixel(m.Col, cols, width, o.X, o.Width), cellPixel(m.Row, rows, height, o.Y, o.Height)
+		}
 	}
 	if pixels {
 		if err := enc.SetFormat(libghostty.MouseFormatSGRPixels); err != nil {
@@ -258,4 +269,13 @@ func cellCenter(index, count uint16, extent uint32) uint32 {
 	start := uint64(index) * uint64(extent) / uint64(count)
 	end := (uint64(index) + 1) * uint64(extent) / uint64(count)
 	return uint32(start + (end-start)/2)
+}
+
+// cellPixel scales pixel at of a cell that is of pixels wide into cell index,
+// and keeps it inside. As in herdr, the result counts from 1.
+func cellPixel(index, count uint16, extent uint32, at, of int) uint32 {
+	start := uint64(index) * uint64(extent) / uint64(count)
+	end := (uint64(index) + 1) * uint64(extent) / uint64(count)
+	at = min(max(at, 0), of-1)
+	return uint32(start+uint64(at)*(end-start)/uint64(of)) + 1
 }

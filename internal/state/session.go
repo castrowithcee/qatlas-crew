@@ -53,8 +53,12 @@ type Tab struct {
 	Cols   int    `json:"cols"`
 	Rows   int    `json:"rows"`
 
+	cell      Cell // of the size owner, zero if unknown
 	sizeOwner ClientID
 }
+
+// Cell returns the size in pixels of a cell of the tab, zero if unknown.
+func (t *Tab) Cell() Cell { return t.cell }
 
 // New returns an empty session.
 func New() *Session {

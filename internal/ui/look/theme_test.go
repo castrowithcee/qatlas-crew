@@ -86,3 +86,19 @@ func TestAutoFollowsTheTerminal(t *testing.T) {
 		t.Error("auto does not follow the terminal")
 	}
 }
+
+func TestFillKeepsTheColorsOfALine(t *testing.T) {
+	Use(Resolve("dracula", tui.ProfileTrueColor, terminals[0]))
+	t.Cleanup(func() { current.Store(nil) })
+	th := Current()
+	line := Colored(th.Blocked, "●") + " 日 name " + Colored(th.Idle, "end")
+	screen := uv.NewScreenBuffer(14, 1)
+	uv.NewStyledString(Fill(line, 10, false)).Draw(screen, screen.Bounds())
+	first, last := screen.CellAt(0, 0).Style, screen.CellAt(10, 0).Style
+	if !same(first.Fg, th.Blocked) || !same(first.Bg, th.Selected.Bg) {
+		t.Errorf("the first cell is %v", first)
+	}
+	if !same(last.Fg, th.Idle) || last.Bg != nil {
+		t.Errorf("a cell behind the filled ones is %v", last)
+	}
+}

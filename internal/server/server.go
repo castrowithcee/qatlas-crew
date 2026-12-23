@@ -326,6 +326,9 @@ func (s *Server) sync(launch launch) {
 		for _, id := range s.visible(c) {
 			watchers[id] = append(watchers[id], c.wake)
 		}
+		if c.popup != nil {
+			c.popup.setCell(s.session.CellOf(c.id))
+		}
 	}
 	live := map[state.ID]bool{}
 	var fresh []*pane
@@ -341,7 +344,7 @@ func (s *Server) sync(launch launch) {
 			}
 			for _, tile := range t.Layout() {
 				inner := t.Inner(tile.Rect)
-				s.panes[tile.Pane].setSize(inner.W, inner.H)
+				s.panes[tile.Pane].setSize(inner.W, inner.H, t.Cell())
 			}
 		}
 	}

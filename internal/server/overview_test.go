@@ -38,6 +38,9 @@ func TestOverviewOfARepository(t *testing.T) {
 	if len(got.Recent) != 2 || got.Recent[0].Subject != "second" {
 		t.Errorf("commits: %+v", got.Recent)
 	}
+	if len(got.Weeks) != 12 || got.Weeks[11] != 2 || !samePath(got.Path, repo) {
+		t.Errorf("weeks %v of %q", got.Weeks, got.Path)
+	}
 	checkTrees(t, got.Worktrees)
 
 	var linked api.OverviewRepo
@@ -45,6 +48,12 @@ func TestOverviewOfARepository(t *testing.T) {
 	if !linked.Linked || len(linked.Worktrees) != 0 || linked.Tree.Branch != "inside" {
 		t.Errorf("linked worktree: %+v", linked)
 	}
+}
+
+func samePath(a, b string) bool {
+	x, errX := os.Stat(a)
+	y, errY := os.Stat(b)
+	return errX == nil && errY == nil && os.SameFile(x, y)
 }
 
 func checkTrees(t *testing.T, all []api.OverviewWorktree) {

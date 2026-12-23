@@ -404,12 +404,14 @@ var faults = map[string]struct {
 	}},
 	"unknown frame":   {false, func(c *conn) { _ = c.write(99, []byte("x")) }},
 	"null":            {false, func(c *conn) { _ = c.write(frameControl, []byte("null")) }},
-	"resize of none":  {false, func(c *conn) { _ = c.send(&message{Op: "resize", ID: 2, Size: &wireSize{80, 24}}) }},
+	"resize of none":  {false, func(c *conn) { _ = c.send(&message{Op: "resize", ID: 2, Size: &wireSize{Cols: 80, Rows: 24}}) }},
 	"no size":         {false, func(c *conn) { attached(c, &message{Op: "resize"}) }},
 	"unknown request": {false, func(c *conn) { attached(c, &message{Op: "future"}) }},
 	"wild ack":        {false, func(c *conn) { attached(c, &message{Op: "ack", Pos: 1 << 63}) }},
-	"wild checkpoint": {false, func(c *conn) { attached(c, &message{Op: "checkpoint", Pos: 1 << 63, Size: &wireSize{80, 24}}) }},
-	"no state":        {false, func(c *conn) { attached(c, &message{Op: "checkpoint", Size: &wireSize{80, 24}}) }},
+	"wild checkpoint": {false, func(c *conn) {
+		attached(c, &message{Op: "checkpoint", Pos: 1 << 63, Size: &wireSize{Cols: 80, Rows: 24}})
+	}},
+	"no state": {false, func(c *conn) { attached(c, &message{Op: "checkpoint", Size: &wireSize{Cols: 80, Rows: 24}}) }},
 }
 
 // reaction asks the host for something and returns nil if it answers.
