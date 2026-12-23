@@ -5383,6 +5383,10 @@
           "description": "column from 0",
           "type": "integer"
         },
+        "drag": {
+          "description": "keep it while its text changes",
+          "type": "boolean"
+        },
         "lines": {
           "description": "select whole rows",
           "type": "boolean"
@@ -5462,6 +5466,10 @@
         "col": {
           "description": "column from 0",
           "type": "integer"
+        },
+        "drag": {
+          "description": "keep it while its text changes and extend by words",
+          "type": "boolean"
         },
         "pane": {
           "description": "pane",
@@ -5683,6 +5691,39 @@
       "required": [
         "focused"
       ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "client.theme",
+    "summary": "Report the colors of the client's terminal",
+    "view": "own",
+    "args": {
+      "properties": {
+        "background": {
+          "description": "default background color, \"#rrggbb\"",
+          "type": "string"
+        },
+        "cursor": {
+          "description": "cursor color, \"#rrggbb\"",
+          "type": "string"
+        },
+        "foreground": {
+          "description": "default text color, \"#rrggbb\"",
+          "type": "string"
+        },
+        "palette": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "known palette colors by index 0 to 255, \"#rrggbb\"",
+          "type": "object"
+        },
+        "scheme": {
+          "description": "appearance of the terminal: dark or light",
+          "type": "string"
+        }
+      },
       "type": "object"
     }
   },

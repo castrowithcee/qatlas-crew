@@ -63,6 +63,7 @@ func TestAgentMenu(t *testing.T) {
 	f := start(t, wide, 24, spacesNamed("api"))
 	_, tab := f.client.Tab()
 	id := f.agent(tab, "claude", api.AgentWorking)
+	f.on("agentstab")
 	of := fmt.Sprintf(`{"pane":%q}`, id)
 	checkPathMenu(t, f, "agent:"+string(id), of, string(id),
 		"Go to agent", "Copy path", "Insert path into claude", "Rename tab")

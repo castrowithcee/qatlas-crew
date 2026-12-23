@@ -52,6 +52,7 @@ type Client struct {
 	lastID  uint64
 	pending map[uint64]func(json.RawMessage, error)
 	latest  map[string]*latest
+	unknown map[string]bool // methods the server does not have
 	refused bool
 	copied  string      // by a program, not yet taken
 	rang    bool        // a program rang the bell, not yet taken
@@ -90,7 +91,7 @@ func Attach(conn *proto.Conn, size api.Size, dir string, env ...api.ClientEnv) (
 		conn: conn, wake: make(chan struct{}, 1),
 		in: make(chan *proto.Incoming, maxIncoming), out: make(chan *proto.Message, maxOutgoing),
 		sent:    make(chan struct{}),
-		pending: map[uint64]func(json.RawMessage, error){}, latest: map[string]*latest{},
+		pending: map[uint64]func(json.RawMessage, error){}, latest: map[string]*latest{}, unknown: map[string]bool{},
 		panes: map[state.ID]api.Pane{}, agents: map[state.ID]string{}, git: map[state.ID]api.Git{},
 		folders: map[state.ID]api.GitFolder{},
 		screens: map[state.ID]*screen{},

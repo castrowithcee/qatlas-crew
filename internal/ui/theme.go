@@ -13,6 +13,7 @@ import (
 type colorState struct {
 	profile  tui.ColorProfile
 	terminal appearance.State
+	report   colorReport
 }
 
 // restyle puts the theme of the settings in use.
@@ -26,12 +27,22 @@ func (m *Model) restyle() {
 }
 
 // noteTerminal takes in what a message tells about the colors of the terminal.
-func (m *Model) noteTerminal(msg tea.Msg) {
+// It reports whether the message is done with: the many answers about the
+// palette concern nobody else, and drawing after each would hold up the keys.
+func (m *Model) noteTerminal(msg tea.Msg) (done bool) {
+	m.noteReply(msg)
+	if i, c, ok := appearance.PaletteColor(msg); ok {
+		m.notePalette(i, c)
+		return true
+	}
 	changed, ask := m.colors.terminal.Update(msg)
 	if ask != nil {
 		m.later = append(m.later, ask)
 	}
 	if changed {
 		m.restyle()
+		m.followScheme()
+		m.reportColors()
 	}
+	return false
 }
