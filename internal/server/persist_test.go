@@ -108,7 +108,7 @@ func TestMissingFolderKeepsThePane(t *testing.T) {
 		fake = newFake()
 		s = startSaved(t, fake, dir, 10*time.Millisecond)
 		c, _ = s.attach(80, 24)
-		c.waitScreen(made.Pane, "is not available")
+		c.waitScreen(made.Pane, "could not be started") // a long path wraps the reason
 		c.must(api.MethodSpaceRename, api.Rename{ID: made.Space, Name: name}, nil)
 		testutil.WaitFor(t, deadline, "the save", func() bool { return strings.Contains(savedState(dir), name) })
 		c.must(api.MethodPaneRetry, api.Target{ID: made.Pane}, nil)
