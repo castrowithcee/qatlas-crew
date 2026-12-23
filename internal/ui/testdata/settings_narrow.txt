@@ -40,18 +40,18 @@
 |.cccccccccccccccccccccccccccccccccc....c|
 |.cccccccc..............................c|
 |.......................................c|
-|.aaaaaaaaaaa...........................c|
-|.eeee.bbbbb............................c|
-|.ccccccccccccccccccccccccccccccccccccc.c|
-|.cccccccccccccccccc....................f|
-|.......................................f|
-|.aaaaaaaaaaaaaaaaaa....................f|
+|.aaaaaaaaaaa...........................e|
+|.ffff.bbbbb............................e|
+|.ccccccccccccccccccccccccccccccccccccc.e|
+|.cccccccccccccccccc....................e|
+|.......................................e|
+|.aaaaaaaaaaaaaaaaaa....................e|
 |........................................|
 
 a "\x1b[1m"
 b "\x1b[2;7m"
 c "\x1b[90m"
 d "\x1b[1;7;4;34m"
-e "\x1b[1;7;34m"
-f "\x1b[2;90m"
+e "\x1b[2;90m"
+f "\x1b[1;7;34m"
 cursor none

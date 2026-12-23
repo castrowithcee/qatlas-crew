@@ -50,6 +50,7 @@ var settingsSections = []settingsSection{
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
 		settingRow{"status_line", "Status line", "Branch, changes and push state of the folder you work in", onOff},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
+		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
 	)},
 	{"Sidebar", settingRows(
 		settingRow{"sidebar_content", "Content", "tabs: one list at full height. stacked: spaces above agents",

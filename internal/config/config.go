@@ -44,6 +44,8 @@ type Config struct {
 	Sidebar SidebarSettings `yaml:",inline"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
+	// WindowTitle is the format of the title of the terminal's window, see ExpandTitle. "" leaves the title alone.
+	WindowTitle string `yaml:"window_title"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished and about copied text.
@@ -82,9 +84,8 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, StatusLine: true,
-		Theme: ThemeAuto,
-		Tabs:  DefaultTabs(), Sidebar: DefaultSidebar(),
+		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
+		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -231,6 +232,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	switch name {
 	case "theme":
 		return c.setTheme(v)
+	case "window_title":
+		return c.setWindowTitle(v)
 	case "update_check":
 		return c.setUpdateCheck(v)
 	case "terminal_images":
@@ -337,14 +340,14 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if err := c.Tabs.validate(); err != nil {
+		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate()); err != nil {
 			return err
-		}
-		if !knownContent(c.Sidebar.Content) || !knownWhenHidden(c.Sidebar.WhenHidden) {
-			return fmt.Errorf("sidebar_content or sidebar_when_hidden unknown")
 		}
 		if !slices.Contains(themes, c.Theme) {
 			return fmt.Errorf("theme unknown")
+		}
+		if err := checkTitle(c.WindowTitle); err != nil {
+			return fmt.Errorf("window_title %w", err)
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")

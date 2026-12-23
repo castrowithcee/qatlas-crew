@@ -1,6 +1,10 @@
 package config
 
-import "go.yaml.in/yaml/v3"
+import (
+	"errors"
+
+	"go.yaml.in/yaml/v3"
+)
 
 // SidebarSettings says how the sidebar is built.
 type SidebarSettings struct {
@@ -37,4 +41,11 @@ func (s *SidebarSettings) set(name string, v *yaml.Node) string {
 		return setOneOf(name, v, &s.WhenHidden, knownWhenHidden, `"strip" or "gone"`)
 	}
 	return unknownSetting
+}
+
+func (s SidebarSettings) validate() error {
+	if !knownContent(s.Content) || !knownWhenHidden(s.WhenHidden) {
+		return errors.New("sidebar_content or sidebar_when_hidden unknown")
+	}
+	return nil
 }
