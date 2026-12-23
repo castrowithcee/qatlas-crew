@@ -1,4 +1,4 @@
-| 1 ×   +                            Files   Git   ◫   ≡   ⤢ |
+|  1   ×   +      Files   Git   + Terminal   ◫ Split   ≡   ⤢ |
 |                                   │Files loaded            |
 |                                   │24x7 focused true       |
 |                                   │bold evil               |
@@ -7,7 +7,7 @@
 |                                   │                        |
 |                                   │                        |
 
-|aaaaa.bbb..........................aaaaaaa.bbbbb.aaa.bbb.bbb|
+|aaaaaaaa.bbb....aaaaaaa.bbbbb.aaaaaaaaaaaa.bbbbbbbbb.bbb.bbb|
 |...................................c........................|
 |...................................c........................|
 |...................................cdddd....................|

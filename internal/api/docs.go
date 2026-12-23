@@ -81,6 +81,7 @@ var fieldDocs = map[string]string{
 	"api.Pane.title":        "title set by the program, untrusted",
 	"api.Pane.dir":          "working directory, untrusted",
 	"api.Pane.error":        "why the program did not start, untrusted",
+	"api.Pane.retry":        "whether the failed program can be started again",
 	"api.Pane.agent":        "agent in the pane",
 	"api.Pane.agent_status": "blocked, done, working, idle or unknown",
 	"api.Pane.program":      "program in the foreground, untrusted",
@@ -409,9 +410,15 @@ var fieldDocs = map[string]string{
 	"api.PaneCell.row":  "row from 0",
 
 	"api.PaneSelectBegin.lines": "select whole rows",
+	"api.PaneSelectBegin.drag":  "keep it while its text changes",
+	"api.PaneSelectWord.drag":   "keep it while its text changes and extend by words",
 	"api.Selected.active":       "the pane has a visible selection",
 	"api.SelectionText.text":    "selected text, untrusted",
 	"api.Link.url":              "address at the cell, untrusted",
+	"api.Link.spans":            "cells of an address written in the text",
+	"api.LinkSpan.row":          "row of the screen",
+	"api.LinkSpan.start":        "first column",
+	"api.LinkSpan.end":          "last column",
 
 	"api.PaneRatio.pane":  "pane whose border moves",
 	"api.PaneRatio.side":  "side of the border: left, right, up or down",

@@ -23,6 +23,7 @@ type dialog struct {
 	accept  func(*Model)
 	picks   []func(*Model)    // what each button does instead of accept
 	lost    func(*Model) bool // its object is gone, nil if it has none
+	under   overlay           // what comes back when it closes, nil for the screen
 	first   int               // the first line that shows
 	at      int               // the chosen button
 }
@@ -110,9 +111,14 @@ func (d *dialog) scroll(m *Model, by int) {
 	m.relayout()
 }
 
+func (d *dialog) close(m *Model) {
+	m.pop = d.under
+	m.relayout()
+}
+
 // press does what button i says.
 func (d *dialog) press(m *Model, i int) {
-	m.closePopup()
+	d.close(m)
 	run := d.accept
 	switch {
 	case d.picks != nil:
@@ -133,7 +139,7 @@ func (d *dialog) key(m *Model, k tea.Key) {
 	page := max(d.layout(m).text.Height-1, 1)
 	switch {
 	case k.Code == tea.KeyEscape:
-		m.closePopup()
+		d.close(m)
 	case k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter:
 		d.press(m, d.at)
 	case d.moveChoice(k):
@@ -191,7 +197,7 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 	case g.Kind == WheelStep && !g.Sideways:
 		d.scroll(m, g.Steps)
 	case g.Kind == Click && t.kind == onOutside:
-		m.closePopup()
+		d.close(m)
 	case g.Kind == Click && g.Button == Left && t.kind == onItem:
 		d.press(m, t.row)
 	}
@@ -225,7 +231,11 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 		return nil
 	}
 	text, column := d.input.shown(m, l.input.Width-2)
-	c.line(l.input.X, l.input.Y, l.input.Width, span{"> ", look.Current().Quiet}, span{text: text})
+	var style uv.Style
+	if d.input.selected {
+		style.Attrs = uv.AttrReverse
+	}
+	c.line(l.input.X, l.input.Y, l.input.Width, span{"> ", look.Current().Quiet}, span{text, style})
 	if x := l.input.X + 2 + column; x < m.width {
 		return tea.NewCursor(x, l.input.Y)
 	}

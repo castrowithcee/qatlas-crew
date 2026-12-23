@@ -1,4 +1,4 @@
-| 1 ×   +                          ≡   ⤢ |
+|  1   ×   +             ◫ Split   ≡   ⤢ |
 |┌──────────────────┐┌──────────────────┐|
 |│first line        ││other            ▕│|
 |│second            ││                 ▕│|
@@ -12,7 +12,7 @@
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
 
-|aaaaa.bbb........................bbb.bbb|
+|aaaaaaaa.bbb...........bbbbbbbbb.bbb.bbb|
 |ccccccccccccccccccccdddddddddddddddddddd|
 |c......eeeeeeeeeee.cd.................fd|
 |ceeeeeeeeeeeeeeeee.cd.................fd|

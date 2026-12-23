@@ -38,7 +38,7 @@ func shown(t *testing.T, edit func(*proto.Screen)) (*fixture, []state.ID) {
 }
 
 func begin(id state.ID, col, row int) string {
-	return fmt.Sprintf(`pane.select_begin {"pane":%q,"col":%d,"row":%d}`, id, col, row)
+	return fmt.Sprintf(`pane.select_begin {"pane":%q,"col":%d,"row":%d,"drag":true}`, id, col, row)
 }
 
 func extend(id state.ID, col, row int) string {
@@ -82,7 +82,7 @@ func TestDragSelectsAndCopies(t *testing.T) {
 func TestDoubleClickSelectsTheWord(t *testing.T) {
 	f, ids := shown(t, nil)
 	f.server.Selected("see")
-	word := fmt.Sprintf(`pane.select_word {"pane":%q,"col":1,"row":0}`, ids[0])
+	word := fmt.Sprintf(`pane.select_word {"pane":%q,"col":1,"row":0,"drag":true}`, ids[0])
 	f.click(2, 1)
 	f.want()
 	f.click(2, 1)
@@ -92,6 +92,28 @@ func TestDoubleClickSelectsTheWord(t *testing.T) {
 	f.want()
 	f.send(unmarkMsg{n: f.model.mark.n})
 	f.want(target2(api.MethodPaneSelectClear, ids[0]))
+}
+
+func TestDoubleClickHeldDragsByWords(t *testing.T) {
+	f, ids := shown(t, nil)
+	f.server.Selected("see https")
+	f.click(2, 1)
+	f.send(press(2, 1), move(6, 1))
+	word := fmt.Sprintf(`pane.select_word {"pane":%q,"col":1,"row":0,"drag":true}`, ids[0])
+	f.want(word, extend(ids[0], 5, 0))
+	f.send(release(6, 1))
+	f.want(extend(ids[0], 5, 0), target2(api.MethodPaneSelection, ids[0]), target2(api.MethodPaneSelectClear, ids[0]))
+	f.wantCopies("see https")
+}
+
+func TestDragWithoutReleaseIsDropped(t *testing.T) {
+	f, ids := shown(t, nil)
+	f.send(press(1, 1), move(3, 1))
+	f.requests()
+	f.send(tea.BlurMsg{})
+	if got := f.requests(); !slices.Contains(got, target2(api.MethodPaneSelectClear, ids[0])) || f.model.mark.dragging {
+		t.Errorf("focus loss keeps the drag: %v", got)
+	}
 }
 
 func TestInputDropsTheSelection(t *testing.T) {

@@ -427,7 +427,8 @@ func TestLargestScreenFitsAFrame(t *testing.T) {
 		g := &grid{cols: cols, revision: 2, resized: 1}
 		cells := make([]proto.Cell, cols)
 		for i := range cells {
-			cells[i] = proto.Cell{Text: cluster, Attrs: proto.AttrUnderline, Underline: proto.UnderlineCurly}
+			cells[i] = proto.Cell{Text: cluster, Attrs: proto.AttrUnderline, Underline: proto.UnderlineCurly,
+				Link: "https://example.invalid/x"}
 		}
 		for range rows {
 			g.lines = append(g.lines, gridLine{cells, 2})

@@ -33,6 +33,7 @@ type launch struct {
 	api.Launch
 	inheritedDir bool // Dir is only a wish: a program reported it
 	resume       bool // the holder may have the program already
+	restored     bool // from the saved session: nothing starts without Dir
 	// ended, if set, makes the pane that of a popup: its program is a child of
 	// the server, not saved, and ended is called in place of closing a pane.
 	ended func(pty.Result)
@@ -54,6 +55,7 @@ type pane struct {
 	resized  chan struct{} // capacity 1: want has changed
 	changed  chan struct{} // capacity 1: info has changed
 	refocus  chan struct{} // capacity 1: focused has changed
+	themed   chan struct{} // capacity 1: the colors in force have changed
 	emuReady chan struct{} // closed once there is an emulator or never will be
 	outputs  atomic.Uint64 // grows with every output and change of size
 	seen     uint64        // most of finished any client has seen, guarded by Server.mu
@@ -98,7 +100,7 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 	return &pane{
 		s: s, id: id, launch: l,
 		quit: make(chan struct{}), gone: make(chan struct{}), resized: make(chan struct{}, 1), changed: make(chan struct{}, 1),
-		refocus: make(chan struct{}, 1), emuReady: make(chan struct{}),
+		refocus: make(chan struct{}, 1), themed: make(chan struct{}, 1), emuReady: make(chan struct{}),
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows}.WithCell(0, 0),
 
@@ -162,6 +164,7 @@ func (p *pane) run() {
 	defer p.s.guard("pane")
 	term, size, err := p.start()
 	if err != nil {
+		p.setInfo(func(i *api.Pane) { i.Retry = p.launch.ended == nil })
 		p.fail("The program could not be started: ", err)
 		p.control(nil, size)
 		if p.launch.resume && !p.left {
@@ -232,6 +235,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 		term, size, err := p.reach(&starter)
 		if term != nil {
 			close(p.emuReady)
+			p.withAgent((*agent.Tracker).ContinueSession) // before the pane is watched
 			p.started(term)
 			return term, size, nil
 		}
@@ -246,6 +250,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 		}
 		p.open(emu)
 	}
+	p.restyle() // before the program can ask; it follows nothing yet
 	p.mu.Lock()
 	_, err := p.fit(size)
 	p.mu.Unlock()
@@ -254,6 +259,9 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 		return nil, size, err
 	}
 	close(p.emuReady)
+	if failed == nil {
+		failed = p.launch.missing()
+	}
 	if failed != nil {
 		return nil, size, failed
 	}
@@ -337,6 +345,7 @@ func (p *pane) control(term pty.Terminal, size pty.Size) {
 	var report <-chan time.Time
 	focused := false
 	poke(p.resized) // size may be that of an earlier server
+	poke(p.themed)  // as may the colors, or they have changed during the start
 	if p.redraw && term != nil {
 		p.nudge(term, size)
 	}
@@ -349,6 +358,8 @@ func (p *pane) control(term pty.Terminal, size pty.Size) {
 				size = want
 				p.resize(term, size)
 			}
+		case <-p.themed:
+			p.report(p.restyle())
 		case <-p.refocus:
 			if now := p.isFocused(); now != focused {
 				focused = now

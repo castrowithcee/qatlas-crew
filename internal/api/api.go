@@ -27,6 +27,7 @@ const (
 	MethodTabClose     = "tab.close"     // Target, -
 	MethodTabSelect    = "tab.select"    // Target, -
 	MethodPaneSplit    = "pane.split"    // PaneSplit, Created
+	MethodCloseCheck   = "close.check"   // Target, CloseCheck
 	MethodPaneClose    = "pane.close"    // Target, -
 	MethodPaneFocus    = "pane.focus"    // Target, -
 	MethodPaneInput    = "pane.input"    // PaneInput, -
@@ -215,6 +216,8 @@ type Pane struct {
 	Title  string   `json:"title,omitempty"`
 	Dir    string   `json:"dir,omitempty"` // last reported, at first the one it started in
 	Error  string   `json:"error,omitempty"`
+	// Retry says that pane.retry may start the failed program again.
+	Retry bool `json:"retry,omitempty"`
 	// Agent is the id of the agent in the pane, such as "claude", or "agent"
 	// for an unknown program that reports a status for itself. AgentStatus
 	// belongs to it. Both are empty without an agent.

@@ -1,7 +1,8 @@
- spaces                  │ 1 ×   +                                                                          Git   ◫   ⤢
-                         │demo  Changes
- · demo                  │Conflicts                            │main.go
-   main                  │  ! bad.go                           │>@@ -1,6 +1,6 @@ package main
+  Spaces 1    Agents 0   │  1   ×   +                                                              Git   + Terminal   ⤢
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Stage   Discard   Commit   Actions  │ Next change   Stage hunk
+                         │Conflicts                            │main.go
+                         │  ! bad.go                           │>@@ -1,6 +1,6 @@ package main
                          │Staged                               │   1  1   package main
                          │  M main.go                          │   2  2
                          │  R old.go -> moved.go               │   3    - func main() {}
@@ -9,9 +10,9 @@
                          │  M main.go                          │      4 +     println("hi \u202e\x1b[31m")
                          │  M docs/guide.md                    │      5 + } (no line break)
                          │Untracked                            │ @@ -40,4 +40,4 @@
- + New              Menu │  ? new.txt                          │  40 40   a
-─────────────────────────│                                     │  41    - b
- agents           grouped│                                     │     41 + c
+                         │  ? new.txt                          │  40 40   a
+                         │                                     │  41    - b
+                         │                                     │     41 + c
                          │                                     │  42 42   d
                          │                                     │
                          │                                     │
@@ -19,6 +20,5 @@
                          │                                     │
                          │                                     │
                          │                                     │
-                         │──────────────────────────────────────────────────────────────────────────────────────────────
-                         │  space Stage   d Discard   c Commit   S Stage hunk   n Next change   m Actions   2 History
-                       « │  3 Branches   4 Stashes
+ + New   Menu            │                                     │
+      « Hide sidebar                                           │

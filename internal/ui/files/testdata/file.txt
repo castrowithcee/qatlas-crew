@@ -1,16 +1,16 @@
- spaces                  │ 1 ×   +                                          Files   ◫   ⤢
+  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
+ · demo                  │ Back   Edit
                          │main.go
- · demo                  │  1 package main
+                         │  1 package main
                          │  2
                          │  3 func main() {
                          │  4     println("hi")
                          │  5 }
- + New              Menu │
-─────────────────────────│
- agents           grouped│
                          │
                          │
                          │
-                         │  / search      w wrap lines off      # on        lines 1-5 of 5
-                         │────────────────────────────────────────────────────────────────
-                       « │  esc Back   e Edit
+                         │
+                         │
+                         │
+ + New   Menu            │
+      « Hide sidebar        / search      w wrap lines off      # on        lines 1-5 of 5

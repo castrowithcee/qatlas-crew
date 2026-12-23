@@ -1,10 +1,14 @@
 package ui
 
 import (
+	"hash/fnv"
 	"image/color"
+	"strconv"
 	"strings"
 	"unicode"
 
+	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/colorprofile"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 
@@ -20,6 +24,28 @@ type canvas struct {
 	bg    paint
 	// ground colors the cells of qcrew that name no color of their own.
 	ground uv.Style
+	// profile is what the cells of qcrew are reduced to.
+	profile tui.ColorProfile
+	// link is the last hyperlink drawn, since neighbors mostly share theirs.
+	link uv.Link
+}
+
+// hyperlink is the link of a cell for the terminal, none for an address that
+// may not go there. The id keeps the cells of an address one link, also over
+// the rows of a pane, which a frame separates on the screen.
+func (c *canvas) hyperlink(url string) uv.Link {
+	if url == "" {
+		return uv.Link{}
+	}
+	if url != c.link.URL {
+		if !proto.SafeLink(url) {
+			return uv.Link{}
+		}
+		h := fnv.New64a()
+		_, _ = h.Write([]byte(url))
+		c.link = uv.Link{URL: url, Params: "id=" + strconv.FormatUint(h.Sum64(), 36)}
+	}
+	return c.link
 }
 
 // paint covers the canvas with ground.
@@ -38,17 +64,38 @@ func (c *canvas) paint(ground uv.Style) {
 // SetCell sets a cell of qcrew itself. Cells of programs go to the buffer as
 // they are.
 func (c *canvas) SetCell(x, y int, cell *uv.Cell) {
-	if cell != nil && !c.ground.IsZero() {
-		painted := *cell
-		if painted.Style.Fg == nil {
-			painted.Style.Fg = c.ground.Fg
-		}
-		if painted.Style.Bg == nil {
-			painted.Style.Bg = c.ground.Bg
-		}
-		cell = &painted
+	if cell == nil {
+		c.Buffer.SetCell(x, y, nil)
+		return
 	}
-	c.Buffer.SetCell(x, y, cell)
+	painted := *cell
+	s := &painted.Style
+	if !c.ground.IsZero() {
+		if s.Fg == nil {
+			s.Fg = c.ground.Fg
+		}
+		if s.Bg == nil {
+			s.Bg = c.ground.Bg
+		}
+	}
+	s.Fg, s.Bg, s.UnderlineColor = c.reduce(s.Fg), c.reduce(s.Bg), c.reduce(s.UnderlineColor)
+	c.Buffer.SetCell(x, y, &painted)
+}
+
+// reduce returns the color for a terminal of the profile of the canvas.
+func (c *canvas) reduce(from color.Color) color.Color {
+	if from == nil {
+		return nil
+	}
+	switch c.profile {
+	case tui.ProfileMono:
+		return nil
+	case tui.ProfileANSI16:
+		return colorprofile.ANSI.Convert(from)
+	case tui.ProfileANSI256:
+		return colorprofile.ANSI256.Convert(from)
+	}
+	return from
 }
 
 // ClearArea empties cells for something of qcrew on top. That of the buffer
@@ -126,24 +173,27 @@ func (c *canvas) style(p *proto.Cell) uv.Style {
 func (c *canvas) row(x, y, w int, cells []proto.Cell, selected func(col int) bool) {
 	for col := 0; col < len(cells) && col < w; col++ {
 		p := &cells[col]
-		style := c.style(p)
+		style, link := c.style(p), c.hyperlink(p.Link)
 		if selected(col) {
 			style.Attrs ^= uv.AttrReverse
 		}
+		set := func(at int, content string, width int) {
+			c.Buffer.SetCell(x+at, y, &uv.Cell{Content: content, Width: width, Style: style, Link: link})
+		}
 		if p.Attrs&proto.AttrWide == 0 {
-			c.Buffer.SetCell(x+col, y, &uv.Cell{Content: c.fit(p.Text, 1), Width: 1, Style: style})
+			set(col, c.fit(p.Text, 1), 1)
 			continue
 		}
 		if col+1 >= w || col+1 >= len(cells) { // half of it is cut off
-			c.Buffer.SetCell(x+col, y, &uv.Cell{Content: " ", Width: 1, Style: style})
+			set(col, " ", 1)
 			continue
 		}
 		if text := c.fit(p.Text, 2); text != "" {
-			c.Buffer.SetCell(x+col, y, &uv.Cell{Content: text, Width: 2, Style: style})
+			set(col, text, 2)
 		} else {
 			// The terminal draws it narrow or not at all.
-			c.Buffer.SetCell(x+col, y, &uv.Cell{Content: c.fit(p.Text, 1), Width: 1, Style: style})
-			c.Buffer.SetCell(x+col+1, y, &uv.Cell{Content: " ", Width: 1, Style: style})
+			set(col, c.fit(p.Text, 1), 1)
+			set(col+1, " ", 1)
 		}
 		col++
 	}
@@ -156,6 +206,7 @@ func (c *canvas) fit(text string, columns int) string {
 	if columns == 1 && len(text) == 1 && text[0] >= ' ' && text[0] < 0x7f {
 		return text
 	}
+	text = strings.ToValidUTF8(text, string(unicode.ReplacementChar))
 	if text != "" && !strings.ContainsFunc(text, harmful) {
 		if c.width.StringWidth(text) == columns {
 			return text
@@ -176,7 +227,7 @@ func (c *canvas) fit(text string, columns int) string {
 // harmful reports characters that would act on the terminal or reorder text
 // around them.
 func harmful(r rune) bool {
-	return unicode.IsControl(r) || r == unicode.ReplacementChar || unicode.In(r, unicode.Bidi_Control, unicode.Zl, unicode.Zp)
+	return unicode.IsControl(r) || unicode.In(r, unicode.Bidi_Control, unicode.Zl, unicode.Zp)
 }
 
 // clean makes text from a program safe to print. Line breaks stay if asked.
@@ -230,6 +281,7 @@ func (c *canvas) renderLine(b *strings.Builder, line uv.Line) {
 		end--
 	}
 	var pen uv.Style
+	var link uv.Link
 	before := ""
 	for i := range line[:end] {
 		cell := &line[i]
@@ -244,8 +296,15 @@ func (c *canvas) renderLine(b *strings.Builder, line uv.Line) {
 			b.WriteString(cell.Style.Diff(&pen))
 		}
 		pen = cell.Style
+		if link != cell.Link {
+			link = cell.Link
+			b.WriteString(ansi.SetHyperlink(link.URL, link.Params))
+		}
 		b.WriteString(cell.Content)
 		before = cell.Content
+	}
+	if !link.IsZero() {
+		b.WriteString(ansi.ResetHyperlink())
 	}
 	if !pen.IsZero() {
 		b.WriteString(ansi.ResetStyle)

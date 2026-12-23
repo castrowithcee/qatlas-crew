@@ -1,20 +1,20 @@
- spaces                  │ 1 ×   +                                  Git   ◫   ⤢
-                         │demo  Changes
- · demo                  │Conflicts
-   main                  │  ! bad.go
+  Spaces 1    Agents 0   │  1   ×   +                      Git   + Terminal   ⤢
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Stage   Commit   Actions
+                         │Conflicts
+                         │  ! bad.go
                          │Staged
                          │  M main.go
                          │  R old.go -> moved.go
                          │Changes
                          │  M main.go
- + New              Menu │  M docs/guide.md
-─────────────────────────│Untracked
- agents           grouped│  ? new.txt
+                         │  M docs/guide.md
+                         │Untracked
+                         │  ? new.txt
                          │
                          │
                          │
                          │
                          │
-                         │──────────────────────────────────────────────────────
-                         │  space Stage   c Commit   enter Diff   m Actions
-                       « │  2 History   3 Branches   4 Stashes
+ + New   Menu            │
+      « Hide sidebar

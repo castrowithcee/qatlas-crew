@@ -1,14 +1,14 @@
- spaces                  │ 1 ×   +                       Overview   Git   ◫   ⤢
-                         │  demo  /work/demo                                   ▐
- · demo                  │                                                     ▐
-   main                  │  State                                              ▐
-                         │  ───────────────────────────────────────────────────▕
+  Spaces 1    Agents 0   │  1   ×   +           Overview   Git   + Terminal   ⤢
+ · demo                  │  demo  /work/demo                                   ▐
+   main                  │                                                     ▐
+                         │  State                                              ▐
+                         │  ───────────────────────────────────────────────────▐
                          │  Branch       local                                 ▕
- + New              Menu │  Changes      none                                  ▕
-─────────────────────────│  Upstream     no upstream                           ▕
- agents           grouped│  Last commit  3d ago                                ▕
+                         │  Changes      none                                  ▕
+                         │  Upstream     no upstream                           ▕
+                         │  Last commit  3d ago                                ▕
                          │                                                     ▕
                          │  Code                                               ▕
                          │  ───────────────────────────────────────────────────▕
-                         │──────────────────────────────────────────────────────
-                       « │  g Git   f Files   o Open as space   y Copy path
+ + New   Menu            │  Lines        42.3k                                 ▕
+      « Hide sidebar       Git   Files   Open as space   Copy path

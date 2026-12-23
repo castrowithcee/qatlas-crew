@@ -1,17 +1,19 @@
-| spaces                  │ 1 ×   +                              Edit prompt   ⤢ |
-|                         │                                                      |
-| + New              Menu │                                                      |
-|─────────────────────────│                                                      |
-| agents           grou « │                                                      |
+|  Spaces 3    Agents 2   │  1   ×   +                 Edit prompt   ◫ Split   ⤢ |
+|              by space ▾ │                                                      |
+| ● api · 1              ▕│                                                      |
+| Menu                    │                                                      |
+|      « Hide sidebar                                                            |
 
-|aaaaaaa..................bccccc.ddd............................ddddddddddddd.ddd|
-|.........................b......................................................|
-|ddddddd............ddddddb......................................................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................|
-|aaaaaaa...........aaaadddb......................................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcbbbbbbbb.aaa...............aaaaaaaaaaaaa.aaaaaaaaa.aaa|
+|..............cccccccccc.c......................................................|
+|dedfffddddddddddddddddddcc......................................................|
+|aaaaaa...................c......................................................|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa......................................................|
 
-a "\x1b[1;90m"
-b "\x1b[90m"
-c "\x1b[1;7;34m"
-d "\x1b[2;7m"
+a "\x1b[2;7m"
+b "\x1b[1;7;34m"
+c "\x1b[90m"
+d "\x1b[7m"
+e "\x1b[7;33m"
+f "\x1b[1;7m"
 cursor none

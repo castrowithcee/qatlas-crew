@@ -3,6 +3,8 @@ package ui
 import (
 	"strings"
 
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -10,17 +12,18 @@ import (
 // and the close sign with its blank.
 const noticeExtra = 4
 
-// noticeBox returns where the notice of the server shows and its lines. It
-// lies on the upper right of the panes, so that nothing has to move for it,
-// and leaves at least half of them free.
+// noticeBox returns where the notice shows and its lines: what the server says
+// about the saved session and what is wrong in the settings. It lies on the
+// upper right of the panes, so that nothing has to move for it, and leaves at
+// least half of them free.
 func (m *Model) noticeBox(area Rect) (Rect, []string) {
-	text, room := m.client.Notice(), area.Width-noticeExtra
-	if text == "" || text == m.unwanted || room < 1 || area.Height < 1 {
+	text, room := m.noticeText(), area.Width-noticeExtra
+	if text == "" || room < 1 || area.Height < 1 {
 		return Rect{}, nil
 	}
 	var lines []string
 	width := 0
-	for _, line := range strings.Split(m.method.Wrap(clean(text, true), room, ""), "\n") {
+	for _, line := range strings.Split(m.method.Wrap(text, room, ""), "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			lines = append(lines, line)
 		}
@@ -52,8 +55,27 @@ func (m *Model) drawNotice(c *canvas, area Rect) Rect {
 	return r
 }
 
-// closeNotice hides the notice until the server has another one.
+// noticeText is what the notice says, cleaned.
+func (m *Model) noticeText() string {
+	var parts []string
+	if n := m.client.Notice(); n != m.unwanted && n != "" {
+		parts = append(parts, clean(n, true))
+	}
+	return strings.Join(append(parts, m.problems...), "\n")
+}
+
+// closeNotice hides the notice until there is another one.
 func (m *Model) closeNotice() {
-	m.unwanted = m.client.Notice()
+	m.unwanted, m.problems = m.client.Notice(), nil
 	m.relayout()
+}
+
+// uncovered returns cursor, nil if one of rects lies over it.
+func uncovered(cursor *tea.Cursor, rects ...Rect) *tea.Cursor {
+	for _, r := range rects {
+		if cursor != nil && r.contains(cursor.X, cursor.Y) {
+			return nil
+		}
+	}
+	return cursor
 }

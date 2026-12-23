@@ -1,7 +1,10 @@
 | Settings                       × close |
 | Appearance ▴                           |
 | Appearance                             |
+| Sidebar                                |
+| Tabs                                   |
 | Terminal                               |
+| Integrations                           |
 | Prompt editor                          |
 | Files                                  |
 | Notifications                          |
@@ -12,20 +15,20 @@
 |  catppuccin latte   nord              ▐|
 |  atom one dark   atom one light       ▐|
 |  rose pine   rose pine dawn           ▐|
-|  selenized dark   selenized light     ▐|
-|  tomorrow night   tokyo night         ▐|
-|  tokyo night day   dracula   gruvbox  ▐|
+|  selenized dark   selenized light     ▕|
+|  tomorrow night   tokyo night         ▕|
+|  tokyo night day   dracula   gruvbox  ▕|
 |  gruvbox light   solarized            ▕|
 |  solarized light   kanagawa           ▕|
 |  kanagawa lotus   vesper              ▕|
-| auto follows light and dark of the    ▕|
-| terminal                              ▕|
-|                                       ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
+|........................................|
+|........................................|
+|........................................|
 |........................................|
 |........................................|
 |........................................|
@@ -37,15 +40,12 @@
 |.bbbbbbbbbbbbbbbbbb.bbbbbb..............|
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb.......|
 |.bbbbbbbbbbb.bbbbbbbbbbbbbbbb...........|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb.....|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb.........|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb..|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........d|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.d|
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........d|
 |.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbb.............d|
-|.dddddddddddddddddddddddddddddddddd....d|
-|.dddddddd..............................d|
-|.......................................d|
 |........................................|
 
 a "\x1b[1m"

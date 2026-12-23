@@ -1,4 +1,4 @@
-| 1 ×   +                            Files   Git   ◫   ≡   ⤢ |
+|  1   ×   +                Files   Git   + Terminal   ≡   ⤢ |
 |Files loaded                                                |
 |60x7 focused true                                           |
 |bold evil                                                   |
@@ -7,7 +7,7 @@
 |                                                            |
 |                                                            |
 
-|aaaaa.bbb..........................aaaaaaa.bbbbb.bbb.bbb.bbb|
+|aaaaaaaa.bbb..............aaaaaaa.bbbbb.bbbbbbbbbbbb.bbb.bbb|
 |............................................................|
 |............................................................|
 |cccc........................................................|

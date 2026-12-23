@@ -35,6 +35,7 @@ test:
     go vet ./...
     go test -count=1 ./...
 
+# One package at a time: side by side they slow each other down, and tests that measure time fail.
 # Run the packages of new and changed test files five times, compared with BASE (default origin/main).
 test-repeat:
     #!/usr/bin/env bash
@@ -43,7 +44,7 @@ test-repeat:
         | xargs -r -n1 dirname | sort -u | sed 's|^|./|')
     if [ -z "$pkgs" ]; then echo "no new or changed tests"; exit 0; fi
     log=$(mktemp); trap 'rm -f "$log"' EXIT
-    go test -count=5 -timeout 25m $pkgs 2>&1 | tee "$log" || {
+    go test -p 1 -count=5 -timeout 25m $pkgs 2>&1 | tee "$log" || {
         # The output of a verbose run is long: show what failed once more.
         echo "== failed"
         awk '/^=== RUN +[^\/]+$/ { text = "" }

@@ -1,20 +1,20 @@
- spaces                  │ 1 ×   +                                                                          Git   ◫   ⤢
-                         │demo  Branches
- · demo                  │main and origin/main: 2 ahead, 1 behind.
-   main                  │Only 3 of 4 branches.
+  Spaces 1    Agents 0   │  1   ×   +                                                              Git   + Terminal   ⤢
+ · demo                  │ Changes   History   Branches   Stashes
+   main                  │ Show history   New branch   Fetch   Pull ↓1   Push ↑2   Actions
+                         │main and origin/main: 2 ahead, 1 behind.
+                         │Only 3 of 4 branches.
                          │  * main                          ↑2 ↓1       5m   Newest work
                          │    old/\u202eidea                gone        12mo Left
                          │    remote origin/main                        2d   Published
                          │
                          │
- + New              Menu │
-─────────────────────────│
- agents           grouped│
                          │
                          │
                          │
                          │
                          │
-                         │──────────────────────────────────────────────────────────────────────────────────────────────
-                         │  enter Show history   n New branch   f Fetch   p Pull ↓1   P Push ↑2   m Actions   1 Changes
-                       « │  2 History   4 Stashes
+                         │
+                         │
+                         │
+ + New   Menu            │
+      « Hide sidebar

@@ -1,6 +1,8 @@
- spaces                  │ 1 ×   +                                                    Files   ◫   ⤢
+  Spaces 1    Agents 0   │  1   ×   +                                        Files   + Terminal   ⤢
+ · demo                  │ Back
                          │main.go
- · demo                  │Changed on disk.
+                         │Changed on disk.
+                         │ Overwrite   Load file
                          │Not saved.
                          │- on disk  + yours
                          │- package other
@@ -9,9 +11,6 @@
                          │+ func main() {
                          │+     println("hi")
                          │+ }
- + New              Menu │
-─────────────────────────│
- agents           grouped│
                          │
                          │
                          │
@@ -20,5 +19,6 @@
                          │
                          │
                          │
-                         │──────────────────────────────────────────────────────────────────────────
-                       « │  esc Back   ctrl+o Overwrite   ctrl+r Load file
+                         │
+ + New   Menu            │
+      « Hide sidebar

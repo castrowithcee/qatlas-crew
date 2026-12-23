@@ -230,6 +230,10 @@
                 "description": "program in the foreground, untrusted",
                 "type": "string"
               },
+              "retry": {
+                "description": "whether the failed program can be started again",
+                "type": "boolean"
+              },
               "status": {
                 "description": "starting, running or failed",
                 "type": "string"
@@ -701,6 +705,10 @@
               "program": {
                 "description": "program in the foreground, untrusted",
                 "type": "string"
+              },
+              "retry": {
+                "description": "whether the failed program can be started again",
+                "type": "boolean"
               },
               "status": {
                 "description": "starting, running or failed",
@@ -4736,9 +4744,58 @@
     }
   },
   {
+    "name": "close.check",
+    "summary": "Read what closing a tab or pane would end",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "programs": {
+          "description": "what runs, at most one program or agent per pane, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unknown": {
+          "description": "it cannot be told whether something runs in one of the panes",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.close",
     "summary": "Close a pane and end its program",
     "command": "qcrew pane close",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.retry",
+    "summary": "Start the program of a pane again after a failed start",
+    "command": "qcrew pane retry",
     "args": {
       "properties": {
         "id": {
@@ -5271,6 +5328,10 @@
           "description": "column from 0",
           "type": "integer"
         },
+        "drag": {
+          "description": "keep it while its text changes",
+          "type": "boolean"
+        },
         "lines": {
           "description": "select whole rows",
           "type": "boolean"
@@ -5350,6 +5411,10 @@
         "col": {
           "description": "column from 0",
           "type": "integer"
+        },
+        "drag": {
+          "description": "keep it while its text changes and extend by words",
+          "type": "boolean"
         },
         "pane": {
           "description": "pane",
@@ -5523,6 +5588,32 @@
     },
     "result": {
       "properties": {
+        "spans": {
+          "description": "cells of an address written in the text",
+          "items": {
+            "properties": {
+              "end": {
+                "description": "last column",
+                "type": "integer"
+              },
+              "row": {
+                "description": "row of the screen",
+                "type": "integer"
+              },
+              "start": {
+                "description": "first column",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "row",
+              "start",
+              "end"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
         "url": {
           "description": "address at the cell, untrusted",
           "type": "string"
@@ -5545,6 +5636,39 @@
       "required": [
         "focused"
       ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "client.theme",
+    "summary": "Report the colors of the client's terminal",
+    "view": "own",
+    "args": {
+      "properties": {
+        "background": {
+          "description": "default background color, \"#rrggbb\"",
+          "type": "string"
+        },
+        "cursor": {
+          "description": "cursor color, \"#rrggbb\"",
+          "type": "string"
+        },
+        "foreground": {
+          "description": "default text color, \"#rrggbb\"",
+          "type": "string"
+        },
+        "palette": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "known palette colors by index 0 to 255, \"#rrggbb\"",
+          "type": "object"
+        },
+        "scheme": {
+          "description": "appearance of the terminal: dark or light",
+          "type": "string"
+        }
+      },
       "type": "object"
     }
   },
@@ -5677,6 +5801,262 @@
       "required": [
         "matched",
         "position"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.report_agent",
+    "summary": "Report the session of an agent, for hooks in its pane",
+    "command": "qcrew pane report-agent",
+    "args": {
+      "properties": {
+        "agent_name": {
+          "description": "claude or codex",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "resume": {
+          "description": "program and arguments that continue the session, one per flag",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "seq": {
+          "description": "number from 1 that grows with every report",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "session_id": {
+          "description": "id of the agent's session",
+          "type": "string"
+        },
+        "session_path": {
+          "description": "absolute path of the agent's session",
+          "type": "string"
+        },
+        "source": {
+          "description": "integration that reports, qcrew:AGENT",
+          "type": "string"
+        },
+        "start": {
+          "description": "why the session started: startup, clear, resume or compact",
+          "type": "string"
+        },
+        "state": {
+          "description": "working, blocked or idle",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "source",
+        "agent_name",
+        "seq"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.list",
+    "summary": "List the integrations of agents and how they stand",
+    "command": "qcrew integration list",
+    "result": {
+      "properties": {
+        "integrations": {
+          "description": "integrations of the server's machine",
+          "items": {
+            "properties": {
+              "dir": {
+                "description": "settings folder of the agent, untrusted",
+                "type": "string"
+              },
+              "id": {
+                "description": "integration, such as claude",
+                "type": "string"
+              },
+              "name": {
+                "description": "name of the agent",
+                "type": "string"
+              },
+              "problem": {
+                "description": "why its files cannot be changed, untrusted",
+                "type": "string"
+              },
+              "state": {
+                "description": "installed, outdated, available or not found",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "state"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "integrations"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.preview",
+    "summary": "Read which files installing or removing an integration changes",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "integration, such as claude",
+          "type": "string"
+        },
+        "remove": {
+          "description": "what removing changes, else installing or updating",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files of the change",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "create, modify or delete",
+                "type": "string"
+              },
+              "backup": {
+                "description": "folder that gets a copy of the file first, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "file, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.install",
+    "summary": "Install or update the integration of an agent",
+    "command": "qcrew integration install",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "integration, such as claude",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files of the change",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "create, modify or delete",
+                "type": "string"
+              },
+              "backup": {
+                "description": "folder that gets a copy of the file first, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "file, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.remove",
+    "summary": "Remove the integration of an agent",
+    "command": "qcrew integration remove",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "integration, such as claude",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files of the change",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "create, modify or delete",
+                "type": "string"
+              },
+              "backup": {
+                "description": "folder that gets a copy of the file first, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "file, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
       ],
       "type": "object"
     }
@@ -5867,6 +6247,22 @@
       "required": [
         "id"
       ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "config.check",
+    "summary": "Report what is wrong in the settings file",
+    "result": {
+      "properties": {
+        "problems": {
+          "description": "what is wrong in the settings file, with the line, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
       "type": "object"
     }
   },

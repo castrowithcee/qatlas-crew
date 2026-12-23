@@ -155,27 +155,44 @@ command has no terminal to type into, and what it leaves running ends with it, a
 ### Mouse
 
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
-- `menu` at the bottom of the spaces opens the settings, lists the keys, reads the settings again and detaches. It
+- `Menu` at the bottom of the sidebar opens the settings, lists the keys, reads the settings again and detaches. It
   shrinks to `≡` in the strip and, without a sidebar, in the top row.
-- Closing a space asks first, and so does closing its last tab or pane.
-- The sidebar lists the spaces, each with its branch, and the agents that run in them. The dot is the status: red needs
-  you, yellow works, cyan is done and not yet looked at, a green circle is idle. It shows in terminals wider than 64
-  columns. Narrower ones get the [narrow view](#narrow-view).
+- Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
+  menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
+  `qcrew` also asks if it cannot tell. `confirm_close` changes this. Commands and scripts never ask.
+- The sidebar has two tabs with their number of entries: `Spaces` and the `Agents` that run in them. Each list has
+  the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
+  not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the
+  [narrow view](#narrow-view).
+- A space shows its branch, the number of changed files and the commits to push `↑` and pull `↓`. A folder that holds
+  several repositories shows their number and the changed files in all of them.
 - Click a space to show it, drag it to reorder, and click `▾` to fold its worktrees. Click an agent to go to its pane.
-  The wheel scrolls both lists, `grouped` or `priority` sorts the agents.
+  The wheel scrolls the list, `by space ▾` or `by urgency ▾` sorts the agents. The keys for spaces and agents choose
+  their tab.
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
   use `qcrew space pin`, `unpin` and `move`.
-- `+ new` opens a space: pick its folder in the list, or type to filter. `esc` or a click beside the list cancels.
-- Drag the edge of the sidebar or the line between its lists, double-click them for the default. `«` hides it, `»` in
-  the strip brings it back. `qcrew` remembers this for each session.
+- `+ New` below the spaces opens a space: pick its folder in the list, or type to filter. `esc` or a click beside
+  the list cancels.
+- Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
+  row, leaves a narrow strip, and `»` at its foot brings the sidebar back. `qcrew` remembers this for each session.
+- `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
+  double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
+  completely and puts `» Sidebar` at the left of the top row.
 - The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
-  to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+  on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+- A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
+  `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
+  the least width of a tab. The menu of a tab always has `Close`.
+- `◫ Split` at the right of the top row, shown while a terminal is, splits the focused pane to the right or
+  downwards. A very narrow row leaves it out; the menu of the pane splits too.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
+  Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
+  programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
   with a modifier key held.
@@ -217,6 +234,32 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
 
 `prompt_key` in `config.yaml` sets another key, `""` for none.
 
+### Integrations
+
+An integration makes an agent report its session through a hook, so that `qcrew` knows which conversation runs in which
+pane. There is one for Claude Code and one for Codex. `Settings`, `Integrations` installs, updates and removes them and
+shows how each stands: installed, older version, not installed or not found. The command does the same:
+
+```sh
+qcrew integration list
+qcrew integration install claude   # or codex; also updates
+qcrew integration remove codex
+```
+
+Nothing is installed by itself. Both ways first show the files they change and ask; without a terminal to ask in, the
+command changes nothing unless `--yes` is given. The files are on the machine of the server:
+
+- Claude Code, in `~/.claude` or `CLAUDE_CONFIG_DIR`: `settings.json` and the script `hooks/qcrew-agent-state.sh`.
+- Codex, in `~/.codex` or `CODEX_HOME`: `hooks.json`, `config.toml`, where the switch `hooks` is turned on, and the
+  script `qcrew-agent-state.sh`.
+
+On Windows the script ends in `.ps1`. Your own hooks and settings stay. A settings file is copied to `backups/` beside
+it before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since
+other hooks may need it.
+
+Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
+program of the session, which the hook runs.
+
 ### Worktrees
 
 A worktree is another checkout of a repository with its own branch, so several agents can work on it side by side. It
@@ -255,8 +298,8 @@ contents, which are not fetched.
 
 ### Files
 
-`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `◫` puts it beside
-the panes.
+`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `+ Terminal`, or
+`+ >_` where the row is short of room, shows the panes beside it.
 
 - Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
   sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict, `·`
@@ -306,8 +349,9 @@ or a long press opens the menu of a row.
 
 ### Copying
 
-Drag over text to select it, or double-click a word. Letting go copies it. A drag beyond the top or bottom of a
-pane scrolls on.
+Drag over text to select it, or double-click a word. Hold the second click and drag to take whole words. Letting go
+copies what is selected then, even if the program changed it meanwhile. A drag beyond the top or bottom of a pane
+scrolls on.
 
 Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.
@@ -340,8 +384,15 @@ qcrew session delete work   # remove the files of a stopped session
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
   `attach` brings it back.
+- **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
+  mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
+  starts it once the folder is back. The same works for every program that could not start.
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
+
+In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session and say so. All other commands work there,
+and so does opening a session on another machine through SSH. `allow_nested: true` in the
+[settings](#settings-and-data) lifts this.
 
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.
@@ -415,9 +466,9 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_` settings, `narrow_width`, `update_check`, `prompt_key`, `keys` and
-`commands` are read by the client, from the file on the machine you sit at, when it attaches, after a change on its
-settings page and with `Reload config`.
+once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `update_check`,
+`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches,
+after a change on its settings page and with `Reload config`.
 
 With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
 data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
@@ -431,11 +482,18 @@ window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" f
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
+confirm_close: running    # ask before closing a tab or pane: running, always or never
+tab_ask_name: true        # whether a new tab asks for its name
+tab_close_sign: active    # which tabs have the close sign: active, every or none
+tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
+sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
+sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: false    # whether programs in new panes may send images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
+allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
 notify_sound: false

@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -62,6 +63,22 @@ func (m *Model) clearSelection() {
 	m.mark = marking{n: m.mark.n + 1, ticking: m.mark.ticking}
 }
 
+func (m *Model) dropDrag() {
+	if m.mark.dragging {
+		m.clearSelection()
+	}
+}
+
+// cancelDrag abandons a drag that selects.
+func (m *Model) cancelDrag() {
+	if !m.mark.dragging {
+		return
+	}
+	for _, g := range m.router.Cancel() {
+		m.gesture(g)
+	}
+}
+
 // selecting handles the left button in a pane whose program does not take it.
 func (m *Model) selecting(t tile, g Gesture) {
 	if g.Button != Left || t.screen == nil {
@@ -71,15 +88,18 @@ func (m *Model) selecting(t tile, g Gesture) {
 	case DoubleClick:
 		m.clearSelection()
 		m.mark.pane = t.id
-		m.client.Send(api.MethodPaneSelectWord, cell(t, g.LX, g.LY))
+		m.selectWord(cell(t, g.LX, g.LY))
 		m.copySelection(t.id)
 		n := m.mark.n
 		m.later = append(m.later, m.after(wordHighlight, func(time.Time) tea.Msg { return unmarkMsg{n} }))
 	case DragStart:
 		m.clearSelection()
 		m.mark.pane, m.mark.dragging = t.id, true
-		m.client.Send(api.MethodPaneSelectBegin,
-			api.PaneSelectBegin{PaneCell: cell(t, g.StartX-t.inner.X, g.StartY-t.inner.Y)})
+		if from := cell(t, g.StartX-t.inner.X, g.StartY-t.inner.Y); g.Double {
+			m.selectWord(from)
+		} else {
+			m.client.Send(api.MethodPaneSelectBegin, api.PaneSelectBegin{PaneCell: from, Drag: true})
+		}
 		m.dragSelection(t, g.LX, g.LY)
 	case DragMove:
 		if m.mark.dragging {
@@ -94,6 +114,11 @@ func (m *Model) selecting(t tile, g Gesture) {
 	case DragCancel:
 		m.clearSelection()
 	}
+}
+
+// selectWord starts a selection by words, which outlives changes of its text.
+func (m *Model) selectWord(at api.PaneCell) {
+	m.client.Send(api.MethodPaneSelectWord, api.PaneSelectWord{PaneCell: at, Drag: true})
 }
 
 // cell is the cell of a pane's screen closest to a position.
@@ -161,6 +186,7 @@ func (m *Model) edge() (tile, int) {
 func (m *Model) copySelection(id state.ID) {
 	m.client.Flush("select")
 	m.client.Call(api.MethodPaneSelection, api.Target{ID: id}, func(res json.RawMessage, err error) {
+		m.refused(client.Complaint(err))
 		var out api.SelectionText
 		if err == nil && json.Unmarshal(res, &out) == nil && out.Text != "" {
 			m.clip = out.Text

@@ -2,11 +2,14 @@ package ui
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -37,7 +40,7 @@ func (f *fixture) current() state.ID {
 }
 
 func TestTabRow(t *testing.T) {
-	f := start(t, 40, 3, threeTabs)
+	f := start(t, 60, 3, threeTabs)
 	f.snapshot("row_tabs")
 	f.send(tea.WindowSizeMsg{Width: 18, Height: 3})
 	f.snapshot("row_narrow")
@@ -88,9 +91,10 @@ func TestTabGestures(t *testing.T) {
 		t.Errorf("the wheel: %v", got)
 	}
 	f.on("new")
+	f.press("enter")
 	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, f.model.space().ID))
 
-	id := f.tabIDs()[0]
+	id := f.current()
 	f.on("close:" + string(id))
 	f.want(fmt.Sprintf(`tab.close {"id":%q}`, id))
 }
@@ -185,4 +189,98 @@ func TestFullScreen(t *testing.T) {
 	f.want(resize(40, 6))
 	f.send(keys("ctrl+b", "f")...)
 	f.want(resize(40, 5))
+}
+
+func startTabs(t *testing.T, width int, setup func(*state.Session), change func(*config.Tabs)) *fixture {
+	t.Helper()
+	tabs := config.DefaultTabs()
+	change(&tabs)
+	side := &Sidebar{Narrow: func() int { return 0 }, Tabs: func() config.Tabs { return tabs }}
+	return startSide(t, width, 6, side, setup)
+}
+
+func TestCloseSignAndLeastWidth(t *testing.T) {
+	for _, c := range []struct {
+		sign   string
+		width  int
+		closes []bool // of the three tabs, the first is the current one
+	}{
+		{config.CloseSignActive, 8, []bool{true, false, false}},
+		{config.CloseSignEvery, 4, []bool{true, true, true}},
+		{config.CloseSignNone, 12, []bool{false, false, false}},
+	} {
+		t.Run(c.sign, func(t *testing.T) {
+			f := startTabs(t, wide, threeTabs, func(tabs *config.Tabs) { tabs.CloseSign, tabs.MinWidth = c.sign, c.width })
+			shown := map[string]int{}
+			for _, it := range f.model.bar(80) {
+				shown[it.id] += it.w
+			}
+			for i, id := range f.tabIDs() {
+				got := shown["close:"+string(id)] > 0
+				if got != c.closes[i] {
+					t.Errorf("tab %d: close sign %t", i, got)
+				}
+				if w := shown["tab:"+string(id)] + shown["close:"+string(id)]; w < c.width {
+					t.Errorf("tab %d is %d wide", i, w)
+				}
+			}
+		})
+	}
+}
+
+func TestNewTabAsksForName(t *testing.T) {
+	f := start(t, wide, 12, threeTabs)
+	sp := f.model.space().ID
+	plain := fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, sp)
+	named := fmt.Sprintf(`tab.create {"space":%q,"name":"api","focus":true}`, sp)
+
+	f.send(keys("ctrl+b", "c")...)
+	f.snapshot("dialog_new_tab")
+	f.want()
+	f.typeText("api") // replaces the selected number
+	f.press("enter")
+	f.want(named)
+
+	f.on("new")
+	f.send(tea.KeyPressMsg{Code: tea.KeyEscape})
+	f.want()
+
+	f.on("new")
+	f.press("enter") // the number as it is leaves the tab unnamed
+	f.want(plain)
+
+	off := startTabs(t, wide, threeTabs, func(tabs *config.Tabs) { tabs.AskName = false })
+	off.on("new")
+	off.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, off.model.space().ID))
+}
+
+func TestSplitButton(t *testing.T) {
+	f := start(t, wide, 12, onePane)
+	for label, direction := range map[string]string{"Split right": api.Right, "Split down": api.Down} {
+		id := f.client.Focused()
+		f.on("splitpane")
+		f.pick(label)
+		f.want(fmt.Sprintf(`pane.split {"pane":%q,"direction":%q,"focus":true}`, id, direction))
+	}
+}
+
+// The row offers to split only while the terminal shows, and to put an area
+// beside it only in an area.
+func TestRowButtons(t *testing.T) {
+	f := start(t, wide, 12, onePane)
+	f.model.areas.list = []Area{&testArea{title: "Files", available: true}}
+	has := func(id string) bool {
+		return slices.ContainsFunc(f.model.bar(80), func(it barItem) bool { return it.id == id })
+	}
+	check := func(split, beside bool) {
+		t.Helper()
+		if has("splitpane") != split || has("beside") != beside {
+			t.Errorf("split %t, beside %t", has("splitpane"), has("beside"))
+		}
+	}
+	check(true, false)
+	f.model.openArea(1)
+	check(false, true)
+	f.model.toggleBeside()
+	check(true, true)
 }

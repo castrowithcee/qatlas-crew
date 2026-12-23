@@ -1,20 +1,20 @@
- spaces                  │ 1 ×   +                                          Files   ◫   ⤢
+  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
+ · demo                  │ Find name   Find text   Parent folder   Actions
                          │  demo
- · demo                  │    NAME ▲           SIZE  MODIFIED
+                         │    NAME ▲           SIZE  MODIFIED
                          │    ───────────────────────────────
                          │>   current -> docs
                          │  N docs/
                          │    logo.png         12 B
                          │  M main.go          12 B
                          │    notes.txt        12 B
- + New              Menu │
-─────────────────────────│
- agents           grouped│
                          │
                          │
                          │
-                         │  sort: name · ▲ ascending · [x] folders first
-                         │  [ ] hidden entries · columns
-                         │────────────────────────────────────────────────────────────────
-                         │  enter Open   n New   m Actions   / Filter   f Find name
-                       « │  ctrl+f Find text   u Parent folder
+                         │
+                         │
+                         │
+                         │
+                         │
+ + New   Menu            │  sort: name · ▲ ascending · [x] folders first
+      « Hide sidebar        [ ] hidden entries · columns
