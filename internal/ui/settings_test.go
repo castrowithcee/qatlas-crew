@@ -3,6 +3,7 @@ package ui
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -119,7 +120,7 @@ func TestSettingsClickAppliesAtOnce(t *testing.T) {
 func TestSettingsTypedValue(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
 	f.press("ctrl+b", "s")
-	f.press("down", "enter")
+	f.on("setting:" + strconv.Itoa(len(config.Themes())+len(onOff))) // the one after the themes and the status line
 	f.press("backspace", "backspace")
 	f.typeText("9")
 	f.press("enter") // too small

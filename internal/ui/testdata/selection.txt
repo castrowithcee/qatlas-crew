@@ -1,4 +1,4 @@
-|  1   ×  +                ◫ Split  ≡  ⤢ |
+|  1   ×   +             ◫ Split   ≡   ⤢ |
 |┌──────────────────┐┌──────────────────┐|
 |│first line        ││other            ▕│|
 |│second            ││                 ▕│|
@@ -12,25 +12,25 @@
 |└──────────────────┘└──────────────────┘|
 |                            ctrl+b Keys |
 
-|aaaaaaaa................................|
-|bbbbbbbbbbbbbbbbbbbbcccccccccccccccccccc|
-|b......ddddddddddd.bc.................ec|
-|bddddddddddddddddd.bc.................ec|
-|bddddd.............bc.................ec|
-|b..................bc.................cc|
-|b..................bcccccccccccccccccccc|
-|b..................bcccccccccccccccccccc|
-|b..................bc..................c|
-|b..................bc..................c|
-|b..................bc..................c|
-|bbbbbbbbbbbbbbbbbbbbcccccccccccccccccccc|
-|ffffffffffffffffffffffffffffggggggffffff|
+|aaaaaaaa.bbb...........bbbbbbbbb.bbb.bbb|
+|ccccccccccccccccccccdddddddddddddddddddd|
+|c......eeeeeeeeeee.cd.................fd|
+|ceeeeeeeeeeeeeeeee.cd.................fd|
+|ceeeee.............cd.................fd|
+|c..................cd.................dd|
+|c..................cdddddddddddddddddddd|
+|c..................cdddddddddddddddddddd|
+|c..................cd..................d|
+|c..................cd..................d|
+|c..................cd..................d|
+|ccccccccccccccccccccdddddddddddddddddddd|
+|............................gggggg......|
 
 a "\x1b[1;7;34m"
-b "\x1b[34m"
-c "\x1b[90m"
-d "\x1b[7m"
-e "\x1b[2;90m"
-f "\x1b[100m"
-g "\x1b[1;34;100m"
+b "\x1b[2;7m"
+c "\x1b[34m"
+d "\x1b[90m"
+e "\x1b[7m"
+f "\x1b[2;90m"
+g "\x1b[1;34m"
 cursor none

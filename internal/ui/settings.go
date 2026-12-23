@@ -47,6 +47,7 @@ var onOff = []settingChoice{{"on", true}, {"off", false}}
 
 var settingsSections = []settingsSection{
 	{"Appearance", settingRows(
+		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
 		settingRow{"status_line", "Status line", "Branch, changes and push state of the folder you work in", onOff},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
 	)},
@@ -89,6 +90,14 @@ var settingsSections = []settingsSection{
 		settingRow{"update_check", "Look for new versions", "", onOff},
 		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "", onOff},
 	)},
+}
+
+func themeChoices() []settingChoice {
+	var out []settingChoice
+	for _, name := range config.Themes() {
+		out = append(out, settingChoice{name, name})
+	}
+	return out
 }
 
 func positions(list ...config.Position) []settingChoice {
@@ -167,6 +176,7 @@ func (m *Model) saveSetting(p *settingsPage, key string, value any) bool {
 func (m *Model) applySettings(p *settingsPage, key string) {
 	if a := m.side.Alerts; a != nil && a.Reload != nil {
 		a.Reload()
+		m.restyle()
 	}
 	m.client.Call(api.MethodConfigReload, nil, func(_ json.RawMessage, err error) {
 		if err != nil {

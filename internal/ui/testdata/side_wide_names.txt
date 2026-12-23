@@ -1,6 +1,6 @@
-|  Spaces 3    Agents 2   │‹   1   ×  › +                   ◫ Split  ⤢ |
-| ·           …▾│                                                      |
-|     /  … ↑1234 ↓5678│                                                |
+|  Spaces 3    Agents 2   │ ‹    1   ×   ›   +             ◫ Split   ⤢ |
+| · 漢字漢字漢字漢字漢字…▾│                                            |
+|   機能/とて… ↑1234 ↓5678│                                            |
 |   └─ ● ブランチの名前…  │                                            |
 | · [2Jevil name that is… │                                            |
 |   ]0;xmain              │                                            |
@@ -19,9 +19,9 @@
 |      « Hide sidebar                                                  |
 |                                                          ctrl+b Keys |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbc..aaaaaaaa..................................|
-|dddeeeeeeeeeeefc......................................................|
-|dddffffffgggggghhhhhhc................................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcbbb.aaaaaaaa.bbb.bbb...........bbbbbbbbb.bbb|
+|ddde e e e e e e e e e efc............................................|
+|dddf f ff f fgggggghhhhhhc............................................|
 |.ccccci.. . . . . . . ...c............................................|
 |.c.......................c............................................|
 |...jjjjjjjj..............c............................................|
@@ -38,17 +38,17 @@
 |.........................c............................................|
 |bbbbbbb.bbbbbb...........c............................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb............................................|
-|ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddkkkkkkdddddd|
+|..........................................................kkkkkk......|
 
 a "\x1b[1;7;34m"
-b "\x1b[7;90m"
+b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[100m"
-e "\x1b[1;100m"
-f "\x1b[34;100m"
-g "\x1b[32;100m"
-h "\x1b[31;100m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[7;34m"
+g "\x1b[7;32m"
+h "\x1b[7;31m"
 i "\x1b[36m"
 j "\x1b[34m"
-k "\x1b[1;34;100m"
+k "\x1b[1;34m"
 cursor none

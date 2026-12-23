@@ -1,9 +1,9 @@
-  Spaces 1    Agents 1   │  1   ×  +                                                                                               Overview  Git  + Terminal  ⤢
- · demo                  │/ filter by name, folder, branch, language  [● all 15] [○ changed 5] [○ to push 3] [○ to pull 2]
+  Spaces 1    Agents 1   │  1   ×   +                                                                                           Overview   Git   + Terminal   ⤢
+ · demo                  │/ filter by name, folder, branch, language   ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
    main                  │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last
                          │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                         │> ● claude working · tab 1
+                         │  ● claude working · tab 1
                          │
                          │  demo 2
                          │  docs-site                                        main                          clean     =        ████████████████████   18.9k    2d
@@ -30,5 +30,5 @@
                          │
                          │
  + New   Menu            │
-      « Hide sidebar      [Cards] [Filter] [Sort: Name]
+      « Hide sidebar       Cards   Filter   Sort: Name
                                                                                                                                                     ctrl+b Keys

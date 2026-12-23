@@ -1,4 +1,4 @@
-|  Spaces 3    Agents 0   │  1   ×  +                                 ◫ Split  ⤢ |
+|  Spaces 3    Agents 0   │  1   ×   +                               ◫ Split   ⤢ |
 | · api                   │                                                      |
 | · web                   │                                                      |
 | · notes                 │                                                      |
@@ -23,7 +23,7 @@
 |      « Hide sidebar                                                            |
 |                                                                    ctrl+b Keys |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa..............................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.............................bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddc......................................................|
 |.c.......................c......................................................|
 |.c.......................c......................................................|
@@ -46,12 +46,12 @@
 |.........................c......................................................|
 |bbbbbbb.bbbbbb...........c......................................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................|
-|ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddffffffdddddd|
+|....................................................................ffffff......|
 
 a "\x1b[1;7;34m"
-b "\x1b[7;90m"
+b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[100m"
-e "\x1b[1;100m"
-f "\x1b[1;34;100m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[1;34m"
 cursor none

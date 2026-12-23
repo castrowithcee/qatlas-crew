@@ -9,10 +9,9 @@ import (
 	"image/color"
 	"slices"
 
-	"github.com/charmbracelet/x/ansi"
-
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -45,20 +44,23 @@ const (
 type agentLook struct {
 	rank  int
 	dot   string
-	color color.Color
+	color func(look.Theme) color.Color
 }
 
 var agentLooks = map[string]agentLook{
-	api.AgentIdle:    {1, "○", ansi.Green},
-	api.AgentWorking: {2, "●", ansi.Yellow},
-	api.AgentDone:    {3, "●", ansi.Cyan},
-	api.AgentBlocked: {4, "●", ansi.Red},
+	api.AgentIdle:    {1, "○", func(t look.Theme) color.Color { return t.Idle }},
+	api.AgentWorking: {2, "●", func(t look.Theme) color.Color { return t.Working }},
+	api.AgentDone:    {3, "●", func(t look.Theme) color.Color { return t.Done }},
+	api.AgentBlocked: {4, "●", func(t look.Theme) color.Color { return t.Blocked }},
 }
 
 // AgentDot is the symbol and colour of an agent status, as the sidebar shows it.
 func AgentDot(status string) (string, color.Color) {
-	look := agentLooks[status]
-	return cmp.Or(look.dot, "·"), cmp.Or(look.color, frameColor)
+	of := agentLooks[status]
+	if of.color == nil {
+		return "·", look.Current().Frame.Fg
+	}
+	return of.dot, of.color(look.Current())
 }
 
 // sideState is the sidebar of a running client.

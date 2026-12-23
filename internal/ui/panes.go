@@ -1,21 +1,14 @@
 package ui
 
 import (
-	"image/color"
 	"strings"
 
 	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
-)
-
-// Colors of the terminal's own palette, so that they fit its theme.
-var (
-	frameColor color.Color = ansi.BrightBlack
-	focusColor color.Color = ansi.Blue
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // tile is a pane where it shows on the screen.
@@ -39,7 +32,7 @@ var frameButtons = []button{
 }
 
 const (
-	buttonWidth = 2
+	buttonWidth = 3
 	// minButtonFrame is the width from which a frame has buttons.
 	minButtonFrame = 24
 )
@@ -106,9 +99,9 @@ func drawBox(c *canvas, r Rect, style uv.Style) {
 }
 
 func drawFrame(c *canvas, t tile, title string) {
-	r, style := t.outer, uv.Style{Fg: frameColor}
+	r, style := t.outer, look.Current().Frame
 	if t.focused {
-		style.Fg = focusColor
+		style = look.Current().Focus
 	}
 	drawBox(c, r, style)
 	if t.focused {
@@ -120,8 +113,7 @@ func drawFrame(c *canvas, t tile, title string) {
 		room = buttons[0].Rect.X - r.X - 4
 		c.SetCell(buttons[0].Rect.X-1, r.Y, &uv.EmptyCell)
 		for i, b := range frameButtons {
-			c.SetCell(buttons[i].Rect.X, r.Y, &uv.Cell{Content: b.symbol, Width: 1, Style: style})
-			c.SetCell(buttons[i].Rect.X+1, r.Y, &uv.EmptyCell)
+			c.text(buttons[i].Rect.X, r.Y, buttonWidth, " "+b.symbol+" ", look.Current().Button)
 		}
 	}
 	if title = strings.TrimSpace(title); title != "" && room > 0 {

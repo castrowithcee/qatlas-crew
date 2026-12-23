@@ -252,7 +252,7 @@ func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f.snapshot("narrow")
 	f.click("code")
 	f.sync()
-	f.has("[Back]", "No code yet.")
+	f.has(" Back ", "No code yet.")
 }
 
 func TestClickAndEnterOpenTheDetails(t *testing.T) {
@@ -260,23 +260,23 @@ func TestClickAndEnterOpenTheDetails(t *testing.T) {
 	f.open()
 	f.click("trunk")
 	f.sync()
-	f.has("[Back]", "trunk", "No code yet.")
-	f.click("[Back]")
+	f.has(" Back ", "trunk", "No code yet.")
+	f.click(" Back ")
 	f.click("worktree tree") // inside the space, so it has a page of its own
 	f.sync()
-	f.has("[Back]", "(worktree)")
+	f.has(" Back ", "(worktree)")
 	f.press("esc")
 	f.press("home", "down", "enter")
-	f.has("[Back]", "No code yet.")
+	f.has(" Back ", "No code yet.")
 }
 
 func TestAWorktreeOnThePageOpensInGit(t *testing.T) {
 	f := start(t, 100, 40, single())
 	f.openPage()
-	f.hasNot("[Back]")
+	f.hasNot(" Back ")
 	f.click("tree feature")
 	f.sync()
-	f.has("[Repo: tree]")
+	f.has(" Repo: tree ")
 }
 
 func TestAHangingRepositoryHoldsUpNoOther(t *testing.T) {
@@ -446,7 +446,7 @@ func TestPageActions(t *testing.T) {
 	f.sent(api.MethodPaneFocus)
 	f.click("Overview")
 	f.sync()
-	f.click("[Open as space]")
+	f.click(" Open as space ")
 	f.sync()
 	f.sent(api.MethodSpaceCreate)
 }

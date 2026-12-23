@@ -1,7 +1,7 @@
-  Spaces 1    Agents 0   │  1   ×  +                                 Files  + Terminal  ⤢
+  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
  · demo                  │Outside the space: /work
-                         │[Back to space] [Find name] [Find text] [Parent folder]
-                         │[Actions]
+                         │ Back to space   Find name   Find text   Parent folder
+                         │ Actions
                          │  work
                          │    NAME ▲       SIZE  MODIFIED
                          │    ───────────────────────────

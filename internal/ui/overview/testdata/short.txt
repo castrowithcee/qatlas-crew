@@ -1,4 +1,4 @@
-  Spaces 1    Agents 0   │  1   ×  +               Overview  Git  + Terminal  ⤢
+  Spaces 1    Agents 0   │  1   ×   +           Overview   Git   + Terminal   ⤢
  · demo                  │  demo  /work/demo                                   ┃
    main                  │                                                     ┃
                          │  State                                              ┃
@@ -10,5 +10,5 @@
                          │                                                     │
                          │  Code                                               │
  + New   Menu            │  ───────────────────────────────────────────────────│
-      « Hide sidebar      [Git] [Files] [Open as space] [Copy path]
+      « Hide sidebar       Git   Files   Open as space   Copy path
                                                                     ctrl+b Keys

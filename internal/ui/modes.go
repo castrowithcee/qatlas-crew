@@ -5,11 +5,10 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 type modeKind int
@@ -30,8 +29,6 @@ type keyMode struct {
 	backward  bool
 	missed    bool // the last search found nothing
 }
-
-var modeStyle = uv.Style{Fg: ansi.Black, Bg: ansi.Yellow}
 
 func (m *Model) startResize() {
 	m.leaveMode()
@@ -113,7 +110,7 @@ func (m *Model) modeBox(area Rect) (Rect, string) {
 func (m *Model) drawMode(c *canvas, area Rect) Rect {
 	r, text := m.modeBox(area)
 	if r.Height > 0 {
-		c.text(r.X, r.Y, r.Width, clean(text, false), modeStyle)
+		c.text(r.X, r.Y, r.Width, clean(text, false), look.Current().Mode)
 	}
 	return r
 }

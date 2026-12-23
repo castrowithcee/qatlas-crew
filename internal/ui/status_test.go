@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -123,7 +124,7 @@ func TestStatusLineGivesItsRowBack(t *testing.T) {
 	rows := f.model.room.Rows
 	f.press("ctrl+b", "s")
 	f.server.Requests()
-	f.on("setting:1") // off
+	f.on("setting:" + strconv.Itoa(len(config.Themes())+1)) // off
 	f.want("config.reload", resize(f.model.room.Cols, rows+1))
 	f.wantFile(path, settingsFile+"status_line: false\n")
 	f.press("esc")

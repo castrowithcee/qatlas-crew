@@ -1,12 +1,12 @@
-|‹  16 ×  › +  Files  Git  ◫ Split  ≡  ⤢ |
+| ‹   16  ×   ›   +  Files   Git   ≡   ⤢ |
 |                                        |
 |                            ctrl+b Keys |
 
-|..aaaaaa................................|
+|aaa.bbbbbbb.aaa.aaaaaaaaaa.aaaaa.aaa.aaa|
 |........................................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccbbbbbb|
+|............................cccccc......|
 
-a "\x1b[1;7;34m"
-b "\x1b[100m"
-c "\x1b[1;34;100m"
+a "\x1b[2;7m"
+b "\x1b[1;7;34m"
+c "\x1b[1;34m"
 cursor none

@@ -1,12 +1,12 @@
-|  1   ×  build   ]0;evillogs  +               ◫ Split  ≡  ⤢ |
+|  1   ×   build    ]0;evillogs   +          ◫ Split   ≡   ⤢ |
 |                                                            |
 |                                                ctrl+b Keys |
 
-|aaaaaaaa....................................................|
+|aaaaaaaa.bbbbbbbb.bbbbbbbbbbbbb.bbb........bbbbbbbbb.bbb.bbb|
 |............................................................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccbbbbbb|
+|................................................cccccc......|
 
 a "\x1b[1;7;34m"
-b "\x1b[100m"
-c "\x1b[1;34;100m"
+b "\x1b[2;7m"
+c "\x1b[1;34m"
 cursor none

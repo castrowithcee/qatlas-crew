@@ -401,16 +401,25 @@ typed and `enter` keeps it. The version before a change is kept in `backups/` be
 file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
 again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
 
+`theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
+the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
+colors of `terminal` show, which are those of your terminal. The other values are `terminal`, `catppuccin mocha`,
+`catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`, `rose pine dawn`, `selenized dark`,
+`selenized light`, `tomorrow night`, `tokyo night`, `tokyo night day`, `dracula`, `gruvbox`, `gruvbox light`,
+`solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
+one made in the file after `Reload config`.
+
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. The `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `status_line`, `update_check`, `prompt_key`,
-`keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches, after a change
-on its settings page and with `Reload config`.
+once. `theme`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `status_line`,
+`update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when
+it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
 format: 1
+theme: auto               # colors of the user interface, see above
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/

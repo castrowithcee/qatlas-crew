@@ -36,5 +36,6 @@ func alerts(s *session.Session, stdout io.Writer, side *ui.Sidebar) (updateCheck
 	side.StatusLine = func() bool { return settings.Config().StatusLine }
 	side.Tabs = func() config.Tabs { return settings.Config().Tabs }
 	side.Settings = func() config.SidebarSettings { return settings.Config().Sidebar }
+	side.Theme = func() string { return settings.Config().Theme }
 	return func() bool { return settings.Config().UpdateCheck }
 }

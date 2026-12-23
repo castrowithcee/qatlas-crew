@@ -7,17 +7,17 @@
 |                    |
 |        ctrl+b Keys |
 
-|aaaaaaaa............|
-|bbbbbbbbbbbbbbbbbbbb|
-|bb b bb b bb b bbbbb|
-|bb b bb b bb b bbbbb|
+|aaaaaaaabbb...bbbbbb|
+|cccccccccccccccccccc|
+|cc c cc c cc c ccccc|
+|cc c cc c cc c ccccc|
 |....................|
 |....................|
 |....................|
-|ccccccccddddddcccccc|
+|........dddddd......|
 
 a "\x1b[1;7;34m"
-b "\x1b[1;30;43m"
-c "\x1b[100m"
-d "\x1b[1;34;100m"
+b "\x1b[2;7m"
+c "\x1b[1;30;43m"
+d "\x1b[1;34m"
 cursor none

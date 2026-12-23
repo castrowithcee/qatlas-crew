@@ -79,7 +79,7 @@ func TestNewCommitsDoNotMoveTheSelection(t *testing.T) {
 	}
 	f.press(tea.Key{Code: tea.KeyUp}, tea.Key{Code: tea.KeyUp})
 	id := f.selectedCommit()
-	_, y := f.find("> " + id[:7])
+	_, y := f.find(id[:7])
 	loaded := len(f.history().log.all)
 	f.logs()
 	d.set(func() { d.commits += 3 })
@@ -90,7 +90,7 @@ func TestNewCommitsDoNotMoveTheSelection(t *testing.T) {
 	if f.selectedCommit() != id || len(f.history().log.all) != loaded+3 {
 		t.Errorf("selected %s of %d commits", f.selectedCommit()[:7], len(f.history().log.all))
 	}
-	if _, now := f.find("> " + id[:7]); now != y {
+	if _, now := f.find(id[:7]); now != y {
 		t.Errorf("the row moved from %d to %d", y, now)
 	}
 	// Near the top only the first page is read again.
@@ -121,14 +121,14 @@ func TestCommitContentAndFileFilter(t *testing.T) {
 	f.rightClick("R docs/old.md")
 	f.see("History of this file", "Copy hash")
 	f.click("History of this file")
-	f.see("File: docs/new.md", "[All files]", "Commit number 40")
+	f.see("File: docs/new.md", " All files ", "Commit number 40")
 	f.gone("Commit number 39")
 	f.snapshot("history_of_file")
-	f.click("[All files]")
+	f.click(" All files ")
 	f.see("Commit number 39")
 	f.gone("File:")
 	f.press(enter)
-	f.see("[Back]")
+	f.see(" Back ")
 	f.press(esc)
 	f.see("Commit number 39")
 
@@ -150,7 +150,7 @@ func TestNarrowHistory(t *testing.T) {
 	f.click("M main.go")
 	f.see("+ in main.go")
 	f.gone("Why it was done")
-	f.click("[Back]")
+	f.click(" Back ")
 	f.see("Why it was done")
 }
 
@@ -174,9 +174,9 @@ func TestBranches(t *testing.T) {
 		t.Errorf("the hidden views asked: %v", got)
 	}
 	f.press(enter)
-	f.see("Branch: old/", "[Current branch]", "Commit number 20")
+	f.see("Branch: old/", " Current branch ", "Commit number 20")
 	f.gone("Commit number 40")
-	f.click("[Current branch]")
+	f.click(" Current branch ")
 	f.see("Commit number 40")
 	f.press(letter('3'))
 	f.rightClick("* main")

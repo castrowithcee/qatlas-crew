@@ -1,4 +1,4 @@
-|  Spaces 1    Agents 0   │  1   ×  +                                                     ◫ Split  ⤢ |
+|  Spaces 1    Agents 0   │  1   ×   +                                                   ◫ Split   ⤢ |
 | · one                   │┌── The saved session could not be read. An older state was restored. A × |
 |                         ││le copy is in /home/someone/.qatlas/crew/state/main/unreadable.          |
 |                         ││pane                               ││                                   │|
@@ -15,7 +15,7 @@
 |      « Hide sidebar      └───────────────────────────────────┘└───────────────────────────────────┘|
 |                                                                                        ctrl+b Keys |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa..................................................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.................................................bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddcfffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
 |.........................cf..ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
 |.........................cf...................................fc...................................c|
@@ -30,14 +30,14 @@
 |.........................cf...................................fc...................................c|
 |bbbbbbb.bbbbbb...........cf...................................fc...................................c|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbfffffffffffffffffffffffffffffffffffffccccccccccccccccccccccccccccccccccccc|
-|ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhhhhhhdddddd|
+|........................................................................................hhhhhh......|
 
 a "\x1b[1;7;34m"
-b "\x1b[7;90m"
+b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[100m"
-e "\x1b[1;100m"
+d "\x1b[7m"
+e "\x1b[1;7m"
 f "\x1b[34m"
 g "\x1b[1;30;43m"
-h "\x1b[1;34;100m"
+h "\x1b[1;34m"
 cursor 28,3 shape 0 blink false

@@ -8,6 +8,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // What a click on a part of the status line is for, besides actPrompt.
@@ -86,9 +87,7 @@ func (m *Model) statusParts(r Rect) []statusPart {
 func (m *Model) statusButton(action, key, label string) statusPart {
 	spans := []span{{text: " "}}
 	if key != "" {
-		style := branchStyle
-		style.Attrs = uv.AttrBold
-		spans = append(spans, span{key, style}, span{text: " "})
+		spans = append(spans, span{key, look.Current().Accent}, span{text: " "})
 	}
 	spans = append(spans, span{text: label + " "})
 	return statusPart{action: action, spans: spans, at: Rect{Width: m.spansWidth(spans), Height: 1}}
@@ -123,26 +122,26 @@ func (m *Model) statusText() statusText {
 
 func repoSpans(g api.Git) []span {
 	gap := span{text: "  "}
-	out := []span{{"⎇ ", quietStyle}, {clean(g.Branch, false), uv.Style{Attrs: uv.AttrBold}}, gap}
+	out := []span{{"⎇ ", look.Current().Quiet}, {clean(g.Branch, false), uv.Style{Attrs: uv.AttrBold}}, gap}
 	switch {
 	case g.Files == 0:
-		out = append(out, span{"clean", aheadStyle})
+		out = append(out, span{"clean", aheadStyle()})
 	default:
 		word := " changes"
 		if g.Files == 1 {
 			word = " change"
 		}
-		out = append(out, span{strconv.Itoa(g.Files) + word, changedStyle}, span{text: " "},
-			span{"+" + strconv.Itoa(g.Added), aheadStyle}, span{text: " "}, span{"−" + strconv.Itoa(g.Removed), behindStyle})
+		out = append(out, span{strconv.Itoa(g.Files) + word, changedStyle()}, span{text: " "},
+			span{"+" + strconv.Itoa(g.Added), aheadStyle()}, span{text: " "}, span{"−" + strconv.Itoa(g.Removed), behindStyle()})
 	}
 	if g.Ahead > 0 {
-		out = append(out, gap, span{"↑" + strconv.Itoa(g.Ahead) + " to push", aheadStyle})
+		out = append(out, gap, span{"↑" + strconv.Itoa(g.Ahead) + " to push", aheadStyle()})
 	}
 	if g.Behind > 0 {
-		out = append(out, gap, span{"↓" + strconv.Itoa(g.Behind) + " to pull", behindStyle})
+		out = append(out, gap, span{"↓" + strconv.Itoa(g.Behind) + " to pull", behindStyle()})
 	}
 	if g.Upstream && g.Ahead == 0 && g.Behind == 0 {
-		out = append(out, gap, span{"pushed", quietStyle})
+		out = append(out, gap, span{"pushed", look.Current().Quiet})
 	}
 	return out
 }
@@ -155,9 +154,9 @@ func folderSpans(f api.GitFolder) []span {
 	gap := span{text: "  "}
 	return []span{
 		{strconv.Itoa(f.Repos) + repos, uv.Style{Attrs: uv.AttrBold}}, gap,
-		{strconv.Itoa(f.Dirty) + " with changes", changedStyle}, gap,
-		{strconv.Itoa(f.Unpushed) + " to push", aheadStyle}, gap,
-		{strconv.Itoa(f.Unpulled) + " to pull", behindStyle},
+		{strconv.Itoa(f.Dirty) + " with changes", changedStyle()}, gap,
+		{strconv.Itoa(f.Unpushed) + " to push", aheadStyle()}, gap,
+		{strconv.Itoa(f.Unpulled) + " to pull", behindStyle()},
 	}
 }
 
@@ -183,7 +182,7 @@ func (m *Model) fitStatus(t statusText, room int) []span {
 	if len(spans) > 0 {
 		spans = append(spans, span{text: "  "})
 	}
-	return append(spans, span{dir, quietStyle})
+	return append(spans, span{dir, look.Current().Quiet})
 }
 
 // tilde shortens a folder below the home folder.
@@ -202,11 +201,25 @@ func (m *Model) drawStatusLine(c *canvas, r Rect) {
 	if r.Height == 0 {
 		return
 	}
-	c.line(r.X, r.Y, r.Width, span{m.pad("", r.Width), uv.Style{}})
+	c.line(r.X, r.Y, r.Width, span{m.pad("", r.Width), barFill(uv.Style{})})
 	for _, p := range m.statusParts(r) {
+		for i := range p.spans {
+			p.spans[i].style = barFill(p.spans[i].style)
+		}
 		c.line(p.at.X, p.at.Y, p.at.Width, p.spans...)
 	}
-	c.shade(r)
+}
+
+// barFill is s on the fill of the buttons. A theme without one leaves the line
+// bare: reversed, its colors would turn into blocks.
+func barFill(s uv.Style) uv.Style {
+	if b := look.Current().Button; b.Bg != nil {
+		s.Bg = b.Bg
+		if s.Fg == nil {
+			s.Fg = b.Fg
+		}
+	}
+	return s
 }
 
 func (m *Model) placeStatus(r Rect, add func(Surface, target)) {

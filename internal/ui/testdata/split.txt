@@ -1,5 +1,5 @@
-|  1   ×  +                                    ◫ Split  ≡  ⤢ |
-|┌ vim main.go ────── │ ─ □ × ┐┌────────────────────────────┐|
+|  1   ×   +                                 ◫ Split   ≡   ⤢ |
+|┌ vim main.go ──  │  ─  □  × ┐┌────────────────────────────┐|
 |│left                        ││upper right                 │|
 |│pane                        ││                            │|
 |│                            ││                            │|
@@ -12,24 +12,23 @@
 |└────────────────────────────┘└────────────────────────────┘|
 |                                                ctrl+b Keys |
 
-|aaaaaaaa....................................................|
-|b.ccccccccccc.bbbbbb.c.c.c.c.bdddddddddddddddddddddddddddddd|
-|b............................bd............................d|
-|b............................bd............................d|
-|b............................bd............................d|
-|b............................bd............................d|
-|b............................bdddddddddddddddddddddddddddddd|
-|b............................bdddddddddddddddddddddddddddddd|
-|b............................bd............................d|
-|b............................bd............................d|
-|b............................bd............................d|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddd|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffeeeeee|
+|aaaaaaaa.bbb...............................bbbbbbbbb.bbb.bbb|
+|c.ddddddddddd.cc.bbbbbbbbbbbbceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|c............................ce............................e|
+|c............................ce............................e|
+|c............................ce............................e|
+|c............................ce............................e|
+|c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|c............................ce............................e|
+|c............................ce............................e|
+|c............................ce............................e|
+|cccccccccccccccccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|................................................dddddd......|
 
 a "\x1b[1;7;34m"
-b "\x1b[34m"
-c "\x1b[1;34m"
-d "\x1b[90m"
-e "\x1b[100m"
-f "\x1b[1;34;100m"
+b "\x1b[2;7m"
+c "\x1b[34m"
+d "\x1b[1;34m"
+e "\x1b[90m"
 cursor 4,3 shape 0 blink false

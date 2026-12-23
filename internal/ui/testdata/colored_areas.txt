@@ -1,4 +1,4 @@
-|  1   ×  +      ◫ Split  ≡  ⤢ |
+|  1   ×   +   ◫ Split   ≡   ⤢ |
 | Title                        |
 |                              |
 |      a card                  |
@@ -6,17 +6,17 @@
 |                              |
 |                  ctrl+b Keys |
 
-|aaaaaaaa......................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|....cccccccccccccccc..........|
-|....cccccccccccccccc..........|
-|....cccccccccccccccc..........|
+|aaaaaaaa.bbb.bbbbbbbbb.bbb.bbb|
+|ccccccccccccccccccccccccccccc.|
+|....dddddddddddddddd..........|
+|....dddddddddddddddd..........|
+|....dddddddddddddddd..........|
 |..............................|
-|ddddddddddddddddddeeeeeedddddd|
+|..................eeeeee......|
 
 a "\x1b[1;7;34m"
-b "\x1b[44m"
-c "\x1b[48;2;30;30;46m"
-d "\x1b[100m"
-e "\x1b[1;34;100m"
+b "\x1b[2;7m"
+c "\x1b[44m"
+d "\x1b[48;2;30;30;46m"
+e "\x1b[1;34m"
 cursor none

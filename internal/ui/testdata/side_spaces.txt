@@ -1,4 +1,4 @@
-|  Spaces 3    Agents 2   │  1   ×  +                                 ◫ Split  ⤢ |
+|  Spaces 3    Agents 2   │  1   ×   +                               ◫ Split   ⤢ |
 | ● api                   │                                                      |
 |   main ↑2 ↓1            │                                                      |
 | ● web                   │                                                      |
@@ -23,7 +23,7 @@
 |      « Hide sidebar                                                            |
 |                                              ctrl+e Edit prompt    ctrl+b Keys |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa..............................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.............................bbbbbbbbb.bbb|
 |dedfffdddddddddddddddddddc......................................................|
 |dddgggghhhiiiddddddddddddc......................................................|
 |.j.......................c......................................................|
@@ -46,18 +46,18 @@
 |.........................c......................................................|
 |bbbbbbb.bbbbbb...........c......................................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................|
-|ddddddddddddddddddddddddddddddddddddddddddddddllllllddddddddddddddddlllllldddddd|
+|..............................................llllll................llllll......|
 
 a "\x1b[1;7;34m"
-b "\x1b[7;90m"
+b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[100m"
-e "\x1b[33;100m"
-f "\x1b[1;100m"
-g "\x1b[34;100m"
-h "\x1b[32;100m"
-i "\x1b[31;100m"
+d "\x1b[7m"
+e "\x1b[7;33m"
+f "\x1b[1;7m"
+g "\x1b[7;34m"
+h "\x1b[7;32m"
+i "\x1b[7;31m"
 j "\x1b[31m"
 k "\x1b[34m"
-l "\x1b[1;34;100m"
+l "\x1b[1;34m"
 cursor none
