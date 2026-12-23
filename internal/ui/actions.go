@@ -67,7 +67,7 @@ func makeActions() map[string]func(*Model) {
 		"reload_config":   (*Model).reloadConfig, "help": (*Model).showKeys,
 		actDetach:  (*Model).detach,
 		"update":   (*Model).update,
-		"settings": notYet("There is no settings page yet. Edit config.yaml instead."),
+		"settings": (*Model).openSettings,
 		"goto":     notYet("There is no navigator yet."),
 	}
 }

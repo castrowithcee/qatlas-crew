@@ -251,11 +251,11 @@ func TestPromptMenus(t *testing.T) {
 	}
 	f.press("esc")
 	f.model.globalMenu(0, 0)
-	f.wantEntries("Edit prompt", "Keys", "Reload config", "Detach")
+	f.wantEntries("Edit prompt", "Settings", "Keys", "Reload config", "Detach")
 	f.press("esc")
 
 	for agent, entries := range map[string][]string{
-		"codex": {"Edit prompt", "Keys", "Reload config", "Detach"}, "gemini": {"Keys", "Reload config", "Detach"},
+		"codex": {"Edit prompt", "Settings", "Keys", "Reload config", "Detach"}, "gemini": {"Settings", "Keys", "Reload config", "Detach"},
 	} {
 		f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: agent})
 		f.settle()

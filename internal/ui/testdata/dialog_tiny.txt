@@ -1,6 +1,6 @@
 |┌─ Keys ──────── × ┐|
-|│ pane on the left▐│|
-|│ shift+j         ▕│|
+|│ shift+j         ▐│|
+|│ Swap with the   ▕│|
 |└──────────────────┘|
 
 |aabbbbbbaaaaaaaabbba|
