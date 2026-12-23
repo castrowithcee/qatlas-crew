@@ -1,4 +1,4 @@
-| Spaces                  │  1   ×   +                               ◫ Split   ⤢ |
+| Spaces                  │  1   ×   +                 Edit prompt   ◫ Split   ⤢ |
 | · space-00             ▕│                                                      |
 | · space-01             ▕│                                                      |
 | · space-02             ▕│                                                      |
@@ -19,7 +19,7 @@
 | Menu                    │                                                      |
 |      « Hide sidebar                                                            |
 
-|aaaaaaa..................bcccccccc.ddd.............................ddddddddd.ddd|
+|aaaaaaa..................bcccccccc.ddd...............ddddddddddddd.ddddddddd.ddd|
 |eeeffffffffeeeeeeeeeeeeebb......................................................|
 |.b......................bb......................................................|
 |.b......................gb......................................................|

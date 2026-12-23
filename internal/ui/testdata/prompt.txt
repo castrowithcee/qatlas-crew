@@ -1,4 +1,4 @@
-|  Spaces 1    Agents 1   │  1   ×   +                                                         ◫ Split   ⤢ |
+|  Spaces 1    Agents 1   │  1   ×   +                                           Edit prompt   ◫ Split   ⤢ |
 | ·┌─ Edit prompt ─────────────────────────────────────────────────────────────────────────────────── × ┐  |
 |  │ Apply ctrl+e   Cancel esc   Copy all                                                               │  |
 |  │# Plan                                                                                              │  |
@@ -23,7 +23,7 @@
 | +└────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
 |      « Hide sidebar                                                                                      |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................bbbbbbbbb.bbb|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.........................................bbbbbbbbbbbbb.bbbbbbbbb.bbb|
 |ddeefffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbe..|
 |..eaaaaaaaaaaaaaa.bbbbbbbbbbbb.bbbbbbbbbb..............................................................e..|
 |..eghhhhh..............................................................................................e..|

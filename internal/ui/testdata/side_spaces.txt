@@ -1,4 +1,4 @@
-|  Spaces 3    Agents 2   │  1   ×   +                               ◫ Split   ⤢ |
+|  Spaces 3    Agents 2   │  1   ×   +                 Edit prompt   ◫ Split   ⤢ |
 | ● api                   │                                                      |
 |   main ↑2 ↓1            │                                                      |
 | ● web                   │                                                      |
@@ -23,7 +23,7 @@
 | + New   Menu            │                                                      |
 |      « Hide sidebar                                                            |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.............................bbbbbbbbb.bbb|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...............bbbbbbbbbbbbb.bbbbbbbbb.bbb|
 |dedfffdddddddddddddddddddc......................................................|
 |dddgggghhhiiiddddddddddddc......................................................|
 |.j.......................c......................................................|

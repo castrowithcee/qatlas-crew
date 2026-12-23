@@ -21,6 +21,8 @@
 //	2 screen   payload is one binary screen frame, see below
 //	3 ping     empty payload, answered with a pong
 //	4 pong     empty payload
+//	5 image    payload is one binary image chunk, see below
+//	6 placements  payload is one binary list of placements, see below
 //
 // A reader that sees an unknown type, a size over the limit, a truncated
 // frame or an invalid payload fails with an error and the connection is
@@ -78,6 +80,53 @@
 // pane and size. Otherwise View.Apply reports ErrGap and the client asks for
 // a full screen with the request MethodScreenResync. Changes are only sent
 // when the capability CapScreenDelta was agreed.
+//
+// # Image frames
+//
+// Both kinds are only sent when the capability CapScreenImages was agreed; a
+// peer that receives one without it treats it as a protocol error. All
+// integers are big endian, and both start with
+//
+//	pane        uint8 length (1..64), then that many bytes of opaque pane id
+//
+// An image chunk then holds:
+//
+//	key         uint64  names the pixels, changes when they change
+//	width       uint32  1..MaxImageSide
+//	height      uint32  1..MaxImageSide
+//	format      uint8   1 RGB, 2 RGBA, 8 bits per channel, straight alpha
+//	total       uint32  width*height*3 or 4, at most MaxImageBytes
+//	offset      uint32  position of the data in the image
+//	data        the rest of the payload, 1..ImageChunkBytes, within total
+//
+// The chunk at offset 0 starts an image, or starts it again. Every other chunk
+// continues it at the number of bytes sent so far, with the same size, format
+// and total. Frames of other kinds, panes and images may come in between.
+//
+// A list of placements then holds:
+//
+//	revision    uint64  of the screen the list belongs to, never 0
+//	count       uint16  0..MaxPlacements, then that many placements in drawing
+//	                    order:
+//	  key                           uint64
+//	  id                            uint32  placement ID of the program or 0
+//	  col, row                      int32   top left cell, may be negative
+//	  offset x, y                   uint32  pixels from the top left of the cell
+//	  cols, rows                    uint32  cells covered
+//	  width, height                 uint32  pixels to draw
+//	  source x, y, width, height    uint32  part of the image to draw
+//	  z                             int32
+//	  layer                         uint8   0 above the text, 1 behind it
+//	kept        uint8   0..MaxKeptImages, then that many keys (uint64) of
+//	                    images that are not placed now but stay
+//
+// The list is the whole state of the pane. The receiver forgets every image,
+// finished or not, whose key is neither placed nor kept, so both sides know
+// what the receiver holds and pixels are sent only once per connection. A
+// sender therefore sends the list naming a key before its pixels, and stops
+// sending an image that a later list drops. A placement whose pixels are not
+// complete cannot be shown yet. A receiver holds at most MaxImageBytes of
+// images per pane and fails on a chunk that would exceed it. See ImageStore.
 //
 // Example files in testdata pin the byte format.
 package proto

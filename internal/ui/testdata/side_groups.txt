@@ -1,4 +1,4 @@
-|  Spaces 2    Agents 3   │  1   ×     2        3        4      +                        ◫ Split   ⤢ |
+|  Spaces 2    Agents 3   │  1   ×     2        3        4      +          Edit prompt   ◫ Split   ⤢ |
 | ○ app                  ▾│                                                                          |
 |   ├─ ● login            │                                                                          |
 |   └─ ● search           │                                                                          |
@@ -29,7 +29,7 @@
 | + New   Menu            │                                                                          |
 |      « Hide sidebar                                                                                |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbb......................bbbbbbbbb.bbb|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbb........bbbbbbbbbbbbb.bbbbbbbbb.bbb|
 |dedfffddddddddddddddddddgc..........................................................................|
 |.ccccch..................c..........................................................................|
 |.ccccci..................c..........................................................................|

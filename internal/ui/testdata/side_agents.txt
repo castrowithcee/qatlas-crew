@@ -1,4 +1,4 @@
-|  Spaces 3    Agents 2   │  1   ×   +                               ◫ Split   ⤢ |
+|  Spaces 3    Agents 2   │  1   ×   +                 Edit prompt   ◫ Split   ⤢ |
 |              by space ▾ │                                                      |
 | ● api · 1               │                                                      |
 |   claude                │                                                      |
@@ -23,7 +23,7 @@
 | Menu                    │                                                      |
 |      « Hide sidebar                                                            |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcbbbbbbbb.aaa.............................aaaaaaaaa.aaa|
+|aaaaaaaaaaaabbbbbbbbbbbbbcbbbbbbbb.aaa...............aaaaaaaaaaaaa.aaaaaaaaa.aaa|
 |..............cccccccccc.c......................................................|
 |dedfffdddddddddddddddddddc......................................................|
 |dddddddddddddddddddddddddc......................................................|

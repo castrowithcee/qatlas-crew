@@ -185,6 +185,20 @@ func TestFileEditor(t *testing.T) {
 	}
 }
 
+func TestTerminalImages(t *testing.T) {
+	if Default().TerminalImages {
+		t.Error("images are on by default")
+	}
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nterminal_images: true\n"))
+	if len(probs) != 0 || !cfg.TerminalImages {
+		t.Error(cfg, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nterminal_images: maybe\n"))
+	if len(probs) != 1 || probs[0].Line != 2 || cfg.TerminalImages {
+		t.Error(cfg, probs)
+	}
+}
+
 func TestPromptKey(t *testing.T) {
 	for value, want := range map[string]string{
 		`""`: "", "ctrl+e": "ctrl+e", "Shift+Ctrl+E": "ctrl+shift+e", "f5": "f5", "alt+enter": "alt+enter",
