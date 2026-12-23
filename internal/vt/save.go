@@ -56,13 +56,38 @@ func (e *Emulator) Save() (*Saved, error) {
 	s.Snapshot = snapshot.Bytes()
 	f, err := libghostty.NewFormatter(e.term,
 		libghostty.WithFormatterFormat(libghostty.FormatterFormatVT),
-		libghostty.WithFormatterExtras(libghostty.FormatterExtrasAll&^libghostty.FormatterExtraPwd))
+		libghostty.WithFormatterExtras(libghostty.FormatterExtrasAll&^(libghostty.FormatterExtraPwd|libghostty.FormatterExtraPalette)))
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	s.Screen, err = f.Format()
+	screen, err := f.Format()
+	if err != nil {
+		return nil, err
+	}
+	own, err := e.ownPalette()
+	s.Screen = append(own, screen...)
 	return s, err
+}
+
+// ownPalette returns the colors the program has set itself, as output of it.
+// The colors of the host must not become the program's.
+func (e *Emulator) ownPalette() ([]byte, error) {
+	now, err := e.term.ColorPalette()
+	if err != nil {
+		return nil, err
+	}
+	host, err := e.term.ColorPaletteDefault()
+	if err != nil {
+		return nil, err
+	}
+	var out []byte
+	for i, c := range now {
+		if c != host[i] {
+			out = fmt.Appendf(out, "\x1b]4;%d;rgb:%02x/%02x/%02x\x1b\\", i, c.R, c.G, c.B)
+		}
+	}
+	return out, nil
 }
 
 // Encode returns s in at most limit bytes. The snapshot is left out if it does

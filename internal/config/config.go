@@ -26,6 +26,8 @@ type Config struct {
 	AgentRulesURL    string `yaml:"agent_rules_url"`
 	// UpdateCheck says whether a client looks for a new version of qcrew.
 	UpdateCheck bool `yaml:"update_check"`
+	// AllowNested lets a client open a session inside a pane of qcrew.
+	AllowNested bool `yaml:"allow_nested"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key.
@@ -235,13 +237,15 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	case "window_title":
 		return c.setWindowTitle(v)
 	case "update_check":
-		return c.setUpdateCheck(v)
+		return setSwitch(name, v, &c.UpdateCheck)
 	case "terminal_images":
-		return c.setTerminalImages(v)
+		return setSwitch(name, v, &c.TerminalImages)
+	case "allow_nested":
+		return setSwitch(name, v, &c.AllowNested)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
 	case "status_line":
-		return c.setStatusLine(v)
+		return setSwitch(name, v, &c.StatusLine)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
 	case "prompt_key":
@@ -256,30 +260,12 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	return c.Notify.set(name, v)
 }
 
-func (c *Config) setUpdateCheck(v *yaml.Node) string {
+func setSwitch(name string, v *yaml.Node, to *bool) string {
 	var on bool
 	if err := v.Decode(&on); err != nil {
-		return "update_check must be true or false. Fix the value or delete the line to use true."
+		return fmt.Sprintf("%s must be true or false. Fix the value or delete the line to use %t.", name, *to)
 	}
-	c.UpdateCheck = on
-	return ""
-}
-
-func (c *Config) setStatusLine(v *yaml.Node) string {
-	var on bool
-	if err := v.Decode(&on); err != nil {
-		return "status_line must be true or false. Fix the value or delete the line to use true."
-	}
-	c.StatusLine = on
-	return ""
-}
-
-func (c *Config) setTerminalImages(v *yaml.Node) string {
-	var on bool
-	if err := v.Decode(&on); err != nil {
-		return "terminal_images must be true or false. Fix the value or delete the line to use false."
-	}
-	c.TerminalImages = on
+	*to = on
 	return ""
 }
 

@@ -199,6 +199,20 @@ func TestTerminalImages(t *testing.T) {
 	}
 }
 
+func TestAllowNested(t *testing.T) {
+	if Default().AllowNested {
+		t.Error("nested sessions are allowed by default")
+	}
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nallow_nested: true\n"))
+	if len(probs) != 0 || !cfg.AllowNested {
+		t.Error(cfg, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nallow_nested: maybe\n"))
+	if len(probs) != 1 || probs[0].Line != 2 || cfg.AllowNested {
+		t.Error(cfg, probs)
+	}
+}
+
 func TestPromptKey(t *testing.T) {
 	for value, want := range map[string]string{
 		`""`: "", "ctrl+e": "ctrl+e", "Shift+Ctrl+E": "ctrl+shift+e", "f5": "f5", "alt+enter": "alt+enter",

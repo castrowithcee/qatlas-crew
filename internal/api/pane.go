@@ -22,11 +22,12 @@ const (
 	MethodPaneScroll   = "pane.scroll"    // PaneScroll, -
 	MethodPaneScrollTo = "pane.scroll_to" // PaneScrollTo, -
 
-	// A selection is shown in the screen frames. It is dropped when its text
-	// changes, so a result may say that there is none any more.
+	// A selection is shown in the screen frames. Unless it is being dragged, it
+	// is dropped when its text changes, so a result may say that there is none
+	// any more.
 	MethodPaneSelectBegin  = "pane.select_begin"  // PaneSelectBegin, Selected
 	MethodPaneSelectExtend = "pane.select_extend" // PaneCell, Selected
-	MethodPaneSelectWord   = "pane.select_word"   // PaneCell, Selected
+	MethodPaneSelectWord   = "pane.select_word"   // PaneSelectWord, Selected
 	MethodPaneSelectClear  = "pane.select_clear"  // Target, -
 	MethodPaneSelection    = "pane.selection"     // Target, SelectionText
 	MethodPaneLink         = "pane.link_at"       // PaneCell, Link
@@ -267,6 +268,16 @@ type PaneCell struct {
 type PaneSelectBegin struct {
 	PaneCell
 	Lines bool `json:"lines,omitempty"` // whole rows
+	// Drag keeps the selection while its text changes, until it is cleared,
+	// replaced or the client disconnects.
+	Drag bool `json:"drag,omitempty"`
+}
+
+// PaneSelectWord selects the word at a cell. With Drag the selection is kept as
+// for PaneSelectBegin and extends by whole words.
+type PaneSelectWord struct {
+	PaneCell
+	Drag bool `json:"drag,omitempty"`
 }
 
 // Selected says whether the pane has a visible selection.

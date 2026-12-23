@@ -54,7 +54,7 @@ func openSession(t *testing.T, cols, rows uint16) *outer {
 		// the user.
 		Env: []string{
 			"SHELL=/bin/sh", "APPDATA=" + dir, "LOCALAPPDATA=" + dir, "POWERSHELL_UPDATECHECK=Off",
-			"POWERSHELL_TELEMETRY_OPTOUT=1", "QCREW_CONPTY_DIR=",
+			"POWERSHELL_TELEMETRY_OPTOUT=1", "QCREW_CONPTY_DIR=", envInPane + "=",
 		},
 	})
 	if err != nil {
