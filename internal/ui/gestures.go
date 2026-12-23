@@ -31,6 +31,7 @@ const (
 	onBar                      // the scrollbar of a pane
 	onBorder                   // between panes
 	onButton
+	onRetry
 	onTab // of the tab row, up to onFull
 	onClose
 	onRename
@@ -176,6 +177,9 @@ func (m *Model) placePanes(area Rect, add func(Surface, target)) {
 	for _, t := range tiles {
 		wants := t.screen != nil && t.screen.Mouse != proto.MouseOff
 		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants, PassRight: m.passRight[t.id]}, target{kind: onScreen, tile: t})
+		if r := m.retryButton(t, m.client.Pane(t.id)); r.Width > 0 {
+			add(Surface{ID: "retry:" + string(t.id), Rect: r}, target{kind: onRetry, id: t.id})
+		}
 		if t.bar.Width > 0 {
 			add(Surface{ID: "bar:" + string(t.id), Rect: t.bar}, target{kind: onBar, tile: t})
 		}
@@ -309,7 +313,7 @@ func (m *Model) gesture(g Gesture) {
 		m.dragDivider(g)
 	case onAreaBody:
 		m.toArea(g)
-	case onUnfull, onNotice, onToast, onButton, onMode:
+	case onUnfull, onNotice, onToast, onButton, onRetry, onMode:
 		if clicked(g) {
 			m.pushed(t)
 		}
@@ -340,6 +344,9 @@ func (m *Model) pushed(t target) {
 		m.openToast()
 	case onMode:
 		m.leaveMode()
+	case onRetry:
+		m.client.Act(api.MethodPaneFocus, api.Target{ID: t.id})
+		m.client.Send(api.MethodPaneRetry, api.Target{ID: t.id})
 	default:
 		m.do(t.action)
 	}

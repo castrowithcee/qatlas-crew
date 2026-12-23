@@ -140,7 +140,14 @@ func (m *Model) toFocused(fn func(state.ID)) {
 }
 
 func (m *Model) sendKey(k hostKey, release bool) {
-	m.toFocused(func(id state.ID) { m.giveKey(id, k, release) })
+	m.toFocused(func(id state.ID) {
+		if k.Code == tea.KeyEnter && !release && m.client.Pane(id).Retry {
+			m.swallowed[k.Code] = true
+			m.client.Send(api.MethodPaneRetry, api.Target{ID: id})
+			return
+		}
+		m.giveKey(id, k, release)
+	})
 }
 
 // giveKey sends a key to a pane. What follows a press belongs to the pane
