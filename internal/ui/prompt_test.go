@@ -349,7 +349,7 @@ func promptTarget(f *fixture, id string) Gesture {
 	f.t.Helper()
 	for y := range f.model.height {
 		for x := range f.model.width {
-			mouse := tui.NewMouseMap(f.model.promptPage().targets, true)
+			mouse := tui.NewMouseMap(f.model.promptPage().targets, true, nil)
 			at := Gesture{Button: Left, X: x, Y: y}
 			if got, ok := look.Clicked(mouse.Handle(tea.MouseClickMsg(mouseAt(at, x, y)))); ok && got == id {
 				return at

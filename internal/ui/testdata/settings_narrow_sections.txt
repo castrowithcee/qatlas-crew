@@ -7,14 +7,14 @@
 | Notifications                          |
 | Updates                                |
 |────────────────────────────────────────|
-| Theme                                 ▕|
-|  auto   terminal   catppuccin mocha   ▕|
-|  catppuccin latte   nord              ▕|
-|  atom one dark   atom one light       ▕|
-|  rose pine   rose pine dawn           ▕|
-|  selenized dark   selenized light     ▕|
-|  tomorrow night   tokyo night         ▕|
-|  tokyo night day   dracula   gruvbox  ▕|
+| Theme                                 ▐|
+|  auto   terminal   catppuccin mocha   ▐|
+|  catppuccin latte   nord              ▐|
+|  atom one dark   atom one light       ▐|
+|  rose pine   rose pine dawn           ▐|
+|  selenized dark   selenized light     ▐|
+|  tomorrow night   tokyo night         ▐|
+|  tokyo night day   dracula   gruvbox  ▐|
 |  gruvbox light   solarized            ▕|
 |  solarized light   kanagawa           ▕|
 |  kanagawa lotus   vesper              ▕|
@@ -32,20 +32,20 @@
 |........................................|
 |........................................|
 |dddddddddddddddddddddddddddddddddddddddd|
-|.aaaaa.................................d|
-|.eeeeee.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb..d|
-|.bbbbbbbbbbbbbbbbbb.bbbbbb.............d|
-|.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb......d|
-|.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........d|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.d|
-|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........f|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........f|
-|.bbbbbbbbbbbbbbbb.bbbbbbbb.............f|
-|.dddddddddddddddddddddddddddddddddd....f|
-|.dddddddd..............................f|
-|.......................................f|
+|.aaaaa..................................|
+|.eeeeee.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb...|
+|.bbbbbbbbbbbbbbbbbb.bbbbbb..............|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb.......|
+|.bbbbbbbbbbb.bbbbbbbbbbbbbbbb...........|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb.....|
+|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb.........|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb..|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........d|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........d|
+|.bbbbbbbbbbbbbbbb.bbbbbbbb.............d|
+|.dddddddddddddddddddddddddddddddddd....d|
+|.dddddddd..............................d|
+|.......................................d|
 |........................................|
 
 a "\x1b[1m"
@@ -53,5 +53,4 @@ b "\x1b[2;7m"
 c "\x1b[7m"
 d "\x1b[90m"
 e "\x1b[1;7;4;34m"
-f "\x1b[2;90m"
 cursor none
