@@ -1,5 +1,6 @@
 // Package look holds what the areas of the user interface share to draw the
-// widgets of qatlas-kit: the styles and the buttons.
+// widgets of qatlas-kit and the frame around them: the themes, which hold every
+// color of the user interface, and the buttons.
 package look
 
 import (
@@ -11,17 +12,6 @@ import (
 
 // buttonRef starts the item of the target of a button.
 const buttonRef = "\x00b"
-
-// Styles are the styles of the kit in the sixteen colors of the terminal, as
-// the frame around the areas uses them.
-func Styles() tui.Styles {
-	set, err := tui.NewThemeSet(nil)
-	if err != nil {
-		panic(err) // the themes are those of the kit
-	}
-	styles, _ := set.Resolve(tui.ThemeTerminal, tui.ProfileANSI16, tui.CharsetUnicode, nil)
-	return styles
-}
 
 // Button is something to click.
 type Button struct{ ID, Label string }

@@ -1,21 +1,14 @@
 package ui
 
 import (
-	"image/color"
 	"strings"
 
 	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
-)
-
-// Colors of the terminal's own palette, so that they fit its theme.
-var (
-	frameColor color.Color = ansi.BrightBlack
-	focusColor color.Color = ansi.Blue
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // tile is a pane where it shows on the screen.
@@ -106,9 +99,9 @@ func drawBox(c *canvas, r Rect, style uv.Style) {
 }
 
 func drawFrame(c *canvas, t tile, title string) {
-	r, style := t.outer, uv.Style{Fg: frameColor}
+	r, style := t.outer, look.Current().Frame
 	if t.focused {
-		style.Fg = focusColor
+		style = look.Current().Focus
 	}
 	drawBox(c, r, style)
 	if t.focused {

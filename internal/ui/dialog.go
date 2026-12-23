@@ -6,6 +6,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const dialogWidth = 56
@@ -190,7 +192,7 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	c.ClearArea(uv.Rect(l.box.X, l.box.Y, l.box.Width, l.box.Height))
 	bold := uv.Style{Attrs: uv.AttrBold}
 	if l.box.Width >= 3 && l.box.Height >= 3 {
-		drawBox(c, l.box, uv.Style{Fg: focusColor})
+		drawBox(c, l.box, look.Current().Focus)
 		c.line(l.box.X+2, l.box.Y, l.box.Width-7, span{" " + d.title + " ", bold})
 		c.line(l.box.X+l.box.Width-4, l.box.Y, 3, span{" × ", bold})
 	}
@@ -200,7 +202,7 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	for i, r := range l.buttons {
 		style := bold
 		if i == d.at {
-			style = activeStyle
+			style = look.Current().ButtonAccent
 		}
 		c.line(r.X, r.Y, r.Width, span{" " + d.buttons[i] + " ", style})
 	}
@@ -208,7 +210,7 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 		return nil
 	}
 	text, column := d.input.shown(m, l.input.Width-2)
-	c.line(l.input.X, l.input.Y, l.input.Width, span{"> ", quietStyle}, span{text: text})
+	c.line(l.input.X, l.input.Y, l.input.Width, span{"> ", look.Current().Quiet}, span{text: text})
 	if x := l.input.X + 2 + column; x < m.width {
 		return tea.NewCursor(x, l.input.Y)
 	}

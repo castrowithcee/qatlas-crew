@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -34,6 +35,8 @@ type Config struct {
 	WorktreeDirectory string `yaml:"worktree_directory"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int `yaml:"narrow_width"`
+	// Theme is one of Themes.
+	Theme string `yaml:"theme"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished.
@@ -72,7 +75,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Notify: Notify{Delivery: DeliveryOff},
+		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Notify: Notify{Delivery: DeliveryOff},
 	}
 }
 
@@ -210,6 +213,8 @@ func (c *Config) set(name string, v *yaml.Node) string {
 // setOwnKind takes the settings that have a method of their own.
 func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	switch name {
+	case "theme":
+		return c.setTheme(v)
 	case "update_check":
 		return c.setUpdateCheck(v)
 	case "narrow_width":
@@ -287,6 +292,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
+		}
+		if !slices.Contains(themes, c.Theme) {
+			return fmt.Errorf("theme unknown")
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")

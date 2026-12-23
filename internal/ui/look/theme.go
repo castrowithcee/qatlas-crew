@@ -1,0 +1,172 @@
+package look
+
+import (
+	"image/color"
+	"sync"
+	"sync/atomic"
+
+	"charm.land/lipgloss/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
+)
+
+// The themes auto picks.
+const (
+	autoDark  = "catppuccin mocha"
+	autoLight = "catppuccin latte"
+)
+
+// Theme is every color of the user interface: Kit for the widgets and areas,
+// the rest for the frame. The colors of programs in panes are not part of it.
+type Theme struct {
+	Kit tui.Styles
+	// Ground is what cells without a color of their own get, zero where the
+	// theme paints nothing.
+	Ground uv.Style
+
+	Quiet  uv.Style // secondary text
+	Head   uv.Style // headings of lists
+	Frame  uv.Style // borders and dividers
+	Focus  uv.Style // the border of what has the focus
+	Accent uv.Style // text that stands out
+
+	Button       uv.Style // something to click, dimmed
+	ButtonAccent uv.Style // the active tab or area and the main action
+	Selected     uv.Style // the selected entry, over its whole width
+
+	Toast  uv.Style
+	Notice uv.Style
+	Mode   uv.Style
+
+	// Status of agents, and commits ahead and behind.
+	Idle, Working, Done, Blocked color.Color
+}
+
+var set = sync.OnceValue(func() *tui.ThemeSet {
+	s, err := tui.NewThemeSet(themes())
+	if err != nil {
+		panic(err) // the themes are fixed
+	}
+	return s
+})
+
+var current atomic.Pointer[Theme]
+
+// Current is the theme in use: the terminal theme in sixteen colors until Use.
+func Current() Theme {
+	if t := current.Load(); t != nil {
+		return *t
+	}
+	return Resolve(tui.ThemeTerminal, tui.ProfileANSI16, appearance.State{})
+}
+
+// Use makes t the theme in use.
+func Use(t Theme) { current.Store(&t) }
+
+// Styles are the styles of the kit in the theme in use.
+func Styles() tui.Styles { return Current().Kit }
+
+// Resolve returns the theme of a setting on a terminal with the given color
+// profile and state. auto is the terminal theme until the terminal has told
+// whether it is light or dark.
+func Resolve(name string, profile tui.ColorProfile, term appearance.State) Theme {
+	if name == "" || name == config.ThemeAuto {
+		switch term.Scheme {
+		case appearance.Dark:
+			name = autoDark
+		case appearance.Light:
+			name = autoLight
+		default:
+			name = tui.ThemeTerminal
+		}
+	}
+	var reported *tui.TerminalColors
+	if term.Foreground != nil && term.Background != nil {
+		reported = &tui.TerminalColors{Foreground: tui.ColorOf(term.Foreground), Background: tui.ColorOf(term.Background)}
+	}
+	kit, _ := set().Resolve(name, profile, tui.CharsetUnicode, reported)
+	return themeOf(kit)
+}
+
+func themeOf(kit tui.Styles) Theme {
+	p := kit.Palette()
+	quiet := uv.Style{Fg: colorOf(p.TextDim)}
+	t := Theme{
+		Kit: kit, Quiet: quiet, Head: quiet, Frame: uv.Style{Fg: colorOf(p.Border)},
+		Focus: uv.Style{Fg: colorOf(p.BorderFocus)}, Accent: uv.Style{Fg: colorOf(p.Accent), Attrs: uv.AttrBold},
+		Button: filled(p.Surface, p.Text), ButtonAccent: accented(p), Selected: filled(p.Selection, p.Text),
+		Toast: banner(p.Brand[3], p), Notice: banner(p.Warn, p), Mode: banner(p.Warn, p),
+		Idle: colorOf(p.OK), Working: colorOf(p.Warn), Done: colorOf(p.Brand[3]), Blocked: colorOf(p.Fail),
+	}
+	t.Head.Attrs, t.Notice.Attrs = uv.AttrBold, t.Notice.Attrs|uv.AttrBold
+	if kit.Paints() {
+		t.Ground = uv.Style{Fg: colorOf(p.Text), Bg: colorOf(p.Base)}
+	}
+	return t
+}
+
+// colorOf is nil for the default of the terminal.
+func colorOf(c tui.Color) color.Color {
+	if c == "" {
+		return nil
+	}
+	return lipgloss.Color(string(c))
+}
+
+// known reports whether the color of c does not depend on the terminal: a hex
+// value or an index above the sixteen of its scheme.
+func known(c tui.Color) bool {
+	if c == "" {
+		return false
+	}
+	switch colorOf(c).(type) {
+	case ansi.BasicColor:
+		return false
+	}
+	return true
+}
+
+// filled is the text of the theme on the fill bg, reverse video where the
+// theme has no fill, so that it shows without colors too.
+func filled(bg, text tui.Color) uv.Style {
+	if !known(bg) {
+		return uv.Style{Attrs: uv.AttrReverse}
+	}
+	return uv.Style{Fg: colorOf(text), Bg: colorOf(bg)}
+}
+
+func accented(p tui.Palette) uv.Style {
+	if !known(p.Accent) {
+		return uv.Style{Fg: colorOf(p.Accent), Attrs: uv.AttrReverse | uv.AttrBold}
+	}
+	return uv.Style{Fg: readable(p.Accent, p.Base), Bg: colorOf(p.Accent), Attrs: uv.AttrBold}
+}
+
+// banner is a line that stands out on the color bg.
+func banner(bg tui.Color, p tui.Palette) uv.Style {
+	switch {
+	case bg == "":
+		return uv.Style{Attrs: uv.AttrReverse}
+	case !known(bg):
+		return uv.Style{Fg: ansi.Black, Bg: colorOf(bg)}
+	}
+	return uv.Style{Fg: readable(bg, p.Base), Bg: colorOf(bg)}
+}
+
+// readable is the text color on bg: prefer where it reads, else black or
+// white, of which one always does.
+func readable(bg, prefer tui.Color) color.Color {
+	fill := colorOf(bg)
+	if known(prefer) && contrast(colorOf(prefer), fill) >= minContrast {
+		return colorOf(prefer)
+	}
+	black, white := color.RGBA{A: 0xff}, color.RGBA{0xff, 0xff, 0xff, 0xff}
+	if contrast(black, fill) >= contrast(white, fill) {
+		return black
+	}
+	return white
+}

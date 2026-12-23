@@ -14,6 +14,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -201,7 +202,7 @@ func (m *Model) drawHead(c *canvas, l layout) {
 	switch {
 	case m.shownArea() != nil:
 		title := m.method.Truncate(clean(m.shownArea().Title(), false), maxTabName, "…")
-		c.line(h.X+backWidth+1, h.Y, h.Width-backWidth-switchWidth-2, span{title, headStyle})
+		c.line(h.X+backWidth+1, h.Y, h.Width-backWidth-switchWidth-2, span{title, look.Current().Head})
 	case m.mode.kind != noMode:
 		m.drawModeNote(c, h)
 	default:
@@ -209,7 +210,7 @@ func (m *Model) drawHead(c *canvas, l layout) {
 	}
 	for _, b := range m.headButtons(l) {
 		if b.label != "" {
-			c.line(b.at.X, b.at.Y, b.at.Width, span{b.label, activeStyle})
+			c.line(b.at.X, b.at.Y, b.at.Width, span{b.label, look.Current().ButtonAccent})
 		}
 	}
 }
@@ -221,9 +222,9 @@ func (m *Model) drawModeNote(c *canvas, h Rect) {
 		if m.mode.backward {
 			sign = "?"
 		}
-		c.line(h.X, h.Y, h.Width, span{" " + sign + clean(*m.mode.search, false) + "_", modeStyle})
+		c.line(h.X, h.Y, h.Width, span{" " + sign + clean(*m.mode.search, false) + "_", look.Current().Mode})
 	case m.mode.missed && h.Height > 1:
-		c.line(h.X+h.Width-9, h.Y+1, 9, span{"not found", modeStyle})
+		c.line(h.X+h.Width-9, h.Y+1, 9, span{"not found", look.Current().Mode})
 	}
 }
 
@@ -243,7 +244,7 @@ func (m *Model) drawStatus(c *canvas, h Rect) {
 		}
 		room := max(w-2-m.method.StringWidth(where), min(w-2, 8))
 		c.line(h.X, h.Y, w, span{" ", uv.Style{}}, dot(m.client.AgentStatus(sp.ID)),
-			span{m.method.Truncate(text, max(room, 0), "…"), uv.Style{Attrs: uv.AttrBold}}, span{where, quietStyle})
+			span{m.method.Truncate(text, max(room, 0), "…"), uv.Style{Attrs: uv.AttrBold}}, span{where, look.Current().Quiet})
 	}
 	if h.Height > 1 {
 		c.line(h.X, h.Y+1, w, m.agentSummary()...)
@@ -254,7 +255,7 @@ func (m *Model) drawStatus(c *canvas, h Rect) {
 		if y == button.Height-1 {
 			label = m.switchText()
 		}
-		c.line(button.X, button.Y+y, button.Width, span{label, activeStyle})
+		c.line(button.X, button.Y+y, button.Width, span{label, look.Current().ButtonAccent})
 	}
 }
 
@@ -267,11 +268,11 @@ func (m *Model) agentSummary() []span {
 	var out []span
 	for _, status := range []string{api.AgentBlocked, api.AgentDone, api.AgentWorking, api.AgentIdle} {
 		if n := count[status]; n > 0 {
-			out = append(out, span{" ", uv.Style{}}, dot(status), span{" " + strconv.Itoa(n) + " " + status, quietStyle})
+			out = append(out, span{" ", uv.Style{}}, dot(status), span{" " + strconv.Itoa(n) + " " + status, look.Current().Quiet})
 		}
 	}
 	if out == nil {
-		return []span{{" no agents", quietStyle}}
+		return []span{{" no agents", look.Current().Quiet}}
 	}
 	return out
 }

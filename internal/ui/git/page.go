@@ -32,6 +32,7 @@ func (g *page) buttons(styles tui.Styles, buttons ...look.Button) {
 
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
+	a.styles = look.Styles() // the theme may have changed
 	g := &page{width: width, height: height}
 	if p := a.at; p != nil {
 		a.head(g, p)

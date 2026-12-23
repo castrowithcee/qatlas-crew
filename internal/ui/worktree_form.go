@@ -9,6 +9,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -348,7 +349,7 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 	choice := func(row int, text string, on bool) {
 		style := uv.Style{Attrs: uv.AttrBold}
 		if on {
-			style = activeStyle
+			style = look.Current().ButtonAccent
 			if f.focus != focusMode {
 				style = uv.Style{Attrs: uv.AttrBold | uv.AttrReverse}
 			}
@@ -357,7 +358,7 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 			c.line(r.X, r.Y, r.Width, span{text, style})
 		}
 	}
-	c.line(l.mode.X, l.mode.Y, l.mode.Width, span{"Branch:", quietStyle})
+	c.line(l.mode.X, l.mode.Y, l.mode.Width, span{"Branch:", look.Current().Quiet})
 	choice(formNew, " new branch ", !f.existing)
 	choice(formExisting, " existing ", f.existing)
 	var cursor *tea.Cursor
@@ -366,7 +367,7 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 	} else {
 		cursor = f.drawField(m, c, l.branch, &f.name, focusBranch)
 	}
-	c.line(l.box.X+2, l.folder.Y-1, l.box.Width-4, span{"Folder:", quietStyle})
+	c.line(l.box.X+2, l.folder.Y-1, l.box.Width-4, span{"Folder:", look.Current().Quiet})
 	if at := f.drawField(m, c, l.folder, &f.path, focusFolder); at != nil {
 		cursor = at
 	}
@@ -379,7 +380,7 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 	}{{formCreate, " Create "}, {formCancel, " Cancel "}} {
 		style := uv.Style{Attrs: uv.AttrBold}
 		if b.row == formCreate {
-			style = activeStyle
+			style = look.Current().ButtonAccent
 		}
 		if r, ok := l.parts[b.row]; ok {
 			c.line(r.X, r.Y, r.Width, span{b.label, style})
@@ -390,14 +391,14 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 
 func (f *createForm) drawBranches(m *Model, c *canvas, r Rect) {
 	if len(f.branches) == 0 {
-		c.line(r.X, r.Y, r.Width, span{"No branch is free.", quietStyle})
+		c.line(r.X, r.Y, r.Width, span{"No branch is free.", look.Current().Quiet})
 		return
 	}
 	for i := range r.Height {
 		if at := f.first + i; at < len(f.branches) {
 			style := uv.Style{}
 			if at == f.pick {
-				style = activeStyle
+				style = look.Current().ButtonAccent
 			}
 			name := m.method.Truncate(clean(f.branches[at], false), max(r.Width-2, 0), "…")
 			c.line(r.X, r.Y+i, r.Width, span{" " + m.pad(name, r.Width-2) + " ", style})
@@ -411,9 +412,9 @@ func (f *createForm) drawField(m *Model, c *canvas, r Rect, in *renaming, focus 
 		return nil
 	}
 	text, column := in.shown(m, r.Width-2)
-	style := quietStyle
+	style := look.Current().Quiet
 	if f.focus == focus {
-		style = uv.Style{Fg: focusColor, Attrs: uv.AttrBold}
+		style = look.Current().Accent
 	}
 	c.line(r.X, r.Y, r.Width, span{"> ", style}, span{text: text})
 	if x := r.X + 2 + column; f.focus == focus && !f.busy && x < m.width {

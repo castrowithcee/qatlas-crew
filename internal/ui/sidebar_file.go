@@ -23,6 +23,8 @@ type Sidebar struct {
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`
+	// Theme returns the theme setting, nil for the default.
+	Theme func() string `json:"-"`
 
 	Width  int     `json:"width,omitempty"` // 0 for the default
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default

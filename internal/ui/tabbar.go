@@ -15,6 +15,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -36,8 +37,6 @@ type barItem struct {
 	text   string
 	style  uv.Style
 }
-
-var activeStyle = uv.Style{Fg: focusColor, Attrs: uv.AttrReverse | uv.AttrBold}
 
 // bar is the tab row: the tabs of the space on the left, the areas on the
 // right. The areas keep their room however many tabs there are.
@@ -65,7 +64,7 @@ func (m *Model) rightItems(room int) []barItem {
 	item := func(id, text string, t target, active bool) barItem {
 		it := barItem{id: id, target: t, text: " " + text + " ", w: m.method.StringWidth(text) + 2}
 		if active {
-			it.style = activeStyle
+			it.style = look.Current().ButtonAccent
 		}
 		return it
 	}
@@ -172,7 +171,7 @@ func (m *Model) tabItems(width int) []barItem {
 func (m *Model) addTab(add func(string, string, int, target, uv.Style), sp *state.Space, t *state.Tab, active bool, w int) {
 	style := uv.Style{}
 	if active {
-		style = activeStyle
+		style = look.Current().ButtonAccent
 	}
 	if m.tabOver == t.ID {
 		style.Underline = uv.UnderlineSingle

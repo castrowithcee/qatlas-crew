@@ -7,12 +7,11 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // Alerts is what a client needs to tell about agents that wait or have
@@ -40,8 +39,6 @@ type alertState struct {
 
 	saidNotify, saidSound bool
 }
-
-var toastStyle = uv.Style{Fg: ansi.Black, Bg: ansi.Cyan}
 
 type (
 	alertTick struct{}
@@ -222,8 +219,8 @@ func (m *Model) toastBox(area Rect) (Rect, []string) {
 func (m *Model) drawToast(c *canvas, area Rect) Rect {
 	r, lines := m.toastBox(area)
 	for i, line := range lines {
-		c.text(r.X, r.Y+i, r.Width, strings.Repeat(" ", r.Width), toastStyle)
-		c.text(r.X+1, r.Y+i, r.Width-2, line, toastStyle)
+		c.text(r.X, r.Y+i, r.Width, strings.Repeat(" ", r.Width), look.Current().Toast)
+		c.text(r.X+1, r.Y+i, r.Width-2, line, look.Current().Toast)
 	}
 	return r
 }

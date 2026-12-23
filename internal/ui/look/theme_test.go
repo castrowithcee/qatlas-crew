@@ -1,0 +1,85 @@
+package look
+
+import (
+	"image/color"
+	"slices"
+	"testing"
+
+	"github.com/castrowithcee/qatlas-kit/tui"
+	uv "github.com/charmbracelet/ultraviolet"
+
+	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
+)
+
+var terminals = []appearance.State{
+	{Scheme: appearance.Dark, Foreground: color.RGBA{0xcc, 0xcc, 0xcc, 0xff}, Background: color.RGBA{0, 0, 0, 0xff}},
+	{Scheme: appearance.Light, Foreground: color.RGBA{0x22, 0x22, 0x22, 0xff}, Background: color.RGBA{0xff, 0xff, 0xff, 0xff}},
+}
+
+func TestSettingOffersEveryTheme(t *testing.T) {
+	got := slices.Sorted(slices.Values(append(set().Names(), config.ThemeAuto)))
+	if want := slices.Sorted(slices.Values(config.Themes())); !slices.Equal(got, want) {
+		t.Errorf("themes %q\nsetting %q", got, want)
+	}
+}
+
+// readableStyle checks the pair a style draws, with the terminal's own color
+// where it names none. A style in reverse video swaps two colors that read.
+func readableStyle(t *testing.T, what string, s uv.Style, term appearance.State) {
+	t.Helper()
+	if s.Attrs&uv.AttrReverse != 0 {
+		return
+	}
+	fg, bg := s.Fg, s.Bg
+	if fg == nil {
+		fg = term.Foreground
+	}
+	if bg == nil {
+		t.Errorf("%s: neither filled nor reversed", what)
+		return
+	}
+	if got := contrast(fg, bg); got < minContrast {
+		t.Errorf("%s: contrast %.2f", what, got)
+	}
+}
+
+func TestEveryThemeReadsOnButtonsAndSelection(t *testing.T) {
+	for _, name := range config.Themes() {
+		for _, profile := range []tui.ColorProfile{tui.ProfileTrueColor, tui.ProfileANSI256} {
+			for _, term := range terminals {
+				th := Resolve(name, profile, term)
+				readableStyle(t, name+" button", th.Button, term)
+				readableStyle(t, name+" accent button", th.ButtonAccent, term)
+				readableStyle(t, name+" selection", th.Selected, term)
+			}
+		}
+	}
+}
+
+func TestWithoutColorsButtonsAndSelectionShow(t *testing.T) {
+	for _, profile := range []tui.ColorProfile{tui.ProfileANSI16, tui.ProfileMono} {
+		for _, name := range config.Themes() {
+			th := Resolve(name, profile, terminals[0])
+			for _, s := range []uv.Style{th.Button, th.ButtonAccent, th.Selected} {
+				if s.Attrs&uv.AttrReverse == 0 {
+					t.Errorf("%s in profile %d: %v does not show", name, profile, s)
+				}
+			}
+			if th.Ground != (uv.Style{}) {
+				t.Errorf("%s in profile %d paints", name, profile)
+			}
+		}
+	}
+}
+
+func TestAutoFollowsTheTerminal(t *testing.T) {
+	ground := func(name string, s appearance.Scheme) uv.Style {
+		return Resolve(name, tui.ProfileTrueColor, appearance.State{Scheme: s}).Ground
+	}
+	auto := config.ThemeAuto
+	if ground(auto, appearance.Unknown) != (uv.Style{}) || ground(auto, appearance.Dark) != ground(autoDark, 0) ||
+		ground(auto, appearance.Light) != ground(autoLight, 0) || ground(autoDark, 0) == ground(autoLight, 0) {
+		t.Error("auto does not follow the terminal")
+	}
+}

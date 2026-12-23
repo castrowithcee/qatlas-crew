@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -14,6 +15,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // pasteChunk keeps a paste below the size of a request however it is encoded.
@@ -77,8 +80,9 @@ type Model struct {
 	done     bool
 	err      error // why it ended, nil after detaching
 
-	dirty bool
-	view  tea.View
+	colors colorState
+	dirty  bool
+	view   tea.View
 }
 
 // NewModel returns a user interface for c, which has the given room for panes,
@@ -90,16 +94,19 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
+	m.colors.profile = tui.ProfileANSI16 // until Run knows better
+	m.restyle()
 	m.attach()
 	m.watchAlerts() // what is so now is no news
 	return m
 }
 
 // Init implements tea.Model.
-func (m *Model) Init() tea.Cmd { return m.quietLook() }
+func (m *Model) Init() tea.Cmd { return tea.Batch(m.quietLook(), appearance.Request()) }
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	m.noteTerminal(msg)
 	switch msg := msg.(type) {
 	case wakeMsg:
 		m.sync()
@@ -385,6 +392,7 @@ func (m *Model) View() tea.View {
 	}
 	m.dirty = false
 	c := newCanvas(m.width, m.height, m.method)
+	c.paint(look.Current().Ground)
 	cursor := m.draw(c)
 	v := tea.NewView(c.render())
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
@@ -419,7 +427,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	m.drawSide(c, l)
 	m.drawHead(c, l)
 	if m.full && m.peek {
-		c.text(0, 0, fullWidth, " ⤢ ", activeStyle)
+		c.text(0, 0, fullWidth, " ⤢ ", look.Current().ButtonAccent)
 	}
 	if m.picker != nil {
 		cursor = m.drawPicker(c)

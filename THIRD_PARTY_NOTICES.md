@@ -89,6 +89,9 @@ Own commands, their fields and environment and the size and place of a popup (`i
 
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
 
+The colors of the themes that the kit does not have (`internal/ui/look/schemes.go`) are taken from herdr, and the
+queries for light and dark of the terminal (`internal/ui/appearance`) follow it.
+
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
 - Source: <https://github.com/herdrdev/herdr>

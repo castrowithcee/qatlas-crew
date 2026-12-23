@@ -43,6 +43,7 @@ func (s *sheet) item(style tui.TextStyle, repo, text string) int {
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	s := &sheet{}
 	a.width = width
+	a.styles = look.Styles() // the theme may have changed
 	if p := a.at; p != nil {
 		a.agents(s, p)
 		a.repoLines(s, p)

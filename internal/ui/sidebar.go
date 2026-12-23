@@ -11,10 +11,9 @@ import (
 	"slices"
 	"unicode/utf8"
 
-	"github.com/charmbracelet/x/ansi"
-
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -40,14 +39,14 @@ const (
 type agentLook struct {
 	rank  int
 	dot   string
-	color color.Color
+	color func(look.Theme) color.Color
 }
 
 var agentLooks = map[string]agentLook{
-	api.AgentIdle:    {1, "○", ansi.Green},
-	api.AgentWorking: {2, "●", ansi.Yellow},
-	api.AgentDone:    {3, "●", ansi.Cyan},
-	api.AgentBlocked: {4, "●", ansi.Red},
+	api.AgentIdle:    {1, "○", func(t look.Theme) color.Color { return t.Idle }},
+	api.AgentWorking: {2, "●", func(t look.Theme) color.Color { return t.Working }},
+	api.AgentDone:    {3, "●", func(t look.Theme) color.Color { return t.Done }},
+	api.AgentBlocked: {4, "●", func(t look.Theme) color.Color { return t.Blocked }},
 }
 
 // sideState is the sidebar of a running client.

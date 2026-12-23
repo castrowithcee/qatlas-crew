@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -213,7 +214,7 @@ func (m *Model) pickerGesture(t target, g Gesture) {
 func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 	p, box := m.picker, m.pickerRect()
 	c.ClearArea(uv.Rect(box.X, box.Y, box.Width, box.Height))
-	drawBox(c, box, uv.Style{Fg: focusColor})
+	drawBox(c, box, look.Current().Focus)
 	bold := uv.Style{Attrs: uv.AttrBold}
 	c.line(box.X+2, box.Y, box.Width-7, span{" New space ", bold})
 	c.line(box.X+box.Width-4, box.Y, 3, span{" × ", bold})
@@ -225,9 +226,9 @@ func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 	}
 	c.line(x, box.Y+1, w, span{path, bold})
 	text, column := p.filter.shown(m, max(w-2, 1))
-	c.line(x, box.Y+2, w, span{"> ", quietStyle}, span{text: text})
+	c.line(x, box.Y+2, w, span{"> ", look.Current().Quiet}, span{text: text})
 	if text == "" {
-		c.line(x+3, box.Y+2, w-3, span{"type to filter", quietStyle})
+		c.line(x+3, box.Y+2, w-3, span{"type to filter", look.Current().Quiet})
 	}
 
 	r := pickerRows(box)
@@ -236,7 +237,7 @@ func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 		m.drawPickRow(c, Rect{r.X, r.Y + i - p.first, r.Width, 1}, rows[i], i == p.at)
 	}
 	if note := p.note(len(rows)); note != "" && box.Height >= pickerExtra {
-		c.line(x, box.Y+box.Height-2, w, span{clean(note, false), quietStyle})
+		c.line(x, box.Y+box.Height-2, w, span{clean(note, false), look.Current().Quiet})
 	}
 	if x += 2 + column; x >= m.width || box.Y+2 >= m.height {
 		return nil
@@ -257,9 +258,9 @@ func (p *picker) note(rows int) string {
 }
 
 func (m *Model) drawPickRow(c *canvas, r Rect, row pickRow, selected bool) {
-	style, quiet := uv.Style{}, quietStyle
+	style, quiet := uv.Style{}, look.Current().Quiet
 	if selected {
-		style, quiet = activeStyle, activeStyle
+		style, quiet = look.Current().ButtonAccent, look.Current().ButtonAccent
 	}
 	tag := ""
 	if row.repo {
