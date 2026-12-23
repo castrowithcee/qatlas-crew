@@ -1,0 +1,40 @@
+ spaces                  │ 1 ×  +                                                                                                           Overview  Git  ◫  ⤢
+                         │  demo  /work/demo
+▎· demo                  │
+▎  main                  │  State                                                               Code
+                         │  ───────────────────────────────────────────────────────────────     ───────────────────────────────────────────────────────────────
+                         │  Branch       main                                                   Lines        42.3k
+                         │  Changes      3                                                      Go           ██████████████ 71%
+                         │  To push      ↑1                                                     SQL          ██ 12%
+                         │  To pull      ↓2                                                     Shell        █ 7%
+                         │  Last commit  3d ago                                                 YAML         █ 3%
+                         │                                                                      Markdown     █ 3%
+                         │  Activity                                                            CSS          █ 2%
+                         │  ───────────────────────────────────────────────────────────────     other        █ 2%
+                         │  12 weeks     ·▄·█▄▄·▄█▄▄▄
+                         │  Commits      11 of 12                                               Recent commits
+                         │                                                                      ───────────────────────────────────────────────────────────────
+                         │  Worktrees                                                           1234567 3d   Add a thing\u202e\x1b[31m
+                         │  ───────────────────────────────────────────────────────────────
+                         │> tree feature · clean · no upstream
+ + new              menu │  far fix · clean · up to date
+─────────────────────────│
+ agents           grouped│  Agents here
+                         │  ───────────────────────────────────────────────────────────────
+▎● demo                  │  ● claude working · tab 1
+▎  claude                │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                        «│[Git] [Files] [Open as space] [Copy path]

@@ -50,6 +50,12 @@ var agentLooks = map[string]agentLook{
 	api.AgentBlocked: {4, "●", ansi.Red},
 }
 
+// AgentDot is the symbol and colour of an agent status, as the sidebar shows it.
+func AgentDot(status string) (string, color.Color) {
+	look := agentLooks[status]
+	return cmp.Or(look.dot, "·"), cmp.Or(look.color, frameColor)
+}
+
 // sideState is the sidebar of a running client.
 type sideState struct {
 	*Sidebar

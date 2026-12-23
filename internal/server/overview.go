@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"path/filepath"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/git"
@@ -17,11 +18,13 @@ func (c *client) overviewRepo(p api.GitAt) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		r, err := overview.Read(ctx, root)
+		r, err := overview.Read(ctx, root, time.Now())
 		if err != nil {
 			return nil, err
 		}
-		out := api.OverviewRepo{Tree: wireTree(r.Tree), Commits: r.Commits, Branches: r.Branches, Linked: r.Linked}
+		out := api.OverviewRepo{
+			Path: r.Path, Tree: wireTree(r.Tree), Commits: r.Commits, Branches: r.Branches, Weeks: r.Weeks, Linked: r.Linked,
+		}
 		for _, e := range r.Recent {
 			commit := wireCommit(e)
 			commit.Body = ""
