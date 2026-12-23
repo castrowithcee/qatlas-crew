@@ -63,6 +63,7 @@ var settingsSections = []settingsSection{
 	)},
 	{"Terminal", settingRows(
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
+		settingRow{"allow_nested", "Open qcrew inside its own panes", "", onOff},
 	)},
 	{"Prompt editor", settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
