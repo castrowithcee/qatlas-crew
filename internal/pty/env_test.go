@@ -49,6 +49,13 @@ func TestBuildEnvKeepsOwnClaudeSettings(t *testing.T) {
 	}
 }
 
+func TestBuildEnvRemovesByName(t *testing.T) {
+	got := BuildEnv([]string{"DISPLAY=:0", "WAYLAND_DISPLAY=w"}, []string{"DISPLAY"}, "")
+	if slices.Contains(got, "DISPLAY") || slices.Contains(got, "DISPLAY=:0") || !slices.Contains(got, "WAYLAND_DISPLAY=w") {
+		t.Errorf("got %v", got)
+	}
+}
+
 func TestBuildEnvKeepsFishChoice(t *testing.T) {
 	got := BuildEnv([]string{"fish_handle_reflow=1"}, nil, "")
 	if !slices.Contains(got, "fish_handle_reflow=1") || slices.Contains(got, "fish_handle_reflow=0") {

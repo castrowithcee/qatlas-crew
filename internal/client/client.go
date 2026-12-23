@@ -82,8 +82,9 @@ type screen struct {
 
 // Attach makes conn a client of the session with room for a tab of the given
 // size. In an empty session it creates the first space, whose program starts
-// in dir. The connection belongs to the client from now on.
-func Attach(conn *proto.Conn, size api.Size, dir string) (*Client, error) {
+// in dir. env tells the server about the surroundings of the person at the
+// client. The connection belongs to the client from now on.
+func Attach(conn *proto.Conn, size api.Size, dir string, env ...api.ClientEnv) (*Client, error) {
 	c := &Client{
 		conn: conn, wake: make(chan struct{}, 1),
 		in: make(chan *proto.Incoming, maxIncoming), out: make(chan *proto.Message, maxOutgoing),
@@ -96,7 +97,11 @@ func Attach(conn *proto.Conn, size api.Size, dir string) (*Client, error) {
 	go c.write(c.out)
 	var attachErr error
 	attached := false
-	c.Call(api.MethodClientAttach, size, func(res json.RawMessage, err error) {
+	params := api.ClientAttach{Size: size}
+	if len(env) > 0 {
+		params.Env = &env[0]
+	}
+	c.Call(api.MethodClientAttach, params, func(res json.RawMessage, err error) {
 		attached = true
 		if attachErr = err; err == nil {
 			attachErr = c.setState(res)

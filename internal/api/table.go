@@ -65,7 +65,7 @@ var Methods = []Method{
 	{Name: MethodServerHandover, Summary: "End the server and leave its programs running for the next one"},
 	{Name: MethodStateGet, Summary: "Read the spaces, tabs and panes of the session", Result: State{}},
 	{Name: MethodClientAttach, Summary: "Give the connection a view of its own, with screens and events",
-		Args: Size{}, Result: State{}},
+		Args: ClientAttach{}, Result: State{}},
 	{Name: MethodClientResize, Summary: "Change the size of the view", Args: Size{}, View: OwnView},
 	{Name: proto.MethodScreenResync, Summary: "Ask for the full screen of a pane", Args: Target{}, View: OwnView},
 	{Name: MethodSpaceCreate, Summary: "Create a space with one tab and pane", Args: SpaceCreate{}, Result: Created{},

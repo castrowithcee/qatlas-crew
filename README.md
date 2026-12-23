@@ -319,6 +319,10 @@ qcrew session delete work   # remove the files of a stopped session
 
 - **Start:** the first `attach` starts the server. It gets the environment of that call, runs in your home directory and
   must answer within 15 seconds. Otherwise the error names the log file.
+- **Environment:** new panes get `DISPLAY` and `WAYLAND_DISPLAY` as the client that attached last has them. On Linux
+  and macOS, `SSH_AUTH_SOCK` of panes and of the git that `qcrew` runs is a fixed path per session that leads to the SSH
+  agent of that client, so programs that run already reach it too. A client without an agent leaves the one before as
+  long as it answers. Windows has one fixed SSH agent service.
 - **Detach:** a client detaches when its connection ends, for whatever reason. Nothing in the session ends with it.
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next

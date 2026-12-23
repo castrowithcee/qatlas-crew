@@ -124,6 +124,17 @@ func (s *Session) StateDir() string { return s.dir() }
 
 func (s *Session) lockFile() string { return filepath.Join(s.layout.Run(), s.name+".lock") }
 
+// AgentLink is the path under which programs of the session find the SSH
+// agent of the client that connected last. Empty on Windows, where the agent is
+// a fixed service.
+func (s *Session) AgentLink() string {
+	if runtime.GOOS == "windows" {
+		return ""
+	}
+	// No longer than the name of a socket, which address has checked.
+	return filepath.Join(s.layout.Run(), shortHash(s.name)+".ssh")
+}
+
 // shortHash names something in less space than its parts need.
 func shortHash(parts ...string) string {
 	sum := sha256.Sum256([]byte(strings.Join(parts, "\x00")))
@@ -211,7 +222,7 @@ func (s *Session) Delete() error {
 	// The directory goes last, so that a failed deletion can be repeated.
 	files := []string{s.LogFile(), s.LogFile() + oldLog, s.holderLock()}
 	if path := s.socketFile(); path != "" {
-		files = append(files, path, s.socketFile(HolderCommand))
+		files = append(files, path, s.socketFile(HolderCommand), s.AgentLink())
 	}
 	for _, f := range files {
 		if err = os.Remove(f); err != nil && !errors.Is(err, os.ErrNotExist) {
