@@ -26,6 +26,8 @@ type Config struct {
 	AgentRulesURL    string `yaml:"agent_rules_url"`
 	// UpdateCheck says whether a client looks for a new version of qcrew.
 	UpdateCheck bool `yaml:"update_check"`
+	// AllowNested lets a client open a session inside a pane of qcrew.
+	AllowNested bool `yaml:"allow_nested"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key.
@@ -38,8 +40,6 @@ type Config struct {
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int  `yaml:"narrow_width"`
 	Tabs        Tabs `yaml:",inline"`
-	// AllowNested lets a client open a session inside a pane of qcrew.
-	AllowNested bool `yaml:"allow_nested"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
 	// WindowTitle is the format of the title of the terminal's window, see ExpandTitle. "" leaves the title alone.

@@ -422,9 +422,9 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_` and `tab_` settings, `confirm_close`, `narrow_width`, `allow_nested`,
-`update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when
-it attaches, after a change on its settings page and with `Reload config`.
+once. `theme`, `window_title`, the `notify_` and `tab_` settings, `confirm_close`, `narrow_width`, `update_check`,
+`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches,
+after a change on its settings page and with `Reload config`.
 
 With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
 data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
@@ -443,11 +443,11 @@ tab_ask_name: true        # whether a new tab asks for its name
 tab_close_sign: active    # which tabs have the close sign: active, every or none
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 terminal_images: false    # whether programs in new panes may send images
-allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
+allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
 notify_sound: false
