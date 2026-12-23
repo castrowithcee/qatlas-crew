@@ -12,8 +12,8 @@
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
 |──────────────────────────────────────────────────────────────────────────────────────────────────────────|
-|  c New tab   x Close pane   v Split right   - Split down   z Zoom   b Sidebar   w Spaces   ? All keys    |
-|  q Detach   esc Close                                                                                    |
+|  s Settings   c New tab   x Close pane   v Split right   - Split down   z Zoom   b Sidebar   w Spaces    |
+|  ? All keys   q Detach   esc Close                                                                       |
 
 |aaaaaaa..................bccccc...........................................................................|
 |.........................bdddddddddddddddddddddddddddddd.e.e.e.e.dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -29,8 +29,8 @@
 |.........................bd......................................db......................................b|
 |.........................bd......................................db......................................b|
 |dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|.gghhhhhhhhh.gghhhhhhhhhhhh.gghhhhhhhhhhhhh.gghhhhhhhhhhhh.gghhhhhh.gghhhhhhhhh.gghhhhhhhh.gghhhhhhhhhh...|
-|.gghhhhhhhh.gggghhhhhhh...................................................................................|
+|.gghhhhhhhhhh.gghhhhhhhhh.gghhhhhhhhhhhh.gghhhhhhhhhhhhh.gghhhhhhhhhhhh.gghhhhhh.gghhhhhhhhh.gghhhhhhhh...|
+|.gghhhhhhhhhh.gghhhhhhhh.gggghhhhhhh......................................................................|
 
 a "\x1b[1;90m"
 b "\x1b[90m"
