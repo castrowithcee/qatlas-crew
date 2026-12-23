@@ -71,10 +71,11 @@ type spot struct {
 	id   string
 }
 
-// target is what an item opens: a pane, or else a repository, or one of its working trees.
+// target is what an item opens: a pane, or else a repository, or one of its working trees, whose folder is
+// tree then.
 type target struct {
-	repo string
-	pane state.ID
+	repo, tree string
+	pane       state.ID
 }
 
 // place is what the area keeps for one space.
