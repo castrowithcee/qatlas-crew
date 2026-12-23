@@ -55,7 +55,8 @@ portable-pty. The rule for session names and the start of the server through WMI
 through launchd on macOS in `internal/session`, and the rules that encode keys, mouse events and pasted text for programs
 (`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go` and
 `internal/vt/input_*_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
-(`tools/buildvt/patch.go`) from it.
+(`tools/buildvt/patch.go`) from it. The image limits and the choice of images kept
+outside the view (`internal/vt/images.go`, `imageview.go`) follow it.
 
 Finding the agent in a pane and following its status in `internal/agent` (`identify.go`, `tracker.go`, `signals.go`)
 follows it too: the ways through wrappers, the intervals and grace periods, the order of the sources and the reader for
