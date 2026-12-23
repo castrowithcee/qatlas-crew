@@ -39,6 +39,11 @@ type target struct {
 	command func(goos, path string) string
 	// settings plans the entries that make the agent run command.
 	settings func(e Env, dir, command string, remove bool) ([]*edit, error)
+	// plugin are the files of an integration the agent loads itself, in place
+	// of script and command; settings may be nil then.
+	plugin []pluginFile
+	// apart refuses a settings folder in which an installation would do harm.
+	apart func(e Env, dir string) error
 }
 
 func (t target) supported(goos string) bool { return !t.noWindows || goos != "windows" }
@@ -107,6 +112,25 @@ var targets = []target{
 		id: "mastracode", name: "MastraCode", version: 1, actions: true, createsDir: true,
 		dir: configDir("", ".mastracode"), found: program("mastracode"),
 		script: inHooks, command: mastracodeCommand, settings: mastracodeSettings,
+	},
+	{
+		id: "pi", name: "Pi", version: 1,
+		dir: piDir, found: program("pi"),
+		plugin: []pluginFile{{"extensions/qcrew-agent-state.ts", "pi.ts"}},
+	},
+	{
+		id: "omp", name: "OMP", version: 1,
+		dir: ompDir, found: program("omp"), apart: ompApart,
+		// A name of its own, so that neither takes the file of the other for its own.
+		plugin: []pluginFile{{"extensions/qcrew-omp-agent-state.ts", "omp.ts"}},
+	},
+	{
+		id: "hermes", name: "Hermes Agent", version: 1,
+		dir: hermesDir, found: hermes, settings: hermesSettings,
+		plugin: []pluginFile{
+			{"plugins/" + hermesPlugin + "/__init__.py", "hermes.py"},
+			{"plugins/" + hermesPlugin + "/plugin.yaml", "hermes.yaml"},
+		},
 	},
 	{
 		id: "letta", name: "Letta Code", version: 1, noWindows: true,
@@ -203,8 +227,13 @@ func (t target) asset(goos string) ([]byte, error) {
 }
 
 func ownScript(data []byte, id string) bool {
-	return bytes.Contains(data, []byte("# QCREW_INTEGRATION_ID="+id+"\n")) ||
-		bytes.Contains(data, []byte("# QCREW_INTEGRATION_ID="+id+"\r\n"))
+	for _, comment := range []string{"# ", "// "} {
+		line := comment + "QCREW_INTEGRATION_ID=" + id
+		if bytes.Contains(data, []byte(line+"\n")) || bytes.Contains(data, []byte(line+"\r\n")) {
+			return true
+		}
+	}
+	return false
 }
 
 func onPath(e Env, name string) bool { return findOnPath(e, name) != "" }

@@ -63,7 +63,8 @@ hovered hyperlink covers (`internal/ui/links.go`) follows it as well.
 
 The rules for the sessions that integrations report (`internal/agent/session.go`), with their test cases
 (`internal/agent/session_test.go`), follow it as well. So do the integrations (`internal/agent/integration`): the hook
-scripts, the entries in the settings of the agents, what the hook input is filtered by, the look into the sessions of
+scripts, the plugins for Pi, OMP and Hermes (`assets`), the change of the plugin list of Hermes, the entries in the
+settings of the agents, what the hook input is filtered by, the look into the sessions of
 Devin, which systems an integration is offered on, the states, which agent versions and events report a state and when a
 reported state wins over the screen (`internal/agent/tracker.go`), with test cases.
 

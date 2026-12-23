@@ -41,6 +41,9 @@ var replacingStarts = map[string][]string{
 	"agy":      {""}, // Antigravity gives no reason
 	"grok":     {"new"},
 	"letta":    nil,
+	"pi":       {"new", "resume", "fork"},
+	"omp":      {"startup", "new", "resume", "fork"},
+	"hermes":   {"startup", "new", "resume"},
 	"kimi":     nil,
 	// MastraCode names every start "startup".
 	"mastracode": {"startup"},

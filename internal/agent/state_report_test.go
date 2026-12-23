@@ -46,7 +46,7 @@ func TestStateReportOfARestoredSession(t *testing.T) {
 }
 
 func TestHookStatesWinOverAVisibleQuestion(t *testing.T) {
-	for agent, want := range map[string]State{"kimi": Working, "claude": Blocked} {
+	for agent, want := range map[string]State{"kimi": Working, "pi": Working, "omp": Working, "claude": Blocked} {
 		s := play(t)
 		s.front = Front{Agent: agent, Other: true}
 		s.run(startupGrace + tickAgent)
@@ -76,5 +76,23 @@ func TestStateEndsWithMastraCode(t *testing.T) {
 	k.Program(now.Add(3), 4, claudeFront)
 	if s := k.Status(); s.Agent != "claude" || s.State == Blocked {
 		t.Errorf("another agent: %+v", s)
+	}
+}
+
+// The reasons for a start follow those of herdr.
+func TestPluginAgentsReplaceTheirSession(t *testing.T) {
+	for agent, starts := range map[string]map[string]bool{
+		"pi":     {"new": true, "resume": true, "fork": true, "startup": false, "reload": false, "": false},
+		"omp":    {"startup": true, "new": true, "resume": true, "fork": true, "": false},
+		"hermes": {"startup": true, "new": true, "resume": true, "fork": false, "": false},
+	} {
+		for start, replaces := range starts {
+			k, now := running(t, Front{Agent: agent, Other: true})
+			k.Report(now, report(agent, "first", "startup", 1))
+			k.Report(now, report(agent, "next", start, 2))
+			if got := sessionID(k) == "next"; got != replaces {
+				t.Errorf("%s %q: replaced %v", agent, start, got)
+			}
+		}
 	}
 }

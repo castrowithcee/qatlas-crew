@@ -28,7 +28,7 @@ func TestHookScripts(t *testing.T) {
 	record := filepath.Join(dir, "record")
 	fake := fakeProgram(t, dir, record)
 	for _, agent := range targets {
-		if !agent.supported(runtime.GOOS) {
+		if !agent.supported(runtime.GOOS) || agent.plugin != nil {
 			continue
 		}
 		id, reply := agent.id, ""

@@ -194,7 +194,8 @@ func TestListPerSystem(t *testing.T) {
 		return out
 	}
 	windows := []string{"claude", "codex", "copilot", "devin", "droid", "qodercli", "qwen", "cursor", "agy", "grok",
-		"kimi", "mastracode"}
+		"kimi", "mastracode", "pi", "omp",
+		"hermes"}
 	if got := list("windows"); !slices.Equal(got, windows) {
 		t.Errorf("windows: %v", got)
 	}

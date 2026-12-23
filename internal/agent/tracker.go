@@ -35,7 +35,7 @@ const OtherAgent = "agent"
 
 // hookStates are the agents whose integration tells every change of state, so
 // that their screen says nothing more (herdr src/detect/mod.rs).
-var hookStates = map[string]bool{"kimi": true, "mastracode": true}
+var hookStates = map[string]bool{"kimi": true, "mastracode": true, "omp": true, "pi": true}
 
 // Report is a status from another source than the screen. Agent is a name as
 // Identify takes it, empty for the agent that was detected.
