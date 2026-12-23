@@ -1,4 +1,4 @@
-[Back] [Save]
+ Back   Save
 main.go
 1 xpackage main
 2
@@ -9,4 +9,4 @@ main.go
 
 
 
-[ alt+z ]  [ +7 › ]
+  alt+z      +7 ›

@@ -10,6 +10,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // scrollbar maps the scrollback of a pane to a column of track rows. hidden is
@@ -72,8 +73,8 @@ func (b scrollbar) drag(g Gesture, y int, grab *int) (offset int, ok bool) {
 }
 
 func (b scrollbar) draw(c *canvas, x, y int, focused bool) {
-	thumb := uv.Cell{Content: "▕", Width: 1, Style: uv.Style{Fg: frameColor}}
-	track := uv.Cell{Content: "▕", Width: 1, Style: uv.Style{Fg: frameColor, Attrs: uv.AttrFaint}}
+	thumb := uv.Cell{Content: "▕", Width: 1, Style: look.Current().Frame}
+	track := uv.Cell{Content: "▕", Width: 1, Style: faint(look.Current().Frame)}
 	if focused {
 		thumb.Content = "▐"
 	}
@@ -84,4 +85,9 @@ func (b scrollbar) draw(c *canvas, x, y int, focused bool) {
 			c.SetCell(x, y+row, &track)
 		}
 	}
+}
+
+func faint(s uv.Style) uv.Style {
+	s.Attrs |= uv.AttrFaint
+	return s
 }

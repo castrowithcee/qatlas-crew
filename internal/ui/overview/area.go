@@ -29,6 +29,7 @@ type Area struct {
 	client *client.Client
 	repos  ui.RepoArea // says whether a space has repositories at all
 	host   ui.Host
+	prefs  Prefs
 	styles tui.Styles
 	after  func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
 	now    func() time.Time
@@ -45,19 +46,36 @@ type Area struct {
 	dragging bool // the thumb of the scrollbar is held
 
 	// of the last drawing
-	owners  []int // the item on each line, -1 for none
-	items   []target
-	paged   bool   // the page of one repository is drawn
-	drawn   string // which
-	clickW  int    // the columns that open an item
-	bar     look.Scrollbar
-	buttons []tui.Target
+	items  []target // what each openable thing opens
+	hits   [][]hit  // the items on each line of the scrolled part
+	spots  []spot   // what else can be clicked
+	paged  bool     // the page of one repository is drawn
+	drawn  string   // which
+	backed bool     // and it was opened from the list
+	bodyY  int      // the line the scrolled part starts at
+	bar    look.Scrollbar
 }
 
-// target is what an item opens: a pane, or else a repository.
+// Prefs is what the client remembers between its runs.
+type Prefs interface {
+	CardsView() bool
+	SetCardsView(cards bool)
+}
+
+// hit is an item in the columns from up to to of a line.
+type hit struct{ from, to, item int }
+
+// spot is a button or a title to click.
+type spot struct {
+	rect tui.Rect
+	id   string
+}
+
+// target is what an item opens: a pane, or else a repository, or one of its working trees, whose folder is
+// tree then.
 type target struct {
-	repo string
-	pane state.ID
+	repo, tree string
+	pane       state.ID
 }
 
 // place is what the area keeps for one space.
@@ -73,6 +91,14 @@ type place struct {
 	sel     int      // of the openable items
 	top     int      // first line shown
 	reveal  bool     // the selection moved, scroll to it
+
+	// what the list shows
+	query  string
+	typing bool // into the filter
+	only   int  // of quickNames
+	order  int  // of sortNames
+	detail bool // the page of one of them is open
+	opened string
 }
 
 type row struct {
@@ -84,13 +110,14 @@ type row struct {
 	codeErr bool
 	codeFor string // the commit code and codeErr are of
 	top     int    // first line shown of its page
+	sel     int    // of the openable items of its page
 }
 
 type tickMsg struct{ beat int }
 
 // New returns the area. repos tells it for which spaces it has something to show.
-func New(c *client.Client, repos ui.RepoArea) *Area {
-	return &Area{client: c, repos: repos, styles: look.Styles(), after: tea.Tick, now: time.Now, places: map[state.ID]*place{}}
+func New(c *client.Client, repos ui.RepoArea, prefs Prefs) *Area {
+	return &Area{client: c, repos: repos, prefs: prefs, styles: look.Styles(), after: tea.Tick, now: time.Now, places: map[state.ID]*place{}}
 }
 
 // Title implements ui.Area.
@@ -110,13 +137,20 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case ui.AreaHidden:
 		a.shown = false
 		a.beat++
+		if a.at != nil {
+			a.at.typing = false
+		}
 	case tickMsg:
 		if a.shown && msg.beat == a.beat {
 			a.schedule()
 			a.load(a.at)
 		}
 	case tea.KeyPressMsg:
-		done = a.key(msg.String())
+		done = a.key(msg)
+	case tea.PasteMsg:
+		if a.at != nil && a.at.typing && !a.paged {
+			a.filter(a.at.query + printable(msg.Content))
+		}
 	case actionMsg:
 		a.act(msg.space, msg.repo, msg.do)
 	case ui.Gesture:
@@ -180,6 +214,7 @@ func (a *Area) load(p *place) {
 		added := slices.DeleteFunc(slices.Clone(res.Repos), func(r string) bool { return slices.Contains(p.repos, r) })
 		if res.Root != p.root {
 			p.rows, p.queue, added = map[string]*row{}, nil, res.Repos
+			p.detail = false
 		}
 		p.root, p.repos, p.known, p.err = res.Root, res.Repos, true, ""
 		a.enqueue(p, added)
@@ -259,117 +294,5 @@ func (a *Area) count() {
 			a.count()
 		})
 		return
-	}
-}
-
-func (a *Area) key(key string) (done bool) {
-	p := a.at
-	if p == nil {
-		return key == "esc"
-	}
-	switch key {
-	case "esc":
-		return true
-	case "up", "k":
-		a.choose(p.sel-1, -1)
-	case "down", "j":
-		a.choose(p.sel+1, 1)
-	case "home":
-		a.choose(0, -1<<30)
-	case "end":
-		a.choose(len(a.items), 1<<30)
-	case "pgup":
-		*a.top() -= 10
-	case "pgdown":
-		*a.top() += 10
-	case "enter":
-		a.open(p.sel)
-	default:
-		if a.paged {
-			for _, b := range actions {
-				if b.key == key {
-					a.act(p.space, a.drawn, b.id)
-				}
-			}
-		}
-	}
-	return false
-}
-
-// top is the scroll position of what is drawn.
-func (a *Area) top() *int {
-	if a.paged {
-		return &a.rowOf(a.at, a.drawn).top
-	}
-	return &a.at.top
-}
-
-// choose selects item i. Where the selection cannot move, a page scrolls by scroll lines instead.
-func (a *Area) choose(i, scroll int) {
-	i = max(min(i, len(a.items)-1), 0)
-	if a.paged && (i == a.at.sel || len(a.items) == 0) {
-		*a.top() += scroll
-		return
-	}
-	a.at.sel, a.at.reveal = i, true
-}
-
-func (a *Area) gesture(g ui.Gesture) {
-	switch {
-	case a.at == nil:
-	case g.Kind == ui.WheelStep:
-		*a.top() += g.Steps * tui.WheelTextLines
-	case g.Kind == ui.DragStart:
-		a.dragging = a.paged && a.onBar(g.LX-(g.X-g.StartX))
-		a.drag(g.LY)
-	case g.Kind == ui.DragMove || g.Kind == ui.DragEnd:
-		a.drag(g.LY)
-		a.dragging = a.dragging && g.Kind == ui.DragMove
-	case g.Kind == ui.DragCancel:
-		a.dragging = false
-	case g.Kind == ui.Click && g.Button == ui.Right && a.paged:
-		a.menu(g.LX, g.LY)
-	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
-		a.click(g)
-	}
-}
-
-func (a *Area) onBar(x int) bool { return a.bar.Shown() && x == a.width-1 }
-
-func (a *Area) drag(y int) {
-	if a.dragging && a.paged {
-		*a.top() = a.bar.TopAt(y)
-	}
-}
-
-func (a *Area) click(g ui.Gesture) {
-	if a.paged {
-		for _, t := range a.buttons {
-			if g.LY == t.Rect.Y && g.LX >= t.Rect.X && g.LX < t.Rect.X+t.Rect.Width {
-				if id, ok := look.Clicked(tui.MouseResult{Item: t.Item}); ok && g.Kind == ui.Click {
-					a.act(a.at.space, a.drawn, id) // once, a double click would do it twice
-				}
-				return
-			}
-		}
-		if a.onBar(g.LX) && g.LY < a.bar.Height {
-			*a.top() = a.bar.TopAt(g.LY)
-			return
-		}
-	}
-	if g.LY >= 0 && g.LY < len(a.owners) && a.owners[g.LY] >= 0 && (!a.paged || g.LX < a.clickW) {
-		a.at.sel = a.owners[g.LY]
-		a.open(a.at.sel)
-	}
-}
-
-// open shows what item i names: the pane of an agent, or a repository in the area of repositories.
-func (a *Area) open(i int) {
-	switch {
-	case i < 0 || i >= len(a.items):
-	case a.items[i].pane != "":
-		a.host.FocusPane(a.items[i].pane)
-	default:
-		a.host.OpenRepo(a.at.space, a.items[i].repo)
 	}
 }

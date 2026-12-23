@@ -1,20 +1,14 @@
  ‹ Terminal  Overview                    ≡ switch
-  Agents
-  No agents running.
-
-> demo
-  main · 3 changes · ahead 1, behind 2
-  12 commits · 2 branches
-  12.3k lines (incomplete) · Go 81% · other 19%
-  1234567 3d Add a thing\u202e\x1b[31m
-  worktree tree · feature · clean · no upstream
-  worktree far · fix · clean · up to date
-
-  code
-  trunk · clean · no commits yet
-
-  broken
-  Could not read: not a repository
+/ filter by name, folder, branch, language
+ ● all 3   ○ changed 1   ○ to push 1
+ ○ to pull 1
+  Name▾                          Changes   Remote
+  demo 3
+  broken        Could not read: not a repository
+  code                           clean     none
+  demo                           3         ↑1 ↓2
+  └ worktree tree                clean     none
+  └ worktree far                 clean     =
 
 
 
@@ -22,3 +16,9 @@
 
 
 
+
+
+
+
+
+ Cards   Filter   Sort: Name

@@ -91,6 +91,9 @@ The suggested branch name and folder of a new worktree (`internal/server/worktre
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`).
 
+The colors of the themes that the kit does not have (`internal/ui/look/schemes.go`) are taken from herdr, and the
+queries for light and dark of the terminal (`internal/ui/appearance`) follow it.
+
 The default cell size and the size of a pseudoterminal in pixels (`internal/pty/pty.go`) and how a cell size follows
 from the pixels of a window (`internal/ui/cell.go`) follow herdr (`src/client/terminal_geometry.rs`,
 `src/pty/fd.rs`). So does the mouse in pixels: when the mode of the user's terminal is on

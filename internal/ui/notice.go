@@ -3,15 +3,12 @@ package ui
 import (
 	"strings"
 
-	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // noticeExtra is what the notice takes beside its text: a blank on each side
 // and the close sign with its blank.
 const noticeExtra = 4
-
-var noticeStyle = uv.Style{Fg: ansi.Black, Bg: ansi.Yellow, Attrs: uv.AttrBold}
 
 // noticeBox returns where the notice of the server shows and its lines. It
 // lies on the upper right of the panes, so that nothing has to move for it,
@@ -46,11 +43,11 @@ func (m *Model) noticeBox(area Rect) (Rect, []string) {
 func (m *Model) drawNotice(c *canvas, area Rect) Rect {
 	r, lines := m.noticeBox(area)
 	for i, line := range lines {
-		c.text(r.X, r.Y+i, r.Width, strings.Repeat(" ", r.Width), noticeStyle)
-		c.text(r.X+1, r.Y+i, r.Width-noticeExtra, line, noticeStyle)
+		c.text(r.X, r.Y+i, r.Width, strings.Repeat(" ", r.Width), look.Current().Notice)
+		c.text(r.X+1, r.Y+i, r.Width-noticeExtra, line, look.Current().Notice)
 	}
 	if r.Height > 0 {
-		c.text(r.X+r.Width-2, r.Y, 1, "×", noticeStyle)
+		c.text(r.X+r.Width-2, r.Y, 1, "×", look.Current().Notice)
 	}
 	return r
 }

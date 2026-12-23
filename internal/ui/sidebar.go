@@ -11,10 +11,9 @@ import (
 	"slices"
 	"unicode/utf8"
 
-	"github.com/charmbracelet/x/ansi"
-
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -31,29 +30,32 @@ const (
 	splitLeast   = 0.1
 	splitMost    = 0.9
 
-	newSpaceLabel = " + new "
-	menuLabel     = "menu "
-	newMenuLabel  = "↑ menu " // while there is a newer version
+	newSpaceLabel = " + New "
+	menuLabel     = " Menu "
+	newMenuLabel  = " Menu ↑ " // while there is a newer version
 )
 
 // agentLook is how a status shows. The zero value stands for an unknown one.
 type agentLook struct {
 	rank  int
 	dot   string
-	color color.Color
+	color func(look.Theme) color.Color
 }
 
 var agentLooks = map[string]agentLook{
-	api.AgentIdle:    {1, "○", ansi.Green},
-	api.AgentWorking: {2, "●", ansi.Yellow},
-	api.AgentDone:    {3, "●", ansi.Cyan},
-	api.AgentBlocked: {4, "●", ansi.Red},
+	api.AgentIdle:    {1, "○", func(t look.Theme) color.Color { return t.Idle }},
+	api.AgentWorking: {2, "●", func(t look.Theme) color.Color { return t.Working }},
+	api.AgentDone:    {3, "●", func(t look.Theme) color.Color { return t.Done }},
+	api.AgentBlocked: {4, "●", func(t look.Theme) color.Color { return t.Blocked }},
 }
 
 // AgentDot is the symbol and colour of an agent status, as the sidebar shows it.
 func AgentDot(status string) (string, color.Color) {
-	look := agentLooks[status]
-	return cmp.Or(look.dot, "·"), cmp.Or(look.color, frameColor)
+	of := agentLooks[status]
+	if of.color == nil {
+		return "·", look.Current().Frame.Fg
+	}
+	return of.dot, of.color(look.Current())
 }
 
 // sideState is the sidebar of a running client.
@@ -132,7 +134,7 @@ func (s *Sidebar) parts(r Rect) sideParts {
 	}
 	p.split, p.agentsHead, p.agents = at(top, 1), at(top+1, 1), at(top+3, r.Height-top-3)
 	p.toggle = at(r.Height-1, 1)
-	p.toggle.X, p.toggle.Width = p.toggle.X+w-2, 2
+	p.toggle.X, p.toggle.Width = p.toggle.X+w-3, 3
 	return p
 }
 
@@ -148,10 +150,11 @@ type sideList struct {
 	body    Rect
 	heights []int
 	first   int
+	cut     int // the entry with a line above it, 0 without
 }
 
 func newSideList(body Rect, heights []int, first int) sideList {
-	l := sideList{body, heights, first}
+	l := sideList{body: body, heights: heights, first: first}
 	l.first = min(max(first, 0), l.last())
 	return l
 }
@@ -201,7 +204,11 @@ func (l sideList) each(fn func(i int, r Rect)) {
 	}
 	for i := l.first; i < l.end(); i++ {
 		r.Height = l.height(i)
-		fn(i, r)
+		if l.cuts(i) {
+			fn(i, Rect{r.X, r.Y + 1, r.Width, r.Height - 1})
+		} else {
+			fn(i, r)
+		}
 		r.Y += r.Height
 	}
 }
@@ -291,7 +298,8 @@ func (m *Model) spaceList(p sideParts) ([]sideEntry, sideList) {
 			heights[i] = 2
 		}
 	}
-	return entries, newSideList(p.spaces, heights, m.side.firstSpace)
+	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
+	return entries, newCutList(p.spaces, heights, m.side.firstSpace, cut)
 }
 
 type agentEntry struct {
@@ -301,7 +309,7 @@ type agentEntry struct {
 }
 
 // agentEntries lists the agents by space, or the most urgent first and of
-// those the one that changed last.
+// those the one that changed last. Those of pinned spaces come first.
 func (m *Model) agentEntries() []agentEntry {
 	var out []agentEntry
 	for _, sp := range m.client.Spaces() {
@@ -315,7 +323,7 @@ func (m *Model) agentEntries() []agentEntry {
 	}
 	if m.side.Urgent {
 		slices.SortStableFunc(out, func(a, b agentEntry) int {
-			return cmp.Or(agentLooks[b.info.AgentStatus].rank-agentLooks[a.info.AgentStatus].rank,
+			return cmp.Or(pinnedFirst(a.space, b.space), agentLooks[b.info.AgentStatus].rank-agentLooks[a.info.AgentStatus].rank,
 				m.side.changed[b.info.ID]-m.side.changed[a.info.ID])
 		})
 	}
@@ -331,7 +339,8 @@ func (m *Model) agentList(p sideParts) ([]agentEntry, sideList) {
 			heights[i] = 1
 		}
 	}
-	return entries, newSideList(p.agents, heights, m.side.firstAgent)
+	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
+	return entries, newCutList(p.agents, heights, m.side.firstAgent, cut)
 }
 
 // noteAgents remembers the order in which agents changed. The server does not

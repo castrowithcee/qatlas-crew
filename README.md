@@ -163,6 +163,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   columns. Narrower ones get the [narrow view](#narrow-view).
 - Click a space to show it, drag it to reorder, and click `▾` to fold its worktrees. Click an agent to go to its pane.
   The wheel scrolls both lists, `grouped` or `priority` sorts the agents.
+- `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
+  order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
+  use `qcrew space pin`, `unpin` and `move`.
 - `+ new` opens a space: pick its folder in the list, or type to filter. `esc` or a click beside the list cancels.
 - Drag the edge of the sidebar or the line between its lists, double-click them for the default. `«` hides it, `»` in
   the strip brings it back. `qcrew` remembers this for each session.
@@ -221,16 +224,24 @@ shows as a group below its space.
 
 ### Overview
 
-`Overview` at the right of the top row shows every repository in the folder of the space and the one around it, with
-its linked worktrees below it, and the agents running in the space. Each repository shows its branch, the number of
-changes, how far it is ahead of or behind its upstream, the number of commits and branches and its last commits.
-Nothing is fetched, the values come from the local repositories and are read only while the overview shows. A click or
-`Enter` on a repository opens it in `Git`, the wheel, the arrows and `PgUp`/`PgDn` scroll.
+`Overview` at the right of the top row shows the repositories in the folder of the space and the one around it, and the
+agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values come from the local
+repositories and are read only while the overview shows.
 
-A further line shows the lines of code and the largest languages of the commit checked out. Blank and comment lines,
-prose, data such as JSON, lockfiles, links and submodules do not count. It is counted in the background at low
-priority, one repository at a time, and only new file contents are read again. `incomplete` means that a partial clone
-lacks contents, which are not fetched.
+- Several repositories show as a list by folder, with linked worktrees below their repository. `Cards` and `Table` (`v`)
+  switch how it looks, which is remembered. The titles of the columns or `s` sort it.
+- `/` filters by name, folder, branch and language. The buttons beside it, or `c`, keep what has changes, commits to
+  push or commits to pull.
+- A click or `Enter` opens the page of a repository, `Back` or `esc` returns to the same place in the list. A right
+  click, a long press or `m` opens a menu.
+- The page shows the state, the languages, the commits of the last twelve weeks, the last commits, the linked worktrees
+  and the agents. `Git` (`g`), `Files` (`f`), `Open as space` (`o`) and `Copy path` (`y`) go on from there. A space with
+  one repository shows this page at once.
+
+Lines of code and languages are those of the commit checked out. Blank and comment lines, prose, data such as JSON,
+lockfiles, links and submodules do not count. They are counted in the background at low priority, one repository at a
+time, and only new file contents are read again. `incomplete`, or `~` in the list, means that a partial clone lacks
+contents, which are not fetched.
 
 ### Files
 
@@ -369,16 +380,25 @@ typed and `enter` keeps it. The version before a change is kept in `backups/` be
 file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
 again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
 
+`theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
+the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
+colors of `terminal` show, which are those of your terminal. The other values are `terminal`, `catppuccin mocha`,
+`catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`, `rose pine dawn`, `selenized dark`,
+`selenized light`, `tomorrow night`, `tokyo night`, `tokyo night day`, `dracula`, `gruvbox`, `gruvbox light`,
+`solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
+one made in the file after `Reload config`.
+
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. The `notify_` settings, `narrow_width`, `update_check`, `prompt_key`, `keys` and `commands` are read by the
+once. `theme`, the `notify_` settings, `narrow_width`, `update_check`, `prompt_key`, `keys` and `commands` are read by the
 client, from the file on the machine you sit at, when it attaches, after a change on its settings page and with
 `Reload config`.
 
 ```yaml
 format: 1
+theme: auto               # colors of the user interface, see above
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/

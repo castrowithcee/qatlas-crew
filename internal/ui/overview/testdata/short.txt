@@ -1,14 +1,14 @@
- spaces                  │ 1 ×  +                           Overview  Git  ◫  ⤢
+ spaces                  │ 1 ×   +                       Overview   Git   ◫   ⤢
                          │  demo  /work/demo                                   ┃
-▎· demo                  │                                                     ┃
-▎  main                  │  State                                              ┃
+ · demo                  │                                                     ┃
+   main                  │  State                                              ┃
                          │  ───────────────────────────────────────────────────┃
                          │  Branch       local                                 │
- + new              menu │  Changes      none                                  │
+ + New              Menu │  Changes      none                                  │
 ─────────────────────────│  Upstream     no upstream                           │
  agents           grouped│  Last commit  3d ago                                │
                          │                                                     │
                          │  Code                                               │
                          │  ───────────────────────────────────────────────────│
                          │  Lines        42.3k                                 │
-                        «│[Git] [Files] [Open as space] [Copy path]
+                       « │ Git   Files   Open as space   Copy path

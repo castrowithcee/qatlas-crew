@@ -68,13 +68,16 @@ func (a *Area) rowOf(p *place, repo string) *row {
 // page draws everything about one repository of p, with the actions below.
 func (a *Area) page(p *place, repo string, width, height int, focused bool) string {
 	a.paged, a.drawn = true, repo
-	buttons := make([]look.Button, len(actions))
-	for i, b := range actions {
-		buttons[i] = look.Button{ID: b.id, Label: b.label}
+	var buttons []look.Button
+	if a.backed {
+		buttons = append(buttons, look.Button{ID: spotBack, Label: "Back"})
 	}
-	below, targets := look.Buttons(a.styles, width, buttons)
+	for _, b := range actions {
+		buttons = append(buttons, look.Button{ID: b.id, Label: b.label})
+	}
+	below, spots := a.buttonsBelow(width, buttons)
 	room := max(height-len(below), 0)
-	a.buttons = tui.OffsetTargets(targets, 0, room)
+	a.spots = append(a.spots, offset(spots, 0, room)...)
 
 	body := width
 	lines := a.compose(p, repo, body)
@@ -90,26 +93,34 @@ func (a *Area) page(p *place, repo string, width, height int, focused bool) stri
 	return strings.Join(out[:min(len(out), height)], "\n")
 }
 
-// scrolled is the part of lines that shows, with the mark of the selection and the scrollbar.
+// scrolled is the part of lines that shows, with the mark of the selection and the scrollbar. Everything to open is
+// in the first column.
 func (a *Area) scrolled(r *row, lines []cell, width, room int, focused bool) []string {
 	p := a.at
-	p.sel = max(min(p.sel, len(a.items)-1), 0)
+	r.sel = max(min(r.sel, len(a.items)-1), 0)
 	if p.reveal {
 		p.reveal = false
-		if at := slices.IndexFunc(lines, func(c cell) bool { return c.item == p.sel }); at >= 0 {
+		if at := slices.IndexFunc(lines, func(c cell) bool { return c.item == r.sel }); at >= 0 {
 			r.top = min(max(r.top, at-room+1), at)
 		}
 	}
 	r.top = max(min(r.top, len(lines)-room), 0)
 	a.bar = look.Scrollbar{Total: len(lines), Height: room, Top: r.top}
-	a.owners = a.owners[:0]
+	click := width
+	if width >= twoColumns {
+		click = (width - columnGap) / 2
+	}
 	var out []string
 	for i := r.top; i < min(r.top+room, len(lines)); i++ {
 		c := lines[i]
-		a.owners = append(a.owners, c.item)
+		var hits []hit
+		if c.item >= 0 {
+			hits = []hit{{0, click, c.item}}
+		}
+		a.hits = append(a.hits, hits)
 		text := c.text
-		if c.item == p.sel && focused && c.item >= 0 {
-			text = a.styles.Render(tui.StyleKey, ">") + strings.TrimPrefix(text, " ")
+		if c.item == r.sel && c.item >= 0 {
+			text = look.Fill(text, click, focused)
 		}
 		if a.bar.Shown() {
 			text = pad(text, width) + a.styles.Render(tui.StyleHint, a.bar.Mark(i-r.top))
@@ -130,7 +141,7 @@ func (a *Area) compose(p *place, repo string, width int) []cell {
 	if wide {
 		col = (width - columnGap) / 2
 	}
-	a.items, a.clickW = nil, col
+	a.items = nil
 	r := p.rows[repo]
 	head := []cell{a.title(p, repo, r, width), {item: -1}}
 	switch {

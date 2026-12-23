@@ -60,7 +60,7 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
 	var check func() bool
-	side.Alerts, side.Prompts, side.Narrow, check = alerts(s, stdout)
+	side.Alerts, side.Prompts, side.Narrow, check, side.Theme = alerts(s, stdout)
 	side.ConfigFile = s.ConfigFile()
 	layout, err := store.Home()
 	if err != nil {
@@ -78,7 +78,7 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	}
 	w := startWatchdog()
 	repos := git.New(c)
-	err = ui.Run(c, room, side, overview.New(c, repos), files.New(c), repos)
+	err = ui.Run(c, room, side, overview.New(c, repos, side), files.New(c), repos)
 	w.stop()
 	c.Close()
 	version := ""

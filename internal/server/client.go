@@ -48,6 +48,8 @@ type client struct {
 	popup      *pane               // nil without one
 	popups     int                 // opened so far
 	commands   []api.Event         // ends of commands not yet sent
+	paneGit    paneStand           // of the focused pane, zero until looked at
+	paneGitDue bool                // paneGit is not yet sent
 }
 
 // newClient is called with s.mu held.
@@ -240,6 +242,13 @@ func (s *Server) fetch(c *client) news {
 		})
 	}
 	c.commands = nil
+	if c.paneGitDue {
+		n.events = append(n.events, &proto.Message{
+			Kind: proto.KindEvent, Seq: max(c.seq, 1), Method: api.EventPaneGit,
+			Params: encode(api.Event{Pane: c.paneGit.pane, PaneGit: c.paneGit.wire()}),
+		})
+		c.paneGitDue = false
+	}
 	for _, id := range s.visible(c) {
 		n.panes = append(n.panes, s.panes[id])
 	}
@@ -264,6 +273,9 @@ func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
 	}
 	if info, ok := s.git[e.Space]; ok && e.Kind == state.EvSpaceGit {
 		out.Git = &info
+	}
+	if sum, ok := s.gitFolders[e.Space]; ok && e.Kind == state.EvSpaceGit {
+		out.Folder = &sum
 	}
 	if _, t, err := s.session.FindTab(e.Tab); err == nil {
 		out.TabAgents = s.agentStatus(c, t)

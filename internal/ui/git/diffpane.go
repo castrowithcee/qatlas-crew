@@ -10,6 +10,7 @@ import (
 // drawDiff draws the diff of the selected entry into g, which starts at column
 // x of the area, under its title.
 func (p *pane) drawDiff(g *page, x, width int, title string, back bool, more ...look.Button) {
+	p.diff.SetStyles(p.a.styles)
 	p.diff.Arrange(width)
 	var buttons []look.Button
 	if back {
