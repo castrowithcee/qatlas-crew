@@ -11,9 +11,11 @@ import (
 )
 
 var (
-	kernel32              = windows.NewLazySystemDLL("kernel32.dll")
-	queryProcessCycleTime = kernel32.NewProc("QueryProcessCycleTime")
-	queryThreadCycleTime  = kernel32.NewProc("QueryThreadCycleTime")
+	kernel32                  = windows.NewLazySystemDLL("kernel32.dll")
+	queryProcessCycleTime     = kernel32.NewProc("QueryProcessCycleTime")
+	queryThreadCycleTime      = kernel32.NewProc("QueryThreadCycleTime")
+	queryPerformanceCounter   = kernel32.NewProc("QueryPerformanceCounter")
+	queryPerformanceFrequency = kernel32.NewProc("QueryPerformanceFrequency")
 )
 
 // cpuTime returns the processor time this process has used, without the
@@ -42,35 +44,38 @@ var cycleRate struct {
 }
 
 // cyclesPerSecond returns how many cycles a thread that never waits uses. An
-// interruption only lowers what a try shows, so the best one counts.
+// interruption only lowers what a try shows, so the best one counts. Each try is
+// far shorter than a time slice: next to busy processes a longer one is always
+// interrupted.
 func cyclesPerSecond(t *testing.T) float64 {
 	t.Helper()
 	cycleRate.once.Do(func() {
 		runtime.LockOSThread()
 		defer runtime.UnlockOSThread()
 		self := windows.CurrentThread()
-		for range 10 {
-			start := clockStep()
+		for range 250 {
+			start := preciseClock(t)
 			used := cycles(t, queryThreadCycleTime, self)
-			end := clockStep()
-			for end.Sub(start) < 30*time.Millisecond {
-				end = clockStep()
+			for preciseClock(t)-start < 2*time.Millisecond {
 			}
 			used = cycles(t, queryThreadCycleTime, self) - used
-			cycleRate.rate = max(cycleRate.rate, float64(used)/end.Sub(start).Seconds())
+			took := preciseClock(t) - start // around the cycles, so that no try shows too many
+			cycleRate.rate = max(cycleRate.rate, float64(used)/took.Seconds())
 		}
 		t.Logf("a processor runs %.0f million cycles per second", cycleRate.rate/1e6)
 	})
 	return cycleRate.rate
 }
 
-// clockStep returns the time when the clock, which moves in coarse steps on
-// Windows, has just moved.
-func clockStep() time.Time {
-	start := time.Now()
-	for {
-		if now := time.Now(); now.After(start) {
-			return now
+// preciseClock is finer than time.Now, which moves in coarse steps on Windows.
+func preciseClock(t *testing.T) time.Duration {
+	t.Helper()
+	read := func(proc *windows.LazyProc) float64 {
+		var n int64
+		if ok, _, err := proc.Call(uintptr(unsafe.Pointer(&n))); ok == 0 {
+			t.Fatalf("%s: %v", proc.Name, err)
 		}
+		return float64(n)
 	}
+	return time.Duration(read(queryPerformanceCounter) / read(queryPerformanceFrequency) * float64(time.Second))
 }

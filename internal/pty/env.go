@@ -2,6 +2,7 @@ package pty
 
 import (
 	"runtime"
+	"slices"
 	"strings"
 )
 
@@ -22,14 +23,15 @@ var (
 		"KITTY_WINDOW_ID", "WT_SESSION", "TMUX", "TMUX_PANE", "STY",
 		"ZELLIJ", "ZELLIJ_SESSION_NAME", "ZELLIJ_PANE_ID",
 		"CODEX_THREAD_ID", "OMPCODE", "CLAUDECODE",
+		"CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_MESSAGING_TOKEN",
 	}
-	envRemovedPrefix = "CLAUDE_CODE_"
 )
 
 // BuildEnv returns the environment of a program: base without the handles of
 // outer terminals and agents, then the defaults (TERM, COLORTERM,
 // TERM_PROGRAM, QCREW, fish_handle_reflow unless base has it, and
-// TERM_PROGRAM_VERSION if version is not empty), then extra, which wins.
+// TERM_PROGRAM_VERSION if version is not empty), then extra, which wins. An
+// entry of extra without "=" removes the variable of that name.
 func BuildEnv(base, extra []string, version string) []string {
 	out := make([]string, 0, len(base)+len(envSet)+len(extra)+2)
 	hasFish := false
@@ -51,7 +53,11 @@ func BuildEnv(base, extra []string, version string) []string {
 		out = envPut(out, "TERM_PROGRAM_VERSION="+version)
 	}
 	for _, kv := range extra {
-		out = envPut(out, kv)
+		if k := envKey(kv); k == kv {
+			out = slices.DeleteFunc(out, func(e string) bool { return envSame(envKey(e), k) })
+		} else {
+			out = envPut(out, kv)
+		}
 	}
 	return out
 }
@@ -83,7 +89,7 @@ func envIsRemoved(key string) bool {
 			return true
 		}
 	}
-	return len(key) >= len(envRemovedPrefix) && envSame(key[:len(envRemovedPrefix)], envRemovedPrefix)
+	return false
 }
 
 // envPut sets kv, replacing an entry with the same name.

@@ -70,7 +70,7 @@ func barGap(width int) int {
 }
 
 // rightItems are the areas and the buttons behind them in at most room cells.
-// Areas that do not fit are left out.
+// Areas that do not fit are left out, and before them the way to the prompt.
 func (m *Model) rightItems(room, gap int) []barItem {
 	item := func(id, text string, t target, active bool) barItem {
 		it := barItem{id: id, target: t, text: " " + text + " ", w: m.method.StringWidth(text) + 2}
@@ -95,6 +95,11 @@ func (m *Model) rightItems(room, gap int) []barItem {
 		title := m.method.Truncate(clean(m.areas.list[i-1].Title(), false), maxTabName, "…")
 		it := item("area:"+strconv.Itoa(i), title, target{kind: onArea, area: i}, i == m.areas.open)
 		if room -= it.w + gap; room >= 0 {
+			out = append(out, it)
+		}
+	}
+	if m.offersPrompt() {
+		if it := item("prompt", "Edit prompt", target{kind: onEditPrompt}, false); room >= it.w+gap {
 			out = append(out, it)
 		}
 	}
