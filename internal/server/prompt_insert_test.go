@@ -89,8 +89,9 @@ func TestPromptInsertRefused(t *testing.T) {
 func TestPromptOfAnAgentThatReportsItself(t *testing.T) {
 	p := startPrompt(t)
 	p.term.with(func(a *fakeagent.Agent) { a.Unfolded = true })
-	p.term.front(pty.Process{Name: "ssh", Args: []string{"ssh", "host"}})
+	p.term.front(shellProgram) // forgets the agent faster than another program
 	p.waitAgent("")
+	p.term.front(pty.Process{Name: "ssh", Args: []string{"ssh", "host"}})
 	p.term.print(t, "\x1b]7501;state=idle:app=some-agent\x1b\\")
 	testutil.WaitFor(t, deadline, "the report", func() bool { return p.s.pane(p.pane).agentReported() })
 	if got := p.open(); !got.Insert {
