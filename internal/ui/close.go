@@ -1,0 +1,118 @@
+package ui
+
+import (
+	"encoding/json"
+	"strings"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+// closing is a tab or pane the user wants to close.
+type closing struct {
+	what   string // "tab" or "pane"
+	method string
+	id     state.ID
+	space  state.ID // the space that closes with it, "" if none does
+	last   string   // says so
+	lost   func(*Model) bool
+}
+
+// closeTabID closes a tab, asking first as the settings say.
+func (m *Model) closeTabID(id state.ID) {
+	sp, tab := m.tab(id)
+	if tab == nil {
+		return
+	}
+	c := closing{what: "tab", method: api.MethodTabClose, id: id,
+		lost: func(m *Model) bool { _, t := m.tab(id); return t == nil }}
+	if len(sp.Tabs) == 1 {
+		c.space, c.last = sp.ID, lastDetail(sp, c.what)
+	}
+	m.closeAsking(c)
+}
+
+// closePaneID closes a pane, asking first as the settings say.
+func (m *Model) closePaneID(id state.ID) {
+	sp, tab := m.paneByID(id)
+	if tab == nil {
+		return
+	}
+	c := closing{what: "pane", method: api.MethodPaneClose, id: id,
+		lost: func(m *Model) bool { _, t := m.paneByID(id); return t == nil }}
+	if len(sp.Tabs) == 1 && len(tab.PaneIDs()) == 1 {
+		c.space, c.last = sp.ID, lastDetail(sp, c.what)
+	}
+	m.closeAsking(c)
+}
+
+func (m *Model) confirmClose() string {
+	if m.side.ConfirmClose == nil {
+		return config.ConfirmRunning
+	}
+	return m.side.ConfirmClose()
+}
+
+// closeAsking has the server look at what runs, then asks or closes. The last
+// tab or pane of a space always asks.
+func (m *Model) closeAsking(c closing) {
+	when, method, target := m.confirmClose(), c.method, api.Target{ID: c.id}
+	if when == config.ConfirmNever {
+		if c.space == "" {
+			m.client.Act(method, target)
+		} else {
+			m.askClosing(c, nil)
+		}
+		return
+	}
+	m.client.Ask(api.MethodCloseCheck, target, func(res json.RawMessage, err error) {
+		var found api.CloseCheck
+		if err == nil {
+			err = json.Unmarshal(res, &found)
+		}
+		lines := runningLines(found, err)
+		switch {
+		case c.lost(m):
+		case c.space == "" && when == config.ConfirmRunning && len(lines) == 0:
+			m.client.Act(method, target)
+		case m.free(): // a late answer never takes the place of what was opened since
+			m.askClosing(c, lines)
+		}
+	})
+}
+
+// runningLines says what closing would end, nothing if nothing runs. A server
+// that does not answer leaves it open.
+func runningLines(found api.CloseCheck, err error) []string {
+	var out []string
+	if len(found.Programs) > 0 {
+		names := make([]string, len(found.Programs))
+		for i, name := range found.Programs {
+			names[i] = clean(name, false)
+		}
+		out = append(out, "Still running: "+strings.Join(names, ", "))
+	}
+	if found.Unknown || err != nil {
+		out = append(out, "It cannot be told whether a program still runs.")
+	}
+	return out
+}
+
+func (m *Model) askClosing(c closing, running []string) {
+	lines := running
+	if c.last != "" {
+		lines = append([]string{c.last}, running...)
+	}
+	if len(lines) == 0 {
+		lines = []string{"This " + c.what + " and its programs will end."}
+	}
+	if c.space != "" {
+		lines = append(lines, m.keepNote(c.space)...)
+	}
+	method, target := c.method, api.Target{ID: c.id}
+	m.show(&dialog{
+		title: "Close " + c.what + "?", lines: lines, buttons: []string{"Close", "Cancel"}, lost: c.lost,
+		accept: func(m *Model) { m.client.Act(method, target) },
+	})
+}

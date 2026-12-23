@@ -311,7 +311,7 @@ func (s *Server) serve() {
 		m := in.Message
 		s.sendMu.Lock()
 		s.mu.Lock()
-		if m.Method != api.MethodClientAttach && m.Method != api.MethodStateGet {
+		if m.Method != api.MethodClientAttach && m.Method != api.MethodStateGet && m.Method != api.MethodCloseCheck {
 			s.requests = append(s.requests, Request{m.Method, string(m.Params)})
 		}
 		answer := &proto.Message{Kind: proto.KindResponse, ID: m.ID}

@@ -397,6 +397,7 @@ type fakeTerm struct {
 	full   bool
 	killed bool
 	result pty.Result
+	others []pty.Process
 	job    []pty.Process
 	looks  int // at the foreground
 }
@@ -453,6 +454,12 @@ func (f *fakeTerm) Foreground() (pty.Process, error) {
 		return pty.Process{}, err
 	}
 	return job[0], nil
+}
+
+func (f *fakeTerm) Others() ([]pty.Process, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.others, nil
 }
 
 func (f *fakeTerm) ForegroundJob() ([]pty.Process, error) {

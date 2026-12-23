@@ -78,7 +78,7 @@ func request(call *ast.CallExpr) (ast.Expr, bool) {
 		return nil, false
 	}
 	switch sel.Sel.Name {
-	case "Call", "Send", "Act":
+	case "Call", "Send", "Act", "Ask":
 		return call.Args[0], true
 	case "SendLatest":
 		return call.Args[1], true

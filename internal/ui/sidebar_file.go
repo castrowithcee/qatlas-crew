@@ -23,6 +23,8 @@ type Sidebar struct {
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`
+	// ConfirmClose is the confirm_close setting, nil for its default.
+	ConfirmClose func() string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 

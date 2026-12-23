@@ -190,6 +190,13 @@ func (f *fakeTerm) Foreground() (pty.Process, error) {
 	return job[0], nil
 }
 
+func (f *fakeTerm) Others() ([]pty.Process, error) {
+	if f.ended() {
+		return nil, pty.ErrNoForeground
+	}
+	return []pty.Process{{Name: "sleep", Args: []string{"sleep", "9"}}}, nil
+}
+
 func (f *fakeTerm) ForegroundJob() ([]pty.Process, error) {
 	if f.ended() {
 		return nil, pty.ErrNoForeground

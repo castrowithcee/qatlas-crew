@@ -51,6 +51,9 @@ var settingsSections = []settingsSection{
 	)},
 	{"Terminal", settingRows(
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
+		settingRow{"confirm_close", "Ask before closing a tab or pane", "The last one of a space always asks",
+			[]settingChoice{{"if a program runs", config.ConfirmRunning}, {"always", config.ConfirmAlways},
+				{"never", config.ConfirmNever}}},
 	)},
 	{"Prompt editor", settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
