@@ -3,6 +3,25 @@ package api
 // MethodOverviewRepo reads how one of the repositories of git.repos stands. It reads local data only.
 const MethodOverviewRepo = "overview.repo" // GitAt, OverviewRepo
 
+// MethodOverviewCode counts the code lines of the commit checked out in one of the repositories of git.repos. It
+// answers when the count is done, and one repository is counted at a time.
+const MethodOverviewCode = "overview.code" // GitAt, OverviewCode
+
+// OverviewCode is what the files of a commit hold.
+type OverviewCode struct {
+	Commit string `json:"commit,omitempty"`
+	Lines  int    `json:"lines,omitempty"`
+	// Languages are the largest first.
+	Languages  []OverviewLanguage `json:"languages,omitempty"`
+	Incomplete bool               `json:"incomplete,omitempty"`
+}
+
+// OverviewLanguage is the code lines of one language.
+type OverviewLanguage struct {
+	Name  string `json:"name"`
+	Lines int    `json:"lines"`
+}
+
 // OverviewTree is how a working tree stands. Names are untrusted.
 type OverviewTree struct {
 	Branch   string `json:"branch,omitempty"`

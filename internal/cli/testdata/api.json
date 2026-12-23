@@ -1356,6 +1356,64 @@
     }
   },
   {
+    "name": "overview.code",
+    "summary": "Count the code lines of a repository",
+    "args": {
+      "properties": {
+        "repo": {
+          "description": "repository as git.repos lists it, empty for the folder of the space",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "commit": {
+          "description": "commit that was counted, empty without one",
+          "type": "string"
+        },
+        "incomplete": {
+          "description": "the repository lacks contents, which are not fetched",
+          "type": "boolean"
+        },
+        "languages": {
+          "description": "lines of each language, the largest first",
+          "items": {
+            "properties": {
+              "lines": {
+                "description": "its lines of code",
+                "type": "integer"
+              },
+              "name": {
+                "description": "language",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "lines"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "lines": {
+          "description": "lines of code, without blank and comment lines",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "git.status",
     "summary": "Read the changes of a repository",
     "args": {

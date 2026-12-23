@@ -97,3 +97,15 @@ func describeHolder(path string) string {
 	}
 	return "its process"
 }
+
+// TryLock takes the lock at path for this process, without waiting. ok is false while another process holds it.
+func TryLock(path string) (release func(), ok bool, err error) {
+	f, err := tryLock(path)
+	if errors.Is(err, errLocked) {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	return func() { _ = f.Close() }, true, nil
+}

@@ -71,6 +71,8 @@ type Options struct {
 	// StateDir is where the session is saved and restored from, empty for a
 	// session that is not saved. It must exist.
 	StateDir string
+	// CacheDir holds what can be rebuilt, empty to keep nothing.
+	CacheDir string
 	// Now and SaveEvery replace the clock of older states and the pause
 	// between saves, for tests.
 	Now       func() time.Time
@@ -115,7 +117,8 @@ type Server struct {
 	notice   string
 	loaded   string // notice from restoring, see tell
 
-	syncs gitSyncs
+	syncs    gitSyncs
+	counting chan struct{} // capacity 1: held while a repository is counted
 }
 
 // New returns a server with an empty session.
@@ -138,6 +141,7 @@ func New(o Options) *Server {
 		git:      map[state.ID]api.Git{},
 		gitWake:  make(chan struct{}, 1),
 		ruleWake: make(chan struct{}, 1),
+		counting: make(chan struct{}, 1),
 	}
 	if o.StateDir != "" {
 		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}

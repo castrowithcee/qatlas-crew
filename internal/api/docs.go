@@ -249,6 +249,12 @@ var fieldDocs = map[string]string{
 	"api.GitBranch.when":           "time of the last commit, Unix time in milliseconds",
 	"api.GitBranch.subject":        "first line of the last commit, untrusted",
 
+	"api.OverviewCode.commit":     "commit that was counted, empty without one",
+	"api.OverviewCode.lines":      "lines of code, without blank and comment lines",
+	"api.OverviewCode.languages":  "lines of each language, the largest first",
+	"api.OverviewCode.incomplete": "the repository lacks contents, which are not fetched",
+	"api.OverviewLanguage.name":   "language",
+	"api.OverviewLanguage.lines":  "its lines of code",
 	"api.OverviewRepo.tree":       "branch and state of the working tree",
 	"api.OverviewRepo.commits":    "number of commits of the branch checked out",
 	"api.OverviewRepo.branches":   "number of local branches",
