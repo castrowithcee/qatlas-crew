@@ -2,6 +2,7 @@ package server
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -18,7 +19,11 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
+// The agent of most tests here.
+const promptAgent = "claude"
+
 var (
+	codexProgram  = pty.Process{Name: "codex", Args: []string{"codex"}}
 	claudeProgram = pty.Process{Name: "claude", Args: []string{"claude"}}
 	shellProgram  = pty.Process{Name: "sh", Args: []string{"-sh"}, Own: true}
 )
@@ -193,6 +198,59 @@ func TestPromptIsEditedInPlace(t *testing.T) {
 		t.Errorf("kept after the success: %q", kept)
 	}
 	p.s.log.lacks(t, "Größe", "old")
+}
+
+func TestPromptOfCodex(t *testing.T) {
+	p := startPrompt(t)
+	lines := make([]string, 40)
+	for i := range lines {
+		lines[i] = fmt.Sprintf("line %d", i)
+	}
+	lines[20] += " in $HOME"
+	text := strings.Join(lines, "\n")
+	p.term.front(codexProgram)
+	p.term.with(func(a *fakeagent.Agent) {
+		a.Codex = true
+		a.Set("old text")
+	})
+	p.waitAgent("codex")
+	p.c.waitScreen(p.pane, "old text")
+	opened := p.open()
+	var res api.PromptWritten
+	p.c.must(api.MethodPromptWrite, api.PromptWrite{Pane: p.pane, State: opened.State, Text: text}, &res)
+	if res.Unchanged || p.term.text() != text {
+		t.Fatalf("%+v, the agent has\n%q", res, p.term.text())
+	}
+	if again := p.open(); again.Text != text {
+		t.Errorf("opened again %q", again.Text)
+	}
+}
+
+// Escape would interrupt Codex at work, so a list it does not draw stays.
+func TestPromptOfCodexAtWork(t *testing.T) {
+	p := startPrompt(t)
+	lines := make([]string, 20)
+	for i := range lines {
+		lines[i] = fmt.Sprintf("line %d", i)
+	}
+	text := strings.Join(lines, "\n") + " in $HOME"
+	p.term.front(codexProgram)
+	p.term.with(func(a *fakeagent.Agent) {
+		a.Codex, a.Working = true, true
+		a.Set(text)
+	})
+	p.waitAgent("codex")
+	p.c.waitScreen(p.pane, "in $HOME")
+	err := p.c.call(api.MethodPromptOpen, api.PromptOpen{Pane: p.pane}, nil)
+	var e *proto.Error
+	if !errors.As(err, &e) || !strings.Contains(e.Message, "while the agent works") {
+		t.Errorf("error %v", err)
+	}
+	p.term.with(func(a *fakeagent.Agent) {
+		if a.Interrupts != 0 || a.Text() != text {
+			t.Errorf("%d times interrupted, the agent has %q", a.Interrupts, a.Text())
+		}
+	})
 }
 
 func TestPromptNeedsAnAgent(t *testing.T) {

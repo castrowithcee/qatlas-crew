@@ -21,8 +21,6 @@ import (
 )
 
 const (
-	// promptAgent is the agent whose prompt can be edited.
-	promptAgent = "claude"
 	// maxPrompt is the longest text the server writes.
 	maxPrompt = 128 << 10
 )
@@ -64,11 +62,15 @@ func (m *Model) opensPrompt(name string) bool {
 	return name != "" && name == m.promptKey() && !m.areaHasKeys()
 }
 
+// editsPrompt reports whether the prompt of an agent can be edited, see
+// promptedit.Supports.
+func editsPrompt(agent string) bool { return agent == "claude" || agent == "codex" }
+
 // editOrType opens the prompt of the focused pane, or passes the key on to a
-// pane without Claude Code.
+// pane without an agent whose prompt it knows.
 func (m *Model) editOrType(k tea.Key) {
 	id := m.client.Focused()
-	if id != "" && m.client.Pane(id).Agent == promptAgent {
+	if id != "" && editsPrompt(m.client.Pane(id).Agent) {
 		m.openPrompt(id, &k)
 		return
 	}
@@ -78,7 +80,7 @@ func (m *Model) editOrType(k tea.Key) {
 
 // promptEntries are the lines a menu about the pane starts with.
 func (m *Model) promptEntries(id state.ID) []entry {
-	if id == "" || m.client.Pane(id).Agent != promptAgent {
+	if id == "" || !editsPrompt(m.client.Pane(id).Agent) {
 		return nil
 	}
 	return []entry{{"Edit prompt", func(m *Model) { m.openPrompt(id, nil) }}}

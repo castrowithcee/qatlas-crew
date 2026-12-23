@@ -24,7 +24,7 @@ type Config struct {
 	AgentRulesURL    string `yaml:"agent_rules_url"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
-	// PromptKey opens the prompt of Claude Code in a window, "" for no key.
+	// PromptKey opens the prompt of Claude Code or Codex in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
 	// Notify says how a client tells about agents that wait or have finished.
 	Notify Notify `yaml:",inline"`

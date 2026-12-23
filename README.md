@@ -50,7 +50,7 @@ qcrew                 # open the session "default" and start it if it does not r
 Split the pane, work, detach with `ctrl+b` `q`. The programs keep running; `qcrew` shows them again as you left them.
 
 Press `ctrl+b`, then one of these keys. All other keys go to the program in the focused pane, apart from
-[`ctrl+e` in Claude Code](#editing-the-prompt-of-claude-code).
+[`ctrl+e` in Claude Code and Codex](#editing-the-prompt-of-claude-code-and-codex).
 
 | Key | Action |
 |---|---|
@@ -96,15 +96,20 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
   with a modifier key held.
 
-### Editing the prompt of Claude Code
+### Editing the prompt of Claude Code and Codex
 
-`ctrl+e` in a pane with Claude Code, or `Edit prompt` in the menu of the pane or in `menu`, opens the text of its
-input field in a window with a full editor and Markdown colors. `Apply` or `ctrl+e` puts it back without sending it,
-`Cancel` or `esc` drops it and asks first if you have changed it. In other panes `ctrl+e` goes to the program.
+`ctrl+e` in a pane with Claude Code or Codex, or `Edit prompt` in the menu of the pane or in `menu`, opens the text of
+its input field in a window with a full editor and Markdown colors. `Apply` or `ctrl+e` puts it back without sending
+it, `Cancel` or `esc` drops it and asks first if you have changed it. In other panes `ctrl+e` goes to the program.
 
 - A field with a collapsed block of pasted text or an image is not opened, and the reason is shown.
-- A line break of yours can look like one Claude Code made to fit its field. The window says in how many places it
-  may have read one as a space.
+- A line break of yours can look like one the agent made to fit its field. The window says in how many places it
+  may have read one as something else.
+- Codex does not say how many rows of a long prompt are out of view, so the window reads it row by row. It does not
+  open if equal rows fill the whole input field, because they cannot be told apart, or if the field is only one row
+  high.
+- A `$name` or `@file` in a long prompt can open a list in Codex that is not drawn. While Codex works, the window then
+  does not open, as closing a list that is not there would interrupt it.
 - If writing fails, the window stays and names the file that keeps your text. A window with changes that is open when
   the client ends saves them to a file too and names it then. Both are in `state/sessions/NAME/prompts/`.
 

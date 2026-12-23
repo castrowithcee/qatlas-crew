@@ -14,6 +14,9 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
+// The agent of most tests here.
+const promptAgent = "claude"
+
 const promptText = "# Plan\n\nFix the **login** of `app`.\nGrüße 👋\n"
 
 // claude gives the first pane an agent and answers the requests about its prompt.
@@ -251,10 +254,15 @@ func TestPromptMenus(t *testing.T) {
 	f.wantEntries("Edit prompt", "Keys", "Reload config", "Detach")
 	f.press("esc")
 
-	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: "codex"})
-	f.settle()
-	f.model.globalMenu(0, 0)
-	f.wantEntries("Keys", "Reload config", "Detach")
+	for agent, entries := range map[string][]string{
+		"codex": {"Edit prompt", "Keys", "Reload config", "Detach"}, "gemini": {"Keys", "Reload config", "Detach"},
+	} {
+		f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: agent})
+		f.settle()
+		f.model.globalMenu(0, 0)
+		f.wantEntries(entries...)
+		f.press("esc")
+	}
 }
 
 func TestPromptKeySetting(t *testing.T) {
