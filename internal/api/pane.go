@@ -48,6 +48,8 @@ const (
 	MethodTabMove            = "tab.move"             // TabMove, -
 	MethodSpaceRename        = "space.rename"         // Rename, -
 	MethodSpaceMove          = "space.move"           // SpaceMove, -
+	MethodSpacePin           = "space.pin"            // Target, -
+	MethodSpaceUnpin         = "space.unpin"          // Target, -
 )
 
 // EventClipboard carries text a program copied (OSC 52) in Event.Text, with
@@ -230,6 +232,9 @@ type MouseResult struct {
 type PanePaste struct {
 	Pane state.ID `json:"pane"`
 	Text string   `json:"text"`
+	// Path says that Text is a path: the server writes it so that the shell in
+	// front reads it as one word, and refuses control characters.
+	Path bool `json:"path,omitempty"`
 }
 
 // ClientFocus is the focus of the client's own terminal.

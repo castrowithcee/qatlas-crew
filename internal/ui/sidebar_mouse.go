@@ -182,27 +182,29 @@ func (m *Model) spaceGesture(id state.ID, g Gesture) {
 		m.side.dragged, m.side.slot, m.dirty = "", nil, true
 	case !movable || !moves(g):
 	case g.Kind == DragEnd:
-		slot := m.slotAt(g.Y)
+		slot := m.slotAt(id, g.Y)
 		m.side.dragged, m.side.slot, m.dirty = "", nil, true
 		if slot != nil {
 			m.moveSpace(id, slot.before)
 		}
 	default:
-		m.side.dragged, m.side.slot, m.dirty = id, m.slotAt(g.Y), true
+		m.side.dragged, m.side.slot, m.dirty = id, m.slotAt(id, g.Y), true
 	}
 }
 
-// slotAt returns the gap between spaces closest to a row, nil outside the list.
-func (m *Model) slotAt(y int) *dropSlot {
+// slotAt returns the gap closest to a row where a dragged space can go, nil
+// outside the list.
+func (m *Model) slotAt(id state.ID, y int) *dropSlot {
 	p := m.side.parts(m.layout().side)
 	entries, list := m.spaceList(p)
 	if y < p.spaces.Y-1 || y >= p.add.Y || len(entries) == 0 {
 		return nil
 	}
+	fits := m.dropsBefore(id, entries)
 	var slots []dropSlot
 	bottom := 0
 	list.each(func(i int, r Rect) {
-		if entries[i].group == nil {
+		if fits(i) {
 			slots = append(slots, dropSlot{entries[i].space.ID, r.Y - 1})
 		}
 		bottom = r.Y + r.Height
@@ -210,8 +212,10 @@ func (m *Model) slotAt(y int) *dropSlot {
 	switch next := list.end(); {
 	case bottom >= p.add.Y:
 	case next == len(entries):
-		slots = append(slots, dropSlot{"", bottom})
-	case entries[next].group == nil:
+		if fits(next) {
+			slots = append(slots, dropSlot{"", bottom})
+		}
+	case fits(next):
 		slots = append(slots, dropSlot{entries[next].space.ID, bottom})
 	}
 	var best *dropSlot

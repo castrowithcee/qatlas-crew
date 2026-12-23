@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
-	"slices"
 	"sync"
 	"testing"
 
@@ -43,6 +42,8 @@ type Server struct {
 	link     string            // the answer to pane.link_at
 	agents   map[state.ID]string
 	git      map[state.ID]api.Git
+	folders  map[state.ID]api.GitFolder
+	paneGit  *api.PaneGit
 	dirs     api.Dirs
 	answers  map[string]Answer
 	notice   string
@@ -67,7 +68,8 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 	t.Helper()
 	near, far := net.Pipe()
 	s := &Server{t: t, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{},
-		agents: map[state.ID]string{}, git: map[state.ID]api.Git{}}
+		agents: map[state.ID]string{}, git: map[state.ID]api.Git{},
+		folders: map[state.ID]api.GitFolder{}}
 	if setup != nil {
 		setup(s.session)
 	}
@@ -198,21 +200,6 @@ func (s *Server) SetAgents(id state.ID, status string) {
 	s.agents[id] = status
 }
 
-// SetGit sets the repository of a space, the zero value for none.
-func (s *Server) SetGit(space state.ID, info api.Git) {
-	s.sendMu.Lock()
-	defer s.sendMu.Unlock()
-	s.mu.Lock()
-	s.git[space] = info
-	if info == (api.Git{}) {
-		delete(s.git, space)
-	}
-	_ = s.session.NoteSpace(space)
-	events := s.news()
-	s.mu.Unlock()
-	s.send(events...)
-}
-
 // Silent is the result of an Answer that is never sent, as from a server that hangs.
 const Silent = "no answer"
 
@@ -278,6 +265,9 @@ func (s *Server) news() []*proto.Message {
 		}
 		if info, ok := s.git[e.Space]; ok && e.Kind == state.EvSpaceGit {
 			p.Git = &info
+		}
+		if sum, ok := s.folders[e.Space]; ok && e.Kind == state.EvSpaceGit {
+			p.Folder = &sum
 		}
 		if e.Kind == state.EvNotice {
 			p.Text = s.notice
@@ -365,7 +355,7 @@ func (s *Server) result(method string) any {
 
 func (s *Server) snapshot() api.State {
 	st := api.State{
-		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: s.agents, Git: s.git,
+		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: s.agents, Git: s.git, Folders: s.folders, PaneGit: s.paneGit,
 		Notice: s.notice,
 	}
 	for _, sp := range s.session.Spaces {
@@ -417,6 +407,8 @@ func (s *Server) handleName(method string, p params) error {
 		return s.session.RenamePane(p.ID, p.Name)
 	case api.MethodSpaceRename:
 		return s.session.RenameSpace(p.ID, p.Name)
+	case api.MethodSpacePin, api.MethodSpaceUnpin:
+		return s.session.PinSpace(p.ID, method == api.MethodSpacePin)
 	}
 	return s.session.CloseSpace(p.ID)
 }
@@ -467,7 +459,8 @@ func (s *Server) change(method string, p params) error {
 		return s.session.MoveTab(p.ID, p.Space, p.Index)
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
-	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose:
+	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose,
+		api.MethodSpacePin, api.MethodSpaceUnpin:
 		return s.handleName(method, p)
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)
@@ -486,13 +479,4 @@ func (s *Server) change(method string, p params) error {
 		return s.session.FocusPane(me, to)
 	}
 	return nil // about programs
-}
-
-// Methods returns the methods of requests.
-func Methods(requests []Request) []string {
-	var out []string
-	for _, r := range requests {
-		out = append(out, r.Method)
-	}
-	return slices.Clip(out)
 }

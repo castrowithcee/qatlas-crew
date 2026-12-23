@@ -148,10 +148,11 @@ type sideList struct {
 	body    Rect
 	heights []int
 	first   int
+	cut     int // the entry with a line above it, 0 without
 }
 
 func newSideList(body Rect, heights []int, first int) sideList {
-	l := sideList{body, heights, first}
+	l := sideList{body: body, heights: heights, first: first}
 	l.first = min(max(first, 0), l.last())
 	return l
 }
@@ -201,7 +202,11 @@ func (l sideList) each(fn func(i int, r Rect)) {
 	}
 	for i := l.first; i < l.end(); i++ {
 		r.Height = l.height(i)
-		fn(i, r)
+		if l.cuts(i) {
+			fn(i, Rect{r.X, r.Y + 1, r.Width, r.Height - 1})
+		} else {
+			fn(i, r)
+		}
 		r.Y += r.Height
 	}
 }
@@ -291,7 +296,8 @@ func (m *Model) spaceList(p sideParts) ([]sideEntry, sideList) {
 			heights[i] = 2
 		}
 	}
-	return entries, newSideList(p.spaces, heights, m.side.firstSpace)
+	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
+	return entries, newCutList(p.spaces, heights, m.side.firstSpace, cut)
 }
 
 type agentEntry struct {
@@ -301,7 +307,7 @@ type agentEntry struct {
 }
 
 // agentEntries lists the agents by space, or the most urgent first and of
-// those the one that changed last.
+// those the one that changed last. Those of pinned spaces come first.
 func (m *Model) agentEntries() []agentEntry {
 	var out []agentEntry
 	for _, sp := range m.client.Spaces() {
@@ -315,7 +321,7 @@ func (m *Model) agentEntries() []agentEntry {
 	}
 	if m.side.Urgent {
 		slices.SortStableFunc(out, func(a, b agentEntry) int {
-			return cmp.Or(agentLooks[b.info.AgentStatus].rank-agentLooks[a.info.AgentStatus].rank,
+			return cmp.Or(pinnedFirst(a.space, b.space), agentLooks[b.info.AgentStatus].rank-agentLooks[a.info.AgentStatus].rank,
 				m.side.changed[b.info.ID]-m.side.changed[a.info.ID])
 		})
 	}
@@ -331,7 +337,8 @@ func (m *Model) agentList(p sideParts) ([]agentEntry, sideList) {
 			heights[i] = 1
 		}
 	}
-	return entries, newSideList(p.agents, heights, m.side.firstAgent)
+	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
+	return entries, newCutList(p.agents, heights, m.side.firstAgent, cut)
 }
 
 // noteAgents remembers the order in which agents changed. The server does not

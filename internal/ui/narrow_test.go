@@ -317,11 +317,11 @@ func TestLongPressInTheNarrowView(t *testing.T) {
 	f, _ := tapped(t)
 	f.on("switch")
 	f.longPress("sw:space:" + string(f.space("two").ID))
-	f.wantEntries("Rename", "Close")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
 	f.press("esc")
 	f.on("switch")
 	f.longPress("sw:tab:" + string(f.secondTab()))
-	f.wantEntries("New tab", "Rename", "Close")
+	f.wantEntries("New tab", "Rename", "Copy path", "Close")
 	f.press("esc")
 	f.longPress("pane:" + string(f.paneIDs()[0]))
 	if !slices.Contains(f.entries(), "Split right") {

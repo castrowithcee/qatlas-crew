@@ -163,7 +163,7 @@ func (a *Area) gesture(g ui.Gesture) {
 		a.dragging = a.dragging && g.Kind == ui.DragMove
 	case g.Kind == ui.DragCancel:
 		a.dragging = false
-	case g.Kind == ui.Click && g.Button == ui.Right:
+	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		a.context(g.LX, g.LY)
 	case g.Kind == ui.Click && g.Button == ui.Left: // a double click has come as a click before
 		a.click(g.LX, g.LY)
@@ -231,14 +231,28 @@ func (a *Area) details(p *place, repo string) {
 
 // context opens the menu of what is at x, y.
 func (a *Area) context(x, y int) {
-	if a.paged {
+	i := a.itemAt(x, y)
+	switch {
+	case a.paged && i >= 0 && a.items[i].tree != "":
+		a.host.OpenMenu(x, y, a.pathChoices(a.items[i]))
+	case a.paged:
 		a.menu(x, y)
-		return
-	}
-	if i := a.itemAt(x, y); i >= 0 && a.items[i].pane == "" {
+	case i >= 0 && a.items[i].pane == "":
 		a.at.sel = i
-		a.repoMenu(x, y, a.items[i].repo)
+		a.repoMenu(x, y, a.items[i])
 	}
+}
+
+// LongPressAt implements ui.LongPresser.
+func (a *Area) LongPressAt(x, y int) bool {
+	if a.at == nil || a.onBar(x, y) {
+		return false
+	}
+	if a.paged {
+		return y >= a.bodyY && y < a.bodyY+a.bar.Height
+	}
+	i := a.itemAt(x, y)
+	return i >= 0 && a.items[i].pane == ""
 }
 
 // menuOfSelected opens the menu of the selected repository of the list at its line.
@@ -250,7 +264,7 @@ func (a *Area) menuOfSelected() {
 	for y, line := range a.hits {
 		for _, h := range line {
 			if h.item == sel {
-				a.repoMenu(h.from+2, a.bodyY+y, a.items[sel].repo)
+				a.repoMenu(h.from+2, a.bodyY+y, a.items[sel])
 				return
 			}
 		}
