@@ -87,6 +87,7 @@ type pane struct {
 	dirty     bool         // the emulator has something the grid does not
 	heldUntil time.Time    // the program holds its screen, zero if not
 	grid      grid
+	images    imageView
 	signals   agent.Signals
 	reports   []vt.ProgramStatus // collected while the emulator works
 	auto      automation
@@ -279,6 +280,11 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 // open puts the emulator to work.
 func (p *pane) open(emu *vt.Emulator) {
 	emu.OnProgramStatus(func(r vt.ProgramStatus) { p.reports = append(p.reports, r) })
+	if p.s.terminalImages() {
+		if err := emu.EnableImages(); err != nil {
+			p.s.log.Warn("images are not available", "pane", p.id, "err", cause(err))
+		}
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.emu, p.dirty = emu, true
