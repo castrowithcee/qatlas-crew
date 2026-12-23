@@ -65,6 +65,7 @@ type Model struct {
 	unwanted  string     // the notice the user has closed
 
 	clip  string    // text for the clipboard of the user's terminal
+	hint  copyHint  // says that it was copied
 	later []tea.Cmd // waits to start
 	after func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
 	open  func(url string) error
@@ -161,6 +162,7 @@ func (m *Model) finish() tea.Cmd {
 			tea.SetClipboard(text), // OSC 52, which also crosses SSH
 			func() tea.Msg { local(text); return nil })
 		m.clip = ""
+		cmds = append(cmds, m.hintCopied())
 	}
 	if _, by := m.edge(); by != 0 && !m.mark.ticking {
 		m.mark.ticking = true
@@ -408,11 +410,8 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at := m.drawArea(c, l); at != nil {
 		cursor = at
 	}
-	for _, r := range [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes)} {
-		if cursor != nil && r.contains(cursor.X, cursor.Y) {
-			cursor = nil
-		}
-	}
+	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes)}
+	cursor = uncovered(cursor, said[:]...)
 	if x, editing := m.drawBar(c, l); editing {
 		cursor = tea.NewCursor(x, l.row.Y)
 	}
@@ -431,8 +430,19 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if m.float != nil {
 		cursor = m.drawFloat(c)
 	}
+	cursor = uncovered(cursor, m.drawCopied(c, l.panes, said[:]))
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)
+	}
+	return cursor
+}
+
+// uncovered returns cursor, nil if one of rects lies over it.
+func uncovered(cursor *tea.Cursor, rects ...Rect) *tea.Cursor {
+	for _, r := range rects {
+		if cursor != nil && r.contains(cursor.X, cursor.Y) {
+			return nil
+		}
 	}
 	return cursor
 }

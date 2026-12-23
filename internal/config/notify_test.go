@@ -31,3 +31,20 @@ notify_sound_agents:
 		t.Errorf("got %+v, %v", cfg.Notify, probs)
 	}
 }
+
+func TestCopiedSettings(t *testing.T) {
+	for file, want := range map[string]struct {
+		on       bool
+		at       Position
+		problems int
+	}{
+		"": {true, BottomCenter, 0},
+		"notify_copied: false\nnotify_copied_position: top-right\n": {false, TopRight, 0},
+		"notify_copied: maybe\nnotify_copied_position: middle\n":    {true, BottomCenter, 2},
+	} {
+		cfg, probs := Parse("config.yaml", []byte("format: 1\n"+file))
+		if n := cfg.Notify; n.Copied != want.on || n.CopiedPosition != want.at || len(probs) != want.problems {
+			t.Errorf("%q: got %+v, %v", file, n, probs)
+		}
+	}
+}
