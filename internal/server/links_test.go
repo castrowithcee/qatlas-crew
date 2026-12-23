@@ -1,6 +1,8 @@
 package server
 
 import (
+	"fmt"
+	"reflect"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -41,5 +43,29 @@ func TestWireLink(t *testing.T) {
 		if got := wireLink(in); got != want {
 			t.Errorf("wireLink(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestLinkAtTellsTheCells(t *testing.T) {
+	_, _, c, term, pane := onePane(t)
+	// The address wraps at the end of the first row.
+	var cols int
+	testutil.WaitFor(t, deadline, "the screen", func() bool {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		v := c.views[pane]
+		if v == nil || v.Screen() == nil {
+			return false
+		}
+		cols = int(v.Screen().Cols)
+		return true
+	})
+	term.print(t, fmt.Sprintf("\x1b[1;%dHhttps://example.invalid/x end", cols-9))
+	c.waitScreen(pane, "end")
+	var link api.Link
+	c.must(api.MethodPaneLink, api.PaneCell{Pane: pane, Col: 2, Row: 1}, &link)
+	want := []api.LinkSpan{{Row: 0, Start: cols - 10, End: cols - 1}, {Row: 1, Start: 0, End: 14}}
+	if link.URL != "https://example.invalid/x" || !reflect.DeepEqual(link.Spans, want) {
+		t.Errorf("got %+v, want %+v", link, want)
 	}
 }

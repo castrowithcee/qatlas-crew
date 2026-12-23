@@ -112,38 +112,68 @@ func (e *Emulator) WordAt(p ViewPos) bool {
 // LinkAt returns the http or https address at p, "" if there is none: the
 // target of an OSC 8 hyperlink, else an address written in the text.
 func (e *Emulator) LinkAt(p ViewPos) string {
+	url, _ := e.Link(p)
+	return url
+}
+
+// Span is the cells of a row of the screen from Start to End, both included.
+type Span struct{ Row, Start, End int }
+
+// Link is LinkAt with the cells of an address written in the text, none for a
+// hyperlink: its cells carry their target.
+func (e *Emulator) Link(p ViewPos) (string, []Span) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	at := e.viewPos(p)
 	ref, err := e.term.GridRef(screenPoint(at))
 	if err != nil {
-		return ""
+		return "", nil
 	}
+	var cells []wordCell
 	url, err := ref.HyperlinkURI()
 	if err != nil || url == "" {
-		url = e.textURL(at)
+		url, cells = e.textURL(at)
 	}
 	web := strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://")
 	if !web || strings.ContainsFunc(url, unicode.IsControl) {
-		return ""
+		return "", nil
 	}
-	return url
+	return url, e.spans(cells)
 }
 
-func (e *Emulator) textURL(at Pos) string {
+// spans are the rows of cells that the screen shows.
+func (e *Emulator) spans(cells []wordCell) []Span {
+	s := e.scroll()
+	top := s.MaxOffset - s.OffsetFromBottom
+	var out []Span
+	for _, c := range cells {
+		row := c.start.Row - top
+		if row < 0 || row >= s.Rows {
+			continue
+		}
+		if n := len(out) - 1; n >= 0 && out[n].Row == row {
+			out[n].End = c.end.Col
+		} else {
+			out = append(out, Span{row, c.start.Col, c.end.Col})
+		}
+	}
+	return out
+}
+
+func (e *Emulator) textURL(at Pos) (string, []wordCell) {
 	cells, clicked := e.wordLine(at)
 	if clicked < 0 {
-		return ""
+		return "", nil
 	}
 	lo, hi, ok := urlSpan(cells, clicked)
 	if !ok {
-		return ""
+		return "", nil
 	}
 	var b strings.Builder
 	for _, c := range cells[lo : hi+1] {
 		b.WriteRune(c.ch)
 	}
-	return b.String()
+	return b.String(), cells[lo : hi+1]
 }
 
 // viewState fills in what a screen says besides its cells.
