@@ -326,6 +326,10 @@ qcrew session delete work   # remove the files of a stopped session
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
 
+In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session and say so. All other commands work there,
+and so does opening a session on another machine through SSH. `allow_nested: true` in the
+[settings](#settings-and-data) lifts this.
+
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.
 
@@ -393,9 +397,9 @@ one made in the file after `Reload config`.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, the `notify_` settings, `narrow_width`, `update_check`, `prompt_key`, `keys` and `commands` are read by the
-client, from the file on the machine you sit at, when it attaches, after a change on its settings page and with
-`Reload config`.
+once. `theme`, the `notify_` settings, `narrow_width`, `allow_nested`, `update_check`, `prompt_key`, `keys` and
+`commands` are read by the client, from the file on the machine you sit at, when it attaches, after a change on its
+settings page and with `Reload config`.
 
 With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
 data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
@@ -409,6 +413,7 @@ scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
 terminal_images: false    # whether programs in new panes may send images
+allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true

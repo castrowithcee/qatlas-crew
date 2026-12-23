@@ -14,6 +14,34 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
+func TestNoSessionInsideAPane(t *testing.T) {
+	l := newHome(t)
+	t.Setenv(envInPane, "1")
+	const refused = "a pane of qcrew"
+	if got := qcrew(t, 1, "attach"); !strings.Contains(got, refused) {
+		t.Errorf("got %q", got)
+	}
+	if got := qcrew(t, 0, "list"); !strings.Contains(got, "No sessions.") {
+		t.Errorf("a server was started: %q", got)
+	}
+	allowNested(t, l)
+	if got := qcrew(t, 1, "attach"); strings.Contains(got, refused) || !strings.Contains(got, "only be opened in a terminal") {
+		t.Errorf("allowed, but got %q", got)
+	}
+}
+
+// allowNested adds the setting to those of newHome.
+func allowNested(t *testing.T, l store.Layout) {
+	t.Helper()
+	b, err := os.ReadFile(l.ConfigFile())
+	if err == nil {
+		err = os.WriteFile(l.ConfigFile(), append(b, "allow_nested: true\n"...), 0o600)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestSessionCommands(t *testing.T) {
 	l := newHome(t)
 	if err := os.RemoveAll(l.Root); err != nil { // only the settings of newHome

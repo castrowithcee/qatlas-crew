@@ -68,6 +68,7 @@ func TestMain(m *testing.M) {
 	case "test-flood":
 		exitWith(playFlood())
 	}
+	_ = os.Unsetenv(envInPane) // the tests may run in a pane themselves
 	os.Exit(m.Run())
 }
 

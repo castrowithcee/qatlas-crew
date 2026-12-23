@@ -37,6 +37,8 @@ type Config struct {
 	TerminalImages bool `yaml:"terminal_images"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int `yaml:"narrow_width"`
+	// AllowNested lets a client open a session inside a pane of qcrew.
+	AllowNested bool `yaml:"allow_nested"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
@@ -225,9 +227,11 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	case "theme":
 		return c.setTheme(v)
 	case "update_check":
-		return c.setUpdateCheck(v)
+		return setSwitch(name, v, &c.UpdateCheck)
 	case "terminal_images":
-		return c.setTerminalImages(v)
+		return setSwitch(name, v, &c.TerminalImages)
+	case "allow_nested":
+		return setSwitch(name, v, &c.AllowNested)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
 	case "worktree_directory":
@@ -238,21 +242,12 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	return c.Notify.set(name, v)
 }
 
-func (c *Config) setUpdateCheck(v *yaml.Node) string {
+func setSwitch(name string, v *yaml.Node, to *bool) string {
 	var on bool
 	if err := v.Decode(&on); err != nil {
-		return "update_check must be true or false. Fix the value or delete the line to use true."
+		return fmt.Sprintf("%s must be true or false. Fix the value or delete the line to use %t.", name, *to)
 	}
-	c.UpdateCheck = on
-	return ""
-}
-
-func (c *Config) setTerminalImages(v *yaml.Node) string {
-	var on bool
-	if err := v.Decode(&on); err != nil {
-		return "terminal_images must be true or false. Fix the value or delete the line to use false."
-	}
-	c.TerminalImages = on
+	*to = on
 	return ""
 }
 
