@@ -75,6 +75,8 @@ var methods = map[string]handler{
 	api.MethodClientResize:   handle((*client).resize),
 	api.MethodSpaceCreate:    handle((*client).spaceCreate),
 	api.MethodSpaceClose:     onSession(func(s *state.Session, id state.ID) error { return s.CloseSpace(id) }),
+	api.MethodSpacePin:       onSession(func(s *state.Session, id state.ID) error { return s.PinSpace(id, true) }),
+	api.MethodSpaceUnpin:     onSession(func(s *state.Session, id state.ID) error { return s.PinSpace(id, false) }),
 	api.MethodSpaceSelect:    onView(func(s *state.Session, v state.ClientID, id state.ID) error { return s.SelectSpace(v, id) }),
 	api.MethodTabCreate:      handle((*client).tabCreate),
 	api.MethodTabClose:       onSession(func(s *state.Session, id state.ID) error { return s.CloseTab(id) }),

@@ -53,6 +53,7 @@ var ops = []func(f *fuzzer, x *opCtx){
 	},
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseSpace(f.pick(x.sp)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.MoveSpace(f.pick(x.sp), f.rnd.IntN(5)-1) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.PinSpace(f.pick(x.sp), f.rnd.IntN(2) == 0) },
 	func(f *fuzzer, x *opCtx) { _, _ = f.s.NewTab(f.pick(x.sp), "", "") },
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
 	func(f *fuzzer, x *opCtx) { f.moveTab(f.pick(x.tb), f.pick(x.sp), f.rnd.IntN(5)-1) },

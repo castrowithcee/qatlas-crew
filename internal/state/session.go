@@ -25,13 +25,14 @@ type Session struct {
 }
 
 // Space is a named set of tabs. Host names the machine it runs on and is
-// empty for the local one.
+// empty for the local one. Pinned spaces come before all others in the list.
 type Space struct {
 	ID     ID       `json:"id"`
 	Name   string   `json:"name"`
 	Host   string   `json:"host,omitempty"`
 	Tabs   []*Tab   `json:"tabs"`
 	Groups []*Group `json:"groups,omitempty"`
+	Pinned bool     `json:"pinned,omitempty"`
 }
 
 // Group collects the tabs of one worktree under a space.

@@ -459,6 +459,8 @@ func (s *Server) change(method string, p params) error {
 		return s.session.SelectSpace(me, p.ID)
 	case api.MethodSpaceMove:
 		return s.session.MoveSpace(p.ID, p.Index)
+	case api.MethodSpacePin, api.MethodSpaceUnpin:
+		return s.session.PinSpace(p.ID, method == api.MethodSpacePin)
 	case api.MethodTabClose:
 		return s.session.CloseTab(p.ID)
 	case api.MethodTabRename:

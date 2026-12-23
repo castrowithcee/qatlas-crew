@@ -146,6 +146,10 @@
                 "description": "name of the space",
                 "type": "string"
               },
+              "pinned": {
+                "description": "listed above the spaces that are not pinned",
+                "type": "boolean"
+              },
               "tabs": {
                 "description": "tabs in their order",
                 "items": {
@@ -426,6 +430,10 @@
               "name": {
                 "description": "name of the space",
                 "type": "string"
+              },
+              "pinned": {
+                "description": "listed above the spaces that are not pinned",
+                "type": "boolean"
               },
               "tabs": {
                 "description": "tabs in their order",
@@ -4083,7 +4091,7 @@
   },
   {
     "name": "space.move",
-    "summary": "Move a space to a position in the list",
+    "summary": "Move a space to a position in the list, within the pinned or the other spaces",
     "command": "qcrew space move",
     "args": {
       "properties": {
@@ -4099,6 +4107,40 @@
       "required": [
         "id",
         "index"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.pin",
+    "summary": "Pin a space above the others",
+    "command": "qcrew space pin",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.unpin",
+    "summary": "Unpin a space",
+    "command": "qcrew space unpin",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
       ],
       "type": "object"
     }

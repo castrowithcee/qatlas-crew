@@ -38,15 +38,49 @@ func (s *Session) RenameSpace(id ID, name string) error {
 	return nil
 }
 
-// MoveSpace puts a space at index in the space list.
+// MoveSpace puts a space at index in the space list. A pinned space stays
+// among the pinned ones and any other below them.
 func (s *Session) MoveSpace(id ID, index int) error {
-	if _, err := s.FindSpace(id); err != nil {
+	sp, err := s.FindSpace(id)
+	if err != nil {
 		return err
 	}
-	from := slices.IndexFunc(s.Spaces, func(sp *Space) bool { return sp.ID == id })
+	from := slices.Index(s.Spaces, sp)
+	if sp.Pinned {
+		index = min(index, s.pinned()-1)
+	} else {
+		index = max(index, s.pinned())
+	}
 	s.Spaces = move(s.Spaces, from, index)
 	s.emit(Event{Kind: EvSpaceMoved, Space: id})
 	return nil
+}
+
+// PinSpace pins a space or unpins it. It goes to the border between the two
+// groups: a pinned one to the end of the pinned ones, an unpinned one to the
+// start of the others.
+func (s *Session) PinSpace(id ID, pinned bool) error {
+	sp, err := s.FindSpace(id)
+	if err != nil || sp.Pinned == pinned {
+		return err
+	}
+	from := slices.Index(s.Spaces, sp)
+	to := s.pinned()
+	if !pinned {
+		to--
+	}
+	sp.Pinned = pinned
+	s.Spaces = move(s.Spaces, from, to)
+	s.emit(Event{Kind: EvSpacePinned, Space: id})
+	return nil
+}
+
+// pinned counts the pinned spaces.
+func (s *Session) pinned() (n int) {
+	for _, sp := range s.Spaces {
+		n += b2i(sp.Pinned)
+	}
+	return n
 }
 
 // NoteSpace reports EvSpaceGit: the repository of a space, which the model
