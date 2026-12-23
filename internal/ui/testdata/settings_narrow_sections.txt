@@ -40,8 +40,8 @@
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........d|
 |.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.d|
-|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........d|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........d|
+|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........f|
+|.bbbbbbbbbbbbbbbbb.bbbbbbbbbb..........f|
 |.bbbbbbbbbbbbbbbb.bbbbbbbb.............f|
 |.dddddddddddddddddddddddddddddddddd....f|
 |.dddddddd..............................f|
