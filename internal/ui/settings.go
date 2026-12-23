@@ -64,11 +64,22 @@ var settingsSections = []settingsSection{
 		settingRow{"notify_delivery", "Tell about waiting agents", "", []settingChoice{{"off", config.DeliveryOff},
 			{"in crew", config.DeliveryCrew}, {"terminal", config.DeliveryTerminal}, {"system", config.DeliverySystem}}},
 		settingRow{"notify_sound", "Sound", "", onOff},
+		settingRow{"notify_copied", "Say that text was copied", "", onOff},
+		settingRow{"notify_copied_position", "Where to say it", "", positions(config.TopLeft, config.TopCenter,
+			config.TopRight, config.BottomLeft, config.BottomCenter, config.BottomRight)},
 	)},
 	{"Updates", settingRows(
 		settingRow{"update_check", "Look for new versions", "", onOff},
 		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "", onOff},
 	)},
+}
+
+func positions(list ...config.Position) []settingChoice {
+	var out []settingChoice
+	for _, p := range list {
+		out = append(out, settingChoice{string(p), string(p)})
+	}
+	return out
 }
 
 func settingRows(list ...settingRow) func(*Model, *settingsPage) []settingsItem {
