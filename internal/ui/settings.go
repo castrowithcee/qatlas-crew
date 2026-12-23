@@ -52,6 +52,7 @@ var settingsSections = []settingsSection{
 	{name: "Appearance", items: settingRows(
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
+		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
 	)},
 	{name: "Terminal", items: settingRows(
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
