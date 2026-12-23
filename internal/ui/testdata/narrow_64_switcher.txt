@@ -9,11 +9,11 @@
 |  · 1                                                          ▕|
 |  + new tab                                                    ▕|
 | menu ─────────────────────────────────────────────────────────▕|
+|  Edit prompt                                                  ▕|
 |  Files                                                        ▕|
 |  Pane…                                                        ▕|
 |  Move and resize…                                             ▕|
 |  Tab…                                                         ▕|
-|  Space…                                                       ▕|
 
 |aaaaaaa................................................bbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|

@@ -5680,6 +5680,10 @@
     },
     "result": {
       "properties": {
+        "insert": {
+          "description": "the field cannot be read, prompt.insert takes the new text",
+          "type": "boolean"
+        },
         "state": {
           "description": "what the field shows, for writing the prompt back",
           "type": "string"
@@ -5732,6 +5736,27 @@
           "type": "boolean"
         }
       },
+      "type": "object"
+    }
+  },
+  {
+    "name": "prompt.insert",
+    "summary": "Paste text into the input field of an agent without sending it",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "text": {
+          "description": "text to paste at the cursor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "text"
+      ],
       "type": "object"
     }
   },

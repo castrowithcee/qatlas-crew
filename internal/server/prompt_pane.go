@@ -2,6 +2,7 @@ package server
 
 import (
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -35,13 +36,16 @@ func (c *claim) valid() bool { return c != nil && !c.over && time.Now().Before(c
 
 // promptPane is a pane for package promptedit, as long as its claim lasts.
 type promptPane struct {
-	p      *pane
-	claim  *claim
-	gone   <-chan struct{} // the client has left
-	wake   chan struct{}   // capacity 1: there is output
-	agent  string
-	run    uint64    // see pane.agentRun
-	looked time.Time // at the program in front
+	p     *pane
+	claim *claim
+	gone  <-chan struct{} // the client has left
+	wake  chan struct{}   // capacity 1: there is output
+	agent string
+	// reported is set for an agent that is only known from its own report, such
+	// as one behind ssh. Its field is never read.
+	reported bool
+	run      uint64    // see pane.agentRun
+	looked   time.Time // at the program in front
 }
 
 // openPrompt claims the pane until close.
@@ -98,20 +102,23 @@ func (p *pane) rememberPrompt(c *claim, text string) {
 	c.last = text
 }
 
-// ready checks that the agent is there and asks nothing.
-func (t *promptPane) ready() error {
+// present checks that an agent is there and gets the input.
+func (t *promptPane) present() error {
 	agent, run := t.p.agentRun()
-	if !promptedit.Supports(agent) {
+	if agent == "" {
 		return errNoAgent
 	}
-	t.agent, t.run = agent, run
-	if err := t.inFront(); err != nil {
+	t.agent, t.run, t.reported = agent, run, t.p.agentReported()
+	return t.inFront()
+}
+
+// unasked checks that the agent asks nothing.
+func (t *promptPane) unasked() error {
+	s, err := t.Screen() // the question must be in view
+	if err != nil {
 		return err
 	}
-	if _, err := t.Screen(); err != nil { // the question must be in view
-		return err
-	}
-	if t.p.asks(t.agent) {
+	if t.p.asks(t.agent) || promptedit.Asks(s, promptedit.Kind(t.agent)) {
 		return promptedit.ErrQuestion
 	}
 	return nil
@@ -132,7 +139,8 @@ func (t *promptPane) inFront() error {
 		if _, run := t.p.agentRun(); run != t.run {
 			return errNoAgent
 		}
-		if front, _ := lookAtProgram(term, t.p.s.opts.Agents); front.Agent == t.agent {
+		front, _ := lookAtProgram(term, t.p.s.opts.Agents)
+		if front.Agent == t.agent || t.reported && front.Agent == "" && !front.Prompt && (front.Own || front.Other) {
 			t.looked = time.Now()
 			return nil
 		}
@@ -226,6 +234,31 @@ func (t *promptPane) encode(text string) ([]byte, error) {
 		return nil, errPaneEnded
 	case !t.p.emu.Modes().BracketedPaste:
 		return nil, promptedit.ErrNoPaste // a line break would send the prompt
+	}
+	return t.p.emu.EncodePaste(text, inputTarget())
+}
+
+// insert pastes text once. Whether that may be done is decided with the mode
+// that the paste is encoded for.
+func (t *promptPane) insert(text string) error {
+	if text == "" {
+		return nil
+	}
+	b, err := t.encodeInsert(text)
+	if err != nil {
+		return err
+	}
+	return t.send(b)
+}
+
+func (t *promptPane) encodeInsert(text string) ([]byte, error) {
+	t.p.mu.Lock()
+	defer t.p.mu.Unlock()
+	switch {
+	case t.p.emu == nil:
+		return nil, errPaneEnded
+	case !t.p.emu.Modes().BracketedPaste && strings.Contains(text, "\n"):
+		return nil, errPasteLines
 	}
 	return t.p.emu.EncodePaste(text, inputTarget())
 }
