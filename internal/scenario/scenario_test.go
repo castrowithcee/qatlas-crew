@@ -1,6 +1,7 @@
 package scenario
 
 import (
+	"bytes"
 	"context"
 	"os"
 	"os/exec"
@@ -33,5 +34,19 @@ func TestVersion(t *testing.T) {
 	}
 	if !strings.HasPrefix(string(out), "qcrew ") || !strings.Contains(string(out), "libghostty-vt 1.") {
 		t.Errorf("qcrew version printed %q", out)
+	}
+}
+
+// The finished program trusts the real releases and does not contain the way out that the update scenario uses.
+func TestReleaseSource(t *testing.T) {
+	b, err := os.ReadFile(program(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(b, []byte("https://api.github.com/repos/castrowithcee/qatlas-crew")) {
+		t.Error("the program does not name its repository")
+	}
+	if bytes.Contains(b, []byte("QCREW_UPDATE_TEST")) {
+		t.Error("the program takes the source of its releases from the environment")
 	}
 }

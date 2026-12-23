@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/release"
 	"github.com/castrowithcee/qatlas-crew/internal/server"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
@@ -37,6 +38,10 @@ func RunServer(args []string, stderr io.Writer) int {
 	s, layout, code := background(session.ServerCommand, args, stderr)
 	if s == nil {
 		return code
+	}
+	release.CleanUp()
+	if err := release.Transition(context.Background(), layout, stderr); err != nil {
+		return fail(stderr, err)
 	}
 	agents, err := agent.Load(layout.AgentRules())
 	if err != nil {

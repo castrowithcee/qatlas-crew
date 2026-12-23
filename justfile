@@ -88,19 +88,26 @@ build-target target:
     case "{{target}}" in
         windows/*) ext=.exe; go run ./tools/fetchconpty ;; # the program embeds these files
     esac
-    CGO_ENABLED=1 GOOS="$(dirname "{{target}}")" GOARCH="$(basename "{{target}}")" CC="$cc" \
-        PKG_CONFIG_PATH="$prefix/lib/pkgconfig" \
-        CGO_CPPFLAGS="-DQCREW_WORKTREE={{worktree_id}} -DQCREW_VT_BUILD=$(ls -a "$prefix" | grep '^\.built-')" \
-        go build -trimpath -ldflags "-s -w" -o "build/dist/qcrew_$name$ext" ./cmd/qcrew
+    CGO_CPPFLAGS="-DQCREW_WORKTREE={{worktree_id}} -DQCREW_VT_BUILD=$(ls -a "$prefix" | grep '^\.built-')"
+    export CGO_ENABLED=1 GOOS="$(dirname "{{target}}")" GOARCH="$(basename "{{target}}")" CC="$cc" CGO_CPPFLAGS \
+        PKG_CONFIG_PATH="$prefix/lib/pkgconfig"
+    go build -trimpath -ldflags "-s -w" -o "build/dist/qcrew_$name$ext" ./cmd/qcrew
+    # Two versions for the update scenario. Their tag lets them take the release server and key of the test.
+    for v in v0.0.1 v0.0.2; do
+        go build -trimpath -tags qcrew_update_test \
+            -ldflags "-s -w -X github.com/castrowithcee/qatlas-crew/internal/buildinfo.Version=$v" \
+            -o "build/dist/update/$name/$v/qcrew$ext" ./cmd/qcrew
+    done
 
 # Install the release assets in dir on this system with a throwaway signing key and check the result.
 install-check dir version:
     QCREW_RELEASE_DIR="{{dir}}" QCREW_RELEASE_VERSION="{{version}}" CGO_ENABLED=0 go test -count=1 -v ./internal/release
 
-# Test the finished program of a target in build/dist from the outside; it must run on this machine.
+# Test the finished programs of a target in build/dist from the outside; they must run on this machine.
 scenarios target:
     #!/usr/bin/env bash
     set -euo pipefail
-    bin="build/dist/qcrew_$(echo "{{target}}" | tr / _)"
+    name="$(echo "{{target}}" | tr / _)"
+    bin="build/dist/qcrew_$name"
     case "{{target}}" in windows/*) bin="$bin.exe" ;; *) chmod +x "$bin" ;; esac
-    QCREW_BIN="$bin" go test -count=1 -v ./internal/scenario
+    QCREW_BIN="$bin" QCREW_UPDATE_DIR="build/dist/update/$name" go test -count=1 -v ./internal/scenario

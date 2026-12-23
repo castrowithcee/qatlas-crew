@@ -17,8 +17,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
-func alive(pid int) bool { return syscall.Kill(pid, 0) != syscall.ESRCH }
-
 func TestSignals(t *testing.T) {
 	l, tr := newHome(t), track(t)
 	inherited, ours, err := os.Pipe()

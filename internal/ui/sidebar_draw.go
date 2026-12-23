@@ -58,11 +58,17 @@ func (m *Model) drawSide(c *canvas, l layout) {
 		c.line(p.add.X, p.add.Y, p.add.Width, span{newSpaceLabel, quietStyle})
 	}
 	if p.menu.Height > 0 {
-		label := menuLabel
+		label, style := m.side.menuLabel(), quietStyle
 		if p.strip {
 			label = "≡"
 		}
-		c.line(p.menu.X, p.menu.Y, p.menu.Width, span{label, quietStyle})
+		if m.side.newVersion() != "" {
+			style = uv.Style{Fg: focusColor, Attrs: uv.AttrBold}
+			if p.strip {
+				label = "↑"
+			}
+		}
+		c.line(p.menu.X, p.menu.Y, p.menu.Width, span{label, style})
 	}
 	if p.agentsHead.Height > 0 {
 		c.line(p.agentsHead.X, p.agentsHead.Y, p.agentsHead.Width, span{" agents", headStyle})

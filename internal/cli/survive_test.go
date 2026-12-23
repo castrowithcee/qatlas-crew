@@ -196,6 +196,41 @@ func TestRestartKeepsPrograms(t *testing.T) {
 	}
 }
 
+// After an update the new program replaces the servers. If its server does not
+// start, the programs still go on, and a later restart brings them back.
+func TestRestartRunning(t *testing.T) {
+	l := newHome(t)
+	if done, err := session.RestartRunning(l, "no such program"); err != nil || len(done) != 0 {
+		t.Errorf("without a session: %v, %v", done, err)
+	}
+	k := startTicker(t, l)
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := serverPID(t, l, session.Default)
+	done, err := session.RestartRunning(l, exe)
+	if err != nil || len(done) != 1 || done[0] != session.Default {
+		t.Errorf("restarted %v, %v", done, err)
+	}
+	waitGone(t, old)
+	k.checkContinued(k.count())
+
+	t.Setenv(envBroken, "1")
+	done, err = session.RestartRunning(l, exe)
+	if err == nil || !strings.Contains(err.Error(), "'qcrew session restart default'") || len(done) != 0 {
+		t.Errorf("a server that does not start: %v, %v", done, err)
+	}
+	if got := qcrew(t, 0, "list"); !strings.Contains(got, "interrupted") {
+		t.Error(got)
+	}
+	k.waitFor(k.count() + 10)
+	t.Setenv(envBroken, "")
+	qcrew(t, 0, "restart")
+	k.checkContinued(k.count())
+	k.stop(serverPID(t, l, session.Default))
+}
+
 // Stop and delete also reach programs whose server has crashed.
 func TestStopAfterACrash(t *testing.T) {
 	l := newHome(t)
@@ -310,7 +345,7 @@ func TestRestartReplacesForeignServers(t *testing.T) {
 	if got := qcrew(t, 1, "restart"); !strings.Contains(got, "cannot leave the programs") {
 		t.Error(got)
 	}
-	if !alive(other.Process.Pid) {
+	if !testutil.Alive(other.Process.Pid) {
 		t.Error("a server that may hold programs was ended")
 	}
 	kill(t, other.Process.Pid)

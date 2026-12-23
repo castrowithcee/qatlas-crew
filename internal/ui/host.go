@@ -163,6 +163,9 @@ func (m *Model) store() {
 
 // detach ends the client once unsaved work is kept, and asks if it cannot be.
 func (m *Model) detach() {
+	if u := m.side.Updates; u != nil {
+		u.Chosen = ""
+	}
 	if m.leaving { // asked again while a draft does not come through
 		m.askLose()
 		return

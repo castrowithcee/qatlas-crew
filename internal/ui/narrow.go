@@ -25,6 +25,7 @@ const (
 	backWidth   = 12
 
 	switchLabel = " ≡ switch "
+	newLabel    = " ↑ switch " // while there is a newer version
 	backLabel   = " ‹ Terminal "
 )
 
@@ -88,6 +89,13 @@ func (m *Model) renameTabDialog(input *renaming) {
 	}
 }
 
+func (m *Model) switchText() string {
+	if m.side.newVersion() != "" {
+		return newLabel
+	}
+	return switchLabel
+}
+
 // headButton is something to tap in the head.
 type headButton struct {
 	id, label string
@@ -119,7 +127,7 @@ func (m *Model) headButtons(l layout) []headButton {
 		sw := min(switchWidth, h.Width)
 		return []headButton{
 			{"back", backLabel, Rect{h.X, h.Y, min(backWidth, h.Width-sw), 1}, target{kind: onBack}},
-			{"switch", switchLabel, Rect{h.X + h.Width - sw, h.Y, sw, 1}, target{kind: onSwitch}},
+			{"switch", m.switchText(), Rect{h.X + h.Width - sw, h.Y, sw, 1}, target{kind: onSwitch}},
 		}
 	case m.mode.kind != noMode:
 		return m.modeHead(h)
@@ -244,7 +252,7 @@ func (m *Model) drawStatus(c *canvas, h Rect) {
 	for y := range button.Height {
 		label := strings.Repeat(" ", button.Width)
 		if y == button.Height-1 {
-			label = switchLabel
+			label = m.switchText()
 		}
 		c.line(button.X, button.Y+y, button.Width, span{label, activeStyle})
 	}

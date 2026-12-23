@@ -21,11 +21,11 @@ func TestParseValid(t *testing.T) {
 }
 
 func TestParseAgentRules(t *testing.T) {
-	cfg, probs := Parse("config.yaml", []byte("format: 1\nagent_rules_update: false\nagent_rules_url: https://example.test/r/\n"))
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nagent_rules_update: false\nupdate_check: false\nagent_rules_url: https://example.test/r/\n"))
 	if len(probs) != 0 || cfg.AgentRulesUpdate || cfg.AgentRulesURL != "https://example.test/r/" {
 		t.Fatalf("got %+v, %v", cfg, probs)
 	}
-	for _, bad := range []string{"agent_rules_url: http://example.test/", "agent_rules_url: https://u@example.test/", "agent_rules_update: maybe"} {
+	for _, bad := range []string{"agent_rules_url: http://example.test/", "agent_rules_url: https://u@example.test/", "agent_rules_update: maybe", "update_check: maybe"} {
 		cfg, probs = Parse("config.yaml", []byte("format: 1\n"+bad+"\n"))
 		if len(probs) != 1 || probs[0].Line != 2 || !reflect.DeepEqual(cfg, Default()) {
 			t.Errorf("%s: %+v, %v", bad, cfg, probs)
