@@ -13,158 +13,42 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// line is one line of the area before it is cut to the screen.
-type line struct {
-	text  string
-	style tui.TextStyle
-	item  int // the openable item it belongs to, -1 for none
-	head  bool
-}
-
-// sheet collects the lines and the items of a drawing.
-type sheet struct {
-	lines []line
-	items []target // what each item opens
-}
-
-func (s *sheet) add(style tui.TextStyle, item int, text string) {
-	s.lines = append(s.lines, line{text: text, style: style, item: item})
-}
-
-// item starts an openable item with its first line.
-func (s *sheet) item(style tui.TextStyle, repo, text string) int {
-	s.items = append(s.items, target{repo: repo})
-	s.add(style, len(s.items)-1, text)
-	s.lines[len(s.lines)-1].head = true
-	return len(s.items) - 1
-}
-
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
-	s := &sheet{}
-	a.width, a.paged = width, false
-	a.buttons = a.buttons[:0]
 	a.styles = look.Styles() // the theme may have changed
-	if p := a.at; p != nil {
-		if repo, ok := p.single(); ok {
-			return a.page(p, repo, width, height, focused), nil
-		}
-		a.agents(s, p)
-		a.repoLines(s, p)
-	}
-	a.items = s.items
-	return a.cut(s, width, height, focused), nil
-}
-
-// cut draws the lines that fit, from the scroll position on.
-func (a *Area) cut(s *sheet, width, height int, focused bool) string {
-	a.owners = a.owners[:0]
+	a.width, a.paged, a.backed, a.bodyY = width, false, false, 0
+	a.items, a.hits, a.spots, a.bar = nil, a.hits[:0], a.spots[:0], look.Scrollbar{}
 	p := a.at
 	if p == nil {
-		return ""
+		return "", nil
 	}
-	p.sel = max(min(p.sel, len(s.items)-1), 0)
-	if p.reveal {
-		p.reveal = false
-		first := slices.IndexFunc(s.lines, func(l line) bool { return l.head && l.item == p.sel })
-		last := first
-		for last+1 < len(s.lines) && s.lines[last+1].item == p.sel && !s.lines[last+1].head {
-			last++
-		}
-		p.top = min(max(p.top, last-height+1), first)
+	if repo, ok := p.single(); ok {
+		return a.page(p, repo, width, height, focused), nil
 	}
-	p.top = max(min(p.top, len(s.lines)-height), 0)
-	var out []string
-	for _, l := range s.lines[p.top:min(p.top+height, len(s.lines))] {
-		a.owners = append(a.owners, l.item)
-		text := a.styles.Truncate("  "+tui.Escape(l.text), width)
-		switch {
-		case l.head && l.item == p.sel:
-			out = append(out, look.Row(text, width, focused))
-		default:
-			out = append(out, a.styles.Render(l.style, text))
-		}
+	if p.detail && slices.Contains(p.repos, p.opened) {
+		a.backed = true
+		return a.page(p, p.opened, width, height, focused), nil
 	}
-	return strings.Join(out, "\n")
+	p.detail = false
+	return a.list(p, width, height, focused)
 }
 
-var statusStyles = map[string]tui.TextStyle{
-	api.AgentBlocked: tui.StyleFail, api.AgentWorking: tui.StyleWarn,
-	api.AgentDone: tui.StyleOK, api.AgentIdle: tui.StyleHint,
+// buttonsBelow draws buttons and returns their lines, and their spots from the first of them on.
+func (a *Area) buttonsBelow(width int, buttons []look.Button) (lines []string, spots []spot) {
+	lines, targets := look.Buttons(a.styles, width, buttons)
+	for _, t := range targets {
+		id, _ := look.Clicked(tui.MouseResult{Item: t.Item})
+		spots = append(spots, spot{t.Rect, id})
+	}
+	return lines, spots
 }
 
-// agents lists the agents that run in the space, or in the worktree group that stands for it.
-func (a *Area) agents(s *sheet, p *place) {
-	s.add(tui.StyleTitle, -1, "Agents")
-	all := a.agentsOf(p)
-	for _, g := range all {
-		text := g.info.Agent + " " + g.info.AgentStatus
-		if g.info.Title != "" {
-			text += " · " + g.info.Title
-		}
-		s.add(statusStyles[g.info.AgentStatus], -1, text)
+func offset(spots []spot, x, y int) []spot {
+	for i := range spots {
+		spots[i].rect.X += x
+		spots[i].rect.Y += y
 	}
-	if len(all) == 0 {
-		s.add(tui.StyleHint, -1, "No agents running.")
-	}
-}
-
-func (a *Area) repoLines(s *sheet, p *place) {
-	switch {
-	case p.err != "":
-		s.add(tui.StyleWarn, -1, "Could not read the repositories: "+p.err)
-	case !p.known:
-		s.add(tui.StyleHint, -1, "Loading…")
-	case len(p.repos) == 0:
-		s.add(tui.StyleHint, -1, "No repository here.")
-	}
-	under := p.under()
-	for _, repo := range p.repos {
-		if !under[repo] {
-			s.add(tui.StyleHint, -1, "")
-			a.repo(s, p, repo)
-		}
-	}
-}
-
-// repo draws one repository. More about it is one more line here.
-func (a *Area) repo(s *sheet, p *place, repo string) {
-	name := look.RepoName(p.root, repo)
-	r := p.rows[repo]
-	if r != nil && r.data != nil && r.data.Linked {
-		name += " (worktree)"
-	}
-	i := s.item(tui.StyleTitle, repo, name)
-	switch {
-	case r != nil && r.err != "":
-		s.add(tui.StyleWarn, i, "Could not read: "+r.err)
-		return
-	case r == nil || r.data == nil:
-		s.add(tui.StyleHint, i, "Loading…")
-		return
-	}
-	d := r.data
-	s.add(tui.StyleKey, i, standing(d.Tree))
-	if !d.Tree.Unborn {
-		s.add(tui.StyleHint, i, count(d.Commits, "commit", "commits")+" · "+count(d.Branches, "branch", "branches"))
-	}
-	if r.head() != "" {
-		s.add(tui.StyleHint, i, codeLine(r, a.width-2)) // 2 for the mark
-	}
-	for _, c := range d.Recent {
-		s.add(tui.StyleHint, i, c.ID[:min(len(c.ID), 7)]+" "+a.age(c.When)+" "+c.Subject)
-	}
-	for _, w := range d.Worktrees {
-		open := repo
-		if w.Inside {
-			open = w.Repo
-		}
-		text := "worktree " + look.BaseName(w.Path) + " · " + standing(w.Tree)
-		if w.Error != "" {
-			text = "worktree " + look.BaseName(w.Path) + " · could not read: " + w.Error
-		}
-		s.item(tui.StyleKey, open, text)
-	}
+	return spots
 }
 
 // standing is how a working tree stands, on one line.

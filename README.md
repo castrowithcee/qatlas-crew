@@ -221,16 +221,24 @@ shows as a group below its space.
 
 ### Overview
 
-`Overview` at the right of the top row shows every repository in the folder of the space and the one around it, with
-its linked worktrees below it, and the agents running in the space. Each repository shows its branch, the number of
-changes, how far it is ahead of or behind its upstream, the number of commits and branches and its last commits.
-Nothing is fetched, the values come from the local repositories and are read only while the overview shows. A click or
-`Enter` on a repository opens it in `Git`, the wheel, the arrows and `PgUp`/`PgDn` scroll.
+`Overview` at the right of the top row shows the repositories in the folder of the space and the one around it, and the
+agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values come from the local
+repositories and are read only while the overview shows.
 
-A further line shows the lines of code and the largest languages of the commit checked out. Blank and comment lines,
-prose, data such as JSON, lockfiles, links and submodules do not count. It is counted in the background at low
-priority, one repository at a time, and only new file contents are read again. `incomplete` means that a partial clone
-lacks contents, which are not fetched.
+- Several repositories show as a list by folder, with linked worktrees below their repository. `Cards` and `Table` (`v`)
+  switch how it looks, which is remembered. The titles of the columns or `s` sort it.
+- `/` filters by name, folder, branch and language. The buttons beside it, or `c`, keep what has changes, commits to
+  push or commits to pull.
+- A click or `Enter` opens the page of a repository, `Back` or `esc` returns to the same place in the list. A right
+  click, a long press or `m` opens a menu.
+- The page shows the state, the languages, the commits of the last twelve weeks, the last commits, the linked worktrees
+  and the agents. `Git` (`g`), `Files` (`f`), `Open as space` (`o`) and `Copy path` (`y`) go on from there. A space with
+  one repository shows this page at once.
+
+Lines of code and languages are those of the commit checked out. Blank and comment lines, prose, data such as JSON,
+lockfiles, links and submodules do not count. They are counted in the background at low priority, one repository at a
+time, and only new file contents are read again. `incomplete`, or `~` in the list, means that a partial clone lacks
+contents, which are not fetched.
 
 ### Files
 

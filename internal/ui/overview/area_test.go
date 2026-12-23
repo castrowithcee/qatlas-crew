@@ -103,14 +103,14 @@ func demo() *fake {
 }
 
 type fixture struct {
-	t      *testing.T
+	t      testing.TB
 	server *clienttest.Server
 	client *client.Client
 	model  *ui.Model
 	area   *Area
 }
 
-func start(t *testing.T, width, height int, d *fake) *fixture {
+func start(t testing.TB, width, height int, d *fake) *fixture {
 	t.Helper()
 	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") })
 	server.Answer(api.MethodGitRepos, d.list)
@@ -125,7 +125,7 @@ func start(t *testing.T, width, height int, d *fake) *fixture {
 	}
 	t.Cleanup(c.Close)
 	repos := uigit.New(c)
-	area := New(c, repos)
+	area := New(c, repos, side)
 	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	area.now = func() time.Time { return now }
 	f := &fixture{t: t, server: server, client: c, area: area}
@@ -138,10 +138,12 @@ func start(t *testing.T, width, height int, d *fake) *fixture {
 	return f
 }
 
-// send drops the commands, which here only wait for the next refresh.
+// send drops the commands, which here only wait for the next refresh. The screen is drawn after each message, as the
+// program does.
 func (f *fixture) send(msgs ...tea.Msg) {
 	for _, m := range msgs {
 		f.model.Update(m)
+		f.model.View()
 	}
 }
 
@@ -250,35 +252,31 @@ func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f.snapshot("narrow")
 	f.click("code")
 	f.sync()
-	if !f.shows(" Repo: code ") {
-		t.Errorf("the repository is not shown\n%s", strings.Join(f.screen(), "\n"))
-	}
+	f.has(" Back ", "No code yet.")
 }
 
-func TestClickAndEnterOpenTheRepository(t *testing.T) {
+func TestClickAndEnterOpenTheDetails(t *testing.T) {
 	f := start(t, 100, 30, demo())
 	f.open()
-	f.click("12 commits")
+	f.click("trunk")
 	f.sync()
-	if !f.shows(" Repo: demo ") {
-		t.Fatalf("the folder of the space is not shown\n%s", strings.Join(f.screen(), "\n"))
-	}
-	f.click("Overview")
+	f.has(" Back ", "trunk", "No code yet.")
+	f.click(" Back ")
+	f.click("worktree tree") // inside the space, so it has a page of its own
 	f.sync()
-	f.click("worktree tree") // inside the space, so it opens itself
+	f.has(" Back ", "(worktree)")
+	f.press("esc")
+	f.press("home", "down", "enter")
+	f.has(" Back ", "No code yet.")
+}
+
+func TestAWorktreeOnThePageOpensInGit(t *testing.T) {
+	f := start(t, 100, 40, single())
+	f.openPage()
+	f.hasNot(" Back ")
+	f.click("tree feature")
 	f.sync()
-	if !f.shows(" Repo: tree ") {
-		t.Fatalf("the worktree is not shown\n%s", strings.Join(f.screen(), "\n"))
-	}
-	f.click("Overview")
-	f.sync()
-	for _, k := range []tea.Key{{Code: tea.KeyHome}, {Code: tea.KeyDown}, {Code: tea.KeyDown}, {Code: tea.KeyDown}, {Code: tea.KeyEnter}} {
-		f.send(tea.KeyPressMsg(k))
-	}
-	f.sync()
-	if !f.shows(" Repo: code ") {
-		t.Fatalf("enter did not open the selected repository\n%s", strings.Join(f.screen(), "\n"))
-	}
+	f.has(" Repo: tree ")
 }
 
 func TestAHangingRepositoryHoldsUpNoOther(t *testing.T) {
@@ -345,7 +343,7 @@ func TestCodeIsAskedOncePerCommit(t *testing.T) {
 	}
 	first := 0 // one for each of the two with a commit, and the second is never answered
 	f.wait("both requests", func() bool { first += codes(); return first >= 2 })
-	if first != 2 || !f.shows("12.3k lines (incomplete)") {
+	if first != 2 || !f.shows("~12.3k") {
 		t.Errorf("%d requests\n%s", first, strings.Join(f.screen(), "\n"))
 	}
 	for range 3 {
@@ -366,13 +364,6 @@ func TestSharesAddUpTo100(t *testing.T) {
 		if total != 100 {
 			t.Errorf("%v: %d", lines, total)
 		}
-	}
-	c := &api.OverviewCode{Lines: 1000, Languages: []api.OverviewLanguage{{Name: "Go", Lines: 999}, {Name: "C", Lines: 1}}}
-	if got := codeLine(&row{code: c}, 80); got != "1.0k lines · Go 100% · C <1%" {
-		t.Errorf("%q", got)
-	}
-	if got := codeLine(&row{code: c}, 25); got != "1.0k lines · Go 100% · other <1%" && got != "1.0k lines" {
-		t.Errorf("narrow: %q", got)
 	}
 }
 
