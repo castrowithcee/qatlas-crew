@@ -72,10 +72,17 @@ func TestMain(m *testing.M) {
 }
 
 func runProgram(command string, args []string) int {
-	switch {
-	case command == "session":
+	if command == "session" {
 		return RunSession(args, os.Stdout, os.Stderr)
-	case os.Getenv(envBroken) != "":
+	}
+	// On Windows the server can get its environment only now.
+	if n := len(args); n > 1 && args[n-2] == session.EnvironmentFlag {
+		if err := session.AdoptEnvironment(args[n-1]); err != nil {
+			return fail(os.Stderr, err)
+		}
+		args = args[:n-2]
+	}
+	if os.Getenv(envBroken) != "" {
 		return 1
 	}
 	return RunServer(args, os.Stderr)

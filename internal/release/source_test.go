@@ -22,7 +22,7 @@ func readRepoFile(t *testing.T, name string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return string(b)
+	return strings.ReplaceAll(string(b), "\r\n", "\n") // as git checks it out on Windows
 }
 
 // The program of a normal build trusts the real repository and key, whatever its environment says.
