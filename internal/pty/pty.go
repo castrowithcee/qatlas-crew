@@ -139,6 +139,11 @@ type Terminal interface {
 	// started that run in the foreground with it, parents first. It costs
 	// more than Foreground and sees at most maxJob programs.
 	ForegroundJob() ([]Process, error)
+	// Others returns the live programs of the terminal apart from the one it
+	// was started with, such as the background jobs of a shell. A program
+	// whose arguments cannot be read has no Name. It fails if the programs
+	// cannot be listed, including after the program has ended.
+	Others() ([]Process, error)
 	// Dir returns the current directory of the program the terminal was
 	// started with, "" if unknown or after it has ended.
 	Dir() string

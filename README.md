@@ -157,7 +157,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
 - `menu` at the bottom of the spaces opens the settings, lists the keys, reads the settings again and detaches. It
   shrinks to `≡` in the strip and, without a sidebar, in the top row.
-- Closing a space asks first, and so does closing its last tab or pane.
+- Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
+  menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
+  `qcrew` also asks if it cannot tell. `confirm_close` changes this. Commands and scripts never ask.
 - The sidebar lists the spaces, each with its branch, and the agents that run in them. The dot is the status: red needs
   you, yellow works, cyan is done and not yet looked at, a green circle is idle. It shows in terminals wider than 64
   columns. Narrower ones get the [narrow view](#narrow-view).
@@ -170,12 +172,19 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - Drag the edge of the sidebar or the line between its lists, double-click them for the default. `«` hides it, `»` in
   the strip brings it back. `qcrew` remembers this for each session.
 - The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
-  to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+  on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+- A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
+  `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
+  the least width of a tab. The menu of a tab always has `Close`.
+- `◫ Split` at the right of the top row, shown while a terminal is, splits the focused pane to the right or
+  downwards. A very narrow row leaves it out; the menu of the pane splits too.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
+  Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
+  programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
   with a modifier key held.
@@ -252,8 +261,8 @@ contents, which are not fetched.
 
 ### Files
 
-`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `◫` puts it beside
-the panes.
+`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `+ Terminal`, or
+`+ >_` where the row is short of room, shows the panes beside it.
 
 - Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
   sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict,
@@ -413,9 +422,9 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_` settings, `narrow_width`, `allow_nested`, `update_check`, `prompt_key`,
-`keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches, after a change
-on its settings page and with `Reload config`.
+once. `theme`, `window_title`, the `notify_` and `tab_` settings, `confirm_close`, `narrow_width`, `allow_nested`,
+`update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when
+it attaches, after a change on its settings page and with `Reload config`.
 
 With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
 data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
@@ -429,6 +438,10 @@ window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" f
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
+confirm_close: running    # ask before closing a tab or pane: running, always or never
+tab_ask_name: true        # whether a new tab asks for its name
+tab_close_sign: active    # which tabs have the close sign: active, every or none
+tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 terminal_images: false    # whether programs in new panes may send images
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200

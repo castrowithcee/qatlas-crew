@@ -151,11 +151,6 @@ func (m *Model) closeTab() {
 	m.closeTabID(tab.ID)
 }
 
-func (m *Model) newTab() {
-	space, group := m.currentGroup()
-	m.client.Act(api.MethodTabCreate, api.TabCreate{Space: space, Group: group, Focus: true})
-}
-
 func stepTab(by int) func(*Model) {
 	return func(m *Model) {
 		sp, tab := m.client.Tab()
