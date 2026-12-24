@@ -163,6 +163,7 @@ var ways = map[string]way{
 	"focus_pane_right":    moving("Focus right", api.MethodPaneFocusDirection, api.Right),
 	"cycle_pane_next":     paneEntry("Move and resize", "Next pane", api.MethodPaneFocus+" "),
 	"cycle_pane_previous": paneEntry("Move and resize", "Previous pane", api.MethodPaneFocus+" "),
+	"last_pane":           paneEntry("Move and resize", "Last pane", api.MethodPaneFocusLast),
 	"swap_pane_left":      moving("Swap left", api.MethodPaneSwap, api.Left),
 	"swap_pane_down":      moving("Swap down", api.MethodPaneSwap, api.Down),
 	"swap_pane_up":        moving("Swap up", api.MethodPaneSwap, api.Up),

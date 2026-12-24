@@ -2506,8 +2506,13 @@
   {
     "name": "git.worktrees",
     "summary": "List the worktrees of the repository of a space",
+    "command": "qcrew worktree list",
     "args": {
       "properties": {
+        "dir": {
+          "description": "absolute folder in the repository, instead of a space",
+          "type": "string"
+        },
         "repo": {
           "description": "repository as git.repos lists it, empty for the folder of the space",
           "type": "string"
@@ -2628,15 +2633,28 @@
   {
     "name": "git.worktree.create",
     "summary": "Create a worktree and open it as a group",
+    "command": "qcrew worktree create",
     "args": {
       "properties": {
+        "base": {
+          "description": "commit a new branch starts at, HEAD if empty",
+          "type": "string"
+        },
         "branch": {
           "description": "branch of the new worktree",
+          "type": "string"
+        },
+        "dir": {
+          "description": "absolute folder in the repository, instead of a space",
           "type": "string"
         },
         "focus": {
           "description": "show the new pane",
           "type": "boolean"
+        },
+        "label": {
+          "description": "name of the group",
+          "type": "string"
         },
         "new": {
           "description": "create the branch at the checked out commit, else it must exist and be free",
@@ -2649,6 +2667,10 @@
         "repo": {
           "description": "repository as git.repos lists it, empty for the folder of the space",
           "type": "string"
+        },
+        "reuse": {
+          "description": "check an existing branch out, else create it; an empty branch gets a new name",
+          "type": "boolean"
         },
         "space": {
           "description": "space of the repository",
@@ -2663,6 +2685,10 @@
     },
     "result": {
       "properties": {
+        "already_open": {
+          "description": "the worktree had its group or is the folder of the space",
+          "type": "boolean"
+        },
         "branch": {
           "description": "branch of the worktree",
           "type": "string"
@@ -2712,14 +2738,27 @@
   {
     "name": "git.worktree.open",
     "summary": "Open a worktree as a group, or show the group it has",
+    "command": "qcrew worktree open",
     "args": {
       "properties": {
+        "branch": {
+          "description": "branch of the worktree, instead of path",
+          "type": "string"
+        },
+        "dir": {
+          "description": "absolute folder in the repository, instead of a space",
+          "type": "string"
+        },
         "focus": {
           "description": "show the group",
           "type": "boolean"
         },
+        "label": {
+          "description": "new name of the group",
+          "type": "string"
+        },
         "path": {
-          "description": "folder of a worktree of git.worktrees",
+          "description": "folder of a worktree of git.worktrees, instead of branch",
           "type": "string"
         },
         "repo": {
@@ -2732,13 +2771,16 @@
         }
       },
       "required": [
-        "space",
-        "path"
+        "space"
       ],
       "type": "object"
     },
     "result": {
       "properties": {
+        "already_open": {
+          "description": "the worktree had its group or is the folder of the space",
+          "type": "boolean"
+        },
         "branch": {
           "description": "branch of the worktree",
           "type": "string"
@@ -2940,6 +2982,7 @@
   {
     "name": "git.worktree.remove",
     "summary": "Remove a worktree and keep its branch",
+    "command": "qcrew worktree remove",
     "args": {
       "properties": {
         "confirm": {
@@ -4908,6 +4951,86 @@
       ],
       "type": "object"
     }
+  },
+  {
+    "name": "pane.move",
+    "summary": "Move a pane to another tab, a new tab or a new space",
+    "command": "qcrew pane move",
+    "args": {
+      "properties": {
+        "direction": {
+          "description": "side of that pane: left, right, up or down, right if not given",
+          "type": "string"
+        },
+        "focus": {
+          "description": "show the moved pane in the view",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "name of the new tab or space",
+          "type": "string"
+        },
+        "new_space": {
+          "description": "move it to a new space",
+          "type": "boolean"
+        },
+        "pane": {
+          "description": "pane to move",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "share of the moved pane, 0 to 1",
+          "type": "number"
+        },
+        "space": {
+          "description": "space that gets a new tab for it",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab it goes into",
+          "type": "string"
+        },
+        "tab_name": {
+          "description": "name of the tab of the new space",
+          "type": "string"
+        },
+        "target": {
+          "description": "pane of the tab to split, else the focused one",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "the new pane",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the new pane",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab of the new pane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "tab",
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.focus_last",
+    "summary": "Focus the pane used before this one",
+    "view": "any"
   },
   {
     "name": "pane.ratio",
