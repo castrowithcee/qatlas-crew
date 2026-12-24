@@ -33,16 +33,24 @@ const (
 // attach shows a session in the terminal of this process, and starts it if it
 // does not run. A client that is asked to update leaves for it, and comes back
 // with this program if the update fails.
-func attach(s *session.Session, stdout io.Writer) error {
+func attach(s *session.Session, stdout io.Writer) error { return attachTo(s, nil, stdout) }
+
+// attachTo is attach, or with f shows the session on another machine, for which
+// s only names the settings here.
+func attachTo(s *session.Session, f *far, stdout io.Writer) error {
 	if err := refuseNested(s); err != nil {
 		return err
 	}
 	for {
-		version, err := showSession(s, stdout)
+		version, err := showSession(s, f, stdout)
 		if version == "" || err != nil {
 			return err
 		}
-		if again, err := updateClient(s, version, stdout); !again {
+		name, args := s.Name(), []string{"session", "attach", s.Name()}
+		if f != nil {
+			name, args = f.session, f.arguments()
+		}
+		if again, err := updateClient(name, args, version, stdout); !again {
 			return err
 		}
 	}
@@ -63,7 +71,7 @@ func refuseNested(s *session.Session) error {
 
 // showSession returns the version the user wants to update to, "" if the client
 // ended for another reason.
-func showSession(s *session.Session, stdout io.Writer) (string, error) {
+func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
 		return "", errors.New("a session can only be opened in a terminal, but input or output is redirected")
 	}
@@ -71,11 +79,8 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("the size of the terminal is unknown: %w", err)
 	}
-	dir, err := os.Getwd()
-	if err != nil {
-		dir = "" // the directory is gone, the server has one of its own
-	}
-	side, err := ui.LoadSidebar(s.ClientFile())
+	dir, env := surroundings(f)
+	side, err := loadSidebar(s, f)
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
@@ -89,15 +94,12 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	if layout.Unused() { // before the server saves its session there
 		side.Welcome = layout.Greet
 	}
-	conn, err := s.Start(proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
-		proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault)
+	conn, err := open(s, f, side, stdout)
 	if err != nil {
 		return "", err
 	}
 	room := ui.PaneRoom(width, height, side)
-	c, err := client.Attach(conn, room, dir, api.ClientEnv{
-		SSHAuthSock: os.Getenv("SSH_AUTH_SOCK"), Display: os.Getenv("DISPLAY"), WaylandDisplay: os.Getenv("WAYLAND_DISPLAY"),
-	})
+	c, err := client.Attach(conn, room, dir, env...)
 	if err != nil {
 		return "", err
 	}
@@ -110,11 +112,51 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	if err == nil {
 		version = side.Updates.Chosen
 	}
-	if version == "" {
+	switch {
+	case version != "":
+	case f != nil:
+		err = f.farewell(err, stdout)
+	default:
 		err = farewell(s, err, stdout)
 	}
 	sayKept(side.Prompts, stdout)
 	return version, err
+}
+
+// surroundings are the directory and the environment of this process. They mean
+// nothing to a server elsewhere.
+func surroundings(f *far) (dir string, env []api.ClientEnv) {
+	if f != nil {
+		return "", nil
+	}
+	dir, err := os.Getwd()
+	if err != nil {
+		dir = "" // the directory is gone, the server has one of its own
+	}
+	return dir, []api.ClientEnv{{SSHAuthSock: os.Getenv("SSH_AUTH_SOCK"), Display: os.Getenv("DISPLAY"),
+		WaylandDisplay: os.Getenv("WAYLAND_DISPLAY")}}
+}
+
+func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
+	if f != nil {
+		return f.sidebar()
+	}
+	return ui.LoadSidebar(s.ClientFile())
+}
+
+// clientCapabilities are what this client understands, of a server here and elsewhere.
+var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
+	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault}
+
+// open connects to the server of the session, here or with f elsewhere.
+func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {
+	if f == nil {
+		return s.Start(clientCapabilities...)
+	}
+	if err := f.adjust(side, stdout); err != nil {
+		return nil, err
+	}
+	return f.connect(stdout)
 }
 
 // sayKept says where the text of a prompt is that was still open at the end.
