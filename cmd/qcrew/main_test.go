@@ -35,6 +35,10 @@ func TestRun(t *testing.T) {
 		{[]string{"completion", "bash"}, 0, "__start_qcrew", ""},
 		{[]string{"help", "completion"}, 0, "elvish", ""},
 		{[]string{"__complete", "server", ""}, 0, ":", ""},
+		{[]string{"help", "machine"}, 0, "qcrew machine add", ""},
+		{[]string{"machine", "list"}, 0, "No saved machines.", ""},
+		{[]string{"--remote"}, 2, "", "missing value"},
+		{[]string{"remote-bridge"}, 2, "", "run by qcrew on another machine"},
 		{[]string{"nope"}, 2, "", "unknown command"},
 	}
 	for _, tt := range tests {

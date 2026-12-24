@@ -29,7 +29,7 @@ func statusOf(t *testing.T, args ...string) map[string]any {
 	return decoded[map[string]any](t, out)
 }
 
-func expect(t *testing.T, got map[string]any, want map[string]any) {
+func expectFields(t *testing.T, got map[string]any, want map[string]any) {
 	t.Helper()
 	for k, v := range want {
 		if got[k] != v {
@@ -49,7 +49,7 @@ func cleanEnv(t *testing.T) store.Layout {
 
 func TestStatus(t *testing.T) {
 	l := cleanEnv(t)
-	expect(t, statusOf(t), map[string]any{"server_status": serverNotRunning, "server_compatible": nil,
+	expectFields(t, statusOf(t), map[string]any{"server_status": serverNotRunning, "server_compatible": nil,
 		"server_restart_needed": false, "client_version": buildinfo.Version})
 	if s, err := session.List(l); err != nil || len(s) != 0 {
 		t.Fatalf("status made a session: %v, %v", s, err)
@@ -61,7 +61,7 @@ func TestStatus(t *testing.T) {
 	startSession(t, l, "default")
 	t.Cleanup(func() { qcrew(t, 0, "stop", "default") })
 	got := statusOf(t, "server")
-	expect(t, got, map[string]any{"status": serverRunning, "version": buildinfo.Version, "compatible": true,
+	expectFields(t, got, map[string]any{"status": serverRunning, "version": buildinfo.Version, "compatible": true,
 		"restart_needed": false, "binary_stale": false, "hint": ""})
 	if got["socket"] == "" || got["protocol"] == nil {
 		t.Error(got)
@@ -100,7 +100,7 @@ func TestStatusOfAnOlderServer(t *testing.T) {
 				got = decoded[map[string]any](t, out.String())
 				return got["status"] == serverRunning
 			})
-			expect(t, got, want)
+			expectFields(t, got, want)
 			if hint, _ := got["hint"].(string); !strings.Contains(hint, "qcrew session restart default") {
 				t.Error(got)
 			}
@@ -169,7 +169,7 @@ func TestRuleCommands(t *testing.T) {
 		t.Fatal(out)
 		return nil
 	}
-	expect(t, claude("rules"), map[string]any{"source": "bundled"})
+	expectFields(t, claude("rules"), map[string]any{"source": "bundled"})
 	if err := os.MkdirAll(l.AgentRules(), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -177,6 +177,6 @@ func TestRuleCommands(t *testing.T) {
 	if err := os.WriteFile(path, []byte("id = \"claude\"\n[[rules]]\nid = \"mine\"\nstate = \"blocked\"\ncontains = [\"stop\"]\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	expect(t, claude("rules"), map[string]any{"source": "bundled"})
-	expect(t, claude("reload-rules"), map[string]any{"source": "override", "path": path})
+	expectFields(t, claude("rules"), map[string]any{"source": "bundled"})
+	expectFields(t, claude("reload-rules"), map[string]any{"source": "override", "path": path})
 }

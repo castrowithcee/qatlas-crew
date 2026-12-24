@@ -1,0 +1,162 @@
+package remote
+
+import (
+	"bufio"
+	"cmp"
+	"context"
+	"io"
+	"os"
+	"os/exec"
+	"sync"
+	"time"
+)
+
+const (
+	// readyMarker is the line after which the output is that of qcrew. A login
+	// shell may write anything before it.
+	readyMarker = "qcrew-remote-ready:1"
+	maxPreamble = 64 << 10
+	maxStderr   = 16 << 10
+	// closeGrace is how long ssh may take to end by itself.
+	closeGrace = 2 * time.Second
+	// pipeGrace is how long the pipes stay open after ssh has ended, if a
+	// process it has started keeps them.
+	pipeGrace = time.Second
+)
+
+// head keeps the start of what is written and drops the rest.
+type head struct {
+	mu  sync.Mutex
+	b   []byte
+	max int // 0 for maxStderr
+}
+
+func (h *head) Write(p []byte) (int, error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.b = append(h.b, p[:min(len(p), cmp.Or(h.max, maxStderr)-len(h.b))]...)
+	return len(p), nil
+}
+
+func (h *head) String() string {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return string(h.b)
+}
+
+// stream is the byte stream to a command on the target, through one ssh
+// process that ends with it.
+type stream struct {
+	target string
+	cmd    *exec.Cmd
+	in     *os.File
+	outRaw *os.File
+	out    *bufio.Reader
+	stderr head
+	ready  bool          // the marker has been read
+	done   chan struct{} // closed when ssh has ended
+}
+
+// start runs command on the target without a terminal to ask in.
+func (s SSH) start(command string) (*stream, error) {
+	// Not bound to a context: the stream lives longer than its start.
+	cmd, err := s.command(context.Background(), false, command)
+	if err != nil {
+		return nil, err
+	}
+	background(cmd)
+	// Own pipes: Wait must not close them while they are read.
+	inR, inW, err := os.Pipe()
+	if err != nil {
+		return nil, err
+	}
+	outR, outW, err := os.Pipe()
+	if err != nil {
+		_, _ = inR.Close(), inW.Close()
+		return nil, err
+	}
+	t := &stream{target: s.Target, cmd: cmd, in: inW, outRaw: outR, out: bufio.NewReader(outR), done: make(chan struct{})}
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = inR, outW, &t.stderr
+	err = cmd.Start()
+	_, _ = inR.Close(), outW.Close()
+	if err != nil {
+		_, _ = inW.Close(), outR.Close()
+		return nil, &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: clean(err.Error())}
+	}
+	go func() {
+		_ = cmd.Wait()
+		close(t.done)
+		time.AfterFunc(pipeGrace, func() { _ = outR.Close() })
+	}()
+	return t, nil
+}
+
+func (t *stream) kill() { _ = t.cmd.Process.Kill() }
+
+// skipPreamble reads up to and including the marker line.
+func (t *stream) skipPreamble() error {
+	var line []byte
+	for read := 0; read < maxPreamble; read++ {
+		b, err := t.out.ReadByte()
+		if err != nil {
+			return t.failure()
+		}
+		if b != '\n' {
+			line = append(line, b)
+			continue
+		}
+		if string(line) == readyMarker || string(line) == readyMarker+"\r" {
+			t.ready = true
+			return nil
+		}
+		line = line[:0]
+	}
+	t.kill()
+	<-t.done
+	return &Error{Target: t.target, Kind: ErrFailed, Status: -1,
+		Detail: "the login shell there writes too much before qcrew answers"}
+}
+
+// failure waits for the end of ssh and says why it ended. It is nil if the
+// command ended well after it had answered.
+func (t *stream) failure() error {
+	select {
+	case <-t.done:
+	case <-time.After(closeGrace):
+		t.kill()
+		<-t.done
+	}
+	status := t.cmd.ProcessState.ExitCode()
+	if status == 0 && t.ready {
+		return nil
+	}
+	stderr := t.stderr.String()
+	return &Error{Target: t.target, Kind: classify(status, stderr, t.ready), Status: status, Detail: clean(stderr)}
+}
+
+func (t *stream) Read(p []byte) (int, error) {
+	n, err := t.out.Read(p)
+	if err == nil {
+		return n, nil
+	}
+	if why := t.failure(); why != nil {
+		return n, why
+	}
+	return n, io.EOF
+}
+
+func (t *stream) Write(p []byte) (int, error) { return t.in.Write(p) }
+
+// Close ends ssh and waits for it. The command on the target sees the end of
+// its input.
+func (t *stream) Close() error {
+	_ = t.in.Close()
+	select {
+	case <-t.done:
+	case <-time.After(closeGrace):
+		t.kill()
+		<-t.done
+	}
+	_ = t.outRaw.Close()
+	return nil
+}

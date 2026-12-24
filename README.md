@@ -548,6 +548,42 @@ not allowed.
 Each session writes a log to `logs/NAME.log`, at most 1 MiB plus one older file. It holds events and crashes of the
 server, but no terminal contents, commands or environments.
 
+## Other machines
+
+`qcrew` opens sessions on other Linux and macOS machines through the `ssh` you have installed. Your keys, agent and
+`~/.ssh/config` apply, and `qcrew` never stores or sees credentials. `qcrew` has to be installed on the target.
+
+```sh
+qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
+qcrew --remote dev@example.com --session work   # the same for the session "work"
+qcrew machine add dev@example.com --name build  # start qcrew there and save the machine
+qcrew machine list                              # the saved machines, --json for scripts
+qcrew machine status                            # check them without asking for anything, --json for scripts
+qcrew machine reconnect build                   # log in here in the terminal and check the machine
+qcrew machine rename build --name office
+qcrew machine disable office                    # or enable
+qcrew machine remove office                     # its sessions keep running
+```
+
+The target is what `ssh` takes: `host`, `user@host` or `ssh://user@host:port`. Up to 64 machines are saved in
+`state/machines.json`, each with a name, the target, a session and whether it is on. `add` in a terminal offers the
+sessions that run on the target, `--session` names one.
+
+- **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
+  terminal. Everything else fails instead of asking.
+- **Host keys:** unknown and changed host keys are refused. Check them yourself with `ssh`.
+- **Status:** `reachable`, `auth required`, `error` or `disabled`. It starts no server on the target and gives up after
+  20 seconds. The command ends with status 1 if a machine cannot be used.
+- **A remote session:** it keeps running on the target when you detach or the connection breaks off, and `qcrew` then
+  names the command that opens it again. The settings of the machine you sit at apply to what you see, the ones of
+  the target to what its server does, such as `scrollback_lines`. `--remote-keybindings server` takes `keys`,
+  `commands` and `prompt_key` from the target.
+- **In a pane:** `--remote` counts as opening a session inside another, see `allow_nested`.
+
+By default `qcrew` adds its own options to `ssh`: compression, keepalives, a connection timeout and a shared connection
+of its own, which also keeps a login for ten minutes (not on Windows). `ssh_options: false` leaves only what keeps
+`ssh` from asking in the background and from accepting unknown host keys.
+
 ## Build
 
 Requirements: Go 1.26.8, Zig 0.17.1, [just](https://github.com/casey/just), a C compiler for cgo and
@@ -629,8 +665,8 @@ file with an unknown format number does not stop `qcrew`: the default applies an
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
-`status_line`, `update_check`, `prompt_key`, `keys`, `commands`, `host_cursor`, `reveal_hidden_cursor_for_cjk_ime`
-and `switch_ascii_input_source_in_prefix` are read by the client, from the file on the machine
+`status_line`, `update_check`, `prompt_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
+`reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on the machine
 you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 The command line works with the same file:
@@ -665,6 +701,7 @@ prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
+ssh_options: true         # whether qcrew adds its own options to ssh for other machines
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
 notify_sound: false
