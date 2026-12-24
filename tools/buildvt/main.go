@@ -27,7 +27,7 @@ const (
 	srcSum  = "e6bc7f1299b57c74c61fbf8d8a05cc102974d0a848731dae568bb7a362eee570"
 	depsSum = "a4165a3ad16193a0740eb77d1b1379d43cfd90f42d42a89bf74ce21794eb5ac8"
 	// The suffix names the state of the patches in patch.go.
-	stampFmt = ".built-" + version + "-p1"
+	stampFmt = ".built-" + version + "-p2"
 )
 
 func main() {
