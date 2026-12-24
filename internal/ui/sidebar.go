@@ -10,14 +10,15 @@ import (
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
-	sideDefault = 26
-	sideLeast   = 18
-	sideMost    = 36
+	sideDefault = config.DefaultSidebarWidth
+	sideLeast   = config.DefaultSidebarMinWidth
+	sideMost    = config.DefaultSidebarMaxWidth
 	sideStrip   = 5 // while hidden
 
 	// narrowWidth is the widest terminal without a sidebar, also in the wide
@@ -42,23 +43,29 @@ const (
 
 // agentLook is how a status shows. The zero value stands for an unknown one.
 type agentLook struct {
-	rank  int
-	dot   string
-	color func(look.Theme) color.Color
+	rank        int
+	dot, symbol string // symbol is the one of status_indicators: symbols
+	color       func(look.Theme) color.Color
 }
 
 var agentLooks = map[string]agentLook{
-	api.AgentIdle:    {1, "○", func(t look.Theme) color.Color { return t.Idle }},
-	api.AgentWorking: {2, "●", func(t look.Theme) color.Color { return t.Working }},
-	api.AgentDone:    {3, "●", func(t look.Theme) color.Color { return t.Done }},
-	api.AgentBlocked: {4, "●", func(t look.Theme) color.Color { return t.Blocked }},
+	api.AgentIdle:    {1, "○", "○", func(t look.Theme) color.Color { return t.Idle }},
+	api.AgentWorking: {2, "●", "◐", func(t look.Theme) color.Color { return t.Working }},
+	api.AgentDone:    {3, "●", "✓", func(t look.Theme) color.Color { return t.Done }},
+	api.AgentBlocked: {4, "●", "×", func(t look.Theme) color.Color { return t.Blocked }},
 }
+
+// indicators is the status_indicators in effect. Like the colors of look it holds for the whole client.
+var indicators = config.IndicatorDots
 
 // AgentDot is the symbol and colour of an agent status, as the sidebar shows it.
 func AgentDot(status string) (string, color.Color) {
 	of := agentLooks[status]
-	if of.color == nil {
+	switch {
+	case of.color == nil:
 		return "·", look.Current().Frame.Fg
+	case indicators == config.IndicatorSymbols:
+		return of.symbol, of.color(look.Current())
 	}
 	return of.dot, of.color(look.Current())
 }
@@ -98,7 +105,7 @@ func sideWidth(width int, s *Sidebar) int {
 	case s.Hidden:
 		return sideStrip
 	}
-	return s.width()
+	return min(s.width(), width-1)
 }
 
 // sideList is a list of which only some entries show, from first on.

@@ -160,7 +160,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
   shrinks to `≡` in the strip and, without a sidebar, in the top row.
 - Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
   menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
-  `qcrew` also asks if it cannot tell. `confirm_close` changes this. Commands and scripts never ask.
+  `qcrew` also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a
+  question, unless unsaved changes in Files would be lost. Commands and scripts never ask.
 - The sidebar has two tabs with their number of entries: `Spaces` and the `Agents` that run in them. Each list has
   the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
   not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the
@@ -174,9 +175,15 @@ command has no terminal to type into, and what it leaves running ends with it, a
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
   use `qcrew space pin`, `unpin` and `move`.
 - `+ New` below the spaces opens a space: pick its folder in the list, or type to filter. `esc` or a click beside
-  the list cancels.
+  the list cancels. The space is named after the folder; with `prompt_new_workspace_name: true` it asks for the name
+  first.
 - Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
   row, leaves a narrow strip, and `»` at its foot brings the sidebar back. `qcrew` remembers this for each session.
+- `sidebar_width` is the width until you drag the edge, 26 columns by default. `sidebar_min_width` and
+  `sidebar_max_width`, 18 and 36, bound it, a dragged width too. The sidebar never takes the whole terminal.
+- `sidebar_start_collapsed: true` starts with the sidebar hidden. Once you have hidden or shown it, your choice counts.
+- `status_indicators: symbols` shows the status of agents as `×` needs you, `◐` works, `✓` done and `○` idle instead
+  of dots, so that they differ without color too.
 - `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
   double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
   completely and puts `» Sidebar` at the left of the top row.
@@ -569,7 +576,8 @@ file with an unknown format number does not stop `qcrew`: the default applies an
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
-`notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `status_line`,
+`notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
+`redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`,
 `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the
 file on the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
@@ -580,12 +588,19 @@ window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" f
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
-confirm_close: running    # ask before closing a tab or pane: running, always or never
+confirm_close: running    # ask before closing a tab or pane: running, always or never; never also for spaces
+prompt_new_workspace_name: false   # true: a new space asks for its name
 tab_ask_name: true        # whether a new tab asks for its name
 tab_close_sign: active    # which tabs have the close sign: active, every or none
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
+sidebar_width: 26         # until the edge is dragged; 1 to 65535
+sidebar_min_width: 18     # not above sidebar_max_width
+sidebar_max_width: 36
+sidebar_start_collapsed: false   # true: hidden until you show it
+status_indicators: dots   # dots or symbols
+redraw_on_focus_gained: true   # draw everything again when the terminal gets the focus back
 pane_borders: auto        # auto, always or off
 pane_outer_borders: true  # false: no borders along the outside of the terminals
 pane_gaps: true           # false: neighbors share one line

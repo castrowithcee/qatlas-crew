@@ -22,6 +22,7 @@ func (m *Model) restyle() {
 	if m.side.Theme != nil {
 		name = m.side.Theme()
 	}
+	indicators = m.side.settings().Indicators
 	look.Use(look.Resolve(name, m.colors.profile, m.colors.terminal))
 	m.dirty = true
 }

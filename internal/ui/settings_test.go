@@ -29,6 +29,10 @@ func startSettings(t *testing.T, width, height int, content string) (*fixture, s
 		StatusLine: func() bool { return settings.Config().StatusLine },
 		Panes:      func() config.Panes { return settings.Config().Panes },
 		Mouse:      func() config.Mouse { return settings.Config().Mouse },
+		Tabs:       func() config.Tabs { return settings.Config().Tabs },
+		Settings:   func() config.SidebarSettings { return settings.Config().Sidebar },
+
+		RedrawOnFocus: func() bool { return settings.Config().RedrawOnFocus },
 		Alerts: &Alerts{Settings: func() config.Notify { return settings.Config().Notify },
 			Reload: func() { settings.Reload() }},
 	}

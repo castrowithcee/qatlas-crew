@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -64,10 +65,31 @@ func (m *Model) askClose(title, detail, method string, id, space state.ID, lost 
 }
 
 func (m *Model) askCloseSpace(id state.ID) {
-	if sp := m.spaceByID(id); sp != nil {
+	sp := m.spaceByID(id)
+	switch {
+	case sp == nil:
+	case m.closesUnasked(id):
+		m.client.Act(api.MethodSpaceClose, api.Target{ID: id})
+	default:
 		m.askClose("Close space?", `All programs in "`+clean(sp.Name, false)+`" will end.`,
 			api.MethodSpaceClose, id, id, func(m *Model) bool { return m.spaceByID(id) == nil })
 	}
+}
+
+// closesUnasked reports that confirm_close lets what takes space with it close without a question, "" for no
+// space. It still asks while unsaved work would be lost, and has drafts stored otherwise.
+func (m *Model) closesUnasked(space state.ID) bool {
+	if m.tabSettings().ConfirmClose != config.ConfirmNever {
+		return false
+	}
+	if space == "" {
+		return true
+	}
+	if m.unsavedWith(space) == WorkAtRisk {
+		return false
+	}
+	m.keepNote(space)
+	return true
 }
 
 // lastDetail says why closing the last tab or pane of a space asks first.

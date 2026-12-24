@@ -259,12 +259,17 @@ func (m *Model) askLose() {
 	})
 }
 
-// keepNote is the line a closing question adds about unsaved work.
-func (m *Model) keepNote(space state.ID) []string {
+// unsavedWith is the unsaved work that closing a space may touch: with worktree groups that of all spaces.
+func (m *Model) unsavedWith(space state.ID) Work {
 	if sp := m.spaceByID(space); sp != nil && len(sp.Groups) > 0 {
 		space = ""
 	}
-	work := m.unsaved(space)
+	return m.unsaved(space)
+}
+
+// keepNote is the line a closing question adds about unsaved work.
+func (m *Model) keepNote(space state.ID) []string {
+	work := m.unsavedWith(space)
 	if work == WorkNone {
 		return nil
 	}
