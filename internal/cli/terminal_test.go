@@ -100,6 +100,18 @@ func (o *outer) send(input string) {
 	}
 }
 
+// text returns the screen as text without the spaces at the end of lines. It is
+// far cheaper than lines, which reads each cell: a look after each output must
+// not hold up the output that follows.
+func (o *outer) text() string {
+	o.t.Helper()
+	text, err := o.emu.Text(false, false)
+	if err != nil {
+		o.t.Fatal(err)
+	}
+	return text
+}
+
 // lines returns the screen as text, a line for each row.
 func (o *outer) lines() []string {
 	o.t.Helper()
@@ -138,7 +150,7 @@ func (o *outer) wait(what string, ok func(screen string) bool) {
 		o.mu.Lock()
 		changed := o.changed
 		o.mu.Unlock()
-		screen := strings.Join(o.lines(), "\n")
+		screen := o.text()
 		if ok(screen) {
 			return
 		}
@@ -180,7 +192,7 @@ func (o *outer) detach() {
 			o.t.Errorf("the client ended with %+v", r)
 		}
 	case <-time.After(deadline):
-		o.fail("the end of the client", strings.Join(o.lines(), "\n"))
+		o.fail("the end of the client", o.text())
 	}
 }
 
