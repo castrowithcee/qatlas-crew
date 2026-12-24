@@ -42,6 +42,7 @@ func TestCommandsReachTheMachine(t *testing.T) {
 	says(t, far(0, "tab", "list"), "w1:t1")
 	far(0, "pane", "send", "w1:p1", "echo far-$((6*7))", "--enter")
 	says(t, far(0, "pane", "wait", "w1:p1", "--text", "far-42", "--timeout", deadline.String()), "far-42")
+	far(0, "agent", "list")
 	says(t, far(0, "integration", "list"), "codex")
 	says(t, far(1, "worktree", "list", "--cwd", dir), "repository")
 
@@ -58,6 +59,8 @@ func TestCommandsReachTheMachine(t *testing.T) {
 
 	says(t, far(2, "pane", "read"), "does not run in a pane")
 	says(t, far(2, "space", "create", "--dir", "src"), "is not absolute")
+	says(t, far(2, "agent", "explain", "claude"), "--target")
+	says(t, far(1, "agent", "explain", "--target", "w1:p1"), "agent")
 	says(t, far(2, "worktree", "list", "--cwd", "~/src"), "is not absolute")
 	says(t, far(1, "api"), "leave out --machine")
 	says(t, far(0, "pane", "report-agent", "--hook", "codex"), "leave out --machine")

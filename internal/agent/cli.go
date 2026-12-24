@@ -1,63 +1,73 @@
 package agent
 
 import (
-	"flag"
 	"fmt"
 	"io"
 	"os"
 	"strings"
 )
 
-const explainUsage = `usage: qcrew agent explain [flags] <agent>
+// ExplainOptions say what WriteExplain looks at.
+type ExplainOptions struct {
+	Agent           string
+	File            string // the screen, empty for stdin
+	Title, Progress string // terminal title and progress text (OSC)
+	All             bool   // list every rule, not only the winner
+	Verbose         bool   // all, with what the rules saw
+	JSON            bool
+	// Live is what a running agent gives the rules, in place of a screen.
+	Live *Input
+	// Skipped says why the screen of a running agent does not decide. State
+	// is then its status.
+	Skipped string
+	State   State
+}
 
-Reads a screen from stdin, or from -file, and shows which detection rule
-decided the state of the agent.
+// WriteExplain writes which detection rule decides the state of the agent for
+// a screen. Rule files in overrideDir win over the downloaded ones in cacheDir
+// and the bundled ones.
+func WriteExplain(w io.Writer, stdin io.Reader, o ExplainOptions, overrideDir, cacheDir string) error {
+	ex := Explain{Agent: o.Agent, State: o.State}
+	if o.Skipped == "" {
+		var err error
+		if ex, err = explain(stdin, o, overrideDir, cacheDir); err != nil {
+			return err
+		}
+	}
+	switch {
+	case o.JSON:
+		return writeExplainJSON(w, ex, o.Skipped)
+	case o.Skipped != "":
+		_, err := fmt.Fprintf(w, "agent:  %s\nstate:  %s\nscreen_detection_skip_reason: %s\n", ex.Agent, ex.State, o.Skipped)
+		return err
+	}
+	printExplain(w, ex, o.All && !o.Verbose)
+	if o.Verbose {
+		printEvidence(w, ex)
+	}
+	return nil
+}
 
-flags:
-`
-
-// RunCLI runs "qcrew agent <args>". Rule files in overrideDir win over the
-// downloaded ones in cacheDir and the bundled ones. It returns the exit code.
-func RunCLI(args []string, stdin io.Reader, stdout, stderr io.Writer, overrideDir, cacheDir string) int {
-	if len(args) == 0 || args[0] != "explain" {
-		fmt.Fprintln(stderr, "usage: qcrew agent explain [flags] <agent>")
-		return 2
-	}
-	fs := flag.NewFlagSet("qcrew agent explain", flag.ContinueOnError)
-	fs.SetOutput(stderr)
-	fs.Usage = func() {
-		fmt.Fprint(stderr, explainUsage)
-		fs.PrintDefaults()
-	}
-	file := fs.String("file", "", "read the screen from this file instead of stdin")
-	title := fs.String("title", "", "terminal title (OSC) to test the osc_title regions")
-	progress := fs.String("progress", "", "progress text (OSC) to test the osc_progress regions")
-	all := fs.Bool("all", false, "list every rule, not only the winner")
-	if err := fs.Parse(args[1:]); err != nil {
-		return 2
-	}
-	if fs.NArg() != 1 {
-		fs.Usage()
-		return 2
-	}
-	screen, err := readScreen(*file, stdin)
-	if err != nil {
-		fmt.Fprintln(stderr, "qcrew:", err)
-		return 1
+func explain(stdin io.Reader, o ExplainOptions, overrideDir, cacheDir string) (Explain, error) {
+	in := Input{OSCTitle: o.Title, OSCProgress: o.Progress}
+	if o.Live != nil {
+		in = *o.Live
+	} else {
+		var err error
+		if in.Screen, err = readScreen(o.File, stdin); err != nil {
+			return Explain{}, err
+		}
 	}
 	cat, err := Load(overrideDir)
 	if err != nil {
-		fmt.Fprintln(stderr, "qcrew:", err)
-		return 1
+		return Explain{}, err
 	}
 	cat.UseCache(cacheDir)
-	l, ok := cat.Lookup(fs.Arg(0))
+	l, ok := cat.Lookup(o.Agent)
 	if !ok {
-		fmt.Fprintf(stderr, "qcrew: unknown agent %q, known: %s\n", fs.Arg(0), strings.Join(cat.IDs(), ", "))
-		return 1
+		return Explain{}, fmt.Errorf("unknown agent %q, known: %s", o.Agent, strings.Join(cat.IDs(), ", "))
 	}
-	printExplain(stdout, l.Explain(Input{Screen: screen, OSCTitle: *title, OSCProgress: *progress}), *all)
-	return 0
+	return l.Explain(in), nil
 }
 
 func readScreen(file string, stdin io.Reader) (string, error) {

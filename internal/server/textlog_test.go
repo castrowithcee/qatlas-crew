@@ -68,3 +68,17 @@ func TestLastText(t *testing.T) {
 		}
 	}
 }
+
+func TestTextLogWipe(t *testing.T) {
+	var l textLog
+	l.write([]byte("old line\r\nmore\x1b["))
+	end := l.end()
+	l.wipe()
+	if l.end() != end || l.since(end) != "" {
+		t.Fatalf("end %d, want %d, text %q", l.end(), end, l.since(end))
+	}
+	l.write([]byte("31mnew")) // the rest of the sequence
+	if got := l.since(end); got != "new" {
+		t.Errorf("%q", got)
+	}
+}
