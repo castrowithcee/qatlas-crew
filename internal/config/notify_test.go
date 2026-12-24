@@ -1,6 +1,9 @@
 package config
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestNotifySettings(t *testing.T) {
 	cfg, probs := Parse("config.yaml", []byte(`format: 1
@@ -46,5 +49,25 @@ func TestCopiedSettings(t *testing.T) {
 		if n := cfg.Notify; n.Copied != want.on || n.CopiedPosition != want.at || len(probs) != want.problems {
 			t.Errorf("%q: got %+v, %v", file, n, probs)
 		}
+	}
+}
+
+func TestWhenAndWhereAMessageShows(t *testing.T) {
+	for line, reason := range map[string]string{
+		"notify_delay_seconds: -1":       "from 0 to 3600",
+		"notify_delay_seconds: 3601":     "from 0 to 3600",
+		"notify_position: bottom-center": `"bottom-right"`,
+	} {
+		c, probs := Parse("config.yaml", []byte("format: 1\n"+line+"\n"))
+		if len(probs) != 1 || probs[0].Line != 2 || !strings.Contains(probs[0].Msg, reason) {
+			t.Errorf("%s: %v", line, probs)
+		}
+		if c.Notify.DelaySeconds != 1 || c.Notify.Position != BottomRight {
+			t.Errorf("%s: a wrong value is in use", line)
+		}
+	}
+	c, probs := Parse("config.yaml", []byte("format: 1\nnotify_delay_seconds: 0\nnotify_position: top-left\n"))
+	if len(probs) != 0 || c.Notify.DelaySeconds != 0 || c.Notify.Position != TopLeft {
+		t.Errorf("set %+v %v", c.Notify, probs)
 	}
 }

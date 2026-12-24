@@ -25,13 +25,17 @@ Usage:
   qcrew machine COMMAND      list, add, check, rename, enable, disable or remove saved machines
   qcrew update               install the newest release, the programs in running sessions go on
   qcrew version              print the version
-  qcrew agent COMMAND        list, read, focus and wait for agents, explain their detection
+  qcrew status               print the versions of this program and of the server of the session
+  qcrew config COMMAND       check, reload or reset the settings file, or print the defaults
+  qcrew --default-config     print a settings file with all defaults
+  qcrew agent COMMAND        list, read, focus and wait for agents, show their detection rules
   qcrew space COMMAND        list, create, focus, rename, move or close spaces
   qcrew tab COMMAND          list, create, focus, rename, move or close tabs
   qcrew pane COMMAND         work with panes, send them keys and wait for output
   qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
   qcrew notification show    show a notification to the person at the session
   qcrew integration COMMAND  list, install or remove the integrations of Claude Code and Codex
+  qcrew completion SHELL     print the completion script for bash, zsh, fish, powershell or elvish
   qcrew events               print the events of a session as JSON lines
   qcrew api                  print the methods of the server with their JSON Schemas
   qcrew help [COMMAND]       print this help or that of a command
@@ -54,8 +58,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunServer(args[1:], stderr)
 	case session.HolderCommand:
 		return cli.RunHolder(args[1:], stderr)
-	case "agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "api":
+	case "agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "api", "status", "config",
+		"completion", "__complete", "__completeNoDesc":
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
+	case "--default-config":
+		return cli.RunControl([]string{"config", "defaults"}, os.Stdin, stdout, stderr)
 	case cli.WatchdogCommand:
 		return cli.RunWatchdog()
 	case "update":

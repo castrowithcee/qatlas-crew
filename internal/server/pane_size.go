@@ -14,6 +14,7 @@ func (p *pane) setSize(cols, rows int, cell state.Cell) {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
 	p.ask(want.WithCell(cell.Width, cell.Height))
+	poke(p.resized) // the gutter may have changed with the same room
 }
 
 // setCell asks for another cell size with the same grid.
@@ -32,12 +33,13 @@ func (p *pane) ask(want pty.Size) {
 }
 
 // wanted is the size the program should have. As in herdr, the last column is
-// left to the scrollbar, except on the alternate screen, which has none.
+// left to the scrollbar, except on the alternate screen, which has none, and
+// with pane_scrollbars off.
 func (p *pane) wanted() pty.Size {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
 	size := p.want
-	if !p.alt && size.Cols > vt.MinCols {
+	if !p.alt && !p.noBar.Load() && size.Cols > vt.MinCols {
 		size.Cols--
 	}
 	return size

@@ -56,6 +56,7 @@ type pane struct {
 	left     bool          // the program goes on without the pane, valid once quit is closed
 	redraw   bool          // the screen is incomplete, set before control runs
 	resized  chan struct{} // capacity 1: want has changed
+	noBar    atomic.Bool   // pane_scrollbars is off, the program gets the gutter too
 	changed  chan struct{} // capacity 1: info has changed
 	refocus  chan struct{} // capacity 1: focused has changed
 	themed   chan struct{} // capacity 1: the colors in force have changed
@@ -295,8 +296,9 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 			dir = ""
 		}
 	}
+	command, env := p.program()
 	term, err := starter.Start(pty.Options{
-		Command: p.launch.Command, Dir: dir, Env: p.environment(), Size: size, Version: p.s.opts.Version,
+		Command: command, Dir: dir, Env: env, Size: size, Version: p.s.opts.Version,
 	})
 	if err != nil {
 		return nil, size, err

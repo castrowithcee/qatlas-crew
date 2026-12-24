@@ -52,6 +52,9 @@ type Command struct {
 	// A space of a tab command defaults to that of the tab.
 	IDFlags map[string]Kind
 	OneOf   []string // exactly one of these flags is given
+	// Elsewhere lets the target be left out outside of a pane too, the server
+	// then picks it.
+	Elsewhere bool
 	// Variant marks a method that the command of another one with the same
 	// path calls.
 	Variant bool
@@ -141,8 +144,8 @@ var Methods = []Method{
 		Command: &Command{Path: "space pin", Target: KindSpace, IDField: "id", Example: "qcrew space pin w2"}},
 	{Name: MethodSpaceUnpin, Summary: "Unpin a space", Args: Target{},
 		Command: &Command{Path: "space unpin", Target: KindSpace, IDField: "id", Example: "qcrew space unpin w2"}},
-	{Name: MethodTabCreate, Summary: "Create a tab with one pane", Args: TabCreate{}, Result: Created{},
-		Command: &Command{Path: "tab create", Target: KindSpace, IDField: "space",
+	{Name: MethodTabCreate, Summary: "Create a tab with one pane, outside a pane without SPACE in the space used last", Args: TabCreate{}, Result: Created{},
+		Command: &Command{Path: "tab create", Target: KindSpace, IDField: "space", Elsewhere: true,
 			Example: "qcrew tab create w1 --name logs"}},
 	{Name: MethodTabClose, Summary: "Close a tab and end its programs", Args: Target{},
 		Command: &Command{Path: "tab close", Target: KindTab, IDField: "id", Explicit: true,
@@ -248,6 +251,10 @@ var Methods = []Method{
 			Example: "qcrew agent wait claude --until blocked --timeout 5m"}},
 	{Name: MethodAgentExplain, Summary: "Read what the detection of an agent looks at", Args: AgentTarget{},
 		Result: AgentDetection{}},
+	{Name: MethodAgentRules, Summary: "List the detection rules in use", Result: AgentRules{},
+		Command: &Command{Path: "agent rules", Example: "qcrew agent rules --output json"}},
+	{Name: MethodAgentReloadRules, Summary: "Read the detection rule files again", Result: AgentRules{},
+		Command: &Command{Path: "agent reload-rules", Example: "qcrew agent reload-rules"}},
 	{Name: MethodIntegrationList, Summary: "List the integrations of agents and how they stand", Result: Integrations{},
 		Command: &Command{Path: "integration list", Example: "qcrew integration list"}},
 	{Name: MethodIntegrationPreview, Summary: "Read which files installing or removing an integration changes",
@@ -277,7 +284,8 @@ var Methods = []Method{
 	{Name: MethodNotificationAnswer, Summary: "Say what became of a notification", Args: NotificationAnswer{},
 		View: OwnView},
 	{Name: MethodConfigCheck, Summary: "Report what is wrong in the settings file", Result: ConfigReloaded{}},
-	{Name: MethodConfigReload, Summary: "Read the settings file again", Result: ConfigReloaded{}},
+	{Name: MethodConfigReload, Summary: "Read the settings file again", Result: ConfigReloaded{},
+		Command: &Command{Path: "config reload", Example: "qcrew config reload"}},
 	{Name: MethodEventsSubscribe, Summary: "Receive the events of the session", Args: EventsSubscribe{},
 		Result: Subscribed{}, Command: &Command{Path: "events", Example: "qcrew events --after 120"}},
 }

@@ -58,7 +58,7 @@ func (s *Session) host(log *slog.Logger, serve func(proto.Listener, *slog.Logger
 		if err == nil {
 			_ = conn.Close()
 		}
-		return err == nil || errors.Is(err, errOtherVersion)
+		return err == nil || errors.Is(err, ErrOtherVersion)
 	})
 	if err != nil {
 		return lock, err
