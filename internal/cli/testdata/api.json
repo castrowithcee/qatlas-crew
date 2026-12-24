@@ -1459,7 +1459,7 @@
           "type": "array"
         },
         "dir": {
-          "description": "absolute working directory",
+          "description": "absolute working directory, without it as the setting new_cwd says",
           "type": "string"
         },
         "env": {
@@ -5047,7 +5047,7 @@
   },
   {
     "name": "tab.create",
-    "summary": "Create a tab with one pane",
+    "summary": "Create a tab with one pane, outside a pane without SPACE in the space used last",
     "command": "qcrew tab create",
     "args": {
       "properties": {
@@ -5059,7 +5059,7 @@
           "type": "array"
         },
         "dir": {
-          "description": "absolute working directory",
+          "description": "absolute working directory, without it as the setting new_cwd says",
           "type": "string"
         },
         "env": {
@@ -5086,9 +5086,6 @@
           "type": "string"
         }
       },
-      "required": [
-        "space"
-      ],
       "type": "object"
     },
     "result": {
@@ -5212,7 +5209,7 @@
           "type": "array"
         },
         "dir": {
-          "description": "absolute working directory",
+          "description": "absolute working directory, without it as the setting new_cwd says",
           "type": "string"
         },
         "direction": {

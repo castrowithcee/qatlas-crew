@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -72,7 +73,7 @@ func newUpdater(api, key, version, exe string) (*Updater, error) {
 		Namespace: namespace, SignatureAsset: signature, TrustedKeys: []ssh.PublicKey{trusted},
 		ProgramName: program, Executable: exe, TransitionArgs: []string{TransitionCommand},
 	}}
-	for _, entry := range companions() {
+	for _, entry := range companions(runtime.GOOS) {
 		u.client.Companions = append(u.client.Companions,
 			selfupdate.Companion{Entry: entry, Path: filepath.Join(u.prefix(), filepath.FromSlash(entry))})
 	}
@@ -100,7 +101,7 @@ func (u *Updater) Check(ctx context.Context) (latest string, newer bool, err err
 func (u *Updater) Installable() error {
 	exe := u.client.Executable
 	st, err := os.Stat(filepath.Join(u.prefix(), filepath.FromSlash(license)))
-	if filepath.Base(exe) != programFile() || filepath.Base(filepath.Dir(exe)) != "bin" || err != nil || !st.Mode().IsRegular() {
+	if filepath.Base(exe) != programFile(runtime.GOOS) || filepath.Base(filepath.Dir(exe)) != "bin" || err != nil || !st.Mode().IsRegular() {
 		return fmt.Errorf("%s was not installed with the installer of qcrew. Update it the way you installed it", exe)
 	}
 	dirs := []string{filepath.Dir(exe)}

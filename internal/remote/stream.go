@@ -126,12 +126,18 @@ func (t *stream) failure() error {
 		t.kill()
 		<-t.done
 	}
-	status := t.cmd.ProcessState.ExitCode()
+	status, stderr := t.cmd.ProcessState.ExitCode(), t.stderr.String()
 	if status == 0 && t.ready {
 		return nil
 	}
-	stderr := t.stderr.String()
-	return &Error{Target: t.target, Kind: classify(status, stderr, t.ready), Status: status, Detail: clean(stderr)}
+	told := false
+	if status >= 0 && status != exitSSH {
+		if rest, own, ok := ownStatus(stderr); ok {
+			stderr, status, told = rest, own, true
+		}
+	}
+	return &Error{Target: t.target, Kind: classify(status, stderr, t.ready), Status: status, Detail: clean(stderr),
+		mute: !t.ready && !told && status >= 0 && status != exitSSH}
 }
 
 func (t *stream) Read(p []byte) (int, error) {

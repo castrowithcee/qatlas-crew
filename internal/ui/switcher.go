@@ -118,7 +118,7 @@ func (m *Model) spaceItem(e sideEntry) switchItem {
 		id:     "space:" + string(id),
 		height: height,
 		draw: func(c *canvas, r Rect) {
-			current := id == m.currentEntry()
+			current := id == m.markedEntry()
 			m.drawSpace(c, r, e, current)
 			if current {
 				c.shade(r)

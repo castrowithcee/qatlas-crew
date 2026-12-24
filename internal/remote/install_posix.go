@@ -1,14 +1,8 @@
 package remote
 
 import (
-	"bytes"
-	"context"
-	"io"
-	"maps"
 	"path"
-	"slices"
 	"strings"
-	"time"
 )
 
 // The scripts are for /bin/sh on Linux and macOS, with the tools of POSIX and sha256sum or shasum.
@@ -48,55 +42,43 @@ mkdir -p -- "${new%/*}" || exit 1
 [ "$(sum "$new")" = "$want" ] || fail 'the checksum does not match, the transfer was incomplete or damaged'
 `
 
-// ownLicense marks an installation of a program that came without the files of a release.
-const ownLicense = "qcrew is licensed under Apache-2.0: https://github.com/castrowithcee/qatlas-crew\n"
+// posixInstall makes the scripts for Linux and macOS.
+type posixInstall installation
 
-// Install transfers program and the files next to it, by their path below the prefix, and replaces
-// qcrew at in.Path in one step. It leaves the previous version unchanged if anything fails.
-func (s SSH) Install(ctx context.Context, in Install, program []byte, companions map[string][]byte) (err error) {
-	token, err := newID()
-	if err != nil {
-		return err
+func (i posixInstall) file(name string) string { return path.Join(path.Dir(path.Dir(i.dest)), name) }
+
+// staged is where the file at final waits.
+func (i posixInstall) staged(final string) string { return quote(final + ".new-" + i.token) }
+
+func (i posixInstall) receive(name, sum string) string { return i.store(i.file(name), sum, "") }
+
+func (i posixInstall) store(final, sum, then string) string {
+	return answering("new=" + i.staged(final) + "\nwant=" + sum + "\n" + sumFunction + receive + then)
+}
+
+func (i posixInstall) commit(sum string) string {
+	var others strings.Builder
+	for _, name := range i.files {
+		final := i.file(name)
+		others.WriteString("mv -f -- " + i.staged(final) + " " + quote(final) + " || fail 'cannot replace a file'\n")
 	}
-	prefix := path.Dir(path.Dir(in.Path))
-	var staged, moves []string
-	defer func() {
-		if err != nil && len(staged) > 0 { // ctx may have ended
-			clear, cancel := context.WithTimeout(context.Background(), queryTimeout)
-			defer cancel()
-			_ = s.Run(clear, "rm -f -- "+strings.Join(staged, " "), nil, io.Discard)
-		}
-	}()
-	for _, name := range slices.Sorted(maps.Keys(companions)) {
-		final := path.Join(prefix, name)
-		tmp := quote(final + ".new-" + token)
-		staged = append(staged, tmp)
-		if err := s.send(ctx, "new="+tmp+"\n", companions[name], ""); err != nil {
-			return err
-		}
-		moves = append(moves, "mv -f -- "+tmp+" "+quote(final)+" || fail 'cannot replace a file'\n")
+	if len(i.files) == 0 {
+		license := i.file(licenseFile)
+		others.WriteString("[ -f " + quote(license) + " ] || { mkdir -p -- " + quote(path.Dir(license)) +
+			" && printf %s " + quote(ownLicense) + " >" + quote(license) + "; } || fail 'cannot write the license file'\n")
 	}
-	if len(companions) == 0 {
-		license := quote(path.Join(prefix, "share/doc/qcrew/LICENSE"))
-		moves = append(moves, "[ -f "+license+" ] || { mkdir -p -- "+quote(path.Join(prefix, "share/doc/qcrew"))+
-			" && printf %s "+quote(ownLicense)+" >"+license+"; } || fail 'cannot write the license file'\n")
-	}
-	dest := quote(in.Path)
-	commit := `chmod 755 "$new" || fail 'cannot make the program executable'
+	dest := quote(i.dest)
+	return i.store(i.dest, sum, `chmod 755 "$new" || fail 'cannot make the program executable'
 "$new" version </dev/null >/dev/null 2>&1 || fail 'the new program does not run there'
-[ ! -L ` + dest + ` ] && [ ! -d ` + dest + ` ] || fail 'the program there is no regular file'
-` + strings.Join(moves, "") + `mv -f -- "$new" ` + dest + ` || fail 'cannot replace the program'
-`
-	return s.send(ctx, "new="+quote(in.Path+".new-"+token)+"\n", program, commit)
+[ ! -L `+dest+` ] && [ ! -d `+dest+` ] || fail 'the program there is no regular file'
+`+others.String()+`mv -f -- "$new" `+dest+` || fail 'cannot replace the program'
+`)
 }
 
-// send runs receive with body as its input and then the script then.
-func (s SSH) send(ctx context.Context, set string, body []byte, then string) error {
-	ctx, cancel := context.WithTimeout(ctx, transferTimeout)
-	defer cancel()
-	script := set + "want=" + Sum(body) + "\n" + sumFunction + receive + then
-	return s.Run(ctx, script, bytes.NewReader(body), &head{})
+func (i posixInstall) discard() string {
+	var staged strings.Builder
+	for _, name := range i.files {
+		staged.WriteString(" " + i.staged(i.file(name)))
+	}
+	return answering("rm -f --" + staged.String())
 }
-
-// transferTimeout bounds one file, also over a slow line.
-const transferTimeout = 15 * time.Minute

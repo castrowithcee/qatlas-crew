@@ -154,8 +154,8 @@ func TestTabStartsInTheDirectoryOfTheFocusedPane(t *testing.T) {
 	}
 	other := s.connect() // looks at nothing
 	other.must(api.MethodTabCreate, api.TabCreate{Space: made.Space}, nil)
-	if got := fake.next(t).opts.Dir; got != "" {
-		t.Errorf("the tab of a client without a view started in %q", got)
+	if got := fake.next(t).opts.Dir; got != dir {
+		t.Errorf("the tab of a client without a view started in %q, want %q", got, dir)
 	}
 }
 
