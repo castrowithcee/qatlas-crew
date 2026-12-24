@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 func copyStep(f *fixture, do string) string {
@@ -219,6 +220,30 @@ func TestActionsWithoutDefault(t *testing.T) {
 func alt(r rune) tea.Msg { return tea.KeyPressMsg{Code: r, Mod: tea.ModAlt} }
 
 func altCtrl(r rune) tea.Msg { return tea.KeyPressMsg{Code: r, Mod: tea.ModAlt | tea.ModCtrl} }
+
+func TestClearingLeavesCopyModeOfThatPane(t *testing.T) {
+	f := start(t, wide, 25, panes)
+	ids := f.paneIDs()
+	f.press("ctrl+b", "[")
+	f.requests()
+	cleared := func(id state.ID) {
+		f.server.Change(func(s *state.Session) {
+			if err := s.NotePane(id, state.EvPaneCleared, 0); err != nil {
+				t.Error(err)
+			}
+		})
+		f.settle()
+	}
+	cleared(ids[1])
+	if f.model.mode.kind != copyModeOn {
+		t.Fatal("another pane ended copy mode")
+	}
+	cleared(ids[0])
+	if f.model.mode.kind != noMode {
+		t.Error("still in copy mode")
+	}
+	f.want() // the server has ended it already
+}
 
 func TestSearchMatchesScreens(t *testing.T) {
 	for name, width := range map[string]int{"search_wide": wide, "search_narrow": 52} {
