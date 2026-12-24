@@ -32,13 +32,14 @@ type sshAgent struct {
 
 	mu      sync.Mutex
 	link    string        // the stable path, empty for none
-	agents  []clientAgent // of the attached clients, the one that connected last at the end
+	agents  []clientAgent // of the attached clients, the one that came to the foreground last at the end
 	display []string      // for new panes, empty until a client has told
 }
 
 type clientAgent struct {
 	client state.ClientID
 	path   string
+	behind bool // the client is in the background
 }
 
 // openSSHAgent starts with the agent of the environment of the server, which
@@ -58,7 +59,7 @@ func (s *Server) openSSHAgent() {
 	}
 }
 
-// attach takes over what the client that connects tells.
+// attach takes over what a client tells that connects or comes to the foreground.
 func (a *sshAgent) attach(id state.ClientID, env api.ClientEnv) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -67,12 +68,24 @@ func (a *sshAgent) attach(id state.ClientID, env api.ClientEnv) {
 		return
 	}
 	a.drop(id)
-	a.agents = append(a.agents, clientAgent{id, env.SSHAuthSock})
+	a.agents = append(a.agents, clientAgent{client: id, path: env.SSHAuthSock})
 	if a.usable(env.SSHAuthSock) {
 		a.point(env.SSHAuthSock)
 		return
 	}
 	a.repair()
+}
+
+// behind notes that a client went into the background. The link stays where it
+// is, but leads to that agent no more once it was elsewhere.
+func (a *sshAgent) behind(id state.ClientID) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for i := range a.agents {
+		if a.agents[i].client == id {
+			a.agents[i].behind = true
+		}
+	}
 }
 
 // leave forgets a client. Its agent may have gone with it.
@@ -91,7 +104,7 @@ func (a *sshAgent) drop(id state.ClientID) bool {
 }
 
 // repair keeps the agent the link has while it answers, else takes that of the
-// attached client that connected last and has one.
+// client in the foreground that came there last and has one.
 func (a *sshAgent) repair() {
 	if a.link == "" {
 		return
@@ -100,7 +113,7 @@ func (a *sshAgent) repair() {
 		return
 	}
 	for _, c := range slices.Backward(a.agents) {
-		if a.usable(c.path) {
+		if !c.behind && a.usable(c.path) {
 			a.point(c.path)
 			return
 		}

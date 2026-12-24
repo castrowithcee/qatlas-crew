@@ -67,7 +67,7 @@ func (c *client) clientTheme(p api.ClientTheme) (any, error) {
 			return errNotAttached
 		}
 		c.theme = t
-		if c.s.active == nil { // the one that acted last has gone
+		if c.s.active == nil && c.inFront() { // the one that acted last has gone
 			c.s.retheme(c)
 		}
 		return nil

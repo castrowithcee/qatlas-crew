@@ -67,7 +67,7 @@ var fieldDocs = map[string]string{
 	"api.State.seq":          "number of the last event this includes",
 	"api.State.spaces":       "spaces in their order",
 	"api.State.panes":        "what is known about each pane",
-	"api.State.view":         "what the calling client looks at, only if attached",
+	"api.State.view":         "what the calling client looks at, only in the foreground",
 	"api.State.agent_status": "most urgent agent status of each space and tab",
 	"api.State.notice":       "trouble with the saved session",
 

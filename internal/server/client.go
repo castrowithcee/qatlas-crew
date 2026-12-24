@@ -35,10 +35,15 @@ type client struct {
 	copying state.ID // the pane in copy mode, only the goroutine that reads requests uses it
 	// dragging is the pane last dragged in, for the same goroutine.
 	dragging state.ID
+	env      *api.ClientEnv // last told, for the same goroutine
+
+	sendMu sync.Mutex // held for each round of screens and each chunk of pixels
+	book   *book      // guarded by sendMu, which comes before Server.mu
 
 	// Guarded by Server.mu.
 	terminal   *terminal // set for a connection to the terminal of one pane
 	attached   bool
+	background bool                // see inFront
 	subscribed bool                // gets events without a view
 	seq        uint64              // last event fetched
 	resync     map[state.ID]bool   // panes that need a full screen
@@ -62,7 +67,7 @@ func (s *Server) newClient(rw io.ReadWriteCloser) *client {
 	return &client{
 		s: s, id: state.ClientID("c" + strconv.FormatUint(s.lastClient, 10)), rw: rw,
 		wake: make(chan struct{}, 1), done: make(chan struct{}), resync: map[state.ID]bool{},
-		seen: map[state.ID]uint64{},
+		seen: map[state.ID]uint64{}, book: newBook(),
 	}
 }
 
@@ -115,7 +120,7 @@ func (c *client) handshake() error {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
-			proto.CapPasteGuard},
+			proto.CapBackground, proto.CapPasteGuard},
 		Program: c.s.opts.Version,
 	})
 	c.conn = conn
@@ -151,14 +156,13 @@ func (c *client) send() {
 	defer c.s.clientWork.Done()
 	defer c.close()
 	defer c.s.guard("sending to a client")
-	b := &book{panes: map[state.ID]*shown{}}
-	for await(c, b, c.wake) {
-		found, err := c.flush(b)
+	for await(c, c.wake) {
+		found, err := c.flush()
 		if err != nil {
 			return
 		}
 		// The echo of a key must not wait for a round without news.
-		if found && !await(c, b, time.After(frameGap)) {
+		if found && !await(c, time.After(frameGap)) {
 			return
 		}
 	}
@@ -166,7 +170,10 @@ func (c *client) send() {
 
 // flush sends what is new, except for pixels, and reports whether there was
 // anything.
-func (c *client) flush(b *book) (found bool, err error) {
+func (c *client) flush() (found bool, err error) {
+	c.sendMu.Lock()
+	defer c.sendMu.Unlock()
+	b := c.book
 	news := c.s.fetch(c, b)
 	found = len(news.events) > 0
 	for _, m := range news.events {
@@ -263,7 +270,7 @@ func (s *Server) fetch(c *client, b *book) news {
 	for _, id := range s.visible(c) {
 		n.panes = append(n.panes, s.panes[id])
 	}
-	if c.popup != nil {
+	if c.popup != nil && c.inFront() {
 		n.panes = append(n.panes, c.popup)
 	}
 	return n
