@@ -57,16 +57,16 @@ func (h *holding) client() *holder.Client {
 	return c
 }
 
-func (h *holding) server() *testServer {
+func (h *holding) server(change ...func(*Options)) *testServer {
 	h.t.Helper()
 	addr := testAddr(h.t)
 	l, err := proto.Listen(addr)
 	if err != nil {
 		h.t.Fatal(err)
 	}
-	return serveOn(h.t, nil, addr, l, nil, func(o *Options) {
+	return serveOn(h.t, nil, addr, l, nil, append([]func(*Options){func(o *Options) {
 		o.Holder, o.StateDir, o.SaveEvery = h.connect, h.dir, time.Hour
-	})
+	}}, change...)...)
 }
 
 // leave ends the server but not the programs.

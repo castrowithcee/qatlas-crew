@@ -84,7 +84,7 @@ func (m *Model) useful(action string) bool {
 	case action == actPrompt:
 		return !m.areaHasKeys() && editsPrompt(m.client.Pane(m.client.Focused()).Agent)
 	}
-	return !slices.ContainsFunc(config.Actions, func(a config.Action) bool { return a.Name == action && a.Hidden })
+	return true
 }
 
 // barKey is the key of an action after the prefix, else one that works alone

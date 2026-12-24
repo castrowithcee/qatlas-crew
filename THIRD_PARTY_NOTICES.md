@@ -100,7 +100,9 @@ from herdr, with a test case for its lists.
 The context menus, the global menu and the questions about names and closing (`context.go`, `dialogs.go`) follow
 its entries and rules. So do the worktree entries
 (`worktree.go`). The narrow view (`narrow.go`, `switcher.go`) takes its head and switcher
-from herdr (`src/client/shell/mobile.rs`).
+from herdr (`src/client/shell/mobile.rs`). The `Go to` window (`goto.go`) follows its navigator
+(`src/client/shell/aggregate_navigation.rs`, `overlay_input.rs`), with test cases from it (`goto_test.go`,
+`src/client/shell/tests/copy.rs`).
 
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
 `keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too, as does marking and counting what
@@ -123,6 +125,8 @@ The directory of saved machines, the check of an SSH target, the options of ssh,
 writes and the telling apart of ssh failures (`internal/remote`) follow herdr (`src/client/endpoint/catalog.rs`,
 `src/remote/args.rs`, `src/remote/attach.rs`), with test cases. The commands for saved machines, their default
 label and the options of `--remote` follow it too (`src/cli/machine.rs`, `src/remote/args.rs`), with test cases.
+The installation of `qcrew` on another machine (`internal/remote/install.go`, `internal/remote/install_posix.go`,
+`internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`).
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow

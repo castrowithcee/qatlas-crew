@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 
 	"github.com/castrowithcee/qatlas-kit/output"
 	"github.com/spf13/cobra"
@@ -118,6 +119,9 @@ func (c *control) apiCommand() *cobra.Command {
 		Use: "api", Short: "Print the methods of the server with their JSON Schemas", Args: cobra.NoArgs,
 		Example: "  qcrew api",
 		RunE: func(*cobra.Command, []string) error {
+			if c.machine != "" {
+				return errors.New("this prints the methods of this qcrew, leave out --machine")
+			}
 			var out []methodInfo
 			for _, m := range api.Methods {
 				info := methodInfo{Name: m.Name, Summary: m.Summary, View: m.View,

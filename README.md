@@ -89,6 +89,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
 | `w` | choose a space |
+| `g` | go to a space or pane, see below |
 | `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
 | `f` | full screen: only the terminals, or back |
@@ -132,7 +133,11 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `right`), `last_pane` (no default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
 `split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
 `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
-There is no navigator yet: `g` only says so.
+
+`g` opens `Go to`, also in the menu: every space with its panes. Type to search by space, branch, folder, tab or
+agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
+narrow the list to one agent status. `up`, `down` or the wheel choose a line, `enter` or a click goes there, `esc`
+closes. A pane that ends while it is chosen leaves nothing chosen.
 
 `clear_pane` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
 The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
@@ -510,6 +515,16 @@ qcrew session delete work   # remove the files of a stopped session
 - **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
   mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
   starts it once the folder is back. The same works for every program that could not start.
+- **Restart of the machine:** the programs end with it. The next `attach` brings back spaces, tabs and panes with their
+  folders and starts their commands anew. With `save_contents: true` in the [settings](#settings-and-data), or
+  `Save what panes show` on the settings page, each pane also shows its last screen and scrollback above the new program:
+  text with its colors, without images and links. Behind a full screen program it is the screen the program was started
+  from. After a crash, the output of about the last ten seconds can be missing. On Windows the program starts on an empty
+  screen, and what was there before is in the scrollback.
+
+  > **This writes secrets to the disk.** Everything a pane shows is saved: passwords, tokens and keys that were printed,
+  > even by accident, and what agents have read. That is why it is off by default. The files are readable only by you but
+  > not encrypted, and backups of your home folder contain them. Turning it off deletes all of them.
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
 
@@ -526,7 +541,7 @@ server, but no terminal contents, commands or environments.
 ## Other machines
 
 `qcrew` opens sessions on other Linux and macOS machines through the `ssh` you have installed. Your keys, agent and
-`~/.ssh/config` apply, and `qcrew` never stores or sees credentials. `qcrew` has to be installed on the target.
+`~/.ssh/config` apply, and `qcrew` never stores or sees credentials.
 
 ```sh
 qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
@@ -544,6 +559,13 @@ The target is what `ssh` takes: `host`, `user@host` or `ssh://user@host:port`. U
 `state/machines.json`, each with a name, the target, a session and whether it is on. `add` in a terminal offers the
 sessions that run on the target, `--session` names one.
 
+**Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
+missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
+without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and
+checksums and transfers it, so the target needs no internet. It goes to `~/.local`, without `sudo`, is checked there
+and replaces the old program in one step. A `qcrew` that was installed some other way is left alone. Servers that
+already run there are restarted only if you agree, and their programs go on.
+
 - **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
   terminal. Everything else fails instead of asking.
 - **Host keys:** unknown and changed host keys are refused. Check them yourself with `ssh`.
@@ -553,6 +575,11 @@ sessions that run on the target, `--session` names one.
   names the command that opens it again. The settings of the machine you sit at apply to what you see, the ones of
   the target to what its server does, such as `scrollback_lines`. `--remote-keybindings server` takes `keys`,
   `commands` and `prompt_key` from the target.
+- **Commands:** `--machine NAME` sends any command that controls a session to a saved machine, such as
+  `qcrew pane read w1:p1 --machine build`. The session is the one saved with the machine unless `--session` names
+  another, and it has to run. Paths have to be absolute, on that machine. Such a command never asks for a password.
+  It ends with status 5 if the machine cannot be reached. If the connection breaks off after the command was sent, it
+  may have taken effect and is not repeated.
 - **In a pane:** `--remote` counts as opening a session inside another, see `allow_nested`.
 
 By default `qcrew` adds its own options to `ssh`: compression, keepalives, a connection timeout and a shared connection
@@ -577,6 +604,9 @@ into `build/dist`) and `scenarios` (test such a program from the outside). `buil
 build tag `qcrew_update_test`, which take the release server and its key from the environment so that the scenarios can
 test an update. They are never released.
 
+`QCREW_REMOTE_BINARY=path/to/qcrew` installs that program on another machine instead of a release, which a development
+build has none of. It has to be built for the system of the target.
+
 ## Settings and data
 
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
@@ -597,6 +627,13 @@ stops fetching; rules fetched before stay in use until you delete that cache fol
 A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server
 at most twice a day. The answer is kept in `cache/update.json`. `update_check: false` stops these looks, the action
 `update` still looks when you use it.
+
+`save_contents: true` lets each server keep what its panes show in `state/sessions/NAME/contents/`, one file per pane,
+for the time after a [restart of the machine](#sessions). These files can hold secrets, see there. A server saves panes
+that have changed about every ten seconds and when it stops, up to `scrollback_lines` and 32 MiB of text per pane. The
+file of a pane goes when the pane is closed. `false`, the default, saves nothing and deletes the files of all sessions:
+at once after a change on the settings page or `Reload config`, within seconds after a change in the file while a server
+runs, else when the next one starts. While the file or this setting has an error, nothing is saved and nothing deleted.
 
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
@@ -657,6 +694,7 @@ tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
+save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 host_cursor: auto         # auto, native or drawn, see below

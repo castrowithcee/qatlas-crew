@@ -44,6 +44,8 @@ type Emulator struct {
 	size   libghostty.SizeReportSize
 	scheme ColorScheme
 	marks  marks
+	// earlier is nil unless Reprint was called.
+	earlier *earlier
 	// marked are the rows of the last screen with matches on them.
 	marked []bool
 	// finding is held for a whole search of copy mode, mu only in chunks.
@@ -170,6 +172,7 @@ func (e *Emulator) Close() {
 		return
 	}
 	e.releaseMarks()
+	e.dropEarlier()
 	e.images.Close()
 	if e.cells != nil {
 		e.cells.Close()
@@ -189,6 +192,7 @@ func (e *Emulator) Write(p []byte) Output {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.input(p)
+	e.watchEarlier()
 	out := e.take()
 	out.Synchronized, _ = e.term.Mode(libghostty.ModeSynchronizedOutput)
 	return out

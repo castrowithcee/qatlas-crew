@@ -78,6 +78,9 @@ type Options struct {
 	// StateDir is where the session is saved and restored from, empty for a
 	// session that is not saved. It must exist.
 	StateDir string
+	// SessionsDir holds the StateDir of every session, empty for none but this
+	// one. What panes showed is removed from all of them, see contents.
+	SessionsDir string
 	// CacheDir holds what can be rebuilt, empty to keep nothing.
 	CacheDir string
 	// Now and SaveEvery replace the clock of older states and the pause
@@ -116,6 +119,7 @@ type Server struct {
 	paneWork, clientWork sync.WaitGroup
 
 	files     *store.Snapshots // nil if the session is not saved
+	contents  contents
 	ssh       sshAgent
 	signalled atomic.Bool // the stop was asked for by the system
 	held      held
@@ -159,6 +163,7 @@ func New(o Options) *Server {
 		folders:    newFolderWatch(),
 		gitFolders: map[state.ID]api.GitFolder{},
 		ruleWake:   make(chan struct{}, 1),
+		contents:   contents{wake: make(chan struct{}, 1)},
 		counting:   make(chan struct{}, 1),
 	}
 	if o.StateDir != "" {
@@ -192,7 +197,7 @@ func (s *Server) Serve(l proto.Listener) error {
 	if s.opts.Holder != nil {
 		_, _ = s.holder() // panes show why it failed, and try again
 	}
-	saving := s.startSaving()
+	saving, keeping := s.startSaving(), s.startContents()
 	accepting := make(chan struct{})
 	go func() {
 		defer close(accepting)
@@ -209,13 +214,8 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.log.Info("stopping")
 	s.readDirs()
 	<-saving
-	s.saveMu.Lock()
-	s.mu.Lock()
-	s.stopping = true // the session does not change any more
-	last := s.capture()
-	s.mu.Unlock()
-	s.write(last, s.signalled.Load()) // before the programs end
-	s.saveMu.Unlock()
+	<-keeping
+	s.lastSave()
 	s.endPanes()
 	var err error
 	if !waitTimeout(&s.paneWork, stopTimeout) {
