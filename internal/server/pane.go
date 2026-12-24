@@ -295,8 +295,9 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 			dir = ""
 		}
 	}
+	command, env := p.program()
 	term, err := starter.Start(pty.Options{
-		Command: p.launch.Command, Dir: dir, Env: p.environment(), Size: size, Version: p.s.opts.Version,
+		Command: command, Dir: dir, Env: env, Size: size, Version: p.s.opts.Version,
 	})
 	if err != nil {
 		return nil, size, err

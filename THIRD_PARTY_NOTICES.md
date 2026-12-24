@@ -164,6 +164,10 @@ cases from `src/raw_input.rs` (`keyboard_test.go`).
 Telling keys from terminal sequences in the records of a Windows console and what such a record means
 (`internal/ui/console.go`, `consolekey.go`) follow herdr (`src/client/input/windows_vti.rs`), with test cases from it
 (`console_test.go`, `consolekey_test.go`).
+The choice of the shell of a new pane, with its login mode (`internal/pty/shell.go`), the folder of the program in the
+foreground (`internal/pty/term_unix.go`) and the settings `default_shell`, `shell_mode` and `new_cwd`
+(`internal/config/terminal.go`, `internal/server/newpane.go`) follow herdr (`src/pane.rs`, `src/app/creation.rs`,
+`src/config/model.rs`), with test cases from it (`internal/pty/shell_test.go`, `internal/config/terminal_test.go`).
 
 How the cursor of the user's terminal is placed, drawn and settled (`internal/ui/hostcursor.go`, `cursorout.go`,
 `settle.go`) follows herdr (`src/pane/cursor.rs`, `src/protocol/render_ansi.rs`), with test cases from it and from

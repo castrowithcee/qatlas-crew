@@ -48,6 +48,8 @@ type Config struct {
 	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
 	StatusLine bool `yaml:"status_line"`
 	Tabs       Tabs `yaml:",inline"`
+	// Terminal says what a new pane starts and where.
+	Terminal Terminal `yaml:",inline"`
 	// Sidebar says how the sidebar of a client is built.
 	Sidebar SidebarSettings `yaml:",inline"`
 	// Theme is one of Themes.
@@ -96,7 +98,7 @@ func Default() Config {
 		ScrollbackLines: 10000, TerminalImages: true, SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
-		Cursor: DefaultCursor(),
+		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -264,14 +266,10 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	case "prompt_key":
 		return c.setPromptKey(v)
 	}
-	if msg := c.Tabs.set(name, v); msg != unknownSetting {
-		return msg
-	}
-	if msg := c.Sidebar.set(name, v); msg != unknownSetting {
-		return msg
-	}
-	if msg := c.Cursor.set(name, v); msg != unknownSetting {
-		return msg
+	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Cursor.set} {
+		if msg := set(name, v); msg != unknownSetting {
+			return msg
+		}
 	}
 	return c.Notify.set(name, v)
 }
@@ -342,7 +340,7 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate(), c.Cursor.validate()); err != nil {
+		if err := errors.Join(c.Tabs.validate(), c.Terminal.validate(), c.Sidebar.validate(), c.Cursor.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {
