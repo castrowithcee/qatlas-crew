@@ -246,6 +246,7 @@ func (s *Server) paneFor(c *client, p *pane) api.Pane {
 	if info.AgentStatus == api.AgentIdle && finished > seen {
 		info.AgentStatus = api.AgentDone
 	}
+	info.PassRight, info.Reported = p.passRight, p.scriptReport(info.Agent)
 	return info
 }
 

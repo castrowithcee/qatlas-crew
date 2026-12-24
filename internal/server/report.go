@@ -52,3 +52,23 @@ func (p *pane) session() (s *state.AgentSession) {
 	defer p.infoMu.Unlock()
 	return p.tracker.Session()
 }
+
+func (c *client) paneClearAgentAuthority(p api.PaneClearAgent) (any, error) {
+	return nil, c.releaseAgent(p.Pane, p.Source, "", p.Seq)
+}
+
+func (c *client) paneReleaseAgent(p api.PaneReleaseAgent) (any, error) {
+	if p.Source == "" || p.Agent == "" {
+		return nil, invalid("release needs a source and an agent")
+	}
+	return nil, c.releaseAgent(p.Pane, p.Source, p.Agent, p.Seq)
+}
+
+func (c *client) releaseAgent(id state.ID, source, name string, seq uint64) error {
+	target := c.s.pane(id)
+	if target == nil {
+		return fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(id), 64))
+	}
+	target.withAgent(func(t *agent.Tracker) { t.Release(time.Now(), source, name, seq) })
+	return nil
+}

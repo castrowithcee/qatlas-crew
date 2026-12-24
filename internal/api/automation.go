@@ -34,10 +34,11 @@ type PaneRead struct {
 	Source string   `json:"source,omitempty"` // SourceScreen if empty
 	Lines  int      `json:"lines,omitempty"`  // only the last so many, 0 for all
 	Unwrap bool     `json:"unwrap,omitempty"` // join lines the terminal wrapped
+	Colors bool     `json:"colors,omitempty"` // keep StyleSequence
 }
 
 // PaneText is plain text without control characters except line breaks and
-// tabs. It comes from a program and must be treated as untrusted.
+// tabs, and with PaneRead.Colors those of StyleSequence. It comes from a program and must be treated as untrusted.
 type PaneText struct {
 	Text string `json:"text"`
 	// Truncated means the beginning was cut because the answer would be too
