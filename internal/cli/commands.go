@@ -73,6 +73,7 @@ func (c *control) addCommands(root *cobra.Command) {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}
+	parents["agent"].Long = groups["agent"] + ".\n\n'qcrew skill' prints instructions for agents that start and prompt others themselves."
 	for _, m := range api.Methods {
 		if m.Command == nil || m.Command.Variant {
 			continue
@@ -101,7 +102,7 @@ func (c *control) addCommands(root *cobra.Command) {
 	c.configCommands(parents["config"])
 	root.AddCommand(c.statusCommand())
 	parents["agent"].AddCommand(c.explainCommand())
-	root.AddCommand(c.apiCommand())
+	root.AddCommand(c.apiCommand(), c.skillCommand())
 }
 
 // targetUse sets the usage and the argument check of a command that takes its
