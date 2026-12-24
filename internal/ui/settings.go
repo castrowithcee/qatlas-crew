@@ -79,6 +79,7 @@ var settingsSections = []settingsSection{
 		settingRow{"shell_mode", "Login shell", "auto: on macOS only", []settingChoice{{"auto", config.ShellAuto},
 			{"login", config.ShellLogin}, {"non-login", config.ShellNonLogin}}},
 		settingRow{"new_cwd", "New panes start in", "follow, home, current or a folder", nil},
+		settingRow{"save_contents", "Save what panes show", "On disk, for after a restart. Can hold secrets", onOff},
 	)},
 	{name: "Integrations", items: integrationItems, load: (*Model).loadIntegrations},
 	{name: "Prompt editor", items: settingRows(
