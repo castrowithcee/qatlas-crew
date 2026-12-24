@@ -29,6 +29,7 @@ const machineUsage = `usage:
   qcrew machine remove MACHINE               forget a machine
   qcrew machine enable MACHINE               switch a machine on
   qcrew machine disable MACHINE              switch a machine off
+  qcrew COMMAND --machine MACHINE            run a command that controls a session there
 
 MACHINE is the name or the ID of a saved machine. TARGET is what ssh takes: host, user@host or
 ssh://user@host:port. Removing or disabling a machine leaves its sessions running. Only add and

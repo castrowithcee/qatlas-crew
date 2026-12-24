@@ -16,6 +16,12 @@ const BridgeCommand = "remote-bridge"
 // StateArgument after the name asks BridgeCommand only whether the server runs.
 const StateArgument = "status"
 
+// JoinArgument after the name keeps BridgeCommand from starting a server. Without one it ends with ExitNotRunning.
+const (
+	JoinArgument   = "join"
+	ExitNotRunning = 3
+)
+
 const stateRunning = "running"
 
 // State writes whether the server of a session on this machine runs. It starts
@@ -40,12 +46,19 @@ func State(l store.Layout, name string, out io.Writer) error {
 }
 
 // Bridge connects in and out with the server of a session on this machine,
-// which it starts when none runs. It returns when either side ends; the server
+// which it starts, if start is set, when none runs. It returns when either side ends; the server
 // goes on.
-func Bridge(l store.Layout, name string, in io.Reader, out io.Writer) error {
+func Bridge(l store.Layout, name string, start bool, in io.Reader, out io.Writer) error {
 	s, err := session.Open(l, name)
 	if err != nil {
 		return err
+	}
+	if !start {
+		conn, err := s.Connect()
+		if err != nil {
+			return err
+		}
+		_ = conn.Close()
 	}
 	// Before the server is up: the client then waits for it, not for the marker.
 	if _, err := fmt.Fprintf(out, "\n%s\n", readyMarker); err != nil {
