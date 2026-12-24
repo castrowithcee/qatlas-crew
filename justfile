@@ -30,21 +30,63 @@ test-fast *pkgs='./...':
     go vet {{pkgs}}
     go test -count=1 {{pkgs}}
 
-# Full test run, as in CI.
+# All tests, as in the final check.
 test:
     go vet ./...
     go test -count=1 ./...
 
-# One package at a time: side by side they slow each other down, and tests that measure time fail.
-# Run the packages of new and changed test files five times, compared with BASE (default origin/main).
-test-repeat:
+# What a pull request runs: everything compiles, and the fast tests of the packages changed since base.
+test-changed base='origin/main':
     #!/usr/bin/env bash
     set -euo pipefail
-    pkgs=$(git diff --name-only --diff-filter=AM "${BASE:-origin/main}...HEAD" -- '*_test.go' \
-        | xargs -r -n1 dirname | sort -u | sed 's|^|./|')
-    if [ -z "$pkgs" ]; then echo "no new or changed tests"; exit 0; fi
+    files=$(git -c core.quotePath=false diff --name-only --no-renames "$(git merge-base "{{base}}" HEAD)" HEAD)
+    known=$(go list ./... | sed 's|^github.com/castrowithcee/qatlas-crew|.|')
+    # These take less than a second and read the source of other packages.
+    pkgs=$'./internal/archtest\n./internal/api'
+    while IFS= read -r file; do
+        case "$file" in
+            # These change how every package is built or checked out.
+            go.mod | go.sum | justfile | .gitattributes | .github/actions/* | tools/buildvt/* | tools/fetchconpty/*)
+                pkgs=./...
+                break ;;
+            # The tests of other packages read these.
+            .github/* | release.json | tools/release-*) pkgs+=$'\n./internal/release' ;;
+            api/*) pkgs+=$'\n./internal/server\n./internal/release' ;;
+            skills/*) pkgs+=$'\n./internal/cli' ;;
+            internal/ui/*) pkgs+=$'\n./internal/ui' ;;
+        esac
+        # Any other file belongs to the nearest package above it, such as test data.
+        dir=$(dirname "./$file")
+        while [ "$dir" != . ] && ! grep -Fxq "$dir" <<<"$known"; do dir=$(dirname "$dir"); done
+        if [ "$dir" = . ]; then continue; fi
+        pkgs+=$'\n'"$dir"
+        # A package without tests is tested by those that import it.
+        if ! compgen -G "$dir/*_test.go" >/dev/null; then
+            users=$(git grep -l -F "\"github.com/castrowithcee/qatlas-crew/${dir#./}\"" -- '*.go' || true)
+            while IFS= read -r user; do
+                if [ -n "$user" ]; then pkgs+=$'\n'"$(dirname "./$user")"; fi
+            done <<<"$users"
+        fi
+    done <<<"$files"
+    go vet ./...
+    just test-fast $(sort -u <<<"$pkgs")
+
+# One package at a time: side by side they slow each other down, and tests that measure time fail.
+# Run the test functions that are new or changed since base five times, at most 40 functions.
+test-repeat base='origin/main':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tests=$(go run github.com/castrowithcee/qatlas-kit/cmd/changedtests "$(git merge-base "{{base}}" HEAD)")
+    if [ -z "$tests" ]; then echo "no new or changed tests"; exit 0; fi
     log=$(mktemp); trap 'rm -f "$log"' EXIT
-    go test -p 1 -count=5 -timeout 25m $pkgs 2>&1 | tee "$log" || {
+    {
+        failed=0
+        while IFS=$'\t' read -r pkg names; do
+            echo "== $pkg: $names"
+            go test -v -count=5 -timeout 10m -run "^($names)\$" "$pkg" </dev/null || failed=1
+        done <<<"$tests"
+        exit $failed
+    } 2>&1 | tee "$log" || {
         # The output of a verbose run is long: show what failed once more.
         echo "== failed"
         awk '/^=== RUN +[^\/]+$/ { text = "" }

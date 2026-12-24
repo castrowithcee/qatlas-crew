@@ -855,8 +855,9 @@ just test-fast   # format, vet and tests
 ```
 
 `just deps` downloads the libghostty-vt release, checks its SHA-256 checksum and builds it with Zig into `build/`.
-Further recipes: `test` (full run as in CI), `test-repeat` (run new and changed tests five times),
-`snap-update` (rewrite screen snapshots), `build-all` (programs for Linux and Windows on Linux, for macOS on macOS,
+Further recipes: `test-changed` (the fast tests of the packages changed since `origin/main`, as a pull request runs
+them), `test-repeat` (new and changed tests five times), `test` (all tests, as in the final check), `snap-update`
+(rewrite screen snapshots), `build-all` (programs for Linux and Windows on Linux, for macOS on macOS,
 into `build/dist`) and `scenarios` (test such a program from the outside). `build-all` also builds two versions with the
 build tag `qcrew_update_test`, which take the release server and its key from the environment so that the scenarios can
 test an update. They are never released.
