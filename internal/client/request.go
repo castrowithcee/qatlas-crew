@@ -4,6 +4,8 @@ import (
 	"cmp"
 	"encoding/json"
 	"errors"
+	"maps"
+	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -16,9 +18,11 @@ type latest struct {
 	params any // nil if nothing waits
 }
 
-// Call sends a request. A later Sync calls done with the result.
+// Call sends a request. A later Sync calls done with the result, and a client
+// that was left at once with ErrClosed.
 func (c *Client) Call(method string, params any, done func(json.RawMessage, error)) {
 	if c.out == nil {
+		done(nil, ErrClosed)
 		return
 	}
 	c.lastID++
@@ -76,7 +80,7 @@ func (c *Client) Refused() string {
 // reaches the server. A server that does not know the method is not asked
 // again, and nothing is said about it.
 func (c *Client) SendLatest(kind, method string, params any) {
-	if c.unknown[method] {
+	if c.out == nil || c.unknown[method] {
 		return
 	}
 	if l := c.latest[kind]; l != nil {
@@ -131,13 +135,28 @@ func (c *Client) Act(method string, params any) {
 }
 
 // Ordered runs fn once the effect of all requests before it is known: what the
-// user types right after a split belongs to the new pane.
+// user types right after a split belongs to the new pane. A client that was left
+// has nothing to wait for.
 func (c *Client) Ordered(fn func()) {
-	if c.settling != 0 {
+	if c.settling != 0 && c.out != nil {
 		c.held = append(c.held, fn)
 		return
 	}
 	fn()
+}
+
+// GiveUp answers all requests under way of a client that was left with
+// ErrClosed. What they came to is not known. What Ordered holds back is dropped.
+func (c *Client) GiveUp() {
+	if c.out != nil {
+		return
+	}
+	c.held = nil
+	for _, id := range slices.Sorted(maps.Keys(c.pending)) {
+		done := c.pending[id]
+		delete(c.pending, id)
+		done(nil, ErrClosed)
+	}
 }
 
 func (c *Client) release() {

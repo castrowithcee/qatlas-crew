@@ -270,3 +270,50 @@ func TestSpaceName(t *testing.T) {
 		}
 	}
 }
+
+// Whoever waits for an answer learns that none will come, and nothing is held
+// back any more.
+func TestGiveUp(t *testing.T) {
+	s, c := attach(t, oneSpace)
+	settle(t, c)
+	s.Answer("slow", func(json.RawMessage) (any, string) { return clienttest.Silent, "" })
+	var got []error
+	note := func(_ json.RawMessage, err error) { got = append(got, err) }
+	c.Call("slow", nil, note)
+	c.Ask("slow", nil, note)
+	held := false
+	c.Ordered(func() { held = true })
+	c.GiveUp()
+	if len(got) != 0 {
+		t.Fatalf("gave up while connected: %v", got)
+	}
+	c.Close()
+	c.GiveUp()
+	c.Call("late", nil, note)
+	if len(got) != 3 || slices.ContainsFunc(got, func(err error) bool { return !errors.Is(err, ErrClosed) }) || held {
+		t.Errorf("got %v, held back ran: %t", got, held)
+	}
+	ran := false
+	c.Ordered(func() { ran = true })
+	if !ran || len(c.Spaces()) != 1 {
+		t.Error("the client is of no use any more")
+	}
+}
+
+func TestNone(t *testing.T) {
+	c := None()
+	c.SendLatest("size", api.MethodClientResize, api.Size{})
+	c.Act(api.MethodPaneFocusLast, nil)
+	c.RunCommand(api.CommandRun{}, func(_ api.CommandStarted, err error) {
+		if !errors.Is(err, ErrClosed) {
+			t.Error(err)
+		}
+	})
+	ran := false
+	c.Ordered(func() { ran = true })
+	c.GiveUp()
+	c.Close()
+	if sp, tab := c.Tab(); sp != nil || tab != nil || c.Focused() != "" || !ran || !errors.Is(c.Sync(), ErrClosed) {
+		t.Error("it is not empty")
+	}
+}

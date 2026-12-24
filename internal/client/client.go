@@ -230,9 +230,14 @@ func (c *Client) write(out <-chan *proto.Message) {
 // Close detaches after what the user did last is sent. The session goes on.
 func (c *Client) Close() { c.Leave()() }
 
+// None returns a client without a connection, as if it had been left before it
+// learned anything.
+func None() *Client { return &Client{} }
+
 // Leave is Close for a caller that cannot wait: only the function it returns
 // waits, and may do so in another goroutine. The client still tells what it knew
-// last, and drops whatever it is asked to send.
+// last, sends nothing any more, and answers every request with ErrClosed.
+// Whoever waits for an answer is told by GiveUp.
 func (c *Client) Leave() (wait func()) {
 	if c.out == nil {
 		return func() {}
