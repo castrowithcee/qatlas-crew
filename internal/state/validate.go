@@ -136,7 +136,7 @@ func (s *Session) validateClients(tabs map[ID]*Tab) (errs []error) {
 	for _, t := range tabs {
 		if o := t.sizeOwner; o != "" {
 			c, ok := s.clients[o]
-			if !ok || c.tab != t.ID || c.cols != t.Cols || c.rows != t.Rows {
+			if !ok || c.behind || c.tab != t.ID || c.cols != t.Cols || c.rows != t.Rows {
 				errs = append(errs, fmt.Errorf("tab %s has a bad size owner %s", t.ID, o))
 			}
 		}

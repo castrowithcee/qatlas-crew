@@ -99,7 +99,7 @@ func (p *pane) send(b []byte) error {
 func (s *Server) focused() map[state.ID]bool {
 	out := map[state.ID]bool{}
 	for c := range s.clients {
-		if !c.attached || c.blurred {
+		if !c.inFront() || c.blurred {
 			continue
 		}
 		if v, err := s.session.View(c.id); err == nil {
@@ -109,25 +109,11 @@ func (s *Server) focused() map[state.ID]bool {
 	return out
 }
 
-// front returns the attached client that acted last, or any attached one if that
-// is gone, else nil. The caller holds s.mu.
-func (s *Server) front() *client {
-	if s.active != nil && s.active.attached {
-		return s.active
-	}
-	for c := range s.clients {
-		if c.attached {
-			return c
-		}
-	}
-	return nil
-}
-
-// copied passes text a program put on the clipboard to the client in front.
+// copied passes text a program put on the clipboard to the client in the foreground.
 func (s *Server) copied(pane state.ID, text string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if to := s.front(); to != nil {
+	if to := s.foreground(); to != nil {
 		to.clip = &api.Event{Pane: pane, Text: text}
 		poke(to.wake)
 	}
@@ -136,12 +122,17 @@ func (s *Server) copied(pane state.ID, text string) {
 // bellGap is the shortest time between two bells for a client.
 const bellGap = 100 * time.Millisecond
 
-// rang passes the bell of a program to the client in front.
+// rang passes the bell of a program to the client in the foreground.
 func (s *Server) rang(pane state.ID) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if to := s.front(); to != nil && time.Since(to.rangAt) >= bellGap {
+	if to := s.foreground(); to != nil && time.Since(to.rangAt) >= bellGap {
 		to.bell, to.rangAt = &api.Event{Pane: pane}, time.Now()
 		poke(to.wake)
 	}
+}
+
+// paneChanged tells clients about a new title, directory or status.
+func (s *Server) paneChanged(id state.ID) {
+	_ = s.update(launch{}, func() error { s.dropOldName(id); return s.session.NotePane(id, state.EvPaneUpdated, 0) })
 }

@@ -93,6 +93,23 @@ type screen struct {
 // in dir. env tells the server about the surroundings of the person at the
 // client. The connection belongs to the client from now on.
 func Attach(conn *proto.Conn, size api.Size, dir string, env ...api.ClientEnv) (*Client, error) {
+	c, err := start(conn, api.ClientAttach{Size: size}, env)
+	if err != nil {
+		return nil, err
+	}
+	if len(c.session.Spaces) == 0 {
+		first := api.SpaceCreate{Name: SpaceName(dir), Focus: true, Launch: api.Launch{Dir: dir}}
+		c.Call(api.MethodSpaceCreate, first, func(_ json.RawMessage, err error) {
+			if err != nil {
+				c.end(err) // there would be nothing to show
+			}
+		})
+		c.settling = c.readState()
+	}
+	return c, nil
+}
+
+func start(conn *proto.Conn, params api.ClientAttach, env []api.ClientEnv) (*Client, error) {
 	c := &Client{
 		conn: conn, wake: make(chan struct{}, 1),
 		in: make(chan *proto.Incoming, maxIncoming), out: make(chan *proto.Message, maxOutgoing),
@@ -105,7 +122,6 @@ func Attach(conn *proto.Conn, size api.Size, dir string, env ...api.ClientEnv) (
 	go c.write(c.out)
 	var attachErr error
 	attached := false
-	params := api.ClientAttach{Size: size}
 	if len(env) > 0 {
 		params.Env = &env[0]
 	}
@@ -129,15 +145,6 @@ func Attach(conn *proto.Conn, size api.Size, dir string, env ...api.ClientEnv) (
 		return nil, attachErr
 	}
 	go c.read()
-	if len(c.session.Spaces) == 0 {
-		first := api.SpaceCreate{Name: SpaceName(dir), Focus: true, Launch: api.Launch{Dir: dir}}
-		c.Call(api.MethodSpaceCreate, first, func(_ json.RawMessage, err error) {
-			if err != nil {
-				c.end(err) // there would be nothing to show
-			}
-		})
-		c.settling = c.readState()
-	}
 	return c, nil
 }
 

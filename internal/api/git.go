@@ -50,7 +50,7 @@ type PaneGit struct {
 	Folder *GitFolder `json:"folder,omitempty"`
 }
 
-// EventPaneGit tells an attached client that State.PaneGit has changed, with
+// EventPaneGit tells a client in the foreground that State.PaneGit has changed, with
 // the new value in Event.PaneGit. It is not part of the event log, like
 // EventClipboard.
 const EventPaneGit = "client.git"

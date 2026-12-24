@@ -274,6 +274,7 @@ func (c *client) worktreeOpen(p api.WorktreeOpen) (any, error) {
 
 // openTree shows the group of the worktree, or makes one. The main worktree is shown as its space. A space is made
 // where the repository has none. A failure is an answer: the worktree exists.
+// A client that went into the background while git was at work keeps its view.
 func (c *client) openTree(t repoTrees, w git.Worktree, label string, focus bool) api.WorktreeOpened {
 	out := api.WorktreeOpened{Status: api.ActionDone, Path: w.Path, Branch: w.Branch}
 	var err error
@@ -281,6 +282,12 @@ func (c *client) openTree(t repoTrees, w git.Worktree, label string, focus bool)
 		err = c.showMain(t.main(), label, focus, &out)
 	} else {
 		err = c.showGroup(t, w, label, focus, &out)
+	}
+	if focus && errors.Is(err, errBackground) {
+		if t.space == "" { // it may just have been made
+			t.space = c.spaceIn(t.main())
+		}
+		return c.openTree(t, w, label, false)
 	}
 	if err != nil {
 		return api.WorktreeOpened{

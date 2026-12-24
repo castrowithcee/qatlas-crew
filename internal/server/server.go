@@ -106,7 +106,7 @@ type Server struct {
 	eventWaits map[chan struct{}]struct{} // see events.wait
 	lastClient uint64
 	stopping   bool
-	active     *client // acted last, gets what programs copy
+	active     *client // acted last, in the foreground
 	// windowTitle wins over the configured title of the clients' windows.
 	windowTitle string
 	theme       atomic.Pointer[hostTheme] // colors in force, see retheme
@@ -371,6 +371,7 @@ func (s *Server) sync(launch launch) {
 		}
 		if c.popup != nil {
 			c.popup.setCell(s.session.CellOf(c.id))
+			c.popup.setFocused(c.inFront())
 		}
 	}
 	framing, bars := s.framing()
@@ -413,7 +414,7 @@ func (s *Server) sync(launch launch) {
 
 // visible lists the panes a client sees. The caller holds s.mu.
 func (s *Server) visible(c *client) []state.ID {
-	if !c.attached {
+	if !c.inFront() {
 		return nil
 	}
 	v, err := s.session.View(c.id)
@@ -429,11 +430,6 @@ func (s *Server) visible(c *client) []state.ID {
 		ids = append(ids, tile.Pane)
 	}
 	return ids
-}
-
-// paneChanged tells clients about a new title, directory or status.
-func (s *Server) paneChanged(id state.ID) {
-	_ = s.update(launch{}, func() error { s.dropOldName(id); return s.session.NotePane(id, state.EvPaneUpdated, 0) })
 }
 
 // paneExited closes a pane whose program has ended. During a stop the session
@@ -488,11 +484,11 @@ func (s *Server) snapshot(c *client) api.State {
 	if c.popup != nil {
 		st.Panes = append(st.Panes, s.paneFor(c, c.popup))
 	}
-	if c.paneGit != (paneStand{}) {
-		st.PaneGit = c.paneGit.wire()
-	}
-	if v, err := s.session.View(c.id); err == nil {
+	if v, err := s.session.View(c.id); err == nil && c.inFront() {
 		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
+		if c.paneGit != (paneStand{}) {
+			st.PaneGit = c.paneGit.wire()
+		}
 	}
 	return st
 }
