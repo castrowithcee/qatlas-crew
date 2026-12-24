@@ -80,7 +80,9 @@
 // followed by cols cells. A cell is:
 //
 //	attrs  uint16  bit set, see the Attr constants, unknown bits are invalid.
-//	       Bit 15 says that the cell ends with a link
+//	       Bit 15 says that the cell ends with a link. AttrMatch and
+//	       AttrCurrentMatch are only set when the capability
+//	       CapScreenMatches was agreed
 //	fg, bg 4 bytes each: kind (0 default, 1 palette index in byte 2,
 //	       2 RGB in bytes 2 to 4)
 //	underline, only if attrs has AttrUnderline: style uint8 (1 single,

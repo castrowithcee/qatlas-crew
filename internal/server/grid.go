@@ -176,6 +176,7 @@ var wireAttrs = []struct {
 	{vt.AttrBold, proto.AttrBold}, {vt.AttrFaint, proto.AttrFaint}, {vt.AttrItalic, proto.AttrItalic},
 	{vt.AttrBlink, proto.AttrBlink}, {vt.AttrInverse, proto.AttrInverse},
 	{vt.AttrInvisible, proto.AttrInvisible}, {vt.AttrStrikethrough, proto.AttrStrike},
+	{vt.AttrFound, proto.AttrMatch}, {vt.AttrCurrent, proto.AttrCurrentMatch},
 }
 
 func wireCell(c *vt.Cell) proto.Cell {

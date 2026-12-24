@@ -17,6 +17,7 @@ const (
 	EvTabResized    = "tab.resized"
 	EvTabZoomed     = "tab.zoomed"
 	EvGroupCreated  = "group.created"
+	EvGroupRenamed  = "group.renamed"
 	EvGroupRemoved  = "group.removed"
 	EvTabGrouped    = "tab.grouped"
 	EvPaneCreated   = "pane.created"

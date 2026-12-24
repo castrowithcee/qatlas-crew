@@ -313,7 +313,7 @@ func (m *Model) modalKey(k tea.Key, name string) bool {
 		m.pickerKey(k)
 	case m.rename != nil:
 		m.editRename(k)
-	case m.mode.kind != noMode:
+	case m.mode.kind != noMode && !m.prefixInCopy(name):
 		m.modeKey(k, name)
 	default:
 		return false
