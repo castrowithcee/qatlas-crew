@@ -219,7 +219,7 @@ func (t *winTerm) watch() error {
 			after = t.started // share the table, or many terminals cost much
 		}
 		t.mu.Lock()
-		if table, err := recentTable(after); err == nil {
+		if table, err := agedTable(after, Reads.WatchAge, &Reads.Watch); err == nil {
 			t.track(table)
 		}
 		t.mu.Unlock()

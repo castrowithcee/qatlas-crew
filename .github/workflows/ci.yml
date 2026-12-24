@@ -24,17 +24,13 @@ jobs:
           go test -c -o build/server.test.exe ./internal/server
           go test -count=1 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui > /dev/null || true
           measure() {
-            echo "== $1"
-            (cd internal/server && MEASURE_PROFILE="$RUNNER_TEMP/cpu.prof" ../../build/server.test.exe -test.v -test.run "$2") > out.txt 2>&1 || echo RED
-            grep -E 'MEASURE|nominal|^(---|panic|FAIL)|want less' out.txt || tail -n 40 out.txt
-            go tool pprof -top -nodecount=22 build/server.test.exe "$RUNNER_TEMP/cpu.prof" 2>/dev/null
-            go tool pprof -top -cum -nodecount=45 build/server.test.exe "$RUNNER_TEMP/cpu.prof" 2>/dev/null
+            echo "== $1, watch accepts a table of $2"
+            (cd internal/server && MEASURE_AGE="$2" ../../build/server.test.exe -test.v -test.run '^TestIdleAgentsCostLittle$') > out.txt 2>&1 || echo RED
+            grep -E 'MEASURE|^(---|panic|FAIL)' out.txt || tail -n 40 out.txt
           }
-          measure "idle machine" '^TestIdleAgentsCostLittle$'
-          for load in ./internal/cli ./internal/ui "./internal/pty/..." ./internal/git "-p=4 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui"; do
-            touch run
-            (while [ -e run ]; do go test -count=1 $load; done) > /dev/null 2>&1 &
-            sleep 5
-            measure "next to $load" '^TestIdleAgentsCostLittle$'
-            rm run; wait || true
-          done
+          for _ in 1 2; do measure "idle machine" 250ms; measure "idle machine" 1s; done
+          touch run
+          (while [ -e run ]; do go test -count=1 -p=4 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui; done) > /dev/null 2>&1 &
+          sleep 5
+          for _ in 1 2 3 4 5; do measure "other test packages" 250ms; measure "other test packages" 1s; done
+          rm run; wait || true

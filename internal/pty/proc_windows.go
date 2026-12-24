@@ -3,7 +3,9 @@
 package pty
 
 import (
+	"runtime"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unsafe"
 
@@ -142,14 +144,37 @@ var lastTable struct {
 // recentTable returns a process table that is at most tableAge old and was read
 // after the given time.
 func recentTable(after time.Time) (map[uint32]procEntry, error) {
+	return agedTable(after, tableAge, &Reads.Look)
+}
+
+// Reads is only for measuring.
+var Reads struct {
+	Look, Watch, Cycles atomic.Int64
+	WatchAge            time.Duration
+}
+
+var threadCycles = windows.NewLazySystemDLL("kernel32.dll").NewProc("QueryThreadCycleTime")
+
+func cyclesNow() int64 {
+	var n uint64
+	_, _, _ = threadCycles.Call(uintptr(windows.CurrentThread()), uintptr(unsafe.Pointer(&n)))
+	return int64(n)
+}
+
+func agedTable(after time.Time, age time.Duration, reads *atomic.Int64) (map[uint32]procEntry, error) {
 	l := &lastTable
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := time.Now()
-	if l.data != nil && l.at.After(after) && now.Sub(l.at) < tableAge {
+	if l.data != nil && l.at.After(after) && now.Sub(l.at) < age {
 		return l.data, nil
 	}
+	reads.Add(1)
+	runtime.LockOSThread()
+	was := cyclesNow()
 	data, err := processTable()
+	Reads.Cycles.Add(cyclesNow() - was)
+	runtime.UnlockOSThread()
 	if err == nil {
 		l.at, l.data = now, data
 	}
