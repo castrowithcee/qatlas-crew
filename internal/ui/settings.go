@@ -48,6 +48,8 @@ type settingChoice struct {
 
 var onOff = []settingChoice{{"on", true}, {"off", false}}
 
+const sectionIntegrations = "Integrations"
+
 var settingsSections = []settingsSection{
 	{name: "Appearance", items: settingRows(
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
@@ -76,7 +78,7 @@ var settingsSections = []settingsSection{
 		settingRow{"terminal_images", "Images of programs", "For new panes", onOff},
 		settingRow{"allow_nested", "Open qcrew inside its own panes", "", onOff},
 	)},
-	{name: "Integrations", items: integrationItems, load: (*Model).loadIntegrations},
+	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations},
 	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
 	)},
