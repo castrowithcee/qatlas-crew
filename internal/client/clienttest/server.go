@@ -396,6 +396,7 @@ type params struct {
 	Rows      int      `json:"rows"`
 	Group     state.ID `json:"group"`
 	Right     string   `json:"right_click"`
+	AutoName  bool     `json:"auto_name"`
 
 	Background any `json:"background"` // a color in client.theme
 }
@@ -443,7 +444,7 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	case api.MethodClientResize:
 		return s.session.SetSize(me, p.Cols, p.Rows)
 	case api.MethodSpaceCreate:
-		sp, err := s.session.FindSpace(s.session.NewSpace(p.Name, ""))
+		sp, err := s.session.FindSpace(s.newSpace(p))
 		return focus(sp.Tabs[0].PaneIDs()[0], err)
 	case api.MethodTabCreate:
 		id, err := s.session.NewTab(p.Space, "", p.Group)

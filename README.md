@@ -233,6 +233,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
   not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the
   [narrow view](#narrow-view).
+- A space without a name of its own is called after the repository or folder of its first pane and follows it. A tab
+  without one shows its position. Renaming a space or tab to nothing, also with `qcrew space rename w1 ""`, goes back
+  to that.
 - A space shows its branch, the number of changed files and the commits to push `↑` and pull `↓`. A folder that holds
   several repositories shows their number and the changed files in all of them.
 - Click a space to show it, drag it to reorder, and click `▾` to fold its worktrees. Click an agent to go to its pane.

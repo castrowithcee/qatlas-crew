@@ -216,7 +216,7 @@ func TestControlCommandsAndTargets(t *testing.T) {
 	t.Setenv(envPane, ids["pane"])
 	ctl(t, "", 0, "pane", "split", "--direction", "down")
 	ctl(t, "", 0, "tab", "create", "--name", "logs\u202eevil")
-	ctl(t, "", 0, "space", "create", "--dir", ".")
+	ctl(t, "", 0, "space", "create", "--name", "other", "--dir", ".")
 	ctl(t, "", 2, "space", "create", "oops")
 
 	spaces, _ := ctl(t, "", 0, "space", "list", "--output", "json")

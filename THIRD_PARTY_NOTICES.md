@@ -136,6 +136,8 @@ The title of the window, its placeholders and what is dropped from the title of 
 The places a pane moves to, the refusal to move out of or into a zoomed tab (`internal/state/move.go`) and the action
 that goes to the last used pane follow it as well.
 
+The automatic name of a space (`internal/server/names.go`) follows herdr.
+
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr. The
 `qcrew worktree` commands (`internal/cli/worktree.go`) follow its arguments, with test cases from it
 (`worktree_test.go`, from `tests/cli/workspace.rs`).
