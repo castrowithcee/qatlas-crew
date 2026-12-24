@@ -432,11 +432,6 @@ func (s *Server) visible(c *client) []state.ID {
 	return ids
 }
 
-// paneChanged tells clients about a new title, directory or status.
-func (s *Server) paneChanged(id state.ID) {
-	_ = s.update(launch{}, func() error { s.dropOldName(id); return s.session.NotePane(id, state.EvPaneUpdated, 0) })
-}
-
 // paneExited closes a pane whose program has ended. During a stop the session
 // stays as it is, and the error is errStopping.
 func (s *Server) paneExited(id state.ID, res pty.Result) error {
