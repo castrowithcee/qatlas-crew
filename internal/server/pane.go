@@ -304,7 +304,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 		return nil, size, err
 	}
 	p.s.log.Info("program started", "pane", p.id)
-	p.typeAhead(term)
+	p.typeAhead(term, command)
 	p.started(term)
 	return term, size, nil
 }

@@ -136,19 +136,19 @@ func (p *pane) again() launch {
 }
 
 // typeAhead puts the command of a restored pane before all other input, so that
-// it stands alone on its line.
-func (p *pane) typeAhead(term pty.Terminal) {
+// it stands alone on its line. started is the command of the shell, empty for
+// the default one.
+func (p *pane) typeAhead(term pty.Terminal, started []string) {
 	t := p.launch.was.typing
 	if len(t.command) == 0 {
 		return
 	}
 	shell, err := term.Foreground()
 	if err != nil || !shell.Own { // it runs something while it starts
-		command := p.launch.Command
-		if len(command) == 0 {
-			command = pty.DefaultCommand()
+		if len(started) == 0 {
+			started = pty.DefaultCommand()
 		}
-		shell.Name = command[0]
+		shell.Name = started[0]
 	}
 	line, exact := typedLine(t.command, programName(shell.Name))
 	if line == "" {

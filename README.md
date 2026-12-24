@@ -755,7 +755,7 @@ they are only typed.
 `default_shell` is the program of a new pane that is given none, by name or path. Empty takes `$SHELL`, then
 `/bin/sh`; on Windows `pwsh.exe`, then `powershell.exe`. A shell that is not there leaves the pane with the reason and
 `Try again` (`qcrew pane retry`). `shell_mode` says whether it is a login shell: `auto` (the default) on macOS only,
-`login` or `non_login`. Both also count for a restored pane without a command of its own.
+`login` or `non_login`. Both also count for a pane that is restored, unless it was opened with a shell of its own.
 
 `new_cwd` says where a new pane, tab or space starts that is given no folder. `follow`, the default and what an empty
 value means, takes the folder of the pane used last: of the pane you split, else of the pane last used in the space,
