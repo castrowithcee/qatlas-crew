@@ -56,8 +56,10 @@
 //	base        uint64  for kind 2 the revision the change applies to, else 0
 //	cols, rows  uint16 each, 1..MaxDim
 //	cursor x,y  uint16 each, inside the screen
-//	cursor      uint8   bit 0 visible, bit 1 blinking, bits 2 and 3 shape
-//	                    (0 block, 1 bar, 2 underline, 3 hollow block)
+//	cursor      uint8   bit 0 visible, bit 1 blinking, bits 2 to 4 shape
+//	                    (0 block, 1 bar, 2 underline, 3 hollow block, 4 that
+//	                    of the user's terminal, only with the capability
+//	                    CapCursorDefault)
 //	mouse       uint8   0 the program wants no mouse, 1 buttons and wheel,
 //	                    2 also motion without a button
 //	                    bit 7 the program wants positions in pixels, only

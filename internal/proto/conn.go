@@ -81,6 +81,11 @@ func (c *Conn) SendScreen(s *Screen) error {
 		plain.AllKeys = false
 		s = &plain
 	}
+	if s.Cursor.Shape == CursorDefault && !c.agreed.Has(CapCursorDefault) {
+		plain := *s
+		plain.Cursor.Shape = CursorBlock
+		s = &plain
+	}
 	var links *linkTable
 	if c.agreed.Has(CapScreenLinks) {
 		links = &linkTable{}

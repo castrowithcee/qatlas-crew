@@ -97,7 +97,7 @@ func (p *pane) frame(sh *shown, can proto.Agreed) (*proto.Screen, *proto.Placeme
 
 var wireShapes = map[vt.CursorShape]proto.CursorShape{
 	vt.CursorBlock: proto.CursorBlock, vt.CursorBar: proto.CursorBar,
-	vt.CursorUnderline: proto.CursorUnderline, vt.CursorBlockHollow: proto.CursorHollow,
+	vt.CursorUnderline: proto.CursorUnderline, vt.CursorDefault: proto.CursorDefault,
 }
 
 // refresh brings the grid up to date with the emulator, which must exist. It
