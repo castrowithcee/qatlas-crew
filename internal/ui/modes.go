@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -82,9 +83,14 @@ func (m *Model) leaveMode() {
 	m.placeSurfaces()
 }
 
-// checkMode leaves a mode whose pane is no longer the focused one. Navigate
-// mode goes on, for its keys move the focus.
+// checkMode leaves a mode whose pane is no longer the focused one, and copy
+// mode of a pane that was cleared. Navigate mode goes on, for its keys move the
+// focus.
 func (m *Model) checkMode() {
+	if ids := m.client.Cleared(); m.mode.kind == copyModeOn && slices.Contains(ids, m.mode.pane) {
+		m.mode, m.dirty = keyMode{}, true // the server has ended it already
+		m.placeSurfaces()
+	}
 	switch {
 	case m.mode.kind == navigateOn:
 		m.mode.pane = m.client.Focused()

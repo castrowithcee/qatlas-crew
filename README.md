@@ -153,14 +153,18 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `last_pane` (no key by
-default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`,
-`split_horizontal`, `close_pane`, `zoom`,
-`resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+`rename_pane`, `edit_scrollback`, `clear_pane` (no default), `copy_mode`, `focus_pane_left` (`down`, `up`,
+`right`), `last_pane` (no default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
+`split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
+`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
 There is no navigator yet: `g` only says so.
+
+`clear_pane` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
+The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
+the menu of a pane and `qcrew pane clear`.
 
 A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
 `Reload config` applies changes at once.
@@ -381,6 +385,30 @@ file that cannot be changed without changing other settings is refused. The line
 
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
+
+### Agents from scripts
+
+```sh
+qcrew agent list                                # agents and their status
+qcrew agent get claude
+qcrew agent focus w1:p2
+qcrew agent read claude --lines 100
+qcrew agent send-keys claude esc
+qcrew agent wait claude --until blocked --timeout 5m
+qcrew agent explain --target claude --verbose   # why it has that status
+```
+
+The target of a command is the ID or short form of a pane with an agent, else the name of such a pane, else the id of
+the agent, if only one pane has it.
+
+`agent wait` returns when the agent is `idle`, `done` (finished and not looked at yet) or `blocked`, at once if it is
+already, also for a status that lasts only a moment. `--until` names other statuses and may be repeated. Without
+`--timeout`, in milliseconds or such as `30s`, it waits without limit. It exits with 3 on a timeout and with 4 if the
+agent ended. What `agent read` prints comes from the agent: treat it as untrusted.
+
+`agent read --source` is `recent` (default), `recent-unwrapped`, `visible` or `detection`, the text the detection rules
+look at. `agent explain` shows which of these rules decides: for a running agent with `--target`, without a server for a
+screen from standard input or `--file`. `--json` prints it as JSON.
 
 ### Worktrees
 

@@ -114,6 +114,13 @@ func (c *Client) Rang() bool {
 	return rang
 }
 
+// Cleared returns the panes that were cleared since the last call.
+func (c *Client) Cleared() []state.ID {
+	ids := c.cleared
+	c.cleared = nil
+	return ids
+}
+
 func (c *Client) setState(raw json.RawMessage) error {
 	var st api.State
 	if err := json.Unmarshal(raw, &st); err != nil {
@@ -181,6 +188,8 @@ func (c *Client) takeEvent(m *proto.Message) {
 	}
 	switch m.Method {
 	case state.EvClientJoined, state.EvClientLeft, state.EvPaneExited:
+	case state.EvPaneCleared:
+		c.cleared = append(c.cleared, e.Pane)
 	case state.EvPaneUpdated:
 		if e.Info != nil {
 			c.panes[e.Info.ID] = *e.Info

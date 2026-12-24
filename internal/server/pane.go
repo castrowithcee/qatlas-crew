@@ -42,6 +42,7 @@ type launch struct {
 
 // pane connects a program with an emulator. Its fields fall under three locks
 // that are never held together, except that Server.mu may be held around info.
+// saving is held around mu, never inside it.
 type pane struct {
 	s      *Server
 	id     state.ID
@@ -75,6 +76,7 @@ type pane struct {
 	tracker                *agent.Tracker
 	finished               uint64 // how often the agent came to rest, see agent.Status
 	agentRuns              uint64 // how often another agent, or none, came
+	agentWaits             map[*agentWait]struct{}
 
 	// inMu keeps input in order.
 	inMu  sync.Mutex
@@ -82,6 +84,8 @@ type pane struct {
 	term  pty.Terminal // nil until the program has started
 	early [][]byte     // input before that
 	ready bool         // no early input any more: started or failed
+
+	saving sync.Mutex // one checkpoint at a time
 
 	// mu guards the emulator and what was read from it.
 	mu        sync.Mutex
@@ -135,10 +139,14 @@ func (p *pane) about() (api.Pane, uint64) {
 func (p *pane) setInfo(fn func(*api.Pane)) {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
-	before := p.info
+	before, finished, runs := p.info, p.finished, p.agentRuns
 	fn(&p.info)
 	if p.info != before {
 		poke(p.changed)
+	}
+	if p.info.Agent != before.Agent || p.info.AgentStatus != before.AgentStatus ||
+		p.finished != finished || p.agentRuns != runs {
+		p.observeAgent()
 	}
 }
 
@@ -427,6 +435,9 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 		p.s.rang(p.id)
 	}
 	p.reported(out.reports)
+	if p.owesCheckpoint() {
+		p.saveCleared() // the sequence that held it back may have ended
+	}
 	if !out.held {
 		p.show()
 	}
