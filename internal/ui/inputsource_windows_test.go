@@ -18,6 +18,11 @@ func TestToggleKeyAndTap(t *testing.T) {
 	if size := unsafe.Sizeof(keyInput{}); size != 40 {
 		t.Errorf("an input has %d bytes", size)
 	}
+	var in keyInput
+	if vk, flags, extra := unsafe.Offsetof(in.vk), unsafe.Offsetof(in.flags), unsafe.Offsetof(in.extra); vk != 8 ||
+		flags != 12 || extra != 24 {
+		t.Errorf("offsets of vk, flags and extra: %d, %d, %d", vk, flags, extra)
+	}
 	for queued, want := range map[int]bool{2: true, 1: true, 0: false} {
 		var sent []int
 		got := tapKey(vkHangul, func(in []keyInput) int {

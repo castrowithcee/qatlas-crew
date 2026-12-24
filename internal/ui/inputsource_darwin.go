@@ -37,16 +37,26 @@ static void qcrewSelectSource(void *source) {
 */
 import "C"
 
-import "runtime"
+import (
+	"runtime"
+	"unsafe"
+)
 
-// The text input services want the main thread. The model runs on the goroutine
-// of main, which init keeps there.
+// The text input services want the main thread: init keeps the goroutine of
+// main there, and Run has it serve these calls while the program runs beside it.
+// The background processes unlock it again.
 func init() { runtime.LockOSThread() }
 
+var onMain = newMainThread()
+
+// runProgram runs the program of the user interface.
+func runProgram(program func() error) error { return onMain.serve(program) }
+
 func switchASCIIInput() func() {
-	previous := C.qcrewSelectASCII()
+	var previous unsafe.Pointer
+	onMain.call(func() { previous = C.qcrewSelectASCII() })
 	if previous == nil {
 		return nil
 	}
-	return func() { C.qcrewSelectSource(previous) }
+	return func() { onMain.call(func() { C.qcrewSelectSource(previous) }) }
 }

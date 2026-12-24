@@ -31,6 +31,7 @@ var (
 // keyInput is an INPUT of the keyboard, padded to the size of the union.
 type keyInput struct {
 	kind  uint32
+	_     uint32 // the union starts at 8 on the 64 bit systems, the only ones built
 	vk    uint16
 	scan  uint16
 	flags uint32
