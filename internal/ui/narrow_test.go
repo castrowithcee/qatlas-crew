@@ -269,7 +269,7 @@ var ways = map[string]way{
 	"update": func(f *fixture, _ state.ID) {
 		updating(f, "v1.1.0")
 		f.line("do:update")
-		f.asks(updateTitle)
+		f.asks(updateWindow)
 	},
 	"detach": func(f *fixture, _ state.ID) {
 		f.on("switch")

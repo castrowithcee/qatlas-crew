@@ -27,6 +27,7 @@ on:
       - go.mod
       - cmd/qcrew/qcrew.1
       - internal/release/**
+      - internal/news/**
 
 permissions:
   contents: read
@@ -63,6 +64,10 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      # Before the builds, which take long. A pull request has no version of its own.
+      - name: Require news for this version
+        if: inputs.version != ''
+        run: go run ./tools/releasenews -version "$VERSION"
       - name: Source date
         id: release
         run: echo "epoch=$(git show -s --format=%ct HEAD)" >> "$GITHUB_OUTPUT"
@@ -141,6 +146,9 @@ jobs:
             -config release.json -program qcrew -namespace qcrew-release -signature-asset checksums.txt.sig \
             -allowed-signers .github/release-allowed-signers \
             -releases-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases" -version "$VERSION" "${parts[@]}" -out dist
+      - name: Write the news of the release
+        if: inputs.version != ''
+        run: go run ./tools/releasenews -version "$VERSION" -out news
       - name: Collect signing input
         run: |
           mkdir signing-input
@@ -150,6 +158,12 @@ jobs:
         with:
           name: release-dist
           path: dist
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.version != ''
+        with:
+          name: release-news
+          path: news
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
