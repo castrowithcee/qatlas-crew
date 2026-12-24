@@ -62,6 +62,28 @@ the release server at once. After an update, what is new shows once on its own a
 
 It only updates what the installer has installed. A pre-release is not offered, install it as above.
 
+### Shell completion
+
+`qcrew completion SHELL` prints a script that completes commands, options, fixed values, the names of sessions and saved
+machines and, while the session runs, spaces, tabs, panes and agents. It never starts a server. Set it up once, then
+start a new shell:
+
+```sh
+# bash, needs the bash-completion package
+echo 'source <(qcrew completion bash)' >> ~/.bashrc
+# zsh, after compinit
+echo 'source <(qcrew completion zsh)' >> ~/.zshrc
+# fish
+qcrew completion fish > ~/.config/fish/completions/qcrew.fish
+# elvish
+echo 'eval (qcrew completion elvish | slurp)' >> ~/.config/elvish/rc.elv
+```
+
+```powershell
+# PowerShell
+Add-Content $PROFILE 'qcrew completion powershell | Out-String | Invoke-Expression'
+```
+
 ## First steps
 
 ```sh
@@ -565,7 +587,8 @@ from: the programs go on when the window closes, the terminal app quits or an SS
 ```sh
 qcrew session attach        # open the session "default", start it if it does not run
 qcrew session attach work   # the same for a session called "work"
-qcrew session list          # all sessions: running, stopped or interrupted
+qcrew session list          # all sessions: running, stopped or interrupted; --output json for scripts
+qcrew status                # versions of qcrew and of the server, and whether it needs a restart
 qcrew session restart work  # replace the server, for example after the installer ran again, the programs go on
 qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
@@ -600,6 +623,36 @@ qcrew session delete work   # remove the files of a stopped session
 In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session and say so. All other commands work there,
 and so does opening a session on another machine through SSH. `allow_nested: true` in the
 [settings](#settings-and-data) lifts this.
+
+Scripts drive a running session with `qcrew space`, `tab`, `pane`, `terminal` and `events`; `qcrew help` lists them.
+`qcrew pane neighbor`, `edges` and `processes` tell what is beside a pane, where it reaches the edge of its tab and
+which programs run in it. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
+`qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
+`qcrew space get`, `tab get`, `pane get` and `pane current` show one of what the `list` commands show, and
+`qcrew space move-block w3 w4 --before w1` moves several spaces together. `qcrew pane input --right-click pane` hands the
+right button to the program of a pane, like the entry in its menu.
+`qcrew pane clear-agent-authority` and `release-agent` forget what an integration reported about an agent.
+`qcrew layout export w1 > layout.json` saves the tabs, splits, names, directories and start commands of a space or
+tab, and `qcrew layout apply --new-space --file layout.json` builds them again. Without `--new-space` the tabs are added
+to a space, and `--tab` replaces one tab and ends its programs. A pane without a command starts the default shell.
+
+Scripts can say things about a pane or a space of their own, for instance
+`qcrew pane report-metadata --source ci --title "deploy" --token build=passed --ttl-ms 60000`. A reported title shows on
+the frame of the pane and `--display-agent` replaces the name of the agent there and in the sidebar; state labels and tokens show in
+`get`, `list` and the events, as do those of `qcrew space report-metadata`. Values are cut to 80 characters without control
+characters, and a report with `--seq` is dropped if it is not newer than the last one of its source.
+
+`qcrew terminal attach w1:p2` shows the terminal of one pane in your own and types into it. The pane has the size of your
+terminal until you detach with `ctrl+b q`; `ctrl+b ctrl+b` types `ctrl+b`, and `--takeover` replaces another client that
+has it. `qcrew terminal session observe w1:p2` prints the screen as JSON lines, `terminal.frame` with escape sequences in
+base64 and `terminal.closed` at the end, and changes nothing. `terminal session control` does the same, gives the pane
+the size of `--cols` and `--rows` and reads `terminal.input`, `terminal.resize`, `terminal.scroll`, `terminal.mouse` and
+`terminal.release` as JSON lines from stdin. `qcrew terminal title set TITLE` names the window of your terminal until
+`terminal title clear`.
+
+`qcrew status` shows the version and protocol of `qcrew` and of the server of the session, where its socket is and
+whether a restart is needed; `status client` and `status server` show one side. It never starts a server and exits with
+0 also when none runs. `--session` picks the session and `--output json` prints JSON.
 
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.
@@ -686,8 +739,9 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 files `0600`) on Linux and macOS.
 
 Own rules for detecting what an agent is doing go into `agent-detection/` in the same place, one `<agent>.toml` each. A
-server reads them when it starts and ignores a broken file. `qcrew agent explain AGENT` shows which rule matches and
-where it comes from.
+server reads them when it starts and with `qcrew agent reload-rules`, and ignores a broken file. `qcrew agent rules`
+lists the rules a running session uses, with their source, version and the reason a file of yours is ignored.
+`qcrew agent explain AGENT` shows which rule matches and where it comes from.
 
 A server also fetches newer rules from this repository when it starts and every 30 minutes, so that a changed agent does
 not need a new release:
@@ -766,6 +820,15 @@ once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`
 `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `keys`, `commands`, `ssh_options`,
 `host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+
+The command line works with the same file:
+
+```sh
+qcrew config check        # what is wrong, with line and reason; exit code 1 if anything is; needs no server
+qcrew config reload       # make the running session read the file again, exit code 1 if anything is wrong
+qcrew config reset-keys   # copy the file, then remove `keys` and `commands`; all other lines stay
+qcrew config defaults     # print a file with all defaults, as qcrew --default-config does
+```
 
 ```yaml
 format: 1

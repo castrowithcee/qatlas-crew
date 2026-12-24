@@ -118,9 +118,7 @@ func (s *Server) tell(notice string) {
 	s.notice = notice
 	if changed {
 		s.session.NoteNotice()
-		for c := range s.clients {
-			poke(c.wake)
-		}
+		s.wakeClients()
 	}
 	s.mu.Unlock()
 	if changed {

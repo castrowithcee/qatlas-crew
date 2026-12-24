@@ -39,6 +39,7 @@ func TestNewTabAndSpaceFollowTheLastUsedPane(t *testing.T) {
 	}
 	a := view.space(api.Launch{Dir: first})
 	_, termA := started()
+	view.waitStarted(a.Pane)
 	termA.setDir(second)
 	for _, c := range []struct {
 		what, method string

@@ -15,7 +15,7 @@ import (
 
 // openFar connects to the running server on a saved machine. It never asks for
 // anything. sessionName is "" for the session saved with the machine.
-func openFar(layout store.Layout, ref, sessionName string) (*link, error) {
+func openFar(layout store.Layout, ref, sessionName string, capabilities ...string) (*link, error) {
 	m, err := remote.Find(layout, ref)
 	if errors.Is(err, remote.ErrUnknownMachine) {
 		return nil, fmt.Errorf("no saved machine %q, see 'qcrew machine list'", visible(ref, ""))
@@ -30,7 +30,7 @@ func openFar(layout store.Layout, ref, sessionName string) (*link, error) {
 	if sessionName == "" {
 		sessionName = m.Session
 	}
-	conn, err := sshTo(layout, m.Target).Join(context.Background(), sessionName)
+	conn, err := sshTo(layout, m.Target).Join(context.Background(), sessionName, capabilities...)
 	switch {
 	case err == nil:
 		return &link{conn: conn, session: sessionName, machine: m.Name}, nil
@@ -82,4 +82,13 @@ func (l *link) path(path string) (string, error) {
 			visible(path, ""), l.machine))
 	}
 	return path, nil
+}
+
+// hereOnly refuses --machine for a command that looks at this machine only.
+func (c *control) hereOnly() error {
+	if c.machine == "" {
+		return nil
+	}
+	return cobracli.Syntax(errors.New("this command is about this machine, leave out --machine. " +
+		"'qcrew machine status' checks the saved ones"))
 }

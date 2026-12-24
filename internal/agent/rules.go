@@ -32,6 +32,12 @@ func (c *Catalog) UseCache(dir string) {
 // adopt takes the stored rules that are newer than those in use. Others, such
 // as broken ones, are passed over: each is checked again like a download.
 func (c *Catalog) adopt() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.adoptLocked()
+}
+
+func (c *Catalog) adoptLocked() {
 	if c.cacheDir == "" {
 		return
 	}
@@ -96,7 +102,7 @@ func (c *Catalog) check(id, content string) (*Loaded, error) {
 	return l, nil
 }
 
-// install puts checked rules into use. Only one goroutine may do that.
+// install puts checked rules into use. The caller holds mu.
 func (c *Catalog) install(id string, l *Loaded) {
 	e := c.agents[id]
 	l.Warning = e.warning
@@ -123,4 +129,47 @@ func compareVersions(a, b string) int {
 		}
 	}
 	return 0
+}
+
+// Reload reads the user's rule files and the downloaded ones again. It may run
+// while the catalog is in use.
+func (c *Catalog) Reload() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.adoptLocked()
+	if c.dir == "" {
+		return
+	}
+	for id, e := range c.agents {
+		o, warning := withOverride(e.bundled, filepath.Join(c.dir, id+".toml"))
+		e.override.Store(o)
+		if warning != e.warning {
+			current := *e.current.Load() // others may be reading it
+			current.Warning, e.warning = warning, warning
+			e.current.Store(&current)
+		}
+	}
+	c.changes.Add(1) // after the rules, see Tracker.NeedsScreen
+}
+
+// RuleInfo says which rules are in use for an agent.
+type RuleInfo struct {
+	Agent   string
+	Source  Source
+	Version string
+	Warning string // why a file of the user is not used
+}
+
+// Rules lists the rules in use, sorted by agent.
+func (c *Catalog) Rules() []RuleInfo {
+	var out []RuleInfo
+	for _, id := range c.IDs() {
+		l := c.agents[id].use()
+		info := RuleInfo{Agent: id, Source: l.Source, Warning: l.Warning}
+		if v := l.Manifest.Version; v != nil {
+			info.Version = *v
+		}
+		out = append(out, info)
+	}
+	return out
 }
