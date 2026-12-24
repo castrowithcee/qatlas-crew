@@ -73,6 +73,7 @@ func (m *Model) sideWidth() int {
 // PaneRoom is the room for panes in a terminal of the given size, next to the
 // sidebar. The server lays the panes out in it.
 func PaneRoom(width, height int, side *Sidebar) api.Size {
+	side.start()
 	if width <= side.narrowLimit() {
 		return roomOf(narrowArrange(width, height, false, false))
 	}
