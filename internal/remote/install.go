@@ -4,13 +4,17 @@
 package remote
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"fmt"
+	"io"
+	"maps"
 	"path"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 )
@@ -36,21 +40,25 @@ type Install struct {
 
 // Detect finds out which system the target has and what qcrew on it is. It changes nothing.
 func (s SSH) Detect(ctx context.Context) (Install, error) {
-	out, err := s.ask(ctx, detectScript)
-	var e *Error
-	switch {
-	// cmd.exe and PowerShell know no /bin/sh.
-	case errors.As(err, &e) && (strings.Contains(e.Detail, "is not recognized") ||
-		strings.Contains(e.Detail, "cannot find the path")):
-		return Install{}, errWindows(s.Target)
-	case err != nil:
+	c := commandLine{answering(detectScript), powershell(sayReady + detectWindows)}
+	out, err := s.ask(ctx, c)
+	if err == nil && unixOnWindows(out) {
+		// The shell there is one of MSYS or Cygwin, but qcrew is a program for Windows.
+		if out, err = s.askWith(ctx, c.windows); err == nil {
+			s.noteWindows(true)
+		}
+	}
+	if err != nil {
 		return Install{}, err
 	}
 	return parseInstall(s.Target, out)
 }
 
-func errWindows(target string) error {
-	return fmt.Errorf("%s runs Windows, where qcrew cannot be installed from here yet", target)
+// unixOnWindows says whether uname in the answer of detectScript names a Unix shell on Windows.
+func unixOnWindows(out string) bool {
+	return slices.ContainsFunc([]string{"MINGW", "MSYS", "CYGWIN"}, func(prefix string) bool {
+		return strings.HasPrefix(out, "os="+prefix) || strings.Contains(out, "\nos="+prefix)
+	})
 }
 
 // parseInstall reads the answer of detectScript, which another machine wrote.
@@ -64,6 +72,10 @@ func parseInstall(target, out string) (Install, error) {
 		}
 	}
 	in := Install{State: v["state"], Path: v["path"], Version: versionWord(v["version"]), SHA256: v["sha256"]}
+	absolute, limit := path.IsAbs(in.Path), maxPath
+	if v["os"] == "Windows" {
+		absolute, limit = windowsAbs(in.Path), maxWindowsPath
+	}
 	var err error
 	if in.OS, in.Arch, err = platform(target, v["os"], v["arch"]); err != nil {
 		return in, err
@@ -72,23 +84,21 @@ func parseInstall(target, out string) (Install, error) {
 	case v["sum"] != "ok":
 		return in, fmt.Errorf("%s: sha256sum or shasum is needed there", target)
 	case in.State != Missing && in.State != Managed && in.State != Foreign,
-		len(in.Path) > maxPath || clean(in.Path) != in.Path || in.State != Foreign && !path.IsAbs(in.Path):
+		len(in.Path) > limit || clean(in.Path) != in.Path || in.State != Foreign && !absolute:
 		return in, fmt.Errorf("%s: cannot tell where qcrew is installed there", target)
 	}
 	return in, nil
 }
 
-// platform translates the answers of uname into the names of Go.
+// platform translates the answers of uname, or of Windows, into the names of Go.
 func platform(target, system, machine string) (goos, goarch string, err error) {
-	switch {
-	case system == "Linux" || system == "Darwin":
+	switch system {
+	case "Linux", "Darwin", "Windows":
 		goos = strings.ToLower(system)
-	case strings.HasPrefix(system, "MINGW") || strings.HasPrefix(system, "MSYS") || strings.HasPrefix(system, "CYGWIN"):
-		return "", "", errWindows(target)
 	default:
 		return "", "", fmt.Errorf("%s: there is no qcrew for the system %q", target, clean(system))
 	}
-	switch machine {
+	switch strings.ToLower(machine) {
 	case "x86_64", "amd64":
 		return goos, "amd64", nil
 	case "arm64", "aarch64":
@@ -113,12 +123,76 @@ func Sum(b []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
+const (
+	// licenseFile marks an installation of qcrew.
+	licenseFile = "share/doc/qcrew/LICENSE"
+	// ownLicense is its text for a program that came without the files of a release.
+	ownLicense = "qcrew is licensed under Apache-2.0: https://github.com/castrowithcee/qatlas-crew\n"
+	// transferTimeout bounds one file, also over a slow line.
+	transferTimeout = 15 * time.Minute
+)
+
+// installation is what the scripts are made from.
+type installation struct {
+	dest  string   // of the program
+	files []string // next to it, by their path below the prefix
+	token string   // in the names of all files until they are in place
+}
+
+// installScripts are the steps of an installation as command lines for the target.
+type installScripts interface {
+	// receive stores its input for the file called name if it has the checksum sum, and otherwise leaves nothing.
+	receive(name, sum string) string
+	// commit does so for the program, tries it, and then puts all files in place, the program last.
+	commit(sum string) string
+	// discard removes what receive has stored.
+	discard() string
+}
+
+// Install transfers program and the files next to it, by their path below the prefix, and replaces
+// qcrew at in.Path. It leaves the previous version unchanged if anything fails.
+func (s SSH) Install(ctx context.Context, in Install, program []byte, companions map[string][]byte) (err error) {
+	token, err := newID()
+	if err != nil {
+		return err
+	}
+	i := installation{in.Path, slices.Sorted(maps.Keys(companions)), token}
+	var scripts installScripts = posixInstall(i)
+	if in.OS == "windows" {
+		scripts = windowsInstall(i)
+	}
+	defer func() {
+		if err != nil && len(i.files) > 0 { // ctx may have ended
+			clear, cancel := context.WithTimeout(context.Background(), queryTimeout)
+			defer cancel()
+			_ = s.run(clear, scripts.discard(), nil, io.Discard)
+		}
+	}()
+	for _, name := range i.files {
+		if err := s.send(ctx, scripts.receive(name, Sum(companions[name])), companions[name]); err != nil {
+			return err
+		}
+	}
+	return s.send(ctx, scripts.commit(Sum(program)), program)
+}
+
+// send runs line on the target with body as its input.
+func (s SSH) send(ctx context.Context, line string, body []byte) error {
+	ctx, cancel := context.WithTimeout(ctx, transferTimeout)
+	defer cancel()
+	return s.run(ctx, line, bytes.NewReader(body), &head{})
+}
+
 // Restart replaces the server of a session on the target with one of the program at in.Path, as
 // "qcrew update" does: its programs go on.
 func (s SSH) Restart(ctx context.Context, in Install, sessionName string) error {
 	if _, err := session.Open(s.Layout, sessionName); err != nil { // the name goes into a shell command
 		return err
 	}
+	line := answering(quote(in.Path) + " session restart " + sessionName + " </dev/null")
+	if in.OS == "windows" {
+		line = powershell(sayReady + "Quit (Run " + literal(in.Path) + " 'session restart " + sessionName + "')")
+	}
 	out := head{max: maxAnswer}
-	return s.Run(ctx, quote(in.Path)+" session restart "+sessionName+" </dev/null", nil, &out)
+	return s.run(ctx, line, nil, &out)
 }

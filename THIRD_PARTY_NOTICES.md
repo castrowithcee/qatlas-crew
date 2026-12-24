@@ -124,7 +124,9 @@ writes and the telling apart of ssh failures (`internal/remote`) follow herdr (`
 `src/remote/args.rs`, `src/remote/attach.rs`), with test cases. The commands for saved machines, their default
 label and the options of `--remote` follow it too (`src/cli/machine.rs`, `src/remote/args.rs`), with test cases.
 The installation of `qcrew` on another machine (`internal/remote/install.go`, `internal/remote/install_posix.go`,
-`internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`).
+`internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`). So do the way to tell a target with
+Windows from others (`internal/remote/shells.go`) and to run scripts and programs through PowerShell there
+(`internal/remote/powershell.go`), with test cases.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow

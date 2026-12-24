@@ -34,6 +34,8 @@ type Error struct {
 	Kind   error  // one of the errors above
 	Status int    // of ssh, -1 if it was ended
 	Detail string // what ssh and the target wrote, without control characters
+
+	mute bool // the command ended before it, or a script that runs it, said anything
 }
 
 func (e *Error) Unwrap() error { return e.Kind }
