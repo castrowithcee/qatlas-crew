@@ -58,7 +58,7 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _, _ = f.s.NewTab(f.pick(x.sp), "", "") },
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
 	func(f *fuzzer, x *opCtx) { f.moveTab(f.pick(x.tb), f.pick(x.sp), f.rnd.IntN(5)-1) },
-	split, split, split, split,
+	split, split, split, split, cover, cover,
 	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.SwapPanes(f.pick(x.pn), f.pick(x.pn)) },
@@ -79,6 +79,12 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _, _ = f.s.AddGroup(f.pick(x.sp), "g", "", "") },
 	func(f *fuzzer, x *opCtx) { _ = f.s.SetTabGroup(f.pick(x.tb), f.pick(x.gr)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.RemoveGroup(f.pick(x.sp), f.pick(x.gr)) },
+}
+
+func cover(f *fuzzer, x *opCtx) {
+	if len(x.pn) < 14 {
+		_, _ = f.s.CoverTab(f.pick(x.pn))
+	}
 }
 
 func split(f *fuzzer, x *opCtx) {

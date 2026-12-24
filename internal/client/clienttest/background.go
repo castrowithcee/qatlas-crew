@@ -10,7 +10,7 @@ import (
 // capabilities are those of both ends, apart from the ones the server lacks.
 func capabilities(lacks []string) []string {
 	all := []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages, proto.CapAllKeys,
-		proto.CapScreenLinks, proto.CapNotify, proto.CapBackground}
+		proto.CapScreenLinks, proto.CapScreenMatches, proto.CapNotify, proto.CapBackground}
 	return slices.DeleteFunc(all, func(c string) bool { return slices.Contains(lacks, c) })
 }
 

@@ -44,6 +44,10 @@ type Emulator struct {
 	size   libghostty.SizeReportSize
 	scheme ColorScheme
 	marks  marks
+	// marked are the rows of the last screen with matches on them.
+	marked []bool
+	// finding is held for a whole search of copy mode, mu only in chunks.
+	finding sync.Mutex
 	// painted is what the last update found in place of the cells' colors.
 	painted repaint
 }

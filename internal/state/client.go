@@ -21,6 +21,7 @@ type client struct {
 	recent     []ID      // panes, newest first
 	behind     bool      // in the background, see Behind
 	placed     bool      // has been in the foreground
+	under      map[ID]ID // pane over its tab -> pane focused before it
 }
 
 // ClientView is what a client currently looks at.
