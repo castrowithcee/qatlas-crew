@@ -417,6 +417,7 @@ type fakeTerm struct {
 	result pty.Result
 	others []pty.Process
 	job    []pty.Process
+	places map[pty.ProcessID]pty.Place
 	looks  int // at the foreground
 }
 
@@ -472,6 +473,23 @@ func (f *fakeTerm) Foreground() (pty.Process, error) {
 		return pty.Process{}, err
 	}
 	return job[0], nil
+}
+
+// place says where a process is that is not in the foreground job. Without
+// that it is gone.
+func (f *fakeTerm) place(id pty.ProcessID, place pty.Place) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.places = map[pty.ProcessID]pty.Place{id: place}
+}
+
+func (f *fakeTerm) Place(id pty.ProcessID) (pty.Place, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if place, ok := f.places[id]; ok {
+		return place, nil
+	}
+	return pty.Gone, nil
 }
 
 func (f *fakeTerm) Others() ([]pty.Process, error) {

@@ -74,6 +74,11 @@ follows it too: the ways through wrappers, the intervals and grace periods, the 
 titles and progress reports. So does the order of urgency in `internal/api`. The test cases in
 `internal/agent/identify_test.go` and `internal/vt/status_test.go` are adapted from it.
 
+Keeping an agent that job control has moved out of the foreground (`internal/agent/job.go`, `internal/pty/place_unix.go`),
+what counts as finished work, reading the end of the output while a pane is scrolled back and taking a tab for unseen
+while the terminal has no focus (`internal/server/agent.go`) follow it as well, with test cases
+(`internal/agent/job_test.go`, `internal/pty/place_unix_test.go`, `internal/server/agent_place_test.go`).
+
 The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
 `copymotion.go`) and dragging by words (`drag.go`) follow herdr, with test cases for selection, search and motions
 (`herdr_select_test.go`). The server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown

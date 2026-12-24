@@ -47,20 +47,38 @@ func (p *pane) lookAtAgent(term pty.Terminal, now time.Time) {
 	p.withAgent(func(t *agent.Tracker) {
 		name, needed = t.Detected(), t.NeedsScreen(now, seq)
 	})
+	var in agent.Input
 	if needed {
-		if in, ok := p.agentInput(); ok {
-			ex := p.s.opts.Agents.Evaluate(name, in)
-			p.withAgent(func(t *agent.Tracker) { t.Screen(now, seq, ex) })
-			return
-		}
+		in, needed = p.agentInput()
 	}
-	p.withAgent(func(t *agent.Tracker) { t.Confirm(now) })
+	var ex agent.Explain
+	if needed {
+		ex = p.s.opts.Agents.Evaluate(name, in)
+	}
+	var ends bool
+	p.withAgent(func(t *agent.Tracker) { ends = t.EndsWork(now, ex) })
+	if ends {
+		p.lookAtFront(term, now, seq)
+	}
+	p.withAgent(func(t *agent.Tracker) {
+		if needed {
+			t.Screen(now, seq, ex)
+		} else {
+			t.Confirm(now)
+		}
+	})
 }
 
 // lookAtFront takes a look at the program in the foreground.
 func (p *pane) lookAtFront(term pty.Terminal, now time.Time, seq uint64) {
 	front, program := lookAtProgram(term, p.s.opts.Agents)
 	p.setInfo(func(i *api.Pane) { i.Program = cleanText(program, maxName) })
+	var missing pty.ProcessID
+	p.withAgent(func(t *agent.Tracker) { missing = t.Missing(front) })
+	if missing != (pty.ProcessID{}) {
+		front.Process = missing
+		front.Place, _ = term.Place(missing) // unknown after an error
+	}
 	var forget bool
 	p.withAgent(func(t *agent.Tracker) { forget = t.Program(now, seq, front) })
 	if forget {

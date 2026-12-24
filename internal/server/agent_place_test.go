@@ -7,6 +7,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
@@ -81,4 +82,42 @@ func TestDoneWithoutFocus(t *testing.T) {
 	c.waitStatus(pane, "claude", api.AgentIdle)
 	c.wantState("back at the terminal", made, "idle idle idle")
 	command.wantState("a command afterwards", made, "idle idle idle")
+}
+
+func TestSuspendedAgentIsKept(t *testing.T) {
+	s, _, c, term, pane := onePane(t)
+	running := claudeJob
+	running.ID = pty.ProcessID{PID: 21, Start: 7000}
+	term.front(running)
+	c.must(api.MethodPaneReportAgent, claudeReport(pane, "first", 1), nil)
+	r := claudeReport(pane, "first", 2)
+	r.State = api.AgentWorking
+	c.must(api.MethodPaneReportAgent, r, nil)
+	c.waitStatus(pane, "claude", api.AgentWorking)
+
+	term.place(running.ID, pty.Behind)
+	term.front(shellJob)
+	term.print(t, "$ ")
+	behind := func() (out bool) {
+		p := s.pane(pane)
+		p.infoMu.Lock()
+		defer p.infoMu.Unlock()
+		return p.tracker.Behind()
+	}
+	testutil.WaitFor(t, deadline, "the look at the shell", behind)
+	if info, _ := s.pane(pane).about(); info.AgentStatus != api.AgentWorking || s.finished(pane) != 0 {
+		t.Errorf("suspended: %+v", info)
+	}
+	if got := s.sessionOf(pane); got != "first" {
+		t.Errorf("session %q", got)
+	}
+
+	// The hook of another one in front of it may be ahead of the watcher.
+	second := claudeJob
+	second.ID = pty.ProcessID{PID: 31, Start: 9000}
+	term.front(second)
+	c.must(api.MethodPaneReportAgent, claudeReport(pane, "second", 3), nil)
+	if got := s.sessionOf(pane); got != "second" || behind() {
+		t.Errorf("session %q", got)
+	}
 }
