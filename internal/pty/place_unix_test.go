@@ -38,10 +38,12 @@ func TestPlace(t *testing.T) {
 	place(id, Front)
 	place(ProcessID{PID: id.PID, Start: id.Start + 1}, Gone) // the pid is in use again
 	other, _, _ := start(t, "read x")
-	foreign, err := other.Foreground()
-	if err != nil {
-		t.Fatal(err)
-	}
+	var foreign Process
+	testutil.WaitFor(t, wait, "the program of another terminal", func() bool {
+		var err error
+		foreign, err = other.Foreground()
+		return err == nil
+	})
 	place(foreign.ID, Gone)
 
 	term.Write([]byte("\x1a")) // ctrl+z
