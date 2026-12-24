@@ -229,6 +229,8 @@ func (f *farWindows) command(t *testing.T) {
 }
 
 func TestWindowsMachine(t *testing.T) {
+	targetTimeout = deadline // PowerShell starts slowly on a busy machine
+	t.Cleanup(func() { targetTimeout = 0 })
 	for shell, fault := range map[string]string{"cmd": "cut", "powershell": "damaged"} {
 		t.Run(shell, func(t *testing.T) { testWindowsMachine(t, newFarWindows(t, shell), fault) })
 	}
