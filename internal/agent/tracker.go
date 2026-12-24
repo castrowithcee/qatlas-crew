@@ -105,6 +105,11 @@ func NewTracker(c *Catalog) *Tracker {
 // Status returns what is known now.
 func (t *Tracker) Status() Status { return t.status }
 
+// ScreenSkipped reports what decides the status in place of the screen.
+func (t *Tracker) ScreenSkipped() (selfReport, hooks bool) {
+	return t.self != nil, t.integration != nil && hookStates[t.status.Agent]
+}
+
 // Detected returns the agent found in the foreground, whose rules judge the
 // screen.
 func (t *Tracker) Detected() string { return t.agent }

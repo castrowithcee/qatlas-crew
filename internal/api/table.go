@@ -20,6 +20,7 @@ const (
 	KindSpace Kind = "space"
 	KindTab   Kind = "tab"
 	KindPane  Kind = "pane"
+	KindAgent Kind = "agent" // a target that the server resolves
 )
 
 // Method describes a method of the server. Args and Result are zero values of
@@ -214,6 +215,27 @@ var Methods = []Method{
 		Command: &Command{Path: "pane report-agent", Target: KindPane, IDField: "pane",
 			Required: []string{"source", "agent_name", "seq"}, Choices: map[string][]string{"state": {AgentWorking, AgentBlocked, AgentIdle}},
 			Example: "qcrew pane report-agent --source qcrew:claude --agent-name claude --seq 1 --session-id ID --start startup"}},
+	{Name: MethodAgentList, Summary: "List the agents", Result: Agents{},
+		Command: &Command{Path: "agent list", Example: "qcrew agent list"}},
+	{Name: MethodAgentGet, Summary: "Show an agent", Args: AgentTarget{}, Result: AgentInfo{},
+		Command: &Command{Path: "agent get", Target: KindAgent, IDField: "target", Example: "qcrew agent get claude"}},
+	{Name: MethodAgentFocus, Summary: "Focus the pane of an agent in the view", Args: AgentTarget{}, Result: AgentInfo{},
+		View: AnyView, Command: &Command{Path: "agent focus", Target: KindAgent, IDField: "target",
+			Example: "qcrew agent focus w1:p2"}},
+	{Name: MethodAgentRead, Summary: "Read the output of an agent", Args: AgentRead{}, Result: PaneText{},
+		Command: &Command{Path: "agent read", Target: KindAgent, IDField: "target",
+			Choices: map[string][]string{"source": {AgentSourceVisible, AgentSourceRecent,
+				AgentSourceRecentUnwrapped, AgentSourceDetection}},
+			Example: "qcrew agent read claude --lines 100"}},
+	{Name: MethodAgentSendKeys, Summary: "Send key presses to an agent", Args: AgentSendKeys{},
+		Command: &Command{Path: "agent send-keys", Target: KindAgent, IDField: "target",
+			Example: "qcrew agent send-keys claude esc"}},
+	{Name: MethodAgentWait, Summary: "Wait until an agent reaches a status", Args: AgentWait{}, Result: AgentInfo{},
+		Command: &Command{Path: "agent wait", Target: KindAgent, IDField: "target",
+			Choices: map[string][]string{"until": {AgentIdle, AgentWorking, AgentBlocked, AgentDone, AgentUnknown}},
+			Example: "qcrew agent wait claude --until blocked --timeout 5m"}},
+	{Name: MethodAgentExplain, Summary: "Read what the detection of an agent looks at", Args: AgentTarget{},
+		Result: AgentDetection{}},
 	{Name: MethodIntegrationList, Summary: "List the integrations of agents and how they stand", Result: Integrations{},
 		Command: &Command{Path: "integration list", Example: "qcrew integration list"}},
 	{Name: MethodIntegrationPreview, Summary: "Read which files installing or removing an integration changes",

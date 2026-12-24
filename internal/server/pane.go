@@ -74,6 +74,7 @@ type pane struct {
 	tracker                *agent.Tracker
 	finished               uint64 // how often the agent came to rest, see agent.Status
 	agentRuns              uint64 // how often another agent, or none, came
+	agentWaits             map[*agentWait]struct{}
 
 	// inMu keeps input in order.
 	inMu  sync.Mutex
@@ -134,10 +135,14 @@ func (p *pane) about() (api.Pane, uint64) {
 func (p *pane) setInfo(fn func(*api.Pane)) {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
-	before := p.info
+	before, finished, runs := p.info, p.finished, p.agentRuns
 	fn(&p.info)
 	if p.info != before {
 		poke(p.changed)
+	}
+	if p.info.Agent != before.Agent || p.info.AgentStatus != before.AgentStatus ||
+		p.finished != finished || p.agentRuns != runs {
+		p.observeAgent()
 	}
 }
 
