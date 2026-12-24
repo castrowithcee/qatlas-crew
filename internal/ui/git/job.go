@@ -63,17 +63,26 @@ func (a *Area) drawJob(g *page, j *job) {
 	if j.progress != "" {
 		g.text(a.styles, tui.StyleHint, j.progress)
 	}
-	var all []string
-	for _, l := range j.lines {
-		all = append(all, lines(l, g.width)...)
+	wrapped := func(width int) (all []string) {
+		for _, l := range j.lines {
+			all = append(all, lines(l, width)...)
+		}
+		return all
 	}
+	all := wrapped(g.width)
 	j.list.lay(g, len(all), 1)
+	if j.list.bar().Shown() {
+		all = wrapped(g.width - 1)
+		j.list.lay(g, len(all), 1)
+	}
 	if j.running && !j.up {
 		j.list.by(len(all))
 	}
-	for i := j.list.top; i < len(all) && g.room() > 0; i++ {
-		g.lines = append(g.lines, all[i])
-	}
+	g.entries(a.styles, &j.list, func() {
+		for i := j.list.top; i < len(all) && g.room() > 0; i++ {
+			g.lines = append(g.lines, all[i])
+		}
+	}, func() { j.by(0) })
 }
 
 // jobKey takes the keys while a job covers the view.

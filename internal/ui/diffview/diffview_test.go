@@ -53,7 +53,7 @@ func TestSidewaysScrollbarAndAnchor(t *testing.T) {
 	v := New(look.Styles(), code.New())
 	v.Set(long(100))
 	first := ansi.Strip(strings.Join(v.Draw(40, 10), "\n"))
-	if !strings.Contains(first, "┃") || !strings.Contains(first, "x := 0 // number") {
+	if !strings.Contains(first, "▐") || !strings.Contains(first, "x := 0 // number") {
 		t.Fatalf("no scrollbar or first line\n%s", first)
 	}
 	v.Sideways(1)

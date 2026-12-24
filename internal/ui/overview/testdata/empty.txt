@@ -25,6 +25,6 @@
                          │
                          │
                          │
-                         │
  + New   Menu            │
       « Hide sidebar       Git   Files   Open as space   Copy path
+                                                                                        ctrl+b Keys

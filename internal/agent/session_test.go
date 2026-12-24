@@ -79,6 +79,11 @@ func TestSessionReplacement(t *testing.T) {
 	for agent, allowed := range map[string]map[string]bool{
 		"claude": {"clear": true, "resume": true, "compact": true, "startup": false, "": false},
 		"codex":  {"startup": true, "clear": true, "resume": true, "compact": true, "new": false},
+		"qwen":   {"startup": true, "branch": true, "new": false},
+		"grok":   {"new": true, "resume": false, "": false},
+		"agy":    {"": true, "startup": false},
+		"droid":  {"": false, "startup": false},
+		"letta":  {"new": false, "resume": false},
 	} {
 		for start, want := range allowed {
 			k, now := running(t, Front{Agent: agent, Other: true})
@@ -183,5 +188,16 @@ func TestRestoredSession(t *testing.T) {
 	k.Program(now, 2, shellFront)
 	if k.Session() != nil {
 		t.Fatal("the session outlived its agent")
+	}
+}
+
+func TestGrokDoesNotTakeOverAPane(t *testing.T) {
+	for agent, want := range map[string]string{"grok": "old", "codex": "new"} {
+		k, now := running(t, Front{Agent: agent, Other: true})
+		k.RestoreSession(&saved.AgentSession{Source: "qcrew:claude", Agent: "claude", ID: "old"})
+		k.Report(now, report(agent, "new", "new", 1))
+		if got := sessionID(k); got != want {
+			t.Errorf("%s: session %q, want %q", agent, got, want)
+		}
 	}
 }

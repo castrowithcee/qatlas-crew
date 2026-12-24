@@ -41,8 +41,8 @@ func (c *control) integrationChange(m api.Method, cmd *cobra.Command) {
 	remove := m.Name == api.MethodIntegrationRemove
 	cmd.Use += " AGENT"
 	cmd.Args = cobra.ExactArgs(1)
-	cmd.Long = m.Summary + ", claude or codex. The files that change are shown first. Without a\n" +
-		"terminal to ask in, nothing changes unless --yes is given."
+	cmd.Long = m.Summary + ". AGENT is an id that integration list shows. The files that\n" +
+		"change are shown first. Without a terminal to ask in, nothing changes unless --yes is given."
 	gate := c.program.AddGate(cmd, cobracli.Gates{Question: true})
 	cmd.RunE = func(_ *cobra.Command, args []string) error {
 		l, err := c.open()

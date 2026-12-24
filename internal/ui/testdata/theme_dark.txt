@@ -1,6 +1,6 @@
 |  Spaces 2    Agents 0   │  1   ×     2        3        4      +   Files   Git   + Terminal   ◫ Split   ⤢ |
 | · app                  ▾│                                               │                                |
-|   ├─ · login            │                                               │32x15 focused true              |
+|   ├─ · login            │                                               │32x14 focused true              |
 |   └─ · search           │                                               │bold evil                       |
 | · docs                  │                                               │                                |
 |                         ┌─ Close space? ──────────────────────────────────── × ┐                         |
@@ -11,9 +11,9 @@
 |                         │                                               │                                |
 |                         │                                               │                                |
 |                         │                                               │                                |
-|                         │                                               │                                |
 | + New   Menu            │                                               │                                |
 |      « Hide sidebar                                                     │                                |
+|                                                                                              ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaadbbbbbbbbdbbbbbbbbdbbbbbbbbdbbbdaaaaaaadbbbbbdaaaaaaaaaaaadbbbbbbbbbdbbb|
 |eeefffeeeeeeeeeeeeeeeeeegcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
@@ -28,9 +28,9 @@
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |bbbbbbbdbbbbbbdddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbllllllbbbbbb|
 
 a "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
 b "\x1b[38;2;205;214;244;48;2;51;52;70m"
@@ -43,4 +43,5 @@ h "\x1b[38;2;135;140;165;48;2;30;30;46m"
 i "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
 j "\x1b[38;2;137;180;250;48;2;30;30;46m"
 k "\x1b[4;38;2;205;214;244;48;2;51;52;70m"
+l "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
 cursor none

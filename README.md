@@ -188,6 +188,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
   downwards. A very narrow row leaves it out; the menu of the pane splits too.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
+- The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
+  commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
+  many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
+  repositories. On its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
+  `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
+  of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
@@ -210,9 +216,9 @@ another limit, from 20 to 200.
 
 ### Editing the prompt of an agent
 
-`ctrl+e` in a pane with an agent, `Edit prompt` in the tab row, in the menu of the pane or in `menu`, and in the
-switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel` or `esc` drops the text and
-asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
+`ctrl+e` in a pane with an agent, `Edit prompt` in the status line, or in the tab row without one, in the menu of the
+pane or in `menu`, and in the switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel`
+or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
 sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
@@ -236,26 +242,61 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
 
 ### Integrations
 
-An integration makes an agent report its session through a hook, so that `qcrew` knows which conversation runs in which
-pane. There is one for Claude Code and one for Codex. `Settings`, `Integrations` installs, updates and removes them and
-shows how each stands: installed, older version, not installed or not found. The command does the same:
+An integration makes an agent report its session through a hook or a plugin, so that `qcrew` knows which conversation
+runs in which pane. Those of Kimi Code, MastraCode, Pi, OMP, OpenCode and Kilo Code also report whether the agent
+works, is blocked or is idle. `Settings`, `Integrations` installs, updates and removes them and shows how each stands:
+installed, older version, not installed or not found. The command does the same:
 
 ```sh
 qcrew integration list
-qcrew integration install claude   # or codex; also updates
+qcrew integration install claude   # or another id of the list; also updates
 qcrew integration remove codex
 ```
 
 Nothing is installed by itself. Both ways first show the files they change and ask; without a terminal to ask in, the
 command changes nothing unless `--yes` is given. The files are on the machine of the server:
 
-- Claude Code, in `~/.claude` or `CLAUDE_CONFIG_DIR`: `settings.json` and the script `hooks/qcrew-agent-state.sh`.
-- Codex, in `~/.codex` or `CODEX_HOME`: `hooks.json`, `config.toml`, where the switch `hooks` is turned on, and the
-  script `qcrew-agent-state.sh`.
+| Id | Agent | Folder | Settings files | Hook script or plugin |
+| --- | --- | --- | --- | --- |
+| `claude` | Claude Code | `~/.claude` or `CLAUDE_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `codex` | Codex | `~/.codex` or `CODEX_HOME` | `hooks.json`, `config.toml` (switch `hooks` on) | the folder |
+| `copilot` | GitHub Copilot CLI | `~/.copilot` or `COPILOT_HOME` | `settings.json` | `hooks/` |
+| `devin` | Devin CLI | `devin` in `XDG_CONFIG_HOME`, `%APPDATA%` on Windows, else `~/.config` | `config.json` | the folder |
+| `droid` | Droid | `~/.factory` | `settings.json` | `hooks/` |
+| `qodercli` | Qoder CLI | `~/.qoder` or `QODER_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `qwen` | Qwen Code | `~/.qwen` or `QWEN_HOME` | `settings.json` | `hooks/` |
+| `cursor` | Cursor Agent | `~/.cursor` or `CURSOR_CONFIG_DIR` | `hooks.json` | the folder |
+| `agy` | Antigravity CLI | `~/.gemini/config` or `ANTIGRAVITY_CLI_CONFIG_DIR` | `hooks.json`, its block `qcrew` | `hooks/` |
+| `grok` | Grok CLI | `~/.grok` or `GROK_HOME` | `hooks/qcrew.json` | `hooks/` |
+| `kimi` | Kimi Code 0.14.0 or newer | `~/.kimi-code` or `KIMI_CODE_HOME` | `config.toml`, a marked block | `hooks/` |
+| `mastracode` | MastraCode, the folder is made if missing | `~/.mastracode` | `hooks.json` | `hooks/` |
+| `pi` | Pi | `~/.pi/agent` or `PI_CODING_AGENT_DIR` | none | `extensions/qcrew-agent-state.ts` |
+| `omp` | OMP | `~/.omp/agent`, `PI_CONFIG_DIR` or `PI_CODING_AGENT_DIR` | none | `extensions/qcrew-omp-agent-state.ts` |
+| `hermes` | Hermes Agent | `~/.hermes` or `HERMES_HOME`, `%LOCALAPPDATA%\hermes` on Windows | `config.yaml` | `plugins/qcrew-agent-state/` |
+| `opencode` | OpenCode | `opencode` in `XDG_CONFIG_HOME`, else `~/.config`, or `OPENCODE_CONFIG_DIR` | `tui.jsonc`, `tui.json`, `cli.json` | `plugins/`, the folder, `qcrew-opencode/` |
+| `kilo` | Kilo Code | `kilo` in `XDG_CONFIG_HOME`, else `~/.config` | none | `plugin/qcrew-agent-state.js` |
+| `letta` | Letta Code, not on Windows | `~/.letta` | `settings.json` | `hooks/` |
 
-On Windows the script ends in `.ps1`. Your own hooks and settings stay. A settings file is copied to `backups/` beside
-it before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since
-other hooks may need it.
+A hook script is `qcrew-agent-state.sh`, on Windows `qcrew-agent-state.ps1`. Your own hooks and settings stay; only the
+block `qcrew` of Antigravity is replaced and removed as a whole. A settings file is copied to `backups/` beside it
+before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since other
+hooks may need it. If a hook of Devin names no session, `qcrew` asks `devin list` for the newest one of the project.
+
+A reported state of Kimi Code, MastraCode, Pi, OMP, OpenCode or Kilo Code decides the status of the pane, also over what
+the screen shows, until the agent ends. MastraCode and OMP have no screen rules, so without their integration they
+always count as idle. Pi and OMP also count as blocked while another extension says so with the event `herdr:blocked`.
+OMP reads its folder like Pi: with `PI_CODING_AGENT_DIR` set both use the same one, and `qcrew` refuses to install OMP
+there. Hermes reports its session only.
+
+OpenCode gets a plugin for its server, which reports for `opencode run` and `--mini`, and one for its TUI, which reports
+the session you picked and what it does. The TUI plugin is named in `tui.jsonc`, or stays where `tui.json` names it,
+and in `cli.json` for OpenCode 2. `cli.json` is not made while OpenCode 2 still has to take over `tui.json` or
+`kv.json`; install again after its first start. A state of another session than the picked one is dropped. A TUI report
+that did not arrive is sent again. Comments and everything else in these files stay.
+
+In `config.yaml` of Hermes, `qcrew-agent-state` is added to `plugins.enabled`, or to `plugins` where that is a list. A
+file that cannot be changed without changing other settings is refused. The lines between the two markers of qcrew in
+`config.toml` of Kimi Code are replaced and removed as a whole; a setting that has to move with them is refused.
 
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
@@ -460,9 +501,9 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `update_check`,
-`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches,
-after a change on its settings page and with `Reload config`.
+once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
+`status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
+you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
 data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
@@ -484,6 +525,7 @@ sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: false    # whether programs in new panes may send images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
+status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew

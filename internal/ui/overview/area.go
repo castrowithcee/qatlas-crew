@@ -126,6 +126,9 @@ func (a *Area) Title() string { return "Overview" }
 // Available implements ui.Area.
 func (a *Area) Available(space *state.Space) bool { return space != nil && a.repos.HasRepos(space) }
 
+// SumsRepos implements ui.FolderSummer.
+func (a *Area) SumsRepos() {}
+
 // Attach implements ui.Hosted.
 func (a *Area) Attach(h ui.Host) { a.host = h }
 

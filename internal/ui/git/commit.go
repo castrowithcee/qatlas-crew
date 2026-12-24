@@ -142,13 +142,19 @@ func (c *commit) drawList(g *page, focused bool) {
 	c.width = g.width
 	c.layRows(g.width)
 	c.list.lay(g, len(c.rows), 1)
-	for i := c.list.top; i < len(c.rows) && g.room() > 0; i++ {
-		if r := c.rows[i]; r.file >= 0 {
-			c.h.a.row(g, r.text, r.file == c.sel, focused)
-		} else {
-			g.lines = append(g.lines, c.h.a.styles.Truncate(r.text, g.width))
-		}
+	if c.list.bar().Shown() {
+		c.layRows(g.width - 1) // the message wraps beside the bar
+		c.list.lay(g, len(c.rows), 1)
 	}
+	g.entries(c.h.a.styles, &c.list, func() {
+		for i := c.list.top; i < len(c.rows) && g.room() > 0; i++ {
+			if r := c.rows[i]; r.file >= 0 {
+				c.h.a.row(g, r.text, r.file == c.sel, focused)
+			} else {
+				g.lines = append(g.lines, c.h.a.styles.Truncate(r.text, g.width))
+			}
+		}
+	}, func() {})
 }
 
 func (c *commit) choose(file int) {

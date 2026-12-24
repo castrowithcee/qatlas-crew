@@ -35,7 +35,7 @@ func (v *View) Draw(width, height int) []string {
 	}
 	if body < width {
 		for y := range out {
-			out[y] = tui.Pad(out[y], body) + v.styles.Render(tui.StyleHint, v.bar().Mark(y))
+			out[y] = tui.Pad(out[y], body) + v.bar().Cell(v.styles, y)
 		}
 	}
 	return out

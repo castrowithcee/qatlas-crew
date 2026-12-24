@@ -1,11 +1,12 @@
 | my we     build    ]0;evillogs   +         ◫ Split   ≡   ⤢ |
 |                                                            |
-|                                                            |
+|                                                ctrl+b Keys |
 
 |aaaaaaaaa.bbbbbbbb.bbbbbbbbbbbbb.bbb.......bbbbbbbbb.bbb.bbb|
 |............................................................|
-|............................................................|
+|................................................cccccc......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
+c "\x1b[1;34m"
 cursor 4,0 shape 0 blink true

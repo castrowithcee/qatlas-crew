@@ -63,7 +63,11 @@ hovered hyperlink covers (`internal/ui/links.go`) follows it as well.
 
 The rules for the sessions that integrations report (`internal/agent/session.go`), with their test cases
 (`internal/agent/session_test.go`), follow it as well. So do the integrations (`internal/agent/integration`): the hook
-scripts, the entries in the settings of the agents, what the hook input is filtered by and the states, with test cases.
+scripts, the plugins for Pi, OMP, Hermes, OpenCode and Kilo (`assets`), with the test cases of the OpenCode plugins
+(`testdata`), the change of the plugin list of Hermes, the entries in the settings of the agents, what the hook input is
+filtered by, the look into the sessions of Devin, which systems an integration is offered on, the states, which agent
+versions and events report a state and when a reported state wins over the screen (`internal/agent/tracker.go`), with
+test cases.
 
 Finding the agent in a pane and following its status in `internal/agent` (`identify.go`, `tracker.go`, `signals.go`)
 follows it too: the ways through wrappers, the intervals and grace periods, the order of the sources and the reader for
@@ -165,7 +169,7 @@ in the Windows program and written to the cache folder of Qatlas Crew. `just dep
 
 ## charm.land/bubbletea/v2
 
-Runtime of the terminal user interface: input, screen updates and the state of the terminal, version v2.3.0.
+Runtime of the terminal user interface: input, screen updates and the state of the terminal, version v2.4.1.
 
 - Source: <https://github.com/charmbracelet/bubbletea>
 - License: MIT, Copyright (c) 2020-2026 Charmbracelet, Inc.

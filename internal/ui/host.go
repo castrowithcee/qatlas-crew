@@ -48,6 +48,12 @@ type RepoShower interface {
 	ShowRepo(space state.ID, repo string)
 }
 
+// FolderSummer is an area that sums up the repositories of a folder.
+type FolderSummer interface {
+	Area
+	SumsRepos()
+}
+
 // Choice is an entry of a menu or a button of a question. Without Msg it only closes.
 type Choice struct {
 	Label string
