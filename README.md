@@ -397,14 +397,19 @@ tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
 
 ### Images
 
-Programs in panes can show images with the Kitty graphics protocol, sending the data in their output, not as files.
-`qcrew` draws them in your terminal with whichever of these it supports:
+Programs in panes can show images with the Kitty graphics protocol. `qcrew` draws them in your terminal with whichever
+of these it supports:
 
 - Kitty graphics: kitty and Ghostty.
 - iTerm2 inline images: iTerm2, WezTerm and mintty.
 - Sixel: terminals that report it, such as foot, Windows Terminal, xterm with Sixel enabled and tmux built with Sixel.
 
 In any other terminal the place of an image stays empty. Images that a program puts behind its text are left out.
+
+A program may send an image in its output or name a file, a temporary file or a POSIX shared memory object on the
+machine of the server. Only regular files with an absolute path are read, up to 64 MiB. A temporary file is removed
+after that, and is read only if it lies in a temporary folder and its path contains `tty-graphics-protocol`. On Windows
+the path has to start with a drive letter, and there is no shared memory.
 
 Images are on. `terminal_images: false`, or `Images of programs` on the settings page, turns them off for panes opened
 after that: programs there are told that there are no images. A running pane keeps what it has until another server
