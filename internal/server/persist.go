@@ -244,6 +244,7 @@ func (s *Server) revive(saved state.Saved) {
 				was := saved.Panes[id]
 				p := newPane(s, id, launch{
 					Launch: api.Launch{Command: was.Command, Dir: was.Dir}, inheritedDir: true, resume: true, restored: true,
+					scratch: s.scrollbackOf(was.Command),
 				})
 				p.env = s.paneEnv(sp.ID, t.ID, id)
 				p.tracker.RestoreSession(saved.Panes[id].Session)

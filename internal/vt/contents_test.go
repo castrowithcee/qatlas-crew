@@ -168,7 +168,7 @@ func TestEarlierRows(t *testing.T) {
 		if got := e.EarlierRows(); got != tt.want {
 			t.Errorf("%s: %d rows, want %d", name, got, tt.want)
 		}
-		if text, err := e.NewText(); err != nil || strings.TrimRight(text, "\n") != tt.text {
+		if text, err := e.NewText(true); err != nil || strings.TrimRight(text, "\n") != tt.text {
 			t.Errorf("%s: %q, %v, want %q", name, text, err, tt.text)
 		}
 	}
@@ -182,7 +182,7 @@ func TestEarlierRowsFollowSizeAndCheckpoint(t *testing.T) {
 		mustResize(t, e, size.cols, size.rows, 0, 0)
 		r, _ := restore(t, save(t, e, testLimit))
 		for what, e := range map[string]*Emulator{"resized": e, "restored": r} {
-			if text, _ := e.NewText(); text != "new" || e.EarlierRows() == 0 {
+			if text, _ := e.NewText(false); text != "new" || e.EarlierRows() == 0 {
 				t.Errorf("%s to %v: %q after %d rows", what, size, text, e.EarlierRows())
 			}
 		}
@@ -203,7 +203,7 @@ func TestReprintScrolledOut(t *testing.T) {
 		}
 		mustResize(t, e, 20, 12, 0, 0) // pulls lines back
 		e.Write([]byte("new"))
-		if text, _ := e.NewText(); text != "new" {
+		if text, _ := e.NewText(true); text != "new" {
 			t.Errorf("%d lines: new text %q", lines, text)
 		}
 	}

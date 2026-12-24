@@ -60,7 +60,7 @@ func (p *pane) screenLines() []string {
 	if p.emu == nil {
 		return p.auto.final
 	}
-	text, err := p.emu.NewText()
+	text, err := p.emu.NewText(true)
 	if err != nil {
 		p.s.log.Warn("reading a screen failed", "pane", p.id, "err", err)
 		return nil

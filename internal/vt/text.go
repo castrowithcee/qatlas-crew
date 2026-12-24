@@ -19,12 +19,12 @@ func (e *Emulator) Text(history, unwrap bool) (string, error) {
 	return e.rowText(first, unwrap)
 }
 
-// NewText is the active screen as Text returns it, unwrapped and without what
-// Reprint has put there.
-func (e *Emulator) NewText() (string, error) {
+// NewText is the active screen as Text returns it, without what Reprint has put
+// there.
+func (e *Emulator) NewText(unwrap bool) (string, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return e.rowText(e.activeTop()+e.earlierRows(), true)
+	return e.rowText(e.activeTop()+e.earlierRows(), unwrap)
 }
 
 // rowText returns the rows from first to the end.
