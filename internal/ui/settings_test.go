@@ -9,6 +9,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 )
 
@@ -206,4 +207,19 @@ func TestSettingsSwitchImagesOff(t *testing.T) {
 	p.run(f.model, 2)
 	f.settle()
 	f.wantFile(path, "format: 1\nterminal_images: false\n")
+}
+
+func TestSettingsSwitchSavingContentsOn(t *testing.T) {
+	f, path := startSettings(t, wide, 24, "format: 1\n")
+	f.press("ctrl+b", "s")
+	f.section("Terminal")
+	p := f.page()
+	l := p.layout(f.model)
+	if len(l.controls) < 5 || l.controls[3].on || !l.controls[4].on {
+		t.Fatalf("controls %+v", l.controls)
+	}
+	p.run(f.model, 3)
+	f.settle()
+	f.wantFile(path, "format: 1\nsave_contents: true\n")
+	f.sends(api.MethodConfigReload)
 }
