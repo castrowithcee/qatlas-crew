@@ -21,4 +21,4 @@
                          │
  + New   Menu            │──────────────────────────────────────────────────────────────────────────
       « Hide sidebar        esc Back   ctrl+o Overwrite   ctrl+r Load file
-                                                                                        ctrl+b Keys
+ Snippets                                                                               ctrl+b Keys

@@ -27,7 +27,7 @@
 |                         │                                                                          |
 | + New   Menu            │                                                                          |
 |      « Hide sidebar                                                                                |
-|                                                                  ctrl+e Edit prompt    ctrl+b Keys |
+| Snippets                                                         ctrl+e Edit prompt    ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbb......................bbbbbbbbb.bbb|
 |dedfffddddddddddddddddddgc..........................................................................|

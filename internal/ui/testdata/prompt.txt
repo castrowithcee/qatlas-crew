@@ -21,7 +21,7 @@
 |  │                                                                                                    │  |
 | +│  alt+z undo      alt+s search      ctrl+y redo      +5 ›                           line 1, column 1│  |
 |  └────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
-|                                                                        ctrl+e Edit prompt    ctrl+b Keys |
+| Snippets                                                               ctrl+e Edit prompt    ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................bbbbbbbbb.bbb|
 |ddeefffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbe..|

@@ -8,7 +8,7 @@
 |│            ││            │|
 |│            ││            │|
 |└────────────┘└────────────┘|
-|                ctrl+b Keys |
+| Snippets       ctrl+b Keys |
 
 |aaaaaaaabbb..bbbbbbbbbbbbbbb|
 |ccccccccccccccdddddddddddddd|

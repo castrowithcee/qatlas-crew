@@ -47,6 +47,8 @@ type Config struct {
 	NarrowWidth int `yaml:"narrow_width"`
 	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
 	StatusLine bool `yaml:"status_line"`
+	// SnippetRun says whether a client offers to run a snippet at once.
+	SnippetRun bool `yaml:"snippet_run"`
 	Tabs       Tabs `yaml:",inline"`
 	// Terminal says what a new pane starts and where.
 	Terminal Terminal `yaml:",inline"`
@@ -104,7 +106,7 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
-		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
+		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
 		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true,
 	}
@@ -249,29 +251,28 @@ func (c *Config) set(name string, v *yaml.Node) string {
 
 // setOwnKind takes the settings that have a method of their own.
 func (c *Config) setOwnKind(name string, v *yaml.Node) string {
+	switches := map[string]*bool{
+		"update_check":           &c.UpdateCheck,
+		"terminal_images":        &c.TerminalImages,
+		"save_contents":          &c.SaveContents,
+		"allow_nested":           &c.AllowNested,
+		"ssh_options":            &c.SSHOptions,
+		"status_line":            &c.StatusLine,
+		"snippet_run":            &c.SnippetRun,
+		"redraw_on_focus_gained": &c.RedrawOnFocus,
+	}
+	if to, ok := switches[name]; ok {
+		return setSwitch(name, v, to)
+	}
 	switch name {
 	case "theme":
 		return c.setTheme(v)
 	case "window_title":
 		return c.setWindowTitle(v)
-	case "update_check":
-		return setSwitch(name, v, &c.UpdateCheck)
-	case "terminal_images":
-		return setSwitch(name, v, &c.TerminalImages)
-	case "save_contents":
-		return setSwitch(name, v, &c.SaveContents)
-	case "allow_nested":
-		return setSwitch(name, v, &c.AllowNested)
-	case "ssh_options":
-		return setSwitch(name, v, &c.SSHOptions)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
-	case "status_line":
-		return setSwitch(name, v, &c.StatusLine)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
-	case "redraw_on_focus_gained":
-		return setSwitch(name, v, &c.RedrawOnFocus)
 	case "prompt_key":
 		return c.setPromptKey(v)
 	}

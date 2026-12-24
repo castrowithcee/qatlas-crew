@@ -7,11 +7,11 @@
 |     │ Terminal         │                                                                           │     |
 |     │ Integrations     │ Codex  not installed                                                      │     |
 |     │ Prompt editor    │  Install                                                                  │     |
-|     │ Files            │                                                                           │     |
-|     │ Notifications    │ OpenCode  not found                                                       │     |
-|     │ Updates          │                                                                           │     |
-|     │ Input methods    │ Cursor  installed                                                         │     |
-|     │                  │  Remove                                                                   │     |
+|     │ Snippets         │                                                                           │     |
+|     │ Files            │ OpenCode  not found                                                       │     |
+|     │ Notifications    │                                                                           │     |
+|     │ Updates          │ Cursor  installed                                                         │     |
+|     │ Input methods    │  Remove                                                                   │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
@@ -21,7 +21,7 @@
 |     │                  │                                                                           │     |
 | + Ne│                  │                                                                           │     |
 |     │                                                                                   esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggb..................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd......b.....|

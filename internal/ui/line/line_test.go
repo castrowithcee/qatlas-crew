@@ -91,3 +91,14 @@ func TestWords(t *testing.T) {
 		}
 	}
 }
+
+func TestBreaksStayIfAsked(t *testing.T) {
+	const text = "one\r\ntwo\rthree\tfour\x1b\n"
+	if l := New(text); l.String() != "one two three four" {
+		t.Errorf("%q", l.String())
+	}
+	l := Line{Breaks: true}
+	if l.Insert(text); l.String() != "one\ntwo\nthree\tfour\n" {
+		t.Errorf("%q", l.String())
+	}
+}

@@ -17,4 +17,4 @@
                          │
  + New   Menu            │────────────────────────────────────────────────────────────────
       « Hide sidebar        esc Back   enter Open   ctrl+f New search
-                                                                              ctrl+b Keys
+ Snippets                                                                     ctrl+b Keys

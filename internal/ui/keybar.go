@@ -56,7 +56,7 @@ var barActions = []struct{ action, label string }{
 	{"settings", "Settings"}, {actNewTab, "New tab"}, {actClosePane, "Close pane"},
 	{actSplitRight, "Split right"}, {actSplitDown, "Split down"}, {actZoom, "Zoom"},
 	{"toggle_sidebar", "Sidebar"}, {"cycle_area", "Next area"}, {"workspace_picker", "Spaces"},
-	{"goto", "Go to"}, {actPrompt, "Edit prompt"}, {"help", "All keys"}, {actDetach, "Detach"},
+	{"goto", "Go to"}, {"snippets", "Snippets"}, {actPrompt, "Edit prompt"}, {"help", "All keys"}, {actDetach, "Detach"},
 }
 
 // actPrompt stands for the key of the prompt editor, which is no action of the

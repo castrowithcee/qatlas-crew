@@ -1,6 +1,6 @@
 | ‹   16  ×   ›   +  Files   Git   ≡   ⤢ |
 |                                        |
-|                            ctrl+b Keys |
+| Snippets                   ctrl+b Keys |
 
 |aaa.bbbbbbb.aaa.aaaaaaaaaa.aaaaa.aaa.aaa|
 |........................................|

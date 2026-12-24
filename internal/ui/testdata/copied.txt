@@ -11,7 +11,7 @@
 |                         │                            ┌─────────────────────┐                             |
 | + New   Menu            │                            │● Copied to clipboard│                             |
 |      « Hide sidebar                                  └─────────────────────┘                             |
-|                                                                                              ctrl+b Keys |
+| Snippets                                                                                     ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbb.bbb..............................................bbbbbbbbb.bbb|
 |dddeeeeddddddddddddddddddc................................................................................|

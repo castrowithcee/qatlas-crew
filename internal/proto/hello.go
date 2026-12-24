@@ -35,6 +35,9 @@ const (
 	// CapScreenMatches lets screen frames mark what a search found. An older
 	// peer would reject the attributes.
 	CapScreenMatches = "screen.matches"
+	// CapPasteGuard lets a paste ask to be refused instead of passed on
+	// unbracketed with control characters. An older peer ignores the request.
+	CapPasteGuard = "pane.paste-guard"
 	// CapNotify lets the server hand a client notifications to show and answer.
 	CapNotify = "notify.show"
 	// CapBackground lets a client go into the background, where it gets events

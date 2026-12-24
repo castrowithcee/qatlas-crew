@@ -10,7 +10,7 @@
 |│                            ││start: exec: "nope":[2J not │|
 |│                            ││found                       │|
 |└────────────────────────────┘└────────────────────────────┘|
-|                                                ctrl+b Keys |
+| Snippets                                       ctrl+b Keys |
 
 |aaaaaaaa.bbb...............................bbbbbbbbb.bbb.bbb|
 |c.ddddddddddd.cc.bbbbbbbbbbbbceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|

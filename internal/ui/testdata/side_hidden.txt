@@ -18,7 +18,7 @@
 |                                                                                                    |
 |  »                                                                                                 |
 |                                                                                                    |
-|                                                                                        ctrl+b Keys |
+| Snippets                                                                               ctrl+b Keys |
 
 |aaaabcccccccc.dddddddd.dddddddd.dddddddd.ddd...........................................ddddddddd.ddd|
 |b...b...............................................................................................|
