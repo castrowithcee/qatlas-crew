@@ -179,16 +179,18 @@ func TestRestoreLimitsTheScrollback(t *testing.T) {
 }
 
 // Without a usable snapshot the host's palette must not turn into the program's.
-func TestRestoredScreenFollowsTheHostsPalette(t *testing.T) {
+func TestRestoredScreenFollowsTheHostsColors(t *testing.T) {
 	e, err := New(20, 5)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer e.Close()
-	if err := e.SetTheme(Theme{Palette: map[uint8]RGB{1: {1, 1, 1}}}); err != nil {
+	if err := e.SetTheme(Theme{
+		Foreground: &RGB{10, 10, 10}, Background: &RGB{11, 11, 11}, Palette: map[uint8]RGB{1: {1, 1, 1}},
+	}); err != nil {
 		t.Fatal(err)
 	}
-	e.Write([]byte("\x1b]4;2;rgb:02/02/02\x07"))
+	e.Write([]byte("\x1b]4;2;rgb:02/02/02\x07\x1b]11;rgb:21/21/21\x07\x1b]12;rgb:22/22/22\x07"))
 	saved, err := e.Save()
 	if err != nil {
 		t.Fatal(err)
@@ -199,11 +201,31 @@ func TestRestoredScreenFollowsTheHostsPalette(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer r.Close()
-	if err := r.SetTheme(Theme{Palette: map[uint8]RGB{1: {3, 3, 3}, 2: {4, 4, 4}}}); err != nil {
+	if err := r.SetTheme(Theme{
+		Foreground: &RGB{0x30, 0x30, 0x30}, Background: &RGB{0x31, 0x31, 0x31}, Cursor: &RGB{0x32, 0x32, 0x32},
+		Palette: map[uint8]RGB{1: {3, 3, 3}, 2: {4, 4, 4}},
+	}); err != nil {
 		t.Fatal(err)
 	}
-	want := "\x1b]4;1;rgb:0303/0303/0303\x07\x1b]4;2;rgb:0202/0202/0202\x07"
-	if got := r.Write([]byte("\x1b]4;1;?\x07\x1b]4;2;?\x07")).Replies; string(got) != want {
+	ask := "\x1b]4;1;?\x07\x1b]4;2;?\x07\x1b]10;?\x07\x1b]11;?\x07\x1b]12;?\x07"
+	want := "\x1b]4;1;rgb:0303/0303/0303\x07\x1b]4;2;rgb:0202/0202/0202\x07" +
+		"\x1b]10;rgb:3030/3030/3030\x07\x1b]11;rgb:2121/2121/2121\x07\x1b]12;rgb:2222/2222/2222\x07"
+	if got := r.Write([]byte(ask)).Replies; string(got) != want {
 		t.Errorf("colors %q, want %q", got, want)
+	}
+	// The foreground stayed the host's, and one the program sets is its own too.
+	r.Write([]byte("\x1b]10;rgb:20/20/20\x07"))
+	if saved, err = r.Save(); err != nil {
+		t.Fatal(err)
+	}
+	saved.Snapshot = nil
+	again, err := saved.emulator(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	want = "\x1b]10;rgb:2020/2020/2020\x07"
+	if got := again.Write([]byte("\x1b]10;?\x07")).Replies; string(got) != want {
+		t.Errorf("foreground %q, want %q", got, want)
 	}
 }
