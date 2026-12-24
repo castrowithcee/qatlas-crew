@@ -195,7 +195,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
   repositories. On its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
-- Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
+- Click a pane to focus it. The upper border of the focused pane, if there is one, has buttons to split, zoom and close
+  it.
 - `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
   A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
   use `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
@@ -212,6 +213,25 @@ command has no terminal to type into, and what it leaves running ends with it, a
   the sidebar, the tab row, borders, the status line, Ctrl+click and the areas then do not react, and the buttons for
   a new tab, a new space and the menu are gone. Panes, messages and the narrow view still react while a program has
   the mouse.
+
+### Panes
+
+The settings page has these under `Panes`. The panes are framed, and their programs sized, by the settings on the
+machine of the session, so every client looking at a tab sees the same. A change holds for running programs at once.
+
+- `pane_borders`: `auto`, the default, frames the panes of a split, `always` also a lone pane, and `off` none.
+- `pane_outer_borders: false` draws no borders along the outside of the terminals, only between panes. A zoomed pane
+  then has none.
+- `pane_gaps: false` lets neighbors share one line. By default each pane has its own border; with `pane_borders: off`
+  a blank column or row then separates them.
+- `pane_scrollbars: false` shows no scrollbar and gives programs its column.
+- The upper border of a pane with an agent names the agent and its folder, unless the pane has a name of its own.
+  `show_agent_labels_on_pane_borders: false` shows the title of the program there, as for other panes. This one is read
+  by the client.
+
+A pane without an upper border has no title and no buttons; split, zoom and close it from its menu, by right-click or
+long-press. If you sent right-clicks to that pane, hold a modifier key to open the menu. With both `pane_borders: off`
+and `pane_gaps: false` there is no border to drag; resize mode (`ctrl+b` `r`) still moves it.
 
 ### Narrow view
 
@@ -548,9 +568,10 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once, `mouse_scroll_lines` too. `theme`, `window_title`, the other mouse settings, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
-`status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
-you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
+`notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `status_line`,
+`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the
+file on the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
 format: 1
@@ -565,6 +586,11 @@ tab_close_sign: active    # which tabs have the close sign: active, every or non
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
+pane_borders: auto        # auto, always or off
+pane_outer_borders: true  # false: no borders along the outside of the terminals
+pane_gaps: true           # false: neighbors share one line
+pane_scrollbars: true     # false: programs get the column of the scrollbar too
+show_agent_labels_on_pane_borders: true   # false: the title of the program
 terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in

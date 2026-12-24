@@ -2,6 +2,7 @@
 | · on│ Appearance       │ config.yaml:1: unknown format "9", this version reads format 1. The file  │     |
 |     │ Sidebar          │ was not changed. Update qcrew or set "format: 1". Defaults are in use.    │     |
 |     │ Tabs             │                                                                           │     |
+|     │ Panes            │                                                                           │     |
 |     │ Mouse            │                                                                           │     |
 |     │ Terminal         │                                                                           │     |
 |     │ Integrations     │                                                                           │     |
@@ -9,7 +10,6 @@
 |     │ Files            │                                                                           │     |
 |     │ Notifications    │                                                                           │     |
 |     │ Updates          │                                                                           │     |
-|     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |

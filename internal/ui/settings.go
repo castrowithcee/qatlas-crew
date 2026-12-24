@@ -71,6 +71,14 @@ var settingsSections = []settingsSection{
 				{"none", config.CloseSignNone}}},
 		settingRow{"tab_min_width", "Least width", "Columns", []settingChoice{{"4", 4}, {"8", 8}, {"12", 12}}},
 	)},
+	{name: "Panes", items: settingRows(
+		settingRow{"pane_borders", "Borders", "auto: around split panes. always: also a lone pane",
+			[]settingChoice{{"auto", config.BordersAuto}, {"always", config.BordersAlways}, {"off", config.BordersOff}}},
+		settingRow{"pane_outer_borders", "Outer borders", "Along the outside of the terminals", onOff},
+		settingRow{"pane_gaps", "Gaps", "off: neighbors share one line", onOff},
+		settingRow{"pane_scrollbars", "Scrollbars", "off: programs get their column too", onOff},
+		settingRow{"show_agent_labels_on_pane_borders", "Agent name on borders", "With its folder, unless the pane has a name. off: the title of the program", onOff},
+	)},
 	{name: "Mouse", items: settingRows(
 		settingRow{"mouse_capture", "Use the mouse", "off: only programs that ask for it get the mouse", onOff},
 		settingRow{"copy_on_select", "Copy on select", "off: ctrl+c copies the selection", onOff},

@@ -18,6 +18,9 @@ func (c *Client) Tab() (*state.Space, *state.Tab) {
 	return sp, t
 }
 
+// Framing is how the panes of every tab are framed.
+func (c *Client) Framing() state.Framing { return c.framing }
+
 // Focused returns the focused pane, empty if there is none.
 func (c *Client) Focused() state.ID { return c.view.Pane }
 
@@ -120,7 +123,7 @@ func (c *Client) setState(raw json.RawMessage) error {
 	if c.lastEvent > st.Seq {
 		c.want = c.lastEvent // the answer crossed an event
 	}
-	c.session.Spaces, c.notice = st.Spaces, st.Notice
+	c.session.Spaces, c.notice, c.framing = st.Spaces, st.Notice, st.Framing
 	c.view = api.View{}
 	if st.View != nil {
 		c.view = *st.View

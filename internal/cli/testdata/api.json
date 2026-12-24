@@ -59,6 +59,24 @@
           "description": "sums of each space whose directory is in no repository but holds some",
           "type": "object"
         },
+        "framing": {
+          "description": "how the server frames panes, unset for a border around each pane of a split",
+          "properties": {
+            "borders": {
+              "description": "always to frame a lone pane too, off for no borders",
+              "type": "string"
+            },
+            "no_gaps": {
+              "description": "neighbors share one line instead of having one each",
+              "type": "boolean"
+            },
+            "no_outer": {
+              "description": "no borders along the outside of the terminals",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
         "git": {
           "additionalProperties": {
             "properties": {
@@ -533,6 +551,24 @@
             "type": "object"
           },
           "description": "sums of each space whose directory is in no repository but holds some",
+          "type": "object"
+        },
+        "framing": {
+          "description": "how the server frames panes, unset for a border around each pane of a split",
+          "properties": {
+            "borders": {
+              "description": "always to frame a lone pane too, off for no borders",
+              "type": "string"
+            },
+            "no_gaps": {
+              "description": "neighbors share one line instead of having one each",
+              "type": "boolean"
+            },
+            "no_outer": {
+              "description": "no borders along the outside of the terminals",
+              "type": "boolean"
+            }
+          },
           "type": "object"
         },
         "git": {

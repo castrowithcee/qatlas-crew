@@ -2,14 +2,14 @@
 | · on│ Appearance       │ Theme                                                                     │     |
 |     │ Sidebar          │  auto   terminal   catppuccin mocha   catppuccin latte   nord             │     |
 |     │ Tabs             │  atom one dark   atom one light   rose pine   rose pine dawn              │     |
-|     │ Mouse            │  selenized dark   selenized light   tomorrow night   tokyo night          │     |
-|     │ Terminal         │  tokyo night day   dracula   gruvbox   gruvbox light   solarized          │     |
-|     │ Integrations     │  solarized light   kanagawa   kanagawa lotus   vesper                     │     |
-|     │ Prompt editor    │ auto follows light and dark of the terminal                               │     |
-|     │ Files            │                                                                           │     |
-|     │ Notifications    │ Status line                                                               │     |
-|     │ Updates          │  on   off                                                                 │     |
-|     │                  │ Branch, changes and push state of the folder you work in                  │     |
+|     │ Panes            │  selenized dark   selenized light   tomorrow night   tokyo night          │     |
+|     │ Mouse            │  tokyo night day   dracula   gruvbox   gruvbox light   solarized          │     |
+|     │ Terminal         │  solarized light   kanagawa   kanagawa lotus   vesper                     │     |
+|     │ Integrations     │ auto follows light and dark of the terminal                               │     |
+|     │ Prompt editor    │                                                                           │     |
+|     │ Files            │ Status line                                                               │     |
+|     │ Notifications    │  on   off                                                                 │     |
+|     │ Updates          │ Branch, changes and push state of the folder you work in                  │     |
 |     │                  │                                                                           │     |
 |     │                  │ Widest narrow view                                                        │     |
 |     │                  │ > 9                                                                       │     |

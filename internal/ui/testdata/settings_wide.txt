@@ -2,14 +2,14 @@
 | · on│ Appearance       │ Tell about waiting agents                                                 │     |
 |     │ Sidebar          │  off   in crew   terminal   system                                        │     |
 |     │ Tabs             │                                                                           │     |
-|     │ Mouse            │ Wait before telling                                                       │     |
-|     │ Terminal         │  1                                                                        │     |
-|     │ Integrations     │ Seconds an agent has to keep its status                                   │     |
-|     │ Prompt editor    │                                                                           │     |
-|     │ Files            │ Where crew shows it                                                       │     |
-|     │ Notifications    │  top-left   top-right   bottom-left   bottom-right                        │     |
-|     │ Updates          │                                                                           │     |
-|     │                  │ Sound                                                                     │     |
+|     │ Panes            │ Wait before telling                                                       │     |
+|     │ Mouse            │  1                                                                        │     |
+|     │ Terminal         │ Seconds an agent has to keep its status                                   │     |
+|     │ Integrations     │                                                                           │     |
+|     │ Prompt editor    │ Where crew shows it                                                       │     |
+|     │ Files            │  top-left   top-right   bottom-left   bottom-right                        │     |
+|     │ Notifications    │                                                                           │     |
+|     │ Updates          │ Sound                                                                     │     |
 |     │                  │  on   off                                                                 │     |
 |     │                  │                                                                           │     |
 |     │                  │ Say that text was copied                                                  │     |
@@ -32,8 +32,8 @@
 |.....b..................d.ddddddddddddddddddddddddddddddddddddddd...................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccccccccccccccccc.......................................................b.....|
-|.....bffffffffffffffffffd.eeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaa.......................b.....|
-|.....b..................d...........................................................................b.....|
+|.....b..................d.eeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaa.......................b.....|
+|.....bffffffffffffffffffd...........................................................................b.....|
 |.....b..................d.ccccc.....................................................................b.....|
 |.....b..................d.eeee.aaaaa................................................................b.....|
 |.....b..................d...........................................................................b.....|

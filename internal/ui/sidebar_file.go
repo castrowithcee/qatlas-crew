@@ -30,6 +30,9 @@ type Sidebar struct {
 	Tabs func() config.Tabs `json:"-"`
 	// Settings say how the sidebar is built, nil for their defaults.
 	Settings func() config.SidebarSettings `json:"-"`
+	// Panes are the settings of the panes, nil for their defaults. The server frames them, a client only names
+	// them.
+	Panes func() config.Panes `json:"-"`
 	// Mouse are the settings of the mouse, nil for their defaults.
 	Mouse func() config.Mouse `json:"-"`
 	// Theme returns the theme setting, nil for the default.

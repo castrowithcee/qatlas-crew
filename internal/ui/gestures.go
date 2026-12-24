@@ -173,13 +173,15 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 func (m *Model) placePanes(area Rect, add func(Surface, target)) {
 	tiles := m.tiles(area)
 	for _, t := range tiles {
-		if t.framed {
+		if t.sides != 0 {
 			add(Surface{ID: "frame:" + string(t.id), Rect: t.outer}, target{kind: onFrame, tile: t})
 		}
 	}
 	if _, tab := m.client.Tab(); tab != nil {
 		for i, b := range tab.Borders() {
-			add(Surface{ID: "border:" + strconv.Itoa(i), Rect: borderRect(area, b)}, target{kind: onBorder, border: b})
+			if r, ok := borderRect(area, b, m.client.Framing()); ok {
+				add(Surface{ID: "border:" + strconv.Itoa(i), Rect: r}, target{kind: onBorder, border: b})
+			}
 		}
 	}
 	for _, t := range tiles {
@@ -198,15 +200,6 @@ func (m *Model) placePanes(area Rect, add func(Surface, target)) {
 			add(s, target{kind: onButton, action: frameButtons[i].action})
 		}
 	}
-}
-
-// borderRect covers the two frame lines that meet at a border.
-func borderRect(area Rect, b state.Border) Rect {
-	r := within(area, b.Area)
-	if b.Side == state.Right {
-		return Rect{area.X + b.Pos - 1, r.Y, 2, r.Height}
-	}
-	return Rect{r.X, area.Y + b.Pos - 1, r.Width, 2}
 }
 
 var buttons = map[tea.MouseButton]Button{tea.MouseLeft: Left, tea.MouseMiddle: Middle, tea.MouseRight: Right}
