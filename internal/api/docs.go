@@ -8,7 +8,7 @@ var fieldDocs = map[string]string{
 	"api.Target.id": "space, tab or pane to act on",
 
 	"api.Launch.command": "program and arguments, the default shell if empty",
-	"api.Launch.dir":     "absolute working directory",
+	"api.Launch.dir":     "absolute working directory, without it as the setting new_cwd says",
 	"api.Launch.env":     "KEY=value entry added to the environment",
 
 	"api.SpaceCreate.name":  "name of the space",
