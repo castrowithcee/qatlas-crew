@@ -28,6 +28,9 @@ func (s *Session) Validate() error {
 			tabs[t.ID] = t
 		}
 	}
+	if len(errs) == 0 { // broken trees cannot be walked
+		errs = s.validateAgentNames()
+	}
 	errs = append(errs, s.validateClients(tabs)...)
 	errs = append(errs, s.validateLog()...)
 	return errors.Join(errs...)

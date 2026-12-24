@@ -81,6 +81,9 @@ func (p *pane) lookAtFront(term pty.Terminal, now time.Time, seq uint64) {
 	}
 	var forget bool
 	p.withAgent(func(t *agent.Tracker) { forget = t.Program(now, seq, front) })
+	if front.Prompt {
+		p.agentLost()
+	}
 	if forget {
 		p.mu.Lock()
 		p.signals.Forget()
@@ -111,6 +114,7 @@ func (p *pane) withAgent(fn func(*agent.Tracker)) {
 		s := p.tracker.Status()
 		if s.Agent != i.Agent {
 			p.agentRuns++
+			p.followName(s.Agent)
 		}
 		i.Agent, i.AgentStatus, p.finished = s.Agent, "", s.Finished
 		if s.Agent != "" {

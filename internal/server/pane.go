@@ -76,6 +76,7 @@ type pane struct {
 	finished               uint64 // how often the agent came to rest, see agent.Status
 	agentRuns              uint64 // how often another agent, or none, came
 	agentWaits             map[*agentWait]struct{}
+	naming                 naming
 
 	// inMu keeps input in order.
 	inMu  sync.Mutex
@@ -110,8 +111,8 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows}.WithCell(0, 0),
 
-		tracker: agent.NewTracker(s.opts.Agents),
-		trail:   trail{due: make(chan struct{}, 1)},
+		tracker: agent.NewTracker(s.opts.Agents), naming: naming{waits: l.resume && s.opts.Holder != nil},
+		trail: trail{due: make(chan struct{}, 1)},
 	}
 }
 

@@ -182,7 +182,7 @@ func (c *control) completeCommon(cmd *cobra.Command) {
 	if cmd.CommandPath() == "qcrew agent explain" {
 		_ = cmd.RegisterFlagCompletionFunc("target", c.targetValues(api.KindAgent))
 	}
-	if strings.Contains(cmd.Use, "[-- COMMAND...]") {
+	if strings.Contains(cmd.Use, "[-- ") {
 		cmd.ValidArgsFunction = c.programAfterDash(cmd.ValidArgsFunction)
 	}
 	for _, sub := range cmd.Commands() {

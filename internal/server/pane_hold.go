@@ -82,6 +82,7 @@ func (p *pane) reach(starter *pty.Starter) (pty.Terminal, pty.Size, error) {
 			return nil, pty.Size{}, err
 		}
 	}
+	p.agentLost()
 	*starter = c.Starter(string(p.id))
 	return nil, pty.Size{}, nil
 }
