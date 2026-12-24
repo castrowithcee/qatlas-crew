@@ -76,6 +76,33 @@ Show which detection rule matches a screen from standard input.
 .BR "space list" ", " "space create" ", " "space focus" ", " "space rename" ", " "space move" ", " "space close"
 Work with the spaces of a running session.
 .TP
+.BR "space get" ", " "tab get" ", " "pane get" ", " "pane current"
+Show one of what the list commands show, without a target that of the pane the command runs in.
+.TP
+.BI "space move\-block " SPACE... " \fR[\fP\-\-before SPACE\fR]\fP"
+Move several spaces together. Pinned ones stay among the pinned ones.
+.TP
+.BR "pane report\-metadata" ", " "space report\-metadata"
+Say something of a script about a pane or space, under
+.BR \-\-source :
+named values with
+.B \-\-token NAME=VALUE
+and
+.BR \-\-clear\-token ,
+and for a pane
+.BR \-\-title ", " \-\-display\-agent " and " "\-\-state\-label STATE=LABEL" .
+Each is at most 80 characters without control characters.
+.B \-\-seq
+drops older reports of the source,
+.B \-\-ttl\-ms
+removes what was set after a while, at most a day.
+.TP
+.BI "pane input " "[PANE] " "\-\-right\-click menu\fR|\fPpane"
+Give the right button to the menu or to the program of a pane.
+.TP
+.BR "pane clear\-agent\-authority" ", " "pane release\-agent"
+Forget what an integration reported about the agent of a pane.
+.TP
 .BR "tab list" ", " "tab create" ", " "tab focus" ", " "tab rename" ", " "tab move" ", " "tab close"
 Work with tabs.
 .TP

@@ -44,8 +44,12 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodEventsSubscribe: (*control).eventsCommand,
 	api.MethodEventsWait:      (*control).eventsWaitCommand,
 	api.MethodPaneReportAgent: (*control).reportCommand,
-	api.MethodLayoutExport:    (*control).layoutExport,
-	api.MethodLayoutApply:     (*control).layoutApply,
+
+	api.MethodPaneReportMetadata:  (*control).metadataCommand,
+	api.MethodSpaceReportMetadata: (*control).metadataCommand,
+	api.MethodSpaceMoveBlock:      (*control).moveBlockCommand,
+	api.MethodLayoutExport:        (*control).layoutExport,
+	api.MethodLayoutApply:         (*control).layoutApply,
 
 	api.MethodTerminalObserve: (*control).observeCommand,
 	api.MethodTerminalAttach:  (*control).attachCommand,
@@ -85,6 +89,7 @@ func (c *control) addCommands(root *cobra.Command) {
 		c.generic(m, cmd)
 	}
 	c.listCommands(parents)
+	c.getCommands(parents)
 	root.AddCommand(c.apiCommand())
 }
 

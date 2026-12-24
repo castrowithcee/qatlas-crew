@@ -107,6 +107,7 @@ type Server struct {
 	windowTitle string
 	theme       atomic.Pointer[hostTheme] // colors in force, see retheme
 	git         map[state.ID]api.Git
+	spaceMeta   map[state.ID]*metadata // what scripts report, see metadata.go
 	gitFolders  map[state.ID]api.GitFolder
 
 	gitWake  chan struct{} // capacity 1: look at git now
@@ -448,6 +449,7 @@ func (s *Server) snapshot(c *client) api.State {
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: map[state.ID]string{},
 		Notice: s.notice, WindowTitle: s.windowTitle,
 	}
+	st.SpaceTokens = s.spaceTokens()
 	if st.Spaces == nil {
 		st.Spaces = []*state.Space{}
 	}

@@ -107,6 +107,8 @@ type pane struct {
 	reports   []vt.ProgramStatus // collected while the emulator works
 	auto      automation
 	trail     trail
+	meta      metadata // guarded by Server.mu, like passRight
+	passRight bool
 }
 
 func newPane(s *Server, id state.ID, l launch) *pane {

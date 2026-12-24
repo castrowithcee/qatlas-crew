@@ -181,7 +181,7 @@ func (c *Client) takeEvent(m *proto.Message) {
 		return
 	}
 	switch m.Method {
-	case state.EvClientJoined, state.EvClientLeft, state.EvPaneExited:
+	case state.EvClientJoined, state.EvClientLeft, state.EvPaneExited, state.EvSpaceMetadata:
 	case state.EvPaneUpdated:
 		if e.Info != nil {
 			c.panes[e.Info.ID] = *e.Info

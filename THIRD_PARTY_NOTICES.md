@@ -144,6 +144,11 @@ Telling keys from terminal sequences in the records of a Windows console and wha
 (`internal/ui/console.go`, `consolekey.go`) follow herdr (`src/client/input/windows_vti.rs`), with test cases from it
 (`console_test.go`, `consolekey_test.go`).
 
+What scripts report about panes and spaces (`internal/api/metadata.go`, `internal/server/metadata.go`) follows herdr
+(`src/app/api/panes.rs`, `workspaces.rs`, `src/metadata_tokens.rs`, `src/terminal/metadata.rs`), with test cases from
+`src/metadata_tokens.rs` (`metadata_test.go`), as does giving up what an integration reported
+(`internal/agent/release.go`, with a test case from `src/terminal/state.rs`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 

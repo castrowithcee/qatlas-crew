@@ -226,9 +226,41 @@
                 "description": "pane",
                 "type": "string"
               },
+              "pass_right": {
+                "description": "the program gets the right mouse button instead of the menu",
+                "type": "boolean"
+              },
               "program": {
                 "description": "program in the foreground, untrusted",
                 "type": "string"
+              },
+              "reported": {
+                "description": "what scripts say about the pane",
+                "properties": {
+                  "display_agent": {
+                    "description": "reported agent name, untrusted",
+                    "type": "string"
+                  },
+                  "state_labels": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "reported words for agent states, untrusted",
+                    "type": "object"
+                  },
+                  "title": {
+                    "description": "reported title, untrusted",
+                    "type": "string"
+                  },
+                  "tokens": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "reported named values, untrusted",
+                    "type": "object"
+                  }
+                },
+                "type": "object"
               },
               "retry": {
                 "description": "whether the failed program can be started again",
@@ -255,6 +287,16 @@
           "description": "number of the last event this includes",
           "minimum": 0,
           "type": "integer"
+        },
+        "space_tokens": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "description": "named values scripts report for spaces, untrusted",
+          "type": "object"
         },
         "spaces": {
           "description": "spaces in their order",
@@ -720,9 +762,41 @@
                 "description": "pane",
                 "type": "string"
               },
+              "pass_right": {
+                "description": "the program gets the right mouse button instead of the menu",
+                "type": "boolean"
+              },
               "program": {
                 "description": "program in the foreground, untrusted",
                 "type": "string"
+              },
+              "reported": {
+                "description": "what scripts say about the pane",
+                "properties": {
+                  "display_agent": {
+                    "description": "reported agent name, untrusted",
+                    "type": "string"
+                  },
+                  "state_labels": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "reported words for agent states, untrusted",
+                    "type": "object"
+                  },
+                  "title": {
+                    "description": "reported title, untrusted",
+                    "type": "string"
+                  },
+                  "tokens": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "reported named values, untrusted",
+                    "type": "object"
+                  }
+                },
+                "type": "object"
               },
               "retry": {
                 "description": "whether the failed program can be started again",
@@ -749,6 +823,16 @@
           "description": "number of the last event this includes",
           "minimum": 0,
           "type": "integer"
+        },
+        "space_tokens": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "description": "named values scripts report for spaces, untrusted",
+          "type": "object"
         },
         "spaces": {
           "description": "spaces in their order",
@@ -7045,9 +7129,41 @@
                   "description": "pane",
                   "type": "string"
                 },
+                "pass_right": {
+                  "description": "the program gets the right mouse button instead of the menu",
+                  "type": "boolean"
+                },
                 "program": {
                   "description": "program in the foreground, untrusted",
                   "type": "string"
+                },
+                "reported": {
+                  "description": "what scripts say about the pane",
+                  "properties": {
+                    "display_agent": {
+                      "description": "reported agent name, untrusted",
+                      "type": "string"
+                    },
+                    "state_labels": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "reported words for agent states, untrusted",
+                      "type": "object"
+                    },
+                    "title": {
+                      "description": "reported title, untrusted",
+                      "type": "string"
+                    },
+                    "tokens": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "reported named values, untrusted",
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
                 },
                 "retry": {
                   "description": "whether the failed program can be started again",
@@ -7186,6 +7302,13 @@
             "text": {
               "description": "text of the event, untrusted",
               "type": "string"
+            },
+            "tokens": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "with space.metadata the values of the space now",
+              "type": "object"
             }
           },
           "type": "object"
@@ -7470,6 +7593,224 @@
       "required": [
         "changed",
         "reason"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.report_metadata",
+    "summary": "Set or clear what a script says about a pane",
+    "command": "qcrew pane report-metadata",
+    "args": {
+      "properties": {
+        "agent_name": {
+          "description": "show title and labels only while this agent is in the pane",
+          "type": "string"
+        },
+        "applies_to_source": {
+          "description": "show title and labels only while the pane's session has this source",
+          "type": "string"
+        },
+        "clear_display_agent": {
+          "description": "remove the agent name of this source",
+          "type": "boolean"
+        },
+        "clear_state_labels": {
+          "description": "remove the state labels of this source",
+          "type": "boolean"
+        },
+        "clear_title": {
+          "description": "remove the title of this source",
+          "type": "boolean"
+        },
+        "display_agent": {
+          "description": "name shown instead of the agent's, up to 80 characters",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane concerned",
+          "type": "string"
+        },
+        "seq": {
+          "description": "order of the reports of a source, older ones are dropped",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "who reports, up to 80 letters, digits, : . _ -",
+          "type": "string"
+        },
+        "state_labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "words for idle, working, blocked, done or unknown",
+          "type": "object"
+        },
+        "title": {
+          "description": "title shown on the pane, up to 80 characters",
+          "type": "string"
+        },
+        "tokens": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "named values, up to 16 per report and 32 in all, null to remove one",
+          "type": "object"
+        },
+        "ttl_ms": {
+          "description": "time to live of what is set, 1 to 86400000, forever if unset",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "source"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.report_metadata",
+    "summary": "Set or clear named values of a space",
+    "command": "qcrew space report-metadata",
+    "args": {
+      "properties": {
+        "seq": {
+          "description": "order of the reports of a source, older ones are dropped",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "who reports, up to 80 letters, digits, : . _ -",
+          "type": "string"
+        },
+        "space": {
+          "description": "space concerned",
+          "type": "string"
+        },
+        "tokens": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "named values, up to 16 per report and 32 in all, null to remove one",
+          "type": "object"
+        },
+        "ttl_ms": {
+          "description": "time to live of the values set, 1 to 86400000, forever if unset",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "space",
+        "source",
+        "tokens"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.move_block",
+    "summary": "Move several spaces together, within the pinned or the other spaces",
+    "command": "qcrew space move-block",
+    "args": {
+      "properties": {
+        "before": {
+          "description": "space they go in front of, the end if unset",
+          "type": "string"
+        },
+        "spaces": {
+          "description": "spaces to move, in the order they get",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "spaces"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.input.set",
+    "summary": "Send the right button to the menu or the program of a pane",
+    "command": "qcrew pane input",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane concerned",
+          "type": "string"
+        },
+        "right_click": {
+          "description": "menu or pane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "right_click"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.clear_agent_authority",
+    "summary": "Forget what an integration reported about an agent",
+    "command": "qcrew pane clear-agent-authority",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "seq": {
+          "description": "drop unless higher than the last number of the source",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "only if the report came from this source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.release_agent",
+    "summary": "Release the agent of a pane",
+    "command": "qcrew pane release-agent",
+    "args": {
+      "properties": {
+        "agent_name": {
+          "description": "agent of the integration",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "seq": {
+          "description": "drop unless higher than the last number of the source",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "integration that reported, qcrew:AGENT",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "source",
+        "agent_name"
       ],
       "type": "object"
     }

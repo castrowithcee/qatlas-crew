@@ -149,6 +149,8 @@ type State struct {
 	// AgentStatus holds the most urgent status of the agents in each space and
 	// tab that has any.
 	AgentStatus map[state.ID]string `json:"agent_status"`
+	// SpaceTokens are the named values reported for spaces.
+	SpaceTokens map[state.ID]map[string]string `json:"space_tokens,omitempty"`
 	// Git holds the spaces whose directory is in a repository.
 	Git map[state.ID]Git `json:"git,omitempty"`
 	// Folders holds the spaces whose directory is in no repository but has
@@ -228,6 +230,10 @@ type Pane struct {
 	// Program is the name of the program in front, such as "vim", as far as
 	// the server has looked. It is untrusted.
 	Program string `json:"program,omitempty"`
+	// PassRight is set by pane.input.set.
+	PassRight bool `json:"pass_right,omitempty"`
+	// Reported is a pointer so that Pane stays comparable.
+	Reported *Reported `json:"reported,omitempty"`
 }
 
 // Event holds the parameters of an event. Only the IDs that apply are set.
@@ -243,6 +249,8 @@ type Event struct {
 	// Text is the copied text for pane.clipboard, and State.Notice as it is now
 	// for session.notice.
 	Text string `json:"text,omitempty"`
+	// Tokens are the named values of Space for space.metadata.
+	Tokens map[string]string `json:"tokens,omitempty"`
 	// Info is the pane as it is now for pane.updated, unset if it is gone.
 	Info *Pane `json:"info,omitempty"`
 	// SpaceAgents and TabAgents are the most urgent status of the agents in

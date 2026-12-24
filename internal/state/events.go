@@ -10,6 +10,7 @@ const (
 	EvSpaceClosed   = "space.closed"
 	EvSpacePinned   = "space.pinned" // or unpinned
 	EvSpaceGit      = "space.git"
+	EvSpaceMetadata = "space.metadata"
 	EvTabCreated    = "tab.created"
 	EvTabRenamed    = "tab.renamed"
 	EvTabMoved      = "tab.moved"

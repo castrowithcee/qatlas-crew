@@ -271,6 +271,9 @@ func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
 		info := s.paneFor(c, p)
 		out.Info = &info
 	}
+	if e.Kind == state.EvSpaceMetadata {
+		out.Tokens = s.spaceTokens()[e.Space]
+	}
 	if e.Kind == state.EvNotice {
 		out.Text = s.notice
 	}

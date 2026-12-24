@@ -21,3 +21,26 @@ type PaneReportAgent struct {
 	State       string   `json:"state,omitempty"`
 	Resume      []string `json:"resume,omitempty"`
 }
+
+// MethodPaneClearAgentAuthority forgets what an integration reported about the
+// agent of a pane, so that the screen decides again. MethodPaneReleaseAgent is
+// the same for the agent that gives up the pane.
+const (
+	MethodPaneClearAgentAuthority = "pane.clear_agent_authority" // PaneClearAgent, -
+	MethodPaneReleaseAgent        = "pane.release_agent"         // PaneReleaseAgent, -
+)
+
+// PaneClearAgent names what to forget.
+type PaneClearAgent struct {
+	Pane   state.ID `json:"pane"`
+	Source string   `json:"source,omitempty"`
+	Seq    uint64   `json:"seq,omitempty"`
+}
+
+// PaneReleaseAgent says which agent gives up the pane.
+type PaneReleaseAgent struct {
+	Pane   state.ID `json:"pane"`
+	Source string   `json:"source"`
+	Agent  string   `json:"agent_name"`
+	Seq    uint64   `json:"seq,omitempty"`
+}

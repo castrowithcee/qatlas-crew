@@ -181,7 +181,7 @@ func (m *Model) placePanes(area Rect, add func(Surface, target)) {
 	}
 	for _, t := range tiles {
 		wants := t.screen != nil && t.screen.Mouse != proto.MouseOff
-		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants, PassRight: m.passRight[t.id]}, target{kind: onScreen, tile: t})
+		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants, PassRight: m.client.Pane(t.id).PassRight}, target{kind: onScreen, tile: t})
 		if r := m.retryButton(t, m.client.Pane(t.id)); r.Width > 0 {
 			add(Surface{ID: "retry:" + string(t.id), Rect: r}, target{kind: onRetry, id: t.id})
 		}

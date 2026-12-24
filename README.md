@@ -492,9 +492,19 @@ Scripts drive a running session with `qcrew space`, `tab`, `pane`, `terminal` an
 `qcrew pane neighbor`, `edges` and `processes` tell what is beside a pane, where it reaches the edge of its tab and
 which programs run in it. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
+`qcrew space get`, `tab get`, `pane get` and `pane current` show one of what the `list` commands show, and
+`qcrew space move-block w3 w4 --before w1` moves several spaces together. `qcrew pane input --right-click pane` hands the
+right button to the program of a pane, like the entry in its menu.
+`qcrew pane clear-agent-authority` and `release-agent` forget what an integration reported about an agent.
 `qcrew layout export w1 > layout.json` saves the tabs, splits, names, directories and start commands of a space or
 tab, and `qcrew layout apply --new-space --file layout.json` builds them again. Without `--new-space` the tabs are added
 to a space, and `--tab` replaces one tab and ends its programs. A pane without a command starts the default shell.
+
+Scripts can say things about a pane or a space of their own, for instance
+`qcrew pane report-metadata --source ci --title "deploy" --token build=passed --ttl-ms 60000`. A reported title shows on
+the frame of the pane and `--display-agent` replaces the name of the agent in the sidebar; state labels and tokens show in
+`get`, `list` and the events, as do those of `qcrew space report-metadata`. Values are cut to 80 characters without control
+characters, and a report with `--seq` is dropped if it is not newer than the last one of its source.
 
 `qcrew terminal attach w1:p2` shows the terminal of one pane in your own and types into it. The pane has the size of your
 terminal until you detach with `ctrl+b q`; `ctrl+b ctrl+b` types `ctrl+b`, and `--takeover` replaces another client that
