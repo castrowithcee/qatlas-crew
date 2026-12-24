@@ -70,6 +70,7 @@ func (p *pane) setDirect(cols, rows int, cell state.Cell) {
 // fit gives the emulator a size and returns its replies. The caller holds p.mu.
 func (p *pane) fit(size pty.Size) ([]byte, error) {
 	p.fitted = size
+	p.printed++
 	w, h := size.Cell()
 	return p.emu.Resize(size.Cols, size.Rows, uint32(w), uint32(h))
 }

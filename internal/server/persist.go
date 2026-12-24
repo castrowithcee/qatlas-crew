@@ -178,9 +178,25 @@ func (s *Server) startSaving() <-chan struct{} {
 			s.mu.Unlock()
 			s.write(c, c.recent)
 			s.saveMu.Unlock()
+			s.dropContents()
 		}
 	}()
 	return done
+}
+
+// lastSave saves the session for good, before its programs end.
+func (s *Server) lastSave() {
+	s.saveMu.Lock()
+	s.mu.Lock()
+	s.stopping = true // the session does not change any more
+	last := s.capture()
+	s.mu.Unlock()
+	s.write(last, s.signalled.Load())
+	s.saveMu.Unlock()
+	_ = s.followContents() // may have been switched off in the file just now
+	s.dropContents()
+	s.saveContents()
+	s.saveEnded()
 }
 
 // restore loads the saved session and starts the programs of its panes. It is
@@ -211,6 +227,7 @@ func (s *Server) restore() {
 	s.mu.Lock()
 	s.notice, s.loaded = notice, notice
 	s.mu.Unlock()
+	s.openContents(notice == "")
 	if saved.Session != nil {
 		s.revive(saved)
 	}
