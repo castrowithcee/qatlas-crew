@@ -83,6 +83,7 @@ type Model struct {
 	after func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
 	open  func(url string) error
 	copy  func(text string) // to the clipboard of this machine
+	image imagePaste
 
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays
@@ -105,6 +106,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 		side:    sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
+		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
 	}
 	m.client = m.showing(c)
 	side.start()
@@ -387,38 +389,8 @@ func (m *Model) paste(text string) {
 	}
 }
 
-func (m *Model) pasteHere(text string) {
-	switch {
-	case m.pop != nil:
-		m.pop.paste(m, text)
-		return
-	case m.away():
-		return
-	case m.float != nil:
-		m.floatPaste(text)
-		return
-	case m.prompt != nil:
-		m.promptPaste(text)
-		return
-	case m.picker != nil:
-		m.pickerPaste(text)
-		return
-	case m.mode.kind != noMode:
-		m.modePaste(text)
-		return
-	case m.rename != nil:
-		m.rename.Insert(text)
-		m.relayout()
-		return
-	case m.areaHasKeys():
-		m.client.Ordered(func() { m.toArea(tea.PasteMsg{Content: text}) })
-		return
-	}
-	m.toFocused(func(id state.ID) { m.pasteInto(id, text) })
-}
-
-// pasteInto sends a paste in pieces.
-func (m *Model) pasteInto(id state.ID, text string) {
+// pasteText sends a paste in pieces.
+func (m *Model) pasteText(id state.ID, text string) {
 	for len(text) > 0 {
 		n := min(len(text), pasteChunk)
 		for n < len(text) && !utf8.RuneStart(text[n]) {

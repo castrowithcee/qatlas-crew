@@ -77,7 +77,7 @@ var prefixCases = map[string]keyCase{
 	"a": shows(func(f *fixture) bool { return f.model.shownArea() == nil }),
 	"d": shows(func(f *fixture) bool { return f.model.shownArea() == nil }),
 	// Tab 1 is open.
-	"1": shows(func(f *fixture) bool { _, tab := f.client.Tab(); return tab.Name == "1" }),
+	"1": shows(func(f *fixture) bool { _, tab := f.client.Tab(); return tab.ID == f.client.Spaces()[0].Tabs[0].ID }),
 	"2": asks(`tab.select {"id":"$tab2"}`),
 	"3": {}, "4": {}, "5": {}, "6": {}, "7": {}, "8": {}, "9": {},
 }

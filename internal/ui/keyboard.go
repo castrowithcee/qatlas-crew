@@ -111,7 +111,9 @@ func (m *Model) typed(k hostKey) {
 		m.client.Ordered(func() { m.toArea(tea.KeyPressMsg(k.Key)) })
 		return
 	}
-	m.sendKey(k, false)
+	if !m.imageKey(k) {
+		m.sendKey(k, false)
+	}
 }
 
 func (m *Model) keyRelease(k hostKey) {
@@ -123,6 +125,10 @@ func (m *Model) keyRelease(k hostKey) {
 		return
 	}
 	m.client.Ordered(func() {
+		if m.swallowed[k.Code] { // since the key was let go, see imageRead
+			delete(m.swallowed, k.Code)
+			return
+		}
 		switch i := m.leaseOf(k.Code); {
 		case i >= 0:
 			m.giveKey(m.kbd.held[i].pane, k, true)

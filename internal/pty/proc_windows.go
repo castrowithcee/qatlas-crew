@@ -160,7 +160,7 @@ func processCreated(h windows.Handle) uint64 {
 	return uint64(created.HighDateTime)<<32 | uint64(created.LowDateTime)
 }
 
-// tableAge is how old a process table may be while the program runs.
+// tableAge is how old a process table may be when somebody asks about a program.
 // Reading it takes milliseconds, and many terminals look at the same time.
 const tableAge = 250 * time.Millisecond
 
@@ -174,18 +174,26 @@ var lastTable struct {
 // recentTable returns a process table that is at most tableAge old and was read
 // after the given time.
 func recentTable(after time.Time) (map[uint32]procEntry, error) {
+	table, _, err := sharedTable(after, tableAge)
+	return table, err
+}
+
+// sharedTable returns a process table that is younger than age and was read
+// after the given time, and when reading it began. It is never older than one
+// returned before.
+func sharedTable(after time.Time, age time.Duration) (map[uint32]procEntry, time.Time, error) {
 	l := &lastTable
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := time.Now()
-	if l.data != nil && l.at.After(after) && now.Sub(l.at) < tableAge {
-		return l.data, nil
+	if l.data != nil && l.at.After(after) && now.Sub(l.at) < age {
+		return l.data, l.at, nil
 	}
 	data, err := processTable()
 	if err == nil {
 		l.at, l.data = now, data
 	}
-	return data, err
+	return data, now, err
 }
 
 // track records new descendants of the program and returns the running ones.

@@ -216,7 +216,7 @@ func (h areaHost) OpenSpace(dir string) {
 	}
 	h.ToTerminal()
 	h.m.client.Act(api.MethodSpaceCreate,
-		api.SpaceCreate{Name: client.SpaceName(dir), Focus: true, Launch: api.Launch{Dir: dir}})
+		api.SpaceCreate{Name: client.SpaceName(dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: dir}})
 }
 
 func (h areaHost) FocusPane(pane state.ID) {

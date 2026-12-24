@@ -19,7 +19,7 @@ func (s *Session) AdoptPane(id ID, name string) error {
 	s.NextID = max(s.NextID, n) // IDs made from now on must not repeat it
 	var sp *Space
 	for _, have := range s.Spaces {
-		if have.Name == name {
+		if have.Name == name && !have.AutoName {
 			sp = have
 		}
 	}

@@ -174,16 +174,6 @@ func (s *Server) Notification(n api.Notification) {
 	s.send(m)
 }
 
-// Requests returns what the client asked for since the last call, apart from
-// attaching and reading the state.
-func (s *Server) Requests() []Request {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	out := s.requests
-	s.requests = nil
-	return out
-}
-
 // Change changes the session as another client would.
 func (s *Server) Change(fn func(*state.Session)) {
 	s.sendMu.Lock()
@@ -398,6 +388,7 @@ type params struct {
 	Rows      int      `json:"rows"`
 	Group     state.ID `json:"group"`
 	Right     string   `json:"right_click"`
+	AutoName  bool     `json:"auto_name"`
 
 	Background any `json:"background"` // a color in client.theme
 }
@@ -445,7 +436,7 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	case api.MethodClientResize:
 		return s.session.SetSize(me, p.Cols, p.Rows)
 	case api.MethodSpaceCreate:
-		sp, err := s.session.FindSpace(s.session.NewSpace(p.Name, ""))
+		sp, err := s.session.FindSpace(s.newSpace(p))
 		return focus(sp.Tabs[0].PaneIDs()[0], err)
 	case api.MethodTabCreate:
 		id, err := s.session.NewTab(p.Space, "", p.Group)

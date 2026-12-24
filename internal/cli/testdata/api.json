@@ -320,6 +320,10 @@
           "description": "spaces in their order",
           "items": {
             "properties": {
+              "auto_name": {
+                "description": "nobody gave the name, it follows the folder",
+                "type": "boolean"
+              },
               "groups": {
                 "description": "tab groups",
                 "items": {
@@ -382,7 +386,7 @@
                       "type": "string"
                     },
                     "name": {
-                      "description": "name of the tab",
+                      "description": "name of the tab, empty for its position in the space",
                       "type": "string"
                     },
                     "root": {
@@ -878,6 +882,10 @@
           "description": "spaces in their order",
           "items": {
             "properties": {
+              "auto_name": {
+                "description": "nobody gave the name, it follows the folder",
+                "type": "boolean"
+              },
               "groups": {
                 "description": "tab groups",
                 "items": {
@@ -940,7 +948,7 @@
                       "type": "string"
                     },
                     "name": {
-                      "description": "name of the tab",
+                      "description": "name of the tab, empty for its position in the space",
                       "type": "string"
                     },
                     "root": {
@@ -1392,6 +1400,10 @@
           "description": "spaces in their order",
           "items": {
             "properties": {
+              "auto_name": {
+                "description": "nobody gave the name, it follows the folder",
+                "type": "boolean"
+              },
               "groups": {
                 "description": "tab groups",
                 "items": {
@@ -1454,7 +1466,7 @@
                       "type": "string"
                     },
                     "name": {
-                      "description": "name of the tab",
+                      "description": "name of the tab, empty for its position in the space",
                       "type": "string"
                     },
                     "root": {
@@ -1643,6 +1655,10 @@
     "command": "qcrew space create",
     "args": {
       "properties": {
+        "auto_name": {
+          "description": "name the space after its folder and follow it, name is then ignored",
+          "type": "boolean"
+        },
         "command": {
           "description": "program and arguments, the default shell if empty",
           "items": {
@@ -5161,7 +5177,7 @@
   },
   {
     "name": "space.rename",
-    "summary": "Rename a space",
+    "summary": "Rename a space, empty for the name of its folder",
     "command": "qcrew space rename",
     "args": {
       "properties": {
@@ -5170,7 +5186,7 @@
           "type": "string"
         },
         "name": {
-          "description": "new name",
+          "description": "new name, empty for none: a space or tab gets its automatic name",
           "type": "string"
         }
       },
@@ -5340,7 +5356,7 @@
   },
   {
     "name": "tab.rename",
-    "summary": "Rename a tab",
+    "summary": "Rename a tab, empty for its number",
     "command": "qcrew tab rename",
     "args": {
       "properties": {
@@ -5349,7 +5365,7 @@
           "type": "string"
         },
         "name": {
-          "description": "new name",
+          "description": "new name, empty for none: a space or tab gets its automatic name",
           "type": "string"
         }
       },
@@ -5587,7 +5603,7 @@
           "type": "string"
         },
         "name": {
-          "description": "new name",
+          "description": "new name, empty for none: a space or tab gets its automatic name",
           "type": "string"
         }
       },
@@ -6364,6 +6380,38 @@
       "required": [
         "pane",
         "text"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.paste_image",
+    "summary": "Send a part of an image, the last one pastes the path of its file",
+    "view": "own",
+    "args": {
+      "properties": {
+        "data": {
+          "description": "bytes of the part, base64",
+          "type": "string"
+        },
+        "offset": {
+          "description": "where the part starts, 0 for a new image",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane that gets the path of the file, one the client shows",
+          "type": "string"
+        },
+        "size": {
+          "description": "size of the whole image in bytes, at most 16 MiB",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "size",
+        "offset",
+        "data"
       ],
       "type": "object"
     }

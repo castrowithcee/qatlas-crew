@@ -91,7 +91,8 @@ func (m *Model) renameTabDialog(input *renaming) {
 		title: "Rename tab", input: input, buttons: []string{"Save", "Cancel"},
 		lost: func(m *Model) bool { _, t := m.tab(id); return t == nil },
 		accept: func(m *Model) {
-			if name := strings.TrimSpace(input.String()); name != "" && name != before {
+			sp, t := m.tab(id)
+			if name := strings.TrimSpace(input.String()); t != nil && name != before && renamesTab(sp, t, name) {
 				m.client.Act(api.MethodTabRename, api.Rename{ID: id, Name: name})
 			}
 		},

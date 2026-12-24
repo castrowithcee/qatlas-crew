@@ -51,6 +51,8 @@ type Sidebar struct {
 	Cursor func() config.CursorSettings `json:"-"`
 	// WindowTitle returns the window_title setting, nil for no title.
 	WindowTitle func() string `json:"-"`
+	// ImagePasteKey is the image_paste_key setting, nil for none.
+	ImagePasteKey func() string `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.

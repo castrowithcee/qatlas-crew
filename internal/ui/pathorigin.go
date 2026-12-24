@@ -1,6 +1,12 @@
 package ui
 
-import "strings"
+import (
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
 
 // copiedPath is what was copied last and where. A path means nothing on another
 // machine, so it does not go into a pane there unnoticed.
@@ -63,4 +69,35 @@ func (m *Model) askForeign(text string) bool {
 		accept: func(m *Model) { m.pasteHere(text) },
 	})
 	return true
+}
+
+// pasteHere gives a paste to whoever has the keyboard.
+func (m *Model) pasteHere(text string) {
+	switch {
+	case m.pop != nil:
+		m.pop.paste(m, text)
+		return
+	case m.away():
+		return
+	case m.float != nil:
+		m.floatPaste(text)
+		return
+	case m.prompt != nil:
+		m.promptPaste(text)
+		return
+	case m.picker != nil:
+		m.pickerPaste(text)
+		return
+	case m.mode.kind != noMode:
+		m.modePaste(text)
+		return
+	case m.rename != nil:
+		m.rename.Insert(text)
+		m.relayout()
+		return
+	case m.areaHasKeys():
+		m.client.Ordered(func() { m.toArea(tea.PasteMsg{Content: text}) })
+		return
+	}
+	m.toFocused(func(id state.ID) { m.pasteInto(id, text) })
 }

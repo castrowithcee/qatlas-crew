@@ -13,11 +13,8 @@ import (
 	"errors"
 	"fmt"
 	"runtime/debug"
-	"strings"
 	"sync"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -80,7 +77,10 @@ type Client struct {
 	reading     int    // state requests under way
 
 	settling uint64 // the state request that shows the effect of the last Act
+	paused   bool   // see Pause
 	held     []func()
+
+	uploads []*upload // the first one is under way
 }
 
 type screen struct {
@@ -106,7 +106,7 @@ func (c *Client) FirstSpace(dir string) {
 	if len(c.session.Spaces) > 0 {
 		return
 	}
-	first := api.SpaceCreate{Name: SpaceName(dir), Focus: true, Launch: api.Launch{Dir: dir}}
+	first := api.SpaceCreate{Name: SpaceName(dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: dir}}
 	c.Call(api.MethodSpaceCreate, first, func(_ json.RawMessage, err error) {
 		if err != nil {
 			c.end(err) // there would be nothing to show
@@ -154,21 +154,9 @@ func start(conn *proto.Conn, params api.ClientAttach, env []api.ClientEnv) (*Cli
 	return c, nil
 }
 
-// maxSpaceName is the longest name of a folder a space takes over, in bytes.
-const maxSpaceName = 256
-
 // SpaceName names a space after its folder on the server's machine. It is
 // empty, for which the server counts, if that has no usable name.
-func SpaceName(dir string) string {
-	name := dir[strings.LastIndexByte(dir, '/')+1:]
-	if !strings.HasPrefix(dir, "/") { // Windows
-		name = dir[strings.LastIndexAny(dir, `/\`)+1:]
-	}
-	if len(name) > maxSpaceName || !utf8.ValidString(name) || strings.ContainsFunc(name, unicode.IsControl) {
-		return ""
-	}
-	return name
-}
+func SpaceName(dir string) string { return state.FolderName(dir) }
 
 // Wake gets a value when Sync has something to do.
 func (c *Client) Wake() <-chan struct{} { return c.wake }

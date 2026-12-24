@@ -250,8 +250,17 @@ func (c *client) spaceCreate(p api.SpaceCreate) (any, error) {
 	if err := checkName(p.Name); err != nil {
 		return nil, err
 	}
-	return c.create(c.place(p.Launch, ""), p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
-		sp, err := s.FindSpace(s.NewSpace(p.Name, ""))
+	from := c.place(p.Launch, "")
+	auto, name := p.AutoName || p.Name == "", p.Name
+	if auto {
+		name = startName(from.Dir)
+	}
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+		newSpace := s.NewSpace
+		if auto {
+			newSpace = s.NewAutoSpace
+		}
+		sp, err := s.FindSpace(newSpace(name, ""))
 		if err != nil {
 			return nil, "", err
 		}

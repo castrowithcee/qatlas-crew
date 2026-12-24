@@ -46,7 +46,7 @@ func TestReorder(t *testing.T) {
 		t.Errorf("order %v", got)
 	}
 	mustOK(t, s.RenameSpace(a, "x"))
-	if s.RenameSpace(a, " ") == nil || s.RenameSpace("nope", "x") == nil {
+	if s.RenameSpace("nope", "x") == nil {
 		t.Error("bad rename accepted")
 	}
 	valid(t, s)

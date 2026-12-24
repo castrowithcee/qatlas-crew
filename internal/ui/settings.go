@@ -110,6 +110,7 @@ var settingsSections = []settingsSection{
 		settingRow{"new_cwd", "New panes start in", "follow, home, current or a folder", nil},
 		settingRow{"host_cursor", "Cursor", "auto draws it on Windows and WSL, else the terminal's cursor shows",
 			[]settingChoice{{"auto", config.CursorAuto}, {"native", config.CursorNative}, {"drawn", config.CursorDrawn}}},
+		settingRow{"image_paste_key", "Key that pastes an image", "To other machines. Empty for none", nil},
 		settingRow{"ssh_options", "Own options for ssh", "Shared connection and keepalives to other machines", onOff},
 	)},
 	{name: sectionMachines, items: machineItems, load: func(*Model, *settingsPage) {}}, // nothing of it is in the settings file

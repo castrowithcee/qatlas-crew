@@ -389,6 +389,31 @@ func TestHeldKeyStaysOnItsMachine(t *testing.T) {
 	})
 }
 
+// An image that is still being read when another machine takes the screen goes
+// nowhere, and neither does what was typed behind it.
+func TestImageStaysOnItsMachine(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f := newFleet(t, "one", "two")
+		f.model.image.read = func() ([]byte, error) { return []byte(somePNG), nil }
+		f.goTo("one")
+		var read tea.Cmd
+		f.send(does(func(m *Model) {
+			m.pasteInto(firstPane, "")
+			read, m.later = m.later[len(m.later)-1], nil
+		}))
+		f.send(tea.KeyPressMsg{Code: 'x', Text: "x"})
+		f.goTo("two")
+		f.quiet()
+		f.send(read())
+		f.wants("one")
+		f.wants("two")
+		f.goTo("one")
+		f.quiet()
+		f.send(tea.KeyPressMsg{Code: 'x', Text: "x"})
+		f.wants("one", f.x())
+	})
+}
+
 func TestLostMachineKeepsItsPicture(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f := newFleet(t, "one")
