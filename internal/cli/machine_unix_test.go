@@ -41,7 +41,19 @@ case $target in
 	fi ;;
 esac
 echo $$ > "$FAR/ssh.pid"
-HOME=$FAR QCREW_HOME=$FAR/crew SHELL=/bin/sh PATH=$FAKE_BIN:$PATH exec /bin/sh -c "$previous"
+path=$FAKE_BIN:$PATH
+# A bare machine has no qcrew but the one below its home.
+case $target in *bare*) path=/usr/bin:/bin ;; esac
+export HOME=$FAR QCREW_HOME=$FAR/crew SHELL=/bin/sh PATH=$path
+# What the transfer of the program meets: it breaks off, or arrives damaged.
+case $previous in
+*does\ not\ run*)
+	case $target in
+	*-cut.*) head -c 20 | /bin/sh -c "$previous"; exit ;;
+	*-damaged.*) tr a b | /bin/sh -c "$previous"; exit ;;
+	esac ;;
+esac
+exec /bin/sh -c "$previous"
 `
 
 // otherMachine puts the fake ssh into PATH and returns this machine and the
