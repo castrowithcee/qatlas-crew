@@ -1,9 +1,6 @@
 package cli
 
 import (
-	"encoding/json"
-	"errors"
-
 	"github.com/castrowithcee/qatlas-kit/output"
 	"github.com/spf13/cobra"
 
@@ -111,38 +108,4 @@ func paneRows(v view, space, tab state.ID) output.Collection {
 		}
 	}
 	return out
-}
-
-// methodInfo is a method as "qcrew api" shows it.
-type methodInfo struct {
-	Name    string         `json:"name"`
-	Summary string         `json:"summary"`
-	View    api.ViewNeed   `json:"view,omitempty"`
-	Command string         `json:"command,omitempty"`
-	Args    map[string]any `json:"args,omitempty"`
-	Result  map[string]any `json:"result,omitempty"`
-}
-
-func (c *control) apiCommand() *cobra.Command {
-	return &cobra.Command{
-		Use: "api", Short: "Print the methods of the server with their JSON Schemas", Args: cobra.NoArgs,
-		Example: "  qcrew api",
-		RunE: func(*cobra.Command, []string) error {
-			if c.machine != "" {
-				return errors.New("this prints the methods of this qcrew, leave out --machine")
-			}
-			var out []methodInfo
-			for _, m := range api.Methods {
-				info := methodInfo{Name: m.Name, Summary: m.Summary, View: m.View,
-					Args: api.Schema(m.Args), Result: api.Schema(m.Result)}
-				if m.Command != nil {
-					info.Command = "qcrew " + m.Command.Path
-				}
-				out = append(out, info)
-			}
-			enc := json.NewEncoder(c.stdout)
-			enc.SetIndent("", "  ")
-			return enc.Encode(out)
-		},
-	}
 }

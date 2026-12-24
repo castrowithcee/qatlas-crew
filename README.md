@@ -734,6 +734,26 @@ not allowed.
 Each session writes a log to `logs/NAME.log`, at most 1 MiB plus one older file. It holds events and crashes of the
 server, but no terminal contents, commands or environments.
 
+## Interface
+
+Programs can drive a session through the same protocol as the interface of `qcrew`. Its schema lists the methods with
+their arguments and results, the events, the error codes, the allowed values and the layout of the messages. It is the
+file [`api/qcrew-api.schema.json`](api/qcrew-api.schema.json), and every release carries it, listed in the signed
+`checksums.txt`.
+
+```sh
+qcrew api                          # the methods with their JSON Schemas
+qcrew api schema                   # a summary of the schema of this build
+qcrew api schema --json            # the whole schema
+qcrew api schema --file api.json   # the same, written to a file
+qcrew api snapshot                 # the current state of the session, read only
+```
+
+`schema_version` goes up with every change that is not compatible: something is gone, has another type or becomes a
+required argument. Additions keep the number, so accept fields, events and values that you do not know. A method with
+`protocol_only` is one that no command of `qcrew` uses. Screens and images travel in binary frames that the schema does
+not describe.
+
 ## Other machines
 
 `qcrew` opens sessions on other machines with Linux, macOS or Windows through the `ssh` you have installed. Your keys,

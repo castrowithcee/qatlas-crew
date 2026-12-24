@@ -72,7 +72,8 @@ test cases.
 
 Finding the agent in a pane and following its status in `internal/agent` (`identify.go`, `tracker.go`, `signals.go`)
 follows it too: the ways through wrappers, the intervals and grace periods, the order of the sources and the reader for
-titles and progress reports. So does the order of urgency in `internal/api`. The test cases in
+titles and progress reports. So does the order of urgency in `internal/api`. The form of
+`qcrew api schema` and `qcrew api snapshot` follows its `api` commands. The test cases in
 `internal/agent/identify_test.go` and `internal/vt/status_test.go` are adapted from it.
 
 Keeping an agent that job control has moved out of the foreground (`internal/agent/job.go`, `internal/pty/place_unix.go`),

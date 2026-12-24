@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"os"
+	"reflect"
 	"runtime"
 	"slices"
 	"strings"
@@ -148,9 +149,11 @@ func (c *control) completeMethod(root *cobra.Command, m api.Method) {
 	if err != nil {
 		return
 	}
-	for field, values := range spec.Choices {
-		if cmd.Flags().Lookup(flagName(field)) != nil {
-			_ = cmd.RegisterFlagCompletionFunc(flagName(field), cobra.FixedCompletions(values, noFiles))
+	if m.Args != nil {
+		for _, f := range api.Fields(reflect.TypeOf(m.Args)) {
+			if allowed := api.Allowed(m.Args, f.Name); allowed != nil && cmd.Flags().Lookup(flagName(f.Name)) != nil {
+				_ = cmd.RegisterFlagCompletionFunc(flagName(f.Name), cobra.FixedCompletions(allowed, noFiles))
+			}
 		}
 	}
 	for field, kind := range spec.IDFlags {

@@ -80,7 +80,7 @@ func (c *control) agentRead(m api.Method, cmd *cobra.Command) {
 	cmd.Flags().IntVar(&p.Lines, "lines", 0, "only the last so many lines, at most 1000 (recent keeps 80 without)")
 	cmd.RunE = func(_ *cobra.Command, args []string) error {
 		p.Target, p.Source = args[0], strings.ReplaceAll(p.Source, "_", "-")
-		if err := checkChoice(m.Command, "source", p.Source); err != nil {
+		if err := checkChoice(m.Args, "source", p.Source); err != nil {
 			return err
 		}
 		if p.Lines < 0 {
@@ -125,7 +125,7 @@ func (c *control) agentWait(m api.Method, cmd *cobra.Command) {
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		p.Target = args[0]
 		for _, status := range p.Until {
-			if err := checkChoice(m.Command, "until", status); err != nil {
+			if err := checkChoice(m.Args, "until", status); err != nil {
 				return err
 			}
 		}

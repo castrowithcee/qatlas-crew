@@ -48,6 +48,9 @@ const (
 	CapBackground = "client.background"
 )
 
+// CodeHandshakeFailed is the error code of a refused negotiation.
+const CodeHandshakeFailed = "handshake_failed"
+
 const (
 	helloLimit  = 64 << 10
 	maxCaps     = 64
@@ -159,7 +162,7 @@ func ServerHandshake(rw io.ReadWriteCloser, local Hello) (*Conn, error) {
 			return NewConn(rw, a), nil
 		}
 	}
-	if m, merr := EncodeMessage(&Message{Kind: KindError, Error: &Error{Code: "handshake_failed", Message: err.Error()}}); merr == nil {
+	if m, merr := EncodeMessage(&Message{Kind: KindError, Error: &Error{Code: CodeHandshakeFailed, Message: err.Error()}}); merr == nil {
 		_ = WriteFrame(rw, FrameControl, m)
 	}
 	return nil, err

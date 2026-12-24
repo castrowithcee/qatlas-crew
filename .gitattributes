@@ -14,3 +14,5 @@ internal/cli/testdata/** -text
 skills/** text eol=lf
 # Hook scripts are embedded and installed as they are.
 internal/agent/integration/assets/** text eol=lf
+# The published schema is compared byte for byte.
+api/*.json -text

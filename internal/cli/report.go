@@ -52,7 +52,7 @@ func (c *control) reportCommand(m api.Method, cmd *cobra.Command) {
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		params := map[string]any{}
 		if hook == "" {
-			if err := collect(cmd, m.Command, values, params); err != nil {
+			if err := collect(cmd, m.Args, m.Command, values, params); err != nil {
 				return err
 			}
 		}

@@ -74,9 +74,6 @@ func checkCommand(t *testing.T, m Method, paths map[string]bool) {
 	for name := range c.IDFlags {
 		named = append(named, name)
 	}
-	for name := range c.Choices {
-		named = append(named, name)
-	}
 	for _, name := range named {
 		if name != "" && !fields[name] {
 			t.Errorf("%s: the command names the field %q, which the arguments lack", m.Name, name)

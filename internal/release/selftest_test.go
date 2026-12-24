@@ -2,6 +2,7 @@ package release
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -41,6 +42,12 @@ func TestCheckWithStandInRelease(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, name), data, 0o600); err != nil {
 			t.Fatal(err)
 		}
+	}
+	// The step of the release that adds the schema, as the workflow runs it.
+	add := exec.Command("sh", "tools/release-schema.sh", dir)
+	add.Dir = filepath.Join("..", "..")
+	if out, err := add.CombinedOutput(); err != nil {
+		t.Fatalf("release-schema.sh: %v\n%s", err, out)
 	}
 	checkRelease(t, dir, version)
 }

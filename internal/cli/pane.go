@@ -78,8 +78,7 @@ func (c *control) focusCommand(m api.Method, cmd *cobra.Command) {
 		if !cmd.Flags().Changed("direction") {
 			return c.run(m, map[string]any{}, args)
 		}
-		spec := &api.Command{Choices: map[string][]string{"direction": {api.Left, api.Right, api.Up, api.Down}}}
-		if err := checkChoice(spec, "direction", *direction); err != nil {
+		if err := checkChoice(api.PaneDirection{}, "direction", *direction); err != nil {
 			return err
 		}
 		return c.withPane(args, func(l *link, pane state.ID) error {
@@ -136,7 +135,7 @@ func (c *control) readCommand(m api.Method, cmd *cobra.Command) {
 		for name, value := range values {
 			if cmd.Flags().Changed(flagName(name)) {
 				v := value()
-				if err := checkChoice(m.Command, name, v); err != nil {
+				if err := checkChoice(m.Args, name, v); err != nil {
 					return err
 				}
 				params[name] = v

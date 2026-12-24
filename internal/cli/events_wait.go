@@ -25,7 +25,7 @@ func (c *control) eventsWaitCommand(m api.Method, cmd *cobra.Command) {
 	timeout := cmd.Flags().Duration("timeout", 0, "give up after this time, such as 30s or 5m")
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		params := map[string]any{}
-		if err := collect(cmd, m.Command, values, params); err != nil {
+		if err := collect(cmd, m.Args, m.Command, values, params); err != nil {
 			return err
 		}
 		if cmd.Flags().Changed("timeout") {

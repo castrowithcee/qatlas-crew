@@ -163,6 +163,7 @@ type testClient struct {
 	mu      sync.Mutex
 	lastID  uint64
 	replies map[uint64]chan *proto.Message
+	asked   map[uint64]*proto.Message // requests without an answer yet
 	views   map[state.ID]*proto.View
 	events  []event
 	frames  []frame
@@ -185,7 +186,7 @@ func (s *testServer) connect(caps ...string) *testClient {
 		s.t.Fatal(err)
 	}
 	c := &testClient{t: s.t, conn: conn, ended: make(chan struct{}),
-		replies: map[uint64]chan *proto.Message{}, views: map[state.ID]*proto.View{}, pixels: map[uint64]int{}}
+		replies: map[uint64]chan *proto.Message{}, asked: map[uint64]*proto.Message{}, views: map[state.ID]*proto.View{}, pixels: map[uint64]int{}}
 	go c.read()
 	s.t.Cleanup(func() { conn.Close() })
 	return c
@@ -243,6 +244,8 @@ func (c *testClient) takeScreen(f *proto.Screen) {
 }
 
 func (c *testClient) takeMessage(m *proto.Message) {
+	checkSchema(c.t, m, c.asked[m.ID])
+	delete(c.asked, m.ID)
 	if m.Kind == proto.KindResponse {
 		c.before = c.drawn
 		c.replies[m.ID] <- m
@@ -270,8 +273,10 @@ func (c *testClient) call(method string, params, result any) error {
 	c.lastID++
 	id := c.lastID
 	c.replies[id] = ch
+	request := &proto.Message{Kind: proto.KindRequest, ID: id, Method: method, Params: raw}
+	c.asked[id] = request
 	c.mu.Unlock()
-	if err := c.conn.Send(&proto.Message{Kind: proto.KindRequest, ID: id, Method: method, Params: raw}); err != nil {
+	if err := c.conn.Send(request); err != nil {
 		return err
 	}
 	select {
