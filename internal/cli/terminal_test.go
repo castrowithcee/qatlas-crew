@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -210,6 +211,7 @@ func input(fn func([]byte) error) error {
 
 // playEcho answers each input with a numbered line.
 func playEcho() error {
+	runtime.UnlockOSThread() // a stand-in for a program that does not link internal/ui
 	if err := rawInput(); err != nil {
 		return err
 	}
@@ -226,6 +228,7 @@ func playEcho() error {
 
 // playFlood writes without end.
 func playFlood() error {
+	runtime.UnlockOSThread() // a stand-in for a program that does not link internal/ui
 	time.AfterFunc(lifetime, func() { os.Exit(1) })
 	for i := 0; ; i++ {
 		if _, err := fmt.Printf("flood %d %s\r\n", i, strings.Repeat("#", i%40)); err != nil {

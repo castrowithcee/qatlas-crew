@@ -86,8 +86,11 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 		return "", err
 	}
 	side.Updates = updates(layout, check)
+	if layout.Unused() { // before the server saves its session there
+		side.Welcome = layout.Greet
+	}
 	conn, err := s.Start(proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
-		proto.CapScreenImages, proto.CapScreenMatches)
+		proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault)
 	if err != nil {
 		return "", err
 	}

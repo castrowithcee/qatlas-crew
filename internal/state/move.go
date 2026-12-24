@@ -33,7 +33,7 @@ func (s *Session) MovePane(pane ID, m Move) error {
 	at, to := s.place(sp, t, p, m)
 	switch {
 	case !t.Root.leaf():
-		s.unsplit(t, pane)
+		s.unsplit(sp, t, pane)
 		s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
 	case len(sp.Tabs) > 1:
 		s.dropTab(sp, t)

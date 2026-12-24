@@ -112,7 +112,7 @@ func TestEncodeScreenRefuses(t *testing.T) {
 		"color kind":    func(s *Screen) { s.Cells[0].Fg.Kind = 9 },
 		"base on full":  func(s *Screen) { s.Base = 1 },
 		"huge screen":   func(s *Screen) { s.Cols, s.Rows, s.Cells = 1000, 1000, make([]Cell, 1_000_000) },
-		"cursor shape":  func(s *Screen) { s.Cursor.Shape = CursorHollow + 1 },
+		"cursor shape":  func(s *Screen) { s.Cursor.Shape = CursorDefault + 1 },
 		"mouse mode":    func(s *Screen) { s.Mouse = MouseMotion + 1 },
 		"scroll offset": func(s *Screen) { s.Scroll.Offset = 10 },
 		"selection out": func(s *Screen) { s.Selection.EndY = 2 },
