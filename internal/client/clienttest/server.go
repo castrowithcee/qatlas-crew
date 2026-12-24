@@ -30,26 +30,28 @@ type Server struct {
 
 	sendMu sync.Mutex // one frame after the other, in the order of the state
 
-	mu         sync.Mutex
-	session    *state.Session
-	info       map[state.ID]api.Pane
-	revision   uint64
-	sent       uint64 // events up to here
-	attached   bool
-	background bool
-	requests   []Request
-	refuse     map[string]string // method to error code
-	selected   string            // the answer to pane.selection
-	link       string            // the answer to pane.link_at
-	agents     map[state.ID]string
-	git        map[state.ID]api.Git
-	folders    map[state.ID]api.GitFolder
-	paneGit    *api.PaneGit
-	dirs       api.Dirs
-	answers    map[string]Answer
-	notice     string
-	problems   []string // the answer to config.reload and config.check
-	popup      state.ID // the pane of a popup, empty without one
+	mu       sync.Mutex
+	session  *state.Session
+	info     map[state.ID]api.Pane
+	revision uint64
+	sent     uint64 // events up to here
+	attached bool
+	requests []Request
+	refuse   map[string]string // method to error code
+	selected string            // the answer to pane.selection
+	link     string            // the answer to pane.link_at
+	agents   map[state.ID]string
+	git      map[state.ID]api.Git
+	folders  map[state.ID]api.GitFolder
+	paneGit  *api.PaneGit
+	dirs     api.Dirs
+	answers  map[string]Answer
+	notice   string
+	framing  state.Framing
+	problems []string // the answer to config.reload and config.check
+	popup    state.ID // the pane of a popup, empty without one
+
+	background bool // the client is in it
 }
 
 // Problems sets what the server finds wrong in the settings.
@@ -370,7 +372,7 @@ func (s *Server) result(method string) any {
 func (s *Server) snapshot() api.State {
 	st := api.State{
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: s.agents, Git: s.git, Folders: s.folders, PaneGit: s.paneGit,
-		Notice: s.notice,
+		Notice: s.notice, Framing: s.framing,
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {

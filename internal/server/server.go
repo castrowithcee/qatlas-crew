@@ -361,6 +361,7 @@ func (s *Server) sync(launch launch) {
 			c.popup.setFocused(c.inFront())
 		}
 	}
+	framing, bars := s.framing()
 	live := map[state.ID]bool{}
 	var fresh []*pane
 	for _, sp := range s.session.Spaces {
@@ -373,9 +374,9 @@ func (s *Server) sync(launch launch) {
 					fresh = append(fresh, s.panes[id])
 				}
 			}
-			for _, tile := range t.Layout() {
-				inner := t.Inner(tile.Rect)
-				s.panes[tile.Pane].setSize(inner.W, inner.H, t.Cell())
+			for _, f := range t.Frames(framing) {
+				s.panes[f.Pane].noBar.Store(!bars)
+				s.panes[f.Pane].setSize(f.Inner.W, f.Inner.H, t.Cell())
 			}
 		}
 	}
@@ -445,6 +446,7 @@ func (s *Server) snapshot(c *client) api.State {
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: map[state.ID]string{},
 		Notice: s.notice,
 	}
+	st.Framing, _ = s.framing()
 	if st.Spaces == nil {
 		st.Spaces = []*state.Space{}
 	}

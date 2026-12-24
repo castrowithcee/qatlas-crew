@@ -62,6 +62,28 @@ the release server at once. After an update, what is new shows once on its own a
 
 It only updates what the installer has installed. A pre-release is not offered, install it as above.
 
+### Shell completion
+
+`qcrew completion SHELL` prints a script that completes commands, options, fixed values, the names of sessions and saved
+machines and, while the session runs, spaces, tabs, panes and agents. It never starts a server. Set it up once, then
+start a new shell:
+
+```sh
+# bash, needs the bash-completion package
+echo 'source <(qcrew completion bash)' >> ~/.bashrc
+# zsh, after compinit
+echo 'source <(qcrew completion zsh)' >> ~/.zshrc
+# fish
+qcrew completion fish > ~/.config/fish/completions/qcrew.fish
+# elvish
+echo 'eval (qcrew completion elvish | slurp)' >> ~/.config/elvish/rc.elv
+```
+
+```powershell
+# PowerShell
+Add-Content $PROFILE 'qcrew completion powershell | Out-String | Invoke-Expression'
+```
+
 ## First steps
 
 ```sh
@@ -204,7 +226,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
   shrinks to `≡` in the strip and, without a sidebar, in the top row.
 - Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
   menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
-  `qcrew` also asks if it cannot tell. `confirm_close` changes this. Commands and scripts never ask.
+  `qcrew` also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a
+  question, unless unsaved changes in Files would be lost. Commands and scripts never ask.
 - The sidebar has two tabs with their number of entries: `Spaces` and the `Agents` that run in them. Each list has
   the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
   not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the
@@ -218,9 +241,15 @@ command has no terminal to type into, and what it leaves running ends with it, a
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
   use `qcrew space pin`, `unpin` and `move`.
 - `+ New` below the spaces opens a space: pick its folder in the list, or type to filter. `esc` or a click beside
-  the list cancels.
+  the list cancels. The space is named after the folder; with `prompt_new_workspace_name: true` it asks for the name
+  first.
 - Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
   row, leaves a narrow strip, and `»` at its foot brings the sidebar back. `qcrew` remembers this for each session.
+- `sidebar_width` is the width until you drag the edge, 26 columns by default. `sidebar_min_width` and
+  `sidebar_max_width`, 18 and 36, bound it, a dragged width too. The sidebar never takes the whole terminal.
+- `sidebar_start_collapsed: true` starts with the sidebar hidden. Once you have hidden or shown it, your choice counts.
+- `status_indicators: symbols` shows the status of agents as `×` needs you, `◐` works, `✓` done and `○` idle instead
+  of dots, so that they differ without color too.
 - `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
   double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
   completely and puts `» Sidebar` at the left of the top row.
@@ -240,7 +269,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
   repositories. On its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
-- Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
+- Click a pane to focus it. The upper border of the focused pane, if there is one, has buttons to split, zoom and close
+  it.
 - `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
   A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
   use `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
@@ -250,7 +280,32 @@ command has no terminal to type into, and what it leaves running ends with it, a
   programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
-  with a modifier key held.
+  with a modifier key held. `right_click_passthrough_modifier`, such as `alt` or `ctrl+alt`, names keys that send
+  one right click to the program without them; `shift` cannot be used, and the default is none.
+- `mouse_scroll_lines` is how many lines a step of the wheel moves the output of a pane, 3 by default.
+- `mouse_capture: false` leaves the mouse to your terminal, except while the focused program asks for it. Menus,
+  the sidebar, the tab row, borders, the status line, Ctrl+click and the areas then do not react, and the buttons for
+  a new tab, a new space and the menu are gone. Panes, messages and the narrow view still react while a program has
+  the mouse.
+
+### Panes
+
+The settings page has these under `Panes`. The panes are framed, and their programs sized, by the settings on the
+machine of the session, so every client looking at a tab sees the same. A change holds for running programs at once.
+
+- `pane_borders`: `auto`, the default, frames the panes of a split, `always` also a lone pane, and `off` none.
+- `pane_outer_borders: false` draws no borders along the outside of the terminals, only between panes. A zoomed pane
+  then has none.
+- `pane_gaps: false` lets neighbors share one line. By default each pane has its own border; with `pane_borders: off`
+  a blank column or row then separates them.
+- `pane_scrollbars: false` shows no scrollbar and gives programs its column.
+- The upper border of a pane with an agent names the agent and its folder, unless the pane has a name of its own.
+  `show_agent_labels_on_pane_borders: false` shows the title of the program there, as for other panes. This one is read
+  by the client.
+
+A pane without an upper border has no title and no buttons; split, zoom and close it from its menu, by right-click or
+long-press. If you sent right-clicks to that pane, hold a modifier key to open the menu. With both `pane_borders: off`
+and `pane_gaps: false` there is no border to drag; resize mode (`ctrl+b` `r`) still moves it.
 
 ### Narrow view
 
@@ -491,6 +546,9 @@ Drag over text to select it, or double-click a word. Hold the second click and d
 copies what is selected then, even if the program changed it meanwhile. A drag beyond the top or bottom of a pane
 scrolls on.
 
+With `copy_on_select: false` the selection stays instead, and `ctrl+c` (or `cmd+c`) copies it. Any other key drops
+it and reaches the program.
+
 Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.
 
@@ -526,7 +584,8 @@ from: the programs go on when the window closes, the terminal app quits or an SS
 ```sh
 qcrew session attach        # open the session "default", start it if it does not run
 qcrew session attach work   # the same for a session called "work"
-qcrew session list          # all sessions: running, stopped or interrupted
+qcrew session list          # all sessions: running, stopped or interrupted; --output json for scripts
+qcrew status                # versions of qcrew and of the server, and whether it needs a restart
 qcrew session restart work  # replace the server, for example after the installer ran again, the programs go on
 qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
@@ -561,6 +620,10 @@ qcrew session delete work   # remove the files of a stopped session
 In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session and say so. All other commands work there,
 and so does opening a session on another machine through SSH. `allow_nested: true` in the
 [settings](#settings-and-data) lifts this.
+
+`qcrew status` shows the version and protocol of `qcrew` and of the server of the session, where its socket is and
+whether a restart is needed; `status client` and `status server` show one side. It never starts a server and exits with
+0 also when none runs. `--session` picks the session and `--output json` prints JSON.
 
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.
@@ -647,8 +710,9 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 files `0600`) on Linux and macOS.
 
 Own rules for detecting what an agent is doing go into `agent-detection/` in the same place, one `<agent>.toml` each. A
-server reads them when it starts and ignores a broken file. `qcrew agent explain AGENT` shows which rule matches and
-where it comes from.
+server reads them when it starts and with `qcrew agent reload-rules`, and ignores a broken file. `qcrew agent rules`
+lists the rules a running session uses, with their source, version and the reason a file of yours is ignored.
+`qcrew agent explain AGENT` shows which rule matches and where it comes from.
 
 A server also fetches newer rules from this repository when it starts and every 30 minutes, so that a changed agent does
 not need a new release:
@@ -721,10 +785,21 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
-`status_line`, `update_check`, `prompt_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
-`reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on the machine
-you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
+`notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
+`redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`,
+`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `keys`, `commands`, `ssh_options`,
+`host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
+the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+
+The command line works with the same file:
+
+```sh
+qcrew config check        # what is wrong, with line and reason; exit code 1 if anything is; needs no server
+qcrew config reload       # make the running session read the file again, exit code 1 if anything is wrong
+qcrew config reset-keys   # copy the file, then remove `keys` and `commands`; all other lines stay
+qcrew config defaults     # print a file with all defaults, as qcrew --default-config does
+```
 
 ```yaml
 format: 1
@@ -733,12 +808,24 @@ window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" f
 scrollback_lines: 10000   # 100 to 1000000
 file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
-confirm_close: running    # ask before closing a tab or pane: running, always or never
+confirm_close: running    # ask before closing a tab or pane: running, always or never; never also for spaces
+prompt_new_workspace_name: false   # true: a new space asks for its name
 tab_ask_name: true        # whether a new tab asks for its name
 tab_close_sign: active    # which tabs have the close sign: active, every or none
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
+sidebar_width: 26         # until the edge is dragged; 1 to 65535
+sidebar_min_width: 18     # not above sidebar_max_width
+sidebar_max_width: 36
+sidebar_start_collapsed: false   # true: hidden until you show it
+status_indicators: dots   # dots or symbols
+redraw_on_focus_gained: true   # draw everything again when the terminal gets the focus back
+pane_borders: auto        # auto, always or off
+pane_outer_borders: true  # false: no borders along the outside of the terminals
+pane_gaps: true           # false: neighbors share one line
+pane_scrollbars: true     # false: programs get the column of the scrollbar too
+show_agent_labels_on_pane_borders: true   # false: the title of the program
 terminal_images: true     # whether programs in new panes may show images
 default_shell: ""         # program of new panes, "" for that of the system
 shell_mode: auto          # login shell: auto (on macOS only), login or non_login
@@ -750,12 +837,18 @@ host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
+mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
+copy_on_select: true      # false: the selection stays and ctrl+c copies it
+mouse_scroll_lines: 3     # lines per step of the wheel, 1 to 65535
+right_click_passthrough_modifier: ""   # keys that send a right click to the program: ctrl, alt, super, meta, hyper
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 ssh_options: true         # whether qcrew adds its own options to ssh for other machines
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
+notify_delay_seconds: 1   # how long a status has to last before it is told; 0 to 3600
+notify_position: bottom-right   # corner of the message of crew: top or bottom, each with left or right
 notify_sound: false
 notify_sound_path: all.wav              # own file for both sounds; without these three lines the system sounds play
 notify_sound_done_path: done.wav        # relative to the folder of config.yaml
@@ -768,10 +861,12 @@ notify_copied_position: bottom-center   # top or bottom, each with left, center 
 
 ### Notifications
 
-`qcrew` can tell you when an agent needs an answer or has finished, once that has lasted a second. It says nothing about
+`qcrew` can tell you when an agent needs an answer or has finished, once that has lasted `notify_delay_seconds`,
+one second by default. It says nothing about
 the tab you look at. While your terminal does not have the focus, `terminal`, `system` and the sound count that tab too.
 
-- `crew`: a short message at the lower right that goes away by itself. A click goes to the pane.
+- `crew`: a short message at `notify_position`, the lower right by default, that goes away by itself. A click goes to
+  the pane. The narrow view always shows it at the lower right.
 - `terminal`: the notification of the terminal (OSC 9 in Ghostty, iTerm2 and WezTerm, OSC 99 in kitty).
 - `system`: `notify-send` on Linux, `terminal-notifier` or `osascript` on macOS, a toast through PowerShell on Windows.
   Only on Linux does a click go to the pane, and only if `notify-send` and your notification service support actions.
@@ -788,7 +883,7 @@ qcrew notification show "Build failed" --body "api" --position top-right --sound
 
 It goes to the client of the session in front, the one that acted last, by the way of `notify_delivery`, also about the
 tab you look at. `--position` is a corner of the short message of `crew` (`top-left`, `top-right`, `bottom-left` or
-`bottom-right`), `--sound` is `none`, `done` or `request` and plays unless `notify_sound` is off. Title and body lose
+`bottom-right`) in place of `notify_position`, `--sound` is `none`, `done` or `request` and plays unless `notify_sound` is off. Title and body lose
 escape sequences and control characters and are cut after 80 and 240 characters. The command prints `shown` and a
 `reason`: `shown`, `disabled` (`notify_delivery` is `off`), `rate_limited` (one a second, and none while another is on
 its way), `busy` (another message shows) or `no_foreground_client` (no client that can show it). It fails if the client

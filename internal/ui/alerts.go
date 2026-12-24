@@ -100,7 +100,8 @@ func (m *Model) watchAlerts() {
 			}
 		}
 	}
-	m.alerts.queue.Observe(m.now(), status)
+	delay := time.Duration(m.side.Alerts.Settings().DelaySeconds) * time.Second
+	m.alerts.queue.Observe(m.now(), delay, status)
 	m.tellDue()
 }
 
@@ -196,9 +197,10 @@ func soundFile(set config.Notify, k notify.Kind, dir string, env func(string) st
 	return filepath.Join(dir, path)
 }
 
-// toastBox returns where the toast shows, at a corner of the panes, the lower
-// right unless it says otherwise, so that nothing has to move for it, and its
-// lines.
+// toastBox returns where the toast shows, and its lines: in the corner it
+// names or the one of the settings, so that nothing has to move for it. The
+// narrow view leaves out the settings and has the lower right. The toast moves
+// past the notice and the badge of a mode.
 func (m *Model) toastBox(area Rect) (Rect, []string) {
 	t, ok := m.alerts.toasts.Shown()
 	room := area.Width - 2
@@ -215,12 +217,23 @@ func (m *Model) toastBox(area Rect) (Rect, []string) {
 		width = max(width, m.method.StringWidth(lines[i]))
 	}
 	width += 2
-	r := Rect{area.X + area.Width - width, area.Y + area.Height - len(lines), width, len(lines)}
-	if strings.HasSuffix(t.Position, "left") {
-		r.X = area.X
+	at := config.Position(t.Position)
+	if at == "" && !m.narrow() && m.side.Alerts != nil {
+		at = m.side.Alerts.Settings().Position
 	}
-	if strings.HasPrefix(t.Position, "top") {
-		r.Y = area.Y
+	at = cmp.Or(at, config.BottomRight)
+	r := Rect{area.X, area.Y, width, len(lines)}
+	if strings.HasSuffix(string(at), "right") {
+		r.X += area.Width - width
+	}
+	top := strings.HasPrefix(string(at), "top")
+	if !top {
+		r.Y += area.Height - r.Height
+	}
+	notice, _ := m.noticeBox(area)
+	mode, _ := m.modeBox(area)
+	if r = pastSaid(r, top, []Rect{notice, mode}); r.Y < area.Y || r.Y+r.Height > area.Y+area.Height {
+		return Rect{}, nil
 	}
 	return r, lines
 }

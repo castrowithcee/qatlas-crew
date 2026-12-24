@@ -24,6 +24,7 @@ type File struct {
 	Blocked string
 
 	name  string
+	path  string
 	store *configfile.Store[[]byte]
 	rev   configfile.Revision
 	data  []byte // nil without a file
@@ -31,7 +32,7 @@ type File struct {
 
 // ReadFile reads the settings file at path. A missing file has the defaults.
 func ReadFile(path string) File {
-	f := File{Config: Default(), name: filepath.Base(path), rev: configfile.RevisionAbsent}
+	f := File{Config: Default(), name: filepath.Base(path), path: path, rev: configfile.RevisionAbsent}
 	same := func(b []byte) ([]byte, error) { return b, nil }
 	st, err := configfile.NewStore(path, configfile.Codec[[]byte]{
 		Validate: func([]byte) error { return nil }, Encode: same, Decode: same,

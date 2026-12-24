@@ -69,6 +69,8 @@ func (c *Catalog) updateRule(ctx context.Context, client *http.Client, base stri
 	if !strings.EqualFold(checksum(data), r.SHA256) {
 		return fmt.Errorf("%s: checksum does not match the index", id)
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	l, err := c.check(id, string(data))
 	if err != nil {
 		return err

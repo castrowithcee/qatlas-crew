@@ -90,7 +90,9 @@ func TestSidebarToggleAreas(t *testing.T) {
 // A sidebar set to vanish leaves a button in the tab row.
 func TestSidebarGone(t *testing.T) {
 	side := &Sidebar{file: filepath.Join(t.TempDir(), "client.json"), Settings: func() config.SidebarSettings {
-		return config.SidebarSettings{Content: config.SidebarTabs, WhenHidden: config.SidebarGone}
+		set := config.DefaultSidebar()
+		set.WhenHidden = config.SidebarGone
+		return set
 	}}
 	side.Narrow = func() int { return 0 }
 	f := startSide(t, 100, 21, side, onePane)
