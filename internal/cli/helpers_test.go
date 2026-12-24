@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
@@ -85,6 +86,9 @@ func runRole(role string, args []string) int {
 		return RunRemote(args, os.Stdout, os.Stderr)
 	case remote.BridgeCommand:
 		return RunBridge(args, os.Stdin, os.Stdout, os.Stderr)
+	case "version":
+		fmt.Printf("qcrew %s (test)\n", buildinfo.Version)
+		return 0
 	}
 	return runProgram(role, args)
 }
