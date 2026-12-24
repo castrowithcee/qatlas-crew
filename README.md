@@ -541,7 +541,7 @@ server, but no terminal contents, commands or environments.
 ## Other machines
 
 `qcrew` opens sessions on other Linux and macOS machines through the `ssh` you have installed. Your keys, agent and
-`~/.ssh/config` apply, and `qcrew` never stores or sees credentials. `qcrew` has to be installed on the target.
+`~/.ssh/config` apply, and `qcrew` never stores or sees credentials.
 
 ```sh
 qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
@@ -558,6 +558,13 @@ qcrew machine remove office                     # its sessions keep running
 The target is what `ssh` takes: `host`, `user@host` or `ssh://user@host:port`. Up to 64 machines are saved in
 `state/machines.json`, each with a name, the target, a session and whether it is on. `add` in a terminal offers the
 sessions that run on the target, `--session` names one.
+
+**Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
+missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
+without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and
+checksums and transfers it, so the target needs no internet. It goes to `~/.local`, without `sudo`, is checked there
+and replaces the old program in one step. A `qcrew` that was installed some other way is left alone. Servers that
+already run there are restarted only if you agree, and their programs go on.
 
 - **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
   terminal. Everything else fails instead of asking.
@@ -591,6 +598,9 @@ Further recipes: `test` (full run as in CI), `test-repeat` (run new and changed 
 into `build/dist`) and `scenarios` (test such a program from the outside). `build-all` also builds two versions with the
 build tag `qcrew_update_test`, which take the release server and its key from the environment so that the scenarios can
 test an update. They are never released.
+
+`QCREW_REMOTE_BINARY=path/to/qcrew` installs that program on another machine instead of a release, which a development
+build has none of. It has to be built for the system of the target.
 
 ## Settings and data
 
