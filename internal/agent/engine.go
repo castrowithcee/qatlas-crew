@@ -141,6 +141,7 @@ type Evaluated struct {
 	// RegionBytes and RegionPreview show what the rule saw.
 	RegionBytes   int
 	RegionPreview string
+	Gate          Gate // the conditions of the rule
 }
 
 // Explain is a detection with the reasons for it.
@@ -172,7 +173,7 @@ func (l *Loaded) evaluate(in Input) Explain {
 		hit := l.rules[i].matches(text, strings.ToLower(text))
 		ex.Evaluated = append(ex.Evaluated, Evaluated{
 			ID: rule.ID, Priority: rule.Priority, Region: rule.region(), State: rule.state(),
-			Matched: hit, RegionBytes: len(text), RegionPreview: preview(text),
+			Matched: hit, RegionBytes: len(text), RegionPreview: preview(text), Gate: rule.Gate,
 		})
 		if hit && (best < 0 || l.Manifest.Rules[best].Priority < rule.Priority) {
 			best = i

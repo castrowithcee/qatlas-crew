@@ -55,9 +55,10 @@ pane. Open clients end, `qcrew` opens the session again. If a session could not 
 command that tries again. `--yes` answers the question in scripts.
 
 When there is a newer version, the menu button of the sidebar shows `↑` and the menu has `Update to VERSION...`,
-also in the narrow view. After a question, the client leaves the session, updates like `qcrew update` and opens the
-session again with the new version. If that fails, you read why and return to the session with the version you have.
-Without a newer version, the menu has `Check for updates...`, which asks the release server at once.
+also in the narrow view. It shows what is new since the version you have. After `Update now`, the client leaves the
+session, updates like `qcrew update` and opens the session again with the new version. If that fails, you read why and
+return to the session with the version you have. Without a newer version, the menu has `Check for updates...`, which asks
+the release server at once. After an update, what is new shows once on its own and then under `What's new` in the menu.
 
 It only updates what the installer has installed. A pre-release is not offered, install it as above.
 
@@ -322,6 +323,30 @@ file that cannot be changed without changing other settings is refused. The line
 
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
+
+### Agents from scripts
+
+```sh
+qcrew agent list                                # agents and their status
+qcrew agent get claude
+qcrew agent focus w1:p2
+qcrew agent read claude --lines 100
+qcrew agent send-keys claude esc
+qcrew agent wait claude --until blocked --timeout 5m
+qcrew agent explain --target claude --verbose   # why it has that status
+```
+
+The target of a command is the ID or short form of a pane with an agent, else the name of such a pane, else the id of
+the agent, if only one pane has it.
+
+`agent wait` returns when the agent is `idle`, `done` (finished and not looked at yet) or `blocked`, at once if it is
+already, also for a status that lasts only a moment. `--until` names other statuses and may be repeated. Without
+`--timeout`, in milliseconds or such as `30s`, it waits without limit. It exits with 3 on a timeout and with 4 if the
+agent ended. What `agent read` prints comes from the agent: treat it as untrusted.
+
+`agent read --source` is `recent` (default), `recent-unwrapped`, `visible` or `detection`, the text the detection rules
+look at. `agent explain` shows which of these rules decides: for a running agent with `--target`, without a server for a
+screen from standard input or `--file`. `--json` prints it as JSON.
 
 ### Worktrees
 
