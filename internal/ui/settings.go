@@ -84,6 +84,7 @@ var settingsSections = []settingsSection{
 		settingRow{"new_cwd", "New panes start in", "follow, home, current or a folder", nil},
 		settingRow{"host_cursor", "Cursor", "auto draws it on Windows and WSL, else the terminal's cursor shows",
 			[]settingChoice{{"auto", config.CursorAuto}, {"native", config.CursorNative}, {"drawn", config.CursorDrawn}}},
+		settingRow{"ssh_options", "Own options for ssh", "Shared connection and keepalives to other machines", onOff},
 	)},
 	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations},
 	{name: "Prompt editor", items: settingRows(
