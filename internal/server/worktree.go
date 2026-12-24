@@ -41,44 +41,12 @@ func (t repoTrees) find(path string) (git.Worktree, error) {
 	return git.Worktree{}, fmt.Errorf("%w: no such worktree of the repository", state.ErrNotFound)
 }
 
-// trees reads the worktrees of the repository at names. An empty Repo also means the one the folder lies in.
-func (c *client) trees(ctx context.Context, at api.GitAt) (repoTrees, error) {
-	var root string
-	var err error
-	if at.Repo != "" {
-		root, err = c.repository(at)
-	} else {
-		var dir string
-		if dir, err = c.fileRoot(api.FilesAt{Space: at.Space}); err == nil && repoRoot(dir) == "" {
-			err = fmt.Errorf("%w: no repository in the folder of the space", state.ErrNotFound)
-		} else if err == nil {
-			root = repoRoot(dir)
-		}
-	}
-	if err != nil {
-		return repoTrees{}, err
-	}
-	list, err := git.Worktrees(ctx, root)
-	if err != nil {
-		return repoTrees{}, err
-	}
-	if len(list) == 0 {
-		return repoTrees{}, fmt.Errorf("%w: git lists no worktree", state.ErrNotFound)
-	}
-	c.s.mu.Lock()
-	defer c.s.mu.Unlock()
-	sp, _, err := c.s.session.FindPlace(at.Space)
-	if err != nil {
-		return repoTrees{}, err
-	}
-	return repoTrees{space: sp.ID, list: list}, nil
-}
-
-// treeLater runs fn on the worktrees of the repository at names, alone among the actions on that repository.
-func (c *client) treeLater(at api.GitAt, fn func(context.Context, repoTrees) (any, error)) (any, error) {
+// treeLater runs fn on the worktrees of the repository that dir or at names, alone among the actions on that
+// repository.
+func (c *client) treeLater(at api.GitAt, dir string, fn func(context.Context, repoTrees) (any, error)) (any, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), commitDeadline)
 	return c.fileLater(ctx, cancel, func(ctx context.Context) (any, error) {
-		t, err := c.trees(ctx, at)
+		t, err := c.trees(ctx, at, dir)
 		if err != nil {
 			return nil, gitError(err)
 		}
@@ -88,7 +56,7 @@ func (c *client) treeLater(at api.GitAt, fn func(context.Context, repoTrees) (an
 		}
 		defer unlock()
 		// The list may have changed while this waited.
-		if t, err = c.trees(ctx, at); err != nil {
+		if t, err = c.trees(ctx, at, dir); err != nil {
 			return nil, gitError(err)
 		}
 		out, err := fn(ctx, t)
@@ -131,9 +99,9 @@ func (s *Server) groupAt(path string) (openGroup, bool) {
 	return openGroup{}, false
 }
 
-func (c *client) worktrees(p api.GitAt) (any, error) {
+func (c *client) worktrees(p api.WorktreesRead) (any, error) {
 	return c.gitLater(func(ctx context.Context) (any, error) {
-		t, err := c.trees(ctx, p)
+		t, err := c.trees(ctx, p.GitAt, p.Dir)
 		if err != nil {
 			return nil, err
 		}
@@ -153,7 +121,7 @@ func (c *client) worktrees(p api.GitAt) (any, error) {
 
 func (c *client) worktreeSuggest(p api.WorktreeSuggest) (any, error) {
 	return c.gitLater(func(ctx context.Context) (any, error) {
-		t, err := c.trees(ctx, p.GitAt)
+		t, err := c.trees(ctx, p.GitAt, "")
 		if err != nil {
 			return nil, err
 		}
@@ -187,85 +155,135 @@ func (c *client) newFolder(main string, p api.WorktreeCreate) (string, error) {
 	return filepath.Clean(path), nil
 }
 
-func (c *client) worktreeCreate(p api.WorktreeCreate) (any, error) {
+// groupLabel is the label as a name of a group, "" for none.
+func groupLabel(label string) (string, error) {
+	name := cleanText(label, maxName)
+	if label != "" && strings.TrimSpace(name) == "" {
+		return "", invalid("the label is empty")
+	}
+	return name, nil
+}
+
+// newBranch fills in the branch of p and whether it is to be created, where p asks for that.
+func newBranch(ctx context.Context, main string, p *api.WorktreeCreate) error {
+	if !p.Reuse {
+		return nil
+	}
 	if p.Branch == "" {
+		p.Branch = newBranchSuggestion()
+	}
+	branches, err := git.Branches(ctx, main)
+	if err != nil {
+		return err
+	}
+	p.New = !slices.ContainsFunc(branches, func(b git.Branch) bool { return !b.Remote && b.Name == p.Branch })
+	return nil
+}
+
+func (c *client) worktreeCreate(p api.WorktreeCreate) (any, error) {
+	if p.Branch == "" && !p.Reuse {
 		return nil, invalid("a branch is needed")
 	}
-	return c.treeLater(p.GitAt, func(ctx context.Context, t repoTrees) (any, error) {
-		path, err := c.newFolder(t.main(), p)
-		if err != nil {
-			return nil, err
-		}
-		added := git.AddWorktree(ctx, t.main(), path, p.Branch, p.New)
-		var refused *git.Error
-		if added != nil && !errors.As(added, &refused) {
-			return nil, added
-		}
-		list, err := git.Worktrees(ctx, t.main())
-		if err != nil {
-			return nil, err
-		}
-		t.list = list
-		w, missing := t.find(path)
-		if added != nil {
-			out := api.WorktreeOpened{Status: api.ActionFailed, Output: said(refused)}
-			if missing == nil {
-				// Such as a hook that failed after the checkout.
-				out.Path, out.Branch, out.Hint = w.Path, w.Branch, "The worktree was created all the same, open it from the list."
-			}
-			return out, nil
-		}
-		if missing != nil {
-			return nil, missing
-		}
-		return c.openTree(t.space, w, p.Focus), nil
+	label, err := groupLabel(p.Label)
+	if err != nil {
+		return nil, err
+	}
+	return c.treeLater(p.GitAt, p.Dir, func(ctx context.Context, t repoTrees) (any, error) {
+		return c.addTree(ctx, t, p, label)
 	})
+}
+
+// addTree creates the worktree of p and opens it.
+func (c *client) addTree(ctx context.Context, t repoTrees, p api.WorktreeCreate, label string) (any, error) {
+	if err := newBranch(ctx, t.main(), &p); err != nil {
+		return nil, err
+	}
+	path, err := c.newFolder(t.main(), p)
+	if err != nil {
+		return nil, err
+	}
+	added := git.AddWorktree(ctx, t.main(), path, p.Branch, p.Base, p.New)
+	var refused *git.Error
+	if added != nil && !errors.As(added, &refused) {
+		return nil, added
+	}
+	list, err := git.Worktrees(ctx, t.main())
+	if err != nil {
+		return nil, err
+	}
+	t.list = list
+	w, missing := t.find(path)
+	if added != nil {
+		out := api.WorktreeOpened{Status: api.ActionFailed, Output: said(refused)}
+		if missing == nil {
+			// Such as a hook that failed after the checkout.
+			out.Path, out.Branch, out.Hint = w.Path, w.Branch, "The worktree was created all the same, open it from the list."
+		}
+		return out, nil
+	}
+	if missing != nil {
+		return nil, missing
+	}
+	return c.openTree(t, w, label, p.Focus), nil
 }
 
 func said(refused *git.Error) []string {
 	return strings.Split(clip(strings.ToValidUTF8(refused.Text, "?"), maxOutput), "\n")
 }
 
+// onBranch returns the worktree that has branch checked out.
+func (t repoTrees) onBranch(branch string) (git.Worktree, error) {
+	var found []git.Worktree
+	for _, w := range t.list {
+		if !w.Bare && !w.Prunable && !w.Detached && w.Branch == branch {
+			found = append(found, w)
+		}
+	}
+	switch len(found) {
+	case 0:
+		return git.Worktree{}, fmt.Errorf("%w: no worktree has the branch", state.ErrNotFound)
+	case 1:
+		return found[0], nil
+	}
+	return git.Worktree{}, invalid("several worktrees have the branch, name the folder")
+}
+
 func (c *client) worktreeOpen(p api.WorktreeOpen) (any, error) {
-	return c.treeLater(p.GitAt, func(_ context.Context, t repoTrees) (any, error) {
-		w, err := t.find(p.Path)
+	if (p.Path == "") == (p.Branch == "") {
+		return nil, invalid("either a folder or a branch is needed")
+	}
+	label, err := groupLabel(p.Label)
+	if err != nil {
+		return nil, err
+	}
+	return c.treeLater(p.GitAt, p.Dir, func(_ context.Context, t repoTrees) (any, error) {
+		find, name := t.find, p.Path
+		if p.Path == "" {
+			find, name = t.onBranch, p.Branch
+		}
+		w, err := find(name)
 		if err != nil {
 			return nil, err
 		}
-		if w.Main || w.Bare {
-			return nil, invalid("the main worktree belongs to its space")
-		}
-		if info, err := os.Stat(w.Path); w.Prunable || err != nil || !info.IsDir() {
+		if info, err := os.Stat(w.Path); w.Bare || w.Prunable || err != nil || !info.IsDir() {
 			return nil, invalid("the folder of the worktree is gone")
 		}
-		return c.openTree(t.space, w, p.Focus), nil
+		return c.openTree(t, w, label, p.Focus), nil
 	})
 }
 
-// openTree shows the group of the worktree, or makes one under space. A failure is an answer: the worktree exists.
-func (c *client) openTree(space state.ID, w git.Worktree, focus bool) api.WorktreeOpened {
+// openTree shows the group of the worktree, or makes one. The main worktree is shown as its space. A space is made
+// where the repository has none. A failure is an answer: the worktree exists.
+func (c *client) openTree(t repoTrees, w git.Worktree, label string, focus bool) api.WorktreeOpened {
 	out := api.WorktreeOpened{Status: api.ActionDone, Path: w.Path, Branch: w.Branch}
-	o, open := c.s.groupAt(w.Path)
 	var err error
-	if open && o.pane != "" {
-		out.Space, out.Group, out.Tab, out.Pane = o.space, o.group, o.tab, o.pane
-		if focus {
-			_, err = c.change(func(s *state.Session) error {
-				viewer, err := c.viewer()
-				if err != nil {
-					return err
-				}
-				return s.FocusPane(viewer, o.pane)
-			})
-		}
+	if w.Main {
+		err = c.showMain(t.main(), label, focus, &out)
 	} else {
-		if open {
-			space = o.space
-		}
-		out.Space, out.Group, out.Tab, out.Pane, err = c.addGroup(space, o.group, w, focus)
+		err = c.showGroup(t, w, label, focus, &out)
 	}
 	if err != nil {
-		out = api.WorktreeOpened{
+		return api.WorktreeOpened{
 			Status: api.ActionFailed, Path: w.Path, Branch: w.Branch,
 			Hint: "The worktree exists but could not be opened. Open it from the list.",
 		}
@@ -273,9 +291,92 @@ func (c *client) openTree(space state.ID, w git.Worktree, focus bool) api.Worktr
 	return out
 }
 
+func (c *client) showGroup(t repoTrees, w git.Worktree, label string, focus bool, out *api.WorktreeOpened) (err error) {
+	o, open := c.s.groupAt(w.Path)
+	if open && label != "" {
+		if _, err := c.change(func(s *state.Session) error { return s.RenameGroup(o.group, label) }); err != nil {
+			return err
+		}
+	}
+	if open && o.pane != "" {
+		out.Space, out.Group, out.Tab, out.Pane, out.AlreadyOpen = o.space, o.group, o.tab, o.pane, true
+		return c.focusPane(o.pane, focus)
+	}
+	space := t.space
+	if open {
+		space = o.space
+	} else if space == "" {
+		if space, err = c.addSpace(t.main(), ""); err != nil {
+			return err
+		}
+	}
+	out.Space, out.Group, out.Tab, out.Pane, err = c.addGroup(space, o.group, w, label, focus)
+	return err
+}
+
+// showMain shows the space of the main worktree, or makes one.
+func (c *client) showMain(main, label string, focus bool, out *api.WorktreeOpened) (err error) {
+	space := c.spaceIn(main)
+	out.AlreadyOpen = space != ""
+	if space == "" {
+		if space, err = c.addSpace(main, label); err != nil {
+			return err
+		}
+	} else if label != "" {
+		if _, err := c.change(func(s *state.Session) error { return s.RenameSpace(space, label) }); err != nil {
+			return err
+		}
+	}
+	c.s.mu.Lock()
+	sp, err := c.s.session.FindSpace(space)
+	if err == nil {
+		tab := sp.HomeTab()
+		out.Space, out.Tab, out.Pane = space, tab.ID, tab.PaneIDs()[0]
+	}
+	c.s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	return c.focusPane(out.Pane, focus)
+}
+
+// focusPane shows the pane to the caller if focus asks for it.
+func (c *client) focusPane(pane state.ID, focus bool) error {
+	if !focus {
+		return nil
+	}
+	_, err := c.change(func(s *state.Session) error {
+		viewer, err := c.viewer()
+		if err != nil {
+			return err
+		}
+		return s.FocusPane(viewer, pane)
+	})
+	return err
+}
+
+// addSpace makes a space in dir.
+func (c *client) addSpace(dir, name string) (state.ID, error) {
+	l := launch{Launch: api.Launch{Dir: dir}, inheritedDir: true}
+	res, err := c.create(l, false, func(s *state.Session) (*state.Tab, state.ID, error) {
+		sp, err := s.FindSpace(s.NewSpace(name, ""))
+		if err != nil {
+			return nil, "", err
+		}
+		return sp.Tabs[0], sp.Tabs[0].PaneIDs()[0], nil
+	})
+	if err != nil {
+		return "", err
+	}
+	return res.(api.Created).Space, nil
+}
+
 // addGroup makes a tab in the folder of the worktree, in group, or in a new one if that is empty.
-func (c *client) addGroup(space, group state.ID, w git.Worktree, focus bool) (sp, gr, tab, pane state.ID, err error) {
-	name := w.Branch
+func (c *client) addGroup(space, group state.ID, w git.Worktree, name string,
+	focus bool) (sp, gr, tab, pane state.ID, err error) {
+	if name == "" {
+		name = w.Branch
+	}
 	if name == "" {
 		name = filepath.Base(w.Path)
 	}

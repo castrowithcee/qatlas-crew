@@ -365,6 +365,7 @@ func (p *pane) control(term pty.Terminal, size pty.Size) {
 			}
 		case <-p.themed:
 			p.report(p.restyle())
+			p.show()
 		case <-p.refocus:
 			if now := p.isFocused(); now != focused {
 				focused = now

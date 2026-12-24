@@ -6,7 +6,6 @@ package ui
 
 import (
 	"slices"
-	"strconv"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -16,27 +15,36 @@ import (
 )
 
 const (
-	switchHead  = 2 // the title and a line below it
+	// switchHead is the tabs of the spaces and agents and the line below them.
+	switchHead = 2
+	// closeSwitch closes a window that takes the whole narrow view.
 	closeSwitch = " × close "
 )
 
-// switcher lists the agents, spaces, tabs and the menu over the whole screen
-// of the narrow view.
-type switcher struct{ first int }
+// switcher lists the spaces or agents, the tabs and the menu over the whole
+// screen of the narrow view, above the button that closes it.
+type switcher struct {
+	first  int
+	agents bool // the tab that showed
+}
 
-// switchItem is a line of the switcher. Without run it is a heading.
+// switchItem is a line of the switcher, or the rows of an entry. Without run it
+// is a heading or a line.
 type switchItem struct {
-	id    string
-	spans []span
-	on    bool // the one that is current
-	run   func(*Model)
-	menu  func(m *Model, x, y int) // for a long press, nil if there is none
+	id     string
+	spans  []span
+	on     bool // the one that is current
+	run    func(*Model)
+	menu   func(m *Model, x, y int) // for a long press, nil if there is none
+	height int                      // 1 if 0
+	draw   func(c *canvas, r Rect)  // in place of spans, nil for one line of them
+	rule   bool                     // a line goes on behind the text
 }
 
 func (m *Model) openSwitcher() { m.show(&switcher{}) }
 
 func heading(text string) switchItem {
-	return switchItem{spans: []span{{" " + text, look.Current().Head}}}
+	return switchItem{spans: []span{{" " + text, look.Current().Head}}, rule: true}
 }
 
 // action is a line that does run.
@@ -46,8 +54,23 @@ func action(id, label string, run func(*Model)) switchItem {
 
 // switchItems lists the lines of the switcher.
 func (m *Model) switchItems() []switchItem {
-	out := m.agentItems()
-	out = append(out, heading("spaces"))
+	var out []switchItem
+	if m.side.Agents {
+		out = m.agentItems()
+	} else {
+		out = m.spaceItems()
+	}
+	if sp, _ := m.client.Tab(); sp != nil {
+		out = append(out, heading("tabs in "+clean(sp.Name, false)))
+		out = append(out, m.tabEntries()...)
+		out = append(out, action("newtab", "+ new tab", func(m *Model) { m.do(actNewTab) }))
+	}
+	out = append(out, heading("menu"))
+	return append(out, m.menuItems()...)
+}
+
+func (m *Model) spaceItems() []switchItem {
+	var out []switchItem
 	entries := m.spaceEntries()
 	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
 	for i, e := range entries {
@@ -56,34 +79,25 @@ func (m *Model) switchItems() []switchItem {
 		}
 		out = append(out, m.spaceItem(e))
 	}
-	out = append(out, action("newspace", "+ new space", func(m *Model) { m.do(actNewSpace) }), heading("tabs"))
-	out = append(out, m.tabEntries()...)
-	out = append(out, action("newtab", "+ new tab", func(m *Model) { m.do(actNewTab) }), heading("menu"))
-	return append(out, m.menuItems()...)
+	return out
 }
 
 func (m *Model) agentItems() []switchItem {
 	agents := m.agentEntries()
 	if len(agents) == 0 {
-		return nil
+		return []switchItem{{spans: []span{{"  no agents", look.Current().Quiet}}}}
 	}
-	out := []switchItem{heading("agents")}
+	var out []switchItem
 	cut := cutAt(len(agents), func(i int) bool { return agents[i].space.Pinned })
 	for i, e := range agents {
 		if i > 0 && i == cut {
 			out = append(out, cutItem())
 		}
 		id := e.info.ID
-		place := e.space.Name
-		if len(e.space.Tabs) > 1 {
-			place += " · " + TabName(e.space, e.tab)
-		}
-		spans := []span{{"  ", uv.Style{}}, dot(e.info.AgentStatus),
-			{" " + clean(place, false), uv.Style{}}, {"  " + clean(e.info.Agent, false), look.Current().Quiet}}
 		out = append(out, switchItem{
-			id:    "agent:" + string(id),
-			spans: spans,
-			on:    id == m.client.Focused(),
+			id:     "agent:" + string(id),
+			height: 2,
+			draw:   func(c *canvas, r Rect) { m.drawAgent(c, r, e, id == m.client.Focused()) },
 			run: func(m *Model) {
 				m.toTerminal()
 				m.focusPane(id)
@@ -96,21 +110,20 @@ func (m *Model) agentItems() []switchItem {
 
 func (m *Model) spaceItem(e sideEntry) switchItem {
 	id := e.id()
-	indent, name := "  ", e.space.Name
-	if e.group != nil {
-		indent, name = "  ├─ ", e.group.Name
-		if e.last {
-			indent = "  └─ "
-		}
-	}
-	spans := []span{{indent, look.Current().Quiet}, dot(e.status), {" " + clean(name, false), uv.Style{}}}
-	if e.group == nil && e.space.Pinned {
-		spans = append(spans, span{" " + pinSign, look.Current().Quiet})
+	height := 1
+	if e.group == nil && m.hasGit(e.space.ID) {
+		height = 2
 	}
 	return switchItem{
-		id:    "space:" + string(id),
-		spans: spans,
-		on:    id == m.currentEntry(),
+		id:     "space:" + string(id),
+		height: height,
+		draw: func(c *canvas, r Rect) {
+			current := id == m.currentEntry()
+			m.drawSpace(c, r, e, current)
+			if current {
+				c.shade(r)
+			}
+		},
 		run: func(m *Model) {
 			m.toTerminal()
 			m.openEntry(id)
@@ -143,15 +156,18 @@ func (m *Model) tabEntries() []switchItem {
 	return out
 }
 
-// menuItems are the areas, the submenus and the actions that are always there.
+// menuItems are the areas, the actions that are always there and the submenus.
 func (m *Model) menuItems() []switchItem {
 	var out []switchItem
+	areas, _ := m.areaItems(0)
+	for _, it := range areas {
+		out = append(out, action(it.id, strings.TrimSpace(it.text), func(m *Model) { m.openArea(it.target.area) }))
+	}
 	if entries := m.promptEntries(m.client.Focused()); len(entries) > 0 {
 		out = append(out, action("prompt", entries[0].label, entries[0].run))
 	}
-	for _, i := range m.available() {
-		out = append(out, action("area:"+strconv.Itoa(i), clean(m.areas.list[i-1].Title(), false), func(m *Model) { m.openArea(i) }))
-	}
+	out = append(out, action("do:settings", "Settings", func(m *Model) { m.do("settings") }),
+		action("newspace", "+ new space", func(m *Model) { m.do(actNewSpace) }))
 	for _, menu := range narrowMenus {
 		out = append(out, action("menu:"+menu.name, menu.name+"…", func(m *Model) { m.openSubmenu(menu) }))
 	}
@@ -169,13 +185,30 @@ func (m *Model) menuItems() []switchItem {
 	return out
 }
 
+func closeArea(width int) Rect {
+	w := min(len([]rune(closeSwitch)), width)
+	return Rect{width - w, 0, w, 1}
+}
+
+// switchParts splits the screen into the tabs, the list and the button.
+func (m *Model) switchParts() (tabs, body, button Rect) {
+	button = buttonRect(Rect{0, 0, m.width, m.height})
+	head := min(switchHead, button.Y)
+	tabs = Rect{0, 0, m.width, min(head, 1)}
+	body = Rect{0, head, m.width, button.Y - head}
+	return tabs, body, button
+}
+
 func (s *switcher) list(m *Model) ([]switchItem, sideList) {
+	if s.agents != m.side.Agents {
+		s.agents, s.first = m.side.Agents, 0
+	}
 	items := m.switchItems()
 	heights := make([]int, len(items))
 	for i := range heights {
-		heights[i] = 1
+		heights[i] = max(items[i].height, 1)
 	}
-	body := Rect{0, switchHead, m.width, max(m.height-switchHead, 0)}
+	_, body, _ := m.switchParts()
 	l := newSideList(body, heights, s.first)
 	s.first = l.first
 	return items, l
@@ -202,14 +235,15 @@ func (s *switcher) scroll(m *Model, by int) {
 	m.relayout()
 }
 
-func closeArea(width int) Rect {
-	w := min(len([]rune(closeSwitch)), width)
-	return Rect{width - w, 0, w, 1}
-}
-
 func (s *switcher) place(m *Model, add func(Surface, target)) {
+	tabs, _, button := m.switchParts()
 	add(Surface{ID: "switcher", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onPopup})
-	add(Surface{ID: "switchclose", Rect: closeArea(m.width)}, target{kind: onOutside})
+	add(Surface{ID: "switch", Rect: button}, target{kind: onOutside})
+	spaces, agents := m.sideTabs(sideParts{tabs: tabs})
+	if tabs.Height > 0 {
+		add(Surface{ID: "spacestab", Rect: spaces}, target{kind: onSpacesTab})
+		add(Surface{ID: "agentstab", Rect: agents}, target{kind: onAgentsTab})
+	}
 	items, l := s.list(m)
 	l.each(func(i int, r Rect) {
 		if items[i].run != nil {
@@ -251,21 +285,29 @@ func (s *switcher) choose(m *Model, i int, g Gesture) {
 
 func (s *switcher) draw(m *Model, c *canvas) *tea.Cursor {
 	c.ClearArea(uv.Rect(0, 0, m.width, m.height))
-	c.line(0, 0, m.width, span{" switch", uv.Style{Attrs: uv.AttrBold}})
-	at := closeArea(m.width)
-	c.line(at.X, at.Y, at.Width, span{closeSwitch, look.Current().Button})
-	c.rule(Rect{0, 1, m.width, 1}, look.Current().Quiet)
+	tabs, body, button := m.switchParts()
+	m.drawSideHeads(c, sideParts{tabs: tabs})
+	if body.Y > tabs.Height {
+		c.rule(Rect{0, tabs.Height, m.width, 1}, look.Current().Quiet)
+	}
 	items, l := s.list(m)
-	l.each(func(i int, r Rect) {
-		spans := items[i].spans
-		if items[i].run == nil {
-			rest := max(r.Width-m.method.StringWidth(spans[0].text)-1, 0)
-			spans = append(slices.Clone(spans), span{" " + strings.Repeat("─", rest), look.Current().Quiet})
-		}
-		if items[i].on {
-			spans = m.selected(c, r, spans)
-		}
-		c.line(r.X, r.Y, r.Width, spans...)
-	})
+	l.each(func(i int, r Rect) { m.drawSwitchItem(c, r, items[i]) })
+	m.drawButton(c, button, closeLabel)
 	return nil
+}
+
+func (m *Model) drawSwitchItem(c *canvas, r Rect, it switchItem) {
+	if it.draw != nil {
+		it.draw(c, r)
+		return
+	}
+	spans := it.spans
+	if it.rule {
+		rest := max(r.Width-m.method.StringWidth(spans[0].text)-1, 0)
+		spans = append(slices.Clone(spans), span{" " + strings.Repeat("─", rest), look.Current().Quiet})
+	}
+	if it.on {
+		spans = m.selected(c, r, spans)
+	}
+	c.line(r.X, r.Y, r.Width, spans...)
 }

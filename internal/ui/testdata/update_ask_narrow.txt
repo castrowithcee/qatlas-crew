@@ -1,32 +1,32 @@
-| · one · 1                              |
-| no agents                     ↑ switch |
 |┌──────────────────┐┌──────────────────┐|
+|│                  ││                  │|
+|│                  ││                  │|
 |┌─ Update qcrew? ─────────────────── × ┐|
 |│ Update from v1.0.0 to v1.1.0.        │|
 |│ Programs in sessions go on.          │|
 |│                                      │|
 |│  Update    Cancel                    │|
 |└──────────────────────────────────────┘|
-|│                  ││                  │|
-|│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
+| ↑ Switch   one · 1                     |
+| 0 waiting · 0 working                  |
 
-|.abbbbaaaa....................cccccccccc|
-|aaaaaaaaaa....................cccccccccc|
-|ddddddddddddddddddddaaaaaaaaaaaaaaaaaaaa|
-|ddbbbbbbbbbbbbbbbdddddddddddddddddddeeed|
-|d......................................d|
-|d......................................d|
-|d......................................d|
-|d.cccccccc..eeeeeeee...................d|
-|dddddddddddddddddddddddddddddddddddddddd|
-|d..................da..................a|
-|d..................da..................a|
-|ddddddddddddddddddddaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|a..................ab..................b|
+|a..................ab..................b|
+|aacccccccccccccccaaaaaaaaaaaaaaaaaaaddda|
+|a......................................a|
+|a......................................a|
+|a......................................a|
+|a.eeeeeeee..dddddddd...................a|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 
-a "\x1b[90m"
-b "\x1b[1m"
-c "\x1b[1;7;34m"
-d "\x1b[34m"
-e "\x1b[2;7m"
+a "\x1b[34m"
+b "\x1b[90m"
+c "\x1b[1m"
+d "\x1b[2;7m"
+e "\x1b[1;7;34m"
 cursor none

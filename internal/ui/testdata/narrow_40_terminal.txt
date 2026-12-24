@@ -1,5 +1,3 @@
-| · one · 1                              |
-| ● 1 blocked                   ≡ switch |
 |┌ vim main.go ─────┐┌──────────────────┐|
 |│left              ││upper right       │|
 |│pane              ││                  │|
@@ -14,28 +12,28 @@
 |│                  ││                  │|
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
+| ≡ Switch   one · 1                     |
+| 1 waiting · 0 working                  |
 
-|.abbbbaaaa....................cccccccccc|
-|.daaaaaaaaaa..................cccccccccc|
-|e.fffffffffff.eeeeeeaaaaaaaaaaaaaaaaaaaa|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................eaaaaaaaaaaaaaaaaaaaa|
-|e..................eaaaaaaaaaaaaaaaaaaaa|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................ea..................a|
-|eeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaa|
+|a.bbbbbbbbbbb.aaaaaacccccccccccccccccccc|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................acccccccccccccccccccc|
+|a..................acccccccccccccccccccc|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................ac..................c|
+|aaaaaaaaaaaaaaaaaaaacccccccccccccccccccc|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
 
-a "\x1b[90m"
-b "\x1b[1m"
-c "\x1b[1;7;34m"
-d "\x1b[31m"
-e "\x1b[34m"
-f "\x1b[1;34m"
-cursor 4,4 shape 0 blink false
+a "\x1b[34m"
+b "\x1b[1;34m"
+c "\x1b[90m"
+d "\x1b[1;7;34m"
+cursor 4,2 shape 0 blink false

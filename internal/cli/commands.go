@@ -22,6 +22,7 @@ var groups = map[string]string{
 	"tab":   "List, create, focus, rename, move and close tabs",
 	"pane":  "List, split, arrange, focus, close, read and drive panes",
 
+	"worktree":    "List, create, open and remove the worktrees of a repository",
 	"integration": "List, install and remove the integrations through which agents report their sessions",
 }
 
@@ -46,6 +47,11 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodAgentSendKeys: (*control).agentKeys,
 	api.MethodAgentWait:     (*control).agentWait,
 
+	api.MethodGitWorktrees:      (*control).worktreeList,
+	api.MethodGitWorktreeCreate: (*control).worktreeCreate,
+	api.MethodGitWorktreeOpen:   (*control).worktreeOpen,
+	api.MethodGitWorktreeRemove: (*control).worktreeRemove,
+
 	api.MethodIntegrationList:    (*control).integrationList,
 	api.MethodIntegrationInstall: (*control).integrationChange,
 	api.MethodIntegrationRemove:  (*control).integrationChange,
@@ -55,7 +61,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 // show the state.
 func (c *control) addCommands(root *cobra.Command) {
 	parents := map[string]*cobra.Command{}
-	for _, name := range []string{"agent", "space", "tab", "pane", "integration"} {
+	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "integration"} {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}
@@ -216,7 +222,7 @@ func collect(cmd *cobra.Command, spec *api.Command, values map[string]func() any
 		}
 	}
 	if len(spec.OneOf) > 0 && given != 1 {
-		return cobracli.Syntax(fmt.Errorf("give one of --%s", strings.Join(spec.OneOf, " and --")))
+		return cobracli.Syntax(fmt.Errorf("give one of --%s", flagName(strings.Join(spec.OneOf, " and --"))))
 	}
 	return nil
 }
