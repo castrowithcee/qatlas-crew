@@ -87,10 +87,14 @@ func readAssets(t *testing.T, dir string) map[string][]byte {
 	return assets
 }
 
-// checkComplete wants exactly the six archives, both installers and checksums.txt over all of them.
+// schemaAsset is the published API schema, which tools/release-schema.sh adds to the assets.
+const schemaAsset = "qcrew-api.schema.json"
+
+// checkComplete wants exactly the six archives, both installers, the API schema and checksums.txt over all
+// of them.
 func checkComplete(t *testing.T, assets map[string][]byte, version string) {
 	t.Helper()
-	want := []string{"checksums.txt", "install.ps1", "install.sh"}
+	want := []string{"checksums.txt", "install.ps1", "install.sh", schemaAsset}
 	for _, target := range targets {
 		goos, goarch, _ := strings.Cut(target, "/")
 		want = append(want, releasebuild.ArchiveName(program, version, goos, goarch))

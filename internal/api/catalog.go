@@ -1,0 +1,81 @@
+package api
+
+import (
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+// Entry names an event, an error code or a capability of the protocol.
+type Entry struct {
+	Name    string `json:"name"`
+	Summary string `json:"summary"`
+}
+
+// Events lists every event a server sends. All but EventReset carry an Event.
+// A new event needs an entry here.
+var Events = []Entry{
+	{state.EvSpaceCreated, "a space was added"},
+	{state.EvSpaceRenamed, "a space has a new name"},
+	{state.EvSpaceMoved, "a space has a new position"},
+	{state.EvSpaceClosed, "a space is gone"},
+	{state.EvSpacePinned, "a space was pinned or unpinned"},
+	{state.EvSpaceGit, "the git state or folder summary of a space changed"},
+	{state.EvTabCreated, "a tab was added"},
+	{state.EvTabRenamed, "a tab has a new name"},
+	{state.EvTabMoved, "a tab has a new place"},
+	{state.EvTabClosed, "a tab is gone"},
+	{state.EvTabResized, "a tab has a new size"},
+	{state.EvTabZoomed, "a pane was zoomed to the whole tab, or back"},
+	{state.EvGroupCreated, "a worktree group was added"},
+	{state.EvGroupRemoved, "a worktree group is gone"},
+	{state.EvTabGrouped, "a tab moved into or out of a group"},
+	{state.EvPaneCreated, "a pane was added"},
+	{state.EvPaneClosed, "a pane is gone"},
+	{state.EvPaneRenamed, "a pane has a new name"},
+	{state.EvPaneUpdated, "what the server knows about a pane changed"},
+	{state.EvPaneMoved, "a pane moved, space and tab are where it is now"},
+	{state.EvPaneExited, "the program of a pane ended"},
+	{state.EvLayoutChanged, "the splits of a tab changed"},
+	{state.EvClientJoined, "a client attached"},
+	{state.EvClientLeft, "a client detached"},
+	{state.EvClientView, "a client looks at something else"},
+	{state.EvClientFocus, "a client focused another pane"},
+	{state.EvNotice, "the notice about the session changed"},
+	{EventReset, "events are lost, read the state again; it carries no data"},
+	{EventClipboard, "a program copied text"},
+	{EventBell, "a program rang the bell"},
+	{EventCommandEnded, "a popup closed or a background command failed"},
+	{EventPaneGit, "the git state of the focused pane changed"},
+	{EventNotification, "a notification for the client to show"},
+}
+
+// Errors lists every error code. A new code needs an entry here.
+var Errors = []Entry{
+	{CodeNotFound, "no such object"},
+	{CodeInvalid, "the arguments are not acceptable"},
+	{CodeUnknownMethod, "the server does not know the method"},
+	{CodeNotAttached, "the method needs an attached client"},
+	{CodeBackground, "the client has to be in the foreground"},
+	{CodeInputFull, "the program does not read, the input was dropped"},
+	{CodeNotRunning, "the pane has no program"},
+	{CodeStopping, "the server is stopping"},
+	{CodeTooLarge, "the answer does not fit into a frame"},
+	{CodeInternal, "an unexpected failure of the server"},
+	{CodeTimeout, "a wait ran out of time"},
+	{CodePaneEnded, "the program ended or the pane was closed during a wait"},
+	{CodeNoAgent, "the pane has no agent whose prompt can be edited"},
+	{CodePromptRefused, "the prompt was not read or written, the message says why"},
+	{CodePaneBusy, "a prompt is read or written, the input was dropped"},
+	{proto.CodeHandshakeFailed, "the negotiation failed, the connection ends"},
+}
+
+// Capabilities lists what a client and a server may agree on.
+var Capabilities = []Entry{
+	{proto.CapScreenDelta, "screen frames as changes against a base revision"},
+	{proto.CapPixelMouse, "screen frames say that a program wants the mouse in pixels"},
+	{proto.CapAllKeys, "screen frames say that a program wants every key as an escape code"},
+	{proto.CapScreenImages, "image and placement frames"},
+	{proto.CapScreenLinks, "screen frames carry the hyperlinks of their cells"},
+	{proto.CapNotify, "the server hands a client notifications to show"},
+	{proto.CapBackground, "a client may go into the background"},
+}

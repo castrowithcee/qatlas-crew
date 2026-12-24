@@ -13,6 +13,7 @@ type Field struct {
 	Key      string // of fieldDocs
 	Type     reflect.Type
 	Optional bool
+	Index    []int // of reflect.Value.FieldByIndex
 }
 
 // Fields returns the members of the struct type t, with those of embedded
@@ -24,14 +25,18 @@ func Fields(t reflect.Type) []Field {
 		name, opts, _ := strings.Cut(f.Tag.Get("json"), ",")
 		switch {
 		case f.Anonymous && name == "":
-			out = append(out, Fields(f.Type)...)
+			for _, e := range Fields(f.Type) {
+				e.Index = append([]int{i}, e.Index...)
+				out = append(out, e)
+			}
 		case f.IsExported() && name != "-":
 			if name == "" {
 				name = f.Name
 			}
 			key := t.String() + "." + name
 			optional := slices.Contains(strings.Split(opts, ","), "omitempty")
-			out = append(out, Field{Name: name, Doc: fieldDocs[key], Key: key, Type: f.Type, Optional: optional})
+			out = append(out, Field{Name: name, Doc: fieldDocs[key], Key: key, Type: f.Type, Optional: optional,
+				Index: f.Index})
 		}
 	}
 	return out
@@ -73,6 +78,26 @@ func schema(t reflect.Type, seen []reflect.Type) map[string]any {
 	return map[string]any{}
 }
 
+// field is the schema of a member of a struct. A member that is always written
+// may be null if Go can leave it unset.
+func field(f Field, seen []reflect.Type) map[string]any {
+	p := schema(f.Type, seen)
+	if allowed := values[f.Key]; allowed != nil {
+		entry := p
+		for _, inner := range []string{"items", "additionalProperties"} {
+			if e, ok := p[inner].(map[string]any); ok {
+				entry = e
+			}
+		}
+		entry["enum"] = allowed
+	}
+	if k := f.Type.Kind(); !f.Optional && (k == reflect.Slice || k == reflect.Map || k == reflect.Pointer) {
+		p = map[string]any{"anyOf": []any{p, map[string]any{"type": "null"}}}
+	}
+	p["description"] = f.Doc
+	return p
+}
+
 func object(t reflect.Type, seen []reflect.Type) map[string]any {
 	out := map[string]any{"type": "object"}
 	if slices.Contains(seen, t) {
@@ -81,8 +106,7 @@ func object(t reflect.Type, seen []reflect.Type) map[string]any {
 	seen = append(seen, t)
 	props, required := map[string]any{}, []string{}
 	for _, f := range Fields(t) {
-		p := schema(f.Type, seen)
-		p["description"] = f.Doc
+		p := field(f, seen)
 		props[f.Name] = p
 		if !f.Optional {
 			required = append(required, f.Name)

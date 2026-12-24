@@ -32,6 +32,7 @@ type Method struct {
 	Result  any
 	View    ViewNeed
 	Command *Command // nil without a command of qcrew
+	UsedBy  string   // command of qcrew that uses the method without being its command
 }
 
 // Command is the command of a method. The field IDField of the arguments is its
@@ -43,7 +44,6 @@ type Command struct {
 	IDField  string // JSON name
 	Explicit bool   // the target has no default, for commands that destroy
 	Required []string
-	Choices  map[string][]string // allowed values of string fields
 	// Args are fields that follow the target as positional arguments, all of
 	// them needed. "index" is typed as a position that counts from 1.
 	Args []string
@@ -57,13 +57,12 @@ type Command struct {
 	Example string
 }
 
-var sides = map[string][]string{"direction": {Left, Right, Up, Down}}
-
 // Methods lists every method of the server.
 var Methods = []Method{
-	{Name: MethodServerStop, Summary: "Stop the server with all its programs"},
-	{Name: MethodServerHandover, Summary: "End the server and leave its programs running for the next one"},
-	{Name: MethodStateGet, Summary: "Read the spaces, tabs and panes of the session", Result: State{}},
+	{Name: MethodServerStop, Summary: "Stop the server with all its programs", UsedBy: "session stop"},
+	{Name: MethodServerHandover, Summary: "End the server and leave its programs running for the next one",
+		UsedBy: "session restart"},
+	{Name: MethodStateGet, Summary: "Read the spaces, tabs and panes of the session", Result: State{}, UsedBy: "api snapshot"},
 	{Name: MethodClientAttach, Summary: "Give the connection a view of its own, with screens and events",
 		Args: ClientAttach{}, Result: State{}},
 	{Name: MethodClientBackground, Summary: "Go into the background, without screens and sizes, or back",
@@ -154,7 +153,7 @@ var Methods = []Method{
 			IDFlags: map[string]Kind{"space": KindSpace}, Example: "qcrew tab move w1:t2 1 --space w2"}},
 	{Name: MethodPaneSplit, Summary: "Add a pane next to another one", Args: PaneSplit{}, Result: Created{},
 		Command: &Command{Path: "pane split", Target: KindPane, IDField: "pane", Required: []string{"direction"},
-			Choices: sides, Example: "qcrew pane split w1:p1 --direction down -- htop"}},
+			Example: "qcrew pane split w1:p1 --direction down -- htop"}},
 	{Name: MethodCloseCheck, Summary: "Read what closing a tab or pane would end", Args: Target{}, Result: CloseCheck{}},
 	{Name: MethodPaneClose, Summary: "Close a pane and end its program", Args: Target{},
 		Command: &Command{Path: "pane close", Target: KindPane, IDField: "id", Explicit: true,
@@ -165,23 +164,22 @@ var Methods = []Method{
 		Command: &Command{Path: "pane focus", Target: KindPane, IDField: "id", Example: "qcrew pane focus w1:p2"}},
 	{Name: MethodPaneFocusDirection, Summary: "Focus the pane next to another one", Args: PaneDirection{},
 		Result: Target{}, View: AnyView, Command: &Command{Path: "pane focus", Target: KindPane, IDField: "pane",
-			Variant: true, Choices: sides, Example: "qcrew pane focus --direction left"}},
+			Variant: true, Example: "qcrew pane focus --direction left"}},
 	{Name: MethodPaneRename, Summary: "Name a pane, empty for no name", Args: Rename{},
 		Command: &Command{Path: "pane rename", Target: KindPane, IDField: "id", Args: []string{"name"},
 			Example: "qcrew pane rename w1:p2 server"}},
 	{Name: MethodPaneSwap, Summary: "Swap a pane with another one of its tab", Args: PaneSwap{},
 		Command: &Command{Path: "pane swap", Target: KindPane, IDField: "pane",
-			IDFlags: map[string]Kind{"with": KindPane}, OneOf: []string{"with", "direction"}, Choices: sides,
+			IDFlags: map[string]Kind{"with": KindPane}, OneOf: []string{"with", "direction"},
 			Example: "qcrew pane swap w1:p1 --direction right"}},
 	{Name: MethodPaneMove, Summary: "Move a pane to another tab, a new tab or a new space", Args: PaneMove{},
 		Result: Created{}, Command: &Command{Path: "pane move", Target: KindPane, IDField: "pane",
 			IDFlags: map[string]Kind{"tab": KindTab, "space": KindSpace, "target": KindPane},
-			OneOf:   []string{"tab", "space", "new_space"}, Choices: sides,
+			OneOf:   []string{"tab", "space", "new_space"},
 			Example: "qcrew pane move w1:p2 --tab w1:t2 --direction down"}},
 	{Name: MethodPaneFocusLast, Summary: "Focus the pane used before this one", View: AnyView},
 	{Name: MethodPaneRatio, Summary: "Move the border on one side of a pane", Args: PaneRatio{},
 		Command: &Command{Path: "pane resize", Target: KindPane, IDField: "pane", Required: []string{"side", "ratio"},
-			Choices: map[string][]string{"side": {Left, Right, Up, Down}},
 			Example: "qcrew pane resize w1:p1 --side right --ratio 0.7"}},
 	{Name: MethodPaneZoom, Summary: "Zoom a pane to the whole tab, or back", Args: Target{},
 		Command: &Command{Path: "pane zoom", Target: KindPane, IDField: "id", Example: "qcrew pane zoom w1:p2"}},
@@ -213,15 +211,14 @@ var Methods = []Method{
 			Example: "qcrew pane send w1:p2 'make test' --enter"}},
 	{Name: MethodPaneRead, Summary: "Read the text of a pane", Args: PaneRead{}, Result: PaneText{},
 		Command: &Command{Path: "pane read", Target: KindPane, IDField: "pane",
-			Choices: map[string][]string{"source": {SourceScreen, SourceHistory}},
 			Example: "qcrew pane read w1:p2 --source history --lines 100"}},
 	{Name: MethodPaneWait, Summary: "Wait for a line of output", Args: PaneWait{}, Result: PaneMatch{},
 		Command: &Command{Path: "pane wait", Target: KindPane, IDField: "pane",
 			Example: "qcrew pane wait w1:p2 --regex 'PASS|FAIL' --timeout 5m"}},
 	{Name: MethodPaneReportAgent, Summary: "Report the session of an agent, for hooks in its pane", Args: PaneReportAgent{},
 		Command: &Command{Path: "pane report-agent", Target: KindPane, IDField: "pane",
-			Required: []string{"source", "agent_name", "seq"}, Choices: map[string][]string{"state": {AgentWorking, AgentBlocked, AgentIdle}},
-			Example: "qcrew pane report-agent --source qcrew:claude --agent-name claude --seq 1 --session-id ID --start startup"}},
+			Required: []string{"source", "agent_name", "seq"},
+			Example:  "qcrew pane report-agent --source qcrew:claude --agent-name claude --seq 1 --session-id ID --start startup"}},
 	{Name: MethodIntegrationList, Summary: "List the integrations of agents and how they stand", Result: Integrations{},
 		Command: &Command{Path: "integration list", Example: "qcrew integration list"}},
 	{Name: MethodIntegrationPreview, Summary: "Read which files installing or removing an integration changes",
@@ -244,9 +241,7 @@ var Methods = []Method{
 	{Name: MethodPopupClose, Summary: "Close the popup and end its program", Args: Target{}, View: OwnView},
 	{Name: MethodNotificationShow, Summary: "Show a notification at the client in the foreground",
 		Args: NotificationShow{}, Result: NotificationResult{},
-		Command: &Command{Path: "notification show", Args: []string{"title"}, Choices: map[string][]string{
-			"position": {NotifyTopLeft, NotifyTopRight, NotifyBottomLeft, NotifyBottomRight},
-			"sound":    {SoundNone, SoundDone, SoundRequest}},
+		Command: &Command{Path: "notification show", Args: []string{"title"},
 			Example: `qcrew notification show "Build failed" --body api --sound request`}},
 	{Name: MethodNotificationAnswer, Summary: "Say what became of a notification", Args: NotificationAnswer{},
 		View: OwnView},

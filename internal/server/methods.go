@@ -62,6 +62,9 @@ func handle[P any](fn func(*client, P) (any, error)) handler {
 				return nil, fmt.Errorf("%w: %v", state.ErrInvalid, err)
 			}
 		}
+		if err := api.CheckValues(p); err != nil {
+			return nil, invalid("%v", err)
+		}
 		return fn(c, p)
 	}
 }

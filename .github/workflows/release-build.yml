@@ -24,6 +24,7 @@ on:
       - .github/workflows/release.yml
       - .github/workflows/release-build.yml
       - tools/**
+      - api/**
       - go.mod
       - cmd/qcrew/qcrew.1
       - internal/release/**
@@ -141,6 +142,8 @@ jobs:
             -config release.json -program qcrew -namespace qcrew-release -signature-asset checksums.txt.sig \
             -allowed-signers .github/release-allowed-signers \
             -releases-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases" -version "$VERSION" "${parts[@]}" -out dist
+      - name: Add the API schema
+        run: sh tools/release-schema.sh dist
       - name: Collect signing input
         run: |
           mkdir signing-input

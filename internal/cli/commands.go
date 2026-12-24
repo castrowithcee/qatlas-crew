@@ -125,7 +125,7 @@ func (c *control) generic(m api.Method, cmd *cobra.Command) {
 		if err != nil {
 			return err
 		}
-		if err := collect(cmd, spec, values, params); err != nil {
+		if err := collect(cmd, m.Args, spec, values, params); err != nil {
 			return err
 		}
 		return c.run(m, params, args)
@@ -195,11 +195,11 @@ func indexOf(position string) (int, error) {
 }
 
 // collect puts the flags that were given into params.
-func collect(cmd *cobra.Command, spec *api.Command, values map[string]func() any, params map[string]any) error {
+func collect(cmd *cobra.Command, args any, spec *api.Command, values map[string]func() any, params map[string]any) error {
 	for name, value := range values {
 		if cmd.Flags().Changed(flagName(name)) {
 			v := value()
-			if err := checkChoice(spec, name, v); err != nil {
+			if err := checkChoice(args, name, v); err != nil {
 				return err
 			}
 			params[name] = v
@@ -305,8 +305,10 @@ func addFlag(cmd *cobra.Command, spec *api.Command, f api.Field) func() any {
 	return value
 }
 
-func checkChoice(spec *api.Command, field string, v any) error {
-	choices := spec.Choices[field]
+// checkChoice reports a flag of a method with the arguments args whose value is
+// not allowed, before a session is opened.
+func checkChoice(args any, field string, v any) error {
+	choices := api.Allowed(args, field)
 	if s, ok := v.(string); ok && choices != nil && !slices.Contains(choices, s) {
 		return cobracli.Syntax(fmt.Errorf("--%s is one of %s", flagName(field), strings.Join(choices, ", ")))
 	}

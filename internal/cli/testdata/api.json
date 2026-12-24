@@ -13,11 +13,25 @@
     "result": {
       "properties": {
         "agent_status": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "most urgent agent status of each space and tab",
-          "type": "object"
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "enum": [
+                  "blocked",
+                  "done",
+                  "working",
+                  "idle",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "most urgent agent status of each space and tab"
         },
         "folders": {
           "additionalProperties": {
@@ -203,53 +217,72 @@
           "type": "object"
         },
         "panes": {
-          "description": "what is known about each pane",
-          "items": {
-            "properties": {
-              "agent": {
-                "description": "agent in the pane",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "agent": {
+                    "description": "agent in the pane",
+                    "type": "string"
+                  },
+                  "agent_status": {
+                    "description": "blocked, done, working, idle or unknown",
+                    "enum": [
+                      "blocked",
+                      "done",
+                      "working",
+                      "idle",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "dir": {
+                    "description": "working directory, untrusted",
+                    "type": "string"
+                  },
+                  "error": {
+                    "description": "why the program did not start, untrusted",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "pane",
+                    "type": "string"
+                  },
+                  "program": {
+                    "description": "program in the foreground, untrusted",
+                    "type": "string"
+                  },
+                  "retry": {
+                    "description": "whether the failed program can be started again",
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "description": "starting, running or failed",
+                    "enum": [
+                      "starting",
+                      "running",
+                      "failed"
+                    ],
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "title set by the program, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "status"
+                ],
+                "type": "object"
               },
-              "agent_status": {
-                "description": "blocked, done, working, idle or unknown",
-                "type": "string"
-              },
-              "dir": {
-                "description": "working directory, untrusted",
-                "type": "string"
-              },
-              "error": {
-                "description": "why the program did not start, untrusted",
-                "type": "string"
-              },
-              "id": {
-                "description": "pane",
-                "type": "string"
-              },
-              "program": {
-                "description": "program in the foreground, untrusted",
-                "type": "string"
-              },
-              "retry": {
-                "description": "whether the failed program can be started again",
-                "type": "boolean"
-              },
-              "status": {
-                "description": "starting, running or failed",
-                "type": "string"
-              },
-              "title": {
-                "description": "title set by the program, untrusted",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "id",
-              "status"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "what is known about each pane"
         },
         "seq": {
           "description": "number of the last event this includes",
@@ -257,143 +290,164 @@
           "type": "integer"
         },
         "spaces": {
-          "description": "spaces in their order",
-          "items": {
-            "properties": {
-              "groups": {
-                "description": "tab groups",
-                "items": {
-                  "properties": {
-                    "branch": {
-                      "description": "branch of the group",
-                      "type": "string"
-                    },
-                    "id": {
-                      "description": "group",
-                      "type": "string"
-                    },
-                    "name": {
-                      "description": "name of the group",
-                      "type": "string"
-                    },
-                    "path": {
-                      "description": "directory of the group",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "host": {
-                "description": "machine of the space, empty for this one",
-                "type": "string"
-              },
-              "id": {
-                "description": "space",
-                "type": "string"
-              },
-              "name": {
-                "description": "name of the space",
-                "type": "string"
-              },
-              "pinned": {
-                "description": "listed above the spaces that are not pinned",
-                "type": "boolean"
-              },
-              "tabs": {
-                "description": "tabs in their order",
-                "items": {
-                  "properties": {
-                    "cols": {
-                      "description": "width in character cells",
-                      "type": "integer"
-                    },
-                    "group": {
-                      "description": "group of the tab",
-                      "type": "string"
-                    },
-                    "id": {
-                      "description": "tab",
-                      "type": "string"
-                    },
-                    "name": {
-                      "description": "name of the tab",
-                      "type": "string"
-                    },
-                    "root": {
-                      "description": "layout of the panes",
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "groups": {
+                    "description": "tab groups",
+                    "items": {
                       "properties": {
-                        "axis": {
-                          "description": "how a split divides: side by side or stacked",
-                          "minimum": 0,
-                          "type": "integer"
+                        "branch": {
+                          "description": "branch of the group",
+                          "type": "string"
                         },
-                        "first": {
-                          "description": "left or upper part",
-                          "type": "object"
+                        "id": {
+                          "description": "group",
+                          "type": "string"
                         },
-                        "pane": {
-                          "description": "pane of a leaf",
+                        "name": {
+                          "description": "name of the group",
+                          "type": "string"
+                        },
+                        "path": {
+                          "description": "directory of the group",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "host": {
+                    "description": "machine of the space, empty for this one",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "space",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "name of the space",
+                    "type": "string"
+                  },
+                  "pinned": {
+                    "description": "listed above the spaces that are not pinned",
+                    "type": "boolean"
+                  },
+                  "tabs": {
+                    "anyOf": [
+                      {
+                        "items": {
                           "properties": {
+                            "cols": {
+                              "description": "width in character cells",
+                              "type": "integer"
+                            },
+                            "group": {
+                              "description": "group of the tab",
+                              "type": "string"
+                            },
                             "id": {
-                              "description": "pane",
+                              "description": "tab",
                               "type": "string"
                             },
                             "name": {
-                              "description": "name of the pane",
+                              "description": "name of the tab",
+                              "type": "string"
+                            },
+                            "root": {
+                              "anyOf": [
+                                {
+                                  "properties": {
+                                    "axis": {
+                                      "description": "how a split divides: side by side or stacked",
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "first": {
+                                      "description": "left or upper part",
+                                      "type": "object"
+                                    },
+                                    "pane": {
+                                      "description": "pane of a leaf",
+                                      "properties": {
+                                        "id": {
+                                          "description": "pane",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "name of the pane",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "ratio": {
+                                      "description": "share of the first part",
+                                      "type": "number"
+                                    },
+                                    "second": {
+                                      "description": "right or lower part",
+                                      "type": "object"
+                                    }
+                                  },
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "layout of the panes"
+                            },
+                            "rows": {
+                              "description": "height in character cells",
+                              "type": "integer"
+                            },
+                            "zoomed": {
+                              "description": "pane that fills the tab",
                               "type": "string"
                             }
                           },
                           "required": [
-                            "id"
+                            "id",
+                            "name",
+                            "root",
+                            "cols",
+                            "rows"
                           ],
                           "type": "object"
                         },
-                        "ratio": {
-                          "description": "share of the first part",
-                          "type": "number"
-                        },
-                        "second": {
-                          "description": "right or lower part",
-                          "type": "object"
-                        }
+                        "type": "array"
                       },
-                      "type": "object"
-                    },
-                    "rows": {
-                      "description": "height in character cells",
-                      "type": "integer"
-                    },
-                    "zoomed": {
-                      "description": "pane that fills the tab",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name",
-                    "root",
-                    "cols",
-                    "rows"
-                  ],
-                  "type": "object"
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "tabs in their order"
+                  }
                 },
-                "type": "array"
-              }
+                "required": [
+                  "id",
+                  "name",
+                  "tabs"
+                ],
+                "type": "object"
+              },
+              "type": "array"
             },
-            "required": [
-              "id",
-              "name",
-              "tabs"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "spaces in their order"
         },
         "view": {
           "description": "what the calling client looks at, only in the foreground",
@@ -493,11 +547,25 @@
     "result": {
       "properties": {
         "agent_status": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "most urgent agent status of each space and tab",
-          "type": "object"
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "enum": [
+                  "blocked",
+                  "done",
+                  "working",
+                  "idle",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "most urgent agent status of each space and tab"
         },
         "folders": {
           "additionalProperties": {
@@ -683,53 +751,72 @@
           "type": "object"
         },
         "panes": {
-          "description": "what is known about each pane",
-          "items": {
-            "properties": {
-              "agent": {
-                "description": "agent in the pane",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "agent": {
+                    "description": "agent in the pane",
+                    "type": "string"
+                  },
+                  "agent_status": {
+                    "description": "blocked, done, working, idle or unknown",
+                    "enum": [
+                      "blocked",
+                      "done",
+                      "working",
+                      "idle",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "dir": {
+                    "description": "working directory, untrusted",
+                    "type": "string"
+                  },
+                  "error": {
+                    "description": "why the program did not start, untrusted",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "pane",
+                    "type": "string"
+                  },
+                  "program": {
+                    "description": "program in the foreground, untrusted",
+                    "type": "string"
+                  },
+                  "retry": {
+                    "description": "whether the failed program can be started again",
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "description": "starting, running or failed",
+                    "enum": [
+                      "starting",
+                      "running",
+                      "failed"
+                    ],
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "title set by the program, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "status"
+                ],
+                "type": "object"
               },
-              "agent_status": {
-                "description": "blocked, done, working, idle or unknown",
-                "type": "string"
-              },
-              "dir": {
-                "description": "working directory, untrusted",
-                "type": "string"
-              },
-              "error": {
-                "description": "why the program did not start, untrusted",
-                "type": "string"
-              },
-              "id": {
-                "description": "pane",
-                "type": "string"
-              },
-              "program": {
-                "description": "program in the foreground, untrusted",
-                "type": "string"
-              },
-              "retry": {
-                "description": "whether the failed program can be started again",
-                "type": "boolean"
-              },
-              "status": {
-                "description": "starting, running or failed",
-                "type": "string"
-              },
-              "title": {
-                "description": "title set by the program, untrusted",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "id",
-              "status"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "what is known about each pane"
         },
         "seq": {
           "description": "number of the last event this includes",
@@ -737,143 +824,164 @@
           "type": "integer"
         },
         "spaces": {
-          "description": "spaces in their order",
-          "items": {
-            "properties": {
-              "groups": {
-                "description": "tab groups",
-                "items": {
-                  "properties": {
-                    "branch": {
-                      "description": "branch of the group",
-                      "type": "string"
-                    },
-                    "id": {
-                      "description": "group",
-                      "type": "string"
-                    },
-                    "name": {
-                      "description": "name of the group",
-                      "type": "string"
-                    },
-                    "path": {
-                      "description": "directory of the group",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "host": {
-                "description": "machine of the space, empty for this one",
-                "type": "string"
-              },
-              "id": {
-                "description": "space",
-                "type": "string"
-              },
-              "name": {
-                "description": "name of the space",
-                "type": "string"
-              },
-              "pinned": {
-                "description": "listed above the spaces that are not pinned",
-                "type": "boolean"
-              },
-              "tabs": {
-                "description": "tabs in their order",
-                "items": {
-                  "properties": {
-                    "cols": {
-                      "description": "width in character cells",
-                      "type": "integer"
-                    },
-                    "group": {
-                      "description": "group of the tab",
-                      "type": "string"
-                    },
-                    "id": {
-                      "description": "tab",
-                      "type": "string"
-                    },
-                    "name": {
-                      "description": "name of the tab",
-                      "type": "string"
-                    },
-                    "root": {
-                      "description": "layout of the panes",
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "groups": {
+                    "description": "tab groups",
+                    "items": {
                       "properties": {
-                        "axis": {
-                          "description": "how a split divides: side by side or stacked",
-                          "minimum": 0,
-                          "type": "integer"
+                        "branch": {
+                          "description": "branch of the group",
+                          "type": "string"
                         },
-                        "first": {
-                          "description": "left or upper part",
-                          "type": "object"
+                        "id": {
+                          "description": "group",
+                          "type": "string"
                         },
-                        "pane": {
-                          "description": "pane of a leaf",
+                        "name": {
+                          "description": "name of the group",
+                          "type": "string"
+                        },
+                        "path": {
+                          "description": "directory of the group",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "host": {
+                    "description": "machine of the space, empty for this one",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "space",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "name of the space",
+                    "type": "string"
+                  },
+                  "pinned": {
+                    "description": "listed above the spaces that are not pinned",
+                    "type": "boolean"
+                  },
+                  "tabs": {
+                    "anyOf": [
+                      {
+                        "items": {
                           "properties": {
+                            "cols": {
+                              "description": "width in character cells",
+                              "type": "integer"
+                            },
+                            "group": {
+                              "description": "group of the tab",
+                              "type": "string"
+                            },
                             "id": {
-                              "description": "pane",
+                              "description": "tab",
                               "type": "string"
                             },
                             "name": {
-                              "description": "name of the pane",
+                              "description": "name of the tab",
+                              "type": "string"
+                            },
+                            "root": {
+                              "anyOf": [
+                                {
+                                  "properties": {
+                                    "axis": {
+                                      "description": "how a split divides: side by side or stacked",
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "first": {
+                                      "description": "left or upper part",
+                                      "type": "object"
+                                    },
+                                    "pane": {
+                                      "description": "pane of a leaf",
+                                      "properties": {
+                                        "id": {
+                                          "description": "pane",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "name of the pane",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "ratio": {
+                                      "description": "share of the first part",
+                                      "type": "number"
+                                    },
+                                    "second": {
+                                      "description": "right or lower part",
+                                      "type": "object"
+                                    }
+                                  },
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "layout of the panes"
+                            },
+                            "rows": {
+                              "description": "height in character cells",
+                              "type": "integer"
+                            },
+                            "zoomed": {
+                              "description": "pane that fills the tab",
                               "type": "string"
                             }
                           },
                           "required": [
-                            "id"
+                            "id",
+                            "name",
+                            "root",
+                            "cols",
+                            "rows"
                           ],
                           "type": "object"
                         },
-                        "ratio": {
-                          "description": "share of the first part",
-                          "type": "number"
-                        },
-                        "second": {
-                          "description": "right or lower part",
-                          "type": "object"
-                        }
+                        "type": "array"
                       },
-                      "type": "object"
-                    },
-                    "rows": {
-                      "description": "height in character cells",
-                      "type": "integer"
-                    },
-                    "zoomed": {
-                      "description": "pane that fills the tab",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name",
-                    "root",
-                    "cols",
-                    "rows"
-                  ],
-                  "type": "object"
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "tabs in their order"
+                  }
                 },
-                "type": "array"
-              }
+                "required": [
+                  "id",
+                  "name",
+                  "tabs"
+                ],
+                "type": "object"
+              },
+              "type": "array"
             },
-            "required": [
-              "id",
-              "name",
-              "tabs"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "spaces in their order"
         },
         "view": {
           "description": "what the calling client looks at, only in the foreground",
@@ -929,11 +1037,25 @@
     "result": {
       "properties": {
         "agent_status": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "most urgent agent status of each space and tab",
-          "type": "object"
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "enum": [
+                  "blocked",
+                  "done",
+                  "working",
+                  "idle",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "most urgent agent status of each space and tab"
         },
         "folders": {
           "additionalProperties": {
@@ -1119,53 +1241,72 @@
           "type": "object"
         },
         "panes": {
-          "description": "what is known about each pane",
-          "items": {
-            "properties": {
-              "agent": {
-                "description": "agent in the pane",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "agent": {
+                    "description": "agent in the pane",
+                    "type": "string"
+                  },
+                  "agent_status": {
+                    "description": "blocked, done, working, idle or unknown",
+                    "enum": [
+                      "blocked",
+                      "done",
+                      "working",
+                      "idle",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "dir": {
+                    "description": "working directory, untrusted",
+                    "type": "string"
+                  },
+                  "error": {
+                    "description": "why the program did not start, untrusted",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "pane",
+                    "type": "string"
+                  },
+                  "program": {
+                    "description": "program in the foreground, untrusted",
+                    "type": "string"
+                  },
+                  "retry": {
+                    "description": "whether the failed program can be started again",
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "description": "starting, running or failed",
+                    "enum": [
+                      "starting",
+                      "running",
+                      "failed"
+                    ],
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "title set by the program, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "status"
+                ],
+                "type": "object"
               },
-              "agent_status": {
-                "description": "blocked, done, working, idle or unknown",
-                "type": "string"
-              },
-              "dir": {
-                "description": "working directory, untrusted",
-                "type": "string"
-              },
-              "error": {
-                "description": "why the program did not start, untrusted",
-                "type": "string"
-              },
-              "id": {
-                "description": "pane",
-                "type": "string"
-              },
-              "program": {
-                "description": "program in the foreground, untrusted",
-                "type": "string"
-              },
-              "retry": {
-                "description": "whether the failed program can be started again",
-                "type": "boolean"
-              },
-              "status": {
-                "description": "starting, running or failed",
-                "type": "string"
-              },
-              "title": {
-                "description": "title set by the program, untrusted",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "id",
-              "status"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "what is known about each pane"
         },
         "seq": {
           "description": "number of the last event this includes",
@@ -1173,143 +1314,164 @@
           "type": "integer"
         },
         "spaces": {
-          "description": "spaces in their order",
-          "items": {
-            "properties": {
-              "groups": {
-                "description": "tab groups",
-                "items": {
-                  "properties": {
-                    "branch": {
-                      "description": "branch of the group",
-                      "type": "string"
-                    },
-                    "id": {
-                      "description": "group",
-                      "type": "string"
-                    },
-                    "name": {
-                      "description": "name of the group",
-                      "type": "string"
-                    },
-                    "path": {
-                      "description": "directory of the group",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "host": {
-                "description": "machine of the space, empty for this one",
-                "type": "string"
-              },
-              "id": {
-                "description": "space",
-                "type": "string"
-              },
-              "name": {
-                "description": "name of the space",
-                "type": "string"
-              },
-              "pinned": {
-                "description": "listed above the spaces that are not pinned",
-                "type": "boolean"
-              },
-              "tabs": {
-                "description": "tabs in their order",
-                "items": {
-                  "properties": {
-                    "cols": {
-                      "description": "width in character cells",
-                      "type": "integer"
-                    },
-                    "group": {
-                      "description": "group of the tab",
-                      "type": "string"
-                    },
-                    "id": {
-                      "description": "tab",
-                      "type": "string"
-                    },
-                    "name": {
-                      "description": "name of the tab",
-                      "type": "string"
-                    },
-                    "root": {
-                      "description": "layout of the panes",
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "groups": {
+                    "description": "tab groups",
+                    "items": {
                       "properties": {
-                        "axis": {
-                          "description": "how a split divides: side by side or stacked",
-                          "minimum": 0,
-                          "type": "integer"
+                        "branch": {
+                          "description": "branch of the group",
+                          "type": "string"
                         },
-                        "first": {
-                          "description": "left or upper part",
-                          "type": "object"
+                        "id": {
+                          "description": "group",
+                          "type": "string"
                         },
-                        "pane": {
-                          "description": "pane of a leaf",
+                        "name": {
+                          "description": "name of the group",
+                          "type": "string"
+                        },
+                        "path": {
+                          "description": "directory of the group",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "host": {
+                    "description": "machine of the space, empty for this one",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "space",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "name of the space",
+                    "type": "string"
+                  },
+                  "pinned": {
+                    "description": "listed above the spaces that are not pinned",
+                    "type": "boolean"
+                  },
+                  "tabs": {
+                    "anyOf": [
+                      {
+                        "items": {
                           "properties": {
+                            "cols": {
+                              "description": "width in character cells",
+                              "type": "integer"
+                            },
+                            "group": {
+                              "description": "group of the tab",
+                              "type": "string"
+                            },
                             "id": {
-                              "description": "pane",
+                              "description": "tab",
                               "type": "string"
                             },
                             "name": {
-                              "description": "name of the pane",
+                              "description": "name of the tab",
+                              "type": "string"
+                            },
+                            "root": {
+                              "anyOf": [
+                                {
+                                  "properties": {
+                                    "axis": {
+                                      "description": "how a split divides: side by side or stacked",
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    "first": {
+                                      "description": "left or upper part",
+                                      "type": "object"
+                                    },
+                                    "pane": {
+                                      "description": "pane of a leaf",
+                                      "properties": {
+                                        "id": {
+                                          "description": "pane",
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "description": "name of the pane",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "ratio": {
+                                      "description": "share of the first part",
+                                      "type": "number"
+                                    },
+                                    "second": {
+                                      "description": "right or lower part",
+                                      "type": "object"
+                                    }
+                                  },
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "layout of the panes"
+                            },
+                            "rows": {
+                              "description": "height in character cells",
+                              "type": "integer"
+                            },
+                            "zoomed": {
+                              "description": "pane that fills the tab",
                               "type": "string"
                             }
                           },
                           "required": [
-                            "id"
+                            "id",
+                            "name",
+                            "root",
+                            "cols",
+                            "rows"
                           ],
                           "type": "object"
                         },
-                        "ratio": {
-                          "description": "share of the first part",
-                          "type": "number"
-                        },
-                        "second": {
-                          "description": "right or lower part",
-                          "type": "object"
-                        }
+                        "type": "array"
                       },
-                      "type": "object"
-                    },
-                    "rows": {
-                      "description": "height in character cells",
-                      "type": "integer"
-                    },
-                    "zoomed": {
-                      "description": "pane that fills the tab",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name",
-                    "root",
-                    "cols",
-                    "rows"
-                  ],
-                  "type": "object"
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "tabs in their order"
+                  }
                 },
-                "type": "array"
-              }
+                "required": [
+                  "id",
+                  "name",
+                  "tabs"
+                ],
+                "type": "object"
+              },
+              "type": "array"
             },
-            "required": [
-              "id",
-              "name",
-              "tabs"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "spaces in their order"
         },
         "view": {
           "description": "what the calling client looks at, only in the foreground",
@@ -1476,29 +1638,36 @@
     "result": {
       "properties": {
         "dirs": {
-          "description": "folders by name",
-          "items": {
-            "properties": {
-              "name": {
-                "description": "name of the folder, untrusted",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "name": {
+                    "description": "name of the folder, untrusted",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "absolute path of the folder",
+                    "type": "string"
+                  },
+                  "repo": {
+                    "description": "the folder is the root of a git working tree",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "path"
+                ],
+                "type": "object"
               },
-              "path": {
-                "description": "absolute path of the folder",
-                "type": "string"
-              },
-              "repo": {
-                "description": "the folder is the root of a git working tree",
-                "type": "boolean"
-              }
+              "type": "array"
             },
-            "required": [
-              "name",
-              "path"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "folders by name"
         },
         "parent": {
           "description": "the folder above, empty at the top",
@@ -1555,49 +1724,62 @@
     "result": {
       "properties": {
         "entries": {
-          "description": "folders first, then by name",
-          "items": {
-            "properties": {
-              "broken": {
-                "description": "the name is not valid UTF-8 and cannot be used in a path",
-                "type": "boolean"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "broken": {
+                    "description": "the name is not valid UTF-8 and cannot be used in a path",
+                    "type": "boolean"
+                  },
+                  "hidden": {
+                    "description": "starts with a dot or is hidden by the system",
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "description": "file, dir, link or other",
+                    "enum": [
+                      "file",
+                      "dir",
+                      "link",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "modified": {
+                    "description": "last change, Unix time in milliseconds",
+                    "type": "integer"
+                  },
+                  "name": {
+                    "description": "name of the entry, untrusted",
+                    "type": "string"
+                  },
+                  "open_dir": {
+                    "description": "a link to a folder below the root, which can be listed",
+                    "type": "boolean"
+                  },
+                  "size": {
+                    "description": "bytes of a file",
+                    "type": "integer"
+                  },
+                  "target": {
+                    "description": "where a link points, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind"
+                ],
+                "type": "object"
               },
-              "hidden": {
-                "description": "starts with a dot or is hidden by the system",
-                "type": "boolean"
-              },
-              "kind": {
-                "description": "file, dir, link or other",
-                "type": "string"
-              },
-              "modified": {
-                "description": "last change, Unix time in milliseconds",
-                "type": "integer"
-              },
-              "name": {
-                "description": "name of the entry, untrusted",
-                "type": "string"
-              },
-              "open_dir": {
-                "description": "a link to a folder below the root, which can be listed",
-                "type": "boolean"
-              },
-              "size": {
-                "description": "bytes of a file",
-                "type": "integer"
-              },
-              "target": {
-                "description": "where a link points, untrusted",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "name",
-              "kind"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "folders first, then by name"
         },
         "next": {
           "description": "offset of the next part, 0 after the last",
@@ -1664,6 +1846,11 @@
         },
         "eol": {
           "description": "line endings of the text: lf, crlf or mixed, none without a line break",
+          "enum": [
+            "lf",
+            "crlf",
+            "mixed"
+          ],
           "type": "string"
         },
         "modified": {
@@ -1684,6 +1871,11 @@
         },
         "status": {
           "description": "text, binary or too_large",
+          "enum": [
+            "text",
+            "binary",
+            "too_large"
+          ],
           "type": "string"
         },
         "text": {
@@ -1737,6 +1929,12 @@
       "properties": {
         "end": {
           "description": "why the search stopped early: entries, time, matches or canceled",
+          "enum": [
+            "entries",
+            "time",
+            "matches",
+            "canceled"
+          ],
           "type": "string"
         },
         "limit": {
@@ -1744,37 +1942,50 @@
           "type": "integer"
         },
         "matches": {
-          "description": "findings, near folders first",
-          "items": {
-            "properties": {
-              "hidden": {
-                "description": "the entry or a folder above it is hidden",
-                "type": "boolean"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "hidden": {
+                    "description": "the entry or a folder above it is hidden",
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "description": "file, dir, link or other",
+                    "enum": [
+                      "file",
+                      "dir",
+                      "link",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "line": {
+                    "description": "line from 1, for a finding in a content",
+                    "type": "integer"
+                  },
+                  "path": {
+                    "description": "path below the root, untrusted",
+                    "type": "string"
+                  },
+                  "text": {
+                    "description": "the line, shortened, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "kind"
+                ],
+                "type": "object"
               },
-              "kind": {
-                "description": "file, dir, link or other",
-                "type": "string"
-              },
-              "line": {
-                "description": "line from 1, for a finding in a content",
-                "type": "integer"
-              },
-              "path": {
-                "description": "path below the root, untrusted",
-                "type": "string"
-              },
-              "text": {
-                "description": "the line, shortened, untrusted",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "path",
-              "kind"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "findings, near folders first"
         },
         "root": {
           "description": "the root that was used",
@@ -1823,6 +2034,12 @@
       "properties": {
         "end": {
           "description": "why the search stopped early: entries, time, matches or canceled",
+          "enum": [
+            "entries",
+            "time",
+            "matches",
+            "canceled"
+          ],
           "type": "string"
         },
         "limit": {
@@ -1830,37 +2047,50 @@
           "type": "integer"
         },
         "matches": {
-          "description": "findings, near folders first",
-          "items": {
-            "properties": {
-              "hidden": {
-                "description": "the entry or a folder above it is hidden",
-                "type": "boolean"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "hidden": {
+                    "description": "the entry or a folder above it is hidden",
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "description": "file, dir, link or other",
+                    "enum": [
+                      "file",
+                      "dir",
+                      "link",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "line": {
+                    "description": "line from 1, for a finding in a content",
+                    "type": "integer"
+                  },
+                  "path": {
+                    "description": "path below the root, untrusted",
+                    "type": "string"
+                  },
+                  "text": {
+                    "description": "the line, shortened, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "kind"
+                ],
+                "type": "object"
               },
-              "kind": {
-                "description": "file, dir, link or other",
-                "type": "string"
-              },
-              "line": {
-                "description": "line from 1, for a finding in a content",
-                "type": "integer"
-              },
-              "path": {
-                "description": "path below the root, untrusted",
-                "type": "string"
-              },
-              "text": {
-                "description": "the line, shortened, untrusted",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "path",
-              "kind"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "findings, near folders first"
         },
         "root": {
           "description": "the root that was used",
@@ -1906,6 +2136,13 @@
         },
         "marks": {
           "additionalProperties": {
+            "enum": [
+              "ignored",
+              "staged",
+              "new",
+              "modified",
+              "conflict"
+            ],
             "type": "string"
           },
           "description": "ignored, staged, new, modified or conflict by entry name",
@@ -1953,11 +2190,18 @@
     "result": {
       "properties": {
         "repos": {
-          "description": "paths of the repositories from the root, empty for the root itself, ../ for the one the root is a folder in, untrusted",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "paths of the repositories from the root, empty for the root itself, ../ for the one the root is a folder in, untrusted"
         },
         "root": {
           "description": "the folder of the space",
@@ -2407,11 +2651,18 @@
           "items": {
             "properties": {
               "lines": {
-                "description": "lines that start with space, + or -, untrusted",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "lines that start with space, + or -, untrusted"
               },
               "new_lines": {
                 "description": "lines of the new side",
@@ -2528,51 +2779,58 @@
     "result": {
       "properties": {
         "commits": {
-          "description": "newest first",
-          "items": {
-            "properties": {
-              "author": {
-                "description": "name of the author, untrusted",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "author": {
+                    "description": "name of the author, untrusted",
+                    "type": "string"
+                  },
+                  "body": {
+                    "description": "rest of the message, shortened, untrusted",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "hash",
+                    "type": "string"
+                  },
+                  "merge": {
+                    "description": "has more than one parent",
+                    "type": "boolean"
+                  },
+                  "parent": {
+                    "description": "hash of the first parent, empty without one",
+                    "type": "string"
+                  },
+                  "refs": {
+                    "description": "branches and tags on it, untrusted",
+                    "type": "string"
+                  },
+                  "subject": {
+                    "description": "first paragraph of the message, untrusted",
+                    "type": "string"
+                  },
+                  "when": {
+                    "description": "time of writing, Unix time in milliseconds",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "author",
+                  "when",
+                  "subject"
+                ],
+                "type": "object"
               },
-              "body": {
-                "description": "rest of the message, shortened, untrusted",
-                "type": "string"
-              },
-              "id": {
-                "description": "hash",
-                "type": "string"
-              },
-              "merge": {
-                "description": "has more than one parent",
-                "type": "boolean"
-              },
-              "parent": {
-                "description": "hash of the first parent, empty without one",
-                "type": "string"
-              },
-              "refs": {
-                "description": "branches and tags on it, untrusted",
-                "type": "string"
-              },
-              "subject": {
-                "description": "first paragraph of the message, untrusted",
-                "type": "string"
-              },
-              "when": {
-                "description": "time of writing, Unix time in milliseconds",
-                "type": "integer"
-              }
+              "type": "array"
             },
-            "required": [
-              "id",
-              "author",
-              "when",
-              "subject"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "newest first"
         },
         "next": {
           "description": "skip of the next page, 0 after the last",
@@ -2656,48 +2914,55 @@
           "type": "object"
         },
         "files": {
-          "description": "files it changes against its first parent",
-          "items": {
-            "properties": {
-              "from": {
-                "description": "path a renamed or copied file had, untrusted",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "from": {
+                    "description": "path a renamed or copied file had, untrusted",
+                    "type": "string"
+                  },
+                  "index": {
+                    "description": "what is staged, or what a commit changes: M, T, A, D, R or C",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "path below the repository, untrusted",
+                    "type": "string"
+                  },
+                  "revision": {
+                    "description": "changes with the file, its content and what is staged of it",
+                    "type": "string"
+                  },
+                  "submodule": {
+                    "description": "a repository of its own",
+                    "type": "boolean"
+                  },
+                  "tree": {
+                    "description": "what the working tree changes beyond the index",
+                    "type": "string"
+                  },
+                  "unmerged": {
+                    "description": "has a conflict",
+                    "type": "boolean"
+                  },
+                  "untracked": {
+                    "description": "in no commit and not staged",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
               },
-              "index": {
-                "description": "what is staged, or what a commit changes: M, T, A, D, R or C",
-                "type": "string"
-              },
-              "path": {
-                "description": "path below the repository, untrusted",
-                "type": "string"
-              },
-              "revision": {
-                "description": "changes with the file, its content and what is staged of it",
-                "type": "string"
-              },
-              "submodule": {
-                "description": "a repository of its own",
-                "type": "boolean"
-              },
-              "tree": {
-                "description": "what the working tree changes beyond the index",
-                "type": "string"
-              },
-              "unmerged": {
-                "description": "has a conflict",
-                "type": "boolean"
-              },
-              "untracked": {
-                "description": "in no commit and not staged",
-                "type": "boolean"
-              }
+              "type": "array"
             },
-            "required": [
-              "path"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "files it changes against its first parent"
         },
         "total": {
           "description": "number of all files",
@@ -2763,11 +3028,18 @@
           "items": {
             "properties": {
               "lines": {
-                "description": "lines that start with space, + or -, untrusted",
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "lines that start with space, + or -, untrusted"
               },
               "new_lines": {
                 "description": "lines of the new side",
@@ -2969,52 +3241,59 @@
           "type": "string"
         },
         "worktrees": {
-          "description": "worktrees, the main one first",
-          "items": {
-            "properties": {
-              "branch": {
-                "description": "branch that is checked out, untrusted",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "branch": {
+                    "description": "branch that is checked out, untrusted",
+                    "type": "string"
+                  },
+                  "detached": {
+                    "description": "no branch is checked out",
+                    "type": "boolean"
+                  },
+                  "group": {
+                    "description": "group that has it open",
+                    "type": "string"
+                  },
+                  "locked": {
+                    "description": "git keeps it from being removed",
+                    "type": "boolean"
+                  },
+                  "locked_by": {
+                    "description": "reason of the lock, untrusted",
+                    "type": "string"
+                  },
+                  "main": {
+                    "description": "the worktree of the repository itself",
+                    "type": "boolean"
+                  },
+                  "path": {
+                    "description": "folder, untrusted",
+                    "type": "string"
+                  },
+                  "prunable": {
+                    "description": "its folder is gone or no longer linked",
+                    "type": "boolean"
+                  },
+                  "space": {
+                    "description": "space of the group that has it open",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
               },
-              "detached": {
-                "description": "no branch is checked out",
-                "type": "boolean"
-              },
-              "group": {
-                "description": "group that has it open",
-                "type": "string"
-              },
-              "locked": {
-                "description": "git keeps it from being removed",
-                "type": "boolean"
-              },
-              "locked_by": {
-                "description": "reason of the lock, untrusted",
-                "type": "string"
-              },
-              "main": {
-                "description": "the worktree of the repository itself",
-                "type": "boolean"
-              },
-              "path": {
-                "description": "folder, untrusted",
-                "type": "string"
-              },
-              "prunable": {
-                "description": "its folder is gone or no longer linked",
-                "type": "boolean"
-              },
-              "space": {
-                "description": "space of the group that has it open",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "path"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "worktrees, the main one first"
         }
       },
       "required": [
@@ -3136,6 +3415,10 @@
         },
         "status": {
           "description": "done or failed",
+          "enum": [
+            "done",
+            "failed"
+          ],
           "type": "string"
         },
         "tab": {
@@ -3212,6 +3495,10 @@
         },
         "status": {
           "description": "done or failed",
+          "enum": [
+            "done",
+            "failed"
+          ],
           "type": "string"
         },
         "tab": {
@@ -3277,6 +3564,13 @@
               },
               "status": {
                 "description": "status of the agent",
+                "enum": [
+                  "blocked",
+                  "done",
+                  "working",
+                  "idle",
+                  "unknown"
+                ],
                 "type": "string"
               }
             },
@@ -3349,6 +3643,13 @@
               },
               "status": {
                 "description": "status of the agent",
+                "enum": [
+                  "blocked",
+                  "done",
+                  "working",
+                  "idle",
+                  "unknown"
+                ],
                 "type": "string"
               }
             },
@@ -3441,6 +3742,13 @@
                   },
                   "status": {
                     "description": "status of the agent",
+                    "enum": [
+                      "blocked",
+                      "done",
+                      "working",
+                      "idle",
+                      "unknown"
+                    ],
                     "type": "string"
                   }
                 },
@@ -3513,6 +3821,13 @@
                   },
                   "status": {
                     "description": "status of the agent",
+                    "enum": [
+                      "blocked",
+                      "done",
+                      "working",
+                      "idle",
+                      "unknown"
+                    ],
                     "type": "string"
                   }
                 },
@@ -3553,6 +3868,10 @@
         },
         "status": {
           "description": "done or failed",
+          "enum": [
+            "done",
+            "failed"
+          ],
           "type": "string"
         }
       },
@@ -3650,25 +3969,32 @@
     "args": {
       "properties": {
         "lines": {
-          "description": "lines to move, lines of both sides count for nothing",
-          "items": {
-            "properties": {
-              "hunk": {
-                "description": "number of the hunk in all parts, from 0",
-                "type": "integer"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "hunk": {
+                    "description": "number of the hunk in all parts, from 0",
+                    "type": "integer"
+                  },
+                  "line": {
+                    "description": "number of the line in the hunk, from 0",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "hunk",
+                  "line"
+                ],
+                "type": "object"
               },
-              "line": {
-                "description": "number of the line in the hunk, from 0",
-                "type": "integer"
-              }
+              "type": "array"
             },
-            "required": [
-              "hunk",
-              "line"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "lines to move, lines of both sides count for nothing"
         },
         "path": {
           "description": "path of a change of git.status",
@@ -3822,6 +4148,11 @@
         },
         "status": {
           "description": "committed, failed, or published if amending needs rewrite",
+          "enum": [
+            "committed",
+            "failed",
+            "published"
+          ],
           "type": "string"
         },
         "summary": {
@@ -3874,6 +4205,10 @@
         },
         "status": {
           "description": "done or failed",
+          "enum": [
+            "done",
+            "failed"
+          ],
           "type": "string"
         }
       },
@@ -3926,6 +4261,10 @@
         },
         "status": {
           "description": "done or failed",
+          "enum": [
+            "done",
+            "failed"
+          ],
           "type": "string"
         }
       },
@@ -4051,6 +4390,10 @@
         },
         "status": {
           "description": "done or failed",
+          "enum": [
+            "done",
+            "failed"
+          ],
           "type": "string"
         }
       },
@@ -4108,6 +4451,10 @@
         },
         "status": {
           "description": "done or failed",
+          "enum": [
+            "done",
+            "failed"
+          ],
           "type": "string"
         }
       },
@@ -4165,6 +4512,10 @@
         },
         "status": {
           "description": "done or failed",
+          "enum": [
+            "done",
+            "failed"
+          ],
           "type": "string"
         }
       },
@@ -4222,6 +4573,10 @@
         },
         "status": {
           "description": "done or failed",
+          "enum": [
+            "done",
+            "failed"
+          ],
           "type": "string"
         }
       },
@@ -4423,6 +4778,11 @@
         },
         "eol": {
           "description": "line endings as read: lf, crlf, mixed or none; mixed writes the text as it is",
+          "enum": [
+            "lf",
+            "crlf",
+            "mixed"
+          ],
           "type": "string"
         },
         "path": {
@@ -4465,6 +4825,10 @@
         },
         "status": {
           "description": "saved or changed; changed wrote nothing",
+          "enum": [
+            "saved",
+            "changed"
+          ],
           "type": "string"
         }
       },
@@ -4640,6 +5004,10 @@
         },
         "status": {
           "description": "removed, or not_empty without all",
+          "enum": [
+            "removed",
+            "not_empty"
+          ],
           "type": "string"
         }
       },
@@ -4661,6 +5029,11 @@
         },
         "eol": {
           "description": "line endings, as read",
+          "enum": [
+            "lf",
+            "crlf",
+            "mixed"
+          ],
           "type": "string"
         },
         "path": {
@@ -4736,6 +5109,11 @@
         },
         "eol": {
           "description": "line endings",
+          "enum": [
+            "lf",
+            "crlf",
+            "mixed"
+          ],
           "type": "string"
         },
         "found": {
@@ -5132,6 +5510,12 @@
         },
         "direction": {
           "description": "side of the new pane: left, right, up or down",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
           "type": "string"
         },
         "env": {
@@ -5276,6 +5660,12 @@
       "properties": {
         "direction": {
           "description": "side: left, right, up or down",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
           "type": "string"
         },
         "pane": {
@@ -5332,6 +5722,12 @@
       "properties": {
         "direction": {
           "description": "swap with the neighbor on this side",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
           "type": "string"
         },
         "pane": {
@@ -5357,6 +5753,12 @@
       "properties": {
         "direction": {
           "description": "side of that pane: left, right, up or down, right if not given",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
           "type": "string"
         },
         "focus": {
@@ -5445,6 +5847,12 @@
         },
         "side": {
           "description": "side of the border: left, right, up or down",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
           "type": "string"
         }
       },
@@ -5788,6 +6196,11 @@
       "properties": {
         "route": {
           "description": "program, scrolled or client",
+          "enum": [
+            "program",
+            "scrolled",
+            "client"
+          ],
           "type": "string"
         }
       },
@@ -6017,6 +6430,36 @@
         },
         "do": {
           "description": "start, stop, a cursor motion, select, select_lines, unselect, search or copy",
+          "enum": [
+            "start",
+            "stop",
+            "select",
+            "select_lines",
+            "unselect",
+            "search",
+            "copy",
+            "left",
+            "right",
+            "up",
+            "down",
+            "line_start",
+            "line_end",
+            "first_non_blank",
+            "page_up",
+            "page_down",
+            "half_page_up",
+            "half_page_down",
+            "top",
+            "bottom",
+            "paragraph_up",
+            "paragraph_down",
+            "next_word",
+            "previous_word",
+            "word_end",
+            "next_big_word",
+            "previous_big_word",
+            "big_word_end"
+          ],
           "type": "string"
         },
         "pane": {
@@ -6186,6 +6629,10 @@
         },
         "scheme": {
           "description": "appearance of the terminal: dark or light",
+          "enum": [
+            "dark",
+            "light"
+          ],
           "type": "string"
         }
       },
@@ -6199,8 +6646,15 @@
     "args": {
       "properties": {
         "data": {
-          "description": "bytes to send, base64",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "bytes to send, base64"
         },
         "pane": {
           "description": "pane that gets the input",
@@ -6230,6 +6684,10 @@
         },
         "source": {
           "description": "screen (default) or history, which adds the scrollback",
+          "enum": [
+            "screen",
+            "history"
+          ],
           "type": "string"
         },
         "unwrap": {
@@ -6369,6 +6827,11 @@
         },
         "state": {
           "description": "working, blocked or idle",
+          "enum": [
+            "working",
+            "blocked",
+            "idle"
+          ],
           "type": "string"
         }
       },
@@ -6388,38 +6851,51 @@
     "result": {
       "properties": {
         "integrations": {
-          "description": "integrations of the server's machine",
-          "items": {
-            "properties": {
-              "dir": {
-                "description": "settings folder of the agent, untrusted",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "dir": {
+                    "description": "settings folder of the agent, untrusted",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "integration, such as claude",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "name of the agent",
+                    "type": "string"
+                  },
+                  "problem": {
+                    "description": "why its files cannot be changed, untrusted",
+                    "type": "string"
+                  },
+                  "state": {
+                    "description": "installed, outdated, available or not found",
+                    "enum": [
+                      "installed",
+                      "outdated",
+                      "available",
+                      "not found"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "state"
+                ],
+                "type": "object"
               },
-              "id": {
-                "description": "integration, such as claude",
-                "type": "string"
-              },
-              "name": {
-                "description": "name of the agent",
-                "type": "string"
-              },
-              "problem": {
-                "description": "why its files cannot be changed, untrusted",
-                "type": "string"
-              },
-              "state": {
-                "description": "installed, outdated, available or not found",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "id",
-              "name",
-              "state"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "integrations of the server's machine"
         }
       },
       "required": [
@@ -6450,29 +6926,41 @@
     "result": {
       "properties": {
         "files": {
-          "description": "files of the change",
-          "items": {
-            "properties": {
-              "action": {
-                "description": "create, modify or delete",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "action": {
+                    "description": "create, modify or delete",
+                    "enum": [
+                      "create",
+                      "modify",
+                      "delete"
+                    ],
+                    "type": "string"
+                  },
+                  "backup": {
+                    "description": "folder that gets a copy of the file first, untrusted",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "file, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "action"
+                ],
+                "type": "object"
               },
-              "backup": {
-                "description": "folder that gets a copy of the file first, untrusted",
-                "type": "string"
-              },
-              "path": {
-                "description": "file, untrusted",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "path",
-              "action"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "files of the change"
         }
       },
       "required": [
@@ -6500,29 +6988,41 @@
     "result": {
       "properties": {
         "files": {
-          "description": "files of the change",
-          "items": {
-            "properties": {
-              "action": {
-                "description": "create, modify or delete",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "action": {
+                    "description": "create, modify or delete",
+                    "enum": [
+                      "create",
+                      "modify",
+                      "delete"
+                    ],
+                    "type": "string"
+                  },
+                  "backup": {
+                    "description": "folder that gets a copy of the file first, untrusted",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "file, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "action"
+                ],
+                "type": "object"
               },
-              "backup": {
-                "description": "folder that gets a copy of the file first, untrusted",
-                "type": "string"
-              },
-              "path": {
-                "description": "file, untrusted",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "path",
-              "action"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "files of the change"
         }
       },
       "required": [
@@ -6550,29 +7050,41 @@
     "result": {
       "properties": {
         "files": {
-          "description": "files of the change",
-          "items": {
-            "properties": {
-              "action": {
-                "description": "create, modify or delete",
-                "type": "string"
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "action": {
+                    "description": "create, modify or delete",
+                    "enum": [
+                      "create",
+                      "modify",
+                      "delete"
+                    ],
+                    "type": "string"
+                  },
+                  "backup": {
+                    "description": "folder that gets a copy of the file first, untrusted",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "file, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "action"
+                ],
+                "type": "object"
               },
-              "backup": {
-                "description": "folder that gets a copy of the file first, untrusted",
-                "type": "string"
-              },
-              "path": {
-                "description": "file, untrusted",
-                "type": "string"
-              }
+              "type": "array"
             },
-            "required": [
-              "path",
-              "action"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            {
+              "type": "null"
+            }
+          ],
+          "description": "files of the change"
         }
       },
       "required": [
@@ -6706,6 +7218,11 @@
         },
         "type": {
           "description": "shell (in the background), pane or popup",
+          "enum": [
+            "shell",
+            "pane",
+            "popup"
+          ],
           "type": "string"
         }
       },
@@ -6782,10 +7299,21 @@
         },
         "position": {
           "description": "corner of the display in qcrew: top-left, top-right, bottom-left or bottom-right",
+          "enum": [
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right"
+          ],
           "type": "string"
         },
         "sound": {
           "description": "none, done or request",
+          "enum": [
+            "none",
+            "done",
+            "request"
+          ],
           "type": "string"
         },
         "title": {
@@ -6802,6 +7330,13 @@
       "properties": {
         "reason": {
           "description": "shown, disabled, rate_limited, busy or no_foreground_client",
+          "enum": [
+            "shown",
+            "disabled",
+            "rate_limited",
+            "busy",
+            "no_foreground_client"
+          ],
           "type": "string"
         },
         "shown": {
@@ -6829,6 +7364,12 @@
         },
         "reason": {
           "description": "shown, disabled, busy or no_foreground_client",
+          "enum": [
+            "shown",
+            "disabled",
+            "busy",
+            "no_foreground_client"
+          ],
           "type": "string"
         }
       },
