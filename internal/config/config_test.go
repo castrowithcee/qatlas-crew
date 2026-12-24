@@ -220,6 +220,20 @@ func TestSaveContents(t *testing.T) {
 	}
 }
 
+func TestRestartPrograms(t *testing.T) {
+	if !Default().RestartPrograms {
+		t.Error("programs do not start again by default")
+	}
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nrestart_programs: false\n"))
+	if len(probs) != 0 || cfg.RestartPrograms {
+		t.Error(cfg, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nrestart_programs: maybe\n"))
+	if len(probs) != 1 || probs[0].Line != 2 || !cfg.RestartPrograms {
+		t.Error(cfg, probs)
+	}
+}
+
 func TestAllowNested(t *testing.T) {
 	if Default().AllowNested {
 		t.Error("nested sessions are allowed by default")
@@ -288,7 +302,9 @@ func TestStatusLineSetting(t *testing.T) {
 
 func TestSidebarSettings(t *testing.T) {
 	cfg, probs := Parse("config.yaml", []byte("format: 1\nsidebar_content: stacked\nsidebar_when_hidden: gone\n"))
-	if len(probs) != 0 || cfg.Sidebar != (SidebarSettings{Content: SidebarStacked, WhenHidden: SidebarGone}) {
+	want := DefaultSidebar()
+	want.Content, want.WhenHidden = SidebarStacked, SidebarGone
+	if len(probs) != 0 || cfg.Sidebar != want {
 		t.Errorf("set: %+v %v", cfg.Sidebar, probs)
 	}
 	for _, bad := range []string{"sidebar_content: both", "sidebar_when_hidden: 3"} {

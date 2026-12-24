@@ -37,7 +37,7 @@ func TestQueue(t *testing.T) {
 	}
 	for _, tt := range tests {
 		var q Queue
-		q.Observe(t0, map[string]string{"p": tt.first})
+		q.Observe(t0, time.Second, map[string]string{"p": tt.first})
 		var got []Kind
 		take := func(now time.Time) {
 			for _, c := range q.Due(now) {
@@ -46,7 +46,7 @@ func TestQueue(t *testing.T) {
 		}
 		for _, s := range tt.steps {
 			take(at(s.ms))
-			q.Observe(at(s.ms), map[string]string{"p": s.status})
+			q.Observe(at(s.ms), time.Second, map[string]string{"p": s.status})
 		}
 		take(at(10000))
 		if !slices.Equal(got, tt.want) {
@@ -57,12 +57,12 @@ func TestQueue(t *testing.T) {
 
 func TestQueueWaitsAndForgets(t *testing.T) {
 	var q Queue
-	q.Observe(t0, nil)
-	q.Observe(t0, map[string]string{"new": "blocked", "gone": "blocked"})
+	q.Observe(t0, time.Second, nil)
+	q.Observe(t0, time.Second, map[string]string{"new": "blocked", "gone": "blocked"})
 	if got := q.Due(at(999)); len(got) != 0 || !q.Next().Equal(at(1000)) {
 		t.Fatalf("too early: %v, next %v", got, q.Next())
 	}
-	q.Observe(at(999), map[string]string{"new": "blocked"})
+	q.Observe(at(999), time.Second, map[string]string{"new": "blocked"})
 	if got := q.Due(at(1000)); !slices.Equal(got, []Change{{"new", Blocked}}) || !q.Next().IsZero() {
 		t.Fatalf("got %v", got)
 	}

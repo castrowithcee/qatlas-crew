@@ -42,6 +42,7 @@ func (m *machine) crash() {
 // What a pane shows comes back after a crash of the machine, and leaves the disk with the setting.
 func TestContentsSurviveTheMachine(t *testing.T) {
 	m := newMachine(t, updateProgram(t, oldVersion))
+	m.env = append(m.env, "SHELL=/bin/sh")
 	settings := "format: 1\nagent_rules_update: false\n"
 	m.write("crew/config.yaml", []byte(settings+"save_contents: true\n"))
 	t.Cleanup(func() {
@@ -61,6 +62,15 @@ func TestContentsSurviveTheMachine(t *testing.T) {
 	m.crash()
 
 	m.startServer()
+	// The program has no screen of its own, so its command waits for enter.
+	testutil.WaitFor(t, deadline, "the command", func() bool {
+		_, after, _ := strings.Cut(m.qcrew(0, "pane", "read", m.pane, "--source", "history"), "got [earlier]")
+		return strings.Contains(strings.NewReplacer("\r", "", "\n", "").Replace(after), "test-tick") // it may wrap
+	})
+	if started() {
+		t.Error("the program runs by itself")
+	}
+	m.qcrew(0, "pane", "send", m.pane, "", "--enter")
 	testutil.WaitFor(t, deadline, "the new program", started)
 	m.tickPID, _ = m.ticks()
 	m.wantProgramGoesOn("later")

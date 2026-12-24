@@ -94,6 +94,9 @@ func (m *Model) centered(text string, width int) string {
 }
 
 func (m *Model) drawSideButtons(c *canvas, p sideParts) {
+	if !m.mouseSettings().Capture {
+		p.add, p.menu = Rect{}, Rect{}
+	}
 	if p.add.Height > 0 {
 		c.line(p.add.X, p.add.Y, p.add.Width, span{newSpaceLabel, look.Current().Button})
 	}
@@ -302,6 +305,9 @@ func (m *Model) drawAgent(c *canvas, r Rect, e agentEntry, current bool) {
 	c.line(r.X+1, r.Y, r.Width-1, append([]span{dot(e.info.AgentStatus), {text: " "}}, m.agentPlace(e, r.Width-3, name)...)...)
 	if r.Height > 1 {
 		second := clean(e.info.Agent, false)
+		if r := e.info.Reported; r != nil && r.DisplayAgent != "" {
+			second = clean(r.DisplayAgent, false)
+		}
 		if host := clean(e.space.Host, false); host != "" {
 			second += " · " + host
 		}

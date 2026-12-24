@@ -151,7 +151,8 @@ func (m *Model) dragEdge(g Gesture) {
 	case g.Kind == DoubleClick:
 		m.side.Width = 0
 	case moves(g):
-		m.side.Width = min(max(g.X+1, sideLeast), sideMost)
+		set := m.side.settings()
+		m.side.Width = min(max(g.X+1, set.MinWidth), set.MaxWidth)
 	default:
 		return
 	}
@@ -183,6 +184,8 @@ func (m *Model) toggleSide() {
 		return // in full screen or too narrow a terminal nothing would show
 	}
 	m.side.Hidden = !m.side.Hidden
+	folded := m.side.Hidden
+	m.side.Folded = &folded
 	m.side.save()
 	m.relayout()
 }

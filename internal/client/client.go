@@ -61,20 +61,23 @@ type Client struct {
 
 	notices []api.Notification // to show, not yet taken
 
-	session   state.Session
-	panes     map[state.ID]api.Pane
-	agents    map[state.ID]string // of spaces and tabs
-	git       map[state.ID]api.Git
-	folders   map[state.ID]api.GitFolder
-	paneGit   *api.PaneGit // nil until the server has looked
-	screens   map[state.ID]*screen
-	images    proto.ImageStore
-	view      api.View
-	notice    string
-	seq       uint64 // of the state
-	lastEvent uint64 // number of the newest event
-	want      uint64 // the state must be at least this new
-	reading   int    // state requests under way
+	session state.Session
+	panes   map[state.ID]api.Pane
+	agents  map[state.ID]string // of spaces and tabs
+	git     map[state.ID]api.Git
+	folders map[state.ID]api.GitFolder
+	paneGit *api.PaneGit // nil until the server has looked
+	screens map[state.ID]*screen
+	images  proto.ImageStore
+	view    api.View
+	notice  string
+	// windowTitle is the title a script set.
+	windowTitle string
+	framing     state.Framing
+	seq         uint64 // of the state
+	lastEvent   uint64 // number of the newest event
+	want        uint64 // the state must be at least this new
+	reading     int    // state requests under way
 
 	settling uint64 // the state request that shows the effect of the last Act
 	held     []func()

@@ -43,6 +43,10 @@ type Config struct {
 	// SaveContents says whether a server keeps what its panes show in files, for the time after a restart of the
 	// machine. They may hold secrets.
 	SaveContents bool `yaml:"save_contents"`
+	// RestartPrograms says whether full screen programs run again after a restart of the machine.
+	RestartPrograms bool `yaml:"restart_programs"`
+	// Resume says what agents do after a restart of the machine.
+	Resume Resume `yaml:",inline"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int `yaml:"narrow_width"`
 	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
@@ -52,6 +56,13 @@ type Config struct {
 	Terminal Terminal `yaml:",inline"`
 	// Sidebar says how the sidebar of a client is built.
 	Sidebar SidebarSettings `yaml:",inline"`
+	// Panes says how panes are framed.
+	Panes PaneSettings `yaml:",inline"`
+	// Mouse says what the mouse does.
+	Mouse Mouse `yaml:",inline"`
+	// RedrawOnFocus draws the whole screen again when the terminal gets the focus back, as
+	// ui.redraw_on_focus_gained of herdr does.
+	RedrawOnFocus bool `yaml:"redraw_on_focus_gained"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
 	// WindowTitle is the format of the title of the terminal's window, see ExpandTitle. "" leaves the title alone.
@@ -95,11 +106,11 @@ const (
 // Default returns the settings used when nothing else is set.
 func Default() Config {
 	return Config{
-		ScrollbackLines: 10000, TerminalImages: true, SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
-		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
+		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true,
 	}
 }
 
@@ -158,8 +169,7 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 
 	var probs []Problem
 	var bindings [2]*yaml.Node // "keys" and "commands"
-	promptLine := 0
-	haveFormat := false
+	promptLine, haveFormat := 0, false
 	for i := 0; i+1 < len(root.Content); i += 2 {
 		k, v := root.Content[i], root.Content[i+1]
 		switch k.Value {
@@ -190,6 +200,7 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 	if !haveFormat {
 		return Default(), []Problem{fail(0, fmt.Sprintf("missing \"format: %d\". Add it as the first line. Defaults are in use.", Format))}, true
 	}
+	probs = append(probs, cfg.Sidebar.checkBounds(root, fail)...)
 	km, promptKey := buildKeymap(bindings[0], bindings[1], cfg.PromptKey, promptLine, func(line int, msg string) {
 		probs = append(probs, fail(line, msg))
 	})
@@ -234,6 +245,8 @@ func (c *Config) set(name string, v *yaml.Node) string {
 				EditorBuiltin, EditorExternal, c.FileEditor)
 		}
 		c.FileEditor = editor
+	case "restart_programs":
+		return setSwitch(name, v, &c.RestartPrograms)
 	default:
 		return c.setOwnKind(name, v)
 	}
@@ -263,10 +276,13 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return setSwitch(name, v, &c.StatusLine)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
+	case "redraw_on_focus_gained":
+		return setSwitch(name, v, &c.RedrawOnFocus)
 	case "prompt_key":
 		return c.setPromptKey(v)
 	}
-	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Cursor.set} {
+	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
+		c.Mouse.set, c.Cursor.set, c.Resume.set} {
 		if msg := set(name, v); msg != unknownSetting {
 			return msg
 		}
@@ -340,7 +356,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if err := errors.Join(c.Tabs.validate(), c.Terminal.validate(), c.Sidebar.validate(), c.Cursor.validate()); err != nil {
+		if err := errors.Join(c.Tabs.validate(), c.Terminal.validate(), c.Sidebar.validate(), c.Panes.validate(),
+			c.Mouse.validate(), c.Cursor.validate(), c.Notify.validate(),
+			c.Resume.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {
@@ -351,12 +369,6 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")
-		}
-		if !knownDelivery(c.Notify.Delivery) {
-			return fmt.Errorf("notify_delivery unknown")
-		}
-		if !c.Notify.CopiedPosition.known() {
-			return fmt.Errorf("notify_copied_position unknown")
 		}
 		return nil
 	}

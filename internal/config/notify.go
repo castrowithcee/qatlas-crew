@@ -24,6 +24,33 @@ type Notify struct {
 	// Copied says whether a hint shows after copying, CopiedPosition where.
 	Copied         bool     `yaml:"notify_copied"`
 	CopiedPosition Position `yaml:"notify_copied_position"`
+	// DelaySeconds is how long a change must last before it is told.
+	DelaySeconds int `yaml:"notify_delay_seconds"`
+	// Position is the corner of the panes the message of qcrew itself shows in, never a center one.
+	Position Position `yaml:"notify_position"`
+}
+
+const maxDelaySeconds = 3600
+
+// DefaultNotify returns the notification settings used when nothing else is set.
+func DefaultNotify() Notify {
+	return Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter, DelaySeconds: 1, Position: BottomRight}
+}
+
+func (p Position) corner() bool { return p.known() && p != TopCenter && p != BottomCenter }
+
+func (n Notify) validate() error {
+	switch {
+	case !knownDelivery(n.Delivery):
+		return fmt.Errorf("notify_delivery unknown")
+	case !n.CopiedPosition.known():
+		return fmt.Errorf("notify_copied_position unknown")
+	case n.DelaySeconds < 0 || n.DelaySeconds > maxDelaySeconds:
+		return fmt.Errorf("notify_delay_seconds out of range")
+	case !n.Position.corner():
+		return fmt.Errorf("notify_position unknown")
+	}
+	return nil
 }
 
 // Position is a place at the edge of the panes.
@@ -102,6 +129,29 @@ func (n *Notify) set(name string, v *yaml.Node) string {
 				TopLeft, TopCenter, TopRight, BottomLeft, BottomCenter, BottomRight, n.CopiedPosition)
 		}
 		n.CopiedPosition = p
+	default:
+		return n.setMessage(name, v)
+	}
+	return ""
+}
+
+// setMessage takes the settings of when and where a message shows.
+func (n *Notify) setMessage(name string, v *yaml.Node) string {
+	switch name {
+	case "notify_delay_seconds":
+		var s int
+		if err := v.Decode(&s); err != nil || s < 0 || s > maxDelaySeconds {
+			return fmt.Sprintf("notify_delay_seconds must be a whole number from 0 to %d. Fix the value or delete the line to use %d.",
+				maxDelaySeconds, n.DelaySeconds)
+		}
+		n.DelaySeconds = s
+	case "notify_position":
+		var p Position
+		if err := v.Decode(&p); err != nil || !p.corner() {
+			return fmt.Sprintf("notify_position must be %q, %q, %q or %q. Fix the value or delete the line to use %q.",
+				TopLeft, TopRight, BottomLeft, BottomRight, n.Position)
+		}
+		n.Position = p
 	default:
 		return unknownSetting
 	}

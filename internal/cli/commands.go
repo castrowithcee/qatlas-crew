@@ -21,6 +21,11 @@ var groups = map[string]string{
 	"space":  "List, create, focus, rename, move and close spaces",
 	"tab":    "List, create, focus, rename, move and close tabs",
 	"pane":   "List, split, arrange, focus, close, read and drive panes",
+	"layout": "Save the arrangement of tabs and panes and build it again",
+
+	"terminal":         "Attach to, watch and control the terminal of a single pane, and name the window",
+	"terminal session": "Watch or control a terminal with JSON lines",
+	"terminal title":   "Set the title of the clients' terminal windows",
 
 	"worktree":     "List, create, open and remove the worktrees of a repository",
 	"notification": "Show notifications of programs to the person at the session",
@@ -39,7 +44,18 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodPanePaste:       (*control).pasteCommand,
 	api.MethodPaneWait:        (*control).waitCommand,
 	api.MethodEventsSubscribe: (*control).eventsCommand,
+	api.MethodEventsWait:      (*control).eventsWaitCommand,
 	api.MethodPaneReportAgent: (*control).reportCommand,
+
+	api.MethodPaneReportMetadata:  (*control).metadataCommand,
+	api.MethodSpaceReportMetadata: (*control).metadataCommand,
+	api.MethodSpaceMoveBlock:      (*control).moveBlockCommand,
+	api.MethodLayoutExport:        (*control).layoutExport,
+	api.MethodLayoutApply:         (*control).layoutApply,
+
+	api.MethodTerminalObserve: (*control).observeCommand,
+	api.MethodTerminalAttach:  (*control).attachCommand,
+	api.MethodTerminalControl: (*control).controlCommand,
 
 	api.MethodAgentList:     (*control).agentList,
 	api.MethodAgentGet:      (*control).agentShow,
@@ -78,20 +94,11 @@ func (c *control) addCommands(root *cobra.Command) {
 		if m.Command == nil || m.Command.Variant {
 			continue
 		}
-		group, name, nested := strings.Cut(m.Command.Path, " ")
-		parent := root
-		if nested {
-			parent = parents[group]
-			if parent == nil {
-				parent = &cobra.Command{Use: group, Short: "Work with " + group}
-				root.AddCommand(parent)
-				parents[group] = parent
-			}
-		} else {
-			name = group
-		}
+		words := strings.Fields(m.Command.Path)
+		parent, name := parentOf(root, parents, words), words[len(words)-1]
 		cmd := &cobra.Command{Use: name, Short: m.Summary, Example: "  " + m.Command.Example}
 		parent.AddCommand(cmd)
+		parents[m.Command.Path] = cmd // "events" has commands of its own
 		if build := own[m.Name]; build != nil {
 			build(c, m, cmd)
 			continue
@@ -99,10 +106,30 @@ func (c *control) addCommands(root *cobra.Command) {
 		c.generic(m, cmd)
 	}
 	c.listCommands(parents)
+	c.getCommands(parents)
 	c.configCommands(parents["config"])
 	root.AddCommand(c.statusCommand())
 	parents["agent"].AddCommand(c.explainCommand())
 	root.AddCommand(c.apiCommand(), c.skillCommand())
+}
+
+// parentOf returns the command that the one of words belongs to, and makes the
+// groups that are missing.
+func parentOf(root *cobra.Command, parents map[string]*cobra.Command, words []string) *cobra.Command {
+	parent := root
+	for i := range words[:len(words)-1] {
+		path := strings.Join(words[:i+1], " ")
+		if parents[path] == nil {
+			short := groups[path]
+			if short == "" {
+				short = "Work with " + path
+			}
+			parents[path] = &cobra.Command{Use: words[i], Short: short}
+			parent.AddCommand(parents[path])
+		}
+		parent = parents[path]
+	}
+	return parent
 }
 
 // targetUse sets the usage and the argument check of a command that takes its
@@ -160,6 +187,12 @@ func (c *control) generic(m api.Method, cmd *cobra.Command) {
 func setUse(cmd *cobra.Command, m api.Method, program bool) {
 	max := 0
 	switch {
+	case len(m.Command.Args) > 0 && m.Command.Target == "":
+		for _, name := range m.Command.Args {
+			cmd.Use += " " + argName(name)
+		}
+		cmd.Args = cobra.ExactArgs(len(m.Command.Args))
+		return
 	case len(m.Command.Args) > 0:
 		cmd.Args = cobra.ExactArgs(len(m.Command.Args))
 		if m.Command.Target != "" {

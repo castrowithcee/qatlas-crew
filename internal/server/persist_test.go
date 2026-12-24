@@ -39,7 +39,7 @@ func TestRestoreAfterStop(t *testing.T) {
 	fake := newFake()
 	s := startSaved(t, fake, dir, time.Hour)
 	c, _ := s.attach(80, 24)
-	made := c.space(api.Launch{Command: []string{"agent", "--flag"}, Dir: work, Env: []string{"TOKEN=secret-value"}})
+	made := c.space(api.Launch{Command: []string{"tool", "--flag"}, Dir: work, Env: []string{"TOKEN=secret-value"}})
 	fake.next(t)
 	var second api.Created
 	c.must(api.MethodPaneSplit, api.PaneSplit{Pane: made.Pane, Direction: api.Down, Launch: api.Launch{
@@ -58,11 +58,12 @@ func TestRestoreAfterStop(t *testing.T) {
 
 	fake = newFake()
 	s = startSaved(t, fake, dir, time.Hour)
-	o := fake.next(t).opts // the other one has no folder
+	term := fake.next(t) // the other one has no folder
+	o := term.opts
 	if !slices.ContainsFunc(o.Env, func(kv string) bool { return strings.HasPrefix(kv, "QCREW_PANE_ID=pn_") }) {
 		t.Errorf("a restored program does not learn its pane: %v", o.Env)
 	}
-	if !slices.Equal(o.Command, []string{"agent", "--flag"}) || o.Dir != work {
+	if term.waitInput(t, "tool --flag"); len(o.Command) > 0 || o.Dir != work {
 		t.Errorf("started %v in %q", o.Command, o.Dir)
 	}
 	c, _ = s.attach(80, 24)
@@ -86,7 +87,7 @@ func TestMissingFolderKeepsThePane(t *testing.T) {
 	fake := newFake()
 	s := startSaved(t, fake, dir, time.Hour)
 	c, _ := s.attach(80, 24)
-	made := c.space(api.Launch{Command: []string{"agent", "--flag"}, Dir: folder})
+	made := c.space(api.Launch{Command: []string{"tool", "--flag"}, Dir: folder})
 	fake.next(t)
 	s.stop()
 	if err := os.Remove(folder); err != nil {
@@ -101,7 +102,7 @@ func TestMissingFolderKeepsThePane(t *testing.T) {
 		return st.Panes[0]
 	}
 	kept := func() bool {
-		return strings.Contains(savedState(dir), string(encode(folder))) && strings.Contains(savedState(dir), `["agent","--flag"]`)
+		return strings.Contains(savedState(dir), string(encode(folder))) && strings.Contains(savedState(dir), `["tool","--flag"]`)
 	}
 
 	for _, name := range []string{"first", "second"} { // two starts without the folder, each with saves
@@ -126,8 +127,8 @@ func TestMissingFolderKeepsThePane(t *testing.T) {
 	}
 	c.must(api.MethodPaneRetry, api.Target{ID: made.Pane}, nil)
 	term := fake.next(t)
-	if got := term.opts; got.Dir != folder || !slices.Equal(got.Command, []string{"agent", "--flag"}) {
-		t.Errorf("started %v in %q", got.Command, got.Dir)
+	if term.waitInput(t, "tool --flag"); term.opts.Dir != folder || len(term.opts.Command) > 0 {
+		t.Errorf("started %v in %q", term.opts.Command, term.opts.Dir)
 	}
 	term.print(t, "at work")
 	c.waitScreen(made.Pane, "at work")

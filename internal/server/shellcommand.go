@@ -15,8 +15,8 @@ import (
 	"unicode/utf8"
 )
 
-// plainWord matches what means itself in every shell.
-var plainWord = regexp.MustCompile(`^(-[A-Za-z0-9_-]*|[A-Za-z0-9_./][A-Za-z0-9_./:-]*)$`)
+// plainEverywhere matches what means itself in every shell.
+var plainEverywhere = regexp.MustCompile(`^(-[A-Za-z0-9_-]*|[A-Za-z0-9_./][A-Za-z0-9_./:-]*)$`)
 
 // shellCommand writes a command as it is typed into a shell with this program
 // name. The first word must be plain.
@@ -26,7 +26,7 @@ func shellCommand(argv []string, shell, goos string) (string, error) {
 		if !utf8.ValidString(a) || strings.ContainsFunc(a, unicode.IsControl) {
 			return "", invalid("an argument has control characters")
 		}
-		plain = plain && plainWord.MatchString(a)
+		plain = plain && plainEverywhere.MatchString(a)
 	}
 	rule, known := shellQuoting[strings.ToLower(shell)]
 	switch {
@@ -46,7 +46,7 @@ func shellCommand(argv []string, shell, goos string) (string, error) {
 func quoteWords(argv []string, rule int) (string, error) {
 	words := slices.Clone(argv)
 	for i, a := range words {
-		if plainWord.MatchString(a) {
+		if plainEverywhere.MatchString(a) {
 			continue
 		}
 		quoted, err := quotePath(a, rule)
