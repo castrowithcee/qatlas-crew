@@ -46,7 +46,8 @@ func TestStateReportOfARestoredSession(t *testing.T) {
 }
 
 func TestHookStatesWinOverAVisibleQuestion(t *testing.T) {
-	for agent, want := range map[string]State{"kimi": Working, "pi": Working, "omp": Working, "claude": Blocked} {
+	for agent, want := range map[string]State{"kimi": Working, "pi": Working, "omp": Working,
+		"opencode": Working, "kilo": Working, "claude": Blocked} {
 		s := play(t)
 		s.front = Front{Agent: agent, Other: true}
 		s.run(startupGrace + tickAgent)
@@ -94,5 +95,34 @@ func TestPluginAgentsReplaceTheirSession(t *testing.T) {
 				t.Errorf("%s %q: replaced %v", agent, start, got)
 			}
 		}
+	}
+}
+
+// The selection in the TUI of OpenCode moves the pane to a session. What
+// another one does is a client attached to the same server.
+func TestOpenCodeSelectionOwnsThePane(t *testing.T) {
+	k, now := running(t, Front{Agent: "opencode", Other: true})
+	k.Report(now, report("opencode", "a", "select", 1))
+	for i, start := range []string{"", "new", "resume"} {
+		k.Report(now, report("opencode", "attached", start, uint64(2+i)))
+	}
+	k.Report(now, stated("opencode", "attached", Blocked, 5))
+	if got := sessionID(k); got != "a" || k.Status().State == Blocked {
+		t.Errorf("another session: %q %s", got, k.Status().State)
+	}
+	k.Report(now, report("opencode", "b", "select", 6))
+	k.Report(now, stated("opencode", "b", Blocked, 7))
+	if got := sessionID(k); got != "b" || k.Status().State != Blocked {
+		t.Errorf("selection: %q %s", got, k.Status().State)
+	}
+}
+
+func TestKiloKeepsItsSessionAndTakesTheState(t *testing.T) {
+	k, now := running(t, Front{Agent: "kilo", Other: true})
+	k.Report(now, report("kilo", "a", "startup", 1))
+	k.Report(now, report("kilo", "b", "startup", 2))
+	k.Report(now, stated("kilo", "b", Working, 3))
+	if got := sessionID(k); got != "a" || k.Status().State != Working {
+		t.Errorf("%q %s", got, k.Status().State)
 	}
 }

@@ -303,6 +303,9 @@ func (t target) planOwn(o ownFile, remove bool) (*edit, error) {
 	switch {
 	case remove:
 		f.remove = f.exists
+		if o.prune {
+			f.prune = []string{filepath.Dir(f.path)}
+		}
 	default:
 		if f.data, err = o.asset(); err != nil {
 			return nil, err

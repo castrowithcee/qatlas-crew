@@ -116,21 +116,35 @@ var targets = []target{
 	{
 		id: "pi", name: "Pi", version: 1,
 		dir: piDir, found: program("pi"),
-		plugin: []pluginFile{{"extensions/qcrew-agent-state.ts", "pi.ts"}},
+		plugin: []pluginFile{{name: "extensions/qcrew-agent-state.ts", asset: "pi.ts"}},
 	},
 	{
 		id: "omp", name: "OMP", version: 1,
 		dir: ompDir, found: program("omp"), apart: ompApart,
 		// A name of its own, so that neither takes the file of the other for its own.
-		plugin: []pluginFile{{"extensions/qcrew-omp-agent-state.ts", "omp.ts"}},
+		plugin: []pluginFile{{name: "extensions/qcrew-omp-agent-state.ts", asset: "omp.ts"}},
 	},
 	{
 		id: "hermes", name: "Hermes Agent", version: 1,
 		dir: hermesDir, found: hermes, settings: hermesSettings,
 		plugin: []pluginFile{
-			{"plugins/" + hermesPlugin + "/__init__.py", "hermes.py"},
-			{"plugins/" + hermesPlugin + "/plugin.yaml", "hermes.yaml"},
+			{name: "plugins/" + hermesPlugin + "/__init__.py", asset: "hermes.py"},
+			{name: "plugins/" + hermesPlugin + "/plugin.yaml", asset: "hermes.yaml"},
 		},
+	},
+	{
+		id: "opencode", name: "OpenCode", version: 1,
+		dir: opencodeDir, found: program("opencode"), settings: opencodeSettings,
+		plugin: []pluginFile{
+			{name: "plugins/qcrew-agent-state.js", asset: "opencode.js"},
+			{name: tuiPlugin, asset: "opencode-tui.js"},
+			{name: tuiFolder + "/tui.js", asset: "opencode-tui-v2.js", ownFolder: true},
+		},
+	},
+	{
+		id: "kilo", name: "Kilo Code", version: 1,
+		dir: kiloDir, found: kilo,
+		plugin: []pluginFile{{name: "plugin/qcrew-agent-state.js", asset: "kilo.js"}},
 	},
 	{
 		id: "letta", name: "Letta Code", version: 1, noWindows: true,

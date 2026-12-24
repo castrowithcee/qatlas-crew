@@ -11,20 +11,24 @@ import (
 type ownFile struct {
 	path  string
 	asset func() ([]byte, error)
+	prune bool // its folder goes with it once empty
 }
 
 // pluginFile is a file the agent loads itself, below its settings folder.
-type pluginFile struct{ name, asset string }
+type pluginFile struct {
+	name, asset string
+	ownFolder   bool // the folder is made for this file only
+}
 
 // own are the files of qcrew, the one that tells the version first.
 func (t target) own(e Env, dir string) []ownFile {
 	if t.plugin == nil {
-		return []ownFile{{t.script(e, dir), func() ([]byte, error) { return t.asset(e.GOOS) }}}
+		return []ownFile{{path: t.script(e, dir), asset: func() ([]byte, error) { return t.asset(e.GOOS) }}}
 	}
 	files := make([]ownFile, 0, len(t.plugin))
 	for _, p := range t.plugin {
 		files = append(files, ownFile{filepath.Join(dir, filepath.FromSlash(p.name)),
-			func() ([]byte, error) { return t.pluginAsset(p.asset) }})
+			func() ([]byte, error) { return t.pluginAsset(p.asset) }, p.ownFolder})
 	}
 	return files
 }

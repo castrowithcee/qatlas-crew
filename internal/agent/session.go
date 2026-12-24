@@ -45,6 +45,9 @@ var replacingStarts = map[string][]string{
 	"omp":      {"startup", "new", "resume", "fork"},
 	"hermes":   {"startup", "new", "resume"},
 	"kimi":     nil,
+	// OpenCode names the session the user has picked in its TUI.
+	"opencode": {"select"},
+	"kilo":     nil,
 	// MastraCode names every start "startup".
 	"mastracode": {"startup"},
 }
@@ -170,7 +173,9 @@ func (t *Tracker) Report(now time.Time, r SessionReport) {
 		switch {
 		case t.takes(r):
 			k.current, k.live = next, true
-		case r.State == "":
+		// Another session of OpenCode is that of a client attached to the same
+		// server, so its state does not count either.
+		case r.State == "" || r.Agent == "opencode":
 			return
 		}
 	}
