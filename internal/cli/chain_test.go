@@ -77,7 +77,12 @@ func mark(n int) *regexp.Regexp {
 func TestLatencyWithManyPanes(t *testing.T) {
 	const (
 		panes = 15
-		keys  = 200
+		// The first keys share the client with the terminal's answers about
+		// itself, each of which can cost a frame, so they do not count.
+		early = 5
+		// Of 20 keys, the p95 would be the slowest one.
+		few  = 40
+		keys = 200
 		// Far above what a busy machine needs: this test reports the time and
 		// only catches a session that no longer keeps up.
 		limit = 5 * time.Second
@@ -90,16 +95,21 @@ func TestLatencyWithManyPanes(t *testing.T) {
 	o.wait("the flood", func(s string) bool { return strings.Contains(s, "flood ") })
 
 	var times []time.Duration
-	for start := time.Now(); len(times) < keys && (len(times) < 20 || time.Since(start) < 3*time.Second); {
-		echo := "key " + strconv.Itoa(len(times)+1) + "."
+	var start time.Time
+	for n := 1; len(times) < keys && (len(times) < few || time.Since(start) < 3*time.Second); n++ {
 		sent := time.Now()
 		o.send("a")
-		o.waitText(echo)
-		times = append(times, time.Since(sent))
+		o.waitText("key " + strconv.Itoa(n) + ".")
+		if n > early {
+			times = append(times, time.Since(sent))
+		} else {
+			start = time.Now()
+		}
 	}
 	slices.Sort(times)
 	median, p95 := times[len(times)/2], times[len(times)*95/100]
-	t.Logf("key to screen with %d panes, one flooding: median %v, p95 %v (%d keys)", len(ids), median, p95, len(times))
+	t.Logf("key to screen with %d panes, one flooding: median %v, p95 %v, slowest %v (%d keys)",
+		len(ids), median, p95, times[len(times)-1], len(times))
 	if p95 > limit {
 		t.Errorf("p95 is %v, more than %v", p95, limit)
 	}
