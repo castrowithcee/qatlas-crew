@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
+	"github.com/castrowithcee/qatlas-crew/internal/news"
 	"github.com/castrowithcee/qatlas-crew/internal/release"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
@@ -50,7 +51,14 @@ func updates(l store.Layout, enabled func() bool) *ui.Updates {
 		},
 	}
 	return &ui.Updates{
-		Running: buildinfo.Version, Look: lk.look,
+		Running: buildinfo.Version, Look: lk.look, Own: news.Text,
+		Notes: func(version string) (string, error) {
+			up, err := release.New()
+			if err != nil {
+				return "", err
+			}
+			return up.News(context.Background(), version)
+		},
 		Newer: func() string {
 			if buildinfo.Version == "dev" {
 				return ""
