@@ -57,7 +57,7 @@ func TestReadHook(t *testing.T) {
 		{"other", "{" + ok + "}", nil, false},
 	}
 	for _, tt := range tests {
-		h, got := ReadHook(tt.agent, strings.NewReader(tt.input), func(k string) (string, bool) {
+		h, got := ReadHook(tt.agent, "", strings.NewReader(tt.input), func(k string) (string, bool) {
 			v, ok := tt.env[k]
 			return v, ok
 		})

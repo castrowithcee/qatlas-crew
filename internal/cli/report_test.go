@@ -45,4 +45,14 @@ func TestReportAgentNeverFails(t *testing.T) {
 			t.Errorf("%s: exit %d, output %q, %q", input, code, out.String(), errOut.String())
 		}
 	}
+
+	// The argument of an entry says what happened.
+	for action, delivers := range map[string]bool{"working": true, "release": false} {
+		out.Reset()
+		errOut.Reset()
+		code := RunControl([]string{"pane", "report-agent", "--hook", "kimi", action}, strings.NewReader("{}"), &out, &errOut)
+		if code != 0 || out.Len() != 0 || (errOut.Len() > 0) != delivers {
+			t.Errorf("%s: exit %d, output %q, %q", action, code, out.String(), errOut.String())
+		}
+	}
 }
