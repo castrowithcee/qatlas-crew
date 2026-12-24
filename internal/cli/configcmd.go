@@ -22,7 +22,12 @@ var errSettings = errors.New("the settings file has problems")
 func (c *control) configCommands(parent *cobra.Command) {
 	add := func(use, short string, run func() error) {
 		parent.AddCommand(&cobra.Command{Use: use, Short: short, Example: "  qcrew config " + use, Args: cobra.NoArgs,
-			RunE: func(*cobra.Command, []string) error { return run() }})
+			RunE: func(*cobra.Command, []string) error {
+				if err := c.hereOnly(); err != nil {
+					return err
+				}
+				return run()
+			}})
 	}
 	add("check", "Check the settings file", c.configCheck)
 	add("reset-keys", "Back up the settings file and remove the own key bindings", c.configResetKeys)

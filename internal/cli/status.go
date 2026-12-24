@@ -52,6 +52,9 @@ func (c *control) statusCommand() *cobra.Command {
 		Use: "client", Short: "Show the version of this program", Args: cobra.NoArgs,
 		Example: "  qcrew status client",
 		RunE: func(*cobra.Command, []string) error {
+			if err := c.hereOnly(); err != nil {
+				return err
+			}
 			return c.write(output.Object{Fields: clientFields()})
 		},
 	})
@@ -59,6 +62,9 @@ func (c *control) statusCommand() *cobra.Command {
 }
 
 func (c *control) writeStatus(fields func(serverStatus) []output.Field) error {
+	if err := c.hereOnly(); err != nil {
+		return err
+	}
 	s, err := c.serverStatus()
 	if err != nil {
 		return err
