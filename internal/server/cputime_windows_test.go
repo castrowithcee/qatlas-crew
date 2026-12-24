@@ -1,22 +1,15 @@
 package server
 
 import (
-	"runtime"
-	"sync"
 	"testing"
 	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 )
 
-var (
-	kernel32                  = windows.NewLazySystemDLL("kernel32.dll")
-	queryProcessCycleTime     = kernel32.NewProc("QueryProcessCycleTime")
-	queryThreadCycleTime      = kernel32.NewProc("QueryThreadCycleTime")
-	queryPerformanceCounter   = kernel32.NewProc("QueryPerformanceCounter")
-	queryPerformanceFrequency = kernel32.NewProc("QueryPerformanceFrequency")
-)
+var queryProcessCycleTime = windows.NewLazySystemDLL("kernel32.dll").NewProc("QueryProcessCycleTime")
 
 // cpuTime returns the processor time this process has used, without the
 // programs it has started. It counts cycles: GetProcessTimes charges a whole
@@ -24,58 +17,26 @@ var (
 // about a process that only ever runs for a moment.
 func cpuTime(t *testing.T) time.Duration {
 	t.Helper()
-	rate := cyclesPerSecond(t) // costs time itself, so it comes first
-	used := cycles(t, queryProcessCycleTime, windows.CurrentProcess())
-	return time.Duration(float64(used) / rate * float64(time.Second))
-}
-
-func cycles(t *testing.T, query *windows.LazyProc, of windows.Handle) uint64 {
-	t.Helper()
-	var n uint64
-	if ok, _, err := query.Call(uintptr(of), uintptr(unsafe.Pointer(&n))); ok == 0 {
-		t.Fatalf("%s: %v", query.Name, err)
+	var used uint64
+	if ok, _, err := queryProcessCycleTime.Call(uintptr(windows.CurrentProcess()), uintptr(unsafe.Pointer(&used))); ok == 0 {
+		t.Fatalf("%s: %v", queryProcessCycleTime.Name, err)
 	}
-	return n
+	return time.Duration(float64(used) / cyclesPerSecond(t) * float64(time.Second))
 }
 
-var cycleRate struct {
-	once sync.Once
-	rate float64
-}
-
-// cyclesPerSecond returns how many cycles a thread that never waits uses. An
-// interruption only lowers what a try shows, so the best one counts. Each try is
-// far shorter than a time slice: next to busy processes a longer one is always
-// interrupted.
+// cyclesPerSecond returns the nominal rate of the processor, at which Windows
+// counts cycles whatever the current clock speed is. Measuring the rate instead
+// shows too little next to busy processes, which interrupt the measurement.
 func cyclesPerSecond(t *testing.T) float64 {
 	t.Helper()
-	cycleRate.once.Do(func() {
-		runtime.LockOSThread()
-		defer runtime.UnlockOSThread()
-		self := windows.CurrentThread()
-		for range 250 {
-			start := preciseClock(t)
-			used := cycles(t, queryThreadCycleTime, self)
-			for preciseClock(t)-start < 2*time.Millisecond {
-			}
-			used = cycles(t, queryThreadCycleTime, self) - used
-			took := preciseClock(t) - start // around the cycles, so that no try shows too many
-			cycleRate.rate = max(cycleRate.rate, float64(used)/took.Seconds())
-		}
-		t.Logf("a processor runs %.0f million cycles per second", cycleRate.rate/1e6)
-	})
-	return cycleRate.rate
-}
-
-// preciseClock is finer than time.Now, which moves in coarse steps on Windows.
-func preciseClock(t *testing.T) time.Duration {
-	t.Helper()
-	read := func(proc *windows.LazyProc) float64 {
-		var n int64
-		if ok, _, err := proc.Call(uintptr(unsafe.Pointer(&n))); ok == 0 {
-			t.Fatalf("%s: %v", proc.Name, err)
-		}
-		return float64(n)
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `HARDWARE\DESCRIPTION\System\CentralProcessor\0`, registry.QUERY_VALUE)
+	if err != nil {
+		t.Fatal(err)
 	}
-	return time.Duration(read(queryPerformanceCounter) / read(queryPerformanceFrequency) * float64(time.Second))
+	defer k.Close()
+	mhz, _, err := k.GetIntegerValue("~MHz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return float64(mhz) * 1e6
 }

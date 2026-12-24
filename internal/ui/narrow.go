@@ -5,7 +5,6 @@
 package ui
 
 import (
-	"slices"
 	"strconv"
 	"strings"
 
@@ -18,16 +17,17 @@ import (
 )
 
 const (
-	// narrowHead is the most rows the narrow view takes beside the terminal.
-	narrowHead = 2
-	// switchWidth is the width of the button that opens the switcher, and
-	// backWidth that of the way back from an area.
-	switchWidth = 10
-	backWidth   = 12
+	// narrowFoot is the most rows the narrow view takes beside the terminal:
+	// the button that opens the switcher, or the keys of a mode.
+	narrowFoot = 2
 
-	switchLabel = " ≡ switch "
-	newLabel    = " ↑ switch " // while there is a newer version
-	backLabel   = " ‹ Terminal "
+	switchLabel = "≡ Switch"
+	newLabel    = "↑ Switch" // while there is a newer version
+	closeLabel  = "× Close"
+	backLabel   = " ‹ Terminal"
+	// minBranch is the least the name of a branch is cut to on the button
+	// before its words get short.
+	minBranch = 4
 )
 
 // narrowLimit is the widest terminal that gets the narrow view.
@@ -41,19 +41,27 @@ func (s *Sidebar) narrowLimit() int {
 // narrow reports that the single column view shows.
 func (m *Model) narrow() bool { return m.width > 0 && m.width <= m.side.narrowLimit() }
 
-// narrowArrange is arrange for the narrow view. An open area covers the panes
-// and needs only one row above it.
+// narrowArrange is arrange for the narrow view: nothing above the terminal and
+// the button below it. An open area covers the panes and has a row above the
+// button that leads back.
 func narrowArrange(width, height int, full, open bool) layout {
 	if full {
 		return layout{panes: Rect{0, 0, width, height}}
 	}
-	head := min(narrowHead, height)
-	l := layout{head: Rect{0, 0, width, head}, panes: Rect{0, head, width, height - head}}
+	foot := min(narrowFoot, height)
+	l := layout{foot: Rect{0, height - foot, width, foot}, panes: Rect{0, 0, width, height - foot}}
 	if open {
-		l.head.Height = min(1, height)
-		l.area = Rect{0, l.head.Height, width, height - l.head.Height}
+		back := min(1, height-foot)
+		l.foot = Rect{0, height - foot - back, width, foot + back}
+		l.area = Rect{0, 0, width, l.foot.Y}
 	}
 	return l
+}
+
+// buttonRect is where the large button is, the lowest rows of foot.
+func buttonRect(foot Rect) Rect {
+	h := min(narrowFoot, foot.Height)
+	return Rect{foot.X, foot.Y + foot.Height - h, foot.Width, h}
 }
 
 // followNarrow keeps what the wide view shows in the tab row or a badge usable
@@ -63,7 +71,7 @@ func (m *Model) followNarrow() {
 		return
 	}
 	if m.mode.kind != noMode {
-		m.full = false // the buttons of the mode are in the head
+		m.full = false // the buttons of the mode are below the terminal
 	}
 	if r := m.rename; r != nil && m.pop == nil {
 		m.rename = nil
@@ -97,8 +105,8 @@ func (m *Model) switchText() string {
 	return switchLabel
 }
 
-// headButton is something to tap in the head.
-type headButton struct {
+// footButton is something to tap below the terminal.
+type footButton struct {
 	id, label string
 	at        Rect
 	target    target
@@ -117,52 +125,53 @@ var modeButtons = map[modeKind][2][]struct{ label, key string }{
 	},
 }
 
-// headButtons are those of the head in l.
-func (m *Model) headButtons(l layout) []headButton {
-	h := l.head
-	if h.Height == 0 {
-		return nil
-	}
+// footButtons are those of the rows below the terminal in l. They lie over all
+// of them, so that no tap there reaches a pane.
+func (m *Model) footButtons(l layout) []footButton {
+	f := l.foot
 	switch {
+	case f.Height == 0:
+		return nil
 	case m.shownArea() != nil:
-		sw := min(switchWidth, h.Width)
-		return []headButton{
-			{"back", backLabel, Rect{h.X, h.Y, min(backWidth, h.Width-sw), 1}, target{kind: onBack}},
-			{"switch", m.switchText(), Rect{h.X + h.Width - sw, h.Y, sw, 1}, target{kind: onSwitch}},
+		b := buttonRect(f)
+		out := []footButton{{"switch", "", b, target{kind: onSwitch}}}
+		if b.Y > f.Y {
+			out = append(out, footButton{"back", backLabel, Rect{f.X, f.Y, f.Width, b.Y - f.Y}, target{kind: onBack}})
 		}
+		return out
 	case m.mode.kind != noMode:
-		return m.modeHead(h)
+		return m.modeFoot(f)
 	}
-	return []headButton{{"switch", "", h, target{kind: onSwitch}}}
+	return []footButton{{"switch", "", f, target{kind: onSwitch}}}
 }
 
-func (m *Model) modeHead(h Rect) []headButton {
-	var out []headButton
+func (m *Model) modeFoot(f Rect) []footButton {
+	out := []footButton{{"foot", "", f, target{kind: onModeKey}}} // the gaps between the keys
 	for row, keys := range modeButtons[m.mode.kind] {
-		if row >= h.Height || row == 0 && m.mode.search != nil {
+		if row >= f.Height || row == 0 && m.mode.search != nil {
 			continue
 		}
-		x := h.X
+		x := f.X
 		for _, k := range keys {
-			w := min(m.method.StringWidth(k.label), h.X+h.Width-x)
+			w := min(m.method.StringWidth(k.label), f.X+f.Width-x)
 			if w < 3 {
 				break
 			}
-			out = append(out, headButton{"mode:" + k.key, k.label, Rect{x, h.Y + row, w, 1}, target{kind: onModeKey, action: k.key}})
+			out = append(out, footButton{"mode:" + k.key, k.label, Rect{x, f.Y + row, w, 1}, target{kind: onModeKey, action: k.key}})
 			x += w + 1
 		}
 	}
 	return out
 }
 
-func (m *Model) placeHead(l layout, add func(Surface, target)) {
-	for _, b := range m.headButtons(l) {
+func (m *Model) placeFoot(l layout, add func(Surface, target)) {
+	for _, b := range m.footButtons(l) {
 		add(Surface{ID: b.id, Rect: b.at}, b.target)
 	}
 }
 
-// headGesture handles what is tapped in the head.
-func (m *Model) headGesture(t target, g Gesture) {
+// footGesture handles what is tapped below the terminal.
+func (m *Model) footGesture(t target, g Gesture) {
 	if !clicked(g) {
 		return
 	}
@@ -178,10 +187,25 @@ func (m *Model) headGesture(t target, g Gesture) {
 	})
 }
 
+// forwardMouse hands an event of the mouse to the program of a pane. Nothing
+// below the terminal reaches it: a button still held there is let go where the
+// pointer last was on the pane.
+func (m *Model) forwardMouse(t tile, g Gesture) {
+	ev, x, y := g.Event, g.LX, g.LY
+	if f := m.layout().foot; f.Height > 0 && g.Y >= f.Y {
+		if ev.Kind != Release {
+			return
+		}
+		x, y, ev.Offset = m.drag.x, m.drag.y, api.MouseOffset{}
+	}
+	m.drag.x, m.drag.y = x, y
+	m.sendMouse(t, ev, x, y)
+}
+
 // modeTap is a key of copy or resize mode that was tapped.
 func (m *Model) modeTap(key string) {
 	switch {
-	case m.mode.kind == noMode:
+	case m.mode.kind == noMode || key == "":
 	case key == "q" || key == "esc":
 		m.leaveMode()
 	default:
@@ -191,94 +215,111 @@ func (m *Model) modeTap(key string) {
 	}
 }
 
-func (m *Model) drawHead(c *canvas, l layout) {
-	h := l.head
-	if h.Height == 0 {
+func (m *Model) drawFoot(c *canvas, l layout) {
+	f := l.foot
+	if f.Height == 0 {
 		return
 	}
-	for y := range h.Height {
-		c.text(h.X, h.Y+y, h.Width, strings.Repeat(" ", h.Width), uv.Style{})
+	for y := range f.Height {
+		c.text(f.X, f.Y+y, f.Width, strings.Repeat(" ", f.Width), uv.Style{})
 	}
 	switch {
 	case m.shownArea() != nil:
-		title := m.method.Truncate(clean(m.shownArea().Title(), false), maxTabName, "…")
-		c.line(h.X+backWidth+1, h.Y, h.Width-backWidth-switchWidth-2, span{title, look.Current().Head})
+		m.drawButton(c, buttonRect(f), m.switchText())
 	case m.mode.kind != noMode:
-		m.drawModeNote(c, h)
+		m.drawModeNote(c, f)
 	default:
-		m.drawStatus(c, h)
+		m.drawButton(c, f, m.switchText())
 	}
-	for _, b := range m.headButtons(l) {
+	for _, b := range m.footButtons(l) {
 		if b.label != "" {
-			c.line(b.at.X, b.at.Y, b.at.Width, span{b.label, look.Current().Button})
+			c.line(b.at.X, b.at.Y, b.at.Width, span{m.pad(b.label, b.at.Width), look.Current().Button})
 		}
 	}
 }
 
-func (m *Model) drawModeNote(c *canvas, h Rect) {
+func (m *Model) drawModeNote(c *canvas, f Rect) {
 	switch {
 	case m.mode.search != nil:
 		sign := "/"
 		if m.mode.backward {
 			sign = "?"
 		}
-		c.line(h.X, h.Y, h.Width, span{" " + sign + clean(*m.mode.search, false) + "_", look.Current().Mode})
-	case h.Height > 1:
+		c.line(f.X, f.Y, f.Width, span{" " + sign + clean(*m.mode.search, false) + "_", look.Current().Mode})
+	case f.Height > 1:
 		text := strings.TrimSpace(m.mode.counter())
 		if m.mode.missed {
 			text = "not found"
 		}
 		if w := m.method.StringWidth(text); w > 0 {
-			c.line(h.X+h.Width-w, h.Y+1, w, span{text, look.Current().Mode})
+			c.line(f.X+f.Width-w, f.Y+1, w, span{text, look.Current().Mode})
 		}
 	}
 }
 
-// drawStatus draws the space, the tab, the agents and the button.
-func (m *Model) drawStatus(c *canvas, h Rect) {
-	w := max(h.Width-switchWidth-1, 0)
-	if sp, tab := m.client.Tab(); tab != nil {
-		text := " " + clean(sp.Name, false)
-		for _, g := range sp.Groups {
-			if g.ID == tab.Group {
-				text += " · " + clean(g.Name, false)
-			}
-		}
-		where := " · " + m.tabLabel(sp, tab)
-		if n := len(sp.Tabs); n > 1 {
-			where += " " + strconv.Itoa(slices.Index(sp.Tabs, tab)+1) + "/" + strconv.Itoa(n)
-		}
-		room := max(w-2-m.method.StringWidth(where), min(w-2, 8))
-		c.line(h.X, h.Y, w, span{" ", uv.Style{}}, dot(m.client.AgentStatus(sp.ID)),
-			span{m.method.Truncate(text, max(room, 0), "…"), uv.Style{Attrs: uv.AttrBold}}, span{where, look.Current().Quiet})
-	}
-	if h.Height > 1 {
-		c.line(h.X, h.Y+1, w, m.agentSummary()...)
-	}
-	button := Rect{h.X + h.Width - min(switchWidth, h.Width), h.Y, min(switchWidth, h.Width), h.Height}
-	for y := range button.Height {
-		label := strings.Repeat(" ", button.Width)
-		if y == button.Height-1 {
-			label = m.switchText()
-		}
-		c.line(button.X, button.Y+y, button.Width, span{label, look.Current().ButtonAccent})
+// drawButton fills r with the button: label, space and tab in the first row,
+// the agents and git in the second.
+func (m *Model) drawButton(c *canvas, r Rect, label string) {
+	lines := [narrowFoot]string{" " + label + "   " + m.whereText(), m.standText(r.Width)}
+	for y := range min(r.Height, len(lines)) {
+		text := m.pad(m.method.Truncate(lines[y], r.Width, "…"), r.Width)
+		c.line(r.X, r.Y+y, r.Width, span{text, look.Current().ButtonAccent})
 	}
 }
 
-// agentSummary counts the agents by status, the most urgent first.
-func (m *Model) agentSummary() []span {
+// whereText names the space, its worktree and the tab.
+func (m *Model) whereText() string {
+	sp, tab := m.client.Tab()
+	if tab == nil {
+		return ""
+	}
+	text := clean(sp.Name, false)
+	for _, g := range sp.Groups {
+		if g.ID == tab.Group {
+			text += " · " + clean(g.Name, false)
+		}
+	}
+	return text + " · " + m.tabLabel(sp, tab)
+}
+
+// standText counts the agents that wait and work and says how git stands. The
+// name of the branch is cut first, then the words get short; the number of
+// changes stays.
+func (m *Model) standText(width int) string {
 	count := map[string]int{}
 	for _, e := range m.agentEntries() {
 		count[e.info.AgentStatus]++
 	}
-	var out []span
-	for _, status := range []string{api.AgentBlocked, api.AgentDone, api.AgentWorking, api.AgentIdle} {
-		if n := count[status]; n > 0 {
-			out = append(out, span{" ", uv.Style{}}, dot(status), span{" " + strconv.Itoa(n) + " " + status, look.Current().Quiet})
-		}
+	waiting, working := strconv.Itoa(count[api.AgentBlocked]), strconv.Itoa(count[api.AgentWorking])
+	text := " " + waiting + " waiting · " + working + " working"
+	head, files := m.gitHead()
+	if head == "" {
+		return text
 	}
-	if out == nil {
-		return []span{{" no agents", look.Current().Quiet}}
+	changes := ""
+	if files > 0 {
+		changes = " " + strconv.Itoa(files)
 	}
-	return out
+	room := width - m.method.StringWidth(text+" · "+changes)
+	if room < min(minBranch, m.method.StringWidth(head)) {
+		text = " " + waiting + " wait · " + working + " work"
+		room = width - m.method.StringWidth(text+" · "+changes)
+	}
+	return text + " · " + m.method.Truncate(head, max(room, 1), "…") + changes
+}
+
+// gitHead is the branch of the space the areas show, or the number of
+// repositories in its folder, and the number of changed files.
+func (m *Model) gitHead() (head string, files int) {
+	sp := m.areaSpace()
+	if sp == nil {
+		return "", 0
+	}
+	if info, ok := m.client.Git(sp.ID); ok {
+		return clean(info.Branch, false), info.Files
+	}
+	if sum, ok := m.client.Folder(sp.ID); ok {
+		return strconv.Itoa(sum.Repos) + " repos", sum.Files
+	}
+	return "", 0
 }

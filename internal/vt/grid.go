@@ -113,10 +113,7 @@ type Cursor struct {
 func (e *Emulator) Screen() (Screen, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if err := e.rs.Update(e.term); err != nil {
-		return Screen{}, err
-	}
-	dirty, err := e.rs.Dirty()
+	colors, all, err := e.update()
 	if err != nil {
 		return Screen{}, err
 	}
@@ -129,10 +126,10 @@ func (e *Emulator) Screen() (Screen, error) {
 		if err != nil {
 			return Screen{}, err
 		}
-		if rowDirty || dirty == libghostty.RenderStateDirtyFull {
+		if rowDirty || all {
 			s.Dirty = append(s.Dirty, y)
 		}
-		line, err := e.readLine(y)
+		line, err := e.readLine(y, &colors)
 		if err != nil {
 			return Screen{}, err
 		}
@@ -161,7 +158,7 @@ func (e *Emulator) Screen() (Screen, error) {
 	return s, nil
 }
 
-func (e *Emulator) readLine(y int) ([]Cell, error) {
+func (e *Emulator) readLine(y int, colors *repaint) ([]Cell, error) {
 	if err := e.rows.Cells(e.cells); err != nil {
 		return nil, err
 	}
@@ -192,6 +189,7 @@ func (e *Emulator) readLine(y int) ([]Cell, error) {
 				c.Bg = bg
 			}
 		}
+		colors.apply(&c)
 		c.Width = cellWidth(raw)
 		if c.Link, err = e.link(raw, x, y); err != nil {
 			return nil, err

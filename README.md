@@ -127,8 +127,9 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `swap_pane_left` (and so
-on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`, `split_horizontal`, `close_pane`, `zoom`,
+`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `last_pane` (no key by
+default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`,
+`split_horizontal`, `close_pane`, `zoom`,
 `resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
 There is no navigator yet: `g` only says so.
 
@@ -200,6 +201,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
+- `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
+  A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
+  use `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
   Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
@@ -210,14 +214,23 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 ### Narrow view
 
-A terminal of up to 64 columns, such as a phone, shows one column that is worked by tapping. `narrow_width` sets
-another limit, from 20 to 200.
+A terminal of up to 64 columns, such as a phone, shows one column that is worked by tapping. The terminal starts at the
+top row, and a large button fills the two rows at the bottom, so that it stays above an on-screen keyboard.
 
-- The two rows at the top show the space, the tab and the agents. Tap them, or `switch`, for the switcher: agents,
-  spaces with their worktrees, tabs, the areas and menus with every action. Swipe to scroll, tap to go there, long-press
-  a space or a tab for its menu.
-- `‹ Terminal` leads back from an open area.
-- In copy and resize mode the top rows hold the buttons to move, select, copy and leave. Long-press a pane for its menu.
+- The button shows the space and tab, the number of agents that wait for you and that work, the branch and the number of
+  changed files. Tap anywhere on it for the switcher, and again (`× Close`) to leave it. Taps there never reach a
+  program.
+- The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of the space, the areas, `Edit prompt`,
+  `Settings`, `+ new space` and menus with every other action. Swipe to scroll, tap to go there, long-press a space, an
+  agent or a tab for its menu.
+- An open area fills the screen. `‹ Terminal`, above the button, leads back.
+- In copy and resize mode the two bottom rows hold the buttons to move, select, copy and leave instead. Long-press a
+  pane for its menu.
+- On very narrow terminals long names are cut with `…`.
+
+If your terminal is wider than 64 columns and you want this view, raise `narrow_width` (20 to 200) to at least its number
+of columns. To find that number, open `Settings`: the entry `Widest narrow view` says how wide the terminal is. `tput cols`,
+run before you attach, prints it too. Change the value there, or put a line such as `narrow_width: 80` in `config.yaml`.
 
 ### Editing the prompt of an agent
 
@@ -408,14 +421,19 @@ tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
 
 ### Images
 
-Programs in panes can show images with the Kitty graphics protocol, sending the data in their output, not as files.
-`qcrew` draws them in your terminal with whichever of these it supports:
+Programs in panes can show images with the Kitty graphics protocol. `qcrew` draws them in your terminal with whichever
+of these it supports:
 
 - Kitty graphics: kitty and Ghostty.
 - iTerm2 inline images: iTerm2, WezTerm and mintty.
 - Sixel: terminals that report it, such as foot, Windows Terminal, xterm with Sixel enabled and tmux built with Sixel.
 
 In any other terminal the place of an image stays empty. Images that a program puts behind its text are left out.
+
+A program may send an image in its output or name a file, a temporary file or a POSIX shared memory object on the
+machine of the server. Only regular files with an absolute path are read, up to 64 MiB. A temporary file is removed
+after that, and is read only if it lies in a temporary folder and its path contains `tty-graphics-protocol`. On Windows
+the path has to start with a drive letter, and there is no shared memory.
 
 Images are on. `terminal_images: false`, or `Images of programs` on the settings page, turns them off for panes opened
 after that: programs there are told that there are no images. A running pane keeps what it has until another server
@@ -502,7 +520,7 @@ at most twice a day. The answer is kept in `cache/update.json`. `update_check: f
 
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
-`Settings` in the menu, `ctrl+b` `s` or `settings` in the switcher of the narrow view open a page with the settings by
+`Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
 section. A change applies at once, without a restart, and is written to `config.yaml`; comments, order and all other
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
 typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a

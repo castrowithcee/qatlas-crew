@@ -42,7 +42,7 @@ func (e *Emulator) scan(needle string, alive func() bool, begin func(), emit fun
 		return nil, 0, false
 	}
 	for range 3 {
-		s := scanState{matcher: m}
+		s := historyScan{matcher: m}
 		if !e.scanStart(&s, alive, begin) {
 			return nil, 0, false
 		}
@@ -65,7 +65,7 @@ func (e *Emulator) scan(needle string, alive func() bool, begin func(), emit fun
 	return nil, 0, false
 }
 
-type scanState struct {
+type historyScan struct {
 	matcher
 	end         *libghostty.TrackedGridRef
 	endAt, next int
@@ -74,7 +74,7 @@ type scanState struct {
 	done, stale bool
 }
 
-func (e *Emulator) scanStart(s *scanState, alive func() bool, begin func()) bool {
+func (e *Emulator) scanStart(s *historyScan, alive func() bool, begin func()) bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.term == nil || !alive() {
@@ -93,7 +93,7 @@ func (e *Emulator) scanStart(s *scanState, alive func() bool, begin func()) bool
 }
 
 // scanChunk returns the matches of the next rows, in the rows of the start.
-func (e *Emulator) scanChunk(s *scanState, alive func() bool) []Match {
+func (e *Emulator) scanChunk(s *historyScan, alive func() bool) []Match {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.term == nil || !alive() {
