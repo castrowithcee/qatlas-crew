@@ -50,6 +50,8 @@ type Server struct {
 	framing  state.Framing
 	problems []string // the answer to config.reload and config.check
 	popup    state.ID // the pane of a popup, empty without one
+
+	background bool // the client is in it
 }
 
 // Problems sets what the server finds wrong in the settings.
@@ -64,8 +66,8 @@ func (s *Server) Problems(problems ...string) {
 type Answer func(params json.RawMessage) (result any, code string)
 
 // Start returns a server and the client's end of the connection to it. setup
-// prepares the session, nil leaves it empty.
-func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
+// prepares the session, nil leaves it empty. An older server lacks capabilities.
+func Start(t testing.TB, setup func(*state.Session), lacks ...string) (*Server, *proto.Conn) {
 	t.Helper()
 	near, far := net.Pipe()
 	s := &Server{t: t, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{},
@@ -76,9 +78,7 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 	}
 	hello := proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
-			proto.CapAllKeys, proto.CapScreenLinks,
-			proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify}, Program: "test",
+		Capabilities: capabilities(lacks), Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {
@@ -371,7 +371,7 @@ func (s *Server) snapshot() api.State {
 	if s.popup != "" {
 		st.Panes = append(st.Panes, s.describe(s.popup))
 	}
-	if v, err := s.session.View(me); err == nil {
+	if v, err := s.session.View(me); err == nil && !s.background {
 		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
 	}
 	return st
@@ -395,6 +395,8 @@ type params struct {
 	Rows      int      `json:"rows"`
 	Group     state.ID `json:"group"`
 	Right     string   `json:"right_click"`
+
+	Background any `json:"background"` // a color in client.theme
 }
 
 func (s *Server) handleName(method string, p params) error {
@@ -434,8 +436,9 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	}
 	switch method {
 	case api.MethodClientAttach:
-		s.attached = true
-		return s.session.Attach(me, p.Cols, p.Rows)
+		return s.attach(p)
+	case api.MethodClientBackground:
+		return s.place(p.Background == true)
 	case api.MethodClientResize:
 		return s.session.SetSize(me, p.Cols, p.Rows)
 	case api.MethodSpaceCreate:
