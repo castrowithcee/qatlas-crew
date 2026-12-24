@@ -266,6 +266,7 @@ func (m *Model) resize(width, height int) {
 	m.width, m.height = width, height
 	m.relayout()
 	m.welcome()
+	m.greetNews()
 }
 
 func (m *Model) keyPress(k hostKey) {
