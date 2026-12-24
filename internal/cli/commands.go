@@ -253,7 +253,7 @@ func (c *control) run(m api.Method, params map[string]any, args []string) error 
 		if len(args) > 0 {
 			in = args[0]
 		}
-		if m.Command.Elsewhere && in == "" && !l.inPane() {
+		if m.Command.Elsewhere && in == "" && l.elsewhere() {
 			// the server picks the target
 		} else if params[field], err = l.target(m.Command.Target, in); err != nil {
 			return err
