@@ -73,6 +73,7 @@ func (e *Emulator) dropPositions() {
 	if c := e.marks.copy; c != nil {
 		c.cursor.Close()
 		c.cursor = nil
+		c.dropCurrent()
 	}
 }
 

@@ -94,7 +94,8 @@ its entries and rules. So do the worktree entries
 from herdr (`src/client/shell/mobile.rs`).
 
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
-`keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too.
+`keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too, as does marking and counting what
+its search finds (`internal/vt/find.go`).
 
 Own commands, their fields and environment and the size and place of a popup (`internal/config/commands.go`,
 `internal/server/command.go`, `internal/ui/commands.go`) follow it as well.

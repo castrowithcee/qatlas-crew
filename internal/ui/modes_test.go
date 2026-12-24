@@ -10,6 +10,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
 
 func copyStep(f *fixture, do string) string {
@@ -75,6 +76,62 @@ func TestCopyModeTakesThePrefix(t *testing.T) {
 	f.press("/", "ctrl+b", "c", "enter") // typed, the prefix is none
 	if got := f.requests(); len(got) != 1 || !strings.Contains(got[0], `"text":"c"`) {
 		t.Errorf("prefix while typing a search: %v", got)
+	}
+}
+
+func TestCopyModeCountsMatches(t *testing.T) {
+	f := start(t, wide, 25, onePane)
+	index := 0
+	f.server.Answer(api.MethodPaneCopyMode, func(params json.RawMessage) (any, string) {
+		var in api.PaneCopy
+		_ = json.Unmarshal(params, &in)
+		switch {
+		case in.Do != api.CopyFind || in.Text == "":
+			return api.CopyResult{}, ""
+		case in.Text == "z":
+			return api.CopyResult{}, ""
+		case in.Backward:
+			index--
+		default:
+			index++
+		}
+		return api.CopyResult{Found: true, Index: index, Total: 12}, ""
+	})
+	label := func(want string) {
+		t.Helper()
+		f.settle()
+		if got := f.model.modeLabel(); !strings.Contains(got, want) {
+			t.Errorf("label %q, want %q", got, want)
+		}
+	}
+	f.press("ctrl+b", "[", "/", "a", "enter")
+	label("1/12")
+	f.press("n", "n")
+	label("3/12")
+	f.press("shift+n")
+	label("2/12")
+	f.press("j")
+	label("2/12")
+	f.press("esc") // ends the search, not the mode
+	f.requests()
+	if f.model.mode.kind != copyModeOn || strings.Contains(f.model.modeLabel(), "/12") {
+		t.Errorf("after esc: %q", f.model.modeLabel())
+	}
+	f.press("n")
+	f.want()
+	f.press("/", "z", "enter")
+	label("not found 0/0")
+}
+
+func TestCopyWaitsForTheSearch(t *testing.T) {
+	f := start(t, wide, 25, onePane)
+	f.press("ctrl+b", "[")
+	f.model.mode.asked = 1
+	f.requests()
+	f.press("y")
+	f.want()
+	if !f.model.mode.yanking {
+		t.Error("the copy does not wait")
 	}
 }
 
@@ -162,3 +219,28 @@ func TestActionsWithoutDefault(t *testing.T) {
 func alt(r rune) tea.Msg { return tea.KeyPressMsg{Code: r, Mod: tea.ModAlt} }
 
 func altCtrl(r rune) tea.Msg { return tea.KeyPressMsg{Code: r, Mod: tea.ModAlt | tea.ModCtrl} }
+
+func TestSearchMatchesScreens(t *testing.T) {
+	for name, width := range map[string]int{"search_wide": wide, "search_narrow": 52} {
+		begin := start
+		if width < wide {
+			begin = startNarrow
+		}
+		f := begin(t, width, 12, onePane)
+		f.server.Answer(api.MethodPaneCopyMode, func(params json.RawMessage) (any, string) {
+			var in api.PaneCopy
+			_ = json.Unmarshal(params, &in)
+			if in.Do != api.CopyFind {
+				return api.CopyResult{}, ""
+			}
+			return api.CopyResult{Found: true, Index: 2, Total: 10000, More: true}, ""
+		})
+		f.press("ctrl+b", "[", "/", "a", "enter")
+		f.show(f.client.Focused(), func(s *proto.Screen) {
+			s.Cells[0].Attrs |= proto.AttrMatch
+			s.Cells[int(s.Cols)].Attrs |= proto.AttrCurrentMatch
+			s.Cells[int(s.Cols)+1].Attrs |= proto.AttrCurrentMatch
+		}, "a match", "ab the current one")
+		f.snapshot(name)
+	}
+}
