@@ -33,8 +33,13 @@ func (p *pane) reportAgent(r agent.SessionReport) {
 	if term == nil {
 		return
 	}
-	var running bool
-	p.withAgent(func(t *agent.Tracker) { running = t.Running(r.Agent) })
+	var running, behind bool
+	known := func(t *agent.Tracker) { running, behind = t.Running(r.Agent), t.Behind() }
+	p.withAgent(known)
+	if behind { // the report may come from another process in front, whose look ends the one behind
+		p.lookAtFront(term, time.Now(), p.outputs.Load())
+		p.withAgent(known)
+	}
 	if !running { // a hook at the start of an agent can be ahead of the watcher
 		p.lookAtFront(term, time.Now(), p.outputs.Load())
 	}

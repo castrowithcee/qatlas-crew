@@ -54,7 +54,7 @@ func (c *client) paneProcesses(p api.Target) (any, error) {
 		res.Foreground = append(res.Foreground, wireProgram(one))
 	}
 	for _, one := range others {
-		if !slices.ContainsFunc(job, func(j pty.Process) bool { return j.PID == one.PID && slices.Equal(j.Args, one.Args) }) {
+		if !slices.ContainsFunc(job, func(j pty.Process) bool { return j.ID.PID == one.ID.PID && slices.Equal(j.Args, one.Args) }) {
 			res.Background = append(res.Background, wireProgram(one))
 		}
 	}
@@ -62,7 +62,7 @@ func (c *client) paneProcesses(p api.Target) (any, error) {
 }
 
 func wireProgram(p pty.Process) api.Process {
-	out := api.Process{PID: p.PID, Name: cleanText(p.Name, maxName), Args: []string{}, Own: p.Own}
+	out := api.Process{PID: p.ID.PID, Name: cleanText(p.Name, maxName), Args: []string{}, Own: p.Own}
 	room := maxArgs
 	for _, a := range p.Args {
 		if room <= 0 {

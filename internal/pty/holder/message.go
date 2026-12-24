@@ -23,9 +23,12 @@ type message struct {
 	Size   *wireSize   `json:"size,omitempty"`   // resize, checkpoint, size
 	Bytes  int         `json:"bytes,omitempty"`  // accepted
 
+	Process pty.ProcessID `json:"process,omitzero"` // place
+
 	Error     *wireError    `json:"error,omitempty"`     // reply, welcome
 	Exit      *wireExit     `json:"exit,omitempty"`      // exit, reply to kill
 	Dir       string        `json:"dir,omitempty"`       // reply to dir
+	Place     pty.Place     `json:"place,omitempty"`     // reply to place
 	Processes []wireProcess `json:"processes,omitempty"` // reply to foreground, job
 	Programs  []wireProgram `json:"programs,omitempty"`  // reply to list
 	Replay    *wireReplay   `json:"replay,omitempty"`    // reply to attach
@@ -53,11 +56,12 @@ type wireExit struct {
 	Error  string `json:"error,omitempty"` // why the result is unknown
 }
 
+// wireProcess mirrors pty.Process. The ID is missing from earlier versions.
 type wireProcess struct {
-	PID  int      `json:"pid,omitempty"`
-	Name string   `json:"name"`
-	Args []string `json:"args"`
-	Own  bool     `json:"own,omitempty"`
+	Name string        `json:"name"`
+	Args []string      `json:"args"`
+	Own  bool          `json:"own,omitempty"`
+	ID   pty.ProcessID `json:"id,omitzero"`
 }
 
 type wireProgram struct {

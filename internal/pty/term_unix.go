@@ -127,11 +127,10 @@ func (t *unixTerm) Others() ([]Process, error) {
 			return nil, ErrNoForeground
 		case pid == t.pid || len(out) == maxJob:
 		default:
-			var p Process
+			p := Process{ID: ProcessID{PID: pid}}
 			if args, ok := processArgs(pid); ok {
-				p = processFromArgs(args)
+				p = t.process(pid, args)
 			}
-			p.PID = pid
 			out = append(out, p)
 		}
 	}
@@ -168,9 +167,7 @@ func (t *unixTerm) foreground() (int, Process, error) {
 	if !ok {
 		return 0, Process{}, ErrNoForeground
 	}
-	p := processFromArgs(args)
-	p.PID, p.Own = pgrp, pgrp == t.pid
-	return pgrp, p, nil
+	return pgrp, t.process(pgrp, args), nil
 }
 
 func (t *unixTerm) ForegroundJob() ([]Process, error) {
@@ -181,9 +178,7 @@ func (t *unixTerm) ForegroundJob() ([]Process, error) {
 	job := []Process{leader}
 	for _, pid := range groupMembers(pgrp) {
 		if args, ok := processArgs(pid); ok && pid != pgrp {
-			p := processFromArgs(args)
-			p.PID, p.Own = pid, pid == t.pid
-			job = append(job, p)
+			job = append(job, t.process(pid, args))
 		}
 	}
 	return job, nil

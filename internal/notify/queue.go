@@ -123,7 +123,9 @@ func kind(from, to string) Kind {
 	switch {
 	case to == api.AgentBlocked:
 		return Blocked
-	case (to == api.AgentDone || to == api.AgentIdle) && (from == api.AgentWorking || from == api.AgentBlocked):
+	// An agent that rests without being done has finished no work, or the client
+	// has seen the end.
+	case to == api.AgentDone && (from == api.AgentWorking || from == api.AgentBlocked):
 		return Finished
 	}
 	return 0

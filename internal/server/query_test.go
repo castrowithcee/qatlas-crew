@@ -35,8 +35,8 @@ func TestPaneQueries(t *testing.T) {
 	if len(got.Foreground) != 0 || len(got.Background) != 0 {
 		t.Errorf("processes of a system that tells nothing: %+v", got)
 	}
-	vim := pty.Process{PID: 7, Name: "vim", Args: []string{"vim", "a\x1b[2J"}}
-	sleep := pty.Process{PID: 8, Name: "sleep", Args: []string{"sleep", strings.Repeat("9", 2*maxArgs)}}
+	vim := pty.Process{ID: pty.ProcessID{PID: 7}, Name: "vim", Args: []string{"vim", "a\x1b[2J"}}
+	sleep := pty.Process{ID: pty.ProcessID{PID: 8}, Name: "sleep", Args: []string{"sleep", strings.Repeat("9", 2*maxArgs)}}
 	term.mu.Lock()
 	term.job, term.others = []pty.Process{vim}, []pty.Process{vim, sleep}
 	term.mu.Unlock()
