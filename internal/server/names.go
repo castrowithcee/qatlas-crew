@@ -83,6 +83,9 @@ func (s *Server) followNames(dirs map[state.ID]string) {
 	}
 	settle := cmp.Or(s.opts.NameSettle, nameSettle)
 	_ = s.update(launch{}, func() error {
+		if s.names == nil {
+			s.names = map[state.ID]pendingName{}
+		}
 		for id := range s.names {
 			if _, err := s.session.FindSpace(id); err != nil {
 				delete(s.names, id)

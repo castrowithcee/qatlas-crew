@@ -41,9 +41,7 @@ var ErrLeftover = errors.New("server: programs are still running after the stop"
 
 // Options configure a Server.
 type Options struct {
-	// NameSettle is how long a new folder has to last before the automatic name
-	// of a space follows it, 0 for the default.
-	NameSettle time.Duration
+	NameSettle time.Duration // replaces nameSettle, 0 for that
 	// Starter starts the programs. The server does not assume that they are
 	// its own child processes.
 	Starter pty.Starter
@@ -166,7 +164,6 @@ func New(o Options) *Server {
 		gitSlots:   make(chan struct{}, gitParallel),
 		folders:    newFolderWatch(),
 		gitFolders: map[state.ID]api.GitFolder{},
-		names:      map[state.ID]pendingName{},
 		ruleWake:   make(chan struct{}, 1),
 		contents:   contents{wake: make(chan struct{}, 1)},
 		counting:   make(chan struct{}, 1),
@@ -366,6 +363,7 @@ func (s *Server) sync(launch launch) {
 			c.popup.setFocused(c.inFront())
 		}
 	}
+	framing, bars := s.framing()
 	live := map[state.ID]bool{}
 	var fresh []*pane
 	for _, sp := range s.session.Spaces {
@@ -378,9 +376,9 @@ func (s *Server) sync(launch launch) {
 					fresh = append(fresh, s.panes[id])
 				}
 			}
-			for _, tile := range t.Layout() {
-				inner := t.Inner(tile.Rect)
-				s.panes[tile.Pane].setSize(inner.W, inner.H, t.Cell())
+			for _, f := range t.Frames(framing) {
+				s.panes[f.Pane].noBar.Store(!bars)
+				s.panes[f.Pane].setSize(f.Inner.W, f.Inner.H, t.Cell())
 			}
 		}
 	}
@@ -450,6 +448,7 @@ func (s *Server) snapshot(c *client) api.State {
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: map[state.ID]string{},
 		Notice: s.notice,
 	}
+	st.Framing, _ = s.framing()
 	if st.Spaces == nil {
 		st.Spaces = []*state.Space{}
 	}

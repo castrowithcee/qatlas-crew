@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // Screen returns a full screen with the given rows of text. Characters above
@@ -39,4 +40,12 @@ func Screen(cols, rows int, lines ...string) proto.Screen {
 		}
 	}
 	return f
+}
+
+// Frame sets how the server frames panes, as after its settings have changed.
+func (s *Server) Frame(f state.Framing) {
+	s.mu.Lock()
+	s.framing = f
+	s.mu.Unlock()
+	s.Change((*state.Session).Reframe)
 }

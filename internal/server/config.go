@@ -7,6 +7,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const unreadableSettings = "The settings file cannot be read. Defaults are in use."
@@ -37,6 +38,30 @@ func (s *Server) scrollbackLines() int {
 		return config.Default().ScrollbackLines
 	}
 	return s.settings.Config().ScrollbackLines
+}
+
+func (s *Server) scrollLines() int {
+	if s.settings == nil {
+		return config.Default().Mouse.ScrollLines
+	}
+	return s.settings.Config().Mouse.ScrollLines
+}
+
+// framing is how panes are framed and whether they have a scrollbar. The server decides it, so that the size
+// of a program and what clients draw agree.
+func (s *Server) framing() (state.Framing, bool) {
+	p := config.DefaultPanes()
+	if s.settings != nil {
+		p = s.settings.Config().Panes
+	}
+	f := state.Framing{NoOuter: !p.OuterBorders, NoGaps: !p.Gaps}
+	switch p.Borders {
+	case config.BordersAlways:
+		f.Borders = state.FrameAlways
+	case config.BordersOff:
+		f.Borders = state.FrameOff
+	}
+	return f, p.Scrollbars
 }
 
 func (s *Server) fileEditor() string {
@@ -78,7 +103,7 @@ func (c *client) configCheck(none) (any, error) {
 	return out, nil
 }
 
-// configReload changes what new panes get. Running ones keep what they have.
+// configReload changes what new panes get. Running ones keep what they have but their size.
 // Where detection rules come from and whether contents are saved apply at once.
 func (c *client) configReload(none) (any, error) {
 	out := api.ConfigReloaded{}
@@ -92,8 +117,14 @@ func (c *client) configReload(none) (any, error) {
 		}
 		return out, nil
 	}
+	framing, bars := c.s.framing()
 	_, problems := c.s.settings.Reload()
 	poke(c.s.ruleWake)
+	if f, b := c.s.framing(); f != framing || b != bars {
+		if err := c.s.update(launch{}, func() error { c.s.session.Reframe(); return nil }); err != nil {
+			return nil, err
+		}
+	}
 	for _, p := range problems {
 		out.Problems = append(out.Problems, p.Error())
 	}

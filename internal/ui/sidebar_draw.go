@@ -94,6 +94,9 @@ func (m *Model) centered(text string, width int) string {
 }
 
 func (m *Model) drawSideButtons(c *canvas, p sideParts) {
+	if !m.mouseSettings().Capture {
+		p.add, p.menu = Rect{}, Rect{}
+	}
 	if p.add.Height > 0 {
 		c.line(p.add.X, p.add.Y, p.add.Width, span{newSpaceLabel, look.Current().Button})
 	}

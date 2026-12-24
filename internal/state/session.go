@@ -120,15 +120,6 @@ func (t *Tab) Borders() []Border {
 	return t.Root.borders(Rect{0, 0, t.Cols, t.Rows}, nil)
 }
 
-// Inner is the room inside a tile of the tab for a pane's contents. A tab with
-// more than one pane frames each of them, also a zoomed one.
-func (t *Tab) Inner(r Rect) Rect {
-	if t.Root.leaf() {
-		return r
-	}
-	return Rect{r.X + 1, r.Y + 1, max(r.W-2, 0), max(r.H-2, 0)}
-}
-
 // FindSpace returns the space with the given ID.
 func (s *Session) FindSpace(id ID) (*Space, error) {
 	for _, sp := range s.Spaces {

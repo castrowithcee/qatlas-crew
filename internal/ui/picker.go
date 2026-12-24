@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"errors"
 	"strconv"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -140,9 +142,26 @@ func (m *Model) pick(i int) {
 	}
 	m.closePicker()
 	m.toTerminal()
-	dir := rows[i].path
-	m.client.Act(api.MethodSpaceCreate,
-		api.SpaceCreate{Name: client.SpaceName(dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: dir}})
+	m.newSpaceIn(rows[i].path)
+}
+
+// newSpaceIn creates a space in dir, asking for its name first if the settings say so. The name of the folder is
+// filled in and selected, and it is also what an empty name gets. Left like that, the space follows its folder.
+func (m *Model) newSpaceIn(dir string) {
+	folder := client.SpaceName(dir)
+	create := func(m *Model, name string) {
+		m.client.Act(api.MethodSpaceCreate,
+			api.SpaceCreate{Name: name, AutoName: name == folder, Focus: true, Launch: api.Launch{Dir: dir}})
+	}
+	if !m.tabSettings().AskSpaceName {
+		create(m, folder)
+		return
+	}
+	input := &renaming{Line: line.Selected(folder)}
+	m.show(&dialog{
+		title: "New space", input: input, buttons: []string{"Create", "Cancel"},
+		accept: func(m *Model) { create(m, cmp.Or(strings.TrimSpace(input.String()), folder)) },
+	})
 }
 
 func (m *Model) pickerKey(k tea.Key) {

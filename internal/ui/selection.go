@@ -6,6 +6,7 @@ package ui
 
 import (
 	"encoding/json"
+	"slices"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -79,6 +80,27 @@ func (m *Model) cancelDrag() {
 	}
 }
 
+// copyKept copies a selection that was kept, on ctrl+c or cmd+c, and reports whether it did. Every
+// other key drops the selection and goes on.
+func (m *Model) copyKept(k tea.Key) bool {
+	if k.Code != 'c' && k.Code != 'C' || k.Mod != tea.ModCtrl && k.Mod != tea.ModSuper ||
+		m.mouseSettings().CopyOnSelect || !m.keepsSelection() {
+		return false
+	}
+	m.copySelection(m.mark.pane)
+	m.clearSelection()
+	return true
+}
+
+// keepsSelection reports a selection that stays after the release, in a pane in view that has the keys.
+func (m *Model) keepsSelection() bool {
+	if m.mark.pane == "" || m.mark.dragging || m.prefix || m.pop != nil || m.float != nil || m.prompt != nil ||
+		m.picker != nil || m.rename != nil || m.mode.kind != noMode || m.areaHasKeys() {
+		return false
+	}
+	return slices.ContainsFunc(m.tiles(m.layout().panes), func(t tile) bool { return t.id == m.mark.pane })
+}
+
 // selecting handles the left button in a pane whose program does not take it.
 func (m *Model) selecting(t tile, g Gesture) {
 	if g.Button != Left || t.screen == nil {
@@ -89,6 +111,9 @@ func (m *Model) selecting(t tile, g Gesture) {
 		m.clearSelection()
 		m.mark.pane = t.id
 		m.selectWord(cell(t, g.LX, g.LY))
+		if !m.mouseSettings().CopyOnSelect {
+			return
+		}
 		m.copySelection(t.id)
 		n := m.mark.n
 		m.later = append(m.later, m.after(wordHighlight, func(time.Time) tea.Msg { return unmarkMsg{n} }))
@@ -108,12 +133,22 @@ func (m *Model) selecting(t tile, g Gesture) {
 	case DragEnd:
 		if m.mark.dragging {
 			m.dragSelection(t, g.LX, g.LY)
-			m.copySelection(t.id)
-			m.clearSelection()
+			m.release(t)
 		}
 	case DragCancel:
 		m.clearSelection()
 	}
+}
+
+// release ends a drag that selects: it copies, or keeps the selection for ctrl+c.
+func (m *Model) release(t tile) {
+	if !m.mouseSettings().CopyOnSelect {
+		m.client.Flush("select")
+		m.mark.dragging = false
+		return
+	}
+	m.copySelection(t.id)
+	m.clearSelection()
 }
 
 // selectWord starts a selection by words, which outlives changes of its text.

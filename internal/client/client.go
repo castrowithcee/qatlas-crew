@@ -68,6 +68,7 @@ type Client struct {
 	images    proto.ImageStore
 	view      api.View
 	notice    string
+	framing   state.Framing
 	seq       uint64 // of the state
 	lastEvent uint64 // number of the newest event
 	want      uint64 // the state must be at least this new

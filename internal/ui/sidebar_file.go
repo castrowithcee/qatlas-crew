@@ -32,6 +32,13 @@ type Sidebar struct {
 	Tabs func() config.Tabs `json:"-"`
 	// Settings say how the sidebar is built, nil for their defaults.
 	Settings func() config.SidebarSettings `json:"-"`
+	// Panes are the settings of the panes, nil for their defaults. The server frames them, a client only names
+	// them.
+	Panes func() config.PaneSettings `json:"-"`
+	// RedrawOnFocus says whether the screen is drawn again when the focus comes back, nil for yes.
+	RedrawOnFocus func() bool `json:"-"`
+	// Mouse are the settings of the mouse, nil for their defaults.
+	Mouse func() config.Mouse `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
 	// Cursor returns how the cursor shows, nil for the defaults.
@@ -43,11 +50,13 @@ type Sidebar struct {
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 
-	Width  int     `json:"width,omitempty"` // 0 for the default
+	Width  int     `json:"width,omitempty"` // as dragged, 0 for that of the settings
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default
-	Hidden bool    `json:"hidden,omitempty"`
-	Urgent bool    `json:"urgent,omitempty"` // agents by urgency, not by space
-	Agents bool    `json:"agents,omitempty"` // the tab of the agents, not of the spaces
+	Hidden bool    `json:"-"`
+	// Folded is Hidden as the user last chose it, nil before that. Without it sidebar_start_collapsed decides.
+	Folded *bool `json:"hidden,omitempty"`
+	Urgent bool  `json:"urgent,omitempty"` // agents by urgency, not by space
+	Agents bool  `json:"agents,omitempty"` // the tab of the agents, not of the spaces
 	// Collapsed are the spaces that hide their worktree groups.
 	Collapsed []state.ID `json:"collapsed,omitempty"`
 	// Cards shows the repositories of a space as cards, not as a table.
@@ -65,6 +74,7 @@ func LoadSidebar(file string) (*Sidebar, error) {
 	if errors.Is(err, os.ErrNotExist) {
 		err = nil
 	}
+	s.Hidden = s.Folded != nil && *s.Folded
 	s.file = file
 	return s, err
 }
@@ -92,16 +102,28 @@ func (s *Sidebar) settings() config.SidebarSettings {
 	return s.Settings()
 }
 
+func (s *Sidebar) redrawOnFocus() bool { return s.RedrawOnFocus == nil || s.RedrawOnFocus() }
+
 func (s *Sidebar) statusLine() bool { return s.StatusLine == nil || s.StatusLine() }
 
 // gone reports that hiding leaves nothing of the sidebar.
 func (s *Sidebar) gone() bool { return s.settings().WhenHidden == config.SidebarGone }
 
+// width is the width as the user last dragged it, else that of the settings, within their bounds.
 func (s *Sidebar) width() int {
-	if s.Width == 0 {
-		return sideDefault
+	set := s.settings()
+	w := s.Width
+	if w == 0 {
+		w = set.Width
 	}
-	return min(max(s.Width, sideLeast), sideMost)
+	return min(max(w, set.MinWidth), set.MaxWidth)
+}
+
+// start hides the sidebar at the start of a client if the settings say so and the user never chose.
+func (s *Sidebar) start() {
+	if s.Folded == nil && s.settings().StartCollapsed {
+		s.Hidden = true
+	}
 }
 
 func (s *Sidebar) split() float64 {

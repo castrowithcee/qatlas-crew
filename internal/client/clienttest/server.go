@@ -48,6 +48,7 @@ type Server struct {
 	dirs       api.Dirs
 	answers    map[string]Answer
 	notice     string
+	framing    state.Framing
 	problems   []string // the answer to config.reload and config.check
 	popup      state.ID // the pane of a popup, empty without one
 }
@@ -370,7 +371,7 @@ func (s *Server) result(method string) any {
 func (s *Server) snapshot() api.State {
 	st := api.State{
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: s.agents, Git: s.git, Folders: s.folders, PaneGit: s.paneGit,
-		Notice: s.notice,
+		Notice: s.notice, Framing: s.framing,
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
@@ -447,11 +448,7 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	case api.MethodClientResize:
 		return s.session.SetSize(me, p.Cols, p.Rows)
 	case api.MethodSpaceCreate:
-		newSpace := s.session.NewSpace
-		if p.AutoName {
-			newSpace = s.session.NewAutoSpace
-		}
-		sp, err := s.session.FindSpace(newSpace(p.Name, ""))
+		sp, err := s.session.FindSpace(s.newSpace(p))
 		return focus(sp.Tabs[0].PaneIDs()[0], err)
 	case api.MethodTabCreate:
 		id, err := s.session.NewTab(p.Space, "", p.Group)
