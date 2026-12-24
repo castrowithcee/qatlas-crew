@@ -206,4 +206,9 @@ func TestToastDelayAndPosition(t *testing.T) {
 	if r, _ = f.model.toastBox(area); r.X != area.X || r.Y != area.Y {
 		t.Errorf("top left is %+v of %+v", r, area)
 	}
+	f.model.alerts.toasts.Close(f.model.now())
+	f.model.alerts.toasts.Add(f.model.now(), notify.Toast{Title: "Built", Position: "bottom-right"})
+	if r, _ = f.model.toastBox(area); r.X+r.Width != area.X+area.Width || r.Y+r.Height != area.Y+area.Height {
+		t.Errorf("a message that names bottom right is at %+v of %+v", r, area)
+	}
 }

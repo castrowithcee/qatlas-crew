@@ -197,9 +197,10 @@ func soundFile(set config.Notify, k notify.Kind, dir string, env func(string) st
 	return filepath.Join(dir, path)
 }
 
-// toastBox returns where the toast shows, in a corner of the panes so that
-// nothing has to move for it, and its lines. The narrow view keeps the lower
-// right. It moves past the notice and the badge of a mode.
+// toastBox returns where the toast shows, and its lines: in the corner it
+// names or the one of the settings, so that nothing has to move for it. The
+// narrow view leaves out the settings and has the lower right. The toast moves
+// past the notice and the badge of a mode.
 func (m *Model) toastBox(area Rect) (Rect, []string) {
 	t, ok := m.alerts.toasts.Shown()
 	room := area.Width - 2
@@ -216,10 +217,11 @@ func (m *Model) toastBox(area Rect) (Rect, []string) {
 		width = max(width, m.method.StringWidth(lines[i]))
 	}
 	width += 2
-	at := config.BottomRight
-	if !m.narrow() && m.side.Alerts != nil {
-		at = cmp.Or(m.side.Alerts.Settings().Position, config.BottomRight)
+	at := config.Position(t.Position)
+	if at == "" && !m.narrow() && m.side.Alerts != nil {
+		at = m.side.Alerts.Settings().Position
 	}
+	at = cmp.Or(at, config.BottomRight)
 	r := Rect{area.X, area.Y, width, len(lines)}
 	if strings.HasSuffix(string(at), "right") {
 		r.X += area.Width - width

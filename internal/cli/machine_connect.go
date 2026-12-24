@@ -5,6 +5,7 @@ package cli
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -129,7 +130,15 @@ func (m *machines) reconnect(args []string, _ machineFlags) error {
 		return err
 	}
 	ctx, s := context.Background(), m.ssh(one.Target)
-	if err := reach(ctx, s, m.terminal, m.stderr, func() error { return check(ctx, s, one.Session) }); err != nil {
+	try := func() error { return check(ctx, s, one.Session) }
+	err = reach(ctx, s, m.terminal, m.stderr, try)
+	if errors.Is(err, remote.ErrNotInstalled) {
+		if offered := m.offer(s).run(ctx); offered != nil {
+			return offered
+		}
+		err = try()
+	}
+	if err != nil {
 		return err
 	}
 	fmt.Fprintf(m.stdout, "Machine %q is reachable.\n", one.Name)
@@ -142,6 +151,16 @@ func (m *machines) add(args []string, f machineFlags) error {
 		return err
 	}
 	ctx, s := context.Background(), m.ssh(target)
+	// Before the target is touched, as far as the name and the session are known by then.
+	if f.name != "" || f.session != "" || m.terminal == nil {
+		sessionName := cmp.Or(f.session, session.Default)
+		if err := remote.CanAdd(m.layout, cmp.Or(f.name, machineName(target, sessionName)), target, sessionName); err != nil {
+			return notSaved(err)
+		}
+	}
+	if err := m.offer(s).run(ctx); err != nil {
+		return notSaved(err)
+	}
 	name, sessionName := f.name, f.session
 	if sessionName == "" {
 		var err error
@@ -150,12 +169,9 @@ func (m *machines) add(args []string, f machineFlags) error {
 		}
 	}
 	if name == "" {
-		name = remote.Host(target)
-		if sessionName != session.Default {
-			name += "/" + sessionName
-		}
+		name = machineName(target, sessionName)
 	}
-	// Before the target is touched.
+	// Before a server is started there.
 	if err := remote.CanAdd(m.layout, name, target, sessionName); err != nil {
 		return notSaved(err)
 	}
@@ -175,6 +191,14 @@ func (m *machines) add(args []string, f machineFlags) error {
 	}
 	fmt.Fprintf(m.stdout, "Saved machine %q. The server of session %q runs there.\n", one.Name, one.Session)
 	return nil
+}
+
+// machineName is the name of a machine that is given none.
+func machineName(target, sessionName string) string {
+	if sessionName == session.Default {
+		return remote.Host(target)
+	}
+	return remote.Host(target) + "/" + sessionName
 }
 
 func notSaved(err error) error {

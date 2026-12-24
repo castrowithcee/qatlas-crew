@@ -109,9 +109,3 @@ func (s SSH) command(ctx context.Context, interactive bool, remoteCommand string
 
 // quote makes s one word for a POSIX shell.
 func quote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
-
-// shell runs script on the target with /bin/sh, whatever the login shell is,
-// and also finds programs where the installer of qcrew puts them.
-func shell(script string) string {
-	return "/bin/sh -c " + quote(`PATH="$PATH:$HOME/.local/bin"; export PATH; `+script)
-}

@@ -606,8 +606,9 @@ server, but no terminal contents, commands or environments.
 
 ## Other machines
 
-`qcrew` opens sessions on other Linux and macOS machines through the `ssh` you have installed. Your keys, agent and
-`~/.ssh/config` apply, and `qcrew` never stores or sees credentials. `qcrew` has to be installed on the target.
+`qcrew` opens sessions on other machines with Linux, macOS or Windows through the `ssh` you have installed. Your keys,
+agent and `~/.ssh/config` apply, and `qcrew` never stores or sees credentials. On Windows the OpenSSH server can use
+`cmd.exe` or PowerShell.
 
 ```sh
 qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
@@ -625,6 +626,15 @@ The target is what `ssh` takes: `host`, `user@host` or `ssh://user@host:port`. U
 `state/machines.json`, each with a name, the target, a session and whether it is on. `add` in a terminal offers the
 sessions that run on the target, `--session` names one.
 
+**Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
+missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
+without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and checksums
+and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows to `%LOCALAPPDATA%\Programs\qcrew`,
+without `sudo` or administrator rights, is checked there and replaces the old program in one step. Windows does not let
+a running program be replaced, so there it is moved aside first. The `PATH` of the target is not changed. A `qcrew` that
+was installed some other way is left alone. Servers that already run there are restarted only if you agree, and their
+programs go on.
+
 - **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
   terminal. Everything else fails instead of asking.
 - **Host keys:** unknown and changed host keys are refused. Check them yourself with `ssh`.
@@ -634,6 +644,11 @@ sessions that run on the target, `--session` names one.
   names the command that opens it again. The settings of the machine you sit at apply to what you see, the ones of
   the target to what its server does, such as `scrollback_lines`. `--remote-keybindings server` takes `keys`,
   `commands` and `prompt_key` from the target.
+- **Commands:** `--machine NAME` sends any command that controls a session to a saved machine, such as
+  `qcrew pane read w1:p1 --machine build`. The session is the one saved with the machine unless `--session` names
+  another, and it has to run. Paths have to be absolute, on that machine. Such a command never asks for a password.
+  It ends with status 5 if the machine cannot be reached. If the connection breaks off after the command was sent, it
+  may have taken effect and is not repeated.
 - **In a pane:** `--remote` counts as opening a session inside another, see `allow_nested`.
 
 By default `qcrew` adds its own options to `ssh`: compression, keepalives, a connection timeout and a shared connection
@@ -657,6 +672,9 @@ Further recipes: `test` (full run as in CI), `test-repeat` (run new and changed 
 into `build/dist`) and `scenarios` (test such a program from the outside). `build-all` also builds two versions with the
 build tag `qcrew_update_test`, which take the release server and its key from the environment so that the scenarios can
 test an update. They are never released.
+
+`QCREW_REMOTE_BINARY=path/to/qcrew` installs that program on another machine instead of a release, which a development
+build has none of. It has to be built for the system of the target.
 
 ## Settings and data
 
@@ -803,6 +821,20 @@ the tab you look at. While your terminal does not have the focus, `terminal`, `s
 Sounds are played with `paplay`, `pw-play` or `aplay` (WAV and AU only) on Linux, `afplay` on macOS and PowerShell
 (WAV only) on Windows. Where a way or a program is missing, and in a session through SSH, `qcrew` shows the message
 itself or rings the terminal bell.
+
+A script or a long build can tell you something too:
+
+```sh
+qcrew notification show "Build failed" --body "api" --position top-right --sound request
+```
+
+It goes to the client of the session in front, the one that acted last, by the way of `notify_delivery`, also about the
+tab you look at. `--position` is a corner of the short message of `crew` (`top-left`, `top-right`, `bottom-left` or
+`bottom-right`) in place of `notify_position`, `--sound` is `none`, `done` or `request` and plays unless `notify_sound` is off. Title and body lose
+escape sequences and control characters and are cut after 80 and 240 characters. The command prints `shown` and a
+`reason`: `shown`, `disabled` (`notify_delivery` is `off`), `rate_limited` (one a second, and none while another is on
+its way), `busy` (another message shows) or `no_foreground_client` (no client that can show it). It fails if the client
+does not answer within five seconds.
 
 Saved state files carry a format number too. A file with an unknown number is reported and never overwritten.
 

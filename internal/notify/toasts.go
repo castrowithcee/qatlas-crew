@@ -15,6 +15,8 @@ type Toast struct {
 	Pane        string
 	Kind        Kind
 	Title, Body string
+	// Position is a corner such as "top-left", empty for the usual one.
+	Position string
 }
 
 func (t Toast) shown() time.Duration {

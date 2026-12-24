@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"time"
+
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
@@ -32,8 +34,19 @@ func (m *Model) restyle() {
 // palette concern nobody else, and drawing after each would hold up the keys.
 func (m *Model) noteTerminal(msg tea.Msg) (done bool) {
 	m.noteReply(msg)
+	if gathered, ok := msg.(paletteMsg); ok {
+		for _, answer := range gathered.from.take() {
+			if i, c, ok := appearance.PaletteColor(answer); ok {
+				m.notePalette(i, c)
+			}
+		}
+		return true
+	}
 	if i, c, ok := appearance.PaletteColor(msg); ok {
-		m.notePalette(i, c)
+		m.colors.report.cut = time.Time{}
+		if !m.colors.report.apart {
+			m.notePalette(i, c)
+		}
 		return true
 	}
 	changed, ask := m.colors.terminal.Update(msg)

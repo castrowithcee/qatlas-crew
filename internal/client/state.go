@@ -164,6 +164,10 @@ func (c *Client) takeAside(m *proto.Message) {
 		c.paneGit = e.PaneGit
 	case m.Method == api.EventCommandEnded:
 		c.ended = append(c.ended, e)
+	case m.Method == api.EventNotification:
+		if e.Notification != nil {
+			c.notices = append(c.notices, *e.Notification)
+		}
 	case e.Text != "":
 		c.copied = e.Text
 	}
@@ -172,7 +176,7 @@ func (c *Client) takeAside(m *proto.Message) {
 func (c *Client) takeEvent(m *proto.Message) {
 	c.lastEvent = max(c.lastEvent, m.Seq)
 	switch m.Method {
-	case api.EventClipboard, api.EventCommandEnded, api.EventPaneGit:
+	case api.EventClipboard, api.EventCommandEnded, api.EventPaneGit, api.EventNotification:
 		c.takeAside(m)
 		return
 	case api.EventBell:

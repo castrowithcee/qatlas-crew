@@ -108,13 +108,13 @@ func TestRun(t *testing.T) {
 	s := fake(t, "run")
 	var out bytes.Buffer
 	in := strings.Repeat("\x00\r\nbytes", 100_000)
-	if err := s.Run(context.Background(), "cat", strings.NewReader(in), &out); err != nil {
+	if err := s.run(context.Background(), "cat", strings.NewReader(in), &out); err != nil {
 		t.Fatal(err)
 	}
 	if out.String() != in {
 		t.Errorf("got %d bytes, want %d", out.Len(), len(in))
 	}
-	err := s.Run(context.Background(), "fail", nil, io.Discard)
+	err := s.run(context.Background(), "fail", nil, io.Discard)
 	var e *Error
 	if !errors.As(err, &e) || e.Kind != ErrFailed || e.Status != 3 {
 		t.Fatal(err)

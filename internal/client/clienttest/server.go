@@ -78,7 +78,7 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks,
-			proto.CapScreenMatches, proto.CapCursorDefault}, Program: "test",
+			proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify}, Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {
@@ -158,6 +158,17 @@ func (s *Server) CommandEnded(e api.Event) {
 	defer s.sendMu.Unlock()
 	s.mu.Lock()
 	m := &proto.Message{Kind: proto.KindEvent, Method: api.EventCommandEnded, Seq: s.sent, Params: s.encode(e)}
+	s.mu.Unlock()
+	s.send(m)
+}
+
+// Notification sends a notification to show.
+func (s *Server) Notification(n api.Notification) {
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	s.mu.Lock()
+	m := &proto.Message{Kind: proto.KindEvent, Method: api.EventNotification, Seq: max(s.sent, 1),
+		Params: s.encode(api.Event{Notification: &n})}
 	s.mu.Unlock()
 	s.send(m)
 }
