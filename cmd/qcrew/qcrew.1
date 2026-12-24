@@ -270,7 +270,19 @@ else of
 .BR QCREW_SESSION ,
 else
 .BR default ,
-and never start one. Spaces, tabs and panes are named by their ID or by their
+and never start one.
+.PP
+With
+.BI \-\-machine " MACHINE"
+they control a session on a saved machine, by default the one saved with it.
+Paths are then those of that machine and have to be absolute, and
+.B QCREW_SESSION
+and
+.B QCREW_PANE_ID
+do not count. They never ask for a password. If the connection breaks off after
+a command was sent, it may have taken effect and is not repeated.
+.PP
+Spaces, tabs and panes are named by their ID or by their
 short form, which counts positions in the current order:
 .B w2
 is the second space,
@@ -287,7 +299,9 @@ prints JSON. Other formats show control characters escaped.
 .B pane wait
 and
 .B agent wait
-exit with 3 on a timeout and 4 if the pane or the agent ended.
+exit with 3 on a timeout and 4 if the pane or the agent ended. With
+.BR \-\-machine ,
+5 means that the machine could not be reached or the connection broke off.
 .SH ENVIRONMENT
 .TP
 .BR QCREW_SESSION ", " QCREW_PANE_ID

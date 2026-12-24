@@ -69,8 +69,12 @@ func paletteQuery() string {
 	return b.String()
 }
 
-var paletteAnswer = regexp.MustCompile("^\x1b\\]4;([0-9]{1,3});" +
-	"(rgb:[0-9a-fA-F]{1,4}/[0-9a-fA-F]{1,4}/[0-9a-fA-F]{1,4}|#[0-9a-fA-F]{6})(\a|\x1b\\\\)$")
+// PaletteAnswer is the pattern of the terminal's answer about one color of its
+// palette.
+const PaletteAnswer = "\x1b\\]4;([0-9]{1,3});" +
+	"(rgb:[0-9a-fA-F]{1,4}/[0-9a-fA-F]{1,4}/[0-9a-fA-F]{1,4}|#[0-9a-fA-F]{6})(\a|\x1b\\\\)"
+
+var paletteAnswer = regexp.MustCompile("^" + PaletteAnswer + "$")
 
 // PaletteColor takes the terminal's answer about one color of its palette.
 func PaletteColor(msg tea.Msg) (index uint8, c color.Color, ok bool) {

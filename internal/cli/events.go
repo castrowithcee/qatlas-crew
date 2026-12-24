@@ -50,7 +50,7 @@ func (c *control) follow(l *link) error {
 		case errors.Is(err, io.EOF):
 			return nil
 		case err != nil:
-			return err
+			return l.lost(err)
 		case in.Message == nil || in.Message.Kind != proto.KindEvent:
 			continue
 		}
