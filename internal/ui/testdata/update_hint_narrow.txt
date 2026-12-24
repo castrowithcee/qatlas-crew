@@ -1,5 +1,3 @@
-| · one · 1                              |
-| no agents                     ↑ switch |
 |┌──────────────────┐┌──────────────────┐|
 |│                  ││                  │|
 |│                  ││                  │|
@@ -10,22 +8,23 @@
 |│                  ││                  │|
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
+| ↑ Switch   one · 1                     |
+| 0 waiting · 0 working                  |
 
-|.abbbbaaaa....................cccccccccc|
-|aaaaaaaaaa....................cccccccccc|
-|ddddddddddddddddddddaaaaaaaaaaaaaaaaaaaa|
-|d..................da..................a|
-|d..................da..................a|
-|d..................da..................a|
-|d..................daaaaaaaaaaaaaaaaaaaa|
-|d..................daaaaaaaaaaaaaaaaaaaa|
-|d..................da..................a|
-|d..................da..................a|
-|d..................da..................a|
-|ddddddddddddddddddddaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|a..................ab..................b|
+|a..................ab..................b|
+|a..................ab..................b|
+|a..................abbbbbbbbbbbbbbbbbbbb|
+|a..................abbbbbbbbbbbbbbbbbbbb|
+|a..................ab..................b|
+|a..................ab..................b|
+|a..................ab..................b|
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccc|
 
-a "\x1b[90m"
-b "\x1b[1m"
+a "\x1b[34m"
+b "\x1b[90m"
 c "\x1b[1;7;34m"
-d "\x1b[34m"
 cursor none

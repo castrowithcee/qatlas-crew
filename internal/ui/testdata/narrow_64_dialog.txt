@@ -1,42 +1,41 @@
-| · o┌─ Keys ──────────────────────────────────────────── × ┐    |
-| ● 1│ All keys follow ctrl+b.                             ▐│tch |
-|┌ vi│ v             Split right                           ▐│───┐|
-|│lef│ -             Split down                            ▐│   │|
-|│pan│ h, left       Focus the pane on the left            ▐│   │|
+|┌ vi┌─ Keys ──────────────────────────────────────────── × ┐───┐|
+|│lef│ All keys follow ctrl+b.                             ▐│   │|
+|│pan│ v             Split right                           ▐│   │|
+|│   │ -             Split down                            ▐│   │|
+|│   │ h, left       Focus the pane on the left            ▐│   │|
 |│   │ j, down       Focus the pane below                  ▕│   │|
-|│   │ k, up         Focus the pane above                  ▕│   │|
-|│   │ l, right      Focus the pane on the right           ▕│   │|
-|│   │ tab           Focus the next pane                   ▕│───┘|
-|│   │ shift+tab     Focus the previous pane               ▕│───┐|
+|│   │ k, up         Focus the pane above                  ▕│───┘|
+|│   │ l, right      Focus the pane on the right           ▕│───┐|
+|│   │ tab           Focus the next pane                   ▕│   │|
+|│   │ shift+tab     Focus the previous pane               ▕│   │|
 |│   │ shift+h       Swap with the pane on the left        ▕│   │|
 |│   │ shift+j       Swap with the pane below              ▕│   │|
 |│   │ shift+k       Swap with the pane above              ▕│   │|
-|│   │ shift+l       Swap with the pane on the right       ▕│   │|
-|│   │ z             Zoom the pane                         ▕│   │|
-|└───└──────────────────────────────────────────────────────┘───┘|
+|└───│ shift+l       Swap with the pane on the right       ▕│───┘|
+| ≡ S│ z             Zoom the pane                         ▕│    |
+| 1 w└──────────────────────────────────────────────────────┘    |
 
-|.abbccbbbbbbccccccccccccccccccccccccccccccccccccccccccccdddceeee|
-|.faac......................................................ceeee|
-|c.ggc......................................................caaaa|
-|c...c......................................................c...a|
-|c...c......................................................c...a|
-|c...c.....................................................ac...a|
-|c...c.....................................................ac...a|
-|c...c.....................................................ac...a|
-|c...c.....................................................acaaaa|
-|c...c.....................................................acaaaa|
-|c...c.....................................................ac...a|
-|c...c.....................................................ac...a|
-|c...c.....................................................ac...a|
-|c...c.....................................................ac...a|
-|c...c.....................................................ac...a|
-|ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaa|
+|a.bbaaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddaeeee|
+|a...a......................................................a...e|
+|a...a......................................................a...e|
+|a...a......................................................a...e|
+|a...a......................................................a...e|
+|a...a.....................................................ea...e|
+|a...a.....................................................eaeeee|
+|a...a.....................................................eaeeee|
+|a...a.....................................................ea...e|
+|a...a.....................................................ea...e|
+|a...a.....................................................ea...e|
+|a...a.....................................................ea...e|
+|a...a.....................................................ea...e|
+|aaaaa.....................................................eaeeee|
+|ffffa.....................................................eaffff|
+|ffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffff|
 
-a "\x1b[90m"
-b "\x1b[1m"
-c "\x1b[34m"
+a "\x1b[34m"
+b "\x1b[1;34m"
+c "\x1b[1m"
 d "\x1b[2;7m"
-e "\x1b[1;7;34m"
-f "\x1b[31m"
-g "\x1b[1;34m"
+e "\x1b[90m"
+f "\x1b[1;7;34m"
 cursor none

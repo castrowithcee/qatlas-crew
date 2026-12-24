@@ -24,6 +24,7 @@ const (
 	EvPaneClosed    = "pane.closed"
 	EvPaneRenamed   = "pane.renamed"
 	EvPaneUpdated   = "pane.updated"
+	EvPaneMoved     = "pane.moved" // Space and Tab are where it is now
 	EvPaneExited    = "pane.exited"
 	EvLayoutChanged = "layout.changed"
 	EvClientJoined  = "client.attached"

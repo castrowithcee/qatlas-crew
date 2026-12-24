@@ -117,7 +117,8 @@ func (m *Model) pickerRect() Rect {
 
 // pickerRows is the room for rows.
 func pickerRows(box Rect) Rect {
-	return Rect{box.X + 1, box.Y + 3, max(box.Width-2, 0), max(box.Height-pickerExtra, 0)}
+	rule := len(look.Divider(box.Width)) // below the filter
+	return Rect{box.X + 1, box.Y + 3 + rule, max(box.Width-2, 0), max(box.Height-pickerExtra-rule, 0)}
 }
 
 // selectRow moves the selection and keeps it in view.
@@ -231,6 +232,9 @@ func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 		c.line(x+3, box.Y+2, w-3, span{"type to filter", look.Current().Quiet})
 	}
 
+	if at := pickerRows(box); at.Y > box.Y+3 && at.Height > 0 {
+		c.rule(Rect{at.X, at.Y - 1, at.Width, 1}, look.Current().Quiet)
+	}
 	rows := p.rows()
 	r := beside(pickerRows(box), len(rows))
 	for i := p.first; i < min(len(rows), p.first+r.Height); i++ {

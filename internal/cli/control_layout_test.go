@@ -68,6 +68,8 @@ func TestControlRenameAndMove(t *testing.T) {
 	ctl(t, "", 2, "space", "move", "w1", "0")
 	ctl(t, "", 2, "tab", "move", "w1:t1", "first")
 	ctl(t, "", 2, "space", "rename")
+	ctl(t, "", 0, "pane", "move", "w1:p1", "--new-space")
+	ctl(t, "", 2, "pane", "move", "w1:p1")
 	ctl(t, "", 2, "pane", "swap")
 	ctl(t, "", 2, "pane", "swap", "--direction", "left", "--with", "w1:p2")
 	ctl(t, "", 2, "pane", "resize", "--side", "right")

@@ -79,7 +79,7 @@ func (m *Model) dropsBefore(dragged state.ID, entries []sideEntry) func(int) boo
 }
 
 // cutItem is the line between the pinned entries of the switcher and the rest.
-func cutItem() switchItem { return switchItem{spans: []span{{"  ", look.Current().Quiet}}} }
+func cutItem() switchItem { return switchItem{spans: []span{{"  ", look.Current().Quiet}}, rule: true} }
 
 func (m *Model) pinEntry(sp *state.Space) entry {
 	label, method := "Pin to top", api.MethodSpacePin

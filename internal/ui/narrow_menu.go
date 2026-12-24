@@ -21,7 +21,7 @@ var narrowMenus = []narrowMenu{
 		{"rename_pane", "Rename pane"}, {"resize_mode", "Resize mode"}, {actClosePane, "Close pane"},
 	}},
 	{"Move and resize", []narrowAction{
-		{"cycle_pane_next", "Next pane"}, {"cycle_pane_previous", "Previous pane"},
+		{"cycle_pane_next", "Next pane"}, {"cycle_pane_previous", "Previous pane"}, {"last_pane", "Last pane"},
 		{"focus_pane_left", "Focus left"}, {"focus_pane_down", "Focus down"},
 		{"focus_pane_up", "Focus up"}, {"focus_pane_right", "Focus right"},
 		{"swap_pane_left", "Swap left"}, {"swap_pane_down", "Swap down"},
@@ -41,11 +41,11 @@ var narrowMenus = []narrowMenu{
 	}},
 }
 
-// narrowDirect are the lines of the switcher itself.
+// narrowDirect are the further lines of the switcher itself.
 var narrowDirect = []narrowAction{
 	{"previous_agent", "Previous agent"}, {"next_agent", "Next agent"},
 	{"open_notification_target", "Go to notification"}, {"fullscreen", "Full screen"},
-	{"settings", "Settings"}, {"help", "Keys"}, {"reload_config", "Reload config"}, {"update", ""}, {actDetach, "Detach"},
+	{"help", "Keys"}, {"reload_config", "Reload config"}, {"update", ""}, {actDetach, "Detach"},
 }
 
 func (m *Model) openSubmenu(menu narrowMenu) {
