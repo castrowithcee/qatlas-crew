@@ -172,11 +172,16 @@ func (p *pane) reported(reports []vt.ProgramStatus) {
 // connects later takes over what others have seen, so that it is told only
 // about results nobody has looked at.
 
-// look notes that every client has seen the panes in front of it. With tell,
-// all clients hear about panes that are no longer done for one of them. The
-// caller holds s.mu.
+// look notes that every client has seen the panes in front of it, unless its
+// terminal has lost the focus, as in herdr (active_tab_suppresses_notifications
+// in src/app/actions.rs, see THIRD_PARTY_NOTICES.md). With tell, all clients
+// hear about panes that are no longer done for one of them. The caller holds
+// s.mu.
 func (s *Server) look(tell bool) {
 	for c := range s.clients {
+		if c.blurred {
+			continue
+		}
 		for _, id := range s.visible(c) {
 			p := s.panes[id]
 			if p == nil {

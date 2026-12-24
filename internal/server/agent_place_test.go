@@ -65,3 +65,20 @@ func TestAgentIsFollowedWhileScrolledBack(t *testing.T) {
 		t.Errorf("the view has moved to %d", got)
 	}
 }
+
+func TestDoneWithoutFocus(t *testing.T) {
+	s, _, c, term, pane := onePane(t)
+	command := s.connect() // not attached
+	made := api.Created{Space: c.state().View.Space, Tab: c.state().View.Tab, Pane: pane}
+	c.must(api.MethodClientFocus, api.ClientFocus{}, nil)
+	term.print(t, report("working"))
+	c.waitStatus(pane, "claude", api.AgentWorking)
+	term.print(t, report("idle"))
+	c.waitStatus(pane, "claude", api.AgentDone)
+	command.wantState("nobody looked", made, "done done done")
+
+	c.must(api.MethodClientFocus, api.ClientFocus{Focused: true}, nil)
+	c.waitStatus(pane, "claude", api.AgentIdle)
+	c.wantState("back at the terminal", made, "idle idle idle")
+	command.wantState("a command afterwards", made, "idle idle idle")
+}
