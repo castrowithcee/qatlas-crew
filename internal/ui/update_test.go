@@ -10,6 +10,9 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
+// updateWindow is the title of the window that asks about v1.1.0.
+const updateWindow = "Qatlas Crew 1.1.0"
+
 // fakeUpdates imitates what the client of the machine gives the interface.
 type fakeUpdates struct {
 	*Updates
@@ -43,7 +46,7 @@ func TestNewVersionShowsInTheSidebar(t *testing.T) {
 	updating(f, "v1.1.0")
 	f.snapshot("update_hint")
 	f.on("menu")
-	f.wantEntries("Settings", "Keys", "Go to", "Reload config", "Update to v1.1.0...", "Detach")
+	f.wantEntries("Update to 1.1.0...", "Settings", "Keys", "Go to", "Reload config", "Detach")
 }
 
 func TestNewVersionShowsInTheNarrowView(t *testing.T) {
@@ -51,7 +54,7 @@ func TestNewVersionShowsInTheNarrowView(t *testing.T) {
 	updating(f, "v1.1.0")
 	f.snapshot("update_hint_narrow")
 	f.line("do:update")
-	f.asks(updateTitle)
+	f.asks(updateWindow)
 	f.snapshot("update_ask_narrow")
 }
 
@@ -71,7 +74,7 @@ func TestNoHintWithoutANewVersion(t *testing.T) {
 			continue
 		}
 		f.on("menu")
-		f.wantEntries("Settings", "Keys", "Go to", "Reload config", "Check for updates...", "Detach")
+		f.wantEntries("Settings", "Keys", "Go to", "Reload config", "Check for updates...", "What's new", "Detach")
 	}
 }
 
@@ -99,7 +102,7 @@ func TestUpdateAsksAndLeaves(t *testing.T) {
 	f.model.do("update")
 	f.send(wakeMsg{})
 	f.settle()
-	f.asks(updateTitle)
+	f.asks(updateWindow)
 	f.snapshot("update_ask")
 	f.press("esc")
 	if f.model.done || u.Chosen != "" {
