@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"slices"
 	"unicode/utf8"
 )
 
@@ -26,7 +27,12 @@ const (
 	AttrInvisible
 	AttrStrike
 	AttrWide // first half of a double width character
-	attrAll  = AttrWide<<1 - 1
+	// AttrMatch and AttrCurrentMatch mark what a search of copy mode found and
+	// the match it went to. They are only sent to a peer with
+	// CapScreenMatches.
+	AttrMatch
+	AttrCurrentMatch
+	attrAll = AttrCurrentMatch<<1 - 1
 )
 
 // ColorKind selects how a Color is read.
@@ -228,6 +234,29 @@ func appendCell(b []byte, c *Cell, links *linkTable) []byte {
 		b = binary.BigEndian.AppendUint16(b, uint16(link))
 	}
 	return b
+}
+
+// unmarked returns s without the marks of a search. The cells are copied, the
+// caller shares them.
+func unmarked(s *Screen) *Screen {
+	const marks = AttrMatch | AttrCurrentMatch
+	strip := func(cells []Cell) []Cell {
+		if !slices.ContainsFunc(cells, func(c Cell) bool { return c.Attrs&marks != 0 }) {
+			return cells
+		}
+		cells = slices.Clone(cells)
+		for i := range cells {
+			cells[i].Attrs &^= marks
+		}
+		return cells
+	}
+	out := *s
+	out.Cells = strip(s.Cells)
+	out.Lines = slices.Clone(s.Lines)
+	for i := range out.Lines {
+		out.Lines[i].Cells = strip(out.Lines[i].Cells)
+	}
+	return &out
 }
 
 // EncodeScreen validates s and returns its binary form.

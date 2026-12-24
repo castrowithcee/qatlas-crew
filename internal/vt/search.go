@@ -18,49 +18,95 @@ type Match struct {
 // Matches run across soft wraps but not across line breaks.
 //
 // The library's own search folds ASCII only, hence this one.
-//
-// shortcut: a needle found on most lines reads most cells one by one while the
-// lock is held. Read rows in bulk if searching a full scrollback is too slow.
 func (e *Emulator) Search(needle string) []Match {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	return e.search(needle)
-}
-
-func (e *Emulator) search(needle string) []Match {
-	if needle == "" {
+	var matches []Match
+	end, endAt, ok := e.scan(needle, func() bool { return true }, func() { matches = nil },
+		func(m Match) bool { matches = append(matches, m); return true })
+	if !ok {
 		return nil
 	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	defer end.Close()
+	if e.term == nil {
+		return nil
+	}
+	if at, held := tracked(end); held {
+		for i := range matches {
+			matches[i] = matches[i].up(endAt - at.Row)
+		}
+	}
+	return matches
+}
+
+// up is the match after rows lines of the history were dropped.
+func (m Match) up(rows int) Match {
+	m.Start.Row, m.End.Row = max(m.Start.Row-rows, 0), max(m.End.Row-rows, 0)
+	return m
+}
+
+// matcher is a needle as it is compared.
+type matcher struct {
+	needle string
+	// plain is the needle without spaces, for the plain text of the rows.
+	plain string
+	fold  func(string) string
+}
+
+func newMatcher(needle string) matcher {
 	fold := func(s string) string { return s }
 	if !strings.ContainsFunc(needle, unicode.IsUpper) {
 		fold = foldCase
 	}
 	needle = fold(needle)
+	return matcher{needle, strings.ReplaceAll(needle, " ", ""), fold}
+}
+
+// searchRows finds the matches in rows first to last. The caller holds the lock.
+func (e *Emulator) searchRows(first, last int, m matcher) []Match {
+	if m.needle == "" || first > last {
+		return nil
+	}
 	// Reading cells is slow, so only lines whose plain text can match are
 	// read. Spaces are ignored here because the two texts pad differently.
-	plain, err := e.format(libghostty.WithFormatterUnwrap(false), libghostty.WithFormatterTrim(false))
+	rows, err := e.plainRows(first, last)
 	if err != nil {
 		return nil
 	}
-	rows := strings.Split(plain, "\n")
-	want := strings.ReplaceAll(needle, " ", "")
-	_, total := e.gridSize()
 	var matches []Match
-	for first, last := 0, 0; first < total; first = last + 1 {
+	for from, to := first, first; from <= last; from = to + 1 {
 		var b strings.Builder
-		for last = first; ; last++ {
-			if last < len(rows) {
-				b.WriteString(strings.ReplaceAll(rows[last], " ", ""))
+		for to = from; ; to++ {
+			if i := to - first; i < len(rows) {
+				b.WriteString(strings.ReplaceAll(rows[i], " ", ""))
 			}
-			if last+1 >= total || !e.wraps(last) {
+			if to >= last || !e.wraps(to) {
 				break
 			}
 		}
-		if strings.Contains(fold(b.String()), want) {
-			matches = append(matches, e.searchLine(first, last, needle, fold)...)
+		if strings.Contains(m.fold(b.String()), m.plain) {
+			matches = append(matches, e.searchLine(from, to, m.needle, m.fold)...)
 		}
 	}
 	return matches
+}
+
+// plainRows returns the text of rows first to last, one string each.
+func (e *Emulator) plainRows(first, last int) ([]string, error) {
+	cols, _ := e.gridSize()
+	start, err := e.term.GridRef(screenPoint(Pos{Row: first}))
+	if err != nil {
+		return nil, err
+	}
+	// A GridRef is only valid until the next call into the terminal.
+	from := *start
+	end, err := e.term.GridRef(screenPoint(Pos{Row: last, Col: cols - 1}))
+	if err != nil {
+		return nil, err
+	}
+	plain, err := e.format(libghostty.WithFormatterUnwrap(false), libghostty.WithFormatterTrim(false),
+		libghostty.WithFormatterSelection(&libghostty.Selection{Start: from, End: *end}))
+	return strings.Split(plain, "\n"), err
 }
 
 func foldCase(s string) string {

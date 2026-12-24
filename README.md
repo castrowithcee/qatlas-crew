@@ -103,7 +103,12 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 `h` `j` `k` `l` or arrows move, `w` `b` `e` by words (`W` `B` `E` by blank-separated words), `0` `$` `^` in the line,
 `{` `}` by paragraphs, `g` `G` to the start and end, `ctrl+u` `ctrl+d` half a page, `ctrl+b` `ctrl+f` or PageUp and
 PageDown a page. `v` or space starts a selection, `V` selects lines, `y` or `enter` copies and leaves. `/` and `?`
-search, `n` and `N` repeat. `esc` drops the selection, then leaves, as `q` and `×` do.
+search, `n` and `N` repeat. Every match on the screen is marked, the current one is also bold and underlined, and
+`3/12` counts it from the oldest match. From 10000 matches on, the total shows as `10000+`. `esc` drops the selection
+and the search, then leaves, as `q` and `×` do.
+
+The prefix works here as in the terminal, with the key that follows it, except while you type a search. So `ctrl+b`
+pages up only if it is not your prefix; PageUp always does.
 
 ### Your own keys
 

@@ -43,6 +43,10 @@ type Theme struct {
 	Notice uv.Style
 	Mode   uv.Style
 
+	// Match marks what a search found in a pane, CurrentMatch the one gone to,
+	// which also shows without colors.
+	Match, CurrentMatch uv.Style
+
 	// Status of agents, and commits ahead and behind.
 	Idle, Working, Done, Blocked color.Color
 	// Series are the colors of the parts of a chart.
@@ -105,6 +109,9 @@ func themeOf(kit tui.Styles) Theme {
 		Toast: banner(p.Brand[3], p), Notice: banner(p.Warn, p), Mode: banner(p.Warn, p),
 		Idle: colorOf(p.OK), Working: colorOf(p.Warn), Done: colorOf(p.Brand[3]), Blocked: colorOf(p.Fail),
 	}
+	t.Match, t.CurrentMatch = t.Selected, t.ButtonAccent
+	t.CurrentMatch.Attrs |= uv.AttrBold
+	t.CurrentMatch.Underline = uv.UnderlineSingle
 	t.ButtonKey = keyOn(t.Button, p.Accent)
 	t.Series = [...]color.Color{t.Done, t.Working, t.Idle, colorOf(p.Brand[4]), t.Blocked, colorOf(p.Accent)}
 	t.Head.Attrs, t.Notice.Attrs = uv.AttrBold, t.Notice.Attrs|uv.AttrBold
