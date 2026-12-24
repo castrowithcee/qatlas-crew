@@ -98,6 +98,11 @@ func (m *Model) keyRow(h keyHelp, width int) []listRow {
 // work alone go before the prefix.
 func keyNames(keys *config.Keymap, action string) string {
 	names, first, last := map[bool][]string{}, map[bool]string{}, map[bool]string{}
+	for _, b := range keys.Navigate {
+		if b.Action == action {
+			names[false] = append(names[false], b.Key)
+		}
+	}
 	for _, b := range keys.Bound {
 		switch {
 		case b.Action != action:

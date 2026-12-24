@@ -6,6 +6,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -94,14 +95,16 @@ func (a *Area) viewFile(g *page, d *document) {
 
 func (a *Area) viewGrep(g *page, s *grep) (cursor *tea.Cursor) {
 	const label = "Text: "
-	input := []rune(tui.Escape(string(s.input)))
-	for len(input) > 0 && lipgloss.Width(label+string(input)) >= g.width {
-		input = input[1:]
+	before := []rune(tui.Escape(s.input.Before()))
+	for len(before) > 0 && lipgloss.Width(label+string(before)) >= g.width {
+		before = before[1:]
 	}
 	if s.typing {
-		cursor = tea.NewCursor(lipgloss.Width(label+string(input)), len(g.lines))
+		cursor = tea.NewCursor(lipgloss.Width(label+string(before)), len(g.lines))
 	}
-	g.lines = append(g.lines, a.styles.Render(tui.StyleHint, label)+string(input))
+	// What is behind the cursor is cut where the row ends.
+	after := ansi.Truncate(tui.Escape(s.input.After()), max(g.width-lipgloss.Width(label+string(before)), 0), "…")
+	g.lines = append(g.lines, a.styles.Render(tui.StyleHint, label)+string(before)+after)
 	g.lines = append(g.lines, look.Divider(g.width)...)
 	if s.query != "" {
 		view, targets := s.list.View(a.styles, g.width, g.room())

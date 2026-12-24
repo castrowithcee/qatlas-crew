@@ -18,13 +18,21 @@ const (
 	queryTimeout = 20 * time.Second
 )
 
-// ask runs command on the target and returns the start of what it writes. It
+// ask runs a command on the target and returns the start of what it writes. It
 // never asks for anything, starts no server and gives up after queryTimeout.
-func (s SSH) ask(ctx context.Context, command string) (string, error) {
+func (s SSH) ask(ctx context.Context, c commandLine) (out string, err error) {
+	err = s.understood(c, func(line string) error {
+		out, err = s.askWith(ctx, line)
+		return err
+	})
+	return out, err
+}
+
+func (s SSH) askWith(ctx context.Context, line string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
 	out := head{max: maxAnswer}
-	err := s.Run(ctx, command, nil, &out)
+	err := s.run(ctx, line, nil, &out)
 	var e *Error
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
@@ -41,13 +49,13 @@ func (s SSH) Running(ctx context.Context, sessionName string) (bool, error) {
 	if _, err := session.Open(s.Layout, sessionName); err != nil { // the name goes into a shell command
 		return false, err
 	}
-	out, err := s.ask(ctx, "exec qcrew "+BridgeCommand+" "+sessionName+" "+StateArgument)
+	out, err := s.ask(ctx, qcrewLine(BridgeCommand+" "+sessionName+" "+StateArgument))
 	return strings.TrimSpace(out) == stateRunning, err
 }
 
 // Sessions returns the names of the sessions that run on the target.
 func (s SSH) Sessions(ctx context.Context) ([]string, error) {
-	out, err := s.ask(ctx, "exec qcrew session list")
+	out, err := s.ask(ctx, qcrewLine("session list"))
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +74,11 @@ func (s SSH) Sessions(ctx context.Context) ([]string, error) {
 
 // Settings returns the settings file of qcrew on the target, empty without one.
 func (s SSH) Settings(ctx context.Context) ([]byte, error) {
-	out, err := s.ask(ctx, `f="${QCREW_HOME:-$HOME/.qatlas/crew}/config.yaml"; if [ -f "$f" ]; then cat "$f"; fi`)
+	out, err := s.ask(ctx, commandLine{
+		answering(`f="${QCREW_HOME:-$HOME/.qatlas/crew}/config.yaml"; if [ -f "$f" ]; then cat "$f"; fi`),
+		powershell(sayReady + `$f=$env:QCREW_HOME;if(!$f){$f="$env:USERPROFILE\.qatlas\crew"};$f+='\config.yaml'
+if([IO.File]::Exists($f)){$b=[IO.File]::ReadAllBytes($f);$out.Write($b,0,$b.Length);$out.Flush()}`),
+	})
 	if err == nil && len(out) == maxAnswer {
 		err = fmt.Errorf("%s: the settings file there is too large", s.Target)
 	}

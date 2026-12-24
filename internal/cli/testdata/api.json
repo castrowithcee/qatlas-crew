@@ -6926,6 +6926,75 @@
     }
   },
   {
+    "name": "notification.show",
+    "summary": "Show a notification at the client in the foreground",
+    "command": "qcrew notification show",
+    "args": {
+      "properties": {
+        "body": {
+          "description": "text, untrusted, cut after 240 characters",
+          "type": "string"
+        },
+        "position": {
+          "description": "corner of the display in qcrew: top-left, top-right, bottom-left or bottom-right",
+          "type": "string"
+        },
+        "sound": {
+          "description": "none, done or request",
+          "type": "string"
+        },
+        "title": {
+          "description": "title, untrusted, cut after 80 characters",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "reason": {
+          "description": "shown, disabled, rate_limited, busy or no_foreground_client",
+          "type": "string"
+        },
+        "shown": {
+          "description": "the notification was shown",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "shown",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "notification.answer",
+    "summary": "Say what became of a notification",
+    "view": "own",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "id of the notification",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reason": {
+          "description": "shown, disabled, busy or no_foreground_client",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "config.check",
     "summary": "Report what is wrong in the settings file",
     "result": {

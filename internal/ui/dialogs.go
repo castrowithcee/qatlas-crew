@@ -13,11 +13,11 @@ import (
 
 // askName asks for a new name of an object, starting from the one it has.
 func (m *Model) askName(title, name string, lost func(*Model) bool, take func(*Model, string)) {
-	text := []rune(clean(name, false))
-	input := &renaming{text: text, pos: len(text)}
+	field := newRenaming(clean(name, false))
+	input := &field
 	m.show(&dialog{
 		title: title, input: input, buttons: []string{"Save", "Cancel"}, lost: lost,
-		accept: func(m *Model) { take(m, strings.TrimSpace(string(input.text))) },
+		accept: func(m *Model) { take(m, strings.TrimSpace(input.String())) },
 	})
 }
 

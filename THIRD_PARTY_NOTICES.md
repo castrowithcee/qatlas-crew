@@ -86,7 +86,8 @@ The word rules of a double click and the word and paragraph motions of copy mode
 and the wheel go, the focus reports, the column left to the scrollbar and the frames around panes (`internal/server`,
 `internal/state`). What a space tells about its repository and how often it is read (`internal/server/gitinfo.go`)
 follow it too. The rules for notifications and the ways they take, including the escape sequences for terminals
-(`internal/notify`), and the settings for them follow it as well.
+(`internal/notify`), and the settings for them follow it as well. Notifications of programs (`internal/server/notify.go`)
+follow it too, and their server tests (`internal/server/notify_test.go`) adapt test cases from herdr.
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
@@ -108,6 +109,11 @@ its search finds (`internal/vt/find.go`).
 Own commands, their fields and environment and the size and place of a popup (`internal/config/commands.go`,
 `internal/server/command.go`, `internal/ui/commands.go`) follow it as well.
 
+The keys of the one-line input fields, their kill buffer and word boundaries (`internal/ui/line`) follow herdr
+(`src/client/shell/text_editor.rs`), with its test cases. Navigate mode (`internal/ui/navigate.go`,
+`internal/config/navigate.go`) follows herdr (`src/client/shell/input.rs`, `workspace_navigation.rs`,
+`src/config/keybinds.rs`), and so do where a dragged tab goes and its mark (`internal/ui/tabdrag.go`).
+
 The title of the window, its placeholders and what is dropped from the title of a program (`internal/config/title.go`,
 `internal/ui/title.go`) follow it, with test cases.
 
@@ -125,7 +131,9 @@ writes and the telling apart of ssh failures (`internal/remote`) follow herdr (`
 `src/remote/args.rs`, `src/remote/attach.rs`), with test cases. The commands for saved machines, their default
 label and the options of `--remote` follow it too (`src/cli/machine.rs`, `src/remote/args.rs`), with test cases.
 The installation of `qcrew` on another machine (`internal/remote/install.go`, `internal/remote/install_posix.go`,
-`internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`).
+`internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`). So do the way to tell a target with
+Windows from others (`internal/remote/shells.go`) and to run scripts and programs through PowerShell there
+(`internal/remote/powershell.go`), with test cases.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow

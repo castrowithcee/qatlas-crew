@@ -84,7 +84,7 @@ func (e entry) matches(words []string) bool {
 // entries are the repositories the list shows, in its order, and how many each quick selection has in all. Linked
 // working trees inside the space show with their repository and are not counted.
 func (p *place) entries() (shown []entry, counts [4]int) {
-	under, words := p.under(), strings.Fields(strings.ToLower(p.query))
+	under, words := p.under(), strings.Fields(strings.ToLower(p.query.String()))
 	for _, repo := range p.repos {
 		if under[repo] {
 			continue
@@ -227,7 +227,7 @@ func (a *Area) body(p *place, shown []entry, width int, cards, focused bool) []l
 // agentLines are the agents of the space, above the list as long as it is not filtered.
 func (a *Area) agentLines(p *place, width int, focused bool) []listLine {
 	var out []listLine
-	if p.query != "" || p.only != 0 || len(a.agentsOf(p)) == 0 {
+	if p.query.String() != "" || p.only != 0 || len(a.agentsOf(p)) == 0 {
 		return out
 	}
 	for _, c := range a.agentSection(p, width) {
@@ -266,12 +266,13 @@ func (a *Area) header(p *place, width int, counts [4]int) ([]string, *tea.Cursor
 		field = width
 	}
 	room := max(field-3, 0) // "/ " and the cursor
-	text, style := tui.Escape(p.query), tui.StyleText
-	if over := ansi.StringWidth(text) - room; over > 0 {
-		text = ansi.TruncateLeft(text, over+1, "…")
+	text, style := tui.Escape(p.query.String()), tui.StyleText
+	before := ansi.StringWidth(tui.Escape(p.query.Before()))
+	if over := before - room; over > 0 {
+		text, before = ansi.TruncateLeft(text, over+1, "…"), room
 	}
-	cursor := tea.NewCursor(min(2+ansi.StringWidth(text), max(width-1, 0)), 0)
-	if p.query == "" {
+	cursor := tea.NewCursor(min(2+before, max(width-1, 0)), 0)
+	if p.query.String() == "" {
 		text, style = hint, tui.StyleHint
 	}
 	line := ansi.Truncate(a.styles.Render(tui.StyleKey, "/ ")+a.styles.Render(style, text), field, "…")
@@ -310,7 +311,7 @@ func (a *Area) chips(p *place, width int, counts [4]int) (lines []string, spots 
 func (a *Area) listButtons(p *place, cards bool) []look.Action {
 	if p.typing {
 		out := []look.Action{{Key: "esc", Label: "Done"}}
-		if p.query != "" {
+		if p.query.String() != "" {
 			out = append(out, look.Action{Key: "ctrl+u", Label: "Clear filter"})
 		}
 		return out
@@ -324,7 +325,7 @@ func (a *Area) listButtons(p *place, cards bool) []look.Action {
 	if len(p.repos) > 0 {
 		out = append(out, look.Action{Key: "m", Label: "Menu"})
 	}
-	if p.query != "" {
+	if p.query.String() != "" {
 		out = append(out, look.Action{Key: "x", Label: "Clear filter"})
 	}
 	return out
