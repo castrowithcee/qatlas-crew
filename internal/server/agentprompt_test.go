@@ -6,6 +6,7 @@ package server
 
 import (
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -59,9 +60,11 @@ func (p *promptTest) onInput(fn func(string)) {
 
 // onEnter runs fn when the agent gets the Enter that sends a prompt off.
 func (p *promptTest) onEnter(fn func()) {
+	var running sync.WaitGroup
+	p.Cleanup(running.Wait) // while the pane still reads
 	p.onInput(func(s string) {
 		if s == "\r" {
-			go fn() // it prints more than once
+			running.Go(fn) // it prints more than once
 		}
 	})
 }
