@@ -27,6 +27,7 @@ var Events = []Entry{
 	{state.EvTabResized, "a tab has a new size"},
 	{state.EvTabZoomed, "a pane was zoomed to the whole tab, or back"},
 	{state.EvGroupCreated, "a worktree group was added"},
+	{state.EvGroupRenamed, "a worktree group has a new name"},
 	{state.EvGroupRemoved, "a worktree group is gone"},
 	{state.EvTabGrouped, "a tab moved into or out of a group"},
 	{state.EvPaneCreated, "a pane was added"},
@@ -76,6 +77,7 @@ var Capabilities = []Entry{
 	{proto.CapAllKeys, "screen frames say that a program wants every key as an escape code"},
 	{proto.CapScreenImages, "image and placement frames"},
 	{proto.CapScreenLinks, "screen frames carry the hyperlinks of their cells"},
+	{proto.CapScreenMatches, "screen frames mark what a search found"},
 	{proto.CapNotify, "the server hands a client notifications to show"},
 	{proto.CapBackground, "a client may go into the background"},
 }

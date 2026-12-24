@@ -383,6 +383,20 @@
                                         "name": {
                                           "description": "name of the pane",
                                           "type": "string"
+                                        },
+                                        "over": {
+                                          "description": "set while the pane lies over its tab: what comes back when it closes",
+                                          "properties": {
+                                            "focus": {
+                                              "description": "pane that had the focus",
+                                              "type": "string"
+                                            },
+                                            "zoomed": {
+                                              "description": "pane that filled the tab",
+                                              "type": "string"
+                                            }
+                                          },
+                                          "type": "object"
                                         }
                                       },
                                       "required": [
@@ -414,20 +428,6 @@
                             "zoomed": {
                               "description": "pane that fills the tab",
                               "type": "string"
-                            },
-                            "over": {
-                              "description": "set while the pane lies over its tab: what comes back when it closes",
-                              "properties": {
-                                "focus": {
-                                  "description": "pane that had the focus",
-                                  "type": "string"
-                                },
-                                "zoomed": {
-                                  "description": "pane that filled the tab",
-                                  "type": "string"
-                                }
-                              },
-                              "type": "object"
                             }
                           },
                           "required": [
@@ -931,6 +931,20 @@
                                         "name": {
                                           "description": "name of the pane",
                                           "type": "string"
+                                        },
+                                        "over": {
+                                          "description": "set while the pane lies over its tab: what comes back when it closes",
+                                          "properties": {
+                                            "focus": {
+                                              "description": "pane that had the focus",
+                                              "type": "string"
+                                            },
+                                            "zoomed": {
+                                              "description": "pane that filled the tab",
+                                              "type": "string"
+                                            }
+                                          },
+                                          "type": "object"
                                         }
                                       },
                                       "required": [
@@ -962,20 +976,6 @@
                             "zoomed": {
                               "description": "pane that fills the tab",
                               "type": "string"
-                            },
-                            "over": {
-                              "description": "set while the pane lies over its tab: what comes back when it closes",
-                              "properties": {
-                                "focus": {
-                                  "description": "pane that had the focus",
-                                  "type": "string"
-                                },
-                                "zoomed": {
-                                  "description": "pane that filled the tab",
-                                  "type": "string"
-                                }
-                              },
-                              "type": "object"
                             }
                           },
                           "required": [
@@ -1435,6 +1435,20 @@
                                         "name": {
                                           "description": "name of the pane",
                                           "type": "string"
+                                        },
+                                        "over": {
+                                          "description": "set while the pane lies over its tab: what comes back when it closes",
+                                          "properties": {
+                                            "focus": {
+                                              "description": "pane that had the focus",
+                                              "type": "string"
+                                            },
+                                            "zoomed": {
+                                              "description": "pane that filled the tab",
+                                              "type": "string"
+                                            }
+                                          },
+                                          "type": "object"
                                         }
                                       },
                                       "required": [
@@ -1466,20 +1480,6 @@
                             "zoomed": {
                               "description": "pane that fills the tab",
                               "type": "string"
-                            },
-                            "over": {
-                              "description": "set while the pane lies over its tab: what comes back when it closes",
-                              "properties": {
-                                "focus": {
-                                  "description": "pane that had the focus",
-                                  "type": "string"
-                                },
-                                "zoomed": {
-                                  "description": "pane that filled the tab",
-                                  "type": "string"
-                                }
-                              },
-                              "type": "object"
                             }
                           },
                           "required": [
