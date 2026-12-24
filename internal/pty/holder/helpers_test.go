@@ -204,6 +204,13 @@ func (f *fakeTerm) ForegroundJob() ([]pty.Process, error) {
 	return []pty.Process{{Name: "sh", Args: []string{"-sh"}, Own: true}, {Name: "vi", Args: []string{"vi", "a b"}}}, nil
 }
 
+func (f *fakeTerm) Place(id pty.ProcessID) (pty.Place, error) {
+	if id == (pty.ProcessID{PID: 7, Start: 1}) {
+		return pty.Behind, nil
+	}
+	return pty.Gone, nil
+}
+
 func (f *fakeTerm) Dir() string { return f.dir }
 
 func (f *fakeTerm) Kill() error {

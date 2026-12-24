@@ -13,4 +13,6 @@ func groupMembers(int) []int { return nil }
 
 func processArgs(int) ([]string, bool) { return nil, false }
 
+func readStat(int) (procStat, bool) { return procStat{}, false }
+
 func processDir(int) string { return "" }

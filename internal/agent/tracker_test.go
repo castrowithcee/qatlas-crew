@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/pty"
 )
 
 // scene drives a tracker with an artificial clock, the way the server does.
@@ -19,7 +21,11 @@ type scene struct {
 	seq uint64
 
 	front Front
-	in    Input
+	// places tells where the processes outside the foreground are. Any other
+	// one is gone. asked counts the questions for it.
+	places map[pty.ProcessID]pty.Place
+	asked  int
+	in     Input
 	// eval replaces the rules if set.
 	eval func(Input) Explain
 
@@ -41,16 +47,22 @@ func (s *scene) show(in Input) { s.in = in; s.seq++ }
 func (s *scene) tick() {
 	before := s.tr.Status()
 	if s.tr.NeedsProgram(s.now, s.seq) {
-		s.tr.Program(s.now, s.seq, s.front)
+		s.look()
 	}
-	if s.tr.NeedsScreen(s.now, s.seq) {
+	needed := s.tr.NeedsScreen(s.now, s.seq)
+	var ex Explain
+	if needed {
 		s.scans++
-		var ex Explain
 		if s.eval != nil {
 			ex = s.eval(s.in)
 		} else {
 			ex = s.c.Evaluate(s.tr.Detected(), s.in)
 		}
+	}
+	if s.tr.EndsWork(s.now, ex) {
+		s.look()
+	}
+	if needed {
 		s.tr.Screen(s.now, s.seq, ex)
 	} else {
 		s.tr.Confirm(s.now)
@@ -59,6 +71,19 @@ func (s *scene) tick() {
 		s.log = append(s.log, fmt.Sprintf("%.1f %s", s.now.Sub(s.start).Seconds(), st.State))
 	}
 	s.now = s.now.Add(s.tr.Wait())
+}
+
+// look takes a look at the foreground.
+func (s *scene) look() {
+	f := s.front
+	if id := s.tr.Missing(f); id != (pty.ProcessID{}) {
+		s.asked++
+		f.Process, f.Place = id, pty.Gone
+		if place, ok := s.places[id]; ok {
+			f.Place = place
+		}
+	}
+	s.tr.Program(s.now, s.seq, f)
 }
 
 func (s *scene) run(d time.Duration) {

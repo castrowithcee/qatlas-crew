@@ -103,6 +103,9 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 		return "", err
 	}
 	side.Updates = updates(layout, check)
+	if layout.Unused() { // before the server saves its session there
+		side.Welcome = layout.Greet
+	}
 	conn, err := open(s, f, side, stdout)
 	if err != nil {
 		return "", err

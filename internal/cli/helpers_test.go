@@ -329,6 +329,10 @@ func newHome(t *testing.T) store.Layout {
 	l := store.Layout{Root: filepath.Join(dir, "crew")}
 	t.Setenv(store.EnvHome, l.Root)
 	offline(t, l)
+	// Whoever opens a session here has seen the welcome.
+	if err := os.MkdirAll(l.State(), 0o700); err != nil || !l.Greet() {
+		t.Fatal("the home cannot be marked as used: ", err)
+	}
 	t.Cleanup(func() {
 		sessions, err := session.List(l)
 		if err != nil {
