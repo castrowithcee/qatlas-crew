@@ -309,7 +309,9 @@ func TestStatusLineSetting(t *testing.T) {
 
 func TestSidebarSettings(t *testing.T) {
 	cfg, probs := Parse("config.yaml", []byte("format: 1\nsidebar_content: stacked\nsidebar_when_hidden: gone\n"))
-	if len(probs) != 0 || cfg.Sidebar != (SidebarSettings{Content: SidebarStacked, WhenHidden: SidebarGone}) {
+	want := DefaultSidebar()
+	want.Content, want.WhenHidden = SidebarStacked, SidebarGone
+	if len(probs) != 0 || cfg.Sidebar != want {
 		t.Errorf("set: %+v %v", cfg.Sidebar, probs)
 	}
 	for _, bad := range []string{"sidebar_content: both", "sidebar_when_hidden: 3"} {

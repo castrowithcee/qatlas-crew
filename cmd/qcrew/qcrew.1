@@ -56,6 +56,9 @@ qcrew \- agentic work in the terminal
 .B qcrew config
 .I COMMAND
 .br
+.B qcrew completion
+.I SHELL
+.br
 .B qcrew help
 .RI [ COMMAND ]
 .SH DESCRIPTION
@@ -345,6 +348,39 @@ space, except for close.
 .PP
 .B \-\-output json
 prints JSON. Other formats show control characters escaped.
+.TP
+.BI "completion " SHELL
+Print the completion script for
+.BR bash ", " zsh ", " fish ", " powershell " or " elvish .
+It completes commands, options, fixed values, the names of sessions and saved machines and, while the session runs,
+spaces, tabs, panes and agents, and never starts a server. Load it in the file that the shell reads at its start:
+.RS
+.TP
+.B bash
+.B source <(qcrew completion bash)
+in
+.IR ~/.bashrc ,
+needs the bash-completion package.
+.TP
+.B zsh
+.B source <(qcrew completion zsh)
+in
+.IR ~/.zshrc ,
+after compinit.
+.TP
+.B fish
+.B qcrew completion fish > ~/.config/fish/completions/qcrew.fish
+.TP
+.B powershell
+.B qcrew completion powershell | Out\-String | Invoke\-Expression
+in
+.IR $PROFILE .
+.TP
+.B elvish
+.B eval (qcrew completion elvish | slurp)
+in
+.IR ~/.config/elvish/rc.elv .
+.RE
 .SH EXIT STATUS
 0 success, 1 failure, 2 wrong usage.
 .B pane wait

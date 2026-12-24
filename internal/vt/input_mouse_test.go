@@ -99,4 +99,8 @@ func TestWheel(t *testing.T) {
 				c.name, got.Route, got.Bytes, got.Lines, c.route, c.bytes, c.lines)
 		}
 	}
+	got, err := emulatorWith(t, "").Wheel(Mouse{Button: WheelDown, Lines: 7}, TargetUnix)
+	if err != nil || got.Lines != -7 {
+		t.Errorf("7 lines a step: %d, %v", got.Lines, err)
+	}
 }

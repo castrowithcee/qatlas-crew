@@ -162,6 +162,8 @@ type State struct {
 	// Notice tells people about trouble with the saved session, if there is
 	// any. It names files and must be treated as untrusted.
 	Notice string `json:"notice,omitempty"`
+	// Framing is how the server frames panes, by which their programs have their size.
+	Framing state.Framing `json:"framing,omitempty,omitzero"`
 }
 
 // View is what the calling client looks at. The IDs are empty while there is

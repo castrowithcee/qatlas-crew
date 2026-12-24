@@ -94,7 +94,9 @@ func (f *fixture) drag(x, y int, to ...[2]int) {
 // stack shows both lists of the sidebar, one above the other.
 func (f *fixture) stack() {
 	f.model.side.Settings = func() config.SidebarSettings {
-		return config.SidebarSettings{Content: config.SidebarStacked, WhenHidden: config.SidebarStrip}
+		set := config.DefaultSidebar()
+		set.Content = config.SidebarStacked
+		return set
 	}
 	f.send(wakeMsg{})
 }
@@ -471,7 +473,8 @@ func TestSidebarIsRemembered(t *testing.T) {
 	f.on("agentstab")
 	f.on("sidetoggle")
 	got, err := LoadSidebar(file)
-	want := &Sidebar{file: file, Width: 30, Split: 0.7, Hidden: true, Urgent: true, Agents: true, Collapsed: []state.ID{f.space("app").ID}}
+	folded := true
+	want := &Sidebar{file: file, Width: 30, Split: 0.7, Hidden: true, Folded: &folded, Urgent: true, Agents: true, Collapsed: []state.ID{f.space("app").ID}}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, %v, want %+v", got, err, want)
 	}

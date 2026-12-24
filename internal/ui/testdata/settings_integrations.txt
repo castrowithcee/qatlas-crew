@@ -2,15 +2,15 @@
 | · on│ Appearance       │ With an integration an agent reports its session, so that Crew knows      │     |
 |     │ Sidebar          │ which conversation runs in which pane.                                    │     |
 |     │ Tabs             │                                                                           │     |
-|     │ Terminal         │ Claude Code  older version                                                │     |
-|     │ Integrations     │  Update   Remove                                                          │     |
-|     │ Prompt editor    │                                                                           │     |
-|     │ Files            │ Codex  not installed                                                      │     |
-|     │ Notifications    │  Install                                                                  │     |
+|     │ Panes            │ Claude Code  older version                                                │     |
+|     │ Mouse            │  Update   Remove                                                          │     |
+|     │ Terminal         │                                                                           │     |
+|     │ Integrations     │ Codex  not installed                                                      │     |
+|     │ Prompt editor    │  Install                                                                  │     |
+|     │ Files            │                                                                           │     |
+|     │ Notifications    │ OpenCode  not found                                                       │     |
 |     │ Updates          │                                                                           │     |
-|     │ Input methods    │ OpenCode  not found                                                       │     |
-|     │                  │                                                                           │     |
-|     │                  │ Cursor  installed                                                         │     |
+|     │ Input methods    │ Cursor  installed                                                         │     |
 |     │                  │  Remove                                                                   │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
@@ -28,9 +28,9 @@
 |.....b..................d.dddddddddddddddddddddddddddddddddddddd....................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.cccccccccccddddddddddddddd................................................b.....|
-|.....bffffffffffffffffffd.hhhhhhhh.eeeeeeee.........................................................b.....|
+|.....b..................d.hhhhhhhh.eeeeeeee.........................................................b.....|
 |.....b..................d...........................................................................b.....|
-|.....b..................d.cccccddddddddddddddd......................................................b.....|
+|.....bffffffffffffffffffd.cccccddddddddddddddd......................................................b.....|
 |.....b..................d.eeeeeeeee.................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccccccddddddddddd.......................................................b.....|

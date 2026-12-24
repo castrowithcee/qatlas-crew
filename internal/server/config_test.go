@@ -36,6 +36,13 @@ func TestConfigReload(t *testing.T) {
 	if got := s.scrollbackLines(); got != 500 {
 		t.Errorf("at start %d lines", got)
 	}
+	if got := s.scrollLines(); got != 3 {
+		t.Errorf("a wheel step is %d lines", got)
+	}
+	write("format: 1\nmouse_scroll_lines: 8\n")
+	if got := reload(); len(got) != 0 || s.scrollLines() != 8 {
+		t.Errorf("after reload a wheel step is %d lines, problems %v", s.scrollLines(), got)
+	}
 	write("format: 1\nscrollback_lines: 900\n")
 	if got := reload(); len(got) != 0 || s.scrollbackLines() != 900 {
 		t.Errorf("after reload %d lines, problems %v", s.scrollbackLines(), got)
