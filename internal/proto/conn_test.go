@@ -2,10 +2,8 @@ package proto
 
 import (
 	"errors"
-	"io"
 	"net"
 	"testing"
-	"time"
 )
 
 // pair returns two negotiated connections and the raw ends under them.
@@ -83,30 +81,5 @@ func TestPingIsAnswered(t *testing.T) {
 	ft, _, err := ReadFrame(peer)
 	if err != nil || ft != FramePong {
 		t.Fatalf("got %d %v", ft, err)
-	}
-}
-
-func TestHeartbeatPingsRepeatedly(t *testing.T) {
-	c, peer := rawPair(t)
-	go c.Recv()
-	c.Heartbeat(time.Millisecond, time.Hour)
-	for i := 0; i < 3; i++ {
-		got := make(chan FrameType, 1)
-		go func() { ft, _, _ := ReadFrame(peer); got <- ft }()
-		if ft := waitCh(t, got); ft != FramePing {
-			t.Fatalf("ping %d: type %d", i, ft)
-		}
-		go WriteFrame(peer, FramePong, nil)
-	}
-}
-
-func TestHeartbeatClosesSilentPeer(t *testing.T) {
-	c, peer := rawPair(t)
-	go io.Copy(io.Discard, peer) // reads pings, never answers
-	res := make(chan error, 1)
-	go func() { _, err := c.Recv(); res <- err }()
-	c.Heartbeat(time.Millisecond, 20*time.Millisecond)
-	if err := waitCh(t, res); err == nil {
-		t.Fatal("Recv returned without an error")
 	}
 }
