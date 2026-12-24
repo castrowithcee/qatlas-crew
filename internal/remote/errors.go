@@ -42,10 +42,7 @@ func (e *Error) Error() string {
 	if e.Kind == ErrFailed {
 		msg += fmt.Sprintf(" (status %d)", e.Status)
 	}
-	check := e.Target
-	if strings.Trim(check, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-:/[]") != "" {
-		check = quote(check)
-	}
+	check := Word(e.Target)
 	switch e.Kind {
 	case ErrHostKeyUnknown:
 		msg += fmt.Sprintf(". Check it yourself with 'ssh -- %s' and accept it only if the fingerprint is right", check)
@@ -56,6 +53,14 @@ func (e *Error) Error() string {
 		msg += "\n" + e.Detail
 	}
 	return msg
+}
+
+// Word returns s as one word of a command line that people can copy.
+func Word(s string) string {
+	if s != "" && strings.Trim(s, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-:/[]") == "" {
+		return s
+	}
+	return quote(s)
 }
 
 // classify reads the end of ssh. ready says whether the target had answered.

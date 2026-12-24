@@ -110,7 +110,8 @@ The suggested branch name and folder of a new worktree (`internal/server/worktre
 
 The directory of saved machines, the check of an SSH target, the options of ssh, the skipping of what a login shell
 writes and the telling apart of ssh failures (`internal/remote`) follow herdr (`src/client/endpoint/catalog.rs`,
-`src/remote/args.rs`, `src/remote/attach.rs`), with test cases.
+`src/remote/args.rs`, `src/remote/attach.rs`), with test cases. The commands for saved machines, their default
+label and the options of `--remote` follow it too (`src/cli/machine.rs`, `src/remote/args.rs`), with test cases.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow

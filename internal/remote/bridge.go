@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"errors"
 	"fmt"
 	"io"
 
@@ -11,6 +12,32 @@ import (
 // BridgeCommand is the first argument of qcrew when ssh runs it on a target,
 // followed by the name of a session.
 const BridgeCommand = "remote-bridge"
+
+// StateArgument after the name asks BridgeCommand only whether the server runs.
+const StateArgument = "status"
+
+const stateRunning = "running"
+
+// State writes whether the server of a session on this machine runs. It starts
+// none, and a server that cannot be talked to is an error.
+func State(l store.Layout, name string, out io.Writer) error {
+	s, err := session.Open(l, name)
+	if err != nil {
+		return err
+	}
+	state := stateRunning
+	conn, err := s.Connect()
+	switch {
+	case errors.Is(err, session.ErrUnknown), errors.Is(err, session.ErrNotRunning):
+		state = "stopped"
+	case err != nil:
+		return err
+	default:
+		_ = conn.Close()
+	}
+	_, err = fmt.Fprintln(out, state)
+	return err
+}
 
 // Bridge connects in and out with the server of a session on this machine,
 // which it starts when none runs. It returns when either side ends; the server

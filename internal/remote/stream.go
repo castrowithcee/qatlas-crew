@@ -2,6 +2,7 @@ package remote
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"io"
 	"os"
@@ -25,14 +26,15 @@ const (
 
 // head keeps the start of what is written and drops the rest.
 type head struct {
-	mu sync.Mutex
-	b  []byte
+	mu  sync.Mutex
+	b   []byte
+	max int // 0 for maxStderr
 }
 
 func (h *head) Write(p []byte) (int, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.b = append(h.b, p[:min(len(p), maxStderr-len(h.b))]...)
+	h.b = append(h.b, p[:min(len(p), cmp.Or(h.max, maxStderr)-len(h.b))]...)
 	return len(p), nil
 }
 

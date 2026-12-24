@@ -82,6 +82,23 @@ func Add(l store.Layout, name, target, sessionName string) (Machine, error) {
 	return m, nil
 }
 
+// CanAdd says why Add would refuse such a machine, so that a caller learns it
+// before it reaches the target.
+func CanAdd(l store.Layout, name, target, sessionName string) error {
+	m := Machine{ID: strings.Repeat("0", 32), Name: strings.TrimSpace(name), Target: target, Session: sessionName}
+	if err := m.validate(l); err != nil {
+		return err
+	}
+	all, err := Machines(l)
+	if err != nil {
+		return err
+	}
+	if len(all) >= MaxMachines {
+		return fmt.Errorf("at most %d machines can be saved", MaxMachines)
+	}
+	return nameFree(all, m.Name, m.ID)
+}
+
 // Rename gives the machine ref another name.
 func Rename(l store.Layout, ref, name string) (Machine, error) {
 	name = strings.TrimSpace(name)

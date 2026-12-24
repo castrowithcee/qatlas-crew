@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
@@ -22,6 +23,8 @@ const usage = `qcrew - agentic work in the terminal
 Usage:
   qcrew                      open the default session in this terminal
   qcrew session COMMAND      list, attach, restart, stop or delete sessions that run in the background
+  qcrew --remote TARGET      open a session on another machine through ssh
+  qcrew machine COMMAND      list, add, check, rename, enable, disable or remove saved machines
   qcrew update               install the newest release, the programs in running sessions go on
   qcrew version              print the version
   qcrew agent explain AGENT  show which detection rule matches a screen from stdin
@@ -56,8 +59,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunHolder(args[1:], stderr)
 	case "space", "tab", "pane", "integration", "events", "api":
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
-	case remote.BridgeCommand:
-		return cli.RunBridge(args[1:], os.Stdin, stdout, stderr)
 	case cli.WatchdogCommand:
 		return cli.RunWatchdog()
 	case "update":
@@ -67,14 +68,30 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help", "--help", "-h":
 		return help(args, stdout, stderr)
 	default:
-		fmt.Fprintf(stderr, "qcrew: unknown command %q\n\n%s", cmd, usage)
-		return 2
+		return elsewhere(args, stdout, stderr)
 	}
 	return 0
 }
 
+// elsewhere runs the commands about other machines, and refuses any other.
+func elsewhere(args []string, stdout, stderr io.Writer) int {
+	switch cmd := args[0]; {
+	case cmd == "machine":
+		return cli.RunMachine(args[1:], os.Stdin, stdout, stderr)
+	case cmd == remote.BridgeCommand:
+		return cli.RunBridge(args[1:], os.Stdin, stdout, stderr)
+	case strings.HasPrefix(cmd, "--remote") || strings.HasPrefix(cmd, "--session"):
+		return cli.RunRemote(args, stdout, stderr)
+	default:
+		fmt.Fprintf(stderr, "qcrew: unknown command %q\n\n%s", cmd, usage)
+		return 2
+	}
+}
+
 func help(args []string, stdout, stderr io.Writer) int {
 	switch {
+	case len(args) > 1 && args[1] == "machine":
+		return cli.RunMachine([]string{"help"}, os.Stdin, stdout, stderr)
 	case len(args) > 1 && slices.Contains(cli.ControlCommands, args[1]):
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case len(args) > 1 && args[1] == "update":
