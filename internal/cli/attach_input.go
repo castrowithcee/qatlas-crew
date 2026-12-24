@@ -72,7 +72,7 @@ type attachSteps struct {
 
 func (s *attachSteps) done() []attachStep {
 	if len(s.plain) > 0 {
-		s.steps = append(s.steps, send(s.plain))
+		s.steps = append(s.steps, forward(s.plain))
 		s.plain = nil
 	}
 	return s.steps
@@ -122,7 +122,7 @@ func (a *attachInput) escape(out *attachSteps, data []byte, rows int) (int, bool
 		default:
 			n = len(data)
 		}
-		a.special(out, send(data[:n]))
+		a.special(out, forward(data[:n]))
 		return n, true
 	case bytes.HasPrefix(data, mouseOpen):
 		step, n := mouseStep(data)
@@ -143,7 +143,7 @@ func (a *attachInput) escape(out *attachSteps, data []byte, rows int) (int, bool
 	return 0, false
 }
 
-func send(data []byte) attachStep {
+func forward(data []byte) attachStep {
 	return attachStep{api.MethodTerminalInput, api.TerminalInput{Data: bytes.Clone(data)}}
 }
 

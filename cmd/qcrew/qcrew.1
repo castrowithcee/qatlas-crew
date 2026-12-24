@@ -7,6 +7,16 @@ qcrew \- agentic work in the terminal
 .B qcrew session
 .I COMMAND
 .br
+.B qcrew \-\-remote
+.I TARGET
+.RB [ \-\-session
+.IR NAME ]
+.RB [ \-\-remote\-keybindings
+.IR local | server ]
+.br
+.B qcrew machine
+.I COMMAND
+.br
 .B qcrew update
 .RB [ \-\-check ]
 .RB [ \-\-yes ]
@@ -55,6 +65,49 @@ or
 brings it back.
 .B stop
 ends the session with all its programs.
+.TP
+.BI "\-\-remote " TARGET
+Open a session on another machine through the installed
+.BR ssh ,
+without saving the machine.
+.I TARGET
+is what
+.B ssh
+takes and
+.B qcrew
+has to be installed there. The session is
+.B default
+unless
+.B \-\-session
+names one, and it keeps running when the client detaches or the connection
+breaks off.
+.B \-\-remote\-keybindings server
+takes the keys and commands from the settings of the target.
+.TP
+.B "machine list \fR[\fP\-\-json\fR]\fP, machine status \fR[\fPMACHINE\fR] [\fP\-\-json\fR]\fP"
+Show the saved machines, or check them without asking for anything and without
+starting a server there.
+.TP
+.BI "machine add " TARGET\fR " [" \fB\-\-name " " \fINAME\fR "] [" \fB\-\-session " " \fINAME\fR ]
+Start the server of a session on the target and save the machine.
+.TP
+.BI "machine reconnect " MACHINE
+Log in here in the terminal and check the machine.
+.TP
+.BI "machine rename " "MACHINE \fB\-\-name\fP NAME"
+Give a machine another name.
+.TP
+.BR "machine remove " \fIMACHINE\fR ", " "machine enable " \fIMACHINE\fR ", " "machine disable " \fIMACHINE\fR
+Forget a machine or switch it on or off. Its sessions keep running.
+.IP
+Only
+.BR "machine add" ,
+.B machine reconnect
+and
+.B \-\-remote
+let
+.B ssh
+ask for a password, and only in a terminal. Unknown host keys are refused.
 .TP
 .B update
 Install the newest stable release in place of this one, after a question that

@@ -20,7 +20,6 @@ type Action struct {
 	Defaults []string
 	Help     string
 	Indexed  bool // takes a number from 1 to 9
-	Hidden   bool // there is nothing to show yet, so the key list leaves it out
 }
 
 // Actions is the one list of all actions, in the order the key list has within a group.
@@ -72,7 +71,7 @@ var Actions = []Action{
 	{Name: "focus_agent", Group: SpacesAndTabs, Help: "Agent by number", Indexed: true},
 	{Name: "help", Group: Everywhere, Defaults: []string{"prefix+?"}, Help: "All keys"},
 	{Name: "settings", Group: Everywhere, Defaults: []string{"prefix+s"}, Help: "Settings"},
-	{Name: "goto", Group: Everywhere, Defaults: []string{"prefix+g"}, Help: "Navigator", Hidden: true},
+	{Name: "goto", Group: Everywhere, Defaults: []string{"prefix+g"}, Help: "Go to a space or pane"},
 	{Name: "toggle_sidebar", Group: Everywhere, Defaults: []string{"prefix+b"}, Help: "Show or hide the sidebar"},
 	{Name: "fullscreen", Group: Everywhere, Defaults: []string{"prefix+f"}, Help: "Full screen"},
 	{Name: "cycle_area", Group: Everywhere, Defaults: []string{"prefix+a"}, Help: "Next area"},
