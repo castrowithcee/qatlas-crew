@@ -46,12 +46,17 @@ var packageScripts = []struct{ path, agent string }{
 // Identify names the agent among the programs of a foreground job, "" if there
 // is none. The leader comes first and wins.
 func (c *Catalog) Identify(job ...pty.Process) string {
+	id, _ := c.find(job...)
+	return id
+}
+
+func (c *Catalog) find(job ...pty.Process) (string, pty.ProcessID) {
 	for _, p := range job {
 		if id := c.identify(p); id != "" {
-			return id
+			return id, p.ID
 		}
 	}
-	return ""
+	return "", pty.ProcessID{}
 }
 
 func (c *Catalog) identify(p pty.Process) string {

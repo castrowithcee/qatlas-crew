@@ -79,20 +79,8 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("the size of the terminal is unknown: %w", err)
 	}
-	// The directory and the environment of this process mean nothing to a
-	// server elsewhere.
-	dir, env := "", []api.ClientEnv(nil)
-	load := func() (*ui.Sidebar, error) { return ui.LoadSidebar(s.ClientFile()) }
-	if f != nil {
-		load = f.sidebar
-	} else {
-		if dir, err = os.Getwd(); err != nil {
-			dir = "" // the directory is gone, the server has one of its own
-		}
-		env = []api.ClientEnv{{SSHAuthSock: os.Getenv("SSH_AUTH_SOCK"), Display: os.Getenv("DISPLAY"),
-			WaylandDisplay: os.Getenv("WAYLAND_DISPLAY")}}
-	}
-	side, err := load()
+	dir, env := surroundings(f)
+	side, err := loadSidebar(s, f)
 	if err != nil {
 		fmt.Fprintf(stdout, "The sidebar has its default looks: %v\n", err)
 	}
@@ -103,6 +91,9 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 		return "", err
 	}
 	side.Updates = updates(layout, check)
+	if layout.Unused() { // before the server saves its session there
+		side.Welcome = layout.Greet
+	}
 	conn, err := open(s, f, side, stdout)
 	if err != nil {
 		return "", err
@@ -132,9 +123,30 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	return version, err
 }
 
+// surroundings are the directory and the environment of this process. They mean
+// nothing to a server elsewhere.
+func surroundings(f *far) (dir string, env []api.ClientEnv) {
+	if f != nil {
+		return "", nil
+	}
+	dir, err := os.Getwd()
+	if err != nil {
+		dir = "" // the directory is gone, the server has one of its own
+	}
+	return dir, []api.ClientEnv{{SSHAuthSock: os.Getenv("SSH_AUTH_SOCK"), Display: os.Getenv("DISPLAY"),
+		WaylandDisplay: os.Getenv("WAYLAND_DISPLAY")}}
+}
+
+func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
+	if f != nil {
+		return f.sidebar()
+	}
+	return ui.LoadSidebar(s.ClientFile())
+}
+
 // clientCapabilities are what this client understands, of a server here and elsewhere.
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
-	proto.CapScreenImages, proto.CapScreenMatches}
+	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {

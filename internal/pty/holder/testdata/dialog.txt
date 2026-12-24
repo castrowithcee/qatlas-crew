@@ -29,6 +29,8 @@ client 0000003101 {"op":"resize","id":8,"size":{"cols":0,"rows":0}}
 host 0000003d01 {"op":"reply","id":8,"error":{"message":"pty: invalid size"}}
 client 0000001a01 {"op":"unheard-of","id":9}
 host 0000006f01 {"op":"reply","id":9,"error":{"code":"unknown_operation","message":"holder: unknown operation \"unheard-of\""}}
+client 0000003401 {"op":"place","id":10,"process":{"pid":7,"start":1}}
+host 0000002701 {"op":"reply","id":10,"place":"behind"}
 # connection 3
 client 0000003c01 {"op":"hello","version":1,"min_version":1,"program":"0.1.0"}
 host 0000003e01 {"op":"welcome","version":1,"min_version":1,"program":"0.2.0"}

@@ -144,7 +144,7 @@ func (s *session) request(m *message) error {
 	switch m.Op {
 	case "start", "attach":
 		return s.begin(m)
-	case "ack", "resize", "checkpoint", "confirm", "kill", "dir", "foreground", "job", "others":
+	case "ack", "resize", "checkpoint", "confirm", "kill", "dir", "foreground", "job", "place", "others":
 		if s.p == nil {
 			return s.reply(m, &message{}, errors.New("holder: no program on this connection"))
 		}
@@ -163,7 +163,7 @@ func (s *session) request(m *message) error {
 		return s.reply(m, &message{}, nil)
 	case "list":
 		return s.reply(m, &message{Programs: s.h.list()}, nil)
-	case "kill", "dir", "foreground", "job", "others", "stop":
+	case "kill", "dir", "foreground", "job", "place", "others", "stop":
 		s.pending <- struct{}{}
 		s.h.work.Go(func() {
 			defer func() { <-s.pending }()
@@ -196,6 +196,8 @@ func (s *session) background(m *message) {
 		var job []pty.Process
 		job, err = s.p.term.ForegroundJob()
 		r.Processes = wireProcesses(job)
+	case "place":
+		r.Place, err = s.p.term.Place(m.Process)
 	case "others":
 		var others []pty.Process
 		others, err = s.p.term.Others()
