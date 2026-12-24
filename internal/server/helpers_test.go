@@ -169,6 +169,8 @@ type testClient struct {
 	images  proto.ImageStore
 	pixels  map[uint64]int // bytes received of each image
 	lists   int            // of placements
+	drawn   int            // frames of any kind that show something
+	before  int            // drawn, as of the last answer
 	stop    func()         // runs once after the next pixels, before anything else is read
 }
 
@@ -206,6 +208,9 @@ func (c *testClient) read() {
 			return
 		}
 		c.mu.Lock()
+		if in.Message == nil {
+			c.drawn++
+		}
 		if in.Screen != nil {
 			c.takeScreen(in.Screen)
 		} else if in.Message == nil {
@@ -239,6 +244,7 @@ func (c *testClient) takeScreen(f *proto.Screen) {
 
 func (c *testClient) takeMessage(m *proto.Message) {
 	if m.Kind == proto.KindResponse {
+		c.before = c.drawn
 		c.replies[m.ID] <- m
 		delete(c.replies, m.ID)
 		return

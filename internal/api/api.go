@@ -5,7 +5,8 @@
 //
 // A connection may call every method that needs no view right away. After
 // MethodClientAttach it has a view of its own and also receives events and the
-// screens of the panes in its active tab.
+// screens of the panes in its active tab. In the background it gets only events,
+// see MethodClientBackground.
 package api
 
 import "github.com/castrowithcee/qatlas-crew/internal/state"
@@ -65,10 +66,12 @@ type Size struct {
 type ClientAttach struct {
 	Size
 	Env *ClientEnv `json:"env,omitempty"` // unset to change nothing
+	// Background starts the client in the background, see MethodClientBackground.
+	Background bool `json:"background,omitempty"`
 }
 
-// ClientEnv holds the variables of the client that connected last. An empty one
-// is one the client lacks.
+// ClientEnv holds the variables of the client that came to the foreground last,
+// which connecting does. An empty one is one the client lacks.
 type ClientEnv struct {
 	SSHAuthSock    string `json:"ssh_auth_sock,omitempty"` // socket of the SSH agent
 	Display        string `json:"display,omitempty"`
@@ -91,7 +94,7 @@ type Launch struct {
 type SpaceCreate struct {
 	Name string `json:"name,omitempty"`
 	// Focus shows the new pane to the calling client, without a view of its own
-	// to the attached client that acted last.
+	// to the client in the foreground that acted last.
 	Focus bool `json:"focus,omitempty"`
 	Launch
 }
@@ -145,7 +148,7 @@ type State struct {
 	Seq    uint64         `json:"seq"`
 	Spaces []*state.Space `json:"spaces"`
 	Panes  []Pane         `json:"panes"`
-	View   *View          `json:"view,omitempty"` // only for an attached client
+	View   *View          `json:"view,omitempty"` // only for a client in the foreground
 	// AgentStatus holds the most urgent status of the agents in each space and
 	// tab that has any.
 	AgentStatus map[state.ID]string `json:"agent_status"`
@@ -154,7 +157,7 @@ type State struct {
 	// Folders holds the spaces whose directory is in no repository but has
 	// some in it.
 	Folders map[state.ID]GitFolder `json:"folders,omitempty"`
-	// PaneGit is that of the focused pane, only for an attached client and
+	// PaneGit is that of the focused pane, only for a client in the foreground and
 	// once the server has looked.
 	PaneGit *PaneGit `json:"pane_git,omitempty"`
 	// Notice tells people about trouble with the saved session, if there is

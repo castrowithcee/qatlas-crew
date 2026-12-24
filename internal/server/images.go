@@ -193,13 +193,15 @@ func (p *pane) pixels(ref vt.ImageRef, offset int, buf []byte) int {
 	return p.emu.CopyPixels(ref, offset, buf)
 }
 
-// book is what a client has. Only the goroutine that sends uses it.
+// book is what a client has.
 type book struct {
 	panes   map[state.ID]*shown
 	visible []*shown
 	turn    int    // the visible pane that sent pixels last
 	buf     []byte // for one chunk, only while there are pixels to send
 }
+
+func newBook() *book { return &book{panes: map[state.ID]*shown{}} }
 
 type shown struct {
 	p        *pane
@@ -262,7 +264,10 @@ func (c *client) forget(b *book, gone []*shown) error {
 
 // sendPixels sends one chunk, of another pane each time. It reports false if
 // there is nothing to send.
-func (c *client) sendPixels(b *book) (bool, error) {
+func (c *client) sendPixels() (bool, error) {
+	c.sendMu.Lock()
+	defer c.sendMu.Unlock()
+	b := c.book
 	for range b.visible {
 		b.turn = (b.turn + 1) % len(b.visible)
 		sh := b.visible[b.turn]
@@ -292,7 +297,7 @@ func (c *client) sendPixels(b *book) (bool, error) {
 
 // await sends pixels until ready has a value. It reports false once the
 // connection has ended.
-func await[T any](c *client, b *book, ready <-chan T) bool {
+func await[T any](c *client, ready <-chan T) bool {
 	for {
 		select {
 		case <-ready:
@@ -301,7 +306,7 @@ func await[T any](c *client, b *book, ready <-chan T) bool {
 			return false
 		default:
 		}
-		more, err := c.sendPixels(b)
+		more, err := c.sendPixels()
 		if err != nil {
 			return false
 		}

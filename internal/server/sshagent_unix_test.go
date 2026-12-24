@@ -186,3 +186,39 @@ func TestGitReachesTheNewAgent(t *testing.T) {
 		t.Errorf("push: %q %+v", lines, job)
 	}
 }
+
+func TestSSHAgentStaysWithTheForeground(t *testing.T) {
+	dir := agentDir(t)
+	a, b := filepath.Join(dir, "a"), filepath.Join(dir, "b")
+	fakeAgent(t, a)
+	theirs := fakeAgent(t, b)
+	starter := newFake()
+	s, link := startAgentServer(t, starter, "")
+	c := attachWith(s, &api.ClientEnv{SSHAuthSock: a, Display: ":1"})
+	behind := s.connect()
+	behind.must(api.MethodClientAttach, api.ClientAttach{Size: api.Size{Cols: 80, Rows: 24}, Background: true,
+		Env: &api.ClientEnv{SSHAuthSock: b, Display: ":2"}}, nil)
+	wantLink(t, link, a)
+	if got := paneEntries(t, c, starter); !slices.Contains(got, "DISPLAY=:1") {
+		t.Errorf("a pane got %v", got)
+	}
+	behind.toFront()
+	wantLink(t, link, b)
+	if got := paneEntries(t, c, starter); !slices.Contains(got, "DISPLAY=:2") {
+		t.Errorf("a pane got %v", got)
+	}
+	behind.toBackground()
+	wantLink(t, link, b) // programs use it, and it still answers
+	c.must(api.MethodClientBackground, api.ClientBackground{}, nil)
+	wantLink(t, link, a)
+
+	// The agent of a client in the background is no replacement.
+	behind.toFront()
+	c.toBackground()
+	_ = theirs.Close()
+	behind.conn.Close()
+	s.waitClients(1)
+	wantLink(t, link, b)
+	c.toFront()
+	wantLink(t, link, a)
+}

@@ -91,6 +91,16 @@
 // a full screen with the request MethodScreenResync. Changes are only sent
 // when the capability CapScreenDelta was agreed.
 //
+// # Background
+//
+// With the capability CapBackground a client can ask to be in the background,
+// also from the start. It then gets events and responses, but no screen, image
+// or placements frame. The response to going there comes after the last of
+// these frames. With it both sides forget every view, image and list of
+// placements of the connection. After the change back to the foreground the
+// server sends full screens and all placed images again, as to a new client.
+// Without the capability a client is always in the foreground.
+//
 // # Image frames
 //
 // Both kinds are only sent when the capability CapScreenImages was agreed; a
@@ -132,11 +142,12 @@
 //
 // The list is the whole state of the pane. The receiver forgets every image,
 // finished or not, whose key is neither placed nor kept, so both sides know
-// what the receiver holds and pixels are sent only once per connection. A
-// sender therefore sends the list naming a key before its pixels, and stops
-// sending an image that a later list drops. A placement whose pixels are not
-// complete cannot be shown yet. A receiver holds at most MaxImageBytes of
-// images per pane and fails on a chunk that would exceed it. See ImageStore.
+// what the receiver holds and pixels are sent only once, unless the receiver
+// was in the background. A sender therefore sends the list naming a key before
+// its pixels, and stops sending an image that a later list drops. A placement
+// whose pixels are not complete cannot be shown yet. A receiver holds at most
+// MaxImageBytes of images per pane and fails on a chunk that would exceed it.
+// See ImageStore.
 //
 // Example files in testdata pin the byte format.
 package proto

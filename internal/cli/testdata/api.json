@@ -396,7 +396,7 @@
           "type": "array"
         },
         "view": {
-          "description": "what the calling client looks at, only if attached",
+          "description": "what the calling client looks at, only in the foreground",
           "properties": {
             "client": {
               "description": "the calling client",
@@ -435,6 +435,10 @@
     "summary": "Give the connection a view of its own, with screens and events",
     "args": {
       "properties": {
+        "background": {
+          "description": "start in the background, without screens and without a say in sizes",
+          "type": "boolean"
+        },
         "cell": {
           "description": "size of a character cell in pixels",
           "properties": {
@@ -872,7 +876,443 @@
           "type": "array"
         },
         "view": {
-          "description": "what the calling client looks at, only if attached",
+          "description": "what the calling client looks at, only in the foreground",
+          "properties": {
+            "client": {
+              "description": "the calling client",
+              "type": "string"
+            },
+            "pane": {
+              "description": "focused pane",
+              "type": "string"
+            },
+            "space": {
+              "description": "space in view",
+              "type": "string"
+            },
+            "tab": {
+              "description": "tab in view",
+              "type": "string"
+            }
+          },
+          "required": [
+            "client"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "seq",
+        "spaces",
+        "panes",
+        "agent_status"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "client.background",
+    "summary": "Go into the background, without screens and sizes, or back",
+    "view": "own",
+    "args": {
+      "properties": {
+        "background": {
+          "description": "true for the background, false for the foreground",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "background"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "agent_status": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "most urgent agent status of each space and tab",
+          "type": "object"
+        },
+        "folders": {
+          "additionalProperties": {
+            "properties": {
+              "dirty": {
+                "description": "repositories with changed files",
+                "type": "integer"
+              },
+              "files": {
+                "description": "changed files in all of them",
+                "type": "integer"
+              },
+              "no_upstream": {
+                "description": "repositories whose head has no upstream",
+                "type": "integer"
+              },
+              "repos": {
+                "description": "repositories in the directory",
+                "type": "integer"
+              },
+              "unpulled": {
+                "description": "repositories with commits to pull",
+                "type": "integer"
+              },
+              "unpushed": {
+                "description": "repositories with commits to push",
+                "type": "integer"
+              },
+              "unread": {
+                "description": "repositories git could not read",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "repos"
+            ],
+            "type": "object"
+          },
+          "description": "sums of each space whose directory is in no repository but holds some",
+          "type": "object"
+        },
+        "git": {
+          "additionalProperties": {
+            "properties": {
+              "added": {
+                "description": "added lines, with those of untracked files",
+                "type": "integer"
+              },
+              "ahead": {
+                "description": "commits only the branch has",
+                "type": "integer"
+              },
+              "behind": {
+                "description": "commits only its upstream has",
+                "type": "integer"
+              },
+              "branch": {
+                "description": "branch, or the short commit without one, untrusted",
+                "type": "string"
+              },
+              "detached": {
+                "description": "no branch is checked out",
+                "type": "boolean"
+              },
+              "files": {
+                "description": "files that are not as in the last commit",
+                "type": "integer"
+              },
+              "removed": {
+                "description": "removed lines",
+                "type": "integer"
+              },
+              "upstream": {
+                "description": "the branch has an upstream that ahead and behind count against",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "branch"
+            ],
+            "type": "object"
+          },
+          "description": "repository of each space whose directory is in one",
+          "type": "object"
+        },
+        "notice": {
+          "description": "trouble with the saved session",
+          "type": "string"
+        },
+        "pane_git": {
+          "description": "how the directory of the focused pane stands, only if attached",
+          "properties": {
+            "dir": {
+              "description": "its directory, untrusted",
+              "type": "string"
+            },
+            "folder": {
+              "description": "sums if it holds repositories without being in one",
+              "properties": {
+                "dirty": {
+                  "description": "repositories with changed files",
+                  "type": "integer"
+                },
+                "files": {
+                  "description": "changed files in all of them",
+                  "type": "integer"
+                },
+                "no_upstream": {
+                  "description": "repositories whose head has no upstream",
+                  "type": "integer"
+                },
+                "repos": {
+                  "description": "repositories in the directory",
+                  "type": "integer"
+                },
+                "unpulled": {
+                  "description": "repositories with commits to pull",
+                  "type": "integer"
+                },
+                "unpushed": {
+                  "description": "repositories with commits to push",
+                  "type": "integer"
+                },
+                "unread": {
+                  "description": "repositories git could not read",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "repos"
+              ],
+              "type": "object"
+            },
+            "git": {
+              "description": "its repository, unset if it is in none",
+              "properties": {
+                "added": {
+                  "description": "added lines, with those of untracked files",
+                  "type": "integer"
+                },
+                "ahead": {
+                  "description": "commits only the branch has",
+                  "type": "integer"
+                },
+                "behind": {
+                  "description": "commits only its upstream has",
+                  "type": "integer"
+                },
+                "branch": {
+                  "description": "branch, or the short commit without one, untrusted",
+                  "type": "string"
+                },
+                "detached": {
+                  "description": "no branch is checked out",
+                  "type": "boolean"
+                },
+                "files": {
+                  "description": "files that are not as in the last commit",
+                  "type": "integer"
+                },
+                "removed": {
+                  "description": "removed lines",
+                  "type": "integer"
+                },
+                "upstream": {
+                  "description": "the branch has an upstream that ahead and behind count against",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "branch"
+              ],
+              "type": "object"
+            },
+            "pane": {
+              "description": "focused pane",
+              "type": "string"
+            }
+          },
+          "required": [
+            "pane"
+          ],
+          "type": "object"
+        },
+        "panes": {
+          "description": "what is known about each pane",
+          "items": {
+            "properties": {
+              "agent": {
+                "description": "agent in the pane",
+                "type": "string"
+              },
+              "agent_status": {
+                "description": "blocked, done, working, idle or unknown",
+                "type": "string"
+              },
+              "dir": {
+                "description": "working directory, untrusted",
+                "type": "string"
+              },
+              "error": {
+                "description": "why the program did not start, untrusted",
+                "type": "string"
+              },
+              "id": {
+                "description": "pane",
+                "type": "string"
+              },
+              "program": {
+                "description": "program in the foreground, untrusted",
+                "type": "string"
+              },
+              "retry": {
+                "description": "whether the failed program can be started again",
+                "type": "boolean"
+              },
+              "status": {
+                "description": "starting, running or failed",
+                "type": "string"
+              },
+              "title": {
+                "description": "title set by the program, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "seq": {
+          "description": "number of the last event this includes",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "spaces": {
+          "description": "spaces in their order",
+          "items": {
+            "properties": {
+              "groups": {
+                "description": "tab groups",
+                "items": {
+                  "properties": {
+                    "branch": {
+                      "description": "branch of the group",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "group",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "name of the group",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "directory of the group",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "host": {
+                "description": "machine of the space, empty for this one",
+                "type": "string"
+              },
+              "id": {
+                "description": "space",
+                "type": "string"
+              },
+              "name": {
+                "description": "name of the space",
+                "type": "string"
+              },
+              "pinned": {
+                "description": "listed above the spaces that are not pinned",
+                "type": "boolean"
+              },
+              "tabs": {
+                "description": "tabs in their order",
+                "items": {
+                  "properties": {
+                    "cols": {
+                      "description": "width in character cells",
+                      "type": "integer"
+                    },
+                    "group": {
+                      "description": "group of the tab",
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "tab",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "name of the tab",
+                      "type": "string"
+                    },
+                    "root": {
+                      "description": "layout of the panes",
+                      "properties": {
+                        "axis": {
+                          "description": "how a split divides: side by side or stacked",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "first": {
+                          "description": "left or upper part",
+                          "type": "object"
+                        },
+                        "pane": {
+                          "description": "pane of a leaf",
+                          "properties": {
+                            "id": {
+                              "description": "pane",
+                              "type": "string"
+                            },
+                            "name": {
+                              "description": "name of the pane",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "type": "object"
+                        },
+                        "ratio": {
+                          "description": "share of the first part",
+                          "type": "number"
+                        },
+                        "second": {
+                          "description": "right or lower part",
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "rows": {
+                      "description": "height in character cells",
+                      "type": "integer"
+                    },
+                    "zoomed": {
+                      "description": "pane that fills the tab",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "root",
+                    "cols",
+                    "rows"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "tabs"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "view": {
+          "description": "what the calling client looks at, only in the foreground",
           "properties": {
             "client": {
               "description": "the calling client",
