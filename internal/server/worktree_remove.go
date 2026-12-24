@@ -180,7 +180,7 @@ func (c *client) check(ctx context.Context, w git.Worktree) (api.WorktreeCheck, 
 
 func (c *client) worktreeCheck(p api.WorktreeAt) (any, error) {
 	return c.gitLater(func(ctx context.Context) (any, error) {
-		t, err := c.trees(ctx, p.GitAt)
+		t, err := c.trees(ctx, p.GitAt, "")
 		if err != nil {
 			return nil, err
 		}
@@ -194,7 +194,7 @@ func (c *client) worktreeCheck(p api.WorktreeAt) (any, error) {
 }
 
 func (c *client) worktreeRemove(p api.WorktreeRemove) (any, error) {
-	return c.treeLater(p.GitAt, func(ctx context.Context, t repoTrees) (any, error) {
+	return c.treeLater(p.GitAt, "", func(ctx context.Context, t repoTrees) (any, error) {
 		w, err := t.removable(p.Path)
 		if err != nil {
 			return nil, err
@@ -216,6 +216,9 @@ func (c *client) worktreeRemove(p api.WorktreeRemove) (any, error) {
 		case now.NeedsConfirm && !p.Confirm:
 			return nil, invalid("removing this worktree needs confirm")
 		}
+		// The caller may be a program of the group, which ends and takes its connection with it.
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), commitDeadline)
+		defer cancel()
 		return c.remove(ctx, t.main(), w, now, group)
 	})
 }

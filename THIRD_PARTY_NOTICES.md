@@ -102,7 +102,9 @@ Own commands, their fields and environment and the size and place of a popup (`i
 The title of the window, its placeholders and what is dropped from the title of a program (`internal/config/title.go`,
 `internal/ui/title.go`) follow it, with test cases.
 
-The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
+The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr. The
+`qcrew worktree` commands (`internal/cli/worktree.go`) follow its arguments, with test cases from it
+(`worktree_test.go`, from `tests/cli/workspace.rs`).
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow

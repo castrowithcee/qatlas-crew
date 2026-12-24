@@ -238,6 +238,20 @@ func (s *Session) AddGroup(space ID, name, path, branch string) (ID, error) {
 	return g.ID, nil
 }
 
+// RenameGroup changes the name of a group.
+func (s *Session) RenameGroup(id ID, name string) error {
+	sp, g, err := s.FindPlace(id)
+	if err != nil || g == nil {
+		return fmt.Errorf("%w: group %q", ErrNotFound, id)
+	}
+	if err := checkName(name); err != nil {
+		return err
+	}
+	g.Name = name
+	s.emit(Event{Kind: EvGroupRenamed, Space: sp.ID, Group: id})
+	return nil
+}
+
 // RemoveGroup removes a group and closes its tabs. Nothing outside the model
 // is touched, so the worktree on disk stays.
 func (s *Session) RemoveGroup(space, group ID) error {
