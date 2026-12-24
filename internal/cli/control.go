@@ -25,6 +25,9 @@ const (
 	ExitPaneEnded = 4
 )
 
+// ExitMachine is the exit code when the machine of --machine cannot be reached or the connection breaks off.
+const ExitMachine = 5
+
 // Variables the server sets for the programs in a pane.
 const (
 	envSession = "QCREW_SESSION"
@@ -37,6 +40,9 @@ var ControlCommands = []string{"space", "tab", "pane", "worktree", "integration"
 const controlLong = `Control the spaces, tabs and panes of a running session.
 
 The session is the one of --session, else of QCREW_SESSION, else "default". A command never starts one.
+With --machine it is one on that saved machine, by default the session saved with it. Paths are then
+those of that machine and have to be absolute. Such a command never asks for a password. It ends with
+exit code 5 if the machine cannot be reached.
 
 Spaces, tabs and panes are named by their ID, such as pn_5, or by their short form, which counts
 positions in the current order: w2 is the second space, w2:t1 its first tab and w2:p3 its third pane,
@@ -49,6 +55,7 @@ type control struct {
 	stdin          io.Reader
 	stdout, stderr io.Writer
 	session        string // of --session
+	machine        string // of --machine
 	program        *cobracli.Program
 }
 
@@ -58,6 +65,13 @@ func RunControl(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	c := &control{stdin: stdin, stdout: stdout, stderr: stderr}
 	root := &cobra.Command{Use: "qcrew", Short: "agentic work in the terminal", Long: controlLong}
 	root.PersistentFlags().StringVar(&c.session, "session", "", "session to control (default $QCREW_SESSION or default)")
+	root.PersistentFlags().Func("machine", "name or ID of the saved `MACHINE` to run on (default this one)", func(name string) error {
+		if name == "" { // mostly an empty variable of a script, whose command must not run here instead
+			return errors.New("it is empty")
+		}
+		c.machine = name
+		return nil
+	})
 	version := strings.ReplaceAll(buildinfo.Version, " ", "-")
 	p, err := cobracli.New(root, cobracli.Options{Version: version})
 	if err != nil {
@@ -79,6 +93,7 @@ type link struct {
 	conn    *proto.Conn
 	id      uint64
 	session string
+	machine string // "" for this one
 }
 
 func (c *control) sessionName() string {
@@ -95,6 +110,9 @@ func (c *control) open() (*link, error) {
 	layout, err := store.Home()
 	if err != nil {
 		return nil, err
+	}
+	if c.machine != "" {
+		return openFar(layout, c.machine, c.session)
 	}
 	s, err := session.Open(layout, c.sessionName())
 	if err != nil {
@@ -124,12 +142,12 @@ func (l *link) call(method string, params, result any) error {
 	}
 	l.id++
 	if err := l.conn.Send(&proto.Message{Kind: proto.KindRequest, ID: l.id, Method: method, Params: raw}); err != nil {
-		return err
+		return l.broken(method, err)
 	}
 	for {
 		in, err := l.conn.Recv()
 		if err != nil {
-			return fmt.Errorf("the server closed the connection: %w", err)
+			return l.broken(method, fmt.Errorf("the server closed the connection: %w", err))
 		}
 		m := in.Message
 		if m == nil || m.Kind == proto.KindEvent || m.ID != l.id {
@@ -172,6 +190,15 @@ func (v view) has(kind api.Kind, id state.ID) bool {
 	return err == nil
 }
 
+// ownPane is the pane this command runs in, "" outside of the session. Its ID means nothing in another one, or on
+// another machine.
+func (l *link) ownPane() state.ID {
+	if l.machine != "" || os.Getenv(envSession) != l.session {
+		return ""
+	}
+	return state.ID(os.Getenv(envPane))
+}
+
 // target returns the ID that in means, which is a short form or an ID. Without
 // in it is the pane the command runs in, or its tab or space.
 func (l *link) target(kind api.Kind, in string) (state.ID, error) {
@@ -186,9 +213,8 @@ func (l *link) target(kind api.Kind, in string) (state.ID, error) {
 		}
 		return id, nil
 	}
-	// A pane ID means nothing in another session.
-	pane := state.ID(os.Getenv(envPane))
-	if pane == "" || os.Getenv(envSession) != l.session {
+	pane := l.ownPane()
+	if pane == "" {
 		return "", cobracli.Syntax(fmt.Errorf("name the %s: this command does not run in a pane of session %q",
 			kind, l.session))
 	}

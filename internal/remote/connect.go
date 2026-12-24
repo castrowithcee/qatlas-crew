@@ -22,12 +22,21 @@ const connectTimeout = 40 * time.Second
 // the connection ends ssh and leaves the server running. ctx limits only the
 // connecting.
 func (s SSH) Connect(ctx context.Context, sessionName string, capabilities ...string) (*proto.Conn, error) {
+	return s.connect(ctx, sessionName, "", capabilities)
+}
+
+// Join is Connect to a server that runs already. Without one the error is of kind ErrNotRunning.
+func (s SSH) Join(ctx context.Context, sessionName string) (*proto.Conn, error) {
+	return s.connect(ctx, sessionName, " "+JoinArgument, nil)
+}
+
+func (s SSH) connect(ctx context.Context, sessionName, mode string, capabilities []string) (*proto.Conn, error) {
 	if _, err := session.Open(s.Layout, sessionName); err != nil { // the name goes into a shell command
 		return nil, err
 	}
 	ctx, cancel := context.WithTimeout(ctx, connectTimeout)
 	defer cancel()
-	t, err := s.start(shell("exec qcrew " + BridgeCommand + " " + sessionName))
+	t, err := s.start(shell("exec qcrew " + BridgeCommand + " " + sessionName + mode))
 	if err != nil {
 		return nil, err
 	}

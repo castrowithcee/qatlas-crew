@@ -33,6 +33,7 @@ const machineUsage = `usage:
 MACHINE is the name or the ID of a saved machine. TARGET is what ssh takes: host, user@host or
 ssh://user@host:port. qcrew has to be installed there. Removing or disabling a machine leaves its
 sessions running. Only add and reconnect ask for a password, and only in a terminal.
+The commands that control a session run on a machine with --machine MACHINE.
 `
 
 // errUsage asks for the usage text and exit code 2.

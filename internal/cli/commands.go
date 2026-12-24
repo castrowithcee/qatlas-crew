@@ -3,7 +3,6 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
@@ -252,7 +251,7 @@ func (c *control) run(m api.Method, params map[string]any, args []string) error 
 		return err
 	}
 	if dir, ok := params["dir"].(string); ok {
-		if params["dir"], err = filepath.Abs(dir); err != nil {
+		if params["dir"], err = l.path(dir); err != nil {
 			return err
 		}
 	}
