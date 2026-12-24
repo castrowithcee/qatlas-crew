@@ -13,8 +13,8 @@ qcrew \- agentic work in the terminal
 .br
 .B qcrew version
 .br
-.B qcrew agent explain
-.I AGENT
+.B qcrew agent
+.I COMMAND
 .br
 .B qcrew space
 .I COMMAND
@@ -70,8 +70,60 @@ only shows whether there is a newer version.
 .B version
 Print the version.
 .TP
+.BR "agent list" ", " "agent get " \fITARGET\fP ", " "agent focus " \fITARGET\fP
+List the agents with their status, show one, or focus its pane.
+.I TARGET
+is the ID or short form of a pane with an agent, else the name of such a pane, else the id of an agent such as
+.BR claude ,
+if only one pane has it.
+.TP
+.BI "agent read " TARGET
+Read the output of an agent as plain text.
+.B \-\-source
+is
+.B recent
+(the default, the last 80 lines),
+.BR recent\-unwrapped ,
+.B visible
+or
+.B detection
+(what the detection rules look at),
+and
+.B \-\-lines
+keeps at most 1000 lines.
+.TP
+.BI "agent send\-keys " "TARGET KEY" ...
+Send keys to an agent, written as for
+.BR "pane keys" .
+.TP
+.BI "agent wait " TARGET
+Wait until an agent is
+.BR idle ,
+.B done
+or
+.BR blocked ,
+or has a status named with
+.BR \-\-until ,
+which may be repeated.
+.B done
+is finished work that nobody has looked at yet.
+.B \-\-timeout
+takes milliseconds or a duration such as
+.BR 5m ;
+without it the wait has no limit.
+.TP
 .BI "agent explain " AGENT
-Show which detection rule matches a screen from standard input.
+Show which detection rule matches a screen from standard input or
+.BR \-\-file ,
+also written
+.BI "\-\-file " PATH " \-\-agent " AGENT\fR.
+With
+.BI \-\-target " TARGET"
+instead, it explains a running agent.
+.B \-\-verbose
+adds what each rule saw,
+.B \-\-json
+prints JSON.
 .TP
 .BR "space list" ", " "space create" ", " "space focus" ", " "space rename" ", " "space move" ", " "space close"
 Work with the spaces of a running session.
@@ -176,7 +228,9 @@ prints JSON. Other formats show control characters escaped.
 .SH EXIT STATUS
 0 success, 1 failure, 2 wrong usage.
 .B pane wait
-exits with 3 on a timeout and 4 if the pane ended.
+and
+.B agent wait
+exit with 3 on a timeout and 4 if the pane or the agent ended.
 .SH ENVIRONMENT
 .TP
 .BR QCREW_SESSION ", " QCREW_PANE_ID

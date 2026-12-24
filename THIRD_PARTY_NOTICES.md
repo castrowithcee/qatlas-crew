@@ -129,6 +129,12 @@ from the pixels of a window (`internal/ui/cell.go`) follow herdr (`src/client/te
 (`internal/ui/pixelmouse.go`) and where a pixel lands in a pane (`internal/vt/input_mouse.go`), with a test case
 (`src/client/terminal_setup.rs`, `src/input/mouse.rs`).
 
+The commands on agents (`internal/cli/agent.go`), how their target is found and what ends a wait for a status
+(`internal/server/agentcmd.go`, `agentwait.go`), and the forms and output of `agent explain` (`internal/cli/explain.go`,
+`internal/agent/explain_output.go`), follow herdr (`src/cli/agent.rs`, `src/cli/agent/bindings.rs`,
+`src/app/terminal_targets.rs`, `src/app/api/agents.rs`, `src/api/wait.rs`), with test cases
+(`internal/server/agentwait_test.go`, `internal/cli/agent_test.go`; `tests/cli/agent_wait.rs`, `tests/cli/agents.rs`).
+
 The stable path for the SSH agent of the attached clients (`internal/server/sshagent.go`) follows herdr
 (`src/platform/ssh_agent.rs`).
 
