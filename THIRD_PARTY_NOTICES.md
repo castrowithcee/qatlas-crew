@@ -138,7 +138,8 @@ loses its name (`internal/server/agentname.go`), the programs of the agents (`in
 shell and the agent (`agentstart.go`), the command lines for shells on Windows (`shellcommand.go`), the pauses, the special
 cases for Copilot and Codex and the wait after a prompt (`agentprompt.go`), and the commands (`internal/cli/agentdrive.go`),
 with test cases from it (`agentname_test.go`, `agentstart_test.go`, `agentprompt_test.go`,
-`internal/cli/agentdrive_unix_test.go`).
+`internal/cli/agentdrive_unix_test.go`). The skill for agents (`skills/qcrew/SKILL.md`) follows the structure and several rules of
+its skill (`skills/herdr/SKILL.md`).
 
 The places a pane moves to, the refusal to move out of or into a zoomed tab (`internal/state/move.go`) and the action
 that goes to the last used pane follow it as well.

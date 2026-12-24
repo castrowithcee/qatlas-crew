@@ -40,7 +40,7 @@ const (
 
 // ControlCommands are the first arguments that RunControl handles.
 var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status",
-	"config", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
+	"config", "skill", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
 
 const controlLong = `Control the spaces, tabs and panes of a running session.
 
@@ -53,7 +53,9 @@ Spaces, tabs and panes are named by their ID, such as pn_5, or by their short fo
 positions in the current order: w2 is the second space, w2:t1 its first tab and w2:p3 its third pane,
 counted through all its tabs. Short forms change when things are moved or closed, IDs never do.
 
-Inside a pane a missing target means the pane itself, or its tab or space, but never for close.`
+Inside a pane a missing target means the pane itself, or its tab or space, but never for close.
+
+'qcrew skill' prints instructions for agents that control qcrew.`
 
 // control is one run of a control command.
 type control struct {
