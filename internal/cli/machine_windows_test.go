@@ -219,6 +219,15 @@ func (f *farWindows) check(t *testing.T, program []byte, aside bool) {
 	}
 }
 
+// command sends one to the machine, which add has saved as "2".
+func (f *farWindows) command(t *testing.T) {
+	t.Helper()
+	ctl(t, "", 0, "--machine", "2", "space", "list")
+	if conn, err := sshTo(f.here, "dev@example.com").Join(context.Background(), "other"); !errors.Is(err, remote.ErrNotRunning) {
+		t.Errorf("joined a session that does not run: %v, %v", conn, err)
+	}
+}
+
 func TestWindowsMachine(t *testing.T) {
 	for shell, fault := range map[string]string{"cmd": "cut", "powershell": "damaged"} {
 		t.Run(shell, func(t *testing.T) { testWindowsMachine(t, newFarWindows(t, shell), fault) })
@@ -272,10 +281,7 @@ func testWindowsMachine(t *testing.T, f *farWindows, fault string) {
 	tr.waitBeats(t)
 	tr.waitLive(t, 1)
 	says(t, machine(t, 0, "status"), "reachable")
-	ctl(t, "", 0, "--machine", "2", "space", "list")
-	if conn, err := sshTo(f.here, "dev@example.com").Join(context.Background(), "other"); !errors.Is(err, remote.ErrNotRunning) {
-		t.Errorf("joined a session that does not run: %v, %v", conn, err)
-	}
+	f.command(t)
 
 	// The first command, which is for another system, has left nothing.
 	entries, err := os.ReadDir(os.Getenv(envFar))
