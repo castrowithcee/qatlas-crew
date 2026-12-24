@@ -17,10 +17,11 @@ import (
 )
 
 var groups = map[string]string{
-	"agent": "List, read, focus, drive and wait for agents",
-	"space": "List, create, focus, rename, move and close spaces",
-	"tab":   "List, create, focus, rename, move and close tabs",
-	"pane":  "List, split, arrange, focus, close, read and drive panes",
+	"agent":  "List, read, focus, drive and wait for agents, show and reload their detection rules",
+	"config": "Check, reload and reset the settings file, or print the defaults",
+	"space":  "List, create, focus, rename, move and close spaces",
+	"tab":    "List, create, focus, rename, move and close tabs",
+	"pane":   "List, split, arrange, focus, close, read and drive panes",
 
 	"worktree":    "List, create, open and remove the worktrees of a repository",
 	"integration": "List, install and remove the integrations through which agents report their sessions",
@@ -47,6 +48,10 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodAgentSendKeys: (*control).agentKeys,
 	api.MethodAgentWait:     (*control).agentWait,
 
+	api.MethodAgentRules:       (*control).rulesList,
+	api.MethodAgentReloadRules: (*control).rulesList,
+	api.MethodConfigReload:     (*control).configReload,
+
 	api.MethodGitWorktrees:      (*control).worktreeList,
 	api.MethodGitWorktreeCreate: (*control).worktreeCreate,
 	api.MethodGitWorktreeOpen:   (*control).worktreeOpen,
@@ -61,7 +66,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 // show the state.
 func (c *control) addCommands(root *cobra.Command) {
 	parents := map[string]*cobra.Command{}
-	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "integration"} {
+	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "integration", "config"} {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}
@@ -90,6 +95,8 @@ func (c *control) addCommands(root *cobra.Command) {
 		c.generic(m, cmd)
 	}
 	c.listCommands(parents)
+	c.configCommands(parents["config"])
+	root.AddCommand(c.statusCommand())
 	parents["agent"].AddCommand(c.explainCommand())
 	root.AddCommand(c.apiCommand())
 }

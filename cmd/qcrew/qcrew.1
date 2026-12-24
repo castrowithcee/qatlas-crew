@@ -37,6 +37,12 @@ qcrew \- agentic work in the terminal
 .br
 .B qcrew api
 .br
+.B qcrew status
+.RB [ server | client ]
+.br
+.B qcrew config
+.I COMMAND
+.br
 .B qcrew help
 .RI [ COMMAND ]
 .SH DESCRIPTION
@@ -55,6 +61,30 @@ or
 brings it back.
 .B stop
 ends the session with all its programs.
+.TP
+.BR "session list " "[\fB\-\-output json\fR]"
+List the sessions and whether they run.
+.TP
+.BR "status " "[" server | client ]
+Show the version and protocol of this program and of the server of the session, the place of its socket and whether a
+restart is needed. No server is started, and none running is no error.
+.TP
+.B config check
+Name what is wrong in the settings file, with the line, and exit with 1 if anything is. No server is needed.
+.TP
+.B config reload
+Make the server of the session read the settings file again. Exits with 1 if anything is wrong in it.
+.TP
+.B config reset\-keys
+Copy the settings file beside itself, then remove
+.BR keys " and " commands .
+All other lines stay.
+.TP
+.BR "config defaults" ", " \-\-default\-config
+Print a settings file with all defaults.
+.TP
+.BR "agent rules" ", " "agent reload\-rules"
+List the detection rules that the server of the session uses, or first read the rule files again.
 .TP
 .B update
 Install the newest stable release in place of this one, after a question that

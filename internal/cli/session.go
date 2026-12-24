@@ -7,14 +7,18 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strings"
 	"text/tabwriter"
+
+	"github.com/castrowithcee/qatlas-kit/output"
 
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
 const sessionUsage = `usage:
-  qcrew session list            list the sessions and whether they run
+  qcrew session list [--output json]
+                                list the sessions and whether they run
   qcrew session attach [NAME]   open the session in this terminal, start it if it does not run
   qcrew session restart [NAME]  replace the server of the session, its programs go on
   qcrew session stop [NAME]     end the session with all its programs
@@ -43,8 +47,8 @@ func RunSession(args []string, stdout, stderr io.Writer) int {
 	case cmd == "help" || cmd == "--help" || cmd == "-h":
 		fmt.Fprint(stdout, sessionUsage)
 		return 0
-	case cmd == "list" && len(args) == 0:
-		err = list(layout, stdout)
+	case cmd == "list" && lister(args) != nil:
+		err = lister(args)(layout, stdout)
 	case slices.Contains([]string{"attach", "restart", "stop"}, cmd) && len(args) <= 1, cmd == "delete" && len(args) == 1:
 		name := session.Default
 		if len(args) == 1 {
@@ -68,9 +72,42 @@ func RunSession(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
+// lister is how "session list" writes with these arguments, nil if they are wrong.
+func lister(args []string) func(store.Layout, io.Writer) error {
+	switch strings.Join(args, " ") {
+	case "":
+		return list
+	case "--output json", "--output=json":
+		return listJSON
+	}
+	return nil
+}
+
 func fail(stderr io.Writer, err error) int {
 	fmt.Fprintln(stderr, "qcrew:", err)
 	return 1
+}
+
+func sessionState(s session.Info) string {
+	switch {
+	case s.Running:
+		return "running"
+	case s.Orphaned:
+		return "interrupted" // the programs run without a server
+	}
+	return "stopped"
+}
+
+func listJSON(l store.Layout, stdout io.Writer) error {
+	sessions, err := session.List(l)
+	if err != nil {
+		return err
+	}
+	out := output.Collection{Columns: []string{"name", "state", "notice"}}
+	for _, s := range sessions {
+		out.Rows = append(out.Rows, output.Row{"name": s.Name, "state": sessionState(s), "notice": s.Notice})
+	}
+	return output.Encode(stdout, output.FormatJSON, out)
 }
 
 func list(l store.Layout, stdout io.Writer) error {
@@ -85,14 +122,7 @@ func list(l store.Layout, stdout io.Writer) error {
 	w := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(w, "NAME\tSTATE")
 	for _, s := range sessions {
-		state := "stopped"
-		switch {
-		case s.Running:
-			state = "running"
-		case s.Orphaned:
-			state = "interrupted" // the programs run without a server
-		}
-		fmt.Fprintf(w, "%s\t%s\n", s.Name, state)
+		fmt.Fprintf(w, "%s\t%s\n", s.Name, sessionState(s))
 	}
 	if err := w.Flush(); err != nil {
 		return err

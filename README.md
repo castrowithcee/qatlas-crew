@@ -481,7 +481,8 @@ from: the programs go on when the window closes, the terminal app quits or an SS
 ```sh
 qcrew session attach        # open the session "default", start it if it does not run
 qcrew session attach work   # the same for a session called "work"
-qcrew session list          # all sessions: running, stopped or interrupted
+qcrew session list          # all sessions: running, stopped or interrupted; --output json for scripts
+qcrew status                # versions of qcrew and of the server, and whether it needs a restart
 qcrew session restart work  # replace the server, for example after the installer ran again, the programs go on
 qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
@@ -506,6 +507,10 @@ qcrew session delete work   # remove the files of a stopped session
 In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session and say so. All other commands work there,
 and so does opening a session on another machine through SSH. `allow_nested: true` in the
 [settings](#settings-and-data) lifts this.
+
+`qcrew status` shows the version and protocol of `qcrew` and of the server of the session, where its socket is and
+whether a restart is needed; `status client` and `status server` show one side. It never starts a server and exits with
+0 also when none runs. `--session` picks the session and `--output json` prints JSON.
 
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.
@@ -538,8 +543,9 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 files `0600`) on Linux and macOS.
 
 Own rules for detecting what an agent is doing go into `agent-detection/` in the same place, one `<agent>.toml` each. A
-server reads them when it starts and ignores a broken file. `qcrew agent explain AGENT` shows which rule matches and
-where it comes from.
+server reads them when it starts and with `qcrew agent reload-rules`, and ignores a broken file. `qcrew agent rules`
+lists the rules a running session uses, with their source, version and the reason a file of yours is ignored.
+`qcrew agent explain AGENT` shows which rule matches and where it comes from.
 
 A server also fetches newer rules from this repository when it starts and every 30 minutes, so that a changed agent does
 not need a new release:
@@ -581,6 +587,15 @@ in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after th
 once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
 `status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
 you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+
+The command line works with the same file:
+
+```sh
+qcrew config check        # what is wrong, with line and reason; exit code 1 if anything is; needs no server
+qcrew config reload       # make the running session read the file again, exit code 1 if anything is wrong
+qcrew config reset-keys   # copy the file, then remove `keys` and `commands`; all other lines stay
+qcrew config defaults     # print a file with all defaults, as qcrew --default-config does
+```
 
 ```yaml
 format: 1

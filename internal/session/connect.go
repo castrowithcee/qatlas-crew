@@ -14,8 +14,12 @@ const (
 	startTimeout = 15 * time.Second
 )
 
-// errOtherVersion means a server answered but speaks another protocol.
-var errOtherVersion = errors.New("its server speaks another protocol version")
+// ErrOtherVersion means a server answered but speaks another protocol.
+var ErrOtherVersion = errors.New("its server speaks another protocol version")
+
+// Address is where the server of the session listens: the path of a socket, on
+// Windows the name of a pipe.
+func (s *Session) Address() (string, error) { return s.address() }
 
 // dial connects to the server at the address of the session, if there is one,
 // and negotiates.
@@ -48,7 +52,7 @@ func asOtherVersion(err error) error {
 	var refused *proto.Error
 	if errors.As(err, &refused) || errors.Is(err, proto.ErrVersion) || errors.Is(err, proto.ErrBadFrame) ||
 		errors.Is(err, proto.ErrFrameTooLarge) || errors.Is(err, proto.ErrBadMessage) {
-		return fmt.Errorf("%w (%w)", errOtherVersion, err)
+		return fmt.Errorf("%w (%w)", ErrOtherVersion, err)
 	}
 	return err
 }
@@ -58,7 +62,7 @@ func (s *Session) explain(err error) error {
 	switch {
 	case err == nil:
 		return nil
-	case errors.Is(err, errOtherVersion):
+	case errors.Is(err, ErrOtherVersion):
 		return fmt.Errorf("session %q: %w. Replace the server with 'qcrew session restart %s', which keeps the programs, or end %s",
 			s.name, err, s.name, describeHolder(s.lockFile()))
 	}
@@ -81,7 +85,7 @@ func (s *Session) connect(capabilities []string) (*proto.Conn, error) {
 		return nil, err
 	}
 	conn, err := s.dial(time.Now().Add(startTimeout), capabilities)
-	if err == nil || errors.Is(err, errOtherVersion) {
+	if err == nil || errors.Is(err, ErrOtherVersion) {
 		return conn, err
 	}
 	if running, lerr := isLocked(s.lockFile()); lerr == nil && !running {
@@ -108,7 +112,7 @@ func (s *Session) Start(capabilities ...string) (*proto.Conn, error) {
 	defer func() { server.letGo() }()
 	for {
 		conn, err := s.dial(deadline, capabilities)
-		if err == nil || errors.Is(err, errOtherVersion) {
+		if err == nil || errors.Is(err, ErrOtherVersion) {
 			// A server that came too late must not take over once the one that
 			// answered has been stopped.
 			if server != nil && server.pid != readPID(s.lockFile()) {

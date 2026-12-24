@@ -281,7 +281,7 @@ func playForeignServer(kind string) error {
 	if err != nil {
 		return err
 	}
-	hello := proto.Hello{Version: proto.Version, MinVersion: proto.MinVersion}
+	hello := proto.Hello{Version: proto.Version, MinVersion: proto.MinVersion, Program: "v0.0.1"}
 	if kind == "protocol" {
 		hello.Version, hello.MinVersion = proto.Version+1, proto.Version+1
 	}
