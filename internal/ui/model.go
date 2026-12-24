@@ -93,6 +93,8 @@ type Model struct {
 
 	colors colorState
 	images imageState
+	host   hostCursor
+	ime    inputSource
 	dirty  bool
 	view   tea.View
 }
@@ -185,12 +187,15 @@ func (m *Model) finish() tea.Cmd {
 	m.tryLeave()
 	if m.done {
 		m.letGo("")
+		m.releaseHost()
 		return tea.Quit
 	}
 	m.followKeyboard()
 	m.noteHidden()
 	m.switchPixels()
 	m.noteTitle()
+	m.observeCursor()
+	m.reconcileInputSource()
 	cmds := m.later
 	m.later = nil
 	if m.prompt != nil && m.prompt.editor != nil {
@@ -407,8 +412,9 @@ func (m *Model) View() tea.View {
 	c := newCanvas(m.width, m.height, m.method)
 	c.profile = m.colors.profile
 	c.paint(look.Current().Ground)
-	cursor := m.draw(c)
+	cursor, at := m.placeCursor(c, m.draw(c))
 	v := tea.NewView(c.render())
+	m.host.put(at, v.Content != m.view.Content)
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
 	v.KeyboardEnhancements = tea.KeyboardEnhancements{
 		ReportEventTypes: true, ReportAlternateKeys: true,
