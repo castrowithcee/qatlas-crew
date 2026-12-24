@@ -1,6 +1,6 @@
- ‹ Terminal  Overview                    ≡ switch
 / filter by name, folder, branch, language
 ● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
+──────────────────────────────────────────────────
   Name▾                          Changes   Remote
   demo 3
   broken        Could not read: not a repository
@@ -16,9 +16,9 @@
 
 
 
-
-
-
 ──────────────────────────────────────────────────
   v Cards   / Filter   s Sort: Name
   c Next selection   m Menu
+ ‹ Terminal
+ ≡ Switch   demo · 1
+ 0 waiting · 0 working · main

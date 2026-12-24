@@ -100,6 +100,13 @@ func (s *Session) CloseSpace(id ID) error {
 	if err != nil {
 		return err
 	}
+	s.dropSpace(sp)
+	s.normalize()
+	return nil
+}
+
+// dropSpace is CloseSpace without normalize.
+func (s *Session) dropSpace(sp *Space) {
 	i := slices.Index(s.Spaces, sp)
 	for _, c := range s.clients {
 		if len(s.Spaces) > 1 && slices.ContainsFunc(sp.Tabs, func(t *Tab) bool { return t.ID == c.tab }) {
@@ -107,9 +114,7 @@ func (s *Session) CloseSpace(id ID) error {
 		}
 	}
 	s.Spaces = slices.Delete(s.Spaces, i, i+1)
-	s.emit(Event{Kind: EvSpaceClosed, Space: id})
-	s.normalize()
-	return nil
+	s.emit(Event{Kind: EvSpaceClosed, Space: sp.ID})
 }
 
 func b2i(b bool) int {
@@ -125,6 +130,18 @@ func (s *Session) addTab(sp *Space, name string, group ID) *Tab {
 
 // addTabWith is addTab for a pane that has an ID already.
 func (s *Session) addTabWith(sp *Space, name string, group, pane ID) *Tab {
+	t := s.putTab(sp, name, group)
+	if pane == "" {
+		pane = s.newID(prefixPane)
+	}
+	p := &Pane{ID: pane}
+	t.Root = &Node{Pane: p}
+	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: p.ID})
+	return t
+}
+
+// putTab adds a tab whose root the caller sets.
+func (s *Session) putTab(sp *Space, name string, group ID) *Tab {
 	t := &Tab{
 		ID:    s.newID(prefixTab),
 		Name:  defaultName(name, len(sp.Tabs)+1),
@@ -132,14 +149,8 @@ func (s *Session) addTabWith(sp *Space, name string, group, pane ID) *Tab {
 		Cols:  DefaultCols,
 		Rows:  DefaultRows,
 	}
-	if pane == "" {
-		pane = s.newID(prefixPane)
-	}
-	p := &Pane{ID: pane}
-	t.Root = &Node{Pane: p}
 	sp.Tabs = append(sp.Tabs, t)
 	s.emit(Event{Kind: EvTabCreated, Space: sp.ID, Tab: t.ID, Group: group})
-	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: p.ID})
 	return t
 }
 
@@ -188,12 +199,17 @@ func (s *Session) CloseTab(id ID) error {
 	if len(sp.Tabs) == 1 {
 		return s.CloseSpace(sp.ID)
 	}
-	i := slices.Index(sp.Tabs, t)
-	s.redirect(id, sp.Tabs[max(i-1, 0)+b2i(i == 0)].ID)
-	sp.Tabs = slices.Delete(sp.Tabs, i, i+1)
-	s.emit(Event{Kind: EvTabClosed, Space: sp.ID, Tab: id})
+	s.dropTab(sp, t)
 	s.normalize()
 	return nil
+}
+
+// dropTab removes a tab that is not the only one of its space, without normalize.
+func (s *Session) dropTab(sp *Space, t *Tab) {
+	i := slices.Index(sp.Tabs, t)
+	s.redirect(t.ID, sp.Tabs[max(i-1, 0)+b2i(i == 0)].ID)
+	sp.Tabs = slices.Delete(sp.Tabs, i, i+1)
+	s.emit(Event{Kind: EvTabClosed, Space: sp.ID, Tab: t.ID})
 }
 
 // MoveTab puts a tab at index in a space, which may be another one. The tab

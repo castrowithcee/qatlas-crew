@@ -55,7 +55,8 @@ func TestPathMenus(t *testing.T) {
 	checkPathMenu(t, f, "tab:"+string(tab.ID), fmt.Sprintf(`{"pane":%q}`, pane), pane,
 		"New tab", "Rename", "Copy path", "Close")
 	checkPathMenu(t, f, "pane:"+pane, fmt.Sprintf(`{"pane":%q}`, pane), pane,
-		"Copy path", "Rename pane", "Split right", "Split down", "Send right-clicks to pane", "Close pane")
+		"Copy path", "Rename pane", "Move to…", "Last pane", "Split right", "Split down",
+		"Send right-clicks to pane", "Close pane")
 }
 
 func TestAgentMenu(t *testing.T) {
@@ -79,6 +80,7 @@ func TestAgentMenu(t *testing.T) {
 func TestAgentMenuInTheNarrowView(t *testing.T) {
 	f, id := tapped(t)
 	f.on("switch")
+	f.on("agentstab")
 	f.longPress("sw:agent:" + string(id))
 	f.wantEntries("Go to agent", "Copy path", "Insert path into shell", "Rename tab")
 	f.press("esc")

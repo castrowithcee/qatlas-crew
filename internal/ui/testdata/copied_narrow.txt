@@ -1,5 +1,3 @@
-| · work · 1 1/2                         |
-| no agents                     ≡ switch |
 |                                        |
 |                                        |
 |                                        |
@@ -12,9 +10,9 @@
 |        ┌─────────────────────┐         |
 |        │● Copied to clipboard│         |
 |        └─────────────────────┘         |
+| ≡ Switch   work · 1                    |
+| 0 waiting · 0 working                  |
 
-|.abbbbbaaaaaaaa...............cccccccccc|
-|aaaaaaaaaa....................cccccccccc|
 |........................................|
 |........................................|
 |........................................|
@@ -24,12 +22,13 @@
 |........................................|
 |........................................|
 |........................................|
-|........ddddddddddddddddddddddd.........|
-|........dddbbbbbbbbbbbbbbbbbbbd.........|
-|........ddddddddddddddddddddddd.........|
+|........aaaaaaaaaaaaaaaaaaaaaaa.........|
+|........aaabbbbbbbbbbbbbbbbbbba.........|
+|........aaaaaaaaaaaaaaaaaaaaaaa.........|
+|cccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccc|
 
-a "\x1b[90m"
+a "\x1b[32m"
 b "\x1b[1m"
 c "\x1b[1;7;34m"
-d "\x1b[32m"
 cursor none

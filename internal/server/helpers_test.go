@@ -412,6 +412,7 @@ type fakeTerm struct {
 	input  strings.Builder
 	dir    string // as the system tells it
 	size   pty.Size
+	sizes  int // changes of the size
 	full   bool
 	killed bool
 	result pty.Result
@@ -457,7 +458,14 @@ func (f *fakeTerm) Resize(s pty.Size) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.size = s
+	f.sizes++
 	return nil
+}
+
+func (f *fakeTerm) resizes() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.sizes
 }
 
 // front puts programs into the foreground.
