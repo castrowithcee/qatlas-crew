@@ -437,6 +437,10 @@ program of the session, which the hook runs.
 ### Agents from scripts
 
 ```sh
+qcrew agent start reviewer --kind claude --pane w1:p2 -- --model opus
+qcrew agent prompt reviewer 'Review the last commit' --wait --timeout 10m
+qcrew agent read reviewer --lines 100
+qcrew agent rename claude planner               # or --clear for no name
 qcrew agent list                                # agents and their status
 qcrew agent get claude
 qcrew agent focus w1:p2
@@ -446,8 +450,22 @@ qcrew agent wait claude --until blocked --timeout 5m
 qcrew agent explain --target claude --verbose   # why it has that status
 ```
 
-The target of a command is the ID or short form of a pane with an agent, else the name of such a pane, else the id of
-the agent, if only one pane has it.
+The target of a command is the ID or short form of a pane with an agent, else the name of an agent, else the name of a
+pane with one, else the id of the agent, if only one pane has it.
+
+A name such as `reviewer` has lowercase letters, digits, `-` and `_`, starts with a letter, has at most 32 characters and
+does not look like an ID or a short form. It is unique in the session and independent of the name of the pane. It stays
+when the pane moves and when the server is replaced, and ends with the agent.
+
+`agent start` types the command of an agent into a pane whose shell waits for a command, passes on what follows `--`, and
+returns once the agent is ready for a prompt. It has 30 seconds, or `--timeout` up to 5 minutes, then the name is free
+again. If the agent asks something first, such as whether to trust the folder, the command exits with 6: the agent has
+its name and waits for your answer.
+
+`agent prompt` pastes a text, from standard input without one, and sends it off. An agent at work gets it too. One that
+asks something gets nothing, and the command exits with 6. Several lines need a program that accepts pasted text. With
+`--wait` the agent has to begin its work within 5 seconds, or the command exits with 7. It then waits like `agent wait`,
+with the same `--until`, `--timeout` and exit codes. If the agent was at work before, the end of that work counts too.
 
 `agent wait` returns when the agent is `idle`, `done` (finished and not looked at yet) or `blocked`, at once if it is
 already, also for a status that lasts only a moment. `--until` names other statuses and may be repeated. Without

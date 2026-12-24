@@ -20,11 +20,13 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
-// Exit codes of "pane wait" and "agent wait" besides 0, 1 and 2. For an agent
+// Exit codes of commands that wait besides 0, 1 and 2. For an agent
 // ExitPaneEnded says that the agent ended.
 const (
-	ExitTimeout   = 3
-	ExitPaneEnded = 4
+	ExitTimeout       = 3
+	ExitPaneEnded     = 4
+	ExitAgentBlocked  = 6 // it asks something
+	ExitPromptStalled = 7 // the agent did not react to the prompt
 )
 
 // ExitMachine is the exit code when the machine of --machine cannot be reached or the connection breaks off.
