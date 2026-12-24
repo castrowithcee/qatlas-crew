@@ -97,7 +97,9 @@ from herdr, with a test case for its lists.
 The context menus, the global menu and the questions about names and closing (`context.go`, `dialogs.go`) follow
 its entries and rules. So do the worktree entries
 (`worktree.go`). The narrow view (`narrow.go`, `switcher.go`) takes its head and switcher
-from herdr (`src/client/shell/mobile.rs`).
+from herdr (`src/client/shell/mobile.rs`). The `Go to` window (`goto.go`) follows its navigator
+(`src/client/shell/aggregate_navigation.rs`, `overlay_input.rs`), with test cases from it (`goto_test.go`,
+`src/client/shell/tests/copy.rs`).
 
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
 `keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too, as does marking and counting what

@@ -25,6 +25,7 @@ func (p *pane) clear() error {
 	}
 	p.outputs.Add(1)
 	p.saveCleared()
+	poke(p.s.contents.wake) // the file must not keep the old lines
 	// A popup is no part of the session and has nobody to tell.
 	_ = p.s.update(launch{}, func() error { return p.s.session.NotePane(p.id, state.EvPaneCleared, 0) })
 	p.show()
@@ -46,6 +47,7 @@ func (p *pane) wipe() (bool, error) {
 	p.auto.log.wipe()
 	p.auto.wake()
 	p.dirty, p.trail.owed = true, true
+	p.printed++
 	return true, nil
 }
 
