@@ -567,6 +567,20 @@ colors of `terminal` show, which are those of your terminal. The other values ar
 `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
 one made in the file after `Reload config`.
 
+The cursor of your terminal stands where the program of the focused pane has it, also while the program hides it, so that
+input methods for Chinese, Japanese or Korean open their window there. It has the shape of your terminal until a program
+sets one. `host_cursor` says which cursor you see: `native` is that of your terminal, `drawn` is a reversed cell that
+`qcrew` draws itself, and the default `auto` draws on Windows and WSL and is `native` elsewhere. On Windows a new
+position also shows only once the program has left the cursor there for 20 ms, at most 100 ms later, so that redraws do
+not make it jump.
+
+Two aids for input methods are off by default. `reveal_hidden_cursor_for_cjk_ime` shows a steady block where the focused
+program hides its cursor, for input methods that only follow a visible one; programs that draw no cursor of their own
+then show an extra one. `switch_ascii_input_source_in_prefix` switches to ASCII input after the prefix, in copy and
+resize mode and in menus and dialogs without a text field, and switches back afterwards. On macOS it selects the ASCII
+capable keyboard layout, on Windows it toggles the Korean input method (others are left as they are), elsewhere it does
+nothing.
+
 `window_title` is the title of the window of your terminal while you are attached. `{hostname}` stands for the machine of
 the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the name you gave the pane and
 `{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
@@ -577,8 +591,9 @@ file with an unknown format number does not stop `qcrew`: the default applies an
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings and
 `save_contents` at once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`,
-`narrow_width`, `status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file
-on the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+`narrow_width`, `status_line`, `update_check`, `prompt_key`, `keys`, `commands`, `host_cursor`,
+`reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
+the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
 format: 1
@@ -597,6 +612,9 @@ terminal_images: true     # whether programs in new panes may show images
 save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
+host_cursor: auto         # auto, native or drawn, see below
+reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
+switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
