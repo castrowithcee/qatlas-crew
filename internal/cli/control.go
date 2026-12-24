@@ -172,6 +172,12 @@ func (v view) has(kind api.Kind, id state.ID) bool {
 	return err == nil
 }
 
+// inPane reports whether the command runs in a pane of the session of l. A pane
+// ID means nothing in another one.
+func (l *link) inPane() bool {
+	return os.Getenv(envPane) != "" && os.Getenv(envSession) == l.session
+}
+
 // target returns the ID that in means, which is a short form or an ID. Without
 // in it is the pane the command runs in, or its tab or space.
 func (l *link) target(kind api.Kind, in string) (state.ID, error) {
@@ -186,9 +192,8 @@ func (l *link) target(kind api.Kind, in string) (state.ID, error) {
 		}
 		return id, nil
 	}
-	// A pane ID means nothing in another session.
 	pane := state.ID(os.Getenv(envPane))
-	if pane == "" || os.Getenv(envSession) != l.session {
+	if !l.inPane() {
 		return "", cobracli.Syntax(fmt.Errorf("name the %s: this command does not run in a pane of session %q",
 			kind, l.session))
 	}

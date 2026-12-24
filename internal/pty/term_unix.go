@@ -95,14 +95,25 @@ func (t *unixTerm) Resize(s Size) error {
 	return nil
 }
 
+// Dir follows herdr (src/pane.rs), Apache-2.0: the program in the foreground
+// says where the user is. One of another user does not tell, then the program
+// the terminal was started with does.
 func (t *unixTerm) Dir() string {
 	select {
 	case <-t.ended:
 		return ""
 	default:
 	}
-	dir := processDir(t.pid)
-	// The system goes on naming a deleted directory.
+	if pgrp, err := t.foregroundGroup(); err == nil && pgrp > 0 && pgrp != t.pid {
+		if dir := existingDir(processDir(pgrp)); dir != "" {
+			return dir
+		}
+	}
+	return existingDir(processDir(t.pid))
+}
+
+// The system goes on naming a deleted directory.
+func existingDir(dir string) string {
 	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
 		return ""
 	}
