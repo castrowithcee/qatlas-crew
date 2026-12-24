@@ -88,7 +88,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `T` | rename the tab, `enter` keeps the name, `esc` drops it |
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
-| `w` | choose a space |
+| `w` | navigate mode: spaces and panes without the prefix, see below |
 | `g` | go to a space or pane, see below |
 | `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
@@ -98,6 +98,32 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `?` | list all keys |
 | `q` | detach |
 | `ctrl+b` | send `ctrl+b` to the program |
+
+### Navigate mode
+
+The mode goes on until it is left, and no key reaches a program while it runs. A badge at the lower left, in the narrow
+view the rows below the terminal, names the space it is on.
+
+| Key | Action |
+|---|---|
+| `up`, `down` | move to the space or worktree above, below, without showing it yet |
+| `enter` | show it and leave |
+| `1` to `9` | show the space or worktree of that row in the list and leave |
+| `h` `j` `k` `l`, `left`, `right` | focus the pane on that side, the mode goes on |
+| `tab`, `shift+tab` | focus the next pane, the previous one, and leave |
+| any other key bound after the prefix | do that and leave, `w` only leaves |
+| `esc`, `ctrl+b` | leave |
+
+The mouse works as well: a click on the name in the badge opens the list of spaces, a click on `×` or anywhere else
+leaves.
+
+### Text fields
+
+In every line you type into, `ctrl+a` and `ctrl+e` go to the start and end, `alt+b` and `alt+f` a word back and forth,
+`ctrl+u` and `ctrl+k` delete up to the cursor and from it, `ctrl+w` the word before it and `alt+d` the word after it.
+`ctrl+y` puts back what was deleted last in that field. Two kinds of fields do not have `ctrl+y`: the filter of the file
+list, and search and replace in the editors. In the text of the editors of files, prompts and commit messages `ctrl+y`
+redoes.
 
 ### Copy mode
 
@@ -133,6 +159,9 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `right`), `last_pane` (no default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
 `split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
 `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+`navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
+`navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
+without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
 
 `g` opens `Go to`, also in the menu: every space with its panes. Type to search by space, branch, folder, tab or
 agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
@@ -195,8 +224,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
   double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
   completely and puts `» Sidebar` at the left of the top row.
-- The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
-  on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+- The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
+  rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
+  one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
   the least width of a tab. The menu of a tab always has `Close`.

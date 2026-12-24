@@ -46,7 +46,7 @@ func TestDefaultKeymapHasNoClash(t *testing.T) {
 			n += len(keys)
 		}
 	}
-	if got := len(DefaultKeymap().Bound); got != n {
+	if got := len(DefaultKeymap().Bound) + len(DefaultKeymap().Navigate); got != n {
 		t.Errorf("%d keys of %d", got, n)
 	}
 }

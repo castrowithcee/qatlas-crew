@@ -79,11 +79,12 @@ func TestTabGestures(t *testing.T) {
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x + 1, Y: y})
 	f.want()
 	tx, _ := f.find("tab:" + string(ids[2]))
-	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: tx + 1, Y: y})
-	if f.model.tabOver != ids[2] {
-		t.Error("no place to drop is marked")
+	tx += 6 // behind its middle
+	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: tx, Y: y})
+	if d := f.model.tabDrop; d == nil || d.index != 3 {
+		t.Errorf("mark %+v", d)
 	}
-	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: tx + 1, Y: y})
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: tx, Y: y})
 	f.want(fmt.Sprintf(`tab.move {"id":%q,"space":%q,"index":2}`, ids[0], f.model.space().ID))
 
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: left + 1, Y: 0})
@@ -102,12 +103,54 @@ func TestTabGestures(t *testing.T) {
 func TestOverflowArrows(t *testing.T) {
 	f := start(t, 40, 3, manyTabs)
 	ids := f.tabIDs()
+	shows := func(id state.ID) bool {
+		return slices.ContainsFunc(f.model.router.surfaces, func(s Surface) bool { return s.ID == "tab:"+string(id) })
+	}
 	f.on("next")
+	f.want() // the arrows only move the row
+	if f.current() != ids[0] || shows(ids[0]) || !shows(ids[1]) {
+		t.Errorf("after ›: current %s", f.current())
+	}
+	for range 40 {
+		f.on("next")
+	}
+	f.want()
+	if !shows(ids[len(ids)-1]) {
+		t.Error("the last tab is not reached")
+	}
+	f.on("prev")
+	f.want()
+	for range 40 {
+		f.on("prev")
+	}
+	if !shows(ids[0]) {
+		t.Error("the first tab is not reached")
+	}
+	// Another shown tab is brought into view again.
+	f.on("next")
+	f.send(keys("ctrl+b", "n")...)
 	f.want(fmt.Sprintf(`tab.select {"id":%q}`, ids[1]))
-	f.on("prev")
-	f.want(fmt.Sprintf(`tab.select {"id":%q}`, ids[0]))
-	f.on("prev")
-	f.want() // no going round
+	if !shows(ids[1]) {
+		t.Error("the shown tab is out of view")
+	}
+}
+
+func TestTabDropMark(t *testing.T) {
+	f := start(t, wide, 5, threeTabs)
+	ids := f.tabIDs()
+	x, y := f.find("tab:" + string(ids[2]))
+	first, _ := f.find("tab:" + string(ids[0]))
+	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x + 1, Y: y},
+		tea.MouseMotionMsg{Button: tea.MouseLeft, X: first + 1, Y: y})
+	if d := f.model.tabDrop; d == nil || d.index != 0 || d.x != first {
+		t.Fatalf("mark %+v", d)
+	}
+	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: first + 1, Y: y + 2})
+	if f.model.tabDrop != nil {
+		t.Error("a mark outside the row")
+	}
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: first + 1, Y: y + 2})
+	f.want()
 }
 
 func (f *fixture) doubleClick(id string) {

@@ -58,7 +58,7 @@ func makeActions() map[string]func(*Model) {
 		"rename_tab": (*Model).renameCurrent, "fullscreen": (*Model).toggleFull,
 		"cycle_area": (*Model).cycleArea, "toggle_area_beside": (*Model).toggleBeside,
 		"toggle_sidebar": (*Model).toggleSide, actNewSpace: (*Model).newSpace,
-		"workspace_picker": (*Model).pickSpace, "previous_workspace": stepSpace(-1), "next_workspace": stepSpace(1),
+		"workspace_picker": (*Model).startNavigate, "previous_workspace": stepSpace(-1), "next_workspace": stepSpace(1),
 		"previous_agent": stepAgent(-1), "next_agent": stepAgent(1),
 		"open_notification_target": (*Model).openToast,
 		"rename_workspace":         func(m *Model) { sp, _ := m.client.Tab(); m.renameSpace(sp.ID) },

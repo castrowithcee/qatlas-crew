@@ -116,7 +116,7 @@ func TestBarActsByKeyAndClick(t *testing.T) {
 	}
 	effect := func(f *fixture) string {
 		return fmt.Sprint(f.requests(), f.model.pop != nil, f.title(), f.model.areas.open, f.model.side.Hidden,
-			f.model.picker != nil, f.model.prompt != nil, f.model.done)
+			f.model.picker != nil, f.model.prompt != nil, f.model.done, f.model.mode.kind)
 	}
 	f := setup()
 	idle := effect(f)

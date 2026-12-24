@@ -1,6 +1,9 @@
 |┌─ Keys ──────────────────────────── × ┐|
 |│ > pane left                          │|
 |│                                      │|
+|│ Spaces and tabs                      │|
+|│ h                 Navigate mode:     │|
+|│                   pane on the left   │|
 |│ Panes                                │|
 |│ ctrl+b h, left    Focus the pane on  │|
 |│                   the left           │|
@@ -17,15 +20,15 @@
 |│                                      │|
 |│                                      │|
 |│                                      │|
-|│                                      │|
-|│                                      │|
-|│                                      │|
 |│  esc Close                           │|
 |└──────────────────────────────────────┘|
 
 |aabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaccca|
 |addd...................................a|
 |a......................................a|
+|aeeeeeeeeeeeeeeee......................a|
+|afffffffffffffffffff...................a|
+|afffffffffffffffffff...................a|
 |aeeeeee................................a|
 |afffffffffffffffffff...................a|
 |afffffffffffffffffff...................a|
@@ -33,9 +36,6 @@
 |afffffffffffffffffff...................a|
 |addddddddddddddddddd...................a|
 |addddddddddddddddddd...................a|
-|a......................................a|
-|a......................................a|
-|a......................................a|
 |a......................................a|
 |a......................................a|
 |a......................................a|
