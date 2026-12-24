@@ -110,10 +110,12 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
 	side.start()
-	// The client runs on the server's machine as its user: they talk over a
-	// local socket, so this home is the server's.
-	m.home, _ = os.UserHomeDir()
-	m.hostname, _ = os.Hostname()
+	// Without side.Host the client runs on the server's machine as its user: they
+	// talk over a local socket, so this home is the server's.
+	if m.hostname = side.Host; side.Host == "" {
+		m.home, _ = os.UserHomeDir()
+		m.hostname, _ = os.Hostname()
+	}
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
 	m.attach()
@@ -277,6 +279,7 @@ func (m *Model) resize(width, height int) {
 	m.width, m.height = width, height
 	m.relayout()
 	m.welcome()
+	m.greetNews()
 }
 
 func (m *Model) keyPress(k hostKey) {

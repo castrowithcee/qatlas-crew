@@ -28,6 +28,9 @@ type Config struct {
 	UpdateCheck bool `yaml:"update_check"`
 	// AllowNested lets a client open a session inside a pane of qcrew.
 	AllowNested bool `yaml:"allow_nested"`
+	// SSHOptions lets qcrew add its own options to ssh for other machines: a shared connection, keepalives and
+	// compression.
+	SSHOptions bool `yaml:"ssh_options"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key.
@@ -94,7 +97,7 @@ const (
 // Default returns the settings used when nothing else is set.
 func Default() Config {
 	return Config{
-		ScrollbackLines: 10000, TerminalImages: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+		ScrollbackLines: 10000, TerminalImages: true, SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Cursor: DefaultCursor(),
@@ -252,6 +255,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return setSwitch(name, v, &c.TerminalImages)
 	case "allow_nested":
 		return setSwitch(name, v, &c.AllowNested)
+	case "ssh_options":
+		return setSwitch(name, v, &c.SSHOptions)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
 	case "status_line":

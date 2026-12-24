@@ -3,6 +3,7 @@ package session
 import (
 	"errors"
 	"fmt"
+	"io"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
@@ -88,6 +89,24 @@ func (s *Session) connect(capabilities []string) (*proto.Conn, error) {
 		return nil, fmt.Errorf("session %q: %w", s.name, ErrNotRunning)
 	}
 	return nil, err
+}
+
+// Stream starts the server as Start does and returns a connection on which
+// nothing is negotiated yet, for passing on to a client elsewhere. A server of
+// another version is passed on too: it tells that client itself.
+func (s *Session) Stream() (io.ReadWriteCloser, error) {
+	conn, err := s.Start()
+	switch {
+	case err == nil:
+		_ = conn.Close()
+	case !errors.Is(err, errOtherVersion):
+		return nil, err
+	}
+	addr, err := s.address()
+	if err != nil {
+		return nil, err
+	}
+	return proto.Dial(addr)
 }
 
 // Start connects like Connect, and first starts a server in the background if
