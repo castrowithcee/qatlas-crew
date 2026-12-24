@@ -38,6 +38,8 @@ type Sidebar struct {
 	Cursor func() config.CursorSettings `json:"-"`
 	// WindowTitle returns the window_title setting, nil for no title.
 	WindowTitle func() string `json:"-"`
+	// Host names the machine of the server if it is not this one.
+	Host string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 

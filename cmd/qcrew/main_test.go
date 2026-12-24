@@ -28,6 +28,10 @@ func TestRun(t *testing.T) {
 		{[]string{"update"}, 1, "", "development build"},
 		{[]string{"update", "extra"}, 2, "", "usage"},
 		{[]string{"transition", "v0.0.1"}, 0, "", ""},
+		{[]string{"help", "machine"}, 0, "qcrew machine add", ""},
+		{[]string{"machine", "list"}, 0, "No saved machines.", ""},
+		{[]string{"--remote"}, 2, "", "missing value"},
+		{[]string{"remote-bridge"}, 2, "", "run by qcrew on another machine"},
 		{[]string{"nope"}, 2, "", "unknown command"},
 	}
 	for _, tt := range tests {

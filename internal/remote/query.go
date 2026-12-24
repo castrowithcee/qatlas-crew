@@ -1,0 +1,90 @@
+package remote
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net"
+	"strings"
+	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/session"
+)
+
+const (
+	// maxAnswer is how much of an answer of the target is read.
+	maxAnswer = 64 << 10
+	// queryTimeout is how long a question to the target may take.
+	queryTimeout = 20 * time.Second
+)
+
+// ask runs command on the target and returns the start of what it writes. It
+// never asks for anything, starts no server and gives up after queryTimeout.
+func (s SSH) ask(ctx context.Context, command string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+	out := head{max: maxAnswer}
+	err := s.Run(ctx, command, nil, &out)
+	var e *Error
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		err = &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: "no answer within " + queryTimeout.String()}
+	case errors.As(err, &e) && e.Kind == ErrFailed &&
+		(e.Status == exitNotFound || strings.Contains(e.Detail, `unknown command "`+BridgeCommand+`"`)):
+		e.Kind = ErrNotInstalled
+	}
+	return out.String(), err
+}
+
+// Running says whether the server of a session runs on the target.
+func (s SSH) Running(ctx context.Context, sessionName string) (bool, error) {
+	if _, err := session.Open(s.Layout, sessionName); err != nil { // the name goes into a shell command
+		return false, err
+	}
+	out, err := s.ask(ctx, "exec qcrew "+BridgeCommand+" "+sessionName+" "+StateArgument)
+	return strings.TrimSpace(out) == stateRunning, err
+}
+
+// Sessions returns the names of the sessions that run on the target.
+func (s SSH) Sessions(ctx context.Context) ([]string, error) {
+	out, err := s.ask(ctx, "exec qcrew session list")
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, line := range strings.Split(out, "\n") {
+		f := strings.Fields(line)
+		if len(f) != 2 || f[1] != stateRunning {
+			continue
+		}
+		if _, err := session.Open(s.Layout, f[0]); err == nil {
+			names = append(names, f[0])
+		}
+	}
+	return names, nil
+}
+
+// Settings returns the settings file of qcrew on the target, empty without one.
+func (s SSH) Settings(ctx context.Context) ([]byte, error) {
+	out, err := s.ask(ctx, `f="${QCREW_HOME:-$HOME/.qatlas/crew}/config.yaml"; if [ -f "$f" ]; then cat "$f"; fi`)
+	if err == nil && len(out) == maxAnswer {
+		err = fmt.Errorf("%s: the settings file there is too large", s.Target)
+	}
+	return []byte(out), err
+}
+
+// Host is the host of an SSH target, without user and port.
+func Host(target string) string {
+	authority, url := strings.CutPrefix(target, "ssh://")
+	if url {
+		authority = strings.TrimRight(authority, "/")
+	}
+	host := authority[strings.LastIndexByte(authority, '@')+1:]
+	if !url {
+		return host
+	}
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		return h
+	}
+	return strings.Trim(host, "[]")
+}
