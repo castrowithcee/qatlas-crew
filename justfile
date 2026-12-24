@@ -39,23 +39,34 @@ test:
 test-changed base='origin/main':
     #!/usr/bin/env bash
     set -euo pipefail
-    files=$(git diff --name-only --no-renames "$(git merge-base "{{base}}" HEAD)" HEAD)
+    files=$(git -c core.quotePath=false diff --name-only --no-renames "$(git merge-base "{{base}}" HEAD)" HEAD)
     known=$(go list ./... | sed 's|^github.com/castrowithcee/qatlas-crew|.|')
-    pkgs=./internal/archtest
+    # These take less than a second and read the source of other packages.
+    pkgs=$'./internal/archtest\n./internal/api'
     while IFS= read -r file; do
         case "$file" in
-            # These change how every package is built.
-            go.mod | go.sum | tools/buildvt/* | tools/fetchconpty/* | .github/actions/*) pkgs=./...; break ;;
+            # These change how every package is built or checked out.
+            go.mod | go.sum | justfile | .gitattributes | .github/actions/* | tools/buildvt/* | tools/fetchconpty/*)
+                pkgs=./...
+                break ;;
             # The tests of other packages read these.
-            .github/* | release.json) pkgs+=$'\n./internal/release' ;;
-            api/*) pkgs+=$'\n./internal/api\n./internal/server' ;;
+            .github/* | release.json | tools/release-*) pkgs+=$'\n./internal/release' ;;
+            api/*) pkgs+=$'\n./internal/server\n./internal/release' ;;
             skills/*) pkgs+=$'\n./internal/cli' ;;
-            # Any other file belongs to the nearest package above it, such as test data.
-            *)
-                dir=$(dirname "./$file")
-                while [ "$dir" != . ] && ! grep -Fxq "$dir" <<<"$known"; do dir=$(dirname "$dir"); done
-                if [ "$dir" != . ]; then pkgs+=$'\n'"$dir"; fi ;;
+            internal/ui/*) pkgs+=$'\n./internal/ui' ;;
         esac
+        # Any other file belongs to the nearest package above it, such as test data.
+        dir=$(dirname "./$file")
+        while [ "$dir" != . ] && ! grep -Fxq "$dir" <<<"$known"; do dir=$(dirname "$dir"); done
+        if [ "$dir" = . ]; then continue; fi
+        pkgs+=$'\n'"$dir"
+        # A package without tests is tested by those that import it.
+        if ! compgen -G "$dir/*_test.go" >/dev/null; then
+            users=$(git grep -l -F "\"github.com/castrowithcee/qatlas-crew/${dir#./}\"" -- '*.go' || true)
+            while IFS= read -r user; do
+                if [ -n "$user" ]; then pkgs+=$'\n'"$(dirname "./$user")"; fi
+            done <<<"$users"
+        fi
     done <<<"$files"
     go vet ./...
     just test-fast $(sort -u <<<"$pkgs")

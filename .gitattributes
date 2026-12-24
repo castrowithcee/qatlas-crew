@@ -1,3 +1,5 @@
+# The same bytes on every system: gofmt, embedded files and the cache keys of the checks need them.
+* text=auto eol=lf
 # The bundled detection rules must stay byte for byte as published, on every system.
 internal/agent/manifests/** -text
 internal/agent/testdata/** -text
