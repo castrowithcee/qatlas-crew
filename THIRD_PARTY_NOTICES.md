@@ -98,6 +98,7 @@ copying and scrolling with the mouse (`selection.go`) and the hint after it or a
 the names of tabs, the overflow, the wheel, dragging and renaming. The sidebar (`sidebar*.go`) takes its measures, the
 content of its rows, the sorting, scrolling, folding and dragging, the strip it leaves when hidden and what is remembered
 from herdr, with a test case for its lists.
+The headings of the machines (`hosts.go`) show name and state as herdr does (`src/client/shell/endpoint_sidebar.rs`).
 The context menus, the global menu and the questions about names and closing (`context.go`, `dialogs.go`) follow
 its entries and rules. So do the worktree entries
 (`worktree.go`). The narrow view (`narrow.go`, `switcher.go`) takes its head and switcher

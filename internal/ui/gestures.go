@@ -56,6 +56,7 @@ const (
 	onSpacesTab
 	onAgentsTab
 	onSpaces // the list
+	onHost   // the heading of a machine
 	onSpace
 	onGroups // folds the groups of a space
 	onSpaceBar
@@ -93,8 +94,10 @@ type target struct {
 	border state.Border
 	action string
 	id     state.ID // of a tab, space, group or pane
-	row    int      // of the picker
-	area   int
+	// machine is the one of a row or heading in the sidebar.
+	machine string
+	row     int // of the picker
+	area    int
 }
 
 // drag is what the held button moves. grab is where in the border or thumb it

@@ -71,15 +71,31 @@ func (m *Model) switchItems() []switchItem {
 
 func (m *Model) spaceItems() []switchItem {
 	var out []switchItem
-	entries := m.spaceEntries()
-	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
-	for i, e := range entries {
-		if i > 0 && i == cut {
+	rows := m.spaceRows()
+	cuts := spaceCuts(rows)
+	for i, e := range rows {
+		if slices.Contains(cuts, i) {
 			out = append(out, cutItem())
+		}
+		if e.space == nil {
+			out = append(out, m.hostItem(e.view))
+			continue
 		}
 		out = append(out, m.spaceItem(e))
 	}
 	return out
+}
+
+// hostItem is the heading of a machine, which opens its menu.
+func (m *Model) hostItem(v *machineView) switchItem {
+	id := v.ID
+	open := func(m *Model, x, y int) { m.hostMenu(id, x, y) }
+	return switchItem{
+		id:   "host:" + id,
+		draw: func(c *canvas, r Rect) { m.drawHost(c, r, v) },
+		run:  func(m *Model) { open(m, 0, 0) },
+		menu: open,
+	}
 }
 
 func (m *Model) agentItems() []switchItem {
@@ -88,37 +104,39 @@ func (m *Model) agentItems() []switchItem {
 		return []switchItem{{spans: []span{{"  no agents", look.Current().Quiet}}}}
 	}
 	var out []switchItem
-	cut := cutAt(len(agents), func(i int) bool { return agents[i].space.Pinned })
+	cuts := agentCuts(agents)
 	for i, e := range agents {
-		if i > 0 && i == cut {
+		if slices.Contains(cuts, i) {
 			out = append(out, cutItem())
 		}
-		id := e.info.ID
+		machine, id, key := e.view.ID, e.info.ID, e.key()
 		out = append(out, switchItem{
-			id:     "agent:" + string(id),
+			id:     "agent:" + string(key),
 			height: 2,
-			draw:   func(c *canvas, r Rect) { m.drawAgent(c, r, e, id == m.client.Focused()) },
+			draw:   func(c *canvas, r Rect) { m.drawAgent(c, r, e, key == m.foldID(m.client.Focused())) },
 			run: func(m *Model) {
 				m.toTerminal()
-				m.focusPane(id)
+				m.openAgent(machine, id)
 			},
-			menu: func(m *Model, x, y int) { m.agentMenu(id, x, y) },
+			menu: func(m *Model, x, y int) {
+				m.onMachine(machine, destination{pane: id}, func(m *Model) { m.agentMenu(id, x, y) })
+			},
 		})
 	}
 	return out
 }
 
 func (m *Model) spaceItem(e sideEntry) switchItem {
-	id := e.id()
+	machine, id, key := e.view.ID, e.id(), e.key()
 	height := 1
-	if e.group == nil && m.hasGit(e.space.ID) {
+	if e.group == nil && hasGit(e.view.c, e.space.ID) {
 		height = 2
 	}
 	return switchItem{
-		id:     "space:" + string(id),
+		id:     "space:" + string(key),
 		height: height,
 		draw: func(c *canvas, r Rect) {
-			current := id == m.markedEntry()
+			current := key == m.markedEntry()
 			m.drawSpace(c, r, e, current)
 			if current {
 				c.shade(r)
@@ -126,9 +144,11 @@ func (m *Model) spaceItem(e sideEntry) switchItem {
 		},
 		run: func(m *Model) {
 			m.toTerminal()
-			m.openEntry(id)
+			m.openSpace(machine, id)
 		},
-		menu: func(m *Model, x, y int) { m.spaceMenu(id, x, y) },
+		menu: func(m *Model, x, y int) {
+			m.onMachine(machine, destination{space: id}, func(m *Model) { m.spaceMenu(id, x, y) })
+		},
 	}
 }
 

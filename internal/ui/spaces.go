@@ -3,7 +3,7 @@ package ui
 import (
 	"slices"
 
-	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 )
 
 // pickSpace opens a menu of the spaces and their groups, on the shown one.
@@ -12,16 +12,20 @@ func (m *Model) pickSpace() {
 	m.showList(false)
 	var entries []entry
 	at := 0
+	current := m.foldID(m.currentEntry())
 	for i, e := range m.spaceEntries() {
-		name := e.space.Name
+		name := clean(e.space.Name, false)
 		if e.group != nil {
-			name = "  " + e.group.Name
+			name = "  " + clean(e.group.Name, false)
 		}
-		id := e.id()
-		if id == m.currentEntry() {
+		if m.grouped() && e.view.ID != m.machine.now.ID {
+			name += " · " + machineName(e.view.Machine)
+		}
+		if e.key() == current {
 			at = i
 		}
-		entries = append(entries, entry{clean(name, false), func(m *Model) { m.openEntry(id) }})
+		machine, id := e.view.ID, e.id()
+		entries = append(entries, entry{name, func(m *Model) { m.openSpace(machine, id) }})
 	}
 	m.openMenu(0, 0, nil, entries)
 	if c, ok := m.pop.(*contextMenu); ok {
@@ -30,26 +34,31 @@ func (m *Model) pickSpace() {
 	}
 }
 
+// stepSpace goes by places in the lists, over the machines that are connected.
 func stepSpace(by int) func(*Model) {
 	return func(m *Model) {
 		m.showList(false)
-		spaces := m.client.Spaces()
-		current, _ := m.client.Tab()
-		i := slices.IndexFunc(spaces, func(s *state.Space) bool { return s.ID == current.ID })
-		m.openEntry(spaces[(i+by+len(spaces))%len(spaces)].ID)
+		sp, _ := m.client.Tab()
+		now := m.machine.now.ID
+		spaces := slices.DeleteFunc(m.allSpaces(), func(s spaceRef) bool {
+			return s.view.ID != now && s.view.State != machines.Connected
+		})
+		i := slices.IndexFunc(spaces, func(s spaceRef) bool { return s.view.ID == now && s.id == sp.ID })
+		to := spaces[(i+by+len(spaces))%len(spaces)]
+		m.openSpace(to.view.ID, to.id)
 	}
 }
 
 func (m *Model) switchSpace(n int) {
 	m.showList(false)
-	if spaces := m.client.Spaces(); n >= 1 && n <= len(spaces) {
-		m.openEntry(spaces[n-1].ID)
+	if spaces := m.allSpaces(); n >= 1 && n <= len(spaces) {
+		m.openSpace(spaces[n-1].view.ID, spaces[n-1].id)
 	}
 }
 
 func (m *Model) showAgent(e agentEntry) {
 	m.areas.focused, m.dirty = false, true
-	m.focusPane(e.info.ID)
+	m.openAgent(e.view.ID, e.info.ID)
 }
 
 func stepAgent(by int) func(*Model) {
@@ -60,7 +69,8 @@ func stepAgent(by int) func(*Model) {
 		if n == 0 {
 			return
 		}
-		i := slices.IndexFunc(agents, func(e agentEntry) bool { return e.info.ID == m.client.Focused() })
+		focused := m.foldID(m.client.Focused())
+		i := slices.IndexFunc(agents, func(e agentEntry) bool { return e.key() == focused })
 		if i < 0 {
 			i = 0
 			if by > 0 {

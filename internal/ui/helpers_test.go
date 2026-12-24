@@ -149,6 +149,12 @@ func (f *fixture) paneIDs() []state.ID {
 func (f *fixture) snapshot(name string) {
 	f.t.Helper()
 	f.settle()
+	f.compare(name)
+}
+
+// compare is snapshot of the screen as it is.
+func (f *fixture) compare(name string) {
+	f.t.Helper()
 	v := f.model.View()
 	screen := uv.NewScreenBuffer(f.model.width, f.model.height)
 	screen.Method = f.model.method

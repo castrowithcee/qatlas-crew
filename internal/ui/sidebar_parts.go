@@ -121,7 +121,7 @@ func (s *Sidebar) menuLabel() string {
 }
 
 func (m *Model) tabLabels() (spaces, agents string) {
-	return "Spaces " + strconv.Itoa(len(m.client.Spaces())), "Agents " + strconv.Itoa(len(m.agentEntries()))
+	return "Spaces " + strconv.Itoa(len(m.allSpaces())), "Agents " + strconv.Itoa(len(m.agentEntries()))
 }
 
 // sideTabs splits the row of the tabs: in halves, unless a label needs more.
