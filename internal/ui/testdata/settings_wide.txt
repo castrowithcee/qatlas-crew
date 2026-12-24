@@ -8,7 +8,7 @@
 |     │ Files            │ Say that text was copied                                                  │     |
 |     │ Notifications    │  on   off                                                                 │     |
 |     │ Updates          │                                                                           │     |
-|     │                  │ Where to say it                                                           │     |
+|     │ Input methods    │ Where to say it                                                           │     |
 |     │                  │  top-left   top-center   top-right   bottom-left   bottom-center          │     |
 |     │                  │  bottom-right                                                             │     |
 |     │                  │                                                                           │     |
