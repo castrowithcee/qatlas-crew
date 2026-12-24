@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"text/tabwriter"
+	"time"
 
 	"github.com/charmbracelet/x/term"
 
@@ -158,12 +159,15 @@ func (m *machines) offer(s remote.SSH) offer {
 // ssh is how this machine reaches target, as its settings say.
 func (m *machines) ssh(target string) remote.SSH { return sshTo(m.layout, target) }
 
+// targetTimeout is replaced in tests, see remote.SSH.
+var targetTimeout time.Duration
+
 func sshTo(l store.Layout, target string) remote.SSH {
 	managed := config.Default().SSHOptions
 	if settings, _, err := config.Open(l.ConfigFile()); err == nil {
 		managed = settings.Config().SSHOptions
 	}
-	return remote.SSH{Target: target, Layout: l, Managed: managed}
+	return remote.SSH{Target: target, Layout: l, Managed: managed, Timeout: targetTimeout}
 }
 
 func (m *machines) json(v any) error {
