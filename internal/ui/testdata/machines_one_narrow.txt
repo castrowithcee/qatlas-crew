@@ -1,0 +1,59 @@
+|      Spaces 2            Agents 0      |
+|────────────────────────────────────────|
+| ▾ this machine                        ▐|
+| · home                                ▐|
+| ▾ one                               ● ▐|
+| · on one                              ▐|
+| tabs in home ─────────────────────────▐|
+|  · 1                                  ▐|
+|  + new tab                            ▐|
+| menu ─────────────────────────────────▐|
+|  Files                                ▐|
+|  Settings                             ▐|
+|  + new space                          ▐|
+|  Pane…                                ▐|
+|  Move and resize…                     ▐|
+|  Tab…                                 ▐|
+|  Space…                               ▐|
+|  Go to                                ▐|
+|  Snippets                             ▕|
+|  Previous agent                       ▕|
+|  Next agent                           ▕|
+|  Go to notification                   ▕|
+| × Close   home · 1                     |
+| 0 waiting · 0 working                  |
+
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccccccccccccccccc|
+|.ddeeeeeeeeeeee.........................|
+|fffggggffffffffffffffffffffffffffffffff.|
+|.ddeee...............................h..|
+|.c......................................|
+|eeeeeeeeeeeeecccccccccccccccccccccccccc.|
+|fffffffffffffffffffffffffffffffffffffff.|
+|........................................|
+|eeeeecccccccccccccccccccccccccccccccccc.|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|.......................................c|
+|.......................................c|
+|.......................................c|
+|.......................................c|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[34m"
+e "\x1b[1;90m"
+f "\x1b[7m"
+g "\x1b[1;7m"
+h "\x1b[32m"
+cursor none

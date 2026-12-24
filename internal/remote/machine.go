@@ -75,6 +75,14 @@ func (m Machine) validate(l store.Layout) error {
 	return err
 }
 
+// DefaultName is the name of a machine that is given none.
+func DefaultName(target, sessionName string) string {
+	if sessionName == session.Default {
+		return Host(target)
+	}
+	return Host(target) + "/" + sessionName
+}
+
 func newID() (string, error) {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {

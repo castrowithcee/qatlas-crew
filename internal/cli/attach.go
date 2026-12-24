@@ -14,6 +14,7 @@ import (
 	manager "github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/remote/setup"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
@@ -94,6 +95,7 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 		return "", err
 	}
 	side.Updates = updates(layout, check)
+	side.Setup = &ui.Setup{Layout: layout, Host: func(to string) ui.SetupHost { return sshTo(layout, to) }, Wanted: setup.Wanted}
 	if layout.Unused() { // before the server saves its session there
 		side.Welcome = layout.Greet
 	}

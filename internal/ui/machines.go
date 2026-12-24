@@ -21,11 +21,15 @@ type machineState struct {
 	now     machines.Machine              // the one that shows, as the model knows it
 	heading *destination                  // where to go there, nil for nowhere
 	closed  map[string]string             // the notices the user has closed, by machine
+	setup   setupState
 }
 
 // destination is a place on a machine: a pane, or else a space or worktree
-// group. Empty, it is where the user was last.
-type destination struct{ pane, space state.ID }
+// group. Empty, it is where the user was last. then runs once there.
+type destination struct {
+	pane, space state.ID
+	then        func(*Model)
+}
 
 // viewed is the client of the machine that shows. What it is to run later is
 // dropped once another client has taken its place: it was meant for what the
@@ -233,7 +237,7 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 
 	m.areas = areaState{list: m.machine.areas(m.client.Client), set: m.areas.set + 1, beside: m.areas.beside, width: m.areas.width}
 	m.attach()
-	m.side.tabs, m.side.status, m.side.changed = map[state.ID]state.ID{}, nil, map[state.ID]int{}
+	m.side.tabs = map[state.ID]state.ID{}
 	m.side.firstSpace, m.side.firstAgent, m.side.seenSpace, m.side.seenAgent = 0, 0, sideSeen{}, sideSeen{}
 	m.tabFirst, m.tabSeen, m.started, m.problems = 0, sideSeen{}, false, nil
 
@@ -319,6 +323,9 @@ func (m *Model) goOn() {
 		} else if to.pane == "" && to.space != "" {
 			m.openEntry(to.space) // which looks for it
 		}
+		if to.then != nil {
+			to.then(m)
+		}
 	})
 }
 
@@ -391,8 +398,13 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 		return add
 	}
 	return func(s Surface, t target) {
+		other := t.machine != m.machine.now.ID // whose rows switch to it
 		switch t.kind {
-		case onFull, onUnfull, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
+		case onSpace, onGroups, onAgent:
+			if other {
+				add(s, t)
+			}
+		case onHost, onHostFold, onFull, onUnfull, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onSpaces, onSpaceBar, onAgents, onAgentBar:
 			add(s, t)
 		}
@@ -458,14 +470,6 @@ func (m *Model) lastSpaceClosed() {
 		return
 	}
 	m.switchTo(machines.Own, destination{})
-}
-
-// foldID names a space of the machine that shows among those of all machines.
-func (m *Model) foldID(space state.ID) state.ID {
-	if m.machine.now.ID == machines.Own {
-		return space
-	}
-	return state.ID(m.machine.now.ID) + "/" + space
 }
 
 // sendRoom tells the machines how much room the panes have.

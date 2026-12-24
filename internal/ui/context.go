@@ -24,13 +24,21 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 	var open func()
 	switch t.kind {
 	case onSpace, onGroups:
-		open = func() { m.spaceMenu(t.id, g.X, g.Y) }
+		open = func() {
+			menu := func(m *Model) { m.spaceMenu(t.id, g.X, g.Y) }
+			m.onMachine(t.machine, destination{space: t.id}, menu)
+		}
+	case onHost, onHostFold:
+		open = func() { m.hostMenu(t.machine, g.X, g.Y) }
 	case onTab, onClose:
 		open = func() { m.tabMenu(t.id, g.X, g.Y) }
 	case onScreen, onFrame:
 		open = func() { m.paneMenu(t.tile.id, g.X, g.Y) }
 	case onAgent:
-		open = func() { m.agentMenu(t.id, g.X, g.Y) }
+		open = func() {
+			menu := func(m *Model) { m.agentMenu(t.id, g.X, g.Y) }
+			m.onMachine(t.machine, destination{pane: t.id}, menu)
+		}
 	default:
 		return false
 	}
@@ -41,7 +49,7 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 // longPressable are the surfaces that wait for a long press. Everywhere else a
 // slow click stays a click.
 func longPressable(k targetKind) bool {
-	return k == onSpace || k == onTab || k == onScreen || k == onFrame || k == onAgent || k == onSwitchItem
+	return k == onSpace || k == onHost || k == onHostFold || k == onTab || k == onScreen || k == onFrame || k == onAgent || k == onSwitchItem
 }
 
 // waitsLong reports whether a press there may become a long one.

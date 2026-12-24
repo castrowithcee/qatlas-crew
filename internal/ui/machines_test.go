@@ -37,6 +37,7 @@ type fleet struct {
 	mu      sync.Mutex                    // for connections that are made at the same time
 	servers map[string]*clienttest.Server // the newest by target, "" for this machine
 	refuse  map[string]error              // instead of a server
+	block   map[string]bool               // connections that never end
 	areas   []*testKeeper                 // of the newest client
 }
 
@@ -78,7 +79,7 @@ func (f *fleet) serve(target string) *proto.Conn {
 
 func newFleet(t *testing.T, targets ...string) *fleet {
 	t.Helper()
-	f := &fleet{fixture: &fixture{t: t, clock: &clock{}}, servers: map[string]*clienttest.Server{}, refuse: map[string]error{}}
+	f := &fleet{fixture: &fixture{t: t, clock: &clock{}}, servers: map[string]*clienttest.Server{}, refuse: map[string]error{}, block: map[string]bool{}}
 	f.layout = store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
 	for _, target := range targets {
 		if _, err := remote.Add(f.layout, target, target, ""); err != nil {
@@ -97,7 +98,11 @@ func newFleet(t *testing.T, targets ...string) *fleet {
 		t.Fatal(err)
 	}
 	f.all = machines.New(machines.Options{Layout: f.layout, Own: own, Size: room, Dir: "/work",
-		Dial: func(_ context.Context, m remote.Machine, _ bool) (*proto.Conn, error) {
+		Dial: func(ctx context.Context, m remote.Machine, _ bool) (*proto.Conn, error) {
+			if f.blocked(m.Target) {
+				<-ctx.Done()
+				return nil, ctx.Err()
+			}
 			if err := f.refuse[m.Target]; err != nil {
 				return nil, err
 			}
@@ -115,6 +120,12 @@ func newFleet(t *testing.T, targets ...string) *fleet {
 	f.settle()
 	f.quiet()
 	return f
+}
+
+func (f *fleet) blocked(target string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.block[target]
 }
 
 // settle lets everything happen that needs no time.

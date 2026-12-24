@@ -5,14 +5,14 @@
 |     │ Panes            │  selenized dark   selenized light   tomorrow night   tokyo night         ▐│     |
 |     │ Mouse            │  tokyo night day   dracula   gruvbox   gruvbox light   solarized         ▐│     |
 |     │ Terminal         │  solarized light   kanagawa   kanagawa lotus   vesper                    ▐│     |
-|     │ Integrations     │ auto follows light and dark of the terminal                              ▐│     |
-|     │ Prompt editor    │                                                                          ▐│     |
-|     │ Snippets         │ Status line                                                              ▐│     |
-|     │ Files            │  on   off                                                                ▐│     |
-|     │ Notifications    │ Branch, changes and push state of the folder you work in                 ▐│     |
-|     │ Updates          │                                                                          ▐│     |
-|     │ Input methods    │ Widest narrow view                                                       ▐│     |
-|     │                  │ > 9                                                                      ▐│     |
+|     │ Machines         │ auto follows light and dark of the terminal                              ▐│     |
+|     │ Integrations     │                                                                          ▐│     |
+|     │ Prompt editor    │ Status line                                                              ▐│     |
+|     │ Snippets         │  on   off                                                                ▐│     |
+|     │ Files            │ Branch, changes and push state of the folder you work in                 ▐│     |
+|     │ Notifications    │                                                                          ▐│     |
+|     │ Updates          │ Widest narrow view                                                       ▐│     |
+|     │ Input methods    │ > 9                                                                      ▐│     |
 |     │                  │ Columns. This terminal is 106 columns wide                               ▐│     |
 |     │                  │                                                                          ▐│     |
 |     │                  │ Redraw on focus                                                          ▐│     |

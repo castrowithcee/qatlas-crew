@@ -22,7 +22,7 @@ func (m *Model) startNavigate() {
 	if m.covered() {
 		m.toTerminal()
 	}
-	m.mode = keyMode{kind: navigateOn, pane: m.client.Focused(), preview: m.currentEntry()}
+	m.mode = keyMode{kind: navigateOn, pane: m.client.Focused(), preview: m.foldID(m.currentEntry())}
 	m.relayout()
 }
 
@@ -32,14 +32,14 @@ func (m *Model) markedEntry() state.ID {
 	if m.mode.kind == navigateOn {
 		return m.mode.preview
 	}
-	return m.currentEntry()
+	return m.foldID(m.currentEntry())
 }
 
 // previewName is the name of the space or group the preview is on.
 func (m *Model) previewName() string {
 	for _, e := range m.spaceEntries() {
 		switch {
-		case e.id() != m.mode.preview:
+		case e.key() != m.mode.preview:
 		case e.group != nil:
 			return clean(e.group.Name, false)
 		default:
@@ -56,7 +56,7 @@ func (m *Model) movePreview(by int) {
 	if n == 0 {
 		return
 	}
-	i := slices.IndexFunc(entries, func(e sideEntry) bool { return e.id() == m.mode.preview })
+	i := slices.IndexFunc(entries, func(e sideEntry) bool { return e.key() == m.mode.preview })
 	switch {
 	case i < 0 && by < 0:
 		i = n - 1
@@ -67,14 +67,18 @@ func (m *Model) movePreview(by int) {
 	default:
 		i = (i + by + n) % n
 	}
-	m.mode.preview = entries[i].id()
+	m.mode.preview = entries[i].key()
+	if on := entries[i].view.ID; m.hostFolded(on) { // it opens for the preview, as in herdr
+		m.foldHost(on)
+	}
 	m.relayout()
 }
 
 // openNavigated leaves the mode for a space or group.
-func (m *Model) openNavigated(id state.ID) {
+func (m *Model) openNavigated(key state.ID) {
 	m.leaveMode()
-	m.client.Ordered(func() { m.openEntry(id) })
+	machine, id := splitKey(key)
+	m.client.Ordered(func() { m.openSpace(machine, id) })
 }
 
 // navigateKey takes a key of navigate mode. None of them reaches the program.
@@ -94,6 +98,7 @@ func (m *Model) navigateKey(k tea.Key, name string) {
 		m.openNavigated(m.mode.preview)
 	case len(name) == 1 && name >= "1" && name <= "9":
 		m.openNumbered(int(name[0] - '0'))
+	case name == "space" && bound.Action == "" && m.foldsMarked():
 	case !m.navigatePane(name, bound.Action):
 		m.navigatePrefixed(name)
 	}
@@ -102,7 +107,7 @@ func (m *Model) navigateKey(k tea.Key, name string) {
 // openNumbered opens the space or group in that row of the list, if there is one.
 func (m *Model) openNumbered(n int) {
 	if entries := m.spaceEntries(); n <= len(entries) {
-		m.openNavigated(entries[n-1].id())
+		m.openNavigated(entries[n-1].key())
 	}
 }
 
@@ -151,7 +156,7 @@ func (m *Model) targetExists(t config.Target) bool {
 		sp, _ := m.client.Tab()
 		return sp != nil && t.Index <= len(sp.Tabs)
 	case "switch_workspace":
-		return t.Index <= len(m.client.Spaces())
+		return t.Index <= len(m.allSpaces())
 	case "focus_agent":
 		return t.Index <= len(m.agentEntries())
 	}

@@ -10,6 +10,7 @@ import (
 
 	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -208,8 +209,12 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 	entries, list := m.spaceList(p)
 	list.each(func(i int, r Rect) {
 		e := entries[i]
-		current, marked := e.id() == m.currentEntry(), e.id() == m.markedEntry()
 		drawCut(c, list, i, r)
+		if e.space == nil {
+			m.drawHostRow(c, r, e, p.strip)
+			return
+		}
+		current, marked := e.key() == m.foldID(m.currentEntry()), e.key() == m.markedEntry()
 		if p.strip {
 			m.drawStripRow(c, r, e.status, e.space.Name, marked)
 			return
@@ -227,7 +232,7 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 // drawSpace draws the row of a space or of one of its worktree groups.
 func (m *Model) drawSpace(c *canvas, r Rect, e sideEntry, current bool) {
 	name := entryName(current)
-	if e.space.ID == m.side.dragged {
+	if scopedID(e.view.ID, e.space.ID) == m.side.dragged {
 		name.Attrs |= uv.AttrReverse
 	}
 	if e.group != nil {
@@ -245,20 +250,20 @@ func (m *Model) drawSpace(c *canvas, r Rect, e sideEntry, current bool) {
 	c.line(r.X+1, r.Y, room, dot(e.status), span{text: " "}, span{clean(e.space.Name, false), name})
 	if len(e.space.Groups) > 0 && !m.narrow() { // the switcher cannot fold
 		fold := "▾"
-		if m.collapsed(e.space) {
+		if m.collapsedOn(e.view.ID, e.space) {
 			fold = "▸"
 		}
 		c.line(r.X+r.Width-1, r.Y, 1, span{fold, look.Current().Focus})
 	}
 	if r.Height > 1 {
-		m.drawGit(c, Rect{r.X + 3, r.Y + 1, r.Width - 3, 1}, e.space.ID)
+		m.drawGit(c, Rect{r.X + 3, r.Y + 1, r.Width - 3, 1}, e.view.c, e.space.ID)
 	}
 }
 
 // drawGit shows the branch of a space, or the number of repositories in its
 // folder, the changed files and the commits to push and pull. The numbers keep
 // their room; the branch is cut.
-func (m *Model) drawGit(c *canvas, r Rect, space state.ID) {
+func (m *Model) drawGit(c *canvas, r Rect, from *client.Client, space state.ID) {
 	var head string
 	var counts []span
 	room := r.Width
@@ -269,12 +274,12 @@ func (m *Model) drawGit(c *canvas, r Rect, space state.ID) {
 			room -= m.method.StringWidth(s.text)
 		}
 	}
-	if info, ok := m.client.Git(space); ok {
+	if info, ok := from.Git(space); ok {
 		head = clean(info.Branch, false)
 		count("", info.Files, changedStyle())
 		count("↑", info.Ahead, aheadStyle())
 		count("↓", info.Behind, behindStyle())
-	} else if sum, ok := m.client.Folder(space); ok {
+	} else if sum, ok := from.Folder(space); ok {
 		head = strconv.Itoa(sum.Repos) + " repos"
 		count("", sum.Files, changedStyle())
 	}
@@ -286,7 +291,7 @@ func (m *Model) drawAgents(c *canvas, p sideParts) {
 	entries, list := m.agentList(p)
 	list.each(func(i int, r Rect) {
 		e := entries[i]
-		current := e.info.ID == m.client.Focused()
+		current := e.key() == m.foldID(m.client.Focused())
 		drawCut(c, list, i, r)
 		if p.strip {
 			m.drawStripRow(c, r, e.info.AgentStatus, e.space.Name, current)
@@ -299,7 +304,8 @@ func (m *Model) drawAgents(c *canvas, p sideParts) {
 	}
 }
 
-// drawAgent draws the rows of an agent: its place, then its program and host.
+// drawAgent draws the rows of an agent: its place, then its program and
+// machine, or the host of its space if there is only one machine.
 func (m *Model) drawAgent(c *canvas, r Rect, e agentEntry, current bool) {
 	name := uv.Style{Attrs: uv.AttrBold}
 	c.line(r.X+1, r.Y, r.Width-1, append([]span{dot(e.info.AgentStatus), {text: " "}}, m.agentPlace(e, r.Width-3, name)...)...)
@@ -308,7 +314,11 @@ func (m *Model) drawAgent(c *canvas, r Rect, e agentEntry, current bool) {
 		if r := e.info.Reported; r != nil && r.DisplayAgent != "" {
 			second = clean(r.DisplayAgent, false)
 		}
-		if host := clean(e.space.Host, false); host != "" {
+		host := clean(e.space.Host, false)
+		if m.grouped() {
+			host = machineName(e.view.Machine)
+		}
+		if host != "" {
 			second += " · " + host
 		}
 		c.line(r.X+3, r.Y+1, r.Width-3, span{second, look.Current().Quiet})

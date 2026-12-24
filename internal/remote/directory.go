@@ -23,6 +23,9 @@ const (
 // ErrUnknownMachine means that no saved machine has that name or id.
 var ErrUnknownMachine = errors.New("no such machine")
 
+// ErrNameTaken means that another machine has the name.
+var ErrNameTaken = errors.New("already exists")
+
 type directory struct {
 	Machines []Machine `json:"machines"`
 }
@@ -205,7 +208,7 @@ func index(all []Machine, ref string) (int, error) {
 
 func nameFree(all []Machine, name, id string) error {
 	if slices.ContainsFunc(all, func(m Machine) bool { return m.Name == name && m.ID != id }) {
-		return fmt.Errorf("a machine named %q already exists", name)
+		return fmt.Errorf("a machine named %q %w", name, ErrNameTaken)
 	}
 	return nil
 }

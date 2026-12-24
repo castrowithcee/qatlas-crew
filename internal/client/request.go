@@ -130,7 +130,13 @@ func (c *Client) Ask(method string, params any, done func(json.RawMessage, error
 // Act sends a request that may change what the client looks at. Until the
 // state shows the effect, Ordered holds everything back.
 func (c *Client) Act(method string, params any) {
-	c.Send(method, params)
+	c.ActFor(method, params, func(_ json.RawMessage, err error) { c.note(err) })
+}
+
+// ActFor is Act for a request whose result matters. done runs before what
+// Ordered holds back.
+func (c *Client) ActFor(method string, params any, done func(json.RawMessage, error)) {
+	c.Call(method, params, done)
 	c.settling = c.readState()
 }
 

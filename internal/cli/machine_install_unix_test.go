@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
+	"github.com/castrowithcee/qatlas-crew/internal/remote/setup"
 )
 
 // ownProgram names a qcrew that runs as the test binary, to be installed instead of a release.
@@ -25,7 +26,7 @@ func ownProgram(t *testing.T, version string) []byte {
 	if err := os.WriteFile(file, program, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv(envRemoteBinary, file)
+	t.Setenv(setup.EnvProgram, file)
 	return program
 }
 

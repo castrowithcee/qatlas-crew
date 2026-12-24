@@ -130,7 +130,27 @@ const (
 	ownLicense = "qcrew is licensed under Apache-2.0: https://github.com/castrowithcee/qatlas-crew\n"
 	// transferTimeout bounds one file, also over a slow line.
 	transferTimeout = 15 * time.Minute
+	restartTimeout  = time.Minute
 )
+
+// Delivery is what is to be installed on a target.
+type Delivery struct {
+	Label string // of the version, for the question before
+	// Load returns the program and the files next to it by their path below the prefix. progress may be nil.
+	Load func(ctx context.Context, progress func(done, total int64)) (program []byte, companions map[string][]byte, err error)
+}
+
+// Deliver loads d and installs it at in.Path. It leaves the previous version unchanged if anything fails.
+func (s SSH) Deliver(ctx context.Context, in Install, d *Delivery, progress func(done, total int64)) error {
+	program, companions, err := d.Load(ctx, progress)
+	if err == nil {
+		err = s.Install(ctx, in, program, companions)
+	}
+	if err != nil {
+		return fmt.Errorf("qcrew was not installed on %s, what was there is unchanged: %w", s.Target, err)
+	}
+	return nil
+}
 
 // installation is what the scripts are made from.
 type installation struct {
@@ -189,6 +209,8 @@ func (s SSH) Restart(ctx context.Context, in Install, sessionName string) error 
 	if _, err := session.Open(s.Layout, sessionName); err != nil { // the name goes into a shell command
 		return err
 	}
+	ctx, cancel := context.WithTimeout(ctx, restartTimeout)
+	defer cancel()
 	line := answering(quote(in.Path) + " session restart " + sessionName + " </dev/null")
 	if in.OS == "windows" {
 		line = powershell(sayReady + "Quit (Run " + literal(in.Path) + " 'session restart " + sessionName + "')")

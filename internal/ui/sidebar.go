@@ -10,6 +10,7 @@ import (
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -113,7 +114,7 @@ type sideList struct {
 	body    Rect
 	heights []int
 	first   int
-	cut     int // the entry with a line above it, 0 without
+	lines   []int // the entries with a line above them
 }
 
 func newSideList(body Rect, heights []int, first int) sideList {
@@ -176,20 +177,28 @@ func (l sideList) each(fn func(i int, r Rect)) {
 	}
 }
 
-// sideEntry is a space, or one of its worktree groups below it.
+// sideEntry is a space, one of its worktree groups below it, or the heading
+// of a machine.
 type sideEntry struct {
-	space  *state.Space
+	view   *machineView
+	space  *state.Space // nil for a heading
 	group  *state.Group // nil for the space itself
 	last   bool         // of the groups that show
 	status string
 }
 
 func (e sideEntry) id() state.ID {
-	if e.group != nil {
+	switch {
+	case e.group != nil:
 		return e.group.ID
+	case e.space != nil:
+		return e.space.ID
 	}
-	return e.space.ID
+	return ""
 }
+
+// key is the id among those of all machines.
+func (e sideEntry) key() state.ID { return scopedID(e.view.ID, e.id()) }
 
 func (e sideEntry) groupID() state.ID {
 	if e.group != nil {
@@ -198,32 +207,68 @@ func (e sideEntry) groupID() state.ID {
 	return ""
 }
 
+func (e sideEntry) pinned() bool { return e.space != nil && e.space.Pinned }
+
 // flat reports that the sidebar shows no worktree groups. The narrow view has
 // no sidebar and lists all of them.
 func (m *Model) flat() bool { return m.side.Hidden && !m.narrow() }
 
-func (m *Model) collapsed(sp *state.Space) bool {
-	return !m.narrow() && slices.Contains(m.side.Collapsed, m.foldID(sp.ID))
+func (m *Model) collapsed(sp *state.Space) bool { return m.collapsedOn(m.machine.now.ID, sp) }
+
+func (m *Model) collapsedOn(machine string, sp *state.Space) bool {
+	return !m.narrow() && slices.Contains(m.side.Collapsed, scopedID(machine, sp.ID))
 }
 
-// spaceEntries lists the spaces with their groups. Of a collapsed space only
-// the group the client looks at shows.
-func (m *Model) spaceEntries() []sideEntry {
-	_, tab := m.client.Tab()
+// spaceRows lists the spaces of all machines with their groups, below a heading
+// for each machine if there are others.
+func (m *Model) spaceRows() []sideEntry {
 	var out []sideEntry
-	for _, sp := range m.client.Spaces() {
+	grouped := m.grouped()
+	for _, v := range m.views() {
+		folded := m.hostFolded(v.ID)
+		if grouped {
+			own := sideEntry{view: v}
+			if folded {
+				own.status = hostStatus(v)
+			}
+			out = append(out, own)
+		}
+		if !folded {
+			out = append(out, m.viewEntries(v)...)
+		}
+	}
+	return out
+}
+
+// spaceEntries is spaceRows without the headings, but with the spaces of
+// collapsed machines.
+func (m *Model) spaceEntries() []sideEntry {
+	var out []sideEntry
+	for _, v := range m.views() {
+		out = append(out, m.viewEntries(v)...)
+	}
+	return out
+}
+
+// viewEntries lists the spaces of a machine with their groups. Of a collapsed
+// space only the group the client looks at shows.
+func (m *Model) viewEntries(v *machineView) []sideEntry {
+	_, tab := v.c.Tab()
+	var out []sideEntry
+	for _, sp := range v.c.Spaces() {
 		if m.flat() || len(sp.Groups) == 0 {
-			out = append(out, sideEntry{space: sp, status: m.client.AgentStatus(sp.ID)})
+			out = append(out, sideEntry{view: v, space: sp, status: v.c.AgentStatus(sp.ID)})
 			continue
 		}
-		own := sideEntry{space: sp, status: m.groupStatus(sp, "")}
-		if m.collapsed(sp) {
-			own.status = m.client.AgentStatus(sp.ID)
+		folded := m.collapsedOn(v.ID, sp)
+		own := sideEntry{view: v, space: sp, status: groupStatus(v.c, sp, "")}
+		if folded {
+			own.status = v.c.AgentStatus(sp.ID)
 		}
 		out = append(out, own)
 		for _, g := range sp.Groups {
-			if !m.collapsed(sp) || tab != nil && tab.Group == g.ID {
-				out = append(out, sideEntry{space: sp, group: g, status: m.groupStatus(sp, g.ID)})
+			if !folded || tab != nil && tab.Group == g.ID {
+				out = append(out, sideEntry{view: v, space: sp, group: g, status: groupStatus(v.c, sp, g.ID)})
 			}
 		}
 		out[len(out)-1].last = true
@@ -231,10 +276,10 @@ func (m *Model) spaceEntries() []sideEntry {
 	return out
 }
 
-func (m *Model) groupStatus(sp *state.Space, group state.ID) (status string) {
+func groupStatus(c *client.Client, sp *state.Space, group state.ID) (status string) {
 	for _, t := range sp.Tabs {
 		if t.Group == group {
-			status = api.MoreUrgent(status, m.client.AgentStatus(t.ID))
+			status = api.MoreUrgent(status, c.AgentStatus(t.ID))
 		}
 	}
 	return status
@@ -253,43 +298,49 @@ func (m *Model) currentEntry() state.ID {
 }
 
 func (m *Model) spaceList(p sideParts) ([]sideEntry, sideList) {
-	entries := m.spaceEntries()
+	entries := m.spaceRows()
 	heights := make([]int, len(entries))
 	for i, e := range entries {
 		heights[i] = 1
-		if e.group == nil && !p.strip && m.hasGit(e.space.ID) {
+		if e.space != nil && e.group == nil && !p.strip && hasGit(e.view.c, e.space.ID) {
 			heights[i] = 2
 		}
 	}
-	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
-	return entries, newCutList(p.spaces, heights, m.side.firstSpace, cut)
+	return entries, newCutList(p.spaces, heights, m.side.firstSpace, spaceCuts(entries)...)
 }
 
 type agentEntry struct {
+	view  *machineView
 	space *state.Space
 	tab   *state.Tab
 	info  api.Pane
 }
 
-// agentEntries lists the agents by space, or the most urgent first and of
-// those the one that changed last. Those of pinned spaces come first.
+func (e agentEntry) key() state.ID { return scopedID(e.view.ID, e.info.ID) }
+
+// agentEntries lists the agents of all machines by space, or the most urgent
+// first and of those the one that changed last. Those of pinned spaces come
+// first.
 func (m *Model) agentEntries() []agentEntry {
 	var out []agentEntry
-	for _, sp := range m.client.Spaces() {
-		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				if info := m.client.Pane(id); info.Agent != "" {
-					out = append(out, agentEntry{sp, t, info})
+	for _, v := range m.views() {
+		for _, sp := range v.c.Spaces() {
+			for _, t := range sp.Tabs {
+				for _, id := range t.PaneIDs() {
+					if info := v.c.Pane(id); info.Agent != "" {
+						out = append(out, agentEntry{v, sp, t, info})
+					}
 				}
 			}
 		}
 	}
-	if m.side.Urgent {
-		slices.SortStableFunc(out, func(a, b agentEntry) int {
-			return cmp.Or(pinnedFirst(a.space, b.space), agentLooks[b.info.AgentStatus].rank-agentLooks[a.info.AgentStatus].rank,
-				m.side.changed[b.info.ID]-m.side.changed[a.info.ID])
-		})
-	}
+	slices.SortStableFunc(out, func(a, b agentEntry) int {
+		if !m.side.Urgent {
+			return pinnedFirst(a.space, b.space)
+		}
+		return cmp.Or(pinnedFirst(a.space, b.space), agentLooks[b.info.AgentStatus].rank-agentLooks[a.info.AgentStatus].rank,
+			m.side.changed[b.key()]-m.side.changed[a.key()])
+	})
 	return out
 }
 
@@ -302,13 +353,12 @@ func (m *Model) agentList(p sideParts) ([]agentEntry, sideList) {
 			heights[i] = 1
 		}
 	}
-	cut := cutAt(len(entries), func(i int) bool { return entries[i].space.Pinned })
-	return entries, newCutList(p.agents, heights, m.side.firstAgent, cut)
+	return entries, newCutList(p.agents, heights, m.side.firstAgent, agentCuts(entries)...)
 }
 
-func (m *Model) hasGit(space state.ID) bool {
-	_, repo := m.client.Git(space)
-	_, folder := m.client.Folder(space)
+func hasGit(c *client.Client, space state.ID) bool {
+	_, repo := c.Git(space)
+	_, folder := c.Folder(space)
 	return repo || folder
 }
 
@@ -317,14 +367,11 @@ func (m *Model) hasGit(space state.ID) bool {
 func (m *Model) noteAgents() {
 	before := m.side.status
 	m.side.status = map[state.ID]string{}
-	for _, sp := range m.client.Spaces() {
-		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				now := m.client.Pane(id).AgentStatus
-				m.side.status[id] = now
-				if old, ok := before[id]; ok && old != now {
-					m.side.changes++
-					m.side.changed[id] = m.side.changes
+	for _, v := range m.views() {
+		for _, sp := range v.c.Spaces() {
+			for _, t := range sp.Tabs {
+				for _, id := range t.PaneIDs() {
+					m.noteAgent(before, scopedID(v.ID, id), v.c.Pane(id).AgentStatus)
 				}
 			}
 		}
@@ -336,6 +383,14 @@ func (m *Model) noteAgents() {
 	}
 	if _, tab := m.client.Tab(); tab != nil {
 		m.side.tabs[m.currentEntry()] = tab.ID
+	}
+}
+
+func (m *Model) noteAgent(before map[state.ID]string, key state.ID, now string) {
+	m.side.status[key] = now
+	if old, ok := before[key]; ok && old != now {
+		m.side.changes++
+		m.side.changed[key] = m.side.changes
 	}
 }
 
@@ -355,10 +410,11 @@ func (m *Model) followSide(l layout) {
 	}
 	spaces, list := m.spaceList(p)
 	current := m.markedEntry()
-	i := slices.IndexFunc(spaces, func(e sideEntry) bool { return e.id() == current })
+	i := slices.IndexFunc(spaces, func(e sideEntry) bool { return m.marks(e, current) })
 	m.side.firstSpace = follow(list, i, current, &m.side.seenSpace)
 
 	agents, list := m.agentList(p)
-	i = slices.IndexFunc(agents, func(e agentEntry) bool { return e.info.ID == m.client.Focused() })
-	m.side.firstAgent = follow(list, i, m.client.Focused(), &m.side.seenAgent)
+	focused := m.foldID(m.client.Focused())
+	i = slices.IndexFunc(agents, func(e agentEntry) bool { return e.key() == focused })
+	m.side.firstAgent = follow(list, i, focused, &m.side.seenAgent)
 }

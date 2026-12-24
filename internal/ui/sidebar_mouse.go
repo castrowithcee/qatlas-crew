@@ -8,6 +8,8 @@ import (
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -22,9 +24,18 @@ func (m *Model) placeSide(r Rect, add func(Surface, target)) {
 	entries, list := m.spaceList(p)
 	list.each(func(i int, r Rect) {
 		e := entries[i]
-		add(Surface{ID: "space:" + string(e.id()), Rect: r}, target{kind: onSpace, id: e.id()})
+		if e.space == nil {
+			add(Surface{ID: "host:" + e.view.ID, Rect: r}, target{kind: onHost, machine: e.view.ID})
+			if !p.strip {
+				add(Surface{ID: "fold:" + e.view.ID, Rect: foldArea(r)}, target{kind: onHostFold, machine: e.view.ID})
+			}
+			return
+		}
+		at := target{kind: onSpace, id: e.id(), machine: e.view.ID}
+		add(Surface{ID: "space:" + string(e.key()), Rect: r}, at)
 		if e.group == nil && len(e.space.Groups) > 0 && !p.strip {
-			add(Surface{ID: "groups:" + string(e.id()), Rect: Rect{r.X + r.Width - 1, r.Y, 1, 1}}, target{kind: onGroups, id: e.id()})
+			at.kind = onGroups
+			add(Surface{ID: "groups:" + string(e.key()), Rect: Rect{r.X + r.Width - 1, r.Y, 1, 1}}, at)
 		}
 	})
 	if _, at := list.bar(); list.scrolls() {
@@ -33,8 +44,8 @@ func (m *Model) placeSide(r Rect, add func(Surface, target)) {
 	put("agents", p.agents, onAgents)
 	agents, list := m.agentList(p)
 	list.each(func(i int, r Rect) {
-		id := agents[i].info.ID
-		add(Surface{ID: "agent:" + string(id), Rect: r}, target{kind: onAgent, id: id})
+		e := agents[i]
+		add(Surface{ID: "agent:" + string(e.key()), Rect: r}, target{kind: onAgent, id: e.info.ID, machine: e.view.ID})
 	})
 	if _, at := list.bar(); list.scrolls() {
 		put("agentbar", at, onAgentBar)
@@ -68,7 +79,11 @@ func (m *Model) sideGesture(t target, g Gesture) {
 	case onSpaceBar, onAgentBar:
 		m.dragSideBar(t.kind, g)
 	case onSpace:
-		m.spaceGesture(t.id, g)
+		m.spaceGesture(t, g)
+	case onHost:
+		if clicked(g) {
+			m.client.Ordered(func() { m.openHost(t.machine) })
+		}
 	default:
 		if clicked(g) {
 			m.client.Ordered(func() { m.sideClick(t) })
@@ -88,13 +103,15 @@ func (m *Model) sideClick(t target) {
 		m.relayout()
 	case onSpacesTab, onAgentsTab:
 		m.showList(t.kind == onAgentsTab)
+	case onHostFold:
+		m.foldHost(t.machine)
 	case onGroups:
-		m.side.toggleGroups(m.foldID(t.id))
+		m.side.toggleGroups(scopedID(t.machine, t.id))
 		m.side.save()
 		m.relayout()
 	case onAgent:
 		m.toTerminal()
-		m.focusPane(t.id)
+		m.openAgent(t.machine, t.id)
 	}
 }
 
@@ -113,7 +130,7 @@ func (m *Model) wheelSide(kind targetKind, g Gesture) {
 		return
 	}
 	switch kind {
-	case onSpaces, onSpace, onGroups, onSpaceBar:
+	case onSpaces, onHost, onHostFold, onSpace, onGroups, onSpaceBar:
 		m.scrollSide(onSpaceBar, func(l sideList) int { return l.first + g.Steps })
 	case onAgents, onAgent, onAgentBar:
 		m.scrollSide(onAgentBar, func(l sideList) int { return l.first + g.Steps })
@@ -190,50 +207,57 @@ func (m *Model) toggleSide() {
 	m.relayout()
 }
 
-func (m *Model) spaceGesture(id state.ID, g Gesture) {
-	movable := !m.flat() && slices.ContainsFunc(m.client.Spaces(), func(sp *state.Space) bool { return sp.ID == id })
+// spaceGesture opens a space or moves it among those of its machine.
+func (m *Model) spaceGesture(t target, g Gesture) {
+	v, ok := m.viewOf(t.machine)
+	if !ok {
+		return
+	}
+	movable := !m.flat() && v.State == machines.Connected &&
+		slices.ContainsFunc(v.c.Spaces(), func(sp *state.Space) bool { return sp.ID == t.id })
 	switch {
 	case clicked(g):
-		m.client.Ordered(func() { m.openEntry(id) })
+		m.client.Ordered(func() { m.openSpace(t.machine, t.id) })
 	case g.Kind == DragCancel:
 		m.side.dragged, m.side.slot, m.dirty = "", nil, true
 	case !movable || !moves(g):
 	case g.Kind == DragEnd:
-		slot := m.slotAt(id, g.Y)
+		slot := m.slotAt(t.machine, t.id, g.Y)
 		m.side.dragged, m.side.slot, m.dirty = "", nil, true
 		if slot != nil {
-			m.moveSpace(id, slot.before)
+			moveSpace(v.c, t.id, slot.before)
 		}
 	default:
-		m.side.dragged, m.side.slot, m.dirty = id, m.slotAt(id, g.Y), true
+		m.side.dragged, m.side.slot, m.dirty = scopedID(t.machine, t.id), m.slotAt(t.machine, t.id, g.Y), true
 	}
 }
 
+// block is the range of rows that holds the spaces of a machine.
+func block(rows []sideEntry, machine string) (lo, hi int) {
+	lo = -1
+	for i, e := range rows {
+		if e.space != nil && e.view.ID == machine {
+			if lo < 0 {
+				lo = i
+			}
+			hi = i + 1
+		}
+	}
+	return max(lo, 0), hi
+}
+
 // slotAt returns the gap closest to a row where a dragged space can go, nil
-// outside the list.
-func (m *Model) slotAt(id state.ID, y int) *dropSlot {
+// outside the list and, with several machines, outside those of its own.
+func (m *Model) slotAt(machine string, id state.ID, y int) *dropSlot {
 	p := m.side.parts(m.layout().side)
 	entries, list := m.spaceList(p)
-	if y < p.spaces.Y-1 || y >= p.add.Y || len(entries) == 0 {
+	lo, hi := block(entries, machine)
+	if y < p.spaces.Y-1 || y >= p.add.Y || hi == 0 {
 		return nil
 	}
-	fits := m.dropsBefore(id, entries)
-	var slots []dropSlot
-	bottom := 0
-	list.each(func(i int, r Rect) {
-		if fits(i) {
-			slots = append(slots, dropSlot{entries[i].space.ID, r.Y - 1})
-		}
-		bottom = r.Y + r.Height
-	})
-	switch next := list.end(); {
-	case bottom >= p.add.Y:
-	case next == len(entries):
-		if fits(next) {
-			slots = append(slots, dropSlot{"", bottom})
-		}
-	case fits(next):
-		slots = append(slots, dropSlot{entries[next].space.ID, bottom})
+	slots, top, bottom := dropSlots(id, entries, list, lo, hi, p.add.Y)
+	if m.grouped() && (y < top-1 || y > bottom) {
+		return nil
 	}
 	var best *dropSlot
 	for i, s := range slots {
@@ -244,11 +268,40 @@ func (m *Model) slotAt(id state.ID, y int) *dropSlot {
 	return best
 }
 
+// dropSlots returns the gaps in the rows lo to hi that show, and the rows these
+// take.
+func dropSlots(id state.ID, entries []sideEntry, list sideList, lo, hi, most int) (slots []dropSlot, top, bottom int) {
+	fits := dropsBefore(id, entries[lo:hi])
+	top = -1
+	list.each(func(i int, r Rect) {
+		if i < lo || i >= hi {
+			return
+		}
+		if top < 0 {
+			top = r.Y
+		}
+		if fits(i - lo) {
+			slots = append(slots, dropSlot{entries[i].space.ID, r.Y - 1})
+		}
+		bottom = r.Y + r.Height
+	})
+	switch next := list.end(); {
+	case bottom >= most || next < lo:
+	case next >= hi:
+		if fits(hi - lo) {
+			slots = append(slots, dropSlot{"", bottom})
+		}
+	case fits(next - lo):
+		slots = append(slots, dropSlot{entries[next].space.ID, bottom})
+	}
+	return slots, top, bottom
+}
+
 // moveSpace puts a space before another one, or at the end.
-func (m *Model) moveSpace(id, before state.ID) {
+func moveSpace(c *client.Client, id, before state.ID) {
 	var order []state.ID
 	from := 0
-	for i, sp := range m.client.Spaces() {
+	for i, sp := range c.Spaces() {
 		if sp.ID == id {
 			from = i
 		} else {
@@ -260,7 +313,7 @@ func (m *Model) moveSpace(id, before state.ID) {
 		to = len(order)
 	}
 	if id != before && to != from {
-		m.client.Act(api.MethodSpaceMove, api.SpaceMove{ID: id, Index: to})
+		c.Act(api.MethodSpaceMove, api.SpaceMove{ID: id, Index: to})
 	}
 }
 
@@ -269,7 +322,7 @@ func (m *Model) moveSpace(id, before state.ID) {
 func (m *Model) openEntry(id state.ID) {
 	m.areas.focused, m.dirty = false, true
 	entries := m.spaceEntries()
-	i := slices.IndexFunc(entries, func(e sideEntry) bool { return e.id() == id })
+	i := slices.IndexFunc(entries, func(e sideEntry) bool { return e.view.ID == m.machine.now.ID && e.id() == id })
 	if i < 0 || id == m.currentEntry() {
 		return
 	}

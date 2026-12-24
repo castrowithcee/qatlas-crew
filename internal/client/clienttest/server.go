@@ -341,6 +341,8 @@ func (s *Server) result(method string) any {
 		return api.Link{URL: s.link}
 	case api.MethodDirList:
 		return s.dirs
+	case api.MethodTabCreate:
+		return api.Created{Pane: s.session.LastPane(me, s.session.LastSpace(me))}
 	case api.MethodConfigReload, api.MethodConfigCheck:
 		return api.ConfigReloaded{Problems: s.problems}
 	}

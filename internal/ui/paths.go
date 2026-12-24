@@ -67,6 +67,7 @@ func (m *Model) copyPath(path string) {
 		return
 	}
 	m.clip = path
+	m.machine.setup.copied = copiedPath{text: path, path: true} // noteCopied adds from where
 }
 
 // insertPath pastes path into a pane, never with a line break.

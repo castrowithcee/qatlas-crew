@@ -98,6 +98,10 @@ copying and scrolling with the mouse (`selection.go`) and the hint after it or a
 the names of tabs, the overflow, the wheel, dragging and renaming. The sidebar (`sidebar*.go`) takes its measures, the
 content of its rows, the sorting, scrolling, folding and dragging, the strip it leaves when hidden and what is remembered
 from herdr, with a test case for its lists.
+The headings of the machines (`hosts.go`) show name and state as herdr does (`src/client/shell/endpoint_sidebar.rs`),
+and collapse like there (`hostfold.go`, `src/client/shell/endpoint_navigation.rs`, `workspace_navigation.rs`). That an
+attempt to connect which a person asked for tells how it went (`signin.go`) is from
+`src/client/shell/machine_diagnostics.rs`.
 The context menus, the global menu and the questions about names and closing (`context.go`, `dialogs.go`) follow
 its entries and rules. So do the worktree entries
 (`worktree.go`). The narrow view (`narrow.go`, `switcher.go`) takes its head and switcher
@@ -155,9 +159,9 @@ writes and the telling apart of ssh failures (`internal/remote`) follow herdr (`
 `src/remote/args.rs`, `src/remote/attach.rs`), with test cases. The commands for saved machines, their default
 label and the options of `--remote` follow it too (`src/cli/machine.rs`, `src/remote/args.rs`), with test cases.
 The installation of `qcrew` on another machine (`internal/remote/install.go`, `internal/remote/install_posix.go`,
-`internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`). So do the way to tell a target with
-Windows from others (`internal/remote/shells.go`) and to run scripts and programs through PowerShell there
-(`internal/remote/powershell.go`), with test cases.
+`internal/remote/setup`, `internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`). So do the
+way to tell a target with Windows from others (`internal/remote/shells.go`) and to run scripts and programs through
+PowerShell there (`internal/remote/powershell.go`), with test cases.
 Keeping the connections to several machines (`internal/client/machines`) follows it as well: the delays between attempts,
 what a short connection leaves of them, what waking up changes, when a silent connection counts as lost and what changes
 of the directory leave alone (`src/client/endpoint/supervisor.rs`, `health.rs`, `registry.rs`,

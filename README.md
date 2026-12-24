@@ -99,6 +99,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 |---|---|
 | `v`, `-` | split to the right, split downwards |
 | `h` `j` `k` `l` or arrows | focus the pane on that side |
+| `space` | with [other machines](#other-machines): collapse or expand the machine of that space |
 | `tab`, `shift+tab` | focus the next pane, the previous one |
 | `H` `J` `K` `L` | swap with the pane on that side |
 | `z` | zoom the pane or show all again |
@@ -245,8 +246,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
   use `qcrew space pin`, `unpin` and `move`.
 - `+ New` below the spaces opens a space: pick its folder in the list, or type to filter. `esc` or a click beside
-  the list cancels. The space is named after the folder; with `prompt_new_workspace_name: true` it asks for the name
-  first.
+  the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named after the
+  folder; with `prompt_new_workspace_name: true` it asks for the name first.
 - Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
   row, leaves a narrow strip, and `»` at its foot brings the sidebar back. `qcrew` remembers this for each session.
 - `sidebar_width` is the width until you drag the edge, 26 columns by default. `sidebar_min_width` and
@@ -764,13 +765,31 @@ a running program be replaced, so there it is moved aside first. The `PATH` of t
 was installed some other way is left alone. Servers that already run there are restarted only if you agree, and their
 programs go on.
 
-- **Next to this machine:** a plain `qcrew` also connects to all saved machines that are on, starts `qcrew` there if it
-  does not run, and follows them in the background. It opens on the one you looked at last. Lost connections come back by
-  themselves. Until then the last picture stays and takes no input. For a machine that needs a login,
-  run `qcrew machine reconnect` and open `qcrew` again.
-- **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
-  terminal. Everything else fails instead of asking.
-- **Host keys:** unknown and changed host keys are refused. Check them yourself with `ssh`.
+### In the user interface
+
+A plain `qcrew` also connects to all saved machines that are on, starts `qcrew` there if it does not run, and follows
+them in the background. It opens on the one you looked at last. Lost connections come back by themselves. Until then the
+last picture stays and takes no input.
+
+- **Lists:** with a saved machine, the spaces stand below a heading for each machine that says how its connection
+  stands. A click on `▾` collapses a machine, which then still shows the status of its agents. A click beside it leads
+  to the settings, or to `Sign in` if the machine needs that. A right click or a long press opens its menu.
+- **Settings, Machines:** add, reconnect, rename and remove machines, with the reason if one is not connected. Removing
+  one ends nothing over there.
+- **Adding:** type the address as for `ssh`. If `qcrew` is missing or older there, a dialog names the version, the target
+  and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved machine whose
+  `qcrew` does not fit.
+- **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. On Windows
+  and with `ssh_options: false` a login cannot be shared, so there `ssh` has to work without asking, for example with a
+  key in an agent. For a new host key, `ssh` shows its fingerprint in the tab and asks you.
+- **Paths:** a path copied on one machine goes into a pane on another only after a question. For a path from elsewhere,
+  such as a dropped file, a hint names the machine it went to.
+
+### Rules for all of it
+
+- **Logging in:** only `--remote`, `add`, `reconnect` and the tab of `Sign in` let `ssh` ask for a password or
+  passphrase. Everything else fails instead of asking.
+- **Host keys:** unknown host keys are refused outside of that tab, changed ones always. Check them yourself with `ssh`.
 - **Status:** `reachable`, `auth required`, `error` or `disabled`. It starts no server on the target and gives up after
   20 seconds. The command ends with status 1 if a machine cannot be used.
 - **A remote session:** it keeps running on the target when you detach or the connection breaks off, and `qcrew` then

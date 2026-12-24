@@ -21,6 +21,8 @@ type Sidebar struct {
 	Alerts  *Alerts  `json:"-"`
 	Prompts *Prompts `json:"-"`
 	Updates *Updates `json:"-"`
+	// Setup changes the saved machines, nil if they cannot be changed here.
+	Setup *Setup `json:"-"`
 	// Welcome is set if this may be the first start of qcrew. It returns true once, for the client that greets.
 	Welcome func() bool `json:"-"`
 	// Narrow is the widest terminal that gets the narrow view, nil for the

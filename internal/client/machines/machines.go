@@ -212,6 +212,28 @@ func (m *Manager) Reconnect(id string) error {
 	return nil
 }
 
+// Work runs fn beside the goroutine of the Manager. What fn tells runs with the
+// next Sync, but not after stop. Both stop and Close end ctx, and Close waits for
+// fn. Call stop only from the goroutine of the Manager.
+func (m *Manager) Work(fn func(ctx context.Context, tell func(func()))) (stop func()) {
+	ctx, cancel := context.WithCancel(m.ctx)
+	stopped := false
+	m.work.Go(func() {
+		defer cancel()
+		fn(ctx, func(told func()) {
+			m.post(func() {
+				if !stopped && m.ctx.Err() == nil {
+					told()
+				}
+			})
+		})
+	})
+	return func() {
+		stopped = true
+		cancel()
+	}
+}
+
 // Resize tells the machines how much room the panes have: the selected one at
 // once, the others when they are selected.
 func (m *Manager) Resize(size api.Size) {

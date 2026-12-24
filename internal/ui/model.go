@@ -201,6 +201,7 @@ func (m *Model) finish() tea.Cmd {
 	if m.away() {
 		m.dropModal() // it could not be closed
 	}
+	m.followSetup()
 	m.followKeyboard()
 	m.noteHidden()
 	m.switchPixels()
@@ -216,6 +217,7 @@ func (m *Model) finish() tea.Cmd {
 	}
 	if m.clip != "" {
 		text, local := m.clip, m.copy
+		m.noteCopied(text)
 		cmds = append(cmds,
 			tea.SetClipboard(text), // OSC 52, which also crosses SSH
 			func() tea.Msg { local(text); return nil })
@@ -382,33 +384,9 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 
 func (m *Model) paste(text string) {
 	m.clearSelection()
-	switch {
-	case m.pop != nil:
-		m.pop.paste(m, text)
-		return
-	case m.away():
-		return
-	case m.float != nil:
-		m.floatPaste(text)
-		return
-	case m.prompt != nil:
-		m.promptPaste(text)
-		return
-	case m.picker != nil:
-		m.pickerPaste(text)
-		return
-	case m.mode.kind != noMode:
-		m.modePaste(text)
-		return
-	case m.rename != nil:
-		m.rename.Insert(text)
-		m.relayout()
-		return
-	case m.areaHasKeys():
-		m.client.Ordered(func() { m.toArea(tea.PasteMsg{Content: text}) })
-		return
+	if !m.askForeign(text) {
+		m.pasteHere(text)
 	}
-	m.toFocused(func(id state.ID) { m.pasteInto(id, text) })
 }
 
 // pasteText sends a paste in pieces.

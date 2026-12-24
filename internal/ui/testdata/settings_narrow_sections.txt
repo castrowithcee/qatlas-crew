@@ -6,6 +6,7 @@
 | Panes                                  |
 | Mouse                                  |
 | Terminal                               |
+| Machines                               |
 | Integrations                           |
 | Prompt editor                          |
 | Snippets                               |
@@ -20,12 +21,12 @@
 |  atom one dark   atom one light       ▕|
 |  rose pine   rose pine dawn           ▕|
 |  selenized dark   selenized light     ▕|
-|  tomorrow night   tokyo night         ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
+|........................................|
 |........................................|
 |........................................|
 |........................................|
@@ -45,7 +46,6 @@
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb......d|
 |.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........d|
 |........................................|
 
 a "\x1b[1m"

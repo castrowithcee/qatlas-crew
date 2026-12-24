@@ -154,7 +154,7 @@ func (m *machines) add(args []string, f machineFlags) error {
 	// Before the target is touched, as far as the name and the session are known by then.
 	if f.name != "" || f.session != "" || m.terminal == nil {
 		sessionName := cmp.Or(f.session, session.Default)
-		if err := remote.CanAdd(m.layout, cmp.Or(f.name, machineName(target, sessionName)), target, sessionName); err != nil {
+		if err := remote.CanAdd(m.layout, cmp.Or(f.name, remote.DefaultName(target, sessionName)), target, sessionName); err != nil {
 			return notSaved(err)
 		}
 	}
@@ -169,7 +169,7 @@ func (m *machines) add(args []string, f machineFlags) error {
 		}
 	}
 	if name == "" {
-		name = machineName(target, sessionName)
+		name = remote.DefaultName(target, sessionName)
 	}
 	// Before a server is started there.
 	if err := remote.CanAdd(m.layout, name, target, sessionName); err != nil {
@@ -191,14 +191,6 @@ func (m *machines) add(args []string, f machineFlags) error {
 	}
 	fmt.Fprintf(m.stdout, "Saved machine %q. The server of session %q runs there.\n", one.Name, one.Session)
 	return nil
-}
-
-// machineName is the name of a machine that is given none.
-func machineName(target, sessionName string) string {
-	if sessionName == session.Default {
-		return remote.Host(target)
-	}
-	return remote.Host(target) + "/" + sessionName
 }
 
 func notSaved(err error) error {

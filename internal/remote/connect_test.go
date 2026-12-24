@@ -166,6 +166,26 @@ func TestArguments(t *testing.T) {
 	}
 }
 
+func TestLoginElsewhere(t *testing.T) {
+	s := SSH{Target: "dev@example.com", Layout: store.Layout{Root: t.TempDir()}, Managed: true}
+	for newHost, want := range map[bool]string{false: "StrictHostKeyChecking=yes", true: "StrictHostKeyChecking=ask"} {
+		command, _, err := s.Login(newHost)
+		if err != nil || command[0] != "ssh" || !slices.Contains(command, want) || slices.Contains(command, "BatchMode=yes") {
+			t.Errorf("new host %t: %q, %v", newHost, command, err)
+		}
+		if got := command[len(command)-3:]; !slices.Equal(got, []string{"--", "dev@example.com", "exit"}) {
+			t.Errorf("end = %q", got)
+		}
+	}
+	if s.Managed = false; s.Shares() {
+		t.Error("without own options a login would not reach later calls")
+	}
+	s.Target = "-oProxyCommand=x"
+	if _, _, err := s.Login(true); err == nil {
+		t.Error("an option passes as a target")
+	}
+}
+
 // The cases of the logins are from herdr (src/remote/attach.rs).
 func TestClassify(t *testing.T) {
 	for _, m := range []string{

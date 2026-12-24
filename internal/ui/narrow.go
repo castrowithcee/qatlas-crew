@@ -297,7 +297,9 @@ func (m *Model) whereText() string {
 func (m *Model) standText(width int) string {
 	count := map[string]int{}
 	for _, e := range m.agentEntries() {
-		count[e.info.AgentStatus]++
+		if e.view.ID == m.machine.now.ID {
+			count[e.info.AgentStatus]++
+		}
 	}
 	waiting, working := strconv.Itoa(count[api.AgentBlocked]), strconv.Itoa(count[api.AgentWorking])
 	text := " " + waiting + " waiting · " + working + " working"
