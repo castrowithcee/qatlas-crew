@@ -102,7 +102,8 @@ func TestCloseCheckOfATab(t *testing.T) {
 	first.front(pty.Process{Name: "sh", Args: []string{"-sh"}, Own: true})
 	second.front(pty.Process{Name: "htop\x1b", Args: []string{"htop"}})
 	testutil.WaitFor(t, deadline, "the program", func() bool {
-		return slices.Equal(c.closeCheck(made.Tab).Programs, []string{"htop"})
+		out := c.closeCheck(made.Tab)
+		return !out.Unknown && slices.Equal(out.Programs, []string{"htop"})
 	})
 	first.mu.Lock()
 	first.others = []pty.Process{{Name: "gitstatusd-linux-x86_64", Args: []string{"gitstatusd-linux-x86_64", "-G"}}}
