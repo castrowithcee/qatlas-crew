@@ -257,6 +257,12 @@ var ways = map[string]way{
 		f.line("do:help")
 		f.asks("Keys")
 	},
+	"goto": func(f *fixture, agent state.ID) {
+		f.line("do:goto")
+		f.asks("Go to")
+		f.on("row:p:" + string(agent))
+		f.sends(api.MethodPaneFocus+" ", string(agent))
+	},
 	"update": func(f *fixture, _ state.ID) {
 		updating(f, "v1.1.0")
 		f.line("do:update")
@@ -281,7 +287,7 @@ var senseless = map[string]string{
 
 func TestEveryActionByTapping(t *testing.T) {
 	for _, a := range config.Actions {
-		if a.Hidden || a.Navigate || senseless[a.Name] != "" {
+		if a.Navigate || senseless[a.Name] != "" {
 			continue
 		}
 		t.Run(a.Name, func(t *testing.T) {

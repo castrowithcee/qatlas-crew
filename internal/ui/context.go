@@ -217,6 +217,7 @@ func (m *Model) globalMenu(x, y int) {
 	entries := append(m.promptEntries(m.client.Focused()),
 		entry{"Settings", (*Model).openSettings},
 		entry{"Keys", (*Model).showKeys},
+		entry{"Go to", (*Model).showGoTo},
 		entry{"Reload config", (*Model).reloadConfig},
 	)
 	entries = append(entries, m.updateEntries()...)

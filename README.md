@@ -88,6 +88,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
 | `w` | navigate mode: spaces and panes without the prefix, see below |
+| `g` | go to a space or pane, see below |
 | `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
 | `f` | full screen: only the terminals, or back |
@@ -160,7 +161,11 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
-There is no navigator yet: `g` only says so.
+
+`g` opens `Go to`, also in the menu: every space with its panes. Type to search by space, branch, folder, tab or
+agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
+narrow the list to one agent status. `up`, `down` or the wheel choose a line, `enter` or a click goes there, `esc`
+closes. A pane that ends while it is chosen leaves nothing chosen.
 
 `clear_pane` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
 The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
