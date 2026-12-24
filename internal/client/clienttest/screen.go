@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // Screen returns a full screen with the given rows of text. Characters above
@@ -39,4 +40,17 @@ func Screen(cols, rows int, lines ...string) proto.Screen {
 		}
 	}
 	return f
+}
+
+// Show sends a screen of a pane.
+func (s *Server) Show(id state.ID, f proto.Screen) {
+	s.mu.Lock()
+	s.revision++
+	f.Pane, f.Revision = string(id), s.revision
+	s.mu.Unlock()
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	if err := s.conn.SendScreen(&f); err != nil {
+		s.t.Errorf("screen: %v", err)
+	}
 }

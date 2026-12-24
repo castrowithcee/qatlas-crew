@@ -13,9 +13,17 @@ import (
 // when it closes.
 func newTerminalJob(t *testing.T, limits uint32) windows.Handle {
 	t.Helper()
-	job, err := windows.CreateJobObject(nil, nil)
+	job, err := newJob(limits)
 	if err != nil {
 		t.Fatal(err)
+	}
+	return job
+}
+
+func newJob(limits uint32) (windows.Handle, error) {
+	job, err := windows.CreateJobObject(nil, nil)
+	if err != nil {
+		return 0, err
 	}
 	var info windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION
 	info.BasicLimitInformation.LimitFlags = windows.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | limits
@@ -23,9 +31,18 @@ func newTerminalJob(t *testing.T, limits uint32) windows.Handle {
 	if r, _, err := set.Call(uintptr(job), windows.JobObjectExtendedLimitInformation,
 		uintptr(unsafe.Pointer(&info)), unsafe.Sizeof(info)); r == 0 {
 		windows.CloseHandle(job)
-		t.Fatal(err)
+		return 0, err
 	}
-	return job
+	return job, nil
+}
+
+func joinJob(job windows.Handle, pid int) error {
+	h, err := windows.OpenProcess(windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE, false, uint32(pid))
+	if err != nil {
+		return err
+	}
+	defer windows.CloseHandle(h)
+	return windows.AssignProcessToJobObject(job, h)
 }
 
 func TestServerLeavesTheJobOfItsTerminal(t *testing.T) {
@@ -47,13 +64,7 @@ func TestServerLeavesTheJobOfItsTerminal(t *testing.T) {
 			t.Cleanup(closeJob)
 			secret := "only-for-the-program ü"
 			c := startClient(t, "job", tr, withValue(secret))
-			h, err := windows.OpenProcess(windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE, false, uint32(c.cmd.Process.Pid))
-			if err != nil {
-				t.Fatal(err)
-			}
-			err = windows.AssignProcessToJobObject(job, h)
-			windows.CloseHandle(h)
-			if err != nil {
+			if err := joinJob(job, c.cmd.Process.Pid); err != nil {
 				t.Fatal(err)
 			}
 			c.release()

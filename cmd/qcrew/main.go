@@ -32,6 +32,7 @@ Usage:
   qcrew terminal COMMAND     attach to, watch or control the terminal of a pane, set the window title
   qcrew layout COMMAND       save the tabs and panes of a space and build them again
   qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
+  qcrew notification show    show a notification to the person at the session
   qcrew integration COMMAND  list, install or remove the integrations of Claude Code and Codex
   qcrew events               print the events of a session as JSON lines
   qcrew api                  print the methods of the server with their JSON Schemas
@@ -79,6 +80,8 @@ func elsewhere(args []string, stdout, stderr io.Writer) int {
 		return cli.RunMachine(args[1:], os.Stdin, stdout, stderr)
 	case cmd == remote.BridgeCommand:
 		return cli.RunBridge(args[1:], os.Stdin, stdout, stderr)
+	case strings.HasPrefix(cmd, "--") && slices.ContainsFunc(args, func(a string) bool { return strings.HasPrefix(a, "--machine") }):
+		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case strings.HasPrefix(cmd, "--remote") || strings.HasPrefix(cmd, "--session"):
 		return cli.RunRemote(args, stdout, stderr)
 	default:

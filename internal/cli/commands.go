@@ -3,7 +3,6 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
@@ -27,8 +26,9 @@ var groups = map[string]string{
 	"terminal session": "Watch or control a terminal with JSON lines",
 	"terminal title":   "Set the title of the clients' terminal windows",
 
-	"worktree":    "List, create, open and remove the worktrees of a repository",
-	"integration": "List, install and remove the integrations through which agents report their sessions",
+	"worktree":     "List, create, open and remove the worktrees of a repository",
+	"notification": "Show notifications of programs to the person at the session",
+	"integration":  "List, install and remove the integrations through which agents report their sessions",
 }
 
 // runner is the work of a command beyond what its table entry says.
@@ -77,7 +77,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 // show the state.
 func (c *control) addCommands(root *cobra.Command) {
 	parents := map[string]*cobra.Command{}
-	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "integration"} {
+	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration"} {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}
@@ -183,11 +183,14 @@ func setUse(cmd *cobra.Command, m api.Method, program bool) {
 		cmd.Args = cobra.ExactArgs(len(m.Command.Args))
 		return
 	case len(m.Command.Args) > 0:
-		cmd.Use += " [" + strings.ToUpper(string(m.Command.Target)) + "]"
+		cmd.Args = cobra.ExactArgs(len(m.Command.Args))
+		if m.Command.Target != "" {
+			cmd.Use += " [" + strings.ToUpper(string(m.Command.Target)) + "]"
+			cmd.Args = cobra.RangeArgs(len(m.Command.Args), len(m.Command.Args)+1)
+		}
 		for _, name := range m.Command.Args {
 			cmd.Use += " " + argName(name)
 		}
-		cmd.Args = cobra.RangeArgs(len(m.Command.Args), len(m.Command.Args)+1)
 		return
 	case m.Command.IDField != "":
 		targetUse(cmd, m)
@@ -294,7 +297,7 @@ func (c *control) run(m api.Method, params map[string]any, args []string) error 
 		return err
 	}
 	if dir, ok := params["dir"].(string); ok {
-		if params["dir"], err = filepath.Abs(dir); err != nil {
+		if params["dir"], err = l.path(dir); err != nil {
 			return err
 		}
 	}

@@ -56,7 +56,11 @@ func (c *control) attachCommand(m api.Method, cmd *cobra.Command) {
 			return err
 		}
 		defer t.Close()
-		if err := showPane(t, api.Size{Cols: cols, Rows: rows}); err != nil {
+		err = showPane(t, api.Size{Cols: cols, Rows: rows})
+		if c.machine != "" && errors.Is(err, client.ErrClosed) {
+			return farError(err)
+		}
+		if err != nil {
 			return err
 		}
 		fmt.Fprintf(c.stdout, "Detached from pane %s. It keeps running.\n", visible(string(id), ""))

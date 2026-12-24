@@ -32,30 +32,22 @@ func (c *control) terminalSession() (*session.Session, error) {
 // openTerminal resolves the pane and connects to its terminal. args makes the
 // arguments of the method from the ID of the pane.
 func (c *control) openTerminal(pane, method string, args func(state.ID) any) (*client.Terminal, state.ID, error) {
-	l, err := c.open()
+	l, err := c.open(proto.CapScreenDelta, proto.CapScreenLinks)
 	if err != nil {
 		return nil, "", err
 	}
 	id, err := l.target(api.KindPane, pane)
-	l.close()
 	if err != nil {
+		l.close()
 		return nil, "", err
 	}
-	s, err := c.terminalSession()
-	if err != nil {
-		return nil, "", err
-	}
-	conn, err := s.Connect(proto.CapScreenDelta, proto.CapScreenLinks)
-	if err != nil {
-		return nil, "", err
-	}
-	t, err := client.OpenTerminal(conn, id, method, args(id))
+	t, err := client.OpenTerminal(l.conn, id, method, args(id))
 	if err != nil {
 		var refused *proto.Error
 		if errors.As(err, &refused) {
-			err = errors.New(visible(refused.Message, ""))
+			return nil, "", errors.New(visible(refused.Message, ""))
 		}
-		return nil, "", err
+		return nil, "", l.lost(err)
 	}
 	return t, id, nil
 }

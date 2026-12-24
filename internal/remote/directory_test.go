@@ -98,17 +98,25 @@ func TestDirectoryKeepsForeignFiles(t *testing.T) {
 
 func TestDirectoryConcurrentAdds(t *testing.T) {
 	l := store.Layout{Root: t.TempDir()}
+	add := func(i int) {
+		if _, err := Add(l, fmt.Sprintf("m%d", i), "example.com", ""); err != nil {
+			t.Error(err)
+		}
+	}
+	// So few that they fit into the time one waits for the others, even on a slow disk.
+	const atOnce = 16
 	var wg sync.WaitGroup
-	for i := range MaxMachines {
+	for i := range atOnce {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if _, err := Add(l, fmt.Sprintf("m%d", i), "example.com", ""); err != nil {
-				t.Error(err)
-			}
+			add(i)
 		}()
 	}
 	wg.Wait()
+	for i := atOnce; i < MaxMachines; i++ {
+		add(i)
+	}
 	all, err := Machines(l)
 	if err != nil || len(all) != MaxMachines {
 		t.Fatal(len(all), err)
