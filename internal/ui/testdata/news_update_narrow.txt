@@ -1,0 +1,69 @@
+|┌──────────────────┐┌──────────────────┐|
+|│                  ││                  │|
+|│                  ││                  │|
+|│                  ││                  │|
+|┌─ Qatlas Crew 1.1.0 ─────────────── × ┐|
+|│ you have 1.0.0                       │|
+|│                                      │|
+|│ Version 1.1.0                        │|
+|│ New                                  │|
+|│ · Pictures of programs show in the   │|
+|│ pane                                 │|
+|│ · Snippets, shared with other tools  │|
+|│                                      │|
+|│ Fixed                                │|
+|│ · Empty areas keep the background    │|
+|│ color of a program                   │|
+|│                                      │|
+|│ Version 1.0.5                        │|
+|│ · A step that was skipped            │|
+|│                                      │|
+|│ Your programs keep running during    │|
+|│ the update.                          │|
+|│                                      │|
+|│  Update now    esc Later             │|
+|└──────────────────────────────────────┘|
+|│                  ││                  │|
+|│                  ││                  │|
+|└──────────────────┘└──────────────────┘|
+| ↑ Switch   one · 1                     |
+| 0 waiting · 0 working                  |
+
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|a..................ab..................b|
+|a..................ab..................b|
+|a..................ab..................b|
+|aacccccccccccccccccccaaaaaaaaaaaaaaaddda|
+|a......................................a|
+|a......................................a|
+|a.eeeeeeeeeeeee........................a|
+|a.eee..................................a|
+|a......................................a|
+|a......................................a|
+|a......................................a|
+|a......................................a|
+|a.eeeee................................a|
+|a......................................a|
+|a......................................a|
+|a......................................a|
+|a.eeeeeeeeeeeee........................a|
+|a......................................a|
+|a......................................a|
+|a.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....a|
+|a.bbbbbbbbbbb..........................a|
+|a......................................a|
+|a.ffffffffffff..ddddddddddd............a|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|a..................ab..................b|
+|a..................ab..................b|
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|ffffffffffffffffffffffffffffffffffffffff|
+|ffffffffffffffffffffffffffffffffffffffff|
+
+a "\x1b[34m"
+b "\x1b[90m"
+c "\x1b[1m"
+d "\x1b[2;7m"
+e "\x1b[1;34m"
+f "\x1b[1;7;34m"
+cursor none
