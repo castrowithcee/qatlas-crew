@@ -88,7 +88,7 @@ func Default() Config {
 		ScrollbackLines: 10000, TerminalImages: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
-		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
+		Notify: DefaultNotify(),
 	}
 }
 
@@ -326,7 +326,7 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate()); err != nil {
+		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate(), c.Notify.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {
@@ -337,12 +337,6 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")
-		}
-		if !knownDelivery(c.Notify.Delivery) {
-			return fmt.Errorf("notify_delivery unknown")
-		}
-		if !c.Notify.CopiedPosition.known() {
-			return fmt.Errorf("notify_copied_position unknown")
 		}
 		return nil
 	}

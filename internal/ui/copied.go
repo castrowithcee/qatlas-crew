@@ -126,6 +126,15 @@ func (m *Model) copiedBox(area Rect, said []Rect) Rect {
 	if !top {
 		r.Y += area.Height - r.Height
 	}
+	r = pastSaid(r, top, said)
+	if r.Y < area.Y || r.Y+r.Height > area.Y+area.Height {
+		return Rect{}
+	}
+	return r
+}
+
+// pastSaid moves r away from its edge, the top or the bottom, past what lies there already.
+func pastSaid(r Rect, top bool, said []Rect) Rect {
 	for range said { // passing one may lead to another
 		for _, s := range said {
 			switch {
@@ -136,9 +145,6 @@ func (m *Model) copiedBox(area Rect, said []Rect) Rect {
 				r.Y = s.Y - r.Height
 			}
 		}
-	}
-	if r.Y < area.Y || r.Y+r.Height > area.Y+area.Height {
-		return Rect{}
 	}
 	return r
 }

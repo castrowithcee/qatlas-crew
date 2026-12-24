@@ -577,10 +577,14 @@ notify_copied_position: bottom-center   # top or bottom, each with left, center 
 
 ### Notifications
 
-`qcrew` can tell you when an agent needs an answer or has finished, once that has lasted a second. It says nothing about
+`qcrew` can tell you when an agent needs an answer or has finished, once that has lasted `notify_delay_seconds`,
+one second by default. It says nothing about
+notify_delay_seconds: 1   # how long a status has to last before it is told; 0 to 3600
+notify_position: bottom-right   # corner of the message of crew: top or bottom, each with left or right
 the tab you look at. While your terminal does not have the focus, `terminal`, `system` and the sound count that tab too.
 
-- `crew`: a short message at the lower right that goes away by itself. A click goes to the pane.
+- `crew`: a short message at `notify_position`, the lower right by default, that goes away by itself. A click goes to
+  the pane. The narrow view always shows it at the lower right.
 - `terminal`: the notification of the terminal (OSC 9 in Ghostty, iTerm2 and WezTerm, OSC 99 in kitty).
 - `system`: `notify-send` on Linux, `terminal-notifier` or `osascript` on macOS, a toast through PowerShell on Windows.
   Only on Linux does a click go to the pane, and only if `notify-send` and your notification service support actions.

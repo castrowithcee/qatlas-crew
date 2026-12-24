@@ -77,7 +77,7 @@ func (f *fixture) toast() string {
 }
 
 func TestToastLeadsToThePane(t *testing.T) {
-	f, hidden := telling(t, &config.Notify{Delivery: config.DeliveryCrew}, &teller{})
+	f, hidden := telling(t, &config.Notify{Delivery: config.DeliveryCrew, DelaySeconds: 1}, &teller{})
 	f.reports(hidden, api.AgentBlocked)
 	f.later(500 * time.Millisecond)
 	f.reports(hidden, api.AgentWorking)
@@ -101,7 +101,7 @@ func TestToastLeadsToThePane(t *testing.T) {
 }
 
 func TestToastEndsByItself(t *testing.T) {
-	f, hidden := telling(t, &config.Notify{Delivery: config.DeliveryCrew}, &teller{})
+	f, hidden := telling(t, &config.Notify{Delivery: config.DeliveryCrew, DelaySeconds: 1}, &teller{})
 	f.reports(hidden, api.AgentDone)
 	f.later(time.Second)
 	if f.toast() == "" {
@@ -114,7 +114,7 @@ func TestToastEndsByItself(t *testing.T) {
 }
 
 func TestNothingAboutTheVisibleTab(t *testing.T) {
-	set := &config.Notify{Delivery: config.DeliverySystem, Sound: true}
+	set := &config.Notify{Delivery: config.DeliverySystem, Sound: true, DelaySeconds: 1}
 	sys := &teller{}
 	f, _ := telling(t, set, sys)
 	shown := f.paneIDs()[0]
@@ -136,7 +136,7 @@ func TestNothingAboutTheVisibleTab(t *testing.T) {
 }
 
 func TestMissingToolsAreSaidOnce(t *testing.T) {
-	set := &config.Notify{Delivery: config.DeliverySystem, Sound: true}
+	set := &config.Notify{Delivery: config.DeliverySystem, Sound: true, DelaySeconds: 1}
 	sys := &teller{out: notify.Outcome{Missing: true, NoPlayer: true}}
 	f, hidden := telling(t, set, sys)
 	seen := map[string]int{}
@@ -168,7 +168,7 @@ func TestMissingToolsAreSaidOnce(t *testing.T) {
 func TestTerminalAndSoundPerAgent(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "a.wav")
 	set := &config.Notify{
-		Delivery: config.DeliveryTerminal, Sound: true, SoundPath: file,
+		Delivery: config.DeliveryTerminal, DelaySeconds: 1, Sound: true, SoundPath: file,
 		SoundAgents: map[string]string{"claude": "off"},
 	}
 	sys := &teller{}
@@ -183,5 +183,27 @@ func TestTerminalAndSoundPerAgent(t *testing.T) {
 	f.later(time.Second)
 	if len(sys.sound) != 1 || sys.sound[0] != "finished "+file {
 		t.Errorf("played %q", sys.sound)
+	}
+}
+
+func TestToastDelayAndPosition(t *testing.T) {
+	set := config.DefaultNotify()
+	set.Delivery, set.DelaySeconds = config.DeliveryCrew, 5
+	f, hidden := telling(t, &set, &teller{})
+	f.later(4 * time.Second)
+	f.reports(hidden, api.AgentBlocked)
+	f.later(4 * time.Second)
+	if got := f.toast(); got != "" {
+		t.Fatalf("shows %q before the delay", got)
+	}
+	f.later(time.Second)
+	area := f.model.layout().panes
+	r, _ := f.model.toastBox(area)
+	if r.X+r.Width != area.X+area.Width || r.Y+r.Height != area.Y+area.Height {
+		t.Errorf("by default at %+v of %+v", r, area)
+	}
+	set.Position = config.TopLeft
+	if r, _ = f.model.toastBox(area); r.X != area.X || r.Y != area.Y {
+		t.Errorf("top left is %+v of %+v", r, area)
 	}
 }

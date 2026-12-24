@@ -88,6 +88,9 @@ var settingsSections = []settingsSection{
 	{name: "Notifications", items: settingRows(
 		settingRow{"notify_delivery", "Tell about waiting agents", "", []settingChoice{{"off", config.DeliveryOff},
 			{"in crew", config.DeliveryCrew}, {"terminal", config.DeliveryTerminal}, {"system", config.DeliverySystem}}},
+		settingRow{"notify_delay_seconds", "Wait before telling", "Seconds an agent has to keep its status", nil},
+		settingRow{"notify_position", "Where crew shows it", "", positions(config.TopLeft, config.TopRight,
+			config.BottomLeft, config.BottomRight)},
 		settingRow{"notify_sound", "Sound", "", onOff},
 		settingRow{"notify_copied", "Say that text was copied", "", onOff},
 		settingRow{"notify_copied_position", "Where to say it", "", positions(config.TopLeft, config.TopCenter,
