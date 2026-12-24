@@ -108,3 +108,28 @@ func TestResumeOnAZoomedPane(t *testing.T) {
 	mustOK(t, s.Attach("y", 80, 24))
 	focused(t, s, "y", b)
 }
+
+func TestLastPaneAndSpace(t *testing.T) {
+	s := New()
+	if s.LastSpace("") != "" {
+		t.Error("a space without spaces")
+	}
+	one, two := s.NewSpace("one", ""), s.NewSpace("two", "")
+	first := s.Spaces[0].Tabs[0].PaneIDs()[0]
+	mustOK(t, s.Attach("c", 80, 24))
+	other, err := s.SplitPane(first, Right, 0)
+	mustOK(t, err)
+	mustOK(t, s.FocusPane("c", other))
+	mustOK(t, s.SelectSpace("c", two))
+	for _, id := range []ClientID{"c", ""} { // without the client the recent panes count
+		if got := s.LastPane(id, one); got != other {
+			t.Errorf("client %q: pane %s, want %s", id, got, other)
+		}
+		if got := s.LastSpace(id); got != two {
+			t.Errorf("client %q: space %s, want %s", id, got, two)
+		}
+	}
+	if s.LastPane("c", "missing") != "" {
+		t.Error("a pane of a missing space")
+	}
+}

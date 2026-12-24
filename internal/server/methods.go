@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -254,11 +255,12 @@ func (c *client) spaceCreate(p api.SpaceCreate) (any, error) {
 	if err := checkName(p.Name); err != nil {
 		return nil, err
 	}
+	from := c.place(p.Launch, "")
 	auto, name := p.AutoName || p.Name == "", p.Name
 	if auto {
-		name = startName(p.Dir)
+		name = startName(from.Dir)
 	}
-	return c.create(launch{Launch: p.Launch}, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
 		newSpace := s.NewSpace
 		if auto {
 			newSpace = s.NewAutoSpace
@@ -275,13 +277,17 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 	if err := checkName(p.Name); err != nil {
 		return nil, err
 	}
-	from := c.inherit(p.Launch, c.focused())
+	space := p.Space
+	if space == "" {
+		space = c.lastSpace()
+	}
+	from := c.place(p.Launch, space)
 	if dir := c.groupDir(p.Group, ""); dir != "" && p.Dir == "" {
 		from = launch{Launch: from.Launch, inheritedDir: true}
 		from.Dir = dir
 	}
 	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
-		id, err := s.NewTab(p.Space, p.Name, p.Group)
+		id, err := s.NewTab(space, p.Name, p.Group)
 		if err != nil {
 			return nil, "", err
 		}
@@ -317,6 +323,9 @@ func (c *client) focused() state.ID {
 
 func (c *client) paneSplit(p api.PaneSplit) (any, error) {
 	from := c.inherit(p.Launch, p.Pane)
+	if p.Dir == "" && c.s.terminalSettings().NewCwd != config.CwdFollow {
+		from.Dir, from.inheritedDir = c.s.newDir(""), true
+	}
 	// In a worktree the new pane starts where the split one is, unless that is outside of it.
 	if dir := c.groupDir("", p.Pane); dir != "" && p.Dir == "" && !within(dir, from.Dir) {
 		from.Dir, from.inheritedDir = dir, true

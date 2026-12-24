@@ -37,11 +37,16 @@ type Config struct {
 	WorktreeDirectory string `yaml:"worktree_directory"`
 	// TerminalImages says whether programs in new panes may show images.
 	TerminalImages bool `yaml:"terminal_images"`
+	// SaveContents says whether a server keeps what its panes show in files, for the time after a restart of the
+	// machine. They may hold secrets.
+	SaveContents bool `yaml:"save_contents"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int `yaml:"narrow_width"`
 	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
 	StatusLine bool `yaml:"status_line"`
 	Tabs       Tabs `yaml:",inline"`
+	// Terminal says what a new pane starts and where.
+	Terminal Terminal `yaml:",inline"`
 	// Sidebar says how the sidebar of a client is built.
 	Sidebar SidebarSettings `yaml:",inline"`
 	// Theme is one of Themes.
@@ -87,7 +92,7 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
-		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
+		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Terminal: DefaultTerminal(), Sidebar: DefaultSidebar(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -240,6 +245,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return setSwitch(name, v, &c.UpdateCheck)
 	case "terminal_images":
 		return setSwitch(name, v, &c.TerminalImages)
+	case "save_contents":
+		return setSwitch(name, v, &c.SaveContents)
 	case "allow_nested":
 		return setSwitch(name, v, &c.AllowNested)
 	case "narrow_width":
@@ -252,6 +259,9 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setPromptKey(v)
 	}
 	if msg := c.Tabs.set(name, v); msg != unknownSetting {
+		return msg
+	}
+	if msg := c.Terminal.set(name, v); msg != unknownSetting {
 		return msg
 	}
 	if msg := c.Sidebar.set(name, v); msg != unknownSetting {
@@ -328,6 +338,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate()); err != nil {
 			return err
+		}
+		if !knownShellMode(c.Terminal.ShellMode) {
+			return fmt.Errorf("shell_mode unknown")
 		}
 		if !slices.Contains(themes, c.Theme) {
 			return fmt.Errorf("theme unknown")

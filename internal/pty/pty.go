@@ -81,7 +81,7 @@ func (s Size) Pixels() (w, h uint16) {
 // Options describe the program to start.
 type Options struct {
 	// Command is the program and its arguments. Empty means the default
-	// shell, see DefaultCommand.
+	// shell, see DefaultCommand and ConfiguredShell.
 	Command []string
 	Dir     string // working directory, empty for the caller's
 	// Env holds KEY=value entries added on top of the environment the
@@ -169,8 +169,9 @@ type Terminal interface {
 	// whose arguments cannot be read has no Name. It fails if the programs
 	// cannot be listed, including after the program has ended.
 	Others() ([]Process, error)
-	// Dir returns the current directory of the program the terminal was
-	// started with, "" if unknown or after it has ended.
+	// Dir returns the current directory of the program in the foreground, else
+	// of the one the terminal was started with, "" if unknown or after it has
+	// ended. On Windows it is always the latter.
 	Dir() string
 	// Kill ends the program and all processes of its session in KillStages
 	// stages (hangup, terminate, kill), each KillStageTimeout long, and

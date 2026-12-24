@@ -86,6 +86,8 @@ type pane struct {
 	mu        sync.Mutex
 	emu       *vt.Emulator // nil before the start and after the end
 	fitted    pty.Size     // the size of emu
+	behindAlt bool         // the last output left the alternate screen in front
+	printed   uint64       // grows with output to the main screen and changes of size
 	dirty     bool         // the emulator has something the grid does not
 	heldUntil time.Time    // the program holds its screen, zero if not
 	grid      grid
@@ -230,6 +232,7 @@ func (p *pane) exited(res pty.Result) error {
 		p.launch.ended(res)
 		return nil
 	}
+	p.s.keepEnded(p) // the emulator goes with the pane
 	return p.s.paneExited(p.id, res)
 }
 
@@ -257,6 +260,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 			close(p.emuReady)
 			return nil, size, err
 		}
+		p.reprint(emu)
 		p.open(emu)
 	}
 	p.restyle() // before the program can ask; it follows nothing yet
@@ -283,8 +287,9 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 			dir = ""
 		}
 	}
+	command, env := p.program()
 	term, err := starter.Start(pty.Options{
-		Command: p.launch.Command, Dir: dir, Env: p.environment(), Size: size, Version: p.s.opts.Version,
+		Command: command, Dir: dir, Env: env, Size: size, Version: p.s.opts.Version,
 	})
 	if err != nil {
 		return nil, size, err

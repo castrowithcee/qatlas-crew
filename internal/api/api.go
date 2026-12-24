@@ -83,11 +83,12 @@ type Target struct {
 // Launch describes the program of a new pane. Paths mean the server's machine.
 type Launch struct {
 	Command []string `json:"command,omitempty"` // empty for the default shell
-	Dir     string   `json:"dir,omitempty"`     // absolute; empty for the server's, or as TabCreate and PaneSplit say
+	Dir     string   `json:"dir,omitempty"`     // absolute; empty as the setting new_cwd says
 	Env     []string `json:"env,omitempty"`     // KEY=value entries on top of the default environment
 }
 
-// SpaceCreate adds a space with one tab and one pane.
+// SpaceCreate adds a space with one tab and one pane. Without a directory
+// new_cwd says where it starts: by default in that of the pane used last.
 type SpaceCreate struct {
 	Name string `json:"name,omitempty"`
 	// AutoName makes the space follow its folder, Name is then only for a
@@ -99,10 +100,11 @@ type SpaceCreate struct {
 	Launch
 }
 
-// TabCreate adds a tab with one pane to a space. Without a directory it starts
-// in that of the pane the calling client has focused.
+// TabCreate adds a tab with one pane to a space, without one to the space used
+// last. Without a directory new_cwd says where it starts: by default in that of
+// the pane used last in the space.
 type TabCreate struct {
-	Space state.ID `json:"space"`
+	Space state.ID `json:"space,omitempty"`
 	Name  string   `json:"name,omitempty"`
 	Focus bool     `json:"focus,omitempty"` // as in SpaceCreate
 	// Group puts the tab into a worktree group of the space, and it starts in the folder of that worktree.
@@ -118,8 +120,8 @@ const (
 	Down  = "down"
 )
 
-// PaneSplit adds a pane next to another one. Without a directory it starts in
-// that of the other one.
+// PaneSplit adds a pane next to another one. Without a directory new_cwd says
+// where it starts: by default in that of the other one.
 type PaneSplit struct {
 	Pane      state.ID `json:"pane"`
 	Direction string   `json:"direction"`       // side of the new pane
