@@ -3,6 +3,7 @@ package ui
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -50,6 +51,30 @@ func TestCopyModeCopiesAndSearches(t *testing.T) {
 	f.want(copyStep(f, "copy"))
 	if f.model.mode.kind != noMode || len(f.copies) != 1 || f.copies[0] != "copied" {
 		t.Errorf("mode %v, copies %q", f.model.mode.kind, f.copies)
+	}
+}
+
+func TestCopyModeTakesThePrefix(t *testing.T) {
+	f := start(t, wide, 25, onePane)
+	pane := f.client.Focused()
+	f.press("ctrl+b", "[")
+	f.requests()
+	f.press("ctrl+b", "v") // a split
+	if got := f.requests(); len(got) == 0 || !strings.Contains(strings.Join(got, " "), "pane.split") {
+		t.Errorf("prefix in copy mode: %v", got)
+	}
+	f.press("ctrl+b", "[")
+	f.requests()
+	pane = f.client.Focused()
+	f.press("ctrl+b", "?", "esc", "j") // help, then the mode goes on
+	f.want(copyStep(f, "down"))
+	f.press("ctrl+b", "ctrl+b") // twice sends it to the program
+	f.want(fmt.Sprintf(`pane.key {"pane":%q,"key":{"rune":98,"mods":2,"from_bytes":true}}`, pane))
+	f.press("ctrl+b", "esc", "pgup")
+	f.want(copyStep(f, "page_up"))
+	f.press("/", "ctrl+b", "c", "enter") // typed, the prefix is none
+	if got := f.requests(); len(got) != 1 || !strings.Contains(got[0], `"text":"c"`) {
+		t.Errorf("prefix while typing a search: %v", got)
 	}
 }
 

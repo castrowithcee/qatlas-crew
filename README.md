@@ -104,6 +104,9 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 PageDown a page. `v` or space starts a selection, `V` selects lines, `y` or `enter` copies and leaves. `/` and `?`
 search, `n` and `N` repeat. `esc` drops the selection, then leaves, as `q` and `×` do.
 
+The prefix works here as in the terminal, with the key that follows it, except while you type a search. So `ctrl+b`
+pages up only if it is not your prefix; PageUp always does.
+
 ### Your own keys
 
 `keys` in `config.yaml` changes what a key does. `prefix+` means after the prefix, without it the key acts at once and

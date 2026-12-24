@@ -94,6 +94,12 @@ func (m *Model) modeLabel() string {
 	return " COPY  y copies, q leaves × "
 }
 
+// prefixInCopy reports that a key is the prefix or follows it, which works in
+// copy mode unless a search is being typed.
+func (m *Model) prefixInCopy(name string) bool {
+	return m.mode.kind == copyModeOn && m.mode.search == nil && (m.prefix || m.keymap().IsPrefix(name))
+}
+
 // modeBox returns where the badge of the mode shows, at the lower left of the
 // panes, and its text.
 func (m *Model) modeBox(area Rect) (Rect, string) {
