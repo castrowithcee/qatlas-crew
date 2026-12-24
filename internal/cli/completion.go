@@ -1,11 +1,13 @@
 package cli
 
 import (
+	"fmt"
 	"os"
 	"runtime"
 	"slices"
 	"strings"
 
+	"github.com/castrowithcee/qatlas-kit/cobracli"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
@@ -35,10 +37,9 @@ var sessionCommands = []struct {
 // addOutsideCommands adds the commands that qcrew runs before the tree, so that
 // they are completed too. "update" is the real one.
 func (c *control) addOutsideCommands(root *cobra.Command) {
-	outside := func(*cobra.Command, []string) {}
 	sessions := &cobra.Command{Use: "session", Short: "List, attach, restart, stop or delete background sessions"}
 	for _, s := range sessionCommands {
-		cmd := &cobra.Command{Use: s.name, Short: s.short, Run: outside}
+		cmd := &cobra.Command{Use: s.name, Short: s.short, RunE: outside}
 		if s.named {
 			cmd.Use += " [NAME]"
 			cmd.ValidArgsFunction = firstArg(sessionNames)
@@ -46,10 +47,24 @@ func (c *control) addOutsideCommands(root *cobra.Command) {
 		sessions.AddCommand(cmd)
 	}
 	u := &update{stdout: c.stdout, stderr: c.stderr, program: c.program}
-	root.AddCommand(sessions, u.command(),
-		&cobra.Command{Use: "version", Short: "Print the version", Run: outside})
+	updates := u.command()
+	install := updates.RunE
+	updates.RunE = func(cmd *cobra.Command, args []string) error {
+		if err := c.hereOnly(); err != nil {
+			return err
+		}
+		return install(cmd, args)
+	}
+	root.AddCommand(sessions, updates,
+		&cobra.Command{Use: "version", Short: "Print the version", RunE: outside})
 	root.Flags().Bool("default-config", false, "print a settings file with all defaults")
 	addMachineCommands(root)
+}
+
+// outside is reached only with a global flag in front, which keeps qcrew from
+// seeing the command.
+func outside(cmd *cobra.Command, _ []string) error {
+	return cobracli.Syntax(fmt.Errorf("'%s' takes no flags in front and controls nothing on another machine", cmd.CommandPath()))
 }
 
 // hideForeignFlags keeps the global flags of the control commands out of what
@@ -77,22 +92,28 @@ func foreignFlags(root, cmd *cobra.Command, args []string) []string {
 	for top.HasParent() && top.Parent() != root {
 		top = top.Parent()
 	}
-	switch {
-	case cmd == root && slices.ContainsFunc(args, isRemote):
-		return []string{"agent", "output"}
-	case cmd == root, top.Name() == "version", top.Name() == "machine":
+	switch path := cmd.CommandPath(); {
+	case cmd == root && slices.ContainsFunc(args, isFlag("remote")):
+		return []string{"machine", "agent", "output"}
+	case cmd == root && slices.ContainsFunc(args, isFlag("machine")):
+		return nil
+	case cmd == root:
 		return []string{"session", "agent", "output"}
-	case top.Name() == "session" && cmd.Name() == "list":
-		return []string{"session", "agent"}
-	case top.Name() == "session":
-		return []string{"session", "agent", "output"}
+	case path == "qcrew session list":
+		return []string{"machine", "session", "agent"}
+	case slices.Contains([]string{"version", "machine", "session"}, top.Name()):
+		return []string{"machine", "session", "agent", "output"}
 	case top.Name() == "update":
-		return []string{"session"}
+		return []string{"machine", "session"}
+	case top.Name() == "status", top.Name() == "api", top.Name() == "config" && path != "qcrew config reload":
+		return []string{"machine"}
 	}
 	return nil
 }
 
-func isRemote(arg string) bool { return arg == "--remote" || strings.HasPrefix(arg, "--remote=") }
+func isFlag(name string) func(arg string) bool {
+	return func(arg string) bool { return arg == "--"+name || strings.HasPrefix(arg, "--"+name+"=") }
+}
 
 // addCompletion adds "qcrew completion" and says what each argument and flag is
 // completed with.
@@ -115,6 +136,7 @@ func (c *control) addCompletion(root *cobra.Command) {
 	}
 	c.completeCommon(root)
 	_ = root.RegisterFlagCompletionFunc("session", sessionNames)
+	_ = root.RegisterFlagCompletionFunc("machine", machineNames)
 	_ = root.RegisterFlagCompletionFunc("output", outputFormats)
 }
 
@@ -149,7 +171,7 @@ func (c *control) completeMethod(root *cobra.Command, m api.Method) {
 func (c *control) completeCommon(cmd *cobra.Command) {
 	for _, name := range []string{"dir", "cwd", "path", "file"} {
 		if cmd.Flags().Lookup(name) != nil {
-			_ = cmd.RegisterFlagCompletionFunc(name, shellPaths)
+			_ = cmd.RegisterFlagCompletionFunc(name, c.paths)
 		}
 	}
 	for name, kind := range map[string]api.Kind{"space": api.KindSpace, "tab": api.KindTab} {
@@ -191,7 +213,11 @@ func firstArg(values cobra.CompletionFunc) cobra.CompletionFunc {
 	}
 }
 
-func shellPaths(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
+// paths leaves paths to the shell, which knows only those of this machine.
+func (c *control) paths(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
+	if c.machine != "" {
+		return nil, noFiles
+	}
 	return nil, anyFile
 }
 
@@ -219,8 +245,10 @@ func helpTopics(cmd *cobra.Command, args []string, _ string) ([]string, cobra.Sh
 // sessionNames reads the sessions from their files, no server is asked. Those
 // of another machine are not known.
 func sessionNames(cmd *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) {
-	if f := cmd.Flags().Lookup("remote"); f != nil && f.Changed {
-		return nil, noFiles
+	for _, elsewhere := range []string{"remote", "machine"} {
+		if f := cmd.Flags().Lookup(elsewhere); f != nil && f.Changed {
+			return nil, noFiles
+		}
 	}
 	layout, err := store.Home()
 	if err != nil {

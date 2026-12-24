@@ -168,6 +168,15 @@ func TestSuggestionsAreHarmless(t *testing.T) {
 	}
 }
 
+func TestCommandsOutsideTakeNoFlagsInFront(t *testing.T) {
+	emptyHome(t)
+	for _, args := range [][]string{{"session", "stop"}, {"machine", "list"}, {"version"}, {"update", "--check"}} {
+		if _, said := ctl(t, "", 2, append([]string{"--machine", "build"}, args...)...); said == "" {
+			t.Errorf("%q does not say why", args)
+		}
+	}
+}
+
 func TestCompletionOfMachines(t *testing.T) {
 	l := newHome(t)
 	t.Setenv(envSession, "")
@@ -184,6 +193,15 @@ func TestCompletionOfMachines(t *testing.T) {
 		if want := []string{"build", build.ID, other.ID}; !slices.Equal(got, want) {
 			t.Errorf("machine %s offers %q, want %q", name, got, want)
 		}
+	}
+	wantValues(t, []string{"--machine", ""}, "build")
+	wantValues(t, []string{"pane", "list", "--machine", ""}, "build")
+	wantValues(t, []string{"--machine", "build", "--"}, "--session")
+	if got, _ := complete(t, "status", "--"); slices.Contains(got, "--machine") {
+		t.Errorf("status offers --machine: %q", got)
+	}
+	if got, _ := complete(t, "pane", "focus", "--machine", "build", ""); len(got) != 0 {
+		t.Errorf("panes of another machine: %q", got)
 	}
 	if got, _ := complete(t, "machine", "add", ""); len(got) != 0 {
 		t.Errorf("add offers %q", got)

@@ -54,9 +54,12 @@ func plainText(s string) string {
 }
 
 // ask calls a method of the running server of the session and gives up after
-// completionTimeout. It never starts a server. result is only to be read if it
-// reports success.
+// completionTimeout. It never starts a server and never connects to another
+// machine. result is only to be read if it reports success.
 func (c *control) ask(method string, result any) bool {
+	if c.machine != "" {
+		return false
+	}
 	done := make(chan error, 1)
 	go func() {
 		done <- c.inSession(func(l *link) error { return l.call(method, nil, result) })

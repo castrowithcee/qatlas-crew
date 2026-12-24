@@ -30,7 +30,7 @@ func addMachineCommands(root *cobra.Command) {
 	top := &cobra.Command{Use: "machine", Short: "List, add, check, rename, enable, disable or remove saved machines"}
 	for _, name := range slices.Sorted(maps.Keys(machineCommands)) {
 		spec := machineCommands[name]
-		cmd := &cobra.Command{Use: name, Short: machineShorts[name], Run: func(*cobra.Command, []string) {}}
+		cmd := &cobra.Command{Use: name, Short: machineShorts[name], RunE: outside}
 		if spec.max > 0 && name != "add" { // add takes a target of ssh
 			cmd.Use += " MACHINE"
 			cmd.ValidArgsFunction = firstArg(machineNames)
