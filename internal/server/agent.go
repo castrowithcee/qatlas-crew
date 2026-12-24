@@ -101,17 +101,25 @@ func (p *pane) withAgent(fn func(*agent.Tracker)) {
 	})
 }
 
-// agentInput returns what the rules look at. ok is false while the screen does
-// not show the end of the output as a whole.
+// agentInput returns what the rules look at: always the end of the output,
+// wherever the view is scrolled to. ok is false while the program is drawing.
 func (p *pane) agentInput() (in agent.Input, ok bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.emu == nil || p.held() || p.emu.ScrollInfo().OffsetFromBottom > 0 || !p.refresh() {
+	if p.emu == nil || p.held() {
 		return in, false
 	}
-	return agent.Input{
-		Screen: p.grid.text(), OSCTitle: p.signals.Title, OSCProgress: p.signals.Progress,
-	}, true
+	in = agent.Input{OSCTitle: p.signals.Title, OSCProgress: p.signals.Progress}
+	if p.emu.ScrollInfo().OffsetFromBottom > 0 {
+		text, err := p.emu.Text(false, false)
+		in.Screen = text
+		return in, err == nil
+	}
+	if !p.refresh() {
+		return in, false
+	}
+	in.Screen = p.grid.text()
+	return in, true
 }
 
 // text returns the screen as lines without trailing blanks.

@@ -1,0 +1,67 @@
+package server
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
+)
+
+func (s *testServer) finished(id state.ID) uint64 {
+	_, n := s.pane(id).about()
+	return n
+}
+
+// The first case is detection_text_stays_at_bottom_when_viewport_is_scrolled
+// of herdr (src/pane/terminal.rs, Apache-2.0, see THIRD_PARTY_NOTICES.md).
+func TestDetectionReadsTheEndOfTheOutput(t *testing.T) {
+	s, _, c, term, pane := onePane(t)
+	for _, screen := range []string{
+		lines(100),
+		strings.Repeat("\r\n", 30) + "\r\n  \x1b[7m   \x1b[0m\r\n日本語テスト ABC 123  \r\n" + strings.Repeat("─", 90) + "\r\n\r\n",
+		"\x1b[H\x1b[2J\r\n\r\n  the middle\x1b[20;70Hend",
+	} {
+		c.must(api.MethodPaneScrollTo, api.PaneScrollTo{Pane: pane, Offset: 0}, nil)
+		seen := s.pane(pane).outputs.Load()
+		term.print(t, screen)
+		testutil.WaitFor(t, deadline, "the output", func() bool { return s.pane(pane).outputs.Load() > seen })
+		want, ok := s.pane(pane).agentInput()
+		if !ok || want.Screen == "" {
+			t.Fatalf("no input: %+v", want)
+		}
+		c.must(api.MethodPaneScroll, api.PaneScroll{Pane: pane, Lines: 10}, nil)
+		got, ok := s.pane(pane).agentInput()
+		if !ok || got != want {
+			t.Errorf("scrolled back %q, want %q", got.Screen, want.Screen)
+		}
+		c.waitScreenStatus(pane, "the view to stay", func(st proto.Status) bool { return st.Scroll.Offset == 10 })
+	}
+}
+
+func TestAgentIsFollowedWhileScrolledBack(t *testing.T) {
+	s, _, c, term, pane := onePane(t)
+	term.front(claudeJob)
+	line := strings.Repeat("─", 40)
+	show := func(name string) {
+		t.Helper()
+		screen := strings.Repeat("\n", 40) + fmt.Sprintf(agentScreens[name], line, line)
+		term.print(t, strings.ReplaceAll(screen, "\n", "\r\n"))
+	}
+	show("rest")
+	c.waitStatus(pane, "claude", api.AgentIdle)
+	c.must(api.MethodPaneScroll, api.PaneScroll{Pane: pane, Lines: 10}, nil)
+	for _, step := range [][2]string{{"work", api.AgentWorking}, {"ask", api.AgentBlocked}, {"work", api.AgentWorking}, {"rest", api.AgentIdle}} {
+		show(step[0])
+		c.waitStatus(pane, "claude", step[1])
+	}
+	if n := s.finished(pane); n != 1 {
+		t.Errorf("finished %d times", n)
+	}
+	if got := c.status(pane).Scroll.Offset; got < 10 {
+		t.Errorf("the view has moved to %d", got)
+	}
+}
