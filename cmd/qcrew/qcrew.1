@@ -50,6 +50,8 @@ qcrew \- agentic work in the terminal
 .br
 .B qcrew api
 .br
+.B qcrew skill
+.br
 .B qcrew status
 .RB [ server | client ]
 .br
@@ -168,9 +170,38 @@ Print the version.
 .BR "agent list" ", " "agent get " \fITARGET\fP ", " "agent focus " \fITARGET\fP
 List the agents with their status, show one, or focus its pane.
 .I TARGET
-is the ID or short form of a pane with an agent, else the name of such a pane, else the id of an agent such as
+is the ID or short form of a pane with an agent, else the name of an agent, else the name of a pane with one, else the
+id of an agent such as
 .BR claude ,
 if only one pane has it.
+.TP
+.BI "agent start " "NAME " "\-\-kind " "AGENT " "\-\-pane " PANE " \fR[\fP\-\- " ARGUMENT "...\fR]\fP"
+Start an agent in a pane whose shell waits for a command, and wait until it is ready for a prompt.
+.I NAME
+has lowercase letters, digits,
+.B \-
+and
+.BR _ ,
+starts with a letter, has at most 32 characters and does not look like an ID or a short form. It is unique in the
+session, independent of the name of the pane, and ends with the agent.
+.B \-\-timeout
+is 30 seconds by default and at most 5 minutes. After it the name is free again.
+.TP
+.BI "agent rename " "TARGET NAME" "\fR|\fP\-\-clear"
+Name an agent, or take its name away.
+.TP
+.BI "agent prompt " TARGET " \fR[\fP" TEXT "\fR]\fP"
+Paste a prompt into the input field of an agent and send it off. Without
+.I TEXT
+it is read from standard input. An agent at work gets it too, one that asks something gets nothing. Several lines need a
+program that accepts pasted text. With
+.B \-\-wait
+the agent has 5 seconds to begin its work, then the command waits like
+.B agent wait
+and takes its
+.B \-\-until
+and
+.BR \-\-timeout .
 .TP
 .BI "agent read " TARGET
 Read the output of an agent as plain text.
@@ -405,6 +436,9 @@ of the space, tab or pane named if any, and print it.
 .B api
 Print the methods of the server with their JSON Schemas.
 .TP
+.B skill
+Print the instructions for agents that control qcrew from inside a pane, as a skill in Markdown.
+.TP
 .BI help " \fR[\fPCOMMAND\fR]\fP"
 Print the help, or that of one of the commands above.
 .PP
@@ -473,8 +507,10 @@ in
 .RE
 .SH EXIT STATUS
 0 success, 1 failure, 2 wrong usage.
-.BR "pane wait" ", " "events wait" " and " "agent wait"
-exit with 3 on a timeout and 4 if what they wait on is gone. With
+.BR "pane wait" ", " "events wait" ", " "agent wait" ", " "agent start" " and " "agent prompt"
+exit with 3 on a timeout and 4 if what they wait on is gone. The last two exit with 6 if the agent asks something, and
+.B agent prompt \-\-wait
+with 7 if the agent did not begin to work. With
 .BR \-\-machine ,
 5 means that the machine could not be reached or the connection broke off.
 .SH ENVIRONMENT
