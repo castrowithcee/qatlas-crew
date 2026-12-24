@@ -6,7 +6,7 @@
 |│                            │┌────────────────────────────┐|
 |│                            ││                            │|
 |└────────────────────────────┘└────────────────────────────┘|
-|                                                ctrl+b Keys |
+| Snippets                                       ctrl+b Keys |
 
 |aaaaaaaa.bbb...............................bbbbbbbbb.bbb.bbb|
 |c.d d dddddddd.c.bbbbbbbbbbbbce.eeeeeeee e eeeeeeee e eeee.e|

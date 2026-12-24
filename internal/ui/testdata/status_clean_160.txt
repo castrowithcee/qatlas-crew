@@ -5,7 +5,7 @@
 |                         │                                                                                                                                      |
 | + New   Menu            │                                                                                                                                      |
 |      « Hide sidebar                                                                                                                                            |
-| ⎇ feature/round-the-total-only-once  clean  pushed  ~/repos/shop-api                                                         ctrl+e Edit prompt    ctrl+b Keys |
+| Snippets  ⎇ feature/round-the-total-only-once  clean  pushed  ~/repos/shop-api                                               ctrl+e Edit prompt    ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb............................................................................................bbbbbbbbbb.bbbbb.bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddc......................................................................................................................................|
@@ -14,7 +14,7 @@
 |.........................c......................................................................................................................................|
 |bbbbbbb.bbbbbb...........c......................................................................................................................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................................................................................................|
-|.ccfffffffffffffffffffffffffffffffff..ggggg..cccccc..cccccccccccccccc.........................................................hhhhhh................hhhhhh......|
+|...........ccfffffffffffffffffffffffffffffffff..ggggg..cccccc..cccccccccccccccc...............................................hhhhhh................hhhhhh......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"

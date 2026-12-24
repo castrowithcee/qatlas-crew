@@ -21,4 +21,4 @@
                          │  0000006 2026-01-07 Ada Example    Commit number 6                                          ▕
  + New   Menu            │──────────────────────────────────────────────────────────────────────────────────────────────
       « Hide sidebar        enter Show commit   esc All files   m Actions   1 Changes   3 Branches   4 Stashes
-                                                                                                            ctrl+b Keys
+ Snippets                                                                                                   ctrl+b Keys

@@ -28,6 +28,16 @@ func Home() (Layout, error) {
 	return Layout{Root: filepath.Join(h, ".qatlas", "crew")}, nil
 }
 
+// SnippetsFile is the collection of snippets. Other Qatlas tools share it, so
+// EnvHome does not move it.
+func SnippetsFile() (string, error) {
+	h, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("find home directory: %w", err)
+	}
+	return filepath.Join(h, ".qatlas", "snippets.yaml"), nil
+}
+
 // ConfigFile is the settings file.
 func (l Layout) ConfigFile() string { return filepath.Join(l.Root, "config.yaml") }
 

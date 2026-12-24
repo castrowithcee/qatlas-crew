@@ -5,7 +5,7 @@
 |                         │                                                                          |
 | + New   Menu            │                                                                          |
 |      « Hide sidebar                                                                                |
-| ⎇ topic  1 change +0 −0  ~/repos/shop-api                        ctrl+e Edit prompt    ctrl+b Keys |
+| Snippets  ⎇ topic  1 change +0 −0  ~/repos/shop-api              ctrl+e Edit prompt    ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb................................bbbbbbbbbb.bbbbb.bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddc..........................................................................|
@@ -14,7 +14,7 @@
 |.........................c..........................................................................|
 |bbbbbbb.bbbbbb...........c..........................................................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb..........................................................................|
-|.ccfffff..gggggggg.hh.ii..cccccccccccccccc........................jjjjjj................jjjjjj......|
+|...........ccfffff..gggggggg.hh.ii..cccccccccccccccc..............jjjjjj................jjjjjj......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"

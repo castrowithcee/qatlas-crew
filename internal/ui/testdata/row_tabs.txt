@@ -1,6 +1,6 @@
 |  1   ×   build    ]0;evillogs   +          ◫ Split   ≡   ⤢ |
 |                                                            |
-|                                                ctrl+b Keys |
+| Snippets                                       ctrl+b Keys |
 
 |aaaaaaaa.bbbbbbbb.bbbbbbbbbbbbb.bbb........bbbbbbbbb.bbb.bbb|
 |............................................................|

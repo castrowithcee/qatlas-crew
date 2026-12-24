@@ -11,7 +11,7 @@
 |                         │                            ┌─────────────────────┐                             |
 | + New   Menu            │                            │● Copied to clipboard│      claude needs attention |
 |      « Hide sidebar                                  └─────────────────────┘      work · 2               |
-|                                                                                              ctrl+b Keys |
+| Snippets                                                                                     ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbb.bbb..............................................bbbbbbbbb.bbb|
 |dddeeeeddddddddddddddddddc................................................................................|

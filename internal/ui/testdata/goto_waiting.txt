@@ -21,7 +21,7 @@
 |     │                                                                                              │    │|
 | + Ne│                                                                                              │    │|
 |     │  enter Go   tab Filter   esc Close                                                           │────┘|
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbcccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddbd.ddd|
 |eeeffbggg.ggggggggggggggggggggggggggggggggggggg.....................................................bggggg|

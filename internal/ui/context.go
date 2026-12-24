@@ -177,6 +177,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 		}})
 	}
 	entries = append(entries, entry{"Clear screen", func(m *Model) { m.clearPane(id) }})
+	entries = append(entries, entry{"Snippets", func(m *Model) { m.showSnippets(id) }})
 	pass := "Send right-clicks to pane"
 	if m.client.Pane(id).PassRight {
 		pass = "Use qcrew right-click menu"
@@ -224,6 +225,7 @@ func (m *Model) globalMenu(x, y int) {
 		entry{"Settings", (*Model).openSettings},
 		entry{"Keys", (*Model).showKeys},
 		entry{"Go to", (*Model).showGoTo},
+		entry{"Snippets", func(m *Model) { m.showSnippets(m.client.Focused()) }},
 		entry{"Reload config", (*Model).reloadConfig},
 	)
 	if !newer {

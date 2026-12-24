@@ -42,8 +42,8 @@ type statusText struct {
 	dir    string
 }
 
-// statusParts lays out the status line in r: the buttons on the right, the
-// stand of the focused pane in the rest. In little room the folder is cut
+// statusParts lays out the status line in r: the snippets on the left, the
+// buttons on the right, the stand of the focused pane in the rest. In little room the folder is cut
 // first, then "Edit prompt" goes, then the branch is cut.
 func (m *Model) statusParts(r Rect) []statusPart {
 	if r.Height == 0 {
@@ -57,8 +57,14 @@ func (m *Model) statusParts(r Rect) []statusPart {
 		keys = m.statusButton(statusKeys, p[0], "Keys")
 	}
 	text := m.statusText()
+	snippets := m.statusButton("snippets", "", "Snippets")
+	if snippets.at.Width > r.Width {
+		snippets = statusPart{}
+	}
+	snippets.at.X, snippets.at.Y = r.X, r.Y
+	start := r.X + snippets.at.Width
 	room := func() int {
-		w := r.Width - 2 // the blanks around the text
+		w := r.Width - snippets.at.Width - 2 // the blanks around the text
 		for _, b := range []statusPart{edit, keys} {
 			if b.at.Width > 0 {
 				w -= b.at.Width + statusGap
@@ -69,12 +75,15 @@ func (m *Model) statusParts(r Rect) []statusPart {
 	if m.spansWidth(text.spans) > room() {
 		edit = statusPart{}
 	}
-	left := statusPart{action: text.action, at: Rect{r.X, r.Y, min(room()+2, r.Width), 1}}
+	left := statusPart{action: text.action, at: Rect{start, r.Y, min(room()+2, r.X+r.Width-start), 1}}
 	left.spans = append([]span{{text: " "}}, m.fitStatus(text, room())...)
 	out := []statusPart{left}
+	if snippets.at.Width > 0 {
+		out = append(out, snippets)
+	}
 	x := r.X + r.Width
 	for _, b := range []statusPart{keys, edit} {
-		if b.at.Width > 0 && x-b.at.Width >= r.X {
+		if b.at.Width > 0 && x-b.at.Width >= start {
 			x -= b.at.Width
 			b.at.X, b.at.Y = x, r.Y
 			out = append(out, b)

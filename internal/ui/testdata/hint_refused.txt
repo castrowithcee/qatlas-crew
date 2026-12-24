@@ -11,7 +11,7 @@
 |│  a very long reason a very long reason a very long   │|
 |│  reason a very long reason a very long reason a very…│|
 |└──────────────────────────────────────────────────────┘|
-|                                            ctrl+b Keys |
+| Snippets                                   ctrl+b Keys |
 
 |aaaaaaaa.bbb...........................bbbbbbbbb.bbb.bbb|
 |........................................................|
