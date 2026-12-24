@@ -97,12 +97,22 @@ type Keeper interface {
 	Store() tea.Cmd
 }
 
+// Reconnector is an area that goes on with a new connection to its machine. All
+// its requests have been answered before, those under way with an error.
+type Reconnector interface{ Reconnect(c *client.Client) }
+
 type areaHost struct {
-	m *Model
-	i int // 1 based
+	m   *Model
+	i   int // 1 based
+	set int // an area of another machine reaches the frame no more
 }
 
+func (h areaHost) gone() bool { return h.set != h.m.areas.set }
+
 func (h areaHost) OpenMenu(x, y int, choices []Choice) {
+	if h.gone() {
+		return
+	}
 	l := h.m.layout()
 	entries := make([]entry, len(choices))
 	for i, c := range choices {
@@ -123,6 +133,9 @@ func (h areaHost) sending(msg tea.Msg) func(*Model) {
 }
 
 func (h areaHost) Ask(q Question) {
+	if h.gone() {
+		return
+	}
 	d := &dialog{title: q.Title, picks: []func(*Model){}}
 	for _, line := range q.Lines {
 		d.lines = append(d.lines, clean(line, false))
@@ -143,9 +156,17 @@ func (h areaHost) Ask(q Question) {
 	h.m.show(d)
 }
 
-func (h areaHost) Copy(text string) { h.m.clip = text }
+func (h areaHost) Copy(text string) {
+	if !h.gone() {
+		h.m.clip = text
+	}
+}
 
-func (h areaHost) CopyPath(path string) { h.m.copyPath(path) }
+func (h areaHost) CopyPath(path string) {
+	if !h.gone() {
+		h.m.copyPath(path)
+	}
+}
 
 func (h areaHost) PathChoices(at api.FilesAt) []Choice {
 	var out []Choice
@@ -156,12 +177,15 @@ func (h areaHost) PathChoices(at api.FilesAt) []Choice {
 }
 
 func (h areaHost) ToTerminal() {
-	if h.i == h.m.areas.open && h.m.areaHasKeys() {
+	if !h.gone() && h.i == h.m.areas.open && h.m.areaHasKeys() {
 		h.m.toTerminal()
 	}
 }
 
 func (h areaHost) OpenRepo(space state.ID, repo string) {
+	if h.gone() {
+		return
+	}
 	sp := h.m.areaSpace()
 	for i, a := range h.m.areas.list {
 		if r, ok := a.(RepoShower); ok && sp != nil && sp.ID == space && a.Available(sp) {
@@ -173,6 +197,9 @@ func (h areaHost) OpenRepo(space state.ID, repo string) {
 }
 
 func (h areaHost) OpenFiles(space state.ID, dir []string) {
+	if h.gone() {
+		return
+	}
 	sp := h.m.areaSpace()
 	for i, a := range h.m.areas.list {
 		if d, ok := a.(DirShower); ok && sp != nil && sp.ID == space && a.Available(sp) {
@@ -184,12 +211,18 @@ func (h areaHost) OpenFiles(space state.ID, dir []string) {
 }
 
 func (h areaHost) OpenSpace(dir string) {
+	if h.gone() {
+		return
+	}
 	h.ToTerminal()
 	h.m.client.Act(api.MethodSpaceCreate,
 		api.SpaceCreate{Name: client.SpaceName(dir), Focus: true, Launch: api.Launch{Dir: dir}})
 }
 
 func (h areaHost) FocusPane(pane state.ID) {
+	if h.gone() {
+		return
+	}
 	h.ToTerminal()
 	h.m.client.Act(api.MethodPaneFocus, api.Target{ID: pane})
 }
@@ -198,7 +231,7 @@ func (h areaHost) FocusPane(pane state.ID) {
 func (m *Model) attach() {
 	for i, a := range m.areas.list {
 		if h, ok := a.(Hosted); ok {
-			h.Attach(areaHost{m, i + 1})
+			h.Attach(areaHost{m, i + 1, m.areas.set})
 		}
 	}
 }
@@ -218,10 +251,17 @@ func (m *Model) store() {
 	for _, a := range m.areas.list {
 		if k, ok := a.(Keeper); ok {
 			if cmd := k.Store(); cmd != nil {
-				m.later = append(m.later, cmd)
+				m.later = append(m.later, ofSet(m.areas.set, cmd))
 			}
 		}
 	}
+}
+
+// departure is what the user does once unsaved work is kept.
+type departure struct {
+	verb string
+	run  func(*Model)
+	sure bool // unsaved work may be lost
 }
 
 // detach ends the client once unsaved work is kept, and asks if it cannot be.
@@ -229,33 +269,45 @@ func (m *Model) detach() {
 	if u := m.side.Updates; u != nil {
 		u.Chosen = ""
 	}
-	if m.leaving { // asked again while a draft does not come through
+	m.depart(departure{verb: "Detach", run: func(m *Model) { m.quit(nil) }})
+}
+
+func (m *Model) depart(d departure) {
+	again := m.leaving != nil && m.leaving.verb == d.verb
+	m.leaving = &d
+	if again { // asked again while a draft does not come through
 		m.askLose()
 		return
 	}
 	m.store()
-	m.leaving = true
-	m.tryLeave()
 }
 
-// tryLeave quits a detaching client when nothing is left to wait for.
+// tryLeave departs when nothing is left to wait for. It is not called while the
+// answers of a server are taken in.
 func (m *Model) tryLeave() {
+	d := m.leaving
+	if d == nil {
+		return
+	}
+	if m.away() {
+		m.client.GiveUp()
+	}
 	switch work := m.unsaved(""); {
-	case !m.leaving || work == WorkPending:
-	case work == WorkAtRisk && m.signaled:
-		m.quit(nil)
-	case work == WorkAtRisk:
+	case work == WorkPending && !d.sure:
+	case work == WorkAtRisk && !m.signaled && !d.sure:
 		m.askLose()
 	default:
-		m.quit(nil)
+		m.leaving = nil
+		d.run(m)
 	}
 }
 
 func (m *Model) askLose() {
-	m.leaving = false
+	d := m.leaving
+	m.leaving = nil
 	m.show(&dialog{
-		title: "Detach?", lines: []string{"Unsaved changes cannot be kept as a draft and will be lost."},
-		buttons: []string{"Cancel", "Detach"}, picks: []func(*Model){nil, func(m *Model) { m.quit(nil) }},
+		title: d.verb + "?", lines: []string{"Unsaved changes cannot be kept as a draft and will be lost."},
+		buttons: []string{"Cancel", d.verb}, picks: []func(*Model){nil, func(m *Model) { d.sure, m.leaving = true, d }},
 	})
 }
 

@@ -56,6 +56,9 @@ func (m *Model) drawNotice(c *canvas, area Rect) Rect {
 // noticeText is what the notice says, cleaned.
 func (m *Model) noticeText() string {
 	var parts []string
+	if away := m.awayText(); away != "" {
+		parts = append(parts, away)
+	}
 	if n := m.client.Notice(); n != m.unwanted && n != "" {
 		parts = append(parts, clean(n, true))
 	}

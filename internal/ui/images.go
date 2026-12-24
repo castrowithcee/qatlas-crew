@@ -33,6 +33,7 @@ type imageState struct {
 // imageKey names everything the pixels of a picture depend on. box are the
 // cells of the picture, relative to the top left one of the placement.
 type imageKey struct {
+	turn          int // of the client, whose panes and pictures have keys of their own
 	pane          state.ID
 	picture       uint64
 	source        [4]uint32
@@ -118,7 +119,7 @@ func (m *Model) placeImage(c *canvas, t tile, area image.Rectangle, p proto.Imag
 	}
 	cell = state.Cell{Width: side(cell.Width), Height: side(cell.Height)}
 	k := imageKey{
-		pane: t.id, picture: p.Key, source: [4]uint32{p.SourceX, p.SourceY, p.SourceWidth, p.SourceHeight},
+		turn: m.client.turn, pane: t.id, picture: p.Key, source: [4]uint32{p.SourceX, p.SourceY, p.SourceWidth, p.SourceHeight},
 		offset: image.Pt(bounded(p.OffsetX), bounded(p.OffsetY)), size: image.Pt(bounded(p.Width), bounded(p.Height)),
 		cell: cell, width: int(picture.Width), height: int(picture.Height),
 	}

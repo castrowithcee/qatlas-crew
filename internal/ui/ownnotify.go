@@ -6,6 +6,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 )
@@ -16,6 +17,7 @@ const systemAnswerWait = 2 * time.Second
 
 // ownNotice is a notification of a program that waits for its answer.
 type ownNotice struct {
+	from         *client.Client
 	notification api.Notification
 	toast        notify.Toast
 	answered     bool
@@ -58,7 +60,7 @@ func (m *Model) takeNotification(n api.Notification) {
 		m.client.AnswerNotification(n.ID, api.NotifyDisabled)
 		return
 	}
-	o := &ownNotice{notification: n, toast: notify.Toast{
+	o := &ownNotice{from: m.client.Client, notification: n, toast: notify.Toast{
 		Title:    notify.Clean(n.Title, api.MaxNotifyTitle),
 		Body:     notify.Clean(n.Body, api.MaxNotifyBody),
 		Position: n.Position,
@@ -102,7 +104,7 @@ func (m *Model) answerOwn(o *ownNotice, reason string) {
 		return
 	}
 	o.answered = true
-	m.client.AnswerNotification(o.notification.ID, reason)
+	o.from.AnswerNotification(o.notification.ID, reason)
 	a, sound := m.side.Alerts, o.notification.Sound
 	if reason != api.NotifyShown || sound == "" || sound == api.SoundNone {
 		return

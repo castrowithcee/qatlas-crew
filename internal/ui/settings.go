@@ -227,7 +227,8 @@ func (m *Model) applySettings(p *settingsPage, key string) {
 		m.restyle()
 	}
 	m.problems = nil // the page shows them
-	m.client.Call(api.MethodConfigReload, nil, func(_ json.RawMessage, err error) {
+	// The file is that of this machine, whichever shows.
+	orNone(m.machines()[0].Client).Call(api.MethodConfigReload, nil, func(_ json.RawMessage, err error) {
 		if err != nil {
 			p.note = "The server did not read the settings: " + clean(err.Error(), false)
 			m.relayout()

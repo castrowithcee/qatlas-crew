@@ -73,6 +73,8 @@ type barButton struct {
 func (m *Model) useful(action string) bool {
 	_, tab := m.client.Tab()
 	switch {
+	case m.away() && !offline[action]:
+		return false
 	case tab == nil:
 		return action == actDetach
 	case action == actZoom:

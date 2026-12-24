@@ -701,6 +701,10 @@ a running program be replaced, so there it is moved aside first. The `PATH` of t
 was installed some other way is left alone. Servers that already run there are restarted only if you agree, and their
 programs go on.
 
+- **Next to this machine:** a plain `qcrew` also connects to all saved machines that are on, starts `qcrew` there if it
+  does not run, and follows them in the background. It opens on the one you looked at last. Lost connections come back by
+  themselves. Until then the last picture stays and takes no input. For a machine that needs a login,
+  run `qcrew machine reconnect` and open `qcrew` again.
 - **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
   terminal. Everything else fails instead of asking.
 - **Host keys:** unknown and changed host keys are refused. Check them yourself with `ssh`.

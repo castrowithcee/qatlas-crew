@@ -2,7 +2,6 @@ package ui
 
 import (
 	"errors"
-	"os"
 	"time"
 	"unicode/utf8"
 
@@ -34,9 +33,10 @@ type (
 
 // Model is the user interface of an attached client.
 type Model struct {
-	client *client.Client
-	router *Router
-	now    func() time.Time
+	client  viewed
+	machine machineState
+	router  *Router
+	now     func() time.Time
 
 	hostname      string // of this machine
 	title         windowTitle
@@ -84,9 +84,9 @@ type Model struct {
 	open  func(url string) error
 	copy  func(text string) // to the clipboard of this machine
 
-	syncing  bool // the surfaces may be older than the state
-	leaving  bool // detaching once unsaved work is kept
-	signaled bool // the terminal may be gone, so nothing is asked
+	syncing  bool       // the surfaces may be older than the state
+	leaving  *departure // once unsaved work is kept, nil if the user stays
+	signaled bool       // the terminal may be gone, so nothing is asked
 	bell     bool
 	done     bool
 	err      error // why it ended, nil after detaching
@@ -99,22 +99,16 @@ type Model struct {
 	view   tea.View
 }
 
-// NewModel returns a user interface for c, which has the given room for panes,
-// the sidebar as side says, and offers the areas on the right of the tab row.
-func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Model {
+func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, areas []Area) *Model {
 	m := &Model{
-		areas:  areaState{list: areas},
-		side:   sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
-		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
+		areas:   areaState{list: areas},
+		side:    sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
+		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
+	m.client = m.showing(c)
 	side.start()
-	// Without side.Host the client runs on the server's machine as its user: they
-	// talk over a local socket, so this home is the server's.
-	if m.hostname = side.Host; side.Host == "" {
-		m.home, _ = os.UserHomeDir()
-		m.hostname, _ = os.Hostname()
-	}
+	m.findHome()
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
 	m.attach()
@@ -202,6 +196,9 @@ func (m *Model) finish() tea.Cmd {
 		m.releaseHost()
 		return tea.Quit
 	}
+	if m.away() {
+		m.dropModal() // it could not be closed
+	}
 	m.followKeyboard()
 	m.noteHidden()
 	m.switchPixels()
@@ -247,7 +244,7 @@ func (m *Model) quit(err error) {
 
 func (m *Model) sync() {
 	m.dirty, m.syncing = true, true
-	err := m.client.Sync()
+	err := m.syncMachines()
 	m.syncing = false
 	if err != nil {
 		m.quit(err)
@@ -261,13 +258,14 @@ func (m *Model) sync() {
 	if _, tab := m.client.Tab(); tab != nil {
 		m.started = true
 	} else if m.started && len(m.client.Spaces()) == 0 {
-		m.quit(ErrNoSpace)
+		m.lastSpaceClosed()
 	}
 	if m.unwanted != m.client.Notice() {
 		m.unwanted = "" // it shows again, even with the same text
 	}
-	m.commandsEnded()
+	m.commandsEnded(m.client.Client)
 	m.takeNotifications()
+	m.takeBehind()
 	m.noteAgents()
 	m.watchAlerts()
 	m.relayout()
@@ -303,7 +301,7 @@ func (m *Model) keyPress(k hostKey) {
 		m.peek, m.dirty = false, true
 	}
 	switch {
-	case m.floatKey(k):
+	case m.floatKey(k), m.awayKey(k, name):
 	case m.modalKey(k.Key, name):
 	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
 	case m.prefix:
@@ -386,6 +384,8 @@ func (m *Model) paste(text string) {
 	case m.pop != nil:
 		m.pop.paste(m, text)
 		return
+	case m.away():
+		return
 	case m.float != nil:
 		m.floatPaste(text)
 		return
@@ -453,11 +453,11 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 		tiles := m.tiles(l.panes)
 		m.drawPanes(c, tiles)
 		m.placeImages(c, tiles)
-		if !m.areaHasKeys() {
+		if !m.areaHasKeys() && !m.away() {
 			cursor = m.cursor(tiles)
 		}
 	}
-	if at := m.drawArea(c, l); at != nil {
+	if at := m.drawArea(c, l); at != nil && !m.away() {
 		cursor = at
 	}
 	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes), m.keyBarBox(), l.foot}
