@@ -4,8 +4,10 @@ import (
 	"context"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/git"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
 func TestSummary(t *testing.T) {
@@ -15,10 +17,16 @@ func TestSummary(t *testing.T) {
 	t.Cleanup(counter.Close)
 	want := func(w git.Summary) {
 		t.Helper()
-		for range 2 { // also with the lines from memory
-			if got, err := counter.Read(context.Background()); err != nil || got != w {
-				t.Errorf("got %+v %v, want %+v", got, err, w)
-			}
+		var got git.Summary
+		var err error
+		read := func() bool {
+			got, err = counter.Read(context.Background())
+			return err == nil && got == w
+		}
+		// Windows reports a change late, and until then the counter repeats what it knows. The wait is shorter than
+		// keepSettings, after which it would read again without a report.
+		if !testutil.Wait(20*time.Second, read) || !read() { // once more with the lines from memory
+			t.Fatalf("got %+v %v, want %+v", got, err, w)
 		}
 	}
 	want(git.Summary{Branch: "main"})

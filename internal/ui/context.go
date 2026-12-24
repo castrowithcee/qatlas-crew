@@ -178,7 +178,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 	}
 	entries = append(entries, entry{"Clear screen", func(m *Model) { m.clearPane(id) }})
 	pass := "Send right-clicks to pane"
-	if m.passRight[id] {
+	if m.client.Pane(id).PassRight {
 		pass = "Use qcrew right-click menu"
 	}
 	entries = append(entries,
@@ -206,11 +206,11 @@ func (m *Model) splitMenu(x, y int) {
 // togglePassRight lets the program of a pane have the right button, or takes
 // it back. With a modifier key or on the frame it opens the menu all the same.
 func (m *Model) togglePassRight(id state.ID) {
-	if m.passRight == nil {
-		m.passRight = map[state.ID]bool{}
+	to := api.RightClickPane
+	if m.client.Pane(id).PassRight {
+		to = api.RightClickMenu
 	}
-	m.passRight[id] = !m.passRight[id]
-	m.relayout()
+	m.client.Send(api.MethodPaneInputSet, api.PaneInputSet{Pane: id, RightClick: to})
 }
 
 func (m *Model) globalMenu(x, y int) {

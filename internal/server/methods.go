@@ -393,7 +393,7 @@ func (c *client) paneInput(p api.PaneInput) (any, error) {
 func (c *client) screenResync(p api.Target) (any, error) {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
-	if !c.attached {
+	if !c.attached && c.terminal == nil {
 		return nil, errNotAttached
 	}
 	if c.s.panes[p.ID] == nil && (c.popup == nil || c.popup.id != p.ID) {

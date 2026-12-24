@@ -223,6 +223,33 @@ prints JSON.
 .BR "space list" ", " "space create" ", " "space focus" ", " "space rename" ", " "space move" ", " "space close"
 Work with the spaces of a running session.
 .TP
+.BR "space get" ", " "tab get" ", " "pane get" ", " "pane current"
+Show one of what the list commands show, without a target that of the pane the command runs in.
+.TP
+.BI "space move\-block " SPACE... " \fR[\fP\-\-before SPACE\fR]\fP"
+Move several spaces together. Pinned ones stay among the pinned ones.
+.TP
+.BR "pane report\-metadata" ", " "space report\-metadata"
+Say something of a script about a pane or space, under
+.BR \-\-source :
+named values with
+.B \-\-token NAME=VALUE
+and
+.BR \-\-clear\-token ,
+and for a pane
+.BR \-\-title ", " \-\-display\-agent " and " "\-\-state\-label STATE=LABEL" .
+Each is at most 80 characters without control characters.
+.B \-\-seq
+drops older reports of the source,
+.B \-\-ttl\-ms
+removes what was set after a while, at most a day.
+.TP
+.BI "pane input " "[PANE] " "\-\-right\-click menu\fR|\fPpane"
+Give the right button to the menu or to the program of a pane.
+.TP
+.BR "pane clear\-agent\-authority" ", " "pane release\-agent"
+Forget what an integration reported about the agent of a pane.
+.TP
 .BR "tab list" ", " "tab create" ", " "tab focus" ", " "tab rename" ", " "tab move" ", " "tab close"
 Work with tabs.
 .TP
@@ -233,6 +260,27 @@ focuses the neighbor of a pane.
 .TP
 .BR "pane rename" ", " "pane swap" ", " "pane resize" ", " "pane zoom"
 Name and arrange panes. A position to move to counts from 1.
+.TP
+.BR "pane neighbor" ", " "pane edges" ", " "pane processes"
+Name the pane on one side of a pane, tell on which sides it reaches the edge of its tab and list its programs.
+.B pane zoom \-\-mode on
+or
+.B off
+sets the zoom instead of switching it, and
+.B pane read \-\-colors
+keeps colors and styles.
+.TP
+.BR "layout export " [ TAB | SPACE ]
+Print the tabs, splits with their ratios, names, directories and start commands of a space or tab as JSON.
+.TP
+.BR "layout apply " [ SPACE ]
+Build the tabs of such a layout, read from
+.B \-\-file
+or standard input. They are added to the space, with
+.B \-\-new\-space
+to a space of their own, and with
+.BI \-\-tab " TAB"
+a layout of one tab replaces that tab and ends its programs. Only commands named in the layout are started.
 .TP
 .B pane clear
 Clear screen and scrollback of a pane but the line with the cursor. Nothing happens on the alternate screen.
@@ -248,6 +296,43 @@ Send keys such as
 .BR up ,
 .B f5
 or a single character.
+.TP
+.BI "terminal attach " PANE " \fR[\fP\-\-takeover\fR]\fP"
+Show the terminal of one pane in this terminal and type into it. The pane has the size of this terminal until you detach
+with
+.BR "ctrl+b q" ;
+.B ctrl+b ctrl+b
+types
+.BR ctrl+b .
+The wheel and the page keys scroll. One client has the terminal of a pane at a time,
+.B \-\-takeover
+replaces it. Inside a pane of qcrew it needs
+.B allow_nested
+as
+.B session attach
+does.
+.TP
+.BI "terminal session observe " PANE " \fR[\fP\-\-cols N\fR] [\fP\-\-rows N\fR]\fP"
+Print the screen of a pane as JSON lines, without changing its size or the focus and without input. Each
+.B terminal.frame
+holds escape sequences in base64 for a terminal of the given size, 120 by 40 without flags, and
+.B terminal.closed
+ends the stream.
+.TP
+.BI "terminal session control " PANE " \fR[\fP\-\-takeover\fR] [\fP\-\-cols N\fR] [\fP\-\-rows N\fR]\fP"
+Like observe, and the pane has the given size and takes JSON lines from standard input:
+.BR terminal.input " (" text " or base64 " bytes ),
+.BR terminal.resize " (" cols ", " rows ", " cell_width_px ", " cell_height_px ),
+.BR terminal.scroll " (" direction ", " lines ", " source " wheel or page_key, " column ", " row ", " modifiers ),
+.BR terminal.mouse " (" action ", " button ", " column ", " row ", " modifiers )
+and
+.BR terminal.release .
+The end of input releases the pane.
+.TP
+.BI "terminal title set " TITLE ", terminal title clear"
+Set the title of the window of the clients' terminals, in place of the setting
+.BR window_title ,
+and go back to it.
 .TP
 .B pane report-agent
 Report the session of an agent. Hooks of an integration run it inside the pane of the agent. It always exits with 0.
@@ -311,6 +396,11 @@ is needed.
 Print one JSON line for each event of the session. The event
 .B state.reset
 means that events are lost.
+.TP
+.BI "events wait \-\-event " KIND
+Wait for the first event of a kind, such as
+.BR pane.exited ,
+of the space, tab or pane named if any, and print it.
 .TP
 .B api
 Print the methods of the server with their JSON Schemas.
@@ -383,10 +473,8 @@ in
 .RE
 .SH EXIT STATUS
 0 success, 1 failure, 2 wrong usage.
-.B pane wait
-and
-.B agent wait
-exit with 3 on a timeout and 4 if the pane or the agent ended. With
+.BR "pane wait" ", " "events wait" " and " "agent wait"
+exit with 3 on a timeout and 4 if what they wait on is gone. With
 .BR \-\-machine ,
 5 means that the machine could not be reached or the connection broke off.
 .SH ENVIRONMENT
