@@ -83,3 +83,12 @@ func (l *link) path(path string) (string, error) {
 	}
 	return path, nil
 }
+
+// hereOnly refuses --machine for a command that looks at this machine only.
+func (c *control) hereOnly() error {
+	if c.machine == "" {
+		return nil
+	}
+	return cobracli.Syntax(errors.New("this command is about this machine, leave out --machine. " +
+		"'qcrew machine status' checks the saved ones"))
+}
