@@ -84,7 +84,7 @@ func parseInstall(target, out string) (Install, error) {
 	case v["sum"] != "ok":
 		return in, fmt.Errorf("%s: sha256sum or shasum is needed there", target)
 	case in.State != Missing && in.State != Managed && in.State != Foreign,
-		len(in.Path) > limit || clean(in.Path) != in.Path || in.State != Foreign && !absolute:
+		len(in.Path) > limit || Clean(in.Path) != in.Path || in.State != Foreign && !absolute:
 		return in, fmt.Errorf("%s: cannot tell where qcrew is installed there", target)
 	}
 	return in, nil
@@ -96,7 +96,7 @@ func platform(target, system, machine string) (goos, goarch string, err error) {
 	case "Linux", "Darwin", "Windows":
 		goos = strings.ToLower(system)
 	default:
-		return "", "", fmt.Errorf("%s: there is no qcrew for the system %q", target, clean(system))
+		return "", "", fmt.Errorf("%s: there is no qcrew for the system %q", target, Clean(system))
 	}
 	switch strings.ToLower(machine) {
 	case "x86_64", "amd64":
@@ -104,7 +104,7 @@ func platform(target, system, machine string) (goos, goarch string, err error) {
 	case "arm64", "aarch64":
 		return goos, "arm64", nil
 	}
-	return "", "", fmt.Errorf("%s: there is no qcrew for the architecture %q", target, clean(machine))
+	return "", "", fmt.Errorf("%s: there is no qcrew for the architecture %q", target, Clean(machine))
 }
 
 // versionWord takes the version from the line of "qcrew version".

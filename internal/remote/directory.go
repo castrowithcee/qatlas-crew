@@ -40,6 +40,44 @@ func Machines(l store.Layout) ([]Machine, error) {
 	return out, err
 }
 
+// Watch tells of changes of the directory, whoever makes them.
+type Watch struct {
+	Layout store.Layout
+	seen   stamp
+}
+
+// stamp is how the file was at the last good look. Every change replaces it.
+type stamp struct {
+	exists bool
+	at     time.Time
+	size   int64
+}
+
+// Machines returns the saved machines if they may have changed since the last
+// call. An error comes back with every call until it is mended. While no machine
+// was ever saved, nothing but the existence of the file is looked at.
+func (w *Watch) Machines() (all []Machine, changed bool, err error) {
+	info, err := os.Stat(directoryFile(w.Layout))
+	if errors.Is(err, os.ErrNotExist) {
+		changed = w.seen.exists
+		w.seen = stamp{}
+		return nil, changed, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	now := stamp{true, info.ModTime(), info.Size()}
+	if now == w.seen {
+		return nil, false, nil
+	}
+	w.seen = stamp{exists: true}
+	if all, err = Machines(w.Layout); err != nil {
+		return nil, false, err
+	}
+	w.seen = now
+	return all, true, nil
+}
+
 // Find returns the machine with this id or name.
 func Find(l store.Layout, ref string) (Machine, error) {
 	all, err := Machines(l)

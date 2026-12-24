@@ -81,7 +81,7 @@ func (s SSH) start(command string) (*stream, error) {
 	_, _ = inR.Close(), outW.Close()
 	if err != nil {
 		_, _ = inW.Close(), outR.Close()
-		return nil, &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: clean(err.Error())}
+		return nil, &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: Clean(err.Error())}
 	}
 	go func() {
 		_ = cmd.Wait()
@@ -136,7 +136,7 @@ func (t *stream) failure() error {
 			stderr, status, told = rest, own, true
 		}
 	}
-	return &Error{Target: t.target, Kind: classify(status, stderr, t.ready), Status: status, Detail: clean(stderr),
+	return &Error{Target: t.target, Kind: classify(status, stderr, t.ready), Status: status, Detail: Clean(stderr),
 		mute: !t.ready && !told && status >= 0 && status != exitSSH}
 }
 

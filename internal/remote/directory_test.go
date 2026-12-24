@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -124,4 +125,58 @@ func TestDirectoryConcurrentAdds(t *testing.T) {
 	if _, err := Add(l, "one more", "example.com", ""); err == nil {
 		t.Error("more than the limit was saved")
 	}
+}
+
+func TestWatch(t *testing.T) {
+	l := store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
+	w := Watch{Layout: l}
+	look := func(want string) {
+		t.Helper()
+		all, changed, err := w.Machines()
+		got := "same"
+		switch {
+		case err != nil:
+			got = "error"
+		case changed:
+			got = "changed:"
+			for _, m := range all {
+				got += " " + m.Name
+			}
+		}
+		if got != want {
+			t.Fatalf("got %q, want %q (%v)", got, want, err)
+		}
+	}
+	look("same")
+	if _, err := os.Stat(l.Root); !errors.Is(err, os.ErrNotExist) {
+		t.Error("looking created the home")
+	}
+	if _, err := Add(l, "one", "example.com", ""); err != nil {
+		t.Fatal(err)
+	}
+	look("changed: one")
+	look("same")
+	if _, err := Rename(l, "one", "another"); err != nil {
+		t.Fatal(err)
+	}
+	look("changed: another")
+	good, err := os.ReadFile(directoryFile(l))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []struct{ content, want string }{{"{", "error"}, {string(good), "changed: another"}} {
+		if err := os.WriteFile(directoryFile(l), []byte(step.content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if step.want == "error" {
+			look("error")
+		}
+		look(step.want)
+	}
+	look("same")
+	if err := os.Remove(directoryFile(l)); err != nil {
+		t.Fatal(err)
+	}
+	look("changed:")
+	look("same")
 }
