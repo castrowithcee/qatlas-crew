@@ -91,6 +91,7 @@ var Capabilities = []Entry{
 	{proto.CapScreenMatches, "screen frames mark what a search found"},
 	{proto.CapCursorDefault, "screen frames say that the cursor has the shape of the terminal of the user"},
 	{proto.CapPasteGuard, "input can be refused if the program does not take pasted text as such"},
+	{proto.CapPasteImage, "an image of the clipboard can be sent to the machine of the server"},
 	{proto.CapNotify, "the server hands a client notifications to show"},
 	{proto.CapBackground, "a client may go into the background"},
 }
