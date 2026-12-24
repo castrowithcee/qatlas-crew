@@ -33,6 +33,12 @@ const (
 // the known agents.
 const OtherAgent = "agent"
 
+// hookStates are the agents whose integration tells every change of state, so
+// that their screen says nothing more (herdr src/detect/mod.rs).
+var hookStates = map[string]bool{
+	"kilo": true, "kimi": true, "mastracode": true, "omp": true, "opencode": true, "pi": true,
+}
+
 // Report is a status from another source than the screen. Agent is a name as
 // Identify takes it, empty for the agent that was detected.
 type Report struct {
@@ -55,7 +61,7 @@ type Status struct {
 //
 // Sources in the order in which they win: what the program reports about
 // itself (OSC 7501), a question visible on the screen, an integration, the
-// rest of the screen.
+// rest of the screen. The integrations in hookStates also win over a question.
 type Tracker struct {
 	catalog *Catalog
 	status  Status
@@ -272,7 +278,7 @@ func (t *Tracker) settle() {
 	if t.agent == "" {
 		next.State = Unknown
 	}
-	if r := t.integration; r != nil && !(t.screen.VisibleBlocker && t.names(r) == t.agent) {
+	if r := t.integration; r != nil && (hookStates[t.names(r)] || !t.screen.VisibleBlocker || t.names(r) != t.agent) {
 		next.Agent, next.State = t.names(r), r.State
 	}
 	if r := t.self; r != nil {

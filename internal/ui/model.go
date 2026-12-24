@@ -92,6 +92,7 @@ type Model struct {
 	err      error // why it ended, nil after detaching
 
 	colors colorState
+	images imageState
 	dirty  bool
 	view   tea.View
 }
@@ -119,7 +120,7 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request())
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport)
 }
 
 // Update implements tea.Model.
@@ -175,7 +176,7 @@ func (m *Model) take(msg tea.Msg) {
 func (m *Model) other(msg tea.Msg) {
 	if k, ok := msg.(consoleKey); ok {
 		m.consoleKey(k)
-	} else if !m.cellMessage(msg) && !m.promptMessage(msg) {
+	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) {
 		m.broadcast(msg)
 	}
 }
@@ -413,6 +414,7 @@ func (m *Model) View() tea.View {
 		ReportAllKeysAsEscapeCodes: m.kbd.allKeys, ReportAssociatedText: m.kbd.allKeys,
 	}
 	v.Cursor = cursor
+	v.Images = m.frameImages(c)
 	v.WindowTitle = m.title.set
 	m.view = v
 	return v
@@ -425,6 +427,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if !m.covered() {
 		tiles := m.tiles(l.panes)
 		m.drawPanes(c, tiles)
+		m.placeImages(c, tiles)
 		if !m.areaHasKeys() {
 			cursor = m.cursor(tiles)
 		}

@@ -5812,7 +5812,7 @@
     "args": {
       "properties": {
         "agent_name": {
-          "description": "claude or codex",
+          "description": "agent of the integration, such as claude",
           "type": "string"
         },
         "pane": {
@@ -5844,7 +5844,7 @@
           "type": "string"
         },
         "start": {
-          "description": "why the session started: startup, clear, resume or compact",
+          "description": "why the session started, such as startup, clear or resume",
           "type": "string"
         },
         "state": {

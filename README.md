@@ -251,26 +251,61 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
 
 ### Integrations
 
-An integration makes an agent report its session through a hook, so that `qcrew` knows which conversation runs in which
-pane. There is one for Claude Code and one for Codex. `Settings`, `Integrations` installs, updates and removes them and
-shows how each stands: installed, older version, not installed or not found. The command does the same:
+An integration makes an agent report its session through a hook or a plugin, so that `qcrew` knows which conversation
+runs in which pane. Those of Kimi Code, MastraCode, Pi, OMP, OpenCode and Kilo Code also report whether the agent
+works, is blocked or is idle. `Settings`, `Integrations` installs, updates and removes them and shows how each stands:
+installed, older version, not installed or not found. The command does the same:
 
 ```sh
 qcrew integration list
-qcrew integration install claude   # or codex; also updates
+qcrew integration install claude   # or another id of the list; also updates
 qcrew integration remove codex
 ```
 
 Nothing is installed by itself. Both ways first show the files they change and ask; without a terminal to ask in, the
 command changes nothing unless `--yes` is given. The files are on the machine of the server:
 
-- Claude Code, in `~/.claude` or `CLAUDE_CONFIG_DIR`: `settings.json` and the script `hooks/qcrew-agent-state.sh`.
-- Codex, in `~/.codex` or `CODEX_HOME`: `hooks.json`, `config.toml`, where the switch `hooks` is turned on, and the
-  script `qcrew-agent-state.sh`.
+| Id | Agent | Folder | Settings files | Hook script or plugin |
+| --- | --- | --- | --- | --- |
+| `claude` | Claude Code | `~/.claude` or `CLAUDE_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `codex` | Codex | `~/.codex` or `CODEX_HOME` | `hooks.json`, `config.toml` (switch `hooks` on) | the folder |
+| `copilot` | GitHub Copilot CLI | `~/.copilot` or `COPILOT_HOME` | `settings.json` | `hooks/` |
+| `devin` | Devin CLI | `devin` in `XDG_CONFIG_HOME`, `%APPDATA%` on Windows, else `~/.config` | `config.json` | the folder |
+| `droid` | Droid | `~/.factory` | `settings.json` | `hooks/` |
+| `qodercli` | Qoder CLI | `~/.qoder` or `QODER_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `qwen` | Qwen Code | `~/.qwen` or `QWEN_HOME` | `settings.json` | `hooks/` |
+| `cursor` | Cursor Agent | `~/.cursor` or `CURSOR_CONFIG_DIR` | `hooks.json` | the folder |
+| `agy` | Antigravity CLI | `~/.gemini/config` or `ANTIGRAVITY_CLI_CONFIG_DIR` | `hooks.json`, its block `qcrew` | `hooks/` |
+| `grok` | Grok CLI | `~/.grok` or `GROK_HOME` | `hooks/qcrew.json` | `hooks/` |
+| `kimi` | Kimi Code 0.14.0 or newer | `~/.kimi-code` or `KIMI_CODE_HOME` | `config.toml`, a marked block | `hooks/` |
+| `mastracode` | MastraCode, the folder is made if missing | `~/.mastracode` | `hooks.json` | `hooks/` |
+| `pi` | Pi | `~/.pi/agent` or `PI_CODING_AGENT_DIR` | none | `extensions/qcrew-agent-state.ts` |
+| `omp` | OMP | `~/.omp/agent`, `PI_CONFIG_DIR` or `PI_CODING_AGENT_DIR` | none | `extensions/qcrew-omp-agent-state.ts` |
+| `hermes` | Hermes Agent | `~/.hermes` or `HERMES_HOME`, `%LOCALAPPDATA%\hermes` on Windows | `config.yaml` | `plugins/qcrew-agent-state/` |
+| `opencode` | OpenCode | `opencode` in `XDG_CONFIG_HOME`, else `~/.config`, or `OPENCODE_CONFIG_DIR` | `tui.jsonc`, `tui.json`, `cli.json` | `plugins/`, the folder, `qcrew-opencode/` |
+| `kilo` | Kilo Code | `kilo` in `XDG_CONFIG_HOME`, else `~/.config` | none | `plugin/qcrew-agent-state.js` |
+| `letta` | Letta Code, not on Windows | `~/.letta` | `settings.json` | `hooks/` |
 
-On Windows the script ends in `.ps1`. Your own hooks and settings stay. A settings file is copied to `backups/` beside
-it before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since
-other hooks may need it.
+A hook script is `qcrew-agent-state.sh`, on Windows `qcrew-agent-state.ps1`. Your own hooks and settings stay; only the
+block `qcrew` of Antigravity is replaced and removed as a whole. A settings file is copied to `backups/` beside it
+before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since other
+hooks may need it. If a hook of Devin names no session, `qcrew` asks `devin list` for the newest one of the project.
+
+A reported state of Kimi Code, MastraCode, Pi, OMP, OpenCode or Kilo Code decides the status of the pane, also over what
+the screen shows, until the agent ends. MastraCode and OMP have no screen rules, so without their integration they
+always count as idle. Pi and OMP also count as blocked while another extension says so with the event `herdr:blocked`.
+OMP reads its folder like Pi: with `PI_CODING_AGENT_DIR` set both use the same one, and `qcrew` refuses to install OMP
+there. Hermes reports its session only.
+
+OpenCode gets a plugin for its server, which reports for `opencode run` and `--mini`, and one for its TUI, which reports
+the session you picked and what it does. The TUI plugin is named in `tui.jsonc`, or stays where `tui.json` names it,
+and in `cli.json` for OpenCode 2. `cli.json` is not made while OpenCode 2 still has to take over `tui.json` or
+`kv.json`; install again after its first start. A state of another session than the picked one is dropped. A TUI report
+that did not arrive is sent again. Comments and everything else in these files stay.
+
+In `config.yaml` of Hermes, `qcrew-agent-state` is added to `plugins.enabled`, or to `plugins` where that is a list. A
+file that cannot be changed without changing other settings is refused. The lines between the two markers of qcrew in
+`config.toml` of Kimi Code are replaced and removed as a whole; a setting that has to move with them is refused.
 
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
@@ -375,6 +410,21 @@ Whenever text is copied, a short hint says so for two seconds. `notify_copied` a
 Your terminal has to support it. Inside tmux, set `set -g set-clipboard on`. On your own machine `qcrew` also uses the
 tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
 
+### Images
+
+Programs in panes can show images with the Kitty graphics protocol, sending the data in their output, not as files.
+`qcrew` draws them in your terminal with whichever of these it supports:
+
+- Kitty graphics: kitty and Ghostty.
+- iTerm2 inline images: iTerm2, WezTerm and mintty.
+- Sixel: terminals that report it, such as foot, Windows Terminal, xterm with Sixel enabled and tmux built with Sixel.
+
+In any other terminal the place of an image stays empty. Images that a program puts behind its text are left out.
+
+Images are on. `terminal_images: false`, or `Images of programs` on the settings page, turns them off for panes opened
+after that: programs there are told that there are no images. A running pane keeps what it has until another server
+takes it over.
+
 ## Sessions
 
 A session is a background server with programs and their terminals. It does not depend on the terminal it was started
@@ -461,8 +511,7 @@ section. A change applies at once, without a restart, and is written to `config.
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
 typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a
 file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
-again, not overwritten. `keys`, `commands`, the sound files, `agent_rules_url` and `terminal_images` are edited in the
-file.
+again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
@@ -485,11 +534,6 @@ once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `c
 `status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
 you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
-With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
-data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
-passes the images on, but the user interface does not draw them yet, so programs would show an empty area. Leave it off
-unless you work on a client of your own.
-
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
@@ -503,7 +547,7 @@ tab_close_sign: active    # which tabs have the close sign: active, every or non
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
-terminal_images: false    # whether programs in new panes may send images
+terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none

@@ -21,6 +21,8 @@ type edit struct {
 	old    []byte // nil without a file
 	data   []byte
 	remove bool
+	// prune are folders that go after the file if they are empty then.
+	prune []string
 	// store writes a settings file of the user, with backups; nil for a
 	// file that is ours.
 	store *configfile.Store[[]byte]
@@ -136,7 +138,13 @@ func apply(edits []*edit) error {
 func (f *edit) write() error {
 	switch {
 	case f.store == nil && f.remove:
-		return os.Remove(f.path)
+		if err := os.Remove(f.path); err != nil {
+			return err
+		}
+		for _, dir := range f.prune {
+			_ = os.Remove(dir) // fails while something else is in it
+		}
+		return nil
 	case f.store == nil:
 		return writeScript(f.path, f.data)
 	case f.remove:
