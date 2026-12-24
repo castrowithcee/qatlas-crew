@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -45,21 +46,31 @@ func readStat(pid int) (procStat, bool) {
 	if len(f) < 20 {
 		return procStat{}, false
 	}
+	parent, _ := strconv.Atoi(f[1])
 	pgrp, _ := strconv.Atoi(f[2])
 	sess, _ := strconv.Atoi(f[3])
 	start, _ := strconv.ParseUint(f[19], 10, 64) // in clock ticks since the start of the system
-	return procStat{state: f[0][0], pgrp: pgrp, session: sess, start: start}, true
+	return procStat{state: f[0][0], parent: parent, pgrp: pgrp, session: sess, start: start}, true
 }
 
-// groupMembers returns the pids of a process group that descend from its
-// leader, which is the first.
+// groupMembers returns the pids of a process group: its leader, what descends
+// from it, then what was started beside it, as in a pipeline.
 func groupMembers(pgrp int) []int {
 	pids := []int{pgrp}
-	for i := 0; i < len(pids) && len(pids) < maxJob; i++ {
-		for _, pid := range children(pids[i]) {
-			if st, ok := readStat(pid); ok && st.pgrp == pgrp && st.state != 'Z' {
+	add := func(parent int) {
+		for _, pid := range children(parent) {
+			if st, ok := readStat(pid); ok && st.pgrp == pgrp && st.state != 'Z' && !slices.Contains(pids, pid) {
 				pids = append(pids, pid)
 			}
+		}
+	}
+	leader, ok := readStat(pgrp)
+	beside := ok && leader.session != pgrp
+	for i := 0; i < len(pids) && len(pids) < maxJob; i++ {
+		add(pids[i])
+		if i == len(pids)-1 && beside {
+			beside = false
+			add(leader.parent)
 		}
 	}
 	return pids[:min(len(pids), maxJob)]

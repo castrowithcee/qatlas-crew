@@ -79,18 +79,7 @@ func run(prefix, target string) error {
 	if err := applyPatches(filepath.Join(work, srcName)); err != nil {
 		return err
 	}
-	// An empty Zig cache is required, otherwise --system can crash.
-	cache := filepath.Join(work, "zig-cache")
-	args := []string{"build", "--prefix", prefix,
-		"--system", filepath.Join(work, srcName+"-deps"),
-		"-Doptimize=ReleaseFast", "-Dcpu=baseline"}
-	if zigTarget != "" {
-		args = append(args, "-Dtarget="+zigTarget)
-	}
-	cmd := exec.Command("zig", args...)
-	cmd.Dir = filepath.Join(work, srcName)
-	cmd.Env = append(os.Environ(), "ZIG_GLOBAL_CACHE_DIR="+cache)
-	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	cmd := zigBuild(prefix, work, zigTarget)
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("zig build: %w", err)
 	}
@@ -102,6 +91,28 @@ func run(prefix, target string) error {
 		return err
 	}
 	return os.RemoveAll(work)
+}
+
+// zigBuild returns the command that builds the source unpacked in work into prefix.
+func zigBuild(prefix, work, zigTarget string) *exec.Cmd {
+	args := []string{"build", "--prefix", prefix,
+		"--system", filepath.Join(work, srcName+"-deps"),
+		"-Doptimize=ReleaseFast", "-Dcpu=baseline"}
+	if zigTarget != "" {
+		args = append(args, "-Dtarget="+zigTarget)
+	}
+	// The build reads the tags of the current commit and fails on a tag of qcrew, so Git must not find its repository.
+	ceiling := filepath.Dir(work)
+	if old := os.Getenv("GIT_CEILING_DIRECTORIES"); old != "" {
+		ceiling += string(os.PathListSeparator) + old
+	}
+	cmd := exec.Command("zig", args...)
+	cmd.Dir = filepath.Join(work, srcName)
+	cmd.Env = append(os.Environ(), "GIT_CEILING_DIRECTORIES="+ceiling,
+		// An empty Zig cache is required, otherwise --system can crash.
+		"ZIG_GLOBAL_CACHE_DIR="+filepath.Join(work, "zig-cache"))
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	return cmd
 }
 
 // resolvePrefix returns prefix as an absolute path without links in its parent folders. Zig breaks on a build

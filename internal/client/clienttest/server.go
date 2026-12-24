@@ -47,6 +47,7 @@ type Server struct {
 	dirs     api.Dirs
 	answers  map[string]Answer
 	notice   string
+	framing  state.Framing
 	problems []string // the answer to config.reload and config.check
 	popup    state.ID // the pane of a popup, empty without one
 }
@@ -243,19 +244,6 @@ func (s *Server) Notify(text string) {
 	s.Change((*state.Session).NoteNotice)
 }
 
-// Show sends a screen of a pane.
-func (s *Server) Show(id state.ID, f proto.Screen) {
-	s.mu.Lock()
-	s.revision++
-	f.Pane, f.Revision = string(id), s.revision
-	s.mu.Unlock()
-	s.sendMu.Lock()
-	defer s.sendMu.Unlock()
-	if err := s.conn.SendScreen(&f); err != nil {
-		s.t.Errorf("screen: %v", err)
-	}
-}
-
 func (s *Server) send(messages ...*proto.Message) {
 	for _, m := range messages {
 		_ = s.conn.Send(m) // the client may be gone
@@ -371,7 +359,7 @@ func (s *Server) result(method string) any {
 func (s *Server) snapshot() api.State {
 	st := api.State{
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: s.agents, Git: s.git, Folders: s.folders, PaneGit: s.paneGit,
-		Notice: s.notice,
+		Notice: s.notice, Framing: s.framing,
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
@@ -406,6 +394,7 @@ type params struct {
 	Cols      int      `json:"cols"`
 	Rows      int      `json:"rows"`
 	Group     state.ID `json:"group"`
+	Right     string   `json:"right_click"`
 }
 
 func (s *Server) handleName(method string, p params) error {
@@ -416,6 +405,11 @@ func (s *Server) handleName(method string, p params) error {
 			return err
 		}
 		return s.session.RemoveGroup(sp.ID, p.ID)
+	case api.MethodPaneInputSet:
+		info := s.describe(p.Pane)
+		info.PassRight = p.Right == api.RightClickPane
+		s.info[p.Pane] = info
+		return s.session.NotePane(p.Pane, state.EvPaneUpdated, 0)
 	case api.MethodPaneClose:
 		return s.session.ClosePane(p.ID)
 	case api.MethodPaneRename:
@@ -475,7 +469,7 @@ func (s *Server) change(method string, p params) error {
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
 	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose,
-		api.MethodSpacePin, api.MethodSpaceUnpin:
+		api.MethodSpacePin, api.MethodSpaceUnpin, api.MethodPaneInputSet:
 		return s.handleName(method, p)
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)

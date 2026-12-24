@@ -14,6 +14,7 @@ func (p *pane) setSize(cols, rows int, cell state.Cell) {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
 	p.ask(want.WithCell(cell.Width, cell.Height))
+	poke(p.resized) // the gutter may have changed with the same room
 }
 
 // setCell asks for another cell size with the same grid.
@@ -32,15 +33,40 @@ func (p *pane) ask(want pty.Size) {
 }
 
 // wanted is the size the program should have. As in herdr, the last column is
-// left to the scrollbar, except on the alternate screen, which has none.
+// left to the scrollbar, except on the alternate screen, which has none, and
+// with pane_scrollbars off.
 func (p *pane) wanted() pty.Size {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
+	if d := p.direct; d != nil {
+		if d.CellWidth == 0 {
+			w, h := p.want.Cell()
+			return d.WithCell(int(w), int(h))
+		}
+		return *d
+	}
 	size := p.want
-	if !p.alt && size.Cols > vt.MinCols {
+	if !p.alt && !p.noBar.Load() && size.Cols > vt.MinCols {
 		size.Cols--
 	}
 	return size
+}
+
+// setDirect gives the pane the size of a terminal that shows it alone, zero
+// cols hand the size back to the other clients.
+func (p *pane) setDirect(cols, rows int, cell state.Cell) {
+	var direct *pty.Size
+	if cols > 0 {
+		size := pty.Size{Cols: uint16(max(cols, vt.MinCols)), Rows: uint16(max(rows, vt.MinRows))}
+		if cell.Width > 0 && cell.Height > 0 {
+			size = size.WithCell(cell.Width, cell.Height)
+		}
+		direct = &size
+	}
+	p.infoMu.Lock()
+	defer p.infoMu.Unlock()
+	p.direct = direct
+	poke(p.resized)
 }
 
 // fit gives the emulator a size and returns its replies. The caller holds p.mu.

@@ -32,6 +32,8 @@ Usage:
   qcrew space COMMAND        list, create, focus, rename, move or close spaces
   qcrew tab COMMAND          list, create, focus, rename, move or close tabs
   qcrew pane COMMAND         work with panes, send them keys and wait for output
+  qcrew terminal COMMAND     attach to, watch or control the terminal of a pane, set the window title
+  qcrew layout COMMAND       save the tabs and panes of a space and build them again
   qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
   qcrew notification show    show a notification to the person at the session
   qcrew integration COMMAND  list, install or remove the integrations of Claude Code and Codex
@@ -49,6 +51,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		args = []string{"session", "attach"}
 	}
+	if slices.Contains(cli.ControlCommands, args[0]) {
+		return cli.RunControl(args, os.Stdin, stdout, stderr)
+	}
 	switch cmd := args[0]; cmd {
 	case "version", "--version":
 		fmt.Fprintf(stdout, "qcrew %s (libghostty-vt %s)\n", buildinfo.Version, vt.Version())
@@ -58,9 +63,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunServer(args[1:], stderr)
 	case session.HolderCommand:
 		return cli.RunHolder(args[1:], stderr)
-	case "agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "api", "status", "config",
-		"completion", "__complete", "__completeNoDesc":
-		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case "--default-config":
 		return cli.RunControl([]string{"config", "defaults"}, os.Stdin, stdout, stderr)
 	case cli.WatchdogCommand:

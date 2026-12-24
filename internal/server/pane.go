@@ -28,18 +28,6 @@ const (
 	maxHold = time.Second
 )
 
-// launch is what a new pane starts.
-type launch struct {
-	api.Launch
-	inheritedDir bool   // Dir is only a wish: a program reported it
-	resume       bool   // the holder may have the program already
-	restored     bool   // from the saved session: nothing starts without Dir
-	scratch      string // a file that is removed with the pane
-	// ended, if set, makes the pane that of a popup: its program is a child of
-	// the server, not saved, and ended is called in place of closing a pane.
-	ended func(pty.Result)
-}
-
 // pane connects a program with an emulator. Its fields fall under three locks
 // that are never held together, except that Server.mu may be held around info.
 // saving is held around mu, never inside it.
@@ -55,6 +43,7 @@ type pane struct {
 	left     bool          // the program goes on without the pane, valid once quit is closed
 	redraw   bool          // the screen is incomplete, set before control runs
 	resized  chan struct{} // capacity 1: want has changed
+	noBar    atomic.Bool   // pane_scrollbars is off, the program gets the gutter too
 	changed  chan struct{} // capacity 1: info has changed
 	refocus  chan struct{} // capacity 1: focused has changed
 	themed   chan struct{} // capacity 1: the colors in force have changed
@@ -63,11 +52,14 @@ type pane struct {
 	seen     uint64        // most of finished any client has seen, guarded by Server.mu
 
 	// infoMu guards short lived data and is never held during other work.
-	infoMu  sync.Mutex
-	info    api.Pane
-	want    pty.Size // room for the pane's contents
-	alt     bool     // the program shows the alternate screen
-	focused bool     // a client has the pane focused
+	infoMu sync.Mutex
+	info   api.Pane
+	want   pty.Size // room for the pane's contents
+	// direct is the size a client that controls the terminal asks for, nil
+	// without one. It wins over want and has no room for a scrollbar.
+	direct  *pty.Size
+	alt     bool // the program shows the alternate screen
+	focused bool // a client has the pane focused
 	// systemDir and reportedDir are what is known of the directory, see
 	// directory.
 	systemDir, reportedDir string
@@ -77,6 +69,7 @@ type pane struct {
 	agentRuns              uint64 // how often another agent, or none, came
 	agentWaits             map[*agentWait]struct{}
 	naming                 naming
+	front                  front
 
 	// inMu keeps input in order.
 	inMu  sync.Mutex
@@ -101,6 +94,8 @@ type pane struct {
 	reports   []vt.ProgramStatus // collected while the emulator works
 	auto      automation
 	trail     trail
+	meta      metadata // guarded by Server.mu, like passRight
+	passRight bool
 }
 
 func newPane(s *Server, id state.ID, l launch) *pane {
@@ -111,8 +106,9 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows}.WithCell(0, 0),
 
-		tracker: agent.NewTracker(s.opts.Agents), naming: naming{waits: l.resume && s.opts.Holder != nil},
-		trail: trail{due: make(chan struct{}, 1)},
+		tracker: agent.NewTracker(s.opts.Agents), front: newFront(l),
+		naming: naming{waits: l.resume && s.opts.Holder != nil},
+		trail:  trail{due: make(chan struct{}, 1)},
 	}
 }
 
@@ -223,6 +219,9 @@ func (p *pane) run() {
 
 // notStarted keeps the pane without a program until it is closed.
 func (p *pane) notStarted(size pty.Size, err error) {
+	if errors.Is(err, errClosed) {
+		return
+	}
 	if errors.Is(err, errScratchOver) {
 		_ = p.s.update(launch{}, func() error { return p.s.session.ClosePane(p.id) })
 		return
@@ -287,25 +286,14 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 	if failed != nil {
 		return nil, size, failed
 	}
-	if p.launch.ended == nil {
-		p.s.saveNew(p.id)
-	}
-	dir := p.launch.Dir
-	if p.launch.inheritedDir {
-		if st, err := os.Stat(dir); err != nil || !st.IsDir() {
-			dir = ""
-		}
-	}
-	command, env := p.program()
-	term, err := starter.Start(pty.Options{
-		Command: command, Dir: dir, Env: env, Size: size, Version: p.s.opts.Version,
-	})
+	p.saveFirst()
+	done, err := p.waitTurn()
 	if err != nil {
 		return nil, size, err
 	}
-	p.s.log.Info("program started", "pane", p.id)
-	p.started(term)
-	return term, size, nil
+	defer done()
+	term, err := p.spawn(starter, size)
+	return term, size, err
 }
 
 // open puts the emulator to work.
@@ -455,6 +443,7 @@ func (p *pane) held() bool { return time.Now().Before(p.heldUntil) }
 // input queues input for the program. It never waits for the program. While a
 // prompt is edited it drops the input: later it could mean something else.
 func (p *pane) input(b []byte) error {
+	p.touched()
 	p.inMu.Lock()
 	defer p.inMu.Unlock()
 	if p.claim.valid() {

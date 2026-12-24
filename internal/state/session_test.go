@@ -216,8 +216,9 @@ func TestSetBorderMovesTheNearestSplitOnThatSide(t *testing.T) {
 	if err := s.SetBorder(c, Right, 0.5); !errors.Is(err, ErrInvalid) {
 		t.Errorf("outer edge: %v", err)
 	}
-	if r := tab.Inner(Rect{0, 0, 10, 5}); r != (Rect{1, 1, 8, 3}) {
-		t.Errorf("framed room: %+v", r)
+	f := tab.Frames(Framing{})[0]
+	if f.Inner != (Rect{f.Rect.X + 1, f.Rect.Y + 1, f.Rect.W - 2, f.Rect.H - 2}) {
+		t.Errorf("framed room: %+v", f)
 	}
 }
 

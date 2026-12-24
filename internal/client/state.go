@@ -18,6 +18,9 @@ func (c *Client) Tab() (*state.Space, *state.Tab) {
 	return sp, t
 }
 
+// Framing is how the panes of every tab are framed.
+func (c *Client) Framing() state.Framing { return c.framing }
+
 // Focused returns the focused pane, empty if there is none.
 func (c *Client) Focused() state.ID { return c.view.Pane }
 
@@ -96,6 +99,10 @@ func (c *Client) Screen(id state.ID) *proto.Screen {
 // empty if there is none. It is untrusted.
 func (c *Client) Notice() string { return c.notice }
 
+// WindowTitle returns the title a script set for the window of the terminal,
+// empty without one. It is untrusted.
+func (c *Client) WindowTitle() string { return c.windowTitle }
+
 // Copied returns the text a program put on the clipboard since the last call.
 // Of several only the last counts.
 func (c *Client) Copied() (string, bool) {
@@ -127,7 +134,7 @@ func (c *Client) setState(raw json.RawMessage) error {
 	if c.lastEvent > st.Seq {
 		c.want = c.lastEvent // the answer crossed an event
 	}
-	c.session.Spaces, c.notice = st.Spaces, st.Notice
+	c.session.Spaces, c.notice, c.windowTitle, c.framing = st.Spaces, st.Notice, st.WindowTitle, st.Framing
 	c.view = api.View{}
 	if st.View != nil {
 		c.view = *st.View
@@ -188,7 +195,7 @@ func (c *Client) takeEvent(m *proto.Message) {
 		return
 	}
 	switch m.Method {
-	case state.EvClientJoined, state.EvClientLeft, state.EvPaneExited:
+	case state.EvClientJoined, state.EvClientLeft, state.EvPaneExited, state.EvSpaceMetadata:
 	case state.EvPaneCleared:
 		c.cleared = append(c.cleared, e.Pane)
 	case state.EvPaneUpdated:

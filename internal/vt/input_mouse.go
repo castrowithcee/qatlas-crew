@@ -5,7 +5,11 @@
 
 package vt
 
-import "go.mitchellh.com/libghostty"
+import (
+	"cmp"
+
+	"go.mitchellh.com/libghostty"
+)
 
 // MouseAction says what the mouse did. A motion with a button is a drag.
 type MouseAction int
@@ -54,6 +58,8 @@ type Mouse struct {
 	X, Y      uint32
 	// Offset places the pointer within the cell, for programs that want pixels.
 	Offset CellOffset
+	// Lines is how far one wheel step scrolls the scrollback, 0 for WheelScrollLines.
+	Lines int
 }
 
 // CellOffset is a pixel within a cell of Width by Height pixels, counted from
@@ -75,7 +81,7 @@ const (
 	WheelScrollback
 )
 
-// WheelScrollLines is the number of scrollback lines of one wheel step.
+// WheelScrollLines is the number of scrollback lines of one wheel step unless the Mouse says otherwise.
 const WheelScrollLines = 3
 
 // WheelResult is what one wheel step does.
@@ -131,7 +137,8 @@ func (e *Emulator) Wheel(m Mouse, t Target) (WheelResult, error) {
 			out.Bytes, err = e.encodeKey(Key{Code: code}, t)
 		}
 	case WheelScrollback:
-		out.Lines = map[MouseButton]int{WheelUp: WheelScrollLines, WheelDown: -WheelScrollLines}[m.Button]
+		lines := cmp.Or(m.Lines, WheelScrollLines)
+		out.Lines = map[MouseButton]int{WheelUp: lines, WheelDown: -lines}[m.Button]
 	}
 	return out, err
 }

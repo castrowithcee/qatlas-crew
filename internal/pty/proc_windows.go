@@ -40,9 +40,9 @@ func (t *winTerm) Others() ([]Process, error) {
 		if pid == t.pid || len(out) == maxJob {
 			continue
 		}
-		var p Process
+		p := Process{ID: ProcessID{PID: int(pid), Start: t.known[pid]}}
 		if args, err := commandLineOf(pid); err == nil && len(args) > 0 {
-			p = Process{Name: windowsName(table[pid].name), Args: args}
+			p.Name, p.Args = windowsName(table[pid].name), args
 		}
 		out = append(out, p)
 	}

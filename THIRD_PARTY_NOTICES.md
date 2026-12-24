@@ -82,7 +82,8 @@ while the terminal has no focus (`internal/server/agent.go`) follow it as well, 
 
 The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
 `copymotion.go`) and dragging by words (`drag.go`) follow herdr, with test cases for selection, search and motions
-(`herdr_select_test.go`). The server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown
+(`herdr_select_test.go`). The test cases for the edges, neighbors and zoom of panes (`internal/state/query_test.go`) are adapted from it, as are those for replacing a tab by a layout and for where its
+panes start (`internal/server/layout_herdr_test.go`). The limits of panes and depth of a layout follow it. The server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown
 and the wheel go, the focus reports, the column left to the scrollbar and the frames around panes (`internal/server`,
 `internal/state`). What a space tells about its repository and how often it is read (`internal/server/gitinfo.go`)
 follow it too. The rules for notifications and the ways they take, including the escape sequences for terminals
@@ -101,6 +102,19 @@ its entries and rules. So do the worktree entries
 from herdr (`src/client/shell/mobile.rs`). The `Go to` window (`goto.go`) follows its navigator
 (`src/client/shell/aggregate_navigation.rs`, `overlay_input.rs`), with test cases from it (`goto_test.go`,
 `src/client/shell/tests/copy.rs`).
+
+The settings of the mouse, with the keys that send a right click to the program, and what `mouse_capture` turns off
+(`internal/config/mouse.go`, `internal/ui/mousesettings.go`), as well as the delay and corner of messages, follow
+herdr too.
+
+The settings of the panes (`internal/config/panes.go`), which sides of a pane are framed and how its gaps and outer
+borders work (`internal/state/frames.go`), and the lines between panes, their junctions and where they are dragged
+(`internal/ui/paneframe.go`) follow herdr as well.
+
+The settings of the sidebar (`internal/config/sidebar.go`), the symbols of `status_indicators`, how the widths bound
+each other and which of a dragged and a configured width or state counts (`internal/ui/sidebar.go`,
+`sidebar_file.go`), and the settings for the name of a new space, closing without a question and redrawing on focus
+follow herdr too.
 
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
 `keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too, as does marking and counting what
@@ -172,6 +186,12 @@ follows herdr (`tests/cli/surface.rs`).
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
+The commands on the terminal of a single pane follow herdr: the connections and their takeover
+(`internal/server/terminal.go`), their input and scrolling (`terminal_input.go`), the window title of scripts
+(`title.go`), the JSON lines of `terminal session` (`internal/cli/terminal_session.go`) and the keys of
+`terminal attach` (`attach_input.go`), with test cases from `src/client/attach.rs` and
+`src/client/terminal_sessions.rs` (`terminal_input_test.go`).
+
 Asking the user's terminal for every key as an escape code while the focused program wants that and releasing held
 keys (`internal/ui/keyboard.go`) follow herdr (`src/client/shell_runtime.rs`, `src/client/shell/input.rs`), with test
 cases from `src/raw_input.rs` (`keyboard_test.go`).
@@ -184,10 +204,21 @@ foreground (`internal/pty/term_unix.go`) and the settings `default_shell`, `shel
 (`internal/config/terminal.go`, `internal/server/newpane.go`) follow herdr (`src/pane.rs`, `src/app/creation.rs`,
 `src/config/model.rs`), with test cases from it (`internal/pty/shell_test.go`, `internal/config/terminal_test.go`).
 
+What scripts report about panes and spaces (`internal/api/metadata.go`, `internal/server/metadata.go`) follows herdr
+(`src/app/api/panes.rs`, `workspaces.rs`, `src/metadata_tokens.rs`, `src/terminal/metadata.rs`), with test cases from
+`src/metadata_tokens.rs` (`metadata_test.go`), as does giving up what an integration reported
+(`internal/agent/release.go`, with a test case from `src/terminal/state.rs`).
+
 How the cursor of the user's terminal is placed, drawn and settled (`internal/ui/hostcursor.go`, `cursorout.go`,
 `settle.go`) follows herdr (`src/pane/cursor.rs`, `src/protocol/render_ansi.rs`), with test cases from it and from
 `src/client/tests/mod.rs` (`cursor_test.go`, `cursorout_test.go`, `settle_test.go`), as does the switch of the Korean
 input method on Windows (`internal/ui/inputsource_windows.go`, `src/platform/windows.rs`).
+
+The commands that continue the conversation of an agent after a restart (`internal/agent/resume.go`), which pane
+continues it and the pause between two agents (`internal/server/resume.go`) and the settings `resume_agents` and
+`resume_agents_delay_ms` (`internal/config/resume.go`) follow herdr (`src/agent_resume.rs`, `src/persist/restore.rs`,
+`src/app/agent_resume.rs`, `src/config/model.rs`), with test cases from it (`internal/agent/resume_test.go`,
+`internal/server/resume_test.go`).
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors

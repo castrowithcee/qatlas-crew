@@ -55,28 +55,27 @@ type Model struct {
 	lastText  string        // typed by the last key press
 	kbd       keyboard
 
-	targets   map[string]target // what the surfaces of the router stand for
-	areas     areaState
-	side      sideState
-	alerts    alertState
-	picker    *picker       // nil unless the user picks a folder
-	prompt    *promptWindow // over the panes, nil if closed
-	rename    *renaming     // the tab name being edited, nil if none
-	tabDrop   *tabDrop      // where a dragged tab would go, nil if nowhere
-	tabFirst  int           // the first tab the row shows
-	tabSeen   sideSeen      // the tab and room the row was last scrolled to
-	full      bool          // only the terminals show
-	peek      bool          // the way out of full screen shows
-	drag      drag
-	pop       overlay           // the open menu or dialog, nil if none
-	grip      BarGrip           // of the bars over everything and of the prompt window
-	float     *floating         // the popup of an own command, nil if none
-	passRight map[state.ID]bool // panes whose program gets the right button
-	mark      marking
-	link      *linkPress // a Ctrl+click the server has not answered yet
-	hover     linkHover  // the link under the pointer while Ctrl is held
-	unwanted  string     // the notice the user has closed
-	problems  []string   // of the settings files, until closed
+	targets  map[string]target // what the surfaces of the router stand for
+	areas    areaState
+	side     sideState
+	alerts   alertState
+	picker   *picker       // nil unless the user picks a folder
+	prompt   *promptWindow // over the panes, nil if closed
+	rename   *renaming     // the tab name being edited, nil if none
+	tabDrop  *tabDrop      // where a dragged tab would go, nil if nowhere
+	tabFirst int           // the first tab the row shows
+	tabSeen  sideSeen      // the tab and room the row was last scrolled to
+	full     bool          // only the terminals show
+	peek     bool          // the way out of full screen shows
+	drag     drag
+	pop      overlay   // the open menu or dialog, nil if none
+	grip     BarGrip   // of the bars over everything and of the prompt window
+	float    *floating // the popup of an own command, nil if none
+	mark     marking
+	link     *linkPress // a Ctrl+click the server has not answered yet
+	hover    linkHover  // the link under the pointer while Ctrl is held
+	unwanted string     // the notice the user has closed
+	problems []string   // of the settings files, until closed
 
 	clip  string    // text for the clipboard of the user's terminal
 	hint  copyHint  // says that it was copied
@@ -109,6 +108,7 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
+	side.start()
 	// Without side.Host the client runs on the server's machine as its user: they
 	// talk over a local socket, so this home is the server's.
 	if m.hostname = side.Host; side.Host == "" {
@@ -158,8 +158,7 @@ func (m *Model) take(msg tea.Msg) {
 	case tea.PasteMsg:
 		m.paste(msg.Content)
 	case tea.FocusMsg:
-		m.alerts.unfocused = false
-		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
+		m.focusGained()
 	case tea.BlurMsg:
 		m.alerts.unfocused = true
 		m.leaveTerminal()
@@ -173,6 +172,16 @@ func (m *Model) take(msg tea.Msg) {
 	default:
 		m.other(msg)
 	}
+}
+
+// focusGained follows the terminal getting the focus. It may have lost what it showed, so all is drawn again
+// unless redraw_on_focus_gained is off.
+func (m *Model) focusGained() {
+	m.alerts.unfocused = false
+	if m.side.redrawOnFocus() {
+		m.later = append(m.later, tea.ClearScreen)
+	}
+	m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
 }
 
 // other takes the keys of a Windows console, the terminal's answers about its
@@ -285,6 +294,10 @@ func (m *Model) keyPress(k hostKey) {
 	}
 	m.lastText = k.Text
 	name := keyName(k.Key)
+	if m.copyKept(k.Key) {
+		m.swallowed[k.Code] = true
+		return
+	}
 	m.clearSelection()
 	if m.peek {
 		m.peek, m.dirty = false, true
@@ -420,7 +433,7 @@ func (m *Model) View() tea.View {
 	cursor, at := m.placeCursor(c, m.draw(c))
 	v := tea.NewView(c.render())
 	m.host.put(at, v.Content != m.view.Content)
-	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
+	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, m.mouseMode()
 	v.KeyboardEnhancements = tea.KeyboardEnhancements{
 		ReportEventTypes: true, ReportAlternateKeys: true,
 		ReportAllKeysAsEscapeCodes: m.kbd.allKeys, ReportAssociatedText: m.kbd.allKeys,
