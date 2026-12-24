@@ -18,6 +18,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
@@ -40,8 +41,8 @@ func TestMain(m *testing.M) {
 		os.Exit(m.Run())
 	}
 	switch args := os.Args[2:]; os.Args[1] {
-	case session.ServerCommand, "session":
-		os.Exit(runProgram(os.Args[1], args))
+	case session.ServerCommand, "session", "test-qcrew", "test-machine", "test-remote":
+		os.Exit(runRole(os.Args[1], args))
 	case session.HolderCommand:
 		os.Exit(RunHolder(args, os.Stderr))
 	case WatchdogCommand:
@@ -70,6 +71,22 @@ func TestMain(m *testing.M) {
 	}
 	_ = os.Unsetenv(envInPane) // the tests may run in a pane themselves
 	os.Exit(m.Run())
+}
+
+// runRole runs qcrew as the tests start it, also for those of other machines.
+func runRole(role string, args []string) int {
+	if role == "test-qcrew" { // qcrew on the other machine of the fake ssh
+		role, args = args[0], args[1:]
+	}
+	switch role {
+	case "test-machine":
+		return RunMachine(args, os.Stdin, os.Stdout, os.Stderr)
+	case "test-remote":
+		return RunRemote(args, os.Stdout, os.Stderr)
+	case remote.BridgeCommand:
+		return RunBridge(args, os.Stdin, os.Stdout, os.Stderr)
+	}
+	return runProgram(role, args)
 }
 
 func runProgram(command string, args []string) int {
@@ -312,6 +329,10 @@ func newHome(t *testing.T) store.Layout {
 	l := store.Layout{Root: filepath.Join(dir, "crew")}
 	t.Setenv(store.EnvHome, l.Root)
 	offline(t, l)
+	// Whoever opens a session here has seen the welcome.
+	if err := os.MkdirAll(l.State(), 0o700); err != nil || !l.Greet() {
+		t.Fatal("the home cannot be marked as used: ", err)
+	}
 	t.Cleanup(func() {
 		sessions, err := session.List(l)
 		if err != nil {

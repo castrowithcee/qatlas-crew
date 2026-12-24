@@ -5559,6 +5559,23 @@
     }
   },
   {
+    "name": "pane.clear",
+    "summary": "Clear screen and scrollback of a pane but the line of the cursor",
+    "command": "qcrew pane clear",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.key",
     "summary": "Send key presses to a pane",
     "command": "qcrew pane keys",

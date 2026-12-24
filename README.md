@@ -127,11 +127,15 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `last_pane` (no key by
-default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`,
-`split_horizontal`, `close_pane`, `zoom`,
-`resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+`rename_pane`, `edit_scrollback`, `clear_pane` (no default), `copy_mode`, `focus_pane_left` (`down`, `up`,
+`right`), `last_pane` (no default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
+`split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
+`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
 There is no navigator yet: `g` only says so.
+
+`clear_pane` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
+The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
+the menu of a pane and `qcrew pane clear`.
 
 A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
 `Reload config` applies changes at once.
@@ -494,6 +498,42 @@ not allowed.
 Each session writes a log to `logs/NAME.log`, at most 1 MiB plus one older file. It holds events and crashes of the
 server, but no terminal contents, commands or environments.
 
+## Other machines
+
+`qcrew` opens sessions on other Linux and macOS machines through the `ssh` you have installed. Your keys, agent and
+`~/.ssh/config` apply, and `qcrew` never stores or sees credentials. `qcrew` has to be installed on the target.
+
+```sh
+qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
+qcrew --remote dev@example.com --session work   # the same for the session "work"
+qcrew machine add dev@example.com --name build  # start qcrew there and save the machine
+qcrew machine list                              # the saved machines, --json for scripts
+qcrew machine status                            # check them without asking for anything, --json for scripts
+qcrew machine reconnect build                   # log in here in the terminal and check the machine
+qcrew machine rename build --name office
+qcrew machine disable office                    # or enable
+qcrew machine remove office                     # its sessions keep running
+```
+
+The target is what `ssh` takes: `host`, `user@host` or `ssh://user@host:port`. Up to 64 machines are saved in
+`state/machines.json`, each with a name, the target, a session and whether it is on. `add` in a terminal offers the
+sessions that run on the target, `--session` names one.
+
+- **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
+  terminal. Everything else fails instead of asking.
+- **Host keys:** unknown and changed host keys are refused. Check them yourself with `ssh`.
+- **Status:** `reachable`, `auth required`, `error` or `disabled`. It starts no server on the target and gives up after
+  20 seconds. The command ends with status 1 if a machine cannot be used.
+- **A remote session:** it keeps running on the target when you detach or the connection breaks off, and `qcrew` then
+  names the command that opens it again. The settings of the machine you sit at apply to what you see, the ones of
+  the target to what its server does, such as `scrollback_lines`. `--remote-keybindings server` takes `keys`,
+  `commands` and `prompt_key` from the target.
+- **In a pane:** `--remote` counts as opening a session inside another, see `allow_nested`.
+
+By default `qcrew` adds its own options to `ssh`: compression, keepalives, a connection timeout and a shared connection
+of its own, which also keeps a login for ten minutes (not on Windows). `ssh_options: false` leaves only what keeps
+`ssh` from asking in the background and from accepting unknown host keys.
+
 ## Build
 
 Requirements: Go 1.26.8, Zig 0.17.1, [just](https://github.com/casey/just), a C compiler for cgo and
@@ -550,6 +590,20 @@ colors of `terminal` show, which are those of your terminal. The other values ar
 `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
 one made in the file after `Reload config`.
 
+The cursor of your terminal stands where the program of the focused pane has it, also while the program hides it, so that
+input methods for Chinese, Japanese or Korean open their window there. It has the shape of your terminal until a program
+sets one. `host_cursor` says which cursor you see: `native` is that of your terminal, `drawn` is a reversed cell that
+`qcrew` draws itself, and the default `auto` draws on Windows and WSL and is `native` elsewhere. On Windows a new
+position also shows only once the program has left the cursor there for 20 ms, at most 100 ms later, so that redraws do
+not make it jump.
+
+Two aids for input methods are off by default. `reveal_hidden_cursor_for_cjk_ime` shows a steady block where the focused
+program hides its cursor, for input methods that only follow a visible one; programs that draw no cursor of their own
+then show an extra one. `switch_ascii_input_source_in_prefix` switches to ASCII input after the prefix, in copy and
+resize mode and in menus and dialogs without a text field, and switches back afterwards. On macOS it selects the ASCII
+capable keyboard layout, on Windows it toggles the Korean input method (others are left as they are), elsewhere it does
+nothing.
+
 `window_title` is the title of the window of your terminal while you are attached. `{hostname}` stands for the machine of
 the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the name you gave the pane and
 `{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
@@ -560,7 +614,8 @@ file with an unknown format number does not stop `qcrew`: the default applies an
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
-`status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
+`status_line`, `update_check`, `prompt_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
+`reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on the machine
 you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
@@ -579,10 +634,14 @@ sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
+host_cursor: auto         # auto, native or drawn, see below
+reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
+switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
+ssh_options: true         # whether qcrew adds its own options to ssh for other machines
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
 notify_sound: false

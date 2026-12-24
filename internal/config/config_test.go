@@ -277,3 +277,13 @@ func TestSidebarSettings(t *testing.T) {
 		}
 	}
 }
+
+func TestSSHOptions(t *testing.T) {
+	if !Default().SSHOptions {
+		t.Error("ssh runs without the options of crew by default")
+	}
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nssh_options: false\n"))
+	if len(probs) != 0 || cfg.SSHOptions {
+		t.Error(cfg, probs)
+	}
+}

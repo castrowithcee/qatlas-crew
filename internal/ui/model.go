@@ -93,6 +93,8 @@ type Model struct {
 
 	colors colorState
 	images imageState
+	host   hostCursor
+	ime    inputSource
 	dirty  bool
 	view   tea.View
 }
@@ -106,10 +108,12 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
-	// The client runs on the server's machine as its user: they talk over a
-	// local socket, so this home is the server's.
-	m.home, _ = os.UserHomeDir()
-	m.hostname, _ = os.Hostname()
+	// Without side.Host the client runs on the server's machine as its user: they
+	// talk over a local socket, so this home is the server's.
+	if m.hostname = side.Host; side.Host == "" {
+		m.home, _ = os.UserHomeDir()
+		m.hostname, _ = os.Hostname()
+	}
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
 	m.attach()
@@ -185,12 +189,15 @@ func (m *Model) finish() tea.Cmd {
 	m.tryLeave()
 	if m.done {
 		m.letGo("")
+		m.releaseHost()
 		return tea.Quit
 	}
 	m.followKeyboard()
 	m.noteHidden()
 	m.switchPixels()
 	m.noteTitle()
+	m.observeCursor()
+	m.reconcileInputSource()
 	cmds := m.later
 	m.later = nil
 	if m.prompt != nil && m.prompt.editor != nil {
@@ -261,6 +268,7 @@ func (m *Model) sync() {
 func (m *Model) resize(width, height int) {
 	m.width, m.height = width, height
 	m.relayout()
+	m.welcome()
 }
 
 func (m *Model) keyPress(k hostKey) {
@@ -407,8 +415,9 @@ func (m *Model) View() tea.View {
 	c := newCanvas(m.width, m.height, m.method)
 	c.profile = m.colors.profile
 	c.paint(look.Current().Ground)
-	cursor := m.draw(c)
+	cursor, at := m.placeCursor(c, m.draw(c))
 	v := tea.NewView(c.render())
+	m.host.put(at, v.Content != m.view.Content)
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
 	v.KeyboardEnhancements = tea.KeyboardEnhancements{
 		ReportEventTypes: true, ReportAlternateKeys: true,

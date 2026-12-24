@@ -8,7 +8,7 @@
 |     │ Files            │ Codex  not installed                                                      │     |
 |     │ Notifications    │  Install                                                                  │     |
 |     │ Updates          │                                                                           │     |
-|     │                  │ OpenCode  not found                                                       │     |
+|     │ Input methods    │ OpenCode  not found                                                       │     |
 |     │                  │                                                                           │     |
 |     │                  │ Cursor  installed                                                         │     |
 |     │                  │  Remove                                                                   │     |

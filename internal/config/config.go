@@ -28,6 +28,9 @@ type Config struct {
 	UpdateCheck bool `yaml:"update_check"`
 	// AllowNested lets a client open a session inside a pane of qcrew.
 	AllowNested bool `yaml:"allow_nested"`
+	// SSHOptions lets qcrew add its own options to ssh for other machines: a shared connection, keepalives and
+	// compression.
+	SSHOptions bool `yaml:"ssh_options"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key.
@@ -52,6 +55,8 @@ type Config struct {
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished and about copied text.
 	Notify Notify `yaml:",inline"`
+	// Cursor says how a client shows the cursor and helps input methods.
+	Cursor CursorSettings `yaml:",inline"`
 }
 
 // Keymap returns the keys in effect.
@@ -85,9 +90,10 @@ const (
 // Default returns the settings used when nothing else is set.
 func Default() Config {
 	return Config{
-		ScrollbackLines: 10000, TerminalImages: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+		ScrollbackLines: 10000, TerminalImages: true, SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
+		Cursor: DefaultCursor(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -242,6 +248,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return setSwitch(name, v, &c.TerminalImages)
 	case "allow_nested":
 		return setSwitch(name, v, &c.AllowNested)
+	case "ssh_options":
+		return setSwitch(name, v, &c.SSHOptions)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
 	case "status_line":
@@ -255,6 +263,9 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return msg
 	}
 	if msg := c.Sidebar.set(name, v); msg != unknownSetting {
+		return msg
+	}
+	if msg := c.Cursor.set(name, v); msg != unknownSetting {
 		return msg
 	}
 	return c.Notify.set(name, v)
@@ -326,7 +337,7 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate()); err != nil {
+		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate(), c.Cursor.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {
