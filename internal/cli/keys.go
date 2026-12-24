@@ -91,6 +91,18 @@ func withKey(k api.Key, name string) (api.Key, bool) {
 	return api.Key{}, false
 }
 
+func parseKeys(names []string) ([]api.Key, error) {
+	var keys []api.Key
+	for _, name := range names {
+		k, ok := parseKey(name)
+		if !ok {
+			return nil, cobracli.Syntax(fmt.Errorf("unknown key %q", visible(name, "")))
+		}
+		keys = append(keys, k)
+	}
+	return keys, nil
+}
+
 func (c *control) keysCommand(_ api.Method, cmd *cobra.Command) {
 	cmd.Use += " PANE KEY..."
 	cmd.Args = cobra.MinimumNArgs(2)
@@ -99,13 +111,9 @@ func (c *control) keysCommand(_ api.Method, cmd *cobra.Command) {
 		"pageup, pagedown, insert, delete and f1 to f25, with ctrl+, alt+, shift+ or super+ before it.\n" +
 		"Nothing is sent unless every name is known."
 	cmd.RunE = func(_ *cobra.Command, args []string) error {
-		var keys []api.Key
-		for _, name := range args[1:] {
-			k, ok := parseKey(name)
-			if !ok {
-				return cobracli.Syntax(fmt.Errorf("unknown key %q", visible(name, "")))
-			}
-			keys = append(keys, k)
+		keys, err := parseKeys(args[1:])
+		if err != nil {
+			return err
 		}
 		return c.withPane(args, func(l *link, pane state.ID) error {
 			p := api.PaneKey{Pane: pane, Key: keys[0], More: keys[1:]}

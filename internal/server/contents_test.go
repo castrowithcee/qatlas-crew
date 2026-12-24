@@ -326,6 +326,21 @@ func TestNoFileAppearsAfterSwitchingOff(t *testing.T) {
 	k.noFiles("at the end")
 }
 
+func TestClearingAPaneClearsItsFile(t *testing.T) {
+	k := newKeeper(t, savingOn)
+	s, fake := k.start(10 * time.Millisecond)
+	c, _ := s.attach(80, 24)
+	made := c.space(api.Launch{})
+	fake.next(t).say(t, strings.Repeat("old\r\n", 40)+"$ typed")
+	c.waitScreen(made.Pane, "$ typed")
+	s.wantSaved(made.Pane, "old")
+	c.must(api.MethodPaneClear, api.Target{ID: made.Pane}, nil)
+	testutil.WaitFor(t, deadline, "the file without the old lines", func() bool {
+		text, err := s.loadContents(made.Pane)
+		return err == nil && !strings.Contains(string(text), "old") && strings.Contains(string(text), "$ typed")
+	})
+}
+
 func TestContentsGoWithThePane(t *testing.T) {
 	k := newKeeper(t, savingOn)
 	s, fake := k.start(10 * time.Millisecond)

@@ -213,6 +213,7 @@ func (s *Server) look(tell bool) {
 				_ = s.session.NotePane(id, state.EvPaneUpdated, 0)
 			}
 			c.seen[id], p.seen = finished, max(p.seen, finished)
+			p.wakeAgentWaits()
 		}
 	}
 }
