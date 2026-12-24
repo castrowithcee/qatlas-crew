@@ -228,5 +228,6 @@ func (m *Model) drawFloat(c *canvas) *tea.Cursor {
 		return nil
 	}
 	drawScreen(c, t)
+	m.placeImages(c, []tile{t})
 	return m.cursor([]tile{t})
 }

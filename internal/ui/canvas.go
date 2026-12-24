@@ -28,6 +28,11 @@ type canvas struct {
 	profile tui.ColorProfile
 	// link is the last hyperlink drawn, since neighbors mostly share theirs.
 	link uv.Link
+	// images are the pictures of the panes. covered holds the layer in which
+	// qcrew drew each cell last, nil without pictures.
+	images  []drawnImage
+	covered []uint16
+	layer   uint16
 }
 
 // hyperlink is the link of a cell for the terminal, none for an address that
@@ -65,6 +70,7 @@ func (c *canvas) paint(ground uv.Style) {
 // they are.
 func (c *canvas) SetCell(x, y int, cell *uv.Cell) {
 	if cell == nil {
+		c.cover(x, y, 1)
 		c.Buffer.SetCell(x, y, nil)
 		return
 	}
@@ -79,6 +85,7 @@ func (c *canvas) SetCell(x, y int, cell *uv.Cell) {
 		}
 	}
 	s.Fg, s.Bg, s.UnderlineColor = c.reduce(s.Fg), c.reduce(s.Bg), c.reduce(s.UnderlineColor)
+	c.cover(x, y, cell.Width)
 	c.Buffer.SetCell(x, y, &painted)
 }
 

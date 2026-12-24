@@ -395,6 +395,21 @@ Whenever text is copied, a short hint says so for two seconds. `notify_copied` a
 Your terminal has to support it. Inside tmux, set `set -g set-clipboard on`. On your own machine `qcrew` also uses the
 tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
 
+### Images
+
+Programs in panes can show images with the Kitty graphics protocol, sending the data in their output, not as files.
+`qcrew` draws them in your terminal with whichever of these it supports:
+
+- Kitty graphics: kitty and Ghostty.
+- iTerm2 inline images: iTerm2, WezTerm and mintty.
+- Sixel: terminals that report it, such as foot, Windows Terminal, xterm with Sixel enabled and tmux built with Sixel.
+
+In any other terminal the place of an image stays empty. Images that a program puts behind its text are left out.
+
+Images are on. `terminal_images: false`, or `Images of programs` on the settings page, turns them off for panes opened
+after that: programs there are told that there are no images. A running pane keeps what it has until another server
+takes it over.
+
 ## Sessions
 
 A session is a background server with programs and their terminals. It does not depend on the terminal it was started
@@ -481,8 +496,7 @@ section. A change applies at once, without a restart, and is written to `config.
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
 typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a
 file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
-again, not overwritten. `keys`, `commands`, the sound files, `agent_rules_url` and `terminal_images` are edited in the
-file.
+again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
@@ -505,11 +519,6 @@ once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `c
 `status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
 you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
-With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
-data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
-passes the images on, but the user interface does not draw them yet, so programs would show an empty area. Leave it off
-unless you work on a client of your own.
-
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
@@ -523,7 +532,7 @@ tab_close_sign: active    # which tabs have the close sign: active, every or non
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
-terminal_images: false    # whether programs in new panes may send images
+terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
