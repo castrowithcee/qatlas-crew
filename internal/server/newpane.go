@@ -104,3 +104,24 @@ func (c *client) lastSpace() state.ID {
 	viewer, _ := c.viewer()
 	return c.s.session.LastSpace(viewer)
 }
+
+// spawn starts the program of the pane.
+func (p *pane) spawn(starter pty.Starter, size pty.Size) (pty.Terminal, error) {
+	dir := p.launch.Dir
+	if p.launch.inheritedDir {
+		if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+			dir = ""
+		}
+	}
+	command, env := p.program()
+	term, err := starter.Start(pty.Options{
+		Command: command, Dir: dir, Env: env, Size: size, Version: p.s.opts.Version,
+	})
+	if err != nil {
+		return nil, err
+	}
+	p.s.log.Info("program started", "pane", p.id)
+	p.typeAhead(term, command)
+	p.started(term)
+	return term, nil
+}

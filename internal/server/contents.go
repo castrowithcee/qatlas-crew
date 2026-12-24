@@ -363,7 +363,7 @@ func (p *pane) contents() ([]byte, error) {
 
 // reprint puts what a restored pane showed before into its new emulator.
 func (p *pane) reprint(emu *vt.Emulator) {
-	if !p.launch.restored {
+	if !p.launch.restored || p.launch.was.typing.agent { // an agent shows its conversation itself
 		return
 	}
 	text, err := p.s.loadContents(p.id)
