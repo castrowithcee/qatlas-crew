@@ -27,6 +27,7 @@ type Request struct {
 type Server struct {
 	t    testing.TB
 	conn *proto.Conn
+	line *line
 
 	sendMu sync.Mutex // one frame after the other, in the order of the state
 
@@ -70,7 +71,7 @@ type Answer func(params json.RawMessage) (result any, code string)
 func Start(t testing.TB, setup func(*state.Session), lacks ...string) (*Server, *proto.Conn) {
 	t.Helper()
 	near, far := net.Pipe()
-	s := &Server{t: t, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{},
+	s := &Server{t: t, line: &line{Conn: near}, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{},
 		agents: map[state.ID]string{}, git: map[state.ID]api.Git{},
 		folders: map[state.ID]api.GitFolder{}}
 	if setup != nil {
@@ -83,10 +84,10 @@ func Start(t testing.TB, setup func(*state.Session), lacks ...string) (*Server, 
 	ready := make(chan error, 1)
 	go func() {
 		var err error
-		s.conn, err = proto.ServerHandshake(near, hello)
+		s.conn, err = proto.ServerHandshake(s.line, hello)
 		ready <- err
 	}()
-	conn, err := proto.ClientHandshake(far, hello)
+	conn, err := proto.ClientHandshake(&clientEnd{far, s.line}, hello)
 	if err = errors.Join(err, <-ready); err != nil {
 		t.Fatal(err)
 	}

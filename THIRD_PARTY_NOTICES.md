@@ -148,6 +148,10 @@ The installation of `qcrew` on another machine (`internal/remote/install.go`, `i
 `internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`). So do the way to tell a target with
 Windows from others (`internal/remote/shells.go`) and to run scripts and programs through PowerShell there
 (`internal/remote/powershell.go`), with test cases.
+Keeping the connections to several machines (`internal/client/machines`) follows it as well: the delays between attempts,
+what a short connection leaves of them, what waking up changes, when a silent connection counts as lost and what changes
+of the directory leave alone (`src/client/endpoint/supervisor.rs`, `health.rs`, `registry.rs`,
+`src/client/catalog_reload.rs`), with test cases.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow

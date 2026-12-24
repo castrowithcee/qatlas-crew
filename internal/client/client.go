@@ -97,16 +97,22 @@ func Attach(conn *proto.Conn, size api.Size, dir string, env ...api.ClientEnv) (
 	if err != nil {
 		return nil, err
 	}
-	if len(c.session.Spaces) == 0 {
-		first := api.SpaceCreate{Name: SpaceName(dir), Focus: true, Launch: api.Launch{Dir: dir}}
-		c.Call(api.MethodSpaceCreate, first, func(_ json.RawMessage, err error) {
-			if err != nil {
-				c.end(err) // there would be nothing to show
-			}
-		})
-		c.settling = c.readState()
-	}
+	c.FirstSpace(dir)
 	return c, nil
+}
+
+// FirstSpace creates a space in an empty session, whose program starts in dir.
+func (c *Client) FirstSpace(dir string) {
+	if len(c.session.Spaces) > 0 {
+		return
+	}
+	first := api.SpaceCreate{Name: SpaceName(dir), Focus: true, Launch: api.Launch{Dir: dir}}
+	c.Call(api.MethodSpaceCreate, first, func(_ json.RawMessage, err error) {
+		if err != nil {
+			c.end(err) // there would be nothing to show
+		}
+	})
+	c.settling = c.readState()
 }
 
 func start(conn *proto.Conn, params api.ClientAttach, env []api.ClientEnv) (*Client, error) {
@@ -182,14 +188,15 @@ func (c *Client) guard() {
 	}
 }
 
-// end notes the first reason for which the connection ended.
+// end notes the first reason for which the connection ended. Closing may wait for
+// another process, which must not hold up the user interface. Leave waits for it.
 func (c *Client) end(err error) {
 	c.failMu.Lock()
 	if c.fail == nil {
 		c.fail = err
 	}
 	c.failMu.Unlock()
-	_ = c.conn.Close()
+	go func() { _ = c.conn.Close() }()
 }
 
 func (c *Client) read() {
@@ -221,12 +228,21 @@ func (c *Client) write(out <-chan *proto.Message) {
 }
 
 // Close detaches after what the user did last is sent. The session goes on.
-func (c *Client) Close() {
+func (c *Client) Close() { c.Leave()() }
+
+// Leave is Close for a caller that cannot wait: only the function it returns
+// waits, and may do so in another goroutine. The client still tells what it knew
+// last, and drops whatever it is asked to send.
+func (c *Client) Leave() (wait func()) {
 	if c.out == nil {
-		return
+		return func() {}
 	}
 	close(c.out)
 	c.out = nil
+	return c.drain
+}
+
+func (c *Client) drain() {
 	limit := time.After(closeTimeout)
 	in := c.in
 	for sending := true; sending; {
@@ -248,6 +264,9 @@ func (c *Client) Close() {
 
 // Sync takes in what has arrived. An error means that the connection is gone.
 func (c *Client) Sync() error {
+	if c.out == nil {
+		return ErrClosed
+	}
 	for {
 		select {
 		case in, ok := <-c.in:
