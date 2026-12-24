@@ -287,6 +287,9 @@ shows as a group below its space.
 - New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
 - Deleting always asks first and names what is lost and what still runs. The branch is kept.
 
+The areas `Overview`, `Files` and `Git` have a bar at the bottom with what can be done now, each entry with its key.
+Click it or press the key.
+
 ### Overview
 
 `Overview` at the right of the top row shows the repositories in the folder of the space and the one around it, and the
@@ -295,8 +298,8 @@ repositories and are read only while the overview shows.
 
 - Several repositories show as a list by folder, with linked worktrees below their repository. `Cards` and `Table` (`v`)
   switch how it looks, which is remembered. The titles of the columns or `s` sort it.
-- `/` filters by name, folder, branch and language. The buttons beside it, or `c`, keep what has changes, commits to
-  push or commits to pull.
+- `/` filters by name, folder, branch and language. The selection beside it, or `c`, keeps what has changes, commits to
+  push or commits to pull; `x` clears the filter.
 - A click or `Enter` opens the page of a repository, `Back` or `esc` returns to the same place in the list. A right
   click, a long press or `m` opens a menu.
 - The page shows the state, the languages, the commits of the last twelve weeks, the last commits, the linked worktrees
@@ -314,39 +317,42 @@ contents, which are not fetched.
 `+ >_` where the row is short of room, shows the panes beside it.
 
 - Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
-  sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict,
-  `·` ignored.
-- `Find name` searches names below the folder, `Find text` the lines of the files. A match opens the file at its line.
-- A file opens to be read, with syntax colors. The row below it searches the text and switches wrapping and line numbers.
-- `Edit` (or `e`) changes a text file in an editor with undo, search and replace and syntax colors. `Save` or `ctrl+s`
-  writes it and keeps its rights, line endings and character set. Click to place the cursor and drag to select.
-- If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two, overwrite, load
-  the file, or keep editing.
+  sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict, `·`
+  ignored.
+- `Find name` (`f`) searches names below the folder, `Find text` (`ctrl+f`) the lines of the files. A match opens the
+  file at its line.
+- A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
+  numbers.
+- `Edit` (`e`), in the list or in the open file, changes a text file in an editor with undo, search and replace and
+  syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character set. Click to place the
+  cursor and drag to select.
+- If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two (`ctrl+t`), overwrite
+  (`ctrl+o`), load the file (`ctrl+r`), or keep editing.
 - Unsaved text is kept as a draft, also when you hide the files or detach, and offered again when you edit the file.
   Leaving the editor with changes asks first.
-- `Actions`, a right-click or a long press on an entry creates a file or folder, renames or deletes (keys `n`, `N`, `r`,
-  `d`, `m` for the menu). Deleting always asks.
-- `Parent folder` leaves the folder of the space, `Back to space` returns.
+- `Actions` (`m`), a right-click or a long press on an entry creates a file or folder, edits, renames or deletes (keys
+  `n`, `N`, `e`, `r`, `d`). Deleting always asks.
+- `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
 - `esc` steps back and at last gives the keyboard to the terminal.
 
 ### Git
 
-`Git` at the right of the top row shows the repositories in the folder of the space and the one around it.
-Switch between the four views with their buttons or `1` to `4`; `r` picks the repository. `m`, a right click or a
-long press opens the menu of a row.
+`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. Switch
+between the four views with `1` to `4`; `r` or a click on the name at the top picks the repository. `m`, a right click
+or a long press opens the menu of a row.
 
 - `Changes` lists what is not committed, with the diff beside it or, in a narrow terminal, after it. `n` and `p` go to
   the next and previous change, `v` puts the two sides beside each other or below each other.
-  - Stage or unstage a file with its button or `space`, everything with `a` and `u`. In the diff, click or drag over
-    lines (a click on a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows, mark with
-    `space` and press `s`; `S` stages the hunk.
+  - Stage or unstage a file with `space`, everything with `a` and `u`. In the diff, click or drag over lines (a click on
+    a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows, mark with `space` and press `s`;
+    `S` stages the hunk.
   - `Discard` (`d`) gives up what is not staged, after asking. The server keeps a copy in its state folder and removes
     it at a start 30 days later.
   - `Commit` (`c`) opens the message, `ctrl+s` commits. `C` changes the last commit; one that is already on a remote
     needs a second yes, since there is no force push. Git cannot ask for input here: a signing key has to be unlocked.
 - `History` lists the commits. `Enter` or a click opens one with its message, files and diffs. `History of this file` in
-  the menu of a file shows only the commits that change it, `All files` shows all of them again.
+  the menu of a file shows only the commits that change it, `All files` (`esc`) shows all of them again.
 - `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and
   behind the upstream. `Enter` or `Show history` opens the history of the branch.
   - `Switch` (`s`) checks a branch out, a remote one with a local branch that follows it. `New branch` (`n`) starts one

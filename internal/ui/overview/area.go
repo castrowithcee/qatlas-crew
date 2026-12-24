@@ -46,13 +46,14 @@ type Area struct {
 	dragging bool // the thumb of the scrollbar is held
 
 	// of the last drawing
-	items  []target // what each openable thing opens
-	hits   [][]hit  // the items on each line of the scrolled part
-	spots  []spot   // what else can be clicked
-	paged  bool     // the page of one repository is drawn
-	drawn  string   // which
-	backed bool     // and it was opened from the list
-	bodyY  int      // the line the scrolled part starts at
+	items  []target     // what each openable thing opens
+	hits   [][]hit      // the items on each line of the scrolled part
+	spots  []spot       // what else can be clicked
+	keys   []tui.Target // the bar
+	paged  bool         // the page of one repository is drawn
+	drawn  string       // which
+	backed bool         // and it was opened from the list
+	bodyY  int          // the line the scrolled part starts at
 	bar    look.Scrollbar
 }
 

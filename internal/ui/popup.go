@@ -41,6 +41,9 @@ func (m *Model) checkPopup() {
 // overlayGesture handles the folder picker, the bar after the prefix, the open
 // menu or dialog and what opens the global menu.
 func (m *Model) overlayGesture(t target, g Gesture) {
+	if m.grip.Own(m.overBars(), g, g.X, g.Y) {
+		return
+	}
 	switch {
 	case t.kind == onSwitch || t.kind == onBack || t.kind == onModeKey:
 		m.footGesture(t, g)

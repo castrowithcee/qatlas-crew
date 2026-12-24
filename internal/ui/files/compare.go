@@ -8,6 +8,8 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -89,12 +91,22 @@ func (a *Area) viewCompare(g *page, c *compare) {
 	}
 	c.page = g.room()
 	c.first = max(min(c.first, len(c.lines)-c.page), 0)
-	for _, l := range c.lines[c.first:min(c.first+c.page, len(c.lines))] {
+	bar := look.Scrollbar{Total: len(c.lines), Height: c.page, Top: c.first}
+	width := g.width
+	if bar.Shown() {
+		width--
+		a.bars = append(a.bars, ui.Bar{X: width, Y: len(g.lines), Scrollbar: bar, Move: func(top int) { c.first = top }})
+	}
+	for y, l := range c.lines[c.first:min(c.first+c.page, len(c.lines))] {
 		text := l.shown()
 		if c.shift > 0 && len(text) > 2 {
 			text = text[:2] + ansi.TruncateLeft(text[2:], c.shift, "")
 		}
-		g.lines = append(g.lines, a.styles.Render(signs[l.sign], a.styles.Truncate(text, g.width)))
+		line := a.styles.Render(signs[l.sign], a.styles.Truncate(text, width))
+		if bar.Shown() {
+			line = tui.Pad(line, width) + bar.Cell(a.styles, y)
+		}
+		g.lines = append(g.lines, line)
 	}
 }
 

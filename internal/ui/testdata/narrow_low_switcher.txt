@@ -1,6 +1,6 @@
 |      Spaces 1            Agents 1      |
 |────────────────────────────────────────|
-| · one                                 ▕|
+| · one                                 ▐|
 |   feature/a-rather-long-branch-name 3 ▕|
 | tabs in one ──────────────────────────▕|
 | × Close   one · 1                      |
@@ -8,9 +8,9 @@
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
-|dddeeedddddddddddddddddddddddddddddddddc|
-|dddfffffffffffffffffffffffffffffffffggdh|
-|iiiiiiiiiiiiccccccccccccccccccccccccccch|
+|dddeeeddddddddddddddddddddddddddddddddd.|
+|dddfffffffffffffffffffffffffffffffffggdc|
+|hhhhhhhhhhhhcccccccccccccccccccccccccccc|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
@@ -21,6 +21,5 @@ d "\x1b[7m"
 e "\x1b[1;7m"
 f "\x1b[7;34m"
 g "\x1b[7;33m"
-h "\x1b[2;90m"
-i "\x1b[1;90m"
+h "\x1b[1;90m"
 cursor none

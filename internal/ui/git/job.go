@@ -8,12 +8,6 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
-)
-
-const (
-	buttonClose  = "close"
-	buttonCancel = "cancel"
 )
 
 // maxJobLines are the lines of a job that are kept.
@@ -46,13 +40,7 @@ func (j *job) by(n int) {
 
 func (a *Area) drawJob(g *page, j *job) {
 	g.text(a.styles, tui.StyleTitle, j.title)
-	switch {
-	case !j.running:
-		g.buttons(a.styles, look.Button{ID: buttonClose, Label: "Close"})
-	case j.id != "":
-		g.buttons(a.styles, look.Button{ID: buttonCancel, Label: "Cancel"})
-		g.text(a.styles, tui.StyleHint, "Running…")
-	default:
+	if j.running {
 		g.text(a.styles, tui.StyleHint, "Running…")
 	}
 	if j.hint != "" {
@@ -63,17 +51,26 @@ func (a *Area) drawJob(g *page, j *job) {
 	if j.progress != "" {
 		g.text(a.styles, tui.StyleHint, j.progress)
 	}
-	var all []string
-	for _, l := range j.lines {
-		all = append(all, lines(l, g.width)...)
+	wrapped := func(width int) (all []string) {
+		for _, l := range j.lines {
+			all = append(all, lines(l, width)...)
+		}
+		return all
 	}
+	all := wrapped(g.width)
 	j.list.lay(g, len(all), 1)
+	if j.list.bar().Shown() {
+		all = wrapped(g.width - 1)
+		j.list.lay(g, len(all), 1)
+	}
 	if j.running && !j.up {
 		j.list.by(len(all))
 	}
-	for i := j.list.top; i < len(all) && g.room() > 0; i++ {
-		g.lines = append(g.lines, all[i])
-	}
+	g.entries(a.styles, &j.list, func() {
+		for i := j.list.top; i < len(all) && g.room() > 0; i++ {
+			g.lines = append(g.lines, all[i])
+		}
+	}, func() { j.by(0) })
 }
 
 // jobKey takes the keys while a job covers the view.
@@ -96,17 +93,8 @@ func (a *Area) jobKey(msg tea.KeyPressMsg) (done bool) {
 }
 
 func (a *Area) jobGesture(g ui.Gesture) {
-	j := a.at.job
-	switch {
-	case g.Kind == ui.WheelStep:
-		j.by(g.Steps * tui.WheelTextLines)
-	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
-		switch id, _ := a.clicked(g.LX, g.LY); {
-		case id == buttonClose && !j.running:
-			a.at.job = nil
-		case id == buttonCancel && j.running:
-			a.cancel(j)
-		}
+	if g.Kind == ui.WheelStep {
+		a.at.job.by(g.Steps * tui.WheelTextLines)
 	}
 }
 

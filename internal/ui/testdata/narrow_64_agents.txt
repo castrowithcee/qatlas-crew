@@ -1,12 +1,12 @@
 |            Spaces 1                        Agents 1            |
 |────────────────────────────────────────────────────────────────|
-| ● one · 1                                                     ▕|
-|   claude                                                      ▕|
-| tabs in one ──────────────────────────────────────────────────▕|
-|  · 1                                                          ▕|
-|  + new tab                                                    ▕|
-| menu ─────────────────────────────────────────────────────────▕|
-|  Files                                                        ▕|
+| ● one · 1                                                     ▐|
+|   claude                                                      ▐|
+| tabs in one ──────────────────────────────────────────────────▐|
+|  · 1                                                          ▐|
+|  + new tab                                                    ▐|
+| menu ─────────────────────────────────────────────────────────▐|
+|  Files                                                        ▐|
 |  Edit prompt                                                  ▕|
 |  Settings                                                     ▕|
 |  + new space                                                  ▕|
@@ -17,18 +17,18 @@
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|dedfffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddc|
-|dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddc|
-|ggggggggggggcccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddc|
+|dedfffddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.|
+|ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.|
+|ggggggggggggccccccccccccccccccccccccccccccccccccccccccccccccccc.|
+|ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.|
+|................................................................|
+|gggggcccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.|
+|................................................................|
 |...............................................................c|
-|gggggccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
 |...............................................................c|
-|...............................................................h|
-|...............................................................h|
-|...............................................................h|
-|...............................................................h|
-|...............................................................h|
+|...............................................................c|
+|...............................................................c|
+|...............................................................c|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
@@ -39,5 +39,4 @@ d "\x1b[7m"
 e "\x1b[7;31m"
 f "\x1b[1;7m"
 g "\x1b[1;90m"
-h "\x1b[2;90m"
 cursor none

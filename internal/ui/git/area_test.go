@@ -72,13 +72,13 @@ func TestNarrowShowsOneAfterTheOther(t *testing.T) {
 	f := opened(t, 80, 20, demo())
 	f.snapshot("narrow_list")
 	f.click("docs/guide.md")
-	f.see(" Back ", "+ # The guide")
+	f.see("esc Back", "+ # The guide")
 	f.gone("Untracked")
 	f.snapshot("narrow_diff")
-	f.click(" Back ")
+	f.click("esc Back")
 	f.see("Untracked")
 	f.press(enter)
-	f.see(" Back ")
+	f.see("esc Back")
 	f.press(esc)
 	f.see("Untracked")
 }
@@ -227,7 +227,7 @@ func TestLateAnswersAreDropped(t *testing.T) {
 	c.refresh() // still open while the repository changes
 	f.area.pick(repoMsg{f.area.at, "lib"})
 	f.settle()
-	f.see("lib.go", "Repo: lib")
+	f.see("lib.go", "lib  Changes")
 	f.gone("guide.md")
 }
 
@@ -236,8 +236,8 @@ func TestRepoMenuNamesTheOneAround(t *testing.T) {
 	d.root, d.repos = "/work/outer/demo", []string{"..", "nested"}
 	d.byName[".."] = d.byName[""]
 	f := opened(t, 120, 24, d)
-	f.see("Repo: outer")
-	f.click("Repo: outer")
+	f.see("outer  Changes")
+	f.click("outer  Changes")
 	f.see("outer (shown)", "nested")
 }
 
@@ -272,7 +272,7 @@ func TestMouseScrollsAndAHiddenAreaCatchesUp(t *testing.T) {
 	d.byName[""].diffs["docs/guide.md"] = api.GitDiff{Hunks: []api.GitHunk{hunk(1, long...)}}
 	f := opened(t, 120, 20, d)
 	f.click("docs/guide.md")
-	x, y := f.find("┃")
+	x, y := f.find("▐")
 	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}) // its command waits for a long press
 	f.send(
 		tea.MouseMotionMsg{Button: tea.MouseLeft, X: x, Y: 19}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: 19})

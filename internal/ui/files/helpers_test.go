@@ -211,7 +211,7 @@ func (f *fixture) run(cmd tea.Cmd) {
 // settle takes in everything until no request of the area is open.
 func (f *fixture) settle() {
 	f.t.Helper()
-	for range 3 {
+	for range 6 { // each answer may cause a further request, most when editing from the list
 		answered := false
 		f.client.Call(api.MethodStateGet, nil, func(json.RawMessage, error) { answered = true })
 		testutil.WaitFor(f.t, deadline, "the answers", func() bool {
@@ -257,21 +257,6 @@ func (f *fixture) tap(x, y int) {
 	f.t.Helper()
 	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
 	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
-}
-
-// choose clicks on a button of the question, which stands below the buttons of
-// the area that read the same.
-func (f *fixture) choose(label string) {
-	f.t.Helper()
-	lines := f.screen()
-	for y := len(lines) - 1; y >= 0; y-- {
-		if at := strings.Index(lines[y], label); at >= 0 {
-			f.tap(utf8.RuneCountInString(lines[y][:at]), y)
-			f.settle()
-			return
-		}
-	}
-	f.t.Fatalf("no %q to click\n%s", label, strings.Join(lines, "\n"))
 }
 
 // click clicks on the first text of the screen that reads as label.

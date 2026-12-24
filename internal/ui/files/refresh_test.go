@@ -129,7 +129,7 @@ func TestOpenFileStaysWhereTheUserReads(t *testing.T) {
 	if got := f.area.topLine(f.area.at.file.view); got != top {
 		t.Errorf("first line %d, was %d", got+1, top+1)
 	}
-	f.click(" Back ")
+	f.click("esc Back")
 	f.see("elsewhere", "other")
 	f.gone("main.go")
 }
@@ -154,9 +154,9 @@ func TestWhatIsGoneHasAMessageAndAWayBack(t *testing.T) {
 	f.open("guide.md")
 	d.set(func() { delete(d.files, key(d.root, "docs/guide.md")) })
 	f.refresh()
-	f.see("This file is gone.", " Back ")
+	f.see("This file is gone.", "esc Back")
 	d.set(func() { delete(d.folders, key(d.root, "docs")) })
-	f.click(" Back ")
+	f.click("esc Back")
 	f.see("Could not read this folder", "Top folder")
 	f.refresh()
 	f.see("Could not read this folder")

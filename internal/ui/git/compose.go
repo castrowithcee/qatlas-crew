@@ -14,9 +14,7 @@ import (
 )
 
 const (
-	buttonDo      = "do"
-	buttonDropped = "drop"
-	maxMessage    = 64 << 10
+	maxMessage = 64 << 10
 	// shownStaged is how many staged files the message is written beside.
 	shownStaged = 5
 )
@@ -175,12 +173,10 @@ func (c *changes) dropped(m *message) {
 
 func (c *changes) drawMessage(g *page, m *message, focused bool) {
 	styles := c.a.styles
-	label, title := "Commit", "Commit message"
+	title := "Commit message"
 	if m.amend {
-		label, title = "Amend", "Amend the last commit"
+		title = "Amend the last commit"
 	}
-	g.buttons(styles, look.Button{ID: buttonDo, Label: label}, look.Button{ID: buttonBack, Label: "Back"},
-		look.Button{ID: buttonDropped, Label: "Discard message"})
 	g.text(styles, tui.StyleTitle, title)
 	if c.note != "" {
 		g.text(styles, tui.StyleWarn, c.note)
@@ -207,8 +203,12 @@ func (c *changes) drawMessage(g *page, m *message, focused bool) {
 
 func (c *changes) messageKey(m *message, msg tea.KeyPressMsg) {
 	s := msg.String()
-	if s == "ctrl+s" || s == "ctrl+enter" {
+	switch s {
+	case "ctrl+s", "ctrl+enter":
 		c.submit(m, false)
+		return
+	case keyDrop:
+		c.drop(m)
 		return
 	}
 	res, handled := m.editor.Update(msg)
@@ -249,6 +249,7 @@ func (c *changes) messageGesture(m *message, g ui.Gesture) {
 	switch {
 	case g.Kind == ui.WheelStep:
 		m.editor.Wheel(g.Steps)
+	case c.a.grip.Kit(c.a.targets, g, g.LX, g.LY):
 	case g.Button != ui.Left:
 	case g.Kind == ui.Click || g.Kind == ui.DoubleClick:
 		c.messageClick(m, g)
@@ -258,22 +259,9 @@ func (c *changes) messageGesture(m *message, g ui.Gesture) {
 }
 
 func (c *changes) messageClick(m *message, g ui.Gesture) {
-	mouse := tui.NewMouseMap(c.a.targets, true)
+	mouse := tui.NewMouseMap(c.a.targets, true, nil)
 	click := tea.MouseClickMsg(mouseAt(g, g.LX, g.LY))
 	r := mouse.Handle(click)
-	if id, ok := look.Clicked(r); ok {
-		switch id {
-		case buttonDo:
-			c.submit(m, false)
-		case buttonBack:
-			c.writing = nil
-		case buttonDropped:
-			c.drop(m)
-		default:
-			c.a.press(id, g)
-		}
-		return
-	}
 	if m.editor.Mouse(mouse, click) {
 		m.editor.Mouse(mouse, tea.MouseReleaseMsg(click))
 		return
@@ -283,7 +271,7 @@ func (c *changes) messageClick(m *message, g ui.Gesture) {
 }
 
 func (c *changes) messageDrag(m *message, g ui.Gesture) {
-	mouse := tui.NewMouseMap(c.a.targets, true)
+	mouse := tui.NewMouseMap(c.a.targets, true, nil)
 	move := tea.MouseMotionMsg(mouseAt(g, g.LX, g.LY))
 	switch g.Kind {
 	case ui.DragStart:

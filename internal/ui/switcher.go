@@ -292,9 +292,6 @@ func (s *switcher) draw(m *Model, c *canvas) *tea.Cursor {
 	}
 	items, l := s.list(m)
 	l.each(func(i int, r Rect) { m.drawSwitchItem(c, r, items[i]) })
-	if bar, at := l.bar(); l.scrolls() {
-		bar.draw(c, at.X, at.Y, false)
-	}
 	m.drawButton(c, button, closeLabel)
 	return nil
 }

@@ -232,11 +232,11 @@ func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 		c.line(x+3, box.Y+2, w-3, span{"type to filter", look.Current().Quiet})
 	}
 
-	r := pickerRows(box)
-	if r.Y > box.Y+3 && r.Height > 0 {
-		c.rule(Rect{r.X, r.Y - 1, r.Width, 1}, look.Current().Quiet)
+	if at := pickerRows(box); at.Y > box.Y+3 && at.Height > 0 {
+		c.rule(Rect{at.X, at.Y - 1, at.Width, 1}, look.Current().Quiet)
 	}
 	rows := p.rows()
+	r := beside(pickerRows(box), len(rows))
 	for i := p.first; i < min(len(rows), p.first+r.Height); i++ {
 		m.drawPickRow(c, Rect{r.X, r.Y + i - p.first, r.Width, 1}, rows[i], i == p.at)
 	}

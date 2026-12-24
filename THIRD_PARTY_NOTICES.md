@@ -165,7 +165,7 @@ in the Windows program and written to the cache folder of Qatlas Crew. `just dep
 
 ## charm.land/bubbletea/v2
 
-Runtime of the terminal user interface: input, screen updates and the state of the terminal, version v2.3.0.
+Runtime of the terminal user interface: input, screen updates and the state of the terminal, version v2.4.1.
 
 - Source: <https://github.com/charmbracelet/bubbletea>
 - License: MIT, Copyright (c) 2020-2026 Charmbracelet, Inc.

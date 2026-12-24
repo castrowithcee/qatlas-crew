@@ -1,5 +1,5 @@
- Back   Save
 main.go
+1 xpackage main    ▐
 ┌─ Unsaved cha…─ × ┐
 │ main.go has      │
 │ unsaved changes. │

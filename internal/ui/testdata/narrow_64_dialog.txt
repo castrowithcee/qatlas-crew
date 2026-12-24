@@ -1,18 +1,18 @@
 |┌ vi┌─ Keys ──────────────────────────────────────────── × ┐───┐|
-|│lef│ All keys follow ctrl+b.                              │   │|
-|│pan│ v             Split right                            │   │|
-|│   │ -             Split down                             │   │|
-|│   │ h, left       Focus the pane on the left             │   │|
-|│   │ j, down       Focus the pane below                   │   │|
-|│   │ k, up         Focus the pane above                   │───┘|
-|│   │ l, right      Focus the pane on the right            │───┐|
-|│   │ tab           Focus the next pane                    │   │|
-|│   │ shift+tab     Focus the previous pane                │   │|
-|│   │ shift+h       Swap with the pane on the left         │   │|
-|│   │ shift+j       Swap with the pane below               │   │|
-|│   │ shift+k       Swap with the pane above               │   │|
-|└───│ shift+l       Swap with the pane on the right        │───┘|
-| ≡ S│ z             Zoom the pane                          │    |
+|│lef│ All keys follow ctrl+b.                             ▐│   │|
+|│pan│ v             Split right                           ▐│   │|
+|│   │ -             Split down                            ▐│   │|
+|│   │ h, left       Focus the pane on the left            ▐│   │|
+|│   │ j, down       Focus the pane below                  ▕│   │|
+|│   │ k, up         Focus the pane above                  ▕│───┘|
+|│   │ l, right      Focus the pane on the right           ▕│───┐|
+|│   │ tab           Focus the next pane                   ▕│   │|
+|│   │ shift+tab     Focus the previous pane               ▕│   │|
+|│   │ shift+h       Swap with the pane on the left        ▕│   │|
+|│   │ shift+j       Swap with the pane below              ▕│   │|
+|│   │ shift+k       Swap with the pane above              ▕│   │|
+|└───│ shift+l       Swap with the pane on the right       ▕│───┘|
+| ≡ S│ z             Zoom the pane                         ▕│    |
 | 1 w└──────────────────────────────────────────────────────┘    |
 
 |a.bbaaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddaeeee|
@@ -20,16 +20,16 @@
 |a...a......................................................a...e|
 |a...a......................................................a...e|
 |a...a......................................................a...e|
-|a...a......................................................a...e|
-|a...a......................................................aeeee|
-|a...a......................................................aeeee|
-|a...a......................................................a...e|
-|a...a......................................................a...e|
-|a...a......................................................a...e|
-|a...a......................................................a...e|
-|a...a......................................................a...e|
-|aaaaa......................................................aeeee|
-|ffffa......................................................affff|
+|a...a.....................................................ea...e|
+|a...a.....................................................eaeeee|
+|a...a.....................................................eaeeee|
+|a...a.....................................................ea...e|
+|a...a.....................................................ea...e|
+|a...a.....................................................ea...e|
+|a...a.....................................................ea...e|
+|a...a.....................................................ea...e|
+|aaaaa.....................................................eaeeee|
+|ffffa.....................................................eaffff|
 |ffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffff|
 
 a "\x1b[34m"

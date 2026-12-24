@@ -1,6 +1,8 @@
 package files
 
 import (
+	"slices"
+
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -8,17 +10,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
-)
-
-const (
-	buttonEdit      = "edit"
-	buttonSave      = "save"
-	buttonLeave     = "leave"
-	buttonCompare   = "compare"
-	buttonOverwrite = "overwrite"
-	buttonReload    = "reload"
-	buttonCreate    = "create"
-	buttonDiscard   = "discard"
 )
 
 // title adds the end of a path, which says more than its start.
@@ -30,35 +21,14 @@ func (a *Area) title(g *page, path string) {
 	g.lines = append(g.lines, a.styles.Render(tui.StyleTitle, path))
 }
 
-// conflictButtons offer what can be done while the file is not the one edited.
-func (b *buffer) conflictButtons() []look.Button {
-	switch {
-	case b.gone:
-		return []look.Button{{ID: buttonCreate, Label: "Create again"}, {ID: buttonDiscard, Label: "Discard"}}
-	case b.disk != nil:
-		out := []look.Button{{ID: buttonOverwrite, Label: "Overwrite"}, {ID: buttonReload, Label: "Load file"}}
-		if b.compare == nil {
-			out = append([]look.Button{{ID: buttonCompare, Label: "Compare"}}, out...)
-		}
-		return out
-	}
-	return nil
-}
-
 func (a *Area) viewEdit(g *page, b *buffer, focused bool) {
-	buttons := []look.Button{{ID: buttonLeave, Label: "Back"}}
-	if b.compare == nil {
-		buttons = append(buttons, look.Button{ID: buttonSave, Label: "Save"})
-	}
-	a.buttons(g, buttons...)
 	a.title(g, b.path)
-	if conflict := b.conflictButtons(); conflict != nil {
+	if b.conflictButtons() != nil {
 		what := "Changed on disk."
 		if b.gone {
 			what = "Deleted on disk."
 		}
 		g.text(a.styles, tui.StyleWarn, what)
-		a.buttons(g, conflict...)
 	}
 	if b.note != "" {
 		style := tui.StyleHint
@@ -78,7 +48,10 @@ func (a *Area) viewEdit(g *page, b *buffer, focused bool) {
 
 func (a *Area) editKey(b *buffer, msg tea.KeyPressMsg) {
 	back := a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
+	offered := func(e look.Action) bool { return e.Key == msg.String() }
 	switch {
+	case slices.ContainsFunc(b.conflictButtons(), offered):
+		a.resolve(b, msg.String())
 	case b.compare != nil:
 		a.compareKey(b, msg, back)
 	case msg.Code == 's' && msg.Mod == tea.ModCtrl:
@@ -101,27 +74,19 @@ func (a *Area) editPaste(b *buffer, text string) {
 	}
 }
 
-// editButton does what a button of the editor says.
-func (a *Area) editButton(b *buffer, id string) {
-	switch id {
-	case buttonLeave:
-		if b.compare != nil {
-			b.compare = nil
-			return
-		}
-		a.close(b)
-	case buttonSave:
-		a.save(b, false)
-	case buttonCompare:
+// resolve does what a key of a conflict says.
+func (a *Area) resolve(b *buffer, key string) {
+	switch key {
+	case barCompare:
 		a.answer(conflictMsg{b, doCompare, b.version()})
-	case buttonOverwrite:
+	case barOverwrite:
 		b.closeAfter = false
 		a.answer(conflictMsg{b, doOverwrite, b.version()})
-	case buttonReload:
+	case barReload:
 		a.askLoss(b, "Load file?", "Load file", doReload)
-	case buttonCreate:
+	case barCreate:
 		a.answer(conflictMsg{b, doCreate, ""})
-	case buttonDiscard:
+	case barDiscard:
 		a.askLoss(b, "Discard changes?", "Discard", doDiscard)
 	}
 }
@@ -146,16 +111,11 @@ func mouseAt(g ui.Gesture, x, y int) tea.Mouse {
 	return m
 }
 
-// editClick takes a click: the buttons first, then the text, then the row of
-// the editor.
+// editClick takes a click: the text first, then the row of the editor.
 func (a *Area) editClick(b *buffer, g ui.Gesture) {
-	m := tui.NewMouseMap(a.targets, true)
+	m := tui.NewMouseMap(a.targets, true, nil)
 	click := tea.MouseClickMsg(mouseAt(g, g.LX, g.LY))
 	r := m.Handle(click)
-	if id, ok := look.Clicked(r); ok {
-		a.editButton(b, id)
-		return
-	}
 	if b.compare != nil {
 		return
 	}
@@ -172,7 +132,7 @@ func (a *Area) drag(b *buffer, g ui.Gesture) {
 	if b.compare != nil || g.Button != ui.Left {
 		return
 	}
-	m := tui.NewMouseMap(a.targets, true)
+	m := tui.NewMouseMap(a.targets, true, nil)
 	move := tea.MouseMotionMsg(mouseAt(g, g.LX, g.LY))
 	switch g.Kind {
 	case ui.DragStart:

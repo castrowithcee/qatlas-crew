@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -30,18 +29,14 @@ const (
 	probeEvery = 30 * time.Second
 )
 
-// The buttons of the area itself.
-const (
-	buttonRepo = "repo"
-	buttonView = "view:"
-)
-
 // view is one of the things the area shows of a repository.
 type view interface {
 	name() string
 	// refresh asks what changed. It sends nothing while its last question is open.
 	refresh()
 	draw(g *page, focused bool)
+	// actions are the entries of the bar in width cells.
+	actions(width int) []look.Action
 	// key reports that the area is done with the keyboard.
 	key(msg tea.KeyPressMsg) (done bool)
 	// gesture takes the mouse, with places in the area.
@@ -70,7 +65,10 @@ type Area struct {
 	beats  int
 	cmds   []tea.Cmd // wait to start
 
-	targets []tui.Target // of the buttons of the last drawing
+	targets []tui.Target // of the last drawing
+	drawn   int          // its width
+	bars    []ui.Bar     // of the last drawing
+	grip    ui.BarGrip
 }
 
 // place is what the area keeps for one space.
@@ -181,7 +179,15 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 // LongPressAt implements ui.LongPresser.
 func (a *Area) LongPressAt(x, y int) bool {
 	v := a.current()
-	return v != nil && a.at.job == nil && v.longPressAt(x, y)
+	if v == nil || a.at.job != nil {
+		return false
+	}
+	for _, b := range a.bars {
+		if b.Shown() && x == b.X && y >= b.Y && y < b.Y+b.Height {
+			return false
+		}
+	}
+	return v.longPressAt(x, y)
 }
 
 func (a *Area) current() view {
@@ -338,7 +344,10 @@ func (a *Area) turn(i int) {
 }
 
 func (a *Area) gesture(g ui.Gesture) {
-	if a.at == nil {
+	if a.at == nil || a.grip.Own(a.bars, g, g.LX, g.LY) {
+		return
+	}
+	if a.barClick(g) {
 		return
 	}
 	if a.at.job != nil {
@@ -349,36 +358,25 @@ func (a *Area) gesture(g ui.Gesture) {
 		c.messageGesture(c.writing, g)
 		return
 	}
-	if (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left {
-		if id, ok := a.clicked(g.LX, g.LY); ok {
-			if a.press(id, g) {
-				return
-			}
-		}
-	}
 	if v := a.current(); v != nil {
 		v.gesture(g)
 	}
 }
 
-// clicked returns the button at x, y.
-func (a *Area) clicked(x, y int) (string, bool) {
-	return look.Clicked(tui.NewMouseMap(a.targets, true).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}))
-}
-
-// press does what a button of the area says and reports that it was one.
-func (a *Area) press(id string, g ui.Gesture) bool {
-	switch {
-	case id == buttonRepo:
-		a.repoMenu(g.LX, g.LY)
-	case strings.HasPrefix(id, buttonView):
-		if i, err := strconv.Atoi(id[len(buttonView):]); err == nil && i < len(a.at.views) {
-			a.turn(i)
-		}
-	default:
+// barClick does what the key of the entry at x, y does and reports that there was one. A title is one too.
+func (a *Area) barClick(g ui.Gesture) bool {
+	if g.Kind != ui.Click && g.Kind != ui.DoubleClick || g.Button != ui.Left {
 		return false
 	}
-	return true
+	key, ok := look.ActionClicked(tui.NewMouseMap(a.targets, true, nil).Hit(g.LX, g.LY))
+	switch {
+	case !ok:
+	case key == keyRepo:
+		a.repoMenu(g.LX, g.LY)
+	default:
+		a.key(look.Press(key))
+	}
+	return ok
 }
 
 func (a *Area) repoMenu(x, y int) {

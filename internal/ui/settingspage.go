@@ -27,7 +27,6 @@ type settingsPage struct {
 	section int
 	at      int // the control that has the keyboard
 	first   int // the first line that shows
-	grab    int // where the thumb of the scrollbar was taken
 	picking bool
 	editing string // the key whose value is typed
 	input   renaming
@@ -305,10 +304,12 @@ func (p *settingsPage) paste(m *Model, text string) {
 	}
 }
 
-func (l settingsLayout) bar(first int) (scrollbar, Rect) {
-	hidden := len(l.lines) - l.body.Height
-	r := Rect{l.body.X + l.body.Width - 1, l.body.Y, 1, l.body.Height}
-	return makeScrollbar(len(l.lines), l.body.Height, hidden-first, r.Height), r
+func (p *settingsPage) bars(m *Model) []Bar {
+	l := p.layout(m)
+	return rowBar(l.body, len(l.lines), p.first, func(top int) {
+		p.first = top
+		m.relayout()
+	})
 }
 
 func (p *settingsPage) place(m *Model, add func(Surface, target)) {
@@ -332,18 +333,12 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 				target{kind: onItem, action: "control", row: h.control})
 		}
 	}
-	if len(l.lines) > l.body.Height {
-		_, r := l.bar(p.first)
-		add(Surface{ID: "settingsbar", Rect: r}, target{kind: onItem, action: "bar"})
-	}
 }
 
 func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
 		p.scroll(m, g.Steps)
-	case t.kind == onItem && t.action == "bar":
-		p.drag(m, g)
 	case !clicked(g):
 	case t.kind == onOutside:
 		m.closePopup()
@@ -354,15 +349,6 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 		p.show(m, t.row)
 	case t.action == "control":
 		p.run(m, t.row)
-	}
-}
-
-func (p *settingsPage) drag(m *Model, g Gesture) {
-	l := p.layout(m)
-	bar, r := l.bar(p.first)
-	if offset, ok := bar.drag(g, r.Y, &p.grab); ok {
-		p.first = len(l.lines) - l.body.Height - offset
-		m.relayout()
 	}
 }
 
@@ -423,10 +409,6 @@ func (p *settingsPage) drawBody(m *Model, c *canvas, l settingsLayout) *tea.Curs
 			_, column := p.input.shown(m, max(l.body.Width-3, 1))
 			cursor = tea.NewCursor(l.body.X+2+column, l.body.Y+y)
 		}
-	}
-	if len(l.lines) > l.body.Height && l.body.Height > 0 {
-		bar, r := l.bar(p.first)
-		bar.draw(c, r.X, r.Y, false)
 	}
 	return cursor
 }

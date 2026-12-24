@@ -1,12 +1,12 @@
 |      Spaces 1            Agents 1      |
 |────────────────────────────────────────|
-| · one                                 ▕|
-| tabs in one ──────────────────────────▕|
-|  · 1                                  ▕|
-|  + new tab                            ▕|
-| menu ─────────────────────────────────▕|
-|  Files                                ▕|
-|  Edit prompt                          ▕|
+| · one                                 ▐|
+| tabs in one ──────────────────────────▐|
+|  · 1                                  ▐|
+|  + new tab                            ▐|
+| menu ─────────────────────────────────▐|
+|  Files                                ▐|
+|  Edit prompt                          ▐|
 |  Settings                             ▕|
 |  + new space                          ▕|
 |  Pane…                                ▕|
@@ -17,18 +17,18 @@
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
-|dddeeedddddddddddddddddddddddddddddddddc|
-|ffffffffffffcccccccccccccccccccccccccccc|
-|dddddddddddddddddddddddddddddddddddddddc|
+|dddeeeddddddddddddddddddddddddddddddddd.|
+|ffffffffffffccccccccccccccccccccccccccc.|
+|ddddddddddddddddddddddddddddddddddddddd.|
+|........................................|
+|fffffcccccccccccccccccccccccccccccccccc.|
+|........................................|
+|........................................|
 |.......................................c|
-|fffffccccccccccccccccccccccccccccccccccc|
 |.......................................c|
 |.......................................c|
-|.......................................g|
-|.......................................g|
-|.......................................g|
-|.......................................g|
-|.......................................g|
+|.......................................c|
+|.......................................c|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
@@ -38,5 +38,4 @@ c "\x1b[90m"
 d "\x1b[7m"
 e "\x1b[1;7m"
 f "\x1b[1;90m"
-g "\x1b[2;90m"
 cursor none
