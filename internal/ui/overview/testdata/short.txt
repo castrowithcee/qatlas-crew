@@ -2,13 +2,13 @@
  · demo                  │  demo  /work/demo                                   ┃
    main                  │                                                     ┃
                          │  State                                              ┃
-                         │  ───────────────────────────────────────────────────┃
+                         │  ───────────────────────────────────────────────────│
                          │  Branch       local                                 │
                          │  Changes      none                                  │
                          │  Upstream     no upstream                           │
                          │  Last commit  3d ago                                │
                          │                                                     │
                          │  Code                                               │
-                         │  ───────────────────────────────────────────────────│
- + New   Menu            │  Lines        42.3k                                 │
+ + New   Menu            │  ───────────────────────────────────────────────────│
       « Hide sidebar       Git   Files   Open as space   Copy path
+                                                                    ctrl+b Keys

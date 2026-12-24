@@ -139,11 +139,20 @@ func (m *Model) keyBarLayout() (Rect, []barButton) {
 		b.at = Rect{x, row, w, 1}
 		x += w + 1
 	}
-	box := Rect{0, max(m.height-row-1, 0), m.width, min(row+1, m.height)}
+	bottom := m.keyBarBottom()
+	box := Rect{0, max(bottom-row-1, 0), m.width, min(row+1, m.height)}
 	for i := range buttons {
 		buttons[i].at.Y += box.Y
 	}
 	return box, slices.DeleteFunc(buttons, func(b barButton) bool { return b.at.Y >= m.height })
+}
+
+// keyBarBottom is the row below the bar: the status line stays in sight under it.
+func (m *Model) keyBarBottom() int {
+	if status := m.layout().status; status.Height > 0 {
+		return status.Y
+	}
+	return m.height
 }
 
 func (m *Model) keyBarBox() Rect {

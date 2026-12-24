@@ -98,7 +98,9 @@ func repairShift(k tea.Key, before string) tea.Key {
 	}
 	k.ShiftedCode = 0
 	switch {
-	case k.Text == "" || !k.Mod.Contains(tea.ModShift):
+	// Text the terminal reported itself is right; only a text the parser took
+	// from the wrong character is not.
+	case k.Text != string(k.BaseCode) || !k.Mod.Contains(tea.ModShift):
 	case k.IsRepeat && before != "":
 		k.Text = before
 	default:

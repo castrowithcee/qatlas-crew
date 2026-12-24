@@ -437,7 +437,7 @@ func TestPageWithoutUpstreamScrolls(t *testing.T) {
 }
 
 func TestPageActions(t *testing.T) {
-	f := start(t, 100, 40, single())
+	f := start(t, 100, 41, single())
 	agent(f)
 	f.openPage()
 	f.server.Requests()

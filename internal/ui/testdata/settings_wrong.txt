@@ -7,7 +7,11 @@
 |     │ Prompt editor    │  solarized light   kanagawa   kanagawa lotus   vesper                     │     |
 |     │ Files            │ auto follows light and dark of the terminal                               │     |
 |     │ Notifications    │                                                                           │     |
-|     │ Updates          │ Widest narrow view                                                        │     |
+|     │ Updates          │ Status line                                                               │     |
+|     │                  │  on   off                                                                 │     |
+|     │                  │ Branch, changes and push state of the folder you work in                  │     |
+|     │                  │                                                                           │     |
+|     │                  │ Widest narrow view                                                        │     |
 |     │                  │ > 9                                                                       │     |
 |     │                  │ Columns. This terminal is 106 columns wide                                │     |
 |     │                  │                                                                           │     |
@@ -15,13 +19,9 @@
 |     │                  │  {hostname}: {workspace}                                                  │     |
 |     │                  │ Empty leaves the title of the terminal alone                              │     |
 |     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
-| + Ne│ narrow_width must be a whole number from 20 to 200                                esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+| + Ne│                  │                                                                           │     |
+|     │ narrow_width must be a whole number from 20 to 200                                esc Close  │     |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggbffffffffffffffffffd.ccccc.....................................................................b.....|
@@ -32,6 +32,10 @@
 |.....b..................d.eeeeeeeeeeeeeeeee.eeeeeeeeee.eeeeeeeeeeeeeeee.eeeeeeee....................b.....|
 |.....b..................d.ddddddddddddddddddddddddddddddddddddddddddd...............................b.....|
 |.....b..................d...........................................................................b.....|
+|.....b..................d.ccccccccccc...............................................................b.....|
+|.....b..................d.aaaa.eeeee................................................................b.....|
+|.....b..................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddd..................b.....|
+|.....b..................d...........................................................................b.....|
 |.....b..................d.cccccccccccccccccc........................................................b.....|
 |.....b..................d.dd........................................................................b.....|
 |.....b..................d.dddddddddddddddddddddddddddddddddddddddddd................................b.....|
@@ -40,13 +44,9 @@
 |.....b..................d.eeeeeeeeeeeeeeeeeeeeeeeee.................................................b.....|
 |.....b..................d.dddddddddddddddddddddddddddddddddddddddddddd..............................b.....|
 |.....b..................d...........................................................................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d...........................................................................b.....|
+|eeeeeb..................d...........................................................................b.....|
 |eeeeeb.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...............................eeeeeeeeeee.b.....|
-|eeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
@@ -56,4 +56,4 @@ e "\x1b[2;7m"
 f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[30;43m"
-cursor 29,10 shape 0 blink true
+cursor 29,14 shape 0 blink true

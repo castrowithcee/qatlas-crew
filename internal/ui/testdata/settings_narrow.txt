@@ -15,12 +15,12 @@
 | auto follows light and dark of the    ▕|
 | terminal                              ▕|
 |                                       ▕|
-| Widest narrow view                    ▕|
-|  50                                   ▕|
-| Columns. This terminal is 40 columns  ▕|
-| wide                                  ▕|
+| Status line                           ▕|
+|  on   off                             ▕|
+| Branch, changes and push state of the ▕|
+| folder you work in                    ▕|
 |                                       ▕|
-| Window title                          ▕|
+| Widest narrow view                    ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
@@ -40,12 +40,12 @@
 |.cccccccccccccccccccccccccccccccccc....c|
 |.cccccccc..............................c|
 |.......................................c|
-|.aaaaaaaaaaaaaaaaaa....................c|
-|.bbbb..................................c|
-|.cccccccccccccccccccccccccccccccccccc..c|
-|.cccc..................................e|
+|.aaaaaaaaaaa...........................e|
+|.ffff.bbbbb............................e|
+|.ccccccccccccccccccccccccccccccccccccc.e|
+|.cccccccccccccccccc....................e|
 |.......................................e|
-|.aaaaaaaaaaaa..........................e|
+|.aaaaaaaaaaaaaaaaaa....................e|
 |........................................|
 
 a "\x1b[1m"
@@ -53,4 +53,5 @@ b "\x1b[2;7m"
 c "\x1b[90m"
 d "\x1b[1;7;4;34m"
 e "\x1b[2;90m"
+f "\x1b[1;7;34m"
 cursor none

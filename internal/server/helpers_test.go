@@ -192,7 +192,7 @@ func (s *testServer) connect(caps ...string) *testClient {
 // attach connects a client that can take deltas and attaches it.
 func (s *testServer) attach(cols, rows int) (*testClient, api.State) {
 	s.t.Helper()
-	c := s.connect(proto.CapScreenDelta)
+	c := s.connect(proto.CapScreenDelta, proto.CapAllKeys)
 	var st api.State
 	c.must(api.MethodClientAttach, api.Size{Cols: cols, Rows: rows}, &st)
 	return c, st

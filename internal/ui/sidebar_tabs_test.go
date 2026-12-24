@@ -73,7 +73,7 @@ func TestSidebarWidths(t *testing.T) {
 // Every cell of the last row hides the sidebar, and every cell of the button of
 // three rows brings it back.
 func TestSidebarToggleAreas(t *testing.T) {
-	f := start(t, 100, 20, onePane)
+	f := start(t, 100, 21, onePane)
 	for x := range sideDefault {
 		f.tap(x, 19)
 		if !f.model.side.Hidden {
@@ -93,7 +93,7 @@ func TestSidebarGone(t *testing.T) {
 		return config.SidebarSettings{Content: config.SidebarTabs, WhenHidden: config.SidebarGone}
 	}}
 	side.Narrow = func() int { return 0 }
-	f := startSide(t, 100, 20, side, onePane)
+	f := startSide(t, 100, 21, side, onePane)
 	f.on("sidetoggle")
 	f.want(resize(100, 19))
 	f.shows(true, showLabel, "≡")

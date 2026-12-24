@@ -15,6 +15,6 @@
                          │
                          │
                          │
-                         │
  + New   Menu            │
       « Hide sidebar
+                                                          ctrl+b Keys
