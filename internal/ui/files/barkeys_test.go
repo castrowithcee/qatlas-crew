@@ -116,8 +116,8 @@ func TestTypingDoesNothingOfTheBar(t *testing.T) {
 	f = opened(t, 100, 30, demo())
 	f.entry("ctrl+f")
 	f.type_("enmfubx")
-	if string(f.area.at.grep.input) != "enmfubx" {
-		t.Errorf("searched text %q", string(f.area.at.grep.input))
+	if f.area.at.grep.input.String() != "enmfubx" {
+		t.Errorf("searched text %q", f.area.at.grep.input.String())
 	}
 
 	g := editing(t, 100, 30, demo(), mainGo)

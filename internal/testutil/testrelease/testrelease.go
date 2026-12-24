@@ -30,25 +30,31 @@ const (
 )
 
 // Archive is the asset with the program for this system.
-func Archive(version string) string {
-	return releasebuild.ArchiveName("qcrew", version, runtime.GOOS, runtime.GOARCH)
+func Archive(version string) string { return archive(runtime.GOOS, version) }
+
+func archive(goos, version string) string {
+	return releasebuild.ArchiveName("qcrew", version, goos, runtime.GOARCH)
 }
 
 // Files returns the files next to the program as version brings them, by their path below the prefix.
-func Files(version string) map[string][]byte {
+func Files(version string) map[string][]byte { return files(runtime.GOOS, version) }
+
+func files(goos, version string) map[string][]byte {
 	files := map[string][]byte{}
 	for _, name := range []string{"share/doc/qcrew/LICENSE", "share/doc/qcrew/THIRD_PARTY_NOTICES.md"} {
 		files[name] = []byte(name + " of " + version)
 	}
-	if runtime.GOOS != "windows" {
+	if goos != "windows" {
 		files["share/man/man1/qcrew.1"] = []byte("manpage of " + version)
 	}
 	return files
 }
 
 // Program is the path of the program below the prefix.
-func Program() string {
-	if runtime.GOOS == "windows" {
+func Program() string { return program(runtime.GOOS) }
+
+func program(goos string) string {
+	if goos == "windows" {
 		return "bin/qcrew.exe"
 	}
 	return "bin/qcrew"
@@ -106,13 +112,19 @@ func authorized(signer ssh.Signer) string {
 // are signed. One that is nil is listed, but cannot be loaded.
 func (s *Server) Publish(version string, program []byte, spoil ...func(assets map[string][]byte)) {
 	s.t.Helper()
-	files := []releasetest.File{{Name: Program(), Body: program}}
-	for name, body := range Files(version) {
-		files = append(files, releasetest.File{Name: name, Body: body})
+	s.PublishFor(runtime.GOOS, version, program, spoil...)
+}
+
+// PublishFor is Publish with an archive for goos instead of this system.
+func (s *Server) PublishFor(goos, version string, body []byte, spoil ...func(assets map[string][]byte)) {
+	s.t.Helper()
+	entries := []releasetest.File{{Name: program(goos), Body: body}}
+	for name, body := range files(goos, version) {
+		entries = append(entries, releasetest.File{Name: name, Body: body})
 	}
-	archive := Archive(version)
+	name := archive(goos, version)
 	assets := releasetest.Release(s.t, s.signer, namespace, Signature,
-		map[string][]byte{archive: releasetest.Archive(s.t, archive, files...)})
+		map[string][]byte{name: releasetest.Archive(s.t, name, entries...)})
 	for _, fn := range spoil {
 		fn(assets)
 	}

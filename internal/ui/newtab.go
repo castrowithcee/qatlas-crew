@@ -7,6 +7,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
 
 func (m *Model) tabSettings() config.Tabs {
@@ -30,12 +31,12 @@ func (m *Model) newTabIn(space, group state.ID) {
 		return
 	}
 	number := strconv.Itoa(len(sp.Tabs) + 1)
-	input := &renaming{text: []rune(number), pos: len(number), selected: true}
+	input := &renaming{Line: line.Selected(number)}
 	m.show(&dialog{
 		title: "New tab", input: input, buttons: []string{"Create", "Cancel"},
 		lost: func(m *Model) bool { return m.spaceByID(space) == nil },
 		accept: func(m *Model) {
-			name := strings.TrimSpace(string(input.text))
+			name := strings.TrimSpace(input.String())
 			if name == number {
 				name = "" // the tab stays unnamed and follows its place
 			}

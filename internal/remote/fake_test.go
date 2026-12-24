@@ -16,7 +16,10 @@ import (
 // The test program stands in for ssh when envFake names what it is to do.
 const (
 	envFake = "QCREW_TEST_SSH"
-	envEnd  = "QCREW_TEST_SSH_END" // a file written when the fake ends by itself
+	envEnd  = "QCREW_TEST_SSH_END"  // a file written when the fake ends by itself
+	envSeen = "QCREW_TEST_SSH_SEEN" // a file that gets a line for each command: posix or windows
+	// envShell is the only kind of command that the target understands, both if empty.
+	envShell = "QCREW_TEST_SSH_SHELL"
 )
 
 func TestMain(m *testing.M) {
@@ -37,9 +40,33 @@ var failures = map[string]struct {
 	"unreachable": {255, "ssh: connect to host example.com port 22: Connection refused"},
 	"missing":     {127, "/bin/sh: 1: exec: qcrew: not found"},
 	"old":         {2, `qcrew: unknown command "remote-bridge"`},
+	// PowerShell as the shell of the SSH service makes every status 1.
+	"windows-missing": {1, "qcrew was not found\n" + statusMarker + "127"},
+	"windows-old":     {1, `qcrew: unknown command "remote-bridge"` + "\n" + statusMarker + "2"},
 }
 
 func fakeSSH(mode, command string) int {
+	kind := "posix"
+	if strings.HasPrefix(command, "powershell.exe ") {
+		kind = "windows"
+	}
+	if seen := os.Getenv(envSeen); seen != "" {
+		f, err := os.OpenFile(seen, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+		if err != nil {
+			return 1
+		}
+		fmt.Fprintln(f, kind)
+		_ = f.Close()
+	}
+	switch shell := os.Getenv(envShell); {
+	case shell == "" || shell == kind:
+	case kind == "posix":
+		fmt.Fprintln(os.Stderr, "Das System kann den angegebenen Pfad nicht finden.")
+		return 1
+	default:
+		fmt.Fprintln(os.Stderr, "sh: 1: powershell.exe: not found")
+		return exitNotFound
+	}
 	if f, ok := failures[mode]; ok {
 		fmt.Fprintln(os.Stderr, f.stderr)
 		return f.status

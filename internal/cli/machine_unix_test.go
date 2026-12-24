@@ -3,7 +3,6 @@
 package cli
 
 import (
-	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -78,39 +77,8 @@ func otherMachine(t *testing.T) (here, there store.Layout) {
 	t.Setenv("FAR", far)
 	t.Setenv("FAKE_BIN", bin)
 	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
-	t.Cleanup(func() {
-		sessions, err := session.List(there)
-		if err != nil {
-			t.Error(err)
-		}
-		for _, one := range sessions {
-			if s, err := session.Open(there, one.Name); err == nil && (one.Running || one.Orphaned) {
-				if err := s.Stop(); err != nil {
-					t.Log(err)
-				}
-			}
-		}
-	})
+	t.Cleanup(func() { stopSessions(t, there) })
 	return here, there
-}
-
-// machine runs "qcrew machine" without a terminal.
-func machine(t *testing.T, wantCode int, args ...string) string {
-	t.Helper()
-	var out bytes.Buffer
-	if code := RunMachine(args, strings.NewReader(""), &out, &out); code != wantCode {
-		t.Fatalf("qcrew machine %v = %d, want %d: %s", args, code, wantCode, out.String())
-	}
-	return out.String()
-}
-
-func says(t *testing.T, got string, parts ...string) {
-	t.Helper()
-	for _, part := range parts {
-		if !strings.Contains(got, part) {
-			t.Errorf("got %q, want %q", got, part)
-		}
-	}
 }
 
 func runs(t *testing.T, l store.Layout, name string) bool {

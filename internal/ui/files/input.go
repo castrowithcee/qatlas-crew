@@ -33,7 +33,7 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 func (a *Area) fileKey(p *place, msg tea.KeyPressMsg) {
 	v := p.file.view
 	switch {
-	case v != nil && v.Update(msg):
+	case v != nil && p.file.yank.update(v, msg, func() bool { return v.Update(msg) }):
 	case a.keys.Is(msg, tui.ActionEdit, tui.InputNavigation):
 		a.startEdit(p)
 	case a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
@@ -49,15 +49,19 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 	case g.typing && msg.Code == tea.KeyEnter:
 		a.run(p)
 	case g.typing && msg.Code == tea.KeyBackspace:
-		g.input = g.input[:max(len(g.input)-1, 0)]
+		g.edit(tea.Key(msg))
 	case g.typing && back && g.query != "":
 		g.typing = false
 	case g.typing && !back:
-		g.insert(msg.Text)
+		g.edit(tea.Key(msg))
 	case g.typing:
 		a.closeGrep(p)
 	default:
-		open, handled := g.list.Update(msg)
+		var open tui.ItemID
+		handled := g.yank.update(g.list, msg, func() (handled bool) {
+			open, handled = g.list.Update(msg)
+			return handled
+		})
 		switch {
 		case open != "":
 			a.openMatch(p, open)

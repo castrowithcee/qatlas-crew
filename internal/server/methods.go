@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -166,7 +167,7 @@ func (c *client) attach(p api.ClientAttach) (any, error) {
 	if p.Env != nil {
 		c.env = p.Env
 	}
-	res, err := c.place(p.Background, func() error {
+	res, err := c.switchTo(p.Background, func() error {
 		if c.subscribed {
 			return invalid("the connection gets events already")
 		}
@@ -252,7 +253,7 @@ func (c *client) spaceCreate(p api.SpaceCreate) (any, error) {
 	if err := checkName(p.Name); err != nil {
 		return nil, err
 	}
-	return c.create(launch{Launch: p.Launch}, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return c.create(c.place(p.Launch, ""), p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
 		sp, err := s.FindSpace(s.NewSpace(p.Name, ""))
 		if err != nil {
 			return nil, "", err
@@ -265,13 +266,17 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 	if err := checkName(p.Name); err != nil {
 		return nil, err
 	}
-	from := c.inherit(p.Launch, c.focused())
+	space := p.Space
+	if space == "" {
+		space = c.lastSpace()
+	}
+	from := c.place(p.Launch, space)
 	if dir := c.groupDir(p.Group, ""); dir != "" && p.Dir == "" {
 		from = launch{Launch: from.Launch, inheritedDir: true}
 		from.Dir = dir
 	}
 	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
-		id, err := s.NewTab(p.Space, p.Name, p.Group)
+		id, err := s.NewTab(space, p.Name, p.Group)
 		if err != nil {
 			return nil, "", err
 		}
@@ -307,6 +312,9 @@ func (c *client) focused() state.ID {
 
 func (c *client) paneSplit(p api.PaneSplit) (any, error) {
 	from := c.inherit(p.Launch, p.Pane)
+	if p.Dir == "" && c.s.terminalSettings().NewCwd != config.CwdFollow {
+		from.Dir, from.inheritedDir = c.s.newDir(""), true
+	}
 	// In a worktree the new pane starts where the split one is, unless that is outside of it.
 	if dir := c.groupDir("", p.Pane); dir != "" && p.Dir == "" && !within(dir, from.Dir) {
 		from.Dir, from.inheritedDir = dir, true

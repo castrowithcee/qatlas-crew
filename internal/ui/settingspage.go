@@ -236,7 +236,7 @@ func (p *settingsPage) run(m *Model, control int) {
 
 func (p *settingsPage) edit(m *Model, key, text string) {
 	p.editing, p.note = key, ""
-	p.input = renaming{text: []rune(text), pos: len([]rune(text))}
+	p.input = newRenaming(text)
 	m.relayout()
 }
 
@@ -254,7 +254,7 @@ func (p *settingsPage) typedKey(m *Model, k tea.Key) {
 
 func (p *settingsPage) commit(m *Model) {
 	now := p.file.Value(p.editing)
-	value := settingValue(now, string(p.input.text))
+	value := settingValue(now, p.input.String())
 	if value == now || m.saveSetting(p, p.editing, value) {
 		p.editing = ""
 	}
@@ -299,7 +299,7 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 
 func (p *settingsPage) paste(m *Model, text string) {
 	if p.editing != "" {
-		p.input.insert(text)
+		p.input.Insert(text)
 		m.relayout()
 	}
 }

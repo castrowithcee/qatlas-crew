@@ -88,7 +88,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `T` | rename the tab, `enter` keeps the name, `esc` drops it |
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
-| `w` | choose a space |
+| `w` | navigate mode: spaces and panes without the prefix, see below |
 | `g` | go to a space or pane, see below |
 | `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
@@ -98,6 +98,32 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `?` | list all keys |
 | `q` | detach |
 | `ctrl+b` | send `ctrl+b` to the program |
+
+### Navigate mode
+
+The mode goes on until it is left, and no key reaches a program while it runs. A badge at the lower left, in the narrow
+view the rows below the terminal, names the space it is on.
+
+| Key | Action |
+|---|---|
+| `up`, `down` | move to the space or worktree above, below, without showing it yet |
+| `enter` | show it and leave |
+| `1` to `9` | show the space or worktree of that row in the list and leave |
+| `h` `j` `k` `l`, `left`, `right` | focus the pane on that side, the mode goes on |
+| `tab`, `shift+tab` | focus the next pane, the previous one, and leave |
+| any other key bound after the prefix | do that and leave, `w` only leaves |
+| `esc`, `ctrl+b` | leave |
+
+The mouse works as well: a click on the name in the badge opens the list of spaces, a click on `×` or anywhere else
+leaves.
+
+### Text fields
+
+In every line you type into, `ctrl+a` and `ctrl+e` go to the start and end, `alt+b` and `alt+f` a word back and forth,
+`ctrl+u` and `ctrl+k` delete up to the cursor and from it, `ctrl+w` the word before it and `alt+d` the word after it.
+`ctrl+y` puts back what was deleted last in that field. Two kinds of fields do not have `ctrl+y`: the filter of the file
+list, and search and replace in the editors. In the text of the editors of files, prompts and commit messages `ctrl+y`
+redoes.
 
 ### Copy mode
 
@@ -133,6 +159,9 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `right`), `last_pane` (no default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
 `split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
 `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+`navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
+`navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
+without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
 
 `g` opens `Go to`, also in the menu: every space with its panes. Type to search by space, branch, folder, tab or
 agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
@@ -195,8 +224,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
   double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
   completely and puts `» Sidebar` at the left of the top row.
-- The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
-  on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+- The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
+  rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
+  one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
   the least width of a tab. The menu of a tab always has `Close`.
@@ -560,8 +590,9 @@ not describe.
 
 ## Other machines
 
-`qcrew` opens sessions on other Linux and macOS machines through the `ssh` you have installed. Your keys, agent and
-`~/.ssh/config` apply, and `qcrew` never stores or sees credentials.
+`qcrew` opens sessions on other machines with Linux, macOS or Windows through the `ssh` you have installed. Your keys,
+agent and `~/.ssh/config` apply, and `qcrew` never stores or sees credentials. On Windows the OpenSSH server can use
+`cmd.exe` or PowerShell.
 
 ```sh
 qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
@@ -581,10 +612,12 @@ sessions that run on the target, `--session` names one.
 
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
-without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and
-checksums and transfers it, so the target needs no internet. It goes to `~/.local`, without `sudo`, is checked there
-and replaces the old program in one step. A `qcrew` that was installed some other way is left alone. Servers that
-already run there are restarted only if you agree, and their programs go on.
+without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and checksums
+and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows to `%LOCALAPPDATA%\Programs\qcrew`,
+without `sudo` or administrator rights, is checked there and replaces the old program in one step. Windows does not let
+a running program be replaced, so there it is moved aside first. The `PATH` of the target is not changed. A `qcrew` that
+was installed some other way is left alone. Servers that already run there are restarted only if you agree, and their
+programs go on.
 
 - **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
   terminal. Everything else fails instead of asking.
@@ -657,6 +690,19 @@ runs, else when the next one starts. While the file or this setting has an error
 
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
+`default_shell` is the program of a new pane that is given none, by name or path. Empty takes `$SHELL`, then
+`/bin/sh`; on Windows `pwsh.exe`, then `powershell.exe`. A shell that is not there leaves the pane with the reason and
+`Try again` (`qcrew pane retry`). `shell_mode` says whether it is a login shell: `auto` (the default) on macOS only,
+`login` or `non_login`. Both also count for a restored pane without a command of its own.
+
+`new_cwd` says where a new pane, tab or space starts that is given no folder. `follow`, the default and what an empty
+value means, takes the folder of the pane used last: of the pane you split, else of the pane last used in the space,
+and for a new space in the space you last used. That is the folder of the program in the foreground, so also that of a
+shell inside the shell; on Windows it is the folder of the shell. `home` takes your home folder, `current` the folder
+of the server, and any other value is a folder, where `~` is your home folder and a relative path starts at the folder
+of the server. A folder that is not there gives your home folder instead. In a worktree group new tabs and panes still
+start in the worktree. The server reads these three settings, from the file on its machine, for panes opened afterwards.
+
 `Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
 section. A change applies at once, without a restart, and is written to `config.yaml`; comments, order and all other
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
@@ -714,6 +760,9 @@ tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
+default_shell: ""         # program of new panes, "" for that of the system
+shell_mode: auto          # login shell: auto (on macOS only), login or non_login
+new_cwd: follow           # where new panes start: follow, home, current or a folder
 save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
