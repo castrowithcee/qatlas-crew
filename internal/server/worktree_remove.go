@@ -284,9 +284,7 @@ func (s *Server) startAgain(panes []*pane) {
 				_ = s.session.ClosePane(old.id)
 				continue
 			}
-			l := old.launch
-			l.Dir, l.inheritedDir, l.resume = old.lastDir(), true, false
-			s.replace(old, l)
+			s.replace(old, old.again(), nil)
 		}
 		s.sync(launch{})
 		return nil

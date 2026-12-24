@@ -35,7 +35,7 @@ func (s *Server) capture() capture {
 	panes, ids := map[state.ID]state.SavedPane{}, map[state.ID]bool{}
 	for id, p := range s.panes {
 		ids[id] = true
-		panes[id] = state.SavedPane{Dir: p.lastDir(), Command: p.launch.Command, Session: p.session()}
+		panes[id] = p.saved(s.stopping, s.signalled.Load())
 	}
 	data, _ := json.Marshal(state.Capture(s.session, panes)) // always encodes
 	return capture{data: data, panes: ids, exited: slices.Clone(s.exited), recent: time.Since(s.lastExit) < settle}
@@ -199,7 +199,7 @@ func (s *Server) lastSave() {
 	s.saveEnded()
 }
 
-// restore loads the saved session and starts the programs of its panes. It is
+// restore loads the saved session and starts its panes. It is
 // called once, before clients are accepted.
 func (s *Server) restore() {
 	if s.files == nil {
@@ -236,16 +236,16 @@ func (s *Server) restore() {
 // revive puts the panes of a saved session to work.
 func (s *Server) revive(saved state.Saved) {
 	var panes []*pane
+	r := s.restartSettings()
+	s.resumeGap = r.gap
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
-				was := saved.Panes[id]
-				p := newPane(s, id, launch{
-					Launch: api.Launch{Command: was.Command, Dir: was.Dir}, inheritedDir: true, resume: true, restored: true,
-					scratch: s.scrollbackOf(was.Command),
-				})
+				p := newPane(s, id, s.savedLaunch(saved.Panes[id], r))
 				p.env = s.paneEnv(sp.ID, t.ID, id)
-				p.tracker.RestoreSession(saved.Panes[id].Session)
+				if typing := p.launch.was.typing; !typing.agent || len(typing.command) > 0 {
+					p.tracker.RestoreSession(saved.Panes[id].Session)
+				}
 				panes = append(panes, p)
 			}
 		}
@@ -289,6 +289,10 @@ func checkSaved(v *state.Saved) error {
 		}
 		if p.Session != nil && agent.CheckSession(p.Session) != nil {
 			p.Session = nil // only the session is lost
+			v.Panes[id] = p
+		}
+		if checkLaunch(api.Launch{Command: p.Program}) != nil {
+			p.Program = nil
 			v.Panes[id] = p
 		}
 	}

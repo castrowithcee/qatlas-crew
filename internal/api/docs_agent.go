@@ -4,7 +4,7 @@ import "maps"
 
 func init() { maps.Copy(fieldDocs, agentDocs) }
 
-const agentTargetDoc = "pane with an agent, by ID or short form, else pane name or agent id"
+const agentTargetDoc = "pane with an agent, by ID or short form, else name of the agent or pane, else agent id"
 
 var agentDocs = map[string]string{
 	"api.AgentTarget.target":      agentTargetDoc,

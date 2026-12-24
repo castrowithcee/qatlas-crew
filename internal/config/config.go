@@ -43,6 +43,10 @@ type Config struct {
 	// SaveContents says whether a server keeps what its panes show in files, for the time after a restart of the
 	// machine. They may hold secrets.
 	SaveContents bool `yaml:"save_contents"`
+	// RestartPrograms says whether full screen programs run again after a restart of the machine.
+	RestartPrograms bool `yaml:"restart_programs"`
+	// Resume says what agents do after a restart of the machine.
+	Resume Resume `yaml:",inline"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int `yaml:"narrow_width"`
 	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
@@ -104,7 +108,7 @@ const (
 // Default returns the settings used when nothing else is set.
 func Default() Config {
 	return Config{
-		ScrollbackLines: 10000, TerminalImages: true, SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
@@ -243,6 +247,8 @@ func (c *Config) set(name string, v *yaml.Node) string {
 				EditorBuiltin, EditorExternal, c.FileEditor)
 		}
 		c.FileEditor = editor
+	case "restart_programs":
+		return setSwitch(name, v, &c.RestartPrograms)
 	default:
 		return c.setOwnKind(name, v)
 	}
@@ -277,7 +283,7 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setPromptKey(v)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
-		c.Mouse.set, c.Cursor.set} {
+		c.Mouse.set, c.Cursor.set, c.Resume.set} {
 		if msg := set(name, v); msg != unknownSetting {
 			return msg
 		}
@@ -352,7 +358,8 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 			return fmt.Errorf("worktree_directory is relative")
 		}
 		if err := errors.Join(c.Tabs.validate(), c.Terminal.validate(), c.Sidebar.validate(), c.Panes.validate(),
-			c.Mouse.validate(), c.Cursor.validate(), c.Notify.validate()); err != nil {
+			c.Mouse.validate(), c.Cursor.validate(), c.Notify.validate(),
+			c.Resume.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {

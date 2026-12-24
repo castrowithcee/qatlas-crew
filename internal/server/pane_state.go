@@ -131,3 +131,8 @@ func (s *Server) rang(pane state.ID) {
 		poke(to.wake)
 	}
 }
+
+// paneChanged tells clients about a new title, directory or status.
+func (s *Server) paneChanged(id state.ID) {
+	_ = s.update(launch{}, func() error { s.dropOldName(id); return s.session.NotePane(id, state.EvPaneUpdated, 0) })
+}

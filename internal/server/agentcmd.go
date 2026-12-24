@@ -67,11 +67,15 @@ func (s *Server) agents(c *client) []foundAgent {
 				if info.Agent == "" {
 					continue
 				}
+				name := t.Pane(id).AgentName
 				p.infoMu.Lock()
 				runs := p.agentRuns
+				if !p.named() {
+					name = ""
+				}
 				p.infoMu.Unlock()
 				out = append(out, foundAgent{pane: p, runs: runs, info: api.AgentInfo{
-					Pane: id, Short: s.session.Short(id), Name: t.Pane(id).Name, Agent: info.Agent,
+					Pane: id, Short: s.session.Short(id), Name: t.Pane(id).Name, AgentName: name, Agent: info.Agent,
 					Status: info.AgentStatus, Space: sp.ID, Tab: t.ID, Focused: id == focused,
 					Dir: info.Dir, Title: info.Title,
 				}})
@@ -82,7 +86,7 @@ func (s *Server) agents(c *client) []foundAgent {
 }
 
 // findAgent returns the agent that target names: by the ID or short form of its
-// pane, else by the name of the pane, else by the id of the agent.
+// pane, else by its own name or that of the pane, else by the id of the agent.
 func (c *client) findAgent(target string) (foundAgent, error) {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
@@ -90,6 +94,7 @@ func (c *client) findAgent(target string) (foundAgent, error) {
 	id, _ := c.s.session.Resolve(target) // "" matches no pane
 	for _, match := range []func(api.AgentInfo) bool{
 		func(a api.AgentInfo) bool { return a.Pane == id },
+		func(a api.AgentInfo) bool { return target != "" && a.AgentName == target },
 		func(a api.AgentInfo) bool { return target != "" && a.Name == target },
 		func(a api.AgentInfo) bool { return a.Agent == target },
 	} {

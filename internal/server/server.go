@@ -68,6 +68,7 @@ type Options struct {
 	// RuleEvery replaces the pause between two fetches, for tests.
 	RuleClient *http.Client
 	RuleEvery  time.Duration
+	AgentTimes AgentTimes // for tests
 	// Cleanup removes the caller's runtime files. It runs when all programs
 	// have ended and the listener is closed, before clients are disconnected:
 	// a client that sees its connection end after a stop finds nothing left.
@@ -128,6 +129,9 @@ type Server struct {
 	signalled atomic.Bool // the stop was asked for by the system
 	held      held
 
+	resumeGate chan struct{} // capacity 1: held while an agent starts and for resumeGap
+	resumeGap  time.Duration // set before the panes of a restored session run
+
 	integrationMu sync.Mutex // one look at or change of the files of agents at a time
 
 	saveMu     sync.Mutex // one save at a time, see write
@@ -168,6 +172,7 @@ func New(o Options) *Server {
 		folders:    newFolderWatch(),
 		gitFolders: map[state.ID]api.GitFolder{},
 		ruleWake:   make(chan struct{}, 1),
+		resumeGate: make(chan struct{}, 1),
 		contents:   contents{wake: make(chan struct{}, 1)},
 		counting:   make(chan struct{}, 1),
 	}
@@ -425,11 +430,6 @@ func (s *Server) visible(c *client) []state.ID {
 		ids = append(ids, tile.Pane)
 	}
 	return ids
-}
-
-// paneChanged tells clients about a new title, directory or status.
-func (s *Server) paneChanged(id state.ID) {
-	_ = s.update(launch{}, func() error { return s.session.NotePane(id, state.EvPaneUpdated, 0) })
 }
 
 // paneExited closes a pane whose program has ended. During a stop the session

@@ -434,6 +434,10 @@ program of the session, which the hook runs.
 ### Agents from scripts
 
 ```sh
+qcrew agent start reviewer --kind claude --pane w1:p2 -- --model opus
+qcrew agent prompt reviewer 'Review the last commit' --wait --timeout 10m
+qcrew agent read reviewer --lines 100
+qcrew agent rename claude planner               # or --clear for no name
 qcrew agent list                                # agents and their status
 qcrew agent get claude
 qcrew agent focus w1:p2
@@ -443,8 +447,22 @@ qcrew agent wait claude --until blocked --timeout 5m
 qcrew agent explain --target claude --verbose   # why it has that status
 ```
 
-The target of a command is the ID or short form of a pane with an agent, else the name of such a pane, else the id of
-the agent, if only one pane has it.
+The target of a command is the ID or short form of a pane with an agent, else the name of an agent, else the name of a
+pane with one, else the id of the agent, if only one pane has it.
+
+A name such as `reviewer` has lowercase letters, digits, `-` and `_`, starts with a letter, has at most 32 characters and
+does not look like an ID or a short form. It is unique in the session and independent of the name of the pane. It stays
+when the pane moves and when the server is replaced, and ends with the agent.
+
+`agent start` types the command of an agent into a pane whose shell waits for a command, passes on what follows `--`, and
+returns once the agent is ready for a prompt. It has 30 seconds, or `--timeout` up to 5 minutes, then the name is free
+again. If the agent asks something first, such as whether to trust the folder, the command exits with 6: the agent has
+its name and waits for your answer.
+
+`agent prompt` pastes a text, from standard input without one, and sends it off. An agent at work gets it too. One that
+asks something gets nothing, and the command exits with 6. Several lines need a program that accepts pasted text. With
+`--wait` the agent has to begin its work within 5 seconds, or the command exits with 7. It then waits like `agent wait`,
+with the same `--until`, `--timeout` and exit codes. If the agent was at work before, the end of that work counts too.
 
 `agent wait` returns when the agent is `idle`, `done` (finished and not looked at yet) or `blocked`, at once if it is
 already, also for a status that lasts only a moment. `--until` names other statuses and may be repeated. Without
@@ -621,11 +639,31 @@ qcrew session delete work   # remove the files of a stopped session
 - **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
   mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
   starts it once the folder is back. The same works for every program that could not start.
-- **Restart of the machine:** the programs end with it. The next `attach` brings back spaces, tabs and panes with their
-  folders and starts their commands anew. With `save_contents: true` in the [settings](#settings-and-data), or
-  `Save what panes show` on the settings page, each pane also shows its last screen and scrollback above the new program:
+- **Restart of the machine:** the programs end with it, also with `qcrew session stop`. The next `attach` brings back
+  spaces, tabs and panes, each with a shell in its folder:
+  - A program with a full screen of its own, such as an editor, that was last in front runs again in that shell, whether
+    you typed it or opened the pane with it. When it ends, the shell stays.
+  - Any other command a pane was opened with is typed into the shell but not sent off. Scripts never run by themselves,
+    `enter` runs them.
+  - A pane with an agent that has told its session through an [integration](#integrations) continues that
+    conversation: the command of the agent, such as `claude --resume ID` or `codex resume ID`, is typed and sent off.
+    Arguments the agent was started with are not repeated, and no saved contents are shown, the agent shows its history
+    itself. Of two panes with the same conversation only the first continues it. When the agent ends or fails, the
+    shell stays. `resume_agents: false` or `Resume agents` on the settings page leaves the shell only, and
+    `resume_agents_delay_ms` is the pause between two agents, 100 by default.
+  - Anything else, such as a script you typed, is gone. A pane whose agent has told no session gets the shell only, and
+    an agent that had ended before the restart is not started.
+
+  In doubt nothing runs. A program that something else has started, as `git log` starts its pager, does not count, nor
+  one in a pipe or beside other programs of its job, nor what only shows other programs, such as `ssh`, `sudo`, `docker`
+  or `tmux`. Variables given with `--env` are not saved, so in such a pane a program or agent is only typed. A command with line
+  breaks or control characters, longer than 1000 bytes or that the shell cannot take safely is not typed at all.
+  `restart_programs: false` in the [settings](#settings-and-data), or `Start programs again` on the settings page, only
+  types full screen programs too.
+- **Contents after a restart:** with `save_contents: true` in the [settings](#settings-and-data), or
+  `Save what panes show` on the settings page, each pane also shows its last screen and scrollback above the new shell:
   text with its colors, without images and links. Behind a full screen program it is the screen the program was started
-  from. After a crash, the output of about the last ten seconds can be missing. On Windows the program starts on an empty
+  from. After a crash, the output of about the last ten seconds can be missing. On Windows the shell starts on an empty
   screen, and what was there before is in the scrollback.
 
   > **This writes secrets to the disk.** Everything a pane shows is saved: passwords, tokens and keys that were printed,
@@ -795,12 +833,21 @@ file of a pane goes when the pane is closed. `false`, the default, saves nothing
 at once after a change on the settings page or `Reload config`, within seconds after a change in the file while a server
 runs, else when the next one starts. While the file or this setting has an error, nothing is saved and nothing deleted.
 
+The command of each pane and the full screen program in front of it, with their arguments, are saved in
+`state/sessions/NAME/state.json`, which only you can read. `restart_programs` says whether such programs run again after
+a [restart of the machine](#sessions). The server reads it when it starts; while the file or this setting has an error,
+they are only typed.
+
+The session an agent has told, its ID or the path of its file, is saved there too. `resume_agents` says whether agents
+continue their conversations after a restart; while the file or this setting has an error, they do not. A session ID
+that starts with `-` is never used, so that no agent reads it as an option.
+
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
 `default_shell` is the program of a new pane that is given none, by name or path. Empty takes `$SHELL`, then
 `/bin/sh`; on Windows `pwsh.exe`, then `powershell.exe`. A shell that is not there leaves the pane with the reason and
 `Try again` (`qcrew pane retry`). `shell_mode` says whether it is a login shell: `auto` (the default) on macOS only,
-`login` or `non_login`. Both also count for a restored pane without a command of its own.
+`login` or `non_login`. Both also count for a pane that is restored, unless it was opened with a shell of its own.
 
 `new_cwd` says where a new pane, tab or space starts that is given no folder. `follow`, the default and what an empty
 value means, takes the folder of the pane used last: of the pane you split, else of the pane last used in the space,
@@ -894,6 +941,9 @@ default_shell: ""         # program of new panes, "" for that of the system
 shell_mode: auto          # login shell: auto (on macOS only), login or non_login
 new_cwd: follow           # where new panes start: follow, home, current or a folder
 save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
+restart_programs: true    # whether full screen programs run again after a restart of the machine
+resume_agents: true       # whether agents continue their conversations after a restart of the machine
+resume_agents_delay_ms: 100   # pause between the starts of two agents, 0 to 60000
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 snippet_run: true         # whether a snippet can be run at once, not only inserted

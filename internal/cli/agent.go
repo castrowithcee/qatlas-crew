@@ -20,8 +20,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
 
-const agentTargetHelp = "TARGET is the ID or short form of a pane with an agent, else the name of such a pane,\n" +
-	"else the id of an agent such as claude, if only one pane has it."
+const agentTargetHelp = "TARGET is the ID or short form of a pane with an agent, else the name of an agent, else the name of\n" +
+	"a pane with one, else the id of an agent such as claude, if only one pane has it."
 
 // withAgent connects and calls fn.
 func (c *control) withAgent(fn func(*link) error) error {
@@ -47,9 +47,9 @@ func (c *control) agentList(m api.Method, cmd *cobra.Command) {
 }
 
 func agentRows(res api.Agents) output.Collection {
-	out := output.Collection{Columns: []string{"short", "pane", "name", "agent", "status", "dir", "title"}}
+	out := output.Collection{Columns: []string{"short", "pane", "agent_name", "name", "agent", "status", "dir", "title"}}
 	for _, a := range res.Agents {
-		out.Rows = append(out.Rows, output.Row{"short": a.Short, "pane": string(a.Pane), "name": a.Name,
+		out.Rows = append(out.Rows, output.Row{"short": a.Short, "pane": string(a.Pane), "agent_name": a.AgentName, "name": a.Name,
 			"agent": a.Agent, "status": a.Status, "dir": a.Dir, "title": a.Title})
 	}
 	return out
@@ -129,20 +129,10 @@ func (c *control) agentWait(m api.Method, cmd *cobra.Command) {
 				return err
 			}
 		}
-		if cmd.Flags().Changed("timeout") {
-			ms, err := milliseconds(*timeout)
-			if err != nil {
-				return err
-			}
-			p.TimeoutMS = ms
+		if err := timeoutFlag(cmd, *timeout, &p.TimeoutMS); err != nil {
+			return err
 		}
-		return c.withAgent(func(l *link) error {
-			var res api.AgentInfo
-			if err := l.call(m.Name, p, &res); err != nil {
-				return agentWaitError(err)
-			}
-			return c.writeObject(reflect.ValueOf(res))
-		})
+		return c.withAgent(func(l *link) error { return c.showAgent(l, m.Name, p) })
 	}
 }
 
@@ -161,6 +151,7 @@ func milliseconds(in string) (int64, error) {
 	return ms, nil
 }
 
+// agentWaitError gives what a script tells apart its own exit codes.
 func agentWaitError(err error) error {
 	var refused *proto.Error
 	if errors.As(err, &refused) {
@@ -169,6 +160,10 @@ func agentWaitError(err error) error {
 			return exitWithCode(ExitTimeout, err)
 		case api.CodeAgentEnded:
 			return exitWithCode(ExitPaneEnded, err)
+		case api.CodeAgentBlocked:
+			return exitWithCode(ExitAgentBlocked, err)
+		case api.CodePromptStalled:
+			return exitWithCode(ExitPromptStalled, err)
 		}
 	}
 	return err

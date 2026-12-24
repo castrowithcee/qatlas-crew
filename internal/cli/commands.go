@@ -16,7 +16,7 @@ import (
 )
 
 var groups = map[string]string{
-	"agent":  "List, read, focus, drive and wait for agents, show and reload their detection rules",
+	"agent":  "List, start, name, prompt, read, focus and wait for agents, show and reload their detection rules",
 	"config": "Check, reload and reset the settings file, or print the defaults",
 	"space":  "List, create, focus, rename, move and close spaces",
 	"tab":    "List, create, focus, rename, move and close tabs",
@@ -63,6 +63,9 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodAgentRead:     (*control).agentRead,
 	api.MethodAgentSendKeys: (*control).agentKeys,
 	api.MethodAgentWait:     (*control).agentWait,
+	api.MethodAgentRename:   (*control).agentRename,
+	api.MethodAgentStart:    (*control).agentStart,
+	api.MethodAgentPrompt:   (*control).agentPrompt,
 
 	api.MethodAgentRules:       (*control).rulesList,
 	api.MethodAgentReloadRules: (*control).rulesList,

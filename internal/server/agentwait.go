@@ -24,11 +24,14 @@ func init() {
 
 // agentWait is one wait for a status. The pane tells it about every change as
 // it happens, so that no status is too short to be seen. Its fields after wake
-// are guarded by pane.infoMu.
+// are guarded by pane.infoMu once it has begun.
 type agentWait struct {
 	until []string
 	runs  uint64        // pane.agentRuns of the agent waited for
 	wake  chan struct{} // capacity 1
+
+	// unmoved is set until the agent works or asks, if nothing before counts.
+	unmoved bool
 
 	hit   string // the status that ended the wait
 	ended bool   // the agent is gone
@@ -46,9 +49,12 @@ func (w *agentWait) observe(info api.Pane, finished, runs uint64) {
 	if w.hit != "" || w.ended {
 		return
 	}
+	w.unmoved = w.unmoved && info.AgentStatus != api.AgentWorking && info.AgentStatus != api.AgentBlocked
 	switch {
 	case runs != w.runs || info.Agent == "":
 		w.ended = true
+	case w.unmoved:
+		return
 	case info.AgentStatus == api.AgentIdle:
 		w.rested, w.resting, w.finished = true, true, finished
 	case w.wants(info.AgentStatus):
@@ -88,6 +94,13 @@ func (w *agentWait) begin(p *pane) error {
 	p.agentWaits[w] = struct{}{}
 	w.observe(p.info, p.finished, p.agentRuns)
 	return nil
+}
+
+// still reports that the agent has neither worked nor asked since w began.
+func (w *agentWait) still(p *pane) bool {
+	p.infoMu.Lock()
+	defer p.infoMu.Unlock()
+	return w.unmoved
 }
 
 func (w *agentWait) finish(p *pane) {
@@ -137,11 +150,12 @@ func (w *agentWait) look(s *Server, p *pane) (hit string, ended bool) {
 	return w.hit, w.ended
 }
 
-func (c *client) agentWait(p api.AgentWait) (any, error) {
-	if p.TimeoutMS < 0 || p.TimeoutMS > maxTimeout {
+// newAgentWait checks what a wait is asked for. until is empty for the statuses
+// in which an agent has nothing more to do.
+func newAgentWait(until []string, timeoutMS int64) (*agentWait, error) {
+	if timeoutMS < 0 || timeoutMS > maxTimeout {
 		return nil, invalid("timeout out of range")
 	}
-	until := p.Until
 	if len(until) == 0 {
 		until = []string{api.AgentIdle, api.AgentDone, api.AgentBlocked}
 	}
@@ -149,6 +163,22 @@ func (c *client) agentWait(p api.AgentWait) (any, error) {
 		if api.MoreUrgent("", status) == "" {
 			return nil, invalid("unknown status")
 		}
+	}
+	return &agentWait{until: until, wake: make(chan struct{}, 1)}, nil
+}
+
+// after returns the end of a timeout in milliseconds, nil without one.
+func after(timeoutMS int64) <-chan time.Time {
+	if timeoutMS == 0 {
+		return nil
+	}
+	return time.After(time.Duration(timeoutMS) * time.Millisecond)
+}
+
+func (c *client) agentWait(p api.AgentWait) (any, error) {
+	w, err := newAgentWait(p.Until, p.TimeoutMS)
+	if err != nil {
+		return nil, err
 	}
 	a, err := c.findAgent(p.Target)
 	if err != nil {
@@ -158,26 +188,23 @@ func (c *client) agentWait(p api.AgentWait) (any, error) {
 		c.waits.Add(-1)
 		return nil, invalid("too many waits on one connection")
 	}
-	w := &agentWait{until: until, runs: a.runs, wake: make(chan struct{}, 1)}
+	w.runs = a.runs
 	if err := w.begin(a.pane); err != nil {
 		c.waits.Add(-1)
 		return nil, err
 	}
-	var timeout <-chan time.Time
-	if p.TimeoutMS > 0 {
-		timeout = time.After(time.Duration(p.TimeoutMS) * time.Millisecond)
-	}
+	timeout := after(p.TimeoutMS)
 	return deferred(func() (any, error) {
 		defer c.waits.Add(-1)
 		defer w.finish(a.pane)
-		return c.awaitAgent(w, a, timeout)
+		return c.awaitAgent(w, a, timeout, nil)
 	}), nil
 }
 
 // awaitAgent waits until the status is there, the agent is gone, the time is up
-// or the connection ends.
-func (c *client) awaitAgent(w *agentWait, a foundAgent, timeout <-chan time.Time) (any, error) {
-	late, closed := false, false
+// or the connection ends. An agent that has to move first has until stalled.
+func (c *client) awaitAgent(w *agentWait, a foundAgent, timeout, stalled <-chan time.Time) (any, error) {
+	late, closed, still := false, false, false
 	for {
 		hit, ended := w.look(c.s, a.pane)
 		switch {
@@ -187,11 +214,15 @@ func (c *client) awaitAgent(w *agentWait, a foundAgent, timeout <-chan time.Time
 			return nil, errAgentEnded
 		case late:
 			return nil, errTimeout
+		case still && w.still(a.pane):
+			return nil, errPromptStalled
 		}
 		select {
 		case <-w.wake:
 		case <-timeout:
 			late = true // one more look
+		case <-stalled:
+			still = true // one more look
 		case <-a.pane.quit:
 			closed = true // one more look
 		case <-c.done:
@@ -203,14 +234,19 @@ func (c *client) awaitAgent(w *agentWait, a foundAgent, timeout <-chan time.Time
 // matchedAgent returns the agent with the status that ended the wait, which it
 // may have left again.
 func (c *client) matchedAgent(a foundAgent, status string) api.AgentInfo {
-	info := a.info
+	info := c.agentNow(a)
+	info.Status = status
+	return info
+}
+
+// agentNow returns the agent as it is now, or as it was if it is gone.
+func (c *client) agentNow(a foundAgent) api.AgentInfo {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
 	for _, now := range c.s.agents(c) {
 		if now.pane == a.pane && now.runs == a.runs {
-			info = now.info
+			return now.info
 		}
 	}
-	info.Status = status
-	return info
+	return a.info
 }

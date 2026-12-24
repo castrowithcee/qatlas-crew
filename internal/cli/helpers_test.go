@@ -57,8 +57,8 @@ func TestMain(m *testing.M) {
 		exitWith(playClient(args[0], args[1]))
 	case "test-program":
 		exitWith(playProgram(args[0]))
-	case "test-answer":
-		exitWith(playAnswer(args[0]))
+	case "test-answer", "test-agent":
+		exitWith(map[string]func(string) error{"test-answer": playAnswer, "test-agent": playAgent}[os.Args[1]](args[0]))
 	case "test-replay":
 		exitWith(playRecording(args[0], args[1]))
 	case "test-echo":
