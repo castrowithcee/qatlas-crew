@@ -39,6 +39,13 @@ func (s *Server) scrollbackLines() int {
 	return s.settings.Config().ScrollbackLines
 }
 
+func (s *Server) scrollLines() int {
+	if s.settings == nil {
+		return config.Default().Mouse.ScrollLines
+	}
+	return s.settings.Config().Mouse.ScrollLines
+}
+
 func (s *Server) fileEditor() string {
 	if s.settings == nil {
 		return config.Default().FileEditor

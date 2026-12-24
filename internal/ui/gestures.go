@@ -138,6 +138,9 @@ func (m *Model) placeSurfaces() {
 }
 
 func (m *Model) placeAll(l layout, add func(Surface, target)) {
+	if !m.mouseSettings().Capture {
+		add = withoutControls(add)
+	}
 	if !m.covered() {
 		m.placePanes(l.panes, add)
 	}
@@ -181,12 +184,15 @@ func (m *Model) placePanes(area Rect, add func(Surface, target)) {
 	}
 	for _, t := range tiles {
 		wants := t.screen != nil && t.screen.Mouse != proto.MouseOff
-		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants, PassRight: m.passRight[t.id]}, target{kind: onScreen, tile: t})
+		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants, PassRight: m.passRight[t.id], PassMods: m.passModifiers()}, target{kind: onScreen, tile: t})
 		if r := m.retryButton(t, m.client.Pane(t.id)); r.Width > 0 {
 			add(Surface{ID: "retry:" + string(t.id), Rect: r}, target{kind: onRetry, id: t.id})
 		}
 		if t.bar.Width > 0 {
 			add(Surface{ID: "bar:" + string(t.id), Rect: t.bar}, target{kind: onBar, tile: t})
+		}
+		if !m.mouseSettings().Capture {
+			continue
 		}
 		for i, s := range t.buttons() {
 			add(s, target{kind: onButton, action: frameButtons[i].action})
@@ -258,7 +264,7 @@ func (m *Model) route(ev Event) {
 	if m.full && ev.Kind == Motion && ev.Button == None && m.peek != (ev.Y == 0) {
 		m.peek, m.dirty = ev.Y == 0, true
 	}
-	if ev.Kind == Wheel || ev.Kind == Press && ev.Button == Left {
+	if ev.Kind == Wheel || ev.Kind == Press && (ev.Button == Left || ev.Button == Right && m.router.passes(ev)) {
 		m.focusAt(ev)
 	}
 	for _, g := range m.router.Handle(ev) {

@@ -88,7 +88,7 @@ func barGap(width int) int {
 // and the way to the prompt.
 func (m *Model) rightItems(room, gap int) []barItem {
 	tail := []barItem{m.barButton("full", "⤢", target{kind: onFull}, false)}
-	if m.sideWidth() == 0 { // no sidebar to hold the menu
+	if m.sideWidth() == 0 && m.mouseSettings().Capture { // no sidebar to hold the menu
 		tail = slices.Insert(tail, 0, m.barButton("menu", "≡", target{kind: onMenu}, false))
 	}
 	for _, it := range tail {
@@ -218,9 +218,16 @@ func (m *Model) tabItems(width, gap int) []barItem {
 	if gap == 0 {
 		arrowWidth, prev, next = 2, "‹ ", " ›"
 	}
-	room, lo, hi := width-newWidth, 0, len(sp.Tabs)-1
+	// With mouse_capture off the row has no button for a new tab and no arrows.
+	controls, after := m.mouseSettings().Capture, newWidth
+	if !controls {
+		after = 0
+	}
+	room, lo, hi := width-after, 0, len(sp.Tabs)-1
 	overflow := total > room
-	if overflow {
+	if overflow && !controls {
+		lo, hi = window(widths, m.tabFirst, slices.Index(sp.Tabs, current), room)
+	} else if overflow {
 		room -= 2 * (arrowWidth + gap)
 		lo, hi = window(widths, m.tabFirst, slices.Index(sp.Tabs, current), room)
 	}
@@ -232,7 +239,7 @@ func (m *Model) tabItems(width, gap int) []barItem {
 		x += w
 	}
 	button := look.Current().Button
-	if overflow {
+	if overflow && controls {
 		add("prev", prev, arrowWidth, target{kind: onPrev}, button)
 		x += gap
 	}
@@ -240,11 +247,13 @@ func (m *Model) tabItems(width, gap int) []barItem {
 		m.addTab(add, sp, sp.Tabs[i], sp.Tabs[i] == current, min(widths[i]-gap, max(room-gap, tabExtra+closeWidth+1)))
 		x += gap
 	}
-	if overflow {
+	if overflow && controls {
 		add("next", next, arrowWidth, target{kind: onNext}, button)
 		x += gap
 	}
-	add("new", " + ", newWidth, target{kind: onNewTab}, button)
+	if controls {
+		add("new", " + ", newWidth, target{kind: onNewTab}, button)
+	}
 	return out
 }
 

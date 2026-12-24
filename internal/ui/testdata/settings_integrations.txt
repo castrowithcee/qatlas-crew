@@ -2,13 +2,13 @@
 | · on│ Appearance       │ With an integration an agent reports its session, so that Crew knows      │     |
 |     │ Sidebar          │ which conversation runs in which pane.                                    │     |
 |     │ Tabs             │                                                                           │     |
-|     │ Terminal         │ Claude Code  older version                                                │     |
-|     │ Integrations     │  Update   Remove                                                          │     |
-|     │ Prompt editor    │                                                                           │     |
-|     │ Files            │ Codex  not installed                                                      │     |
-|     │ Notifications    │  Install                                                                  │     |
-|     │ Updates          │                                                                           │     |
-|     │                  │ OpenCode  not found                                                       │     |
+|     │ Mouse            │ Claude Code  older version                                                │     |
+|     │ Terminal         │  Update   Remove                                                          │     |
+|     │ Integrations     │                                                                           │     |
+|     │ Prompt editor    │ Codex  not installed                                                      │     |
+|     │ Files            │  Install                                                                  │     |
+|     │ Notifications    │                                                                           │     |
+|     │ Updates          │ OpenCode  not found                                                       │     |
 |     │                  │                                                                           │     |
 |     │                  │ Cursor  installed                                                         │     |
 |     │                  │  Remove                                                                   │     |
@@ -28,8 +28,8 @@
 |.....b..................d.dddddddddddddddddddddddddddddddddddddd....................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.cccccccccccddddddddddddddd................................................b.....|
-|.....bffffffffffffffffffd.hhhhhhhh.eeeeeeee.........................................................b.....|
-|.....b..................d...........................................................................b.....|
+|.....b..................d.hhhhhhhh.eeeeeeee.........................................................b.....|
+|.....bffffffffffffffffffd...........................................................................b.....|
 |.....b..................d.cccccddddddddddddddd......................................................b.....|
 |.....b..................d.eeeeeeeee.................................................................b.....|
 |.....b..................d...........................................................................b.....|

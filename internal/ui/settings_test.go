@@ -27,6 +27,7 @@ func startSettings(t *testing.T, width, height int, content string) (*fixture, s
 		ConfigFile: path,
 		Narrow:     func() int { return settings.Config().NarrowWidth },
 		StatusLine: func() bool { return settings.Config().StatusLine },
+		Mouse:      func() config.Mouse { return settings.Config().Mouse },
 		Alerts: &Alerts{Settings: func() config.Notify { return settings.Config().Notify },
 			Reload: func() { settings.Reload() }},
 	}
@@ -92,7 +93,7 @@ func TestSettingsOpenFromTheSwitcher(t *testing.T) {
 	f.settle()
 	f.snapshot("settings_narrow_sections")
 	f.section("Notifications")
-	if f.page().picking || f.page().section != 7 {
+	if f.page().picking || f.page().section != 8 {
 		t.Errorf("section %d, picking %t", f.page().section, f.page().picking)
 	}
 }
@@ -144,7 +145,7 @@ func TestSettingsTypedValue(t *testing.T) {
 
 func TestSettingsKeyboardReachesValues(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
-	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab") // Files
+	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Files
 	f.press("right", "enter")
 	f.wantFile(path, settingsFile+"file_editor: external\n")
 	f.press("down", "enter")

@@ -274,6 +274,10 @@ func (m *Model) keyPress(k hostKey) {
 	}
 	m.lastText = k.Text
 	name := keyName(k.Key)
+	if m.copyKept(k.Key) {
+		m.swallowed[k.Code] = true
+		return
+	}
 	m.clearSelection()
 	if m.peek {
 		m.peek, m.dirty = false, true
@@ -408,7 +412,7 @@ func (m *Model) View() tea.View {
 	c.paint(look.Current().Ground)
 	cursor := m.draw(c)
 	v := tea.NewView(c.render())
-	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
+	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, m.mouseMode()
 	v.KeyboardEnhancements = tea.KeyboardEnhancements{
 		ReportEventTypes: true, ReportAlternateKeys: true,
 		ReportAllKeysAsEscapeCodes: m.kbd.allKeys, ReportAssociatedText: m.kbd.allKeys,

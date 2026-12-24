@@ -18,7 +18,7 @@ func asksForMenu(g Gesture) bool {
 
 // contextGesture opens the menu of what was clicked, if it has one.
 func (m *Model) contextGesture(t target, g Gesture) bool {
-	if !asksForMenu(g) {
+	if !asksForMenu(g) || !m.mouseSettings().Capture { // menus are a control of qcrew
 		return false
 	}
 	var open func()

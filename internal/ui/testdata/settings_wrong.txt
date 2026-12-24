@@ -2,13 +2,13 @@
 | · on│ Appearance       │ Theme                                                                     │     |
 |     │ Sidebar          │  auto   terminal   catppuccin mocha   catppuccin latte   nord             │     |
 |     │ Tabs             │  atom one dark   atom one light   rose pine   rose pine dawn              │     |
-|     │ Terminal         │  selenized dark   selenized light   tomorrow night   tokyo night          │     |
-|     │ Integrations     │  tokyo night day   dracula   gruvbox   gruvbox light   solarized          │     |
-|     │ Prompt editor    │  solarized light   kanagawa   kanagawa lotus   vesper                     │     |
-|     │ Files            │ auto follows light and dark of the terminal                               │     |
-|     │ Notifications    │                                                                           │     |
-|     │ Updates          │ Status line                                                               │     |
-|     │                  │  on   off                                                                 │     |
+|     │ Mouse            │  selenized dark   selenized light   tomorrow night   tokyo night          │     |
+|     │ Terminal         │  tokyo night day   dracula   gruvbox   gruvbox light   solarized          │     |
+|     │ Integrations     │  solarized light   kanagawa   kanagawa lotus   vesper                     │     |
+|     │ Prompt editor    │ auto follows light and dark of the terminal                               │     |
+|     │ Files            │                                                                           │     |
+|     │ Notifications    │ Status line                                                               │     |
+|     │ Updates          │  on   off                                                                 │     |
 |     │                  │ Branch, changes and push state of the folder you work in                  │     |
 |     │                  │                                                                           │     |
 |     │                  │ Widest narrow view                                                        │     |

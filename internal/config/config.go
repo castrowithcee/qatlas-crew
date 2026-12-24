@@ -44,6 +44,8 @@ type Config struct {
 	Tabs       Tabs `yaml:",inline"`
 	// Sidebar says how the sidebar of a client is built.
 	Sidebar SidebarSettings `yaml:",inline"`
+	// Mouse says what the mouse does.
+	Mouse Mouse `yaml:",inline"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
 	// WindowTitle is the format of the title of the terminal's window, see ExpandTitle. "" leaves the title alone.
@@ -88,7 +90,7 @@ func Default() Config {
 		ScrollbackLines: 10000, TerminalImages: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
-		Notify: DefaultNotify(),
+		Mouse: DefaultMouse(), Notify: DefaultNotify(),
 	}
 }
 
@@ -257,6 +259,9 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	if msg := c.Sidebar.set(name, v); msg != unknownSetting {
 		return msg
 	}
+	if msg := c.Mouse.set(name, v); msg != unknownSetting {
+		return msg
+	}
 	return c.Notify.set(name, v)
 }
 
@@ -326,7 +331,7 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate(), c.Notify.validate()); err != nil {
+		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate(), c.Mouse.validate(), c.Notify.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {

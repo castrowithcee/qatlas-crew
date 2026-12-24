@@ -205,7 +205,13 @@ command has no terminal to type into, and what it leaves running ends with it, a
   programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
 - A program that uses the mouse gets these events itself, apart from Ctrl+click on a link and the right button. `Send
   right-clicks to pane` in the menu of a pane hands it that button too. The menu then opens on the frame of the pane or
-  with a modifier key held.
+  with a modifier key held. `right_click_passthrough_modifier`, such as `alt` or `ctrl+alt`, names keys that send
+  one right click to the program without them; `shift` cannot be used, and the default is none.
+- `mouse_scroll_lines` is how many lines a step of the wheel moves the output of a pane, 3 by default.
+- `mouse_capture: false` leaves the mouse to your terminal, except while the focused program asks for it. Menus,
+  the sidebar, the tab row, borders, the status line, Ctrl+click and the areas then do not react, and the buttons for
+  a new tab, a new space and the menu are gone. Panes, messages and the narrow view still react while a program has
+  the mouse.
 
 ### Narrow view
 
@@ -407,6 +413,9 @@ Drag over text to select it, or double-click a word. Hold the second click and d
 copies what is selected then, even if the program changed it meanwhile. A drag beyond the top or bottom of a pane
 scrolls on.
 
+With `copy_on_select: false` the selection stays instead, and `ctrl+c` (or `cmd+c`) copies it. Any other key drops
+it and reaches the program.
+
 Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.
 
@@ -539,7 +548,7 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
+once, `mouse_scroll_lines` too. `theme`, `window_title`, the other mouse settings, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
 `status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
 you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
@@ -560,11 +569,17 @@ terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
+mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
+copy_on_select: true      # false: the selection stays and ctrl+c copies it
+mouse_scroll_lines: 3     # lines per step of the wheel, 1 to 65535
+right_click_passthrough_modifier: ""   # keys that send a right click to the program: ctrl, alt, super, meta, hyper
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
+notify_delay_seconds: 1   # how long a status has to last before it is told; 0 to 3600
+notify_position: bottom-right   # corner of the message of crew: top or bottom, each with left or right
 notify_sound: false
 notify_sound_path: all.wav              # own file for both sounds; without these three lines the system sounds play
 notify_sound_done_path: done.wav        # relative to the folder of config.yaml
@@ -579,8 +594,6 @@ notify_copied_position: bottom-center   # top or bottom, each with left, center 
 
 `qcrew` can tell you when an agent needs an answer or has finished, once that has lasted `notify_delay_seconds`,
 one second by default. It says nothing about
-notify_delay_seconds: 1   # how long a status has to last before it is told; 0 to 3600
-notify_position: bottom-right   # corner of the message of crew: top or bottom, each with left or right
 the tab you look at. While your terminal does not have the focus, `terminal`, `system` and the sound count that tab too.
 
 - `crew`: a short message at `notify_position`, the lower right by default, that goes away by itself. A click goes to

@@ -71,6 +71,13 @@ var settingsSections = []settingsSection{
 				{"none", config.CloseSignNone}}},
 		settingRow{"tab_min_width", "Least width", "Columns", []settingChoice{{"4", 4}, {"8", 8}, {"12", 12}}},
 	)},
+	{name: "Mouse", items: settingRows(
+		settingRow{"mouse_capture", "Use the mouse", "off: only programs that ask for it get the mouse", onOff},
+		settingRow{"copy_on_select", "Copy on select", "off: ctrl+c copies the selection", onOff},
+		settingRow{"mouse_scroll_lines", "Lines per wheel step", "In the output of a pane", nil},
+		settingRow{"right_click_passthrough_modifier", "Right click to the program",
+			"Keys held with it: ctrl, alt, super, meta, hyper. Empty for none", nil},
+	)},
 	{name: "Terminal", items: settingRows(
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
 		settingRow{"terminal_images", "Images of programs", "For new panes", onOff},

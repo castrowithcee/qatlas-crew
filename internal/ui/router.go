@@ -18,6 +18,8 @@ type held struct {
 	long     bool // long press reported: release is no click
 	dead     bool // drag cancelled: ignore everything up to the release
 	double   bool // pressed soon after a click at the same place
+	// strip are the modifier keys that made the gesture the program's, which it does not get.
+	strip api.Mods
 }
 
 type lastClick struct {
@@ -153,6 +155,23 @@ func (r *Router) drag(k GestureKind, h *held, x, y int) Gesture {
 	return g
 }
 
+// takes reports a press that belongs to the program of the surface.
+func takes(s Surface, ev Event) bool {
+	return s.Passthrough && (ev.Button != Right || s.PassRight && ev.Mods == 0 || s.PassMods != 0 && ev.Mods == s.PassMods)
+}
+
+// passes reports a press at ev that the program there takes.
+func (r *Router) passes(ev Event) bool {
+	s, ok := r.at(ev.X, ev.Y)
+	return ok && takes(s, ev)
+}
+
+// toProgram forwards an event of the gesture of h.
+func (r *Router) toProgram(h *held, ev Event) Gesture {
+	ev.Mods &^= h.strip
+	return r.forward(h.surface, ev)
+}
+
 // abort resolves a held button whose release never came.
 func (r *Router) abort() []Gesture {
 	h := r.held
@@ -161,7 +180,7 @@ func (r *Router) abort() []Gesture {
 	case h == nil || h.dead:
 		return nil
 	case h.forward:
-		return []Gesture{r.forward(h.surface, Event{Kind: Release, Button: h.button, X: h.x, Y: h.y, Mods: h.mods})}
+		return []Gesture{r.toProgram(h, Event{Kind: Release, Button: h.button, X: h.x, Y: h.y, Mods: h.mods})}
 	case h.dragging:
 		return []Gesture{r.drag(DragCancel, h, h.x, h.y)}
 	case h.long:
@@ -201,9 +220,12 @@ func (r *Router) onPress(ev Event) []Gesture {
 	h := &held{surface: s, button: ev.Button, mods: ev.Mods, x: ev.X, y: ev.Y, at: r.now()}
 	h.double = ev.Button == Left && r.again(s, ev.X, ev.Y)
 	r.held = h
-	if s.Passthrough && (ev.Button != Right || s.PassRight && ev.Mods == 0) {
+	if takes(s, ev) {
 		h.forward = true
-		out = append(out, r.forward(s, ev))
+		if ev.Button == Right && s.PassMods != 0 && ev.Mods == s.PassMods {
+			h.strip = s.PassMods
+		}
+		out = append(out, r.toProgram(h, ev))
 	}
 	return out
 }
@@ -215,7 +237,7 @@ func (r *Router) onRelease(ev Event) []Gesture {
 	case h == nil || h.dead || h.long:
 		return nil
 	case h.forward:
-		return []Gesture{r.forward(h.surface, ev)}
+		return []Gesture{r.toProgram(h, ev)}
 	case h.dragging:
 		return []Gesture{r.drag(DragEnd, h, ev.X, ev.Y)}
 	}
@@ -239,7 +261,7 @@ func (r *Router) onMotion(ev Event) []Gesture {
 		return nil
 	case h.forward:
 		h.x, h.y = ev.X, ev.Y // where a release would be made up
-		return []Gesture{r.forward(h.surface, ev)}
+		return []Gesture{r.toProgram(h, ev)}
 	case h.dragging:
 		if ev.Repeat {
 			return nil

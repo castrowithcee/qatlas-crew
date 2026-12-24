@@ -30,6 +30,8 @@ type Sidebar struct {
 	Tabs func() config.Tabs `json:"-"`
 	// Settings say how the sidebar is built, nil for their defaults.
 	Settings func() config.SidebarSettings `json:"-"`
+	// Mouse are the settings of the mouse, nil for their defaults.
+	Mouse func() config.Mouse `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
 	// WindowTitle returns the window_title setting, nil for no title.

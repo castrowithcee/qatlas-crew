@@ -94,6 +94,10 @@ its entries and rules. So do the worktree entries
 (`worktree.go`). The narrow view (`narrow.go`, `switcher.go`) takes its head and switcher
 from herdr (`src/client/shell/mobile.rs`).
 
+The settings of the mouse, with the keys that send a right click to the program, and what `mouse_capture` turns off
+(`internal/config/mouse.go`, `internal/ui/mousesettings.go`), as well as the delay and corner of messages, follow
+herdr too.
+
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
 `keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too.
 

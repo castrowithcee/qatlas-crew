@@ -2,13 +2,13 @@
 | · on│ Appearance       │ Tell about waiting agents                                                 │     |
 |     │ Sidebar          │  off   in crew   terminal   system                                        │     |
 |     │ Tabs             │                                                                           │     |
-|     │ Terminal         │ Wait before telling                                                       │     |
-|     │ Integrations     │  1                                                                        │     |
-|     │ Prompt editor    │ Seconds an agent has to keep its status                                   │     |
-|     │ Files            │                                                                           │     |
-|     │ Notifications    │ Where crew shows it                                                       │     |
-|     │ Updates          │  top-left   top-right   bottom-left   bottom-right                        │     |
-|     │                  │                                                                           │     |
+|     │ Mouse            │ Wait before telling                                                       │     |
+|     │ Terminal         │  1                                                                        │     |
+|     │ Integrations     │ Seconds an agent has to keep its status                                   │     |
+|     │ Prompt editor    │                                                                           │     |
+|     │ Files            │ Where crew shows it                                                       │     |
+|     │ Notifications    │  top-left   top-right   bottom-left   bottom-right                        │     |
+|     │ Updates          │                                                                           │     |
 |     │                  │ Sound                                                                     │     |
 |     │                  │  on   off                                                                 │     |
 |     │                  │                                                                           │     |
@@ -31,8 +31,8 @@
 |.....b..................d.eee.......................................................................b.....|
 |.....b..................d.ddddddddddddddddddddddddddddddddddddddd...................................b.....|
 |.....b..................d...........................................................................b.....|
-|.....bffffffffffffffffffd.ccccccccccccccccccc.......................................................b.....|
-|.....b..................d.eeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaa.......................b.....|
+|.....b..................d.ccccccccccccccccccc.......................................................b.....|
+|.....bffffffffffffffffffd.eeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaa.......................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccc.....................................................................b.....|
 |.....b..................d.eeee.aaaaa................................................................b.....|
