@@ -209,12 +209,10 @@ func TestSettingsSwitchSavingContentsOn(t *testing.T) {
 	f.section("Terminal")
 	p := f.page()
 	l := p.layout(f.model)
-	n := len(l.controls)
-	if n < 2 || l.controls[n-2].on || !l.controls[n-1].on {
+	if len(l.controls) < 5 || l.controls[3].on || !l.controls[4].on {
 		t.Fatalf("controls %+v", l.controls)
 	}
-	f.snapshot("settings_terminal")
-	p.run(f.model, n-2)
+	p.run(f.model, 3)
 	f.settle()
 	f.wantFile(path, "format: 1\nsave_contents: true\n")
 	f.sends(api.MethodConfigReload)

@@ -589,11 +589,11 @@ detaching, terminals that can remember a title show the earlier one again.
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
-in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings and
-`save_contents` at once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`,
-`narrow_width`, `status_line`, `update_check`, `prompt_key`, `keys`, `commands`, `host_cursor`,
-`reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
-the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
+once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
+`status_line`, `update_check`, `prompt_key`, `keys`, `commands`, `host_cursor`, `reveal_hidden_cursor_for_cjk_ime`
+and `switch_ascii_input_source_in_prefix` are read by the client, from the file on the machine
+you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
 format: 1
