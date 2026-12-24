@@ -1097,7 +1097,7 @@
           "type": "array"
         },
         "dir": {
-          "description": "absolute working directory",
+          "description": "absolute working directory, without it as the setting new_cwd says",
           "type": "string"
         },
         "env": {
@@ -4685,7 +4685,7 @@
   },
   {
     "name": "tab.create",
-    "summary": "Create a tab with one pane",
+    "summary": "Create a tab with one pane, outside a pane without SPACE in the space used last",
     "command": "qcrew tab create",
     "args": {
       "properties": {
@@ -4697,7 +4697,7 @@
           "type": "array"
         },
         "dir": {
-          "description": "absolute working directory",
+          "description": "absolute working directory, without it as the setting new_cwd says",
           "type": "string"
         },
         "env": {
@@ -4724,9 +4724,6 @@
           "type": "string"
         }
       },
-      "required": [
-        "space"
-      ],
       "type": "object"
     },
     "result": {
@@ -4850,7 +4847,7 @@
           "type": "array"
         },
         "dir": {
-          "description": "absolute working directory",
+          "description": "absolute working directory, without it as the setting new_cwd says",
           "type": "string"
         },
         "direction": {
@@ -7029,6 +7026,98 @@
     }
   },
   {
+    "name": "agent.rules",
+    "summary": "List the detection rules in use",
+    "command": "qcrew agent rules",
+    "result": {
+      "properties": {
+        "rules": {
+          "description": "rules of every agent, sorted by agent",
+          "items": {
+            "properties": {
+              "agent": {
+                "description": "id of the agent",
+                "type": "string"
+              },
+              "path": {
+                "description": "file of the rules, empty for bundled ones",
+                "type": "string"
+              },
+              "source": {
+                "description": "bundled, downloaded or override",
+                "type": "string"
+              },
+              "version": {
+                "description": "version of the rule file",
+                "type": "string"
+              },
+              "warning": {
+                "description": "why a file of the user is not used, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "agent",
+              "source"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "agent.reload_rules",
+    "summary": "Read the detection rule files again",
+    "command": "qcrew agent reload-rules",
+    "result": {
+      "properties": {
+        "rules": {
+          "description": "rules of every agent, sorted by agent",
+          "items": {
+            "properties": {
+              "agent": {
+                "description": "id of the agent",
+                "type": "string"
+              },
+              "path": {
+                "description": "file of the rules, empty for bundled ones",
+                "type": "string"
+              },
+              "source": {
+                "description": "bundled, downloaded or override",
+                "type": "string"
+              },
+              "version": {
+                "description": "version of the rule file",
+                "type": "string"
+              },
+              "warning": {
+                "description": "why a file of the user is not used, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "agent",
+              "source"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "integration.list",
     "summary": "List the integrations of agents and how they stand",
     "command": "qcrew integration list",
@@ -7418,6 +7507,75 @@
     }
   },
   {
+    "name": "notification.show",
+    "summary": "Show a notification at the client in the foreground",
+    "command": "qcrew notification show",
+    "args": {
+      "properties": {
+        "body": {
+          "description": "text, untrusted, cut after 240 characters",
+          "type": "string"
+        },
+        "position": {
+          "description": "corner of the display in qcrew: top-left, top-right, bottom-left or bottom-right",
+          "type": "string"
+        },
+        "sound": {
+          "description": "none, done or request",
+          "type": "string"
+        },
+        "title": {
+          "description": "title, untrusted, cut after 80 characters",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "reason": {
+          "description": "shown, disabled, rate_limited, busy or no_foreground_client",
+          "type": "string"
+        },
+        "shown": {
+          "description": "the notification was shown",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "shown",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "notification.answer",
+    "summary": "Say what became of a notification",
+    "view": "own",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "id of the notification",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reason": {
+          "description": "shown, disabled, busy or no_foreground_client",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "config.check",
     "summary": "Report what is wrong in the settings file",
     "result": {
@@ -7436,6 +7594,7 @@
   {
     "name": "config.reload",
     "summary": "Read the settings file again",
+    "command": "qcrew config reload",
     "result": {
       "properties": {
         "problems": {
@@ -7688,6 +7847,37 @@
               "required": [
                 "id",
                 "status"
+              ],
+              "type": "object"
+            },
+            "notification": {
+              "description": "the notification to show",
+              "properties": {
+                "body": {
+                  "description": "text, untrusted, cut after 240 characters",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "id of the notification",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "position": {
+                  "description": "corner of the display in qcrew: top-left, top-right, bottom-left or bottom-right",
+                  "type": "string"
+                },
+                "sound": {
+                  "description": "none, done or request",
+                  "type": "string"
+                },
+                "title": {
+                  "description": "title, untrusted, cut after 80 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
               ],
               "type": "object"
             },

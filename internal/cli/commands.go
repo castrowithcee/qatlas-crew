@@ -3,7 +3,6 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
@@ -17,7 +16,8 @@ import (
 )
 
 var groups = map[string]string{
-	"agent":  "List, read, focus, drive and wait for agents",
+	"agent":  "List, read, focus, drive and wait for agents, show and reload their detection rules",
+	"config": "Check, reload and reset the settings file, or print the defaults",
 	"space":  "List, create, focus, rename, move and close spaces",
 	"tab":    "List, create, focus, rename, move and close tabs",
 	"pane":   "List, split, arrange, focus, close, read and drive panes",
@@ -27,8 +27,9 @@ var groups = map[string]string{
 	"terminal session": "Watch or control a terminal with JSON lines",
 	"terminal title":   "Set the title of the clients' terminal windows",
 
-	"worktree":    "List, create, open and remove the worktrees of a repository",
-	"integration": "List, install and remove the integrations through which agents report their sessions",
+	"worktree":     "List, create, open and remove the worktrees of a repository",
+	"notification": "Show notifications of programs to the person at the session",
+	"integration":  "List, install and remove the integrations through which agents report their sessions",
 }
 
 // runner is the work of a command beyond what its table entry says.
@@ -63,6 +64,10 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodAgentSendKeys: (*control).agentKeys,
 	api.MethodAgentWait:     (*control).agentWait,
 
+	api.MethodAgentRules:       (*control).rulesList,
+	api.MethodAgentReloadRules: (*control).rulesList,
+	api.MethodConfigReload:     (*control).configReload,
+
 	api.MethodGitWorktrees:      (*control).worktreeList,
 	api.MethodGitWorktreeCreate: (*control).worktreeCreate,
 	api.MethodGitWorktreeOpen:   (*control).worktreeOpen,
@@ -77,7 +82,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 // show the state.
 func (c *control) addCommands(root *cobra.Command) {
 	parents := map[string]*cobra.Command{}
-	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "integration"} {
+	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "config"} {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}
@@ -98,6 +103,8 @@ func (c *control) addCommands(root *cobra.Command) {
 	}
 	c.listCommands(parents)
 	c.getCommands(parents)
+	c.configCommands(parents["config"])
+	root.AddCommand(c.statusCommand())
 	parents["agent"].AddCommand(c.explainCommand())
 	root.AddCommand(c.apiCommand())
 }
@@ -183,11 +190,14 @@ func setUse(cmd *cobra.Command, m api.Method, program bool) {
 		cmd.Args = cobra.ExactArgs(len(m.Command.Args))
 		return
 	case len(m.Command.Args) > 0:
-		cmd.Use += " [" + strings.ToUpper(string(m.Command.Target)) + "]"
+		cmd.Args = cobra.ExactArgs(len(m.Command.Args))
+		if m.Command.Target != "" {
+			cmd.Use += " [" + strings.ToUpper(string(m.Command.Target)) + "]"
+			cmd.Args = cobra.RangeArgs(len(m.Command.Args), len(m.Command.Args)+1)
+		}
 		for _, name := range m.Command.Args {
 			cmd.Use += " " + argName(name)
 		}
-		cmd.Args = cobra.RangeArgs(len(m.Command.Args), len(m.Command.Args)+1)
 		return
 	case m.Command.IDField != "":
 		targetUse(cmd, m)
@@ -286,7 +296,9 @@ func (c *control) run(m api.Method, params map[string]any, args []string) error 
 		if len(args) > 0 {
 			in = args[0]
 		}
-		if params[field], err = l.target(m.Command.Target, in); err != nil {
+		if m.Command.Elsewhere && in == "" && l.ownPane() == "" {
+			// the server picks the target
+		} else if params[field], err = l.target(m.Command.Target, in); err != nil {
 			return err
 		}
 	}
@@ -294,7 +306,7 @@ func (c *control) run(m api.Method, params map[string]any, args []string) error 
 		return err
 	}
 	if dir, ok := params["dir"].(string); ok {
-		if params["dir"], err = filepath.Abs(dir); err != nil {
+		if params["dir"], err = l.path(dir); err != nil {
 			return err
 		}
 	}

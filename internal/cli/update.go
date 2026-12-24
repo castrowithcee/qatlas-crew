@@ -44,15 +44,20 @@ func RunUpdate(args []string, stdout, stderr io.Writer) int {
 		return fail(stderr, err)
 	}
 	u.program = p
+	root.AddCommand(u.command())
+	return p.Execute(append([]string{"update"}, args...), stdout, stderr)
+}
+
+// command is "qcrew update" as a command of u.program.
+func (u *update) command() *cobra.Command {
 	cmd := &cobra.Command{
 		Use: "update", Short: "Install the newest release, running programs go on", Long: updateLong, Args: cobra.NoArgs,
 		Example: "  qcrew update\n  qcrew update --check --output json",
 		RunE:    func(cmd *cobra.Command, _ []string) error { return u.run(cmd.Context()) },
 	}
 	cmd.Flags().BoolVar(&u.check, "check", false, "only show whether there is a newer version")
-	u.gate = p.AddGate(cmd, cobracli.Gates{Question: true})
-	root.AddCommand(cmd)
-	return p.Execute(append([]string{"update"}, args...), stdout, stderr)
+	u.gate = u.program.AddGate(cmd, cobracli.Gates{Question: true})
+	return cmd
 }
 
 func (u *update) run(ctx context.Context) error {

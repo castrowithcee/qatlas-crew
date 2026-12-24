@@ -38,6 +38,9 @@ qcrew \- agentic work in the terminal
 .B qcrew worktree
 .I COMMAND
 .br
+.B qcrew notification show
+.I TITLE
+.br
 .B qcrew integration
 .I COMMAND
 .br
@@ -46,6 +49,15 @@ qcrew \- agentic work in the terminal
 .IR N ]
 .br
 .B qcrew api
+.br
+.B qcrew status
+.RB [ server | client ]
+.br
+.B qcrew config
+.I COMMAND
+.br
+.B qcrew completion
+.I SHELL
 .br
 .B qcrew help
 .RI [ COMMAND ]
@@ -65,6 +77,30 @@ or
 brings it back.
 .B stop
 ends the session with all its programs.
+.TP
+.BR "session list " "[\fB\-\-output json\fR]"
+List the sessions and whether they run.
+.TP
+.BR "status " "[" server | client ]
+Show the version and protocol of this program and of the server of the session, the place of its socket and whether a
+restart is needed. No server is started, and none running is no error.
+.TP
+.B config check
+Name what is wrong in the settings file, with the line, and exit with 1 if anything is. No server is needed.
+.TP
+.B config reload
+Make the server of the session read the settings file again. Exits with 1 if anything is wrong in it.
+.TP
+.B config reset\-keys
+Copy the settings file beside itself, then remove
+.BR keys " and " commands .
+All other lines stay.
+.TP
+.BR "config defaults" ", " \-\-default\-config
+Print a settings file with all defaults.
+.TP
+.BR "agent rules" ", " "agent reload\-rules"
+List the detection rules that the server of the session uses, or first read the rule files again.
 .TP
 .BI "\-\-remote " TARGET
 Open a session on another machine through the installed
@@ -105,9 +141,15 @@ Only
 .B machine reconnect
 and
 .B \-\-remote
-let
+ask for anything, and only in a terminal: they let
 .B ssh
-ask for a password, and only in a terminal. Unknown host keys are refused.
+ask for a password, and they offer to install or update
+.B qcrew
+on the target, by default not, below
+.I ~/.local
+there, on Windows below
+.IR %LOCALAPPDATA%\ePrograms\eqcrew .
+Unknown host keys are refused.
 .TP
 .B update
 Install the newest stable release in place of this one, after a question that
@@ -321,6 +363,22 @@ there, they are named and
 .B \-\-force
 is needed. Ignored files are deleted with the folder.
 .TP
+.BI "notification show " TITLE
+Show a notification to the person at the client in front, by the way
+.B notify_delivery
+says, with
+.BI \-\-body " TEXT"\fR,
+.BI \-\-position " CORNER"
+.RB ( top\-left ", " top\-right ", " bottom\-left " or " bottom\-right )
+and
+.BI \-\-sound " SOUND"
+.RB ( none ", " done " or " request ).
+The result has
+.B shown
+and a
+.BR reason :
+.BR shown ", " disabled ", " rate_limited ", " busy " or " no_foreground_client .
+.TP
 .BR "integration list"
 Show for each agent whether its integration is installed, an older version, not installed, or whether the agent was not
 found on the machine of the server.
@@ -356,7 +414,19 @@ else of
 .BR QCREW_SESSION ,
 else
 .BR default ,
-and never start one. Spaces, tabs and panes are named by their ID or by their
+and never start one.
+.PP
+With
+.BI \-\-machine " MACHINE"
+they control a session on a saved machine, by default the one saved with it.
+Paths are then those of that machine and have to be absolute, and
+.B QCREW_SESSION
+and
+.B QCREW_PANE_ID
+do not count. They never ask for a password. If the connection breaks off after
+a command was sent, it may have taken effect and is not repeated.
+.PP
+Spaces, tabs and panes are named by their ID or by their
 short form, which counts positions in the current order:
 .B w2
 is the second space,
@@ -368,10 +438,45 @@ space, except for close.
 .PP
 .B \-\-output json
 prints JSON. Other formats show control characters escaped.
+.TP
+.BI "completion " SHELL
+Print the completion script for
+.BR bash ", " zsh ", " fish ", " powershell " or " elvish .
+It completes commands, options, fixed values, the names of sessions and saved machines and, while the session runs,
+spaces, tabs, panes and agents, and never starts a server. Load it in the file that the shell reads at its start:
+.RS
+.TP
+.B bash
+.B source <(qcrew completion bash)
+in
+.IR ~/.bashrc ,
+needs the bash-completion package.
+.TP
+.B zsh
+.B source <(qcrew completion zsh)
+in
+.IR ~/.zshrc ,
+after compinit.
+.TP
+.B fish
+.B qcrew completion fish > ~/.config/fish/completions/qcrew.fish
+.TP
+.B powershell
+.B qcrew completion powershell | Out\-String | Invoke\-Expression
+in
+.IR $PROFILE .
+.TP
+.B elvish
+.B eval (qcrew completion elvish | slurp)
+in
+.IR ~/.config/elvish/rc.elv .
+.RE
 .SH EXIT STATUS
 0 success, 1 failure, 2 wrong usage.
 .BR "pane wait" ", " "events wait" " and " "agent wait"
-exit with 3 on a timeout and 4 if what they wait on is gone.
+exit with 3 on a timeout and 4 if what they wait on is gone. With
+.BR \-\-machine ,
+5 means that the machine could not be reached or the connection broke off.
 .SH ENVIRONMENT
 .TP
 .BR QCREW_SESSION ", " QCREW_PANE_ID
@@ -381,6 +486,12 @@ Set in every pane, they are the default session and target of commands there.
 Set in every pane: the
 .B qcrew
 program of the session, which hooks of integrations run.
+.TP
+.B QCREW_REMOTE_BINARY
+A
+.B qcrew
+program for the system of another machine, installed there instead of a release, for
+development.
 .TP
 .B QCREW_HOME
 Folder of settings and data, by default

@@ -87,7 +87,8 @@ panes start (`internal/server/layout_herdr_test.go`). The limits of panes and de
 and the wheel go, the focus reports, the column left to the scrollbar and the frames around panes (`internal/server`,
 `internal/state`). What a space tells about its repository and how often it is read (`internal/server/gitinfo.go`)
 follow it too. The rules for notifications and the ways they take, including the escape sequences for terminals
-(`internal/notify`), and the settings for them follow it as well.
+(`internal/notify`), and the settings for them follow it as well. Notifications of programs (`internal/server/notify.go`)
+follow it too, and their server tests (`internal/server/notify_test.go`) adapt test cases from herdr.
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
@@ -128,6 +129,10 @@ The directory of saved machines, the check of an SSH target, the options of ssh,
 writes and the telling apart of ssh failures (`internal/remote`) follow herdr (`src/client/endpoint/catalog.rs`,
 `src/remote/args.rs`, `src/remote/attach.rs`), with test cases. The commands for saved machines, their default
 label and the options of `--remote` follow it too (`src/cli/machine.rs`, `src/remote/args.rs`), with test cases.
+The installation of `qcrew` on another machine (`internal/remote/install.go`, `internal/remote/install_posix.go`,
+`internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`). So do the way to tell a target with
+Windows from others (`internal/remote/shells.go`) and to run scripts and programs through PowerShell there
+(`internal/remote/powershell.go`), with test cases.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow
@@ -148,8 +153,16 @@ The commands on agents (`internal/cli/agent.go`), how their target is found and 
 `src/app/terminal_targets.rs`, `src/app/api/agents.rs`, `src/api/wait.rs`), with test cases
 (`internal/server/agentwait_test.go`, `internal/cli/agent_test.go`; `tests/cli/agent_wait.rs`, `tests/cli/agents.rs`).
 
+The commands `status` (`internal/cli/status.go`), `config check` and `config reset-keys` (`internal/cli/configcmd.go`,
+`internal/config/reset.go`), `agent rules` and `agent reload-rules` (`internal/cli/rulescmd.go`) follow herdr
+(`src/cli/status.rs`, `src/cli.rs`, `src/cli/server.rs`), with test cases (`internal/config/reset_test.go`;
+`src/config/io.rs`, `tests/cli/workspace.rs`).
+
 The stable path for the SSH agent of the attached clients (`internal/server/sshagent.go`) follows herdr
 (`src/platform/ssh_agent.rs`).
+
+The test that `qcrew completion zsh` prints its script without starting a session (`internal/cli/completion_test.go`)
+follows herdr (`tests/cli/surface.rs`).
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
@@ -166,6 +179,10 @@ cases from `src/raw_input.rs` (`keyboard_test.go`).
 Telling keys from terminal sequences in the records of a Windows console and what such a record means
 (`internal/ui/console.go`, `consolekey.go`) follow herdr (`src/client/input/windows_vti.rs`), with test cases from it
 (`console_test.go`, `consolekey_test.go`).
+The choice of the shell of a new pane, with its login mode (`internal/pty/shell.go`), the folder of the program in the
+foreground (`internal/pty/term_unix.go`) and the settings `default_shell`, `shell_mode` and `new_cwd`
+(`internal/config/terminal.go`, `internal/server/newpane.go`) follow herdr (`src/pane.rs`, `src/app/creation.rs`,
+`src/config/model.rs`), with test cases from it (`internal/pty/shell_test.go`, `internal/config/terminal_test.go`).
 
 What scripts report about panes and spaces (`internal/api/metadata.go`, `internal/server/metadata.go`) follows herdr
 (`src/app/api/panes.rs`, `workspaces.rs`, `src/metadata_tokens.rs`, `src/terminal/metadata.rs`), with test cases from

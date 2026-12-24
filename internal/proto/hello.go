@@ -38,6 +38,8 @@ const (
 	// CapPasteGuard lets a paste ask to be refused instead of passed on
 	// unbracketed with control characters. An older peer ignores the request.
 	CapPasteGuard = "pane.paste-guard"
+	// CapNotify lets the server hand a client notifications to show and answer.
+	CapNotify = "notify.show"
 )
 
 const (

@@ -77,8 +77,7 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks,
-			proto.CapScreenMatches, proto.CapCursorDefault,
-			proto.CapPasteGuard}, Program: "test",
+			proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapPasteGuard}, Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {
@@ -162,6 +161,17 @@ func (s *Server) CommandEnded(e api.Event) {
 	s.send(m)
 }
 
+// Notification sends a notification to show.
+func (s *Server) Notification(n api.Notification) {
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	s.mu.Lock()
+	m := &proto.Message{Kind: proto.KindEvent, Method: api.EventNotification, Seq: max(s.sent, 1),
+		Params: s.encode(api.Event{Notification: &n})}
+	s.mu.Unlock()
+	s.send(m)
+}
+
 // Requests returns what the client asked for since the last call, apart from
 // attaching and reading the state.
 func (s *Server) Requests() []Request {
@@ -231,19 +241,6 @@ func (s *Server) Notify(text string) {
 	s.notice = text
 	s.mu.Unlock()
 	s.Change((*state.Session).NoteNotice)
-}
-
-// Show sends a screen of a pane.
-func (s *Server) Show(id state.ID, f proto.Screen) {
-	s.mu.Lock()
-	s.revision++
-	f.Pane, f.Revision = string(id), s.revision
-	s.mu.Unlock()
-	s.sendMu.Lock()
-	defer s.sendMu.Unlock()
-	if err := s.conn.SendScreen(&f); err != nil {
-		s.t.Errorf("screen: %v", err)
-	}
 }
 
 func (s *Server) send(messages ...*proto.Message) {

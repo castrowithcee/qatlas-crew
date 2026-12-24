@@ -46,4 +46,5 @@ var queryDocs = map[string]string{
 	"api.Event.git":          "git state of the space",
 	"api.Event.folder":       "git state of the repositories in the folder of the space",
 	"api.Event.pane_git":     "git state of the focused pane",
+	"api.Event.notification": "the notification to show",
 }

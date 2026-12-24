@@ -20,6 +20,7 @@ func (c *control) getCommands(parents map[string]*cobra.Command) {
 		if name == "get" {
 			cmd.Use += " [" + strings.ToUpper(string(kind)) + "]"
 			cmd.Args = cobra.MaximumNArgs(1)
+			cmd.ValidArgsFunction = firstArg(c.targetValues(kind))
 		}
 		cmd.RunE = func(_ *cobra.Command, args []string) error {
 			in := ""

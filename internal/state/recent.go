@@ -79,3 +79,41 @@ func keepPanes(list []ID, panes map[ID]bool) []ID {
 		return drop
 	})
 }
+
+// LastPane returns the pane of a space that was used last: the one the client id
+// has focused on the tab it viewed there last, without that client the newest of
+// Recent, else the first one of the space's home tab. It is empty without the space.
+func (s *Session) LastPane(id ClientID, space ID) ID {
+	sp, err := s.FindSpace(space)
+	if err != nil {
+		return ""
+	}
+	if c, ok := s.clients[id]; ok {
+		return c.focus[c.lastTab(sp)]
+	}
+	for _, pane := range s.Recent {
+		if in, _, err := s.FindPane(pane); err == nil && in == sp {
+			return pane
+		}
+	}
+	return sp.HomeTab().PaneIDs()[0]
+}
+
+// LastSpace returns the space used last, in the same order: what the client id
+// shows, else that of the newest of Recent, else the first one. It is empty
+// without spaces.
+func (s *Session) LastSpace(id ClientID) ID {
+	panes := s.Recent
+	if c, ok := s.clients[id]; ok {
+		panes = []ID{c.focus[c.tab]}
+	}
+	for _, pane := range panes {
+		if sp, _, err := s.FindPane(pane); err == nil {
+			return sp.ID
+		}
+	}
+	if len(s.Spaces) == 0 {
+		return ""
+	}
+	return s.Spaces[0].ID
+}

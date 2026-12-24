@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
@@ -85,6 +86,9 @@ func runRole(role string, args []string) int {
 		return RunRemote(args, os.Stdout, os.Stderr)
 	case remote.BridgeCommand:
 		return RunBridge(args, os.Stdin, os.Stdout, os.Stderr)
+	case "version":
+		fmt.Printf("qcrew %s (test)\n", buildinfo.Version)
+		return 0
 	}
 	return runProgram(role, args)
 }
@@ -371,6 +375,22 @@ func offline(t *testing.T, l store.Layout) {
 	}
 }
 
+// stopSessions ends all sessions of another machine.
+func stopSessions(t *testing.T, l store.Layout) {
+	t.Helper()
+	sessions, err := session.List(l)
+	if err != nil {
+		t.Error(err)
+	}
+	for _, one := range sessions {
+		if s, err := session.Open(l, one.Name); err == nil && (one.Running || one.Orphaned) {
+			if err := s.Stop(); err != nil {
+				t.Log(err)
+			}
+		}
+	}
+}
+
 // serverPID returns the process id of a running server, which it notes in its
 // lock file.
 func serverPID(t *testing.T, l store.Layout, name string) int {
@@ -511,6 +531,25 @@ func qcrew(t *testing.T, wantCode int, args ...string) string {
 		t.Fatalf("qcrew session %v = %d, want %d: %s", args, code, wantCode, out.String())
 	}
 	return out.String()
+}
+
+// machine runs "qcrew machine" without a terminal.
+func machine(t *testing.T, wantCode int, args ...string) string {
+	t.Helper()
+	var out bytes.Buffer
+	if code := RunMachine(args, strings.NewReader(""), &out, &out); code != wantCode {
+		t.Fatalf("qcrew machine %v = %d, want %d: %s", args, code, wantCode, out.String())
+	}
+	return out.String()
+}
+
+func says(t *testing.T, got string, parts ...string) {
+	t.Helper()
+	for _, part := range parts {
+		if !strings.Contains(got, part) {
+			t.Errorf("got %q, want %q", got, part)
+		}
+	}
 }
 
 // startSession starts the server of a session without a client.

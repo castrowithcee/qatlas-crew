@@ -14,6 +14,7 @@ var (
 	ErrHostKeyChanged = errors.New("the host key has changed")
 	ErrUnreachable    = errors.New("the target cannot be reached")
 	ErrNotInstalled   = errors.New("qcrew is not installed there, or too old")
+	ErrNotRunning     = errors.New("the session does not run there")
 	ErrLost           = errors.New("the connection broke off")
 	ErrFailed         = errors.New("the command on the target failed")
 )
@@ -33,6 +34,8 @@ type Error struct {
 	Kind   error  // one of the errors above
 	Status int    // of ssh, -1 if it was ended
 	Detail string // what ssh and the target wrote, without control characters
+
+	mute bool // the command ended before it, or a script that runs it, said anything
 }
 
 func (e *Error) Unwrap() error { return e.Kind }
@@ -81,6 +84,8 @@ func classify(status int, stderr string, ready bool) error {
 		return ErrAuthRequired
 	case status == exitNotFound || strings.Contains(low, `unknown command "`+BridgeCommand+`"`):
 		return ErrNotInstalled
+	case status == ExitNotRunning:
+		return ErrNotRunning
 	case status == exitSSH || status < 0:
 		return ErrUnreachable
 	}
