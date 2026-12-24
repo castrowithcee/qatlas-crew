@@ -97,6 +97,30 @@ func TestBadLinksAreRefused(t *testing.T) {
 	}
 }
 
+func TestMatchesNeedTheCapability(t *testing.T) {
+	sent := func() *Screen {
+		return &Screen{Pane: "p", Revision: 1, Cols: 2, Rows: 1,
+			Cells: []Cell{{Text: "a", Attrs: AttrMatch}, {Text: "b", Attrs: AttrCurrentMatch | AttrBold}}}
+	}
+	for _, caps := range [][]string{nil, {CapScreenMatches}} {
+		hello := Hello{Version: 1, MinVersion: 1, Capabilities: caps}
+		cc, sc := connect(t, hello, hello)
+		s, done := sent(), make(chan error, 1)
+		go func() { done <- sc.conn.SendScreen(s) }()
+		in, err := cc.conn.Recv()
+		if err != nil || waitCh(t, done) != nil {
+			t.Fatal(err)
+		}
+		want := sent()
+		if caps == nil {
+			want.Cells[0].Attrs, want.Cells[1].Attrs = 0, AttrBold
+		}
+		if !reflect.DeepEqual(in.Screen, want) || !reflect.DeepEqual(s, sent()) {
+			t.Errorf("%v: got %+v, sent %+v", caps, in.Screen, s)
+		}
+	}
+}
+
 func TestLinksNeedTheCapability(t *testing.T) {
 	for _, caps := range [][]string{nil, {CapScreenLinks}} {
 		hello := Hello{Version: 1, MinVersion: 1, Capabilities: caps}

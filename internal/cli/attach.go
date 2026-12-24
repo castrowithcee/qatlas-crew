@@ -90,7 +90,7 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 		side.Welcome = layout.Greet
 	}
 	conn, err := s.Start(proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
-		proto.CapScreenImages)
+		proto.CapScreenImages, proto.CapScreenMatches)
 	if err != nil {
 		return "", err
 	}
