@@ -66,6 +66,7 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _ = f.s.FocusLast(x.c) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.SetRatio(f.pick(x.pn), f.rnd.Float64()*1.4-0.2) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.ToggleZoom(f.pick(x.pn)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.NameAgent(f.pick(x.pn), []string{"", "one", "two"}[f.rnd.IntN(3)]) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.Attach(x.c, 20+f.rnd.IntN(100), 5+f.rnd.IntN(40)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.Join(x.c, 20+f.rnd.IntN(100), 5+f.rnd.IntN(40)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.Behind(x.c) },

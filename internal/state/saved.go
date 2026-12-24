@@ -69,6 +69,7 @@ func (v *Saved) Check() error {
 	if err := checkIDs(s, v.Panes); err != nil {
 		return err
 	}
+	s.dropBadAgentNames() // nothing else is lost with one
 	return s.Validate()
 }
 

@@ -69,6 +69,7 @@ type Options struct {
 	// RuleEvery replaces the pause between two fetches, for tests.
 	RuleClient *http.Client
 	RuleEvery  time.Duration
+	AgentTimes AgentTimes // for tests
 	// Cleanup removes the caller's runtime files. It runs when all programs
 	// have ended and the listener is closed, before clients are disconnected:
 	// a client that sees its connection end after a stop finds nothing left.
@@ -431,11 +432,6 @@ func (s *Server) visible(c *client) []state.ID {
 		ids = append(ids, tile.Pane)
 	}
 	return ids
-}
-
-// paneChanged tells clients about a new title, directory or status.
-func (s *Server) paneChanged(id state.ID) {
-	_ = s.update(launch{}, func() error { return s.session.NotePane(id, state.EvPaneUpdated, 0) })
 }
 
 // paneExited closes a pane whose program has ended. During a stop the session

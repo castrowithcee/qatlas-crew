@@ -38,9 +38,17 @@ type promptTerm struct {
 	stuck   bool   // the agent does not read
 	queue   string // what it has not read
 	modes   string // printed before the next screen
+	// onInput is called before the agent gets input.
+	onInput func(string)
 }
 
 func (p *promptTerm) Write(b []byte) (int, error) {
+	p.agentMu.Lock()
+	hook := p.onInput
+	p.agentMu.Unlock()
+	if hook != nil {
+		hook(string(b))
+	}
 	p.with(func(*fakeagent.Agent) { p.queue += string(b) })
 	return len(b), nil
 }
@@ -106,7 +114,7 @@ type promptTest struct {
 	drafts string // folder of the kept texts
 }
 
-func startPrompt(t *testing.T) *promptTest {
+func startPrompt(t *testing.T, change ...func(*Options)) *promptTest {
 	t.Helper()
 	dir, addr := t.TempDir(), testAddr(t)
 	l, err := proto.Listen(addr)
@@ -114,7 +122,7 @@ func startPrompt(t *testing.T) *promptTest {
 		t.Fatal(err)
 	}
 	starter := promptStarter{make(chan *promptTerm, 1)}
-	s := serveOn(t, starter, addr, l, nil, func(o *Options) { o.StateDir = dir })
+	s := serveOn(t, starter, addr, l, nil, append(change, func(o *Options) { o.StateDir = dir })...)
 	c, _ := s.attach(62, 30)
 	p := &promptTest{T: t, s: s, c: c, pane: c.space(api.Launch{}).Pane, drafts: filepath.Join(dir, promptFolder)}
 	p.term = <-starter.made

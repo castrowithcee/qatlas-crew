@@ -3,8 +3,8 @@ package api
 import "github.com/castrowithcee/qatlas-crew/internal/state"
 
 // Methods on the agents in the panes. A target is the ID or short form of a
-// pane with an agent, else the name of such a pane, else the id of an agent,
-// if only one pane has it.
+// pane with an agent, else the name of an agent, else the name of a pane with
+// one, else the id of an agent, if only one pane has it.
 const (
 	MethodAgentList     = "agent.list"      // -, Agents
 	MethodAgentGet      = "agent.get"       // AgentTarget, AgentInfo
@@ -60,19 +60,20 @@ type AgentWait struct {
 	TimeoutMS int64    `json:"timeout_ms,omitempty"` // 0 to wait without limit
 }
 
-// AgentInfo is an agent and the pane it runs in. Name is that of the pane. Dir
-// and Title come from programs and must be treated as untrusted.
+// AgentInfo is an agent and the pane it runs in. AgentName was given to the
+// agent and ends with it, Name is that of the pane. Dir and Title come from programs and must be treated as untrusted.
 type AgentInfo struct {
-	Pane    state.ID `json:"pane"`
-	Short   string   `json:"short"`
-	Name    string   `json:"name,omitempty"`
-	Agent   string   `json:"agent"`
-	Status  string   `json:"status"`
-	Space   state.ID `json:"space"`
-	Tab     state.ID `json:"tab"`
-	Focused bool     `json:"focused,omitempty"`
-	Dir     string   `json:"dir,omitempty"`
-	Title   string   `json:"title,omitempty"`
+	Pane      state.ID `json:"pane"`
+	Short     string   `json:"short"`
+	Name      string   `json:"name,omitempty"`
+	AgentName string   `json:"agent_name,omitempty"`
+	Agent     string   `json:"agent"`
+	Status    string   `json:"status"`
+	Space     state.ID `json:"space"`
+	Tab       state.ID `json:"tab"`
+	Focused   bool     `json:"focused,omitempty"`
+	Dir       string   `json:"dir,omitempty"`
+	Title     string   `json:"title,omitempty"`
 }
 
 // Reasons why the screen of an agent says nothing about its status.
