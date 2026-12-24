@@ -68,6 +68,7 @@ type Model struct {
 	peek      bool          // the way out of full screen shows
 	drag      drag
 	pop       overlay           // the open menu or dialog, nil if none
+	grip      BarGrip           // of the bars over everything and of the prompt window
 	float     *floating         // the popup of an own command, nil if none
 	passRight map[state.ID]bool // panes whose program gets the right button
 	mark      marking
@@ -457,5 +458,6 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)
 	}
+	m.drawScrollbars(c)
 	return cursor
 }

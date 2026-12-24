@@ -1,5 +1,7 @@
 package look
 
+import "github.com/castrowithcee/qatlas-kit/tui"
+
 // Scrollbar is the bar beside a list of Total lines, of which Height show from Top on.
 type Scrollbar struct{ Total, Height, Top int }
 
@@ -16,12 +18,17 @@ func (b Scrollbar) thumb() (from, size int) {
 	return (b.Top*(b.Height-size) + hidden/2) / hidden, size
 }
 
-// Mark is what the bar shows in row y.
-func (b Scrollbar) Mark(y int) string {
-	if from, size := b.thumb(); y >= from && y < from+size {
-		return "┃"
+// Cell is what the bar shows in row y, drawn as the bars of the kit are.
+func (b Scrollbar) Cell(styles tui.Styles, y int) string {
+	from, size := b.thumb()
+	if y < from || y >= from+size {
+		return styles.Render(tui.StyleBorder, styles.Glyph(tui.GlyphScrollTrack))
 	}
-	return "│"
+	thumb := tui.StyleHint
+	if styles.Render(thumb, "x") == styles.Render(tui.StyleBorder, "x") {
+		thumb = tui.StyleText
+	}
+	return styles.Render(thumb, styles.Glyph(tui.GlyphScrollThumb))
 }
 
 // TopAt is the first line to show when the thumb is taken to row y.

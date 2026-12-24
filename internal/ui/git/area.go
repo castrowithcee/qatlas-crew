@@ -71,6 +71,8 @@ type Area struct {
 	cmds   []tea.Cmd // wait to start
 
 	targets []tui.Target // of the buttons of the last drawing
+	bars    []ui.Bar     // of the last drawing
+	grip    ui.BarGrip
 }
 
 // place is what the area keeps for one space.
@@ -181,7 +183,15 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 // LongPressAt implements ui.LongPresser.
 func (a *Area) LongPressAt(x, y int) bool {
 	v := a.current()
-	return v != nil && a.at.job == nil && v.longPressAt(x, y)
+	if v == nil || a.at.job != nil {
+		return false
+	}
+	for _, b := range a.bars {
+		if b.Shown() && x == b.X && y >= b.Y && y < b.Y+b.Height {
+			return false
+		}
+	}
+	return v.longPressAt(x, y)
 }
 
 func (a *Area) current() view {
@@ -338,7 +348,7 @@ func (a *Area) turn(i int) {
 }
 
 func (a *Area) gesture(g ui.Gesture) {
-	if a.at == nil {
+	if a.at == nil || a.grip.Own(a.bars, g, g.LX, g.LY) {
 		return
 	}
 	if a.at.job != nil {
@@ -363,7 +373,7 @@ func (a *Area) gesture(g ui.Gesture) {
 
 // clicked returns the button at x, y.
 func (a *Area) clicked(x, y int) (string, bool) {
-	return look.Clicked(tui.NewMouseMap(a.targets, true).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}))
+	return look.Clicked(tui.NewMouseMap(a.targets, true, nil).Hit(x, y))
 }
 
 // press does what a button of the area says and reports that it was one.

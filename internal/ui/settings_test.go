@@ -181,7 +181,7 @@ func TestSettingsNameWhyAFileIsNotWritten(t *testing.T) {
 func TestSettingsScroll(t *testing.T) {
 	f, _ := startSettings(t, wide, 8, settingsFile)
 	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Notifications
-	x, y := f.find("settingsbar")
+	x, y := f.find("scroll:0")
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y})
 	if f.page().first != 1 {
 		t.Errorf("first line %d", f.page().first)

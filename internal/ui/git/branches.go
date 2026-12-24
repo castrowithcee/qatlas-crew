@@ -114,9 +114,11 @@ func (b *branches) draw(g *page, focused bool) {
 		height = 2
 	}
 	b.list.lay(g, len(b.all.Branches), height)
-	for i := b.list.top; i < len(b.all.Branches) && g.room() > 0; i++ {
-		b.drawBranch(g, b.all.Branches[i], i == b.sel, focused)
-	}
+	g.entries(b.a.styles, &b.list, func() {
+		for i := b.list.top; i < len(b.all.Branches) && g.room() > 0; i++ {
+			b.drawBranch(g, b.all.Branches[i], i == b.sel, focused)
+		}
+	}, func() {})
 }
 
 // drawBranch draws one: "*" marks the checked out one, "remote" one of a remote.

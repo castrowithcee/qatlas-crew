@@ -181,7 +181,7 @@ func (a *Area) window(p *place, lines []listLine, width, room int) []string {
 		a.hits = append(a.hits, lines[i].hits)
 		text := lines[i].draw()
 		if a.bar.Shown() {
-			text = pad(text, width) + a.styles.Render(tui.StyleHint, a.bar.Mark(i-p.top))
+			text = pad(text, width) + a.bar.Cell(a.styles, i-p.top)
 		}
 		out = append(out, text)
 	}

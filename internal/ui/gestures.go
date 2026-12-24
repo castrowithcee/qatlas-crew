@@ -119,12 +119,14 @@ func (m *Model) placeSurfaces() {
 	switch {
 	case m.pop != nil:
 		m.pop.place(m, add)
+		m.placeBars(add)
 	case m.float != nil:
 		m.placeFloat(add)
 	case m.prompt != nil:
 		add(Surface{ID: "prompt", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onPrompt})
 	case m.picker != nil:
 		m.placePicker(add)
+		m.placeBars(add)
 	default:
 		m.placeAll(l, add)
 		m.placeKeyBar(add)

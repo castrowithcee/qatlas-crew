@@ -52,6 +52,16 @@ func (m *Menu) Rows(width, height int, fn func(i int, r Rect)) {
 	}
 }
 
+// First is the first choice that showed.
+func (m *Menu) First() int { return m.first }
+
+// Scroll shows the rows choices from first on and keeps the selected one among
+// them.
+func (m *Menu) Scroll(first, rows int) {
+	m.first = first
+	m.At = max(min(m.At, first+rows-1), first)
+}
+
 // Move selects the choice so many rows further, without going round.
 func (m *Menu) Move(by int) { m.At = max(min(m.At+by, len(m.Labels)-1), 0) }
 

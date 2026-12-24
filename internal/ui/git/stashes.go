@@ -102,10 +102,12 @@ func (s *stashes) draw(g *page, focused bool) {
 		g.text(styles, tui.StyleWarn, "Only "+strconv.Itoa(len(s.all.Stashes))+" of "+strconv.Itoa(s.all.Total)+" entries.")
 	}
 	s.list.lay(g, len(s.all.Stashes), 1)
-	for i := s.list.top; i < len(s.all.Stashes) && g.room() > 0; i++ {
-		e := s.all.Stashes[i]
-		s.a.row(g, tui.Pad(s.a.age(e.When), 4)+" "+tui.Escape(e.Message), i == s.sel, focused)
-	}
+	g.entries(styles, &s.list, func() {
+		for i := s.list.top; i < len(s.all.Stashes) && g.room() > 0; i++ {
+			e := s.all.Stashes[i]
+			s.a.row(g, tui.Pad(s.a.age(e.When), 4)+" "+tui.Escape(e.Message), i == s.sel, focused)
+		}
+	}, func() {})
 }
 
 // keys of the view and what they do.
