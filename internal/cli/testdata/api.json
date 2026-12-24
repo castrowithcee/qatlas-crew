@@ -5126,6 +5126,235 @@
     }
   },
   {
+    "name": "layout.export",
+    "summary": "Describe the arrangement of a tab or of all tabs of a space",
+    "command": "qcrew layout export",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "format": {
+          "description": "number of the format, 1",
+          "type": "integer"
+        },
+        "name": {
+          "description": "name of the space, used for a new one",
+          "type": "string"
+        },
+        "tabs": {
+          "description": "the tabs in their order",
+          "items": {
+            "properties": {
+              "name": {
+                "description": "name of the tab",
+                "type": "string"
+              },
+              "root": {
+                "description": "the split tree of the tab",
+                "properties": {
+                  "command": {
+                    "description": "program of the pane with its arguments, the default shell if missing",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "dir": {
+                    "description": "absolute directory of the pane on the server's machine",
+                    "type": "string"
+                  },
+                  "direction": {
+                    "description": "right or down for a split, missing for a pane",
+                    "type": "string"
+                  },
+                  "env": {
+                    "description": "KEY=value variables on top of the default environment",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "first": {
+                    "description": "left or upper part of a split",
+                    "type": "object"
+                  },
+                  "name": {
+                    "description": "name of the pane",
+                    "type": "string"
+                  },
+                  "ratio": {
+                    "description": "share of the first part of a split, 0.1 to 0.9",
+                    "type": "number"
+                  },
+                  "second": {
+                    "description": "right or lower part",
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "root"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "format",
+        "tabs"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "layout.apply",
+    "summary": "Build the tabs of a layout",
+    "command": "qcrew layout apply",
+    "args": {
+      "properties": {
+        "focus": {
+          "description": "show the first new tab",
+          "type": "boolean"
+        },
+        "layout": {
+          "description": "the layout to build",
+          "properties": {
+            "format": {
+              "description": "number of the format, 1",
+              "type": "integer"
+            },
+            "name": {
+              "description": "name of the space, used for a new one",
+              "type": "string"
+            },
+            "tabs": {
+              "description": "the tabs in their order",
+              "items": {
+                "properties": {
+                  "name": {
+                    "description": "name of the tab",
+                    "type": "string"
+                  },
+                  "root": {
+                    "description": "the split tree of the tab",
+                    "properties": {
+                      "command": {
+                        "description": "program of the pane with its arguments, the default shell if missing",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "dir": {
+                        "description": "absolute directory of the pane on the server's machine",
+                        "type": "string"
+                      },
+                      "direction": {
+                        "description": "right or down for a split, missing for a pane",
+                        "type": "string"
+                      },
+                      "env": {
+                        "description": "KEY=value variables on top of the default environment",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "first": {
+                        "description": "left or upper part of a split",
+                        "type": "object"
+                      },
+                      "name": {
+                        "description": "name of the pane",
+                        "type": "string"
+                      },
+                      "ratio": {
+                        "description": "share of the first part of a split, 0.1 to 0.9",
+                        "type": "number"
+                      },
+                      "second": {
+                        "description": "right or lower part",
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "root"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "format",
+            "tabs"
+          ],
+          "type": "object"
+        },
+        "new_space": {
+          "description": "create a space that holds the tabs",
+          "type": "boolean"
+        },
+        "space": {
+          "description": "add the tabs to this space",
+          "type": "string"
+        },
+        "tab": {
+          "description": "replace this tab and end its programs, the layout holds one tab",
+          "type": "string"
+        }
+      },
+      "required": [
+        "layout"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "panes": {
+          "description": "the new panes",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "space": {
+          "description": "space of the new tabs",
+          "type": "string"
+        },
+        "tabs": {
+          "description": "the new tabs",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "space",
+        "tabs",
+        "panes"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.key",
     "summary": "Send key presses to a pane",
     "command": "qcrew pane keys",

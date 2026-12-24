@@ -369,7 +369,7 @@ func (s *Server) sync(launch launch) {
 			for _, id := range t.PaneIDs() {
 				live[id] = true
 				if s.panes[id] == nil {
-					s.panes[id] = newPane(s, id, launch)
+					s.panes[id] = newPane(s, id, launch.of(id))
 					s.panes[id].env = s.paneEnv(sp.ID, t.ID, id)
 					fresh = append(fresh, s.panes[id])
 				}

@@ -37,6 +37,16 @@ type launch struct {
 	// ended, if set, makes the pane that of a popup: its program is a child of
 	// the server, not saved, and ended is called in place of closing a pane.
 	ended func(pty.Result)
+	// each replaces all of this for the panes it names.
+	each map[state.ID]launch
+}
+
+// of is what the pane with that ID starts.
+func (l launch) of(id state.ID) launch {
+	if own, ok := l.each[id]; ok {
+		return own
+	}
+	return l
 }
 
 // pane connects a program with an emulator. Its fields fall under three locks

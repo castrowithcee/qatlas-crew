@@ -17,9 +17,10 @@ import (
 )
 
 var groups = map[string]string{
-	"space": "List, create, focus, rename, move and close spaces",
-	"tab":   "List, create, focus, rename, move and close tabs",
-	"pane":  "List, split, arrange, focus, close, read and drive panes",
+	"space":  "List, create, focus, rename, move and close spaces",
+	"tab":    "List, create, focus, rename, move and close tabs",
+	"pane":   "List, split, arrange, focus, close, read and drive panes",
+	"layout": "Save the arrangement of tabs and panes and build it again",
 
 	"integration": "List, install and remove the integrations through which agents report their sessions",
 }
@@ -38,6 +39,8 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodEventsSubscribe: (*control).eventsCommand,
 	api.MethodEventsWait:      (*control).eventsWaitCommand,
 	api.MethodPaneReportAgent: (*control).reportCommand,
+	api.MethodLayoutExport:    (*control).layoutExport,
+	api.MethodLayoutApply:     (*control).layoutApply,
 
 	api.MethodIntegrationList:    (*control).integrationList,
 	api.MethodIntegrationInstall: (*control).integrationChange,

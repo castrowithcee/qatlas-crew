@@ -468,6 +468,9 @@ Scripts drive a running session with `qcrew space`, `tab`, `pane` and `events`; 
 `qcrew pane neighbor`, `edges` and `processes` tell what is beside a pane, where it reaches the edge of its tab and
 which programs run in it. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
+`qcrew layout export w1 > layout.json` saves the tabs, splits, names, directories and start commands of a space or
+tab, and `qcrew layout apply --new-space --file layout.json` builds them again. Without `--new-space` the tabs are added
+to a space, and `--tab` replaces one tab and ends its programs. A pane without a command starts the default shell.
 
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.

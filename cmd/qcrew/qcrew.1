@@ -93,6 +93,18 @@ sets the zoom instead of switching it, and
 .B pane read \-\-colors
 keeps colors and styles.
 .TP
+.BR "layout export " [ TAB | SPACE ]
+Print the tabs, splits with their ratios, names, directories and start commands of a space or tab as JSON.
+.TP
+.BR "layout apply " [ SPACE ]
+Build the tabs of such a layout, read from
+.B \-\-file
+or standard input. They are added to the space, with
+.B \-\-new\-space
+to a space of their own, and with
+.BI \-\-tab " TAB"
+a layout of one tab replaces that tab and ends its programs. Only commands named in the layout are started.
+.TP
 .BR "pane read" ", " "pane send" ", " "pane paste" ", " "pane wait"
 Read the text of a pane, send or paste it text and wait for a line of its output.
 .TP
