@@ -110,16 +110,16 @@ func (p *pane) agentInput() (in agent.Input, ok bool) {
 		return in, false
 	}
 	return agent.Input{
-		Screen: p.grid.text(), OSCTitle: p.signals.Title, OSCProgress: p.signals.Progress,
+		Screen: p.grid.text(p.emu.EarlierRows()), OSCTitle: p.signals.Title, OSCProgress: p.signals.Progress,
 	}, true
 }
 
-// text returns the screen as lines without trailing blanks.
-func (g *grid) text() string {
+// text returns the screen from a row on as lines without trailing blanks.
+func (g *grid) text(first int) string {
 	var b strings.Builder
 	end := 0 // of the last line that shows something
-	for y := range g.lines {
-		if y > 0 {
+	for y := first; y < len(g.lines); y++ {
+		if y > first {
 			b.WriteByte('\n')
 		}
 		blanks := 0

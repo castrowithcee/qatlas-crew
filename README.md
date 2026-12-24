@@ -461,6 +461,16 @@ qcrew session delete work   # remove the files of a stopped session
 - **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
   mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
   starts it once the folder is back. The same works for every program that could not start.
+- **Restart of the machine:** the programs end with it. The next `attach` brings back spaces, tabs and panes with their
+  folders and starts their commands anew. With `save_contents: true` in the [settings](#settings-and-data), or
+  `Save what panes show` on the settings page, each pane also shows its last screen and scrollback above the new program:
+  text with its colors, without images and links. Behind a full screen program it is the screen the program was started
+  from. After a crash, the output of about the last ten seconds can be missing. On Windows the program starts on an empty
+  screen, and what was there before is in the scrollback.
+
+  > **This writes secrets to the disk.** Everything a pane shows is saved: passwords, tokens and keys that were printed,
+  > even by accident, and what agents have read. That is why it is off by default. The files are readable only by you but
+  > not encrypted, and backups of your home folder contain them. Turning it off deletes all of them.
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
 
@@ -513,6 +523,13 @@ A client looks for a new version of qcrew when it opens and now and then while i
 at most twice a day. The answer is kept in `cache/update.json`. `update_check: false` stops these looks, the action
 `update` still looks when you use it.
 
+`save_contents: true` lets each server keep what its panes show in `state/sessions/NAME/contents/`, one file per pane,
+for the time after a [restart of the machine](#sessions). These files can hold secrets, see there. A server saves panes
+that have changed about every ten seconds and when it stops, up to `scrollback_lines` and 32 MiB of text per pane. The
+file of a pane goes when the pane is closed. `false`, the default, saves nothing and deletes the files of all sessions:
+at once after a change on the settings page or `Reload config`, within seconds after a change in the file while a server
+runs, else when the next one starts. While the file or this setting has an error, nothing is saved and nothing deleted.
+
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
 `Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
@@ -538,10 +555,10 @@ detaching, terminals that can remember a title show the earlier one again.
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
-in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
-`status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
-you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings and
+`save_contents` at once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`,
+`narrow_width`, `status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file
+on the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
 format: 1
@@ -557,6 +574,7 @@ tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
+save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none

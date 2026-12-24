@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -30,6 +31,11 @@ func (p *pane) take(b []byte) (taken, bool) {
 	p.reports = nil
 	p.dirty = true
 	p.trail.add(len(b), reports)
+	alt := p.emu.Modes().Alternate
+	if !p.behindAlt || !alt || leavesAlternate(b) {
+		p.printed++
+	}
+	p.behindAlt = alt
 	switch {
 	case !out.Synchronized:
 		p.heldUntil = time.Time{}
@@ -37,7 +43,13 @@ func (p *pane) take(b []byte) (taken, bool) {
 		p.heldUntil = time.Now().Add(maxHold)
 		time.AfterFunc(maxHold, p.show)
 	}
-	return taken{out, reports, p.held(), p.emu.Modes().Alternate}, true
+	return taken{out, reports, p.held(), alt}, true
+}
+
+// leavesAlternate reports whether output that ends on the alternate screen may
+// have shown the main one in between.
+func leavesAlternate(b []byte) bool {
+	return bytes.Contains(b, []byte("49l")) || bytes.Contains(b, []byte("47l"))
 }
 
 // note keeps the title and the directory a program tells.

@@ -41,6 +41,8 @@ type trail struct {
 	due   chan struct{}     // capacity 1: time for a checkpoint
 	// failed is true once a failed checkpoint was logged.
 	failed bool
+	// restored is true until the holder has what was there before all output.
+	restored bool
 }
 
 // add notes output that the emulator has taken.
@@ -48,10 +50,12 @@ func (t *trail) add(n int, reports []vt.ProgramStatus) {
 	if len(reports) > 0 {
 		t.said = &reports[len(reports)-1]
 	}
-	if t.pos += uint64(n); t.pos-t.saved >= checkpointEvery {
+	if t.pos += uint64(n); t.isDue() {
 		poke(t.due)
 	}
 }
+
+func (t *trail) isDue() bool { return t.restored || t.pos-t.saved >= checkpointEvery }
 
 // checkpoint is the state the holder keeps for the next server. gob skips
 // fields that one side does not know.
@@ -245,7 +249,7 @@ func (p *pane) keepUp(term pty.Terminal, over <-chan struct{}) {
 
 func (p *pane) checkpoint(t *holder.Terminal) {
 	p.mu.Lock()
-	if p.emu == nil || p.trail.pos-p.trail.saved < checkpointEvery {
+	if p.emu == nil || !p.trail.isDue() {
 		p.mu.Unlock()
 		return
 	}
@@ -270,7 +274,7 @@ func (p *pane) checkpoint(t *holder.Terminal) {
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.trail.saved = pos
+	p.trail.saved, p.trail.restored = pos, false
 	if err != nil && !errors.Is(err, holder.ErrDisconnected) && !p.trail.failed {
 		p.trail.failed = true
 		p.s.log.Warn("saving a screen failed", "pane", p.id, "err", cause(err))

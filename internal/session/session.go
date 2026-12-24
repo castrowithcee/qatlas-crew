@@ -122,6 +122,9 @@ func (s *Session) ConfigFile() string { return s.layout.ConfigFile() }
 // StateDir is where the server saves the session.
 func (s *Session) StateDir() string { return s.dir() }
 
+// SessionsDir holds the StateDir of every session.
+func (s *Session) SessionsDir() string { return sessionsDir(s.layout) }
+
 func (s *Session) lockFile() string { return filepath.Join(s.layout.Run(), s.name+".lock") }
 
 // AgentLink is the path under which programs of the session find the SSH

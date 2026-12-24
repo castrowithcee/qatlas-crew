@@ -75,6 +75,7 @@ var settingsSections = []settingsSection{
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
 		settingRow{"terminal_images", "Images of programs", "For new panes", onOff},
 		settingRow{"allow_nested", "Open qcrew inside its own panes", "", onOff},
+		settingRow{"save_contents", "Save what panes show", "On disk, for after a restart. Can hold secrets", onOff},
 	)},
 	{name: "Integrations", items: integrationItems, load: (*Model).loadIntegrations},
 	{name: "Prompt editor", items: settingRows(
