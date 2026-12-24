@@ -30,11 +30,6 @@ func sessionTargets(leader, _ int) []int {
 	return out
 }
 
-type procStat struct {
-	state         byte
-	pgrp, session int
-}
-
 // readStat parses /proc/<pid>/stat. The command name in parentheses may hold
 // spaces, so fields are counted from the last ')'.
 func readStat(pid int) (procStat, bool) {
@@ -46,13 +41,14 @@ func readStat(pid int) (procStat, bool) {
 	if i < 0 {
 		return procStat{}, false
 	}
-	f := strings.Fields(string(b[i+1:])) // state ppid pgrp session ...
-	if len(f) < 4 {
+	f := strings.Fields(string(b[i+1:])) // state ppid pgrp session ... starttime
+	if len(f) < 20 {
 		return procStat{}, false
 	}
 	pgrp, _ := strconv.Atoi(f[2])
 	sess, _ := strconv.Atoi(f[3])
-	return procStat{state: f[0][0], pgrp: pgrp, session: sess}, true
+	start, _ := strconv.ParseUint(f[19], 10, 64) // in clock ticks since the start of the system
+	return procStat{state: f[0][0], pgrp: pgrp, session: sess, start: start}, true
 }
 
 // groupMembers returns the pids of a process group that descend from its

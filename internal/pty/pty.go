@@ -110,7 +110,29 @@ type Process struct {
 	Args []string
 	// Own is true for the program the terminal was started with.
 	Own bool
+	// ID is zero if the system does not tell, and in what Others returns.
+	ID ProcessID
 }
+
+// ProcessID tells a process apart from a later one that reuses its pid.
+type ProcessID struct {
+	PID   int    `json:"pid"`
+	Start uint64 `json:"start"` // when it began, in a unit of the system
+}
+
+// Place is where in its terminal a process runs, empty if unknown.
+type Place string
+
+// The places.
+const (
+	// Gone is a process that has ended. One that shares the job of the program
+	// the terminal was started with counts as gone too: nothing tells it apart
+	// from that job.
+	Gone  Place = "gone"
+	Front Place = "front" // in the foreground job
+	// Behind is a job behind the foreground, such as one stopped with ctrl+z.
+	Behind Place = "behind"
+)
 
 // maxJob bounds the programs ForegroundJob looks at.
 const maxJob = 64
@@ -139,6 +161,9 @@ type Terminal interface {
 	// started that run in the foreground with it, parents first. It costs
 	// more than Foreground and sees at most maxJob programs.
 	ForegroundJob() ([]Process, error)
+	// Place finds a process that Foreground or ForegroundJob returned before.
+	// It fails if that cannot be told, including after the program has ended.
+	Place(ProcessID) (Place, error)
 	// Others returns the live programs of the terminal apart from the one it
 	// was started with, such as the background jobs of a shell. A program
 	// whose arguments cannot be read has no Name. It fails if the programs
