@@ -213,6 +213,12 @@ How the cursor of the user's terminal is placed, drawn and settled (`internal/ui
 `src/client/tests/mod.rs` (`cursor_test.go`, `cursorout_test.go`, `settle_test.go`), as does the switch of the Korean
 input method on Windows (`internal/ui/inputsource_windows.go`, `src/platform/windows.rs`).
 
+The commands that continue the conversation of an agent after a restart (`internal/agent/resume.go`), which pane
+continues it and the pause between two agents (`internal/server/resume.go`) and the settings `resume_agents` and
+`resume_agents_delay_ms` (`internal/config/resume.go`) follow herdr (`src/agent_resume.rs`, `src/persist/restore.rs`,
+`src/app/agent_resume.rs`, `src/config/model.rs`), with test cases from it (`internal/agent/resume_test.go`,
+`internal/server/resume_test.go`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 

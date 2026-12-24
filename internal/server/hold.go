@@ -77,7 +77,7 @@ func (s *Server) adopt(c *holder.Client) {
 			continue
 		}
 		s.log.Info("program without a pane", "key", p.Key)
-		err := s.update(launch{resume: true}, func() error { return s.session.AdoptPane(state.ID(p.Key), recoveredSpace) })
+		err := s.update(launch{resume: true, was: earlier{lostEnv: true}}, func() error { return s.session.AdoptPane(state.ID(p.Key), recoveredSpace) })
 		if err != nil {
 			s.log.Warn("the program gets no pane", "key", p.Key, "err", err)
 		}
@@ -147,4 +147,13 @@ func (c *client) serverHandover(none) (any, error) {
 	c.s.log.Info("handover requested", "client", c.id)
 	c.after = c.s.Leave
 	return nil, nil
+}
+
+// adoptEarlier takes over what an earlier server has left.
+func (s *Server) adoptEarlier() {
+	if s.opts.Holder != nil {
+		_, _ = s.holder() // panes show why it failed, and try again
+	} else {
+		s.dropPasted()
+	}
 }

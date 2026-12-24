@@ -129,6 +129,9 @@ type Server struct {
 	signalled atomic.Bool // the stop was asked for by the system
 	held      held
 
+	resumeGate chan struct{} // capacity 1: held while an agent starts and for resumeGap
+	resumeGap  time.Duration // set before the panes of a restored session run
+
 	integrationMu sync.Mutex // one look at or change of the files of agents at a time
 
 	saveMu     sync.Mutex // one save at a time, see write
@@ -169,6 +172,7 @@ func New(o Options) *Server {
 		folders:    newFolderWatch(),
 		gitFolders: map[state.ID]api.GitFolder{},
 		ruleWake:   make(chan struct{}, 1),
+		resumeGate: make(chan struct{}, 1),
 		contents:   contents{wake: make(chan struct{}, 1)},
 		counting:   make(chan struct{}, 1),
 	}
@@ -200,11 +204,7 @@ func (s *Server) Interrupt() {
 func (s *Server) Serve(l proto.Listener) error {
 	s.restore()
 	s.dropScrollbacks()
-	if s.opts.Holder != nil {
-		_, _ = s.holder() // panes show why it failed, and try again
-	} else {
-		s.dropPasted()
-	}
+	s.adoptEarlier()
 	saving, keeping := s.startSaving(), s.startContents()
 	accepting := make(chan struct{})
 	go func() {

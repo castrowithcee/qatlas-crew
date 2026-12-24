@@ -66,3 +66,12 @@ func TestPlace(t *testing.T) {
 		t.Fatalf("Place after Kill: %v", err)
 	}
 }
+
+func TestJobHoldsTheWholePipeline(t *testing.T) {
+	term, _, _ := startCommand(t, []string{"/bin/sh", "-i"})
+	term.Write([]byte("sleep 306 | sleep 307\n"))
+	testutil.WaitFor(t, wait, "both programs", func() bool {
+		job, err := term.ForegroundJob()
+		return err == nil && len(job) == 2 && job[0].Args[1] == "306" && job[1].Args[1] == "307"
+	})
+}
