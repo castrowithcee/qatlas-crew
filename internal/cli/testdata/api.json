@@ -1480,6 +1480,10 @@
                         "pane": {
                           "description": "pane of a leaf",
                           "properties": {
+                            "agent_name": {
+                              "description": "name of the agent, empty for none",
+                              "type": "string"
+                            },
                             "id": {
                               "description": "pane",
                               "type": "string"
