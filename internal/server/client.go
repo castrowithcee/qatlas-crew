@@ -120,7 +120,7 @@ func (c *client) handshake() error {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
-			proto.CapBackground},
+			proto.CapBackground, proto.CapPasteGuard},
 		Program: c.s.opts.Version,
 	})
 	c.conn = conn

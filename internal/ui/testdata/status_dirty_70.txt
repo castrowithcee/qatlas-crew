@@ -5,7 +5,7 @@
 |                         │                                            |
 | + New   Menu            │                                            |
 |      « Hide sidebar                                                  |
-| ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull         ctrl+b Keys |
+| Snippets  ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to…   ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb..bbbbbbbbbb.bbbbb.bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddc............................................|
@@ -14,7 +14,7 @@
 |.........................c............................................|
 |bbbbbbb.bbbbbb...........c............................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb............................................|
-|.ccffff..ggggggggg.hhh.ii..hhhhhhhhhh..iiiiiiiiii.........jjjjjj......|
+|...........ccffff..ggggggggg.hhh.ii..hhhhhhhhhh..iiiiii...jjjjjj......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"

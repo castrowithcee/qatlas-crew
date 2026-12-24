@@ -36,6 +36,7 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 	side.StatusLine = func() bool { return settings.Config().StatusLine }
 	side.Tabs = func() config.Tabs { return settings.Config().Tabs }
 	side.Settings = func() config.SidebarSettings { return settings.Config().Sidebar }
+	side.SnippetRun = func() bool { return settings.Config().SnippetRun }
 	side.Panes = func() config.PaneSettings { return settings.Config().Panes }
 	side.RedrawOnFocus = func() bool { return settings.Config().RedrawOnFocus }
 	side.Mouse = func() config.Mouse { return settings.Config().Mouse }

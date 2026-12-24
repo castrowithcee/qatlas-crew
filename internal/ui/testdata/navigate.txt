@@ -9,7 +9,7 @@
 |                         ││                                      ││                                      │|
 | + New   Menu            ││                                      ││                                      │|
 |      « Hide sidebar       NAVIGATE  web ▾  ↑↓ enter, tab pane, esc × ───────────────────────────────────┘|
-|                                                                                              ctrl+b Keys |
+| Snippets                                                                                     ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbb.bbb..............................................bbbbbbbbb.bbb|
 |.c.ddd...................ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccc|

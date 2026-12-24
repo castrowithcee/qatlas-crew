@@ -76,8 +76,9 @@ func TestCrashIsLogged(t *testing.T) {
 }
 
 // A shutdown of the system signals every process at about the same time. The
-// panes stay saved, and their programs start again with the session.
+// panes stay saved, and their commands stand ready with the session.
 func TestShutdownKeepsPanes(t *testing.T) {
+	t.Setenv("SHELL", "/bin/sh")
 	l := newHome(t)
 	k := startTicker(t, l)
 	server, holder, before := serverPID(t, l, session.Default), holderPID(t, l), k.pid
@@ -91,6 +92,13 @@ func TestShutdownKeepsPanes(t *testing.T) {
 	}
 	k.pid = 0
 	startSession(t, l, session.Default)
+	testutil.WaitFor(t, deadline, "the command", func() bool { return strings.Contains(k.text(), "test-tick") })
+	if len(k.ticks()) > 0 {
+		t.Error("the program runs by itself")
+	}
+	if err := call(connect(t, l, session.Default), api.MethodPaneInput, api.PaneInput{Pane: k.pane, Data: []byte("\r")}, nil); err != nil {
+		t.Fatal(err)
+	}
 	testutil.WaitFor(t, deadline, "the program", func() bool { return len(k.ticks()) > 0 })
 	if k.pid == before {
 		t.Error("the program is the old one")

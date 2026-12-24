@@ -1,6 +1,6 @@
 |  Spaces 1    Agents 0   │ ‹     11       12       13       14       15      16  ×   ›   +    Files   Git   ◫ Split   ⤢ |
 |      « Hide sidebar                                                                                                    |
-|                                                                                                            ctrl+b Keys |
+| Snippets                                                                                                   ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcbbb.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbbbbbbb.aaaaaaaa.bbb.bbb..bbbbbbb.bbbbb.bbbbbbbbb.bbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb..............................................................................................|

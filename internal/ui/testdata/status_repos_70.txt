@@ -5,7 +5,7 @@
 |                         │                                            |
 | + New   Menu            │                                            |
 |      « Hide sidebar                                                  |
-| 12 repos  4 with changes  2 to push  1 to pull           ctrl+b Keys |
+| Snippets  12 repos  4 with changes  2 to push  1 to p…   ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb..bbbbbbbbbb.bbbbb.bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddc............................................|
@@ -14,7 +14,7 @@
 |.........................c............................................|
 |bbbbbbb.bbbbbb...........c............................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb............................................|
-|.ffffffff..gggggggggggggg..hhhhhhhhh..iiiiiiiii...........jjjjjj......|
+|...........ffffffff..gggggggggggggg..hhhhhhhhh..iiiiiii...jjjjjj......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"

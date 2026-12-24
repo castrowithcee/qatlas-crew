@@ -175,10 +175,9 @@ var fieldDocs = map[string]string{
 	"api.Rename.id":   "space, tab or pane to name",
 	"api.Rename.name": "new name, empty for none: a space or tab gets its automatic name",
 
-	"api.TabMove.id":    "tab to move",
-	"api.TabMove.space": "space it goes to",
-	"api.TabMove.index": "position in the space, from 0",
-
+	"api.TabMove.id":      "tab to move",
+	"api.TabMove.space":   "space it goes to",
+	"api.TabMove.index":   "position in the space, from 0",
 	"api.SpaceMove.id":    "space to move",
 	"api.SpaceMove.index": "position in the list, from 0",
 

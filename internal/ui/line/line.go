@@ -19,6 +19,8 @@ type Line struct {
 	cursor   int // bytes before it, always between two graphemes
 	selected bool
 	killed   string // what ctrl+y puts back
+
+	Breaks bool // line breaks and tabs stay as they are
 }
 
 // New is a line with text and the cursor at its end.
@@ -44,17 +46,24 @@ func (l *Line) After() string  { return l.text[l.cursor:] }
 
 // Insert puts text at the cursor. Line breaks and tabs inside it become blanks,
 // line breaks at its end, other control characters and direction marks are
-// dropped.
+// dropped. With Breaks the line breaks become plain ones and stay, like tabs.
 func (l *Line) Insert(text string) {
+	if text = strings.ReplaceAll(text, "\r\n", "\n"); l.Breaks {
+		text = strings.ReplaceAll(text, "\r", "\n")
+	} else {
+		text = strings.TrimRight(text, "\r\n")
+	}
 	text = strings.Map(func(r rune) rune {
 		switch {
+		case l.Breaks && (r == '\n' || r == '\t'):
+			return r
 		case r == '\n' || r == '\r' || r == '\t':
 			return ' '
 		case unicode.IsControl(r) || unicode.In(r, unicode.Bidi_Control, unicode.Zl, unicode.Zp):
 			return -1
 		}
 		return r
-	}, strings.ReplaceAll(strings.TrimRight(text, "\r\n"), "\r\n", "\n"))
+	}, text)
 	if text == "" {
 		return
 	}

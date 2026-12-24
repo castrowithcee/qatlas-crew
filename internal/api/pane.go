@@ -249,6 +249,10 @@ type PanePaste struct {
 	// Path says that Text is a path: the server writes it so that the shell in
 	// front reads it as one word, and refuses control characters.
 	Path bool `json:"path,omitempty"`
+	// NeedBracketed refuses a text with control characters, such as line
+	// breaks, unless the program takes bracketed pastes. It needs
+	// proto.CapPasteGuard.
+	NeedBracketed bool `json:"need_bracketed,omitempty"`
 }
 
 // ClientFocus is the focus of the client's own terminal.

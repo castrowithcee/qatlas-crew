@@ -17,4 +17,4 @@
                          │  [ ] hidden entries · columns
  + New   Menu            │────────────────────────────────────────────────────────────────
       « Hide sidebar        enter Apply   esc Cancel
-                                                                              ctrl+b Keys
+ Snippets                                                                     ctrl+b Keys

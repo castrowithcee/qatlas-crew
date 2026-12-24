@@ -9,7 +9,7 @@ import (
 const maxSavedCells = 1 << 20
 
 // Saved is what outlives a restart of the server: the persistent part of a
-// session and what is needed to start the programs of its panes again.
+// session and what is needed to start its panes again.
 type Saved struct {
 	Session *Session         `json:"session"`
 	Panes   map[ID]SavedPane `json:"panes,omitempty"`
@@ -17,10 +17,16 @@ type Saved struct {
 	Names bool `json:"names,omitempty"`
 }
 
-// SavedPane is how the program of a pane is started again.
+// SavedPane is how a pane is started again.
 type SavedPane struct {
 	Dir     string   `json:"dir,omitempty"`     // last reported
-	Command []string `json:"command,omitempty"` // empty for the default shell
+	Command []string `json:"command,omitempty"` // it was opened with, empty for the default shell
+	// Program is the full screen program that was in front.
+	Program []string `json:"program,omitempty"`
+	// Replaced says that a shell runs in place of Command, Env that the pane had
+	// variables of its own, which are not saved.
+	Replaced bool `json:"replaced,omitempty"`
+	Env      bool `json:"env,omitempty"`
 	// Session is that of the agent in the pane, nil for none.
 	Session *AgentSession `json:"session,omitempty"`
 }

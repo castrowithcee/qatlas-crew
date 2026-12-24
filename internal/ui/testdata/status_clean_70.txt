@@ -5,7 +5,7 @@
 |                         │                                            |
 | + New   Menu            │                                            |
 |      « Hide sidebar                                                  |
-| ⎇ feature/round-the-total-only-once  clean  pushed       ctrl+b Keys |
+| Snippets  ⎇ feature/round-the-total-o…  clean  pushed    ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb..bbbbbbbbbb.bbbbb.bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddc............................................|
@@ -14,7 +14,7 @@
 |.........................c............................................|
 |bbbbbbb.bbbbbb...........c............................................|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb............................................|
-|.ccfffffffffffffffffffffffffffffffff..ggggg..cccccc.......hhhhhh......|
+|...........ccffffffffffffffffffffffffff..ggggg..cccccc....hhhhhh......|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"

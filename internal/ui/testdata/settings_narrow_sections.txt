@@ -8,6 +8,7 @@
 | Terminal                               |
 | Integrations                           |
 | Prompt editor                          |
+| Snippets                               |
 | Files                                  |
 | Notifications                          |
 | Updates                                |
@@ -20,12 +21,12 @@
 |  rose pine   rose pine dawn           ▕|
 |  selenized dark   selenized light     ▕|
 |  tomorrow night   tokyo night         ▕|
-|  tokyo night day   dracula   gruvbox  ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
+|........................................|
 |........................................|
 |........................................|
 |........................................|
@@ -45,7 +46,6 @@
 |.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........d|
-|.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.d|
 |........................................|
 
 a "\x1b[1m"

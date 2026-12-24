@@ -17,4 +17,4 @@
                          │────────────────────────────────────────────────────────────────
  + New   Menu            │  enter Open   n New   m Actions   / Filter   f Find name
       « Hide sidebar        ctrl+f Find text   u Parent folder   b Back to space
-                                                                              ctrl+b Keys
+ Snippets                                                                     ctrl+b Keys

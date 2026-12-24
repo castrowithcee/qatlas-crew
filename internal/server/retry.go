@@ -61,7 +61,7 @@ func (c *client) retry(at api.Target) (any, error) {
 			return fmt.Errorf("%w that could be started again", errNotRunning)
 		}
 		old.leave() // the program of the pane is that of the new one from here on
-		c.s.replace(old, old.launch)
+		c.s.replace(old, old.launch, old.session())
 		c.s.sync(launch{})
 		return nil
 	})
@@ -69,9 +69,10 @@ func (c *client) retry(at api.Target) (any, error) {
 
 // replace puts a pane that starts l in the place of old, whose work is over. The
 // caller holds s.mu and calls sync.
-func (s *Server) replace(old *pane, l launch) {
+func (s *Server) replace(old *pane, l launch, session *state.AgentSession) {
 	p := newPane(s, old.id, l)
 	p.env = old.env
+	p.tracker.RestoreSession(session)
 	s.panes[old.id] = p
 	s.paneWork.Add(1)
 	go p.run()

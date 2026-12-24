@@ -69,14 +69,14 @@ func (e *Emulator) Save() (*Saved, error) {
 	if err != nil {
 		return nil, err
 	}
-	own, err := e.ownPalette()
+	own, err := e.ownColors()
 	s.Screen = append(own, screen...)
 	return s, err
 }
 
-// ownPalette returns the colors the program has set itself, as output of it.
+// ownColors returns the colors the program has set itself, as output of it.
 // The colors of the host must not become the program's.
-func (e *Emulator) ownPalette() ([]byte, error) {
+func (e *Emulator) ownColors() ([]byte, error) {
 	now, err := e.term.ColorPalette()
 	if err != nil {
 		return nil, err
@@ -88,10 +88,34 @@ func (e *Emulator) ownPalette() ([]byte, error) {
 	var out []byte
 	for i, c := range now {
 		if c != host[i] {
-			out = fmt.Appendf(out, "\x1b]4;%d;rgb:%02x/%02x/%02x\x1b\\", i, c.R, c.G, c.B)
+			out = appendColor(out, fmt.Sprintf("4;%d", i), c)
+		}
+	}
+	for _, v := range []struct {
+		code      string
+		now, host func() (*libghostty.ColorRGB, error)
+	}{
+		{"10", e.term.ColorForeground, e.term.ColorForegroundDefault},
+		{"11", e.term.ColorBackground, e.term.ColorBackgroundDefault},
+		{"12", e.term.ColorCursor, e.term.ColorCursorDefault},
+	} {
+		now, err := v.now()
+		if err != nil {
+			return nil, err
+		}
+		host, err := v.host()
+		if err != nil {
+			return nil, err
+		}
+		if changedColor(now, host) != (Color{}) {
+			out = appendColor(out, v.code, *now)
 		}
 	}
 	return out, nil
+}
+
+func appendColor(out []byte, code string, c libghostty.ColorRGB) []byte {
+	return fmt.Appendf(out, "\x1b]%s;rgb:%02x/%02x/%02x\x1b\\", code, c.R, c.G, c.B)
 }
 
 // Encode returns s in at most limit bytes. The snapshot is left out if it does

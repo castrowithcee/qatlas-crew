@@ -30,7 +30,8 @@ func (r *renaming) shown(m *Model, w int) (string, int) {
 		cluster, _ := ansi.FirstGraphemeCluster(before, m.method)
 		before = before[len(cluster):]
 	}
-	return m.method.Truncate(before+r.After(), w, ""), m.method.StringWidth(before)
+	seen := strings.NewReplacer("\n", "⏎", "\t", " ").Replace
+	return m.method.Truncate(seen(before+r.After()), w, ""), m.method.StringWidth(seen(before))
 }
 
 // edit applies a key and reports whether the editing ends, and if so whether

@@ -37,4 +37,4 @@
                          │
  + New   Menu            │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
       « Hide sidebar        g Git   f Files   o Open as space   y Copy path
-                                                                                                                                                    ctrl+b Keys
+ Snippets                                                                                                                                           ctrl+b Keys

@@ -68,6 +68,7 @@ type pane struct {
 	finished               uint64 // how often the agent came to rest, see agent.Status
 	agentRuns              uint64 // how often another agent, or none, came
 	agentWaits             map[*agentWait]struct{}
+	front                  front
 
 	// inMu keeps input in order.
 	inMu  sync.Mutex
@@ -104,8 +105,8 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 		info: api.Pane{ID: id, Status: api.StatusStarting, Dir: l.Dir},
 		want: pty.Size{Cols: pty.DefaultCols, Rows: pty.DefaultRows}.WithCell(0, 0),
 
-		tracker: agent.NewTracker(s.opts.Agents),
-		trail:   trail{due: make(chan struct{}, 1)},
+		tracker: agent.NewTracker(s.opts.Agents), front: newFront(l),
+		trail: trail{due: make(chan struct{}, 1)},
 	}
 }
 
@@ -216,6 +217,9 @@ func (p *pane) run() {
 
 // notStarted keeps the pane without a program until it is closed.
 func (p *pane) notStarted(size pty.Size, err error) {
+	if errors.Is(err, errClosed) {
+		return
+	}
 	if errors.Is(err, errScratchOver) {
 		_ = p.s.update(launch{}, func() error { return p.s.session.ClosePane(p.id) })
 		return
@@ -280,25 +284,14 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 	if failed != nil {
 		return nil, size, failed
 	}
-	if p.launch.ended == nil {
-		p.s.saveNew(p.id)
-	}
-	dir := p.launch.Dir
-	if p.launch.inheritedDir {
-		if st, err := os.Stat(dir); err != nil || !st.IsDir() {
-			dir = ""
-		}
-	}
-	command, env := p.program()
-	term, err := starter.Start(pty.Options{
-		Command: command, Dir: dir, Env: env, Size: size, Version: p.s.opts.Version,
-	})
+	p.saveFirst()
+	done, err := p.waitTurn()
 	if err != nil {
 		return nil, size, err
 	}
-	p.s.log.Info("program started", "pane", p.id)
-	p.started(term)
-	return term, size, nil
+	defer done()
+	term, err := p.spawn(starter, size)
+	return term, size, err
 }
 
 // open puts the emulator to work.
@@ -448,6 +441,7 @@ func (p *pane) held() bool { return time.Now().Before(p.heldUntil) }
 // input queues input for the program. It never waits for the program. While a
 // prompt is edited it drops the input: later it could mean something else.
 func (p *pane) input(b []byte) error {
+	p.touched()
 	p.inMu.Lock()
 	defer p.inMu.Unlock()
 	if p.claim.valid() {
