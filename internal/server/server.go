@@ -103,10 +103,12 @@ type Server struct {
 	eventWaits map[chan struct{}]struct{} // see events.wait
 	lastClient uint64
 	stopping   bool
-	active     *client                   // acted last, gets what programs copy
-	theme      atomic.Pointer[hostTheme] // colors in force, see retheme
-	git        map[state.ID]api.Git
-	gitFolders map[state.ID]api.GitFolder
+	active     *client // acted last, gets what programs copy
+	// windowTitle wins over the configured title of the clients' windows.
+	windowTitle string
+	theme       atomic.Pointer[hostTheme] // colors in force, see retheme
+	git         map[state.ID]api.Git
+	gitFolders  map[state.ID]api.GitFolder
 
 	gitWake  chan struct{} // capacity 1: look at git now
 	gitSlots chan struct{} // one held for each repository that is watched right now
@@ -358,6 +360,9 @@ func (s *Server) sync(launch launch) {
 		for _, id := range s.visible(c) {
 			watchers[id] = append(watchers[id], c.wake)
 		}
+		if t := c.terminal; t != nil { // not visible(): watching a pane does not see its agent
+			watchers[t.pane.id] = append(watchers[t.pane.id], c.wake)
+		}
 		if c.popup != nil {
 			c.popup.setCell(s.session.CellOf(c.id))
 		}
@@ -442,7 +447,7 @@ func (s *Server) paneExited(id state.ID, res pty.Result) error {
 func (s *Server) snapshot(c *client) api.State {
 	st := api.State{
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: map[state.ID]string{},
-		Notice: s.notice,
+		Notice: s.notice, WindowTitle: s.windowTitle,
 	}
 	if st.Spaces == nil {
 		st.Spaces = []*state.Space{}

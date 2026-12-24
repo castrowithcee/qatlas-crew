@@ -419,6 +419,10 @@
             "client"
           ],
           "type": "object"
+        },
+        "window_title": {
+          "description": "title a script set for the terminals of the clients, untrusted",
+          "type": "string"
         }
       },
       "required": [
@@ -895,6 +899,10 @@
             "client"
           ],
           "type": "object"
+        },
+        "window_title": {
+          "description": "title a script set for the terminals of the clients, untrusted",
+          "type": "string"
         }
       },
       "required": [
@@ -7033,6 +7041,272 @@
         "seq",
         "event",
         "data"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.observe",
+    "summary": "Watch the terminal of a pane, without input and without changing it",
+    "command": "qcrew terminal session observe",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.attach",
+    "summary": "Show the terminal of a pane in this terminal",
+    "command": "qcrew terminal attach",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "width of the terminal in character cells",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to take over",
+          "type": "string"
+        },
+        "rows": {
+          "description": "height of the terminal in character cells",
+          "type": "integer"
+        },
+        "takeover": {
+          "description": "take the pane from the client that has it",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pane",
+        "cols",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.control",
+    "summary": "Control the terminal of a pane with JSON lines",
+    "command": "qcrew terminal session control",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "width of the terminal in character cells",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to take over",
+          "type": "string"
+        },
+        "rows": {
+          "description": "height of the terminal in character cells",
+          "type": "integer"
+        },
+        "takeover": {
+          "description": "take the pane from the client that has it",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pane",
+        "cols",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.input",
+    "summary": "Send input to the controlled pane",
+    "args": {
+      "properties": {
+        "data": {
+          "description": "bytes for the program, base64",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.resize",
+    "summary": "Change the size of the controlled pane",
+    "args": {
+      "properties": {
+        "cell": {
+          "description": "size of a character cell in pixels",
+          "properties": {
+            "height": {
+              "description": "height in pixels, 0 if unknown",
+              "type": "integer"
+            },
+            "width": {
+              "description": "width in pixels, 0 if unknown",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "type": "object"
+        },
+        "cols": {
+          "description": "width in character cells",
+          "type": "integer"
+        },
+        "rows": {
+          "description": "height in character cells",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.scroll",
+    "summary": "Scroll the controlled pane",
+    "args": {
+      "properties": {
+        "col": {
+          "description": "column of the pointer",
+          "type": "integer"
+        },
+        "direction": {
+          "description": "up or down",
+          "type": "string"
+        },
+        "lines": {
+          "description": "lines to scroll, at least 1",
+          "type": "integer"
+        },
+        "mods": {
+          "description": "modifier bits: shift 1, ctrl 2, alt 4, super 8, hyper 16, meta 32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "row": {
+          "description": "row of the pointer",
+          "type": "integer"
+        },
+        "source": {
+          "description": "wheel (default) or page_key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "lines"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.mouse",
+    "summary": "Send a mouse event to the program of the controlled pane",
+    "args": {
+      "properties": {
+        "action": {
+          "description": "0 press, 1 release, 2 motion",
+          "type": "integer"
+        },
+        "button": {
+          "description": "0 none, 1 left, 2 middle, 3 right",
+          "type": "integer"
+        },
+        "col": {
+          "description": "column of the pointer",
+          "type": "integer"
+        },
+        "mods": {
+          "description": "modifier bits: shift 1, ctrl 2, alt 4, super 8, hyper 16, meta 32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "row": {
+          "description": "row of the pointer",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "col",
+        "row"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.release",
+    "summary": "Give the controlled pane back"
+  },
+  {
+    "name": "client.window_title.set",
+    "summary": "Set the title of the clients' terminal windows",
+    "command": "qcrew terminal title set",
+    "args": {
+      "properties": {
+        "title": {
+          "description": "title, without control characters, at most 200 characters",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "changed": {
+          "description": "a client shows the change",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "set, cleared or no_client",
+          "type": "string"
+        }
+      },
+      "required": [
+        "changed",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "client.window_title.clear",
+    "summary": "Go back to the configured window title",
+    "command": "qcrew terminal title clear",
+    "result": {
+      "properties": {
+        "changed": {
+          "description": "a client shows the change",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "set, cleared or no_client",
+          "type": "string"
+        }
+      },
+      "required": [
+        "changed",
+        "reason"
       ],
       "type": "object"
     }

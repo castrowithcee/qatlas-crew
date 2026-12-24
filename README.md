@@ -464,13 +464,21 @@ In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session a
 and so does opening a session on another machine through SSH. `allow_nested: true` in the
 [settings](#settings-and-data) lifts this.
 
-Scripts drive a running session with `qcrew space`, `tab`, `pane` and `events`; `qcrew help` lists them.
+Scripts drive a running session with `qcrew space`, `tab`, `pane`, `terminal` and `events`; `qcrew help` lists them.
 `qcrew pane neighbor`, `edges` and `processes` tell what is beside a pane, where it reaches the edge of its tab and
 which programs run in it. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
 `qcrew layout export w1 > layout.json` saves the tabs, splits, names, directories and start commands of a space or
 tab, and `qcrew layout apply --new-space --file layout.json` builds them again. Without `--new-space` the tabs are added
 to a space, and `--tab` replaces one tab and ends its programs. A pane without a command starts the default shell.
+
+`qcrew terminal attach w1:p2` shows the terminal of one pane in your own and types into it. The pane has the size of your
+terminal until you detach with `ctrl+b q`; `ctrl+b ctrl+b` types `ctrl+b`, and `--takeover` replaces another client that
+has it. `qcrew terminal session observe w1:p2` prints the screen as JSON lines, `terminal.frame` with escape sequences in
+base64 and `terminal.closed` at the end, and changes nothing. `terminal session control` does the same, gives the pane
+the size of `--cols` and `--rows` and reads `terminal.input`, `terminal.resize`, `terminal.scroll`, `terminal.mouse` and
+`terminal.release` as JSON lines from stdin. `qcrew terminal title set TITLE` names the window of your terminal until
+`terminal title clear`.
 
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.

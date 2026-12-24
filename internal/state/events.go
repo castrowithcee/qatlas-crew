@@ -30,6 +30,7 @@ const (
 	EvClientView    = "client.view"
 	EvClientFocus   = "client.focus"
 	EvNotice        = "session.notice"
+	EvWindowTitle   = "client.window_title"
 )
 
 // maxLog bounds the retained events.
@@ -59,6 +60,9 @@ func (s *Session) emit(e Event) {
 // NoteNotice reports EvNotice: what the server tells people about the session,
 // which the model does not hold, has changed.
 func (s *Session) NoteNotice() { s.emit(Event{Kind: EvNotice}) }
+
+// NoteWindowTitle reports EvWindowTitle: the title a script set has changed.
+func (s *Session) NoteWindowTitle() { s.emit(Event{Kind: EvWindowTitle}) }
 
 // EventsSince returns the events after seq. ok is false when the log no
 // longer reaches back to seq, for example after a restart. The caller then

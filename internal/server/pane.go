@@ -72,11 +72,14 @@ type pane struct {
 	scratch  atomic.Value  // a file that is removed with the pane
 
 	// infoMu guards short lived data and is never held during other work.
-	infoMu  sync.Mutex
-	info    api.Pane
-	want    pty.Size // room for the pane's contents
-	alt     bool     // the program shows the alternate screen
-	focused bool     // a client has the pane focused
+	infoMu sync.Mutex
+	info   api.Pane
+	want   pty.Size // room for the pane's contents
+	// direct is the size a client that controls the terminal asks for, nil
+	// without one. It wins over want and has no room for a scrollbar.
+	direct  *pty.Size
+	alt     bool // the program shows the alternate screen
+	focused bool // a client has the pane focused
 	// systemDir and reportedDir are what is known of the directory, see
 	// directory.
 	systemDir, reportedDir string

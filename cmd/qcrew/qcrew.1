@@ -117,6 +117,43 @@ Send keys such as
 .B f5
 or a single character.
 .TP
+.BI "terminal attach " PANE " \fR[\fP\-\-takeover\fR]\fP"
+Show the terminal of one pane in this terminal and type into it. The pane has the size of this terminal until you detach
+with
+.BR "ctrl+b q" ;
+.B ctrl+b ctrl+b
+types
+.BR ctrl+b .
+The wheel and the page keys scroll. One client has the terminal of a pane at a time,
+.B \-\-takeover
+replaces it. Inside a pane of qcrew it needs
+.B allow_nested
+as
+.B session attach
+does.
+.TP
+.BI "terminal session observe " PANE " \fR[\fP\-\-cols N\fR] [\fP\-\-rows N\fR]\fP"
+Print the screen of a pane as JSON lines, without changing its size or the focus and without input. Each
+.B terminal.frame
+holds escape sequences in base64 for a terminal of the given size, 120 by 40 without flags, and
+.B terminal.closed
+ends the stream.
+.TP
+.BI "terminal session control " PANE " \fR[\fP\-\-takeover\fR] [\fP\-\-cols N\fR] [\fP\-\-rows N\fR]\fP"
+Like observe, and the pane has the given size and takes JSON lines from standard input:
+.BR terminal.input " (" text " or base64 " bytes ),
+.BR terminal.resize " (" cols ", " rows ", " cell_width_px ", " cell_height_px ),
+.BR terminal.scroll " (" direction ", " lines ", " source " wheel or page_key, " column ", " row ", " modifiers ),
+.BR terminal.mouse " (" action ", " button ", " column ", " row ", " modifiers )
+and
+.BR terminal.release .
+The end of input releases the pane.
+.TP
+.BI "terminal title set " TITLE ", terminal title clear"
+Set the title of the window of the clients' terminals, in place of the setting
+.BR window_title ,
+and go back to it.
+.TP
 .B pane report-agent
 Report the session of an agent. Hooks of an integration run it inside the pane of the agent. It always exits with 0.
 .TP

@@ -160,6 +160,8 @@ type State struct {
 	// Notice tells people about trouble with the saved session, if there is
 	// any. It names files and must be treated as untrusted.
 	Notice string `json:"notice,omitempty"`
+	// WindowTitle wins over the configured title of the client's window.
+	WindowTitle string `json:"window_title,omitempty"`
 }
 
 // View is what the calling client looks at. The IDs are empty while there is

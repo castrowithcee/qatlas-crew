@@ -17,6 +17,7 @@ var eventKinds = []string{
 	state.EvTabZoomed, state.EvGroupCreated, state.EvGroupRemoved, state.EvTabGrouped, state.EvPaneCreated,
 	state.EvPaneClosed, state.EvPaneRenamed, state.EvPaneUpdated, state.EvPaneExited, state.EvLayoutChanged,
 	state.EvClientJoined, state.EvClientLeft, state.EvClientView, state.EvClientFocus, state.EvNotice,
+	state.EvWindowTitle,
 }
 
 var agentStatuses = []string{api.AgentBlocked, api.AgentDone, api.AgentWorking, api.AgentIdle, api.AgentUnknown}

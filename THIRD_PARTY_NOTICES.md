@@ -124,6 +124,12 @@ The stable path for the SSH agent of the attached clients (`internal/server/ssha
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
+The commands on the terminal of a single pane follow herdr: the connections and their takeover
+(`internal/server/terminal.go`), their input and scrolling (`terminal_input.go`), the window title of scripts
+(`title.go`), the JSON lines of `terminal session` (`internal/cli/terminal_session.go`) and the keys of
+`terminal attach` (`attach_input.go`), with test cases from `src/client/attach.rs` and
+`src/client/terminal_sessions.rs` (`terminal_input_test.go`).
+
 Asking the user's terminal for every key as an escape code while the focused program wants that and releasing held
 keys (`internal/ui/keyboard.go`) follow herdr (`src/client/shell_runtime.rs`, `src/client/shell/input.rs`), with test
 cases from `src/raw_input.rs` (`keyboard_test.go`).
