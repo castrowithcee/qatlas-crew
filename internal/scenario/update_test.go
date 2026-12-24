@@ -414,7 +414,7 @@ func (m *machine) updateFromInterface(after []byte) {
 
 	shows(hint)
 	press("ctrl+b", "u")
-	shows(`to v0\.0\.4`)
+	shows(`Qatlas Crew 0\.0\.4`) // without news, which the update does not need
 	press("enter")
 	shows("does not run on this machine")
 	shows("Press Enter to return")
@@ -424,9 +424,11 @@ func (m *machine) updateFromInterface(after []byte) {
 		m.t.Errorf("%d servers after a failed update", n)
 	}
 
-	m.server.Publish("v0.0.5", after)
+	m.server.Publish("v0.0.5", after, func(assets map[string][]byte) {
+		assets["news.md"] = []byte("## v0.0.5\n\n- News of the scenario\n")
+	})
 	press("ctrl+b", "u")
-	shows(`to v0\.0\.5`)
+	shows("News of the scenario")
 	press("enter")
 	testutil.WaitFor(m.t, deadline, "the new server", func() bool { return m.servers("ui") == 2 })
 	shows(hint) // the client is back
