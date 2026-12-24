@@ -53,6 +53,7 @@ type Client struct {
 	refusal string          // why the server refused
 	copied  string          // by a program, not yet taken
 	rang    bool            // a program rang the bell, not yet taken
+	cleared []state.ID      // panes that were cleared, not yet taken
 	ended   []api.Event     // of commands, not yet taken
 
 	session   state.Session

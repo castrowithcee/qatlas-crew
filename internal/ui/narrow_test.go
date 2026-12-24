@@ -177,6 +177,7 @@ var ways = map[string]way{
 	"copy_mode": modeWay("Pane", "Copy mode", copyModeOn, api.MethodPaneCopyMode,
 		"down", "up", "left", "right", "pgup", "pgdown", "home", "end", "v", "V", "y"),
 	"edit_scrollback": paneEntry("Pane", "Output in editor", api.MethodPaneEditScrollback),
+	"clear_pane":      paneEntry("Pane", "Clear screen", api.MethodPaneClear),
 	"rename_pane":     dialogEntry("Pane", "Rename pane", "Rename pane"),
 	"close_pane":      paneEntry("Pane", "Close pane", api.MethodPaneClose),
 	"new_tab": func(f *fixture, _ state.ID) {
@@ -258,7 +259,7 @@ var ways = map[string]way{
 	"update": func(f *fixture, _ state.ID) {
 		updating(f, "v1.1.0")
 		f.line("do:update")
-		f.asks(updateTitle)
+		f.asks(updateWindow)
 	},
 	"detach": func(f *fixture, _ state.ID) {
 		f.on("switch")

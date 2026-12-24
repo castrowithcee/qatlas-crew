@@ -1,32 +1,32 @@
-|┌──────────────────┐┌──────────────────┐|
-|│                  ││                  │|
-|│                  ││                  │|
-|┌─ Update qcrew? ─────────────────── × ┐|
-|│ Update from v1.0.0 to v1.1.0.        │|
-|│ Programs in sessions go on.          │|
+|┌─ Qatlas Crew 1.1.0 ─────────────── × ┐|
+|│ you have 1.0.0                       │|
 |│                                      │|
-|│  Update    Cancel                    │|
+|│ What is new in this version could    │|
+|│ not be loaded.                       │|
+|│                                      │|
+|│ Your programs keep running during    │|
+|│ the update.                          │|
+|│                                      │|
+|│  Update now    esc Later             │|
 |└──────────────────────────────────────┘|
-|└──────────────────┘└──────────────────┘|
-| ↑ Switch   one · 1                     |
 | 0 waiting · 0 working                  |
 
-|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
-|a..................ab..................b|
-|a..................ab..................b|
-|aacccccccccccccccaaaaaaaaaaaaaaaaaaaddda|
+|aabbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaccca|
 |a......................................a|
 |a......................................a|
 |a......................................a|
-|a.eeeeeeee..dddddddd...................a|
+|a......................................a|
+|a......................................a|
+|a.ddddddddddddddddddddddddddddddddd....a|
+|a.ddddddddddd..........................a|
+|a......................................a|
+|a.eeeeeeeeeeee..ccccccccccc............a|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 
 a "\x1b[34m"
-b "\x1b[90m"
-c "\x1b[1m"
-d "\x1b[2;7m"
+b "\x1b[1m"
+c "\x1b[2;7m"
+d "\x1b[90m"
 e "\x1b[1;7;34m"
 cursor none
