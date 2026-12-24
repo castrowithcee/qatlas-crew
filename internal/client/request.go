@@ -170,3 +170,6 @@ func (c *Client) readState() uint64 {
 func (c *Client) resync(id state.ID) {
 	c.Send(proto.MethodScreenResync, api.Target{ID: id})
 }
+
+// Can reports whether the server has a capability.
+func (c *Client) Can(capability string) bool { return c.conn.Agreed().Has(capability) }

@@ -382,11 +382,12 @@ var fieldDocs = map[string]string{
 
 	"api.MouseResult.route": "program, scrolled or client",
 
-	"api.PanePaste.pane": "pane to paste into",
-	"api.PanePaste.text": "text to paste",
-	"api.PanePaste.path": "the text is a path, quoted for the shell in front",
-	"api.PathAt.pane":    "pane whose folder is meant",
-	"api.FullPath.path":  "absolute path",
+	"api.PanePaste.pane":           "pane to paste into",
+	"api.PanePaste.text":           "text to paste",
+	"api.PanePaste.need_bracketed": "refuse control characters unless the program takes bracketed pastes",
+	"api.PanePaste.path":           "the text is a path, quoted for the shell in front",
+	"api.PathAt.pane":              "pane whose folder is meant",
+	"api.FullPath.path":            "absolute path",
 
 	"api.ClientFocus.focused": "the client's terminal has the keyboard focus",
 
@@ -448,10 +449,9 @@ var fieldDocs = map[string]string{
 	"api.Rename.id":   "space, tab or pane to name",
 	"api.Rename.name": "new name",
 
-	"api.TabMove.id":    "tab to move",
-	"api.TabMove.space": "space it goes to",
-	"api.TabMove.index": "position in the space, from 0",
-
+	"api.TabMove.id":      "tab to move",
+	"api.TabMove.space":   "space it goes to",
+	"api.TabMove.index":   "position in the space, from 0",
 	"api.SpaceMove.id":    "space to move",
 	"api.SpaceMove.index": "position in the list, from 0",
 

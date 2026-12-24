@@ -77,6 +77,14 @@ func TestKeysAndPasteFollowTheProgramsModes(t *testing.T) {
 	up := api.PaneKey{Pane: pane, Key: api.Key{Code: api.KeyUp}}
 	c.sends(term, "\x1b[A", api.MethodPaneKey, up)
 	c.sends(term, "a b", api.MethodPanePaste, api.PanePaste{Pane: pane, Text: "a b"})
+	// Guarded, a text with line breaks goes in only bracketed.
+	c.sends(term, "c d", api.MethodPanePaste, api.PanePaste{Pane: pane, Text: "c d", NeedBracketed: true})
+	lines := api.PanePaste{Pane: pane, Text: "one\ntwo\n", NeedBracketed: true}
+	c.wantCode(api.CodeInvalid, api.MethodPanePaste, lines)
+	c.wantCode(api.CodeInvalid, api.MethodPanePaste, api.PanePaste{Pane: pane, Text: "one\r", NeedBracketed: true})
+	if got := term.taken(); got != "" {
+		t.Errorf("a refused paste sent %q", got)
+	}
 	term.print(t, "\x1b[?1h\x1b[?2004hready")
 	c.waitScreen(pane, "ready")
 	c.sends(term, "\x1bOA", api.MethodPaneKey, up)
@@ -84,6 +92,10 @@ func TestKeysAndPasteFollowTheProgramsModes(t *testing.T) {
 	c.must(api.MethodPanePaste, api.PanePaste{Pane: pane, Text: "x\x1b[201~"}, nil)
 	if got := term.taken(); got != "\x1b[200~x[201~\x1b[201~" {
 		t.Errorf("bracketed paste sent %q", got)
+	}
+	c.must(api.MethodPanePaste, lines, nil)
+	if got := term.taken(); !strings.HasPrefix(got, "\x1b[200~one") || !strings.HasSuffix(got, "\x1b[201~") {
+		t.Errorf("guarded paste sent %q", got)
 	}
 	c.sends(term, "q", api.MethodPaneKey, api.PaneKey{Pane: pane, Key: api.Key{Rune: 'q'}})
 }

@@ -5255,6 +5255,10 @@
     "command": "qcrew pane paste",
     "args": {
       "properties": {
+        "need_bracketed": {
+          "description": "refuse control characters unless the program takes bracketed pastes",
+          "type": "boolean"
+        },
         "pane": {
           "description": "pane to paste into",
           "type": "string"
