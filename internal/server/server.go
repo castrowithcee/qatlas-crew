@@ -13,7 +13,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"os"
 	"path/filepath"
 	"runtime/debug"
 	"slices"
@@ -168,7 +167,6 @@ func New(o Options) *Server {
 	s.openSettings()
 	s.openSSHAgent()
 	if o.StateDir != "" { // left over if the last server was killed
-		_ = os.RemoveAll(filepath.Join(o.StateDir, scrollbackFolder))
 		dropOldDiscarded(filepath.Join(o.StateDir, discardedFolder), time.Now())
 	}
 	return s
@@ -190,6 +188,7 @@ func (s *Server) Interrupt() {
 // clients. After Leave the programs go on.
 func (s *Server) Serve(l proto.Listener) error {
 	s.restore()
+	s.dropScrollbacks()
 	if s.opts.Holder != nil {
 		_, _ = s.holder() // panes show why it failed, and try again
 	}
