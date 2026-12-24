@@ -38,6 +38,9 @@ qcrew \- agentic work in the terminal
 .B qcrew worktree
 .I COMMAND
 .br
+.B qcrew notification show
+.I TITLE
+.br
 .B qcrew integration
 .I COMMAND
 .br
@@ -138,9 +141,13 @@ Only
 .B machine reconnect
 and
 .B \-\-remote
-let
+ask for anything, and only in a terminal: they let
 .B ssh
-ask for a password, and only in a terminal. Unknown host keys are refused.
+ask for a password, and they offer to install or update
+.B qcrew
+on the target, by default not, below
+.I ~/.local
+there. Unknown host keys are refused.
 .TP
 .B update
 Install the newest stable release in place of this one, after a question that
@@ -269,6 +276,22 @@ there, they are named and
 .B \-\-force
 is needed. Ignored files are deleted with the folder.
 .TP
+.BI "notification show " TITLE
+Show a notification to the person at the client in front, by the way
+.B notify_delivery
+says, with
+.BI \-\-body " TEXT"\fR,
+.BI \-\-position " CORNER"
+.RB ( top\-left ", " top\-right ", " bottom\-left " or " bottom\-right )
+and
+.BI \-\-sound " SOUND"
+.RB ( none ", " done " or " request ).
+The result has
+.B shown
+and a
+.BR reason :
+.BR shown ", " disabled ", " rate_limited ", " busy " or " no_foreground_client .
+.TP
 .BR "integration list"
 Show for each agent whether its integration is installed, an older version, not installed, or whether the agent was not
 found on the machine of the server.
@@ -299,7 +322,19 @@ else of
 .BR QCREW_SESSION ,
 else
 .BR default ,
-and never start one. Spaces, tabs and panes are named by their ID or by their
+and never start one.
+.PP
+With
+.BI \-\-machine " MACHINE"
+they control a session on a saved machine, by default the one saved with it.
+Paths are then those of that machine and have to be absolute, and
+.B QCREW_SESSION
+and
+.B QCREW_PANE_ID
+do not count. They never ask for a password. If the connection breaks off after
+a command was sent, it may have taken effect and is not repeated.
+.PP
+Spaces, tabs and panes are named by their ID or by their
 short form, which counts positions in the current order:
 .B w2
 is the second space,
@@ -349,7 +384,9 @@ in
 .B pane wait
 and
 .B agent wait
-exit with 3 on a timeout and 4 if the pane or the agent ended.
+exit with 3 on a timeout and 4 if the pane or the agent ended. With
+.BR \-\-machine ,
+5 means that the machine could not be reached or the connection broke off.
 .SH ENVIRONMENT
 .TP
 .BR QCREW_SESSION ", " QCREW_PANE_ID
@@ -359,6 +396,12 @@ Set in every pane, they are the default session and target of commands there.
 Set in every pane: the
 .B qcrew
 program of the session, which hooks of integrations run.
+.TP
+.B QCREW_REMOTE_BINARY
+A
+.B qcrew
+program for the system of another machine, installed there instead of a release, for
+development.
 .TP
 .B QCREW_HOME
 Folder of settings and data, by default

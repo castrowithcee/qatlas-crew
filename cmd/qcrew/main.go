@@ -33,6 +33,7 @@ Usage:
   qcrew tab COMMAND          list, create, focus, rename, move or close tabs
   qcrew pane COMMAND         work with panes, send them keys and wait for output
   qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
+  qcrew notification show    show a notification to the person at the session
   qcrew integration COMMAND  list, install or remove the integrations of Claude Code and Codex
   qcrew completion SHELL     print the completion script for bash, zsh, fish, powershell or elvish
   qcrew events               print the events of a session as JSON lines
@@ -57,7 +58,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunServer(args[1:], stderr)
 	case session.HolderCommand:
 		return cli.RunHolder(args[1:], stderr)
-	case "agent", "space", "tab", "pane", "worktree", "integration", "events", "api", "status", "config",
+	case "agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "api", "status", "config",
 		"completion", "__complete", "__completeNoDesc":
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case "--default-config":
@@ -83,6 +84,8 @@ func elsewhere(args []string, stdout, stderr io.Writer) int {
 		return cli.RunMachine(args[1:], os.Stdin, stdout, stderr)
 	case cmd == remote.BridgeCommand:
 		return cli.RunBridge(args[1:], os.Stdin, stdout, stderr)
+	case strings.HasPrefix(cmd, "--") && slices.ContainsFunc(args, func(a string) bool { return strings.HasPrefix(a, "--machine") }):
+		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case strings.HasPrefix(cmd, "--remote") || strings.HasPrefix(cmd, "--session"):
 		return cli.RunRemote(args, stdout, stderr)
 	default:

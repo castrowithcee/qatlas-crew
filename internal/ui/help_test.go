@@ -21,7 +21,7 @@ func (f *fixture) listed() []string {
 	var out []string
 	for _, row := range list.layout(f.model).rows {
 		var line strings.Builder
-		for _, s := range row {
+		for _, s := range row.spans {
 			line.WriteString(s.text)
 		}
 		out = append(out, strings.Join(strings.Fields(line.String()), " "))
@@ -46,12 +46,8 @@ func TestKeyListHasEveryActionOnce(t *testing.T) {
 		}
 	}
 	for _, a := range config.Actions {
-		want := 1
-		if a.Hidden {
-			want = 0
-		}
-		if n := times[string(a.Group)+"/"+a.Help]; n != want {
-			t.Errorf("%s: %d times in its group, want %d", a.Name, n, want)
+		if n := times[string(a.Group)+"/"+a.Help]; n != 1 {
+			t.Errorf("%s: %d times in its group, want once", a.Name, n)
 		}
 	}
 }

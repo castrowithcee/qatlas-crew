@@ -29,10 +29,12 @@ const machineUsage = `usage:
   qcrew machine remove MACHINE               forget a machine
   qcrew machine enable MACHINE               switch a machine on
   qcrew machine disable MACHINE              switch a machine off
+  qcrew COMMAND --machine MACHINE            run a command that controls a session there
 
 MACHINE is the name or the ID of a saved machine. TARGET is what ssh takes: host, user@host or
-ssh://user@host:port. qcrew has to be installed there. Removing or disabling a machine leaves its
-sessions running. Only add and reconnect ask for a password, and only in a terminal.
+ssh://user@host:port. Removing or disabling a machine leaves its sessions running. Only add and
+reconnect ask for anything, and only in a terminal: for a password, and before they install or update
+qcrew there.
 `
 
 // errUsage asks for the usage text and exit code 2.
@@ -147,6 +149,10 @@ func parseMachineFlags(own, args []string) (words []string, f machineFlags, err 
 		}
 		words, args = append(words, args[0]), args[1:]
 	}
+}
+
+func (m *machines) offer(s remote.SSH) offer {
+	return offer{ssh: s, terminal: m.terminal, out: m.stderr}
 }
 
 // ssh is how this machine reaches target, as its settings say.

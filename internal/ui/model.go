@@ -257,6 +257,7 @@ func (m *Model) sync() {
 		m.unwanted = "" // it shows again, even with the same text
 	}
 	m.commandsEnded()
+	m.takeNotifications()
 	m.noteAgents()
 	m.watchAlerts()
 	m.relayout()
@@ -268,6 +269,7 @@ func (m *Model) resize(width, height int) {
 	m.width, m.height = width, height
 	m.relayout()
 	m.welcome()
+	m.greetNews()
 }
 
 func (m *Model) keyPress(k hostKey) {

@@ -34,7 +34,7 @@ func (m *Model) keyHelps() []keyHelp {
 			out = append(out, keyHelp{string(group), cmp.Or(names, notSet), text})
 		}
 		for _, a := range config.Actions {
-			if a.Group == group && !a.Hidden {
+			if a.Group == group {
 				add(keyNames(keys, a.Name), a.Help)
 			}
 		}
@@ -55,7 +55,7 @@ func (m *Model) keyHelps() []keyHelp {
 
 // keyRows are the lines of the key list that hold all words, below their
 // headings.
-func (m *Model) keyRows(words []string, width int) []listRow {
+func (m *Model) keyRows(words []string, _, width int) []listRow {
 	var out []listRow
 	group := ""
 	for _, h := range m.keyHelps() {
@@ -64,7 +64,7 @@ func (m *Model) keyRows(words []string, width int) []listRow {
 		}
 		if h.group != group {
 			group = h.group
-			out = append(out, listRow{{" " + group, look.Current().Head}})
+			out = append(out, listRow{spans: []span{{" " + group, look.Current().Head}}})
 		}
 		out = append(out, m.keyRow(h, width)...)
 	}
@@ -83,12 +83,12 @@ func (m *Model) keyRow(h keyHelp, width int) []listRow {
 	var out []listRow
 	if m.method.StringWidth(h.keys) >= column {
 		for _, line := range strings.Split(m.method.Wrap(h.keys, max(width-2, 1), ""), "\n") {
-			out = append(out, listRow{{" " + line, style}})
+			out = append(out, listRow{spans: []span{{" " + line, style}}})
 		}
 		h.keys = ""
 	}
 	for _, line := range text {
-		out = append(out, listRow{{" " + m.pad(h.keys, column), style}, {text: line}})
+		out = append(out, listRow{spans: []span{{" " + m.pad(h.keys, column), style}, {text: line}}})
 		h.keys = ""
 	}
 	return out
