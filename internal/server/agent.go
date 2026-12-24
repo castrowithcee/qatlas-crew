@@ -47,20 +47,38 @@ func (p *pane) lookAtAgent(term pty.Terminal, now time.Time) {
 	p.withAgent(func(t *agent.Tracker) {
 		name, needed = t.Detected(), t.NeedsScreen(now, seq)
 	})
+	var in agent.Input
 	if needed {
-		if in, ok := p.agentInput(); ok {
-			ex := p.s.opts.Agents.Evaluate(name, in)
-			p.withAgent(func(t *agent.Tracker) { t.Screen(now, seq, ex) })
-			return
-		}
+		in, needed = p.agentInput()
 	}
-	p.withAgent(func(t *agent.Tracker) { t.Confirm(now) })
+	var ex agent.Explain
+	if needed {
+		ex = p.s.opts.Agents.Evaluate(name, in)
+	}
+	var ends bool
+	p.withAgent(func(t *agent.Tracker) { ends = t.EndsWork(now, ex) })
+	if ends {
+		p.lookAtFront(term, now, seq)
+	}
+	p.withAgent(func(t *agent.Tracker) {
+		if needed {
+			t.Screen(now, seq, ex)
+		} else {
+			t.Confirm(now)
+		}
+	})
 }
 
 // lookAtFront takes a look at the program in the foreground.
 func (p *pane) lookAtFront(term pty.Terminal, now time.Time, seq uint64) {
 	front, program := lookAtProgram(term, p.s.opts.Agents)
 	p.setInfo(func(i *api.Pane) { i.Program = cleanText(program, maxName) })
+	var missing pty.ProcessID
+	p.withAgent(func(t *agent.Tracker) { missing = t.Missing(front) })
+	if missing != (pty.ProcessID{}) {
+		front.Process = missing
+		front.Place, _ = term.Place(missing) // unknown after an error
+	}
 	var forget bool
 	p.withAgent(func(t *agent.Tracker) { forget = t.Program(now, seq, front) })
 	if forget {
@@ -101,17 +119,25 @@ func (p *pane) withAgent(fn func(*agent.Tracker)) {
 	})
 }
 
-// agentInput returns what the rules look at. ok is false while the screen does
-// not show the end of the output as a whole.
+// agentInput returns what the rules look at: always the end of the output,
+// wherever the view is scrolled to. ok is false while the program is drawing.
 func (p *pane) agentInput() (in agent.Input, ok bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.emu == nil || p.held() || p.emu.ScrollInfo().OffsetFromBottom > 0 || !p.refresh() {
+	if p.emu == nil || p.held() {
 		return in, false
 	}
-	return agent.Input{
-		Screen: p.grid.text(), OSCTitle: p.signals.Title, OSCProgress: p.signals.Progress,
-	}, true
+	in = agent.Input{OSCTitle: p.signals.Title, OSCProgress: p.signals.Progress}
+	if p.emu.ScrollInfo().OffsetFromBottom > 0 {
+		text, err := p.emu.Text(false, false)
+		in.Screen = text
+		return in, err == nil
+	}
+	if !p.refresh() {
+		return in, false
+	}
+	in.Screen = p.grid.text()
+	return in, true
 }
 
 // text returns the screen as lines without trailing blanks.
@@ -164,11 +190,16 @@ func (p *pane) reported(reports []vt.ProgramStatus) {
 // connects later takes over what others have seen, so that it is told only
 // about results nobody has looked at.
 
-// look notes that every client has seen the panes in front of it. With tell,
-// all clients hear about panes that are no longer done for one of them. The
-// caller holds s.mu.
+// look notes that every client has seen the panes in front of it, unless its
+// terminal has lost the focus, as in herdr (active_tab_suppresses_notifications
+// in src/app/actions.rs, see THIRD_PARTY_NOTICES.md). With tell, all clients
+// hear about panes that are no longer done for one of them. The caller holds
+// s.mu.
 func (s *Server) look(tell bool) {
 	for c := range s.clients {
+		if c.blurred {
+			continue
+		}
 		for _, id := range s.visible(c) {
 			p := s.panes[id]
 			if p == nil {

@@ -86,6 +86,9 @@ const (
 	CursorBar
 	CursorUnderline
 	CursorHollow
+	// CursorDefault is the shape of the terminal the user looks at: the program
+	// has set none of its own. It is only sent to a peer with CapCursorDefault.
+	CursorDefault
 )
 
 // Cursor is the cursor position and appearance.
@@ -183,7 +186,7 @@ func (s *Screen) validateHeader() error {
 func (s *Screen) validateStatus() error {
 	sel := s.Selection
 	switch {
-	case s.Cursor.Shape > CursorHollow:
+	case s.Cursor.Shape > CursorDefault:
 		return badScreen("cursor shape")
 	case s.Mouse > MouseMotion:
 		return badScreen("mouse mode")
@@ -302,7 +305,7 @@ func encodeScreen(s *Screen, links *linkTable) ([]byte, error) {
 const (
 	cursorVisible  = 1
 	cursorBlinking = 2
-	cursorShapeBit = 2 // the shape takes the two bits above the flags
+	cursorShapeBit = 2 // the shape takes the bits above the flags
 	mousePixelsBit = 0x80
 	allKeysBit     = 0x40 // in the byte of the mouse mode
 )

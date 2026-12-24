@@ -80,6 +80,7 @@ func dialog(f *fakes) [][]dialogStep {
 			prints("three"),
 			ask(&message{Op: "resize", ID: 8, Size: &wireSize{Cols: 0, Rows: 0}}),
 			ask(&message{Op: "unheard-of", ID: 9}),
+			ask(&message{Op: "place", ID: 10, Process: pty.ProcessID{PID: 7, Start: 1}}),
 		},
 		{
 			hello,

@@ -75,6 +75,11 @@ follows it too: the ways through wrappers, the intervals and grace periods, the 
 titles and progress reports. So does the order of urgency in `internal/api`. The test cases in
 `internal/agent/identify_test.go` and `internal/vt/status_test.go` are adapted from it.
 
+Keeping an agent that job control has moved out of the foreground (`internal/agent/job.go`, `internal/pty/place_unix.go`),
+what counts as finished work, reading the end of the output while a pane is scrolled back and taking a tab for unseen
+while the terminal has no focus (`internal/server/agent.go`) follow it as well, with test cases
+(`internal/agent/job_test.go`, `internal/pty/place_unix_test.go`, `internal/server/agent_place_test.go`).
+
 The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
 `copymotion.go`) and dragging by words (`drag.go`) follow herdr, with test cases for selection, search and motions
 (`herdr_select_test.go`). The server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown
@@ -141,6 +146,11 @@ cases from `src/raw_input.rs` (`keyboard_test.go`).
 Telling keys from terminal sequences in the records of a Windows console and what such a record means
 (`internal/ui/console.go`, `consolekey.go`) follow herdr (`src/client/input/windows_vti.rs`), with test cases from it
 (`console_test.go`, `consolekey_test.go`).
+
+How the cursor of the user's terminal is placed, drawn and settled (`internal/ui/hostcursor.go`, `cursorout.go`,
+`settle.go`) follows herdr (`src/pane/cursor.rs`, `src/protocol/render_ansi.rs`), with test cases from it and from
+`src/client/tests/mod.rs` (`cursor_test.go`, `cursorout_test.go`, `settle_test.go`), as does the switch of the Korean
+input method on Windows (`internal/ui/inputsource_windows.go`, `src/platform/windows.rs`).
 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
