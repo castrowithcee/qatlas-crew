@@ -10,6 +10,8 @@ internal/ui/testdata/** -text
 internal/promptedit/testdata/** -text
 # Recorded terminal output and example output keep their bytes.
 internal/cli/testdata/** -text
+# The skill is embedded and printed as it is.
+skills/** text eol=lf
 # Hook scripts are embedded and installed as they are.
 internal/agent/integration/assets/** text eol=lf
 # The published schema is compared byte for byte.

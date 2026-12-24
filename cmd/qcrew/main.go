@@ -40,6 +40,7 @@ Usage:
   qcrew completion SHELL     print the completion script for bash, zsh, fish, powershell or elvish
   qcrew events               print the events of a session as JSON lines
   qcrew api                  print the methods of the server with their JSON Schemas
+  qcrew skill                print the instructions for agents that control qcrew
   qcrew help [COMMAND]       print this help or that of a command
 `
 

@@ -29,6 +29,7 @@ func TestRun(t *testing.T) {
 		{[]string{"update", "extra"}, 2, "", "usage"},
 		{[]string{"transition", "v0.0.1"}, 0, "", ""},
 		{[]string{"status"}, 0, "not_running", ""},
+		{[]string{"skill"}, 0, "name: qcrew", ""},
 		{[]string{"config", "check"}, 0, "config: ok", ""},
 		{[]string{"--default-config"}, 0, "format: 1", ""},
 		{[]string{"session", "list", "--output", "json"}, 0, "[]", ""},

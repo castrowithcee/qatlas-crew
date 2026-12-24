@@ -434,6 +434,24 @@ file that cannot be changed without changing other settings is refused. The line
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
 
+### Skill for agents
+
+With the skill of `qcrew` an agent in a pane can open panes, run commands there, start other agents, give them work and
+wait for the result. It stops when it does not run in a pane. Install it for the agents that the open skills CLI supports:
+
+```sh
+npx skills add castrowithcee/qatlas-crew --skill qcrew -g   # without -g for the current project
+```
+
+`qcrew skill` prints the copy that fits the installed version, without a server. For Claude Code:
+
+```sh
+mkdir -p ~/.claude/skills/qcrew && qcrew skill > ~/.claude/skills/qcrew/SKILL.md
+```
+
+For an agent without skills, add the text to its instructions. Its source is
+[`skills/qcrew/SKILL.md`](skills/qcrew/SKILL.md).
+
 ### Agents from scripts
 
 ```sh
