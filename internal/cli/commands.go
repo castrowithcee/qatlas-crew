@@ -22,8 +22,9 @@ var groups = map[string]string{
 	"tab":    "List, create, focus, rename, move and close tabs",
 	"pane":   "List, split, arrange, focus, close, read and drive panes",
 
-	"worktree":    "List, create, open and remove the worktrees of a repository",
-	"integration": "List, install and remove the integrations through which agents report their sessions",
+	"worktree":     "List, create, open and remove the worktrees of a repository",
+	"notification": "Show notifications of programs to the person at the session",
+	"integration":  "List, install and remove the integrations through which agents report their sessions",
 }
 
 // runner is the work of a command beyond what its table entry says.
@@ -65,7 +66,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 // show the state.
 func (c *control) addCommands(root *cobra.Command) {
 	parents := map[string]*cobra.Command{}
-	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "integration", "config"} {
+	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "config"} {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}
@@ -156,11 +157,14 @@ func setUse(cmd *cobra.Command, m api.Method, program bool) {
 	max := 0
 	switch {
 	case len(m.Command.Args) > 0:
-		cmd.Use += " [" + strings.ToUpper(string(m.Command.Target)) + "]"
+		cmd.Args = cobra.ExactArgs(len(m.Command.Args))
+		if m.Command.Target != "" {
+			cmd.Use += " [" + strings.ToUpper(string(m.Command.Target)) + "]"
+			cmd.Args = cobra.RangeArgs(len(m.Command.Args), len(m.Command.Args)+1)
+		}
 		for _, name := range m.Command.Args {
 			cmd.Use += " " + argName(name)
 		}
-		cmd.Args = cobra.RangeArgs(len(m.Command.Args), len(m.Command.Args)+1)
 		return
 	case m.Command.IDField != "":
 		targetUse(cmd, m)

@@ -38,6 +38,9 @@ qcrew \- agentic work in the terminal
 .B qcrew worktree
 .I COMMAND
 .br
+.B qcrew notification show
+.I TITLE
+.br
 .B qcrew integration
 .I COMMAND
 .br
@@ -269,6 +272,22 @@ Remove the folder of an open worktree. The branch is kept. Where changes would b
 there, they are named and
 .B \-\-force
 is needed. Ignored files are deleted with the folder.
+.TP
+.BI "notification show " TITLE
+Show a notification to the person at the client in front, by the way
+.B notify_delivery
+says, with
+.BI \-\-body " TEXT"\fR,
+.BI \-\-position " CORNER"
+.RB ( top\-left ", " top\-right ", " bottom\-left " or " bottom\-right )
+and
+.BI \-\-sound " SOUND"
+.RB ( none ", " done " or " request ).
+The result has
+.B shown
+and a
+.BR reason :
+.BR shown ", " disabled ", " rate_limited ", " busy " or " no_foreground_client .
 .TP
 .BR "integration list"
 Show for each agent whether its integration is installed, an older version, not installed, or whether the agent was not

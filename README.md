@@ -746,6 +746,20 @@ Sounds are played with `paplay`, `pw-play` or `aplay` (WAV and AU only) on Linux
 (WAV only) on Windows. Where a way or a program is missing, and in a session through SSH, `qcrew` shows the message
 itself or rings the terminal bell.
 
+A script or a long build can tell you something too:
+
+```sh
+qcrew notification show "Build failed" --body "api" --position top-right --sound request
+```
+
+It goes to the client of the session in front, the one that acted last, by the way of `notify_delivery`, also about the
+tab you look at. `--position` is a corner of the short message of `crew` (`top-left`, `top-right`, `bottom-left` or
+`bottom-right`), `--sound` is `none`, `done` or `request` and plays unless `notify_sound` is off. Title and body lose
+escape sequences and control characters and are cut after 80 and 240 characters. The command prints `shown` and a
+`reason`: `shown`, `disabled` (`notify_delivery` is `off`), `rate_limited` (one a second, and none while another is on
+its way), `busy` (another message shows) or `no_foreground_client` (no client that can show it). It fails if the client
+does not answer within five seconds.
+
 Saved state files carry a format number too. A file with an unknown number is reported and never overwritten.
 
 ## License

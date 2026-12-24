@@ -257,6 +257,7 @@ func (m *Model) sync() {
 		m.unwanted = "" // it shows again, even with the same text
 	}
 	m.commandsEnded()
+	m.takeNotifications()
 	m.noteAgents()
 	m.watchAlerts()
 	m.relayout()
