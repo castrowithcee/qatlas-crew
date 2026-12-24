@@ -76,6 +76,7 @@ var settingsSections = []settingsSection{
 	{name: "Terminal", items: settingRows(
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
 		settingRow{"terminal_images", "Images of programs", "For new panes", onOff},
+		settingRow{"save_contents", "Save what panes show", "On disk, for after a restart. Can hold secrets", onOff},
 		settingRow{"allow_nested", "Open qcrew inside its own panes", "", onOff},
 		settingRow{"default_shell", "Shell", "For new panes. Empty takes that of the system", nil},
 		settingRow{"shell_mode", "Login shell", "auto: on macOS only", []settingChoice{{"auto", config.ShellAuto},
@@ -83,7 +84,6 @@ var settingsSections = []settingsSection{
 		settingRow{"new_cwd", "New panes start in", "follow, home, current or a folder", nil},
 		settingRow{"host_cursor", "Cursor", "auto draws it on Windows and WSL, else the terminal's cursor shows",
 			[]settingChoice{{"auto", config.CursorAuto}, {"native", config.CursorNative}, {"drawn", config.CursorDrawn}}},
-		settingRow{"save_contents", "Save what panes show", "On disk, for after a restart. Can hold secrets", onOff},
 	)},
 	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations},
 	{name: "Prompt editor", items: settingRows(
