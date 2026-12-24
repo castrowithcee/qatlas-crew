@@ -148,6 +148,11 @@ foreground (`internal/pty/term_unix.go`) and the settings `default_shell`, `shel
 (`internal/config/terminal.go`, `internal/server/newpane.go`) follow herdr (`src/pane.rs`, `src/app/creation.rs`,
 `src/config/model.rs`), with test cases from it (`internal/pty/shell_test.go`, `internal/config/terminal_test.go`).
 
+How the cursor of the user's terminal is placed, drawn and settled (`internal/ui/hostcursor.go`, `cursorout.go`,
+`settle.go`) follows herdr (`src/pane/cursor.rs`, `src/protocol/render_ansi.rs`), with test cases from it and from
+`src/client/tests/mod.rs` (`cursor_test.go`, `cursorout_test.go`, `settle_test.go`), as does the switch of the Korean
+input method on Windows (`internal/ui/inputsource_windows.go`, `src/platform/windows.rs`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 

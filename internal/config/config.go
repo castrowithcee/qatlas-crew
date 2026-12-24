@@ -57,6 +57,8 @@ type Config struct {
 	Keys *Keymap `yaml:"-"`
 	// Notify says how a client tells about agents that wait or have finished and about copied text.
 	Notify Notify `yaml:",inline"`
+	// Cursor says how a client shows the cursor and helps input methods.
+	Cursor CursorSettings `yaml:",inline"`
 }
 
 // Keymap returns the keys in effect.
@@ -92,7 +94,8 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
-		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Terminal: DefaultTerminal(), Sidebar: DefaultSidebar(),
+		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
+		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -267,6 +270,9 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	if msg := c.Sidebar.set(name, v); msg != unknownSetting {
 		return msg
 	}
+	if msg := c.Cursor.set(name, v); msg != unknownSetting {
+		return msg
+	}
 	return c.Notify.set(name, v)
 }
 
@@ -336,11 +342,8 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate()); err != nil {
+		if err := errors.Join(c.Tabs.validate(), c.Terminal.validate(), c.Sidebar.validate(), c.Cursor.validate()); err != nil {
 			return err
-		}
-		if !knownShellMode(c.Terminal.ShellMode) {
-			return fmt.Errorf("shell_mode unknown")
 		}
 		if !slices.Contains(themes, c.Theme) {
 			return fmt.Errorf("theme unknown")

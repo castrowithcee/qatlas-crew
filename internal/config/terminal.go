@@ -38,6 +38,13 @@ func DefaultTerminal() Terminal { return Terminal{ShellMode: ShellAuto, NewCwd: 
 
 func knownShellMode(s string) bool { return s == ShellAuto || s == ShellLogin || s == ShellNonLogin }
 
+func (t Terminal) validate() error {
+	if !knownShellMode(t.ShellMode) {
+		return fmt.Errorf("shell_mode unknown")
+	}
+	return nil
+}
+
 // set takes one setting of new panes, unknownSetting for any other.
 func (t *Terminal) set(name string, v *yaml.Node) string {
 	switch name {
