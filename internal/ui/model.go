@@ -260,6 +260,7 @@ func (m *Model) sync() {
 func (m *Model) resize(width, height int) {
 	m.width, m.height = width, height
 	m.relayout()
+	m.welcome()
 }
 
 func (m *Model) keyPress(k hostKey) {
