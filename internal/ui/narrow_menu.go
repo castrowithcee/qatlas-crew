@@ -44,7 +44,7 @@ var narrowMenus = []narrowMenu{
 
 // narrowDirect are the further lines of the switcher itself.
 var narrowDirect = []narrowAction{
-	{"previous_agent", "Previous agent"}, {"next_agent", "Next agent"},
+	{"goto", "Go to"}, {"previous_agent", "Previous agent"}, {"next_agent", "Next agent"},
 	{"open_notification_target", "Go to notification"}, {"fullscreen", "Full screen"},
 	{"help", "Keys"}, {"reload_config", "Reload config"}, {"update", ""}, {actDetach, "Detach"},
 }
