@@ -230,6 +230,9 @@ func TestImageAcrossTheBackground(t *testing.T) {
 func TestProgramsTurnToTheForeground(t *testing.T) {
 	s, _, c, term, pane := onePane(t)
 	c.must(api.MethodClientTheme, darkTheme, nil)
+	testutil.WaitFor(t, deadline, "the colors", func() bool {
+		return answers(t, term, askColors) == colorAnswers(darkTheme)
+	})
 	behind, _ := s.behind(80, 24)
 	behind.toFront()
 	var other api.Created
@@ -267,9 +270,9 @@ func TestProgramsTurnToTheForeground(t *testing.T) {
 		t.Error("a client in the background was a target")
 	}
 	behind.toFront()
-	if got := answers(t, term, askColors); got != colorAnswers(lightTheme) {
-		t.Errorf("colors %q in the foreground", got)
-	}
+	testutil.WaitFor(t, deadline, "the colors of the foreground", func() bool {
+		return answers(t, term, askColors) == colorAnswers(lightTheme)
+	})
 }
 
 func TestNotificationAndBackground(t *testing.T) {
