@@ -225,17 +225,29 @@ func (m *Model) spaceRows() []sideEntry {
 	var out []sideEntry
 	grouped := m.grouped()
 	for _, v := range m.views() {
+		folded := m.hostFolded(v.ID)
 		if grouped {
-			out = append(out, sideEntry{view: v})
+			own := sideEntry{view: v}
+			if folded {
+				own.status = hostStatus(v)
+			}
+			out = append(out, own)
 		}
-		out = append(out, m.viewEntries(v)...)
+		if !folded {
+			out = append(out, m.viewEntries(v)...)
+		}
 	}
 	return out
 }
 
-// spaceEntries is spaceRows without the headings.
+// spaceEntries is spaceRows without the headings, but with the spaces of
+// collapsed machines.
 func (m *Model) spaceEntries() []sideEntry {
-	return slices.DeleteFunc(m.spaceRows(), func(e sideEntry) bool { return e.space == nil })
+	var out []sideEntry
+	for _, v := range m.views() {
+		out = append(out, m.viewEntries(v)...)
+	}
+	return out
 }
 
 // viewEntries lists the spaces of a machine with their groups. Of a collapsed
@@ -398,7 +410,7 @@ func (m *Model) followSide(l layout) {
 	}
 	spaces, list := m.spaceList(p)
 	current := m.markedEntry()
-	i := slices.IndexFunc(spaces, func(e sideEntry) bool { return e.space != nil && e.key() == current })
+	i := slices.IndexFunc(spaces, func(e sideEntry) bool { return m.marks(e, current) })
 	m.side.firstSpace = follow(list, i, current, &m.side.seenSpace)
 
 	agents, list := m.agentList(p)

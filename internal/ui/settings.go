@@ -112,6 +112,7 @@ var settingsSections = []settingsSection{
 			[]settingChoice{{"auto", config.CursorAuto}, {"native", config.CursorNative}, {"drawn", config.CursorDrawn}}},
 		settingRow{"ssh_options", "Own options for ssh", "Shared connection and keepalives to other machines", onOff},
 	)},
+	{name: sectionMachines, items: machineItems, load: func(*Model, *settingsPage) {}}, // nothing of it is in the settings file
 	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations},
 	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},

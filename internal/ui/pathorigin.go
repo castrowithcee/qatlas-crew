@@ -1,0 +1,66 @@
+package ui
+
+import "strings"
+
+// copiedPath is what was copied last and where. A path means nothing on another
+// machine, so it does not go into a pane there unnoticed.
+type copiedPath struct {
+	text, machine, name string
+	path                bool // it was copied as a path
+}
+
+// noteCopied remembers where the text for the clipboard is from.
+func (m *Model) noteCopied(text string) {
+	s := &m.machine.setup
+	s.copied = copiedPath{strings.TrimSpace(text), m.machine.now.ID, machineName(m.machine.now), s.copied.path && s.copied.text == text}
+}
+
+// pathLike reports a text that is a path alone, as terminals paste files that are
+// dropped on them, also in quotes. A single word after a slash may be a command of
+// an agent.
+func pathLike(text string) bool {
+	text = strings.TrimLeft(strings.TrimSpace(text), `'"`)
+	if text == "" || strings.ContainsAny(text, "\r\n") {
+		return false
+	}
+	if len(text) > 2 && text[1] == ':' && (text[2] == '\\' || text[2] == '/') {
+		return true
+	}
+	return strings.HasPrefix(text, "~/") || strings.HasPrefix(text, `\\`) || strings.HasPrefix(text, "file://") ||
+		text[0] == '/' && strings.Contains(text[1:], "/")
+}
+
+// intoPane reports that a paste goes to a program now, or to the text for one.
+func (m *Model) intoPane() bool {
+	return m.pop == nil && (m.float != nil || m.prompt != nil || m.picker == nil && m.mode.kind == noMode && m.rename == nil && !m.areaHasKeys())
+}
+
+// askForeign asks before a path from another machine goes into a pane, and
+// reports whether it did. Where it cannot tell where a path is from, as with a
+// dropped file, it says on which machine it arrived.
+func (m *Model) askForeign(text string) bool {
+	from, now := m.machine.setup.copied, m.machine.now
+	known := from.text != "" && from.text == strings.TrimSpace(text)
+	switch {
+	case !m.grouped() || m.away() || !pathLike(text) && !(known && from.path):
+		return false
+	case known && from.machine == now.ID:
+		return false
+	case !known:
+		if now.Target != "" && m.intoPane() {
+			m.hintSay("Path pasted on " + machineName(now))
+		}
+		return false
+	case !m.intoPane():
+		m.hintSay("This path is from " + from.name)
+		return false
+	}
+	m.show(&dialog{
+		title:   "Path from another machine",
+		lines:   []string{clean(from.text, false), "It is from " + from.name + ", and this pane is on " + machineName(now) + "."},
+		buttons: []string{"Insert", "Cancel"}, at: 1,
+		lost:   func(m *Model) bool { return m.machine.now.ID != now.ID },
+		accept: func(m *Model) { m.pasteHere(text) },
+	})
+	return true
+}

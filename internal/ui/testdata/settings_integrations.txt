@@ -5,14 +5,14 @@
 |     │ Panes            │ Claude Code  older version                                                │     |
 |     │ Mouse            │  Update   Remove                                                          │     |
 |     │ Terminal         │                                                                           │     |
-|     │ Integrations     │ Codex  not installed                                                      │     |
-|     │ Prompt editor    │  Install                                                                  │     |
-|     │ Snippets         │                                                                           │     |
-|     │ Files            │ OpenCode  not found                                                       │     |
-|     │ Notifications    │                                                                           │     |
-|     │ Updates          │ Cursor  installed                                                         │     |
-|     │ Input methods    │  Remove                                                                   │     |
-|     │                  │                                                                           │     |
+|     │ Machines         │ Codex  not installed                                                      │     |
+|     │ Integrations     │  Install                                                                  │     |
+|     │ Prompt editor    │                                                                           │     |
+|     │ Snippets         │ OpenCode  not found                                                       │     |
+|     │ Files            │                                                                           │     |
+|     │ Notifications    │ Cursor  installed                                                         │     |
+|     │ Updates          │  Remove                                                                   │     |
+|     │ Input methods    │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
@@ -30,8 +30,8 @@
 |.....b..................d.cccccccccccddddddddddddddd................................................b.....|
 |.....b..................d.hhhhhhhh.eeeeeeee.........................................................b.....|
 |.....b..................d...........................................................................b.....|
-|.....bffffffffffffffffffd.cccccddddddddddddddd......................................................b.....|
-|.....b..................d.eeeeeeeee.................................................................b.....|
+|.....b..................d.cccccddddddddddddddd......................................................b.....|
+|.....bffffffffffffffffffd.eeeeeeeee.................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccccccddddddddddd.......................................................b.....|
 |.....b..................d...........................................................................b.....|

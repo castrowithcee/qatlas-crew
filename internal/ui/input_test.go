@@ -13,7 +13,7 @@ import (
 
 var keysByName = map[string]rune{
 	"left": tea.KeyLeft, "right": tea.KeyRight, "up": tea.KeyUp, "down": tea.KeyDown, "tab": tea.KeyTab,
-	"esc": tea.KeyEscape, "enter": tea.KeyEnter, "backspace": tea.KeyBackspace,
+	"esc": tea.KeyEscape, "enter": tea.KeyEnter, "backspace": tea.KeyBackspace, "space": tea.KeySpace,
 }
 
 // keys returns presses as a terminal without a keyboard protocol sends them.

@@ -5,14 +5,14 @@
 |     │ Panes            │ Wait before telling                                                       │     |
 |     │ Mouse            │  1                                                                        │     |
 |     │ Terminal         │ Seconds an agent has to keep its status                                   │     |
-|     │ Integrations     │                                                                           │     |
-|     │ Prompt editor    │ Where crew shows it                                                       │     |
-|     │ Snippets         │  top-left   top-right   bottom-left   bottom-right                        │     |
-|     │ Files            │                                                                           │     |
-|     │ Notifications    │ Sound                                                                     │     |
-|     │ Updates          │  on   off                                                                 │     |
-|     │ Input methods    │                                                                           │     |
-|     │                  │ Say that text was copied                                                  │     |
+|     │ Machines         │                                                                           │     |
+|     │ Integrations     │ Where crew shows it                                                       │     |
+|     │ Prompt editor    │  top-left   top-right   bottom-left   bottom-right                        │     |
+|     │ Snippets         │                                                                           │     |
+|     │ Files            │ Sound                                                                     │     |
+|     │ Notifications    │  on   off                                                                 │     |
+|     │ Updates          │                                                                           │     |
+|     │ Input methods    │ Say that text was copied                                                  │     |
 |     │                  │  on   off                                                                 │     |
 |     │                  │                                                                           │     |
 |     │                  │ Where to say it                                                           │     |
@@ -34,8 +34,8 @@
 |.....b..................d.ccccccccccccccccccc.......................................................b.....|
 |.....b..................d.eeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaa.......................b.....|
 |.....b..................d...........................................................................b.....|
-|.....bffffffffffffffffffd.ccccc.....................................................................b.....|
-|.....b..................d.eeee.aaaaa................................................................b.....|
+|.....b..................d.ccccc.....................................................................b.....|
+|.....bffffffffffffffffffd.eeee.aaaaa................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.cccccccccccccccccccccccc..................................................b.....|
 |.....b..................d.aaaa.eeeee................................................................b.....|

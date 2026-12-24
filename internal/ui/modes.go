@@ -109,7 +109,11 @@ func (m *Model) modeLabel() string {
 	case m.mode.kind == resizeModeOn:
 		return " RESIZE  hjkl, esc leaves × "
 	case m.mode.kind == navigateOn:
-		return " NAVIGATE  " + m.previewName() + " ▾  ↑↓ enter, tab pane, esc × "
+		folds := ""
+		if m.grouped() {
+			folds = "space folds, "
+		}
+		return " NAVIGATE  " + m.previewName() + " ▾  ↑↓ enter, " + folds + "tab pane, esc × "
 	case m.mode.kind != copyModeOn:
 		return ""
 	case m.mode.search != nil:

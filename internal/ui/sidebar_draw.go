@@ -211,7 +211,7 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 		e := entries[i]
 		drawCut(c, list, i, r)
 		if e.space == nil {
-			m.drawHostRow(c, r, e.view, p.strip)
+			m.drawHostRow(c, r, e, p.strip)
 			return
 		}
 		current, marked := e.key() == m.foldID(m.currentEntry()), e.key() == m.markedEntry()

@@ -5,6 +5,7 @@
 |     │ Panes            │                                                                           │     |
 |     │ Mouse            │                                                                           │     |
 |     │ Terminal         │                                                                           │     |
+|     │ Machines         │                                                                           │     |
 |     │ Integrations     │                                                                           │     |
 |     │ Prompt editor    │                                                                           │     |
 |     │ Snippets         │                                                                           │     |
@@ -12,7 +13,6 @@
 |     │ Notifications    │                                                                           │     |
 |     │ Updates          │                                                                           │     |
 |     │ Input methods    │                                                                           │     |
-|     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |

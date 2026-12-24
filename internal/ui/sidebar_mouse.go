@@ -26,6 +26,9 @@ func (m *Model) placeSide(r Rect, add func(Surface, target)) {
 		e := entries[i]
 		if e.space == nil {
 			add(Surface{ID: "host:" + e.view.ID, Rect: r}, target{kind: onHost, machine: e.view.ID})
+			if !p.strip {
+				add(Surface{ID: "fold:" + e.view.ID, Rect: foldArea(r)}, target{kind: onHostFold, machine: e.view.ID})
+			}
 			return
 		}
 		at := target{kind: onSpace, id: e.id(), machine: e.view.ID}
@@ -79,7 +82,7 @@ func (m *Model) sideGesture(t target, g Gesture) {
 		m.spaceGesture(t, g)
 	case onHost:
 		if clicked(g) {
-			m.hostMenu(t.machine, g.X, g.Y)
+			m.client.Ordered(func() { m.openHost(t.machine) })
 		}
 	default:
 		if clicked(g) {
@@ -100,6 +103,8 @@ func (m *Model) sideClick(t target) {
 		m.relayout()
 	case onSpacesTab, onAgentsTab:
 		m.showList(t.kind == onAgentsTab)
+	case onHostFold:
+		m.foldHost(t.machine)
 	case onGroups:
 		m.side.toggleGroups(scopedID(t.machine, t.id))
 		m.side.save()
@@ -125,7 +130,7 @@ func (m *Model) wheelSide(kind targetKind, g Gesture) {
 		return
 	}
 	switch kind {
-	case onSpaces, onHost, onSpace, onGroups, onSpaceBar:
+	case onSpaces, onHost, onHostFold, onSpace, onGroups, onSpaceBar:
 		m.scrollSide(onSpaceBar, func(l sideList) int { return l.first + g.Steps })
 	case onAgents, onAgent, onAgentBar:
 		m.scrollSide(onAgentBar, func(l sideList) int { return l.first + g.Steps })

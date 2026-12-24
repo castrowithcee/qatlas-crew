@@ -36,6 +36,7 @@ type switchItem struct {
 	on     bool // the one that is current
 	run    func(*Model)
 	menu   func(m *Model, x, y int) // for a long press, nil if there is none
+	fold   func(*Model)             // for a tap on its arrow, nil if it has none
 	height int                      // 1 if 0
 	draw   func(c *canvas, r Rect)  // in place of spans, nil for one line of them
 	rule   bool                     // a line goes on behind the text
@@ -78,7 +79,7 @@ func (m *Model) spaceItems() []switchItem {
 			out = append(out, cutItem())
 		}
 		if e.space == nil {
-			out = append(out, m.hostItem(e.view))
+			out = append(out, m.hostItem(e))
 			continue
 		}
 		out = append(out, m.spaceItem(e))
@@ -86,15 +87,15 @@ func (m *Model) spaceItems() []switchItem {
 	return out
 }
 
-// hostItem is the heading of a machine, which opens its menu.
-func (m *Model) hostItem(v *machineView) switchItem {
-	id := v.ID
-	open := func(m *Model, x, y int) { m.hostMenu(id, x, y) }
+// hostItem is the heading of a machine.
+func (m *Model) hostItem(e sideEntry) switchItem {
+	id := e.view.ID
 	return switchItem{
 		id:   "host:" + id,
-		draw: func(c *canvas, r Rect) { m.drawHost(c, r, v) },
-		run:  func(m *Model) { open(m, 0, 0) },
-		menu: open,
+		draw: func(c *canvas, r Rect) { m.drawHost(c, r, e) },
+		run:  func(m *Model) { m.openHost(id) },
+		menu: func(m *Model, x, y int) { m.hostMenu(id, x, y) },
+		fold: func(m *Model) { m.foldHost(id) },
 	}
 }
 
@@ -281,6 +282,9 @@ func (s *switcher) place(m *Model, add func(Surface, target)) {
 		if items[i].run != nil {
 			add(Surface{ID: "sw:" + items[i].id, Rect: r}, target{kind: onSwitchItem, row: i})
 		}
+		if items[i].fold != nil {
+			add(Surface{ID: "fold:" + items[i].id, Rect: foldArea(r)}, target{kind: onSwitchItem, row: i, action: actFold})
+		}
 	})
 }
 
@@ -291,18 +295,23 @@ func (s *switcher) gesture(m *Model, t target, g Gesture) {
 	case t.kind == onOutside && clicked(g):
 		m.closePopup()
 	case t.kind == onSwitchItem && (clicked(g) || asksForMenu(g)):
-		s.choose(m, t.row, g)
+		s.choose(m, t, g)
 	}
 }
 
-// choose closes the switcher and does what line i is for.
-func (s *switcher) choose(m *Model, i int, g Gesture) {
+// choose closes the switcher and does what the line of t is for. Folding leaves
+// it open.
+func (s *switcher) choose(m *Model, t target, g Gesture) {
 	items, _ := s.list(m)
-	if i >= len(items) {
+	if t.row >= len(items) {
 		return
 	}
-	it := items[i]
+	it := items[t.row]
 	if asksForMenu(g) && it.menu == nil {
+		return
+	}
+	if t.action == actFold && !asksForMenu(g) {
+		it.fold(m)
 		return
 	}
 	m.closePopup()

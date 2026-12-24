@@ -184,12 +184,12 @@ func TestMenuOfAMachine(t *testing.T) {
 		f := newFleet(t, "one")
 		host := "host:" + f.id("one")
 		f.rightClick("host:")
-		if got := f.labels(); !slices.Equal(got, []string{"New space here", "Machines"}) {
+		if got := f.labels(); !slices.Equal(got, []string{"New space here", "Collapse", "Machines"}) {
 			t.Errorf("this machine offers %q", got)
 		}
 		f.send(keys("esc")...)
-		f.on(host)
-		if got := f.labels(); !slices.Equal(got, []string{"New space here", "Reconnect", "Machines"}) {
+		f.rightClick(host)
+		if got := f.labels(); !slices.Equal(got, []string{"New space here", "Reconnect", "Rename", "Remove", "Collapse", "Machines"}) {
 			t.Errorf("the other offers %q", got)
 		}
 		f.choose("New space here")
@@ -203,7 +203,7 @@ func TestMenuOfAMachine(t *testing.T) {
 		f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
 		f.pass(LongPressDelay)
 		f.send(longMsg{}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
-		if got := f.labels(); !slices.Equal(got, []string{"Reconnect", "Machines"}) {
+		if got := f.labels(); !slices.Equal(got, []string{"Reconnect", "Rename", "Remove", "Collapse", "Machines"}) {
 			t.Errorf("a machine that is gone offers %q", got)
 		}
 		delete(f.refuse, "one")
@@ -325,8 +325,7 @@ func TestSwitcherOfAllMachines(t *testing.T) {
 		f := newFleet(t, "one")
 		f.send(tea.WindowSizeMsg{Width: 40, Height: 40})
 		f.on("switch")
-		f.on("sw:host:" + f.id("one"))
-		f.settle()
+		f.rightClick("sw:host:" + f.id("one"))
 		if got := f.labels(); !slices.Contains(got, "Reconnect") {
 			t.Errorf("the heading offers %q", got)
 		}

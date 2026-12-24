@@ -21,6 +21,7 @@ type machineState struct {
 	now     machines.Machine              // the one that shows, as the model knows it
 	heading *destination                  // where to go there, nil for nowhere
 	closed  map[string]string             // the notices the user has closed, by machine
+	setup   setupState
 }
 
 // destination is a place on a machine: a pane, or else a space or worktree
@@ -403,7 +404,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 			if other {
 				add(s, t)
 			}
-		case onHost, onFull, onUnfull, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
+		case onHost, onHostFold, onFull, onUnfull, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onSpaces, onSpaceBar, onAgents, onAgentBar:
 			add(s, t)
 		}

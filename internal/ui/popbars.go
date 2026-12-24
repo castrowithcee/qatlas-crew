@@ -98,7 +98,7 @@ func (f *createForm) bars(m *Model) []Bar {
 }
 
 func (p *picker) bars(m *Model) []Bar {
-	rows := pickerRows(m.pickerRect())
+	rows := m.pickerRows()
 	return rowBar(rows, len(p.rows()), p.first, func(top int) {
 		p.first, p.at = top, kept(p.at, top, rows.Height)
 		m.relayout()

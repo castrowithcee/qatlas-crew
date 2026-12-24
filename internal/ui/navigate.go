@@ -68,6 +68,9 @@ func (m *Model) movePreview(by int) {
 		i = (i + by + n) % n
 	}
 	m.mode.preview = entries[i].key()
+	if on := entries[i].view.ID; m.hostFolded(on) { // it opens for the preview, as in herdr
+		m.foldHost(on)
+	}
 	m.relayout()
 }
 
@@ -95,6 +98,7 @@ func (m *Model) navigateKey(k tea.Key, name string) {
 		m.openNavigated(m.mode.preview)
 	case len(name) == 1 && name >= "1" && name <= "9":
 		m.openNumbered(int(name[0] - '0'))
+	case name == "space" && bound.Action == "" && m.foldsMarked():
 	case !m.navigatePane(name, bound.Action):
 		m.navigatePrefixed(name)
 	}

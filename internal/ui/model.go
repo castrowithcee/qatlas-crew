@@ -199,6 +199,7 @@ func (m *Model) finish() tea.Cmd {
 	if m.away() {
 		m.dropModal() // it could not be closed
 	}
+	m.followSetup()
 	m.followKeyboard()
 	m.noteHidden()
 	m.switchPixels()
@@ -214,6 +215,7 @@ func (m *Model) finish() tea.Cmd {
 	}
 	if m.clip != "" {
 		text, local := m.clip, m.copy
+		m.noteCopied(text)
 		cmds = append(cmds,
 			tea.SetClipboard(text), // OSC 52, which also crosses SSH
 			func() tea.Msg { local(text); return nil })
@@ -380,6 +382,12 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 
 func (m *Model) paste(text string) {
 	m.clearSelection()
+	if !m.askForeign(text) {
+		m.pasteHere(text)
+	}
+}
+
+func (m *Model) pasteHere(text string) {
 	switch {
 	case m.pop != nil:
 		m.pop.paste(m, text)

@@ -57,6 +57,7 @@ const (
 	onAgentsTab
 	onSpaces // the list
 	onHost   // the heading of a machine
+	onHostFold
 	onSpace
 	onGroups // folds the groups of a space
 	onSpaceBar
