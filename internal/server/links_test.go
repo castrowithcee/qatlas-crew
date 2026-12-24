@@ -28,7 +28,7 @@ func TestLinksReachTheClient(t *testing.T) {
 	c.must(api.MethodClientAttach, api.Size{Cols: 80, Rows: 24}, nil)
 	pane := c.space(api.Launch{}).Pane
 	term := fake.next(t)
-	testutil.WaitFor(t, deadline, "the program", func() bool { return c.state().Panes[0].Status == api.StatusRunning })
+	c.waitStarted(pane)
 	term.print(t, "\x1b]8;;file://host.invalid/tmp/a\x07a\x1b]8;;\x07 \x1b]8;;https://example.invalid/ü\x1b\\b\x1b]8;;\x1b\\")
 	testutil.WaitFor(t, deadline, "the links", func() bool {
 		return c.link(pane, 0) == "file://host.invalid/tmp/a" && c.link(pane, 1) == "" &&

@@ -40,6 +40,9 @@ const (
 	// CapPasteImage lets a client on another machine send an image that the
 	// server keeps as a file and pastes the path of.
 	CapPasteImage = "pane.paste-image"
+	// CapBackground lets a client go into the background, where it gets events
+	// but no screens.
+	CapBackground = "client.background"
 )
 
 const (

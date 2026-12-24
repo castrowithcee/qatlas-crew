@@ -1,9 +1,9 @@
 package state
 
 // normalize repairs what an operation may have left behind for clients: a
-// valid tab, one focused pane in every tab, and a size owner that still looks
-// at its tab. It is the safety net behind the explicit choices of the
-// operations.
+// valid tab, one focused pane in every tab, and a size owner in the foreground
+// that still looks at its tab. It is the safety net behind the explicit choices
+// of the operations.
 func (s *Session) normalize() {
 	tabs := map[ID]*Tab{}
 	var first *Tab
@@ -29,7 +29,7 @@ func (s *Session) normalize() {
 		s.remember(c)
 	}
 	for _, t := range tabs {
-		if o, ok := s.clients[t.sizeOwner]; !ok || o.tab != t.ID {
+		if o, ok := s.clients[t.sizeOwner]; !ok || o.behind || o.tab != t.ID {
 			t.sizeOwner = ""
 		}
 	}

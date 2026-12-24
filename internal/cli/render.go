@@ -38,6 +38,19 @@ func visible(s, keep string) string {
 	return b.String()
 }
 
+// visibleStyled is visible for the text of a pane, with its line breaks, tabs
+// and the sequences for colors and styles.
+func visibleStyled(s string) string {
+	var b strings.Builder
+	at := 0
+	for _, m := range api.StyleSequence.FindAllStringIndex(s, -1) {
+		b.WriteString(visible(s[at:m[0]], "\n\t") + s[m[0]:m[1]])
+		at = m[1]
+	}
+	b.WriteString(visible(s[at:], "\n\t"))
+	return b.String()
+}
+
 // write writes a result in the chosen format. JSON keeps strings as they are,
 // every other format gets them escaped.
 func (c *control) write(result output.Result) error {

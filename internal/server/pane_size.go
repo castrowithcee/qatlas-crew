@@ -38,11 +38,35 @@ func (p *pane) ask(want pty.Size) {
 func (p *pane) wanted() pty.Size {
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
+	if d := p.direct; d != nil {
+		if d.CellWidth == 0 {
+			w, h := p.want.Cell()
+			return d.WithCell(int(w), int(h))
+		}
+		return *d
+	}
 	size := p.want
 	if !p.alt && !p.noBar.Load() && size.Cols > vt.MinCols {
 		size.Cols--
 	}
 	return size
+}
+
+// setDirect gives the pane the size of a terminal that shows it alone, zero
+// cols hand the size back to the other clients.
+func (p *pane) setDirect(cols, rows int, cell state.Cell) {
+	var direct *pty.Size
+	if cols > 0 {
+		size := pty.Size{Cols: uint16(max(cols, vt.MinCols)), Rows: uint16(max(rows, vt.MinRows))}
+		if cell.Width > 0 && cell.Height > 0 {
+			size = size.WithCell(cell.Width, cell.Height)
+		}
+		direct = &size
+	}
+	p.infoMu.Lock()
+	defer p.infoMu.Unlock()
+	p.direct = direct
+	poke(p.resized)
 }
 
 // fit gives the emulator a size and returns its replies. The caller holds p.mu.

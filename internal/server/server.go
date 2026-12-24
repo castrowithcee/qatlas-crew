@@ -102,12 +102,16 @@ type Server struct {
 	session    *state.Session
 	panes      map[state.ID]*pane
 	clients    map[*client]struct{}
+	eventWaits map[chan struct{}]struct{} // see events.wait
 	lastClient uint64
 	stopping   bool
-	active     *client                   // acted last, gets what programs copy
-	theme      atomic.Pointer[hostTheme] // colors in force, see retheme
-	git        map[state.ID]api.Git
-	gitFolders map[state.ID]api.GitFolder
+	active     *client // acted last, in the foreground
+	// windowTitle wins over the configured title of the clients' windows.
+	windowTitle string
+	theme       atomic.Pointer[hostTheme] // colors in force, see retheme
+	git         map[state.ID]api.Git
+	spaceMeta   map[state.ID]*metadata // what scripts report, see metadata.go
+	gitFolders  map[state.ID]api.GitFolder
 
 	gitWake  chan struct{} // capacity 1: look at git now
 	gitSlots chan struct{} // one held for each repository that is watched right now
@@ -158,6 +162,7 @@ func New(o Options) *Server {
 		session:    state.New(),
 		panes:      map[state.ID]*pane{},
 		clients:    map[*client]struct{}{},
+		eventWaits: map[chan struct{}]struct{}{},
 		git:        map[state.ID]api.Git{},
 		gitWake:    make(chan struct{}, 1),
 		gitSlots:   make(chan struct{}, gitParallel),
@@ -360,8 +365,12 @@ func (s *Server) sync(launch launch) {
 		for _, id := range s.visible(c) {
 			watchers[id] = append(watchers[id], c.wake)
 		}
+		if t := c.terminal; t != nil { // not visible(): watching a pane does not see its agent
+			watchers[t.pane.id] = append(watchers[t.pane.id], c.wake)
+		}
 		if c.popup != nil {
 			c.popup.setCell(s.session.CellOf(c.id))
+			c.popup.setFocused(c.inFront())
 		}
 	}
 	framing, bars := s.framing()
@@ -372,7 +381,7 @@ func (s *Server) sync(launch launch) {
 			for _, id := range t.PaneIDs() {
 				live[id] = true
 				if s.panes[id] == nil {
-					s.panes[id] = newPane(s, id, launch)
+					s.panes[id] = newPane(s, id, launch.of(id))
 					s.panes[id].env = s.paneEnv(sp.ID, t.ID, id)
 					fresh = append(fresh, s.panes[id])
 				}
@@ -399,14 +408,12 @@ func (s *Server) sync(launch launch) {
 		s.paneWork.Add(1)
 		go p.run()
 	}
-	for c := range s.clients {
-		poke(c.wake)
-	}
+	s.wakeClients()
 }
 
 // visible lists the panes a client sees. The caller holds s.mu.
 func (s *Server) visible(c *client) []state.ID {
-	if !c.attached {
+	if !c.inFront() {
 		return nil
 	}
 	v, err := s.session.View(c.id)
@@ -447,7 +454,7 @@ func (s *Server) paneExited(id state.ID, res pty.Result) error {
 func (s *Server) snapshot(c *client) api.State {
 	st := api.State{
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: map[state.ID]string{},
-		Notice: s.notice,
+		Notice: s.notice, WindowTitle: s.windowTitle, SpaceTokens: s.spaceTokens(),
 	}
 	st.Framing, _ = s.framing()
 	if st.Spaces == nil {
@@ -481,19 +488,11 @@ func (s *Server) snapshot(c *client) api.State {
 	if c.popup != nil {
 		st.Panes = append(st.Panes, s.paneFor(c, c.popup))
 	}
-	if c.paneGit != (paneStand{}) {
-		st.PaneGit = c.paneGit.wire()
-	}
-	if v, err := s.session.View(c.id); err == nil {
+	if v, err := s.session.View(c.id); err == nil && c.inFront() {
 		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
+		if c.paneGit != (paneStand{}) {
+			st.PaneGit = c.paneGit.wire()
+		}
 	}
 	return st
-}
-
-// poke wakes the goroutine behind a channel of capacity 1.
-func poke(ch chan struct{}) {
-	select {
-	case ch <- struct{}{}:
-	default:
-	}
 }

@@ -46,12 +46,15 @@ func (m *Model) noteTitle() {
 
 // wantedTitle is the title of the window of the terminal, "" to leave it alone.
 func (m *Model) wantedTitle() string {
-	if m.side.WindowTitle == nil {
-		return ""
-	}
-	title, err := config.ExpandTitle(m.side.WindowTitle(), m.titleValue)
-	if err != nil {
-		return ""
+	title := m.client.WindowTitle() // a script's wins over the settings
+	if title == "" {
+		if m.side.WindowTitle == nil {
+			return ""
+		}
+		var err error
+		if title, err = config.ExpandTitle(m.side.WindowTitle(), m.titleValue); err != nil {
+			return ""
+		}
 	}
 	title = strings.TrimSpace(clean(title, false))
 	if r := []rune(title); len(r) > maxTitle {

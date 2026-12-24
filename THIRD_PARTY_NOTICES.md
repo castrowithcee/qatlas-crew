@@ -82,12 +82,15 @@ while the terminal has no focus (`internal/server/agent.go`) follow it as well, 
 
 The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
 `copymotion.go`) and dragging by words (`drag.go`) follow herdr, with test cases for selection, search and motions
-(`herdr_select_test.go`). The server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown
+(`herdr_select_test.go`). The test cases for the edges, neighbors and zoom of panes (`internal/state/query_test.go`) are adapted from it, as are those for replacing a tab by a layout and for where its
+panes start (`internal/server/layout_herdr_test.go`). The limits of panes and depth of a layout follow it. The server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown
 and the wheel go, the focus reports, the column left to the scrollbar and the frames around panes (`internal/server`,
 `internal/state`). What a space tells about its repository and how often it is read (`internal/server/gitinfo.go`)
 follow it too. The rules for notifications and the ways they take, including the escape sequences for terminals
 (`internal/notify`), and the settings for them follow it as well. Notifications of programs (`internal/server/notify.go`)
-follow it too, and their server tests (`internal/server/notify_test.go`) adapt test cases from herdr.
+follow it too, and their server tests (`internal/server/notify_test.go`) adapt test cases from herdr. What a client in
+the background is kept out of and when its return leaves the size of a tab alone (`internal/server/background.go`)
+follow it, and tests of that (`internal/server/background_test.go`) adapt test cases from it.
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
@@ -182,6 +185,12 @@ follows herdr (`tests/cli/surface.rs`).
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
+The commands on the terminal of a single pane follow herdr: the connections and their takeover
+(`internal/server/terminal.go`), their input and scrolling (`terminal_input.go`), the window title of scripts
+(`title.go`), the JSON lines of `terminal session` (`internal/cli/terminal_session.go`) and the keys of
+`terminal attach` (`attach_input.go`), with test cases from `src/client/attach.rs` and
+`src/client/terminal_sessions.rs` (`terminal_input_test.go`).
+
 Asking the user's terminal for every key as an escape code while the focused program wants that and releasing held
 keys (`internal/ui/keyboard.go`) follow herdr (`src/client/shell_runtime.rs`, `src/client/shell/input.rs`), with test
 cases from `src/raw_input.rs` (`keyboard_test.go`).
@@ -193,6 +202,11 @@ The choice of the shell of a new pane, with its login mode (`internal/pty/shell.
 foreground (`internal/pty/term_unix.go`) and the settings `default_shell`, `shell_mode` and `new_cwd`
 (`internal/config/terminal.go`, `internal/server/newpane.go`) follow herdr (`src/pane.rs`, `src/app/creation.rs`,
 `src/config/model.rs`), with test cases from it (`internal/pty/shell_test.go`, `internal/config/terminal_test.go`).
+
+What scripts report about panes and spaces (`internal/api/metadata.go`, `internal/server/metadata.go`) follows herdr
+(`src/app/api/panes.rs`, `workspaces.rs`, `src/metadata_tokens.rs`, `src/terminal/metadata.rs`), with test cases from
+`src/metadata_tokens.rs` (`metadata_test.go`), as does giving up what an integration reported
+(`internal/agent/release.go`, with a test case from `src/terminal/state.rs`).
 
 How the cursor of the user's terminal is placed, drawn and settled (`internal/ui/hostcursor.go`, `cursorout.go`,
 `settle.go`) follows herdr (`src/pane/cursor.rs`, `src/protocol/render_ansi.rs`), with test cases from it and from
