@@ -112,6 +112,7 @@ func New(cols, rows uint16, lines ...int) (*Emulator, error) {
 		e.Close()
 		return nil, err
 	}
+	e.term.VTWrite([]byte("\x1b[0 q")) // takes the default of init
 	return e, nil
 }
 
@@ -135,6 +136,11 @@ func (e *Emulator) init() error {
 	e.term.SetEffectSize(e.onSize)
 	e.term.SetEffectColorScheme(e.onColorScheme)
 	e.term.SetEffectReset(e.onReset)
+	// A shape no program can ask for tells that it has asked for none.
+	none := libghostty.CursorStyleBlockHollow
+	if err := e.term.SetDefaultCursorStyle(&none); err != nil {
+		return err
+	}
 	if err := e.term.SetTerminfoName(termName); err != nil {
 		return err
 	}

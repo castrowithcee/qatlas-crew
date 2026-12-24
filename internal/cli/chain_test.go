@@ -30,7 +30,12 @@ func shellMark(n int) string {
 // attaches again. Stopping the session leaves no process behind.
 func TestAttachSplitDetachAttach(t *testing.T) {
 	l := newHome(t)
+	if err := os.RemoveAll(l.State()); err != nil { // nobody has used it yet
+		t.Fatal(err)
+	}
 	first := openSession(t, 100, 30)
+	first.waitText("Welcome to Qatlas Crew")
+	first.send("\r")
 	first.wait("the first prompt", func(s string) bool { return strings.TrimSpace(s) != "" })
 	first.send(shellMark(1))
 	first.wait("the first shell", func(s string) bool { return mark(1).MatchString(s) })
@@ -45,7 +50,7 @@ func TestAttachSplitDetachAttach(t *testing.T) {
 	var pids []int
 	second.wait("both panes as before", func(s string) bool {
 		one, two := mark(1).FindStringSubmatch(s), mark(2).FindStringSubmatch(s)
-		if one == nil || two == nil {
+		if one == nil || two == nil || strings.Contains(s, "Welcome to") {
 			return false
 		}
 		a, _ := strconv.Atoi(one[1])
