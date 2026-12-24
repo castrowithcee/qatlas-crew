@@ -77,7 +77,8 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks,
-			proto.CapScreenMatches, proto.CapPasteGuard}, Program: "test",
+			proto.CapScreenMatches, proto.CapCursorDefault,
+			proto.CapPasteGuard}, Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {

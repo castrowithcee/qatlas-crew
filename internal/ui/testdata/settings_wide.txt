@@ -9,7 +9,7 @@
 |     │ Files            │  on   off                                                                 │     |
 |     │ Notifications    │                                                                           │     |
 |     │ Updates          │ Where to say it                                                           │     |
-|     │                  │  top-left   top-center   top-right   bottom-left   bottom-center          │     |
+|     │ Input methods    │  top-left   top-center   top-right   bottom-left   bottom-center          │     |
 |     │                  │  bottom-right                                                             │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |

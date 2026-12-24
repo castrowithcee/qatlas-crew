@@ -19,6 +19,7 @@ type client struct {
 	focus      map[ID]ID // tab -> focused pane
 	active     map[ID]ID // space -> last viewed tab
 	recent     []ID      // panes, newest first
+	under      map[ID]ID // pane over its tab -> pane focused before it
 }
 
 // ClientView is what a client currently looks at.

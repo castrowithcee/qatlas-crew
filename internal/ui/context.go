@@ -176,6 +176,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 			m.client.Act(api.MethodPaneZoom, api.Target{ID: id})
 		}})
 	}
+	entries = append(entries, entry{"Clear screen", func(m *Model) { m.clearPane(id) }})
 	entries = append(entries, entry{"Snippets", func(m *Model) { m.showSnippets(id) }})
 	pass := "Send right-clicks to pane"
 	if m.passRight[id] {

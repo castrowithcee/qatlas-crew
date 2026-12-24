@@ -112,7 +112,7 @@ func (c *client) handshake() error {
 	conn, err := proto.ServerHandshake(c.rw, proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
-			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches,
+			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault,
 			proto.CapPasteGuard},
 		Program: c.s.opts.Version,
 	})

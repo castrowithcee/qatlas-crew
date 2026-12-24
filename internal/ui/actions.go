@@ -51,6 +51,7 @@ func makeActions() map[string]func(*Model) {
 		actSplitRight: splitTowards(api.Right), actSplitDown: splitTowards(api.Down),
 		"resize_mode": (*Model).startResize, "copy_mode": (*Model).startCopy,
 		"edit_scrollback": (*Model).editScrollback,
+		"clear_pane":      func(m *Model) { m.clearPane(m.client.Focused()) },
 		actNewTab:         (*Model).newTab, "close_tab": (*Model).closeTab,
 		actNextTab: stepTab(1), actPrevTab: stepTab(-1),
 		"move_tab_previous": shiftTab(-1), "move_tab_next": shiftTab(1),
@@ -140,6 +141,10 @@ func (m *Model) zoom() {
 	if _, tab := m.client.Tab(); len(tab.PaneIDs()) > 1 {
 		m.client.Act(api.MethodPaneZoom, api.Target{ID: m.client.Focused()})
 	}
+}
+
+func (m *Model) clearPane(id state.ID) {
+	m.client.Act(api.MethodPaneClear, api.Target{ID: id})
 }
 
 func (m *Model) closePane() { m.closePaneID(m.client.Focused()) }

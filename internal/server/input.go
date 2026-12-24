@@ -273,6 +273,7 @@ func (c *client) clientFocus(p api.ClientFocus) (any, error) {
 		c.blurred = !p.Focused
 		if p.Focused {
 			c.s.active = c
+			c.s.look(true)
 		}
 		c.s.sync(launch{}) // no event says that focus changed
 		return nil
