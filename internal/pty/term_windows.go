@@ -219,8 +219,10 @@ func (t *winTerm) watch() error {
 			after = t.started // share the table, or many terminals cost much
 		}
 		t.mu.Lock()
-		if table, err := recentTable(after); err == nil {
+		if table, read, err := sharedTable(after, treePoll); err == nil {
 			t.track(table)
+			created := windows.NsecToFiletime(read.UnixNano())
+			forgetNewer(t.known, t.pid, uint64(created.HighDateTime)<<32|uint64(created.LowDateTime))
 		}
 		t.mu.Unlock()
 		if !running {
