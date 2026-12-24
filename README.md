@@ -706,6 +706,19 @@ runs, else when the next one starts. While the file or this setting has an error
 
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
+`default_shell` is the program of a new pane that is given none, by name or path. Empty takes `$SHELL`, then
+`/bin/sh`; on Windows `pwsh.exe`, then `powershell.exe`. A shell that is not there leaves the pane with the reason and
+`Try again` (`qcrew pane retry`). `shell_mode` says whether it is a login shell: `auto` (the default) on macOS only,
+`login` or `non_login`. Both also count for a restored pane without a command of its own.
+
+`new_cwd` says where a new pane, tab or space starts that is given no folder. `follow`, the default and what an empty
+value means, takes the folder of the pane used last: of the pane you split, else of the pane last used in the space,
+and for a new space in the space you last used. That is the folder of the program in the foreground, so also that of a
+shell inside the shell; on Windows it is the folder of the shell. `home` takes your home folder, `current` the folder
+of the server, and any other value is a folder, where `~` is your home folder and a relative path starts at the folder
+of the server. A folder that is not there gives your home folder instead. In a worktree group new tabs and panes still
+start in the worktree. The server reads these three settings, from the file on its machine, for panes opened afterwards.
+
 `Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
 section. A change applies at once, without a restart, and is written to `config.yaml`; comments, order and all other
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
@@ -777,6 +790,9 @@ pane_gaps: true           # false: neighbors share one line
 pane_scrollbars: true     # false: programs get the column of the scrollbar too
 show_agent_labels_on_pane_borders: true   # false: the title of the program
 terminal_images: true     # whether programs in new panes may show images
+default_shell: ""         # program of new panes, "" for that of the system
+shell_mode: auto          # login shell: auto (on macOS only), login or non_login
+new_cwd: follow           # where new panes start: follow, home, current or a folder
 save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in

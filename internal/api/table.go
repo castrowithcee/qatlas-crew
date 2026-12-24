@@ -52,6 +52,9 @@ type Command struct {
 	// A space of a tab command defaults to that of the tab.
 	IDFlags map[string]Kind
 	OneOf   []string // exactly one of these flags is given
+	// Elsewhere lets the target be left out outside of a pane too, the server
+	// then picks it.
+	Elsewhere bool
 	// Variant marks a method that the command of another one with the same
 	// path calls.
 	Variant bool
@@ -141,8 +144,8 @@ var Methods = []Method{
 		Command: &Command{Path: "space pin", Target: KindSpace, IDField: "id", Example: "qcrew space pin w2"}},
 	{Name: MethodSpaceUnpin, Summary: "Unpin a space", Args: Target{},
 		Command: &Command{Path: "space unpin", Target: KindSpace, IDField: "id", Example: "qcrew space unpin w2"}},
-	{Name: MethodTabCreate, Summary: "Create a tab with one pane", Args: TabCreate{}, Result: Created{},
-		Command: &Command{Path: "tab create", Target: KindSpace, IDField: "space",
+	{Name: MethodTabCreate, Summary: "Create a tab with one pane, outside a pane without SPACE in the space used last", Args: TabCreate{}, Result: Created{},
+		Command: &Command{Path: "tab create", Target: KindSpace, IDField: "space", Elsewhere: true,
 			Example: "qcrew tab create w1 --name logs"}},
 	{Name: MethodTabClose, Summary: "Close a tab and end its programs", Args: Target{},
 		Command: &Command{Path: "tab close", Target: KindTab, IDField: "id", Explicit: true,
