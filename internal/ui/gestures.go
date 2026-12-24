@@ -74,7 +74,7 @@ const (
 	onFloat   // the screen of a popup
 	onFloatClose
 	onFloatAway // the frame of a popup and all around it
-	onSwitch    // the head of the narrow view, up to onModeKey
+	onSwitch    // the foot of the narrow view, up to onModeKey
 	onBack
 	onModeKey
 	onSwitchItem // a line of the switcher
@@ -101,6 +101,7 @@ type target struct {
 // was taken.
 type drag struct {
 	grab    int
+	x, y    int            // where the mouse of a program last was on its pane
 	ratio   *api.PaneRatio // not sent yet
 	last    api.PaneRatio
 	sentAt  time.Time
@@ -138,7 +139,6 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if !m.covered() {
 		m.placePanes(l.panes, add)
 	}
-	m.placeHead(l, add)
 	for _, it := range m.bar(l.row.Width) {
 		add(Surface{ID: it.id, Rect: Rect{l.row.X + it.x, l.row.Y, it.w, 1}}, it.target)
 	}
@@ -152,7 +152,8 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if r, _ := m.toastBox(l.panes); r.Height > 0 {
 		add(Surface{ID: "toast", Rect: r}, target{kind: onToast})
 	}
-	if m.full { // on the left, where no frame has a button
+	m.placeFoot(l, add) // over what reaches below the terminal
+	if m.full {         // on the left, where no frame has a button
 		add(Surface{ID: "unfull", Rect: Rect{0, 0, fullWidth, 1}}, target{kind: onUnfull})
 	}
 	if r, _ := m.modeBox(l.panes); r.Height > 0 {
@@ -362,7 +363,7 @@ func clicked(g Gesture) bool { return (g.Kind == Click || g.Kind == DoubleClick)
 func (m *Model) paneGesture(t target, g Gesture) {
 	switch {
 	case g.Kind == Forward:
-		m.sendMouse(t.tile, g.Event, g.LX, g.LY)
+		m.forwardMouse(t.tile, g)
 	case g.Kind == WheelStep:
 		ev := Event{Kind: Wheel, Steps: g.Steps, Sideways: g.Sideways, Mods: g.Mods}
 		m.sendMouse(t.tile, ev, g.LX, g.LY)

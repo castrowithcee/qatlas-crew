@@ -1,5 +1,5 @@
- ‹ Termin… ≡ switch
  Back   Save
+main.go
 ┌─ Unsaved cha…─ × ┐
 │ main.go has      │
 │ unsaved changes. │
@@ -8,5 +8,5 @@
 │  Discard         │
 │  Cancel          │
 └──────────────────┘
-
-  alt+z      +7 ›
+ ≡ Switch   demo · 1
+ 0 waiting · 0 work…

@@ -79,6 +79,7 @@ func TestAgentMenu(t *testing.T) {
 func TestAgentMenuInTheNarrowView(t *testing.T) {
 	f, id := tapped(t)
 	f.on("switch")
+	f.on("agentstab")
 	f.longPress("sw:agent:" + string(id))
 	f.wantEntries("Go to agent", "Copy path", "Insert path into shell", "Rename tab")
 	f.press("esc")

@@ -1,42 +1,42 @@
-| switch                                     × close |
+|         Spaces 1                  Agents 1         |
 |────────────────────────────────────────────────────|
-| agents ───────────────────────────────────────────▕|
-|  ● one  claude                                    ▕|
-| spaces ───────────────────────────────────────────▕|
-|  · one                                            ▕|
-|  + new space                                      ▕|
-| tabs ─────────────────────────────────────────────▕|
+| · one                                             ▕|
+| tabs in one ──────────────────────────────────────▕|
 |  · 1                                              ▕|
 |  + new tab                                        ▕|
 | menu ─────────────────────────────────────────────▕|
-|  Edit prompt                                      ▕|
 |  Files                                            ▕|
+|  Edit prompt                                      ▕|
+|  Settings                                         ▕|
+|  + new space                                      ▕|
 |  Pane…                                            ▕|
 |  Move and resize…                                 ▕|
 |  Tab…                                             ▕|
+| × Close   one · 1                                  |
+| 1 waiting · 0 working                              |
 
-|aaaaaaa....................................bbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|dddddddccccccccccccccccccccccccccccccccccccccccccccc|
-|eefeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeec|
-|dddddddccccccccccccccccccccccccccccccccccccccccccccc|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeec|
+|dddeeedddddddddddddddddddddddddddddddddddddddddddddc|
+|ffffffffffffcccccccccccccccccccccccccccccccccccccccc|
+|dddddddddddddddddddddddddddddddddddddddddddddddddddc|
 |...................................................c|
-|dddddccccccccccccccccccccccccccccccccccccccccccccccc|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeec|
+|fffffccccccccccccccccccccccccccccccccccccccccccccccc|
 |...................................................c|
-|dddddccccccccccccccccccccccccccccccccccccccccccccccc|
+|...................................................c|
 |...................................................g|
 |...................................................g|
 |...................................................g|
 |...................................................g|
 |...................................................g|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
-a "\x1b[1m"
+a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[1;90m"
-e "\x1b[7m"
-f "\x1b[7;31m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[1;90m"
 g "\x1b[2;90m"
 cursor none

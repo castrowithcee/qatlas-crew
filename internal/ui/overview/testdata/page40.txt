@@ -1,4 +1,3 @@
- ‹ Terminal  Overview          ≡ switch
   demo  /work/demo
 
   State
@@ -50,7 +49,8 @@
 
 
 
-
-
  Git   Files   Open as space
  Copy path
+ ‹ Terminal
+ ≡ Switch   demo · 1
+ 0 waiting · 1 working · main

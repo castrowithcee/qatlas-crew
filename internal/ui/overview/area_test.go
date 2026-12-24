@@ -246,7 +246,7 @@ func TestOverview(t *testing.T) {
 
 func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f := start(t, 50, 24, demo())
-	f.click("switch")
+	f.click("Switch")
 	f.click("Overview")
 	f.sync()
 	f.snapshot("narrow")
@@ -400,7 +400,7 @@ func TestPageInOneColumn(t *testing.T) {
 func TestPageOnAPhone(t *testing.T) {
 	f := start(t, 40, 56, single())
 	agent(f)
-	f.click("switch")
+	f.click("Switch")
 	f.openPage()
 	f.snapshot("page40")
 }

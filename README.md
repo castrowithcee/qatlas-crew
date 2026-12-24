@@ -205,14 +205,23 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 ### Narrow view
 
-A terminal of up to 64 columns, such as a phone, shows one column that is worked by tapping. `narrow_width` sets
-another limit, from 20 to 200.
+A terminal of up to 64 columns, such as a phone, shows one column that is worked by tapping. The terminal starts at the
+top row, and a large button fills the two rows at the bottom, so that it stays above an on-screen keyboard.
 
-- The two rows at the top show the space, the tab and the agents. Tap them, or `switch`, for the switcher: agents,
-  spaces with their worktrees, tabs, the areas and menus with every action. Swipe to scroll, tap to go there, long-press
-  a space or a tab for its menu.
-- `‹ Terminal` leads back from an open area.
-- In copy and resize mode the top rows hold the buttons to move, select, copy and leave. Long-press a pane for its menu.
+- The button shows the space and tab, the number of agents that wait for you and that work, the branch and the number of
+  changed files. Tap anywhere on it for the switcher, and again (`× Close`) to leave it. Taps there never reach a
+  program.
+- The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of the space, the areas, `Edit prompt`,
+  `Settings`, `+ new space` and menus with every other action. Swipe to scroll, tap to go there, long-press a space, an
+  agent or a tab for its menu.
+- An open area fills the screen. `‹ Terminal`, above the button, leads back.
+- In copy and resize mode the two bottom rows hold the buttons to move, select, copy and leave instead. Long-press a
+  pane for its menu.
+- On very narrow terminals long names are cut with `…`.
+
+If your terminal is wider than 64 columns and you want this view, raise `narrow_width` (20 to 200) to at least its number
+of columns. To find that number, open `Settings`: the entry `Widest narrow view` says how wide the terminal is. `tput cols`,
+run before you attach, prints it too. Change the value there, or put a line such as `narrow_width: 80` in `config.yaml`.
 
 ### Editing the prompt of an agent
 
@@ -441,7 +450,7 @@ at most twice a day. The answer is kept in `cache/update.json`. `update_check: f
 
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
-`Settings` in the menu, `ctrl+b` `s` or `settings` in the switcher of the narrow view open a page with the settings by
+`Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
 section. A change applies at once, without a restart, and is written to `config.yaml`; comments, order and all other
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
 typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a

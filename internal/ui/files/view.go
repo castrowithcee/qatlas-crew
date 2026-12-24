@@ -131,6 +131,7 @@ func (a *Area) viewGrep(g *page, s *grep) (cursor *tea.Cursor) {
 		cursor = tea.NewCursor(lipgloss.Width(label+string(input)), len(g.lines))
 	}
 	g.lines = append(g.lines, a.styles.Render(tui.StyleHint, label)+string(input))
+	g.lines = append(g.lines, look.Divider(g.width)...)
 	if s.query != "" {
 		view, targets := s.list.View(a.styles, g.width, g.room())
 		g.body(look.Unbarred(a.styles, view), targets)

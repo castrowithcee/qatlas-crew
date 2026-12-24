@@ -361,7 +361,7 @@ func TestNarrowAndLowEditor(t *testing.T) {
 	f.press(esc)
 	f.see("Save", "Discard", "Cancel")
 	f.snapshot("unsaved_narrow")
-	f.send(tea.WindowSizeMsg{Width: 40, Height: 4})
+	f.send(tea.WindowSizeMsg{Width: 40, Height: 6})
 	f.press(esc)
 	f.see("xpackage")
 }

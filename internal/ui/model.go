@@ -431,14 +431,14 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at := m.drawArea(c, l); at != nil {
 		cursor = at
 	}
-	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes), m.keyBarBox()}
+	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes), m.keyBarBox(), l.foot}
 	cursor = uncovered(cursor, said[:]...)
 	if x, editing := m.drawBar(c, l); editing {
 		cursor = tea.NewCursor(x, l.row.Y)
 	}
 	m.drawSide(c, l)
 	m.drawStatusLine(c, l.status)
-	m.drawHead(c, l)
+	m.drawFoot(c, l)
 	if m.full && m.peek {
 		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
 	}
