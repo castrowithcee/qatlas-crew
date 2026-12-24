@@ -56,6 +56,11 @@ func TestEveryShownKeyDoesWhatItsClickDoes(t *testing.T) {
 		f := start(t, 100, 44, demo())
 		f.open()
 		f.wait("the repositories", func() bool { return f.shows("demo 3") })
+		// The overview counts code lines on its own. The second request for them is never answered, so it is the last.
+		f.wait("the last request of its own", func() bool {
+			return f.area.running == 0 && f.area.counting && f.area.at.rows[""].codeFor != ""
+		})
+		f.sync()
 		return f
 	}
 	states := map[string]func(t *testing.T) *fixture{
