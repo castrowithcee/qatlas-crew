@@ -164,7 +164,7 @@ func (c *client) attach(p api.ClientAttach) (any, error) {
 	if p.Env != nil {
 		c.env = p.Env
 	}
-	res, err := c.place(p.Background, func() error {
+	res, err := c.switchTo(p.Background, func() error {
 		if c.subscribed {
 			return invalid("the connection gets events already")
 		}

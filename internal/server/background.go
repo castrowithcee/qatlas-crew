@@ -22,7 +22,7 @@ func init() { methods[api.MethodClientBackground] = handle((*client).setBackgrou
 func (c *client) inFront() bool { return c.attached && !c.background }
 
 func (c *client) setBackground(p api.ClientBackground) (any, error) {
-	return c.place(p.Background, func() error {
+	return c.switchTo(p.Background, func() error {
 		if !c.attached {
 			return errNotAttached
 		}
@@ -30,9 +30,9 @@ func (c *client) setBackground(p api.ClientBackground) (any, error) {
 	})
 }
 
-// place puts the client into the background or the foreground, after prepare,
+// switchTo puts the client into the background or the foreground, after prepare,
 // and returns the state it has there.
-func (c *client) place(background bool, prepare func() error) (json.RawMessage, error) {
+func (c *client) switchTo(background bool, prepare func() error) (json.RawMessage, error) {
 	if background { // what others would see of it goes, as when it leaves
 		c.endCopying()
 		c.endDrag("")
