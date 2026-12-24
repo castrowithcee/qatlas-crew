@@ -1,0 +1,5 @@
+# managed by qcrew; updating the integration overwrites this file.
+# QCREW_INTEGRATION_ID=@AGENT@
+name: qcrew-agent-state
+version: "1.0"
+description: Report the Hermes Agent session to qcrew panes

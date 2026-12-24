@@ -1,7 +1,7 @@
- spaces                  │  1   ×   +           Overview   Git   + Terminal   ⤢
-                         │  demo  /work/demo
- · demo                  │
-   main                  │  State
+  Spaces 1    Agents 1   │  1   ×   +           Overview   Git   + Terminal   ⤢
+ · demo                  │  demo  /work/demo
+   main                  │
+                         │  State
                          │  ────────────────────────────────────────────────────
                          │  Branch       main
                          │  Changes      3
@@ -22,12 +22,12 @@
                          │
                          │  Activity
                          │  ────────────────────────────────────────────────────
- + New              Menu │  12 weeks     ·▄·█▄▄·▄█▄▄▄
-─────────────────────────│  Commits      11 of 12
- agents           grouped│
+                         │  12 weeks     ·▄·█▄▄·▄█▄▄▄
+                         │  Commits      11 of 12
+                         │
                          │  Recent commits
- ● demo                  │  ────────────────────────────────────────────────────
-   claude                │  1234567 3d   Add a thing\u202e\x1b[31m
+                         │  ────────────────────────────────────────────────────
+                         │  1234567 3d   Add a thing\u202e\x1b[31m
                          │
                          │  Worktrees
                          │  ────────────────────────────────────────────────────
@@ -45,6 +45,6 @@
                          │
                          │
                          │
-                         │
-                         │
-                       « │ Git   Files   Open as space   Copy path
+ + New   Menu            │
+      « Hide sidebar       Git   Files   Open as space   Copy path
+                                                                    ctrl+b Keys

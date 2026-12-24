@@ -423,7 +423,7 @@ func TestPageWithoutUpstreamScrolls(t *testing.T) {
 	f := start(t, 80, 14, d)
 	f.open()
 	f.snapshot("short")
-	if !f.shows("no upstream") || !f.shows("┃") {
+	if !f.shows("no upstream") || !f.shows("▐") {
 		t.Fatal("no upstream or no scrollbar")
 	}
 	x := f.area.width - 1
@@ -437,7 +437,7 @@ func TestPageWithoutUpstreamScrolls(t *testing.T) {
 }
 
 func TestPageActions(t *testing.T) {
-	f := start(t, 100, 40, single())
+	f := start(t, 100, 41, single())
 	agent(f)
 	f.openPage()
 	f.server.Requests()

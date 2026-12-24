@@ -44,6 +44,7 @@ type Model struct {
 	method        ansi.Method // how the renderer measures text
 	room          api.Size    // told to the server
 	cell          cellSize
+	home          string // of the server's user, "" if unknown
 	pixels        pixelMouse
 	started       bool // there was a tab to show
 
@@ -52,6 +53,7 @@ type Model struct {
 	mode      keyMode       // copy or resize mode
 	swallowed map[rune]bool // keys whose press did not go to the program
 	lastText  string        // typed by the last key press
+	kbd       keyboard
 
 	targets   map[string]target // what the surfaces of the router stand for
 	areas     areaState
@@ -66,12 +68,14 @@ type Model struct {
 	peek      bool          // the way out of full screen shows
 	drag      drag
 	pop       overlay           // the open menu or dialog, nil if none
+	grip      BarGrip           // of the bars over everything and of the prompt window
 	float     *floating         // the popup of an own command, nil if none
 	passRight map[state.ID]bool // panes whose program gets the right button
 	mark      marking
 	link      *linkPress // a Ctrl+click the server has not answered yet
 	hover     linkHover  // the link under the pointer while Ctrl is held
 	unwanted  string     // the notice the user has closed
+	problems  []string   // of the settings files, until closed
 
 	clip  string    // text for the clipboard of the user's terminal
 	hint  copyHint  // says that it was copied
@@ -88,6 +92,7 @@ type Model struct {
 	err      error // why it ended, nil after detaching
 
 	colors colorState
+	images imageState
 	dirty  bool
 	view   tea.View
 }
@@ -101,17 +106,21 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 	}
+	// The client runs on the server's machine as its user: they talk over a
+	// local socket, so this home is the server's.
+	m.home, _ = os.UserHomeDir()
 	m.hostname, _ = os.Hostname()
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
 	m.attach()
 	m.watchAlerts() // what is so now is no news
+	m.checkConfig()
 	return m
 }
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request())
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport)
 }
 
 // Update implements tea.Model.
@@ -138,9 +147,9 @@ func (m *Model) take(msg tea.Msg) {
 			m.method, m.dirty = ansi.GraphemeWidth, true
 		}
 	case tea.KeyPressMsg:
-		m.keyPress(tea.Key(msg))
+		m.keyPress(hostKey{Key: tea.Key(msg)})
 	case tea.KeyReleaseMsg:
-		m.keyRelease(tea.Key(msg))
+		m.keyRelease(hostKey{Key: tea.Key(msg)})
 	case tea.PasteMsg:
 		m.paste(msg.Content)
 	case tea.FocusMsg:
@@ -148,6 +157,7 @@ func (m *Model) take(msg tea.Msg) {
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
 	case tea.BlurMsg:
 		m.alerts.unfocused = true
+		m.leaveTerminal()
 		m.endHover()
 		m.cancelDrag() // the release may never arrive
 		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
@@ -160,10 +170,13 @@ func (m *Model) take(msg tea.Msg) {
 	}
 }
 
-// other takes the terminal's answers about its size, and any message the frame
-// does not know: of the editor of the prompt or of an area.
+// other takes the keys of a Windows console, the terminal's answers about its
+// size, and any message the frame does not know: of the editor of the prompt or
+// of an area.
 func (m *Model) other(msg tea.Msg) {
-	if !m.cellMessage(msg) && !m.promptMessage(msg) {
+	if k, ok := msg.(consoleKey); ok {
+		m.consoleKey(k)
+	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) {
 		m.broadcast(msg)
 	}
 }
@@ -171,8 +184,10 @@ func (m *Model) other(msg tea.Msg) {
 func (m *Model) finish() tea.Cmd {
 	m.tryLeave()
 	if m.done {
+		m.letGo("")
 		return tea.Quit
 	}
+	m.followKeyboard()
 	m.noteHidden()
 	m.switchPixels()
 	m.noteTitle()
@@ -221,8 +236,8 @@ func (m *Model) sync() {
 		m.quit(err)
 		return
 	}
-	refused, rang := m.client.Refused(), m.client.Rang()
-	m.bell = m.bell || refused || rang
+	m.bell = m.client.Rang() || m.bell
+	m.refused(m.client.Refused())
 	if text, ok := m.client.Copied(); ok {
 		m.clip = text
 	}
@@ -247,30 +262,32 @@ func (m *Model) resize(width, height int) {
 	m.relayout()
 }
 
-func (m *Model) keyPress(k tea.Key) {
-	if m.cutKey(k) {
+func (m *Model) keyPress(k hostKey) {
+	if m.cutKey(k.Key) {
 		return
 	}
-	k = repairShift(k, m.lastText)
-	m.lastText = k.Text
-	m.hoverKey(k, true)
-	name := keyName(k)
-	if k.Code < tea.KeyLeftShift || k.Code > tea.KeyIsoLevel5Shift {
-		m.clearSelection()
+	k.Key = repairShift(plainKey(k.Key), m.lastText)
+	m.hoverKey(k.Key, true)
+	if k.dead || loneModifier(k.Code) {
+		m.modifierPress(k)
+		return
 	}
+	m.lastText = k.Text
+	name := keyName(k.Key)
+	m.clearSelection()
 	if m.peek {
 		m.peek, m.dirty = false, true
 	}
 	switch {
 	case m.floatKey(k):
-	case m.modalKey(k, name):
+	case m.modalKey(k.Key, name):
 	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
 	case m.prefix:
 		m.afterPrefix(k, name)
 	case m.keymap().IsPrefix(name):
 		m.swallowed[k.Code] = true
 		m.startPrefix()
-	case m.directKey(k, name):
+	case m.directKey(k.Key, name):
 	case m.opensPrompt(name):
 		m.swallowed[k.Code] = true
 		m.client.Ordered(func() { m.editOrType(k) })
@@ -300,11 +317,7 @@ func (m *Model) modalKey(k tea.Key, name string) bool {
 	return true
 }
 
-func (m *Model) afterPrefix(k tea.Key, name string) {
-	if k.Code >= tea.KeyLeftShift && k.Code <= tea.KeyIsoLevel5Shift {
-		m.swallowed[k.Code] = true // some terminals report Shift itself
-		return
-	}
+func (m *Model) afterPrefix(k hostKey, name string) {
 	m.endPrefix()
 	if m.keymap().IsPrefix(name) {
 		m.typed(k)
@@ -341,44 +354,6 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 	m.swallowed[k.Code] = true
 	m.perform(t)
 	return true
-}
-
-// typed sends a key to whoever has the keyboard.
-func (m *Model) typed(k tea.Key) {
-	if m.areaHasKeys() {
-		m.swallowed[k.Code] = true
-		m.client.Ordered(func() { m.toArea(tea.KeyPressMsg(k)) })
-		return
-	}
-	m.sendKey(k, false)
-}
-
-func (m *Model) keyRelease(k tea.Key) {
-	m.hoverKey(k, false)
-	if m.swallowed[k.Code] {
-		delete(m.swallowed, k.Code)
-		return
-	}
-	if m.floatRelease(k) {
-		return
-	}
-	m.sendKey(repairShift(k, ""), true)
-}
-
-// toFocused runs fn with the pane that has the focus once everything before
-// has taken effect.
-func (m *Model) toFocused(fn func(state.ID)) {
-	m.client.Ordered(func() {
-		if id := m.client.Focused(); id != "" {
-			fn(id)
-		}
-	})
-}
-
-func (m *Model) sendKey(k tea.Key, release bool) {
-	if key, ok := wireKey(k, release); ok {
-		m.toFocused(func(id state.ID) { m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key}) })
-	}
 }
 
 func (m *Model) paste(text string) {
@@ -429,12 +404,17 @@ func (m *Model) View() tea.View {
 	}
 	m.dirty = false
 	c := newCanvas(m.width, m.height, m.method)
+	c.profile = m.colors.profile
 	c.paint(look.Current().Ground)
 	cursor := m.draw(c)
 	v := tea.NewView(c.render())
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, tea.MouseModeAllMotion
-	v.KeyboardEnhancements.ReportEventTypes, v.KeyboardEnhancements.ReportAlternateKeys = true, true
+	v.KeyboardEnhancements = tea.KeyboardEnhancements{
+		ReportEventTypes: true, ReportAlternateKeys: true,
+		ReportAllKeysAsEscapeCodes: m.kbd.allKeys, ReportAssociatedText: m.kbd.allKeys,
+	}
 	v.Cursor = cursor
+	v.Images = m.frameImages(c)
 	v.WindowTitle = m.title.set
 	m.view = v
 	return v
@@ -447,6 +427,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if !m.covered() {
 		tiles := m.tiles(l.panes)
 		m.drawPanes(c, tiles)
+		m.placeImages(c, tiles)
 		if !m.areaHasKeys() {
 			cursor = m.cursor(tiles)
 		}
@@ -460,6 +441,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 		cursor = tea.NewCursor(x, l.row.Y)
 	}
 	m.drawSide(c, l)
+	m.drawStatusLine(c, l.status)
 	m.drawHead(c, l)
 	if m.full && m.peek {
 		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
@@ -479,15 +461,6 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)
 	}
-	return cursor
-}
-
-// uncovered returns cursor, nil if one of rects lies over it.
-func uncovered(cursor *tea.Cursor, rects ...Rect) *tea.Cursor {
-	for _, r := range rects {
-		if cursor != nil && r.contains(cursor.X, cursor.Y) {
-			return nil
-		}
-	}
+	m.drawScrollbars(c)
 	return cursor
 }

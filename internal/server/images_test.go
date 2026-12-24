@@ -520,7 +520,7 @@ func TestImageSetting(t *testing.T) {
 	if got := on.takeInput(t, answered); !strings.Contains(got, "\x1b_Gi=9;OK\x1b\\") {
 		t.Errorf("replies %q", got)
 	}
-	if err := os.WriteFile(s.opts.ConfigFile, []byte("format: 1\n"), 0o600); err != nil {
+	if err := os.WriteFile(s.opts.ConfigFile, []byte("format: 1\nterminal_images: false\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	c.must(api.MethodConfigReload, nil, nil)

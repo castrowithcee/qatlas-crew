@@ -155,22 +155,30 @@ command has no terminal to type into, and what it leaves running ends with it, a
 ### Mouse
 
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
-- `menu` at the bottom of the spaces opens the settings, lists the keys, reads the settings again and detaches. It
+- `Menu` at the bottom of the sidebar opens the settings, lists the keys, reads the settings again and detaches. It
   shrinks to `≡` in the strip and, without a sidebar, in the top row.
 - Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
   menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
   `qcrew` also asks if it cannot tell. `confirm_close` changes this. Commands and scripts never ask.
-- The sidebar lists the spaces, each with its branch, and the agents that run in them. The dot is the status: red needs
-  you, yellow works, cyan is done and not yet looked at, a green circle is idle. It shows in terminals wider than 64
-  columns. Narrower ones get the [narrow view](#narrow-view).
+- The sidebar has two tabs with their number of entries: `Spaces` and the `Agents` that run in them. Each list has
+  the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
+  not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the
+  [narrow view](#narrow-view).
+- A space shows its branch, the number of changed files and the commits to push `↑` and pull `↓`. A folder that holds
+  several repositories shows their number and the changed files in all of them.
 - Click a space to show it, drag it to reorder, and click `▾` to fold its worktrees. Click an agent to go to its pane.
-  The wheel scrolls both lists, `grouped` or `priority` sorts the agents.
+  The wheel scrolls the list, `by space ▾` or `by urgency ▾` sorts the agents. The keys for spaces and agents choose
+  their tab.
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
   use `qcrew space pin`, `unpin` and `move`.
-- `+ new` opens a space: pick its folder in the list, or type to filter. `esc` or a click beside the list cancels.
-- Drag the edge of the sidebar or the line between its lists, double-click them for the default. `«` hides it, `»` in
-  the strip brings it back. `qcrew` remembers this for each session.
+- `+ New` below the spaces opens a space: pick its folder in the list, or type to filter. `esc` or a click beside
+  the list cancels.
+- Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
+  row, leaves a narrow strip, and `»` at its foot brings the sidebar back. `qcrew` remembers this for each session.
+- `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
+  double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
+  completely and puts `» Sidebar` at the left of the top row.
 - The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
   on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next one.
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
@@ -180,6 +188,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
   downwards. A very narrow row leaves it out; the menu of the pane splits too.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
+- The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
+  commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
+  many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
+  repositories. On its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
+  `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
+  of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
@@ -202,9 +216,9 @@ another limit, from 20 to 200.
 
 ### Editing the prompt of an agent
 
-`ctrl+e` in a pane with an agent, `Edit prompt` in the tab row, in the menu of the pane or in `menu`, and in the
-switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel` or `esc` drops the text and
-asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
+`ctrl+e` in a pane with an agent, `Edit prompt` in the status line, or in the tab row without one, in the menu of the
+pane or in `menu`, and in the switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel`
+or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
 sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
@@ -225,6 +239,67 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
   files are in `state/sessions/NAME/prompts/`.
 
 `prompt_key` in `config.yaml` sets another key, `""` for none.
+
+### Integrations
+
+An integration makes an agent report its session through a hook or a plugin, so that `qcrew` knows which conversation
+runs in which pane. Those of Kimi Code, MastraCode, Pi, OMP, OpenCode and Kilo Code also report whether the agent
+works, is blocked or is idle. `Settings`, `Integrations` installs, updates and removes them and shows how each stands:
+installed, older version, not installed or not found. The command does the same:
+
+```sh
+qcrew integration list
+qcrew integration install claude   # or another id of the list; also updates
+qcrew integration remove codex
+```
+
+Nothing is installed by itself. Both ways first show the files they change and ask; without a terminal to ask in, the
+command changes nothing unless `--yes` is given. The files are on the machine of the server:
+
+| Id | Agent | Folder | Settings files | Hook script or plugin |
+| --- | --- | --- | --- | --- |
+| `claude` | Claude Code | `~/.claude` or `CLAUDE_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `codex` | Codex | `~/.codex` or `CODEX_HOME` | `hooks.json`, `config.toml` (switch `hooks` on) | the folder |
+| `copilot` | GitHub Copilot CLI | `~/.copilot` or `COPILOT_HOME` | `settings.json` | `hooks/` |
+| `devin` | Devin CLI | `devin` in `XDG_CONFIG_HOME`, `%APPDATA%` on Windows, else `~/.config` | `config.json` | the folder |
+| `droid` | Droid | `~/.factory` | `settings.json` | `hooks/` |
+| `qodercli` | Qoder CLI | `~/.qoder` or `QODER_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `qwen` | Qwen Code | `~/.qwen` or `QWEN_HOME` | `settings.json` | `hooks/` |
+| `cursor` | Cursor Agent | `~/.cursor` or `CURSOR_CONFIG_DIR` | `hooks.json` | the folder |
+| `agy` | Antigravity CLI | `~/.gemini/config` or `ANTIGRAVITY_CLI_CONFIG_DIR` | `hooks.json`, its block `qcrew` | `hooks/` |
+| `grok` | Grok CLI | `~/.grok` or `GROK_HOME` | `hooks/qcrew.json` | `hooks/` |
+| `kimi` | Kimi Code 0.14.0 or newer | `~/.kimi-code` or `KIMI_CODE_HOME` | `config.toml`, a marked block | `hooks/` |
+| `mastracode` | MastraCode, the folder is made if missing | `~/.mastracode` | `hooks.json` | `hooks/` |
+| `pi` | Pi | `~/.pi/agent` or `PI_CODING_AGENT_DIR` | none | `extensions/qcrew-agent-state.ts` |
+| `omp` | OMP | `~/.omp/agent`, `PI_CONFIG_DIR` or `PI_CODING_AGENT_DIR` | none | `extensions/qcrew-omp-agent-state.ts` |
+| `hermes` | Hermes Agent | `~/.hermes` or `HERMES_HOME`, `%LOCALAPPDATA%\hermes` on Windows | `config.yaml` | `plugins/qcrew-agent-state/` |
+| `opencode` | OpenCode | `opencode` in `XDG_CONFIG_HOME`, else `~/.config`, or `OPENCODE_CONFIG_DIR` | `tui.jsonc`, `tui.json`, `cli.json` | `plugins/`, the folder, `qcrew-opencode/` |
+| `kilo` | Kilo Code | `kilo` in `XDG_CONFIG_HOME`, else `~/.config` | none | `plugin/qcrew-agent-state.js` |
+| `letta` | Letta Code, not on Windows | `~/.letta` | `settings.json` | `hooks/` |
+
+A hook script is `qcrew-agent-state.sh`, on Windows `qcrew-agent-state.ps1`. Your own hooks and settings stay; only the
+block `qcrew` of Antigravity is replaced and removed as a whole. A settings file is copied to `backups/` beside it
+before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since other
+hooks may need it. If a hook of Devin names no session, `qcrew` asks `devin list` for the newest one of the project.
+
+A reported state of Kimi Code, MastraCode, Pi, OMP, OpenCode or Kilo Code decides the status of the pane, also over what
+the screen shows, until the agent ends. MastraCode and OMP have no screen rules, so without their integration they
+always count as idle. Pi and OMP also count as blocked while another extension says so with the event `herdr:blocked`.
+OMP reads its folder like Pi: with `PI_CODING_AGENT_DIR` set both use the same one, and `qcrew` refuses to install OMP
+there. Hermes reports its session only.
+
+OpenCode gets a plugin for its server, which reports for `opencode run` and `--mini`, and one for its TUI, which reports
+the session you picked and what it does. The TUI plugin is named in `tui.jsonc`, or stays where `tui.json` names it,
+and in `cli.json` for OpenCode 2. `cli.json` is not made while OpenCode 2 still has to take over `tui.json` or
+`kv.json`; install again after its first start. A state of another session than the picked one is dropped. A TUI report
+that did not arrive is sent again. Comments and everything else in these files stay.
+
+In `config.yaml` of Hermes, `qcrew-agent-state` is added to `plugins.enabled`, or to `plugins` where that is a list. A
+file that cannot be changed without changing other settings is refused. The lines between the two markers of qcrew in
+`config.toml` of Kimi Code are replaced and removed as a whole; a setting that has to move with them is refused.
+
+Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
+program of the session, which the hook runs.
 
 ### Worktrees
 
@@ -320,6 +395,21 @@ Whenever text is copied, a short hint says so for two seconds. `notify_copied` a
 Your terminal has to support it. Inside tmux, set `set -g set-clipboard on`. On your own machine `qcrew` also uses the
 tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
 
+### Images
+
+Programs in panes can show images with the Kitty graphics protocol, sending the data in their output, not as files.
+`qcrew` draws them in your terminal with whichever of these it supports:
+
+- Kitty graphics: kitty and Ghostty.
+- iTerm2 inline images: iTerm2, WezTerm and mintty.
+- Sixel: terminals that report it, such as foot, Windows Terminal, xterm with Sixel enabled and tmux built with Sixel.
+
+In any other terminal the place of an image stays empty. Images that a program puts behind its text are left out.
+
+Images are on. `terminal_images: false`, or `Images of programs` on the settings page, turns them off for panes opened
+after that: programs there are told that there are no images. A running pane keeps what it has until another server
+takes it over.
+
 ## Sessions
 
 A session is a background server with programs and their terminals. It does not depend on the terminal it was started
@@ -344,8 +434,15 @@ qcrew session delete work   # remove the files of a stopped session
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
   `attach` brings it back.
+- **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
+  mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
+  starts it once the folder is back. The same works for every program that could not start.
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
+
+In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session and say so. All other commands work there,
+and so does opening a session on another machine through SSH. `allow_nested: true` in the
+[settings](#settings-and-data) lifts this.
 
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.
@@ -399,8 +496,7 @@ section. A change applies at once, without a restart, and is written to `config.
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
 typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a
 file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
-again, not overwritten. `keys`, `commands`, the sound files, `agent_rules_url` and `terminal_images` are edited in the
-file.
+again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
@@ -419,14 +515,9 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_` and `tab_` settings, `confirm_close`, `narrow_width`, `update_check`,
-`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches,
-after a change on its settings page and with `Reload config`.
-
-With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
-data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
-passes the images on, but the user interface does not draw them yet, so programs would show an empty area. Leave it off
-unless you work on a client of your own.
+once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
+`status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
+you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
 format: 1
@@ -439,11 +530,15 @@ confirm_close: running    # ask before closing a tab or pane: running, always or
 tab_ask_name: true        # whether a new tab asks for its name
 tab_close_sign: active    # which tabs have the close sign: active, every or none
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
-terminal_images: false    # whether programs in new panes may send images
+sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
+sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
+terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
+status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
+allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
 notify_sound: false

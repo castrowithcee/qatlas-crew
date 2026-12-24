@@ -1,6 +1,6 @@
- spaces                  │  1   ×   +                                        Files   + Terminal   ⤢
-                         │ Back
- · demo                  │main.go
+  Spaces 1    Agents 0   │  1   ×   +                                        Files   + Terminal   ⤢
+ · demo                  │ Back
+                         │main.go
                          │Changed on disk.
                          │ Overwrite   Load file
                          │Not saved.
@@ -9,9 +9,8 @@
                          │+ mine package main
                          │+
                          │+ func main() {
- + New              Menu │+     println("hi")
-─────────────────────────│+ }
- agents           grouped│
+                         │+     println("hi")
+                         │+ }
                          │
                          │
                          │
@@ -20,5 +19,6 @@
                          │
                          │
                          │
-                         │
-                       « │
+ + New   Menu            │
+      « Hide sidebar
+                                                                                        ctrl+b Keys

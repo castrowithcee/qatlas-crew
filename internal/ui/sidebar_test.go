@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -90,6 +91,14 @@ func (f *fixture) drag(x, y int, to ...[2]int) {
 	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: last[0], Y: last[1]})
 }
 
+// stack shows both lists of the sidebar, one above the other.
+func (f *fixture) stack() {
+	f.model.side.Settings = func() config.SidebarSettings {
+		return config.SidebarSettings{Content: config.SidebarStacked, WhenHidden: config.SidebarStrip}
+	}
+	f.send(wakeMsg{})
+}
+
 func TestSidebarScreens(t *testing.T) {
 	f := start(t, 80, 24, spacesNamed("api", "web", "notes"))
 	f.snapshot("side_no_agents")
@@ -100,7 +109,13 @@ func TestSidebarScreens(t *testing.T) {
 	f.server.SetAgents(f.space("web").ID, api.AgentBlocked)
 	f.agent(f.space("api").Tabs[0], "claude", api.AgentWorking)
 	f.agent(f.space("web").Tabs[0], "codex", api.AgentBlocked)
+	f.snapshot("side_spaces")
+	f.on("agentstab")
 	f.snapshot("side_agents")
+	f.stack()
+	f.snapshot("side_stacked")
+	f.model.side.Settings = nil
+	f.send(wakeMsg{})
 
 	f.send(tea.WindowSizeMsg{Width: 80, Height: 5})
 	f.snapshot("side_low")
@@ -145,12 +160,13 @@ func TestSidebarScrolls(t *testing.T) {
 	for i := range 30 {
 		names = append(names, fmt.Sprintf("space-%02d", i))
 	}
-	f := start(t, 80, 20, spacesNamed(names...))
+	f := start(t, 80, 21, spacesNamed(names...))
 	for _, sp := range f.client.Spaces() {
 		f.agent(sp.Tabs[0], "claude", api.AgentIdle)
 	}
 	at := func(i int) string { return "space:" + string(f.client.Spaces()[i].ID) }
 	pane := func(i int) string { return "agent:" + string(f.client.Spaces()[i].Tabs[0].PaneIDs()[0]) }
+	f.stack()
 	f.snapshot("side_many")
 	f.mustHave(true, at(0), pane(0), "spacebar", "agentbar")
 
@@ -180,9 +196,9 @@ func TestSidebarScrolls(t *testing.T) {
 	f.drag(x, y, [2]int{x, y + 3}, [2]int{x, y + 19})
 	f.mustHave(true, at(29))
 	x, y = f.find("agentbar")
-	f.drag(x, y+5, [2]int{x, y + 6}, [2]int{x, 19})
+	f.drag(x, y+1, [2]int{x, y + 2}, [2]int{x, 19})
 	f.mustHave(true, pane(29))
-	f.drag(x, 18, [2]int{x, 17}, [2]int{x, 0})
+	f.drag(x, y+4, [2]int{x, y + 3}, [2]int{x, 0})
 	f.mustHave(true, pane(0))
 }
 
@@ -198,11 +214,13 @@ func TestClickSpaceAndAgent(t *testing.T) {
 	f.want()
 
 	pane := f.agent(f.space("one").Tabs[0], "claude", api.AgentBlocked)
+	f.on("agentstab")
 	f.on("agent:" + string(pane))
 	f.want(fmt.Sprintf(`pane.focus {"id":%q}`, pane))
 	if f.model.space().Name != "one" {
 		t.Error("the space of the agent is not open")
 	}
+	f.on("spacestab")
 	x, y := f.find("space:" + string(two.ID))
 	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseRight, X: x, Y: y})
 	f.want()
@@ -234,6 +252,7 @@ func TestSortAgents(t *testing.T) {
 		}
 	}
 	order(0, 1, 2, 3, 4)
+	f.on("agentstab")
 	f.on("sort")
 	order(3, 1, 2, 4, 0) // the last idle one is newer
 	f.agent(f.client.Spaces()[0].Tabs[0], "claude", api.AgentBlocked)
@@ -328,7 +347,7 @@ func TestWorktreeGroups(t *testing.T) {
 }
 
 func TestSidebarWidth(t *testing.T) {
-	f := start(t, 100, 20, onePane)
+	f := start(t, 100, 21, onePane)
 	x, y := f.find("edge")
 	if x != sideDefault-1 {
 		t.Fatalf("the edge is at %d", x)
@@ -350,7 +369,8 @@ func TestSidebarWidth(t *testing.T) {
 }
 
 func TestSidebarSplit(t *testing.T) {
-	f := start(t, 100, 20, onePane)
+	f := start(t, 100, 21, onePane)
+	f.stack()
 	split := func(want int) {
 		t.Helper()
 		if _, y := f.find("split"); y != want {
@@ -363,15 +383,15 @@ func TestSidebarSplit(t *testing.T) {
 	f.drag(3, 14, [2]int{3, 13}, [2]int{3, 0})
 	split(3) // the list keeps its head and button
 	f.drag(3, 3, [2]int{3, 5}, [2]int{3, 25})
-	split(17)
-	f.tap(3, 17)
-	f.tap(3, 17)
+	split(14) // the agents keep their heads and buttons
+	f.tap(3, 14)
+	f.tap(3, 14)
 	split(10)
 	f.want()
 }
 
 func TestHideSidebar(t *testing.T) {
-	f := start(t, 100, 20, grouped)
+	f := start(t, 100, 21, grouped)
 	f.agent(f.space("app").Tabs[1], "claude", api.AgentWorking)
 	f.on("sidetoggle")
 	f.want(resize(100-sideStrip, 19))
@@ -385,7 +405,7 @@ func TestHideSidebar(t *testing.T) {
 	f.send(keys("ctrl+b", "b")...)
 	f.want(resize(100-sideStrip, 19))
 	f.send(keys("ctrl+b", "f")...)
-	f.want(resize(100, 20))
+	f.want(resize(100, 21))
 	f.mustHave(false, "sidetoggle")
 	f.send(keys("ctrl+b", "b")...) // nothing to hide
 	f.want()
@@ -425,6 +445,7 @@ func TestSpaceKeepsACoveringArea(t *testing.T) {
 		t.Error("the area has closed")
 	}
 	pane := f.agent(f.space("one").Tabs[0], "claude", api.AgentIdle)
+	f.on("agentstab")
 	f.on("agent:" + string(pane))
 	f.settle()
 	if f.model.areas.open != 0 {
@@ -438,16 +459,19 @@ func TestSidebarIsRemembered(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(side, &Sidebar{file: file}) {
 		t.Fatalf("a missing file: %+v, %v", side, err)
 	}
-	f := start(t, 100, 20, grouped)
+	f := start(t, 100, 21, grouped)
 	f.model.side.Sidebar = side
-	f.send(wakeMsg{})
+	f.stack()
 	f.drag(sideDefault-1, 5, [2]int{27, 5}, [2]int{29, 5})
 	f.drag(3, 10, [2]int{3, 11}, [2]int{3, 14})
 	f.on("sort")
 	f.on("groups:" + string(f.space("app").ID))
+	f.model.side.Settings = nil
+	f.send(wakeMsg{})
+	f.on("agentstab")
 	f.on("sidetoggle")
 	got, err := LoadSidebar(file)
-	want := &Sidebar{file: file, Width: 30, Split: 0.7, Hidden: true, Urgent: true, Collapsed: []state.ID{f.space("app").ID}}
+	want := &Sidebar{file: file, Width: 30, Split: 0.7, Hidden: true, Urgent: true, Agents: true, Collapsed: []state.ID{f.space("app").ID}}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, %v, want %+v", got, err, want)
 	}

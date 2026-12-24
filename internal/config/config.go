@@ -26,6 +26,8 @@ type Config struct {
 	AgentRulesURL    string `yaml:"agent_rules_url"`
 	// UpdateCheck says whether a client looks for a new version of qcrew.
 	UpdateCheck bool `yaml:"update_check"`
+	// AllowNested lets a client open a session inside a pane of qcrew.
+	AllowNested bool `yaml:"allow_nested"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key.
@@ -36,8 +38,12 @@ type Config struct {
 	// TerminalImages says whether programs in new panes may show images.
 	TerminalImages bool `yaml:"terminal_images"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
-	NarrowWidth int  `yaml:"narrow_width"`
-	Tabs        Tabs `yaml:",inline"`
+	NarrowWidth int `yaml:"narrow_width"`
+	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
+	StatusLine bool `yaml:"status_line"`
+	Tabs       Tabs `yaml:",inline"`
+	// Sidebar says how the sidebar of a client is built.
+	Sidebar SidebarSettings `yaml:",inline"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
 	// WindowTitle is the format of the title of the terminal's window, see ExpandTitle. "" leaves the title alone.
@@ -79,9 +85,9 @@ const (
 // Default returns the settings used when nothing else is set.
 func Default() Config {
 	return Config{
-		ScrollbackLines: 10000, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+		ScrollbackLines: 10000, TerminalImages: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
-		WindowTitle: defaultWindowTitle, Tabs: DefaultTabs(),
+		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -231,11 +237,15 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	case "window_title":
 		return c.setWindowTitle(v)
 	case "update_check":
-		return c.setUpdateCheck(v)
+		return setSwitch(name, v, &c.UpdateCheck)
 	case "terminal_images":
-		return c.setTerminalImages(v)
+		return setSwitch(name, v, &c.TerminalImages)
+	case "allow_nested":
+		return setSwitch(name, v, &c.AllowNested)
 	case "narrow_width":
 		return c.setNarrowWidth(v)
+	case "status_line":
+		return setSwitch(name, v, &c.StatusLine)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
 	case "prompt_key":
@@ -244,24 +254,18 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	if msg := c.Tabs.set(name, v); msg != unknownSetting {
 		return msg
 	}
+	if msg := c.Sidebar.set(name, v); msg != unknownSetting {
+		return msg
+	}
 	return c.Notify.set(name, v)
 }
 
-func (c *Config) setUpdateCheck(v *yaml.Node) string {
+func setSwitch(name string, v *yaml.Node, to *bool) string {
 	var on bool
 	if err := v.Decode(&on); err != nil {
-		return "update_check must be true or false. Fix the value or delete the line to use true."
+		return fmt.Sprintf("%s must be true or false. Fix the value or delete the line to use %t.", name, *to)
 	}
-	c.UpdateCheck = on
-	return ""
-}
-
-func (c *Config) setTerminalImages(v *yaml.Node) string {
-	var on bool
-	if err := v.Decode(&on); err != nil {
-		return "terminal_images must be true or false. Fix the value or delete the line to use false."
-	}
-	c.TerminalImages = on
+	*to = on
 	return ""
 }
 
@@ -322,7 +326,7 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")
 		}
-		if err := c.Tabs.validate(); err != nil {
+		if err := errors.Join(c.Tabs.validate(), c.Sidebar.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {

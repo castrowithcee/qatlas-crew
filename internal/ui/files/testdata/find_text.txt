@@ -1,15 +1,12 @@
- spaces                  │  1   ×   +                              Files   + Terminal   ⤢
-                         │ Back   New search
- · demo                  │Text: needle
+  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
+ · demo                  │ Back   New search
+                         │Text: needle
                          │  ⚠ Stopped after 10 seconds, more may exist.
                          │  MATCH       TEXT
                          │  ───────────────────────────
                          │> main.go:41  the needle here
                          │
                          │
- + New              Menu │
-─────────────────────────│
- agents           grouped│
                          │
                          │
                          │
@@ -17,4 +14,7 @@
                          │
                          │
                          │
-                       « │
+                         │
+ + New   Menu            │
+      « Hide sidebar
+                                                                              ctrl+b Keys

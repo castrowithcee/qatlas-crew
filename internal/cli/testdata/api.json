@@ -230,6 +230,10 @@
                 "description": "program in the foreground, untrusted",
                 "type": "string"
               },
+              "retry": {
+                "description": "whether the failed program can be started again",
+                "type": "boolean"
+              },
               "status": {
                 "description": "starting, running or failed",
                 "type": "string"
@@ -701,6 +705,10 @@
               "program": {
                 "description": "program in the foreground, untrusted",
                 "type": "string"
+              },
+              "retry": {
+                "description": "whether the failed program can be started again",
+                "type": "boolean"
               },
               "status": {
                 "description": "starting, running or failed",
@@ -4785,6 +4793,23 @@
     }
   },
   {
+    "name": "pane.retry",
+    "summary": "Start the program of a pane again after a failed start",
+    "command": "qcrew pane retry",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.focus",
     "summary": "Focus a pane in the view",
     "view": "any",
@@ -5781,6 +5806,262 @@
     }
   },
   {
+    "name": "pane.report_agent",
+    "summary": "Report the session of an agent, for hooks in its pane",
+    "command": "qcrew pane report-agent",
+    "args": {
+      "properties": {
+        "agent_name": {
+          "description": "agent of the integration, such as claude",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "resume": {
+          "description": "program and arguments that continue the session, one per flag",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "seq": {
+          "description": "number from 1 that grows with every report",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "session_id": {
+          "description": "id of the agent's session",
+          "type": "string"
+        },
+        "session_path": {
+          "description": "absolute path of the agent's session",
+          "type": "string"
+        },
+        "source": {
+          "description": "integration that reports, qcrew:AGENT",
+          "type": "string"
+        },
+        "start": {
+          "description": "why the session started, such as startup, clear or resume",
+          "type": "string"
+        },
+        "state": {
+          "description": "working, blocked or idle",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "source",
+        "agent_name",
+        "seq"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.list",
+    "summary": "List the integrations of agents and how they stand",
+    "command": "qcrew integration list",
+    "result": {
+      "properties": {
+        "integrations": {
+          "description": "integrations of the server's machine",
+          "items": {
+            "properties": {
+              "dir": {
+                "description": "settings folder of the agent, untrusted",
+                "type": "string"
+              },
+              "id": {
+                "description": "integration, such as claude",
+                "type": "string"
+              },
+              "name": {
+                "description": "name of the agent",
+                "type": "string"
+              },
+              "problem": {
+                "description": "why its files cannot be changed, untrusted",
+                "type": "string"
+              },
+              "state": {
+                "description": "installed, outdated, available or not found",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "state"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "integrations"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.preview",
+    "summary": "Read which files installing or removing an integration changes",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "integration, such as claude",
+          "type": "string"
+        },
+        "remove": {
+          "description": "what removing changes, else installing or updating",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files of the change",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "create, modify or delete",
+                "type": "string"
+              },
+              "backup": {
+                "description": "folder that gets a copy of the file first, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "file, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.install",
+    "summary": "Install or update the integration of an agent",
+    "command": "qcrew integration install",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "integration, such as claude",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files of the change",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "create, modify or delete",
+                "type": "string"
+              },
+              "backup": {
+                "description": "folder that gets a copy of the file first, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "file, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "integration.remove",
+    "summary": "Remove the integration of an agent",
+    "command": "qcrew integration remove",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "integration, such as claude",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "description": "files of the change",
+          "items": {
+            "properties": {
+              "action": {
+                "description": "create, modify or delete",
+                "type": "string"
+              },
+              "backup": {
+                "description": "folder that gets a copy of the file first, untrusted",
+                "type": "string"
+              },
+              "path": {
+                "description": "file, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "prompt.open",
     "summary": "Read the prompt from the input field of an agent",
     "args": {
@@ -5966,6 +6247,22 @@
       "required": [
         "id"
       ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "config.check",
+    "summary": "Report what is wrong in the settings file",
+    "result": {
+      "properties": {
+        "problems": {
+          "description": "what is wrong in the settings file, with the line, untrusted",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
       "type": "object"
     }
   },

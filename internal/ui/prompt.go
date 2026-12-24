@@ -8,7 +8,6 @@ import (
 	"strings"
 	"time"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/highlight/code"
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -77,7 +76,7 @@ func (m *Model) offersPrompt() bool {
 
 // editOrType opens the prompt of the focused pane, or passes the key on to a
 // pane without an agent.
-func (m *Model) editOrType(k tea.Key) {
+func (m *Model) editOrType(k hostKey) {
 	id := m.client.Focused()
 	if id != "" && editsPrompt(m.client.Pane(id).Agent) {
 		m.openPrompt(id, &k)
@@ -97,7 +96,7 @@ func (m *Model) promptEntries(id state.ID) []entry {
 
 // openPrompt reads the prompt of a pane. key is what asked for it, nil for a
 // menu.
-func (m *Model) openPrompt(id state.ID, key *tea.Key) {
+func (m *Model) openPrompt(id state.ID, key *hostKey) {
 	m.commitRename()
 	m.clearSelection()
 	w := &promptWindow{pane: id}
@@ -129,13 +128,12 @@ func (m *Model) openPrompt(id state.ID, key *tea.Key) {
 	m.relayout()
 }
 
-func (m *Model) failedPrompt(id state.ID, key *tea.Key, err error) {
+func (m *Model) failedPrompt(id state.ID, key *hostKey, err error) {
 	m.prompt = nil
 	var e *proto.Error
 	if errors.As(err, &e) && e.Code == api.CodeNoAgent && key != nil {
-		if wired, ok := wireKey(*key, false); ok {
-			m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: wired})
-		}
+		delete(m.swallowed, key.Code) // its release is the program's again
+		m.giveKey(id, *key, false)
 		m.relayout()
 		return
 	}
@@ -166,7 +164,7 @@ func (m *Model) refusedPrompt(id state.ID, e *proto.Error, why string) *dialog {
 func (m *Model) insertPrompt(id state.ID) {
 	editor, err := newPromptEditor("")
 	if err != nil {
-		m.hintSay("Not possible: " + err.Error())
+		m.hintRefused("Not possible: " + err.Error())
 		return
 	}
 	m.prompt = &promptWindow{pane: id, insert: true, editor: editor}

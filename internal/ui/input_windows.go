@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"os"
 	"sync"
+	"unicode/utf16"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 	xwindows "github.com/charmbracelet/x/windows"
 	"golang.org/x/sys/windows"
 )
@@ -16,6 +18,9 @@ const (
 	// cannot interrupt a read of this input, so it has to return on its own. It
 	// is longer than the time an escape sequence may take to complete.
 	consolePoll = 100
+	// consoleHold is how long the next record of a sequence may take, as in
+	// Bubble Tea.
+	consoleHold = 50
 )
 
 // console reads the keys of the terminal in place of Bubble Tea's own reader,
@@ -31,7 +36,7 @@ type console struct {
 // openInput returns the options for reading the terminal and what to call at
 // the end.
 func openInput() ([]tea.ProgramOption, func(), error) {
-	c := &console{handle: windows.Handle(os.Stdin.Fd())}
+	c := &console{handle: windows.Handle(os.Stdin.Fd()), input: consoleInput{base: baseChar}}
 	var before uint32
 	if err := windows.GetConsoleMode(c.handle, &before); err != nil {
 		return nil, nil, fmt.Errorf("read the mode of the console: %w", err)
@@ -40,7 +45,46 @@ func openInput() ([]tea.ProgramOption, func(), error) {
 	if err := windows.SetConsoleMode(c.handle, mode); err != nil {
 		return nil, nil, fmt.Errorf("set the mode of the console: %w", err)
 	}
-	return []tea.ProgramOption{tea.WithInput(c)}, func() { _ = windows.SetConsoleMode(c.handle, before) }, nil
+	leave := enterWin32Input()
+	return []tea.ProgramOption{tea.WithInput(c), tea.WithFilter(consoleFilter)}, func() {
+		leave()
+		_ = windows.SetConsoleMode(c.handle, before)
+		// The release of the last key may be there as characters, which a shell
+		// would take for typed.
+		_ = windows.FlushConsoleInputBuffer(c.handle)
+	}, nil
+}
+
+// enterWin32Input asks the console for complete key records and returns what
+// ends that. In VT input mode it reports only what a key writes otherwise, not
+// its release and scan code.
+func enterWin32Input() func() {
+	out := windows.Handle(os.Stdout.Fd())
+	var before uint32
+	if windows.GetConsoleMode(out, &before) != nil ||
+		windows.SetConsoleMode(out, before|windows.ENABLE_PROCESSED_OUTPUT|windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING) != nil {
+		return func() {} // the keys still arrive, with less detail
+	}
+	_, _ = os.Stdout.WriteString(ansi.SetModeWin32Input)
+	return func() {
+		_, _ = os.Stdout.WriteString(ansi.ResetModeWin32Input)
+		_ = windows.SetConsoleMode(out, before)
+	}
+}
+
+// baseChar returns what a key types without modifiers on the layout of the
+// window in front, 0 if nothing. For a dead key that is its accent.
+func baseChar(key, scan uint16) rune {
+	const keepState = 0x4 // leaves an accent that waits for its letter alone
+	thread, _ := windows.GetWindowThreadProcessId(windows.GetForegroundWindow(), nil)
+	var held [256]byte
+	var out [2]uint16
+	n := windows.ToUnicodeEx(uint32(key), uint32(scan), &held[0], &out[0], int32(len(out)), keepState,
+		windows.GetKeyboardLayout(thread))
+	if r := rune(out[0]); (n == 1 || n < 0) && r > ' ' && !utf16.IsSurrogate(r) {
+		return r
+	}
+	return 0
 }
 
 func (c *console) Fd() uintptr                 { return uintptr(c.handle) }
@@ -62,11 +106,16 @@ func (c *console) Read(b []byte) (int, error) {
 }
 
 func (c *console) fill() error {
-	event, err := windows.WaitForSingleObject(c.handle, consolePoll)
+	timeout := uint32(consolePoll)
+	if c.input.waiting() {
+		timeout = consoleHold
+	}
+	event, err := windows.WaitForSingleObject(c.handle, timeout)
 	if err != nil {
 		return fmt.Errorf("wait for console input: %w", err)
 	}
 	if event != windows.WAIT_OBJECT_0 {
+		c.input.flush()
 		return nil
 	}
 	// The handle can be signaled without input, and reading would block then.
@@ -76,6 +125,7 @@ func (c *console) fill() error {
 	}
 	if n == 0 {
 		windows.SleepEx(consolePoll/10, false)
+		c.input.flush()
 		return nil
 	}
 	records := make([]xwindows.InputRecord, consoleRecords)
@@ -85,9 +135,11 @@ func (c *console) fill() error {
 	for _, r := range records[:n] {
 		switch r.EventType {
 		case xwindows.KEY_EVENT:
-			if k := r.KeyEvent(); k.KeyDown {
-				c.input.press(consoleKey{key: k.VirtualKeyCode, char: uint16(k.Char), state: k.ControlKeyState})
-			}
+			k := r.KeyEvent()
+			c.input.record(consoleKey{
+				key: k.VirtualKeyCode, scan: k.VirtualScanCode, char: uint16(k.Char),
+				down: k.KeyDown, state: k.ControlKeyState, repeat: k.RepeatCount,
+			})
 		case xwindows.FOCUS_EVENT:
 			c.input.focus(r.FocusEvent().SetFocus)
 		case xwindows.WINDOW_BUFFER_SIZE_EVENT:

@@ -186,15 +186,29 @@ func TestFileEditor(t *testing.T) {
 }
 
 func TestTerminalImages(t *testing.T) {
-	if Default().TerminalImages {
-		t.Error("images are on by default")
+	if !Default().TerminalImages {
+		t.Error("images are off by default")
 	}
-	cfg, probs := Parse("config.yaml", []byte("format: 1\nterminal_images: true\n"))
-	if len(probs) != 0 || !cfg.TerminalImages {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nterminal_images: false\n"))
+	if len(probs) != 0 || cfg.TerminalImages {
 		t.Error(cfg, probs)
 	}
 	cfg, probs = Parse("config.yaml", []byte("format: 1\nterminal_images: maybe\n"))
-	if len(probs) != 1 || probs[0].Line != 2 || cfg.TerminalImages {
+	if len(probs) != 1 || probs[0].Line != 2 || !cfg.TerminalImages {
+		t.Error(cfg, probs)
+	}
+}
+
+func TestAllowNested(t *testing.T) {
+	if Default().AllowNested {
+		t.Error("nested sessions are allowed by default")
+	}
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nallow_nested: true\n"))
+	if len(probs) != 0 || !cfg.AllowNested {
+		t.Error(cfg, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nallow_nested: maybe\n"))
+	if len(probs) != 1 || probs[0].Line != 2 || cfg.AllowNested {
 		t.Error(cfg, probs)
 	}
 }
@@ -236,6 +250,30 @@ func TestNarrowWidth(t *testing.T) {
 		cfg, probs = Parse("config.yaml", []byte("format: 1\nnarrow_width: "+bad+"\n"))
 		if len(probs) != 1 || probs[0].Line != 2 || cfg.NarrowWidth != DefaultNarrowWidth {
 			t.Errorf("%s: %d %v", bad, cfg.NarrowWidth, probs)
+		}
+	}
+}
+
+func TestStatusLineSetting(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nstatus_line: false\n"))
+	if len(probs) != 0 || cfg.StatusLine {
+		t.Errorf("off: %t %v", cfg.StatusLine, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nstatus_line: often\n"))
+	if len(probs) != 1 || !cfg.StatusLine {
+		t.Errorf("wrong: %t %v", cfg.StatusLine, probs)
+	}
+}
+
+func TestSidebarSettings(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nsidebar_content: stacked\nsidebar_when_hidden: gone\n"))
+	if len(probs) != 0 || cfg.Sidebar != (SidebarSettings{Content: SidebarStacked, WhenHidden: SidebarGone}) {
+		t.Errorf("set: %+v %v", cfg.Sidebar, probs)
+	}
+	for _, bad := range []string{"sidebar_content: both", "sidebar_when_hidden: 3"} {
+		cfg, probs = Parse("config.yaml", []byte("format: 1\n"+bad+"\n"))
+		if len(probs) != 1 || probs[0].Line != 2 || cfg.Sidebar != DefaultSidebar() {
+			t.Errorf("%s: %+v %v", bad, cfg.Sidebar, probs)
 		}
 	}
 }

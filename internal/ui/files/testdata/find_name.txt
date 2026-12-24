@@ -1,20 +1,20 @@
- spaces                  │  1   ×   +                              Files   + Terminal   ⤢
-                         │ Find name   Find text   Parent folder
- · demo                  │  demo
+  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
+ · demo                  │ Find name   Find text   Parent folder
+                         │  demo
                          │/ *gui
                          │    NAME           SIZE  MODIFIED
                          │    ─────────────────────────────
                          │>   docs/guide.md
                          │
                          │
- + New              Menu │
-─────────────────────────│
- agents           grouped│
                          │
                          │
                          │
                          │
                          │
                          │
-                         │  Only the first 1 matches are shown.
-                       « │  [ ] hidden entries · columns
+                         │
+                         │
+ + New   Menu            │  Only the first 1 matches are shown.
+      « Hide sidebar        [ ] hidden entries · columns
+                                                                              ctrl+b Keys

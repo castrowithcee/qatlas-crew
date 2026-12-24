@@ -102,3 +102,19 @@ func TestFillKeepsTheColorsOfALine(t *testing.T) {
 		t.Errorf("a cell behind the filled ones is %v", last)
 	}
 }
+
+func TestButtonsOfTheKitAreDimmedWithoutAFill(t *testing.T) {
+	Use(Resolve(tui.ThemeTerminal, tui.ProfileMono, terminals[0]))
+	t.Cleanup(func() { current.Store(nil) })
+	view := "text\n" + Styles().Button(tui.ButtonNormal, "Save", false)
+	screen := uv.NewScreenBuffer(8, 2)
+	uv.NewStyledString(Restyle(view, []tui.Target{{Rect: tui.Rect{Y: 1}, Action: "save"}})).Draw(screen, screen.Bounds())
+	for x := range 8 {
+		if got := screen.CellAt(x, 1).Style; got.Attrs != Current().Button.Attrs {
+			t.Fatalf("cell %d is %v", x, got)
+		}
+	}
+	if Restyle(view, nil) != view {
+		t.Error("a line without actions changed")
+	}
+}

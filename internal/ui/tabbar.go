@@ -41,6 +41,7 @@ type barItem struct {
 	x, w   int
 	text   string
 	style  uv.Style
+	count  string // at the end of text, in a color of its own
 }
 
 // bar is the tab row: the tabs of the space on the left, the areas on the
@@ -50,6 +51,13 @@ func (m *Model) bar(width int) []barItem {
 		return nil
 	}
 	gap := barGap(width)
+	var lead []barItem
+	left := 0
+	if m.side.Hidden && m.side.gone() && !m.full && m.width > max(narrowWidth, m.side.narrowLimit()) {
+		show := m.barButton("sidetoggle", showLabel, target{kind: onSideToggle}, false)
+		lead, left = []barItem{show}, show.w+gap
+		width = max(width-left, 0)
+	}
 	right := m.rightItems(width-minTabRoom, gap)
 	room := width
 	for _, it := range right {
@@ -62,7 +70,10 @@ func (m *Model) bar(width int) []barItem {
 		it.x, x = x, x+it.w+gap
 		out = append(out, it)
 	}
-	return out
+	for i := range out {
+		out[i].x += left
+	}
+	return append(lead, out...)
 }
 
 func barGap(width int) int {
@@ -105,7 +116,8 @@ func (m *Model) rightItems(room, gap int) []barItem {
 		tail = slices.Insert(tail, at, split)
 		room -= split.w + gap
 	}
-	if it := m.barButton("prompt", "Edit prompt", target{kind: onEditPrompt}, false); m.offersPrompt() && room >= it.w+gap {
+	if it := m.barButton("prompt", "Edit prompt", target{kind: onEditPrompt}, false); m.offersPrompt() &&
+		m.layout().status.Height == 0 && room >= it.w+gap { // else the status line has it
 		tail = slices.Insert(tail, at, it)
 	}
 	return append(out, tail...)
@@ -116,7 +128,17 @@ func (m *Model) rightItems(room, gap int) []barItem {
 func (m *Model) areaItems(gap int) (out []barItem, width int) {
 	for _, i := range m.available() {
 		title := m.method.Truncate(clean(m.areas.list[i-1].Title(), false), maxTabName, "…")
+		count := ""
+		if _, repos := m.areas.list[i-1].(RepoShower); repos {
+			if n := m.openChanges(); n > 0 {
+				count = strconv.Itoa(n)
+				title += " " + count
+			}
+		}
 		it := m.barButton("area:"+strconv.Itoa(i), title, target{kind: onArea, area: i}, i == m.areas.open)
+		if i != m.areas.open {
+			it.count = count // the active button keeps one color
+		}
 		out, width = append(out, it), width+it.w+gap
 	}
 	return out, width
@@ -128,6 +150,20 @@ func (m *Model) barButton(id, text string, t target, active bool) barItem {
 		it.style = look.Current().ButtonAccent
 	}
 	return it
+}
+
+// openChanges counts the changed files of the space the areas show, 0 if the
+// server says nothing about it.
+func (m *Model) openChanges() int {
+	sp := m.areaSpace()
+	if sp == nil {
+		return 0
+	}
+	if info, ok := m.client.Git(sp.ID); ok {
+		return info.Files
+	}
+	sum, _ := m.client.Folder(sp.ID)
+	return sum.Files
 }
 
 // TabName is the name of a tab, its number if it has none.
@@ -271,6 +307,14 @@ func (m *Model) pad(text string, w int) string {
 func (m *Model) drawBar(c *canvas, l layout) (x int, editing bool) {
 	for _, it := range m.bar(l.row.Width) {
 		c.text(l.row.X+it.x, l.row.Y, min(it.w, l.row.Width-it.x), it.text, it.style)
+		if at := it.w - 1 - len(it.count); it.count != "" {
+			style := barFill(changedStyle())
+			if style.Bg == nil {
+				style = it.style // reversed, the color would be that of a block
+			}
+			style.Attrs |= uv.AttrBold
+			c.text(l.row.X+it.x+at, l.row.Y, min(len(it.count), l.row.Width-it.x-at), it.count, style)
+		}
 		if it.target.kind == onRename {
 			_, at := m.rename.shown(m, it.w-2)
 			x, editing = l.row.X+it.x+1+at, true

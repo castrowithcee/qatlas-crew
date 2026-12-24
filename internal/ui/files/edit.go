@@ -128,7 +128,11 @@ func (a *Area) load(p *place, d *document) {
 	direct(a, api.MethodFilesRead, api.FilesRead{FilesAt: at}, func(content api.FileContent, err error) {
 		if err != nil || content.Status != api.FileText {
 			p.opening = false
-			d.note = "Could not open the file in the editor."
+			why := "it is no longer a text file of a size to edit"
+			if err != nil {
+				why = reason(err)
+			}
+			d.note = "Could not open the file in the editor: " + why
 			return
 		}
 		direct(a, api.MethodDraftRead, at, func(draft api.Draft, draftErr error) {
@@ -214,7 +218,7 @@ func (a *Area) openBuffer(o offered, text, revision, encoding, eol string) *buff
 		return nil
 	}
 	if err != nil {
-		d.note = "Could not open the editor."
+		d.note = "Could not open the editor: " + err.Error()
 		return nil
 	}
 	b := &buffer{root: d.root, path: d.path, editor: e, base: revision, encoding: encoding, eol: eol}

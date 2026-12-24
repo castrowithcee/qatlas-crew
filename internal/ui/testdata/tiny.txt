@@ -3,16 +3,16 @@
 |│   ││  │|
 |│   │└──┘|
 |│   │┌──┐|
-|│   ││  │|
 |└───┘└──┘|
+|         |
 
 |aabaaaaaa|
 |c.d.ceeee|
 |c...ce..e|
 |c...ceeee|
 |c...ceeee|
-|c...ce..e|
 |ccccceeee|
+|.........|
 
 a "\x1b[2;7m"
 b "\x1b[1;7;34m"

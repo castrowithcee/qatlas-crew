@@ -3,6 +3,7 @@ package ui
 import (
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -262,7 +263,7 @@ func drawStyled(c *canvas, r Rect, text string) {
 	for y, line := range screen.Lines {
 		for x := range line {
 			cell := line[x]
-			if strings.ContainsFunc(cell.Content, harmful) {
+			if !utf8.ValidString(cell.Content) || strings.ContainsFunc(cell.Content, harmful) {
 				cell.Content = " "
 			}
 			if cell.Width > 0 {

@@ -48,6 +48,8 @@ type Area struct {
 
 	width, height int
 	targets       []tui.Target // of the last drawing
+	bars          []ui.Bar     // those of the last drawing that the area draws
+	grip          ui.BarGrip
 }
 
 // place is what the area keeps for one space.
@@ -60,7 +62,8 @@ type place struct {
 	marks   marks
 	file    *document
 	grep    *grep
-	finding bool // a search for names is under way
+	finding bool   // a search for names is under way
+	clicked string // the row clicked last
 	// openMarked opens the marked file once the folder of a match is listed.
 	openMarked bool
 	markName   string    // the entry to mark once the folder is listed

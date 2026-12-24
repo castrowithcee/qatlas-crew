@@ -25,6 +25,8 @@ type Modes struct {
 	Alternate bool
 	// ApplicationCursor and BracketedPaste are modes 1 and 2004.
 	ApplicationCursor, BracketedPaste bool
+	// AllKeys means the program asked for every key as an escape code.
+	AllKeys bool
 }
 
 // Modes returns the program's input modes.
@@ -41,8 +43,10 @@ func (e *Emulator) modes() Modes {
 	}
 	mouse, _ := e.mouseReporting()
 	screen, err := e.term.ActiveScreen()
+	keys, keysErr := e.term.KittyKeyboardFlags()
 	return Modes{
-		Mouse: mouse, MouseMotion: on(libghostty.ModeMouseEventAny),
+		AllKeys: keysErr == nil && keys&libghostty.KittyKeyReportAll != 0,
+		Mouse:   mouse, MouseMotion: on(libghostty.ModeMouseEventAny),
 		MousePixels:       on(libghostty.ModeMouseFormatSGRPixels),
 		Alternate:         err == nil && screen == libghostty.ScreenAlternate,
 		ApplicationCursor: on(libghostty.ModeCursorKeys),

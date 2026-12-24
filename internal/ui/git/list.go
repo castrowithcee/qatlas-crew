@@ -4,6 +4,9 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -16,6 +19,17 @@ type scroll struct {
 	y            int // the first line of the list in the area
 }
 
+// bar is the scroll bar of the list, counted in lines. Its end is where the
+// last entry is in sight.
+func (s scroll) bar() look.Scrollbar {
+	if s.total <= s.rows {
+		return look.Scrollbar{}
+	}
+	return look.Scrollbar{
+		Total: (s.total-s.rows)*s.height + s.lines, Height: s.lines, Top: s.top * s.height,
+	}
+}
+
 // lay fits the list into the rest of g.
 func (s *scroll) lay(g *page, total, height int) {
 	s.y, s.lines, s.total, s.height = len(g.lines), g.room(), total, height
@@ -24,6 +38,31 @@ func (s *scroll) lay(g *page, total, height int) {
 }
 
 func (s *scroll) clamp() { s.top = max(min(s.top, s.total-s.rows), 0) }
+
+// entries draws the entries of s with draw, beside the scroll bar where not all
+// fit. moved hears where the bar takes the list.
+func (g *page) entries(styles tui.Styles, s *scroll, draw func(), moved func()) {
+	bar := s.bar()
+	if !bar.Shown() {
+		draw()
+		return
+	}
+	g.width--
+	draw()
+	for y := range bar.Height {
+		i := s.y + y
+		if i == len(g.lines) {
+			g.lines = append(g.lines, "")
+		}
+		g.lines[i] = tui.Pad(g.lines[i], g.width) + bar.Cell(styles, y)
+	}
+	g.bars = append(g.bars, ui.Bar{X: g.width, Y: s.y, Scrollbar: bar, Move: func(top int) {
+		s.top = (top + s.height/2) / s.height
+		s.clamp()
+		moved()
+	}})
+	g.width++
+}
 
 // by scrolls by entries.
 func (s *scroll) by(n int) {

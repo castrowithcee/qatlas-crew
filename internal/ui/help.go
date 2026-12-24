@@ -94,14 +94,19 @@ func (m *Model) reloadConfig() {
 		switch {
 		case err != nil:
 			lines = []string{"Not possible: " + clean(err.Error(), false)}
-		case len(out.Problems) > 0:
-			lines = nil
-			for _, p := range out.Problems {
-				lines = append(lines, clean(p, false))
+		}
+		var problems []string
+		if err == nil {
+			if problems = m.configProblems(out.Problems); len(problems) > 0 {
+				lines = problems
 			}
 		}
 		if m.pop == nil && m.picker == nil {
+			m.problems = nil // the dialog says them
 			m.show(&dialog{title: "Config", lines: lines, buttons: []string{"OK"}})
+		} else {
+			m.problems = problems
 		}
+		m.relayout()
 	})
 }
