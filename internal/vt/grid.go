@@ -89,7 +89,8 @@ const (
 	UnderlineDashed
 )
 
-// CursorShape is the shape a program asked for.
+// CursorShape is the shape a program asked for, CursorDefault if it asked for
+// none.
 type CursorShape uint8
 
 // Cursor shapes.
@@ -97,7 +98,7 @@ const (
 	CursorBlock CursorShape = iota
 	CursorBar
 	CursorUnderline
-	CursorBlockHollow
+	CursorDefault
 )
 
 // Cursor is the cursor state. X and Y are only meaningful when InView is true.
@@ -279,10 +280,11 @@ func color(c libghostty.StyleColor) Color {
 }
 
 var cursorShapes = map[libghostty.CursorStyle]CursorShape{
-	libghostty.CursorStyleBlock:       CursorBlock,
-	libghostty.CursorStyleBar:         CursorBar,
-	libghostty.CursorStyleUnderline:   CursorUnderline,
-	libghostty.CursorStyleBlockHollow: CursorBlockHollow,
+	libghostty.CursorStyleBlock:     CursorBlock,
+	libghostty.CursorStyleBar:       CursorBar,
+	libghostty.CursorStyleUnderline: CursorUnderline,
+	// The hollow block is the default init sets; no program can ask for it.
+	libghostty.CursorStyleBlockHollow: CursorDefault,
 }
 
 func (e *Emulator) cursor() (Cursor, error) {

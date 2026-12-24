@@ -8,7 +8,7 @@
 |     │ Files            │ auto follows light and dark of the terminal                               │     |
 |     │ Notifications    │                                                                           │     |
 |     │ Updates          │ Status line                                                               │     |
-|     │                  │  on   off                                                                 │     |
+|     │ Input methods    │  on   off                                                                 │     |
 |     │                  │ Branch, changes and push state of the folder you work in                  │     |
 |     │                  │                                                                           │     |
 |     │                  │ Widest narrow view                                                        │     |

@@ -34,6 +34,8 @@ type Sidebar struct {
 	Settings func() config.SidebarSettings `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
+	// Cursor returns how the cursor shows, nil for the defaults.
+	Cursor func() config.CursorSettings `json:"-"`
 	// WindowTitle returns the window_title setting, nil for no title.
 	WindowTitle func() string `json:"-"`
 	// Host names the machine of the server if it is not this one.

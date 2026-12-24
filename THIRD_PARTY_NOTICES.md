@@ -147,6 +147,11 @@ Telling keys from terminal sequences in the records of a Windows console and wha
 (`internal/ui/console.go`, `consolekey.go`) follow herdr (`src/client/input/windows_vti.rs`), with test cases from it
 (`console_test.go`, `consolekey_test.go`).
 
+How the cursor of the user's terminal is placed, drawn and settled (`internal/ui/hostcursor.go`, `cursorout.go`,
+`settle.go`) follows herdr (`src/pane/cursor.rs`, `src/protocol/render_ansi.rs`), with test cases from it and from
+`src/client/tests/mod.rs` (`cursor_test.go`, `cursorout_test.go`, `settle_test.go`), as does the switch of the Korean
+input method on Windows (`internal/ui/inputsource_windows.go`, `src/platform/windows.rs`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 
