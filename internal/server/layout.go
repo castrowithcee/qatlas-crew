@@ -9,9 +9,7 @@ import (
 
 func init() {
 	methods[api.MethodPaneRatio] = handle((*client).paneRatio)
-	methods[api.MethodPaneZoom] = onSession(func(s *state.Session, id state.ID) error {
-		return s.ToggleZoom(id)
-	})
+	methods[api.MethodPaneZoom] = handle((*client).paneZoom)
 	methods[api.MethodPaneSwap] = handle((*client).paneSwap)
 	methods[api.MethodPaneRename] = renaming((*state.Session).RenamePane)
 	methods[api.MethodPaneFocusDirection] = handle((*client).focusDirection)
@@ -52,6 +50,16 @@ func (c *client) paneRatio(p api.PaneRatio) (any, error) {
 		return nil, invalid("ratio %g", p.Ratio)
 	}
 	return c.change(func(s *state.Session) error { return s.SetBorder(p.Pane, d, p.Ratio) })
+}
+
+func (c *client) paneZoom(p api.PaneZoom) (any, error) {
+	switch p.Mode {
+	case "", api.ZoomToggle:
+		return c.change(func(s *state.Session) error { return s.ToggleZoom(p.ID) })
+	case api.ZoomOn, api.ZoomOff:
+		return c.change(func(s *state.Session) error { return s.SetZoom(p.ID, p.Mode == api.ZoomOn) })
+	}
+	return nil, invalid("unknown mode")
 }
 
 func (c *client) paneSwap(p api.PaneSwap) (any, error) {

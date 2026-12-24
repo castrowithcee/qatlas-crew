@@ -39,9 +39,9 @@ func (t *winTerm) Others() ([]Process, error) {
 		if pid == t.pid || len(out) == maxJob {
 			continue
 		}
-		var p Process
+		p := Process{PID: int(pid)}
 		if args, err := commandLineOf(pid); err == nil && len(args) > 0 {
-			p = Process{Name: windowsName(table[pid].name), Args: args}
+			p.Name, p.Args = windowsName(table[pid].name), args
 		}
 		out = append(out, p)
 	}
@@ -79,7 +79,7 @@ func (t *winTerm) foreground(limit int) ([]Process, error) {
 			if pid == t.pid {
 				args = plainShell(args)
 			}
-			job = append(job, Process{Name: windowsName(table[pid].name), Args: args, Own: pid == t.pid})
+			job = append(job, Process{PID: int(pid), Name: windowsName(table[pid].name), Args: args, Own: pid == t.pid})
 		} else if pid == leader {
 			return nil, ErrNoForeground
 		}

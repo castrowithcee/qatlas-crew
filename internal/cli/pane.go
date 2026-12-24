@@ -164,7 +164,7 @@ func (c *control) writeText(res api.PaneText) error {
 	if res.Text == "" {
 		return nil
 	}
-	_, err := fmt.Fprintln(c.stdout, visible(res.Text, "\n\t"))
+	_, err := fmt.Fprintln(c.stdout, visibleStyled(res.Text))
 	return err
 }
 

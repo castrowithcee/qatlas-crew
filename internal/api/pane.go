@@ -38,7 +38,7 @@ const (
 const (
 	// MethodPaneRatio moves the border on one side of a pane.
 	MethodPaneRatio = "pane.ratio" // PaneRatio, -
-	MethodPaneZoom  = "pane.zoom"  // Target, -
+	MethodPaneZoom  = "pane.zoom"  // PaneZoom, -
 	MethodPaneRetry = "pane.retry" // Target, -
 	MethodPaneSwap  = "pane.swap"  // PaneSwap, -
 	// MethodPaneRename sets the pane's name, empty for none.

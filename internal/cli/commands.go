@@ -36,6 +36,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodPanePaste:       (*control).pasteCommand,
 	api.MethodPaneWait:        (*control).waitCommand,
 	api.MethodEventsSubscribe: (*control).eventsCommand,
+	api.MethodEventsWait:      (*control).eventsWaitCommand,
 	api.MethodPaneReportAgent: (*control).reportCommand,
 
 	api.MethodIntegrationList:    (*control).integrationList,
@@ -69,6 +70,9 @@ func (c *control) addCommands(root *cobra.Command) {
 		}
 		cmd := &cobra.Command{Use: name, Short: m.Summary, Example: "  " + m.Command.Example}
 		parent.AddCommand(cmd)
+		if !nested {
+			parents[name] = cmd // "events" has commands of its own
+		}
 		if build := own[m.Name]; build != nil {
 			build(c, m, cmd)
 			continue

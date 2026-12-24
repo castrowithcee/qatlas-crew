@@ -10,11 +10,22 @@ import (
 // scrollback before it. With unwrap, wrapped lines are joined. It changes
 // neither the viewport nor what Screen reports.
 func (e *Emulator) Text(history, unwrap bool) (string, error) {
+	return e.text(history, unwrap)
+}
+
+// StyledText is Text in the VT format, which holds colors and styles as escape
+// sequences, and others such as links.
+func (e *Emulator) StyledText(history, unwrap bool) (string, error) {
+	return e.text(history, unwrap, libghostty.WithFormatterFormat(libghostty.FormatterFormatVT))
+}
+
+func (e *Emulator) text(history, unwrap bool, extra ...libghostty.FormatterOption) (string, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	opts := []libghostty.FormatterOption{
 		libghostty.WithFormatterUnwrap(unwrap), libghostty.WithFormatterTrim(true),
 	}
+	opts = append(opts, extra...)
 	if !history {
 		sel, err := e.activeArea()
 		if err != nil {

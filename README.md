@@ -464,6 +464,11 @@ In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session a
 and so does opening a session on another machine through SSH. `allow_nested: true` in the
 [settings](#settings-and-data) lifts this.
 
+Scripts drive a running session with `qcrew space`, `tab`, `pane` and `events`; `qcrew help` lists them.
+`qcrew pane neighbor`, `edges` and `processes` tell what is beside a pane, where it reaches the edge of its tab and
+which programs run in it. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
+`qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
+
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.
 

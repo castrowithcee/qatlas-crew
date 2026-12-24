@@ -77,7 +77,7 @@ titles and progress reports. So does the order of urgency in `internal/api`. The
 
 The word rules of a double click and the word and paragraph motions of copy mode in `internal/vt` (`word.go`,
 `copymotion.go`) and dragging by words (`drag.go`) follow herdr, with test cases for selection, search and motions
-(`herdr_select_test.go`). The server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown
+(`herdr_select_test.go`). The test cases for the edges, neighbors and zoom of panes (`internal/state/query_test.go`) are adapted from it. The server follows herdr in what input does to a scrolled back pane, where PageUp and PageDown
 and the wheel go, the focus reports, the column left to the scrollbar and the frames around panes (`internal/server`,
 `internal/state`). What a space tells about its repository and how often it is read (`internal/server/gitinfo.go`)
 follow it too. The rules for notifications and the ways they take, including the escape sequences for terminals

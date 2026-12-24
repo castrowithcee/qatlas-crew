@@ -131,6 +131,7 @@ func (t *unixTerm) Others() ([]Process, error) {
 			if args, ok := processArgs(pid); ok {
 				p = processFromArgs(args)
 			}
+			p.PID = pid
 			out = append(out, p)
 		}
 	}
@@ -168,7 +169,7 @@ func (t *unixTerm) foreground() (int, Process, error) {
 		return 0, Process{}, ErrNoForeground
 	}
 	p := processFromArgs(args)
-	p.Own = pgrp == t.pid
+	p.PID, p.Own = pgrp, pgrp == t.pid
 	return pgrp, p, nil
 }
 
@@ -181,7 +182,7 @@ func (t *unixTerm) ForegroundJob() ([]Process, error) {
 	for _, pid := range groupMembers(pgrp) {
 		if args, ok := processArgs(pid); ok && pid != pgrp {
 			p := processFromArgs(args)
-			p.Own = pid == t.pid
+			p.PID, p.Own = pid, pid == t.pid
 			job = append(job, p)
 		}
 	}

@@ -100,6 +100,7 @@ type Server struct {
 	session    *state.Session
 	panes      map[state.ID]*pane
 	clients    map[*client]struct{}
+	eventWaits map[chan struct{}]struct{} // see events.wait
 	lastClient uint64
 	stopping   bool
 	active     *client                   // acted last, gets what programs copy
@@ -153,6 +154,7 @@ func New(o Options) *Server {
 		session:    state.New(),
 		panes:      map[state.ID]*pane{},
 		clients:    map[*client]struct{}{},
+		eventWaits: map[chan struct{}]struct{}{},
 		git:        map[state.ID]api.Git{},
 		gitWake:    make(chan struct{}, 1),
 		gitSlots:   make(chan struct{}, gitParallel),
@@ -394,9 +396,7 @@ func (s *Server) sync(launch launch) {
 		s.paneWork.Add(1)
 		go p.run()
 	}
-	for c := range s.clients {
-		poke(c.wake)
-	}
+	s.wakeClients()
 }
 
 // visible lists the panes a client sees. The caller holds s.mu.

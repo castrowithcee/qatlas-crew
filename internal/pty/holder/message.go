@@ -54,6 +54,7 @@ type wireExit struct {
 }
 
 type wireProcess struct {
+	PID  int      `json:"pid,omitempty"`
 	Name string   `json:"name"`
 	Args []string `json:"args"`
 	Own  bool     `json:"own,omitempty"`

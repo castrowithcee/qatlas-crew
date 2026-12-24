@@ -103,6 +103,7 @@ type Result struct {
 
 // Process is a program with its arguments, as the operating system shows it.
 type Process struct {
+	PID int // 0 if unknown
 	// Name is the base name of the program without a login-shell dash. On
 	// Windows it has no .exe extension.
 	Name string
