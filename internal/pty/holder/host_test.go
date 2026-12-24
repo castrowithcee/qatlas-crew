@@ -346,7 +346,8 @@ func TestStopWaitsForAStartingProgram(t *testing.T) {
 		return err != nil && !errors.Is(err, ErrKeyInUse)
 	})
 	close(f.hold)
-	if err := waitCh(t, started, "the start"); !errors.Is(err, ErrStopping) {
+	// The host can end before its answer has been read.
+	if err := waitCh(t, started, "the start"); !errors.Is(err, ErrStopping) && !errors.Is(err, ErrDisconnected) {
 		t.Errorf("Start: %v", err)
 	}
 	if err := waitCh(t, stopped, "the stop"); err != nil {
