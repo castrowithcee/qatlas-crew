@@ -29,6 +29,8 @@ const (
 	CapScreenImages = "screen.images"
 	// CapScreenLinks lets screen frames carry the hyperlinks of their cells.
 	CapScreenLinks = "screen.links"
+	// CapNotify lets the server hand a client notifications to show and answer.
+	CapNotify = "notify.show"
 )
 
 const (

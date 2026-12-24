@@ -81,7 +81,8 @@ The word rules of a double click and the word and paragraph motions of copy mode
 and the wheel go, the focus reports, the column left to the scrollbar and the frames around panes (`internal/server`,
 `internal/state`). What a space tells about its repository and how often it is read (`internal/server/gitinfo.go`)
 follow it too. The rules for notifications and the ways they take, including the escape sequences for terminals
-(`internal/notify`), and the settings for them follow it as well.
+(`internal/notify`), and the settings for them follow it as well. Notifications of programs (`internal/server/notify.go`)
+follow it too, and their server tests (`internal/server/notify_test.go`) adapt test cases from herdr.
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,

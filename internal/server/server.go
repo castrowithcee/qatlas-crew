@@ -133,6 +133,7 @@ type Server struct {
 	loaded   string // notice from restoring, see tell
 
 	syncs    gitSyncs
+	notices  notices       // guarded by mu
 	counting chan struct{} // capacity 1: held while a repository is counted
 }
 

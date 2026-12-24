@@ -253,4 +253,6 @@ type Event struct {
 	Folder *GitFolder `json:"folder,omitempty"`
 	// PaneGit is State.PaneGit as it is now for client.git.
 	PaneGit *PaneGit `json:"pane_git,omitempty"`
+	// Notification is that of client.notification.
+	Notification *Notification `json:"notification,omitempty"`
 }

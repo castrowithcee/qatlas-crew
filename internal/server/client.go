@@ -52,6 +52,7 @@ type client struct {
 	commands   []api.Event         // ends of commands not yet sent
 	paneGit    paneStand           // of the focused pane, zero until looked at
 	paneGitDue bool                // paneGit is not yet sent
+	asked      *asked              // a notification without an answer
 }
 
 // newClient is called with s.mu held.
@@ -112,7 +113,7 @@ func (c *client) handshake() error {
 	conn, err := proto.ServerHandshake(c.rw, proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
-			proto.CapAllKeys, proto.CapScreenLinks},
+			proto.CapAllKeys, proto.CapScreenLinks, proto.CapNotify},
 		Program: c.s.opts.Version,
 	})
 	c.conn = conn
@@ -243,6 +244,9 @@ func (s *Server) fetch(c *client, b *book) news {
 		})
 	}
 	c.commands = nil
+	if m := c.notification(); m != nil {
+		n.events = append(n.events, m)
+	}
 	if c.paneGitDue {
 		n.events = append(n.events, &proto.Message{
 			Kind: proto.KindEvent, Seq: max(c.seq, 1), Method: api.EventPaneGit,

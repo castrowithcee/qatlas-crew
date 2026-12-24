@@ -58,6 +58,8 @@ type Client struct {
 	rang    bool            // a program rang the bell, not yet taken
 	ended   []api.Event     // of commands, not yet taken
 
+	notices []api.Notification // to show, not yet taken
+
 	session   state.Session
 	panes     map[state.ID]api.Pane
 	agents    map[state.ID]string // of spaces and tabs
