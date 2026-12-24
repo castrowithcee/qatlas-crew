@@ -175,6 +175,18 @@ func (t *Terminal) Foreground() (pty.Process, error) {
 // ForegroundJob implements pty.Terminal.
 func (t *Terminal) ForegroundJob() ([]pty.Process, error) { return t.foreground("job") }
 
+// Place implements pty.Terminal.
+func (t *Terminal) Place(id pty.ProcessID) (pty.Place, error) {
+	if t.hasEnded() {
+		return "", pty.ErrNoForeground
+	}
+	r, err := t.l.call(&message{Op: "place", Process: id})
+	if err != nil {
+		return "", err
+	}
+	return r.Place, nil
+}
+
 // Others implements pty.Terminal.
 func (t *Terminal) Others() ([]pty.Process, error) {
 	if t.hasEnded() {

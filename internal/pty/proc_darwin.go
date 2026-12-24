@@ -31,6 +31,23 @@ func sessionTargets(leader, fg int) []int {
 	return out
 }
 
+func readStat(pid int) (procStat, bool) {
+	p, err := unix.SysctlKinfoProc("kern.proc.pid", pid)
+	if err != nil {
+		return procStat{}, false
+	}
+	sid, err := unix.Getsid(pid)
+	if err != nil {
+		return procStat{}, false
+	}
+	st := procStat{pgrp: int(p.Eproc.Pgid), session: sid}
+	st.start = uint64(p.Proc.P_starttime.Sec)*1_000_000 + uint64(p.Proc.P_starttime.Usec)
+	if p.Proc.P_stat == procZombie {
+		st.state = 'Z'
+	}
+	return st, true
+}
+
 // groupMembers returns the pids of a process group, its leader first.
 func groupMembers(pgrp int) []int {
 	pids := []int{pgrp}

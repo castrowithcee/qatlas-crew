@@ -38,7 +38,7 @@ func (s *Session) ClosePane(pane ID) error {
 	if t.Root.leaf() {
 		return s.CloseTab(t.ID)
 	}
-	s.unsplit(t, pane)
+	s.unsplit(sp, t, pane)
 	s.emit(Event{Kind: EvPaneClosed, Space: sp.ID, Tab: t.ID, Pane: pane})
 	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
 	s.normalize()
@@ -46,12 +46,16 @@ func (s *Session) ClosePane(pane ID) error {
 }
 
 // unsplit takes a pane out of a tab that has others. Its sibling takes the room.
-func (s *Session) unsplit(t *Tab, pane ID) {
+func (s *Session) unsplit(sp *Space, t *Tab, pane ID) {
 	leaf, parent := findLeaf(t.Root, nil, pane)
 	sibling := parent.First
 	if sibling == leaf {
 		sibling = parent.Second
 	}
+	if s.uncover(t, leaf.Pane) {
+		s.emit(Event{Kind: EvTabZoomed, Space: sp.ID, Tab: t.ID, Pane: t.Zoomed})
+	}
+	leaf.Pane.Over = nil
 	s.refocus(t, pane, sibling.firstLeaf().ID)
 	*parent = *sibling
 	if t.Zoomed == pane {
