@@ -14,7 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-// startNavigate opens the mode in which spaces and panes are reached without
+// startNavigate opens  the mode in which spaces and panes are reached without
 // the prefix. Its preview starts on the shown space.
 func (m *Model) startNavigate() {
 	m.leaveMode()

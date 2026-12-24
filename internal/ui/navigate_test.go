@@ -62,6 +62,7 @@ var navCases = []navCase{
 }
 
 func TestNavigateModeKeys(t *testing.T) {
+	t.Log("measuring the checks")
 	for _, c := range navCases {
 		t.Run(c.key, func(t *testing.T) {
 			f := start(t, wide, 25, threeSpaces)

@@ -56,6 +56,7 @@ func TestPaneClearOnTheAlternateScreen(t *testing.T) {
 }
 
 func TestPaneClear(t *testing.T) {
+	t.Log("measuring the checks")
 	old := strings.Repeat("old\r\n", 40)
 	for name, tc := range map[string]struct{ before, after string }{
 		"at once":                     {"", ""},
