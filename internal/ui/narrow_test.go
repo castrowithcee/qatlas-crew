@@ -38,6 +38,10 @@ func (f *fixture) line(id string) {
 	f.t.Helper()
 	f.on("switch")
 	f.settle()
+	if strings.HasPrefix(id, "agent:") {
+		f.on("agentstab")
+		f.settle()
+	}
 	f.wheelTo("sw:" + id)
 	f.on("sw:" + id)
 	f.settle()
@@ -159,6 +163,7 @@ var ways = map[string]way{
 	"focus_pane_right":    moving("Focus right", api.MethodPaneFocusDirection, api.Right),
 	"cycle_pane_next":     paneEntry("Move and resize", "Next pane", api.MethodPaneFocus+" "),
 	"cycle_pane_previous": paneEntry("Move and resize", "Previous pane", api.MethodPaneFocus+" "),
+	"last_pane":           paneEntry("Move and resize", "Last pane", api.MethodPaneFocusLast),
 	"swap_pane_left":      moving("Swap left", api.MethodPaneSwap, api.Left),
 	"swap_pane_down":      moving("Swap down", api.MethodPaneSwap, api.Down),
 	"swap_pane_up":        moving("Swap up", api.MethodPaneSwap, api.Up),
@@ -305,7 +310,7 @@ func TestOwnCommandsAndAreasByTapping(t *testing.T) {
 	f.model.areas.list = []Area{files}
 	f.line("area:1")
 	f.took(files, "shown")
-	if f.model.layout().area.Y != 1 || !f.model.covered() {
+	if f.model.layout().area.Y != 0 || !f.model.covered() {
 		t.Error("the area does not cover the terminal")
 	}
 	f.on("back")
@@ -338,7 +343,7 @@ func TestNoMoreThanTwoRowsBesideTheTerminal(t *testing.T) {
 		check := func(when string) {
 			t.Helper()
 			l := f.model.layout()
-			if l.panes.Y > 2 || l.panes.Y+l.panes.Height != size[1] || l.side.Width != 0 || l.row.Height != 0 {
+			if l.panes.Y != 0 || size[1]-l.panes.Height > 2 || l.side.Width != 0 || l.row.Height != 0 {
 				t.Errorf("%s at %v: %+v", when, size, l)
 			}
 			if r, _ := f.model.modeBox(l.panes); r.Height > 0 {
@@ -403,6 +408,9 @@ func TestNarrowScreens(t *testing.T) {
 		}
 		f.on("switch")
 		f.snapshot(name + "switcher")
+		f.on("agentstab")
+		f.snapshot(name + "agents")
+		f.on("spacestab")
 		f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: 5, Y: 8})
 		f.press("esc")
 		f.send(keys("ctrl+b", "a")...)
@@ -417,5 +425,7 @@ func TestNarrowScreens(t *testing.T) {
 		f.press("esc")
 		f.send(keys("ctrl+b", "[")...)
 		f.snapshot(name + "copy")
+		f.send(keys("esc", "ctrl+b", "r")...)
+		f.snapshot(name + "resize")
 	}
 }

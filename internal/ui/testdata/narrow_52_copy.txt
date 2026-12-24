@@ -1,5 +1,3 @@
-| ←   ↓   ↑   →   pg↑   pg↓   |←   →|                |
-| select   lines   copy   exit                       |
 |┌ vim main…   │  ─  □  × ┐┌────────────────────────┐|
 |│left                    ││upper right             │|
 |│pane                    ││                        │|
@@ -14,26 +12,28 @@
 |│                        ││                        │|
 |│                        ││                        │|
 |└────────────────────────┘└────────────────────────┘|
+| ←   ↓   ↑   →   pg↑   pg↓   |←   →|                |
+| select   lines   copy   exit                       |
 
-|aaa.aaa.aaa.aaa.aaaaa.aaaaa.aaaa.aaaa...............|
-|aaaaaaaa.aaaaaaa.aaaaaa.aaaaaa......................|
-|b.ccccccccc..aaaaaaaaaaaabdddddddddddddddddddddddddd|
-|b........................bd........................d|
-|b........................bd........................d|
-|b........................bd........................d|
-|b........................bd........................d|
-|b........................bd........................d|
-|b........................bdddddddddddddddddddddddddd|
-|b........................bdddddddddddddddddddddddddd|
-|b........................bd........................d|
-|b........................bd........................d|
-|b........................bd........................d|
-|b........................bd........................d|
-|b........................bd........................d|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddd|
+|a.bbbbbbbbb..ccccccccccccadddddddddddddddddddddddddd|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................adddddddddddddddddddddddddd|
+|a........................adddddddddddddddddddddddddd|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|aaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddd|
+|ccc.ccc.ccc.ccc.ccccc.ccccc.cccc.cccc...............|
+|cccccccc.ccccccc.cccccc.cccccc......................|
 
-a "\x1b[2;7m"
-b "\x1b[34m"
-c "\x1b[1;34m"
+a "\x1b[34m"
+b "\x1b[1;34m"
+c "\x1b[2;7m"
 d "\x1b[90m"
-cursor 4,4 shape 0 blink false
+cursor 4,2 shape 0 blink false

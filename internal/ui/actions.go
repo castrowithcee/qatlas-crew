@@ -46,6 +46,7 @@ func makeActions() map[string]func(*Model) {
 		"resize_pane_left": resizeTowards(api.Left), "resize_pane_down": resizeTowards(api.Down),
 		"resize_pane_up": resizeTowards(api.Up), "resize_pane_right": resizeTowards(api.Right),
 		"cycle_pane_next": stepPane(1), "cycle_pane_previous": stepPane(-1),
+		"last_pane":  (*Model).lastPane,
 		actClosePane: (*Model).closePane, actZoom: (*Model).zoom,
 		actSplitRight: splitTowards(api.Right), actSplitDown: splitTowards(api.Down),
 		"resize_mode": (*Model).startResize, "copy_mode": (*Model).startCopy,
@@ -138,6 +139,8 @@ func stepPane(by int) func(*Model) {
 		m.focusPane(ids[(slices.Index(ids, m.client.Focused())+by+len(ids))%len(ids)])
 	}
 }
+
+func (m *Model) lastPane() { m.client.Act(api.MethodPaneFocusLast, nil) }
 
 func (m *Model) zoom() {
 	if _, tab := m.client.Tab(); len(tab.PaneIDs()) > 1 {

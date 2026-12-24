@@ -166,6 +166,10 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 			m.client.Act(api.MethodPaneSwap, api.PaneSwap{Pane: m.client.Focused(), With: id})
 		}})
 	}
+	if tab.Zoomed == "" {
+		entries = append(entries, entry{"Move to…", func(m *Model) { m.moveMenu(id, x, y) }})
+	}
+	entries = append(entries, entry{"Last pane", func(m *Model) { m.do("last_pane") }})
 	entries = append(entries, splitEntries(id)...)
 	if len(tab.PaneIDs()) > 1 {
 		entries = append(entries, entry{"Zoom", func(m *Model) {

@@ -44,6 +44,10 @@ const (
 	// nothing on the alternate screen. The program gets no input.
 	MethodPaneClear = "pane.clear" // Target, -
 	MethodPaneSwap  = "pane.swap"  // PaneSwap, -
+	// MethodPaneMove takes a pane to another tab, a new tab or a new space.
+	MethodPaneMove = "pane.move" // PaneMove, Created
+	// MethodPaneFocusLast focuses the pane the view used before this one.
+	MethodPaneFocusLast = "pane.focus_last" // -, -
 	// MethodPaneRename sets the pane's name, empty for none.
 	MethodPaneRename = "pane.rename" // Rename, -
 	// MethodPaneFocusDirection focuses the pane next to another one and
@@ -325,6 +329,22 @@ type PaneSwap struct {
 	Pane      state.ID `json:"pane"`
 	With      state.ID `json:"with,omitempty"`
 	Direction string   `json:"direction,omitempty"`
+}
+
+// PaneMove takes a pane to Tab, to a new tab of Space or with NewSpace to a
+// new space. Exactly one of them is given. A move out of or into a zoomed tab
+// is refused.
+type PaneMove struct {
+	Pane      state.ID `json:"pane"`
+	Tab       state.ID `json:"tab,omitempty"`
+	Space     state.ID `json:"space,omitempty"`
+	NewSpace  bool     `json:"new_space,omitempty"`
+	Target    state.ID `json:"target,omitempty"`
+	Direction string   `json:"direction,omitempty"`
+	Ratio     float64  `json:"ratio,omitempty"`
+	Name      string   `json:"name,omitempty"`
+	TabName   string   `json:"tab_name,omitempty"`
+	Focus     bool     `json:"focus,omitempty"`
 }
 
 // PaneDirection names a pane and a side of it.

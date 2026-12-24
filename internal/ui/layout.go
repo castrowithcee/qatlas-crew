@@ -1,11 +1,14 @@
 package ui
 
-import "github.com/castrowithcee/qatlas-crew/internal/api"
+import (
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+)
 
 // layout is where the parts of the screen are. An empty Rect is a part that
 // does not show.
 type layout struct {
-	head    Rect // of the narrow view
+	foot    Rect // of the narrow view, below the terminal
 	side    Rect // spaces and agents
 	row     Rect // the tabs and the areas
 	panes   Rect // the room the server lays the panes out in
@@ -90,6 +93,7 @@ func (m *Model) relayout() {
 	m.checkPrompt()
 	m.checkMode()
 	m.checkFloat()
+	look.Narrow = m.narrow()
 	l := m.layout()
 	room := roomOf(l)
 	room.Cell = m.cell.size

@@ -1,5 +1,3 @@
-| · work · 1 1/2                         |
-| ● 1 blocked                   ≡ switch |
 |                                        |
 |                                        |
 |                                        |
@@ -12,9 +10,9 @@
 |        └─────────────────────┘         |
 |                 claude needs attention |
 |                 work · 2               |
+| ≡ Switch   work · 1                    |
+| 1 waiting · 0 working                  |
 
-|.abbbbbaaaaaaaa...............cccccccccc|
-|.daaaaaaaaaa..................cccccccccc|
 |........................................|
 |........................................|
 |........................................|
@@ -22,16 +20,16 @@
 |........................................|
 |........................................|
 |........................................|
-|........eeeeeeeeeeeeeeeeeeeeeee.........|
-|........eeebbbbbbbbbbbbbbbbbbbe.........|
-|........eeeeeeeeeeeeeeeeeeeeeee.........|
-|................ffffffffffffffffffffffff|
-|................ffffffffffffffffffffffff|
+|........aaaaaaaaaaaaaaaaaaaaaaa.........|
+|........aaabbbbbbbbbbbbbbbbbbba.........|
+|........aaaaaaaaaaaaaaaaaaaaaaa.........|
+|................cccccccccccccccccccccccc|
+|................cccccccccccccccccccccccc|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
 
-a "\x1b[90m"
+a "\x1b[32m"
 b "\x1b[1m"
-c "\x1b[1;7;34m"
-d "\x1b[31m"
-e "\x1b[32m"
-f "\x1b[30;46m"
+c "\x1b[30;46m"
+d "\x1b[1;7;34m"
 cursor none

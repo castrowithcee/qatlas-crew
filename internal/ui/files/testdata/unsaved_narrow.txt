@@ -1,5 +1,5 @@
- ‹ Termin… ≡ switch
 main.go
+1 xpackage main    ▐
 ┌─ Unsaved cha…─ × ┐
 │ main.go has      │
 │ unsaved changes. │
@@ -8,5 +8,5 @@ main.go
 │  Discard         │
 │  Cancel          │
 └──────────────────┘
-  ctrl+s Save
-  esc Cancel
+ ≡ Switch   demo · 1
+ 0 waiting · 0 work…

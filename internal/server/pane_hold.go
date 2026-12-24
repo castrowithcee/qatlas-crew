@@ -119,6 +119,9 @@ func (p *pane) replay(r *holder.Replay) (pty.Size, error) {
 		}
 	}
 	p.open(emu)
+	// The files of this output were read and removed when it was new.
+	emu.HoldSources(true)
+	defer emu.HoldSources(false)
 	// A holder or a server of an earlier version names no cell size.
 	size, partial := r.Size.WithCell(int(r.Size.CellWidth), int(r.Size.CellHeight)), r.Lost > 0
 	p.mu.Lock()

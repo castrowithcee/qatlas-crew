@@ -1,0 +1,20 @@
+|┌──────────────────┐┌──────────────────┐|
+|│                  ││                  │|
+|│                  │└──────────────────┘|
+|│                  │┌──────────────────┐|
+|└──────────────────┘└──────────────────┘|
+| ≡ Switch   one · 1                     |
+| 1 waiting · 0 working · feature/a-ra… 3|
+
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|a..................ab..................b|
+|a..................abbbbbbbbbbbbbbbbbbbb|
+|a..................abbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccc|
+
+a "\x1b[34m"
+b "\x1b[90m"
+c "\x1b[1;7;34m"
+cursor none

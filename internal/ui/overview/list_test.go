@@ -115,7 +115,7 @@ func TestListScreens(t *testing.T) {
 		f := start(t, width, 34, many(15))
 		agent(f)
 		if width == 40 {
-			f.click("switch")
+			f.click("Switch")
 		}
 		f.load()
 		f.snapshot(fmt.Sprintf("list%d", width))

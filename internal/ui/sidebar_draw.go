@@ -240,7 +240,7 @@ func (m *Model) drawSpace(c *canvas, r Rect, e sideEntry, current bool) {
 		room = drawPin(c, r, len(e.space.Groups) > 0)
 	}
 	c.line(r.X+1, r.Y, room, dot(e.status), span{text: " "}, span{clean(e.space.Name, false), name})
-	if len(e.space.Groups) > 0 {
+	if len(e.space.Groups) > 0 && !m.narrow() { // the switcher cannot fold
 		fold := "▾"
 		if m.collapsed(e.space) {
 			fold = "▸"
@@ -289,21 +289,26 @@ func (m *Model) drawAgents(c *canvas, p sideParts) {
 			m.drawStripRow(c, r, e.info.AgentStatus, e.space.Name, current)
 			return
 		}
-		name := uv.Style{Attrs: uv.AttrBold}
-		c.line(r.X+1, r.Y, r.Width-1, append([]span{dot(e.info.AgentStatus), {text: " "}}, m.agentPlace(e, r.Width-3, name)...)...)
-		if r.Height > 1 {
-			second := clean(e.info.Agent, false)
-			if host := clean(e.space.Host, false); host != "" {
-				second += " · " + host
-			}
-			c.line(r.X+3, r.Y+1, r.Width-3, span{second, look.Current().Quiet})
-		}
-		if current {
-			c.shade(r)
-		}
+		m.drawAgent(c, r, e, current)
 	})
 	if bar, at := list.bar(); list.scrolls() {
 		bar.draw(c, at.X, at.Y, false)
+	}
+}
+
+// drawAgent draws the rows of an agent: its place, then its program and host.
+func (m *Model) drawAgent(c *canvas, r Rect, e agentEntry, current bool) {
+	name := uv.Style{Attrs: uv.AttrBold}
+	c.line(r.X+1, r.Y, r.Width-1, append([]span{dot(e.info.AgentStatus), {text: " "}}, m.agentPlace(e, r.Width-3, name)...)...)
+	if r.Height > 1 {
+		second := clean(e.info.Agent, false)
+		if host := clean(e.space.Host, false); host != "" {
+			second += " · " + host
+		}
+		c.line(r.X+3, r.Y+1, r.Width-3, span{second, look.Current().Quiet})
+	}
+	if current {
+		c.shade(r)
 	}
 }
 

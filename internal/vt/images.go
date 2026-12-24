@@ -36,8 +36,8 @@ var errImage = errors.New("vt: unusable image")
 var installPNG = sync.OnceValue(func() error { return libghostty.SysSetDecodePng(decodePNG) })
 
 // EnableImages offers programs the Kitty graphics protocol, with image data in
-// the stream only, never from files or shared memory. Call it right after New
-// or Restore. Without it programs get no answer to a graphics query.
+// the stream, in files or in shared memory, see sources.go. Call it right after
+// New or Restore. Without it programs get no answer to a graphics query.
 func (e *Emulator) EnableImages() error {
 	if err := installPNG(); err != nil {
 		return err
@@ -60,7 +60,7 @@ func (e *Emulator) EnableImages() error {
 		return err
 	}
 	e.images.Close()
-	e.images = it
+	e.images, e.sources = it, &sourceScan{}
 	return nil
 }
 

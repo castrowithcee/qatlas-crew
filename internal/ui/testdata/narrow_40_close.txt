@@ -1,8 +1,8 @@
-| · one · 1                              |
-| ● 1 blocked                   ≡ switch |
 |┌ vim main.go ─────┐┌──────────────────┐|
 |│left              ││upper right       │|
 |│pane              ││                  │|
+|│                  ││                  │|
+|│                  ││                  │|
 |┌─ Close space? ──────────────────── × ┐|
 |│ All programs in "one" will end.      │|
 |│                                      │|
@@ -11,32 +11,31 @@
 |│                  ││                  │|
 |│                  ││                  │|
 |│                  ││                  │|
-|│                  ││                  │|
-|│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
+| ≡ Switch   one · 1                     |
+| 1 waiting · 0 working                  |
 
-|.abbbbaaaa....................cccccccccc|
-|.daaaaaaaaaa..................cccccccccc|
-|e.fffffffffff.eeeeeeaaaaaaaaaaaaaaaaaaaa|
-|e..................ea..................a|
-|e..................ea..................a|
-|eebbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeggge|
-|e......................................e|
-|e......................................e|
-|e.ccccccc..gggggggg....................e|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................ea..................a|
-|e..................ea..................a|
-|eeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaa|
+|a.bbbbbbbbbbb.aaaaaacccccccccccccccccccc|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................ac..................c|
+|aaddddddddddddddaaaaaaaaaaaaaaaaaaaaeeea|
+|a......................................a|
+|a......................................a|
+|a.fffffff..eeeeeeee....................a|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|a..................ac..................c|
+|a..................ac..................c|
+|a..................ac..................c|
+|aaaaaaaaaaaaaaaaaaaacccccccccccccccccccc|
+|ffffffffffffffffffffffffffffffffffffffff|
+|ffffffffffffffffffffffffffffffffffffffff|
 
-a "\x1b[90m"
-b "\x1b[1m"
-c "\x1b[1;7;34m"
-d "\x1b[31m"
-e "\x1b[34m"
-f "\x1b[1;34m"
-g "\x1b[2;7m"
+a "\x1b[34m"
+b "\x1b[1;34m"
+c "\x1b[90m"
+d "\x1b[1m"
+e "\x1b[2;7m"
+f "\x1b[1;7;34m"
 cursor none

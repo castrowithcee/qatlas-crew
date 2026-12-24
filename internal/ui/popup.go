@@ -46,7 +46,7 @@ func (m *Model) overlayGesture(t target, g Gesture) {
 	}
 	switch {
 	case t.kind == onSwitch || t.kind == onBack || t.kind == onModeKey:
-		m.headGesture(t, g)
+		m.footGesture(t, g)
 	case t.kind == onPick || t.kind == onPicker || t.kind == onAway:
 		m.pickerGesture(t, g)
 	case t.kind == onKeyBar || t.kind == onKeyBarAway:

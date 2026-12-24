@@ -4910,6 +4910,86 @@
     }
   },
   {
+    "name": "pane.move",
+    "summary": "Move a pane to another tab, a new tab or a new space",
+    "command": "qcrew pane move",
+    "args": {
+      "properties": {
+        "direction": {
+          "description": "side of that pane: left, right, up or down, right if not given",
+          "type": "string"
+        },
+        "focus": {
+          "description": "show the moved pane in the view",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "name of the new tab or space",
+          "type": "string"
+        },
+        "new_space": {
+          "description": "move it to a new space",
+          "type": "boolean"
+        },
+        "pane": {
+          "description": "pane to move",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "share of the moved pane, 0 to 1",
+          "type": "number"
+        },
+        "space": {
+          "description": "space that gets a new tab for it",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab it goes into",
+          "type": "string"
+        },
+        "tab_name": {
+          "description": "name of the tab of the new space",
+          "type": "string"
+        },
+        "target": {
+          "description": "pane of the tab to split, else the focused one",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "the new pane",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the new pane",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab of the new pane",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "tab",
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.focus_last",
+    "summary": "Focus the pane used before this one",
+    "view": "any"
+  },
+  {
     "name": "pane.ratio",
     "summary": "Move the border on one side of a pane",
     "command": "qcrew pane resize",

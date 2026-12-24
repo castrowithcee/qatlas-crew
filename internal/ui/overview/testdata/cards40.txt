@@ -1,7 +1,7 @@
- ‹ Terminal  Overview          ≡ switch
 / filter by name, folder, branch, langu…
 ● all 15  ○ changed 5  ○ to push 3
 ○ to pull 2
+────────────────────────────────────────
   Agents here                          ▐
   ─────────────────────────────────────▐
   ● claude working · tab 1             ▐
@@ -9,7 +9,7 @@
   demo 2                               ▐
   docs-site main                       ▐
   clean  =  2d ago                     ▐
-  ██████████████████████████████       ▐
+  ██████████████████████████████       ▕
   18.9k lines  Go 75%  Shell 25%       ▕
                                        ▕
   shop-api main                        ▕
@@ -26,9 +26,9 @@
   choir-calendar main                  ▕
   clean  =  7d ago                     ▕
   ██████████████████████████████       ▕
-  6.1k lines  Go 75%  Shell 25%        ▕
-                                       ▕
-  dentist-forms main                   ▕
 ────────────────────────────────────────
   v Table   / Filter   s Sort: Name
   c Next selection   m Menu
+ ‹ Terminal
+ ≡ Switch   demo · 1
+ 0 waiting · 1 working · main

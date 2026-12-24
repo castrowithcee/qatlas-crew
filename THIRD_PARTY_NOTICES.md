@@ -55,7 +55,8 @@ portable-pty. The rule for session names and the start of the server through WMI
 through launchd on macOS in `internal/session`, and the rules that encode keys, mouse events and pasted text for programs
 (`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go`,
 `clear_test.go` and `input_*_test.go`) and the libghostty-vt source patches for cursor hyperlinks across page changes
-and for clearing the screen (`tools/buildvt/patch.go`) from it. The image limits and the choice of images kept
+and for clearing the screen (`tools/buildvt/patch.go`) from it. The rule that only palette colors a program redefined
+are sent as RGB (`internal/vt/colors.go`) follows it. The image limits and the choice of images kept
 outside the view (`internal/vt/images.go`, `imageview.go`) follow it, as do the limits of the image frames and the
 list of kept images beside the placements (`internal/proto/images.go`). Which images a client keeps while they are out
 of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`). Which cells a
@@ -101,6 +102,9 @@ Own commands, their fields and environment and the size and place of a popup (`i
 
 The title of the window, its placeholders and what is dropped from the title of a program (`internal/config/title.go`,
 `internal/ui/title.go`) follow it, with test cases.
+
+The places a pane moves to, the refusal to move out of or into a zoomed tab (`internal/state/move.go`) and the action
+that goes to the last used pane follow it as well.
 
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
