@@ -89,7 +89,7 @@ func (m *Model) sideClick(t target) {
 	case onSpacesTab, onAgentsTab:
 		m.showList(t.kind == onAgentsTab)
 	case onGroups:
-		m.side.toggleGroups(t.id)
+		m.side.toggleGroups(m.foldID(t.id))
 		m.side.save()
 		m.relayout()
 	case onAgent:

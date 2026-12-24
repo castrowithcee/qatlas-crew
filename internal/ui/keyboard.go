@@ -76,7 +76,7 @@ func loneModifier(code rune) bool {
 // the client has the keyboard.
 func (m *Model) keyTarget() state.ID {
 	switch {
-	case m.pop != nil:
+	case m.pop != nil, m.away():
 		return ""
 	case m.float != nil:
 		return m.float.pane
@@ -103,6 +103,9 @@ func (m *Model) modifierPress(k hostKey) {
 
 // typed sends a key to whoever has the keyboard.
 func (m *Model) typed(k hostKey) {
+	if m.away() {
+		return
+	}
 	if m.areaHasKeys() {
 		m.swallowed[k.Code] = true
 		m.client.Ordered(func() { m.toArea(tea.KeyPressMsg(k.Key)) })

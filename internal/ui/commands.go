@@ -12,6 +12,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -70,11 +71,12 @@ func (m *Model) openFloat(c config.CustomCommand, req api.CommandRun) {
 	f.room = api.Size{Cols: outer.Width - 2, Rows: outer.Height - 2}
 	req.Cols, req.Rows = f.room.Cols, f.room.Rows
 	m.float = f
-	m.client.RunCommand(req, func(out api.CommandStarted, err error) {
+	at := m.client.Client // the popup is to go there, also when another machine shows
+	at.RunCommand(req, func(out api.CommandStarted, err error) {
 		switch {
 		case m.float != f: // closed meanwhile
 			if err == nil {
-				m.client.Send(api.MethodPopupClose, api.Target{ID: out.Pane})
+				at.Send(api.MethodPopupClose, api.Target{ID: out.Pane})
 			}
 			return
 		case err != nil:
@@ -95,12 +97,12 @@ func (m *Model) commandFailed(label, why string) {
 	m.relayout()
 }
 
-func (m *Model) commandsEnded() {
-	for _, e := range m.client.CommandsEnded() {
+func (m *Model) commandsEnded(c *client.Client) {
+	for _, e := range c.CommandsEnded() {
 		switch {
 		case e.Pane == "":
 			m.commandFailed(e.Text, "exit status "+strconv.Itoa(e.Code))
-		case m.float != nil && m.float.pane == e.Pane:
+		case c == m.client.Client && m.float != nil && m.float.pane == e.Pane:
 			m.float = nil
 		}
 	}

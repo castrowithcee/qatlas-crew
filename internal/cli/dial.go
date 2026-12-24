@@ -1,0 +1,54 @@
+package cli
+
+import (
+	"context"
+
+	manager "github.com/castrowithcee/qatlas-crew/internal/client/machines"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/remote"
+	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
+)
+
+// dialer connects to the session here and to those of saved machines. Neither
+// asks for anything.
+func dialer(s *session.Session, layout store.Layout) manager.Dial {
+	return func(ctx context.Context, to remote.Machine, start bool) (*proto.Conn, error) {
+		if to.ID == manager.Own {
+			dial := s.Connect
+			if start {
+				dial = s.Start
+			}
+			return dialUntil(ctx, func() (*proto.Conn, error) { return dial(clientCapabilities...) })
+		}
+		dial := sshTo(layout, to.Target).Join
+		if start {
+			dial = sshTo(layout, to.Target).Connect
+		}
+		return dial(ctx, to.Session, clientCapabilities...)
+	}
+}
+
+// dialUntil is dial for as long as ctx. A connection that comes later is closed.
+func dialUntil(ctx context.Context, dial func() (*proto.Conn, error)) (*proto.Conn, error) {
+	type result struct {
+		conn *proto.Conn
+		err  error
+	}
+	done := make(chan result, 1)
+	go func() {
+		conn, err := dial()
+		done <- result{conn, err}
+	}()
+	select {
+	case r := <-done:
+		return r.conn, r.err
+	case <-ctx.Done():
+		go func() {
+			if r := <-done; r.err == nil {
+				_ = r.conn.Close()
+			}
+		}()
+		return nil, ctx.Err()
+	}
+}

@@ -56,6 +56,47 @@ type areaState struct {
 	width   int // the width the user dragged to, 0 for the default
 	space   state.ID
 	seen    int // the area that was last on the screen, 1 based
+
+	set     int       // counts the lists, one for each machine that showed
+	waiting []tea.Msg // came while the machine was away
+}
+
+// areaMsg is what a command of an area brought. It belongs to the areas that
+// were there then, not to those of another machine.
+type areaMsg struct {
+	set int
+	msg tea.Msg
+}
+
+func (a areaMsg) fire(m *Model) {
+	switch {
+	case a.set != m.areas.set:
+	case m.away():
+		m.areas.waiting = append(m.areas.waiting, a.msg)
+	default:
+		m.broadcast(a.msg)
+	}
+}
+
+// ofSet has what cmd brings come back as areaMsg.
+func ofSet(set int, cmd tea.Cmd) tea.Cmd {
+	if cmd == nil {
+		return nil
+	}
+	return func() tea.Msg {
+		switch msg := cmd().(type) {
+		case nil:
+			return nil
+		case tea.BatchMsg:
+			out := make(tea.BatchMsg, len(msg))
+			for i, one := range msg {
+				out[i] = ofSet(set, one)
+			}
+			return out
+		default:
+			return areaMsg{set, msg}
+		}
+	}
 }
 
 func (m *Model) space() *state.Space {
@@ -209,7 +250,7 @@ func (m *Model) toArea(msg tea.Msg) {
 func (m *Model) deliver(i int, msg tea.Msg) {
 	cmd, done := m.areas.list[i-1].Update(msg)
 	if cmd != nil {
-		m.later = append(m.later, cmd)
+		m.later = append(m.later, ofSet(m.areas.set, cmd))
 	}
 	m.dirty = true
 	if done && i == m.areas.open && m.areaHasKeys() {

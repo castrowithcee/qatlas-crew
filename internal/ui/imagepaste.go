@@ -67,6 +67,7 @@ func (m *Model) pasteInto(id state.ID, text string) {
 
 // imageRead is the outcome of looking for an image for a pane.
 type imageRead struct {
+	from      viewed // whose input waits
 	pane      state.ID
 	key       rune   // that asked for it, 0 for a paste
 	otherwise func() // without an image
@@ -77,7 +78,8 @@ type imageRead struct {
 // readImage looks for an image. What the user types meanwhile waits, for it
 // belongs behind what the program gets.
 func (m *Model) readImage(r imageRead, read func() ([]byte, error)) {
-	m.client.Pause()
+	r.from = m.client
+	r.from.Pause()
 	m.image.reading = true
 	m.later = append(m.later, func() tea.Msg {
 		got := make(chan imageRead, 1)
@@ -97,6 +99,10 @@ func (m *Model) readImage(r imageRead, read func() ([]byte, error)) {
 }
 
 func (r imageRead) fire(m *Model) {
+	if !r.from.still() { // it was meant for what the user no longer sees
+		r.from.Resume(nil)
+		return
+	}
 	m.image.reading = false
 	switch {
 	case errors.Is(r.err, clipboard.ErrTooLarge):

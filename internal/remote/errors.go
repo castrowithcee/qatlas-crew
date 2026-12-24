@@ -14,6 +14,7 @@ var (
 	ErrHostKeyChanged = errors.New("the host key has changed")
 	ErrUnreachable    = errors.New("the target cannot be reached")
 	ErrNotInstalled   = errors.New("qcrew is not installed there, or too old")
+	ErrOtherVersion   = errors.New("qcrew there speaks another protocol version")
 	ErrNotRunning     = errors.New("the session does not run there")
 	ErrLost           = errors.New("the connection broke off")
 	ErrFailed         = errors.New("the command on the target failed")
@@ -111,8 +112,8 @@ func needsLogin(low string) bool {
 	return false
 }
 
-// clean drops what could steer a terminal from text of another machine.
-func clean(s string) string {
+// Clean drops what could steer a terminal from text of another machine.
+func Clean(s string) string {
 	s = strings.Map(func(r rune) rune {
 		if r != '\n' && (unicode.IsControl(r) || unicode.Is(unicode.Cf, r)) {
 			return -1

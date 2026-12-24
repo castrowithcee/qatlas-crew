@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	manager "github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
@@ -105,17 +106,19 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	model, leave := surface(c, f, side, manager.Options{Layout: layout, Dial: dialer(s, layout), Own: c, Size: room, Dir: dir, Env: env})
 	w := startWatchdog()
-	repos := git.New(c)
-	err = ui.Run(c, room, side, overview.New(c, repos, side), files.New(c), repos)
+	err = ui.Run(model)
 	w.stop()
-	c.Close()
+	ended := leave() // may take a while, so the terminal is as before by then
 	version := ""
 	if err == nil {
 		version = side.Updates.Chosen
 	}
 	switch {
 	case version != "":
+	case err == nil && ended:
+		fmt.Fprintf(stdout, "Detached. The server of session %q has ended before.\n", s.Name())
 	case f != nil:
 		err = f.farewell(err, stdout)
 	default:
@@ -123,6 +126,25 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	}
 	sayKept(side.Prompts, stdout)
 	return version, err
+}
+
+// surface is the user interface for c, and how to leave its sessions, which tells
+// whether the server here has ended. Beside the session here it shows all saved
+// machines, that of --remote stands alone.
+func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *ui.Model, leave func() bool) {
+	areas := func(c *client.Client) []ui.Area {
+		repos := git.New(c)
+		return []ui.Area{overview.New(c, repos, side), files.New(c), repos}
+	}
+	if f != nil {
+		return ui.NewModel(c, o.Size, side, areas(c)...), func() bool { c.Close(); return false }
+	}
+	all := manager.New(o)
+	return ui.NewMachines(all, o.Size, side, areas), func() bool {
+		own := all.Machines()[0]
+		all.Close()
+		return own.State != manager.Connected
+	}
 }
 
 // surroundings are the directory and the environment of this process. They mean
@@ -148,8 +170,8 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 
 // clientCapabilities are what this client understands, of a server here and elsewhere.
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
-	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapPasteGuard,
-	proto.CapPasteImage}
+	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
+	proto.CapPasteGuard, proto.CapPasteImage}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {

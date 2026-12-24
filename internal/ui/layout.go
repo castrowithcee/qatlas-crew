@@ -100,7 +100,7 @@ func (m *Model) relayout() {
 	room.Cell = m.cell.size
 	if m.width > 0 && room != m.room {
 		m.room = room
-		m.client.SendLatest("size", api.MethodClientResize, room)
+		m.sendRoom()
 	}
 	m.followSide(l)
 	m.placeSurfaces()

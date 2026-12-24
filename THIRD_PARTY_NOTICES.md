@@ -158,6 +158,10 @@ The installation of `qcrew` on another machine (`internal/remote/install.go`, `i
 `internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`). So do the way to tell a target with
 Windows from others (`internal/remote/shells.go`) and to run scripts and programs through PowerShell there
 (`internal/remote/powershell.go`), with test cases.
+Keeping the connections to several machines (`internal/client/machines`) follows it as well: the delays between attempts,
+what a short connection leaves of them, what waking up changes, when a silent connection counts as lost and what changes
+of the directory leave alone (`src/client/endpoint/supervisor.rs`, `health.rs`, `registry.rs`,
+`src/client/catalog_reload.rs`), with test cases.
 Reading an image from the clipboard of each system, telling its type, finding the path of a dropped file and when an
 image goes to another machine (`internal/clipboard/image.go`, `image_windows.go`, `dib.go`,
 `internal/api/pasteimage.go`, `internal/ui/imagepaste.go`) follow herdr (`src/client/clipboard_images.rs`,

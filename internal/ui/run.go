@@ -11,8 +11,6 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/colorprofile"
 
-	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
 )
 
@@ -36,11 +34,9 @@ func Wake() tea.Msg { return wakeMsg{} }
 // Run shows the user interface in the terminal of this process until the user
 // detaches, a signal asks for the end or the client loses its session. It
 // returns nil in the first two cases, ErrNoSpace after the last space has
-// closed, and else what went wrong. The terminal is as before then. room is
-// what the client was attached with, the PaneRoom next to side. areas are offered
-// on the right of the tab row.
-func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
-	m := NewModel(c, room, side, areas...)
+// closed, and else what went wrong. The terminal is as before then.
+func Run(m *Model) error {
+	side := m.side
 	m.colors.profile = tui.DetectColorProfile(os.Stdout, os.Environ())
 	m.colors.terminal.Palette = asksPalette()
 	m.restyle()
@@ -57,7 +53,7 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	defer m.restoreMouse(os.Stdout)
 	out := m.useHost(os.Stdout)
 	defer m.releaseHost()
-	p := newProgram(m, out, options)
+	p, wake := newProgram(m, out, options), m.wake()
 	done := make(chan struct{})
 	defer close(done)
 
@@ -75,7 +71,7 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	go func() {
 		for {
 			select {
-			case <-c.Wake():
+			case <-wake:
 				p.Send(Wake())
 			case <-done:
 				return

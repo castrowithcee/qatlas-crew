@@ -106,9 +106,11 @@ func fakeServer(mode string) int {
 		io.Writer
 		io.Closer
 	}{in, os.Stdout, os.Stdin}
-	conn, err := proto.ServerHandshake(rw, proto.Hello{
-		Version: proto.Version, MinVersion: proto.MinVersion, Program: "fake",
-	})
+	hello := proto.Hello{Version: proto.Version, MinVersion: proto.MinVersion, Program: "fake"}
+	if mode == "newer" {
+		hello.Version, hello.MinVersion = proto.Version+1, proto.Version+1
+	}
+	conn, err := proto.ServerHandshake(rw, hello)
 	if err != nil {
 		return 1
 	}

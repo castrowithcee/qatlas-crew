@@ -8,6 +8,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -34,7 +36,7 @@ type Teller interface {
 }
 
 type alertState struct {
-	queue     notify.Queue
+	queues    map[string]*notify.Queue // by machine
 	toasts    notify.Toasts
 	unfocused bool // the terminal said that it lost the focus
 	tickAt    time.Time
@@ -57,7 +59,7 @@ func (alertTick) fire(m *Model) { m.alerts.tickAt = time.Time{}; m.tellDue() }
 
 func (t told) fire(m *Model) {
 	if t.Clicked {
-		m.focusPane(state.ID(t.toast.Pane))
+		m.openKey(t.toast.Pane)
 	}
 	if t.Missing {
 		m.fallBack(t.toast, "No system notification is possible here.")
@@ -92,16 +94,28 @@ func (m *Model) watchAlerts() {
 	if m.side.Alerts == nil {
 		return
 	}
-	status := map[string]string{}
-	for _, sp := range m.client.Spaces() {
-		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				status[string(id)] = m.client.Pane(id).AgentStatus
+	delay := time.Duration(m.side.Alerts.Settings().DelaySeconds) * time.Second
+	queues := map[string]*notify.Queue{}
+	for _, one := range m.machines() {
+		if one.Client == nil {
+			continue
+		}
+		status := map[string]string{}
+		for _, sp := range one.Client.Spaces() {
+			for _, t := range sp.Tabs {
+				for _, id := range t.PaneIDs() {
+					status[string(id)] = one.Client.Pane(id).AgentStatus
+				}
 			}
 		}
+		q := m.alerts.queues[one.ID]
+		if q == nil {
+			q = &notify.Queue{}
+		}
+		q.Observe(m.now(), delay, status)
+		queues[one.ID] = q
 	}
-	delay := time.Duration(m.side.Alerts.Settings().DelaySeconds) * time.Second
-	m.alerts.queue.Observe(m.now(), delay, status)
+	m.alerts.queues = queues
 	m.tellDue()
 }
 
@@ -110,14 +124,11 @@ func (m *Model) watchAlerts() {
 func (m *Model) tellDue() {
 	now := m.now()
 	before, shown := m.alerts.toasts.Shown()
-	for _, c := range m.alerts.queue.Due(now) {
-		m.tell(c)
-	}
+	next := m.tellLasting(now)
 	m.alerts.toasts.Expire(now)
 	if after, still := m.alerts.toasts.Shown(); after != before || still != shown {
 		m.relayout()
 	}
-	next := m.alerts.queue.Next()
 	if end := m.alerts.toasts.Next(); next.IsZero() || !end.IsZero() && end.Before(next) {
 		next = end
 	}
@@ -127,18 +138,40 @@ func (m *Model) tellDue() {
 	}
 }
 
-func (m *Model) tell(c notify.Change) {
-	sp, tab := m.findPane(state.ID(c.Pane))
+// tellLasting tells what has lasted on any machine and returns when there may be
+// more, zero for never.
+func (m *Model) tellLasting(now time.Time) (next time.Time) {
+	for _, one := range m.machines() {
+		q := m.alerts.queues[one.ID]
+		if q == nil || one.Client == nil {
+			continue
+		}
+		for _, c := range q.Due(now) {
+			m.tell(one, c)
+		}
+		if at := q.Next(); next.IsZero() || !at.IsZero() && at.Before(next) {
+			next = at
+		}
+	}
+	return next
+}
+
+func (m *Model) tell(one machines.Machine, c notify.Change) {
+	sp, tab := findPane(one.Client, state.ID(c.Pane))
 	if sp == nil {
 		return
 	}
 	_, current := m.client.Tab()
-	a, pane := m.side.Alerts, m.client.Pane(state.ID(c.Pane))
+	a, pane := m.side.Alerts, one.Client.Pane(state.ID(c.Pane))
 	set := a.Settings()
-	effects := notify.Decide(current != nil && current.ID == tab.ID, m.alerts.unfocused)
-	title, body := notify.Message(pane.Agent, place(sp, tab), c.Kind)
-	toast := notify.Toast{Pane: c.Pane, Kind: c.Kind, Title: title, Body: body}
-	m.alerts.toasts.Drop(m.now(), c.Pane) // what it said no longer holds
+	effects := notify.Decide(one.ID == m.machine.now.ID && current != nil && current.ID == tab.ID, m.alerts.unfocused)
+	where, key := place(sp, tab), c.Pane
+	if one.ID != machines.Own {
+		where, key = one.Name+" · "+where, one.ID+keySign+key
+	}
+	title, body := notify.Message(pane.Agent, where, c.Kind)
+	toast := notify.Toast{Pane: key, Kind: c.Kind, Title: title, Body: body}
+	m.alerts.toasts.Drop(m.now(), key) // what it said no longer holds
 	switch {
 	case set.Delivery == config.DeliveryCrew && effects.Toast:
 		m.alerts.toasts.Add(m.now(), toast)
@@ -149,7 +182,7 @@ func (m *Model) tell(c notify.Change) {
 			m.fallBack(toast, "This terminal is not known to show notifications.")
 		}
 	case set.Delivery == config.DeliverySystem && effects.External:
-		out := a.System.Notify(c.Pane, title, body)
+		out := a.System.Notify(key, title, body)
 		m.later = append(m.later, func() tea.Msg { return told{<-out, toast} })
 	}
 	if effects.Sound && set.SoundFor(pane.Agent) {
@@ -158,8 +191,21 @@ func (m *Model) tell(c notify.Change) {
 	}
 }
 
-func (m *Model) findPane(id state.ID) (*state.Space, *state.Tab) {
-	for _, sp := range m.client.Spaces() {
+// keySign stands between the machine and the pane in the key of a toast. Of
+// this machine only the pane is there.
+const keySign = "/"
+
+// openKey goes to the pane of a toast.
+func (m *Model) openKey(key string) {
+	machine, pane, elsewhere := strings.Cut(key, keySign)
+	if !elsewhere {
+		machine, pane = machines.Own, key
+	}
+	m.showMachine(machine, destination{pane: state.ID(pane)})
+}
+
+func findPane(c *client.Client, id state.ID) (*state.Space, *state.Tab) {
+	for _, sp := range c.Spaces() {
 		for _, t := range sp.Tabs {
 			for _, p := range t.PaneIDs() {
 				if p == id {
@@ -256,7 +302,7 @@ func (m *Model) openToast() {
 	}
 	m.alerts.toasts.Close(m.now())
 	if t.Pane != "" {
-		m.focusPane(state.ID(t.Pane))
+		m.openKey(t.Pane)
 	}
 	m.tellDue()
 	m.relayout()

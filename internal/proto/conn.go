@@ -2,6 +2,7 @@ package proto
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -9,6 +10,9 @@ import (
 	"sync/atomic"
 	"time"
 )
+
+// ErrSilent means that Heartbeat has closed the connection.
+var ErrSilent = errors.New("the other side does not answer")
 
 // Incoming is one received frame that carries data: exactly one field is set.
 type Incoming struct {
@@ -24,37 +28,48 @@ type Conn struct {
 	rw     io.ReadWriteCloser
 	agreed Agreed
 
-	wmu      sync.Mutex
-	lastRead atomic.Int64 // unix nanoseconds of the last frame read
-	pinging  atomic.Bool
-	done     chan struct{}
-	once     sync.Once
+	wmu       sync.Mutex
+	born      time.Time
+	heard     atomic.Int64 // nanoseconds from born to the last sign of the other side
+	listening atomic.Bool  // Recv waits for the other side
+	silent    atomic.Bool  // see ErrSilent
+	pinging   atomic.Bool
+	closing   atomic.Bool
+	done      chan struct{} // closed when Close begins
+	closed    chan struct{} // closed when Close is through
 }
 
 // NewConn wraps a stream after a successful negotiation.
 func NewConn(rw io.ReadWriteCloser, a Agreed) *Conn {
-	c := &Conn{rw: rw, agreed: a, done: make(chan struct{})}
-	c.lastRead.Store(time.Now().UnixNano())
-	return c
+	return &Conn{rw: rw, agreed: a, born: time.Now(), done: make(chan struct{}), closed: make(chan struct{})}
 }
 
 // Agreed returns the negotiated version and capabilities.
 func (c *Conn) Agreed() Agreed { return c.agreed }
 
-// Close closes the stream. It is safe to call more than once.
+// Close closes the stream. It is safe to call more than once, and always waits
+// until the stream is closed.
 func (c *Conn) Close() error {
-	var err error
-	c.once.Do(func() {
-		close(c.done)
-		err = c.rw.Close()
-	})
-	return err
+	if !c.closing.CompareAndSwap(false, true) {
+		<-c.closed
+		return nil
+	}
+	close(c.done)
+	defer close(c.closed)
+	return c.rw.Close()
 }
 
 func (c *Conn) write(t FrameType, p []byte) error {
 	c.wmu.Lock()
 	defer c.wmu.Unlock()
-	return WriteFrame(c.rw, t, p)
+	return c.why(WriteFrame(c.rw, t, p))
+}
+
+func (c *Conn) why(err error) error {
+	if err != nil && c.silent.Load() {
+		return ErrSilent
+	}
+	return err
 }
 
 // Send writes a control message.
@@ -140,7 +155,7 @@ func (c *Conn) Recv() (*Incoming, error) {
 		in, err := c.recvOne()
 		if err != nil {
 			_ = c.Close()
-			return nil, err
+			return nil, c.why(err)
 		}
 		if in != nil {
 			return in, nil
@@ -148,12 +163,26 @@ func (c *Conn) Recv() (*Incoming, error) {
 	}
 }
 
+// ear reads for ReadFrame. A large frame on a slow line takes a while, so each
+// part of it is a sign of life.
+type ear struct{ c *Conn }
+
+func (e ear) Read(p []byte) (int, error) {
+	n, err := e.c.rw.Read(p)
+	e.c.hear()
+	return n, err
+}
+
+func (c *Conn) hear() { c.heard.Store(int64(time.Since(c.born))) }
+
 func (c *Conn) recvOne() (*Incoming, error) {
-	t, p, err := ReadFrame(c.rw)
+	c.hear() // what waited unread until now was no silence
+	c.listening.Store(true)
+	t, p, err := ReadFrame(ear{c})
+	c.listening.Store(false)
 	if err != nil {
 		return nil, err
 	}
-	c.lastRead.Store(time.Now().UnixNano())
 	switch t {
 	case FramePing:
 		return nil, c.write(FramePong, nil)
@@ -190,20 +219,27 @@ func (c *Conn) decodeImages(t FrameType, p []byte) (*Incoming, error) {
 	return &Incoming{Placements: m}, err
 }
 
-// Heartbeat pings every interval and closes the connection when no frame
-// arrived for timeout. It needs a Recv loop to see the pongs, and stops on
-// Close.
+// Heartbeat pings every interval and closes the connection when nothing
+// arrived for timeout, which Recv and the send methods then report as ErrSilent.
+// It needs a Recv loop to see the pongs. Time in which that loop does not wait,
+// or this machine sleeps, does not count. It stops on Close.
 func (c *Conn) Heartbeat(interval, timeout time.Duration) {
 	go func() {
 		tick := time.NewTicker(interval)
 		defer tick.Stop()
+		last := time.Now()
 		for {
 			select {
 			case <-c.done:
 				return
 			case <-tick.C:
 			}
-			if time.Since(time.Unix(0, c.lastRead.Load())) > timeout {
+			if Slept(last, time.Now(), timeout) {
+				c.hear()
+			}
+			last = time.Now()
+			if c.listening.Load() && time.Since(c.born)-time.Duration(c.heard.Load()) > timeout {
+				c.silent.Store(true)
 				_ = c.Close()
 				return
 			}
@@ -218,4 +254,11 @@ func (c *Conn) Heartbeat(interval, timeout time.Duration) {
 			}
 		}
 	}()
+}
+
+// Slept reports whether more than limit has passed by the wall clock between two
+// looks at it that should be close together: this machine was asleep. The clock
+// that time.Since uses may stand still meanwhile.
+func Slept(last, now time.Time, limit time.Duration) bool {
+	return now.Round(0).Sub(last.Round(0)) > limit
 }

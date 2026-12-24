@@ -84,6 +84,9 @@ func New(c *client.Client) *Area {
 	}
 }
 
+// Reconnect implements ui.Reconnector.
+func (a *Area) Reconnect(c *client.Client) { a.client = c }
+
 // Title implements ui.Area.
 func (a *Area) Title() string { return "Files" }
 

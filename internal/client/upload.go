@@ -32,7 +32,7 @@ type upload struct {
 }
 
 // TakesImages reports whether the server takes images that are pasted.
-func (c *Client) TakesImages() bool { return c.conn.Agreed().Has(proto.CapPasteImage) }
+func (c *Client) TakesImages() bool { return c.Can(proto.CapPasteImage) }
 
 // PasteImage has the server keep an image as a file and paste its path into a
 // pane. It is sent in parts between everything else. A later Sync calls done.

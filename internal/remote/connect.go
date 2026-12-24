@@ -78,13 +78,16 @@ func handshake(t *stream, capabilities []string) (*proto.Conn, error) {
 	case err == nil || errors.As(err, &broken):
 		return conn, err
 	case errors.As(err, &refused): // its text comes from the other machine
-		return nil, fmt.Errorf("%s: the server there refused: %s", t.target, clean(refused.Message))
+		return nil, &Error{Target: t.target, Kind: ErrOtherVersion, Status: -1,
+			Detail: "the server there refused: " + Clean(refused.Message)}
+	case errors.Is(err, proto.ErrVersion):
+		return nil, &Error{Target: t.target, Kind: ErrOtherVersion, Status: -1}
 	}
 	// The stream ended: ssh knows why.
 	if why := t.failure(); why != nil {
 		return nil, why
 	}
-	return nil, fmt.Errorf("%s: %s", t.target, clean(err.Error()))
+	return nil, fmt.Errorf("%s: %s", t.target, Clean(err.Error()))
 }
 
 // run runs a command line on the target that writes the marker first, with stdin, which may be
@@ -130,7 +133,7 @@ func (s SSH) Authenticate(ctx context.Context, stdin *os.File, stdout, stderr io
 		return ctx.Err()
 	}
 	if cmd.ProcessState == nil {
-		return &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: clean(err.Error())}
+		return &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: Clean(err.Error())}
 	}
 	status := cmd.ProcessState.ExitCode()
 	if status == 0 { // only a shared connection still held the pipe

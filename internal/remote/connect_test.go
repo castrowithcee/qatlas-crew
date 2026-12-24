@@ -53,6 +53,7 @@ func TestConnectFailures(t *testing.T) {
 		{"unknown-key", ErrHostKeyUnknown, "ssh -- dev@example.com"},
 		{"changed-key", ErrHostKeyChanged, "ssh -- dev@example.com"},
 		{"unreachable", ErrUnreachable, "Connection refused"},
+		{"newer", ErrOtherVersion, "no common protocol version"},
 		{"missing", ErrNotInstalled, "not installed"},
 		{"old", ErrNotInstalled, "too old"},
 		{"flood", ErrFailed, "too much"},

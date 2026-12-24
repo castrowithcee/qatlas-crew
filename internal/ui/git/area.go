@@ -102,6 +102,9 @@ func New(c *client.Client) *Area {
 	return &Area{client: c, styles: look.Styles(), syntax: code.New(), after: tea.Tick, now: time.Now, zone: time.Local, places: map[state.ID]*place{}}
 }
 
+// Reconnect implements ui.Reconnector.
+func (a *Area) Reconnect(c *client.Client) { a.client = c }
+
 // Title implements ui.Area.
 func (a *Area) Title() string { return "Git" }
 

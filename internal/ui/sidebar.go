@@ -203,7 +203,7 @@ func (e sideEntry) groupID() state.ID {
 func (m *Model) flat() bool { return m.side.Hidden && !m.narrow() }
 
 func (m *Model) collapsed(sp *state.Space) bool {
-	return !m.narrow() && slices.Contains(m.side.Collapsed, sp.ID)
+	return !m.narrow() && slices.Contains(m.side.Collapsed, m.foldID(sp.ID))
 }
 
 // spaceEntries lists the spaces with their groups. Of a collapsed space only

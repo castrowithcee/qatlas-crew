@@ -122,6 +122,9 @@ func New(c *client.Client, repos ui.RepoArea, prefs Prefs) *Area {
 	return &Area{client: c, repos: repos, prefs: prefs, styles: look.Styles(), after: tea.Tick, now: time.Now, places: map[state.ID]*place{}}
 }
 
+// Reconnect implements ui.Reconnector.
+func (a *Area) Reconnect(c *client.Client) { a.client = c }
+
 // Title implements ui.Area.
 func (a *Area) Title() string { return "Overview" }
 

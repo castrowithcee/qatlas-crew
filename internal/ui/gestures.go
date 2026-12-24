@@ -138,6 +138,7 @@ func (m *Model) placeSurfaces() {
 }
 
 func (m *Model) placeAll(l layout, add func(Surface, target)) {
+	add = m.placeAway(add)
 	if !m.mouseSettings().Capture {
 		add = withoutControls(add)
 	}
