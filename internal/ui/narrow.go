@@ -91,7 +91,7 @@ func (m *Model) renameTabDialog(input *renaming) {
 		title: "Rename tab", input: input, buttons: []string{"Save", "Cancel"},
 		lost: func(m *Model) bool { _, t := m.tab(id); return t == nil },
 		accept: func(m *Model) {
-			if name := strings.TrimSpace(string(input.text)); name != "" && name != before {
+			if name := strings.TrimSpace(input.String()); name != "" && name != before {
 				m.client.Act(api.MethodTabRename, api.Rename{ID: id, Name: name})
 			}
 		},
@@ -245,7 +245,7 @@ func (m *Model) drawModeNote(c *canvas, f Rect) {
 		if m.mode.backward {
 			sign = "?"
 		}
-		c.line(f.X, f.Y, f.Width, span{" " + sign + clean(*m.mode.search, false) + "_", look.Current().Mode})
+		c.line(f.X, f.Y, f.Width, span{" " + sign + m.mode.search.Before() + "_" + m.mode.search.After(), look.Current().Mode})
 	case m.mode.missed && f.Height > 1:
 		c.line(f.X+f.Width-9, f.Y+1, 9, span{"not found", look.Current().Mode})
 	}

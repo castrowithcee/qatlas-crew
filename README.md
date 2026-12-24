@@ -97,6 +97,14 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `q` | detach |
 | `ctrl+b` | send `ctrl+b` to the program |
 
+### Text fields
+
+In every line you type into, `ctrl+a` and `ctrl+e` go to the start and end, `alt+b` and `alt+f` a word back and forth,
+`ctrl+u` and `ctrl+k` delete up to the cursor and from it, `ctrl+w` the word before it and `alt+d` the word after it.
+`ctrl+y` puts back what was deleted last in that field. Two kinds of fields do not have `ctrl+y`: the filter of the file
+list, and search and replace in the editors. In the text of the editors of files, prompts and commit messages `ctrl+y`
+redoes.
+
 ### Copy mode
 
 `h` `j` `k` `l` or arrows move, `w` `b` `e` by words (`W` `B` `E` by blank-separated words), `0` `$` `^` in the line,

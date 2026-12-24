@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -94,7 +95,7 @@ type place struct {
 	reveal  bool     // the selection moved, scroll to it
 
 	// what the list shows
-	query  string
+	query  line.Line
 	typing bool // into the filter
 	only   int  // of quickNames
 	order  int  // of sortNames
@@ -153,7 +154,9 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		done = a.key(msg)
 	case tea.PasteMsg:
 		if a.at != nil && a.at.typing && !a.paged {
-			a.filter(a.at.query + printable(msg.Content))
+			before := a.at.query.String()
+			a.at.query.Insert(printable(msg.Content))
+			a.refiltered(before)
 		}
 	case actionMsg:
 		a.act(msg.space, msg.repo, msg.do)

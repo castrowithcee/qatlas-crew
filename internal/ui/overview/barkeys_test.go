@@ -106,7 +106,7 @@ func TestTypingAFilterDoesNothingOfTheBar(t *testing.T) {
 	for _, r := range "vscmxgfoy" {
 		f.key(string(r))
 	}
-	if !f.area.at.typing || f.area.at.query != "vscmxgfoy" || f.area.at.only != 0 || f.area.at.order != 0 {
-		t.Errorf("typing %v, query %q, selection %d, order %d", f.area.at.typing, f.area.at.query, f.area.at.only, f.area.at.order)
+	if !f.area.at.typing || f.area.at.query.String() != "vscmxgfoy" || f.area.at.only != 0 || f.area.at.order != 0 {
+		t.Errorf("typing %v, query %q, selection %d, order %d", f.area.at.typing, f.area.at.query.String(), f.area.at.only, f.area.at.order)
 	}
 }

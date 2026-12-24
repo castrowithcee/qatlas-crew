@@ -274,7 +274,7 @@ func (m *Model) closes(active bool) bool {
 func (m *Model) tabWidth(sp *state.Space, t *state.Tab, active bool) int {
 	var w int
 	if m.rename != nil && m.rename.tab == t.ID {
-		w = m.method.StringWidth(string(m.rename.text)) + tabExtra + closeWidth
+		w = m.method.StringWidth(m.rename.String()) + tabExtra + closeWidth
 	} else {
 		w = m.method.StringWidth(m.tabLabel(sp, t)) + tabExtra
 		if m.closes(active) {

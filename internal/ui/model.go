@@ -376,7 +376,7 @@ func (m *Model) paste(text string) {
 		m.modePaste(text)
 		return
 	case m.rename != nil:
-		m.rename.insert(text)
+		m.rename.Insert(text)
 		m.relayout()
 		return
 	case m.areaHasKeys():

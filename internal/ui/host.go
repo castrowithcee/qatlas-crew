@@ -8,6 +8,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
 
 // Host is what an area may use of the frame around it. The frame hands it to an
@@ -135,10 +136,9 @@ func (h areaHost) Ask(q Question) {
 		d.picks = append(d.picks, pick)
 	}
 	if q.Named != nil {
-		text := []rune(clean(q.Text, false))
-		input := &renaming{text: text, pos: len(text)}
+		input := &renaming{Line: line.New(clean(q.Text, false))}
 		d.input = input
-		d.picks[0] = func(m *Model) { h.sending(q.Named(trimmed(input.text)))(m) }
+		d.picks[0] = func(m *Model) { h.sending(q.Named(strings.TrimSpace(input.String())))(m) }
 	}
 	h.m.show(d)
 }
@@ -274,5 +274,3 @@ func (m *Model) keepNote(space state.ID) []string {
 	}
 	return []string{"Unsaved changes in Files are kept as a draft."}
 }
-
-func trimmed(text []rune) string { return strings.TrimSpace(string(text)) }

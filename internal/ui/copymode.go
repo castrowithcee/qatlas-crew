@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
 
 // copyMotions are the keys that move the cursor, by name or typed character.
@@ -79,7 +80,7 @@ func (m *Model) copyAction(command string) {
 	case "enter", "y":
 		m.yank()
 	case "/", "?":
-		m.mode.search, m.mode.backward = new(string), command == "?"
+		m.mode.search, m.mode.backward = new(line.Line), command == "?"
 	case "n", "N":
 		if m.mode.query != "" {
 			m.find(m.mode.backward != (command == "N"))
@@ -103,24 +104,18 @@ func (m *Model) yank() {
 }
 
 func (m *Model) searchKey(k tea.Key) {
-	text := m.mode.search
 	switch k.Code {
 	case tea.KeyEscape:
 		m.mode.search = nil
 	case tea.KeyEnter, tea.KeyKpEnter:
+		text := m.mode.search.String()
 		m.mode.search = nil
-		if *text != "" {
-			m.mode.query = *text
+		if text != "" {
+			m.mode.query = text
 			m.find(m.mode.backward)
 		}
-	case tea.KeyBackspace:
-		if r := []rune(*text); len(r) > 0 {
-			*text = string(r[:len(r)-1])
-		}
 	default:
-		if k.Mod&^tea.ModShift == 0 {
-			*text += clean(k.Text, false)
-		}
+		m.mode.search.Key(k)
 	}
 	m.relayout()
 }

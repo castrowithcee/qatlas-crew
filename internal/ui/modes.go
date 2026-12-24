@@ -8,6 +8,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -24,8 +25,8 @@ type keyMode struct {
 	kind      modeKind
 	pane      state.ID
 	selecting bool
-	search    *string // what is typed after / or ?, nil if nothing is
-	query     string  // of the last search
+	search    *line.Line // what is typed after / or ?, nil if nothing is
+	query     string     // of the last search
 	backward  bool
 	missed    bool // the last search found nothing
 }
@@ -47,7 +48,7 @@ func (m *Model) modeKey(k tea.Key, name string) {
 
 func (m *Model) modePaste(text string) {
 	if m.mode.search != nil {
-		*m.mode.search += clean(text, false)
+		m.mode.search.Insert(text)
 		m.relayout()
 	}
 }
@@ -87,7 +88,7 @@ func (m *Model) modeLabel() string {
 		if m.mode.backward {
 			sign = "?"
 		}
-		return " " + sign + *m.mode.search + "_ × "
+		return " " + sign + m.mode.search.Before() + "_" + m.mode.search.After() + " × "
 	case m.mode.missed:
 		return " COPY  not found × "
 	}
