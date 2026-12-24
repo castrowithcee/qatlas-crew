@@ -8,7 +8,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -88,12 +87,6 @@ func (s *stashes) draw(g *page, focused bool) {
 		g.text(styles, tui.StyleHint, "Loading…")
 		return
 	}
-	buttons := []look.Button{{ID: actionStash, Label: "Stash changes"}, {ID: actionStashNew, Label: "With new files"}}
-	if len(s.all.Stashes) > 0 {
-		buttons = append(buttons, look.Button{ID: actionApply, Label: "Apply"}, look.Button{ID: actionPop, Label: "Pop"},
-			look.Button{ID: actionDrop, Label: "Drop"}, look.Button{ID: buttonActions, Label: "Actions"})
-	}
-	g.buttons(styles, buttons...)
 	if len(s.all.Stashes) == 0 {
 		g.text(styles, tui.StyleHint, "Nothing is stashed.")
 		return
@@ -224,9 +217,7 @@ func (s *stashes) gesture(g ui.Gesture) {
 			s.menu(g.LX, g.LY)
 		}
 	case g.Button == ui.Left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
-		if id, ok := s.a.clicked(g.LX, g.LY); ok {
-			s.do(id)
-		} else if on {
+		if on {
 			s.sel = i
 		}
 	}

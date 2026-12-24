@@ -1,8 +1,6 @@
   Spaces 1    Agents 0   │  1   ×   +                                        Files   + Terminal   ⤢
- · demo                  │ Back
-                         │main.go
+ · demo                  │main.go
                          │Changed on disk.
-                         │ Overwrite   Load file
                          │Not saved.
                          │- on disk  + yours
                          │- package other
@@ -19,6 +17,8 @@
                          │
                          │
                          │
- + New   Menu            │
-      « Hide sidebar
+                         │
+                         │
+ + New   Menu            │──────────────────────────────────────────────────────────────────────────
+      « Hide sidebar        esc Back   ctrl+o Overwrite   ctrl+r Load file
                                                                                         ctrl+b Keys

@@ -28,6 +28,7 @@ type document struct {
 	view       *tui.TextView // nil until a text has come
 	message    string        // instead of the text
 	note       string        // above the text
+	edit       bool          // go on into the editor once the text is there
 	// line and query are where to go once the view has been drawn.
 	line  int
 	query string
@@ -63,7 +64,7 @@ func (a *Area) read(p *place) {
 func (a *Area) took(d *document, res api.FileContent, err error) {
 	if err != nil {
 		var e *proto.Error
-		d.message, d.revision, d.view = "Could not read the file: "+reason(err), "", nil
+		d.message, d.revision, d.view, d.edit = "Could not read the file: "+reason(err), "", nil, false
 		if errors.As(err, &e) && e.Code == api.CodeNotFound {
 			d.message = "This file is gone."
 		}
@@ -73,6 +74,9 @@ func (a *Area) took(d *document, res api.FileContent, err error) {
 		return
 	}
 	d.revision, d.message = res.Revision, ""
+	if res.Status == api.FileBinary || res.Status == api.FileTooLarge {
+		d.edit = false // the reason shows instead
+	}
 	switch {
 	case res.Status == api.FileBinary:
 		d.message, d.view = "Binary file.", nil
@@ -115,6 +119,10 @@ func (a *Area) setText(d *document, text string, spans [][]tui.TextSpan) {
 	if d.view == nil {
 		d.view = a.newView()
 		d.view.SetText(text, spans)
+		if d.edit && a.at != nil && a.at.file == d {
+			d.edit = false
+			a.startEdit(a.at)
+		}
 		return
 	}
 	top := a.topLine(d.view)

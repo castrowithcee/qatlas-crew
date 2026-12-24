@@ -1,0 +1,148 @@
+package files
+
+import (
+	"slices"
+	"strings"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+)
+
+// methods are the names of what was asked of the server since the last call.
+func (f *fixture) methods() []string {
+	var out []string
+	for _, r := range f.server.Requests() {
+		out = append(out, r.Method)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// entry clicks the entry of the bar with key, which stands after two blanks.
+func (f *fixture) entry(key string) {
+	f.t.Helper()
+	screen := f.screen()
+	for y := len(screen) - 1; y >= 0; y-- {
+		if at := strings.LastIndex(screen[y], "  "+key+" "); at >= 0 {
+			f.tap(len([]rune(screen[y][:at]))+2, y)
+			f.settle()
+			return
+		}
+	}
+	f.t.Fatalf("no entry %q\n%s", key, strings.Join(screen, "\n"))
+}
+
+func (f *fixture) offered() (keys []string) {
+	for _, b := range f.area.barButtons() {
+		keys = append(keys, b.Key)
+	}
+	return keys
+}
+
+func TestEveryShownKeyDoesWhatItsClickDoes(t *testing.T) {
+	states := map[string]func(t *testing.T) *fixture{
+		"list": func(t *testing.T) *fixture {
+			f := opened(t, 100, 30, demo())
+			f.press(tea.Key{Code: tea.KeyEnd})
+			return f
+		},
+		"file": func(t *testing.T) *fixture {
+			f := opened(t, 100, 30, demo())
+			f.open(mainGo)
+			return f
+		},
+		"editor": func(t *testing.T) *fixture {
+			f := editing(t, 100, 30, demo(), mainGo)
+			f.type_("mine ")
+			return f
+		},
+		"conflict": func(t *testing.T) *fixture {
+			f, _ := changedOnDisk(t)
+			f.refresh()
+			return f
+		},
+		"search typed": func(t *testing.T) *fixture {
+			f := opened(t, 100, 30, demo())
+			f.entry("ctrl+f")
+			f.type_("needle")
+			return f
+		},
+	}
+	for name, set := range states {
+		for _, key := range set(t).offered() {
+			t.Run(name+" "+key, func(t *testing.T) {
+				pressed, clicked := set(t), set(t)
+				pressed.methods()
+				clicked.methods()
+				pressed.press(tea.Key(look.Press(key)))
+				clicked.entry(key)
+				if a, b := pressed.screen(), clicked.screen(); !slices.Equal(a, b) {
+					t.Errorf("key:\n%s\nclick:\n%s", strings.Join(a, "\n"), strings.Join(b, "\n"))
+				}
+				if a, b := pressed.methods(), clicked.methods(); !slices.Equal(a, b) {
+					t.Errorf("the key asked %v, the click %v", a, b)
+				}
+			})
+		}
+	}
+}
+
+func TestEditFromTheList(t *testing.T) {
+	f := opened(t, 100, 30, demo())
+	f.click(mainGo)
+	f.see("e Edit")
+	f.press(tea.Key{Code: 'e', Text: "e"})
+	if f.area.at.edit == nil {
+		t.Fatalf("no editor\n%s", strings.Join(f.screen(), "\n"))
+	}
+}
+
+func TestTypingDoesNothingOfTheBar(t *testing.T) {
+	f := opened(t, 100, 30, demo())
+	f.press(tea.Key{Code: '/', Text: "/"})
+	f.methods()
+	f.type_("enmfubt")
+	if got := f.methods(); slices.ContainsFunc(got, func(m string) bool { return m != api.MethodFilesFind }) {
+		t.Errorf("a filter asked %v", got)
+	}
+	f.see("enmfubt")
+	if f.area.at.file != nil || f.area.at.edit != nil {
+		t.Error("typing opened something")
+	}
+
+	f = opened(t, 100, 30, demo())
+	f.entry("ctrl+f")
+	f.type_("enmfubx")
+	if string(f.area.at.grep.input) != "enmfubx" {
+		t.Errorf("searched text %q", string(f.area.at.grep.input))
+	}
+
+	g := editing(t, 100, 30, demo(), mainGo)
+	g.type_("enmfubx")
+	if !strings.HasPrefix(g.text(), "enmfubx") {
+		t.Errorf("the editor holds %q", g.text())
+	}
+}
+
+func TestChosenColumnsKeepTheKeys(t *testing.T) {
+	f := opened(t, 100, 30, demo())
+	f.press(tea.Key{Code: 'v', Text: "v"})
+	if !f.area.at.choosing() {
+		t.Fatalf("no choice of columns\n%s", strings.Join(f.screen(), "\n"))
+	}
+	f.methods()
+	for _, r := range "efubn" {
+		f.press(tea.Key{Code: r, Text: string(r)})
+	}
+	if got := f.methods(); len(got) > 0 || !f.area.at.choosing() || f.area.at.file != nil {
+		t.Errorf("a key of the list acted: %v\n%s", got, strings.Join(f.screen(), "\n"))
+	}
+	f.entry("esc")
+	if f.area.at.choosing() {
+		t.Error("still choosing")
+	}
+	f.see("Find name")
+}

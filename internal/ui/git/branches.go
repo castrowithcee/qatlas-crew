@@ -101,7 +101,6 @@ func (b *branches) draw(g *page, focused bool) {
 		g.text(b.a.styles, tui.StyleHint, "No branches.")
 		return
 	}
-	g.buttons(b.a.styles, b.buttons()...)
 	if n, ok := b.checkedOut(); ok {
 		g.text(b.a.styles, tui.StyleHint, against(n))
 	}
@@ -227,9 +226,7 @@ func (b *branches) gesture(g ui.Gesture) {
 			b.menu(g.LX, g.LY)
 		}
 	case g.Button == ui.Left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
-		if id, ok := b.a.clicked(g.LX, g.LY); ok {
-			b.press(id)
-		} else if on {
+		if on {
 			b.sel = i
 			if g.Kind == ui.DoubleClick {
 				b.press(buttonLog)

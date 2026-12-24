@@ -1,7 +1,7 @@
  ‹ Terminal  Overview          ≡ switch
 / filter by name, folder, branch, langu…
- ● all 15   ○ changed 5   ○ to push 3
- ○ to pull 2
+● all 15  ○ changed 5  ○ to push 3
+○ to pull 2
   Agents here                          ▐
   ─────────────────────────────────────▐
   ● claude working · tab 1             ▐
@@ -10,8 +10,8 @@
   docs-site main                       ▐
   clean  =  2d ago                     ▐
   ██████████████████████████████       ▐
-  18.9k lines  Go 75%  Shell 25%       ▐
-                                       ▐
+  18.9k lines  Go 75%  Shell 25%       ▕
+                                       ▕
   shop-api main                        ▕
   4 changes  ↑1  1d ago                ▕
   ██████████████████████████████       ▕
@@ -29,6 +29,6 @@
   6.1k lines  Go 75%  Shell 25%        ▕
                                        ▕
   dentist-forms main                   ▕
-  clean  ↓4  5d ago                    ▕
-  ██████████████████████████████       ▕
- Table   Filter   Sort: Name
+────────────────────────────────────────
+  v Table   / Filter   s Sort: Name
+  c Next selection   m Menu
