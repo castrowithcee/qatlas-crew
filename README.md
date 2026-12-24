@@ -102,7 +102,12 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 `h` `j` `k` `l` or arrows move, `w` `b` `e` by words (`W` `B` `E` by blank-separated words), `0` `$` `^` in the line,
 `{` `}` by paragraphs, `g` `G` to the start and end, `ctrl+u` `ctrl+d` half a page, `ctrl+b` `ctrl+f` or PageUp and
 PageDown a page. `v` or space starts a selection, `V` selects lines, `y` or `enter` copies and leaves. `/` and `?`
-search, `n` and `N` repeat. `esc` drops the selection, then leaves, as `q` and `×` do.
+search, `n` and `N` repeat. Every match on the screen is marked, the current one is also bold and underlined, and
+`3/12` counts it from the oldest match. From 10000 matches on, the total shows as `10000+`. `esc` drops the selection
+and the search, then leaves, as `q` and `×` do.
+
+The prefix works here as in the terminal, with the key that follows it, except while you type a search. So `ctrl+b`
+pages up only if it is not your prefix; PageUp always does.
 
 ### Your own keys
 
@@ -122,11 +127,15 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `last_pane` (no key by
-default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`,
-`split_horizontal`, `close_pane`, `zoom`,
-`resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+`rename_pane`, `edit_scrollback`, `clear_pane` (no default), `copy_mode`, `focus_pane_left` (`down`, `up`,
+`right`), `last_pane` (no default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
+`split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
+`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
 There is no navigator yet: `g` only says so.
+
+`clear_pane` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
+The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
+the menu of a pane and `qcrew pane clear`.
 
 A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
 `Reload config` applies changes at once.

@@ -53,10 +53,10 @@ pane, the kill stages and the input queue size in `internal/pty` follow herdr, a
 command tail, malformed environment entries and directories on `PATH`, with their test cases, from herdr's patches to
 portable-pty. The rule for session names and the start of the server through WMI from a Windows job and
 through launchd on macOS in `internal/session`, and the rules that encode keys, mouse events and pasted text for programs
-(`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go` and
-`internal/vt/input_*_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
-(`tools/buildvt/patch.go`) from it. The rule that only palette colors a program redefined are sent as RGB
-(`internal/vt/colors.go`) follows it. The image limits and the choice of images kept
+(`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go`,
+`clear_test.go` and `input_*_test.go`) and the libghostty-vt source patches for cursor hyperlinks across page changes
+and for clearing the screen (`tools/buildvt/patch.go`) from it. The rule that only palette colors a program redefined
+are sent as RGB (`internal/vt/colors.go`) follows it. The image limits and the choice of images kept
 outside the view (`internal/vt/images.go`, `imageview.go`) follow it, as do the limits of the image frames and the
 list of kept images beside the placements (`internal/proto/images.go`). Which images a client keeps while they are out
 of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`). Which cells a
@@ -95,7 +95,8 @@ its entries and rules. So do the worktree entries
 from herdr (`src/client/shell/mobile.rs`).
 
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
-`keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too.
+`keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too, as does marking and counting what
+its search finds (`internal/vt/find.go`).
 
 Own commands, their fields and environment and the size and place of a popup (`internal/config/commands.go`,
 `internal/server/command.go`, `internal/ui/commands.go`) follow it as well.

@@ -3,12 +3,15 @@ package ui
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 func copyStep(f *fixture, do string) string {
@@ -50,6 +53,86 @@ func TestCopyModeCopiesAndSearches(t *testing.T) {
 	f.want(copyStep(f, "copy"))
 	if f.model.mode.kind != noMode || len(f.copies) != 1 || f.copies[0] != "copied" {
 		t.Errorf("mode %v, copies %q", f.model.mode.kind, f.copies)
+	}
+}
+
+func TestCopyModeTakesThePrefix(t *testing.T) {
+	f := start(t, wide, 25, onePane)
+	pane := f.client.Focused()
+	f.press("ctrl+b", "[")
+	f.requests()
+	f.press("ctrl+b", "v") // a split
+	if got := f.requests(); len(got) == 0 || !strings.Contains(strings.Join(got, " "), "pane.split") {
+		t.Errorf("prefix in copy mode: %v", got)
+	}
+	f.press("ctrl+b", "[")
+	f.requests()
+	pane = f.client.Focused()
+	f.press("ctrl+b", "?", "esc", "j") // help, then the mode goes on
+	f.want(copyStep(f, "down"))
+	f.press("ctrl+b", "ctrl+b") // twice sends it to the program
+	f.want(fmt.Sprintf(`pane.key {"pane":%q,"key":{"rune":98,"mods":2,"from_bytes":true}}`, pane))
+	f.press("ctrl+b", "esc", "pgup")
+	f.want(copyStep(f, "page_up"))
+	f.press("/", "ctrl+b", "c", "enter") // typed, the prefix is none
+	if got := f.requests(); len(got) != 1 || !strings.Contains(got[0], `"text":"c"`) {
+		t.Errorf("prefix while typing a search: %v", got)
+	}
+}
+
+func TestCopyModeCountsMatches(t *testing.T) {
+	f := start(t, wide, 25, onePane)
+	index := 0
+	f.server.Answer(api.MethodPaneCopyMode, func(params json.RawMessage) (any, string) {
+		var in api.PaneCopy
+		_ = json.Unmarshal(params, &in)
+		switch {
+		case in.Do != api.CopyFind || in.Text == "":
+			return api.CopyResult{}, ""
+		case in.Text == "z":
+			return api.CopyResult{}, ""
+		case in.Backward:
+			index--
+		default:
+			index++
+		}
+		return api.CopyResult{Found: true, Index: index, Total: 12}, ""
+	})
+	label := func(want string) {
+		t.Helper()
+		f.settle()
+		if got := f.model.modeLabel(); !strings.Contains(got, want) {
+			t.Errorf("label %q, want %q", got, want)
+		}
+	}
+	f.press("ctrl+b", "[", "/", "a", "enter")
+	label("1/12")
+	f.press("n", "n")
+	label("3/12")
+	f.press("shift+n")
+	label("2/12")
+	f.press("j")
+	label("2/12")
+	f.press("esc") // ends the search, not the mode
+	f.requests()
+	if f.model.mode.kind != copyModeOn || strings.Contains(f.model.modeLabel(), "/12") {
+		t.Errorf("after esc: %q", f.model.modeLabel())
+	}
+	f.press("n")
+	f.want()
+	f.press("/", "z", "enter")
+	label("not found 0/0")
+}
+
+func TestCopyWaitsForTheSearch(t *testing.T) {
+	f := start(t, wide, 25, onePane)
+	f.press("ctrl+b", "[")
+	f.model.mode.asked = 1
+	f.requests()
+	f.press("y")
+	f.want()
+	if !f.model.mode.yanking {
+		t.Error("the copy does not wait")
 	}
 }
 
@@ -137,3 +220,52 @@ func TestActionsWithoutDefault(t *testing.T) {
 func alt(r rune) tea.Msg { return tea.KeyPressMsg{Code: r, Mod: tea.ModAlt} }
 
 func altCtrl(r rune) tea.Msg { return tea.KeyPressMsg{Code: r, Mod: tea.ModAlt | tea.ModCtrl} }
+
+func TestClearingLeavesCopyModeOfThatPane(t *testing.T) {
+	f := start(t, wide, 25, panes)
+	ids := f.paneIDs()
+	f.press("ctrl+b", "[")
+	f.requests()
+	cleared := func(id state.ID) {
+		f.server.Change(func(s *state.Session) {
+			if err := s.NotePane(id, state.EvPaneCleared, 0); err != nil {
+				t.Error(err)
+			}
+		})
+		f.settle()
+	}
+	cleared(ids[1])
+	if f.model.mode.kind != copyModeOn {
+		t.Fatal("another pane ended copy mode")
+	}
+	cleared(ids[0])
+	if f.model.mode.kind != noMode {
+		t.Error("still in copy mode")
+	}
+	f.want() // the server has ended it already
+}
+
+func TestSearchMatchesScreens(t *testing.T) {
+	for name, width := range map[string]int{"search_wide": wide, "search_narrow": 52} {
+		begin := start
+		if width < wide {
+			begin = startNarrow
+		}
+		f := begin(t, width, 12, onePane)
+		f.server.Answer(api.MethodPaneCopyMode, func(params json.RawMessage) (any, string) {
+			var in api.PaneCopy
+			_ = json.Unmarshal(params, &in)
+			if in.Do != api.CopyFind {
+				return api.CopyResult{}, ""
+			}
+			return api.CopyResult{Found: true, Index: 2, Total: 10000, More: true}, ""
+		})
+		f.press("ctrl+b", "[", "/", "a", "enter")
+		f.show(f.client.Focused(), func(s *proto.Screen) {
+			s.Cells[0].Attrs |= proto.AttrMatch
+			s.Cells[int(s.Cols)].Attrs |= proto.AttrCurrentMatch
+			s.Cells[int(s.Cols)+1].Attrs |= proto.AttrCurrentMatch
+		}, "a match", "ab the current one")
+		f.snapshot(name)
+	}
+}

@@ -70,6 +70,10 @@ const (
 	AttrInvisible
 	AttrStrikethrough
 	AttrOverline
+	// AttrFound marks a match of the search of copy mode, AttrCurrent the one
+	// it went to.
+	AttrFound
+	AttrCurrent
 )
 
 // Underline is an underline style.
@@ -150,6 +154,7 @@ func (e *Emulator) Screen() (Screen, error) {
 		return Screen{}, err
 	}
 	e.viewState(&s)
+	e.markFound(&s)
 	return s, nil
 }
 

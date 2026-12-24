@@ -5077,6 +5077,23 @@
     }
   },
   {
+    "name": "pane.clear",
+    "summary": "Clear screen and scrollback of a pane but the line of the cursor",
+    "command": "qcrew pane clear",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.key",
     "summary": "Send key presses to a pane",
     "command": "qcrew pane keys",
@@ -5627,7 +5644,7 @@
           "type": "string"
         },
         "text": {
-          "description": "what to search for",
+          "description": "what to search for, empty to end the search",
           "type": "string"
         }
       },
@@ -5643,9 +5660,21 @@
           "description": "whether the search found something",
           "type": "boolean"
         },
+        "index": {
+          "description": "number of the match gone to, from 1, oldest first",
+          "type": "integer"
+        },
+        "more": {
+          "description": "there are more matches than were counted",
+          "type": "boolean"
+        },
         "text": {
           "description": "the copied text",
           "type": "string"
+        },
+        "total": {
+          "description": "number of matches counted",
+          "type": "integer"
         }
       },
       "type": "object"
