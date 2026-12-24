@@ -54,7 +54,7 @@ func (f *fixture) inShort() string {
 	return strings.Join(out, ", ")
 }
 
-func (f *fixture) wantSent(what, want string) {
+func (f *fixture) wantInShort(what, want string) {
 	f.t.Helper()
 	if got := f.inShort(); got != want {
 		f.t.Errorf("%s: got %q, want %q", what, got, want)
@@ -72,27 +72,27 @@ func TestImagePasteKey(t *testing.T) {
 	f := startAway(t, "ctrl+v")
 	f.holds(somePNG, nil)
 	f.send(tea.KeyPressMsg(ctrlV), tea.KeyReleaseMsg(ctrlV))
-	f.wantSent("an image", sentImage)
+	f.wantInShort("an image", sentImage)
 	if f.model.hint.text != "Image sent" || f.model.hint.bad {
 		t.Errorf("says %q", f.model.hint.text)
 	}
 	f.send(tea.PasteMsg{})
-	f.wantSent("an empty paste", sentImage)
+	f.wantInShort("an empty paste", sentImage)
 	f.send(tea.PasteMsg{Content: "text"}, tea.KeyPressMsg{Code: 'v', Text: "v"})
-	f.wantSent("text", api.MethodPanePaste+" text, "+sentKey)
+	f.wantInShort("text", api.MethodPanePaste+" text, "+sentKey)
 
 	f.holds("", clipboard.ErrNoImage)
 	f.send(tea.KeyPressMsg(ctrlV), tea.KeyReleaseMsg(ctrlV))
-	f.wantSent("no image", sentKey+", "+sentKey+" up")
+	f.wantInShort("no image", sentKey+", "+sentKey+" up")
 	f.send(tea.PasteMsg{})
-	f.wantSent("an empty paste without an image", "")
+	f.wantInShort("an empty paste without an image", "")
 
 	off := startAway(t, "")
 	off.holds(somePNG, nil)
 	off.send(tea.KeyPressMsg(ctrlV))
-	off.wantSent("no key", sentKey)
+	off.wantInShort("no key", sentKey)
 	off.send(tea.PasteMsg{})
-	off.wantSent("no key, but an empty paste", sentImage)
+	off.wantInShort("no key, but an empty paste", sentImage)
 }
 
 func TestImagesStayOnThisMachine(t *testing.T) {
@@ -108,7 +108,7 @@ func TestImagesStayOnThisMachine(t *testing.T) {
 			return nil, clipboard.ErrNoImage
 		}
 		f.send(tea.KeyPressMsg(ctrlV), tea.PasteMsg{}, tea.PasteMsg{Content: file})
-		f.wantSent(what, sentKey+", "+api.MethodPanePaste+" "+file)
+		f.wantInShort(what, sentKey+", "+api.MethodPanePaste+" "+file)
 	}
 }
 
@@ -117,19 +117,19 @@ func TestDroppedImageIsSent(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "a b.png")
 	drop := tea.PasteMsg{Content: `"` + file + `"`}
 	f.send(drop)
-	f.wantSent("a missing file", api.MethodPanePaste+` "`+file+`"`)
+	f.wantInShort("a missing file", api.MethodPanePaste+` "`+file+`"`)
 	if err := os.WriteFile(file, []byte(somePNG), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	f.send(drop)
-	f.wantSent("a file", sentImage)
+	f.wantInShort("a file", sentImage)
 }
 
 func TestImageThatIsTooLarge(t *testing.T) {
 	f := startAway(t, "ctrl+v")
 	f.holds("", clipboard.ErrTooLarge)
 	f.send(tea.KeyPressMsg(ctrlV), tea.KeyReleaseMsg(ctrlV))
-	f.wantSent("nothing", "")
+	f.wantInShort("nothing", "")
 	f.snapshot("image_too_large")
 
 	f.holds(somePNG, nil)
@@ -159,9 +159,9 @@ func TestTypingWaitsForTheClipboard(t *testing.T) {
 		repeated := ctrlV
 		repeated.IsRepeat = true
 		f.send(tea.KeyPressMsg(repeated), tea.KeyReleaseMsg(ctrlV), tea.KeyPressMsg{Code: 'j', Text: "j"})
-		f.wantSent("while it is read", "")
+		f.wantInShort("while it is read", "")
 		f.run(reading)
-		f.wantSent("then", c.want)
+		f.wantInShort("then", c.want)
 		if len(f.model.swallowed) != 0 {
 			t.Errorf("swallows %v", f.model.swallowed)
 		}

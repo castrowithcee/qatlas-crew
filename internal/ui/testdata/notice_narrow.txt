@@ -13,7 +13,7 @@
 |│                  ││                  │|
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
-|                            ctrl+b Keys |
+| Snippets                   ctrl+b Keys |
 
 |aaaaaaaa.bbb...........bbbbbbbbb.bbb.bbb|
 |cccccccccccccccccccccccccccccccccccccccc|

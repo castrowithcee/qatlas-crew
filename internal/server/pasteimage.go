@@ -91,7 +91,7 @@ func (c *client) pasteUpload(u *imageUpload) error {
 	if err == nil {
 		var target *pane
 		if target, err = c.acting(u.pane); err == nil {
-			err = target.pastePath(path)
+			err = target.pastePath(path, false)
 		}
 	}
 	if err != nil {

@@ -21,4 +21,4 @@
                          │──────────────────────────────────────────────────────────────────────────────────────────────
  + New   Menu            │  space Stage   d Discard   c Commit   S Stage hunk   n Next change   m Actions   2 History
       « Hide sidebar        3 Branches   4 Stashes
-                                                                                                            ctrl+b Keys
+ Snippets                                                                                                   ctrl+b Keys

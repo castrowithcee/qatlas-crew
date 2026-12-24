@@ -99,7 +99,7 @@ func TestSettingsOpenFromTheSwitcher(t *testing.T) {
 	f.settle()
 	f.snapshot("settings_narrow_sections")
 	f.section("Notifications")
-	if f.page().picking || f.page().section != 9 {
+	if f.page().picking || f.page().section != 10 {
 		t.Errorf("section %d, picking %t", f.page().section, f.page().picking)
 	}
 }
@@ -151,7 +151,7 @@ func TestSettingsTypedValue(t *testing.T) {
 
 func TestSettingsKeyboardReachesValues(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
-	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Files
+	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Files
 	f.press("right", "enter")
 	f.wantFile(path, settingsFile+"file_editor: external\n")
 	f.press("down", "enter")
@@ -187,7 +187,7 @@ func TestSettingsNameWhyAFileIsNotWritten(t *testing.T) {
 
 func TestSettingsScroll(t *testing.T) {
 	f, _ := startSettings(t, wide, 8, settingsFile)
-	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Notifications
+	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Notifications
 	x, y := f.find("scroll:0")
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y})
 	if f.page().first != 1 {

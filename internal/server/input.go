@@ -6,6 +6,8 @@ package server
 
 import (
 	"runtime"
+	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -248,22 +250,27 @@ func (c *client) panePaste(p api.PanePaste) (any, error) {
 		return nil, err
 	}
 	if p.Path {
-		return nil, target.pastePath(p.Text)
+		return nil, target.pastePath(p.Text, p.NeedBracketed)
 	}
-	return nil, target.paste(p.Text)
+	return nil, target.paste(p.Text, p.NeedBracketed)
 }
 
-func (p *pane) pastePath(path string) error {
+func (p *pane) pastePath(path string, needBracketed bool) error {
 	text, err := p.asArgument(path)
 	if err != nil {
 		return err
 	}
-	return p.paste(text)
+	return p.paste(text, needBracketed)
 }
 
-func (p *pane) paste(text string) error {
+// paste gives the program text. needBracketed refuses line breaks that it would
+// take for Enter.
+func (p *pane) paste(text string, needBracketed bool) error {
 	var out []byte
 	err := p.withEmulator(func(emu *vt.Emulator) (err error) {
+		if needBracketed && !emu.Modes().BracketedPaste && strings.ContainsFunc(text, unicode.IsControl) {
+			return invalid("the program takes no bracketed pastes, so a text with line breaks is not inserted")
+		}
 		follow(emu)
 		out, err = emu.EncodePaste(text, inputTarget())
 		return err

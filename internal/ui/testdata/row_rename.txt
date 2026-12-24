@@ -1,6 +1,6 @@
 | my we     build    ]0;evillogs   +         ◫ Split   ≡   ⤢ |
 |                                                            |
-|                                                ctrl+b Keys |
+| Snippets                                       ctrl+b Keys |
 
 |aaaaaaaaa.bbbbbbbb.bbbbbbbbbbbbb.bbb.......bbbbbbbbb.bbb.bbb|
 |............................................................|

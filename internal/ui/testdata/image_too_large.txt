@@ -21,7 +21,7 @@
 |                         │                 ┌───────────────────────────────────────────┐                  |
 | + New   Menu            │                 │● Not sent: the image is larger than 16 MiB│                  |
 |      « Hide sidebar                       └───────────────────────────────────────────┘                  |
-|                                                                                              ctrl+b Keys |
+| Snippets                                                                                     ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddc................................................................................|
