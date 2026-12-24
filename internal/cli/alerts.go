@@ -32,6 +32,7 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 		Env:      os.Getenv,
 		System:   notify.NewSystem(),
 	}
+	side.ImagePasteKey = func() string { return settings.Config().ImagePasteKey }
 	side.Narrow = func() int { return settings.Config().NarrowWidth }
 	side.StatusLine = func() bool { return settings.Config().StatusLine }
 	side.Tabs = func() config.Tabs { return settings.Config().Tabs }

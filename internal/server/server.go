@@ -120,6 +120,7 @@ type Server struct {
 
 	files     *store.Snapshots // nil if the session is not saved
 	contents  contents
+	pasted    pastedImages
 	ssh       sshAgent
 	signalled atomic.Bool // the stop was asked for by the system
 	held      held
@@ -196,6 +197,8 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.dropScrollbacks()
 	if s.opts.Holder != nil {
 		_, _ = s.holder() // panes show why it failed, and try again
+	} else {
+		s.dropPasted()
 	}
 	saving, keeping := s.startSaving(), s.startContents()
 	accepting := make(chan struct{})
@@ -223,6 +226,7 @@ func (s *Server) Serve(l proto.Listener) error {
 	}
 	s.endHolder(s.leaving)
 	if !s.leaving {
+		s.pasted.end(s)
 		s.ssh.remove()
 	}
 	if cerr := l.Close(); err == nil {

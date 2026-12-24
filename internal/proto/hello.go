@@ -37,6 +37,9 @@ const (
 	CapScreenMatches = "screen.matches"
 	// CapNotify lets the server hand a client notifications to show and answer.
 	CapNotify = "notify.show"
+	// CapPasteImage lets a client on another machine send an image that the
+	// server keeps as a file and pastes the path of.
+	CapPasteImage = "pane.paste-image"
 )
 
 const (

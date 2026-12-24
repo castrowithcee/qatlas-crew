@@ -65,6 +65,9 @@ func (s *Server) adopt(c *holder.Client) {
 		s.log.Warn("listing the programs failed", "err", cause(err))
 		return
 	}
+	if !slices.ContainsFunc(programs, func(p holder.Program) bool { return !p.Ended }) {
+		s.dropPasted()
+	}
 	s.mu.Lock()
 	programs = slices.DeleteFunc(programs, func(p holder.Program) bool { return s.panes[state.ID(p.Key)] != nil })
 	s.mu.Unlock()

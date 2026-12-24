@@ -77,7 +77,10 @@ type Client struct {
 	reading   int    // state requests under way
 
 	settling uint64 // the state request that shows the effect of the last Act
+	paused   bool   // see Pause
 	held     []func()
+
+	uploads []*upload // the first one is under way
 }
 
 type screen struct {

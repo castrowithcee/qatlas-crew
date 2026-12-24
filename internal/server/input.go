@@ -242,22 +242,31 @@ func (c *client) panePaste(p api.PanePaste) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	text := p.Text
 	if p.Path {
-		if text, err = target.asArgument(text); err != nil {
-			return nil, err
-		}
+		return nil, target.pastePath(p.Text)
 	}
+	return nil, target.paste(p.Text)
+}
+
+func (p *pane) pastePath(path string) error {
+	text, err := p.asArgument(path)
+	if err != nil {
+		return err
+	}
+	return p.paste(text)
+}
+
+func (p *pane) paste(text string) error {
 	var out []byte
-	err = target.withEmulator(func(emu *vt.Emulator) error {
+	err := p.withEmulator(func(emu *vt.Emulator) (err error) {
 		follow(emu)
 		out, err = emu.EncodePaste(text, inputTarget())
 		return err
 	})
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return nil, target.input(out)
+	return p.input(out)
 }
 
 func (c *client) clientFocus(p api.ClientFocus) (any, error) {

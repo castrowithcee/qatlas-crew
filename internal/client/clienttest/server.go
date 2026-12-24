@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
+	"slices"
 	"sync"
 	"testing"
 
@@ -63,8 +64,9 @@ func (s *Server) Problems(problems ...string) {
 type Answer func(params json.RawMessage) (result any, code string)
 
 // Start returns a server and the client's end of the connection to it. setup
-// prepares the session, nil leaves it empty.
-func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
+// prepares the session, nil leaves it empty. The server lacks the capabilities
+// lacks, as an older one does.
+func Start(t testing.TB, setup func(*state.Session), lacks ...string) (*Server, *proto.Conn) {
 	t.Helper()
 	near, far := net.Pipe()
 	s := &Server{t: t, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{},
@@ -77,11 +79,15 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks,
-			proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify}, Program: "test",
+			proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapPasteImage}, Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {
 		var err error
+		hello := hello
+		hello.Capabilities = slices.DeleteFunc(slices.Clone(hello.Capabilities), func(name string) bool {
+			return slices.Contains(lacks, name)
+		})
 		s.conn, err = proto.ServerHandshake(near, hello)
 		ready <- err
 	}()
@@ -170,16 +176,6 @@ func (s *Server) Notification(n api.Notification) {
 		Params: s.encode(api.Event{Notification: &n})}
 	s.mu.Unlock()
 	s.send(m)
-}
-
-// Requests returns what the client asked for since the last call, apart from
-// attaching and reading the state.
-func (s *Server) Requests() []Request {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	out := s.requests
-	s.requests = nil
-	return out
 }
 
 // Change changes the session as another client would.
