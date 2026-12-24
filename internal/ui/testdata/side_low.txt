@@ -2,7 +2,7 @@
 | ● api · 1              ▕│                                                      |
 | Menu                    │                                                      |
 |      « Hide sidebar                                                            |
-|                                              ctrl+e Edit prompt    ctrl+b Keys |
+| Snippets                                     ctrl+e Edit prompt    ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcbbbbbbbb.aaa.............................aaaaaaaaa.aaa|
 |dedfffddddddddddddddddddcc......................................................|

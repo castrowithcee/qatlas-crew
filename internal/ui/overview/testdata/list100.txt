@@ -31,4 +31,4 @@
                          │
  + New   Menu            │──────────────────────────────────────────────────────────────────────────
       « Hide sidebar        v Cards   / Filter   s Sort: Name   c Next selection   m Menu
-                                                                                        ctrl+b Keys
+ Snippets                                                                               ctrl+b Keys

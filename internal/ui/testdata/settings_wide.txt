@@ -7,11 +7,11 @@
 |     │ Terminal         │ Seconds an agent has to keep its status                                   │     |
 |     │ Integrations     │                                                                           │     |
 |     │ Prompt editor    │ Where crew shows it                                                       │     |
-|     │ Files            │  top-left   top-right   bottom-left   bottom-right                        │     |
-|     │ Notifications    │                                                                           │     |
-|     │ Updates          │ Sound                                                                     │     |
-|     │ Input methods    │  on   off                                                                 │     |
-|     │                  │                                                                           │     |
+|     │ Snippets         │  top-left   top-right   bottom-left   bottom-right                        │     |
+|     │ Files            │                                                                           │     |
+|     │ Notifications    │ Sound                                                                     │     |
+|     │ Updates          │  on   off                                                                 │     |
+|     │ Input methods    │                                                                           │     |
 |     │                  │ Say that text was copied                                                  │     |
 |     │                  │  on   off                                                                 │     |
 |     │                  │                                                                           │     |
@@ -21,7 +21,7 @@
 |     │                  │                                                                           │     |
 | + Ne│                  │                                                                           │     |
 |     │                                                                                   esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggb..................d.ccccccccccccccccccccccccc.................................................b.....|
@@ -33,8 +33,8 @@
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccccccccccccccccc.......................................................b.....|
 |.....b..................d.eeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaa.......................b.....|
-|.....bffffffffffffffffffd...........................................................................b.....|
-|.....b..................d.ccccc.....................................................................b.....|
+|.....b..................d...........................................................................b.....|
+|.....bffffffffffffffffffd.ccccc.....................................................................b.....|
 |.....b..................d.eeee.aaaaa................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.cccccccccccccccccccccccc..................................................b.....|

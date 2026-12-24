@@ -12,8 +12,8 @@
 |  s Settings   c New tab                |
 |  x Close pane   v Split right          |
 |  - Split down   z Zoom   w Spaces      |
-|  g Go to   ? All keys   q Detach       |
-|  esc Close                             |
+|  g Go to   & Snippets   ? All keys     |
+|  q Detach   esc Close                  |
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
 |a..................ab..................b|
@@ -29,8 +29,8 @@
 |.ccdddddddddd.ccddddddddd...............|
 |.ccdddddddddddd.ccddddddddddddd.........|
 |.ccdddddddddddd.ccdddddd.ccdddddddd.....|
-|.ccddddddd.ccdddddddddd.ccdddddddd......|
-|.ccccddddddd............................|
+|.ccddddddd.ccdddddddddd.ccdddddddddd....|
+|.ccdddddddd.ccccddddddd.................|
 
 a "\x1b[34m"
 b "\x1b[90m"

@@ -23,18 +23,18 @@
 |                                        |
 |  enter Go   tab Filter                 |
 
-|aaaaaa.........................bbbbbbbbb|
-|ccc.cccccccccccccccccccccccccccccccccccc|
-|.ddddd..ccccccccc..cccccc..ccccccccc....|
-|.cccccc.................................|
-|cccccccccccccccccccccccccccccccccccccccc|
-|aaaacc..................................|
+|aaaaaabb.......................ccccccccc|
+|bbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|.ddddd..bbbbbbbbb..bbbbbb..bbbbbbbbb....|
+|.bbbbbb.................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaabb..................................|
 |eeeeeeeeefffffeeeeeeeeeeeeeeeeeeeeeeeee.|
-|....g....aaaaaacccccccccccccccccccccccc.|
-|....h....aaaaaccccccccccccccccccccc.....|
-|....c.......aaaaacccccccccc.............|
-|aaaacc..................................|
-|....c...................aaaaacccccccccc.|
+|....g....aaaaaabbbbbbbbbbbbbbbbbbbbbbbb.|
+|....h....aaaaabbbbbbbbbbbbbbbbbbbbb.....|
+|....b.......aaaaabbbbbbbbbb.............|
+|aaaabb..................................|
+|....b...................aaaaabbbbbbbbbb.|
 |........................................|
 |........................................|
 |........................................|
@@ -46,11 +46,11 @@
 |........................................|
 |........................................|
 |........................................|
-|.iiiiiiiiii.jjjjbbbbbbbb................|
+|.iiiiiiiiii.jjjjcccccccc................|
 
 a "\x1b[1m"
-b "\x1b[2;7m"
-c "\x1b[90m"
+b "\x1b[90m"
+c "\x1b[2;7m"
 d "\x1b[1;34m"
 e "\x1b[7m"
 f "\x1b[1;7m"

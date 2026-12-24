@@ -31,4 +31,4 @@
                          │  imgsize main                                logcut main                                 mailcheck main                             ▕
  + New   Menu            │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
       « Hide sidebar        v Table   / Filter   s Sort: Name   c Next selection   m Menu
-                                                                                                                                                    ctrl+b Keys
+ Snippets                                                                                                                                           ctrl+b Keys

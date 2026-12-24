@@ -13,7 +13,7 @@
 |                         │                                               │                                |
 | + New   Menu            │                                               │                                |
 |      « Hide sidebar                                                     │                                |
-|                                                                                              ctrl+b Keys |
+| Snippets                                                                                     ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbb.aaaaaaaa.bbbbbbbb.bbbbbbbb.bbbbbbbb.bbb.aaaaaaa.bbbbb.aaaaaaaaaaaa.bbbbbbbbb.bbb|
 |cccaaaccccccccccccccccccc.................................................................................|

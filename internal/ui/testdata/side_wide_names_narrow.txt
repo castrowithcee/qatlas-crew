@@ -17,7 +17,7 @@
 |                 │                                                    |
 | + New   Menu    │                                                    |
 |  « Hide sidebar                                                      |
-|                                                          ctrl+b Keys |
+| Snippets                                                 ctrl+b Keys |
 
 |aaaaaaaabbbbbbbbbcbbb.aaaaaaaa.bbb.bbb...................bbbbbbbbb.bbb|
 |ddde e e e e e efc....................................................|

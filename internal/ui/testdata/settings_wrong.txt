@@ -7,11 +7,11 @@
 |     │ Terminal         │  solarized light   kanagawa   kanagawa lotus   vesper                    ▐│     |
 |     │ Integrations     │ auto follows light and dark of the terminal                              ▐│     |
 |     │ Prompt editor    │                                                                          ▐│     |
-|     │ Files            │ Status line                                                              ▐│     |
-|     │ Notifications    │  on   off                                                                ▐│     |
-|     │ Updates          │ Branch, changes and push state of the folder you work in                 ▐│     |
-|     │ Input methods    │                                                                          ▐│     |
-|     │                  │ Widest narrow view                                                       ▐│     |
+|     │ Snippets         │ Status line                                                              ▐│     |
+|     │ Files            │  on   off                                                                ▐│     |
+|     │ Notifications    │ Branch, changes and push state of the folder you work in                 ▐│     |
+|     │ Updates          │                                                                          ▐│     |
+|     │ Input methods    │ Widest narrow view                                                       ▐│     |
 |     │                  │ > 9                                                                      ▐│     |
 |     │                  │ Columns. This terminal is 106 columns wide                               ▐│     |
 |     │                  │                                                                          ▐│     |
@@ -21,7 +21,7 @@
 |     │                  │                                                                          ▕│     |
 | + Ne│                  │ Window title                                                             ▕│     |
 |     │ narrow_width must be a whole number from 20 to 200                                esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggbffffffffffffffffffd.ccccc.....................................................................b.....|

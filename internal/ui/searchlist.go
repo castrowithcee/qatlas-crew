@@ -21,6 +21,7 @@ const (
 type listRow struct {
 	id    string
 	head  bool // a heading, chosen only if the user asks for it
+	tail  bool // a further line of the row above, with its id
 	spans []span
 }
 
@@ -31,10 +32,20 @@ type listButton struct {
 	run        func(m *Model, s *searchList, id string)
 }
 
+// lead is what stands before the label.
+func (b listButton) lead() string {
+	if b.key == "" {
+		return ""
+	}
+	return " " + b.key
+}
+
 // searchList is a window with a search line above a list. It keeps its size
 // while the search changes.
 type searchList struct {
 	title, hint string
+	note        string // beside the title
+	pickOnly    bool   // a click chooses a row and presses nothing, the pointer chooses none
 	// rows are the lines for the words of the search, which are in lower case,
 	// and the number of the filter.
 	rows    func(m *Model, words []string, only, width int) []listRow
@@ -101,7 +112,7 @@ func (s *searchList) widths(m *Model) (chips, buttons []int) {
 		chips = append(chips, m.method.StringWidth(s.chip(i)))
 	}
 	for _, b := range s.allButtons() {
-		buttons = append(buttons, m.method.StringWidth(" "+b.key+" "+b.label+" "))
+		buttons = append(buttons, m.method.StringWidth(b.lead()+" "+b.label+" "))
 	}
 	return chips, buttons
 }
@@ -160,7 +171,11 @@ func (s *searchList) follow(rows []listRow, height int) {
 	now := listPlace{s.chosenRow(rows), height}
 	if now.row >= 0 && now != s.shown {
 		// A line above it stays in sight, mostly its heading.
-		s.first = max(min(s.first, now.row-1), now.row-height+1, 0)
+		end := now.row
+		if end+1 < len(rows) && rows[end+1].tail {
+			end++
+		}
+		s.first = max(min(s.first, now.row-1), end-height+1, 0)
 	}
 	s.shown = now
 }
@@ -174,7 +189,7 @@ func (s *searchList) chosenRow(rows []listRow) int {
 
 func pickable(rows []listRow) (out []int) {
 	for i, r := range rows {
-		if r.id != "" {
+		if r.id != "" && !r.tail {
 			out = append(out, i)
 		}
 	}
@@ -246,12 +261,13 @@ func (s *searchList) pressKey(m *Model, k tea.Key) bool {
 	}
 	s.layout(m) // chooses what has come since the last look
 	for _, b := range s.buttons {
-		if b.key == k.String() {
+		if b.key != "" && b.key == k.String() {
 			s.press(m, b)
 			return true
 		}
 	}
-	return false
+	// The key of a button that is switched off must not close the window.
+	return s.pickOnly && k.Code == tea.KeyEnter && k.Mod != 0
 }
 
 func (s *searchList) key(m *Model, k tea.Key) {
@@ -299,7 +315,10 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 	for i := s.first; i < min(len(l.rows), s.first+l.body.Height); i++ {
 		if id := l.rows[i].id; id != "" {
 			at := Rect{l.body.X, l.body.Y + i - s.first, max(l.body.Width-1, 0), 1}
-			add(Surface{ID: "row:" + id, Rect: at}, target{kind: onItem, action: "row", id: state.ID(id)})
+			if l.rows[i].tail {
+				id += ":more"
+			}
+			add(Surface{ID: "row:" + id, Rect: at}, target{kind: onItem, action: "row", id: state.ID(l.rows[i].id)})
 		}
 	}
 	for i, r := range l.chips {
@@ -319,7 +338,7 @@ func (s *searchList) gesture(m *Model, t target, g Gesture) {
 		} else {
 			s.scroll(m, g.Steps)
 		}
-	case g.Kind == Hover && t.action == "row":
+	case g.Kind == Hover && t.action == "row" && !s.pickOnly:
 		s.chosen, m.dirty = string(t.id), true
 	case g.Kind == Click && t.kind == onOutside:
 		m.closePopup()
@@ -332,7 +351,7 @@ func (s *searchList) click(m *Model, t target) {
 	switch t.action {
 	case "row":
 		s.chosen = string(t.id)
-		if i := slices.IndexFunc(s.buttons, func(b listButton) bool { return b.main }); i >= 0 {
+		if i := slices.IndexFunc(s.buttons, func(b listButton) bool { return b.main }); i >= 0 && !s.pickOnly {
 			s.press(m, s.buttons[i])
 		}
 	case "filter":
@@ -352,7 +371,7 @@ func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 	c.ClearArea(uv.Rect(l.box.X, l.box.Y, l.box.Width, l.box.Height))
 	bold, quiet := uv.Style{Attrs: uv.AttrBold}, look.Current().Quiet
 	if m.narrow() {
-		c.line(0, 0, l.box.Width, span{" " + s.title, bold})
+		c.line(0, 0, max(l.box.Width-m.method.StringWidth(closeSwitch), 0), span{" " + s.title, bold}, span{"  " + s.note, quiet})
 		c.line(l.close.X, l.close.Y, l.close.Width, span{closeSwitch, look.Current().Button})
 		c.rule(Rect{0, l.body.Y - len(look.Divider(m.width)), l.box.Width, 1}, quiet)
 	} else {
@@ -360,7 +379,11 @@ func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 			return nil
 		}
 		drawBox(c, l.box, look.Current().Focus)
-		c.line(l.box.X+2, l.box.Y, l.box.Width-7, span{" " + s.title + " ", bold})
+		title := []span{{" " + s.title + " ", bold}}
+		if s.note != "" {
+			title = append(title, span{s.note + " ", quiet})
+		}
+		c.line(l.box.X+2, l.box.Y, l.box.Width-7, title...)
 		c.line(l.close.X, l.close.Y, l.close.Width, span{" × ", look.Current().Button})
 	}
 	s.drawRows(m, c, l)
@@ -400,7 +423,7 @@ func (s *searchList) drawControls(c *canvas, l searchListLayout) {
 		if b.main {
 			key, label = t.ButtonAccent, t.ButtonAccent
 		}
-		c.line(r.X, r.Y, r.Width, span{" " + b.key, key}, span{" " + b.label + " ", label})
+		c.line(r.X, r.Y, r.Width, span{b.lead(), key}, span{" " + b.label + " ", label})
 	}
 }
 
