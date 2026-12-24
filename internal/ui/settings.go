@@ -48,6 +48,8 @@ type settingChoice struct {
 
 var onOff = []settingChoice{{"on", true}, {"off", false}}
 
+const sectionIntegrations = "Integrations"
+
 var settingsSections = []settingsSection{
 	{name: "Appearance", items: settingRows(
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
@@ -75,8 +77,10 @@ var settingsSections = []settingsSection{
 		settingRow{"scrollback_lines", "Lines kept per pane", "For new panes", nil},
 		settingRow{"terminal_images", "Images of programs", "For new panes", onOff},
 		settingRow{"allow_nested", "Open qcrew inside its own panes", "", onOff},
+		settingRow{"host_cursor", "Cursor", "auto draws it on Windows and WSL, else the terminal's cursor shows",
+			[]settingChoice{{"auto", config.CursorAuto}, {"native", config.CursorNative}, {"drawn", config.CursorDrawn}}},
 	)},
-	{name: "Integrations", items: integrationItems, load: (*Model).loadIntegrations},
+	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations},
 	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
 	)},
@@ -96,6 +100,10 @@ var settingsSections = []settingsSection{
 	{name: "Updates", items: settingRows(
 		settingRow{"update_check", "Look for new versions", "", onOff},
 		settingRow{"agent_rules_update", "Fetch newer agent detection rules", "", onOff},
+	)},
+	{name: "Input methods", items: settingRows(
+		settingRow{"reveal_hidden_cursor_for_cjk_ime", "Show hidden cursors", "Keeps input methods where the program types", onOff},
+		settingRow{"switch_ascii_input_source_in_prefix", "ASCII after the prefix", "macOS and Windows (Korean input method only)", onOff},
 	)},
 }
 
