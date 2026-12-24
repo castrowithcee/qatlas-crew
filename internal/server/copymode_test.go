@@ -1,10 +1,15 @@
 package server
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/pty"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
 
@@ -42,4 +47,42 @@ func TestCopyMode(t *testing.T) {
 	}
 	cursor(2) // the mode is left, the cursor is that of the program
 	c.wantCode(api.CodeInvalid, api.MethodPaneCopyMode, api.PaneCopy{Pane: pane, Do: "dance"})
+}
+
+func TestScrollbackInTheEditor(t *testing.T) {
+	self := useEditor(t)
+	for name, zoomed := range map[string]bool{"split": false, "zoomed": true} {
+		t.Run(name, func(t *testing.T) {
+			s, fake, c, term, pane := onePane(t)
+			term.print(t, "kept output\r\n")
+			c.waitScreen(pane, "kept output")
+			var beside api.Created
+			c.must(api.MethodPaneSplit, api.PaneSplit{Pane: pane, Direction: api.Down, Ratio: 0.3}, &beside)
+			fake.next(t)
+			if zoomed {
+				c.must(api.MethodPaneZoom, api.Target{ID: pane}, nil)
+			}
+			before := s.place(c, pane)
+
+			made := c.editScrollback(pane)
+			editor := fake.next(t)
+			command := editor.opts.Command
+			if len(command) != 2 || command[0] != self || !filepath.IsAbs(command[1]) {
+				t.Fatalf("command %q", command)
+			}
+			if b, err := os.ReadFile(command[1]); err != nil || !strings.HasPrefix(string(b), "kept output") {
+				t.Errorf("%q %v", b, err)
+			}
+			checkPrivate(t, command[1])
+			if now := s.place(c, pane); now.zoomed != made.Pane || now.focus != made.Pane {
+				t.Errorf("the editor does not fill the tab: %+v", now)
+			}
+			editor.exit(pty.Result{})
+			waitGone(t, command[1])
+			testutil.WaitFor(t, deadline, "the editor to go", func() bool { return len(c.state().Panes) == 2 })
+			if now := s.place(c, pane); !now.same(before) {
+				t.Errorf("before %+v, after %+v", before, now)
+			}
+		})
+	}
 }

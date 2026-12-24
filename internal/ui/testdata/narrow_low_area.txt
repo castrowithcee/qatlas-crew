@@ -1,0 +1,20 @@
+|Files loaded                            |
+|40x4 focused true                       |
+|bold evil                               |
+|                                        |
+| ‹ Terminal                             |
+| ≡ Switch   one · 1                     |
+| 1 waiting · 0 working · feature/a-ra… 3|
+
+|........................................|
+|........................................|
+|aaaa....................................|
+|........................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccccccccccccccccc|
+|cccccccccccccccccccccccccccccccccccccccc|
+
+a "\x1b[1m"
+b "\x1b[2;7m"
+c "\x1b[1;7;34m"
+cursor 1,1 shape 0 blink true

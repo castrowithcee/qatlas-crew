@@ -64,52 +64,19 @@ func (c *testClient) editScrollback(pane state.ID) (out api.ScrollbackEditing) {
 	return out
 }
 
+func checkPrivate(t *testing.T, file string) {
+	t.Helper()
+	if st, err := os.Stat(file); err != nil || runtime.GOOS != "windows" && st.Mode().Perm() != 0o600 {
+		t.Errorf("the file is open to others: %v %v", st, err)
+	}
+}
+
 func waitGone(t *testing.T, file string) {
 	t.Helper()
 	testutil.WaitFor(t, deadline, "the file to go", func() bool {
 		_, err := os.Stat(file)
 		return os.IsNotExist(err)
 	})
-}
-
-func TestScrollbackInTheEditor(t *testing.T) {
-	self := useEditor(t)
-	for name, zoomed := range map[string]bool{"split": false, "zoomed": true} {
-		t.Run(name, func(t *testing.T) {
-			s, fake, c, term, pane := onePane(t)
-			term.print(t, "kept output\r\n")
-			c.waitScreen(pane, "kept output")
-			var beside api.Created
-			c.must(api.MethodPaneSplit, api.PaneSplit{Pane: pane, Direction: api.Down, Ratio: 0.3}, &beside)
-			fake.next(t)
-			if zoomed {
-				c.must(api.MethodPaneZoom, api.Target{ID: pane}, nil)
-			}
-			before := s.place(c, pane)
-
-			made := c.editScrollback(pane)
-			editor := fake.next(t)
-			command := editor.opts.Command
-			if len(command) != 2 || command[0] != self || !filepath.IsAbs(command[1]) {
-				t.Fatalf("command %q", command)
-			}
-			if b, err := os.ReadFile(command[1]); err != nil || !strings.HasPrefix(string(b), "kept output") {
-				t.Errorf("%q %v", b, err)
-			}
-			if st, err := os.Stat(command[1]); err != nil || runtime.GOOS != "windows" && st.Mode().Perm() != 0o600 {
-				t.Errorf("the file is open to others: %v %v", st, err)
-			}
-			if now := s.place(c, pane); now.zoomed != made.Pane || now.focus != made.Pane {
-				t.Errorf("the editor does not fill the tab: %+v", now)
-			}
-			editor.exit(pty.Result{})
-			waitGone(t, command[1])
-			testutil.WaitFor(t, deadline, "the editor to go", func() bool { return len(c.state().Panes) == 2 })
-			if now := s.place(c, pane); !now.same(before) {
-				t.Errorf("before %+v, after %+v", before, now)
-			}
-		})
-	}
 }
 
 func TestScrollbackEditorStartsInTheFolderOfThePane(t *testing.T) {

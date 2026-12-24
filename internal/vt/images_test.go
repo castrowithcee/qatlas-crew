@@ -94,7 +94,7 @@ func TestImagesReplies(t *testing.T) {
 	wantReplies(t, e, kitty("i=3,f=24,s=2,v=2,q=2", []byte{1}), "")
 	e.Write([]byte("\x1bc"))
 	wantReplies(t, e, query, "\x1b_Gi=9;OK\x1b\\")
-	// Files and shared memory are refused.
+	// A file or object that is not there is refused.
 	for _, medium := range []string{"f", "t", "s"} {
 		got := string(e.Write([]byte(kitty("i=4,a=q,f=24,s=1,v=1,t="+medium, []byte("/tmp/x")))).Replies)
 		if !strings.Contains(got, "i=4;E") {

@@ -1,42 +1,41 @@
-| · one · 1                                                      |
-| ● 1 blocked                                           ≡ switch |
 |┌ vim main.go ────  │  ─  □  × ┐┌──────────────────────────────┐|
 |│left                          ││upper right                   │|
 |│pane                          ││                              │|
+|│                              ││                              │|
+|│                              ││                              │|
 |│   ┌─ Close space? ──────────────────────────────────── × ┐   │|
-|│   │ All programs in "one" will end.                      │   │|
-|│   │                                                      │   │|
-|│   │  Close    Cancel                                     │───┘|
-|│   └──────────────────────────────────────────────────────┘───┐|
-|│                              ││                              │|
-|│                              ││                              │|
+|│   │ All programs in "one" will end.                      │───┘|
+|│   │                                                      │───┐|
+|│   │  Close    Cancel                                     │   │|
+|│   └──────────────────────────────────────────────────────┘   │|
 |│                              ││                              │|
 |│                              ││                              │|
 |│                              ││                              │|
 |└──────────────────────────────┘└──────────────────────────────┘|
+| ≡ Switch   one · 1                                             |
+| 1 waiting · 0 working                                          |
 
-|.abbbbaaaa............................................cccccccccc|
-|.daaaaaaaaaa..........................................cccccccccc|
-|e.fffffffffff.eeee.ggggggggggggeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|e..............................ea..............................a|
-|e..............................ea..............................a|
-|e...eebbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeggge...a|
-|e...e......................................................e...a|
-|e...e......................................................e...a|
-|e...e.ccccccc..gggggggg....................................eaaaa|
-|e...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaa|
-|e..............................ea..............................a|
-|e..............................ea..............................a|
-|e..............................ea..............................a|
-|e..............................ea..............................a|
-|e..............................ea..............................a|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|a.bbbbbbbbbbb.aaaa.ccccccccccccadddddddddddddddddddddddddddddddd|
+|a..............................ad..............................d|
+|a..............................ad..............................d|
+|a..............................ad..............................d|
+|a..............................ad..............................d|
+|a...aaeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccca...d|
+|a...a......................................................adddd|
+|a...a......................................................adddd|
+|a...a.fffffff..cccccccc....................................a...d|
+|a...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...d|
+|a..............................ad..............................d|
+|a..............................ad..............................d|
+|a..............................ad..............................d|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddd|
+|ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|
+|ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|
 
-a "\x1b[90m"
-b "\x1b[1m"
-c "\x1b[1;7;34m"
-d "\x1b[31m"
-e "\x1b[34m"
-f "\x1b[1;34m"
-g "\x1b[2;7m"
+a "\x1b[34m"
+b "\x1b[1;34m"
+c "\x1b[2;7m"
+d "\x1b[90m"
+e "\x1b[1m"
+f "\x1b[1;7;34m"
 cursor none

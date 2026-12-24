@@ -1,5 +1,3 @@
-| · one · 1                                          |
-| ● 1 blocked                               ≡ switch |
 |┌ vim main…   │  ─  □  × ┐┌────────────────────────┐|
 |│left                    ││upper right             │|
 |│pane                    ││                        │|
@@ -14,29 +12,29 @@
 |│                        ││                        │|
 |│                        ││                        │|
 |└────────────────────────┘└────────────────────────┘|
+| ≡ Switch   one · 1                                 |
+| 1 waiting · 0 working                              |
 
-|.abbbbaaaa................................cccccccccc|
-|.daaaaaaaaaa..............................cccccccccc|
-|e.fffffffff..ggggggggggggeaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|e........................ea........................a|
-|e........................ea........................a|
-|e........................ea........................a|
-|e........................ea........................a|
-|e........................ea........................a|
-|e........................eaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|e........................eaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|e........................ea........................a|
-|e........................ea........................a|
-|e........................ea........................a|
-|e........................ea........................a|
-|e........................ea........................a|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|a.bbbbbbbbb..ccccccccccccadddddddddddddddddddddddddd|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................adddddddddddddddddddddddddd|
+|a........................adddddddddddddddddddddddddd|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|a........................ad........................d|
+|aaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddd|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 
-a "\x1b[90m"
-b "\x1b[1m"
-c "\x1b[1;7;34m"
-d "\x1b[31m"
-e "\x1b[34m"
-f "\x1b[1;34m"
-g "\x1b[2;7m"
-cursor 4,4 shape 0 blink false
+a "\x1b[34m"
+b "\x1b[1;34m"
+c "\x1b[2;7m"
+d "\x1b[90m"
+e "\x1b[1;7;34m"
+cursor 4,2 shape 0 blink false

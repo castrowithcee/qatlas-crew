@@ -20,6 +20,7 @@ var Actions = []Action{
 	{Name: "focus_pane_right", Defaults: []string{"prefix+l", "prefix+right"}, Help: "Focus the pane on the right"},
 	{Name: "cycle_pane_next", Defaults: []string{"prefix+tab"}, Help: "Focus the next pane"},
 	{Name: "cycle_pane_previous", Defaults: []string{"prefix+shift+tab"}, Help: "Focus the previous pane"},
+	{Name: "last_pane", Help: "Focus the last used pane"},
 	{Name: "swap_pane_left", Defaults: []string{"prefix+shift+h"}, Help: "Swap with the pane on the left"},
 	{Name: "swap_pane_down", Defaults: []string{"prefix+shift+j"}, Help: "Swap with the pane below"},
 	{Name: "swap_pane_up", Defaults: []string{"prefix+shift+k"}, Help: "Swap with the pane above"},

@@ -1,0 +1,25 @@
+|      Spaces 1            Agents 1      |
+|────────────────────────────────────────|
+| · one                                 ▐|
+|   feature/a-rather-long-branch-name 3 ▕|
+| tabs in one ──────────────────────────▕|
+| × Close   one · 1                      |
+| 1 waiting · 0 working · feature/a-ra… 3|
+
+|aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccccccccccccccccc|
+|dddeeeddddddddddddddddddddddddddddddddd.|
+|dddfffffffffffffffffffffffffffffffffggdc|
+|hhhhhhhhhhhhcccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[7;34m"
+g "\x1b[7;33m"
+h "\x1b[1;90m"
+cursor none
