@@ -266,17 +266,10 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	case "prompt_key":
 		return c.setPromptKey(v)
 	}
-	if msg := c.Tabs.set(name, v); msg != unknownSetting {
-		return msg
-	}
-	if msg := c.Terminal.set(name, v); msg != unknownSetting {
-		return msg
-	}
-	if msg := c.Sidebar.set(name, v); msg != unknownSetting {
-		return msg
-	}
-	if msg := c.Cursor.set(name, v); msg != unknownSetting {
-		return msg
+	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Cursor.set} {
+		if msg := set(name, v); msg != unknownSetting {
+			return msg
+		}
 	}
 	return c.Notify.set(name, v)
 }
