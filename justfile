@@ -30,21 +30,52 @@ test-fast *pkgs='./...':
     go vet {{pkgs}}
     go test -count=1 {{pkgs}}
 
-# Full test run, as in CI.
+# All tests, as in the final check.
 test:
     go vet ./...
     go test -count=1 ./...
 
-# One package at a time: side by side they slow each other down, and tests that measure time fail.
-# Run the packages of new and changed test files five times, compared with BASE (default origin/main).
-test-repeat:
+# What a pull request runs: everything compiles, and the fast tests of the packages changed since base.
+test-changed base='origin/main':
     #!/usr/bin/env bash
     set -euo pipefail
-    pkgs=$(git diff --name-only --diff-filter=AM "${BASE:-origin/main}...HEAD" -- '*_test.go' \
-        | xargs -r -n1 dirname | sort -u | sed 's|^|./|')
-    if [ -z "$pkgs" ]; then echo "no new or changed tests"; exit 0; fi
+    files=$(git diff --name-only --no-renames "$(git merge-base "{{base}}" HEAD)" HEAD)
+    known=$(go list ./... | sed 's|^github.com/castrowithcee/qatlas-crew|.|')
+    pkgs=./internal/archtest
+    while IFS= read -r file; do
+        case "$file" in
+            # These change how every package is built.
+            go.mod | go.sum | tools/buildvt/* | tools/fetchconpty/* | .github/actions/*) pkgs=./...; break ;;
+            # The tests of other packages read these.
+            .github/* | release.json) pkgs+=$'\n./internal/release' ;;
+            api/*) pkgs+=$'\n./internal/api\n./internal/server' ;;
+            skills/*) pkgs+=$'\n./internal/cli' ;;
+            # Any other file belongs to the nearest package above it, such as test data.
+            *)
+                dir=$(dirname "./$file")
+                while [ "$dir" != . ] && ! grep -Fxq "$dir" <<<"$known"; do dir=$(dirname "$dir"); done
+                if [ "$dir" != . ]; then pkgs+=$'\n'"$dir"; fi ;;
+        esac
+    done <<<"$files"
+    go vet ./...
+    just test-fast $(sort -u <<<"$pkgs")
+
+# One package at a time: side by side they slow each other down, and tests that measure time fail.
+# Run the test functions that are new or changed since base five times, at most 40 functions.
+test-repeat base='origin/main':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tests=$(go run github.com/castrowithcee/qatlas-kit/cmd/changedtests "$(git merge-base "{{base}}" HEAD)")
+    if [ -z "$tests" ]; then echo "no new or changed tests"; exit 0; fi
     log=$(mktemp); trap 'rm -f "$log"' EXIT
-    go test -p 1 -count=5 -timeout 25m $pkgs 2>&1 | tee "$log" || {
+    {
+        failed=0
+        while IFS=$'\t' read -r pkg names; do
+            echo "== $pkg: $names"
+            go test -v -count=5 -timeout 10m -run "^($names)\$" "$pkg" </dev/null || failed=1
+        done <<<"$tests"
+        exit $failed
+    } 2>&1 | tee "$log" || {
         # The output of a verbose run is long: show what failed once more.
         echo "== failed"
         awk '/^=== RUN +[^\/]+$/ { text = "" }
