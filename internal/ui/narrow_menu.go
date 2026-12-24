@@ -18,6 +18,7 @@ var narrowMenus = []narrowMenu{
 	{"Pane", []narrowAction{
 		{actSplitRight, "Split right"}, {actSplitDown, "Split down"}, {actZoom, "Zoom"},
 		{"copy_mode", "Copy mode"}, {"edit_scrollback", "Output in editor"},
+		{"clear_pane", "Clear screen"},
 		{"rename_pane", "Rename pane"}, {"resize_mode", "Resize mode"}, {actClosePane, "Close pane"},
 	}},
 	{"Move and resize", []narrowAction{
@@ -43,7 +44,7 @@ var narrowMenus = []narrowMenu{
 
 // narrowDirect are the further lines of the switcher itself.
 var narrowDirect = []narrowAction{
-	{"previous_agent", "Previous agent"}, {"next_agent", "Next agent"},
+	{"goto", "Go to"}, {"previous_agent", "Previous agent"}, {"next_agent", "Next agent"},
 	{"open_notification_target", "Go to notification"}, {"fullscreen", "Full screen"},
 	{"help", "Keys"}, {"reload_config", "Reload config"}, {"update", ""}, {actDetach, "Detach"},
 }

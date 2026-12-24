@@ -178,11 +178,7 @@ func (f *fixture) snapshot(name string) {
 		text.WriteString("|\n")
 		styles.WriteString("|\n")
 	}
-	cursor := "none"
-	if v.Cursor != nil {
-		cursor = fmt.Sprintf("%d,%d shape %d blink %t", v.Cursor.X, v.Cursor.Y, v.Cursor.Shape, v.Cursor.Blink)
-	}
-	got := fmt.Sprintf("%s\n%s\n%scursor %s\n", text.String(), styles.String(), legend.String(), cursor)
+	got := fmt.Sprintf("%s\n%s\n%scursor %s\n", text.String(), styles.String(), legend.String(), f.cursorText(v))
 
 	file := filepath.Join("testdata", name+".txt")
 	if os.Getenv("QCREW_SNAP_UPDATE") == "1" {
@@ -205,4 +201,19 @@ func (f *fixture) snapshot(name string) {
 			f.t.Errorf("a line is %d columns wide: %q", w, ansi.Strip(line))
 		}
 	}
+}
+
+// cursorText describes the visible cursor: that of the renderer, or that of a
+// program, whose style the model sets itself.
+func (f *fixture) cursorText(v tea.View) string {
+	if c := v.Cursor; c != nil {
+		return fmt.Sprintf("%d,%d shape %d blink %t", c.X, c.Y, c.Shape, c.Blink)
+	}
+	at := f.model.host.now
+	if at == nil || !at.visible {
+		return "none"
+	}
+	shape := map[int]tea.CursorShape{3: tea.CursorUnderline, 4: tea.CursorUnderline,
+		5: tea.CursorBar, 6: tea.CursorBar}[at.style]
+	return fmt.Sprintf("%d,%d shape %d blink %t", at.x, at.y, shape, at.style%2 == 1)
 }

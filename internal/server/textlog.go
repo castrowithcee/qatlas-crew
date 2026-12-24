@@ -36,6 +36,7 @@ const (
 type textLog struct {
 	buf   []byte
 	start uint64 // position of buf[0] in all text so far
+	wiped uint64 // text before it was dropped on purpose, see wipe
 
 	state   parseState
 	params  []byte
@@ -54,6 +55,14 @@ func (l *textLog) end() uint64 { return l.start + uint64(len(l.buf)) }
 // since returns the text from pos, which is not before start.
 func (l *textLog) since(pos uint64) string {
 	return strings.ToValidUTF8(string(l.buf[min(pos, l.end())-l.start:]), "")
+}
+
+// wipe forgets the text but not where the output stands, nor an unfinished
+// sequence.
+func (l *textLog) wipe() {
+	l.wiped = l.end()
+	l.start, l.buf = l.wiped, l.buf[:0]
+	l.brk, l.pad, l.row = false, 0, 0
 }
 
 func (l *textLog) write(b []byte) {

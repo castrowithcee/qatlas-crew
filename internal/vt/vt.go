@@ -44,6 +44,8 @@ type Emulator struct {
 	size   libghostty.SizeReportSize
 	scheme ColorScheme
 	marks  marks
+	// earlier is nil unless Reprint was called.
+	earlier *earlier
 	// marked are the rows of the last screen with matches on them.
 	marked []bool
 	// finding is held for a whole search of copy mode, mu only in chunks.
@@ -110,6 +112,7 @@ func New(cols, rows uint16, lines ...int) (*Emulator, error) {
 		e.Close()
 		return nil, err
 	}
+	e.term.VTWrite([]byte("\x1b[0 q")) // takes the default of init
 	return e, nil
 }
 
@@ -133,6 +136,11 @@ func (e *Emulator) init() error {
 	e.term.SetEffectSize(e.onSize)
 	e.term.SetEffectColorScheme(e.onColorScheme)
 	e.term.SetEffectReset(e.onReset)
+	// A shape no program can ask for tells that it has asked for none.
+	none := libghostty.CursorStyleBlockHollow
+	if err := e.term.SetDefaultCursorStyle(&none); err != nil {
+		return err
+	}
 	if err := e.term.SetTerminfoName(termName); err != nil {
 		return err
 	}
@@ -164,6 +172,7 @@ func (e *Emulator) Close() {
 		return
 	}
 	e.releaseMarks()
+	e.dropEarlier()
 	e.images.Close()
 	if e.cells != nil {
 		e.cells.Close()
@@ -183,6 +192,7 @@ func (e *Emulator) Write(p []byte) Output {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.input(p)
+	e.watchEarlier()
 	out := e.take()
 	out.Synchronized, _ = e.term.Mode(libghostty.ModeSynchronizedOutput)
 	return out

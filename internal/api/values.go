@@ -25,7 +25,10 @@ var values = map[string][]string{
 	"api.PaneMove.direction":      sides,
 	"api.PaneRatio.side":          sides,
 	"api.PaneRead.source":         {SourceScreen, SourceHistory},
-	"api.PaneReportAgent.state":   {AgentWorking, AgentBlocked, AgentIdle},
+	"api.AgentRead.source": {
+		AgentSourceVisible, AgentSourceRecent, AgentSourceRecentUnwrapped, AgentSourceDetection},
+	"api.AgentWait.until":       {AgentIdle, AgentWorking, AgentBlocked, AgentDone, AgentUnknown},
+	"api.PaneReportAgent.state": {AgentWorking, AgentBlocked, AgentIdle},
 	"api.NotificationShow.position": {
 		NotifyTopLeft, NotifyTopRight, NotifyBottomLeft, NotifyBottomRight},
 	"api.NotificationShow.sound":    {SoundNone, SoundDone, SoundRequest},
@@ -40,6 +43,9 @@ var values = map[string][]string{
 	"api.State.agent_status":     agentStatuses,
 	"api.Event.space_agents":     agentStatuses,
 	"api.Event.tab_agents":       agentStatuses,
+	"api.AgentInfo.status":       agentStatuses,
+	"api.AgentDetection.state":   {AgentBlocked, AgentWorking, AgentIdle, AgentUnknown},
+	"api.AgentDetection.skipped": {SkipSelfReport, SkipHooks},
 	"api.WorktreeProgram.status": agentStatuses,
 	"api.Integration.state":      {IntegrationInstalled, IntegrationOutdated, IntegrationAvailable, IntegrationNotFound},
 	"api.IntegrationFile.action": {"create", "modify", "delete"},

@@ -217,6 +217,10 @@ func waitError(err error) error {
 	default:
 		return err
 	}
+	return exitWithCode(code, err)
+}
+
+func exitWithCode(code int, err error) error {
 	exit, xerr := cobracli.NewExit(code, err)
 	if xerr != nil {
 		return xerr

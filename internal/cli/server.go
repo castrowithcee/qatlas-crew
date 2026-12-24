@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime"
 	"syscall"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
@@ -23,6 +24,7 @@ import (
 // RunServer runs "qcrew server NAME", which qcrew itself starts in the
 // background, and returns the exit code when the server has stopped.
 func RunServer(args []string, stderr io.Writer) int {
+	runtime.UnlockOSThread() // a lock that internal/ui takes for its clients
 	// Before the signals: a launcher is to end with them.
 	if len(args) == 3 && args[1] == session.LauncherFlag {
 		if err := session.RunLauncher(args[0], args[2]); err != nil {
@@ -57,7 +59,7 @@ func RunServer(args []string, stderr io.Writer) int {
 		}
 		srv := server.New(server.Options{
 			Holder: s.Holder, Logger: log, Version: buildinfo.Version, Agents: agents,
-			Session: s.Name(), StateDir: s.StateDir(), CacheDir: layout.Cache(), ConfigFile: layout.ConfigFile(),
+			Session: s.Name(), StateDir: s.StateDir(), SessionsDir: s.SessionsDir(), CacheDir: layout.Cache(), ConfigFile: layout.ConfigFile(),
 			RuleClient: new(http.Client), AgentLink: s.AgentLink(),
 		})
 		go func() {
@@ -100,6 +102,7 @@ func background(role string, args []string, stderr io.Writer) (*session.Session,
 // programs of its session, and returns the exit code when the session has
 // ended.
 func RunHolder(args []string, stderr io.Writer) int {
+	runtime.UnlockOSThread() // as in RunServer
 	// Handled, not ignored: the programs would inherit that.
 	signal.Notify(make(chan os.Signal, 1), syscall.SIGHUP)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

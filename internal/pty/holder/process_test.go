@@ -440,6 +440,8 @@ func checkQueries(t *testing.T, term pty.Terminal, opts pty.Options) {
 	})
 	if job, err := term.ForegroundJob(); err != nil || len(job) == 0 || !job[0].Own {
 		t.Errorf("ForegroundJob = %+v, %v", job, err)
+	} else if place, err := term.Place(job[0].ID); job[0].ID.PID == 0 || place != pty.Gone || err != nil {
+		t.Errorf("Place of the program itself, %+v: %q, %v", job[0].ID, place, err)
 	}
 	if got, err := os.Stat(term.Dir()); err != nil {
 		t.Errorf("Dir: %v", err)
@@ -461,6 +463,9 @@ func checkEnded(t *testing.T, term pty.Terminal) {
 	}
 	if _, err := term.ForegroundJob(); !errors.Is(err, pty.ErrNoForeground) {
 		t.Errorf("ForegroundJob after the end: %v", err)
+	}
+	if _, err := term.Place(pty.ProcessID{}); !errors.Is(err, pty.ErrNoForeground) {
+		t.Errorf("Place after the end: %v", err)
 	}
 	if dir := term.Dir(); dir != "" {
 		t.Errorf("Dir after the end: %q", dir)

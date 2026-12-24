@@ -30,6 +30,9 @@ type Saved struct {
 	// modes, as output of a program. It lacks the main screen behind the
 	// alternate one.
 	Screen []byte
+	// Earlier is what Reprint has put before the last EarlierRow rows.
+	Earlier    string
+	EarlierRow int
 }
 
 // Save returns what Restore needs to make the same emulator.
@@ -54,6 +57,7 @@ func (e *Emulator) Save() (*Saved, error) {
 		return nil, err
 	}
 	s.Snapshot = snapshot.Bytes()
+	s.Earlier, s.EarlierRow = e.earlierMark()
 	f, err := libghostty.NewFormatter(e.term,
 		libghostty.WithFormatterFormat(libghostty.FormatterFormatVT),
 		libghostty.WithFormatterExtras(libghostty.FormatterExtrasAll&^(libghostty.FormatterExtraPwd|libghostty.FormatterExtraPalette)))
@@ -139,6 +143,15 @@ func Restore(state []byte, lines ...int) (*Emulator, []Event, error) {
 }
 
 func (s *Saved) emulator(lines []int) (*Emulator, error) {
+	e, err := s.restore(lines)
+	if err == nil && s.Earlier != "" {
+		_, total := e.gridSize()
+		e.markEarlier(total-s.EarlierRow, s.Earlier)
+	}
+	return e, err
+}
+
+func (s *Saved) restore(lines []int) (*Emulator, error) {
 	if e := s.fromSnapshot(lines); e != nil {
 		return e, nil
 	}
@@ -156,12 +169,7 @@ func (s *Saved) fromSnapshot(lines []int) *Emulator {
 	if len(s.Snapshot) == 0 {
 		return nil
 	}
-	d, err := libghostty.NewSnapshotDecoderBytes(s.Snapshot)
-	if err != nil {
-		return nil
-	}
-	defer d.Close()
-	term, err := d.Decode()
+	term, err := decodeSnapshot(s.Snapshot)
 	if err != nil {
 		return nil
 	}
@@ -171,6 +179,15 @@ func (s *Saved) fromSnapshot(lines []int) *Emulator {
 		return nil
 	}
 	return e
+}
+
+func decodeSnapshot(b []byte) (*libghostty.Terminal, error) {
+	d, err := libghostty.NewSnapshotDecoderBytes(b)
+	if err != nil {
+		return nil, err
+	}
+	defer d.Close()
+	return d.Decode()
 }
 
 // adopt gives a restored terminal what New sets and a snapshot lacks.

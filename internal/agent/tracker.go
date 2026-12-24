@@ -50,7 +50,9 @@ type Report struct {
 type Status struct {
 	Agent string // id, empty for no agent
 	State State  // Unknown without an agent
-	// Finished counts how often the agent came to rest after it had worked.
+	// Finished counts how often the agent came to rest after it had worked. The
+	// answer to a question it starts with, such as whether to trust the folder,
+	// is no work.
 	// With State Idle, whoever has not looked since then sees it as done.
 	Finished uint64
 }
@@ -69,6 +71,7 @@ type Tracker struct {
 	// The program in the foreground.
 	agent    string
 	exited   bool // the agent has ended, its last status is still shown
+	job      job
 	misses   int
 	other    bool // a program other than the pane's own is in front
 	probed   bool
@@ -83,6 +86,12 @@ type Tracker struct {
 	// Which rules the screen has been looked at with, and is about to be.
 	scanRules, askRules uint64
 	pending             pendingIdle
+
+	// starting lasts until the agent works or rests for the first time.
+	starting bool
+	// resumed lasts from the return to the foreground until the screen shows
+	// the agent again: what stands there may be left from the shell.
+	resumed bool
 
 	self, integration *Report
 	selfAt            time.Time
@@ -104,6 +113,11 @@ func NewTracker(c *Catalog) *Tracker {
 
 // Status returns what is known now.
 func (t *Tracker) Status() Status { return t.status }
+
+// ScreenSkipped reports what decides the status in place of the screen.
+func (t *Tracker) ScreenSkipped() (selfReport, hooks bool) {
+	return t.self != nil, t.integration != nil && hookStates[t.status.Agent]
+}
 
 // Detected returns the agent found in the foreground, whose rules judge the
 // screen.
@@ -141,6 +155,10 @@ type Front struct {
 	Other bool   // another one is
 	// Prompt is true for the pane's own shell while it waits for a command.
 	Prompt bool
+	// Process is that of the agent, or without one that of the agent Missing
+	// asks about, whose place is Place.
+	Process pty.ProcessID
+	Place   pty.Place
 }
 
 // Look tells what the programs of a foreground job stand for. It can ask the
@@ -149,7 +167,8 @@ func (c *Catalog) Look(job ...pty.Process) Front {
 	if len(job) == 0 {
 		return Front{}
 	}
-	f := Front{Agent: c.Identify(job...), Own: job[0].Own, Other: !job[0].Own}
+	f := Front{Own: job[0].Own, Other: !job[0].Own}
+	f.Agent, f.Process = c.find(job...)
 	f.Prompt = f.Own && f.Agent == "" && len(job) == 1 && IdleShell(job[0])
 	return f
 }
@@ -163,27 +182,14 @@ func (t *Tracker) Program(now time.Time, seq uint64, f Front) (forget bool) {
 	}
 	t.probed, t.probedAt, t.probeSeq = true, now, seq
 	t.other = f.Other
-	before, found := t.agent, f.Agent
-	switch {
-	case found != "" && found == t.agent && !t.exited:
-		t.misses = 0
-	case found != "":
-		t.begin(now, found)
-	case t.agent == "":
-	case t.exited:
-		t.begin(now, "")
-	case f.Own:
-		// The agent has ended. It rests until the next look, so that whoever
-		// waits for it sees the end of its work.
-		t.exited, t.self, t.integration = true, nil, nil
-		t.screen, t.pending = Explain{State: Idle}, pendingIdle{}
-	default:
-		if t.misses++; t.misses >= maxMisses {
-			t.begin(now, "")
-		}
+	before := t.agent
+	if f.Agent != "" {
+		t.found(now, f)
+	} else if t.agent != "" {
+		t.missed(now, f)
 	}
 	if f.Prompt && !t.selfAt.After(now) {
-		t.self = nil // the program that reported has ended
+		t.self = t.job.self // the program that reported since has ended
 	}
 	t.followSession(before, f)
 	t.settle()
@@ -192,7 +198,11 @@ func (t *Tracker) Program(now time.Time, seq uint64, f Front) (forget bool) {
 
 // begin starts over with another agent, or none.
 func (t *Tracker) begin(now time.Time, agent string) {
-	t.agent, t.exited, t.misses = agent, false, 0
+	if t.job.behind && t.self == t.job.self {
+		t.self = nil
+	}
+	t.agent, t.exited, t.misses, t.job = agent, false, 0, job{}
+	t.starting, t.resumed = agent != "", false
 	t.graceEnd = now.Add(startupGrace)
 	t.screen, t.scanned, t.pending = Explain{State: Unknown}, false, pendingIdle{}
 	if r := t.integration; r != nil && (agent == "" || t.names(r) != agent) {
@@ -204,7 +214,7 @@ func (t *Tracker) begin(now time.Time, agent string) {
 // new output is only looked at again with new rules.
 func (t *Tracker) NeedsScreen(now time.Time, seq uint64) bool {
 	t.askRules = t.catalog.changes.Load()
-	return t.agent != "" && !t.exited && !now.Before(t.graceEnd) &&
+	return t.agent != "" && !t.exited && !t.job.behind && !now.Before(t.graceEnd) &&
 		(!t.scanned || seq != t.scanSeq || t.askRules != t.scanRules)
 }
 
@@ -219,16 +229,19 @@ func (c *Catalog) Evaluate(agent string, in Input) Explain {
 
 // Screen takes the result of Evaluate for the screen at seq.
 func (t *Tracker) Screen(now time.Time, seq uint64, ex Explain) {
-	if ex.Agent != t.agent || t.exited {
-		return // the agent has changed meanwhile
+	if ex.Agent != t.agent || t.exited || t.job.behind {
+		return // the agent has changed or left the foreground meanwhile
 	}
 	t.scanned, t.scanSeq, t.scanRules = true, seq, t.askRules
+	if ex.State == Working || ex.State == Blocked {
+		t.resumed = false
+	}
 	ex.Evaluated = nil // holds parts of the screen
 	switch {
 	case ex.SkipStateUpdate:
 		// A view such as a transcript says nothing about the status.
 		t.pending = pendingIdle{}
-	case (t.screen.State == Working || t.screen.State == Blocked) && ex.State == Idle && !ex.VisibleIdle:
+	case t.busy() && ex.State == Idle && !ex.VisibleIdle:
 		t.pending.next = ex
 		t.confirm(now)
 	default:
@@ -248,27 +261,35 @@ func (t *Tracker) Confirm(now time.Time) {
 
 func (t *Tracker) confirm(now time.Time) {
 	p := &t.pending
-	if p.since.IsZero() {
+	switch {
+	case p.since.IsZero():
 		p.since = now
-		return
-	}
-	p.count++
-	if p.count >= confirmations || now.Sub(p.since) >= confirmLimit {
+	case p.due(now):
 		t.screen, t.pending = p.next, pendingIdle{}
+	default:
+		p.count++
 	}
 }
+
+// due reports whether the next confirmation is the last one.
+func (p *pendingIdle) due(now time.Time) bool {
+	return !p.since.IsZero() && (p.count+1 >= confirmations || now.Sub(p.since) >= confirmLimit)
+}
+
+// busy reports whether the screen last showed that the agent works or asks.
+func (t *Tracker) busy() bool { return t.screen.State == Working || t.screen.State == Blocked }
 
 // SetSelf takes what the program reports about itself, nil if it takes that
 // back.
 func (t *Tracker) SetSelf(now time.Time, r *Report) {
-	t.self, t.selfAt = r, now
+	t.self, t.selfAt, t.resumed = r, now, false
 	t.settle()
 }
 
 // SetIntegration takes the status that an integration with the agent reports,
 // nil for none. It ends with the agent.
 func (t *Tracker) SetIntegration(r *Report) {
-	t.integration = r
+	t.integration, t.resumed = r, false
 	t.settle()
 }
 
@@ -281,11 +302,21 @@ func (t *Tracker) settle() {
 	if r := t.integration; r != nil && (hookStates[t.names(r)] || !t.screen.VisibleBlocker || t.names(r) != t.agent) {
 		next.Agent, next.State = t.names(r), r.State
 	}
-	if r := t.self; r != nil {
+	self := t.self
+	if t.job.behind {
+		self = t.job.self // what is reported now comes from the program in front
+	}
+	if r := self; r != nil {
 		next.Agent, next.State = t.names(r), r.State
 	}
-	if next.State == Idle && (t.status.State == Working || t.status.State == Blocked) {
-		next.Finished++
+	switch next.State {
+	case Working:
+		t.starting = false
+	case Idle:
+		if (t.status.State == Working || t.status.State == Blocked) && !t.starting && !t.resumed {
+			next.Finished++
+		}
+		t.starting, t.resumed = false, false
 	}
 	t.status = next
 }

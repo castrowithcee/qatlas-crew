@@ -249,6 +249,38 @@ func TestForeground(t *testing.T) {
 	}
 }
 
+func TestPlace(t *testing.T) {
+	term, out, _ := start(t, `$p = (Get-Process -Id $PID).Path; `+
+		`$null = Start-Process -NoNewWindow -PassThru $p '-NoProfile -Command Start-Sleep 302'; 'ready'; `+
+		`$null = Read-Host; & $p -NoProfile -Command 'Start-Sleep 301'`)
+	waitOutput(t, out, "ready")
+	front := func(last string) (p Process) {
+		t.Helper()
+		testutil.WaitFor(t, wait, last+" in the foreground", func() bool {
+			var err error
+			p, err = term.Foreground()
+			return err == nil && strings.HasSuffix(strings.Join(p.Args, " "), last)
+		})
+		return p
+	}
+	place := func(id ProcessID, want Place) {
+		t.Helper()
+		if got, err := term.Place(id); got != want || err != nil {
+			t.Errorf("Place(%+v) = %q, %v, want %q", id, got, err, want)
+		}
+	}
+	first := front("Start-Sleep 302").ID
+	place(first, Front)
+	place(ProcessID{PID: first.PID, Start: first.Start + 1}, Gone)
+	term.Write([]byte("\r"))
+	place(front("Start-Sleep 301").ID, Front)
+	place(first, Behind)
+	term.Kill()
+	if _, err := term.Place(first); !errors.Is(err, ErrNoForeground) {
+		t.Errorf("Place after Kill: %v", err)
+	}
+}
+
 func TestForegroundIsTheProgramWithoutChildren(t *testing.T) {
 	term, out, _ := start(t, `'ready'; Start-Sleep 300`)
 	waitOutput(t, out, "ready")

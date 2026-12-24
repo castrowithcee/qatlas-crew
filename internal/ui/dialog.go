@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"strconv"
 	"strings"
 
@@ -10,14 +11,24 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-const dialogWidth = 56
+const (
+	dialogWidth = 56
+
+	// These start and end what stands out in the lines of a dialog. They take no room when a line is wrapped, and
+	// clean removes them from foreign text.
+	standOut    = "\x0e"
+	standOutEnd = "\x0f"
+)
 
 // dialog is a framed question or list in the middle of the screen. Its first
 // button accepts it. Enter presses the chosen one, the first unless tab or the
 // arrows have moved on.
 type dialog struct {
 	title   string
+	aside   string   // quiet words after the title, "" for none
+	width   int      // 0 for dialogWidth
 	lines   []string // wrapped to the width, they scroll
+	note    string   // quiet words below them that stay, "" for none
 	input   *renaming
 	buttons []string
 	accept  func(*Model)
@@ -31,17 +42,29 @@ type dialog struct {
 // dialogLayout is where the parts of a dialog are.
 type dialogLayout struct {
 	box, text, input Rect
-	lines            []string
+	lines, note      []string
+	aside            string // as far as it goes into the title row
+	noteAt           int    // the row of the first line of note
 	buttons          []Rect
 }
 
 func (d *dialog) layout(m *Model) dialogLayout {
-	w := max(min(dialogWidth, m.width), 0)
+	w := max(min(cmp.Or(d.width, dialogWidth), m.width), 0)
 	var out dialogLayout
+	wrap := func(line string) []string { return strings.Split(m.method.Wrap(line, max(w-4, 1), ""), "\n") }
+	out.aside = d.aside
+	// Next to the title, the frame and the button that closes take 9 columns.
+	if d.aside != "" && m.method.StringWidth(d.title+d.aside)+10 > w {
+		out.aside, out.lines = "", append(wrap(d.aside), "")
+	}
 	for _, line := range d.lines {
-		out.lines = append(out.lines, strings.Split(m.method.Wrap(line, max(w-4, 1), ""), "\n")...)
+		out.lines = append(out.lines, wrap(line)...)
 	}
 	extra := 0
+	if d.note != "" {
+		out.note = wrap(d.note)
+		extra += len(out.note) + 1 // and a blank line above
+	}
 	if d.input != nil {
 		extra++
 	}
@@ -63,6 +86,7 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	if d.input != nil {
 		out.input = Rect{x, in.Y + out.text.Height, width, min(1, in.Height)}
 	}
+	out.noteAt = out.text.Y + out.text.Height + 1
 	row := 0
 	for i, label := range d.buttons {
 		if rows[i] != row {
@@ -78,6 +102,24 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	}
 	d.first = max(min(d.first, len(out.lines)-out.text.Height), 0)
 	return out
+}
+
+// outstanding splits a line at the signs of what stands out. out says whether its start does, and the result whether
+// its end does.
+func outstanding(line string, out bool) ([]span, bool) {
+	var spans []span
+	for {
+		sign, style := standOut, uv.Style{}
+		if out {
+			sign, style = standOutEnd, look.Current().Accent
+		}
+		text, rest, found := strings.Cut(line, sign)
+		spans = append(spans, span{text, style})
+		if !found {
+			return spans, out
+		}
+		line, out = rest, !out
+	}
 }
 
 // buttonRows is the row of every button, those that do not fit going below.
@@ -210,23 +252,22 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	bold := uv.Style{Attrs: uv.AttrBold}
 	if l.box.Width >= 3 && l.box.Height >= 3 {
 		drawBox(c, l.box, look.Current().Focus)
-		c.line(l.box.X+2, l.box.Y, l.box.Width-7, span{" " + d.title + " ", bold})
+		title := []span{{" " + d.title + " ", bold}}
+		if l.aside != "" {
+			title = append(title, span{l.aside + " ", look.Current().Quiet})
+		}
+		c.line(l.box.X+2, l.box.Y, l.box.Width-7, title...)
 		c.line(l.box.X+l.box.Width-4, l.box.Y, 3, span{" × ", look.Current().Button})
 	}
-	for i := range l.text.Height {
-		c.line(l.text.X, l.text.Y+i, l.text.Width, span{text: l.lines[d.first+i]})
-	}
-	main := d.main()
-	for i, r := range l.buttons {
-		style := look.Current().Button
-		if i == main {
-			style = look.Current().ButtonAccent
+	out := false // what stands out may go on in the next line
+	for i, line := range l.lines[:min(d.first+l.text.Height, len(l.lines))] {
+		var spans []span
+		spans, out = outstanding(line, out)
+		if i >= d.first {
+			c.line(l.text.X, l.text.Y+i-d.first, l.text.Width, spans...)
 		}
-		if i == d.at && i != main { // the keyboard is elsewhere
-			style.Underline = uv.UnderlineSingle
-		}
-		c.line(r.X, r.Y, r.Width, span{" " + d.buttons[i] + " ", style})
 	}
+	d.drawFoot(c, l)
 	if d.input == nil || l.input.Width < 3 || l.input.Height == 0 {
 		return nil
 	}
@@ -240,4 +281,24 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 		return tea.NewCursor(x, l.input.Y)
 	}
 	return nil
+}
+
+// drawFoot draws the note below the text and the buttons.
+func (d *dialog) drawFoot(c *canvas, l dialogLayout) {
+	for i, line := range l.note {
+		if y := l.noteAt + i; y < l.box.Y+l.box.Height-1 {
+			c.line(l.text.X, y, l.text.Width, span{line, look.Current().Quiet})
+		}
+	}
+	main := d.main()
+	for i, r := range l.buttons {
+		style := look.Current().Button
+		if i == main {
+			style = look.Current().ButtonAccent
+		}
+		if i == d.at && i != main { // the keyboard is elsewhere
+			style.Underline = uv.UnderlineSingle
+		}
+		c.line(r.X, r.Y, r.Width, span{" " + d.buttons[i] + " ", style})
+	}
 }

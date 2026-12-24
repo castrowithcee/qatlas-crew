@@ -31,6 +31,10 @@
         "summary": "screen frames mark what a search found"
       },
       {
+        "name": "screen.cursor-default",
+        "summary": "screen frames say that the cursor has the shape of the terminal of the user"
+      },
+      {
         "name": "notify.show",
         "summary": "the server hands a client notifications to show"
       },
@@ -60,6 +64,8 @@
                 "internal",
                 "timeout",
                 "pane_ended",
+                "ambiguous",
+                "agent_ended",
                 "no_agent",
                 "prompt_refused",
                 "pane_busy",
@@ -125,6 +131,7 @@
             "pane.renamed",
             "pane.updated",
             "pane.moved",
+            "pane.cleared",
             "pane.exited",
             "layout.changed",
             "client.attached",
@@ -293,6 +300,7 @@
             "pane.focus_last",
             "pane.ratio",
             "pane.zoom",
+            "pane.clear",
             "pane.key",
             "pane.paste",
             "path.of",
@@ -313,6 +321,13 @@
             "pane.read",
             "pane.wait",
             "pane.report_agent",
+            "agent.list",
+            "agent.get",
+            "agent.focus",
+            "agent.read",
+            "agent.send_keys",
+            "agent.wait",
+            "agent.explain",
             "integration.list",
             "integration.preview",
             "integration.install",
@@ -359,6 +374,8 @@
                 "internal",
                 "timeout",
                 "pane_ended",
+                "ambiguous",
+                "agent_ended",
                 "no_agent",
                 "prompt_refused",
                 "pane_busy",
@@ -6463,6 +6480,23 @@
       }
     },
     {
+      "name": "pane.clear",
+      "summary": "Clear screen and scrollback of a pane but the line of the cursor",
+      "command": "qcrew pane clear",
+      "args": {
+        "properties": {
+          "id": {
+            "description": "space, tab or pane to act on",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "pane.key",
       "summary": "Send key presses to a pane",
       "command": "qcrew pane keys",
@@ -7452,6 +7486,558 @@
       }
     },
     {
+      "name": "agent.list",
+      "summary": "List the agents",
+      "command": "qcrew agent list",
+      "result": {
+        "properties": {
+          "agents": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "agent": {
+                      "description": "id of the agent, such as claude",
+                      "type": "string"
+                    },
+                    "dir": {
+                      "description": "directory of the program, untrusted",
+                      "type": "string"
+                    },
+                    "focused": {
+                      "description": "the view has the pane focused",
+                      "type": "boolean"
+                    },
+                    "name": {
+                      "description": "name of the pane, empty for none",
+                      "type": "string"
+                    },
+                    "pane": {
+                      "description": "pane of the agent",
+                      "type": "string"
+                    },
+                    "short": {
+                      "description": "short form of the pane",
+                      "type": "string"
+                    },
+                    "space": {
+                      "description": "space of the pane",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "blocked, done, working, idle or unknown",
+                      "enum": [
+                        "blocked",
+                        "done",
+                        "working",
+                        "idle",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "tab": {
+                      "description": "tab of the pane",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "terminal title, untrusted",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "pane",
+                    "short",
+                    "agent",
+                    "status",
+                    "space",
+                    "tab"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "agents in the order of their panes"
+          }
+        },
+        "required": [
+          "agents"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "agent.get",
+      "summary": "Show an agent",
+      "command": "qcrew agent get",
+      "args": {
+        "properties": {
+          "target": {
+            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "agent": {
+            "description": "id of the agent, such as claude",
+            "type": "string"
+          },
+          "dir": {
+            "description": "directory of the program, untrusted",
+            "type": "string"
+          },
+          "focused": {
+            "description": "the view has the pane focused",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "name of the pane, empty for none",
+            "type": "string"
+          },
+          "pane": {
+            "description": "pane of the agent",
+            "type": "string"
+          },
+          "short": {
+            "description": "short form of the pane",
+            "type": "string"
+          },
+          "space": {
+            "description": "space of the pane",
+            "type": "string"
+          },
+          "status": {
+            "description": "blocked, done, working, idle or unknown",
+            "enum": [
+              "blocked",
+              "done",
+              "working",
+              "idle",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "tab": {
+            "description": "tab of the pane",
+            "type": "string"
+          },
+          "title": {
+            "description": "terminal title, untrusted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane",
+          "short",
+          "agent",
+          "status",
+          "space",
+          "tab"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "agent.focus",
+      "summary": "Focus the pane of an agent in the view",
+      "view": "any",
+      "command": "qcrew agent focus",
+      "args": {
+        "properties": {
+          "target": {
+            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "agent": {
+            "description": "id of the agent, such as claude",
+            "type": "string"
+          },
+          "dir": {
+            "description": "directory of the program, untrusted",
+            "type": "string"
+          },
+          "focused": {
+            "description": "the view has the pane focused",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "name of the pane, empty for none",
+            "type": "string"
+          },
+          "pane": {
+            "description": "pane of the agent",
+            "type": "string"
+          },
+          "short": {
+            "description": "short form of the pane",
+            "type": "string"
+          },
+          "space": {
+            "description": "space of the pane",
+            "type": "string"
+          },
+          "status": {
+            "description": "blocked, done, working, idle or unknown",
+            "enum": [
+              "blocked",
+              "done",
+              "working",
+              "idle",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "tab": {
+            "description": "tab of the pane",
+            "type": "string"
+          },
+          "title": {
+            "description": "terminal title, untrusted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane",
+          "short",
+          "agent",
+          "status",
+          "space",
+          "tab"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "agent.read",
+      "summary": "Read the output of an agent",
+      "command": "qcrew agent read",
+      "args": {
+        "properties": {
+          "lines": {
+            "description": "only the last so many lines, at most 1000, 0 for the default",
+            "type": "integer"
+          },
+          "source": {
+            "description": "visible, recent (default), recent-unwrapped or detection",
+            "enum": [
+              "visible",
+              "recent",
+              "recent-unwrapped",
+              "detection"
+            ],
+            "type": "string"
+          },
+          "target": {
+            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "position": {
+            "description": "where the output stands, for waiting after it",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "text": {
+            "description": "plain text from the program, untrusted",
+            "type": "string"
+          },
+          "truncated": {
+            "description": "the beginning was cut",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "position"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "agent.send_keys",
+      "summary": "Send key presses to an agent",
+      "command": "qcrew agent send-keys",
+      "args": {
+        "properties": {
+          "keys": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "action": {
+                      "description": "0 press, 1 repeat, 2 release",
+                      "type": "integer"
+                    },
+                    "code": {
+                      "description": "number of a named key, 0 for a character",
+                      "type": "integer"
+                    },
+                    "composing": {
+                      "description": "a dead key",
+                      "type": "boolean"
+                    },
+                    "from_bytes": {
+                      "description": "read from terminal input bytes",
+                      "type": "boolean"
+                    },
+                    "mods": {
+                      "description": "modifier bits: shift 1, ctrl 2, alt 4, super 8, hyper 16, meta 32",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "repeat": {
+                      "description": "grouped presses, 0 counts as 1",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "rune": {
+                      "description": "code point of the character",
+                      "type": "integer"
+                    },
+                    "shifted": {
+                      "description": "character with Shift",
+                      "type": "integer"
+                    },
+                    "text": {
+                      "description": "what the key typed on the user's layout",
+                      "type": "string"
+                    },
+                    "win32": {
+                      "description": "record of a Windows console",
+                      "properties": {
+                        "control_state": {
+                          "description": "state of the control keys",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "scan_code": {
+                          "description": "scan code",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "unicode": {
+                          "description": "UTF-16 code unit",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "virtual_key": {
+                          "description": "virtual key code",
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "virtual_key",
+                        "scan_code",
+                        "unicode",
+                        "control_state"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "keys to send, in order"
+          },
+          "target": {
+            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "keys"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "agent.wait",
+      "summary": "Wait until an agent reaches a status",
+      "command": "qcrew agent wait",
+      "args": {
+        "properties": {
+          "target": {
+            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "type": "string"
+          },
+          "timeout_ms": {
+            "description": "give up after this many milliseconds, 0 for none",
+            "type": "integer"
+          },
+          "until": {
+            "description": "statuses to wait for, by default idle, done and blocked",
+            "items": {
+              "enum": [
+                "idle",
+                "working",
+                "blocked",
+                "done",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "agent": {
+            "description": "id of the agent, such as claude",
+            "type": "string"
+          },
+          "dir": {
+            "description": "directory of the program, untrusted",
+            "type": "string"
+          },
+          "focused": {
+            "description": "the view has the pane focused",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "name of the pane, empty for none",
+            "type": "string"
+          },
+          "pane": {
+            "description": "pane of the agent",
+            "type": "string"
+          },
+          "short": {
+            "description": "short form of the pane",
+            "type": "string"
+          },
+          "space": {
+            "description": "space of the pane",
+            "type": "string"
+          },
+          "status": {
+            "description": "blocked, done, working, idle or unknown",
+            "enum": [
+              "blocked",
+              "done",
+              "working",
+              "idle",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "tab": {
+            "description": "tab of the pane",
+            "type": "string"
+          },
+          "title": {
+            "description": "terminal title, untrusted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane",
+          "short",
+          "agent",
+          "status",
+          "space",
+          "tab"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "agent.explain",
+      "summary": "Read what the detection of an agent looks at",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "target": {
+            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "agent": {
+            "description": "id of the agent",
+            "type": "string"
+          },
+          "progress": {
+            "description": "progress text the rules look at, untrusted",
+            "type": "string"
+          },
+          "screen": {
+            "description": "screen the rules look at, untrusted",
+            "type": "string"
+          },
+          "skipped": {
+            "description": "why the screen does not decide, empty if it does",
+            "enum": [
+              "self_report",
+              "full_lifecycle_hook_authority"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "description": "blocked, working, idle or unknown",
+            "enum": [
+              "blocked",
+              "working",
+              "idle",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "description": "terminal title the rules look at, untrusted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent",
+          "state",
+          "screen"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "integration.list",
       "summary": "List the integrations of agents and how they stand",
       "command": "qcrew integration list",
@@ -8144,6 +8730,10 @@
       "summary": "a pane moved, space and tab are where it is now"
     },
     {
+      "name": "pane.cleared",
+      "summary": "the screen and scrollback of a pane were cleared"
+    },
+    {
       "name": "pane.exited",
       "summary": "the program of a pane ended"
     },
@@ -8572,6 +9162,14 @@
     {
       "name": "pane_ended",
       "summary": "the program ended or the pane was closed during a wait"
+    },
+    {
+      "name": "ambiguous",
+      "summary": "the target names several agents"
+    },
+    {
+      "name": "agent_ended",
+      "summary": "the agent of a wait is gone, or another one is there"
     },
     {
       "name": "no_agent",

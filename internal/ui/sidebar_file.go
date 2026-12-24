@@ -21,6 +21,8 @@ type Sidebar struct {
 	Alerts  *Alerts  `json:"-"`
 	Prompts *Prompts `json:"-"`
 	Updates *Updates `json:"-"`
+	// Welcome is set if this may be the first start of qcrew. It returns true once, for the client that greets.
+	Welcome func() bool `json:"-"`
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`
@@ -32,8 +34,12 @@ type Sidebar struct {
 	Settings func() config.SidebarSettings `json:"-"`
 	// Theme returns the theme setting, nil for the default.
 	Theme func() string `json:"-"`
+	// Cursor returns how the cursor shows, nil for the defaults.
+	Cursor func() config.CursorSettings `json:"-"`
 	// WindowTitle returns the window_title setting, nil for no title.
 	WindowTitle func() string `json:"-"`
+	// Host names the machine of the server if it is not this one.
+	Host string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 

@@ -475,7 +475,8 @@ test("V2 ignores events without data", async () => {
   const tui = v2Api();
   const dispose = await plugin.setup(tui.api);
   activeDisposers.push(dispose);
-  await settle();
+  // The last retry of the selection repeats the state, however slow the machine is.
+  await until(() => states().length === 4);
   fake.reports.length = 0;
   tui.emit("legacy.event");
   tui.emit("session.execution.started", { sessionID: "a" });

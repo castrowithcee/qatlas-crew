@@ -2,6 +2,7 @@ package server
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -212,6 +213,9 @@ func (t *promptPane) screen() (s vt.Screen, wait time.Duration, err error) {
 	s, ok := p.look()
 	if !ok {
 		return s, 0, promptedit.ErrNoField
+	}
+	for y := range min(p.emu.EarlierRows(), s.Rows) { // a field there is not that of the agent
+		s.Lines[y] = slices.Repeat([]vt.Cell{{Width: 1}}, s.Cols)
 	}
 	return s, 0, nil
 }

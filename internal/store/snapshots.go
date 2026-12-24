@@ -42,6 +42,10 @@ type Snapshots struct {
 // Last returns the data last saved or loaded, nil if there is none.
 func (s *Snapshots) Last() []byte { return s.last }
 
+// Blocked reports whether Load found a file that must not be replaced, so that
+// nothing is saved.
+func (s *Snapshots) Blocked() bool { return s.blocked }
+
 // Load hands the current state to use, or the newest older one that use
 // accepts. The notice is for people and empty if all is well.
 func (s *Snapshots) Load(use func(json.RawMessage) error) (notice string) {

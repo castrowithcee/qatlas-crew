@@ -7,14 +7,24 @@ qcrew \- agentic work in the terminal
 .B qcrew session
 .I COMMAND
 .br
+.B qcrew \-\-remote
+.I TARGET
+.RB [ \-\-session
+.IR NAME ]
+.RB [ \-\-remote\-keybindings
+.IR local | server ]
+.br
+.B qcrew machine
+.I COMMAND
+.br
 .B qcrew update
 .RB [ \-\-check ]
 .RB [ \-\-yes ]
 .br
 .B qcrew version
 .br
-.B qcrew agent explain
-.I AGENT
+.B qcrew agent
+.I COMMAND
 .br
 .B qcrew space
 .I COMMAND
@@ -59,6 +69,53 @@ brings it back.
 .B stop
 ends the session with all its programs.
 .TP
+.BI "\-\-remote " TARGET
+Open a session on another machine through the installed
+.BR ssh ,
+without saving the machine.
+.I TARGET
+is what
+.B ssh
+takes and
+.B qcrew
+has to be installed there. The session is
+.B default
+unless
+.B \-\-session
+names one, and it keeps running when the client detaches or the connection
+breaks off.
+.B \-\-remote\-keybindings server
+takes the keys and commands from the settings of the target.
+.TP
+.B "machine list \fR[\fP\-\-json\fR]\fP, machine status \fR[\fPMACHINE\fR] [\fP\-\-json\fR]\fP"
+Show the saved machines, or check them without asking for anything and without
+starting a server there.
+.TP
+.BI "machine add " TARGET\fR " [" \fB\-\-name " " \fINAME\fR "] [" \fB\-\-session " " \fINAME\fR ]
+Start the server of a session on the target and save the machine.
+.TP
+.BI "machine reconnect " MACHINE
+Log in here in the terminal and check the machine.
+.TP
+.BI "machine rename " "MACHINE \fB\-\-name\fP NAME"
+Give a machine another name.
+.TP
+.BR "machine remove " \fIMACHINE\fR ", " "machine enable " \fIMACHINE\fR ", " "machine disable " \fIMACHINE\fR
+Forget a machine or switch it on or off. Its sessions keep running.
+.IP
+Only
+.BR "machine add" ,
+.B machine reconnect
+and
+.B \-\-remote
+ask for anything, and only in a terminal: they let
+.B ssh
+ask for a password, and they offer to install or update
+.B qcrew
+on the target, by default not, below
+.I ~/.local
+there. Unknown host keys are refused.
+.TP
 .B update
 Install the newest stable release in place of this one, after a question that
 .B \-\-yes
@@ -73,8 +130,60 @@ only shows whether there is a newer version.
 .B version
 Print the version.
 .TP
+.BR "agent list" ", " "agent get " \fITARGET\fP ", " "agent focus " \fITARGET\fP
+List the agents with their status, show one, or focus its pane.
+.I TARGET
+is the ID or short form of a pane with an agent, else the name of such a pane, else the id of an agent such as
+.BR claude ,
+if only one pane has it.
+.TP
+.BI "agent read " TARGET
+Read the output of an agent as plain text.
+.B \-\-source
+is
+.B recent
+(the default, the last 80 lines),
+.BR recent\-unwrapped ,
+.B visible
+or
+.B detection
+(what the detection rules look at),
+and
+.B \-\-lines
+keeps at most 1000 lines.
+.TP
+.BI "agent send\-keys " "TARGET KEY" ...
+Send keys to an agent, written as for
+.BR "pane keys" .
+.TP
+.BI "agent wait " TARGET
+Wait until an agent is
+.BR idle ,
+.B done
+or
+.BR blocked ,
+or has a status named with
+.BR \-\-until ,
+which may be repeated.
+.B done
+is finished work that nobody has looked at yet.
+.B \-\-timeout
+takes milliseconds or a duration such as
+.BR 5m ;
+without it the wait has no limit.
+.TP
 .BI "agent explain " AGENT
-Show which detection rule matches a screen from standard input.
+Show which detection rule matches a screen from standard input or
+.BR \-\-file ,
+also written
+.BI "\-\-file " PATH " \-\-agent " AGENT\fR.
+With
+.BI \-\-target " TARGET"
+instead, it explains a running agent.
+.B \-\-verbose
+adds what each rule saw,
+.B \-\-json
+prints JSON.
 .TP
 .BR "space list" ", " "space create" ", " "space focus" ", " "space rename" ", " "space move" ", " "space close"
 Work with the spaces of a running session.
@@ -89,6 +198,9 @@ focuses the neighbor of a pane.
 .TP
 .BR "pane rename" ", " "pane swap" ", " "pane resize" ", " "pane zoom"
 Name and arrange panes. A position to move to counts from 1.
+.TP
+.B pane clear
+Clear screen and scrollback of a pane but the line with the cursor. Nothing happens on the alternate screen.
 .TP
 .BR "pane read" ", " "pane send" ", " "pane paste" ", " "pane wait"
 Read the text of a pane, send or paste it text and wait for a line of its output.
@@ -185,7 +297,19 @@ else of
 .BR QCREW_SESSION ,
 else
 .BR default ,
-and never start one. Spaces, tabs and panes are named by their ID or by their
+and never start one.
+.PP
+With
+.BI \-\-machine " MACHINE"
+they control a session on a saved machine, by default the one saved with it.
+Paths are then those of that machine and have to be absolute, and
+.B QCREW_SESSION
+and
+.B QCREW_PANE_ID
+do not count. They never ask for a password. If the connection breaks off after
+a command was sent, it may have taken effect and is not repeated.
+.PP
+Spaces, tabs and panes are named by their ID or by their
 short form, which counts positions in the current order:
 .B w2
 is the second space,
@@ -200,7 +324,11 @@ prints JSON. Other formats show control characters escaped.
 .SH EXIT STATUS
 0 success, 1 failure, 2 wrong usage.
 .B pane wait
-exits with 3 on a timeout and 4 if the pane ended.
+and
+.B agent wait
+exit with 3 on a timeout and 4 if the pane or the agent ended. With
+.BR \-\-machine ,
+5 means that the machine could not be reached or the connection broke off.
 .SH ENVIRONMENT
 .TP
 .BR QCREW_SESSION ", " QCREW_PANE_ID
@@ -210,6 +338,12 @@ Set in every pane, they are the default session and target of commands there.
 Set in every pane: the
 .B qcrew
 program of the session, which hooks of integrations run.
+.TP
+.B QCREW_REMOTE_BINARY
+A
+.B qcrew
+program for the system of another machine, installed there instead of a release, for
+development.
 .TP
 .B QCREW_HOME
 Folder of settings and data, by default

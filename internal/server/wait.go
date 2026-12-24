@@ -54,12 +54,13 @@ func (a *automation) wake() {
 	}
 }
 
-// screenLines returns the screen as logical lines. The caller holds p.mu.
+// screenLines returns the screen as logical lines, without what was there before
+// the program started. The caller holds p.mu.
 func (p *pane) screenLines() []string {
 	if p.emu == nil {
 		return p.auto.final
 	}
-	text, err := p.emu.Text(false, true)
+	text, err := p.emu.NewText(true)
 	if err != nil {
 		p.s.log.Warn("reading a screen failed", "pane", p.id, "err", err)
 		return nil
@@ -165,7 +166,8 @@ func (w *search) look() (res api.PaneMatch, done, ended bool) {
 	w.p.mu.Lock()
 	a := &w.p.auto
 	if w.from < a.log.start {
-		w.from, w.lost = a.log.start, true
+		w.lost = w.lost || a.log.start > max(w.from, a.log.wiped)
+		w.from = a.log.start
 	}
 	text, screen, ended := a.log.since(w.from), w.p.screenLines(), a.gone
 	end := a.log.end()

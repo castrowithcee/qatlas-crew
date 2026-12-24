@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -11,6 +12,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 )
+
+var errOwnInterface = errors.New("this describes the interface of this qcrew, leave out --machine")
 
 // methodInfo is a method as "qcrew api" shows it.
 type methodInfo struct {
@@ -28,6 +31,9 @@ func (c *control) apiCommand() *cobra.Command {
 		Long:    "Without a subcommand it prints the methods of the server with their JSON Schemas.",
 		Example: "  qcrew api",
 		RunE: func(*cobra.Command, []string) error {
+			if c.machine != "" {
+				return errOwnInterface
+			}
 			var out []methodInfo
 			for _, m := range api.Methods {
 				info := methodInfo{Name: m.Name, Summary: m.Summary, View: m.View,
@@ -62,6 +68,9 @@ func (c *control) schemaCommand() *cobra.Command {
 	file := cmd.Flags().String("file", "", "write the whole schema to this file")
 	cmd.MarkFlagsMutuallyExclusive("json", "file")
 	cmd.RunE = func(*cobra.Command, []string) error {
+		if c.machine != "" {
+			return errOwnInterface
+		}
 		d := api.NewDocument()
 		if !*full && *file == "" {
 			_, err := fmt.Fprintf(c.stdout, "%s\nschema_version: %d\nprotocol: %d (oldest accepted %d)\n"+

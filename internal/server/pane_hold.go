@@ -39,8 +39,11 @@ type trail struct {
 	saved uint64            // pos of the last checkpoint
 	said  *vt.ProgramStatus // last report of the program about itself
 	due   chan struct{}     // capacity 1: time for a checkpoint
+	owed  bool              // the screen was cleared, so one is due at any pos
 	// failed is true once a failed checkpoint was logged.
 	failed bool
+	// restored is true until the holder has what was there before all output.
+	restored bool
 }
 
 // add notes output that the emulator has taken.
@@ -48,10 +51,12 @@ func (t *trail) add(n int, reports []vt.ProgramStatus) {
 	if len(reports) > 0 {
 		t.said = &reports[len(reports)-1]
 	}
-	if t.pos += uint64(n); t.pos-t.saved >= checkpointEvery {
+	if t.pos += uint64(n); t.isDue() {
 		poke(t.due)
 	}
 }
+
+func (t *trail) isDue() bool { return t.restored || t.pos-t.saved >= checkpointEvery }
 
 // checkpoint is the state the holder keeps for the next server. gob skips
 // fields that one side does not know.
@@ -243,16 +248,27 @@ func (p *pane) keepUp(term pty.Terminal, over <-chan struct{}) {
 	}
 }
 
-func (p *pane) checkpoint(t *holder.Terminal) {
+// owesCheckpoint tells that a cleared screen is not saved yet.
+func (p *pane) owesCheckpoint() bool {
 	p.mu.Lock()
-	if p.emu == nil || p.trail.pos-p.trail.saved < checkpointEvery {
+	defer p.mu.Unlock()
+	return p.trail.owed
+}
+
+func (p *pane) checkpoint(t *holder.Terminal) {
+	// One at a time: an older screen must not arrive after a newer one.
+	p.saving.Lock()
+	defer p.saving.Unlock()
+	p.mu.Lock()
+	if p.emu == nil || !p.trail.owed && !p.trail.isDue() {
 		p.mu.Unlock()
 		return
 	}
-	pos := p.trail.pos
+	pos, owed := p.trail.pos, p.trail.owed
 	c := checkpoint{Title: p.signals.Title, Progress: p.signals.Progress, Said: p.trail.said}
 	saved, err := p.emu.Save()
 	fitted := p.fitted
+	p.trail.owed = owed && errors.Is(err, vt.ErrUnfinished)
 	p.mu.Unlock()
 	if errors.Is(err, vt.ErrUnfinished) {
 		return // the next output comes back to it
@@ -270,7 +286,7 @@ func (p *pane) checkpoint(t *holder.Terminal) {
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.trail.saved = pos
+	p.trail.saved, p.trail.restored = pos, false
 	if err != nil && !errors.Is(err, holder.ErrDisconnected) && !p.trail.failed {
 		p.trail.failed = true
 		p.s.log.Warn("saving a screen failed", "pane", p.id, "err", cause(err))

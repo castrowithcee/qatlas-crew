@@ -55,9 +55,10 @@ pane. Open clients end, `qcrew` opens the session again. If a session could not 
 command that tries again. `--yes` answers the question in scripts.
 
 When there is a newer version, the menu button of the sidebar shows `↑` and the menu has `Update to VERSION...`,
-also in the narrow view. After a question, the client leaves the session, updates like `qcrew update` and opens the
-session again with the new version. If that fails, you read why and return to the session with the version you have.
-Without a newer version, the menu has `Check for updates...`, which asks the release server at once.
+also in the narrow view. It shows what is new since the version you have. After `Update now`, the client leaves the
+session, updates like `qcrew update` and opens the session again with the new version. If that fails, you read why and
+return to the session with the version you have. Without a newer version, the menu has `Check for updates...`, which asks
+the release server at once. After an update, what is new shows once on its own and then under `What's new` in the menu.
 
 It only updates what the installer has installed. A pre-release is not offered, install it as above.
 
@@ -88,6 +89,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
 | `w` | choose a space |
+| `g` | go to a space or pane, see below |
 | `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
 | `f` | full screen: only the terminals, or back |
@@ -127,11 +129,19 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `last_pane` (no key by
-default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`,
-`split_horizontal`, `close_pane`, `zoom`,
-`resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
-There is no navigator yet: `g` only says so.
+`rename_pane`, `edit_scrollback`, `clear_pane` (no default), `copy_mode`, `focus_pane_left` (`down`, `up`,
+`right`), `last_pane` (no default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
+`split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
+`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+
+`g` opens `Go to`, also in the menu: every space with its panes. Type to search by space, branch, folder, tab or
+agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
+narrow the list to one agent status. `up`, `down` or the wheel choose a line, `enter` or a click goes there, `esc`
+closes. A pane that ends while it is chosen leaves nothing chosen.
+
+`clear_pane` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
+The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
+the menu of a pane and `qcrew pane clear`.
 
 A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
 `Reload config` applies changes at once.
@@ -319,6 +329,30 @@ file that cannot be changed without changing other settings is refused. The line
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
 
+### Agents from scripts
+
+```sh
+qcrew agent list                                # agents and their status
+qcrew agent get claude
+qcrew agent focus w1:p2
+qcrew agent read claude --lines 100
+qcrew agent send-keys claude esc
+qcrew agent wait claude --until blocked --timeout 5m
+qcrew agent explain --target claude --verbose   # why it has that status
+```
+
+The target of a command is the ID or short form of a pane with an agent, else the name of such a pane, else the id of
+the agent, if only one pane has it.
+
+`agent wait` returns when the agent is `idle`, `done` (finished and not looked at yet) or `blocked`, at once if it is
+already, also for a status that lasts only a moment. `--until` names other statuses and may be repeated. Without
+`--timeout`, in milliseconds or such as `30s`, it waits without limit. It exits with 3 on a timeout and with 4 if the
+agent ended. What `agent read` prints comes from the agent: treat it as untrusted.
+
+`agent read --source` is `recent` (default), `recent-unwrapped`, `visible` or `detection`, the text the detection rules
+look at. `agent explain` shows which of these rules decides: for a running agent with `--target`, without a server for a
+screen from standard input or `--file`. `--json` prints it as JSON.
+
 ### Worktrees
 
 A worktree is another checkout of a repository with its own branch, so several agents can work on it side by side. It
@@ -481,6 +515,16 @@ qcrew session delete work   # remove the files of a stopped session
 - **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
   mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
   starts it once the folder is back. The same works for every program that could not start.
+- **Restart of the machine:** the programs end with it. The next `attach` brings back spaces, tabs and panes with their
+  folders and starts their commands anew. With `save_contents: true` in the [settings](#settings-and-data), or
+  `Save what panes show` on the settings page, each pane also shows its last screen and scrollback above the new program:
+  text with its colors, without images and links. Behind a full screen program it is the screen the program was started
+  from. After a crash, the output of about the last ten seconds can be missing. On Windows the program starts on an empty
+  screen, and what was there before is in the scrollback.
+
+  > **This writes secrets to the disk.** Everything a pane shows is saved: passwords, tokens and keys that were printed,
+  > even by accident, and what agents have read. That is why it is off by default. The files are readable only by you but
+  > not encrypted, and backups of your home folder contain them. Turning it off deletes all of them.
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
 
@@ -514,6 +558,54 @@ required argument. Additions keep the number, so accept fields, events and value
 `protocol_only` is one that no command of `qcrew` uses. Screens and images travel in binary frames that the schema does
 not describe.
 
+## Other machines
+
+`qcrew` opens sessions on other Linux and macOS machines through the `ssh` you have installed. Your keys, agent and
+`~/.ssh/config` apply, and `qcrew` never stores or sees credentials.
+
+```sh
+qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
+qcrew --remote dev@example.com --session work   # the same for the session "work"
+qcrew machine add dev@example.com --name build  # start qcrew there and save the machine
+qcrew machine list                              # the saved machines, --json for scripts
+qcrew machine status                            # check them without asking for anything, --json for scripts
+qcrew machine reconnect build                   # log in here in the terminal and check the machine
+qcrew machine rename build --name office
+qcrew machine disable office                    # or enable
+qcrew machine remove office                     # its sessions keep running
+```
+
+The target is what `ssh` takes: `host`, `user@host` or `ssh://user@host:port`. Up to 64 machines are saved in
+`state/machines.json`, each with a name, the target, a session and whether it is on. `add` in a terminal offers the
+sessions that run on the target, `--session` names one.
+
+**Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
+missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
+without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and
+checksums and transfers it, so the target needs no internet. It goes to `~/.local`, without `sudo`, is checked there
+and replaces the old program in one step. A `qcrew` that was installed some other way is left alone. Servers that
+already run there are restarted only if you agree, and their programs go on.
+
+- **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
+  terminal. Everything else fails instead of asking.
+- **Host keys:** unknown and changed host keys are refused. Check them yourself with `ssh`.
+- **Status:** `reachable`, `auth required`, `error` or `disabled`. It starts no server on the target and gives up after
+  20 seconds. The command ends with status 1 if a machine cannot be used.
+- **A remote session:** it keeps running on the target when you detach or the connection breaks off, and `qcrew` then
+  names the command that opens it again. The settings of the machine you sit at apply to what you see, the ones of
+  the target to what its server does, such as `scrollback_lines`. `--remote-keybindings server` takes `keys`,
+  `commands` and `prompt_key` from the target.
+- **Commands:** `--machine NAME` sends any command that controls a session to a saved machine, such as
+  `qcrew pane read w1:p1 --machine build`. The session is the one saved with the machine unless `--session` names
+  another, and it has to run. Paths have to be absolute, on that machine. Such a command never asks for a password.
+  It ends with status 5 if the machine cannot be reached. If the connection breaks off after the command was sent, it
+  may have taken effect and is not repeated.
+- **In a pane:** `--remote` counts as opening a session inside another, see `allow_nested`.
+
+By default `qcrew` adds its own options to `ssh`: compression, keepalives, a connection timeout and a shared connection
+of its own, which also keeps a login for ten minutes (not on Windows). `ssh_options: false` leaves only what keeps
+`ssh` from asking in the background and from accepting unknown host keys.
+
 ## Build
 
 Requirements: Go 1.26.8, Zig 0.17.1, [just](https://github.com/casey/just), a C compiler for cgo and
@@ -531,6 +623,9 @@ Further recipes: `test` (full run as in CI), `test-repeat` (run new and changed 
 into `build/dist`) and `scenarios` (test such a program from the outside). `build-all` also builds two versions with the
 build tag `qcrew_update_test`, which take the release server and its key from the environment so that the scenarios can
 test an update. They are never released.
+
+`QCREW_REMOTE_BINARY=path/to/qcrew` installs that program on another machine instead of a release, which a development
+build has none of. It has to be built for the system of the target.
 
 ## Settings and data
 
@@ -553,6 +648,13 @@ A client looks for a new version of qcrew when it opens and now and then while i
 at most twice a day. The answer is kept in `cache/update.json`. `update_check: false` stops these looks, the action
 `update` still looks when you use it.
 
+`save_contents: true` lets each server keep what its panes show in `state/sessions/NAME/contents/`, one file per pane,
+for the time after a [restart of the machine](#sessions). These files can hold secrets, see there. A server saves panes
+that have changed about every ten seconds and when it stops, up to `scrollback_lines` and 32 MiB of text per pane. The
+file of a pane goes when the pane is closed. `false`, the default, saves nothing and deletes the files of all sessions:
+at once after a change on the settings page or `Reload config`, within seconds after a change in the file while a server
+runs, else when the next one starts. While the file or this setting has an error, nothing is saved and nothing deleted.
+
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
 `Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
@@ -570,6 +672,20 @@ colors of `terminal` show, which are those of your terminal. The other values ar
 `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
 one made in the file after `Reload config`.
 
+The cursor of your terminal stands where the program of the focused pane has it, also while the program hides it, so that
+input methods for Chinese, Japanese or Korean open their window there. It has the shape of your terminal until a program
+sets one. `host_cursor` says which cursor you see: `native` is that of your terminal, `drawn` is a reversed cell that
+`qcrew` draws itself, and the default `auto` draws on Windows and WSL and is `native` elsewhere. On Windows a new
+position also shows only once the program has left the cursor there for 20 ms, at most 100 ms later, so that redraws do
+not make it jump.
+
+Two aids for input methods are off by default. `reveal_hidden_cursor_for_cjk_ime` shows a steady block where the focused
+program hides its cursor, for input methods that only follow a visible one; programs that draw no cursor of their own
+then show an extra one. `switch_ascii_input_source_in_prefix` switches to ASCII input after the prefix, in copy and
+resize mode and in menus and dialogs without a text field, and switches back afterwards. On macOS it selects the ASCII
+capable keyboard layout, on Windows it toggles the Korean input method (others are left as they are), elsewhere it does
+nothing.
+
 `window_title` is the title of the window of your terminal while you are attached. `{hostname}` stands for the machine of
 the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the name you gave the pane and
 `{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
@@ -580,7 +696,8 @@ file with an unknown format number does not stop `qcrew`: the default applies an
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
-`status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
+`status_line`, `update_check`, `prompt_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
+`reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on the machine
 you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
@@ -597,12 +714,17 @@ tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
+save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
+host_cursor: auto         # auto, native or drawn, see below
+reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
+switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
+ssh_options: true         # whether qcrew adds its own options to ssh for other machines
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/
 notify_delivery: off      # off, crew, terminal or system
 notify_sound: false

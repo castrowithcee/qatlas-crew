@@ -55,8 +55,9 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	}
 	defer closeInput()
 	defer m.restoreMouse(os.Stdout)
-	options = append(options, programOptions()...)
-	p := tea.NewProgram(m, options...)
+	out := m.useHost(os.Stdout)
+	defer m.releaseHost()
+	p := newProgram(m, out, options)
 	done := make(chan struct{})
 	defer close(done)
 
@@ -83,7 +84,10 @@ func Run(c *client.Client, room api.Size, side *Sidebar, areas ...Area) error {
 	}()
 
 	_, _ = io.WriteString(os.Stdout, saveTitle)
-	_, err = p.Run()
+	err = runProgram(func() error {
+		_, err := p.Run()
+		return err
+	})
 	_, _ = io.WriteString(os.Stdout, restoreTitle)
 	_, _ = io.WriteString(os.Stdout, appearance.Stop) // the terminal may be gone
 	if err != nil {

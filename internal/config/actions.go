@@ -20,7 +20,6 @@ type Action struct {
 	Defaults []string
 	Help     string
 	Indexed  bool // takes a number from 1 to 9
-	Hidden   bool // there is nothing to show yet, so the key list leaves it out
 }
 
 // Actions is the one list of all actions, in the order the key list has within a group.
@@ -46,6 +45,7 @@ var Actions = []Action{
 	{Name: "resize_pane_right", Group: Panes, Help: "Resize the pane to the right"},
 	{Name: "copy_mode", Group: Panes, Defaults: []string{"prefix+["}, Help: "Copy mode"},
 	{Name: "edit_scrollback", Group: Panes, Defaults: []string{"prefix+e"}, Help: "Open the output in your editor"},
+	{Name: "clear_pane", Group: Panes, Help: "Clear the screen"},
 	{Name: "rename_pane", Group: Panes, Defaults: []string{"prefix+shift+p"}, Help: "Rename the pane"},
 	{Name: "close_pane", Group: Panes, Defaults: []string{"prefix+x"}, Help: "Close the pane"},
 	{Name: "new_tab", Group: SpacesAndTabs, Defaults: []string{"prefix+c"}, Help: "New tab"},
@@ -71,7 +71,7 @@ var Actions = []Action{
 	{Name: "focus_agent", Group: SpacesAndTabs, Help: "Agent by number", Indexed: true},
 	{Name: "help", Group: Everywhere, Defaults: []string{"prefix+?"}, Help: "All keys"},
 	{Name: "settings", Group: Everywhere, Defaults: []string{"prefix+s"}, Help: "Settings"},
-	{Name: "goto", Group: Everywhere, Defaults: []string{"prefix+g"}, Help: "Navigator", Hidden: true},
+	{Name: "goto", Group: Everywhere, Defaults: []string{"prefix+g"}, Help: "Go to a space or pane"},
 	{Name: "toggle_sidebar", Group: Everywhere, Defaults: []string{"prefix+b"}, Help: "Show or hide the sidebar"},
 	{Name: "fullscreen", Group: Everywhere, Defaults: []string{"prefix+f"}, Help: "Full screen"},
 	{Name: "cycle_area", Group: Everywhere, Defaults: []string{"prefix+a"}, Help: "Next area"},

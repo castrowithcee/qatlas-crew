@@ -199,6 +199,27 @@ func TestTerminalImages(t *testing.T) {
 	}
 }
 
+func TestSaveContents(t *testing.T) {
+	for content, want := range map[string]struct{ on, unknown bool }{
+		"":                                  {false, true},
+		"format: 1\n":                       {false, false},
+		"format: 1\nsave_contents: true\n":  {true, false},
+		"format: 1\nsave_contents: false\n": {false, false},
+		"format: 1\nsave_contents: maybe\n": {false, true},
+		"format: 1\ntheme: maybe\n":         {false, false},
+		"format: 9\nsave_contents: true\n":  {false, true},
+		"format: 1\nsave_contents: [\n":     {false, true},
+	} {
+		f := ReadFile(writeSettings(t, content))
+		if on, unknown := f.Config.SaveContents, f.Unknown("save_contents"); on != want.on || unknown != want.unknown {
+			t.Errorf("%q: on %v, unknown %v", content, on, unknown)
+		}
+	}
+	if f := ReadFile(filepath.Join(t.TempDir(), "config.yaml")); f.Config.SaveContents || f.Unknown("save_contents") {
+		t.Error("without a file the setting is not off")
+	}
+}
+
 func TestAllowNested(t *testing.T) {
 	if Default().AllowNested {
 		t.Error("nested sessions are allowed by default")
@@ -275,5 +296,15 @@ func TestSidebarSettings(t *testing.T) {
 		if len(probs) != 1 || probs[0].Line != 2 || cfg.Sidebar != DefaultSidebar() {
 			t.Errorf("%s: %+v %v", bad, cfg.Sidebar, probs)
 		}
+	}
+}
+
+func TestSSHOptions(t *testing.T) {
+	if !Default().SSHOptions {
+		t.Error("ssh runs without the options of crew by default")
+	}
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nssh_options: false\n"))
+	if len(probs) != 0 || cfg.SSHOptions {
+		t.Error(cfg, probs)
 	}
 }

@@ -176,6 +176,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 			m.client.Act(api.MethodPaneZoom, api.Target{ID: id})
 		}})
 	}
+	entries = append(entries, entry{"Clear screen", func(m *Model) { m.clearPane(id) }})
 	pass := "Send right-clicks to pane"
 	if m.passRight[id] {
 		pass = "Use qcrew right-click menu"
@@ -213,11 +214,20 @@ func (m *Model) togglePassRight(id state.ID) {
 }
 
 func (m *Model) globalMenu(x, y int) {
-	entries := append(m.promptEntries(m.client.Focused()),
+	var entries []entry
+	newer := m.side.newVersion() != ""
+	if newer {
+		entries = m.updateEntries() // first, because it waits
+	}
+	entries = append(entries, m.promptEntries(m.client.Focused())...)
+	entries = append(entries,
 		entry{"Settings", (*Model).openSettings},
 		entry{"Keys", (*Model).showKeys},
+		entry{"Go to", (*Model).showGoTo},
 		entry{"Reload config", (*Model).reloadConfig},
 	)
-	entries = append(entries, m.updateEntries()...)
+	if !newer {
+		entries = append(entries, m.updateEntries()...)
+	}
 	m.openMenu(x, y, nil, append(entries, entry{"Detach", (*Model).detach}))
 }

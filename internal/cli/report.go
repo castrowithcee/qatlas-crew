@@ -56,9 +56,9 @@ func (c *control) reportCommand(m api.Method, cmd *cobra.Command) {
 				return err
 			}
 		}
-		pane, session := os.Getenv(envPane), os.Getenv(envSession)
-		if pane == "" || session == "" {
-			return errors.New("not in a pane: the report is dropped")
+		pane, session, err := c.reportingPane()
+		if err != nil {
+			return err
 		}
 		params[m.Command.IDField] = pane
 		limit := hookTimeout
@@ -80,6 +80,18 @@ func (c *control) reportCommand(m api.Method, cmd *cobra.Command) {
 			return fmt.Errorf("no answer within %s", limit)
 		}
 	}
+}
+
+// reportingPane is the pane whose agent reports, and its session.
+func (c *control) reportingPane() (pane, session string, err error) {
+	pane, session = os.Getenv(envPane), os.Getenv(envSession)
+	switch {
+	case c.machine != "":
+		err = errors.New("an agent reports only to the machine it runs on, leave out --machine")
+	case pane == "" || session == "":
+		err = errors.New("not in a pane: the report is dropped")
+	}
+	return pane, session, err
 }
 
 // hookParams puts the report of the hook of agent into params. The number is
