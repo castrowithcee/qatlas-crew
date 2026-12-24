@@ -225,6 +225,9 @@ func (p *pane) run() {
 
 // notStarted keeps the pane without a program until it is closed.
 func (p *pane) notStarted(size pty.Size, err error) {
+	if errors.Is(err, errClosed) {
+		return
+	}
 	if errors.Is(err, errScratchOver) {
 		_ = p.s.update(launch{}, func() error { return p.s.session.ClosePane(p.id) })
 		return
@@ -290,23 +293,13 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 		return nil, size, failed
 	}
 	p.saveFirst()
-	dir := p.launch.Dir
-	if p.launch.inheritedDir {
-		if st, err := os.Stat(dir); err != nil || !st.IsDir() {
-			dir = ""
-		}
-	}
-	command, env := p.program()
-	term, err := starter.Start(pty.Options{
-		Command: command, Dir: dir, Env: env, Size: size, Version: p.s.opts.Version,
-	})
+	done, err := p.waitTurn()
 	if err != nil {
 		return nil, size, err
 	}
-	p.s.log.Info("program started", "pane", p.id)
-	p.typeAhead(term, command)
-	p.started(term)
-	return term, size, nil
+	defer done()
+	term, err := p.spawn(starter, size)
+	return term, size, err
 }
 
 // open puts the emulator to work.

@@ -149,7 +149,10 @@ type sessionKeeper struct {
 	// live means the agent of the session is supposed to run, so that the
 	// session goes once it turns out that it does not. A restored session
 	// whose program was started anew waits instead.
-	live     bool
+	live bool
+	// ended is the session that went last, and endedAt when.
+	ended    *saved.AgentSession
+	endedAt  time.Time
 	seqs     map[string]uint64 // last number of each source
 	reported time.Time         // of the last report
 }
@@ -172,7 +175,7 @@ func (t *Tracker) Report(now time.Time, r SessionReport) {
 	if next := r.session(); next != nil {
 		switch {
 		case t.takes(r):
-			k.current, k.live = next, true
+			k.current, k.live, k.ended = next, true, nil
 		// Another session of OpenCode is that of a client attached to the same
 		// server, so its state does not count either.
 		case r.State == "" || r.Agent == "opencode":
@@ -222,13 +225,22 @@ func (t *Tracker) Session() *saved.AgentSession {
 // RestoreSession takes the saved session of a pane that has no program yet.
 func (t *Tracker) RestoreSession(s *saved.AgentSession) { t.sessions.current = s }
 
+// EndedSession returns the session that went with its agent and when, nil for
+// none. A shutdown of the system ends agents shortly before the server.
+func (t *Tracker) EndedSession() (*saved.AgentSession, time.Time) {
+	return t.sessions.ended, t.sessions.endedAt
+}
+
+// ForgetEnded drops it for good.
+func (t *Tracker) ForgetEnded() { t.sessions.ended = nil }
+
 // ContinueSession says that the program of the pane has been running all
 // along, so the agent of a restored session is supposed to run in it.
 func (t *Tracker) ContinueSession() { t.sessions.live = true }
 
 // followSession drops the session of an agent that has ended. before is the
 // agent the pane had before f was seen.
-func (t *Tracker) followSession(before string, f Front) {
+func (t *Tracker) followSession(now time.Time, before string, f Front) {
 	k := &t.sessions
 	if before != "" && (t.agent != before || t.exited) {
 		k.seqs = nil // a new run of the agent may count from the start
@@ -240,6 +252,7 @@ func (t *Tracker) followSession(before string, f Front) {
 	case t.Running(name):
 		k.live = true
 	case k.live && (before == name || t.agent != "" || f.Own && f.Agent == ""):
+		k.ended, k.endedAt = k.current, now
 		k.current, k.live = nil, false
 	}
 }
