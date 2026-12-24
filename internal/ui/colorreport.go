@@ -39,6 +39,7 @@ type colorReport struct {
 	wanted, held appearance.Scheme
 	deadline     time.Time // of the wait for the background, zero without
 	gathering    bool      // the report of the palette is due
+	apart        bool      // paletteInput has every answer about the palette
 	sent         api.ClientTheme
 	cut          time.Time // until then keys may be the rest of an answer
 }
@@ -98,7 +99,6 @@ func (m *Model) releaseScheme() {
 
 func (m *Model) notePalette(index uint8, c color.Color) {
 	r := &m.colors.report
-	r.cut = time.Time{}
 	if r.palette[index] == hexColor(c) {
 		return
 	}

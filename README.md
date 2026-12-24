@@ -578,6 +578,11 @@ already run there are restarted only if you agree, and their programs go on.
   names the command that opens it again. The settings of the machine you sit at apply to what you see, the ones of
   the target to what its server does, such as `scrollback_lines`. `--remote-keybindings server` takes `keys`,
   `commands` and `prompt_key` from the target.
+- **Commands:** `--machine NAME` sends any command that controls a session to a saved machine, such as
+  `qcrew pane read w1:p1 --machine build`. The session is the one saved with the machine unless `--session` names
+  another, and it has to run. Paths have to be absolute, on that machine. Such a command never asks for a password.
+  It ends with status 5 if the machine cannot be reached. If the connection breaks off after the command was sent, it
+  may have taken effect and is not repeated.
 - **In a pane:** `--remote` counts as opening a session inside another, see `allow_nested`.
 
 By default `qcrew` adds its own options to `ssh`: compression, keepalives, a connection timeout and a shared connection

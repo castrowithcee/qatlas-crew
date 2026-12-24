@@ -3,7 +3,6 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
@@ -253,7 +252,7 @@ func (c *control) run(m api.Method, params map[string]any, args []string) error 
 		if len(args) > 0 {
 			in = args[0]
 		}
-		if m.Command.Elsewhere && in == "" && l.elsewhere() {
+		if m.Command.Elsewhere && in == "" && l.ownPane() == "" {
 			// the server picks the target
 		} else if params[field], err = l.target(m.Command.Target, in); err != nil {
 			return err
@@ -263,7 +262,7 @@ func (c *control) run(m api.Method, params map[string]any, args []string) error 
 		return err
 	}
 	if dir, ok := params["dir"].(string); ok {
-		if params["dir"], err = filepath.Abs(dir); err != nil {
+		if params["dir"], err = l.path(dir); err != nil {
 			return err
 		}
 	}

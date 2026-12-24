@@ -13,6 +13,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -40,7 +41,7 @@ func (s *treeSource) check(cmd *cobra.Command) error {
 // at turns the flags into the arguments that name the repository.
 func (s *treeSource) at(l *link) (at api.GitAt, dir string, err error) {
 	if s.cwd != "" {
-		dir, err = callerPath(s.cwd)
+		dir, err = l.path(s.cwd)
 		return at, dir, err
 	}
 	v, err := l.state()
@@ -52,7 +53,7 @@ func (s *treeSource) at(l *link) (at api.GitAt, dir string, err error) {
 		return at, "", err
 	}
 	// Without a pane of the session the server takes the space in view.
-	if pane := state.ID(os.Getenv(envPane)); pane != "" && os.Getenv(envSession) == l.session {
+	if pane := l.ownPane(); pane != "" {
 		if sp, _, err := v.model.FindPane(pane); err == nil {
 			at.Space = sp.ID
 		}
@@ -166,7 +167,7 @@ func (c *control) worktreeCreate(m api.Method, cmd *cobra.Command) {
 				return err
 			}
 			if req.Path != "" {
-				if req.Path, err = callerPath(req.Path); err != nil {
+				if req.Path, err = l.path(req.Path); err != nil {
 					return err
 				}
 			}
@@ -199,7 +200,7 @@ func (c *control) worktreeOpen(m api.Method, cmd *cobra.Command) {
 				return err
 			}
 			if req.Path != "" {
-				if req.Path, err = callerPath(req.Path); err != nil {
+				if req.Path, err = l.path(req.Path); err != nil {
 					return err
 				}
 			}
@@ -286,11 +287,22 @@ func (l *link) checkWorktree(group string) (req api.WorktreeRemove, check api.Wo
 	}
 	req.Space, req.Path = g.ID, g.Path
 	// A folder that is gone names no repository, the space of the group still does.
-	if _, err := os.Stat(g.Path); errors.Is(err, fs.ErrNotExist) {
-		req.Space = sp.ID
+	gone := false
+	if l.machine == "" {
+		_, err := os.Stat(g.Path)
+		gone = errors.Is(err, fs.ErrNotExist)
 	}
-	err = l.call(api.MethodGitWorktreeCheck, api.WorktreeAt{GitAt: req.GitAt, Path: req.Path}, &check)
-	return req, check, err
+	read := func() error {
+		return l.call(api.MethodGitWorktreeCheck, api.WorktreeAt{GitAt: req.GitAt, Path: req.Path}, &check)
+	}
+	if !gone {
+		var refused *proto.Error
+		if err = read(); err == nil || l.machine == "" || !errors.As(err, &refused) {
+			return req, check, err
+		}
+	}
+	req.Space = sp.ID
+	return req, check, read()
 }
 
 // atStake names what removing the worktree would lose or end.
