@@ -3,6 +3,7 @@ package server
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -36,8 +37,24 @@ func TestCopyMode(t *testing.T) {
 	cursor(2)
 	step("up", "")
 	cursor(1)
-	if !step(api.CopyFind, "first").Found || step(api.CopyFind, "nothing").Found {
-		t.Error("search")
+	if got := step(api.CopyFind, "first"); got != (api.CopyResult{Found: true, Index: 1, Total: 1}) {
+		t.Errorf("search: %+v", got)
+	}
+	marked := func(want bool) {
+		t.Helper()
+		testutil.WaitFor(t, deadline, "the marks of the search", func() bool {
+			c.mu.Lock()
+			defer c.mu.Unlock()
+			return slices.ContainsFunc(c.views[pane].Screen().Cells, func(x proto.Cell) bool {
+				return x.Attrs&proto.AttrCurrentMatch != 0
+			}) == want
+		})
+	}
+	marked(true)
+	step(api.CopyFind, "")
+	marked(false)
+	if step(api.CopyFind, "nothing").Found {
+		t.Error("found nothing")
 	}
 	cursor(0)
 	step(api.CopySelectLines, "")

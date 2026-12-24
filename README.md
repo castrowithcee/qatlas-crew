@@ -128,7 +128,12 @@ redoes.
 `h` `j` `k` `l` or arrows move, `w` `b` `e` by words (`W` `B` `E` by blank-separated words), `0` `$` `^` in the line,
 `{` `}` by paragraphs, `g` `G` to the start and end, `ctrl+u` `ctrl+d` half a page, `ctrl+b` `ctrl+f` or PageUp and
 PageDown a page. `v` or space starts a selection, `V` selects lines, `y` or `enter` copies and leaves. `/` and `?`
-search, `n` and `N` repeat. `esc` drops the selection, then leaves, as `q` and `×` do.
+search, `n` and `N` repeat. Every match on the screen is marked, the current one is also bold and underlined, and
+`3/12` counts it from the oldest match. From 10000 matches on, the total shows as `10000+`. `esc` drops the selection
+and the search, then leaves, as `q` and `×` do.
+
+The prefix works here as in the terminal, with the key that follows it, except while you type a search. So `ctrl+b`
+pages up only if it is not your prefix; PageUp always does.
 
 ### Your own keys
 
@@ -355,6 +360,21 @@ shows as a group below its space.
 - A new worktree takes a new branch or a free one. Its folder follows the branch name until you change it.
 - New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
 - Deleting always asks first and names what is lost and what still runs. The branch is kept.
+
+The command line does the same, in a running session:
+
+```sh
+qcrew worktree list
+qcrew worktree create --branch fix-login --base main --label login --focus
+qcrew worktree open --branch fix-login      # or --path FOLDER
+qcrew worktree remove --space gr_5          # the group, as list shows it
+```
+
+`list`, `create` and `open` take the repository of `--space` or of the folder `--cwd`, without both that of the space of
+the pane, or else the space in view. Paths count from the folder you call them in. `create` checks an existing branch out
+and creates a missing one at `--base`, without `--branch` under a new name. `remove` deletes the folder and never the
+branch. Where changes would be lost or an agent or program still runs there, it names them, removes nothing and needs
+`--force`. Ignored files are deleted with the folder either way. `--output json` prints JSON, and a failure exits with 1.
 
 The areas `Overview`, `Files` and `Git` have a bar at the bottom with what can be done now, each entry with its key.
 Click it or press the key.

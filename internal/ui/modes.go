@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -36,8 +37,13 @@ type keyMode struct {
 	search    *line.Line // what is typed after / or ?, nil if nothing is
 	query     string     // of the last search
 	backward  bool
-	missed    bool     // the last search found nothing
-	preview   state.ID // the space navigate mode is on
+	missed    bool // the last search found nothing
+	// count is what the last search counted, asked and answered number the
+	// searches sent and returned, yanking waits for them to copy.
+	count           api.CopyResult
+	asked, answered int
+	yanking         bool
+	preview         state.ID // the space navigate mode is on
 }
 
 func (m *Model) startResize() {
@@ -107,9 +113,27 @@ func (m *Model) modeLabel() string {
 		}
 		return " " + sign + m.mode.search.Before() + "_" + m.mode.search.After() + " × "
 	case m.mode.missed:
-		return " COPY  not found × "
+		return " COPY  not found 0/0 × "
 	}
-	return " COPY  y copies, q leaves × "
+	return " COPY  " + m.mode.counter() + "y copies, q leaves × "
+}
+
+// counter is "3/12 " after a search that found something, else empty.
+func (k keyMode) counter() string {
+	if k.count.Total == 0 {
+		return ""
+	}
+	more := ""
+	if k.count.More {
+		more = "+"
+	}
+	return strconv.Itoa(k.count.Index) + "/" + strconv.Itoa(k.count.Total) + more + "  "
+}
+
+// prefixInCopy reports that a key is the prefix or follows it, which works in
+// copy mode unless a search is being typed.
+func (m *Model) prefixInCopy(name string) bool {
+	return m.mode.kind == copyModeOn && m.mode.search == nil && (m.prefix || m.keymap().IsPrefix(name))
 }
 
 // modeBox returns where the badge of the mode shows, at the lower left of the
