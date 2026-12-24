@@ -208,14 +208,14 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 	entries, list := m.spaceList(p)
 	list.each(func(i int, r Rect) {
 		e := entries[i]
-		current := e.id() == m.currentEntry()
+		current, marked := e.id() == m.currentEntry(), e.id() == m.markedEntry()
 		drawCut(c, list, i, r)
 		if p.strip {
-			m.drawStripRow(c, r, e.status, e.space.Name, current)
+			m.drawStripRow(c, r, e.status, e.space.Name, marked)
 			return
 		}
 		m.drawSpace(c, r, e, current)
-		if current {
+		if marked {
 			c.shade(r)
 		}
 	})

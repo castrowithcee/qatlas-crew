@@ -175,7 +175,7 @@ func (m *Model) joinSplits(cells borderCells, tab *state.Tab) {
 }
 
 // paneSettings are the settings of the panes in effect.
-func (m *Model) paneSettings() config.Panes {
+func (m *Model) paneSettings() config.PaneSettings {
 	if m.side.Panes == nil {
 		return config.DefaultPanes()
 	}

@@ -45,7 +45,7 @@ type Config struct {
 	// Sidebar says how the sidebar of a client is built.
 	Sidebar SidebarSettings `yaml:",inline"`
 	// Panes says how panes are framed.
-	Panes Panes `yaml:",inline"`
+	Panes PaneSettings `yaml:",inline"`
 	// Mouse says what the mouse does.
 	Mouse Mouse `yaml:",inline"`
 	// RedrawOnFocus draws the whole screen again when the terminal gets the focus back, as

@@ -27,7 +27,7 @@ func startSettings(t *testing.T, width, height int, content string) (*fixture, s
 		ConfigFile: path,
 		Narrow:     func() int { return settings.Config().NarrowWidth },
 		StatusLine: func() bool { return settings.Config().StatusLine },
-		Panes:      func() config.Panes { return settings.Config().Panes },
+		Panes:      func() config.PaneSettings { return settings.Config().Panes },
 		Mouse:      func() config.Mouse { return settings.Config().Mouse },
 		Tabs:       func() config.Tabs { return settings.Config().Tabs },
 		Settings:   func() config.SidebarSettings { return settings.Config().Sidebar },

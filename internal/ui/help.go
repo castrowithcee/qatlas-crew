@@ -8,73 +8,135 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// keyColumn is how wide the column of keys is.
-const keyColumn = 14
+const (
+	// keyColumn is how wide the column of keys is.
+	keyColumn = 18
+	notSet    = "not set"
+	yourKeys  = "Your commands"
+)
 
-// keyLines lists the keys in effect.
-func keyLines(keys *config.Keymap) []string {
-	prefix := strings.Join(keys.Prefixes, " or ")
-	out := []string{"All keys follow " + prefix + "."}
-	for _, a := range config.Actions {
-		if a.Hidden {
-			continue
+// keyHelp is what one line of the key list says.
+type keyHelp struct {
+	group      string
+	keys, text string
+}
+
+// keyHelps lists every action with the keys in effect, one after the other as
+// their groups follow.
+func (m *Model) keyHelps() []keyHelp {
+	keys := m.keymap()
+	var out []keyHelp
+	for _, group := range config.Groups {
+		add := func(names, text string) {
+			out = append(out, keyHelp{string(group), cmp.Or(names, notSet), text})
 		}
-		if name := keyNames(keys, a.Name); name != "" {
-			out = append(out, keyLine(name, a.Help))
+		for _, a := range config.Actions {
+			if a.Group == group && !a.Hidden {
+				add(keyNames(keys, a.Name), a.Help)
+			}
+		}
+		switch group {
+		case config.Everywhere:
+			for _, p := range keys.Prefixes {
+				add(p+" "+p, "Send "+p+" to the program")
+			}
+		case config.Panes:
+			add(m.promptKey(), "Edit the prompt of an agent")
 		}
 	}
 	for _, c := range keys.Commands {
-		out = append(out, keyLine(keyLabel(c.Key, c.Prefix), clean(commandLabel(c), false)))
+		out = append(out, keyHelp{yourKeys, keyLabel(keys, c.Key, c.Prefix), clean(commandLabel(c), false)})
 	}
-	return append(out, keyLine(keys.Prefixes[0], "Send "+keys.Prefixes[0]+" to the program"))
+	return out
 }
 
-func keyLine(name, text string) string {
-	return name + strings.Repeat(" ", max(keyColumn-len(name), 1)) + text
+// keyRows are the lines of the key list that hold all words, below their
+// headings.
+func (m *Model) keyRows(words []string, width int) []listRow {
+	var out []listRow
+	group := ""
+	for _, h := range m.keyHelps() {
+		if !holdsAll(h.keys+" "+h.text, words) {
+			continue
+		}
+		if h.group != group {
+			group = h.group
+			out = append(out, listRow{{" " + group, look.Current().Head}})
+		}
+		out = append(out, m.keyRow(h, width)...)
+	}
+	return out
 }
 
-// keyNames names the keys of an action, a range of numbers in one.
+// keyRow is h in as many lines as it needs: keys that are too long for their
+// column stand above the text.
+func (m *Model) keyRow(h keyHelp, width int) []listRow {
+	style := look.Current().Accent
+	if h.keys == notSet {
+		style = look.Current().Quiet
+	}
+	column := min(keyColumn, width/2)
+	text := strings.Split(m.method.Wrap(h.text, max(width-column-2, 1), ""), "\n")
+	var out []listRow
+	if m.method.StringWidth(h.keys) >= column {
+		for _, line := range strings.Split(m.method.Wrap(h.keys, max(width-2, 1), ""), "\n") {
+			out = append(out, listRow{{" " + line, style}})
+		}
+		h.keys = ""
+	}
+	for _, line := range text {
+		out = append(out, listRow{{" " + m.pad(h.keys, column), style}, {text: line}})
+		h.keys = ""
+	}
+	return out
+}
+
+// keyNames names the keys of an action, a range of numbers in one. Those that
+// work alone go before the prefix.
 func keyNames(keys *config.Keymap, action string) string {
-	var names []string
-	first, last := map[bool]string{}, map[bool]string{}
+	names, first, last := map[bool][]string{}, map[bool]string{}, map[bool]string{}
+	for _, b := range keys.Navigate {
+		if b.Action == action {
+			names[false] = append(names[false], b.Key)
+		}
+	}
 	for _, b := range keys.Bound {
 		switch {
 		case b.Action != action:
 		case b.Index > 0:
-			if first[b.Prefix] == "" {
-				first[b.Prefix] = b.Key
-			}
+			first[b.Prefix] = cmp.Or(first[b.Prefix], b.Key)
 			last[b.Prefix] = b.Key
 		default:
-			names = append(names, keyLabel(b.Key, b.Prefix))
+			names[b.Prefix] = append(names[b.Prefix], b.Key)
 		}
 	}
-	slices.SortFunc(names, func(a, b string) int {
-		return cmp.Or(cmp.Compare(len(a), len(b)), strings.Compare(a, b))
-	})
-	for _, after := range []bool{true, false} {
+	var out []string
+	for _, after := range []bool{false, true} {
+		slices.SortFunc(names[after], func(a, b string) int {
+			return cmp.Or(cmp.Compare(len(a), len(b)), strings.Compare(a, b))
+		})
 		if first[after] != "" {
-			names = append(names, keyLabel(first[after]+" to "+last[after], after))
+			names[after] = append(names[after], first[after]+" to "+last[after])
+		}
+		if len(names[after]) > 0 {
+			out = append(out, keyLabel(keys, strings.Join(names[after], ", "), after))
 		}
 	}
-	return strings.Join(names, ", ")
+	return strings.Join(out, " or ")
 }
 
-func keyLabel(key string, prefixed bool) string {
+func keyLabel(keys *config.Keymap, key string, prefixed bool) string {
 	if prefixed {
-		return key
+		return keys.Prefixes[0] + " " + key
 	}
-	return key + " alone"
+	return key
 }
 
 func (m *Model) showKeys() {
-	lines := keyLines(m.keymap())
-	if key := m.promptKey(); key != "" {
-		lines = append(lines, keyLine(key, "Edit the prompt, without "+m.keymap().Prefixes[0]))
-	}
-	m.show(&dialog{title: "Keys", lines: lines})
+	m.show(&searchList{title: "Keys", hint: "Search key or action", rows: (*Model).keyRows})
 }
 
 // reloadConfig has the server read the settings file again and shows how that

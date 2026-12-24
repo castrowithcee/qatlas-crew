@@ -208,6 +208,7 @@ var ways = map[string]way{
 	},
 	"workspace_picker": func(f *fixture, _ state.ID) {
 		f.sub("Space", "Choose a space")
+		f.on("mode:" + actSpaceList)
 		f.wantEntries("one", "two")
 	},
 	"previous_workspace": paneEntry("Space", "Previous space", "select"),
@@ -279,7 +280,7 @@ var senseless = map[string]string{
 
 func TestEveryActionByTapping(t *testing.T) {
 	for _, a := range config.Actions {
-		if a.Hidden || senseless[a.Name] != "" {
+		if a.Hidden || a.Navigate || senseless[a.Name] != "" {
 			continue
 		}
 		t.Run(a.Name, func(t *testing.T) {

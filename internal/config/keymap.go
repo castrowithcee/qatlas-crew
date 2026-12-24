@@ -19,8 +19,9 @@ type Target struct {
 // Bound is one key of the keymap, Key named as the client names it.
 type Bound struct {
 	Target
-	Key    string
-	Prefix bool // follows the prefix
+	Key      string
+	Prefix   bool // follows the prefix
+	navigate bool
 }
 
 // Keymap is which keys do what.
@@ -28,8 +29,9 @@ type Keymap struct {
 	Prefixes []string
 	Bound    []Bound // in the order of Actions
 	Commands []CustomCommand
+	Navigate []Bound // the keys of the mode of workspace_picker
 
-	prefixed, direct map[string]Target
+	prefixed, direct, navigate map[string]Target
 }
 
 // IsPrefix reports whether key opens the keys after the prefix.
@@ -44,6 +46,12 @@ func (k *Keymap) Prefixed(key string) (Target, bool) {
 // Direct returns what key does without the prefix.
 func (k *Keymap) Direct(key string) (Target, bool) {
 	t, ok := k.direct[key]
+	return t, ok
+}
+
+// InNavigate returns what key does in the mode of workspace_picker.
+func (k *Keymap) InNavigate(key string) (Target, bool) {
+	t, ok := k.navigate[key]
 	return t, ok
 }
 
@@ -75,7 +83,8 @@ type keymapBuilder struct {
 // set on promptLine, 0 if it is the default. It returns the keymap and the
 // prompt key that is left.
 func buildKeymap(node, commands *yaml.Node, promptKey string, promptLine int, fail func(int, string)) (*Keymap, string) {
-	b := &keymapBuilder{out: &Keymap{prefixed: map[string]Target{}, direct: map[string]Target{}},
+	b := &keymapBuilder{out: &Keymap{prefixed: map[string]Target{}, direct: map[string]Target{},
+		navigate: map[string]Target{}},
 		lines: map[string]int{}, fail: fail}
 	prefix, users := b.split(node)
 	b.out.Prefixes = b.prefixes(prefix)
@@ -216,6 +225,9 @@ func (b *keymapBuilder) defaults(a Action) {
 
 // resolve reads one binding of a, several keys for a range.
 func resolve(a Action, s string) ([]Bound, string) {
+	if a.Navigate {
+		return resolveNavigate(a, s)
+	}
 	s = strings.TrimSpace(s)
 	after := len(s) > len(prefixMark) && strings.EqualFold(s[:len(prefixMark)], prefixMark)
 	if after {
@@ -236,12 +248,12 @@ func resolve(a Action, s string) ([]Bound, string) {
 		return nil, "would take a key from the programs: write \"prefix+...\", or add ctrl or alt"
 	}
 	if c.key != rangeMark {
-		return []Bound{{Target{a.Name, 0}, c.name(), after}}, ""
+		return []Bound{{Target: Target{a.Name, 0}, Key: c.name(), Prefix: after}}, ""
 	}
 	var out []Bound
 	for i := 1; i <= 9; i++ {
 		c.key = strconv.Itoa(i)
-		out = append(out, Bound{Target{a.Name, i}, c.name(), after})
+		out = append(out, Bound{Target: Target{a.Name, i}, Key: c.name(), Prefix: after})
 	}
 	return out, ""
 }
@@ -251,6 +263,12 @@ func (b *keymapBuilder) clash(keys []Bound) string {
 	for _, k := range keys {
 		if b.out.IsPrefix(k.Key) {
 			return "is the prefix"
+		}
+		if k.navigate {
+			if why := b.clashNavigate(k); why != "" {
+				return why
+			}
+			continue
 		}
 		table, at := b.out.direct, k.Key
 		if k.Prefix {
@@ -277,6 +295,10 @@ func (b *keymapBuilder) used(by string, line int) string {
 }
 
 func (b *keymapBuilder) add(k Bound, line int) {
+	if k.navigate {
+		b.addNavigate(k, line)
+		return
+	}
 	table, at := b.out.direct, k.Key
 	if k.Prefix {
 		table, at = b.out.prefixed, prefixMark+k.Key
@@ -290,5 +312,7 @@ func (b *keymapBuilder) sort() {
 	for i, a := range Actions {
 		order[a.Name] = i
 	}
-	slices.SortStableFunc(b.out.Bound, func(x, y Bound) int { return order[x.Action] - order[y.Action] })
+	byAction := func(x, y Bound) int { return order[x.Action] - order[y.Action] }
+	slices.SortStableFunc(b.out.Bound, byAction)
+	slices.SortStableFunc(b.out.Navigate, byAction)
 }

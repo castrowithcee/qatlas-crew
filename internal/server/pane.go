@@ -31,9 +31,10 @@ const (
 // launch is what a new pane starts.
 type launch struct {
 	api.Launch
-	inheritedDir bool // Dir is only a wish: a program reported it
-	resume       bool // the holder may have the program already
-	restored     bool // from the saved session: nothing starts without Dir
+	inheritedDir bool   // Dir is only a wish: a program reported it
+	resume       bool   // the holder may have the program already
+	restored     bool   // from the saved session: nothing starts without Dir
+	scratch      string // a file that is removed with the pane
 	// ended, if set, makes the pane that of a popup: its program is a child of
 	// the server, not saved, and ended is called in place of closing a pane.
 	ended func(pty.Result)
@@ -60,7 +61,6 @@ type pane struct {
 	emuReady chan struct{} // closed once there is an emulator or never will be
 	outputs  atomic.Uint64 // grows with every output and change of size
 	seen     uint64        // most of finished any client has seen, guarded by Server.mu
-	scratch  atomic.Value  // a file that is removed with the pane
 
 	// infoMu guards short lived data and is never held during other work.
 	infoMu  sync.Mutex
@@ -114,8 +114,8 @@ func newPane(s *Server, id state.ID, l launch) *pane {
 func (p *pane) close() {
 	p.quitOnce.Do(func() {
 		close(p.quit)
-		if file, ok := p.scratch.Load().(string); ok {
-			_ = os.Remove(file)
+		if p.launch.scratch != "" {
+			_ = os.Remove(p.launch.scratch)
 		}
 	})
 }
@@ -165,12 +165,7 @@ func (p *pane) run() {
 	defer p.s.guard("pane")
 	term, size, err := p.start()
 	if err != nil {
-		p.setInfo(func(i *api.Pane) { i.Retry = p.launch.ended == nil })
-		p.fail("The program could not be started: ", err)
-		p.control(nil, size)
-		if p.launch.resume && !p.left {
-			p.s.dropPane(p.id)
-		}
+		p.notStarted(size, err)
 		return
 	}
 	go p.control(term, size)
@@ -213,6 +208,20 @@ func (p *pane) run() {
 	<-watched
 	if !disconnected {
 		p.s.log.Info("program ended", "pane", p.id, "code", res.ExitCode, "signal", res.Signal)
+	}
+}
+
+// notStarted keeps the pane without a program until it is closed.
+func (p *pane) notStarted(size pty.Size, err error) {
+	if errors.Is(err, errScratchOver) {
+		_ = p.s.update(launch{}, func() error { return p.s.session.ClosePane(p.id) })
+		return
+	}
+	p.setInfo(func(i *api.Pane) { i.Retry = p.launch.ended == nil })
+	p.fail("The program could not be started: ", err)
+	p.control(nil, size)
+	if p.launch.resume && !p.left {
+		p.s.dropPane(p.id)
 	}
 }
 

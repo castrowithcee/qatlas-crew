@@ -7,13 +7,13 @@ import (
 
 func TestPaneSettings(t *testing.T) {
 	c, probs := Parse("config.yaml", []byte("format: 1\n"))
-	want := Panes{Borders: BordersAuto, OuterBorders: true, Gaps: true, Scrollbars: true, AgentLabels: true}
+	want := PaneSettings{Borders: BordersAuto, OuterBorders: true, Gaps: true, Scrollbars: true, AgentLabels: true}
 	if len(probs) != 0 || c.Panes != want {
 		t.Errorf("defaults %+v %v", c.Panes, probs)
 	}
 	c, probs = Parse("config.yaml", []byte("format: 1\npane_borders: always\npane_outer_borders: false\n"+
 		"pane_gaps: false\npane_scrollbars: false\nshow_agent_labels_on_pane_borders: false\n"))
-	if len(probs) != 0 || c.Panes != (Panes{Borders: BordersAlways}) {
+	if len(probs) != 0 || c.Panes != (PaneSettings{Borders: BordersAlways}) {
 		t.Errorf("set %+v %v", c.Panes, probs)
 	}
 	for value, borders := range map[string]string{"off": BordersOff, "false": BordersOff, "true": BordersAuto} {

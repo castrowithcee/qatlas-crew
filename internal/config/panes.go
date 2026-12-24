@@ -9,9 +9,9 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// Panes says how panes are framed. It follows ui.pane_borders, ui.pane_outer_borders, ui.pane_gaps,
+// PaneSettings says how panes are framed. It follows ui.pane_borders, ui.pane_outer_borders, ui.pane_gaps,
 // ui.pane_scrollbars and ui.show_agent_labels_on_pane_borders of herdr.
-type Panes struct {
+type PaneSettings struct {
 	// Borders is BordersAuto, BordersAlways or BordersOff.
 	Borders string `yaml:"pane_borders"`
 	// OuterBorders draws the borders along the outside of the panes.
@@ -33,14 +33,14 @@ const (
 )
 
 // DefaultPanes returns the pane settings used when nothing else is set.
-func DefaultPanes() Panes {
-	return Panes{Borders: BordersAuto, OuterBorders: true, Gaps: true, Scrollbars: true, AgentLabels: true}
+func DefaultPanes() PaneSettings {
+	return PaneSettings{Borders: BordersAuto, OuterBorders: true, Gaps: true, Scrollbars: true, AgentLabels: true}
 }
 
 func knownBorders(s string) bool { return s == BordersAuto || s == BordersAlways || s == BordersOff }
 
 // set takes one setting of the panes, unknownSetting for any other.
-func (p *Panes) set(name string, v *yaml.Node) string {
+func (p *PaneSettings) set(name string, v *yaml.Node) string {
 	switch name {
 	case "pane_borders":
 		return p.setBorders(v)
@@ -57,7 +57,7 @@ func (p *Panes) set(name string, v *yaml.Node) string {
 }
 
 // setBorders also takes true for auto and false for off, as herdr does.
-func (p *Panes) setBorders(v *yaml.Node) string {
+func (p *PaneSettings) setBorders(v *yaml.Node) string {
 	var on bool
 	if v.Tag == "!!bool" && v.Decode(&on) == nil {
 		p.Borders = BordersOff
@@ -69,7 +69,7 @@ func (p *Panes) setBorders(v *yaml.Node) string {
 	return setOneOf("pane_borders", v, &p.Borders, knownBorders, `"auto", "always" or "off"`)
 }
 
-func (p Panes) validate() error {
+func (p PaneSettings) validate() error {
 	if !knownBorders(p.Borders) {
 		return errors.New("pane_borders unknown")
 	}

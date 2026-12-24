@@ -5,7 +5,7 @@ import "github.com/castrowithcee/qatlas-crew/internal/state"
 // Methods for the worktrees of a repository. An open worktree is a group under the space of its repository, and the
 // ID of a group can be used wherever the file and git methods take a space.
 const (
-	MethodGitWorktrees       = "git.worktrees"        // GitAt, GitWorktrees
+	MethodGitWorktrees       = "git.worktrees"        // WorktreesRead, GitWorktrees
 	MethodGitWorktreeSuggest = "git.worktree.suggest" // WorktreeSuggest, WorktreeSuggestion
 	MethodGitWorktreeCreate  = "git.worktree.create"  // WorktreeCreate, WorktreeOpened
 	MethodGitWorktreeOpen    = "git.worktree.open"    // WorktreeOpen, WorktreeOpened
@@ -13,6 +13,13 @@ const (
 	MethodGitWorktreeRemove  = "git.worktree.remove"  // WorktreeRemove, WorktreeRemoved
 	MethodGroupClose         = "group.close"          // Target, -
 )
+
+// WorktreesRead names the repository whose worktrees to list, by Dir or else by GitAt. Without both it is that of the
+// space in view.
+type WorktreesRead struct {
+	GitAt
+	Dir string `json:"dir,omitempty"` // absolute
+}
 
 // GitWorktrees are the worktrees of one repository.
 type GitWorktrees struct {
@@ -45,20 +52,28 @@ type WorktreeSuggestion struct {
 	Path   string `json:"path"`
 }
 
-// WorktreeCreate creates a worktree and opens it.
+// WorktreeCreate creates a worktree and opens it. The repository is named as in WorktreesRead.
 type WorktreeCreate struct {
 	GitAt
+	Dir    string `json:"dir,omitempty"`
 	Branch string `json:"branch"`
 	New    bool   `json:"new,omitempty"`
-	Path   string `json:"path,omitempty"`
-	Focus  bool   `json:"focus,omitempty"`
+	// Reuse checks an existing local branch out and creates a missing one, and allows an empty Branch.
+	Reuse bool   `json:"reuse,omitempty"`
+	Base  string `json:"base,omitempty"`
+	Path  string `json:"path,omitempty"`
+	Label string `json:"label,omitempty"`
+	Focus bool   `json:"focus,omitempty"`
 }
 
-// WorktreeOpen opens a worktree that exists.
+// WorktreeOpen opens a worktree that exists, named by Path or Branch. The repository is named as in WorktreesRead.
 type WorktreeOpen struct {
 	GitAt
-	Path  string `json:"path"`
-	Focus bool   `json:"focus,omitempty"`
+	Dir    string `json:"dir,omitempty"`
+	Path   string `json:"path,omitempty"`
+	Branch string `json:"branch,omitempty"`
+	Label  string `json:"label,omitempty"`
+	Focus  bool   `json:"focus,omitempty"`
 }
 
 // WorktreeOpened is the outcome of creating or opening. With status failed, Path is set where the worktree exists.
@@ -70,8 +85,10 @@ type WorktreeOpened struct {
 	Group  state.ID `json:"group,omitempty"`
 	Tab    state.ID `json:"tab,omitempty"`
 	Pane   state.ID `json:"pane,omitempty"`
-	Output []string `json:"output,omitempty"`
-	Hint   string   `json:"hint,omitempty"`
+	// AlreadyOpen says that the worktree had its group, or is the folder of the space.
+	AlreadyOpen bool     `json:"already_open,omitempty"`
+	Output      []string `json:"output,omitempty"`
+	Hint        string   `json:"hint,omitempty"`
 }
 
 // WorktreeAt names a worktree of a repository.

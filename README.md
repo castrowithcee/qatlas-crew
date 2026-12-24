@@ -81,13 +81,13 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `z` | zoom the pane or show all again |
 | `r` | resize mode: `h` `j` `k` `l` or arrows move a border, `esc` or `×` leaves |
 | `[` | copy mode, see below |
-| `e` | open the output of the pane in `$VISUAL` or `$EDITOR`, in a pane beside it |
+| `e` | open the output of the pane in `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab until you leave it |
 | `x`, `P` | close the pane, rename it |
 | `c`, `X` | new tab, close the tab |
 | `T` | rename the tab, `enter` keeps the name, `esc` drops it |
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
-| `w` | choose a space |
+| `w` | navigate mode: spaces and panes without the prefix, see below |
 | `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
 | `f` | full screen: only the terminals, or back |
@@ -97,12 +97,43 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `q` | detach |
 | `ctrl+b` | send `ctrl+b` to the program |
 
+### Navigate mode
+
+The mode goes on until it is left, and no key reaches a program while it runs. A badge at the lower left, in the narrow
+view the rows below the terminal, names the space it is on.
+
+| Key | Action |
+|---|---|
+| `up`, `down` | move to the space or worktree above, below, without showing it yet |
+| `enter` | show it and leave |
+| `1` to `9` | show the space or worktree of that row in the list and leave |
+| `h` `j` `k` `l`, `left`, `right` | focus the pane on that side, the mode goes on |
+| `tab`, `shift+tab` | focus the next pane, the previous one, and leave |
+| any other key bound after the prefix | do that and leave, `w` only leaves |
+| `esc`, `ctrl+b` | leave |
+
+The mouse works as well: a click on the name in the badge opens the list of spaces, a click on `×` or anywhere else
+leaves.
+
+### Text fields
+
+In every line you type into, `ctrl+a` and `ctrl+e` go to the start and end, `alt+b` and `alt+f` a word back and forth,
+`ctrl+u` and `ctrl+k` delete up to the cursor and from it, `ctrl+w` the word before it and `alt+d` the word after it.
+`ctrl+y` puts back what was deleted last in that field. Two kinds of fields do not have `ctrl+y`: the filter of the file
+list, and search and replace in the editors. In the text of the editors of files, prompts and commit messages `ctrl+y`
+redoes.
+
 ### Copy mode
 
 `h` `j` `k` `l` or arrows move, `w` `b` `e` by words (`W` `B` `E` by blank-separated words), `0` `$` `^` in the line,
 `{` `}` by paragraphs, `g` `G` to the start and end, `ctrl+u` `ctrl+d` half a page, `ctrl+b` `ctrl+f` or PageUp and
 PageDown a page. `v` or space starts a selection, `V` selects lines, `y` or `enter` copies and leaves. `/` and `?`
-search, `n` and `N` repeat. `esc` drops the selection, then leaves, as `q` and `×` do.
+search, `n` and `N` repeat. Every match on the screen is marked, the current one is also bold and underlined, and
+`3/12` counts it from the oldest match. From 10000 matches on, the total shows as `10000+`. `esc` drops the selection
+and the search, then leaves, as `q` and `×` do.
+
+The prefix works here as in the terminal, with the key that follows it, except while you type a search. So `ctrl+b`
+pages up only if it is not your prefix; PageUp always does.
 
 ### Your own keys
 
@@ -126,6 +157,9 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`,
 `split_horizontal`, `close_pane`, `zoom`,
 `resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+`navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
+`navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
+without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
 There is no navigator yet: `g` only says so.
 
 A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
@@ -187,8 +221,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
   double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
   completely and puts `» Sidebar` at the left of the top row.
-- The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
-  on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+- The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
+  rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
+  one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
   the least width of a tab. The menu of a tab always has `Close`.
@@ -358,6 +393,21 @@ shows as a group below its space.
 - A new worktree takes a new branch or a free one. Its folder follows the branch name until you change it.
 - New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
 - Deleting always asks first and names what is lost and what still runs. The branch is kept.
+
+The command line does the same, in a running session:
+
+```sh
+qcrew worktree list
+qcrew worktree create --branch fix-login --base main --label login --focus
+qcrew worktree open --branch fix-login      # or --path FOLDER
+qcrew worktree remove --space gr_5          # the group, as list shows it
+```
+
+`list`, `create` and `open` take the repository of `--space` or of the folder `--cwd`, without both that of the space of
+the pane, or else the space in view. Paths count from the folder you call them in. `create` checks an existing branch out
+and creates a missing one at `--base`, without `--branch` under a new name. `remove` deletes the folder and never the
+branch. Where changes would be lost or an agent or program still runs there, it names them, removes nothing and needs
+`--force`. Ignored files are deleted with the folder either way. `--output json` prints JSON, and a failure exits with 1.
 
 The areas `Overview`, `Files` and `Git` have a bar at the bottom with what can be done now, each entry with its key.
 Click it or press the key.

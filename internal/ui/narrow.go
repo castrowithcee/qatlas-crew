@@ -91,7 +91,7 @@ func (m *Model) renameTabDialog(input *renaming) {
 		title: "Rename tab", input: input, buttons: []string{"Save", "Cancel"},
 		lost: func(m *Model) bool { _, t := m.tab(id); return t == nil },
 		accept: func(m *Model) {
-			if name := strings.TrimSpace(string(input.text)); name != "" && name != before {
+			if name := strings.TrimSpace(input.String()); name != "" && name != before {
 				m.client.Act(api.MethodTabRename, api.Rename{ID: id, Name: name})
 			}
 		},
@@ -118,6 +118,10 @@ var modeButtons = map[modeKind][2][]struct{ label, key string }{
 		{{" ← ", "left"}, {" ↓ ", "down"}, {" ↑ ", "up"}, {" → ", "right"},
 			{" pg↑ ", "pgup"}, {" pg↓ ", "pgdown"}, {" |← ", "home"}, {" →| ", "end"}},
 		{{" select ", "v"}, {" lines ", "V"}, {" copy ", "y"}, {" exit ", "q"}},
+	},
+	navigateOn: {
+		{}, // the previewed space is named there
+		{{" ↑ ", "up"}, {" ↓ ", "down"}, {" ⏎ ", "enter"}, {" list ", actSpaceList}, {" × ", "esc"}},
 	},
 	resizeModeOn: {
 		{{" ← ", "left"}, {" ↓ ", "down"}, {" ↑ ", "up"}, {" → ", "right"}},
@@ -206,6 +210,8 @@ func (m *Model) forwardMouse(t tile, g Gesture) {
 func (m *Model) modeTap(key string) {
 	switch {
 	case m.mode.kind == noMode || key == "":
+	case key == actSpaceList:
+		m.pickSpace()
 	case key == "q" || key == "esc":
 		m.leaveMode()
 	default:
@@ -240,14 +246,22 @@ func (m *Model) drawFoot(c *canvas, l layout) {
 
 func (m *Model) drawModeNote(c *canvas, f Rect) {
 	switch {
+	case m.mode.kind == navigateOn:
+		c.line(f.X, f.Y, f.Width, span{" NAVIGATE " + m.previewName(), look.Current().Mode})
 	case m.mode.search != nil:
 		sign := "/"
 		if m.mode.backward {
 			sign = "?"
 		}
-		c.line(f.X, f.Y, f.Width, span{" " + sign + clean(*m.mode.search, false) + "_", look.Current().Mode})
-	case m.mode.missed && f.Height > 1:
-		c.line(f.X+f.Width-9, f.Y+1, 9, span{"not found", look.Current().Mode})
+		c.line(f.X, f.Y, f.Width, span{" " + sign + m.mode.search.Before() + "_" + m.mode.search.After(), look.Current().Mode})
+	case f.Height > 1:
+		text := strings.TrimSpace(m.mode.counter())
+		if m.mode.missed {
+			text = "not found"
+		}
+		if w := m.method.StringWidth(text); w > 0 {
+			c.line(f.X+f.Width-w, f.Y+1, w, span{text, look.Current().Mode})
+		}
 	}
 }
 

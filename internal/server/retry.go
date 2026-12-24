@@ -25,8 +25,12 @@ func (e folderError) Error() string {
 
 func (e folderError) Unwrap() error { return e.err }
 
-// missing returns what is wrong with the folder of a restored pane.
+// missing returns why a restored pane cannot start its program again: something
+// is wrong with its folder, or it was the editor of editScrollback.
 func (l launch) missing() error {
+	if l.restored && l.scratch != "" {
+		return errScratchOver
+	}
 	if !l.restored || l.Dir == "" {
 		return nil
 	}

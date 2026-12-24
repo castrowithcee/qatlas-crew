@@ -32,7 +32,7 @@ type Sidebar struct {
 	Settings func() config.SidebarSettings `json:"-"`
 	// Panes are the settings of the panes, nil for their defaults. The server frames them, a client only names
 	// them.
-	Panes func() config.Panes `json:"-"`
+	Panes func() config.PaneSettings `json:"-"`
 	// RedrawOnFocus says whether the screen is drawn again when the focus comes back, nil for yes.
 	RedrawOnFocus func() bool `json:"-"`
 	// Mouse are the settings of the mouse, nil for their defaults.

@@ -49,7 +49,7 @@ func (f *fixture) scrollsWindow(top func() int) {
 func TestScrollBarOfTheHelp(t *testing.T) {
 	f := start(t, 80, 14, onePane)
 	f.press("ctrl+b", "?")
-	f.scrollsWindow(func() int { return f.model.pop.(*dialog).first })
+	f.scrollsWindow(func() int { return f.model.pop.(*searchList).first })
 }
 
 func TestScrollBarOfThePicker(t *testing.T) {

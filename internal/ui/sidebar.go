@@ -354,7 +354,7 @@ func (m *Model) followSide(l layout) {
 		return list.first
 	}
 	spaces, list := m.spaceList(p)
-	current := m.currentEntry()
+	current := m.markedEntry()
 	i := slices.IndexFunc(spaces, func(e sideEntry) bool { return e.id() == current })
 	m.side.firstSpace = follow(list, i, current, &m.side.seenSpace)
 

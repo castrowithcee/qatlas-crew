@@ -177,7 +177,7 @@ func (d *dialog) moveChoice(k tea.Key) bool {
 
 func (d *dialog) paste(m *Model, text string) {
 	if d.input != nil {
-		d.input.insert(text)
+		d.input.Insert(text)
 		m.relayout()
 	}
 }
@@ -232,7 +232,7 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	}
 	text, column := d.input.shown(m, l.input.Width-2)
 	var style uv.Style
-	if d.input.selected {
+	if d.input.IsSelected() {
 		style.Attrs = uv.AttrReverse
 	}
 	c.line(l.input.X, l.input.Y, l.input.Width, span{"> ", look.Current().Quiet}, span{text, style})

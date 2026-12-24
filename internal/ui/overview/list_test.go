@@ -139,8 +139,8 @@ func TestFilterAndQuickSelectionWorkTogether(t *testing.T) {
 	f.has("all 16", "changed 5", "to push 3", "to pull 2", "Could not read: not a repository", "claude working")
 
 	f.press("/", "c", "l", "i", "e", "n", "t", "s", "v", "s")
-	if f.area.at.query != "clientsvs" {
-		t.Fatalf("keys of the list acted while typing: %q", f.area.at.query)
+	if f.area.at.query.String() != "clientsvs" {
+		t.Fatalf("keys of the list acted while typing: %q", f.area.at.query.String())
 	}
 	f.press("backspace", "backspace")
 	f.has("garden-shop", "bakery-web", "all 16")
