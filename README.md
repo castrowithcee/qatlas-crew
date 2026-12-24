@@ -326,6 +326,21 @@ shows as a group below its space.
 - New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
 - Deleting always asks first and names what is lost and what still runs. The branch is kept.
 
+The command line does the same, in a running session:
+
+```sh
+qcrew worktree list
+qcrew worktree create --branch fix-login --base main --label login --focus
+qcrew worktree open --branch fix-login      # or --path FOLDER
+qcrew worktree remove --space gr_5          # the group, as list shows it
+```
+
+`list`, `create` and `open` take the repository of `--space` or of the folder `--cwd`, without both that of the space of
+the pane, or else the space in view. Paths count from the folder you call them in. `create` checks an existing branch out
+and creates a missing one at `--base`, without `--branch` under a new name. `remove` deletes the folder and never the
+branch. Where changes would be lost or an agent or program still runs there, it names them, removes nothing and needs
+`--force`. Ignored files are deleted with the folder either way. `--output json` prints JSON, and a failure exits with 1.
+
 The areas `Overview`, `Files` and `Git` have a bar at the bottom with what can be done now, each entry with its key.
 Click it or press the key.
 
