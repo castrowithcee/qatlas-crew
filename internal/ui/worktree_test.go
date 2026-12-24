@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -205,6 +207,43 @@ func TestWorktreeOpen(t *testing.T) {
 	if f.model.pop != nil {
 		t.Errorf("still open: %T", f.model.pop)
 	}
+}
+
+func TestWorktreeListKeepsTheSelectionInSight(t *testing.T) {
+	f := start(t, 60, 10, onePane)
+	trees := make([]api.GitWorktree, 40)
+	for i := range trees {
+		trees[i] = api.GitWorktree{Path: fmt.Sprintf("/work/tree%02d", i), Branch: "b", Prunable: true}
+	}
+	list := &treeList{at: api.GitAt{Space: f.client.Spaces()[0].ID}, trees: trees}
+	f.model.show(list)
+	inSight := func(what string, want int) {
+		t.Helper()
+		if list.pick != want || !f.has(fmt.Sprintf("tree:%d", want)) {
+			t.Errorf("%s: %d is selected, want %d in sight\n%s", what, list.pick, want, f.screen())
+		}
+	}
+	for i := 1; i < len(trees); i++ {
+		f.press("down")
+		inSight("down", i)
+	}
+	for i := len(trees) - 2; i >= 0; i-- {
+		f.press("up")
+		inSight("up", i)
+	}
+	f.send(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	inSight("page down", 8)
+	f.send(tea.KeyPressMsg{Code: tea.KeyPgUp})
+	inSight("page up", 0)
+
+	f.send(tea.WindowSizeMsg{Width: 60, Height: 30})
+	for range 11 {
+		f.press("down")
+	}
+	f.send(tea.WindowSizeMsg{Width: 60, Height: 6})
+	inSight("a lower screen", 11)
+	f.press("enter") // the note takes a row
+	inSight("a note", 11)
 }
 
 func check(risk bool) api.WorktreeCheck {
