@@ -108,7 +108,8 @@ func (s *Session) place(sp *Space, from *Tab, p *Pane, m Move) (*Space, *Tab) {
 	}
 	at, name, group := sp, m.Name, from.Group
 	if m.NewSpace {
-		at = &Space{ID: s.newID(prefixSpace), Name: defaultName(m.Name, len(s.Spaces)+1), Host: sp.Host}
+		at = &Space{ID: s.newID(prefixSpace), Name: defaultName(m.Name, len(s.Spaces)+1),
+			AutoName: m.Name == "", Host: sp.Host}
 		s.Spaces = append(s.Spaces, at)
 		s.emit(Event{Kind: EvSpaceCreated, Space: at.ID})
 		name, group = m.TabName, ""

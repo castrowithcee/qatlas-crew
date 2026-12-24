@@ -26,7 +26,7 @@ func listed(path string) string {
 }
 
 func created(name, dir string) string {
-	return fmt.Sprintf(`space.create {"name":%q,"focus":true,"dir":%q}`, name, dir)
+	return fmt.Sprintf(`space.create {"name":%q,"auto_name":true,"focus":true,"dir":%q}`, name, dir)
 }
 
 func TestPickFolderByKeyboard(t *testing.T) {

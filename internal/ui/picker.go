@@ -146,11 +146,12 @@ func (m *Model) pick(i int) {
 }
 
 // newSpaceIn creates a space in dir, asking for its name first if the settings say so. The name of the folder is
-// filled in and selected, and it is also what an empty name gets.
+// filled in and selected, and it is also what an empty name gets. Left like that, the space follows its folder.
 func (m *Model) newSpaceIn(dir string) {
 	folder := client.SpaceName(dir)
 	create := func(m *Model, name string) {
-		m.client.Act(api.MethodSpaceCreate, api.SpaceCreate{Name: name, Focus: true, Launch: api.Launch{Dir: dir}})
+		m.client.Act(api.MethodSpaceCreate,
+			api.SpaceCreate{Name: name, AutoName: name == folder, Focus: true, Launch: api.Launch{Dir: dir}})
 	}
 	if !m.tabSettings().AskSpaceName {
 		create(m, folder)

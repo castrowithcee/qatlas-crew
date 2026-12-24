@@ -107,7 +107,7 @@ func addObjects(out *suggestions, v view, kind api.Kind) {
 		}
 		for _, t := range sp.Tabs {
 			if kind == api.KindTab {
-				add(t.ID, sp.Name+" / "+t.Name)
+				add(t.ID, sp.Name+" / "+sp.TabName(t))
 				continue
 			}
 			for _, id := range t.PaneIDs() {

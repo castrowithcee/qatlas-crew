@@ -41,6 +41,7 @@ var ErrLeftover = errors.New("server: programs are still running after the stop"
 
 // Options configure a Server.
 type Options struct {
+	NameSettle time.Duration // replaces nameSettle, 0 for that
 	// Starter starts the programs. The server does not assume that they are
 	// its own child processes.
 	Starter pty.Starter
@@ -113,6 +114,7 @@ type Server struct {
 	git         map[state.ID]api.Git
 	spaceMeta   map[state.ID]*metadata // what scripts report, see metadata.go
 	gitFolders  map[state.ID]api.GitFolder
+	names       map[state.ID]pendingName // see followNames
 
 	gitWake  chan struct{} // capacity 1: look at git now
 	gitSlots chan struct{} // one held for each repository that is watched right now

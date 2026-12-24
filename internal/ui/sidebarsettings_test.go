@@ -186,7 +186,7 @@ func TestNewSpaceAsksForItsName(t *testing.T) {
 	f.asks("New space")
 	f.want()
 	f.press("a", "p", "i", "enter")
-	f.want(created("api", "/work"))
+	f.want(`space.create {"name":"api","focus":true,"dir":"/work"}`) // a given name stays
 	pick()
 	f.press("backspace", "enter") // an empty name is that of the folder
 	f.want(created("work", "/work"))

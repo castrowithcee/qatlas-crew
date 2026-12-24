@@ -46,9 +46,9 @@ func TestControlRenameAndMove(t *testing.T) {
 	ctl(t, "", 0, "tab", "create", "w1", "--name", "b")
 	ctl(t, "", 0, "tab", "rename", "w1:t2", "logs")
 	ctl(t, "", 0, "tab", "move", "w1:t2", "1")
-	wantListed(t, "logs 1", "name", "tab", "list", "--space", "w1")
+	wantListed(t, "logs 2", "name", "tab", "list", "--space", "w1")
 	ctl(t, "", 0, "tab", "move", "w1:t1", "1", "--space", "w2")
-	wantListed(t, "logs 1", "name", "tab", "list", "--space", "w2")
+	wantListed(t, "logs 2", "name", "tab", "list", "--space", "w2")
 
 	// Inside a pane the target may be left out.
 	t.Setenv(envPane, ids["pane"])

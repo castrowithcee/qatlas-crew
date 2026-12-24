@@ -58,4 +58,5 @@ func (s *Server) readDirs() {
 	for _, p := range panes {
 		p.directory()
 	}
+	s.followNames(s.homeDirs())
 }
