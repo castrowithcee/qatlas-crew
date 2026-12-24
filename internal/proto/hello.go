@@ -29,6 +29,9 @@ const (
 	CapScreenImages = "screen.images"
 	// CapScreenLinks lets screen frames carry the hyperlinks of their cells.
 	CapScreenLinks = "screen.links"
+	// CapScreenMatches lets screen frames mark what a search found. An older
+	// peer would reject the attributes.
+	CapScreenMatches = "screen.matches"
 	// CapNotify lets the server hand a client notifications to show and answer.
 	CapNotify = "notify.show"
 )

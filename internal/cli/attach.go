@@ -87,7 +87,7 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	}
 	side.Updates = updates(layout, check)
 	conn, err := s.Start(proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
-		proto.CapScreenImages, proto.CapNotify)
+		proto.CapScreenImages, proto.CapScreenMatches, proto.CapNotify)
 	if err != nil {
 		return "", err
 	}

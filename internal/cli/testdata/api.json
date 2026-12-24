@@ -5627,7 +5627,7 @@
           "type": "string"
         },
         "text": {
-          "description": "what to search for",
+          "description": "what to search for, empty to end the search",
           "type": "string"
         }
       },
@@ -5643,9 +5643,21 @@
           "description": "whether the search found something",
           "type": "boolean"
         },
+        "index": {
+          "description": "number of the match gone to, from 1, oldest first",
+          "type": "integer"
+        },
+        "more": {
+          "description": "there are more matches than were counted",
+          "type": "boolean"
+        },
         "text": {
           "description": "the copied text",
           "type": "string"
+        },
+        "total": {
+          "description": "number of matches counted",
+          "type": "integer"
         }
       },
       "type": "object"

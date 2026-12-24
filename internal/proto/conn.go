@@ -81,6 +81,9 @@ func (c *Conn) SendScreen(s *Screen) error {
 		plain.AllKeys = false
 		s = &plain
 	}
+	if !c.agreed.Has(CapScreenMatches) {
+		s = unmarked(s)
+	}
 	var links *linkTable
 	if c.agreed.Has(CapScreenLinks) {
 		links = &linkTable{}
