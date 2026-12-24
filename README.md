@@ -81,7 +81,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `z` | zoom the pane or show all again |
 | `r` | resize mode: `h` `j` `k` `l` or arrows move a border, `esc` or `×` leaves |
 | `[` | copy mode, see below |
-| `e` | open the output of the pane in `$VISUAL` or `$EDITOR`, in a pane beside it |
+| `e` | open the output of the pane in `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab until you leave it |
 | `x`, `P` | close the pane, rename it |
 | `c`, `X` | new tab, close the tab |
 | `T` | rename the tab, `enter` keeps the name, `esc` drops it |

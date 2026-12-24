@@ -3,6 +3,7 @@
 package pty
 
 import (
+	"slices"
 	"sync"
 	"time"
 	"unsafe"
@@ -62,7 +63,27 @@ func (t *winTerm) foreground(limit int) ([]Process, error) {
 	if err != nil {
 		return nil, ErrNoForeground
 	}
-	live := t.track(table)
+	pids := t.frontJob(table, t.track(table), limit)
+	leader := pids[0]
+	var job []Process
+	for _, pid := range pids {
+		args, err := commandLineOf(pid)
+		if err == nil && len(args) > 0 {
+			if pid == t.pid {
+				args = plainShell(args)
+			}
+			job = append(job, Process{Name: windowsName(table[pid].name), Args: args, Own: pid == t.pid,
+				ID: ProcessID{PID: int(pid), Start: t.known[pid]}})
+		} else if pid == leader {
+			return nil, ErrNoForeground
+		}
+	}
+	return job, nil
+}
+
+// frontJob returns the pids of the foreground program and of the live programs
+// below it, at most limit in all. The caller holds t.mu.
+func (t *winTerm) frontJob(table map[uint32]procEntry, live []uint32, limit int) []uint32 {
 	var kids []winChild
 	parents := map[uint32]uint32{}
 	for _, pid := range live {
@@ -71,20 +92,31 @@ func (t *winTerm) foreground(limit int) ([]Process, error) {
 			kids = append(kids, winChild{pid: pid, created: t.known[pid]})
 		}
 	}
-	leader := windowsForeground(t.pid, windowsName(table[t.pid].name), kids)
-	var job []Process
-	for _, pid := range descendants(leader, parents, limit) {
-		args, err := commandLineOf(pid)
-		if err == nil && len(args) > 0 {
-			if pid == t.pid {
-				args = plainShell(args)
-			}
-			job = append(job, Process{Name: windowsName(table[pid].name), Args: args, Own: pid == t.pid})
-		} else if pid == leader {
-			return nil, ErrNoForeground
-		}
+	return descendants(windowsForeground(t.pid, windowsName(table[t.pid].name), kids), parents, limit)
+}
+
+// Place takes the programs outside the foreground job for those behind it,
+// as Windows has no job control.
+func (t *winTerm) Place(id ProcessID) (Place, error) {
+	select {
+	case <-t.ended:
+		return "", ErrNoForeground
+	default:
 	}
-	return job, nil
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	table, err := recentTable(t.started)
+	if err != nil {
+		return "", ErrNoForeground
+	}
+	live, pid := t.track(table), uint32(id.PID)
+	switch {
+	case pid == t.pid || !slices.Contains(live, pid) || t.known[pid] != id.Start:
+		return Gone, nil
+	case slices.Contains(t.frontJob(table, live, len(live)+1), pid):
+		return Front, nil
+	}
+	return Behind, nil
 }
 
 type procEntry struct {
