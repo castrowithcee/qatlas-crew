@@ -41,6 +41,8 @@ type Emulator struct {
 	size   libghostty.SizeReportSize
 	scheme ColorScheme
 	marks  marks
+	// painted is what the last update found in place of the cells' colors.
+	painted repaint
 }
 
 // Output is what one call to Write produced, in the order of the stream.

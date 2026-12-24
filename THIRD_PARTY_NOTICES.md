@@ -55,7 +55,8 @@ portable-pty. The rule for session names and the start of the server through WMI
 through launchd on macOS in `internal/session`, and the rules that encode keys, mouse events and pasted text for programs
 (`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go` and
 `internal/vt/input_*_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
-(`tools/buildvt/patch.go`) from it. The image limits and the choice of images kept
+(`tools/buildvt/patch.go`) from it. The rule that only palette colors a program redefined are sent as RGB
+(`internal/vt/colors.go`) follows it. The image limits and the choice of images kept
 outside the view (`internal/vt/images.go`, `imageview.go`) follow it, as do the limits of the image frames and the
 list of kept images beside the placements (`internal/proto/images.go`). Which images a client keeps while they are out
 of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`). Which cells a
