@@ -43,6 +43,8 @@ type Config struct {
 	// SaveContents says whether a server keeps what its panes show in files, for the time after a restart of the
 	// machine. They may hold secrets.
 	SaveContents bool `yaml:"save_contents"`
+	// RestartPrograms says whether full screen programs run again after a restart of the machine.
+	RestartPrograms bool `yaml:"restart_programs"`
 	// NarrowWidth is the widest terminal that gets the single column view of the client.
 	NarrowWidth int `yaml:"narrow_width"`
 	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
@@ -93,7 +95,7 @@ const (
 // Default returns the settings used when nothing else is set.
 func Default() Config {
 	return Config{
-		ScrollbackLines: 10000, TerminalImages: true, SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
+		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Cursor: DefaultCursor(),
@@ -232,6 +234,8 @@ func (c *Config) set(name string, v *yaml.Node) string {
 				EditorBuiltin, EditorExternal, c.FileEditor)
 		}
 		c.FileEditor = editor
+	case "restart_programs":
+		return setSwitch(name, v, &c.RestartPrograms)
 	default:
 		return c.setOwnKind(name, v)
 	}

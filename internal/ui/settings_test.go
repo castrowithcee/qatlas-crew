@@ -203,6 +203,20 @@ func TestSettingsSwitchImagesOff(t *testing.T) {
 	f.wantFile(path, "format: 1\nterminal_images: false\n")
 }
 
+func TestSettingsSwitchRestartingProgramsOff(t *testing.T) {
+	f, path := startSettings(t, wide, 24, "format: 1\n")
+	f.press("ctrl+b", "s")
+	f.section("Terminal")
+	p := f.page()
+	l := p.layout(f.model)
+	if len(l.controls) < 7 || !l.controls[5].on || l.controls[6].on {
+		t.Fatalf("controls %+v", l.controls)
+	}
+	p.run(f.model, 6)
+	f.settle()
+	f.wantFile(path, "format: 1\nrestart_programs: false\n")
+}
+
 func TestSettingsSwitchSavingContentsOn(t *testing.T) {
 	f, path := startSettings(t, wide, 24, "format: 1\n")
 	f.press("ctrl+b", "s")

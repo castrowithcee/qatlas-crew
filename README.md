@@ -545,11 +545,24 @@ qcrew session delete work   # remove the files of a stopped session
 - **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
   mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
   starts it once the folder is back. The same works for every program that could not start.
-- **Restart of the machine:** the programs end with it. The next `attach` brings back spaces, tabs and panes with their
-  folders and starts their commands anew. With `save_contents: true` in the [settings](#settings-and-data), or
-  `Save what panes show` on the settings page, each pane also shows its last screen and scrollback above the new program:
+- **Restart of the machine:** the programs end with it, also with `qcrew session stop`. The next `attach` brings back
+  spaces, tabs and panes, each with a shell in its folder:
+  - A program with a full screen of its own, such as an editor, that was last in front runs again in that shell, whether
+    you typed it or opened the pane with it. When it ends, the shell stays.
+  - Any other command a pane was opened with is typed into the shell but not sent off. Scripts never run by themselves,
+    `enter` runs them.
+  - Anything else, such as a script you typed, is gone. A pane with an agent gets the shell only.
+
+  In doubt nothing runs. A program that something else has started, as `git log` starts its pager, does not count, nor
+  one in a pipe or beside other programs of its job, nor what only shows other programs, such as `ssh`, `sudo`, `docker`
+  or `tmux`. Variables given with `--env` are not saved, so in such a pane a program is only typed. A command with line
+  breaks or control characters, longer than 1000 bytes or that the shell cannot take safely is not typed at all.
+  `restart_programs: false` in the [settings](#settings-and-data), or `Start programs again` on the settings page, only
+  types full screen programs too.
+- **Contents after a restart:** with `save_contents: true` in the [settings](#settings-and-data), or
+  `Save what panes show` on the settings page, each pane also shows its last screen and scrollback above the new shell:
   text with its colors, without images and links. Behind a full screen program it is the screen the program was started
-  from. After a crash, the output of about the last ten seconds can be missing. On Windows the program starts on an empty
+  from. After a crash, the output of about the last ten seconds can be missing. On Windows the shell starts on an empty
   screen, and what was there before is in the scrollback.
 
   > **This writes secrets to the disk.** Everything a pane shows is saved: passwords, tokens and keys that were printed,
@@ -668,6 +681,11 @@ file of a pane goes when the pane is closed. `false`, the default, saves nothing
 at once after a change on the settings page or `Reload config`, within seconds after a change in the file while a server
 runs, else when the next one starts. While the file or this setting has an error, nothing is saved and nothing deleted.
 
+The command of each pane and the full screen program in front of it, with their arguments, are saved in
+`state/sessions/NAME/state.json`, which only you can read. `restart_programs` says whether such programs run again after
+a [restart of the machine](#sessions). The server reads it when it starts; while the file or this setting has an error,
+they are only typed.
+
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
 `Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
@@ -728,6 +746,7 @@ sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
 save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
+restart_programs: true    # whether full screen programs run again after a restart of the machine
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 host_cursor: auto         # auto, native or drawn, see below

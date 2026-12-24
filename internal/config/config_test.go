@@ -220,6 +220,20 @@ func TestSaveContents(t *testing.T) {
 	}
 }
 
+func TestRestartPrograms(t *testing.T) {
+	if !Default().RestartPrograms {
+		t.Error("programs do not start again by default")
+	}
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nrestart_programs: false\n"))
+	if len(probs) != 0 || cfg.RestartPrograms {
+		t.Error(cfg, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nrestart_programs: maybe\n"))
+	if len(probs) != 1 || probs[0].Line != 2 || !cfg.RestartPrograms {
+		t.Error(cfg, probs)
+	}
+}
+
 func TestAllowNested(t *testing.T) {
 	if Default().AllowNested {
 		t.Error("nested sessions are allowed by default")
