@@ -32,6 +32,10 @@ func TestRun(t *testing.T) {
 		{[]string{"config", "check"}, 0, "config: ok", ""},
 		{[]string{"--default-config"}, 0, "format: 1", ""},
 		{[]string{"session", "list", "--output", "json"}, 0, "[]", ""},
+		{[]string{"help", "machine"}, 0, "qcrew machine add", ""},
+		{[]string{"machine", "list"}, 0, "No saved machines.", ""},
+		{[]string{"--remote"}, 2, "", "missing value"},
+		{[]string{"remote-bridge"}, 2, "", "run by qcrew on another machine"},
 		{[]string{"nope"}, 2, "", "unknown command"},
 	}
 	for _, tt := range tests {
