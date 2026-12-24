@@ -64,6 +64,9 @@ func (c *control) explainCommand() *cobra.Command {
 		if err := a.check(cmd, args); err != nil {
 			return cobracli.Syntax(err)
 		}
+		if c.machine != "" && a.target == "" {
+			return cobracli.Syntax(errors.New("--machine needs a --target, without one the screen is explained on this machine"))
+		}
 		a.o.JSON = a.json || a.format == "json" || c.program.Format() == output.FormatJSON
 		if a.target != "" {
 			if err := c.liveExplain(a); err != nil {
