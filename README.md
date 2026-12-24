@@ -55,9 +55,10 @@ pane. Open clients end, `qcrew` opens the session again. If a session could not 
 command that tries again. `--yes` answers the question in scripts.
 
 When there is a newer version, the menu button of the sidebar shows `↑` and the menu has `Update to VERSION...`,
-also in the narrow view. After a question, the client leaves the session, updates like `qcrew update` and opens the
-session again with the new version. If that fails, you read why and return to the session with the version you have.
-Without a newer version, the menu has `Check for updates...`, which asks the release server at once.
+also in the narrow view. It shows what is new since the version you have. After `Update now`, the client leaves the
+session, updates like `qcrew update` and opens the session again with the new version. If that fails, you read why and
+return to the session with the version you have. Without a newer version, the menu has `Check for updates...`, which asks
+the release server at once. After an update, what is new shows once on its own and then under `What's new` in the menu.
 
 It only updates what the installer has installed. A pre-release is not offered, install it as above.
 
