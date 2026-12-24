@@ -414,6 +414,20 @@
                             "zoomed": {
                               "description": "pane that fills the tab",
                               "type": "string"
+                            },
+                            "over": {
+                              "description": "set while the pane lies over its tab: what comes back when it closes",
+                              "properties": {
+                                "focus": {
+                                  "description": "pane that had the focus",
+                                  "type": "string"
+                                },
+                                "zoomed": {
+                                  "description": "pane that filled the tab",
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -948,6 +962,20 @@
                             "zoomed": {
                               "description": "pane that fills the tab",
                               "type": "string"
+                            },
+                            "over": {
+                              "description": "set while the pane lies over its tab: what comes back when it closes",
+                              "properties": {
+                                "focus": {
+                                  "description": "pane that had the focus",
+                                  "type": "string"
+                                },
+                                "zoomed": {
+                                  "description": "pane that filled the tab",
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -1438,6 +1466,20 @@
                             "zoomed": {
                               "description": "pane that fills the tab",
                               "type": "string"
+                            },
+                            "over": {
+                              "description": "set while the pane lies over its tab: what comes back when it closes",
+                              "properties": {
+                                "focus": {
+                                  "description": "pane that had the focus",
+                                  "type": "string"
+                                },
+                                "zoomed": {
+                                  "description": "pane that filled the tab",
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -3218,8 +3260,13 @@
   {
     "name": "git.worktrees",
     "summary": "List the worktrees of the repository of a space",
+    "command": "qcrew worktree list",
     "args": {
       "properties": {
+        "dir": {
+          "description": "absolute folder in the repository, instead of a space",
+          "type": "string"
+        },
         "repo": {
           "description": "repository as git.repos lists it, empty for the folder of the space",
           "type": "string"
@@ -3347,15 +3394,28 @@
   {
     "name": "git.worktree.create",
     "summary": "Create a worktree and open it as a group",
+    "command": "qcrew worktree create",
     "args": {
       "properties": {
+        "base": {
+          "description": "commit a new branch starts at, HEAD if empty",
+          "type": "string"
+        },
         "branch": {
           "description": "branch of the new worktree",
+          "type": "string"
+        },
+        "dir": {
+          "description": "absolute folder in the repository, instead of a space",
           "type": "string"
         },
         "focus": {
           "description": "show the new pane",
           "type": "boolean"
+        },
+        "label": {
+          "description": "name of the group",
+          "type": "string"
         },
         "new": {
           "description": "create the branch at the checked out commit, else it must exist and be free",
@@ -3368,6 +3428,10 @@
         "repo": {
           "description": "repository as git.repos lists it, empty for the folder of the space",
           "type": "string"
+        },
+        "reuse": {
+          "description": "check an existing branch out, else create it; an empty branch gets a new name",
+          "type": "boolean"
         },
         "space": {
           "description": "space of the repository",
@@ -3382,6 +3446,10 @@
     },
     "result": {
       "properties": {
+        "already_open": {
+          "description": "the worktree had its group or is the folder of the space",
+          "type": "boolean"
+        },
         "branch": {
           "description": "branch of the worktree",
           "type": "string"
@@ -3435,14 +3503,27 @@
   {
     "name": "git.worktree.open",
     "summary": "Open a worktree as a group, or show the group it has",
+    "command": "qcrew worktree open",
     "args": {
       "properties": {
+        "branch": {
+          "description": "branch of the worktree, instead of path",
+          "type": "string"
+        },
+        "dir": {
+          "description": "absolute folder in the repository, instead of a space",
+          "type": "string"
+        },
         "focus": {
           "description": "show the group",
           "type": "boolean"
         },
+        "label": {
+          "description": "new name of the group",
+          "type": "string"
+        },
         "path": {
-          "description": "folder of a worktree of git.worktrees",
+          "description": "folder of a worktree of git.worktrees, instead of branch",
           "type": "string"
         },
         "repo": {
@@ -3455,13 +3536,16 @@
         }
       },
       "required": [
-        "space",
-        "path"
+        "space"
       ],
       "type": "object"
     },
     "result": {
       "properties": {
+        "already_open": {
+          "description": "the worktree had its group or is the folder of the space",
+          "type": "boolean"
+        },
         "branch": {
           "description": "branch of the worktree",
           "type": "string"
@@ -3681,6 +3765,7 @@
   {
     "name": "git.worktree.remove",
     "summary": "Remove a worktree and keep its branch",
+    "command": "qcrew worktree remove",
     "args": {
       "properties": {
         "confirm": {
@@ -6467,7 +6552,7 @@
           "type": "string"
         },
         "text": {
-          "description": "what to search for",
+          "description": "what to search for, empty to end the search",
           "type": "string"
         }
       },
@@ -6483,9 +6568,21 @@
           "description": "whether the search found something",
           "type": "boolean"
         },
+        "index": {
+          "description": "number of the match gone to, from 1, oldest first",
+          "type": "integer"
+        },
+        "more": {
+          "description": "there are more matches than were counted",
+          "type": "boolean"
+        },
         "text": {
           "description": "the copied text",
           "type": "string"
+        },
+        "total": {
+          "description": "number of matches counted",
+          "type": "integer"
         }
       },
       "type": "object"

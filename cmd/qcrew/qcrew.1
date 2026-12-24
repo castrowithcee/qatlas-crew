@@ -25,6 +25,9 @@ qcrew \- agentic work in the terminal
 .B qcrew pane
 .I COMMAND
 .br
+.B qcrew worktree
+.I COMMAND
+.br
 .B qcrew notification show
 .I TITLE
 .br
@@ -101,6 +104,32 @@ or a single character.
 .TP
 .B pane report-agent
 Report the session of an agent. Hooks of an integration run it inside the pane of the agent. It always exits with 0.
+.TP
+.BR "worktree list" ", " "worktree create" ", " "worktree open"
+List, create and open the worktrees of the repository of
+.B \-\-space
+or of the folder
+.BR \-\-cwd ,
+without both that of the space of the pane or else of the space in view.
+.B create
+takes
+.BR \-\-branch ", " \-\-base ", " \-\-path " and " \-\-label ,
+and checks an existing branch out.
+.B open
+takes
+.B \-\-path
+or
+.BR \-\-branch ,
+and
+.BR \-\-label .
+Both take
+.BR \-\-focus " and " \-\-no\-focus .
+.TP
+.BI "worktree remove \-\-space " GROUP
+Remove the folder of an open worktree. The branch is kept. Where changes would be lost or an agent or program runs
+there, they are named and
+.B \-\-force
+is needed. Ignored files are deleted with the folder.
 .TP
 .BI "notification show " TITLE
 Show a notification to the person at the client in front, by the way

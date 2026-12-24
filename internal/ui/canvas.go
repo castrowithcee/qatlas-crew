@@ -13,6 +13,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // canvas is one frame. width measures text as the renderer of the terminal
@@ -181,8 +182,13 @@ func (c *canvas) row(x, y, w int, cells []proto.Cell, selected func(col int) boo
 	for col := 0; col < len(cells) && col < w; col++ {
 		p := &cells[col]
 		style, link := c.style(p), c.hyperlink(p.Link)
-		if selected(col) {
+		switch t := look.Current(); {
+		case p.Attrs&proto.AttrCurrentMatch != 0:
+			style = t.CurrentMatch
+		case selected(col):
 			style.Attrs ^= uv.AttrReverse
+		case p.Attrs&proto.AttrMatch != 0:
+			style = t.Match
 		}
 		set := func(at int, content string, width int) {
 			c.Buffer.SetCell(x+at, y, &uv.Cell{Content: content, Width: width, Style: style, Link: link})

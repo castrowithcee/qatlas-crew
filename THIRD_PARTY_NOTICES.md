@@ -99,7 +99,8 @@ its entries and rules. So do the worktree entries
 from herdr (`src/client/shell/mobile.rs`).
 
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
-`keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too.
+`keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too, as does marking and counting what
+its search finds (`internal/vt/find.go`).
 
 Own commands, their fields and environment and the size and place of a popup (`internal/config/commands.go`,
 `internal/server/command.go`, `internal/ui/commands.go`) follow it as well.
@@ -110,7 +111,9 @@ The title of the window, its placeholders and what is dropped from the title of 
 The places a pane moves to, the refusal to move out of or into a zoomed tab (`internal/state/move.go`) and the action
 that goes to the last used pane follow it as well.
 
-The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
+The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr. The
+`qcrew worktree` commands (`internal/cli/worktree.go`) follow its arguments, with test cases from it
+(`worktree_test.go`, from `tests/cli/workspace.rs`).
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow
