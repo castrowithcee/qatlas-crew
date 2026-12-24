@@ -11,6 +11,7 @@ var notifyDocs = map[string]string{
 	"api.NotificationShow.sound":    "none, done or request",
 	"api.NotificationResult.shown":  "the notification was shown",
 	"api.NotificationResult.reason": "shown, disabled, rate_limited, busy or no_foreground_client",
+	"api.Notification.id":           "id of the notification",
 	"api.NotificationAnswer.id":     "id of the notification",
 	"api.NotificationAnswer.reason": "shown, disabled, busy or no_foreground_client",
 }

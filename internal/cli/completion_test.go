@@ -236,6 +236,9 @@ func TestCompletionFromRunningSession(t *testing.T) {
 	t.Setenv(envSession, "work")
 	wantValues(t, []string{"pane", "focus", ""}, "w1:p1")
 	wantValues(t, []string{"pane", "list", "--tab", ""}, "w1:t1")
+	wantValues(t, []string{"tab", "get", ""}, "w1:t1")
+	wantValues(t, []string{"space", "move-block", "w1", "--before", ""}, "w1")
+	wantValues(t, []string{"terminal", "attach", ""}, "w1:p1")
 	wantValues(t, []string{"tab", "move", "w1:t1", "1", "--space", ""}, "w1")
 	values, lines := complete(t, "tab", "focus", "")
 	if len(lines) != 2*(len(hostile)+1) {

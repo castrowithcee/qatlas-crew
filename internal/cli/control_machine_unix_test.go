@@ -43,6 +43,7 @@ func TestCommandsReachTheMachine(t *testing.T) {
 	far(0, "pane", "send", "w1:p1", "echo far-$((6*7))", "--enter")
 	says(t, far(0, "pane", "wait", "w1:p1", "--text", "far-42", "--timeout", deadline.String()), "far-42")
 	far(0, "agent", "list")
+	reachesTerminals(t, far)
 	says(t, far(0, "integration", "list"), "codex")
 	says(t, far(1, "worktree", "list", "--cwd", dir), "repository")
 
@@ -79,6 +80,15 @@ func TestCommandsReachTheMachine(t *testing.T) {
 		t.Fatal(err)
 	}
 	<-ended
+}
+
+func reachesTerminals(t *testing.T, far func(int, ...string) string) {
+	t.Helper()
+	if _, reason := frames(t, far(0, "terminal", "session", "control", "w1:p1")); reason != "detached" {
+		t.Errorf("the terminal closed with %q", reason)
+	}
+	says(t, far(0, "layout", "export", "w1:t1"), `"tabs"`)
+	far(3, "events", "wait", "--event", "pane.exited", "--timeout", "1ms")
 }
 
 func TestCommandsWhoseMachineCannotBeUsed(t *testing.T) {

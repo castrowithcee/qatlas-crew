@@ -244,19 +244,6 @@ func (s *Server) Notify(text string) {
 	s.Change((*state.Session).NoteNotice)
 }
 
-// Show sends a screen of a pane.
-func (s *Server) Show(id state.ID, f proto.Screen) {
-	s.mu.Lock()
-	s.revision++
-	f.Pane, f.Revision = string(id), s.revision
-	s.mu.Unlock()
-	s.sendMu.Lock()
-	defer s.sendMu.Unlock()
-	if err := s.conn.SendScreen(&f); err != nil {
-		s.t.Errorf("screen: %v", err)
-	}
-}
-
 func (s *Server) send(messages ...*proto.Message) {
 	for _, m := range messages {
 		_ = s.conn.Send(m) // the client may be gone
@@ -396,18 +383,20 @@ var sides = map[string]state.Direction{
 
 // params holds the arguments of all methods that change the layout.
 type params struct {
-	ID         state.ID `json:"id"`
-	Space      state.ID `json:"space"`
-	Pane       state.ID `json:"pane"`
-	Direction  string   `json:"direction"`
-	Side       string   `json:"side"`
-	Ratio      float64  `json:"ratio"`
-	Name       string   `json:"name"`
-	Background any      `json:"background"` // a color in client.theme
-	Index      int      `json:"index"`
-	Cols       int      `json:"cols"`
-	Rows       int      `json:"rows"`
-	Group      state.ID `json:"group"`
+	ID        state.ID `json:"id"`
+	Space     state.ID `json:"space"`
+	Pane      state.ID `json:"pane"`
+	Direction string   `json:"direction"`
+	Side      string   `json:"side"`
+	Ratio     float64  `json:"ratio"`
+	Name      string   `json:"name"`
+	Index     int      `json:"index"`
+	Cols      int      `json:"cols"`
+	Rows      int      `json:"rows"`
+	Group     state.ID `json:"group"`
+	Right     string   `json:"right_click"`
+
+	Background any `json:"background"` // a color in client.theme
 }
 
 func (s *Server) handleName(method string, p params) error {
@@ -418,6 +407,11 @@ func (s *Server) handleName(method string, p params) error {
 			return err
 		}
 		return s.session.RemoveGroup(sp.ID, p.ID)
+	case api.MethodPaneInputSet:
+		info := s.describe(p.Pane)
+		info.PassRight = p.Right == api.RightClickPane
+		s.info[p.Pane] = info
+		return s.session.NotePane(p.Pane, state.EvPaneUpdated, 0)
 	case api.MethodPaneClose:
 		return s.session.ClosePane(p.ID)
 	case api.MethodPaneRename:
@@ -478,7 +472,7 @@ func (s *Server) change(method string, p params) error {
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
 	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose,
-		api.MethodSpacePin, api.MethodSpaceUnpin:
+		api.MethodSpacePin, api.MethodSpaceUnpin, api.MethodPaneInputSet:
 		return s.handleName(method, p)
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)
