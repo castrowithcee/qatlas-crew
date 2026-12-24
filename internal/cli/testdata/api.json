@@ -6525,6 +6525,98 @@
     }
   },
   {
+    "name": "agent.rules",
+    "summary": "List the detection rules in use",
+    "command": "qcrew agent rules",
+    "result": {
+      "properties": {
+        "rules": {
+          "description": "rules of every agent, sorted by agent",
+          "items": {
+            "properties": {
+              "agent": {
+                "description": "id of the agent",
+                "type": "string"
+              },
+              "path": {
+                "description": "file of the rules, empty for bundled ones",
+                "type": "string"
+              },
+              "source": {
+                "description": "bundled, downloaded or override",
+                "type": "string"
+              },
+              "version": {
+                "description": "version of the rule file",
+                "type": "string"
+              },
+              "warning": {
+                "description": "why a file of the user is not used, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "agent",
+              "source"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "agent.reload_rules",
+    "summary": "Read the detection rule files again",
+    "command": "qcrew agent reload-rules",
+    "result": {
+      "properties": {
+        "rules": {
+          "description": "rules of every agent, sorted by agent",
+          "items": {
+            "properties": {
+              "agent": {
+                "description": "id of the agent",
+                "type": "string"
+              },
+              "path": {
+                "description": "file of the rules, empty for bundled ones",
+                "type": "string"
+              },
+              "source": {
+                "description": "bundled, downloaded or override",
+                "type": "string"
+              },
+              "version": {
+                "description": "version of the rule file",
+                "type": "string"
+              },
+              "warning": {
+                "description": "why a file of the user is not used, untrusted",
+                "type": "string"
+              }
+            },
+            "required": [
+              "agent",
+              "source"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "integration.list",
     "summary": "List the integrations of agents and how they stand",
     "command": "qcrew integration list",
@@ -7001,6 +7093,7 @@
   {
     "name": "config.reload",
     "summary": "Read the settings file again",
+    "command": "qcrew config reload",
     "result": {
       "properties": {
         "problems": {

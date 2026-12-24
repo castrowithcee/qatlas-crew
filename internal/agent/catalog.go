@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"sync/atomic"
 )
 
@@ -35,21 +36,23 @@ type Catalog struct {
 	agents   map[string]*entry // by id
 	names    map[string]string // id and alias to id
 	cacheDir string            // of downloaded rules, empty for none
+	dir      string            // of the user's own rules, empty for none
+	mu       sync.Mutex        // held while rules are replaced
 	changes  atomic.Uint64     // counts the replacements
 }
 
 // entry holds the rules of one agent.
 type entry struct {
-	bundled  *Manifest // names the agent
-	override *Loaded   // the user's own rules, which always win
-	warning  string    // why the user's file is not used
+	bundled  *Manifest              // names the agent
+	override atomic.Pointer[Loaded] // the user's own rules, which always win
+	warning  string                 // why the user's file is not used
 	// current are the bundled or the downloaded rules.
 	current atomic.Pointer[Loaded]
 }
 
 func (e *entry) use() *Loaded {
-	if e.override != nil {
-		return e.override
+	if o := e.override.Load(); o != nil {
+		return o
 	}
 	return e.current.Load()
 }
@@ -78,7 +81,7 @@ func Load(overrideDir string) (*Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &Catalog{agents: map[string]*entry{}, names: map[string]string{}}
+	c := &Catalog{agents: map[string]*entry{}, names: map[string]string{}, dir: overrideDir}
 	for _, name := range files {
 		data, _ := bundledFS.ReadFile(name)
 		l, err := load(string(data), Source{Kind: "bundled"})
@@ -94,10 +97,9 @@ func (c *Catalog) add(l *Loaded, overrideDir string) {
 	id := l.Manifest.ID
 	e := &entry{bundled: l.Manifest}
 	if overrideDir != "" {
-		if o := withOverride(l, filepath.Join(overrideDir, id+".toml")); o != l {
-			e.override = o
-		}
-		e.warning = l.Warning
+		o, warning := withOverride(l.Manifest, filepath.Join(overrideDir, id+".toml"))
+		e.override.Store(o)
+		e.warning, l.Warning = warning, warning
 	}
 	e.current.Store(l)
 	c.agents[id] = e
@@ -126,14 +128,15 @@ func (c *Catalog) IDs() []string {
 	return ids
 }
 
-func withOverride(bundled *Loaded, path string) *Loaded {
+// withOverride reads the user's rules for the agent of bundled. It returns
+// none without a file, and a warning for one that cannot be used.
+func withOverride(bundled *Manifest, path string) (*Loaded, string) {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return bundled
+		return nil, ""
 	}
-	warn := func(format string, a ...any) *Loaded {
-		bundled.Warning = fmt.Sprintf("ignored override %s because "+format, append([]any{path}, a...)...)
-		return bundled
+	warn := func(format string, a ...any) (*Loaded, string) {
+		return nil, fmt.Sprintf("ignored override %s because "+format, append([]any{path}, a...)...)
 	}
 	if err != nil {
 		return warn("it could not be loaded: %v", err)
@@ -142,16 +145,16 @@ func withOverride(bundled *Loaded, path string) *Loaded {
 	if err != nil {
 		return warn("it could not be loaded: %v", err)
 	}
-	if !sharesName(m, bundled.Manifest) {
-		return warn("manifest id %s does not match %s", m.ID, bundled.Manifest.ID)
+	if !sharesName(m, bundled) {
+		return warn("manifest id %s does not match %s", m.ID, bundled.ID)
 	}
 	l, err := load(string(data), Source{Kind: "override", Path: path})
 	if err != nil {
 		return warn("it could not be compiled: %v", err)
 	}
-	l.Manifest.Aliases = append(l.Manifest.Aliases, bundled.Manifest.Aliases...)
-	l.Manifest.ID = bundled.Manifest.ID
-	return l
+	l.Manifest.Aliases = append(l.Manifest.Aliases, bundled.Aliases...)
+	l.Manifest.ID = bundled.ID
+	return l, ""
 }
 
 func sharesName(a, b *Manifest) bool {

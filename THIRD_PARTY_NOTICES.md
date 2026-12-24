@@ -152,6 +152,11 @@ The commands on agents (`internal/cli/agent.go`), how their target is found and 
 `src/app/terminal_targets.rs`, `src/app/api/agents.rs`, `src/api/wait.rs`), with test cases
 (`internal/server/agentwait_test.go`, `internal/cli/agent_test.go`; `tests/cli/agent_wait.rs`, `tests/cli/agents.rs`).
 
+The commands `status` (`internal/cli/status.go`), `config check` and `config reset-keys` (`internal/cli/configcmd.go`,
+`internal/config/reset.go`), `agent rules` and `agent reload-rules` (`internal/cli/rulescmd.go`) follow herdr
+(`src/cli/status.rs`, `src/cli.rs`, `src/cli/server.rs`), with test cases (`internal/config/reset_test.go`;
+`src/config/io.rs`, `tests/cli/workspace.rs`).
+
 The stable path for the SSH agent of the attached clients (`internal/server/sshagent.go`) follows herdr
 (`src/platform/ssh_agent.rs`).
 
