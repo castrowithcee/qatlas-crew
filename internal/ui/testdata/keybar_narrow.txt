@@ -8,12 +8,12 @@
 |│                  │┌──────────────────┐|
 |│                  ││                  │|
 |│                  ││                  │|
-|│                  ││                  │|
 |────────────────────────────────────────|
 |  s Settings   c New tab                |
 |  x Close pane   v Split right          |
 |  - Split down   z Zoom   w Spaces      |
-|  ? All keys   q Detach   esc Close     |
+|  g Go to   ? All keys   q Detach       |
+|  esc Close                             |
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
 |a..................ab..................b|
@@ -25,12 +25,12 @@
 |a..................abbbbbbbbbbbbbbbbbbbb|
 |a..................ab..................b|
 |a..................ab..................b|
-|a..................ab..................b|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |.ccdddddddddd.ccddddddddd...............|
 |.ccdddddddddddd.ccddddddddddddd.........|
 |.ccdddddddddddd.ccdddddd.ccdddddddd.....|
-|.ccdddddddddd.ccdddddddd.ccccddddddd....|
+|.ccddddddd.ccdddddddddd.ccdddddddd......|
+|.ccccddddddd............................|
 
 a "\x1b[34m"
 b "\x1b[90m"

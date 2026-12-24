@@ -28,12 +28,14 @@ func companions() []string {
 	return append([]string{manpage}, documents...)
 }
 
-func archiveName(version string) string {
+func archiveName(version string) string { return archiveFor(version, runtime.GOOS, runtime.GOARCH) }
+
+func archiveFor(version, goos, goarch string) string {
 	ext := ".tar.gz"
-	if runtime.GOOS == "windows" {
+	if goos == "windows" {
 		ext = ".zip"
 	}
-	return program + "_" + version + "_" + runtime.GOOS + "_" + runtime.GOARCH + ext
+	return program + "_" + version + "_" + goos + "_" + goarch + ext
 }
 
 func programFile() string {

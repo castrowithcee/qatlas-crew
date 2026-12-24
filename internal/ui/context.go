@@ -223,6 +223,7 @@ func (m *Model) globalMenu(x, y int) {
 	entries = append(entries,
 		entry{"Settings", (*Model).openSettings},
 		entry{"Keys", (*Model).showKeys},
+		entry{"Go to", (*Model).showGoTo},
 		entry{"Reload config", (*Model).reloadConfig},
 	)
 	if !newer {

@@ -70,6 +70,13 @@ func (f File) Value(name string) any {
 	return out[name]
 }
 
+// Unknown reports whether the setting of this name only has its default because the file or its value cannot be used.
+func (f File) Unknown(name string) bool {
+	return f.Blocked != "" || slices.ContainsFunc(f.Problems, func(p Problem) bool {
+		return strings.HasPrefix(p.Msg, name+" must ")
+	})
+}
+
 // Set writes one setting and leaves the rest of the file as it is. It writes nothing if the value is wrong, the file
 // cannot be used or it is no longer as it was read, which is ErrChanged.
 func (f File) Set(name string, value any) error {

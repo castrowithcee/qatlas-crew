@@ -71,12 +71,16 @@ func (c *client) configCheck(none) (any, error) {
 }
 
 // configReload changes what new panes get. Running ones keep what they have.
-// Where detection rules come from applies at once.
+// Where detection rules come from and whether contents are saved apply at once.
 func (c *client) configReload(none) (any, error) {
 	out := api.ConfigReloaded{}
+	if c.s.followContents() != nil {
+		out.Problems = append(out.Problems, "What panes showed could not be removed from the disk. It is tried again.")
+	}
+	poke(c.s.contents.wake)
 	if c.s.settings == nil {
 		if c.s.opts.ConfigFile != "" {
-			out.Problems = []string{config.Unreadable}
+			out.Problems = append(out.Problems, config.Unreadable)
 		}
 		return out, nil
 	}

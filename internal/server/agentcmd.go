@@ -210,7 +210,7 @@ func (p *pane) detection() (in agent.Input, position uint64, err error) {
 	switch {
 	case ok:
 	case p.emu != nil:
-		text, err := p.emu.Text(false, false)
+		text, err := p.emu.NewText(false)
 		if err != nil {
 			return in, 0, err
 		}
