@@ -1,6 +1,6 @@
   Spaces 1    Agents 1   │  1   ×   +                               Overview   Git   + Terminal   ⤢
  · demo                  │/ filter by name, folder, branch, language
-   main                  │ ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
+   main                  │● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
                          │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
                          │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────
@@ -29,6 +29,6 @@
                          │  timer             next        clean     =        █████████    1.8k   14d
                          │  漢字-repo         main        clean     =        █████████     100   15d
                          │
-                         │
- + New   Menu            │
-      « Hide sidebar       Cards   Filter   Sort: Name
+ + New   Menu            │──────────────────────────────────────────────────────────────────────────
+      « Hide sidebar        v Cards   / Filter   s Sort: Name   c Next selection   m Menu
+                                                                                        ctrl+b Keys

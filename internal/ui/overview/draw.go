@@ -7,7 +7,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -17,7 +16,7 @@ import (
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	a.styles = look.Styles() // the theme may have changed
 	a.width, a.paged, a.backed, a.bodyY = width, false, false, 0
-	a.items, a.hits, a.spots, a.bar = nil, a.hits[:0], a.spots[:0], look.Scrollbar{}
+	a.items, a.hits, a.spots, a.keys, a.bar = nil, a.hits[:0], a.spots[:0], a.keys[:0], look.Scrollbar{}
 	p := a.at
 	if p == nil {
 		return "", nil
@@ -31,24 +30,6 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	}
 	p.detail = false
 	return a.list(p, width, height, focused)
-}
-
-// buttonsBelow draws buttons and returns their lines, and their spots from the first of them on.
-func (a *Area) buttonsBelow(width int, buttons []look.Button) (lines []string, spots []spot) {
-	lines, targets := look.Buttons(a.styles, width, buttons)
-	for _, t := range targets {
-		id, _ := look.Clicked(tui.MouseResult{Item: t.Item})
-		spots = append(spots, spot{t.Rect, id})
-	}
-	return lines, spots
-}
-
-func offset(spots []spot, x, y int) []spot {
-	for i := range spots {
-		spots[i].rect.X += x
-		spots[i].rect.Y += y
-	}
-	return spots
 }
 
 // standing is how a working tree stands, on one line.

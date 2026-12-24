@@ -33,6 +33,7 @@ type launch struct {
 	api.Launch
 	inheritedDir bool // Dir is only a wish: a program reported it
 	resume       bool // the holder may have the program already
+	restored     bool // from the saved session: nothing starts without Dir
 	// ended, if set, makes the pane that of a popup: its program is a child of
 	// the server, not saved, and ended is called in place of closing a pane.
 	ended func(pty.Result)
@@ -163,6 +164,7 @@ func (p *pane) run() {
 	defer p.s.guard("pane")
 	term, size, err := p.start()
 	if err != nil {
+		p.setInfo(func(i *api.Pane) { i.Retry = p.launch.ended == nil })
 		p.fail("The program could not be started: ", err)
 		p.control(nil, size)
 		if p.launch.resume && !p.left {
@@ -233,6 +235,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 		term, size, err := p.reach(&starter)
 		if term != nil {
 			close(p.emuReady)
+			p.withAgent((*agent.Tracker).ContinueSession) // before the pane is watched
 			p.started(term)
 			return term, size, nil
 		}
@@ -256,6 +259,9 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 		return nil, size, err
 	}
 	close(p.emuReady)
+	if failed == nil {
+		failed = p.launch.missing()
+	}
 	if failed != nil {
 		return nil, size, failed
 	}

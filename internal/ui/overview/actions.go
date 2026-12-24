@@ -23,7 +23,6 @@ const (
 	spotBack   = "back"
 	spotView   = "view"
 	spotFilter = "filter"
-	spotClear  = "clear"
 	spotSort   = "sort"  // the next order
 	spotBy     = "by:"   // one order
 	spotOnly   = "only:" // one quick selection
@@ -90,8 +89,6 @@ func (a *Area) press(id string) {
 		p.reveal = true
 	case spotFilter:
 		p.typing = true
-	case spotClear:
-		a.filter("")
 	case spotSort:
 		a.press(spotBy + strconv.Itoa((p.order+1)%len(sortNames)))
 	default:

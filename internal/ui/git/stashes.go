@@ -8,7 +8,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -88,12 +87,6 @@ func (s *stashes) draw(g *page, focused bool) {
 		g.text(styles, tui.StyleHint, "Loading…")
 		return
 	}
-	buttons := []look.Button{{ID: actionStash, Label: "Stash changes"}, {ID: actionStashNew, Label: "With new files"}}
-	if len(s.all.Stashes) > 0 {
-		buttons = append(buttons, look.Button{ID: actionApply, Label: "Apply"}, look.Button{ID: actionPop, Label: "Pop"},
-			look.Button{ID: actionDrop, Label: "Drop"}, look.Button{ID: buttonActions, Label: "Actions"})
-	}
-	g.buttons(styles, buttons...)
 	if len(s.all.Stashes) == 0 {
 		g.text(styles, tui.StyleHint, "Nothing is stashed.")
 		return
@@ -102,10 +95,12 @@ func (s *stashes) draw(g *page, focused bool) {
 		g.text(styles, tui.StyleWarn, "Only "+strconv.Itoa(len(s.all.Stashes))+" of "+strconv.Itoa(s.all.Total)+" entries.")
 	}
 	s.list.lay(g, len(s.all.Stashes), 1)
-	for i := s.list.top; i < len(s.all.Stashes) && g.room() > 0; i++ {
-		e := s.all.Stashes[i]
-		s.a.row(g, tui.Pad(s.a.age(e.When), 4)+" "+tui.Escape(e.Message), i == s.sel, focused)
-	}
+	g.entries(styles, &s.list, func() {
+		for i := s.list.top; i < len(s.all.Stashes) && g.room() > 0; i++ {
+			e := s.all.Stashes[i]
+			s.a.row(g, tui.Pad(s.a.age(e.When), 4)+" "+tui.Escape(e.Message), i == s.sel, focused)
+		}
+	}, func() {})
 }
 
 // keys of the view and what they do.
@@ -222,9 +217,7 @@ func (s *stashes) gesture(g ui.Gesture) {
 			s.menu(g.LX, g.LY)
 		}
 	case g.Button == ui.Left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
-		if id, ok := s.a.clicked(g.LX, g.LY); ok {
-			s.do(id)
-		} else if on {
+		if on {
 			s.sel = i
 		}
 	}

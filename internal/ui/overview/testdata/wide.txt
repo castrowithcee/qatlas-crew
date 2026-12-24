@@ -1,6 +1,6 @@
   Spaces 1    Agents 1   │  1   ×   +                               Overview   Git   + Terminal   ⤢
  · demo                  │/ filter by name, folder, branch, language
-   main                  │ ● all 3   ○ changed 1   ○ to push 1   ○ to pull 1
+   main                  │● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
                          │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
                          │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────
@@ -25,6 +25,6 @@
                          │
                          │
                          │
-                         │
- + New   Menu            │
-      « Hide sidebar       Cards   Filter   Sort: Name
+ + New   Menu            │──────────────────────────────────────────────────────────────────────────
+      « Hide sidebar        v Cards   / Filter   s Sort: Name   c Next selection   m Menu
+                                                                                        ctrl+b Keys

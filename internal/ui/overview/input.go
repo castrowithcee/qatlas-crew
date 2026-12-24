@@ -10,6 +10,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
@@ -59,6 +60,8 @@ func (a *Area) listKey(key string) (done bool) {
 		a.press(spotSort)
 	case "c":
 		a.press(spotOnly + strconv.Itoa((p.only+1)%len(quickNames)))
+	case "x":
+		a.filter("")
 	case "m":
 		a.menuOfSelected()
 	}
@@ -193,6 +196,10 @@ func (a *Area) itemAt(x, y int) int {
 }
 
 func (a *Area) click(x, y int) {
+	if key, ok := look.ActionClicked(tui.NewMouseMap(a.keys, true, nil).Hit(x, y)); ok {
+		a.key(look.Press(key))
+		return
+	}
 	for _, s := range a.spots {
 		if y == s.rect.Y && x >= s.rect.X && x < s.rect.X+s.rect.Width {
 			a.press(s.id)

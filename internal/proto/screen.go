@@ -119,8 +119,11 @@ type Status struct {
 	// MousePixels means the program wants mouse positions in pixels. It is only
 	// sent to a peer with CapPixelMouse.
 	MousePixels bool
-	Scroll      Scroll
-	Selection   Selection
+	// AllKeys means the program wants every key as an escape code. It is only
+	// sent to a peer with CapAllKeys.
+	AllKeys   bool
+	Scroll    Scroll
+	Selection Selection
 }
 
 // Line is one changed row of a delta.
@@ -272,6 +275,7 @@ const (
 	cursorBlinking = 2
 	cursorShapeBit = 2 // the shape takes the two bits above the flags
 	mousePixelsBit = 0x80
+	allKeysBit     = 0x40 // in the byte of the mouse mode
 )
 
 // appendStatus writes what follows the cursor position.
@@ -286,6 +290,9 @@ func appendStatus(b []byte, s *Status) []byte {
 	mouse := byte(s.Mouse)
 	if s.MousePixels {
 		mouse |= mousePixelsBit
+	}
+	if s.AllKeys {
+		mouse |= allKeysBit
 	}
 	b = append(b, flags, mouse)
 	b = binary.BigEndian.AppendUint32(b, s.Scroll.Offset)

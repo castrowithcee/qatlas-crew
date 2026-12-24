@@ -1,12 +1,12 @@
- Find name
- Find text
- Parent folder
- Actions
   demo
     NAME ▲
     ───────────────
->   current -> docs
-  N docs/
-    logo.png
-  sort: name
-  ▲ ascending
+>   current -> docs▐
+  N docs/          ▐
+    logo.png       ▕
+  enter Open
+  n New   m Actions
+  / Filter
+  f Find name
+  ctrl+f Find text
+  u Parent folder

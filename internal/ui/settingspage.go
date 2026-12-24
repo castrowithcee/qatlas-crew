@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -26,11 +27,12 @@ type settingsPage struct {
 	section int
 	at      int // the control that has the keyboard
 	first   int // the first line that shows
-	grab    int // where the thumb of the scrollbar was taken
 	picking bool
 	editing string // the key whose value is typed
 	input   renaming
 	note    string // why the last change was not made
+
+	agents []api.Integration // of the section Integrations, nil until the server has answered
 }
 
 // settingsLine is a line of the content with what can be clicked in it.
@@ -117,7 +119,7 @@ func (p *settingsPage) content(m *Model, l *settingsLayout) {
 	for _, problem := range p.file.Problems {
 		wrap(clean(problem.Error(), false), uv.Style{})
 	}
-	if p.file.Blocked != "" {
+	if p.file.Blocked != "" && settingsSections[p.section].load == nil {
 		if len(p.file.Problems) == 0 {
 			wrap(clean(p.file.Blocked, false), uv.Style{})
 		}
@@ -126,12 +128,18 @@ func (p *settingsPage) content(m *Model, l *settingsLayout) {
 	}
 	control := 0
 	for _, it := range l.items {
-		wrap(it.label, uv.Style{Attrs: uv.AttrBold})
+		switch {
+		case it.state != "":
+			l.lines = append(l.lines, settingsLine{spans: []span{
+				{m.method.Truncate(it.label, width, "…"), uv.Style{Attrs: uv.AttrBold}}, {"  " + it.state, look.Current().Quiet}}})
+		case it.label != "":
+			wrap(it.label, uv.Style{Attrs: uv.AttrBold})
+		}
 		if it.key != "" && it.key == p.editing {
 			text, _ := p.input.shown(m, max(width-2, 1))
 			l.lines = append(l.lines, settingsLine{spans: []span{{"> ", look.Current().Quiet}, {text: text}}, input: true})
 			control += len(it.controls)
-		} else {
+		} else if len(it.controls) > 0 {
 			control = p.controlLines(m, l, it.controls, control, width)
 		}
 		if it.hint != "" {
@@ -176,6 +184,9 @@ func (p *settingsPage) show(m *Model, section int) {
 	n := len(settingsSections)
 	p.section, p.picking = (section+n)%n, false
 	p.at, p.first, p.editing, p.note = 0, 0, "", ""
+	if load := settingsSections[p.section].load; load != nil {
+		load(m, p)
+	}
 	m.relayout()
 }
 
@@ -194,15 +205,18 @@ func (p *settingsPage) focus(m *Model, control int) {
 	m.relayout()
 }
 
-// step is the first control of the item before or after the one with the keyboard.
+// step is the first control of the item before or after the one with the keyboard. Items without controls are skipped.
 func (l settingsLayout) step(at, by int) int {
 	var starts []int
 	item, n := 0, 0
-	for i, it := range l.items {
-		starts = append(starts, n)
-		if at >= n {
-			item = i
+	for _, it := range l.items {
+		if len(it.controls) == 0 {
+			continue
 		}
+		if at >= n {
+			item = len(starts)
+		}
+		starts = append(starts, n)
 		n += len(it.controls)
 	}
 	if len(starts) == 0 {
@@ -290,10 +304,12 @@ func (p *settingsPage) paste(m *Model, text string) {
 	}
 }
 
-func (l settingsLayout) bar(first int) (scrollbar, Rect) {
-	hidden := len(l.lines) - l.body.Height
-	r := Rect{l.body.X + l.body.Width - 1, l.body.Y, 1, l.body.Height}
-	return makeScrollbar(len(l.lines), l.body.Height, hidden-first, r.Height), r
+func (p *settingsPage) bars(m *Model) []Bar {
+	l := p.layout(m)
+	return rowBar(l.body, len(l.lines), p.first, func(top int) {
+		p.first = top
+		m.relayout()
+	})
 }
 
 func (p *settingsPage) place(m *Model, add func(Surface, target)) {
@@ -317,18 +333,12 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 				target{kind: onItem, action: "control", row: h.control})
 		}
 	}
-	if len(l.lines) > l.body.Height {
-		_, r := l.bar(p.first)
-		add(Surface{ID: "settingsbar", Rect: r}, target{kind: onItem, action: "bar"})
-	}
 }
 
 func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
 		p.scroll(m, g.Steps)
-	case t.kind == onItem && t.action == "bar":
-		p.drag(m, g)
 	case !clicked(g):
 	case t.kind == onOutside:
 		m.closePopup()
@@ -339,15 +349,6 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 		p.show(m, t.row)
 	case t.action == "control":
 		p.run(m, t.row)
-	}
-}
-
-func (p *settingsPage) drag(m *Model, g Gesture) {
-	l := p.layout(m)
-	bar, r := l.bar(p.first)
-	if offset, ok := bar.drag(g, r.Y, &p.grab); ok {
-		p.first = len(l.lines) - l.body.Height - offset
-		m.relayout()
 	}
 }
 
@@ -408,10 +409,6 @@ func (p *settingsPage) drawBody(m *Model, c *canvas, l settingsLayout) *tea.Curs
 			_, column := p.input.shown(m, max(l.body.Width-3, 1))
 			cursor = tea.NewCursor(l.body.X+2+column, l.body.Y+y)
 		}
-	}
-	if len(l.lines) > l.body.Height && l.body.Height > 0 {
-		bar, r := l.bar(p.first)
-		bar.draw(c, r.X, r.Y, false)
 	}
 	return cursor
 }

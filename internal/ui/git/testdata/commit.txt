@@ -1,7 +1,6 @@
   Spaces 1    Agents 0   │  1   ×   +                                                              Git   + Terminal   ⤢
- · demo                  │ Changes   History   Branches   Stashes
-   main                  │ Back   Actions                      │ Next change
-                         │0000039 2026-02-09 Ada Example       │main.go
+ · demo                  │demo  History
+   main                  │0000039 2026-02-09 Ada Example       │main.go
                          │Commit number 39                     │@@ -1,3 +1,3 @@
                          │                                     │    1 + in main.go
                          │Why it was done,                     │    2 + more
@@ -20,5 +19,6 @@
                          │                                     │
                          │                                     │
                          │                                     │
- + New   Menu            │                                     │
-      « Hide sidebar                                           │
+ + New   Menu            │──────────────────────────────────────────────────────────────────────────────────────────────
+      « Hide sidebar        esc Back   enter Diff   n Next change   m Actions   1 Changes   3 Branches   4 Stashes
+                                                                                                            ctrl+b Keys

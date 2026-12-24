@@ -57,7 +57,7 @@
 |a................................................a|
 |a................................................a|
 |a................................................a|
-|a.cccccccccccc....cccccc....................hhhhha|
+|acchhhhhccccccc..cccccccc...................iiiiia|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
@@ -67,5 +67,6 @@ d "\x1b[1;7;34m"
 e "\x1b[1;33m"
 f "\x1b[7;4m"
 g "\x1b[32m"
-h "\x1b[90m"
+h "\x1b[1;2;7m"
+i "\x1b[90m"
 cursor none

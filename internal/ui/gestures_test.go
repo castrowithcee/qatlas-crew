@@ -47,7 +47,7 @@ func TestClickFocuses(t *testing.T) {
 	f.want(focus(ids[1]))
 	f.click(50, 6)
 	f.want()
-	f.click(60, 23) // the frame
+	f.click(60, 22) // the frame
 	f.want(focus(ids[2]))
 	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: left + 5, Y: 6}, tea.MouseReleaseMsg{Button: tea.MouseRight, X: left + 5, Y: 6})
 	f.want() // it only opens the menu
@@ -116,16 +116,16 @@ func TestScrollbarGestures(t *testing.T) {
 	f := start(t, wide, 25, panes)
 	id := f.paneIDs()[0]
 	scrollTo := func(offset int) string { return fmt.Sprintf(`pane.scroll_to {"pane":%q,"offset":%d}`, id, offset) }
-	f.show(id, func(s *proto.Screen) { s.Scroll = proto.Scroll{Total: 220} }) // 22 rows, the thumb has 2
+	f.show(id, func(s *proto.Screen) { s.Scroll = proto.Scroll{Total: 220} }) // 21 rows, the thumb has 2
 	const bar = 38
 	f.click(bar, 1)
-	f.want(scrollTo(198))
-	f.click(bar, 22) // on the thumb
+	f.want(scrollTo(199))
+	f.click(bar, 21) // on the thumb
 	f.want()
-	f.send(press(bar, 22), move(bar, 21), move(bar+5, 12))
-	f.want(scrollTo(10), scrollTo(99))
-	f.send(move(bar, 11), release(bar, 0))
-	f.want(scrollTo(109), scrollTo(198))
+	f.send(press(bar, 21), move(bar, 20), move(bar+5, 11))
+	f.want(scrollTo(10), scrollTo(105))
+	f.send(move(bar, 10), release(bar, 0))
+	f.want(scrollTo(115), scrollTo(199))
 }
 
 func TestScrollbar(t *testing.T) {
@@ -163,8 +163,8 @@ func TestMouseGoesToTheProgram(t *testing.T) {
 	}
 	mode(proto.MouseButtons)
 	f.send(hover(1, 1), press(3, 4), move(90, 30), release(90, 30))
-	f.want(event(`"button":1,"col":3,"row":4`), event(`"action":2,"button":1,"col":78,"row":23`),
-		event(`"action":1,"button":1,"col":78,"row":23`))
+	f.want(event(`"button":1,"col":3,"row":4`), event(`"action":2,"button":1,"col":78,"row":22`),
+		event(`"action":1,"button":1,"col":78,"row":22`))
 	mode(proto.MouseMotion)
 	f.send(hover(1, 1))
 	f.want(event(`"action":2,"col":1,"row":1`))

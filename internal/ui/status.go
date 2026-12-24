@@ -1,0 +1,258 @@
+package ui
+
+import (
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	uv "github.com/charmbracelet/ultraviolet"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+)
+
+// What a click on a part of the status line is for, besides actPrompt.
+const (
+	statusRepo   = "repo"
+	statusFolder = "folder"
+	statusKeys   = "keys"
+)
+
+const (
+	statusGap = 2 // between the parts
+	// Narrower than this a cut branch or folder says nothing.
+	minStatusBranch = 8
+	minStatusDir    = 8
+)
+
+// statusPart is a piece of the status line, clickable if it has an action.
+type statusPart struct {
+	action string
+	at     Rect
+	spans  []span
+}
+
+// statusText is what the status line says: its spans, which one is the branch,
+// -1 for none, and the folder.
+type statusText struct {
+	action string
+	spans  []span
+	branch int
+	dir    string
+}
+
+// statusParts lays out the status line in r: the buttons on the right, the
+// stand of the focused pane in the rest. In little room the folder is cut
+// first, then "Edit prompt" goes, then the branch is cut.
+func (m *Model) statusParts(r Rect) []statusPart {
+	if r.Height == 0 {
+		return nil
+	}
+	var edit, keys statusPart
+	if m.useful(actPrompt) {
+		edit = m.statusButton(actPrompt, m.promptKey(), "Edit prompt")
+	}
+	if p := m.keymap().Prefixes; len(p) > 0 {
+		keys = m.statusButton(statusKeys, p[0], "Keys")
+	}
+	text := m.statusText()
+	room := func() int {
+		w := r.Width - 2 // the blanks around the text
+		for _, b := range []statusPart{edit, keys} {
+			if b.at.Width > 0 {
+				w -= b.at.Width + statusGap
+			}
+		}
+		return max(w, 0)
+	}
+	if m.spansWidth(text.spans) > room() {
+		edit = statusPart{}
+	}
+	left := statusPart{action: text.action, at: Rect{r.X, r.Y, min(room()+2, r.Width), 1}}
+	left.spans = append([]span{{text: " "}}, m.fitStatus(text, room())...)
+	out := []statusPart{left}
+	x := r.X + r.Width
+	for _, b := range []statusPart{keys, edit} {
+		if b.at.Width > 0 && x-b.at.Width >= r.X {
+			x -= b.at.Width
+			b.at.X, b.at.Y = x, r.Y
+			out = append(out, b)
+			x -= statusGap
+		}
+	}
+	return out
+}
+
+// statusButton is a button with the key that does the same, "" for none.
+func (m *Model) statusButton(action, key, label string) statusPart {
+	spans := []span{{text: " "}}
+	if key != "" {
+		spans = append(spans, span{key, look.Current().Accent}, span{text: " "})
+	}
+	spans = append(spans, span{text: label + " "})
+	return statusPart{action: action, spans: spans, at: Rect{Width: m.spansWidth(spans), Height: 1}}
+}
+
+func (m *Model) spansWidth(spans []span) (w int) {
+	for _, s := range spans {
+		w += m.method.StringWidth(s.text)
+	}
+	return w
+}
+
+// statusText is empty until the server has told about the focused pane, so
+// that the stand of another one never shows as its own.
+func (m *Model) statusText() statusText {
+	out := statusText{branch: -1}
+	at, ok := m.client.PaneGit()
+	if !ok || at.Pane != m.client.Focused() {
+		return out
+	}
+	out.dir = m.tilde(clean(at.Dir, false))
+	switch {
+	case at.Git != nil:
+		out.action, out.branch = statusRepo, 1
+		out.spans = repoSpans(*at.Git)
+	case at.Folder != nil:
+		out.action = statusFolder
+		out.spans = folderSpans(*at.Folder)
+	}
+	return out
+}
+
+func repoSpans(g api.Git) []span {
+	gap := span{text: "  "}
+	out := []span{{"⎇ ", look.Current().Quiet}, {clean(g.Branch, false), uv.Style{Attrs: uv.AttrBold}}, gap}
+	switch {
+	case g.Files == 0:
+		out = append(out, span{"clean", aheadStyle()})
+	default:
+		word := " changes"
+		if g.Files == 1 {
+			word = " change"
+		}
+		out = append(out, span{strconv.Itoa(g.Files) + word, changedStyle()}, span{text: " "},
+			span{"+" + strconv.Itoa(g.Added), aheadStyle()}, span{text: " "}, span{"−" + strconv.Itoa(g.Removed), behindStyle()})
+	}
+	if g.Ahead > 0 {
+		out = append(out, gap, span{"↑" + strconv.Itoa(g.Ahead) + " to push", aheadStyle()})
+	}
+	if g.Behind > 0 {
+		out = append(out, gap, span{"↓" + strconv.Itoa(g.Behind) + " to pull", behindStyle()})
+	}
+	if g.Upstream && g.Ahead == 0 && g.Behind == 0 {
+		out = append(out, gap, span{"pushed", look.Current().Quiet})
+	}
+	return out
+}
+
+func folderSpans(f api.GitFolder) []span {
+	repos := " repos"
+	if f.Repos == 1 {
+		repos = " repo"
+	}
+	gap := span{text: "  "}
+	return []span{
+		{strconv.Itoa(f.Repos) + repos, uv.Style{Attrs: uv.AttrBold}}, gap,
+		{strconv.Itoa(f.Dirty) + " with changes", changedStyle()}, gap,
+		{strconv.Itoa(f.Unpushed) + " to push", aheadStyle()}, gap,
+		{strconv.Itoa(f.Unpulled) + " to pull", behindStyle()},
+	}
+}
+
+// fitStatus cuts the branch if the spans are wider than room, and appends the
+// folder in what is left, cut at its start.
+func (m *Model) fitStatus(t statusText, room int) []span {
+	spans := t.spans
+	if over := m.spansWidth(spans) - room; over > 0 && t.branch >= 0 {
+		b := &spans[t.branch]
+		b.text = m.method.Truncate(b.text, max(m.method.StringWidth(b.text)-over, minStatusBranch), "…")
+	}
+	left := room - m.spansWidth(spans)
+	if len(spans) > 0 {
+		left -= statusGap
+	}
+	dir, w := t.dir, m.method.StringWidth(t.dir)
+	switch {
+	case dir == "" || w > left && left < minStatusDir:
+		return spans
+	case w > left:
+		dir = m.method.TruncateLeft(dir, w-left+1, "…")
+	}
+	if len(spans) > 0 {
+		spans = append(spans, span{text: "  "})
+	}
+	return append(spans, span{dir, look.Current().Quiet})
+}
+
+// tilde shortens a folder below the home folder.
+func (m *Model) tilde(dir string) string {
+	home := strings.TrimSuffix(m.home, string(filepath.Separator))
+	if home == "" {
+		return dir
+	}
+	if rest, ok := strings.CutPrefix(dir, home); ok && (rest == "" || os.IsPathSeparator(rest[0])) {
+		return "~" + rest
+	}
+	return dir
+}
+
+func (m *Model) drawStatusLine(c *canvas, r Rect) {
+	if r.Height == 0 {
+		return
+	}
+	c.line(r.X, r.Y, r.Width, span{m.pad("", r.Width), barFill(uv.Style{})})
+	for _, p := range m.statusParts(r) {
+		for i := range p.spans {
+			p.spans[i].style = barFill(p.spans[i].style)
+		}
+		c.line(p.at.X, p.at.Y, p.at.Width, p.spans...)
+	}
+}
+
+// barFill is s on the fill of the buttons. A theme without one leaves the line
+// bare: reversed, its colors would turn into blocks.
+func barFill(s uv.Style) uv.Style {
+	if b := look.Current().Button; b.Bg != nil {
+		s.Bg = b.Bg
+		if s.Fg == nil {
+			s.Fg = b.Fg
+		}
+	}
+	return s
+}
+
+func (m *Model) placeStatus(r Rect, add func(Surface, target)) {
+	for _, p := range m.statusParts(r) {
+		if p.action != "" {
+			add(Surface{ID: "status:" + p.action, Rect: p.at}, target{kind: onStatus, action: p.action})
+		}
+	}
+}
+
+func (m *Model) statusClick(action string) {
+	switch action {
+	case statusKeys:
+		m.leaveMode()
+		m.prefix, m.keys.shows = true, true
+		m.keys.n++
+		m.relayout()
+	case statusRepo:
+		m.openFirst(func(a Area) bool { _, ok := a.(RepoShower); return ok })
+	case statusFolder:
+		m.openFirst(func(a Area) bool { _, ok := a.(FolderSummer); return ok })
+	default:
+		m.barAction(action)
+	}
+}
+
+// openFirst opens the first available area that is wanted.
+func (m *Model) openFirst(wanted func(Area) bool) {
+	for _, i := range m.available() {
+		if wanted(m.areas.list[i-1]) {
+			m.openArea(i)
+			return
+		}
+	}
+}

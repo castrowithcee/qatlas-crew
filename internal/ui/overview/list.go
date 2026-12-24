@@ -132,7 +132,7 @@ func (a *Area) list(p *place, width, height int, focused bool) (string, *tea.Cur
 	shown, counts := p.entries()
 	head, cursor := a.header(p, width, counts)
 	cards := a.prefs.CardsView()
-	below, spots := a.buttonsBelow(width, a.listButtons(p, cards))
+	below, keys := look.KeyBar(width, height, a.listButtons(p, cards))
 	a.bodyY = len(head)
 	if !cards {
 		a.bodyY++ // the titles
@@ -148,7 +148,7 @@ func (a *Area) list(p *place, width, height int, focused bool) (string, *tea.Cur
 	if !cards {
 		head = append(head, a.titles(p, body, len(head)))
 	}
-	a.spots = append(a.spots, offset(spots, 0, a.bodyY+room)...)
+	a.keys = append(a.keys, tui.OffsetTargets(keys, 0, a.bodyY+room)...)
 	out := append(head, a.window(p, lines, body, room)...)
 	for len(out) < a.bodyY+room {
 		out = append(out, "")
@@ -181,7 +181,7 @@ func (a *Area) window(p *place, lines []listLine, width, room int) []string {
 		a.hits = append(a.hits, lines[i].hits)
 		text := lines[i].draw()
 		if a.bar.Shown() {
-			text = pad(text, width) + a.styles.Render(tui.StyleHint, a.bar.Mark(i-p.top))
+			text = pad(text, width) + a.bar.Cell(a.styles, i-p.top)
 		}
 		out = append(out, text)
 	}
@@ -259,15 +259,7 @@ func (a *Area) group(p *place, dir string, n, width int) listLine {
 // header is the filter and the quick selections, with the cursor of the filter.
 func (a *Area) header(p *place, width int, counts [4]int) ([]string, *tea.Cursor) {
 	const hint = "filter by name, folder, branch, language"
-	chips := make([]look.Button, len(quickNames))
-	for i, name := range quickNames {
-		mark := "○ "
-		if i == p.only {
-			mark = "● "
-		}
-		chips[i] = look.Button{ID: spotOnly + strconv.Itoa(i), Label: mark + name + " " + strconv.Itoa(counts[i])}
-	}
-	lines, spots := a.buttonsBelow(width, chips)
+	lines, spots := a.chips(p, width, counts)
 	field := min(width, len(hint)+4)
 	beside := len(lines) == 1 && field+ansi.StringWidth(lines[0]) <= width
 	if !beside {
@@ -292,15 +284,56 @@ func (a *Area) header(p *place, width int, counts [4]int) ([]string, *tea.Cursor
 	return append([]string{line}, lines...), cursor
 }
 
-func (a *Area) listButtons(p *place, cards bool) []look.Button {
+// chips is the quick selection, part of the filter: a dot marks the chosen one.
+func (a *Area) chips(p *place, width int, counts [4]int) (lines []string, spots []spot) {
+	line, x := "", 0
+	for i, name := range quickNames {
+		mark, style := "○ ", tui.StyleHint
+		if i == p.only {
+			mark, style = "● ", tui.StyleActive
+		}
+		text := a.styles.Truncate(mark+name+" "+strconv.Itoa(counts[i]), max(width, 0))
+		w := ansi.StringWidth(text)
+		if x > 0 && x+2+w > width {
+			lines, line, x = append(lines, line), "", 0
+		}
+		if x > 0 {
+			line, x = line+"  ", x+2
+		}
+		spots = append(spots, spot{tui.Rect{X: x, Y: len(lines), Width: w, Height: 1}, spotOnly + strconv.Itoa(i)})
+		line, x = line+a.styles.Render(style, text), x+w
+	}
+	return append(lines, line), spots
+}
+
+// listButtons are the entries of the bar of the list, and while the filter is typed only what applies to it.
+func (a *Area) listButtons(p *place, cards bool) []look.Action {
+	if p.typing {
+		out := []look.Action{{Key: "esc", Label: "Done"}}
+		if p.query != "" {
+			out = append(out, look.Action{Key: "ctrl+u", Label: "Clear filter"})
+		}
+		return out
+	}
 	view := "Cards"
 	if cards {
 		view = "Table"
 	}
-	out := []look.Button{{ID: spotView, Label: view}, {ID: spotFilter, Label: "Filter"},
-		{ID: spotSort, Label: "Sort: " + sortNames[p.order]}}
+	out := []look.Action{{Key: "v", Label: view}, {Key: "/", Label: "Filter"},
+		{Key: "s", Label: "Sort: " + sortNames[p.order]}, {Key: "c", Label: "Next selection"}}
+	if len(p.repos) > 0 {
+		out = append(out, look.Action{Key: "m", Label: "Menu"})
+	}
 	if p.query != "" {
-		out = append(out, look.Button{ID: spotClear, Label: "Clear filter"})
+		out = append(out, look.Action{Key: "x", Label: "Clear filter"})
 	}
 	return out
+}
+
+func offset(spots []spot, x, y int) []spot {
+	for i := range spots {
+		spots[i].rect.X += x
+		spots[i].rect.Y += y
+	}
+	return spots
 }

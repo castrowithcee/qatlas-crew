@@ -1,6 +1,6 @@
 // Package look holds what the areas of the user interface share to draw the
 // widgets of qatlas-kit and the frame around them: the themes, which hold every
-// color of the user interface, and the buttons.
+// color of the user interface, the buttons and the bar below an area.
 package look
 
 import (

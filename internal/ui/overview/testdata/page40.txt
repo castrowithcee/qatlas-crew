@@ -51,6 +51,6 @@
 
 
 
-
- Git   Files   Open as space
- Copy path
+────────────────────────────────────────
+  g Git   f Files   o Open as space
+  y Copy path

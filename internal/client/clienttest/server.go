@@ -47,11 +47,11 @@ type Server struct {
 	dirs     api.Dirs
 	answers  map[string]Answer
 	notice   string
-	problems []string // the answer to config.reload
+	problems []string // the answer to config.reload and config.check
 	popup    state.ID // the pane of a popup, empty without one
 }
 
-// Problems sets what a reload of the settings finds wrong.
+// Problems sets what the server finds wrong in the settings.
 func (s *Server) Problems(problems ...string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -76,7 +76,7 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 	hello := proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
-			proto.CapScreenLinks}, Program: "test",
+			proto.CapAllKeys, proto.CapScreenLinks}, Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {
@@ -302,7 +302,9 @@ func (s *Server) serve() {
 		m := in.Message
 		s.sendMu.Lock()
 		s.mu.Lock()
-		if m.Method != api.MethodClientAttach && m.Method != api.MethodStateGet && m.Method != api.MethodCloseCheck {
+		switch m.Method {
+		case api.MethodClientAttach, api.MethodStateGet, api.MethodCloseCheck, api.MethodConfigCheck: // not asked for by the user
+		default:
 			s.requests = append(s.requests, Request{m.Method, string(m.Params)})
 		}
 		answer := &proto.Message{Kind: proto.KindResponse, ID: m.ID}
@@ -348,7 +350,7 @@ func (s *Server) result(method string) any {
 		return api.Link{URL: s.link}
 	case api.MethodDirList:
 		return s.dirs
-	case api.MethodConfigReload:
+	case api.MethodConfigReload, api.MethodConfigCheck:
 		return api.ConfigReloaded{Problems: s.problems}
 	}
 	return s.snapshot()

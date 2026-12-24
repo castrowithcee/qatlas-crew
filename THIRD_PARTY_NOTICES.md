@@ -61,6 +61,14 @@ list of kept images beside the placements (`internal/proto/images.go`). Which im
 of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`). Which cells a
 hovered hyperlink covers (`internal/ui/links.go`) follows it as well.
 
+The rules for the sessions that integrations report (`internal/agent/session.go`), with their test cases
+(`internal/agent/session_test.go`), follow it as well. So do the integrations (`internal/agent/integration`): the hook
+scripts, the plugins for Pi, OMP, Hermes, OpenCode and Kilo (`assets`), with the test cases of the OpenCode plugins
+(`testdata`), the change of the plugin list of Hermes, the entries in the settings of the agents, what the hook input is
+filtered by, the look into the sessions of Devin, which systems an integration is offered on, the states, which agent
+versions and events report a state and when a reported state wins over the screen (`internal/agent/tracker.go`), with
+test cases.
+
 Finding the agent in a pane and following its status in `internal/agent` (`identify.go`, `tracker.go`, `signals.go`)
 follows it too: the ways through wrappers, the intervals and grace periods, the order of the sources and the reader for
 titles and progress reports. So does the order of urgency in `internal/api`. The test cases in
@@ -76,7 +84,7 @@ follow it too. The rules for notifications and the ways they take, including the
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,
-copying and scrolling with the mouse (`selection.go`) and the hint after it (`copied.go`) from herdr. The tab row (`tabbar.go`, `tabs.go`) follows it in
+copying and scrolling with the mouse (`selection.go`) and the hint after it or after a refusal (`copied.go`) from herdr. The tab row (`tabbar.go`, `tabs.go`) follows it in
 the names of tabs, the overflow, the wheel, dragging and renaming. The sidebar (`sidebar*.go`) takes its measures, the
 content of its rows, the sorting, scrolling, folding and dragging, the strip it leaves when hidden and what is remembered
 from herdr, with a test case for its lists.
@@ -117,6 +125,14 @@ The stable path for the SSH agent of the attached clients (`internal/server/ssha
 
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
+Asking the user's terminal for every key as an escape code while the focused program wants that and releasing held
+keys (`internal/ui/keyboard.go`) follow herdr (`src/client/shell_runtime.rs`, `src/client/shell/input.rs`), with test
+cases from `src/raw_input.rs` (`keyboard_test.go`).
+
+Telling keys from terminal sequences in the records of a Windows console and what such a record means
+(`internal/ui/console.go`, `consolekey.go`) follow herdr (`src/client/input/windows_vti.rs`), with test cases from it
+(`console_test.go`, `consolekey_test.go`).
+
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 
@@ -156,7 +172,7 @@ in the Windows program and written to the cache folder of Qatlas Crew. `just dep
 
 ## charm.land/bubbletea/v2
 
-Runtime of the terminal user interface: input, screen updates and the state of the terminal, version v2.3.0.
+Runtime of the terminal user interface: input, screen updates and the state of the terminal, version v2.4.1.
 
 - Source: <https://github.com/charmbracelet/bubbletea>
 - License: MIT, Copyright (c) 2020-2026 Charmbracelet, Inc.

@@ -57,7 +57,7 @@ var prefixCases = map[string]keyCase{
 	"shift+g":   asks(`git.repos {"space":"$space"}`),
 	"shift+x":   asks(`tab.close {"id":"$tab1"}`),
 	"f":         asks(`client.resize {"cols":106,"rows":25}`),
-	"b":         asks(`client.resize {"cols":101,"rows":24}`),
+	"b":         asks(`client.resize {"cols":101,"rows":23}`),
 	"shift+n":   asks(`dir.list {}`),
 	"shift+r":   asks(`config.reload`),
 	"e":         asks(`pane.edit_scrollback {"pane":"$1","focus":true}`),

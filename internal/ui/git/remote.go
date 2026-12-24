@@ -8,7 +8,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // What the branches view does with branches and the remote.
@@ -46,26 +45,6 @@ func against(n api.GitBranch) string {
 		return n.Name + " followed " + n.Upstream + ", which is gone."
 	}
 	return n.Name + " and " + n.Upstream + ": " + strconv.Itoa(n.Ahead) + " ahead, " + strconv.Itoa(n.Behind) + " behind."
-}
-
-// buttons offer what is done with the selected branch and the remote.
-func (b *branches) buttons() []look.Button {
-	out := []look.Button{{ID: buttonLog, Label: "Show history"}}
-	if b.sel < len(b.all.Branches) && !b.all.Branches[b.sel].Current {
-		out = append(out, look.Button{ID: actionSwitch, Label: "Switch"})
-	}
-	out = append(out, look.Button{ID: actionNew, Label: "New branch"}, look.Button{ID: actionFetch, Label: "Fetch"})
-	if n, ok := b.checkedOut(); ok {
-		pull, push := "Pull", "Push"
-		if n.Behind > 0 {
-			pull += " ↓" + strconv.Itoa(n.Behind)
-		}
-		if n.Ahead > 0 {
-			push += " ↑" + strconv.Itoa(n.Ahead)
-		}
-		out = append(out, look.Button{ID: actionPull, Label: pull}, look.Button{ID: actionPush, Label: push})
-	}
-	return append(out, look.Button{ID: buttonActions, Label: "Actions"})
 }
 
 // do runs what changes a branch or talks to the remote, and reports whether id is such a thing.

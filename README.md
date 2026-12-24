@@ -189,6 +189,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
   downwards. A very narrow row leaves it out; the menu of the pane splits too.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
+- The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
+  commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
+  many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
+  repositories. On its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
+  `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
+  of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
 - `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
   A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
@@ -214,9 +220,9 @@ another limit, from 20 to 200.
 
 ### Editing the prompt of an agent
 
-`ctrl+e` in a pane with an agent, `Edit prompt` in the tab row, in the menu of the pane or in `menu`, and in the
-switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel` or `esc` drops the text and
-asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
+`ctrl+e` in a pane with an agent, `Edit prompt` in the status line, or in the tab row without one, in the menu of the
+pane or in `menu`, and in the switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel`
+or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
 sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
@@ -238,6 +244,67 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
 
 `prompt_key` in `config.yaml` sets another key, `""` for none.
 
+### Integrations
+
+An integration makes an agent report its session through a hook or a plugin, so that `qcrew` knows which conversation
+runs in which pane. Those of Kimi Code, MastraCode, Pi, OMP, OpenCode and Kilo Code also report whether the agent
+works, is blocked or is idle. `Settings`, `Integrations` installs, updates and removes them and shows how each stands:
+installed, older version, not installed or not found. The command does the same:
+
+```sh
+qcrew integration list
+qcrew integration install claude   # or another id of the list; also updates
+qcrew integration remove codex
+```
+
+Nothing is installed by itself. Both ways first show the files they change and ask; without a terminal to ask in, the
+command changes nothing unless `--yes` is given. The files are on the machine of the server:
+
+| Id | Agent | Folder | Settings files | Hook script or plugin |
+| --- | --- | --- | --- | --- |
+| `claude` | Claude Code | `~/.claude` or `CLAUDE_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `codex` | Codex | `~/.codex` or `CODEX_HOME` | `hooks.json`, `config.toml` (switch `hooks` on) | the folder |
+| `copilot` | GitHub Copilot CLI | `~/.copilot` or `COPILOT_HOME` | `settings.json` | `hooks/` |
+| `devin` | Devin CLI | `devin` in `XDG_CONFIG_HOME`, `%APPDATA%` on Windows, else `~/.config` | `config.json` | the folder |
+| `droid` | Droid | `~/.factory` | `settings.json` | `hooks/` |
+| `qodercli` | Qoder CLI | `~/.qoder` or `QODER_CONFIG_DIR` | `settings.json` | `hooks/` |
+| `qwen` | Qwen Code | `~/.qwen` or `QWEN_HOME` | `settings.json` | `hooks/` |
+| `cursor` | Cursor Agent | `~/.cursor` or `CURSOR_CONFIG_DIR` | `hooks.json` | the folder |
+| `agy` | Antigravity CLI | `~/.gemini/config` or `ANTIGRAVITY_CLI_CONFIG_DIR` | `hooks.json`, its block `qcrew` | `hooks/` |
+| `grok` | Grok CLI | `~/.grok` or `GROK_HOME` | `hooks/qcrew.json` | `hooks/` |
+| `kimi` | Kimi Code 0.14.0 or newer | `~/.kimi-code` or `KIMI_CODE_HOME` | `config.toml`, a marked block | `hooks/` |
+| `mastracode` | MastraCode, the folder is made if missing | `~/.mastracode` | `hooks.json` | `hooks/` |
+| `pi` | Pi | `~/.pi/agent` or `PI_CODING_AGENT_DIR` | none | `extensions/qcrew-agent-state.ts` |
+| `omp` | OMP | `~/.omp/agent`, `PI_CONFIG_DIR` or `PI_CODING_AGENT_DIR` | none | `extensions/qcrew-omp-agent-state.ts` |
+| `hermes` | Hermes Agent | `~/.hermes` or `HERMES_HOME`, `%LOCALAPPDATA%\hermes` on Windows | `config.yaml` | `plugins/qcrew-agent-state/` |
+| `opencode` | OpenCode | `opencode` in `XDG_CONFIG_HOME`, else `~/.config`, or `OPENCODE_CONFIG_DIR` | `tui.jsonc`, `tui.json`, `cli.json` | `plugins/`, the folder, `qcrew-opencode/` |
+| `kilo` | Kilo Code | `kilo` in `XDG_CONFIG_HOME`, else `~/.config` | none | `plugin/qcrew-agent-state.js` |
+| `letta` | Letta Code, not on Windows | `~/.letta` | `settings.json` | `hooks/` |
+
+A hook script is `qcrew-agent-state.sh`, on Windows `qcrew-agent-state.ps1`. Your own hooks and settings stay; only the
+block `qcrew` of Antigravity is replaced and removed as a whole. A settings file is copied to `backups/` beside it
+before it is changed, the last 10 copies are kept. Removing leaves the switch `hooks` in `config.toml` on, since other
+hooks may need it. If a hook of Devin names no session, `qcrew` asks `devin list` for the newest one of the project.
+
+A reported state of Kimi Code, MastraCode, Pi, OMP, OpenCode or Kilo Code decides the status of the pane, also over what
+the screen shows, until the agent ends. MastraCode and OMP have no screen rules, so without their integration they
+always count as idle. Pi and OMP also count as blocked while another extension says so with the event `herdr:blocked`.
+OMP reads its folder like Pi: with `PI_CODING_AGENT_DIR` set both use the same one, and `qcrew` refuses to install OMP
+there. Hermes reports its session only.
+
+OpenCode gets a plugin for its server, which reports for `opencode run` and `--mini`, and one for its TUI, which reports
+the session you picked and what it does. The TUI plugin is named in `tui.jsonc`, or stays where `tui.json` names it,
+and in `cli.json` for OpenCode 2. `cli.json` is not made while OpenCode 2 still has to take over `tui.json` or
+`kv.json`; install again after its first start. A state of another session than the picked one is dropped. A TUI report
+that did not arrive is sent again. Comments and everything else in these files stay.
+
+In `config.yaml` of Hermes, `qcrew-agent-state` is added to `plugins.enabled`, or to `plugins` where that is a list. A
+file that cannot be changed without changing other settings is refused. The lines between the two markers of qcrew in
+`config.toml` of Kimi Code are replaced and removed as a whole; a setting that has to move with them is refused.
+
+Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
+program of the session, which the hook runs.
+
 ### Worktrees
 
 A worktree is another checkout of a repository with its own branch, so several agents can work on it side by side. It
@@ -250,6 +317,9 @@ shows as a group below its space.
 - New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
 - Deleting always asks first and names what is lost and what still runs. The branch is kept.
 
+The areas `Overview`, `Files` and `Git` have a bar at the bottom with what can be done now, each entry with its key.
+Click it or press the key.
+
 ### Overview
 
 `Overview` at the right of the top row shows the repositories in the folder of the space and the one around it, and the
@@ -258,8 +328,8 @@ repositories and are read only while the overview shows.
 
 - Several repositories show as a list by folder, with linked worktrees below their repository. `Cards` and `Table` (`v`)
   switch how it looks, which is remembered. The titles of the columns or `s` sort it.
-- `/` filters by name, folder, branch and language. The buttons beside it, or `c`, keep what has changes, commits to
-  push or commits to pull.
+- `/` filters by name, folder, branch and language. The selection beside it, or `c`, keeps what has changes, commits to
+  push or commits to pull; `x` clears the filter.
 - A click or `Enter` opens the page of a repository, `Back` or `esc` returns to the same place in the list. A right
   click, a long press or `m` opens a menu.
 - The page shows the state, the languages, the commits of the last twelve weeks, the last commits, the linked worktrees
@@ -277,39 +347,42 @@ contents, which are not fetched.
 `+ >_` where the row is short of room, shows the panes beside it.
 
 - Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
-  sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict,
-  `·` ignored.
-- `Find name` searches names below the folder, `Find text` the lines of the files. A match opens the file at its line.
-- A file opens to be read, with syntax colors. The row below it searches the text and switches wrapping and line numbers.
-- `Edit` (or `e`) changes a text file in an editor with undo, search and replace and syntax colors. `Save` or `ctrl+s`
-  writes it and keeps its rights, line endings and character set. Click to place the cursor and drag to select.
-- If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two, overwrite, load
-  the file, or keep editing.
+  sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict, `·`
+  ignored.
+- `Find name` (`f`) searches names below the folder, `Find text` (`ctrl+f`) the lines of the files. A match opens the
+  file at its line.
+- A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
+  numbers.
+- `Edit` (`e`), in the list or in the open file, changes a text file in an editor with undo, search and replace and
+  syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character set. Click to place the
+  cursor and drag to select.
+- If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two (`ctrl+t`), overwrite
+  (`ctrl+o`), load the file (`ctrl+r`), or keep editing.
 - Unsaved text is kept as a draft, also when you hide the files or detach, and offered again when you edit the file.
   Leaving the editor with changes asks first.
-- `Actions`, a right-click or a long press on an entry creates a file or folder, renames or deletes (keys `n`, `N`, `r`,
-  `d`, `m` for the menu). Deleting always asks.
-- `Parent folder` leaves the folder of the space, `Back to space` returns.
+- `Actions` (`m`), a right-click or a long press on an entry creates a file or folder, edits, renames or deletes (keys
+  `n`, `N`, `e`, `r`, `d`). Deleting always asks.
+- `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
 - `esc` steps back and at last gives the keyboard to the terminal.
 
 ### Git
 
-`Git` at the right of the top row shows the repositories in the folder of the space and the one around it.
-Switch between the four views with their buttons or `1` to `4`; `r` picks the repository. `m`, a right click or a
-long press opens the menu of a row.
+`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. Switch
+between the four views with `1` to `4`; `r` or a click on the name at the top picks the repository. `m`, a right click
+or a long press opens the menu of a row.
 
 - `Changes` lists what is not committed, with the diff beside it or, in a narrow terminal, after it. `n` and `p` go to
   the next and previous change, `v` puts the two sides beside each other or below each other.
-  - Stage or unstage a file with its button or `space`, everything with `a` and `u`. In the diff, click or drag over
-    lines (a click on a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows, mark with
-    `space` and press `s`; `S` stages the hunk.
+  - Stage or unstage a file with `space`, everything with `a` and `u`. In the diff, click or drag over lines (a click on
+    a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows, mark with `space` and press `s`;
+    `S` stages the hunk.
   - `Discard` (`d`) gives up what is not staged, after asking. The server keeps a copy in its state folder and removes
     it at a start 30 days later.
   - `Commit` (`c`) opens the message, `ctrl+s` commits. `C` changes the last commit; one that is already on a remote
     needs a second yes, since there is no force push. Git cannot ask for input here: a signing key has to be unlocked.
 - `History` lists the commits. `Enter` or a click opens one with its message, files and diffs. `History of this file` in
-  the menu of a file shows only the commits that change it, `All files` shows all of them again.
+  the menu of a file shows only the commits that change it, `All files` (`esc`) shows all of them again.
 - `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and
   behind the upstream. `Enter` or `Show history` opens the history of the branch.
   - `Switch` (`s`) checks a branch out, a remote one with a local branch that follows it. `New branch` (`n`) starts one
@@ -331,6 +404,21 @@ Whenever text is copied, a short hint says so for two seconds. `notify_copied` a
 `qcrew` copies with the OSC 52 sequence, which also works through SSH, and passes on what programs copy this way.
 Your terminal has to support it. Inside tmux, set `set -g set-clipboard on`. On your own machine `qcrew` also uses the
 tools of the system: `pbcopy`, `clip.exe`, `wl-copy`, `xclip` or `xsel`.
+
+### Images
+
+Programs in panes can show images with the Kitty graphics protocol, sending the data in their output, not as files.
+`qcrew` draws them in your terminal with whichever of these it supports:
+
+- Kitty graphics: kitty and Ghostty.
+- iTerm2 inline images: iTerm2, WezTerm and mintty.
+- Sixel: terminals that report it, such as foot, Windows Terminal, xterm with Sixel enabled and tmux built with Sixel.
+
+In any other terminal the place of an image stays empty. Images that a program puts behind its text are left out.
+
+Images are on. `terminal_images: false`, or `Images of programs` on the settings page, turns them off for panes opened
+after that: programs there are told that there are no images. A running pane keeps what it has until another server
+takes it over.
 
 ## Sessions
 
@@ -356,6 +444,9 @@ qcrew session delete work   # remove the files of a stopped session
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
   `attach` brings it back.
+- **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
+  mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
+  starts it once the folder is back. The same works for every program that could not start.
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
 
@@ -415,8 +506,7 @@ section. A change applies at once, without a restart, and is written to `config.
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
 typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a
 file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
-again, not overwritten. `keys`, `commands`, the sound files, `agent_rules_url` and `terminal_images` are edited in the
-file.
+again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
@@ -435,14 +525,9 @@ detaching, terminals that can remember a title show the earlier one again.
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`, `update_check`,
-`prompt_key`, `keys` and `commands` are read by the client, from the file on the machine you sit at, when it attaches,
-after a change on its settings page and with `Reload config`.
-
-With `terminal_images: true` programs in panes opened after that may send images with the Kitty graphics protocol, as
-data in their output, not as files. A running pane keeps what it has until another server takes it over. The server
-passes the images on, but the user interface does not draw them yet, so programs would show an empty area. Leave it off
-unless you work on a client of your own.
+once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
+`status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
+you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
 format: 1
@@ -457,8 +542,9 @@ tab_close_sign: active    # which tabs have the close sign: active, every or non
 tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
-terminal_images: false    # whether programs in new panes may send images
+terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
+status_line: true         # the line at the bottom with the state of the folder you work in
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew

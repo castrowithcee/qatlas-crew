@@ -1,34 +1,34 @@
   Spaces 1    Agents 1   │  1   ×   +                                                                                           Overview   Git   + Terminal   ⤢
- · demo                  │/ filter by name, folder, branch, language   ● all 15   ○ changed 5   ○ to push 3   ○ to pull 2
-   main                  │  Agents here                                                                                                                        ┃
-                         │  ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┃
-                         │  ● claude working · tab 1                                                                                                           ┃
-                         │                                                                                                                                     ┃
-                         │  demo 2                                                                                                                             ┃
-                         │  docs-site main                              shop-api main                                                                          ┃
-                         │  clean  =  2d ago                            4 changes  ↑1  1d ago                                                                  ┃
-                         │  ██████████████████████████████              ██████████████████████████████                                                         ┃
-                         │  18.9k lines  Go 75%  Shell 25%              42.3k lines  Go 75%  Shell 25%                                                         ┃
-                         │                                                                                                                                     ┃
-                         │  clients 5                                                                                                                          ┃
-                         │  bakery-web main                             choir-calendar main                         dentist-forms main                         ┃
-                         │  clean  =  3d ago                            clean  =  7d ago                            clean  ↓4  5d ago                          ┃
-                         │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             ┃
-                         │  15.2k lines  Go 75%  Shell 25%              6.1k lines  Go 75%  Shell 25%               9.4k lines  Go 75%  Shell 25%              ┃
-                         │                                                                                                                                     ┃
-                         │  garden-shop feat/checkout                   museum-guide main                                                                      ┃
-                         │  7 changes  ↑2  4d ago                       1 change  =  6d ago                                                                    ┃
-                         │  ██████████████████████████████              ██████████████████████████████                                                         ┃
-                         │  28.7k lines  Go 75%  Shell 25%              22.8k lines  Go 75%  Shell 25%                                                         ┃
-                         │                                                                                                                                     ┃
-                         │  infra 3                                                                                                                            ┃
-                         │  backup-job fix/disk-full                    dns-zones main                              server-setup main                          ┃
-                         │  2 changes  ↓2  8d ago                       clean  =  9d ago                            clean  ↑3  10d ago                         ┃
-                         │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             ┃
-                         │  3.1k lines  Go 75%  Shell 25%               1.2k lines  Go 75%  Shell 25%               7.6k lines  Go 75%  Shell 25%              │
-                         │                                                                                                                                     │
-                         │  tools 5                                                                                                                            │
-                         │  imgsize main                                logcut main                                 mailcheck main                             │
-                         │  clean  =  11d ago                           clean  =  12d ago                           3 changes  =  13d ago                      │
- + New   Menu            │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             │
-      « Hide sidebar       Table   Filter   Sort: Name
+ · demo                  │/ filter by name, folder, branch, language  ● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
+   main                  │  Agents here                                                                                                                        ▐
+                         │  ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────▐
+                         │  ● claude working · tab 1                                                                                                           ▐
+                         │                                                                                                                                     ▐
+                         │  demo 2                                                                                                                             ▐
+                         │  docs-site main                              shop-api main                                                                          ▐
+                         │  clean  =  2d ago                            4 changes  ↑1  1d ago                                                                  ▐
+                         │  ██████████████████████████████              ██████████████████████████████                                                         ▐
+                         │  18.9k lines  Go 75%  Shell 25%              42.3k lines  Go 75%  Shell 25%                                                         ▐
+                         │                                                                                                                                     ▐
+                         │  clients 5                                                                                                                          ▐
+                         │  bakery-web main                             choir-calendar main                         dentist-forms main                         ▐
+                         │  clean  =  3d ago                            clean  =  7d ago                            clean  ↓4  5d ago                          ▐
+                         │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             ▐
+                         │  15.2k lines  Go 75%  Shell 25%              6.1k lines  Go 75%  Shell 25%               9.4k lines  Go 75%  Shell 25%              ▐
+                         │                                                                                                                                     ▐
+                         │  garden-shop feat/checkout                   museum-guide main                                                                      ▐
+                         │  7 changes  ↑2  4d ago                       1 change  =  6d ago                                                                    ▐
+                         │  ██████████████████████████████              ██████████████████████████████                                                         ▐
+                         │  28.7k lines  Go 75%  Shell 25%              22.8k lines  Go 75%  Shell 25%                                                         ▐
+                         │                                                                                                                                     ▐
+                         │  infra 3                                                                                                                            ▐
+                         │  backup-job fix/disk-full                    dns-zones main                              server-setup main                          ▕
+                         │  2 changes  ↓2  8d ago                       clean  =  9d ago                            clean  ↑3  10d ago                         ▕
+                         │  ██████████████████████████████              ██████████████████████████████              ██████████████████████████████             ▕
+                         │  3.1k lines  Go 75%  Shell 25%               1.2k lines  Go 75%  Shell 25%               7.6k lines  Go 75%  Shell 25%              ▕
+                         │                                                                                                                                     ▕
+                         │  tools 5                                                                                                                            ▕
+                         │  imgsize main                                logcut main                                 mailcheck main                             ▕
+ + New   Menu            │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+      « Hide sidebar        v Table   / Filter   s Sort: Name   c Next selection   m Menu
+                                                                                                                                                    ctrl+b Keys

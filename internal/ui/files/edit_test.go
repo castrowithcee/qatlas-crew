@@ -16,7 +16,7 @@ const mainGo = "main.go"
 func TestEditAndSave(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
-	f.see(" Back   Save ", "package main")
+	f.see("ctrl+s Save   esc Cancel", "package main")
 	f.requests()
 	f.press(save)
 	if got := f.requests(); slices.Contains(got, api.MethodFilesWrite) {
@@ -29,7 +29,7 @@ func TestEditAndSave(t *testing.T) {
 		t.Fatalf("written %+v", w)
 	}
 	f.press(esc)
-	f.see(" Back   Edit ", "//package main")
+	f.see("esc Back   e Edit", "//package main")
 }
 
 func TestEditingKeepsBytes(t *testing.T) {
@@ -69,17 +69,17 @@ func TestSavingAChangedFileAsks(t *testing.T) {
 	if got := d.files[key(d.root, mainGo)].Text; got != "package other\n" {
 		t.Fatalf("the file was overwritten: %q", got)
 	}
-	f.choose(" Compare ")
+	f.click(" Compare ")
 	f.see("- on disk  + yours", "- package other", "+ mine package main")
 	f.snapshot("compare")
 	f.onDisk(func(d *disk) { d.files[key(d.root, mainGo)] = text("package third\n") })
-	f.click(" Overwrite ")
+	f.click("ctrl+o Overwrite")
 	// What was compared is gone: the write is refused and asked again.
 	f.see("File changed")
 	if got := d.files[key(d.root, mainGo)].Text; got != "package third\n" {
 		t.Fatalf("the file was overwritten: %q", got)
 	}
-	f.choose(" Overwrite ")
+	f.click(" Overwrite ")
 	f.see("Saved.")
 	if got := d.files[key(d.root, mainGo)].Text; !strings.HasPrefix(got, "mine package main") {
 		t.Errorf("the file holds %q", got)
@@ -92,10 +92,10 @@ func TestSavingCancelKeepsAndLoadDiscards(t *testing.T) {
 	f.press(esc)
 	f.see("Changed on disk.", "mine package main")
 	f.press(save)
-	f.choose(" Cancel ")
-	f.click(" Load file ")
+	f.click(" Cancel ")
+	f.click("ctrl+r Load file")
 	f.see("will be lost")
-	f.choose(" Load file ")
+	f.click(" Load file ")
 	f.see("package other")
 	f.gone("Changed on disk.", "mine")
 	if len(d.drafts) != 0 {
@@ -106,7 +106,7 @@ func TestSavingCancelKeepsAndLoadDiscards(t *testing.T) {
 func TestAChangeWhileEditingWarns(t *testing.T) {
 	f, d := changedOnDisk(t)
 	f.refresh()
-	f.see("Changed on disk.", " Compare   Overwrite   Load file ", "mine package main")
+	f.see("Changed on disk.", "ctrl+t Compare", "ctrl+o Overwrite", "ctrl+r Load file", "mine package main")
 	if len(d.written) != 0 {
 		t.Fatal("something was written")
 	}
@@ -125,7 +125,7 @@ func TestAGoneFileIsCreatedAgainOrDiscarded(t *testing.T) {
 	f.onDisk(func(d *disk) { delete(d.files, key(d.root, mainGo)) })
 	f.press(save)
 	f.see("File gone", "Create again", "Discard")
-	f.choose(" Create again ")
+	f.click(" Create again ")
 	f.see("Saved.")
 	if got := d.files[key(d.root, mainGo)].Text; !strings.HasPrefix(got, "mine ") {
 		t.Errorf("the file holds %q", got)
@@ -139,21 +139,21 @@ func TestClosingWithChangesAsks(t *testing.T) {
 	f.pause()
 	f.press(esc)
 	f.see("Unsaved changes", "Save", "Discard", "Cancel")
-	f.choose(" Cancel ")
+	f.click(" Cancel ")
 	f.see("mine package main")
-	f.click(" Back ")
-	f.choose(" Discard ")
-	f.see(" Back   Edit ")
+	f.click("esc Cancel")
+	f.click(" Discard ")
+	f.see("esc Back   e Edit")
 	f.gone("mine")
 	if len(d.drafts) != 0 || len(d.written) != 0 {
 		t.Errorf("drafts %v, written %v", d.drafts, d.written)
 	}
 
-	f.click(" Edit ")
+	f.click("e Edit")
 	f.type_("kept ")
 	f.press(esc)
 	f.press(enter) // the first choice saves
-	f.see(" Back   Edit ", "kept package main")
+	f.see("esc Back   e Edit", "kept package main")
 	if len(d.written) != 1 || len(d.drafts) != 0 {
 		t.Errorf("written %v, drafts %v", d.written, d.drafts)
 	}
@@ -183,9 +183,9 @@ func TestDraftsAreKeptAndOffered(t *testing.T) {
 	f.onDisk(func(d *disk) { d.files[key(d.root, mainGo)] = text("package other\n") })
 	g := opened(t, 100, 24, d)
 	g.open(mainGo)
-	g.click(" Edit ")
+	g.click("e Edit")
 	g.see("Draft found", "changed since", "Restore", "Discard")
-	g.choose(" Restore ")
+	g.click(" Restore ")
 	g.see("abcdpackage main", "Changed on disk.")
 	g.press(save)
 	g.see("File changed")
@@ -195,8 +195,8 @@ func TestDraftsAreKeptAndOffered(t *testing.T) {
 
 	h := opened(t, 100, 24, d)
 	h.open(mainGo)
-	h.click(" Edit ")
-	h.choose(" Discard ")
+	h.click("e Edit")
+	h.click(" Discard ")
 	h.see("package other")
 	if len(d.drafts) != 0 {
 		t.Errorf("drafts %v", d.drafts)
@@ -301,16 +301,16 @@ func TestTheExternalEditor(t *testing.T) {
 	d.editing = api.FileEditing{External: true}
 	f := opened(t, 100, 24, d)
 	f.open(mainGo)
-	f.click(" Edit ")
+	f.click("e Edit")
 	if f.area.at.edit != nil {
 		t.Fatal("the own editor opened")
 	}
 	f.onDisk(func(d *disk) { d.editing.Reason = "neither VISUAL nor EDITOR is set" })
 	f.click("Files")
-	f.click(" Edit ")
+	f.click("e Edit")
 	f.see("External editor", "neither VISUAL nor EDITOR is set", "Edit here")
-	f.choose(" Edit here ")
-	f.see(" Back   Save ")
+	f.click(" Edit here ")
+	f.see("ctrl+s Save   esc Cancel")
 }
 
 func TestMouseInTheEditor(t *testing.T) {
@@ -348,7 +348,7 @@ func TestMouseInTheEditor(t *testing.T) {
 	f.type_("println")
 	f.see("println")
 	f.press(esc)
-	f.see(" Back   Save ")
+	f.see("ctrl+s Save   esc Cancel")
 }
 
 func TestNarrowAndLowEditor(t *testing.T) {
@@ -356,7 +356,7 @@ func TestNarrowAndLowEditor(t *testing.T) {
 	f.send(tea.WindowSizeMsg{Width: 20, Height: 12})
 	f.settle()
 	f.type_("x")
-	f.see(" Back ", " Save ", "xpackage")
+	f.see("esc Cancel", "ctrl+s Save", "xpackage")
 	f.snapshotArea("editor_narrow", 20, 12)
 	f.press(esc)
 	f.see("Save", "Discard", "Cancel")
@@ -402,7 +402,7 @@ func TestEditingStartsWhereTheFileWasRead(t *testing.T) {
 	f.open(mainGo)
 	f.press(tea.Key{Code: tea.KeyPgDown}, tea.Key{Code: tea.KeyPgDown}, tea.Key{Code: tea.KeyPgDown})
 	first := f.area.topLine(f.area.at.file.view) + 1
-	f.click(" Edit ")
+	f.click("e Edit")
 	if line, _ := f.area.at.edit.editor.Position(); first < 20 || line != first {
 		t.Errorf("line %d instead of %d", line, first)
 	}

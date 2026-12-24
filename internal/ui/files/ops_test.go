@@ -33,7 +33,7 @@ func (f *fixture) selection() string {
 func TestCreateRenameDelete(t *testing.T) {
 	d := demo()
 	f := opened(t, 90, 24, d)
-	f.click(" Actions ")
+	f.click("m Actions")
 	f.see("New file", "New folder", "Rename", "Delete")
 	f.click("New file")
 	f.type_("new.txt")
@@ -83,7 +83,7 @@ func TestDeleteNamesWhatIsLost(t *testing.T) {
 	f.press(esc)
 
 	f.open("main.go")
-	f.click(" Edit ")
+	f.click("e Edit")
 	f.type_("x")
 	b := f.area.at.edit
 	f.area.at.edit, f.area.at.file = nil, nil

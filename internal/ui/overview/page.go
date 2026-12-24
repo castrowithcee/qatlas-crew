@@ -68,16 +68,16 @@ func (a *Area) rowOf(p *place, repo string) *row {
 // page draws everything about one repository of p, with the actions below.
 func (a *Area) page(p *place, repo string, width, height int, focused bool) string {
 	a.paged, a.drawn = true, repo
-	var buttons []look.Button
+	var buttons []look.Action
 	if a.backed {
-		buttons = append(buttons, look.Button{ID: spotBack, Label: "Back"})
+		buttons = append(buttons, look.Action{Key: "esc", Label: "Back"})
 	}
 	for _, b := range actions {
-		buttons = append(buttons, look.Button{ID: b.id, Label: b.label})
+		buttons = append(buttons, look.Action{Key: b.key, Label: b.label})
 	}
-	below, spots := a.buttonsBelow(width, buttons)
+	below, keys := look.KeyBar(width, height, buttons)
 	room := max(height-len(below), 0)
-	a.spots = append(a.spots, offset(spots, 0, room)...)
+	a.keys = append(a.keys, tui.OffsetTargets(keys, 0, room)...)
 
 	body := width
 	lines := a.compose(p, repo, body)
@@ -123,7 +123,7 @@ func (a *Area) scrolled(r *row, lines []cell, width, room int, focused bool) []s
 			text = look.Fill(text, click, focused)
 		}
 		if a.bar.Shown() {
-			text = pad(text, width) + a.styles.Render(tui.StyleHint, a.bar.Mark(i-r.top))
+			text = pad(text, width) + a.bar.Cell(a.styles, i-r.top)
 		}
 		out = append(out, text)
 	}

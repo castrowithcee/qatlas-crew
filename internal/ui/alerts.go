@@ -19,6 +19,8 @@ import (
 type Alerts struct {
 	Settings func() config.Notify
 	Reload   func() // reads the settings file again
+	// Problems is what is wrong in the settings file of this machine.
+	Problems func() []config.Problem
 	Dir      string // of the settings file, for relative sound files
 	Env      func(string) string
 	System   Teller

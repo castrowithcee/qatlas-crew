@@ -1,0 +1,67 @@
+| Settings                       × close |
+| Integrations ▾                         |
+|────────────────────────────────────────|
+| With an integration an agent reports   |
+| its session, so that Crew knows which  |
+| conversation runs in which pane.       |
+|                                        |
+| Claude Code  older version             |
+|  Update   Remove                       |
+|                                        |
+| Codex  not installed                   |
+|  Install                               |
+|                                        |
+| OpenCode  not found                    |
+|                                        |
+| Cursor  installed                      |
+|  Remove                                |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+
+|aaaaaaaaa......................bbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|cccccccccccccccccccccccccccccccccccccccc|
+|.cccccccccccccccccccccccccccccccccccc...|
+|.ccccccccccccccccccccccccccccccccccccc..|
+|.cccccccccccccccccccccccccccccccc.......|
+|........................................|
+|.aaaaaaaaaaaccccccccccccccc.............|
+|.dddddddd.bbbbbbbb......................|
+|........................................|
+|.aaaaaccccccccccccccc...................|
+|.bbbbbbbbb..............................|
+|........................................|
+|.aaaaaaaaccccccccccc....................|
+|........................................|
+|.aaaaaaccccccccccc......................|
+|.bbbbbbbb...............................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+
+a "\x1b[1m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[1;7;4;34m"
+cursor none

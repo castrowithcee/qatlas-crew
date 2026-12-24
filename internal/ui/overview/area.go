@@ -46,13 +46,14 @@ type Area struct {
 	dragging bool // the thumb of the scrollbar is held
 
 	// of the last drawing
-	items  []target // what each openable thing opens
-	hits   [][]hit  // the items on each line of the scrolled part
-	spots  []spot   // what else can be clicked
-	paged  bool     // the page of one repository is drawn
-	drawn  string   // which
-	backed bool     // and it was opened from the list
-	bodyY  int      // the line the scrolled part starts at
+	items  []target     // what each openable thing opens
+	hits   [][]hit      // the items on each line of the scrolled part
+	spots  []spot       // what else can be clicked
+	keys   []tui.Target // the bar
+	paged  bool         // the page of one repository is drawn
+	drawn  string       // which
+	backed bool         // and it was opened from the list
+	bodyY  int          // the line the scrolled part starts at
 	bar    look.Scrollbar
 }
 
@@ -125,6 +126,9 @@ func (a *Area) Title() string { return "Overview" }
 
 // Available implements ui.Area.
 func (a *Area) Available(space *state.Space) bool { return space != nil && a.repos.HasRepos(space) }
+
+// SumsRepos implements ui.FolderSummer.
+func (a *Area) SumsRepos() {}
 
 // Attach implements ui.Hosted.
 func (a *Area) Attach(h ui.Host) { a.host = h }

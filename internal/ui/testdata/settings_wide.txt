@@ -3,11 +3,11 @@
 |     │ Sidebar          │  off   in crew   terminal   system                                        │     |
 |     │ Tabs             │                                                                           │     |
 |     │ Terminal         │ Sound                                                                     │     |
-|     │ Prompt editor    │  on   off                                                                 │     |
-|     │ Files            │                                                                           │     |
-|     │ Notifications    │ Say that text was copied                                                  │     |
-|     │ Updates          │  on   off                                                                 │     |
-|     │                  │                                                                           │     |
+|     │ Integrations     │  on   off                                                                 │     |
+|     │ Prompt editor    │                                                                           │     |
+|     │ Files            │ Say that text was copied                                                  │     |
+|     │ Notifications    │  on   off                                                                 │     |
+|     │ Updates          │                                                                           │     |
 |     │                  │ Where to say it                                                           │     |
 |     │                  │  top-left   top-center   top-right   bottom-left   bottom-center          │     |
 |     │                  │  bottom-right                                                             │     |
@@ -19,9 +19,9 @@
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
-| + Ne│                                                                                   esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+| + Ne│                  │                                                                           │     |
+|     │                                                                                   esc Close  │     |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggb..................d.ccccccccccccccccccccccccc.................................................b.....|
@@ -30,8 +30,8 @@
 |.....b..................d.ccccc.....................................................................b.....|
 |.....b..................d.eeee.aaaaa................................................................b.....|
 |.....b..................d...........................................................................b.....|
-|.....bffffffffffffffffffd.cccccccccccccccccccccccc..................................................b.....|
-|.....b..................d.aaaa.eeeee................................................................b.....|
+|.....b..................d.cccccccccccccccccccccccc..................................................b.....|
+|.....bffffffffffffffffffd.aaaa.eeeee................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccccccccccccc...........................................................b.....|
 |.....b..................d.eeeeeeeeee.eeeeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaaa.........b.....|
@@ -44,9 +44,9 @@
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
-|.....b..................d...........................................................................b.....|
+|eeeeeb..................d...........................................................................b.....|
 |eeeeeb..................................................................................eeeeeeeeeee.b.....|
-|eeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"

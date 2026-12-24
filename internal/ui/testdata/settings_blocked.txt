@@ -3,6 +3,7 @@
 |     │ Sidebar          │ was not changed. Update qcrew or set "format: 1". Defaults are in use.    │     |
 |     │ Tabs             │                                                                           │     |
 |     │ Terminal         │                                                                           │     |
+|     │ Integrations     │                                                                           │     |
 |     │ Prompt editor    │                                                                           │     |
 |     │ Files            │                                                                           │     |
 |     │ Notifications    │                                                                           │     |
@@ -18,10 +19,9 @@
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
-| + Ne│                                                                                   esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+| + Ne│                  │                                                                           │     |
+|     │                                                                                   esc Close  │     |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggbffffffffffffffffffd...........................................................................b.....|
@@ -44,9 +44,9 @@
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
-|.....b..................d...........................................................................b.....|
+|eeeeeb..................d...........................................................................b.....|
 |eeeeeb..................................................................................eeeeeeeeeee.b.....|
-|eeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"

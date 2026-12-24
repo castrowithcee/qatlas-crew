@@ -163,7 +163,7 @@ func (m *Model) toFloat(fn func(state.ID)) {
 }
 
 // floatKey gives every key to the popup, if one is open.
-func (m *Model) floatKey(k tea.Key) bool {
+func (m *Model) floatKey(k hostKey) bool {
 	if m.float == nil || m.pop != nil {
 		return false
 	}
@@ -171,19 +171,15 @@ func (m *Model) floatKey(k tea.Key) bool {
 		return true // still the key that opened it
 	}
 	delete(m.swallowed, k.Code)
-	if key, ok := wireKey(k, false); ok {
-		m.toFloat(func(id state.ID) { m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key}) })
-	}
+	m.toFloat(func(id state.ID) { m.giveKey(id, k, false) })
 	return true
 }
 
-func (m *Model) floatRelease(k tea.Key) bool {
+func (m *Model) floatRelease(k hostKey) bool {
 	if m.float == nil || m.pop != nil {
 		return false
 	}
-	if key, ok := wireKey(repairShift(k, ""), true); ok {
-		m.toFloat(func(id state.ID) { m.client.Send(api.MethodPaneKey, api.PaneKey{Pane: id, Key: key}) })
-	}
+	m.toFloat(func(id state.ID) { m.giveKey(id, k, true) })
 	return true
 }
 
@@ -232,5 +228,6 @@ func (m *Model) drawFloat(c *canvas) *tea.Cursor {
 		return nil
 	}
 	drawScreen(c, t)
+	m.placeImages(c, []tile{t})
 	return m.cursor([]tile{t})
 }

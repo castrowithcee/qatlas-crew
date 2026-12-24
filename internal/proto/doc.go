@@ -62,6 +62,8 @@
 //	                    2 also motion without a button
 //	                    bit 7 the program wants positions in pixels, only
 //	                    set when the capability CapPixelMouse was agreed
+//	                    bit 6 the program wants every key as an escape code,
+//	                    only set when the capability CapAllKeys was agreed
 //	offset      uint32  rows of scrollback below the view
 //	total       uint32  rows including the visible ones, not below offset
 //	selection   uint8   0 none, 1 followed by start x, start y, end x, end y

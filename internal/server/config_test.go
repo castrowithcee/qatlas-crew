@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
 
@@ -42,5 +43,39 @@ func TestConfigReload(t *testing.T) {
 	write("format: 1\nscrollback_lines: 1\n")
 	if got := reload(); len(got) != 1 || !strings.HasPrefix(got[0], "config.yaml:2: ") {
 		t.Errorf("problems %v", got)
+	}
+}
+
+func TestConfigCheck(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "config.yaml")
+	addr := testAddr(t)
+	l, err := proto.Listen(addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := serveOn(t, newFake(), addr, l, nil, func(o *Options) { o.ConfigFile = file })
+	c := s.connect()
+	check := func() []string {
+		t.Helper()
+		var out api.ConfigReloaded
+		c.must(api.MethodConfigCheck, nil, &out)
+		return out.Problems
+	}
+	if got := check(); len(got) != 0 {
+		t.Errorf("without a file: %v", got)
+	}
+	for text, want := range map[string]int{
+		"format: 1\nscrollback_lines: [\n":                          1,
+		"format: 1\nscrollback_lines: 900\ntheme: x\nnonsense: 1\n": 2,
+	} {
+		if err := os.WriteFile(file, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := check(); len(got) != want || !strings.HasPrefix(got[0], "config.yaml:") {
+			t.Errorf("%q: %v", text, got)
+		}
+	}
+	if got := s.scrollbackLines(); got != config.Default().ScrollbackLines {
+		t.Errorf("checking applied %d lines", got)
 	}
 }

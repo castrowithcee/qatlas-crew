@@ -32,7 +32,7 @@ const (
 )
 
 // ControlCommands are the first arguments that RunControl handles.
-var ControlCommands = []string{"space", "tab", "pane", "events", "api"}
+var ControlCommands = []string{"space", "tab", "pane", "integration", "events", "api"}
 
 const controlLong = `Control the spaces, tabs and panes of a running session.
 
@@ -65,7 +65,13 @@ func RunControl(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	c.program = p
 	c.addCommands(root)
-	return p.Execute(args, stdout, stderr)
+	code := p.Execute(args, stdout, stderr)
+	if cmd, _, err := root.Find(args); err == nil {
+		if _, hook := cmd.Annotations[hookCommand]; hook {
+			return 0
+		}
+	}
+	return code
 }
 
 // link is a connection to the server of a session.

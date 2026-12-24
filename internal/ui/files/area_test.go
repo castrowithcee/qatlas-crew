@@ -78,7 +78,7 @@ func TestLeavingTheSpaceIsExplicit(t *testing.T) {
 	f.snapshot("outside")
 	f.open("outside.txt")
 	f.see("outside")
-	f.click(" Back ")
+	f.click("esc Back")
 	f.click("Back to space")
 	f.see("main.go")
 	f.gone("Outside the space")
@@ -93,7 +93,7 @@ func TestLeavingTheSpaceIsExplicit(t *testing.T) {
 func TestOpenFiles(t *testing.T) {
 	f := opened(t, 90, 16, demo())
 	f.open("main.go")
-	f.see("package main", "func main() {", " Back ")
+	f.see("package main", "func main() {", "esc Back")
 	if !strings.Contains(f.model.View().Content, "\x1b[") {
 		t.Error("no colors")
 	}
@@ -108,7 +108,7 @@ func TestOpenFiles(t *testing.T) {
 
 	f.open("logo.png")
 	f.see("Binary file.")
-	f.click(" Back ")
+	f.click("esc Back")
 	f.open("notes.txt")
 	f.see("Too large to show: 5120 KiB.")
 }
@@ -123,7 +123,7 @@ func TestSearchInAFile(t *testing.T) {
 	f.see("needle", "match 1/1")
 	f.press(esc) // ends the search
 	f.gone("match 1/1")
-	f.see(" Back ")
+	f.see("esc Back")
 	f.press(esc)
 	f.see("Find name")
 }
@@ -183,7 +183,7 @@ func TestMouseSortsScrollsAndWraps(t *testing.T) {
 	f.see("sort: size")
 	f.open("also ->") // a link to a file opens
 	f.see("This file is gone.")
-	f.click(" Back ")
+	f.click("esc Back")
 
 	f.open("M main.go")
 	f.gone("end")

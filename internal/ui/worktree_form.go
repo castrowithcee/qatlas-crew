@@ -394,6 +394,7 @@ func (f *createForm) drawBranches(m *Model, c *canvas, r Rect) {
 		c.line(r.X, r.Y, r.Width, span{"No branch is free.", look.Current().Quiet})
 		return
 	}
+	r = beside(r, len(f.branches))
 	for i := range r.Height {
 		if at := f.first + i; at < len(f.branches) {
 			style := uv.Style{}

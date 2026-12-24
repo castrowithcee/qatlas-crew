@@ -31,6 +31,7 @@ const (
 	onBar                      // the scrollbar of a pane
 	onBorder                   // between panes
 	onButton
+	onRetry
 	onTab // of the tab row, up to onFull
 	onClose
 	onRename
@@ -79,6 +80,7 @@ const (
 	onSwitchItem // a line of the switcher
 	onKeyBar     // the bar after the prefix
 	onKeyBarAway // around it
+	onStatus     // a part of the status line
 )
 
 // fullWidth is the width of the button that leaves full screen.
@@ -117,12 +119,14 @@ func (m *Model) placeSurfaces() {
 	switch {
 	case m.pop != nil:
 		m.pop.place(m, add)
+		m.placeBars(add)
 	case m.float != nil:
 		m.placeFloat(add)
 	case m.prompt != nil:
 		add(Surface{ID: "prompt", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onPrompt})
 	case m.picker != nil:
 		m.placePicker(add)
+		m.placeBars(add)
 	default:
 		m.placeAll(l, add)
 		m.placeKeyBar(add)
@@ -159,6 +163,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if l.side.Width > 0 {
 		m.placeSide(l.side, add)
 	}
+	m.placeStatus(l.status, add)
 }
 
 func (m *Model) placePanes(area Rect, add func(Surface, target)) {
@@ -176,6 +181,9 @@ func (m *Model) placePanes(area Rect, add func(Surface, target)) {
 	for _, t := range tiles {
 		wants := t.screen != nil && t.screen.Mouse != proto.MouseOff
 		add(Surface{ID: "pane:" + string(t.id), Rect: t.inner, Passthrough: wants, PassRight: m.passRight[t.id]}, target{kind: onScreen, tile: t})
+		if r := m.retryButton(t, m.client.Pane(t.id)); r.Width > 0 {
+			add(Surface{ID: "retry:" + string(t.id), Rect: r}, target{kind: onRetry, id: t.id})
+		}
 		if t.bar.Width > 0 {
 			add(Surface{ID: "bar:" + string(t.id), Rect: t.bar}, target{kind: onBar, tile: t})
 		}
@@ -309,7 +317,7 @@ func (m *Model) gesture(g Gesture) {
 		m.dragDivider(g)
 	case onAreaBody:
 		m.toArea(g)
-	case onUnfull, onNotice, onToast, onButton, onMode:
+	case onUnfull, onNotice, onToast, onButton, onRetry, onMode, onStatus:
 		if clicked(g) {
 			m.pushed(t)
 		}
@@ -340,6 +348,11 @@ func (m *Model) pushed(t target) {
 		m.openToast()
 	case onMode:
 		m.leaveMode()
+	case onStatus:
+		m.client.Ordered(func() { m.statusClick(t.action) })
+	case onRetry:
+		m.client.Act(api.MethodPaneFocus, api.Target{ID: t.id})
+		m.client.Send(api.MethodPaneRetry, api.Target{ID: t.id})
 	default:
 		m.do(t.action)
 	}
@@ -464,27 +477,4 @@ func (m *Model) sendRatio() {
 		m.drag.ratio, m.drag.sentAt = nil, m.now()
 		m.client.SendLatest("ratio", api.MethodPaneRatio, *r)
 	}
-}
-
-// cursor is that of the focused program.
-func (m *Model) cursor(tiles []tile) *tea.Cursor {
-	for _, t := range tiles {
-		if !t.focused || t.screen == nil || !t.screen.Cursor.Visible {
-			continue
-		}
-		at := t.screen.Cursor
-		x, y := int(at.X), int(at.Y)
-		if x >= t.inner.Width || y >= t.inner.Height || t.inner.X+x >= m.width || t.inner.Y+y >= m.height {
-			continue
-		}
-		c := tea.NewCursor(t.inner.X+x, t.inner.Y+y)
-		c.Shape, c.Blink = cursorShapes[at.Shape], at.Blinking
-		return c
-	}
-	return nil
-}
-
-var cursorShapes = map[proto.CursorShape]tea.CursorShape{
-	proto.CursorBlock: tea.CursorBlock, proto.CursorHollow: tea.CursorBlock,
-	proto.CursorBar: tea.CursorBar, proto.CursorUnderline: tea.CursorUnderline,
 }

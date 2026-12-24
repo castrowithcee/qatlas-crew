@@ -15,8 +15,7 @@ import (
 )
 
 const (
-	buttonActions = "actions"
-
+	opEdit      = "edit"
 	opNewFile   = "new file"
 	opNewFolder = "new folder"
 	opRename    = "rename"
@@ -73,6 +72,9 @@ func (a *Area) menu(t target, x, y int) {
 	choices := []ui.Choice{
 		{Label: "New file", Msg: opMsg{t, opNewFile}}, {Label: "New folder", Msg: opMsg{t, opNewFolder}},
 	}
+	if e, ok := t.place.editableEntry(); ok && e.Name == t.name {
+		choices = append([]ui.Choice{{Label: "Edit", Msg: opMsg{t, opEdit}}}, choices...)
+	}
 	if t.name != "" {
 		at := api.FilesAt{Space: t.place.space, Root: t.root, Path: t.path(t.name)}
 		choices = append(choices, a.host.PathChoices(at)...)
@@ -100,7 +102,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 
 // entryAt reports whether a row of an entry is at x, y.
 func (a *Area) entryAt(x, y int) (tui.MouseResult, bool) {
-	r := tui.NewMouseMap(a.targets, true).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	r := tui.NewMouseMap(a.targets, true, nil).Hit(x, y)
 	// The rows of the list are named by the quoted name of their entry.
 	return r, strings.HasPrefix(string(r.Item), `"`)
 }
@@ -113,17 +115,19 @@ func (a *Area) LongPressAt(x, y int) bool {
 
 // opKey runs the actions of the list that have a key.
 func (a *Area) opKey(p *place, msg tea.KeyPressMsg) bool {
-	if !p.browsing() || p.browser.Input() == tui.InputText {
+	if !p.browsing() || p.browser.Input() == tui.InputText || p.choosing() {
 		return false
 	}
 	for _, k := range []struct {
 		id   tui.ActionID
 		what string
-	}{{tui.ActionNew, opNewFile}, {keyNewFolder, opNewFolder}, {tui.ActionRename, opRename},
+	}{{tui.ActionEdit, opEdit}, {tui.ActionNew, opNewFile}, {keyNewFolder, opNewFolder}, {tui.ActionRename, opRename},
 		{tui.ActionDelete, opDelete}} {
 		if a.keys.Is(msg, k.id, tui.InputNavigation) {
 			t := p.marked()
-			if t.name != "" || k.what == opNewFile || k.what == opNewFolder {
+			_, editable := p.editableEntry()
+			if k.what == opEdit && editable || k.what != opEdit && t.name != "" || k.what == opNewFile ||
+				k.what == opNewFolder {
 				a.operate(opMsg{t, k.what})
 			}
 			return true
@@ -146,6 +150,8 @@ func (a *Area) operate(msg opMsg) {
 		})
 	}
 	switch msg.what {
+	case opEdit:
+		a.editFile(t.place, t.root, t.path(t.name))
 	case opNewFile:
 		named("New file", "Create", "")
 	case opNewFolder:

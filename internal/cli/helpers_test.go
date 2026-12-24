@@ -306,6 +306,9 @@ func newHome(t *testing.T) store.Layout {
 	dir := shortDir(t)
 	t.Setenv("HOME", dir)
 	t.Setenv("USERPROFILE", dir)
+	// Integrations must not reach the settings of the real agents.
+	t.Setenv("CLAUDE_CONFIG_DIR", "")
+	t.Setenv("CODEX_HOME", "")
 	l := store.Layout{Root: filepath.Join(dir, "crew")}
 	t.Setenv(store.EnvHome, l.Root)
 	offline(t, l)

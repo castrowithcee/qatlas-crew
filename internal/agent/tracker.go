@@ -33,6 +33,12 @@ const (
 // the known agents.
 const OtherAgent = "agent"
 
+// hookStates are the agents whose integration tells every change of state, so
+// that their screen says nothing more (herdr src/detect/mod.rs).
+var hookStates = map[string]bool{
+	"kilo": true, "kimi": true, "mastracode": true, "omp": true, "opencode": true, "pi": true,
+}
+
 // Report is a status from another source than the screen. Agent is a name as
 // Identify takes it, empty for the agent that was detected.
 type Report struct {
@@ -55,7 +61,7 @@ type Status struct {
 //
 // Sources in the order in which they win: what the program reports about
 // itself (OSC 7501), a question visible on the screen, an integration, the
-// rest of the screen.
+// rest of the screen. The integrations in hookStates also win over a question.
 type Tracker struct {
 	catalog *Catalog
 	status  Status
@@ -80,6 +86,8 @@ type Tracker struct {
 
 	self, integration *Report
 	selfAt            time.Time
+
+	sessions sessionKeeper
 }
 
 // pendingIdle is a change to idle that is not certain yet.
@@ -150,6 +158,9 @@ func (c *Catalog) Look(job ...pty.Process) Front {
 // was at seq. It reports whether what the pane told about its last agent, such
 // as the title, must be forgotten.
 func (t *Tracker) Program(now time.Time, seq uint64, f Front) (forget bool) {
+	if now.Before(t.sessions.reported) {
+		return false // the look began before what an integration told since
+	}
 	t.probed, t.probedAt, t.probeSeq = true, now, seq
 	t.other = f.Other
 	before, found := t.agent, f.Agent
@@ -174,6 +185,7 @@ func (t *Tracker) Program(now time.Time, seq uint64, f Front) (forget bool) {
 	if f.Prompt && !t.selfAt.After(now) {
 		t.self = nil // the program that reported has ended
 	}
+	t.followSession(before, f)
 	t.settle()
 	return before != "" && before != t.agent
 }
@@ -266,7 +278,7 @@ func (t *Tracker) settle() {
 	if t.agent == "" {
 		next.State = Unknown
 	}
-	if r := t.integration; r != nil && !(t.screen.VisibleBlocker && t.names(r) == t.agent) {
+	if r := t.integration; r != nil && (hookStates[t.names(r)] || !t.screen.VisibleBlocker || t.names(r) != t.agent) {
 		next.Agent, next.State = t.names(r), r.State
 	}
 	if r := t.self; r != nil {

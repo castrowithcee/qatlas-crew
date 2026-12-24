@@ -186,15 +186,15 @@ func TestFileEditor(t *testing.T) {
 }
 
 func TestTerminalImages(t *testing.T) {
-	if Default().TerminalImages {
-		t.Error("images are on by default")
+	if !Default().TerminalImages {
+		t.Error("images are off by default")
 	}
-	cfg, probs := Parse("config.yaml", []byte("format: 1\nterminal_images: true\n"))
-	if len(probs) != 0 || !cfg.TerminalImages {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nterminal_images: false\n"))
+	if len(probs) != 0 || cfg.TerminalImages {
 		t.Error(cfg, probs)
 	}
 	cfg, probs = Parse("config.yaml", []byte("format: 1\nterminal_images: maybe\n"))
-	if len(probs) != 1 || probs[0].Line != 2 || cfg.TerminalImages {
+	if len(probs) != 1 || probs[0].Line != 2 || !cfg.TerminalImages {
 		t.Error(cfg, probs)
 	}
 }
@@ -251,6 +251,17 @@ func TestNarrowWidth(t *testing.T) {
 		if len(probs) != 1 || probs[0].Line != 2 || cfg.NarrowWidth != DefaultNarrowWidth {
 			t.Errorf("%s: %d %v", bad, cfg.NarrowWidth, probs)
 		}
+	}
+}
+
+func TestStatusLineSetting(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nstatus_line: false\n"))
+	if len(probs) != 0 || cfg.StatusLine {
+		t.Errorf("off: %t %v", cfg.StatusLine, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nstatus_line: often\n"))
+	if len(probs) != 1 || !cfg.StatusLine {
+		t.Errorf("wrong: %t %v", cfg.StatusLine, probs)
 	}
 }
 

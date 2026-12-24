@@ -252,7 +252,7 @@ func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f.snapshot("narrow")
 	f.click("code")
 	f.sync()
-	f.has(" Back ", "No code yet.")
+	f.has("esc Back", "No code yet.")
 }
 
 func TestClickAndEnterOpenTheDetails(t *testing.T) {
@@ -260,23 +260,23 @@ func TestClickAndEnterOpenTheDetails(t *testing.T) {
 	f.open()
 	f.click("trunk")
 	f.sync()
-	f.has(" Back ", "trunk", "No code yet.")
-	f.click(" Back ")
+	f.has("esc Back", "trunk", "No code yet.")
+	f.click("esc Back")
 	f.click("worktree tree") // inside the space, so it has a page of its own
 	f.sync()
-	f.has(" Back ", "(worktree)")
+	f.has("esc Back", "(worktree)")
 	f.press("esc")
 	f.press("home", "down", "enter")
-	f.has(" Back ", "No code yet.")
+	f.has("esc Back", "No code yet.")
 }
 
 func TestAWorktreeOnThePageOpensInGit(t *testing.T) {
 	f := start(t, 100, 40, single())
 	f.openPage()
-	f.hasNot(" Back ")
+	f.hasNot("esc Back")
 	f.click("tree feature")
 	f.sync()
-	f.has(" Repo: tree ")
+	f.has("r Repo", "tree  Changes")
 }
 
 func TestAHangingRepositoryHoldsUpNoOther(t *testing.T) {
@@ -423,7 +423,7 @@ func TestPageWithoutUpstreamScrolls(t *testing.T) {
 	f := start(t, 80, 14, d)
 	f.open()
 	f.snapshot("short")
-	if !f.shows("no upstream") || !f.shows("┃") {
+	if !f.shows("no upstream") || !f.shows("▐") {
 		t.Fatal("no upstream or no scrollbar")
 	}
 	x := f.area.width - 1
@@ -437,7 +437,7 @@ func TestPageWithoutUpstreamScrolls(t *testing.T) {
 }
 
 func TestPageActions(t *testing.T) {
-	f := start(t, 100, 40, single())
+	f := start(t, 100, 45, single())
 	agent(f)
 	f.openPage()
 	f.server.Requests()
@@ -446,7 +446,7 @@ func TestPageActions(t *testing.T) {
 	f.sent(api.MethodPaneFocus)
 	f.click("Overview")
 	f.sync()
-	f.click(" Open as space ")
+	f.click("o Open as space")
 	f.sync()
 	f.sent(api.MethodSpaceCreate)
 }

@@ -48,13 +48,13 @@ func withHistory(t *testing.T, width, height, commits int) (*fixture, *disk) {
 }
 
 func TestHistoryLoadsPageByPage(t *testing.T) {
-	f, _ := withHistory(t, 120, 24, 100000)
+	f, _ := withHistory(t, 120, 25, 100000)
 	f.click("History")
 	f.see("Commit number 100000", "(HEAD -> main)")
 	if got := f.logs(); len(got) != 1 || got[0].Limit != commitsPage || got[0].Skip != 0 {
 		t.Fatalf("asked for %v", got)
 	}
-	f.press(pgdown, pgdown, pgdown, pgdown)
+	f.press(pgdown, pgdown, pgdown, pgdown, pgdown)
 	if got := f.logs(); len(got) != 1 || got[0].Skip != commitsPage-1 {
 		t.Fatalf("asked for %v", got)
 	}
@@ -121,14 +121,14 @@ func TestCommitContentAndFileFilter(t *testing.T) {
 	f.rightClick("R docs/old.md")
 	f.see("History of this file", "Copy hash")
 	f.click("History of this file")
-	f.see("File: docs/new.md", " All files ", "Commit number 40")
+	f.see("File: docs/new.md", "esc All files", "Commit number 40")
 	f.gone("Commit number 39")
 	f.snapshot("history_of_file")
-	f.click(" All files ")
+	f.click("esc All files")
 	f.see("Commit number 39")
 	f.gone("File:")
 	f.press(enter)
-	f.see(" Back ")
+	f.see("esc Back")
 	f.press(esc)
 	f.see("Commit number 39")
 
@@ -150,7 +150,7 @@ func TestNarrowHistory(t *testing.T) {
 	f.click("M main.go")
 	f.see("+ in main.go")
 	f.gone("Why it was done")
-	f.click(" Back ")
+	f.click("esc Back")
 	f.see("Why it was done")
 }
 
@@ -174,9 +174,9 @@ func TestBranches(t *testing.T) {
 		t.Errorf("the hidden views asked: %v", got)
 	}
 	f.press(enter)
-	f.see("Branch: old/", " Current branch ", "Commit number 20")
+	f.see("Branch: old/", "esc Current branch", "Commit number 20")
 	f.gone("Commit number 40")
-	f.click(" Current branch ")
+	f.click("esc Current branch")
 	f.see("Commit number 40")
 	f.press(letter('3'))
 	f.rightClick("* main")
@@ -215,13 +215,13 @@ func TestFolderWithOnlyRepositoriesInside(t *testing.T) {
 	f.screen()
 	f.settle()
 	f.click("Git")
-	f.see("Repo: a")
+	f.see("a  Changes")
 	// A question that fails leaves the area where it is.
 	d.set(func() { d.fail = true })
 	f.clock = f.clock.Add(probeEvery)
 	f.send(tea.WindowSizeMsg{Width: 120, Height: 24})
 	f.settle()
-	f.see("Repo: a")
+	f.see("a  Changes")
 }
 
 func TestLateHistoryAnswers(t *testing.T) {

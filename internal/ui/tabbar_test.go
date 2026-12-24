@@ -175,20 +175,20 @@ func TestFullScreen(t *testing.T) {
 	f.want()
 	f.snapshot("full_peek")
 	f.tap(1, 0)
-	f.want(resize(40, 5))
+	f.want(resize(40, 4))
 
 	// The pointer at the top shows it too.
 	f.send(keys("ctrl+b", "f")...)
 	f.want(resize(40, 6))
 	f.send(tea.MouseMotionMsg{X: 20, Y: 0})
 	f.tap(1, 0)
-	f.want(resize(40, 5))
+	f.want(resize(40, 4))
 
 	// The button in the row enters it, the key leaves it.
 	f.on("full")
 	f.want(resize(40, 6))
 	f.send(keys("ctrl+b", "f")...)
-	f.want(resize(40, 5))
+	f.want(resize(40, 4))
 }
 
 func startTabs(t *testing.T, width int, setup func(*state.Session), change func(*config.Tabs)) *fixture {

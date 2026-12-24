@@ -108,28 +108,28 @@ func TestAreaCoversOrStandsBeside(t *testing.T) {
 	f.snapshot("area_covers")
 
 	f.send(keys("ctrl+b", "d")...)
-	f.want(resize(35, 7))
+	f.want(resize(35, 6))
 	f.snapshot("area_beside")
 
 	f.on("beside")
-	f.want(resize(60, 7))
+	f.want(resize(60, 6))
 	f.on("beside")
-	f.want(resize(35, 7))
+	f.want(resize(35, 6))
 
 	x, y := f.find("divider")
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y + 2},
 		tea.MouseMotionMsg{Button: tea.MouseLeft, X: x - 10, Y: y + 2},
 		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x - 10, Y: y + 2})
-	f.want(resize(25, 7))
+	f.want(resize(25, 6))
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: 25, Y: 3},
 		tea.MouseMotionMsg{Button: tea.MouseLeft, X: 59, Y: 3},
 		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 59, Y: 3})
-	f.want(resize(39, 7)) // no narrower than the least
+	f.want(resize(39, 6)) // no narrower than the least
 
 	f.on("area:2")
 	f.took(git, "shown")
 	f.on("area:2")
-	f.want(resize(60, 7))
+	f.want(resize(60, 6))
 	if f.model.areas.open != 0 {
 		t.Error("the area is still open")
 	}
@@ -137,7 +137,7 @@ func TestAreaCoversOrStandsBeside(t *testing.T) {
 	f.send(tea.WindowSizeMsg{Width: 30, Height: 8})
 	f.on("area:1")
 	f.send(keys("ctrl+b", "d")...)
-	f.want(resize(30, 7)) // too narrow for both
+	f.want(resize(30, 6)) // too narrow for both
 }
 
 func TestAreaKeysAndFocus(t *testing.T) {
@@ -162,7 +162,7 @@ func TestAreaKeysAndFocus(t *testing.T) {
 	f.settle()
 	files.take()
 	f.send(keys("esc", "x")...)
-	f.want(resize(47, 11), key)
+	f.want(resize(47, 10), key)
 	f.took(files, "key esc")
 	f.send(keys("ctrl+b", "a")...) // back to it
 	f.send(keys("x")...)

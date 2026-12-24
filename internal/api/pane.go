@@ -39,6 +39,7 @@ const (
 	// MethodPaneRatio moves the border on one side of a pane.
 	MethodPaneRatio = "pane.ratio" // PaneRatio, -
 	MethodPaneZoom  = "pane.zoom"  // Target, -
+	MethodPaneRetry = "pane.retry" // Target, -
 	MethodPaneSwap  = "pane.swap"  // PaneSwap, -
 	// MethodPaneMove takes a pane to another tab, a new tab or a new space.
 	MethodPaneMove = "pane.move" // PaneMove, Created
