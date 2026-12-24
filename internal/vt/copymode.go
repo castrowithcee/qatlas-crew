@@ -35,6 +35,11 @@ type copyState struct {
 	cursor *libghostty.TrackedGridRef
 	// entry is the scroll offset to restore.
 	entry int
+	// needle is what the screen marks, current the match gone to, nil for none.
+	needle  string
+	current *libghostty.TrackedGridRef
+	// cleared counts the ends of searches, to drop those still running.
+	cleared int
 }
 
 // CopyStart enters copy mode with the cursor on the terminal cursor, or at the
@@ -128,35 +133,4 @@ func (e *Emulator) moveCopy(p Pos) {
 	case p.Row >= top+s.Rows:
 		e.setOffset(s.MaxOffset - p.Row + s.Rows - 1)
 	}
-}
-
-// CopySearch moves the cursor to the next match after it, or before it if
-// backward, wrapping around at the ends. It reports false without a match.
-func (e *Emulator) CopySearch(needle string, backward bool) (Match, bool) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	from, ok := e.copyCursor()
-	matches := e.search(needle)
-	if !ok || len(matches) == 0 {
-		return Match{}, false
-	}
-	var found Match
-	if backward {
-		found = matches[len(matches)-1]
-		for _, m := range matches {
-			if m.End.before(from) {
-				found = m
-			}
-		}
-	} else {
-		found = matches[0]
-		for _, m := range matches {
-			if from.before(m.Start) {
-				found = m
-				break
-			}
-		}
-	}
-	e.moveCopy(found.Start)
-	return found, true
 }

@@ -246,8 +246,14 @@ func (m *Model) drawModeNote(c *canvas, f Rect) {
 			sign = "?"
 		}
 		c.line(f.X, f.Y, f.Width, span{" " + sign + clean(*m.mode.search, false) + "_", look.Current().Mode})
-	case m.mode.missed && f.Height > 1:
-		c.line(f.X+f.Width-9, f.Y+1, 9, span{"not found", look.Current().Mode})
+	case f.Height > 1:
+		text := strings.TrimSpace(m.mode.counter())
+		if m.mode.missed {
+			text = "not found"
+		}
+		if w := m.method.StringWidth(text); w > 0 {
+			c.line(f.X+f.Width-w, f.Y+1, w, span{text, look.Current().Mode})
+		}
 	}
 }
 
