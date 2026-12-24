@@ -284,7 +284,7 @@ func (s *Server) startAgain(panes []*pane) {
 				_ = s.session.ClosePane(old.id)
 				continue
 			}
-			s.replace(old, old.again())
+			s.replace(old, old.again(), nil)
 		}
 		s.sync(launch{})
 		return nil

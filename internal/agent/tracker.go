@@ -191,7 +191,7 @@ func (t *Tracker) Program(now time.Time, seq uint64, f Front) (forget bool) {
 	if f.Prompt && !t.selfAt.After(now) {
 		t.self = t.job.self // the program that reported since has ended
 	}
-	t.followSession(before, f)
+	t.followSession(now, before, f)
 	t.settle()
 	return before != "" && before != t.agent
 }

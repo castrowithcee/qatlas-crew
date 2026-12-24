@@ -236,13 +236,16 @@ func (s *Server) restore() {
 // revive puts the panes of a saved session to work.
 func (s *Server) revive(saved state.Saved) {
 	var panes []*pane
-	restarts := s.restartsPrograms()
+	r := s.restartSettings()
+	s.resumeGap = r.gap
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
 			for _, id := range t.PaneIDs() {
-				p := newPane(s, id, s.savedLaunch(saved.Panes[id], restarts))
+				p := newPane(s, id, s.savedLaunch(saved.Panes[id], r))
 				p.env = s.paneEnv(sp.ID, t.ID, id)
-				p.tracker.RestoreSession(saved.Panes[id].Session)
+				if typing := p.launch.was.typing; !typing.agent || len(typing.command) > 0 {
+					p.tracker.RestoreSession(saved.Panes[id].Session)
+				}
 				panes = append(panes, p)
 			}
 		}

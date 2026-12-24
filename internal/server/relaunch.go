@@ -12,14 +12,14 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // After a restart of the machine a pane gets its shell. Only a full screen
-// program that was in front runs again by itself. Any other command may be a
-// script with effects, so it is typed but not sent off. In doubt nothing runs.
+// program that was in front runs again by itself, and an agent continues its
+// conversation. Any other command may be a script with effects, so it is typed
+// but not sent off. In doubt nothing runs.
 
 const (
 	restartSetting = "restart_programs"
@@ -45,6 +45,9 @@ type earlier struct {
 type typing struct {
 	command []string
 	enter   bool // it also runs
+	// agent says that the pane continues the conversation of an agent, without
+	// a command if another pane does.
+	agent bool
 }
 
 // front is what a restart of the machine needs to know of the programs in a
@@ -76,19 +79,9 @@ func (p *pane) saveFirst() {
 	}
 }
 
-// restartsPrograms reads the setting. While it cannot be read nothing starts: it
-// may be off.
-func (s *Server) restartsPrograms() bool {
-	if s.opts.ConfigFile == "" {
-		return config.Default().RestartPrograms
-	}
-	f := config.ReadFile(s.opts.ConfigFile)
-	return f.Config.RestartPrograms && !f.Unknown(restartSetting)
-}
-
 // savedLaunch is what a restored pane starts, unless the holder still has its
 // program.
-func (s *Server) savedLaunch(was state.SavedPane, restarts bool) launch {
+func (s *Server) savedLaunch(was state.SavedPane, r *restart) launch {
 	l := launch{
 		Launch: api.Launch{Dir: was.Dir}, inheritedDir: true, resume: true, restored: true,
 		scratch: s.scrollbackOf(was.Command),
@@ -100,9 +93,9 @@ func (s *Server) savedLaunch(was state.SavedPane, restarts bool) launch {
 	switch {
 	case l.scratch != "":
 	case len(was.Program) > 0:
-		l.was.typing = typing{command: was.Program, enter: restarts && !was.Env}
+		l.was.typing = typing{command: was.Program, enter: r.programs && !was.Env}
 	case was.Session != nil || len(was.Command) > 0 && s.isAgent(was.Command):
-		// Only its shell: the agent would begin another session.
+		l.was.typing = r.agent(was) // else only the shell: the agent would begin another session
 	case !plainShell(was.Command):
 		l.was.typing.command = was.Command
 	}
@@ -268,7 +261,8 @@ func crowded(term pty.Terminal, front pty.Process) bool {
 func (p *pane) saved(stopping, signalled bool) state.SavedPane {
 	l := p.launch
 	out := state.SavedPane{
-		Dir: p.lastDir(), Command: l.command(), Session: p.session(), Env: l.was.lostEnv || len(l.Env) > 0,
+		Dir: p.lastDir(), Command: l.command(), Session: p.savedSession(stopping, signalled),
+		Env: l.was.lostEnv || len(l.Env) > 0,
 	}
 	p.infoMu.Lock()
 	defer p.infoMu.Unlock()
