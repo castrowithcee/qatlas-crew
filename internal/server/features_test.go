@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -20,9 +21,19 @@ func onePane(t *testing.T) (*testServer, *fakeStarter, *testClient, *fakeTerm, s
 	c, _ := s.attach(80, 24)
 	made := c.space(api.Launch{})
 	term := fake.next(t)
-	// Until then the server keeps input back.
-	testutil.WaitFor(t, deadline, "the program", func() bool { return c.state().Panes[0].Status == api.StatusRunning })
+	c.waitStarted(made.Pane)
 	return s, fake, c, term, made.Pane
+}
+
+// waitStarted waits until the pane knows its program, which fakeStarter.next
+// does not: until then the server keeps input back and asks the program nothing.
+func (c *testClient) waitStarted(pane state.ID) {
+	c.t.Helper()
+	testutil.WaitFor(c.t, deadline, "the program", func() bool {
+		return slices.ContainsFunc(c.state().Panes, func(p api.Pane) bool {
+			return p.ID == pane && p.Status == api.StatusRunning
+		})
+	})
 }
 
 func (c *testClient) status(pane state.ID) (out proto.Status) {

@@ -114,7 +114,8 @@ func TestContentsComeBack(t *testing.T) {
 		term := fake.next(t)
 		c, _ = s.attach(80, 24)
 		c.waitHistory(made.Pane, "red\nmain text")
-		if info := c.state().Panes[0]; info.Title != "" || info.Status != api.StatusRunning {
+		c.waitStarted(made.Pane)
+		if info := c.state().Panes[0]; info.Title != "" {
 			t.Errorf("pane %+v", info)
 		}
 		if err := s.pane(made.Pane).withEmulator(func(emu *vt.Emulator) error {
