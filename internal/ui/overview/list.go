@@ -278,10 +278,10 @@ func (a *Area) header(p *place, width int, counts [4]int) ([]string, *tea.Cursor
 	a.spots = append(a.spots, spot{tui.Rect{Width: field, Height: 1}, spotFilter})
 	if beside {
 		a.spots = append(a.spots, offset(spots, field, 0)...)
-		return []string{pad(line, field) + lines[0]}, cursor
+		return append([]string{pad(line, field) + lines[0]}, look.Divider(width)...), cursor
 	}
 	a.spots = append(a.spots, offset(spots, 0, 1)...)
-	return append([]string{line}, lines...), cursor
+	return append(append([]string{line}, lines...), look.Divider(width)...), cursor
 }
 
 // chips is the quick selection, part of the filter: a dot marks the chosen one.
