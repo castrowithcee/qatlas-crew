@@ -105,9 +105,13 @@ Only
 .B machine reconnect
 and
 .B \-\-remote
-let
+ask for anything, and only in a terminal: they let
 .B ssh
-ask for a password, and only in a terminal. Unknown host keys are refused.
+ask for a password, and they offer to install or update
+.B qcrew
+on the target, by default not, below
+.I ~/.local
+there. Unknown host keys are refused.
 .TP
 .B update
 Install the newest stable release in place of this one, after a question that
@@ -381,6 +385,12 @@ Set in every pane, they are the default session and target of commands there.
 Set in every pane: the
 .B qcrew
 program of the session, which hooks of integrations run.
+.TP
+.B QCREW_REMOTE_BINARY
+A
+.B qcrew
+program for the system of another machine, installed there instead of a release, for
+development.
 .TP
 .B QCREW_HOME
 Folder of settings and data, by default

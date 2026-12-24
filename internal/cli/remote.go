@@ -93,7 +93,14 @@ func RunRemote(args []string, stdout, stderr io.Writer) int {
 		_, err = session.Open(layout, name) // checks the name
 	}
 	if err == nil {
-		err = attachTo(local, &far{ssh: sshTo(layout, target), session: name, serverKeys: keys == "server"}, stdout)
+		f := &far{ssh: sshTo(layout, target), session: name, serverKeys: keys == "server"}
+		err = refuseNested(local) // before anything is offered
+		if in := terminalOf(os.Stdin); err == nil && in != nil && terminalOf(stdout) != nil {
+			err = offer{ssh: f.ssh, terminal: in, out: stdout}.run(context.Background())
+		}
+		if err == nil {
+			err = attachTo(local, f, stdout)
+		}
 	}
 	var status exitStatus
 	if errors.As(err, &status) {
