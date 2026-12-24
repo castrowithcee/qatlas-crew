@@ -44,6 +44,8 @@ type Emulator struct {
 	size   libghostty.SizeReportSize
 	scheme ColorScheme
 	marks  marks
+	// earlier is nil unless Reprint was called.
+	earlier *earlier
 	// painted is what the last update found in place of the cells' colors.
 	painted repaint
 }
@@ -160,6 +162,7 @@ func (e *Emulator) Close() {
 		return
 	}
 	e.releaseMarks()
+	e.dropEarlier()
 	e.images.Close()
 	if e.cells != nil {
 		e.cells.Close()
@@ -179,6 +182,7 @@ func (e *Emulator) Write(p []byte) Output {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.input(p)
+	e.watchEarlier()
 	out := e.take()
 	out.Synchronized, _ = e.term.Mode(libghostty.ModeSynchronizedOutput)
 	return out
