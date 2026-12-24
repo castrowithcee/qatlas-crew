@@ -132,11 +132,14 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	return version, err
 }
 
+// clientCapabilities are what this client understands, of a server here and elsewhere.
+var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
+	proto.CapScreenImages, proto.CapScreenMatches}
+
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {
 	if f == nil {
-		return s.Start(proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
-			proto.CapScreenImages)
+		return s.Start(clientCapabilities...)
 	}
 	if err := f.adjust(side, stdout); err != nil {
 		return nil, err

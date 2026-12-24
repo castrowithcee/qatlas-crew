@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -61,11 +62,15 @@ func Worktrees(ctx context.Context, root string) ([]Worktree, error) {
 	return all, nil
 }
 
-// AddWorktree puts branch into a new working tree at path. With create the branch is new and starts at the commit that
-// is checked out in root, else it must exist and be free: git refuses a branch that another working tree has.
-func AddWorktree(ctx context.Context, root, path, branch string, create bool) error {
+// AddWorktree puts branch into a new working tree at path. With create the branch is new and starts at base, or
+// without one at the commit that is checked out in root. Else it must exist and be free: git refuses a branch that
+// another working tree has, and base is ignored.
+func AddWorktree(ctx context.Context, root, path, branch, base string, create bool) error {
 	if err := validBranch(ctx, root, branch); err != nil {
 		return err
+	}
+	if strings.HasPrefix(base, "-") {
+		return &Error{Text: "the base " + strconv.Quote(base) + " is not supported"}
 	}
 	path, err := filepath.Abs(path)
 	if err != nil {
@@ -74,6 +79,9 @@ func AddWorktree(ctx context.Context, root, path, branch string, create bool) er
 	args := []string{"worktree", "add"}
 	if create {
 		args = append(args, "-b", branch, "--", path)
+		if base != "" {
+			args = append(args, base)
+		}
 	} else {
 		args = append(args, "--", path, branch)
 	}

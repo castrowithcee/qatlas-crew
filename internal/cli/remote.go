@@ -163,8 +163,7 @@ func (f *far) connect(stdout io.Writer) (*proto.Conn, error) {
 	ctx := context.Background()
 	var conn *proto.Conn
 	err := reach(ctx, f.ssh, os.Stdin, stdout, func() (err error) {
-		conn, err = f.ssh.Connect(ctx, f.session, proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys,
-			proto.CapScreenLinks, proto.CapScreenImages)
+		conn, err = f.ssh.Connect(ctx, f.session, clientCapabilities...)
 		return err
 	})
 	return conn, err
