@@ -82,7 +82,9 @@ func pairs(flag string, in []string) (map[string]string, error) {
 func (c *control) moveBlockCommand(m api.Method, cmd *cobra.Command) {
 	cmd.Use += " SPACE..."
 	cmd.Args = cobra.MinimumNArgs(1)
+	cmd.ValidArgsFunction = c.targetValues(api.KindSpace)
 	before := cmd.Flags().String("before", "", "space they go in front of, the end if unset")
+	_ = cmd.RegisterFlagCompletionFunc("before", cmd.ValidArgsFunction)
 	cmd.RunE = func(_ *cobra.Command, args []string) error {
 		l, err := c.open()
 		if err != nil {

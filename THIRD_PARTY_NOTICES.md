@@ -161,6 +161,9 @@ The commands `status` (`internal/cli/status.go`), `config check` and `config res
 The stable path for the SSH agent of the attached clients (`internal/server/sshagent.go`) follows herdr
 (`src/platform/ssh_agent.rs`).
 
+The test that `qcrew completion zsh` prints its script without starting a session (`internal/cli/completion_test.go`)
+follows herdr (`tests/cli/surface.rs`).
+
 The key names of `qcrew pane keys` (`internal/cli/keys.go`) follow herdr, with test cases from it.
 
 The commands on the terminal of a single pane follow herdr: the connections and their takeover
