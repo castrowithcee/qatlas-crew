@@ -91,7 +91,7 @@ func (p *picker) rows() []pickRow {
 		return nil
 	}
 	var out []pickRow
-	filter := strings.ToLower(string(p.filter.text))
+	filter := strings.ToLower(p.filter.String())
 	if filter == "" {
 		// The list of drives on Windows is no folder.
 		drives := p.dirs.Path == api.DirDrives && len(p.dirs.Dirs) > 0 && !strings.HasPrefix(p.dirs.Dirs[0].Path, "/")
@@ -162,13 +162,13 @@ func (m *Model) pickerKey(k tea.Key) {
 	case tea.KeyPgDown, tea.KeyKpPgDown:
 		m.selectRow(p.at + page)
 	default:
-		if k.Code == tea.KeyBackspace && len(p.filter.text) == 0 {
+		if k.Code == tea.KeyBackspace && p.filter.String() == "" {
 			if p.dirs.Parent != "" {
 				m.pickFrom(p.dirs.Parent)
 			}
 			return
 		}
-		before := string(p.filter.text)
+		before := p.filter.String()
 		p.filter.edit(k)
 		m.filtered(before)
 	}
@@ -176,15 +176,15 @@ func (m *Model) pickerKey(k tea.Key) {
 
 // filtered selects the first match after a change of the filter.
 func (m *Model) filtered(before string) {
-	if string(m.picker.filter.text) != before {
+	if m.picker.filter.String() != before {
 		m.picker.at, m.picker.first = 0, 0
 	}
 	m.relayout()
 }
 
 func (m *Model) pickerPaste(text string) {
-	before := string(m.picker.filter.text)
-	m.picker.filter.insert(text)
+	before := m.picker.filter.String()
+	m.picker.filter.Insert(text)
 	m.filtered(before)
 }
 

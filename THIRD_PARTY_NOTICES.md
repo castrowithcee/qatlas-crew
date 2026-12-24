@@ -109,6 +109,11 @@ its search finds (`internal/vt/find.go`).
 Own commands, their fields and environment and the size and place of a popup (`internal/config/commands.go`,
 `internal/server/command.go`, `internal/ui/commands.go`) follow it as well.
 
+The keys of the one-line input fields, their kill buffer and word boundaries (`internal/ui/line`) follow herdr
+(`src/client/shell/text_editor.rs`), with its test cases. Navigate mode (`internal/ui/navigate.go`,
+`internal/config/navigate.go`) follows herdr (`src/client/shell/input.rs`, `workspace_navigation.rs`,
+`src/config/keybinds.rs`), and so do where a dragged tab goes and its mark (`internal/ui/tabdrag.go`).
+
 The title of the window, its placeholders and what is dropped from the title of a program (`internal/config/title.go`,
 `internal/ui/title.go`) follow it, with test cases.
 

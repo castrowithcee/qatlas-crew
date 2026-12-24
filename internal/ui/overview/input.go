@@ -10,6 +10,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -100,16 +101,10 @@ func (a *Area) typed(msg tea.KeyPressMsg) {
 		p.typing = false
 	case "up", "down", "pgup", "pgdown":
 		a.move(key)
-	case "backspace":
-		if r := []rune(p.query); len(r) > 0 {
-			a.filter(string(r[:len(r)-1]))
-		}
-	case "ctrl+u":
-		a.filter("")
 	default:
-		if msg.Text != "" && msg.Mod&^tea.ModShift == 0 {
-			a.filter(p.query + printable(msg.Text))
-		}
+		before := p.query.String()
+		p.query.Key(tea.Key(msg))
+		a.refiltered(before)
 	}
 }
 
@@ -124,7 +119,14 @@ func printable(text string) string {
 
 // filter shows what matches query, from its start.
 func (a *Area) filter(query string) {
-	a.at.query, a.at.sel, a.at.top = query, 0, 0
+	a.at.query, a.at.sel, a.at.top = line.New(query), 0, 0
+}
+
+// refiltered shows the matches from their start if the filter is another one.
+func (a *Area) refiltered(before string) {
+	if a.at.query.String() != before {
+		a.at.sel, a.at.top = 0, 0
+	}
 }
 
 // top is the scroll position of what is drawn.
@@ -197,6 +199,10 @@ func (a *Area) itemAt(x, y int) int {
 
 func (a *Area) click(x, y int) {
 	if key, ok := look.ActionClicked(tui.NewMouseMap(a.keys, true, nil).Hit(x, y)); ok {
+		if key == "ctrl+u" && a.at.typing {
+			a.filter("") // the button clears all, the key up to the cursor
+			return
+		}
 		a.key(look.Press(key))
 		return
 	}

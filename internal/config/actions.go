@@ -20,6 +20,7 @@ type Action struct {
 	Defaults []string
 	Help     string
 	Indexed  bool // takes a number from 1 to 9
+	Navigate bool // a plain key that acts only in the mode of workspace_picker
 }
 
 // Actions is the one list of all actions, in the order the key list has within a group.
@@ -57,9 +58,15 @@ var Actions = []Action{
 	{Name: "move_tab_next", Group: SpacesAndTabs, Help: "Move the tab to the back"},
 	{Name: "close_tab", Group: SpacesAndTabs, Defaults: []string{"prefix+shift+x"}, Help: "Close the tab"},
 	{Name: "new_workspace", Group: SpacesAndTabs, Defaults: []string{"prefix+shift+n"}, Help: "New space"},
-	{Name: "workspace_picker", Group: SpacesAndTabs, Defaults: []string{"prefix+w"}, Help: "Choose a space"},
+	{Name: "workspace_picker", Group: SpacesAndTabs, Defaults: []string{"prefix+w"}, Help: "Navigate spaces and panes"},
 	{Name: "previous_workspace", Group: SpacesAndTabs, Help: "Previous space"},
 	{Name: "next_workspace", Group: SpacesAndTabs, Help: "Next space"},
+	{Name: "navigate_workspace_up", Group: SpacesAndTabs, Defaults: []string{"up"}, Help: "Navigate mode: space above", Navigate: true},
+	{Name: "navigate_workspace_down", Group: SpacesAndTabs, Defaults: []string{"down"}, Help: "Navigate mode: space below", Navigate: true},
+	{Name: "navigate_pane_left", Group: SpacesAndTabs, Defaults: []string{"h"}, Help: "Navigate mode: pane on the left", Navigate: true},
+	{Name: "navigate_pane_down", Group: SpacesAndTabs, Defaults: []string{"j"}, Help: "Navigate mode: pane below", Navigate: true},
+	{Name: "navigate_pane_up", Group: SpacesAndTabs, Defaults: []string{"k"}, Help: "Navigate mode: pane above", Navigate: true},
+	{Name: "navigate_pane_right", Group: SpacesAndTabs, Defaults: []string{"l"}, Help: "Navigate mode: pane on the right", Navigate: true},
 	{Name: "switch_workspace", Group: SpacesAndTabs, Help: "Space by number", Indexed: true},
 	{Name: "rename_workspace", Group: SpacesAndTabs, Defaults: []string{"prefix+shift+w"}, Help: "Rename the space"},
 	{Name: "close_workspace", Group: SpacesAndTabs, Defaults: []string{"prefix+shift+d"}, Help: "Close the space"},
