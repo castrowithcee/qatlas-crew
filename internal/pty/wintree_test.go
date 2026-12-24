@@ -1,6 +1,7 @@
 package pty
 
 import (
+	"maps"
 	"slices"
 	"testing"
 )
@@ -48,6 +49,15 @@ func TestTrackDescendants(t *testing.T) {
 	trackDescendants(known, parents, ct)
 	if _, ok := known[12]; ok {
 		t.Error("a process without creation time was adopted")
+	}
+}
+
+// A pid that got a new owner after the table was read is not a descendant.
+func TestForgetNewer(t *testing.T) {
+	known := map[uint32]uint64{1: 60, 2: 20, 3: 50, 4: 51}
+	forgetNewer(known, 1, 50)
+	if want := (map[uint32]uint64{1: 60, 2: 20, 3: 50}); !maps.Equal(known, want) {
+		t.Errorf("known = %v, want %v", known, want)
 	}
 }
 

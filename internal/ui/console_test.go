@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 	"testing/iotest"
+	"time"
 	"unicode/utf16"
 
 	tea "charm.land/bubbletea/v2"
@@ -50,7 +51,9 @@ func upKey(key, scan uint16, char rune, state uint32) consoleKey {
 func messages(t *testing.T, in io.Reader) (out []tea.Msg) {
 	t.Helper()
 	events := make(chan uv.Event, 1000)
-	if err := uv.NewTerminalReader(in, "").StreamEvents(t.Context(), events); err != nil {
+	r := uv.NewTerminalReader(in, "")
+	r.EscTimeout = time.Minute // on a slow machine the default splits a sequence, and the end of in waits for nothing
+	if err := r.StreamEvents(t.Context(), events); err != nil {
 		t.Fatal(err)
 	}
 	close(events)
