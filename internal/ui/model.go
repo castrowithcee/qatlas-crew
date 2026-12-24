@@ -62,8 +62,9 @@ type Model struct {
 	picker    *picker       // nil unless the user picks a folder
 	prompt    *promptWindow // over the panes, nil if closed
 	rename    *renaming     // the tab name being edited, nil if none
-	tabOver   state.ID      // where a dragged tab would go
+	tabDrop   *tabDrop      // where a dragged tab would go, nil if nowhere
 	tabFirst  int           // the first tab the row shows
+	tabSeen   sideSeen      // the tab and room the row was last scrolled to
 	full      bool          // only the terminals show
 	peek      bool          // the way out of full screen shows
 	drag      drag

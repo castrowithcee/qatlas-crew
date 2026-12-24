@@ -180,8 +180,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
   double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
   completely and puts `» Sidebar` at the left of the top row.
-- The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
-  on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+- The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
+  rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
+  one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
   the least width of a tab. The menu of a tab always has `Close`.

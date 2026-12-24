@@ -158,33 +158,14 @@ func (m *Model) tabGesture(id state.ID, g Gesture) {
 	case g.Kind == DoubleClick && g.Button == Left:
 		m.client.Ordered(func() { m.startRename(id) })
 	case g.Button == Left && (g.Kind == DragStart || g.Kind == DragMove):
-		m.tabOver, m.dirty = m.targets[g.Over].id, true
-		if m.tabOver == id {
-			m.tabOver = ""
-		}
+		m.tabDrop, m.dirty = m.tabSlot(g.X, g.Y), true
 	case g.Kind == DragCancel:
-		m.tabOver, m.dirty = "", true
+		m.tabDrop, m.dirty = nil, true
 	case g.Kind == DragEnd:
-		m.tabOver, m.dirty = "", true
-		m.moveTab(id, m.targets[g.Over])
-	}
-}
-
-// moveTab puts a tab where it was dropped: at the place of another one, or at
-// the end on the button for a new tab.
-func (m *Model) moveTab(id state.ID, over target) {
-	sp, t := m.tab(id)
-	if t == nil {
-		return
-	}
-	to := len(sp.Tabs) - 1
-	if _, other := m.tab(over.id); other != nil {
-		to = slices.Index(sp.Tabs, other)
-	} else if over.kind != onNewTab {
-		return
-	}
-	if to != slices.Index(sp.Tabs, t) {
-		m.client.Act(api.MethodTabMove, api.TabMove{ID: id, Space: sp.ID, Index: to})
+		m.tabDrop, m.dirty = nil, true
+		if drop := m.tabSlot(g.X, g.Y); drop != nil {
+			m.moveTab(id, drop.index)
+		}
 	}
 }
 
@@ -211,9 +192,9 @@ func (m *Model) barClick(t target, x, y int) {
 	case onNewTab:
 		m.do(actNewTab)
 	case onPrev:
-		m.stepWithin(-1)
+		m.scrollTabs(-1)
 	case onNext:
-		m.stepWithin(1)
+		m.scrollTabs(1)
 	case onArea:
 		if t.area == m.areas.open && m.shownArea() != nil {
 			m.closeArea()
@@ -231,13 +212,11 @@ func (m *Model) barClick(t target, x, y int) {
 	}
 }
 
-// stepWithin selects a neighbor of the tab, without going round.
-func (m *Model) stepWithin(by int) {
-	sp, tab := m.client.Tab()
-	if i := slices.Index(sp.Tabs, tab) + by; i >= 0 && i < len(sp.Tabs) {
-		m.toTerminal()
-		m.selectTab(sp.Tabs[i].ID)
-	}
+// scrollTabs moves an overflowing row by one tab. The shown tab stays the one
+// it is.
+func (m *Model) scrollTabs(by int) {
+	m.tabFirst = max(m.tabFirst+by, 0)
+	m.relayout()
 }
 
 func (m *Model) toggleFull() {

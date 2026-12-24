@@ -182,25 +182,40 @@ func (m *Model) tabLabel(sp *state.Space, t *state.Tab) string {
 	return label
 }
 
-// window returns the first and last tab of a row too small for all, which has
-// the active one in it and starts at first if it can.
-func window(widths []int, first, active, room int) (lo, hi int) {
+// window returns the first and last tab of a row too small for all. It starts at
+// first, but never so late that room stays free behind the last tab, and with
+// reveal so that the active one is in it.
+func window(widths []int, first, active, room int, reveal bool) (lo, hi int) {
 	sum := func(lo, hi int) (n int) {
 		for _, w := range widths[lo : hi+1] {
 			n += w
 		}
 		return n
 	}
-	lo = min(max(first, 0), active)
-	for lo < active && sum(lo, active) > room {
-		lo++
+	end := len(widths) - 1
+	lo = min(max(first, 0), end)
+	if reveal {
+		lo = min(lo, active)
+		for lo < active && sum(lo, active) > room {
+			lo++
+		}
 	}
-	for hi = active; hi < len(widths)-1 && sum(lo, hi+1) <= room; hi++ {
-	}
-	for lo > 0 && sum(lo-1, hi) <= room {
+	for lo > 0 && sum(lo-1, end) <= room {
 		lo--
 	}
+	for hi = lo; hi < end && sum(lo, hi+1) <= room; hi++ {
+	}
 	return lo, hi
+}
+
+// tabWindow is window for the tabs of the row. It follows the shown tab only
+// when that, the room or the name being edited calls for it, so that the arrows
+// can move the row away from it.
+func (m *Model) tabWindow(widths []int, sp *state.Space, current *state.Tab, room int) (lo, hi int) {
+	seen := sideSeen{current.ID, room}
+	reveal := seen != m.tabSeen || m.rename != nil
+	m.tabSeen = seen
+	return window(widths, m.tabFirst, slices.Index(sp.Tabs, current), room, reveal)
 }
 
 func (m *Model) tabItems(width, gap int) []barItem {
@@ -222,7 +237,9 @@ func (m *Model) tabItems(width, gap int) []barItem {
 	overflow := total > room
 	if overflow {
 		room -= 2 * (arrowWidth + gap)
-		lo, hi = window(widths, m.tabFirst, slices.Index(sp.Tabs, current), room)
+		lo, hi = m.tabWindow(widths, sp, current, room)
+	} else {
+		m.tabSeen = sideSeen{}
 	}
 	m.tabFirst = lo
 	var out []barItem
@@ -274,9 +291,6 @@ func (m *Model) addTab(add func(string, string, int, target, uv.Style), sp *stat
 	if active {
 		style = look.Current().ButtonAccent
 	}
-	if m.tabOver == t.ID {
-		style.Underline = uv.UnderlineSingle
-	}
 	id := string(t.ID)
 	if m.rename != nil && m.rename.tab == t.ID {
 		text, _ := m.rename.shown(m, w-2)
@@ -320,5 +334,6 @@ func (m *Model) drawBar(c *canvas, l layout) (x int, editing bool) {
 			x, editing = l.row.X+it.x+1+at, true
 		}
 	}
+	m.drawTabDrop(c, l.row)
 	return x, editing
 }
