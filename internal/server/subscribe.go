@@ -25,3 +25,11 @@ func (c *client) subscribe(p api.EventsSubscribe) (any, error) {
 	}
 	return api.Subscribed{Seq: c.seq}, nil
 }
+
+// poke wakes the goroutine behind a channel of capacity 1.
+func poke(ch chan struct{}) {
+	select {
+	case ch <- struct{}{}:
+	default:
+	}
+}

@@ -1,4 +1,4 @@
-|┌ vim main.go ─────┐┌──────────────────┐|
+|┌ claude ──────────┐┌──────────────────┐|
 |│left              ││upper right       │|
 |│pane              ││                  │|
 |│                  ││                  │|
@@ -15,7 +15,7 @@
 | ←   ↓   ↑   →   pg↑   pg↓   |←   →|    |
 | select   lines   copy   exit           |
 
-|a.bbbbbbbbbbb.aaaaaacccccccccccccccccccc|
+|a.bbbbbb.aaaaaaaaaaacccccccccccccccccccc|
 |a..................ac..................c|
 |a..................ac..................c|
 |a..................ac..................c|

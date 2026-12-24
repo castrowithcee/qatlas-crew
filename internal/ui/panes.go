@@ -15,7 +15,7 @@ import (
 type tile struct {
 	id           state.ID
 	outer, inner Rect
-	framed       bool
+	sides        state.Sides // those with a border
 	focused      bool
 	screen       *proto.Screen // nil until the first one arrives
 	bar          Rect          // the scrollbar, empty if there is none
@@ -47,10 +47,9 @@ func (m *Model) tiles(area Rect) []tile {
 		return nil
 	}
 	var out []tile
-	for _, at := range tab.Layout() {
-		room := tab.Inner(at.Rect)
+	for _, at := range tab.Frames(m.client.Framing()) {
 		t := tile{
-			id: at.Pane, outer: within(area, at.Rect), inner: within(area, room), framed: room != at.Rect,
+			id: at.Pane, outer: within(area, at.Rect), inner: within(area, at.Inner), sides: at.Sides,
 			focused: at.Pane == m.client.Focused(), screen: m.client.Screen(at.Pane),
 		}
 		if s := t.screen; s != nil && int(s.Cols) < t.inner.Width && newScrollbar(s, t.inner.Height).hidden > 0 {
@@ -62,19 +61,9 @@ func (m *Model) tiles(area Rect) []tile {
 }
 
 func (m *Model) drawPanes(c *canvas, tiles []tile) {
-	_, tab := m.client.Tab()
+	m.drawBorders(c, tiles)
 	for _, t := range tiles {
 		info := m.client.Pane(t.id)
-		if t.framed {
-			title := info.Title
-			if p := tab.Pane(t.id); p != nil && p.Name != "" {
-				title = p.Name
-			}
-			if r := info.Reported; r != nil && r.Title != "" {
-				title = r.Title
-			}
-			drawFrame(c, t, clean(title, false))
-		}
 		switch {
 		case info.Status == api.StatusFailed:
 			m.drawFailed(c, t, info)
@@ -130,12 +119,18 @@ func drawBox(c *canvas, r Rect, style uv.Style) {
 	set(right, bottom, "┘")
 }
 
+// drawFrame draws a box with the title and the buttons of a tile in its upper line.
 func drawFrame(c *canvas, t tile, title string) {
-	r, style := t.outer, look.Current().Frame
+	style := look.Current().Frame
 	if t.focused {
 		style = look.Current().Focus
 	}
-	drawBox(c, r, style)
+	drawBox(c, t.outer, style)
+	drawHeader(c, t, title, style)
+}
+
+func drawHeader(c *canvas, t tile, title string, style uv.Style) {
+	r := t.outer
 	if t.focused {
 		style.Attrs = uv.AttrBold
 	}
@@ -157,7 +152,7 @@ func drawFrame(c *canvas, t tile, title string) {
 
 // buttons returns the areas of frameButtons, none if the pane has none.
 func (t tile) buttons() []Surface {
-	if !t.framed || !t.focused || t.outer.Width < minButtonFrame {
+	if t.sides&state.SideTop == 0 || !t.focused || t.outer.Width < minButtonFrame {
 		return nil
 	}
 	var out []Surface

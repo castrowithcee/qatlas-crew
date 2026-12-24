@@ -48,11 +48,11 @@ func (m *Model) closePaneID(id state.ID) {
 }
 
 // closeAsking has the server look at what runs, then asks or closes. The last
-// tab or pane of a space always asks.
+// tab or pane of a space always asks, unless confirm_close is never.
 func (m *Model) closeAsking(c closing) {
 	when, method, target := m.tabSettings().ConfirmClose, c.method, api.Target{ID: c.id}
 	if when == config.ConfirmNever {
-		if c.space == "" {
+		if m.closesUnasked(c.space) {
 			m.client.Act(method, target)
 		} else {
 			m.askClosing(c, nil)

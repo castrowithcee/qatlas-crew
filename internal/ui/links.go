@@ -24,7 +24,7 @@ type linkPress struct{ events []Event }
 // askLink takes a Ctrl+press on a pane. A link there is opened, and the press
 // reaches neither the program nor a selection.
 func (m *Model) askLink(ev Event) bool {
-	if ev.Kind != Press || ev.Button != Left || ev.Mods&api.ModCtrl == 0 {
+	if ev.Kind != Press || ev.Button != Left || ev.Mods&api.ModCtrl == 0 || !m.mouseSettings().Capture {
 		return false
 	}
 	s, ok := m.router.at(ev.X, ev.Y)
@@ -123,7 +123,7 @@ func (m *Model) endHover() {
 func (m *Model) hovered() (tile, api.PaneCell, bool) {
 	s, ok := m.router.at(m.hover.x, m.hover.y)
 	t := m.targets[s.ID]
-	if !m.hover.on || !ok || t.kind != onScreen || m.mode.kind != noMode {
+	if !m.hover.on || !ok || t.kind != onScreen || m.mode.kind != noMode || !m.mouseSettings().Capture {
 		return tile{}, api.PaneCell{}, false
 	}
 	// The screen may be newer than the surface.

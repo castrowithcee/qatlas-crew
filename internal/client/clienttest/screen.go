@@ -54,3 +54,11 @@ func (s *Server) Show(id state.ID, f proto.Screen) {
 		s.t.Errorf("screen: %v", err)
 	}
 }
+
+// Frame sets how the server frames panes, as after its settings have changed.
+func (s *Server) Frame(f state.Framing) {
+	s.mu.Lock()
+	s.framing = f
+	s.mu.Unlock()
+	s.Change((*state.Session).Reframe)
+}
