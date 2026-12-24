@@ -30,6 +30,7 @@ Usage:
   qcrew pane COMMAND         work with panes, send them keys and wait for output
   qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
   qcrew integration COMMAND  list, install or remove the integrations of Claude Code and Codex
+  qcrew completion SHELL     print the completion script for bash, zsh, fish, powershell or elvish
   qcrew events               print the events of a session as JSON lines
   qcrew api                  print the methods of the server with their JSON Schemas
   qcrew help [COMMAND]       print this help or that of a command
@@ -52,7 +53,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunServer(args[1:], stderr)
 	case session.HolderCommand:
 		return cli.RunHolder(args[1:], stderr)
-	case "agent", "space", "tab", "pane", "worktree", "integration", "events", "api", "status", "config":
+	case "agent", "space", "tab", "pane", "worktree", "integration", "events", "api", "status", "config",
+		"completion", "__complete", "__completeNoDesc":
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case "--default-config":
 		return cli.RunControl([]string{"config", "defaults"}, os.Stdin, stdout, stderr)

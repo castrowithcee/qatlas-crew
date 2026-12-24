@@ -61,6 +61,27 @@ Without a newer version, the menu has `Check for updates...`, which asks the rel
 
 It only updates what the installer has installed. A pre-release is not offered, install it as above.
 
+### Shell completion
+
+`qcrew completion SHELL` prints a script that completes commands, options, fixed values, session names and, while the
+session runs, spaces, tabs, panes and agents. It never starts a server. Set it up once, then start a new shell:
+
+```sh
+# bash, needs the bash-completion package
+echo 'source <(qcrew completion bash)' >> ~/.bashrc
+# zsh, after compinit
+echo 'source <(qcrew completion zsh)' >> ~/.zshrc
+# fish
+qcrew completion fish > ~/.config/fish/completions/qcrew.fish
+# elvish
+echo 'eval (qcrew completion elvish | slurp)' >> ~/.config/elvish/rc.elv
+```
+
+```powershell
+# PowerShell
+Add-Content $PROFILE 'qcrew completion powershell | Out-String | Invoke-Expression'
+```
+
 ## First steps
 
 ```sh
