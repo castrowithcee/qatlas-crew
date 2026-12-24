@@ -5,13 +5,12 @@ Windows.
 
 ## Status
 
-Early development, without a published release yet. Sessions run in the background on all three systems, and `qcrew`
-shows them with spaces, tabs and split panes.
+Early development. Sessions run in the background on all three systems, and `qcrew` shows them with spaces, tabs and
+split panes.
 
 ## Installation
 
-These commands work from the first published release on. They install into your user folder, without
-administrator rights.
+These commands install into your user folder, without administrator rights.
 
 Linux and macOS:
 
