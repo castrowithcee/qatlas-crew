@@ -3,6 +3,7 @@ package state
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // move relocates the element at from to index to, both clamped to the list.
@@ -13,10 +14,19 @@ func move[T any](list []T, from, to int) []T {
 	return slices.Insert(list, to, v)
 }
 
-// NewSpace adds a space with one tab and one pane. An empty name becomes the
-// space number.
+// NewSpace adds a space with one tab and one pane. An empty name is an
+// automatic one, the space number until FollowName says otherwise.
 func (s *Session) NewSpace(name, host string) ID {
-	sp := &Space{ID: s.newID(prefixSpace), Name: defaultName(name, len(s.Spaces)+1), Host: host}
+	return s.newSpace(name, name == "", host)
+}
+
+// NewAutoSpace is NewSpace with an automatic name that starts as name.
+func (s *Session) NewAutoSpace(name, host string) ID {
+	return s.newSpace(name, true, host)
+}
+
+func (s *Session) newSpace(name string, auto bool, host string) ID {
+	sp := &Space{ID: s.newID(prefixSpace), Name: defaultName(name, len(s.Spaces)+1), AutoName: auto, Host: host}
 	s.Spaces = append(s.Spaces, sp)
 	s.emit(Event{Kind: EvSpaceCreated, Space: sp.ID})
 	s.addTab(sp, "", "")
@@ -24,16 +34,16 @@ func (s *Session) NewSpace(name, host string) ID {
 	return sp.ID
 }
 
-// RenameSpace changes the name of a space.
+// RenameSpace changes the name of a space. An empty name makes it automatic
+// again, and it keeps the old one until FollowName.
 func (s *Session) RenameSpace(id ID, name string) error {
 	sp, err := s.FindSpace(id)
 	if err != nil {
 		return err
 	}
-	if err := checkName(name); err != nil {
-		return err
+	if sp.AutoName = strings.TrimSpace(name) == ""; !sp.AutoName {
+		sp.Name = name
 	}
-	sp.Name = name
 	s.emit(Event{Kind: EvSpaceRenamed, Space: id})
 	return nil
 }
@@ -144,7 +154,7 @@ func (s *Session) addTabWith(sp *Space, name string, group, pane ID) *Tab {
 func (s *Session) putTab(sp *Space, name string, group ID) *Tab {
 	t := &Tab{
 		ID:    s.newID(prefixTab),
-		Name:  defaultName(name, len(sp.Tabs)+1),
+		Name:  name,
 		Group: group,
 		Cols:  DefaultCols,
 		Rows:  DefaultRows,
@@ -176,14 +186,14 @@ func checkGroup(sp *Space, group ID) error {
 	return fmt.Errorf("%w: group %q", ErrNotFound, group)
 }
 
-// RenameTab changes the name of a tab.
+// RenameTab changes the name of a tab, an empty one takes it away.
 func (s *Session) RenameTab(id ID, name string) error {
 	sp, t, err := s.FindTab(id)
 	if err != nil {
 		return err
 	}
-	if err := checkName(name); err != nil {
-		return err
+	if strings.TrimSpace(name) == "" {
+		name = ""
 	}
 	t.Name = name
 	s.emit(Event{Kind: EvTabRenamed, Space: sp.ID, Tab: id})

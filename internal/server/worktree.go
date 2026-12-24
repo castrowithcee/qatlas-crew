@@ -358,8 +358,13 @@ func (c *client) focusPane(pane state.ID, focus bool) error {
 // addSpace makes a space in dir.
 func (c *client) addSpace(dir, name string) (state.ID, error) {
 	l := launch{Launch: api.Launch{Dir: dir}, inheritedDir: true}
+	title := startName(dir)
 	res, err := c.create(l, false, func(s *state.Session) (*state.Tab, state.ID, error) {
-		sp, err := s.FindSpace(s.NewSpace(name, ""))
+		newSpace, name := s.NewSpace, name
+		if name == "" {
+			newSpace, name = s.NewAutoSpace, title
+		}
+		sp, err := s.FindSpace(newSpace(name, ""))
 		if err != nil {
 			return nil, "", err
 		}

@@ -41,6 +41,9 @@ var ErrLeftover = errors.New("server: programs are still running after the stop"
 
 // Options configure a Server.
 type Options struct {
+	// NameSettle is how long a new folder has to last before the automatic name
+	// of a space follows it, 0 for the default.
+	NameSettle time.Duration
 	// Starter starts the programs. The server does not assume that they are
 	// its own child processes.
 	Starter pty.Starter
@@ -105,6 +108,7 @@ type Server struct {
 	theme      atomic.Pointer[hostTheme] // colors in force, see retheme
 	git        map[state.ID]api.Git
 	gitFolders map[state.ID]api.GitFolder
+	names      map[state.ID]pendingName // see followNames
 
 	gitWake  chan struct{} // capacity 1: look at git now
 	gitSlots chan struct{} // one held for each repository that is watched right now
@@ -157,6 +161,7 @@ func New(o Options) *Server {
 		gitSlots:   make(chan struct{}, gitParallel),
 		folders:    newFolderWatch(),
 		gitFolders: map[state.ID]api.GitFolder{},
+		names:      map[state.ID]pendingName{},
 		ruleWake:   make(chan struct{}, 1),
 		counting:   make(chan struct{}, 1),
 	}

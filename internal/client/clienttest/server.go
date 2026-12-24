@@ -395,6 +395,7 @@ type params struct {
 	Cols      int      `json:"cols"`
 	Rows      int      `json:"rows"`
 	Group     state.ID `json:"group"`
+	AutoName  bool     `json:"auto_name"`
 }
 
 func (s *Server) handleName(method string, p params) error {
@@ -434,7 +435,11 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	case api.MethodClientResize:
 		return s.session.SetSize(me, p.Cols, p.Rows)
 	case api.MethodSpaceCreate:
-		sp, err := s.session.FindSpace(s.session.NewSpace(p.Name, ""))
+		newSpace := s.session.NewSpace
+		if p.AutoName {
+			newSpace = s.session.NewAutoSpace
+		}
+		sp, err := s.session.FindSpace(newSpace(p.Name, ""))
 		return focus(sp.Tabs[0].PaneIDs()[0], err)
 	case api.MethodTabCreate:
 		id, err := s.session.NewTab(p.Space, "", p.Group)

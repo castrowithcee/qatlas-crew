@@ -90,6 +90,9 @@ type Launch struct {
 // SpaceCreate adds a space with one tab and one pane.
 type SpaceCreate struct {
 	Name string `json:"name,omitempty"`
+	// AutoName makes the space follow its folder, Name is then only for a
+	// server that does not know this. Without Name a space does so anyway.
+	AutoName bool `json:"auto_name,omitempty"`
 	// Focus shows the new pane to the calling client, without a view of its own
 	// to the attached client that acted last.
 	Focus bool `json:"focus,omitempty"`

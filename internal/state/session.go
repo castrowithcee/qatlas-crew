@@ -31,12 +31,14 @@ type Session struct {
 // Space is a named set of tabs. Host names the machine it runs on and is
 // empty for the local one. Pinned spaces come before all others in the list.
 type Space struct {
-	ID     ID       `json:"id"`
-	Name   string   `json:"name"`
-	Host   string   `json:"host,omitempty"`
-	Tabs   []*Tab   `json:"tabs"`
-	Groups []*Group `json:"groups,omitempty"`
-	Pinned bool     `json:"pinned,omitempty"`
+	ID   ID     `json:"id"`
+	Name string `json:"name"`
+	// AutoName says that nobody gave the name, so it follows the folder.
+	AutoName bool     `json:"auto_name,omitempty"`
+	Host     string   `json:"host,omitempty"`
+	Tabs     []*Tab   `json:"tabs"`
+	Groups   []*Group `json:"groups,omitempty"`
+	Pinned   bool     `json:"pinned,omitempty"`
 }
 
 // Group collects the tabs of one worktree under a space.
@@ -47,8 +49,8 @@ type Group struct {
 	Branch string `json:"branch,omitempty"`
 }
 
-// Tab is a split tree of panes. Cols and Rows are the size of the client that
-// acted last on it.
+// Tab is a split tree of panes. An empty Name stands for the position in the
+// space. Cols and Rows are the size of the client that acted last on it.
 type Tab struct {
 	ID     ID     `json:"id"`
 	Name   string `json:"name"`

@@ -145,7 +145,7 @@ func TestRenameInPlace(t *testing.T) {
 	f.send(tea.KeyPressMsg{Code: tea.KeyEnter})
 	f.want(named(ids[0], "my we"))
 
-	// Escape and an empty name change nothing.
+	// Escape changes nothing, and an empty name takes the name away.
 	f.send(keys("ctrl+b", "shift+t")...)
 	f.typeText("x")
 	f.send(keys("esc")...)
@@ -155,13 +155,13 @@ func TestRenameInPlace(t *testing.T) {
 		f.send(tea.KeyPressMsg{Code: tea.KeyBackspace})
 	}
 	f.send(tea.KeyPressMsg{Code: tea.KeyEnter})
-	f.want()
+	f.want(named(ids[0], ""))
 
 	// A click elsewhere takes the name.
 	f.send(keys("ctrl+b", "shift+t")...)
 	f.typeText("!")
 	f.tap(5, 2)
-	f.want(named(ids[0], "my we!"))
+	f.want(named(ids[0], "1!"))
 }
 
 func TestFullScreen(t *testing.T) {

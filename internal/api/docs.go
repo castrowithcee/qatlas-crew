@@ -335,7 +335,7 @@ var fieldDocs = map[string]string{
 	"state.Group.branch": "branch of the group",
 
 	"state.Tab.id":     "tab",
-	"state.Tab.name":   "name of the tab",
+	"state.Tab.name":   "name of the tab, empty for its position in the space",
 	"state.Tab.group":  "group of the tab",
 	"state.Tab.root":   "layout of the panes",
 	"state.Tab.zoomed": "pane that fills the tab",
@@ -446,7 +446,7 @@ var fieldDocs = map[string]string{
 	"api.PaneDirection.direction": "side: left, right, up or down",
 
 	"api.Rename.id":   "space, tab or pane to name",
-	"api.Rename.name": "new name",
+	"api.Rename.name": "new name, empty for none: a space or tab gets its automatic name",
 
 	"api.TabMove.id":    "tab to move",
 	"api.TabMove.space": "space it goes to",

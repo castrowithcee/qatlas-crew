@@ -21,7 +21,7 @@ func (m *Model) askName(title, name string, lost func(*Model) bool, take func(*M
 	})
 }
 
-// renameSpace changes nothing for an empty name, as with a tab.
+// renameSpace with an empty name goes back to the automatic one.
 func (m *Model) renameSpace(id state.ID) {
 	sp := m.spaceByID(id)
 	if sp == nil {
@@ -30,7 +30,7 @@ func (m *Model) renameSpace(id state.ID) {
 	before := sp.Name
 	m.askName("Rename space", before, func(m *Model) bool { return m.spaceByID(id) == nil },
 		func(m *Model, name string) {
-			if name != "" && name != before {
+			if name != before {
 				m.client.Act(api.MethodSpaceRename, api.Rename{ID: id, Name: name})
 			}
 		})

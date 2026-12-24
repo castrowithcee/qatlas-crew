@@ -18,7 +18,7 @@ func init() {
 	methods[api.MethodPaneRename] = renaming((*state.Session).RenamePane)
 	methods[api.MethodPaneFocusDirection] = handle((*client).focusDirection)
 	methods[api.MethodTabRename] = renaming((*state.Session).RenameTab)
-	methods[api.MethodSpaceRename] = renaming((*state.Session).RenameSpace)
+	methods[api.MethodSpaceRename] = handle((*client).spaceRename)
 	methods[api.MethodTabMove] = handle((*client).tabMove)
 	methods[api.MethodSpaceMove] = handle((*client).spaceMove)
 }
@@ -35,6 +35,18 @@ func renaming(fn func(*state.Session, state.ID, string) error) handler {
 		}
 		return c.change(func(s *state.Session) error { return fn(s, p.ID, p.Name) })
 	})
+}
+
+// spaceRename with an empty name goes back to the name of the folder.
+func (c *client) spaceRename(p api.Rename) (any, error) {
+	if err := checkName(p.Name); err != nil {
+		return nil, err
+	}
+	_, err := c.change(func(s *state.Session) error { return s.RenameSpace(p.ID, p.Name) })
+	if err == nil {
+		c.s.nameNow(p.ID)
+	}
+	return nil, err
 }
 
 func direction(name string) (state.Direction, error) {
@@ -119,6 +131,9 @@ func (c *client) paneMove(p api.PaneMove) (any, error) {
 	})
 	if err != nil {
 		return nil, err
+	}
+	if p.NewSpace {
+		c.s.nameNow(out.Space)
 	}
 	return out, nil
 }

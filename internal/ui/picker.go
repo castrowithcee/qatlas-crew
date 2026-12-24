@@ -142,7 +142,7 @@ func (m *Model) pick(i int) {
 	m.toTerminal()
 	dir := rows[i].path
 	m.client.Act(api.MethodSpaceCreate,
-		api.SpaceCreate{Name: client.SpaceName(dir), Focus: true, Launch: api.Launch{Dir: dir}})
+		api.SpaceCreate{Name: client.SpaceName(dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: dir}})
 }
 
 func (m *Model) pickerKey(k tea.Key) {

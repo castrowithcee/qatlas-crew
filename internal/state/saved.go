@@ -13,6 +13,8 @@ const maxSavedCells = 1 << 20
 type Saved struct {
 	Session *Session         `json:"session"`
 	Panes   map[ID]SavedPane `json:"panes,omitempty"`
+	// Names says that the session tells automatic names from given ones.
+	Names bool `json:"names,omitempty"`
 }
 
 // SavedPane is how the program of a pane is started again.
@@ -48,7 +50,7 @@ func (s *AgentSession) UnmarshalJSON(b []byte) error {
 // data, the event number included, is left out, so that an unchanged session
 // gives equal results.
 func Capture(s *Session, panes map[ID]SavedPane) Saved {
-	return Saved{Session: &Session{ID: s.ID, Spaces: s.Spaces, NextID: s.NextID, Recent: s.Recent}, Panes: panes}
+	return Saved{Session: &Session{ID: s.ID, Spaces: s.Spaces, NextID: s.NextID, Recent: s.Recent}, Panes: panes, Names: true}
 }
 
 // Check reports whether loaded data is a usable session. It is not trusted:
