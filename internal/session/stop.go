@@ -24,7 +24,7 @@ func (s *Session) Stop() error {
 	switch {
 	case errors.Is(err, ErrUnknown):
 		return err
-	case errors.Is(err, errOtherVersion):
+	case errors.Is(err, ErrOtherVersion):
 		return s.explain(err)
 	case crashed:
 		if held, herr := isLocked(s.holderLock()); herr != nil || !held {
@@ -111,7 +111,7 @@ func (s *Session) Restart() error {
 	conn, err := s.connect(nil)
 	switch {
 	case errors.Is(err, ErrNotRunning) && held:
-	case errors.Is(err, errOtherVersion):
+	case errors.Is(err, ErrOtherVersion):
 		if !held {
 			return s.explainKeeps(err)
 		}

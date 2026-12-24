@@ -9,8 +9,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 )
 
-const unreadableSettings = "The settings file cannot be read. Defaults are in use."
-
 func init() {
 	methods[api.MethodConfigReload] = handle((*client).configReload)
 	methods[api.MethodConfigCheck] = handle((*client).configCheck)
@@ -68,13 +66,7 @@ func (c *client) configCheck(none) (any, error) {
 	if c.s.opts.ConfigFile == "" {
 		return out, nil
 	}
-	_, problems, err := config.Open(c.s.opts.ConfigFile)
-	if err != nil {
-		out.Problems = []string{unreadableSettings}
-	}
-	for _, p := range problems {
-		out.Problems = append(out.Problems, p.Error())
-	}
+	out.Problems = config.Check(c.s.opts.ConfigFile)
 	return out, nil
 }
 
@@ -88,7 +80,7 @@ func (c *client) configReload(none) (any, error) {
 	poke(c.s.contents.wake)
 	if c.s.settings == nil {
 		if c.s.opts.ConfigFile != "" {
-			out.Problems = append(out.Problems, unreadableSettings)
+			out.Problems = append(out.Problems, config.Unreadable)
 		}
 		return out, nil
 	}
