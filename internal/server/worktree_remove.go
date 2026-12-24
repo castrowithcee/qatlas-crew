@@ -277,6 +277,10 @@ func (s *Server) startAgain(panes []*pane) {
 			if s.panes[old.id] != old {
 				continue
 			}
+			if old.launch.scratch != "" { // its file is gone
+				_ = s.session.ClosePane(old.id)
+				continue
+			}
 			l := old.launch
 			l.Dir, l.inheritedDir, l.resume = old.lastDir(), true, false
 			s.replace(old, l)

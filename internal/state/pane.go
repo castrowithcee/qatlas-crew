@@ -43,12 +43,16 @@ func (s *Session) ClosePane(pane ID) error {
 	if sibling == leaf {
 		sibling = parent.Second
 	}
+	zoomed := s.uncover(t, leaf.Pane)
 	s.refocus(t, pane, sibling.firstLeaf().ID)
 	*parent = *sibling
 	if t.Zoomed == pane {
 		t.Zoomed = ""
 	}
 	s.emit(Event{Kind: EvPaneClosed, Space: sp.ID, Tab: t.ID, Pane: pane})
+	if zoomed {
+		s.emit(Event{Kind: EvTabZoomed, Space: sp.ID, Tab: t.ID, Pane: t.Zoomed})
+	}
 	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
 	s.normalize()
 	return nil

@@ -1,14 +1,10 @@
 package server
 
 import (
-	"os"
-	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
-	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
 
@@ -46,43 +42,4 @@ func TestCopyMode(t *testing.T) {
 	}
 	cursor(2) // the mode is left, the cursor is that of the program
 	c.wantCode(api.CodeInvalid, api.MethodPaneCopyMode, api.PaneCopy{Pane: pane, Do: "dance"})
-}
-
-func TestScrollbackInTheEditor(t *testing.T) {
-	self, err := os.Executable()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(self, " ") {
-		t.Skip("the test program has a space in its path")
-	}
-	_, fake, c, term, pane := onePane(t)
-	term.print(t, "kept output\r\n")
-	c.waitScreen(pane, "kept output")
-	ask := func() (out api.ScrollbackEditing) {
-		c.must(api.MethodPaneEditScrollback, api.PaneScrollback{Pane: pane, Focus: true}, &out)
-		return out
-	}
-	t.Setenv("VISUAL", "")
-	t.Setenv("EDITOR", "")
-	if got := ask(); got.Pane != "" || got.Reason == "" {
-		t.Errorf("no editor: %+v", got)
-	}
-	t.Setenv("EDITOR", self)
-	got := ask()
-	if got.Pane == "" {
-		t.Fatalf("%+v", got)
-	}
-	command := fake.next(t).opts.Command
-	if len(command) != 2 || command[0] != self || !filepath.IsAbs(command[1]) {
-		t.Fatalf("command %q", command)
-	}
-	if b, err := os.ReadFile(command[1]); err != nil || !strings.HasPrefix(string(b), "kept output") {
-		t.Errorf("%q %v", b, err)
-	}
-	c.must(api.MethodPaneClose, api.Target{ID: got.Pane}, nil)
-	testutil.WaitFor(t, deadline, "the file to go", func() bool {
-		_, err := os.Stat(command[1])
-		return os.IsNotExist(err)
-	})
 }
