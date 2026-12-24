@@ -36,7 +36,7 @@ func (s *Server) setWindowTitle(title, done string) (any, error) {
 	out := api.WindowTitleResult{Reason: api.TitleNoClient}
 	err := s.update(launch{}, func() error {
 		for c := range s.clients {
-			if c.attached {
+			if c.inFront() {
 				out = api.WindowTitleResult{Changed: true, Reason: done}
 			}
 		}

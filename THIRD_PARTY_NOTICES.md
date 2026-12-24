@@ -88,7 +88,9 @@ and the wheel go, the focus reports, the column left to the scrollbar and the fr
 `internal/state`). What a space tells about its repository and how often it is read (`internal/server/gitinfo.go`)
 follow it too. The rules for notifications and the ways they take, including the escape sequences for terminals
 (`internal/notify`), and the settings for them follow it as well. Notifications of programs (`internal/server/notify.go`)
-follow it too, and their server tests (`internal/server/notify_test.go`) adapt test cases from herdr.
+follow it too, and their server tests (`internal/server/notify_test.go`) adapt test cases from herdr. What a client in
+the background is kept out of and when its return leaves the size of a tab alone (`internal/server/background.go`)
+follow it, and tests of that (`internal/server/background_test.go`) adapt test cases from it.
 
 The user interface (`internal/ui`) takes the keys after the prefix, the titles in the frames, the look and the math of the
 scrollbar (`scrollbar.go`), the limits for dragging a border, what a press or the wheel focuses, and selecting,

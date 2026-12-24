@@ -19,6 +19,8 @@ type client struct {
 	focus      map[ID]ID // tab -> focused pane
 	active     map[ID]ID // space -> last viewed tab
 	recent     []ID      // panes, newest first
+	behind     bool      // in the background, see Behind
+	placed     bool      // has been in the foreground
 	under      map[ID]ID // pane over its tab -> pane focused before it
 }
 
@@ -39,28 +41,64 @@ func (s *Session) client(id ClientID) (*client, error) {
 	return c, nil
 }
 
-// Attach registers a client with its screen size, or updates the size of a
-// known one. A new client starts where the client that acted last was.
+// Attach registers a client in the foreground with its screen size, or updates
+// a known one. The tab it looks at takes that size.
 func (s *Session) Attach(id ClientID, cols, rows int) error {
+	if err := s.Join(id, cols, rows); err != nil {
+		return err
+	}
+	if err := s.Front(id); err != nil {
+		return err
+	}
+	s.act(s.clients[id])
+	return nil
+}
+
+// Join registers a client in the background with its screen size, see Behind,
+// or updates the size of a known one.
+func (s *Session) Join(id ClientID, cols, rows int) error {
 	if id == "" {
 		return fmt.Errorf("%w: empty client id", ErrInvalid)
 	}
 	if s.clients == nil {
 		s.clients = map[ClientID]*client{}
 	}
-	c, ok := s.clients[id]
-	if !ok {
-		c = &client{id: id, focus: map[ID]ID{}, active: map[ID]ID{}}
-		s.clients[id] = c
-		s.resume(c)
-		s.lastActive = id
+	if _, ok := s.clients[id]; ok {
+		return s.SetSize(id, cols, rows)
 	}
-	c.cols, c.rows = max(cols, 1), max(rows, 1)
+	s.clients[id] = &client{id: id, focus: map[ID]ID{}, active: map[ID]ID{}, behind: true,
+		cols: max(cols, 1), rows: max(rows, 1)}
 	s.normalize()
-	if !ok {
-		s.emit(Event{Kind: EvClientJoined, Client: id})
+	s.emit(Event{Kind: EvClientJoined, Client: id})
+	return nil
+}
+
+// Behind puts a client into the background: it keeps its place, but decides no
+// size. Every tab keeps the one it has until another client acts on it.
+func (s *Session) Behind(id ClientID) error {
+	c, err := s.client(id)
+	if err != nil {
+		return err
 	}
-	s.act(c)
+	c.behind = true
+	s.normalize()
+	return nil
+}
+
+// Front brings a client to the foreground, to the place it had there last. The
+// first time it starts where the client that acted last was. The tab takes its
+// size only with Touch.
+func (s *Session) Front(id ClientID) error {
+	c, err := s.client(id)
+	if err != nil || !c.behind {
+		return err
+	}
+	if !c.placed {
+		s.resume(c)
+	}
+	c.behind, c.placed = false, true
+	s.lastActive = id
+	s.normalize()
 	return nil
 }
 
@@ -140,8 +178,11 @@ func (s *Session) Touch(id ClientID) error {
 	return nil
 }
 
-// act makes c the size owner of its tab.
+// act makes c the size owner of its tab, unless it is in the background.
 func (s *Session) act(c *client) {
+	if c.behind {
+		return
+	}
 	sp, t, err := s.FindTab(c.tab)
 	if err != nil {
 		return
