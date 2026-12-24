@@ -88,6 +88,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
 | `w` | choose a space |
+| `g` | go to a space or pane, see below |
 | `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
 | `f` | full screen: only the terminals, or back |
@@ -126,7 +127,11 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`,
 `split_horizontal`, `close_pane`, `zoom`,
 `resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
-There is no navigator yet: `g` only says so.
+
+`g` opens `Go to`, also in the menu: every space with its panes. Type to search by space, branch, folder, tab or
+agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
+narrow the list to one agent status. `up`, `down` or the wheel choose a line, `enter` or a click goes there, `esc`
+closes. A pane that ends while it is chosen leaves nothing chosen.
 
 A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
 `Reload config` applies changes at once.

@@ -4,6 +4,7 @@
 | Everywhere                                                    ▐|
 | ctrl+b ?          All keys                                    ▐|
 | ctrl+b s          Settings                                    ▕|
+| ctrl+b g          Go to a space or pane                       ▕|
 | ctrl+b b          Show or hide the sidebar                    ▕|
 | ctrl+b f          Full screen                                 ▕|
 | ctrl+b a          Next area                                   ▕|
@@ -13,7 +14,6 @@
 | not set           Update qcrew                                ▕|
 | ctrl+b q          Detach, programs go on                      ▕|
 | ctrl+b ctrl+b     Send ctrl+b to the program                  ▕|
-| Spaces and tabs                                               ▕|
 
 |aaaaa..................................................bbbbbbbbb|
 |ccc.cccccccccccccccccccc........................................|
@@ -27,10 +27,10 @@
 |eeeeeeeeeeeeeeeeeee............................................c|
 |eeeeeeeeeeeeeeeeeee............................................c|
 |eeeeeeeeeeeeeeeeeee............................................c|
+|eeeeeeeeeeeeeeeeeee............................................c|
 |ccccccccccccccccccc............................................c|
 |eeeeeeeeeeeeeeeeeee............................................c|
 |eeeeeeeeeeeeeeeeeee............................................c|
-|dddddddddddddddd...............................................c|
 
 a "\x1b[1m"
 b "\x1b[2;7m"

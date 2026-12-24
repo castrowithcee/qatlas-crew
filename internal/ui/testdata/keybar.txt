@@ -12,7 +12,7 @@
 |                         ││                                      ││                                      │|
 |──────────────────────────────────────────────────────────────────────────────────────────────────────────|
 |  s Settings   c New tab   x Close pane   v Split right   - Split down   z Zoom   b Sidebar   w Spaces    |
-|  ? All keys   q Detach   esc Close                                                                       |
+|  g Go to   ? All keys   q Detach   esc Close                                                             |
 |                                                                                              ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................bbbbbbbbb.bbb|
@@ -29,7 +29,7 @@
 |.........................cf......................................fc......................................c|
 |ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|
 |.ggbbbbbbbbbb.ggbbbbbbbbb.ggbbbbbbbbbbbb.ggbbbbbbbbbbbbb.ggbbbbbbbbbbbb.ggbbbbbb.ggbbbbbbbbb.ggbbbbbbbb...|
-|.ggbbbbbbbbbb.ggbbbbbbbb.ggggbbbbbbb......................................................................|
+|.ggbbbbbbb.ggbbbbbbbbbb.ggbbbbbbbb.ggggbbbbbbb............................................................|
 |..............................................................................................hhhhhh......|
 
 a "\x1b[1;7;34m"

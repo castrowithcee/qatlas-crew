@@ -69,7 +69,7 @@ func makeActions() map[string]func(*Model) {
 		actDetach:  (*Model).detach,
 		"update":   (*Model).update,
 		"settings": (*Model).openSettings,
-		"goto":     notYet("There is no navigator yet."),
+		"goto":     (*Model).showGoTo,
 	}
 }
 
@@ -99,12 +99,6 @@ func (m *Model) perform(t config.Target) {
 			}
 		}
 	})
-}
-
-func notYet(text string) func(*Model) {
-	return func(m *Model) {
-		m.show(&dialog{title: "Not available", lines: []string{text}, buttons: []string{"OK"}})
-	}
 }
 
 func focusTowards(direction string) func(*Model) {

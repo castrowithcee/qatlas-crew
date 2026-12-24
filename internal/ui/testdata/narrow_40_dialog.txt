@@ -2,8 +2,10 @@
 | >  Search key or action                |
 |────────────────────────────────────────|
 | Everywhere                            ▐|
-| ctrl+b ?          All keys            ▐|
+| ctrl+b ?          All keys            ▕|
 | ctrl+b s          Settings            ▕|
+| ctrl+b g          Go to a space or    ▕|
+|                   pane                ▕|
 | ctrl+b b          Show or hide the    ▕|
 |                   sidebar             ▕|
 | ctrl+b f          Full screen         ▕|
@@ -12,14 +14,12 @@
 |                   panes               ▕|
 | ctrl+b o          Go to the pane of   ▕|
 |                   the notification    ▕|
-| ctrl+b shift+r    Read the settings   ▕|
-|                   file again          ▕|
 
 |aaaaa..........................bbbbbbbbb|
 |ccc.cccccccccccccccccccc................|
 |cccccccccccccccccccccccccccccccccccccccc|
 |ddddddddddd.............................|
-|eeeeeeeeeeeeeeeeeee.....................|
+|eeeeeeeeeeeeeeeeeee....................c|
 |eeeeeeeeeeeeeeeeeee....................c|
 |eeeeeeeeeeeeeeeeeee....................c|
 |eeeeeeeeeeeeeeeeeee....................c|
