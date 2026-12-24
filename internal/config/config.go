@@ -274,10 +274,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setWorktreeDirectory(v)
 	case "redraw_on_focus_gained":
 		return setSwitch(name, v, &c.RedrawOnFocus)
-	case "prompt_key":
-		return setKey(name, v, &c.PromptKey, DefaultPromptKey)
-	case "image_paste_key":
-		return setKey(name, v, &c.ImagePasteKey, defaultImagePasteKey)
+	case "prompt_key", "image_paste_key":
+		return c.setKey(name, v)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
 		c.Mouse.set, c.Cursor.set} {

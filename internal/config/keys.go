@@ -115,7 +115,11 @@ func (c chord) symbolWithShift() bool {
 }
 
 // setKey takes a key that has a setting of its own.
-func setKey(name string, v *yaml.Node, to *string, normal string) string {
+func (c *Config) setKey(name string, v *yaml.Node) string {
+	to, normal := &c.PromptKey, DefaultPromptKey
+	if name == "image_paste_key" {
+		to, normal = &c.ImagePasteKey, defaultImagePasteKey
+	}
 	var s string
 	if err := v.Decode(&s); err == nil {
 		if key, ok := promptKeyName(s); ok {
