@@ -9,7 +9,7 @@
 |                         │                                                                                |
 | + New   Menu            │                                                                                |
 |      « Hide sidebar       COPY  2/10000+  y copies, q leaves ×                                           |
-|                                                                                              ctrl+b Keys |
+| Snippets                                                                                     ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddcd...............................................................................|

@@ -5,10 +5,10 @@
 |     │ Terminal         │ Sound                                                                     │     |
 |     │ Integrations     │  on   off                                                                 │     |
 |     │ Prompt editor    │                                                                           │     |
-|     │ Files            │ Say that text was copied                                                  │     |
-|     │ Notifications    │  on   off                                                                 │     |
-|     │ Updates          │                                                                           │     |
-|     │                  │ Where to say it                                                           │     |
+|     │ Snippets         │ Say that text was copied                                                  │     |
+|     │ Files            │  on   off                                                                 │     |
+|     │ Notifications    │                                                                           │     |
+|     │ Updates          │ Where to say it                                                           │     |
 |     │                  │  top-left   top-center   top-right   bottom-left   bottom-center          │     |
 |     │                  │  bottom-right                                                             │     |
 |     │                  │                                                                           │     |
@@ -21,7 +21,7 @@
 |     │                  │                                                                           │     |
 | + Ne│                  │                                                                           │     |
 |     │                                                                                   esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggb..................d.ccccccccccccccccccccccccc.................................................b.....|
@@ -31,8 +31,8 @@
 |.....b..................d.eeee.aaaaa................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.cccccccccccccccccccccccc..................................................b.....|
-|.....bffffffffffffffffffd.aaaa.eeeee................................................................b.....|
-|.....b..................d...........................................................................b.....|
+|.....b..................d.aaaa.eeeee................................................................b.....|
+|.....bffffffffffffffffffd...........................................................................b.....|
 |.....b..................d.ccccccccccccccc...........................................................b.....|
 |.....b..................d.eeeeeeeeee.eeeeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaaa.........b.....|
 |.....b..................d.eeeeeeeeeeeeee............................................................b.....|

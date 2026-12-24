@@ -5,10 +5,10 @@
 |     │ Terminal         │ Claude Code  older version                                                │     |
 |     │ Integrations     │  Update   Remove                                                          │     |
 |     │ Prompt editor    │                                                                           │     |
-|     │ Files            │ Codex  not installed                                                      │     |
-|     │ Notifications    │  Install                                                                  │     |
-|     │ Updates          │                                                                           │     |
-|     │                  │ OpenCode  not found                                                       │     |
+|     │ Snippets         │ Codex  not installed                                                      │     |
+|     │ Files            │  Install                                                                  │     |
+|     │ Notifications    │                                                                           │     |
+|     │ Updates          │ OpenCode  not found                                                       │     |
 |     │                  │                                                                           │     |
 |     │                  │ Cursor  installed                                                         │     |
 |     │                  │  Remove                                                                   │     |
@@ -21,7 +21,7 @@
 |     │                  │                                                                           │     |
 | + Ne│                  │                                                                           │     |
 |     │                                                                                   esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggb..................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd......b.....|

@@ -74,6 +74,7 @@ var prefixCases = map[string]keyCase{
 	"?":       dialogTitled("Keys"),
 	"s":       dialogTitled("Settings"), // there is no file here
 	"g":       dialogTitled("Go to"),
+	"&":       dialogTitled("Snippets"),
 	"shift+t": shows(func(f *fixture) bool { return f.model.rename != nil }),
 	// There is no area here, area_test has them.
 	"a": shows(func(f *fixture) bool { return f.model.shownArea() == nil }),

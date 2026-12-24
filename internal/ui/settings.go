@@ -80,6 +80,9 @@ var settingsSections = []settingsSection{
 	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
 	)},
+	{name: "Snippets", items: settingRows(
+		settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff},
+	)},
 	{name: "Files", items: settingRows(
 		settingRow{"file_editor", "Edit with", "",
 			[]settingChoice{{"builtin", config.EditorBuiltin}, {"$EDITOR", config.EditorExternal}}},

@@ -5,6 +5,7 @@
 |     │ Terminal         │                                                                           │     |
 |     │ Integrations     │                                                                           │     |
 |     │ Prompt editor    │                                                                           │     |
+|     │ Snippets         │                                                                           │     |
 |     │ Files            │                                                                           │     |
 |     │ Notifications    │                                                                           │     |
 |     │ Updates          │                                                                           │     |
@@ -18,10 +19,9 @@
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
 | + Ne│                  │                                                                           │     |
 |     │                                                                                   esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggbffffffffffffffffffd...........................................................................b.....|

@@ -81,13 +81,15 @@ func showSession(s *session.Session, stdout io.Writer) (string, error) {
 	}
 	check := readSettings(s, side, stdout)
 	side.ConfigFile = s.ConfigFile()
+	// Without a home folder the window says that there is no file.
+	side.SnippetsFile, _ = store.SnippetsFile()
 	layout, err := store.Home()
 	if err != nil {
 		return "", err
 	}
 	side.Updates = updates(layout, check)
 	conn, err := s.Start(proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
-		proto.CapScreenImages, proto.CapScreenMatches)
+		proto.CapScreenImages, proto.CapScreenMatches, proto.CapPasteGuard)
 	if err != nil {
 		return "", err
 	}

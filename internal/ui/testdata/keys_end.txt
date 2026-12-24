@@ -21,7 +21,7 @@
 |     │ ctrl+e            Edit the prompt of an agent                                               ▐│     |
 | + Ne│                                                                                              │     |
 |     │  esc Close                                                                                   │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddbd.ddd|
 |eeeffbggg.gggggggggggggggggggg......................................................................b.....|

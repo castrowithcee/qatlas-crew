@@ -21,7 +21,7 @@
 |                    │ Not possible: refused                                    │                    |
 | + New   Menu       └──────────────────────────────────────────────────────────┘                    |
 |      « Hide sidebar                                                                                |
-|                                                                                        ctrl+b Keys |
+| Snippets                                                                               ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.................................................bbbbbbbbb.bbb|
 |dddeeedddddddddddddddddddc..........................................................................|

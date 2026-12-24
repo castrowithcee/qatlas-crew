@@ -24,6 +24,10 @@ type Sidebar struct {
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`
+	// SnippetsFile is the collection of snippets, "" if there is none.
+	SnippetsFile string `json:"-"`
+	// SnippetRun says whether a snippet may be run at once, nil for yes.
+	SnippetRun func() bool `json:"-"`
 	// StatusLine says whether the wide view has a status line, nil for yes.
 	StatusLine func() bool `json:"-"`
 	// Tabs are the settings of the tabs, nil for their defaults.
@@ -85,6 +89,8 @@ func (s *Sidebar) settings() config.SidebarSettings {
 	}
 	return s.Settings()
 }
+
+func (s *Sidebar) snippetRun() bool { return s.SnippetRun == nil || s.SnippetRun() }
 
 func (s *Sidebar) statusLine() bool { return s.StatusLine == nil || s.StatusLine() }
 

@@ -89,6 +89,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
 | `w` | choose a space |
 | `g` | go to a space or pane, see below |
+| `&` | open the [snippets](#snippets) |
 | `o` | go to the pane of the shown notification |
 | `b` | hide the sidebar to a narrow strip, or show it again |
 | `f` | full screen: only the terminals, or back |
@@ -125,7 +126,7 @@ keys:
 ```
 
 The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
-`close_workspace`, `workspace_picker`, `goto`, `detach`, `reload_config`, `open_notification_target`,
+`close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
 `rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `last_pane` (no key by
@@ -202,7 +203,7 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. On its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
+  repositories. On its left is `Snippets`, on its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
@@ -236,6 +237,22 @@ top row, and a large button fills the two rows at the bottom, so that it stays a
 If your terminal is wider than 64 columns and you want this view, raise `narrow_width` (20 to 200) to at least its number
 of columns. To find that number, open `Settings`: the entry `Widest narrow view` says how wide the terminal is. `tput cols`,
 run before you attach, prints it too. Change the value there, or put a line such as `narrow_width: 80` in `config.yaml`.
+
+### Snippets
+
+`Snippets` shows the commands and prompts you keep in `~/.qatlas/snippets.yaml`, on the machine you sit at. Qatlas
+Files uses the same file. Open it with `Snippets` in the status line, `ctrl+b` `&`, the menu, the menu of a pane or
+the switcher of the narrow view. Type to search by name, text or tag.
+
+- `Insert` or `enter` puts the snippet into the pane that was focused when the window opened, and sends nothing.
+  `Run` or `ctrl+enter` also presses enter there. A snippet with `confirm: true` asks first. A terminal that cannot
+  tell `ctrl+enter` from `enter` inserts, so click `Run` there. `snippet_run: false` removes `Run` and its key.
+- Each `{{name}}` asks for a value, which is put in quoted for the shell in front: `powershell` snippets are listed
+  in PowerShell, all others elsewhere. `cmd.exe` cannot
+  take a value apart from the command, so such snippets are refused there. Snippets with `{}`, which stands for chosen files, cannot be used here.
+- Text with line breaks goes in only if the program takes bracketed pastes.
+- `New`, `Edit` and `Delete` change the file and keep your comments and other keys. A damaged file or one of a newer
+  format is never written, and the window says why.
 
 ### Editing the prompt of an agent
 
@@ -565,7 +582,7 @@ file with an unknown format number does not stop `qcrew`: the default applies an
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `confirm_close`, `narrow_width`,
-`status_line`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
+`status_line`, `snippet_run`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the file on the machine
 you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
@@ -584,6 +601,7 @@ sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
+snippet_run: true         # whether a snippet can be run at once, not only inserted
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew

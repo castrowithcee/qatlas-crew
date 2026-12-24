@@ -1,12 +1,11 @@
 |‹  1 ×  › +  ≡  ⤢ |
 |                  |
-|      ctrl+b Keys |
+| Snippets         |
 
 |aabbbbbaaaaaaaaaaa|
 |..................|
-|......cccccc......|
+|..................|
 
 a "\x1b[2;7m"
 b "\x1b[1;7;34m"
-c "\x1b[1;34m"
 cursor none

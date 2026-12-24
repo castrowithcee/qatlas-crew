@@ -5,7 +5,7 @@
 |                                                            |
 |                                                            |
 |                                                            |
-|                                                ctrl+b Keys |
+| Snippets                                       ctrl+b Keys |
 
 |aaaaaaaa.bbb..............aaaaaaa.bbbbb.bbbbbbbbbbbb.bbb.bbb|
 |............................................................|

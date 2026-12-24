@@ -261,6 +261,10 @@ var ways = map[string]way{
 		f.on("row:p:" + string(agent))
 		f.sends(api.MethodPaneFocus+" ", string(agent))
 	},
+	"snippets": func(f *fixture, _ state.ID) {
+		f.line("do:snippets")
+		f.asks("Snippets")
+	},
 	"update": func(f *fixture, _ state.ID) {
 		updating(f, "v1.1.0")
 		f.line("do:update")

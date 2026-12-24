@@ -277,3 +277,10 @@ func TestSidebarSettings(t *testing.T) {
 		}
 	}
 }
+
+func TestSnippetRunSetting(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nsnippet_run: false\n"))
+	if len(probs) != 0 || cfg.SnippetRun || !Default().SnippetRun {
+		t.Errorf("off: %t %v", cfg.SnippetRun, probs)
+	}
+}

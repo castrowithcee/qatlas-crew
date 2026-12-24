@@ -71,6 +71,7 @@ var Actions = []Action{
 	{Name: "help", Group: Everywhere, Defaults: []string{"prefix+?"}, Help: "All keys"},
 	{Name: "settings", Group: Everywhere, Defaults: []string{"prefix+s"}, Help: "Settings"},
 	{Name: "goto", Group: Everywhere, Defaults: []string{"prefix+g"}, Help: "Go to a space or pane"},
+	{Name: "snippets", Group: Everywhere, Defaults: []string{"prefix+&"}, Help: "Snippets"},
 	{Name: "toggle_sidebar", Group: Everywhere, Defaults: []string{"prefix+b"}, Help: "Show or hide the sidebar"},
 	{Name: "fullscreen", Group: Everywhere, Defaults: []string{"prefix+f"}, Help: "Full screen"},
 	{Name: "cycle_area", Group: Everywhere, Defaults: []string{"prefix+a"}, Help: "Next area"},

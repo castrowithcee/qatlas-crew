@@ -41,6 +41,8 @@ type Config struct {
 	NarrowWidth int `yaml:"narrow_width"`
 	// StatusLine says whether a client has a line with the stand of the focused pane at the bottom.
 	StatusLine bool `yaml:"status_line"`
+	// SnippetRun says whether a client offers to run a snippet at once.
+	SnippetRun bool `yaml:"snippet_run"`
 	Tabs       Tabs `yaml:",inline"`
 	// Sidebar says how the sidebar of a client is built.
 	Sidebar SidebarSettings `yaml:",inline"`
@@ -87,7 +89,7 @@ func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
 		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
-		WindowTitle: defaultWindowTitle, StatusLine: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
+		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Notify: Notify{Delivery: DeliveryOff, Copied: true, CopiedPosition: BottomCenter},
 	}
 }
@@ -246,6 +248,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setNarrowWidth(v)
 	case "status_line":
 		return setSwitch(name, v, &c.StatusLine)
+	case "snippet_run":
+		return setSwitch(name, v, &c.SnippetRun)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
 	case "prompt_key":

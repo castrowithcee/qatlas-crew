@@ -18,6 +18,7 @@ type renaming struct {
 	pos  int // of the cursor
 	// selected says that the whole text is selected: what is typed replaces it.
 	selected bool
+	breaks   bool // a paste keeps its line breaks
 }
 
 // shown is the part of the text that fits in w cells with the cursor in it,
@@ -27,11 +28,18 @@ func (r *renaming) shown(m *Model, w int) (string, int) {
 	for start < r.pos && m.method.StringWidth(string(r.text[start:r.pos])) >= w {
 		start++
 	}
-	return m.method.Truncate(string(r.text[start:]), w, ""), m.method.StringWidth(string(r.text[start:r.pos]))
+	seen := strings.NewReplacer("\n", "⏎", "\t", " ").Replace
+	return m.method.Truncate(seen(string(r.text[start:])), w, ""), m.method.StringWidth(seen(string(r.text[start:r.pos])))
 }
 
 func (r *renaming) insert(s string) {
+	if r.breaks {
+		s = strings.ReplaceAll(strings.ReplaceAll(s, "\r\n", "\n"), "\r", "\n")
+	}
 	add := []rune(strings.Map(func(c rune) rune {
+		if r.breaks && (c == '\n' || c == '\t') {
+			return c
+		}
 		if harmful(c) || unicode.IsControl(c) {
 			return -1
 		}

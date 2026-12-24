@@ -151,7 +151,7 @@ func TestPaneMenu(t *testing.T) {
 	f.rightClick("pane:" + string(ids[1]))
 	f.wantEntries("Copy path", "Rename pane", "Swap with focused pane", "Move to…", "Last pane",
 		"Split right", "Split down", "Zoom",
-		"Send right-clicks to pane", "Close pane")
+		"Snippets", "Send right-clicks to pane", "Close pane")
 	for label, want := range map[string]string{
 		"Split right": `pane.split {"pane":%q,"direction":"right","focus":true}`,
 		"Split down":  `pane.split {"pane":%q,"direction":"down","focus":true}`,
@@ -251,7 +251,7 @@ func TestLongPressMenus(t *testing.T) {
 	pane := f.paneIDs()[0]
 	hold("pane:" + string(pane))
 	f.wantEntries("Copy path", "Rename pane", "Move to…", "Last pane", "Split right", "Split down",
-		"Send right-clicks to pane", "Close pane")
+		"Snippets", "Send right-clicks to pane", "Close pane")
 	f.press("esc")
 	hold("space:" + string(f.space("api").ID))
 	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
@@ -275,7 +275,7 @@ func TestGlobalMenu(t *testing.T) {
 			f.model.toggleSide()
 		}
 		f.on("menu")
-		if got := f.entries(); !slices.Equal(got, []string{"Settings", "Keys", "Go to", "Reload config", "Detach"}) {
+		if got := f.entries(); !slices.Equal(got, []string{"Settings", "Keys", "Go to", "Snippets", "Reload config", "Detach"}) {
 			t.Fatalf("%s: menu = %q", name, got)
 		}
 		f.requests()

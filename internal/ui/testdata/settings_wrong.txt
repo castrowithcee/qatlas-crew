@@ -5,10 +5,10 @@
 |     │ Terminal         │  selenized dark   selenized light   tomorrow night   tokyo night          │     |
 |     │ Integrations     │  tokyo night day   dracula   gruvbox   gruvbox light   solarized          │     |
 |     │ Prompt editor    │  solarized light   kanagawa   kanagawa lotus   vesper                     │     |
-|     │ Files            │ auto follows light and dark of the terminal                               │     |
-|     │ Notifications    │                                                                           │     |
-|     │ Updates          │ Status line                                                               │     |
-|     │                  │  on   off                                                                 │     |
+|     │ Snippets         │ auto follows light and dark of the terminal                               │     |
+|     │ Files            │                                                                           │     |
+|     │ Notifications    │ Status line                                                               │     |
+|     │ Updates          │  on   off                                                                 │     |
 |     │                  │ Branch, changes and push state of the folder you work in                  │     |
 |     │                  │                                                                           │     |
 |     │                  │ Widest narrow view                                                        │     |
@@ -21,7 +21,7 @@
 |     │                  │                                                                           │     |
 | + Ne│                  │                                                                           │     |
 |     │ narrow_width must be a whole number from 20 to 200                                esc Close  │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggbffffffffffffffffffd.ccccc.....................................................................b.....|

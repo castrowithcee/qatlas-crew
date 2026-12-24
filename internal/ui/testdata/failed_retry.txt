@@ -10,7 +10,7 @@
 |│                            ││start: the saved folder     │|
 |│                            ││ enter Try again not        │|
 |└────────────────────────────┘└────────────────────────────┘|
-|                                                ctrl+b Keys |
+| Snippets                                       ctrl+b Keys |
 
 |aaaaaaaa.bbb...............................bbbbbbbbb.bbb.bbb|
 |cccccccccccccccc.bbbbbbbbbbbbcdddddddddddddddddddddddddddddd|
