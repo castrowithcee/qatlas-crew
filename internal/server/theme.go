@@ -107,5 +107,6 @@ func (p *pane) restyle() []byte {
 	if err := p.emu.SetTheme(t.colors); err != nil {
 		p.s.log.Warn("setting the colors failed", "pane", p.id, "err", cause(err))
 	}
+	p.dirty = true // a changed or reversed screen may show them
 	return p.emu.SetColorScheme(t.scheme)
 }
