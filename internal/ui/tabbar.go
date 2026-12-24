@@ -166,12 +166,9 @@ func (m *Model) openChanges() int {
 	return sum.Files
 }
 
-// TabName is the name of a tab, its number if it has none.
+// TabName is the name of a tab, its position if it has none.
 func TabName(sp *state.Space, t *state.Tab) string {
-	if t.Name != "" {
-		return clean(t.Name, false)
-	}
-	return strconv.Itoa(slices.Index(sp.Tabs, t) + 1)
+	return clean(sp.TabName(t), false)
 }
 
 func (m *Model) tabLabel(sp *state.Space, t *state.Tab) string {

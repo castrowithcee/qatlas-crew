@@ -77,7 +77,7 @@ func tabRows(v view, space, _ state.ID) output.Collection {
 		}
 		for _, t := range sp.Tabs {
 			out.Rows = append(out.Rows, output.Row{"short": v.model.Short(t.ID), "id": string(t.ID),
-				"space": string(sp.ID), "name": t.Name, "panes": len(t.PaneIDs()), "agents": v.AgentStatus[t.ID]})
+				"space": string(sp.ID), "name": sp.TabName(t), "panes": len(t.PaneIDs()), "agents": v.AgentStatus[t.ID]})
 		}
 	}
 	return out
