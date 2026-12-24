@@ -29,6 +29,9 @@ const (
 	CapScreenImages = "screen.images"
 	// CapScreenLinks lets screen frames carry the hyperlinks of their cells.
 	CapScreenLinks = "screen.links"
+	// CapCursorDefault lets screen frames say that the cursor has the shape of
+	// the terminal of the user. An older peer would reject the value.
+	CapCursorDefault = "screen.cursor-default"
 	// CapScreenMatches lets screen frames mark what a search found. An older
 	// peer would reject the attributes.
 	CapScreenMatches = "screen.matches"

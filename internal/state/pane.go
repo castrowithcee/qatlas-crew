@@ -161,9 +161,9 @@ func (s *Session) RenamePane(pane ID, name string) error {
 
 // NotePane reports a change of a pane that the model does not hold itself:
 // EvPaneUpdated for its title, directory or status, EvPaneExited with the exit
-// status of its program.
+// status of its program, EvPaneCleared.
 func (s *Session) NotePane(pane ID, kind string, code int) error {
-	if kind != EvPaneUpdated && kind != EvPaneExited {
+	if kind != EvPaneUpdated && kind != EvPaneExited && kind != EvPaneCleared {
 		return fmt.Errorf("%w: event %q", ErrInvalid, kind)
 	}
 	sp, t, err := s.FindPane(pane)
