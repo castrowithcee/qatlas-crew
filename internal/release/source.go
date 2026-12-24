@@ -20,9 +20,9 @@ const license = "share/doc/" + program + "/LICENSE"
 // documents lie next to the program in every archive.
 var documents = []string{license, "share/doc/" + program + "/THIRD_PARTY_NOTICES.md"}
 
-// companions are the files that come with the program on this system.
-func companions() []string {
-	if runtime.GOOS == "windows" {
+// companions are the files that come with the program for goos.
+func companions(goos string) []string {
+	if goos == "windows" {
 		return documents
 	}
 	return append([]string{manpage}, documents...)
@@ -38,8 +38,8 @@ func archiveFor(version, goos, goarch string) string {
 	return program + "_" + version + "_" + goos + "_" + goarch + ext
 }
 
-func programFile() string {
-	if runtime.GOOS == "windows" {
+func programFile(goos string) string {
+	if goos == "windows" {
 		return program + ".exe"
 	}
 	return program

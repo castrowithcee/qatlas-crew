@@ -496,8 +496,9 @@ server, but no terminal contents, commands or environments.
 
 ## Other machines
 
-`qcrew` opens sessions on other Linux and macOS machines through the `ssh` you have installed. Your keys, agent and
-`~/.ssh/config` apply, and `qcrew` never stores or sees credentials.
+`qcrew` opens sessions on other machines with Linux, macOS or Windows through the `ssh` you have installed. Your keys,
+agent and `~/.ssh/config` apply, and `qcrew` never stores or sees credentials. On Windows the OpenSSH server can use
+`cmd.exe` or PowerShell.
 
 ```sh
 qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
@@ -517,10 +518,12 @@ sessions that run on the target, `--session` names one.
 
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
-without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and
-checksums and transfers it, so the target needs no internet. It goes to `~/.local`, without `sudo`, is checked there
-and replaces the old program in one step. A `qcrew` that was installed some other way is left alone. Servers that
-already run there are restarted only if you agree, and their programs go on.
+without a terminal nothing on the target changes. Your machine downloads the release, checks its signature and checksums
+and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows to `%LOCALAPPDATA%\Programs\qcrew`,
+without `sudo` or administrator rights, is checked there and replaces the old program in one step. Windows does not let
+a running program be replaced, so there it is moved aside first. The `PATH` of the target is not changed. A `qcrew` that
+was installed some other way is left alone. Servers that already run there are restarted only if you agree, and their
+programs go on.
 
 - **Logging in:** only `--remote`, `add` and `reconnect` let `ssh` ask for a password or passphrase, and only in a
   terminal. Everything else fails instead of asking.

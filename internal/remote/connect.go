@@ -22,12 +22,27 @@ const connectTimeout = 40 * time.Second
 // the connection ends ssh and leaves the server running. ctx limits only the
 // connecting.
 func (s SSH) Connect(ctx context.Context, sessionName string, capabilities ...string) (*proto.Conn, error) {
+	return s.connect(ctx, sessionName, "", capabilities)
+}
+
+// connect runs BridgeCommand on the target, with mode after the name of the session.
+func (s SSH) connect(ctx context.Context, sessionName, mode string, capabilities []string) (conn *proto.Conn, err error) {
 	if _, err := session.Open(s.Layout, sessionName); err != nil { // the name goes into a shell command
 		return nil, err
 	}
 	ctx, cancel := context.WithTimeout(ctx, connectTimeout)
 	defer cancel()
-	t, err := s.start(shell("exec qcrew " + BridgeCommand + " " + sessionName))
+	args := BridgeCommand + " " + sessionName + mode
+	// The bridge itself writes the marker, before it starts anything.
+	err = s.understood(commandLine{posixLine("exec qcrew " + args), powershell(startQcrew(args))}, func(line string) error {
+		conn, err = s.dial(ctx, line, capabilities)
+		return err
+	})
+	return conn, err
+}
+
+func (s SSH) dial(ctx context.Context, line string, capabilities []string) (*proto.Conn, error) {
+	t, err := s.start(line)
 	if err != nil {
 		return nil, err
 	}
@@ -66,11 +81,11 @@ func handshake(t *stream, capabilities []string) (*proto.Conn, error) {
 	return nil, fmt.Errorf("%s: %s", t.target, clean(err.Error()))
 }
 
-// Run runs a command line with /bin/sh on the target, with stdin, which may be
+// run runs a command line on the target that writes the marker first, with stdin, which may be
 // nil, and stdout. It never asks for anything. A command that fails returns an
 // *Error of kind ErrFailed. What it writes to stdout is not cleaned.
-func (s SSH) Run(ctx context.Context, command string, stdin io.Reader, stdout io.Writer) error {
-	t, err := s.start(shell(`printf '\n%s\n' ` + readyMarker + "\n" + command))
+func (s SSH) run(ctx context.Context, line string, stdin io.Reader, stdout io.Writer) error {
+	t, err := s.start(line)
 	if err != nil {
 		return err
 	}

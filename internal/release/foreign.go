@@ -2,12 +2,14 @@ package release
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"bytes"
 	"compress/gzip"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/selfupdate"
@@ -21,11 +23,11 @@ const noVersion = "v999999999.0.0"
 // maxProgram bounds the program in an archive, as the kit does.
 const maxProgram = 256 << 20
 
-// Foreign is a release for another system, one of the tar.gz archives for Linux and macOS.
+// Foreign is a release for another system.
 type Foreign struct {
-	client  selfupdate.Client
-	target  selfupdate.Target
-	version string
+	client        selfupdate.Client
+	target        selfupdate.Target
+	version, goos string
 	// Newer says that the installed version is newer than this release.
 	Newer bool
 }
@@ -49,13 +51,13 @@ func findForeign(ctx context.Context, api, key, version, installed, goos, goarch
 	if !known {
 		installed = noVersion
 	}
-	f := &Foreign{version: version, client: selfupdate.Client{
+	f := &Foreign{version: version, goos: goos, client: selfupdate.Client{
 		RepositoryAPI: api, CurrentVersion: installed, MinimumVersion: "v0.0.0",
 		ArchiveName: func(v string) string { return archiveFor(v, goos, goarch) }, UserAgent: program,
 		Namespace: namespace, SignatureAsset: signature, TrustedKeys: []ssh.PublicKey{trusted},
 		ProgramName: program, TransitionArgs: []string{TransitionCommand},
 	}}
-	for _, entry := range append([]string{manpage}, documents...) {
+	for _, entry := range companions(goos) {
 		f.client.Companions = append(f.client.Companions, selfupdate.Companion{Entry: entry})
 	}
 	ctx, cancel := context.WithTimeout(ctx, checkTimeout)
@@ -88,45 +90,77 @@ func (f *Foreign) Load(ctx context.Context, progress func(done, total int64)) (b
 	if err != nil {
 		return nil, nil, clean("download version "+f.version, err)
 	}
-	files, err := unpack(prepared.Archive())
+	files, err := unpack(prepared.Archive(), f.goos)
 	if err != nil {
 		return nil, nil, fmt.Errorf("read version %s: %w", f.version, err)
 	}
-	bin = files["bin/"+program]
-	delete(files, "bin/"+program)
+	entry := "bin/" + programFile(f.goos)
+	bin = files[entry]
+	delete(files, entry)
 	return bin, files, nil
 }
 
-// unpack returns the wanted files of an archive that the kit has verified.
-func unpack(archive []byte) (map[string][]byte, error) {
-	gz, err := gzip.NewReader(bytes.NewReader(archive))
-	if err != nil {
-		return nil, err
-	}
-	defer gz.Close()
-	wanted := map[string]bool{"bin/" + program: true, manpage: true}
-	for _, d := range documents {
-		wanted[d] = true
-	}
+// unpack returns the wanted files of an archive for goos that the kit has verified.
+func unpack(archive []byte, goos string) (map[string][]byte, error) {
+	wanted := append([]string{"bin/" + programFile(goos)}, companions(goos)...)
 	files := map[string][]byte{}
-	for r := tar.NewReader(gz); ; {
-		h, err := r.Next()
-		if err == io.EOF {
-			break
+	take := func(name string, open func() (io.ReadCloser, error)) error {
+		name = strings.TrimPrefix(name, "./")
+		if !slices.Contains(wanted, name) {
+			return nil
 		}
+		r, err := open()
 		if err != nil {
-			return nil, err
+			return err
 		}
-		name := strings.TrimPrefix(h.Name, "./")
-		if !wanted[name] {
-			continue
-		}
-		if files[name], err = io.ReadAll(io.LimitReader(r, maxProgram)); err != nil {
-			return nil, err
-		}
+		defer r.Close()
+		files[name], err = io.ReadAll(io.LimitReader(r, maxProgram))
+		return err
+	}
+	each := eachTarEntry
+	if goos == "windows" {
+		each = eachZipEntry
+	}
+	if err := each(archive, take); err != nil {
+		return nil, err
 	}
 	if len(files) != len(wanted) {
 		return nil, errors.New("the archive is incomplete")
 	}
 	return files, nil
+}
+
+type takeEntry func(name string, open func() (io.ReadCloser, error)) error
+
+func eachTarEntry(archive []byte, take takeEntry) error {
+	gz, err := gzip.NewReader(bytes.NewReader(archive))
+	if err != nil {
+		return err
+	}
+	defer gz.Close()
+	for r := tar.NewReader(gz); ; {
+		h, err := r.Next()
+		if err == io.EOF {
+			return nil
+		}
+		if err == nil {
+			err = take(h.Name, func() (io.ReadCloser, error) { return io.NopCloser(r), nil })
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+func eachZipEntry(archive []byte, take takeEntry) error {
+	r, err := zip.NewReader(bytes.NewReader(archive), int64(len(archive)))
+	if err != nil {
+		return err
+	}
+	for _, f := range r.File {
+		if err := take(f.Name, f.Open); err != nil {
+			return err
+		}
+	}
+	return nil
 }
