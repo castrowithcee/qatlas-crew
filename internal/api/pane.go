@@ -40,6 +40,9 @@ const (
 	MethodPaneRatio = "pane.ratio" // PaneRatio, -
 	MethodPaneZoom  = "pane.zoom"  // PaneZoom, -
 	MethodPaneRetry = "pane.retry" // Target, -
+	// MethodPaneClear empties screen and scrollback but the line of the cursor,
+	// nothing on the alternate screen. The program gets no input.
+	MethodPaneClear = "pane.clear" // Target, -
 	MethodPaneSwap  = "pane.swap"  // PaneSwap, -
 	// MethodPaneMove takes a pane to another tab, a new tab or a new space.
 	MethodPaneMove = "pane.move" // PaneMove, Created

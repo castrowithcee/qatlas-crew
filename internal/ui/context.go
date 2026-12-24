@@ -176,6 +176,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 			m.client.Act(api.MethodPaneZoom, api.Target{ID: id})
 		}})
 	}
+	entries = append(entries, entry{"Clear screen", func(m *Model) { m.clearPane(id) }})
 	pass := "Send right-clicks to pane"
 	if m.client.Pane(id).PassRight {
 		pass = "Use qcrew right-click menu"

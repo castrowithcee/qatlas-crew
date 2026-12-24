@@ -19,7 +19,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
-// Exit codes of "pane wait" besides 0, 1 and 2.
+// Exit codes of "pane wait" and "agent wait" besides 0, 1 and 2. For an agent
+// ExitPaneEnded says that the agent ended.
 const (
 	ExitTimeout   = 3
 	ExitPaneEnded = 4
@@ -32,7 +33,7 @@ const (
 )
 
 // ControlCommands are the first arguments that RunControl handles.
-var ControlCommands = []string{"space", "tab", "pane", "worktree", "integration", "events", "layout", "terminal", "api"}
+var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "integration", "events", "layout", "terminal", "api"}
 
 const controlLong = `Control the spaces, tabs and panes of a running session.
 
@@ -55,6 +56,7 @@ type control struct {
 // RunControl runs "qcrew <args>" for a command of ControlCommands and
 // returns the exit code.
 func RunControl(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	args = explainFlags(args)
 	c := &control{stdin: stdin, stdout: stdout, stderr: stderr}
 	root := &cobra.Command{Use: "qcrew", Short: "agentic work in the terminal", Long: controlLong}
 	root.PersistentFlags().StringVar(&c.session, "session", "", "session to control (default $QCREW_SESSION or default)")

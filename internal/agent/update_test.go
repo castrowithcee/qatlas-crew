@@ -171,9 +171,9 @@ func TestStoredRulesYieldToNewerBundledAndOwnOnes(t *testing.T) {
 		t.Errorf("broken own file: %+v", ex)
 	}
 	var out strings.Builder
-	if code := RunCLI([]string{"explain", "claude"}, strings.NewReader("stop"), &out, &out, "", cache); code != 0 ||
-		!strings.Contains(out.String(), "rules:  downloaded "+c.cacheFile("claude")) {
-		t.Errorf("explain: %d %s", code, out.String())
+	err := WriteExplain(&out, strings.NewReader("stop"), ExplainOptions{Agent: "claude"}, "", cache)
+	if err != nil || !strings.Contains(out.String(), "rules:  downloaded "+c.cacheFile("claude")) {
+		t.Errorf("explain: %v %s", err, out.String())
 	}
 }
 

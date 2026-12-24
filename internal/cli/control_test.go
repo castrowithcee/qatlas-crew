@@ -20,7 +20,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
 
-// playAnswer reports to the tracker and answers every line of input with it.
+// playAnswer reports to the tracker and answers every line of input with it. A
+// line that is an agent status it also reports, as an agent does.
 func playAnswer(tracker string) error {
 	conn, err := proto.Dial(tracker)
 	if err != nil {
@@ -34,7 +35,11 @@ func playAnswer(tracker string) error {
 	fmt.Println("echo ready")
 	in := bufio.NewScanner(os.Stdin)
 	for in.Scan() {
-		fmt.Println("got: " + strings.TrimRight(in.Text(), "\r"))
+		line := strings.TrimRight(in.Text(), "\r")
+		if slices.Contains([]string{"working", "blocked", "clear"}, line) {
+			fmt.Printf("\x1b]7501;state=%s:app=claude-code\x1b\\", line)
+		}
+		fmt.Println("got: " + line)
 	}
 	return nil
 }
