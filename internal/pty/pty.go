@@ -157,9 +157,9 @@ type Terminal interface {
 	// If none can be determined, including after the program has ended, it
 	// returns ErrNoForeground.
 	Foreground() (Process, error)
-	// ForegroundJob returns the same program, followed by the programs it
-	// started that run in the foreground with it, parents first. It costs
-	// more than Foreground and sees at most maxJob programs.
+	// ForegroundJob returns the same program, followed by the others that run in
+	// the foreground with it, parents first. On Windows these are only programs
+	// it started. It costs more than Foreground and sees at most maxJob programs.
 	ForegroundJob() ([]Process, error)
 	// Place finds a process that Foreground or ForegroundJob returned before.
 	// It fails if that cannot be told, including after the program has ended.

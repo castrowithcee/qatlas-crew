@@ -6,6 +6,7 @@ package pty
 type procStat struct {
 	state         byte // 'Z' for a zombie
 	pgrp, session int
+	parent        int // only on Linux
 	start         uint64
 }
 
