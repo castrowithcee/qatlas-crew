@@ -5,6 +5,8 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/news"
 )
 
 const (
@@ -12,8 +14,7 @@ const (
 	// look reaches the release server.
 	updateEvery = time.Hour
 
-	updateTitle = "Update qcrew?"
-	noUpdate    = "No update"
+	noUpdate = "No update"
 )
 
 // Updates is how a client learns about new versions of qcrew and has one installed. The client of the user's
@@ -26,10 +27,18 @@ type Updates struct {
 	Look func() (latest string, newer bool, err error)
 	// Installable explains why the program cannot replace itself, nil if it can.
 	Installable func() error
+	// Notes loads the news file of the release called version.
+	Notes func(version string) (string, error)
+	// Own is the news file of this program.
+	Own string
+	// Seen notes that the news of this program are seen, nil for showing none at the start. since is the version
+	// the user had before, and due is true if this client is the one to show what is new since then.
+	Seen func() (since string, due bool)
 	// Chosen is the version the user wants, once the client has ended for it.
 	Chosen string
 
 	newer   string // as last found
+	since   string // the version before this one, as Seen said
 	looking bool   // the user waits for an answer
 }
 
@@ -41,9 +50,9 @@ type updateDue struct{}
 
 // updateLooked is the answer to a look the user asked for.
 type updateLooked struct {
-	latest       string
-	newer        bool
-	err, blocked error
+	latest, notes string
+	newer         bool
+	err, blocked  error
 }
 
 func (s *Sidebar) newVersion() string {
@@ -87,6 +96,9 @@ func (m *Model) update() {
 		if out.err == nil && out.newer {
 			out.blocked = u.Installable()
 		}
+		if out.err == nil && out.newer && out.blocked == nil && u.Notes != nil {
+			out.notes, _ = u.Notes(out.latest) // the update works without them
+		}
 		return out
 	})
 }
@@ -111,7 +123,7 @@ func (l updateLooked) fire(m *Model) {
 		m.tellUpdate(noUpdate, "Version "+latest+" is available, this is "+u.Running+".",
 			clean(cmp.Or(l.blocked.Error(), "It cannot be installed."), false))
 	default:
-		m.askUpdate(l.latest)
+		m.askUpdate(l.latest, l.notes)
 	}
 }
 
@@ -119,12 +131,17 @@ func (m *Model) tellUpdate(title string, lines ...string) {
 	m.show(&dialog{title: title, lines: lines, buttons: []string{"OK"}})
 }
 
-// askUpdate asks before the client detaches to install version. Unsaved work is treated as when detaching.
-func (m *Model) askUpdate(version string) {
+// askUpdate shows what is new in version and asks before the client detaches to install it. notes is the news
+// file of that release, "" if it could not be loaded. Unsaved work is treated as when detaching.
+func (m *Model) askUpdate(version, notes string) {
 	u := m.side.Updates
+	lines := newsLines(news.Between(news.Parse(notes), u.Running, version))
+	if len(lines) == 0 {
+		lines = []string{"What is new in this version could not be loaded."}
+	}
 	m.show(&dialog{
-		title: updateTitle, buttons: []string{"Update", "Cancel"},
-		lines: []string{"Update from " + u.Running + " to " + clean(version, false) + ".", "Programs in sessions go on."},
+		title: newsTitle(version), aside: "you have " + shortVersion(u.Running), width: newsWidth, lines: lines,
+		note: "Your programs keep running during the update.", buttons: []string{"Update now", "esc Later"},
 		accept: func(m *Model) {
 			m.detach()
 			u.Chosen = version // detach forgets an earlier choice
@@ -132,12 +149,17 @@ func (m *Model) askUpdate(version string) {
 	})
 }
 
-// updateEntries is the line of the menu about new versions, if this client can look for them.
+// updateEntries are the lines of the menu about versions, if this client knows of them: the update that waits, or
+// a look for one and what is new.
 func (m *Model) updateEntries() []entry {
-	if label := m.side.updateLabel(); label != "" {
+	label := m.side.updateLabel()
+	switch {
+	case label == "":
+		return nil
+	case m.side.newVersion() != "":
 		return []entry{{label, (*Model).update}}
 	}
-	return nil
+	return []entry{{label, (*Model).update}, {whatsNew, (*Model).showOwnNews}}
 }
 
 func (s *Sidebar) updateLabel() string {
@@ -145,7 +167,7 @@ func (s *Sidebar) updateLabel() string {
 	case s.Updates == nil:
 		return ""
 	case v != "":
-		return "Update to " + v + "..."
+		return "Update to " + shortVersion(v) + "..."
 	}
 	return "Check for updates..."
 }
