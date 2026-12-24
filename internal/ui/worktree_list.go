@@ -47,7 +47,6 @@ func (m *Model) listWorktrees(at api.GitAt) {
 
 func (l *treeList) choose(m *Model, i int) {
 	l.pick = max(min(i, len(l.trees)-1), 0)
-	l.first = max(min(l.first, l.pick), l.pick-listRows+1, 0)
 	m.relayout()
 }
 
@@ -105,9 +104,11 @@ func (l *treeList) key(m *Model, k tea.Key) {
 	case tea.KeyDown, tea.KeyKpDown:
 		l.choose(m, l.pick+1)
 	case tea.KeyPgUp, tea.KeyKpPgUp:
-		l.choose(m, l.pick-listRows)
+		_, rows, _ := l.layout(m)
+		l.choose(m, l.pick-max(rows.Height, 1))
 	case tea.KeyPgDown, tea.KeyKpPgDown:
-		l.choose(m, l.pick+listRows)
+		_, rows, _ := l.layout(m)
+		l.choose(m, l.pick+max(rows.Height, 1))
 	}
 }
 
@@ -123,6 +124,8 @@ func (l *treeList) gesture(m *Model, t target, g Gesture) {
 	}
 }
 
+// layout also scrolls, because the size of the screen and the notes decide how
+// many rows show: the selected one is always among them.
 func (l *treeList) layout(m *Model) (box, rows Rect, notes []string) {
 	w := max(min(listWidth, m.width), 0)
 	note := l.note
@@ -139,6 +142,8 @@ func (l *treeList) layout(m *Model) (box, rows Rect, notes []string) {
 	h := max(min(n+len(notes)+2, m.height), 0)
 	box = Rect{(m.width - w) / 2, (m.height - h) / 2, w, h}
 	rows = Rect{box.X + 1, box.Y + 1, max(w-2, 0), max(min(n, h-2-len(notes)), 0)}
+	shown := max(rows.Height, 1)
+	l.first = max(min(l.first, l.pick, len(l.trees)-shown), l.pick-shown+1, 0)
 	return box, rows, notes
 }
 

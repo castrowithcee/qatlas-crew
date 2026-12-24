@@ -198,6 +198,58 @@ func TestKillEndsEveryProcessOfTheJob(t *testing.T) {
 	}
 }
 
+// A program whose parent has ended is still found and ended with the terminal.
+func TestKillEndsAProgramWithoutItsParent(t *testing.T) {
+	term, out, pids := startCommand(t, []string{"cmd.exe", "/d", "/c", `start "" /b cmd.exe /d /c start "" /b ` +
+		`powershell.exe -NoLogo -NoProfile -Command "'child=' + $PID; Start-Sleep 300" & set /p x=`})
+	testutil.WaitFor(t, wait, "the program", func() bool { return len(childPIDs(out)) > 0 })
+	*pids = append(*pids, childPIDs(out)...)
+	testutil.WaitFor(t, wait, "the end of its parent", func() bool {
+		table, err := processTable()
+		if err != nil {
+			return false
+		}
+		child, ok := table[uint32((*pids)[1])]
+		_, parent := table[child.parent]
+		return ok && !parent
+	})
+	created := createdAt(*pids)
+	if err := term.Kill(); err != nil {
+		t.Fatal(err)
+	}
+	for _, pid := range *pids {
+		if alive(pid, created[pid]) {
+			t.Errorf("process %d is left", pid)
+		}
+	}
+}
+
+// Terminals that wake at different times share the process table all the same.
+func TestTerminalsShareTheProcessTable(t *testing.T) {
+	const terminals, looks = 8, 4
+	for range terminals {
+		_, out, _ := startCommand(t, []string{"cmd.exe", "/d", "/c", "echo ready& set /p x="})
+		waitOutput(t, out, "ready")
+		<-time.After(treePoll / terminals) // spreads the times at which they wake
+	}
+	begin := time.Now()
+	var reads []time.Time
+	testutil.WaitFor(t, wait, "the terminals to look", func() bool {
+		lastTable.mu.Lock()
+		at := lastTable.at
+		lastTable.mu.Unlock()
+		if at.After(begin) && (len(reads) == 0 || at.After(reads[len(reads)-1])) {
+			reads = append(reads, at)
+		}
+		return len(reads) == looks
+	})
+	for i, at := range reads[1:] {
+		if since := at.Sub(reads[i]); since < treePoll {
+			t.Errorf("the table was read again after %s", since)
+		}
+	}
+}
+
 var procIsProcessInJob = kernel32.NewProc("IsProcessInJob")
 
 // describe reports name, creation time and job membership of processes, for

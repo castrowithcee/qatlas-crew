@@ -331,6 +331,7 @@ func TestResultWaitsForTheNextClient(t *testing.T) {
 	out := readAll(term, "")
 	out.wait(t, "ready.")
 	term.Detach()
+	tr.wait(t, 2) // the host and the program, or the release would miss it
 	tr.release()
 	testutil.WaitFor(t, deadline, "the program to end", func() bool {
 		ps, err := c.List()

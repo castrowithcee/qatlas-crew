@@ -53,6 +53,17 @@ func trackDescendants(known map[uint32]uint64, parents map[uint32]uint32, create
 	return live
 }
 
+// forgetNewer drops the processes created after their table was read, except
+// root. The table meant an earlier owner of the pid, and the new one may be no
+// descendant at all. The next table finds a real one.
+func forgetNewer(known map[uint32]uint64, root uint32, read uint64) {
+	for pid, created := range known {
+		if pid != root && created > read {
+			delete(known, pid)
+		}
+	}
+}
+
 // descends reports whether pid is a valid child of the known process parent.
 func descends(known map[uint32]uint64, parents map[uint32]uint32, ct func(uint32) uint64, pid, parent uint32) bool {
 	pc, ok := known[parent]
