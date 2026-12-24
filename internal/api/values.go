@@ -19,12 +19,20 @@ var (
 // by their key of fieldDocs. Commands, the schema and the server all take them
 // from here. For a slice or a map they are those of its entries.
 var values = map[string][]string{
-	"api.PaneSplit.direction":     sides,
-	"api.PaneDirection.direction": sides,
-	"api.PaneSwap.direction":      sides,
-	"api.PaneMove.direction":      sides,
-	"api.PaneRatio.side":          sides,
-	"api.PaneRead.source":         {SourceScreen, SourceHistory},
+	"api.PaneSplit.direction":      sides,
+	"api.PaneDirection.direction":  sides,
+	"api.PaneSwap.direction":       sides,
+	"api.PaneMove.direction":       sides,
+	"api.PaneRatio.side":           sides,
+	"api.PaneZoom.mode":            {ZoomToggle, ZoomOn, ZoomOff},
+	"api.PaneInputSet.right_click": {RightClickMenu, RightClickPane},
+	"api.LayoutNode.direction":     {Right, Down},
+	"api.TerminalScroll.direction": {Up, Down},
+	"api.TerminalScroll.source":    {ScrollWheel, ScrollPageKey},
+	"api.EventsWait.agent_status":  agentStatuses,
+	"api.WindowTitleResult.reason": {TitleSet, TitleCleared, TitleNoClient},
+	"api.AgentRule.source":         {"bundled", "downloaded", "override"},
+	"api.PaneRead.source":          {SourceScreen, SourceHistory},
 	"api.AgentRead.source": {
 		AgentSourceVisible, AgentSourceRecent, AgentSourceRecentUnwrapped, AgentSourceDetection},
 	"api.AgentWait.until":       {AgentIdle, AgentWorking, AgentBlocked, AgentDone, AgentUnknown},

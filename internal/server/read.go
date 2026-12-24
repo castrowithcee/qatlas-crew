@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
 
 // maxReadText keeps an answer within a frame, even if JSON writes every byte
@@ -30,27 +31,41 @@ func (c *client) paneRead(p api.PaneRead) (any, error) {
 	res := api.PaneText{Position: pn.auto.log.end()}
 	switch {
 	case pn.emu != nil:
-		text, err := pn.emu.Text(p.Source == api.SourceHistory, p.Unwrap)
-		if err != nil {
+		if res.Text, res.Truncated, err = readText(pn.emu, p); err != nil {
 			return nil, err
 		}
-		res.Text, res.Truncated = lastText(plainText(text), p.Lines, maxReadText)
 	case pn.auto.gone:
 		return nil, errNotRunning
 	}
 	return res, nil
 }
 
+func readText(emu *vt.Emulator, p api.PaneRead) (string, bool, error) {
+	read, clean, cut := emu.Text, plainText, lastText
+	if p.Colors {
+		read, clean, cut = emu.StyledText, styledText, lastStyledText
+	}
+	text, err := read(p.Source == api.SourceHistory, p.Unwrap)
+	if err != nil {
+		return "", false, err
+	}
+	text, truncated := cut(clean(text), p.Lines, maxReadText)
+	return text, truncated, nil
+}
+
 // plainText leaves of the control characters only line breaks and tabs, and
 // drops the empty lines at the end.
 func plainText(s string) string {
-	s = strings.Map(func(r rune) rune {
+	return strings.TrimRight(dropControls(strings.ToValidUTF8(s, "")), "\n")
+}
+
+func dropControls(s string) string {
+	return strings.Map(func(r rune) rune {
 		if unicode.IsControl(r) && r != '\n' && r != '\t' {
 			return -1
 		}
 		return r
-	}, strings.ToValidUTF8(s, ""))
-	return strings.TrimRight(s, "\n")
+	}, s)
 }
 
 // lastText returns the last lines of s, all for 0, and at most limit bytes of

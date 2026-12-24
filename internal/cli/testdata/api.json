@@ -73,6 +73,24 @@
           "description": "sums of each space whose directory is in no repository but holds some",
           "type": "object"
         },
+        "framing": {
+          "description": "how the server frames panes, unset for a border around each pane of a split",
+          "properties": {
+            "borders": {
+              "description": "always to frame a lone pane too, off for no borders",
+              "type": "string"
+            },
+            "no_gaps": {
+              "description": "neighbors share one line instead of having one each",
+              "type": "boolean"
+            },
+            "no_outer": {
+              "description": "no borders along the outside of the terminals",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
         "git": {
           "additionalProperties": {
             "properties": {
@@ -248,9 +266,41 @@
                     "description": "pane",
                     "type": "string"
                   },
+                  "pass_right": {
+                    "description": "the program gets the right mouse button instead of the menu",
+                    "type": "boolean"
+                  },
                   "program": {
                     "description": "program in the foreground, untrusted",
                     "type": "string"
+                  },
+                  "reported": {
+                    "description": "what scripts say about the pane",
+                    "properties": {
+                      "display_agent": {
+                        "description": "reported agent name, untrusted",
+                        "type": "string"
+                      },
+                      "state_labels": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "reported words for agent states, untrusted",
+                        "type": "object"
+                      },
+                      "title": {
+                        "description": "reported title, untrusted",
+                        "type": "string"
+                      },
+                      "tokens": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "reported named values, untrusted",
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
                   },
                   "retry": {
                     "description": "whether the failed program can be started again",
@@ -288,6 +338,16 @@
           "description": "number of the last event this includes",
           "minimum": 0,
           "type": "integer"
+        },
+        "space_tokens": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "description": "named values scripts report for spaces, untrusted",
+          "type": "object"
         },
         "spaces": {
           "anyOf": [
@@ -487,6 +547,10 @@
             "client"
           ],
           "type": "object"
+        },
+        "window_title": {
+          "description": "title a script set for the terminals of the clients, untrusted",
+          "type": "string"
         }
       },
       "required": [
@@ -621,6 +685,24 @@
           "description": "sums of each space whose directory is in no repository but holds some",
           "type": "object"
         },
+        "framing": {
+          "description": "how the server frames panes, unset for a border around each pane of a split",
+          "properties": {
+            "borders": {
+              "description": "always to frame a lone pane too, off for no borders",
+              "type": "string"
+            },
+            "no_gaps": {
+              "description": "neighbors share one line instead of having one each",
+              "type": "boolean"
+            },
+            "no_outer": {
+              "description": "no borders along the outside of the terminals",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
         "git": {
           "additionalProperties": {
             "properties": {
@@ -796,9 +878,41 @@
                     "description": "pane",
                     "type": "string"
                   },
+                  "pass_right": {
+                    "description": "the program gets the right mouse button instead of the menu",
+                    "type": "boolean"
+                  },
                   "program": {
                     "description": "program in the foreground, untrusted",
                     "type": "string"
+                  },
+                  "reported": {
+                    "description": "what scripts say about the pane",
+                    "properties": {
+                      "display_agent": {
+                        "description": "reported agent name, untrusted",
+                        "type": "string"
+                      },
+                      "state_labels": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "reported words for agent states, untrusted",
+                        "type": "object"
+                      },
+                      "title": {
+                        "description": "reported title, untrusted",
+                        "type": "string"
+                      },
+                      "tokens": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "reported named values, untrusted",
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
                   },
                   "retry": {
                     "description": "whether the failed program can be started again",
@@ -836,6 +950,16 @@
           "description": "number of the last event this includes",
           "minimum": 0,
           "type": "integer"
+        },
+        "space_tokens": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "description": "named values scripts report for spaces, untrusted",
+          "type": "object"
         },
         "spaces": {
           "anyOf": [
@@ -1035,6 +1159,10 @@
             "client"
           ],
           "type": "object"
+        },
+        "window_title": {
+          "description": "title a script set for the terminals of the clients, untrusted",
+          "type": "string"
         }
       },
       "required": [
@@ -1125,6 +1253,24 @@
           "description": "sums of each space whose directory is in no repository but holds some",
           "type": "object"
         },
+        "framing": {
+          "description": "how the server frames panes, unset for a border around each pane of a split",
+          "properties": {
+            "borders": {
+              "description": "always to frame a lone pane too, off for no borders",
+              "type": "string"
+            },
+            "no_gaps": {
+              "description": "neighbors share one line instead of having one each",
+              "type": "boolean"
+            },
+            "no_outer": {
+              "description": "no borders along the outside of the terminals",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
         "git": {
           "additionalProperties": {
             "properties": {
@@ -1300,9 +1446,41 @@
                     "description": "pane",
                     "type": "string"
                   },
+                  "pass_right": {
+                    "description": "the program gets the right mouse button instead of the menu",
+                    "type": "boolean"
+                  },
                   "program": {
                     "description": "program in the foreground, untrusted",
                     "type": "string"
+                  },
+                  "reported": {
+                    "description": "what scripts say about the pane",
+                    "properties": {
+                      "display_agent": {
+                        "description": "reported agent name, untrusted",
+                        "type": "string"
+                      },
+                      "state_labels": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "reported words for agent states, untrusted",
+                        "type": "object"
+                      },
+                      "title": {
+                        "description": "reported title, untrusted",
+                        "type": "string"
+                      },
+                      "tokens": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "reported named values, untrusted",
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
                   },
                   "retry": {
                     "description": "whether the failed program can be started again",
@@ -1340,6 +1518,16 @@
           "description": "number of the last event this includes",
           "minimum": 0,
           "type": "integer"
+        },
+        "space_tokens": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "description": "named values scripts report for spaces, untrusted",
+          "type": "object"
         },
         "spaces": {
           "anyOf": [
@@ -1539,6 +1727,10 @@
             "client"
           ],
           "type": "object"
+        },
+        "window_title": {
+          "description": "title a script set for the terminals of the clients, untrusted",
+          "type": "string"
         }
       },
       "required": [
@@ -5953,12 +6145,488 @@
     "args": {
       "properties": {
         "id": {
+          "description": "pane to zoom",
+          "type": "string"
+        },
+        "mode": {
+          "description": "toggle (default), on or off",
+          "enum": [
+            "toggle",
+            "on",
+            "off"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.neighbor",
+    "summary": "Name the pane next to another one",
+    "command": "qcrew pane neighbor",
+    "args": {
+      "properties": {
+        "direction": {
+          "description": "side: left, right, up or down",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane to start from",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "direction"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "the pane on that side, empty at an edge",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.edges",
+    "summary": "Tell on which sides a pane reaches the edge of its tab",
+    "command": "qcrew pane edges",
+    "args": {
+      "properties": {
+        "id": {
           "description": "space, tab or pane to act on",
           "type": "string"
         }
       },
       "required": [
         "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "down": {
+          "description": "the pane reaches the lower edge",
+          "type": "boolean"
+        },
+        "left": {
+          "description": "the pane reaches the left edge of its tab",
+          "type": "boolean"
+        },
+        "right": {
+          "description": "the pane reaches the right edge",
+          "type": "boolean"
+        },
+        "up": {
+          "description": "the pane reaches the upper edge",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "up",
+        "down"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.processes",
+    "summary": "List the programs of a pane",
+    "command": "qcrew pane processes",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "background": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "args": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "arguments with the program, untrusted"
+                  },
+                  "name": {
+                    "description": "name of the program, untrusted",
+                    "type": "string"
+                  },
+                  "own": {
+                    "description": "the program the pane was started with",
+                    "type": "boolean"
+                  },
+                  "pid": {
+                    "description": "process ID, missing if unknown",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name",
+                  "args"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the other programs of the pane"
+        },
+        "foreground": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "args": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "arguments with the program, untrusted"
+                  },
+                  "name": {
+                    "description": "name of the program, untrusted",
+                    "type": "string"
+                  },
+                  "own": {
+                    "description": "the program the pane was started with",
+                    "type": "boolean"
+                  },
+                  "pid": {
+                    "description": "process ID, missing if unknown",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name",
+                  "args"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "programs in the foreground, parents first"
+        }
+      },
+      "required": [
+        "foreground",
+        "background"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "layout.export",
+    "summary": "Describe the arrangement of a tab or of all tabs of a space",
+    "command": "qcrew layout export",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "format": {
+          "description": "number of the format, 1",
+          "type": "integer"
+        },
+        "name": {
+          "description": "name of the space, used for a new one",
+          "type": "string"
+        },
+        "tabs": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "name": {
+                    "description": "name of the tab",
+                    "type": "string"
+                  },
+                  "root": {
+                    "description": "the split tree of the tab",
+                    "properties": {
+                      "command": {
+                        "description": "program of the pane with its arguments, the default shell if missing",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "dir": {
+                        "description": "absolute directory of the pane on the server's machine",
+                        "type": "string"
+                      },
+                      "direction": {
+                        "description": "right or down for a split, missing for a pane",
+                        "enum": [
+                          "right",
+                          "down"
+                        ],
+                        "type": "string"
+                      },
+                      "env": {
+                        "description": "KEY=value variables on top of the default environment",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "first": {
+                        "description": "left or upper part of a split",
+                        "type": "object"
+                      },
+                      "name": {
+                        "description": "name of the pane",
+                        "type": "string"
+                      },
+                      "ratio": {
+                        "description": "share of the first part of a split, 0.1 to 0.9",
+                        "type": "number"
+                      },
+                      "second": {
+                        "description": "right or lower part",
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "root"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the tabs in their order"
+        }
+      },
+      "required": [
+        "format",
+        "tabs"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "layout.apply",
+    "summary": "Build the tabs of a layout",
+    "command": "qcrew layout apply",
+    "args": {
+      "properties": {
+        "focus": {
+          "description": "show the first new tab",
+          "type": "boolean"
+        },
+        "layout": {
+          "description": "the layout to build",
+          "properties": {
+            "format": {
+              "description": "number of the format, 1",
+              "type": "integer"
+            },
+            "name": {
+              "description": "name of the space, used for a new one",
+              "type": "string"
+            },
+            "tabs": {
+              "anyOf": [
+                {
+                  "items": {
+                    "properties": {
+                      "name": {
+                        "description": "name of the tab",
+                        "type": "string"
+                      },
+                      "root": {
+                        "description": "the split tree of the tab",
+                        "properties": {
+                          "command": {
+                            "description": "program of the pane with its arguments, the default shell if missing",
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "dir": {
+                            "description": "absolute directory of the pane on the server's machine",
+                            "type": "string"
+                          },
+                          "direction": {
+                            "description": "right or down for a split, missing for a pane",
+                            "enum": [
+                              "right",
+                              "down"
+                            ],
+                            "type": "string"
+                          },
+                          "env": {
+                            "description": "KEY=value variables on top of the default environment",
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "first": {
+                            "description": "left or upper part of a split",
+                            "type": "object"
+                          },
+                          "name": {
+                            "description": "name of the pane",
+                            "type": "string"
+                          },
+                          "ratio": {
+                            "description": "share of the first part of a split, 0.1 to 0.9",
+                            "type": "number"
+                          },
+                          "second": {
+                            "description": "right or lower part",
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "root"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "the tabs in their order"
+            }
+          },
+          "required": [
+            "format",
+            "tabs"
+          ],
+          "type": "object"
+        },
+        "new_space": {
+          "description": "create a space that holds the tabs",
+          "type": "boolean"
+        },
+        "space": {
+          "description": "add the tabs to this space",
+          "type": "string"
+        },
+        "tab": {
+          "description": "replace this tab and end its programs, the layout holds one tab",
+          "type": "string"
+        }
+      },
+      "required": [
+        "layout"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "panes": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the new panes"
+        },
+        "space": {
+          "description": "space of the new tabs",
+          "type": "string"
+        },
+        "tabs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the new tabs"
+        }
+      },
+      "required": [
+        "space",
+        "tabs",
+        "panes"
       ],
       "type": "object"
     }
@@ -6785,6 +7453,10 @@
     "command": "qcrew pane read",
     "args": {
       "properties": {
+        "colors": {
+          "description": "keep the escape sequences for colors and styles",
+          "type": "boolean"
+        },
         "lines": {
           "description": "only the last so many lines, 0 for all",
           "type": "integer"
@@ -7507,6 +8179,122 @@
     }
   },
   {
+    "name": "agent.rules",
+    "summary": "List the detection rules in use",
+    "command": "qcrew agent rules",
+    "result": {
+      "properties": {
+        "rules": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "agent": {
+                    "description": "id of the agent",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "file of the rules, empty for bundled ones",
+                    "type": "string"
+                  },
+                  "source": {
+                    "description": "bundled, downloaded or override",
+                    "enum": [
+                      "bundled",
+                      "downloaded",
+                      "override"
+                    ],
+                    "type": "string"
+                  },
+                  "version": {
+                    "description": "version of the rule file",
+                    "type": "string"
+                  },
+                  "warning": {
+                    "description": "why a file of the user is not used, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "agent",
+                  "source"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "rules of every agent, sorted by agent"
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "agent.reload_rules",
+    "summary": "Read the detection rule files again",
+    "command": "qcrew agent reload-rules",
+    "result": {
+      "properties": {
+        "rules": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "agent": {
+                    "description": "id of the agent",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "file of the rules, empty for bundled ones",
+                    "type": "string"
+                  },
+                  "source": {
+                    "description": "bundled, downloaded or override",
+                    "enum": [
+                      "bundled",
+                      "downloaded",
+                      "override"
+                    ],
+                    "type": "string"
+                  },
+                  "version": {
+                    "description": "version of the rule file",
+                    "type": "string"
+                  },
+                  "warning": {
+                    "description": "why a file of the user is not used, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "agent",
+                  "source"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "rules of every agent, sorted by agent"
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "integration.list",
     "summary": "List the integrations of agents and how they stand",
     "command": "qcrew integration list",
@@ -8061,6 +8849,7 @@
   {
     "name": "config.reload",
     "summary": "Read the settings file again",
+    "command": "qcrew config reload",
     "result": {
       "properties": {
         "problems": {
@@ -8098,6 +8887,983 @@
       },
       "required": [
         "seq"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "events.wait",
+    "summary": "Wait for an event",
+    "command": "qcrew events wait",
+    "args": {
+      "properties": {
+        "after": {
+          "description": "also events with a higher number than this",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "agent_status": {
+          "description": "with pane.updated: blocked, done, working, idle or unknown",
+          "enum": [
+            "blocked",
+            "done",
+            "working",
+            "idle",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "event": {
+          "description": "kind of event, such as pane.exited",
+          "type": "string"
+        },
+        "pane": {
+          "description": "only events of this pane",
+          "type": "string"
+        },
+        "space": {
+          "description": "only events of this space",
+          "type": "string"
+        },
+        "tab": {
+          "description": "only events of this tab",
+          "type": "string"
+        },
+        "timeout_ms": {
+          "description": "give up after this many milliseconds, 0 for never",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "data": {
+          "description": "what the event is about",
+          "properties": {
+            "client": {
+              "description": "client concerned",
+              "type": "string"
+            },
+            "code": {
+              "description": "exit status, 128 plus the signal number if a signal ended the program",
+              "type": "integer"
+            },
+            "folder": {
+              "description": "folder summary of the space, unset if it has none",
+              "properties": {
+                "dirty": {
+                  "description": "repositories with changed files",
+                  "type": "integer"
+                },
+                "files": {
+                  "description": "changed files in all of them",
+                  "type": "integer"
+                },
+                "no_upstream": {
+                  "description": "repositories whose head has no upstream",
+                  "type": "integer"
+                },
+                "repos": {
+                  "description": "repositories in the directory",
+                  "type": "integer"
+                },
+                "unpulled": {
+                  "description": "repositories with commits to pull",
+                  "type": "integer"
+                },
+                "unpushed": {
+                  "description": "repositories with commits to push",
+                  "type": "integer"
+                },
+                "unread": {
+                  "description": "repositories git could not read",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "repos"
+              ],
+              "type": "object"
+            },
+            "git": {
+              "description": "git state of the space, unset if it has none",
+              "properties": {
+                "added": {
+                  "description": "added lines, with those of untracked files",
+                  "type": "integer"
+                },
+                "ahead": {
+                  "description": "commits only the branch has",
+                  "type": "integer"
+                },
+                "behind": {
+                  "description": "commits only its upstream has",
+                  "type": "integer"
+                },
+                "branch": {
+                  "description": "branch, or the short commit without one, untrusted",
+                  "type": "string"
+                },
+                "detached": {
+                  "description": "no branch is checked out",
+                  "type": "boolean"
+                },
+                "files": {
+                  "description": "files that are not as in the last commit",
+                  "type": "integer"
+                },
+                "removed": {
+                  "description": "removed lines",
+                  "type": "integer"
+                },
+                "upstream": {
+                  "description": "the branch has an upstream that ahead and behind count against",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "branch"
+              ],
+              "type": "object"
+            },
+            "group": {
+              "description": "worktree group concerned",
+              "type": "string"
+            },
+            "info": {
+              "description": "the pane as it is now, unset if it is gone",
+              "properties": {
+                "agent": {
+                  "description": "agent in the pane",
+                  "type": "string"
+                },
+                "agent_status": {
+                  "description": "blocked, done, working, idle or unknown",
+                  "enum": [
+                    "blocked",
+                    "done",
+                    "working",
+                    "idle",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "dir": {
+                  "description": "working directory, untrusted",
+                  "type": "string"
+                },
+                "error": {
+                  "description": "why the program did not start, untrusted",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "pane",
+                  "type": "string"
+                },
+                "pass_right": {
+                  "description": "the program gets the right mouse button instead of the menu",
+                  "type": "boolean"
+                },
+                "program": {
+                  "description": "program in the foreground, untrusted",
+                  "type": "string"
+                },
+                "reported": {
+                  "description": "what scripts say about the pane",
+                  "properties": {
+                    "display_agent": {
+                      "description": "reported agent name, untrusted",
+                      "type": "string"
+                    },
+                    "state_labels": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "reported words for agent states, untrusted",
+                      "type": "object"
+                    },
+                    "title": {
+                      "description": "reported title, untrusted",
+                      "type": "string"
+                    },
+                    "tokens": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "reported named values, untrusted",
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "retry": {
+                  "description": "whether the failed program can be started again",
+                  "type": "boolean"
+                },
+                "status": {
+                  "description": "starting, running or failed",
+                  "enum": [
+                    "starting",
+                    "running",
+                    "failed"
+                  ],
+                  "type": "string"
+                },
+                "title": {
+                  "description": "title set by the program, untrusted",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "status"
+              ],
+              "type": "object"
+            },
+            "notification": {
+              "description": "notification to show",
+              "properties": {
+                "body": {
+                  "description": "text, untrusted, cut after 240 characters",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "id of the notification, for the answer",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "position": {
+                  "description": "corner of the display in qcrew: top-left, top-right, bottom-left or bottom-right",
+                  "enum": [
+                    "top-left",
+                    "top-right",
+                    "bottom-left",
+                    "bottom-right"
+                  ],
+                  "type": "string"
+                },
+                "sound": {
+                  "description": "none, done or request",
+                  "enum": [
+                    "none",
+                    "done",
+                    "request"
+                  ],
+                  "type": "string"
+                },
+                "title": {
+                  "description": "title, untrusted, cut after 80 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ],
+              "type": "object"
+            },
+            "pane": {
+              "description": "pane concerned",
+              "type": "string"
+            },
+            "pane_git": {
+              "description": "git state of the focused pane",
+              "properties": {
+                "dir": {
+                  "description": "its directory, untrusted",
+                  "type": "string"
+                },
+                "folder": {
+                  "description": "sums if it holds repositories without being in one",
+                  "properties": {
+                    "dirty": {
+                      "description": "repositories with changed files",
+                      "type": "integer"
+                    },
+                    "files": {
+                      "description": "changed files in all of them",
+                      "type": "integer"
+                    },
+                    "no_upstream": {
+                      "description": "repositories whose head has no upstream",
+                      "type": "integer"
+                    },
+                    "repos": {
+                      "description": "repositories in the directory",
+                      "type": "integer"
+                    },
+                    "unpulled": {
+                      "description": "repositories with commits to pull",
+                      "type": "integer"
+                    },
+                    "unpushed": {
+                      "description": "repositories with commits to push",
+                      "type": "integer"
+                    },
+                    "unread": {
+                      "description": "repositories git could not read",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "repos"
+                  ],
+                  "type": "object"
+                },
+                "git": {
+                  "description": "its repository, unset if it is in none",
+                  "properties": {
+                    "added": {
+                      "description": "added lines, with those of untracked files",
+                      "type": "integer"
+                    },
+                    "ahead": {
+                      "description": "commits only the branch has",
+                      "type": "integer"
+                    },
+                    "behind": {
+                      "description": "commits only its upstream has",
+                      "type": "integer"
+                    },
+                    "branch": {
+                      "description": "branch, or the short commit without one, untrusted",
+                      "type": "string"
+                    },
+                    "detached": {
+                      "description": "no branch is checked out",
+                      "type": "boolean"
+                    },
+                    "files": {
+                      "description": "files that are not as in the last commit",
+                      "type": "integer"
+                    },
+                    "removed": {
+                      "description": "removed lines",
+                      "type": "integer"
+                    },
+                    "upstream": {
+                      "description": "the branch has an upstream that ahead and behind count against",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "branch"
+                  ],
+                  "type": "object"
+                },
+                "pane": {
+                  "description": "focused pane",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "pane"
+              ],
+              "type": "object"
+            },
+            "space": {
+              "description": "space concerned",
+              "type": "string"
+            },
+            "space_agents": {
+              "description": "most urgent agent status of the space",
+              "enum": [
+                "blocked",
+                "done",
+                "working",
+                "idle",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "tab": {
+              "description": "tab concerned",
+              "type": "string"
+            },
+            "tab_agents": {
+              "description": "most urgent agent status of the tab",
+              "enum": [
+                "blocked",
+                "done",
+                "working",
+                "idle",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "description": "copied text, label of a failed command or notice, untrusted",
+              "type": "string"
+            },
+            "tokens": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "with space.metadata the values of the space now",
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "event": {
+          "description": "kind of the event, state.reset if events were lost",
+          "type": "string"
+        },
+        "seq": {
+          "description": "number of the event",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seq",
+        "event",
+        "data"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.observe",
+    "summary": "Watch the terminal of a pane, without input and without changing it",
+    "command": "qcrew terminal session observe",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.attach",
+    "summary": "Show the terminal of a pane in this terminal",
+    "command": "qcrew terminal attach",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "width of the terminal in character cells",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to take over",
+          "type": "string"
+        },
+        "rows": {
+          "description": "height of the terminal in character cells",
+          "type": "integer"
+        },
+        "takeover": {
+          "description": "take the pane from the client that has it",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pane",
+        "cols",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.control",
+    "summary": "Control the terminal of a pane with JSON lines",
+    "command": "qcrew terminal session control",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "width of the terminal in character cells",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane to take over",
+          "type": "string"
+        },
+        "rows": {
+          "description": "height of the terminal in character cells",
+          "type": "integer"
+        },
+        "takeover": {
+          "description": "take the pane from the client that has it",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pane",
+        "cols",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.input",
+    "summary": "Send input to the controlled pane",
+    "args": {
+      "properties": {
+        "data": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "bytes for the program, base64"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.resize",
+    "summary": "Change the size of the controlled pane",
+    "args": {
+      "properties": {
+        "cell": {
+          "description": "size of a character cell in pixels",
+          "properties": {
+            "height": {
+              "description": "height in pixels, 0 if unknown",
+              "type": "integer"
+            },
+            "width": {
+              "description": "width in pixels, 0 if unknown",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "type": "object"
+        },
+        "cols": {
+          "description": "width in character cells",
+          "type": "integer"
+        },
+        "rows": {
+          "description": "height in character cells",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "rows"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.scroll",
+    "summary": "Scroll the controlled pane",
+    "args": {
+      "properties": {
+        "col": {
+          "description": "column of the pointer",
+          "type": "integer"
+        },
+        "direction": {
+          "description": "up or down",
+          "enum": [
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "lines": {
+          "description": "lines to scroll, at least 1",
+          "type": "integer"
+        },
+        "mods": {
+          "description": "modifier bits: shift 1, ctrl 2, alt 4, super 8, hyper 16, meta 32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "row": {
+          "description": "row of the pointer",
+          "type": "integer"
+        },
+        "source": {
+          "description": "wheel (default) or page_key",
+          "enum": [
+            "wheel",
+            "page_key"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "lines"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.mouse",
+    "summary": "Send a mouse event to the program of the controlled pane",
+    "args": {
+      "properties": {
+        "action": {
+          "description": "0 press, 1 release, 2 motion",
+          "type": "integer"
+        },
+        "button": {
+          "description": "0 none, 1 left, 2 middle, 3 right",
+          "type": "integer"
+        },
+        "col": {
+          "description": "column of the pointer",
+          "type": "integer"
+        },
+        "mods": {
+          "description": "modifier bits: shift 1, ctrl 2, alt 4, super 8, hyper 16, meta 32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "row": {
+          "description": "row of the pointer",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "col",
+        "row"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "terminal.release",
+    "summary": "Give the controlled pane back"
+  },
+  {
+    "name": "client.window_title.set",
+    "summary": "Set the title of the clients' terminal windows",
+    "command": "qcrew terminal title set",
+    "args": {
+      "properties": {
+        "title": {
+          "description": "title, without control characters, at most 200 characters",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "changed": {
+          "description": "a client shows the change",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "set, cleared or no_client",
+          "enum": [
+            "set",
+            "cleared",
+            "no_client"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "changed",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "client.window_title.clear",
+    "summary": "Go back to the configured window title",
+    "command": "qcrew terminal title clear",
+    "result": {
+      "properties": {
+        "changed": {
+          "description": "a client shows the change",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "set, cleared or no_client",
+          "enum": [
+            "set",
+            "cleared",
+            "no_client"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "changed",
+        "reason"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.report_metadata",
+    "summary": "Set or clear what a script says about a pane",
+    "command": "qcrew pane report-metadata",
+    "args": {
+      "properties": {
+        "agent_name": {
+          "description": "show title and labels only while this agent is in the pane",
+          "type": "string"
+        },
+        "applies_to_source": {
+          "description": "show title and labels only while the pane's session has this source",
+          "type": "string"
+        },
+        "clear_display_agent": {
+          "description": "remove the agent name of this source",
+          "type": "boolean"
+        },
+        "clear_state_labels": {
+          "description": "remove the state labels of this source",
+          "type": "boolean"
+        },
+        "clear_title": {
+          "description": "remove the title of this source",
+          "type": "boolean"
+        },
+        "display_agent": {
+          "description": "name shown instead of the agent's, up to 80 characters",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane concerned",
+          "type": "string"
+        },
+        "seq": {
+          "description": "order of the reports of a source, older ones are dropped",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "who reports, up to 80 letters, digits, : . _ -",
+          "type": "string"
+        },
+        "state_labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "words for idle, working, blocked, done or unknown",
+          "type": "object"
+        },
+        "title": {
+          "description": "title shown on the pane, up to 80 characters",
+          "type": "string"
+        },
+        "tokens": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "named values, up to 16 per report and 32 in all, null to remove one",
+          "type": "object"
+        },
+        "ttl_ms": {
+          "description": "time to live of what is set, 1 to 86400000, forever if unset",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "source"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.report_metadata",
+    "summary": "Set or clear named values of a space",
+    "command": "qcrew space report-metadata",
+    "args": {
+      "properties": {
+        "seq": {
+          "description": "order of the reports of a source, older ones are dropped",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "who reports, up to 80 letters, digits, : . _ -",
+          "type": "string"
+        },
+        "space": {
+          "description": "space concerned",
+          "type": "string"
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "named values, up to 16 per report and 32 in all, null to remove one"
+        },
+        "ttl_ms": {
+          "description": "time to live of the values set, 1 to 86400000, forever if unset",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "space",
+        "source",
+        "tokens"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "space.move_block",
+    "summary": "Move several spaces together, within the pinned or the other spaces",
+    "command": "qcrew space move-block",
+    "args": {
+      "properties": {
+        "before": {
+          "description": "space they go in front of, the end if unset",
+          "type": "string"
+        },
+        "spaces": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "spaces to move, in the order they get"
+        }
+      },
+      "required": [
+        "spaces"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.input.set",
+    "summary": "Send the right button to the menu or the program of a pane",
+    "command": "qcrew pane input",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane concerned",
+          "type": "string"
+        },
+        "right_click": {
+          "description": "menu or pane",
+          "enum": [
+            "menu",
+            "pane"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "right_click"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.clear_agent_authority",
+    "summary": "Forget what an integration reported about an agent",
+    "command": "qcrew pane clear-agent-authority",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "seq": {
+          "description": "drop unless higher than the last number of the source",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "only if the report came from this source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pane.release_agent",
+    "summary": "Release the agent of a pane",
+    "command": "qcrew pane release-agent",
+    "args": {
+      "properties": {
+        "agent_name": {
+          "description": "agent of the integration",
+          "type": "string"
+        },
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "seq": {
+          "description": "drop unless higher than the last number of the source",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source": {
+          "description": "integration that reported, qcrew:AGENT",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "source",
+        "agent_name"
       ],
       "type": "object"
     }

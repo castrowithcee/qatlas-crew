@@ -110,7 +110,7 @@ type Process struct {
 	Args []string
 	// Own is true for the program the terminal was started with.
 	Own bool
-	// ID is zero if the system does not tell, and in what Others returns.
+	// ID is zero if the system does not tell.
 	ID ProcessID
 }
 

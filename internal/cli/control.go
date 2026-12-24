@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/cobracli"
@@ -36,7 +37,8 @@ const (
 )
 
 // ControlCommands are the first arguments that RunControl handles.
-var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "api"}
+var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status",
+	"config", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
 
 const controlLong = `Control the spaces, tabs and panes of a running session.
 
@@ -56,6 +58,7 @@ type control struct {
 	stdin          io.Reader
 	stdout, stderr io.Writer
 	session        string // of --session
+	afterDash      bool   // what is completed follows "--"
 	machine        string // of --machine
 	program        *cobracli.Program
 }
@@ -65,6 +68,25 @@ type control struct {
 func RunControl(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	args = explainFlags(args)
 	c := &control{stdin: stdin, stdout: stdout, stderr: stderr}
+	root, err := c.tree()
+	if err != nil {
+		return fail(stderr, err)
+	}
+	// Cobra's ArgsLenAtDash cannot tell this while completing.
+	c.afterDash = len(args) > 2 && slices.Contains(args[1:len(args)-1], "--")
+	hideForeignFlags(root, args)
+	code := c.program.Execute(args, stdout, stderr)
+	if cmd, _, err := root.Find(args); err == nil {
+		if _, hook := cmd.Annotations[hookCommand]; hook {
+			return 0
+		}
+	}
+	return code
+}
+
+// tree builds the commands of qcrew, also those that run without it, so that
+// completion knows all of them.
+func (c *control) tree() (*cobra.Command, error) {
 	root := &cobra.Command{Use: "qcrew", Short: "agentic work in the terminal", Long: controlLong}
 	root.PersistentFlags().StringVar(&c.session, "session", "", "session to control (default $QCREW_SESSION or default)")
 	root.PersistentFlags().Func("machine", "name or ID of the saved `MACHINE` to run on (default this one)", func(name string) error {
@@ -77,17 +99,14 @@ func RunControl(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	version := strings.ReplaceAll(buildinfo.Version, " ", "-")
 	p, err := cobracli.New(root, cobracli.Options{Version: version})
 	if err != nil {
-		return fail(stderr, err)
+		return nil, err
 	}
 	c.program = p
 	c.addCommands(root)
-	code := p.Execute(args, stdout, stderr)
-	if cmd, _, err := root.Find(args); err == nil {
-		if _, hook := cmd.Annotations[hookCommand]; hook {
-			return 0
-		}
-	}
-	return code
+	c.addOutsideCommands(root)
+	root.SetOut(c.stdout) // the completion commands keep the writer they are made with
+	c.addCompletion(root)
+	return root, nil
 }
 
 // link is a connection to the server of a session.
@@ -107,20 +126,20 @@ func (c *control) sessionName() string {
 	return session.Default
 }
 
-// open connects to the running server of the session.
-func (c *control) open() (*link, error) {
+// open connects to the running server of the session, with capabilities if any.
+func (c *control) open(capabilities ...string) (*link, error) {
 	layout, err := store.Home()
 	if err != nil {
 		return nil, err
 	}
 	if c.machine != "" {
-		return openFar(layout, c.machine, c.session)
+		return openFar(layout, c.machine, c.session, capabilities...)
 	}
 	s, err := session.Open(layout, c.sessionName())
 	if err != nil {
 		return nil, err
 	}
-	conn, err := s.Connect()
+	conn, err := s.Connect(capabilities...)
 	if errors.Is(err, session.ErrUnknown) || errors.Is(err, session.ErrNotRunning) {
 		return nil, fmt.Errorf("session %q is not running, start it with 'qcrew session attach %s'", s.Name(), s.Name())
 	}

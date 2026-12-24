@@ -26,8 +26,8 @@ func (s SSH) Connect(ctx context.Context, sessionName string, capabilities ...st
 }
 
 // Join is Connect to a server that runs already. Without one the error is of kind ErrNotRunning.
-func (s SSH) Join(ctx context.Context, sessionName string) (*proto.Conn, error) {
-	return s.connect(ctx, sessionName, " "+JoinArgument, nil)
+func (s SSH) Join(ctx context.Context, sessionName string, capabilities ...string) (*proto.Conn, error) {
+	return s.connect(ctx, sessionName, " "+JoinArgument, capabilities)
 }
 
 // connect runs BridgeCommand on the target, with mode after the name of the session.

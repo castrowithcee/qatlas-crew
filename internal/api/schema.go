@@ -69,13 +69,25 @@ func schema(t reflect.Type, seen []reflect.Type) map[string]any {
 		if t.Elem().Kind() == reflect.Uint8 {
 			return map[string]any{"type": "string"} // base64
 		}
-		return map[string]any{"type": "array", "items": schema(t.Elem(), seen)}
+		return map[string]any{"type": "array", "items": entry(t.Elem(), seen)}
 	case reflect.Map:
-		return map[string]any{"type": "object", "additionalProperties": schema(t.Elem(), seen)}
+		return map[string]any{"type": "object", "additionalProperties": entry(t.Elem(), seen)}
 	case reflect.Struct:
 		return object(t, seen)
 	}
 	return map[string]any{}
+}
+
+// entry is the schema of the entries of a slice or map. A pointer to a plain value is there to allow null.
+func entry(t reflect.Type, seen []reflect.Type) map[string]any {
+	if t.Kind() == reflect.Pointer && t.Elem().Kind() != reflect.Struct {
+		return orNull(schema(t, seen))
+	}
+	return schema(t, seen)
+}
+
+func orNull(s map[string]any) map[string]any {
+	return map[string]any{"anyOf": []any{s, map[string]any{"type": "null"}}}
 }
 
 // field is the schema of a member of a struct. A member that is always written
@@ -83,16 +95,16 @@ func schema(t reflect.Type, seen []reflect.Type) map[string]any {
 func field(f Field, seen []reflect.Type) map[string]any {
 	p := schema(f.Type, seen)
 	if allowed := values[f.Key]; allowed != nil {
-		entry := p
+		at := p
 		for _, inner := range []string{"items", "additionalProperties"} {
 			if e, ok := p[inner].(map[string]any); ok {
-				entry = e
+				at = e
 			}
 		}
-		entry["enum"] = allowed
+		at["enum"] = allowed
 	}
 	if k := f.Type.Kind(); !f.Optional && (k == reflect.Slice || k == reflect.Map || k == reflect.Pointer) {
-		p = map[string]any{"anyOf": []any{p, map[string]any{"type": "null"}}}
+		p = orNull(p)
 	}
 	p["description"] = f.Doc
 	return p

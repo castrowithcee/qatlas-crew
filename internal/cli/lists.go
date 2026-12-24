@@ -58,8 +58,10 @@ func spaceRows(v view, _, _ state.ID) output.Collection {
 		for _, t := range sp.Tabs {
 			panes += len(t.PaneIDs())
 		}
-		out.Rows = append(out.Rows, output.Row{"short": v.model.Short(sp.ID), "id": string(sp.ID),
-			"name": sp.Name, "tabs": len(sp.Tabs), "panes": panes, "agents": v.AgentStatus[sp.ID]})
+		row := output.Row{"short": v.model.Short(sp.ID), "id": string(sp.ID),
+			"name": sp.Name, "tabs": len(sp.Tabs), "panes": panes, "agents": v.AgentStatus[sp.ID]}
+		addReported(&out, row, "tokens", pairsText(v.SpaceTokens[sp.ID]))
+		out.Rows = append(out.Rows, row)
 	}
 	return out
 }
@@ -92,9 +94,16 @@ func paneRows(v view, space, tab state.ID) output.Collection {
 			}
 			for _, id := range t.PaneIDs() {
 				p := info[id]
-				out.Rows = append(out.Rows, output.Row{"short": v.model.Short(id), "id": string(id), "tab": string(t.ID),
+				row := output.Row{"short": v.model.Short(id), "id": string(id), "tab": string(t.ID),
 					"name": t.Pane(id).Name, "status": p.Status, "agent": p.Agent, "agent_status": p.AgentStatus,
-					"dir": p.Dir, "title": p.Title, "error": p.Error})
+					"dir": p.Dir, "title": p.Title, "error": p.Error}
+				if r := p.Reported; r != nil {
+					addReported(&out, row, "reported_title", r.Title)
+					addReported(&out, row, "display_agent", r.DisplayAgent)
+					addReported(&out, row, "state_labels", pairsText(r.StateLabels))
+					addReported(&out, row, "tokens", pairsText(r.Tokens))
+				}
+				out.Rows = append(out.Rows, row)
 			}
 		}
 	}

@@ -20,6 +20,8 @@ var Events = []Entry{
 	{state.EvSpaceClosed, "a space is gone"},
 	{state.EvSpacePinned, "a space was pinned or unpinned"},
 	{state.EvSpaceGit, "the git state or folder summary of a space changed"},
+	{state.EvSpaceMetadata, "what scripts report about a space changed"},
+	{state.EvWindowTitle, "a script set or cleared the title of the windows"},
 	{state.EvTabCreated, "a tab was added"},
 	{state.EvTabRenamed, "a tab has a new name"},
 	{state.EvTabMoved, "a tab has a new place"},
@@ -48,6 +50,7 @@ var Events = []Entry{
 	{EventBell, "a program rang the bell"},
 	{EventCommandEnded, "a popup closed or a background command failed"},
 	{EventPaneGit, "the git state of the focused pane changed"},
+	{EventTerminalClosed, "the connection to the terminal of a pane ended, text says why"},
 	{EventNotification, "a notification for the client to show"},
 }
 
