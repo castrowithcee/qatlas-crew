@@ -24,6 +24,9 @@ func (c *client) copyMode(p api.PaneCopy) (any, error) {
 	if utf8.RuneCountInString(p.Text) > maxSearch {
 		return nil, invalid("search text too long")
 	}
+	if p.Do == api.CopyFind {
+		return c.copyFind(p)
+	}
 	motion, moves := copyMotion(p.Do)
 	var out api.CopyResult
 	err := c.onEmulator(p.Pane, func(emu *vt.Emulator) error {
@@ -40,8 +43,6 @@ func (c *client) copyMode(p api.PaneCopy) (any, error) {
 			emu.CopySelect(vt.SelectLines)
 		case p.Do == api.CopyUnselect:
 			emu.ClearSelection()
-		case p.Do == api.CopyFind:
-			_, out.Found = emu.CopySearch(p.Text, p.Backward)
 		case p.Do == api.CopyYank:
 			out.Text, _ = emu.SelectedText()
 			emu.CopyStop()
@@ -54,6 +55,29 @@ func (c *client) copyMode(p api.PaneCopy) (any, error) {
 		c.noteCopying(p)
 	}
 	return out, err
+}
+
+// copyFind searches beside the other requests: a long history takes a while,
+// and input must not wait for it. An empty text ends the search.
+func (c *client) copyFind(p api.PaneCopy) (any, error) {
+	var run func() (vt.Hit, bool)
+	err := c.onEmulator(p.Pane, func(emu *vt.Emulator) error {
+		if p.Text == "" {
+			emu.ClearCopySearch()
+		} else {
+			run = emu.PrepareCopySearch(p.Text, p.Backward)
+		}
+		return nil
+	})
+	if err != nil || run == nil {
+		return api.CopyResult{}, err
+	}
+	return deferred(func() (any, error) {
+		hit, found := run()
+		// The screen shows where the search went. The pane may be gone.
+		_ = c.onEmulator(p.Pane, func(*vt.Emulator) error { return nil })
+		return api.CopyResult{Found: found, Index: hit.Index, Total: hit.Total, More: hit.More}, nil
+	}), nil
 }
 
 // noteCopying remembers the pane whose copy mode ends with the connection.

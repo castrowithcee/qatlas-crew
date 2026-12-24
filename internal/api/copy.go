@@ -30,7 +30,7 @@ var CopyMotions = []string{
 }
 
 // PaneCopy takes one step in the copy mode of a pane. Text and Backward are for
-// search. Copy returns the selected text and leaves the mode.
+// search, an empty Text ends it. Copy returns the selected text and leaves the mode.
 type PaneCopy struct {
 	Pane     state.ID `json:"pane"`
 	Do       string   `json:"do"`
@@ -42,6 +42,11 @@ type PaneCopy struct {
 type CopyResult struct {
 	Text  string `json:"text,omitempty"`
 	Found bool   `json:"found,omitempty"`
+	// Index counts from 1, oldest first. Total stops counting at a limit, More
+	// says that there are further matches.
+	Index int  `json:"index,omitempty"`
+	Total int  `json:"total,omitempty"`
+	More  bool `json:"more,omitempty"`
 }
 
 // PaneScrollback asks to edit the output of a pane.
