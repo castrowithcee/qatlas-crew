@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -29,14 +30,15 @@ func (s SSH) ask(ctx context.Context, c commandLine) (out string, err error) {
 }
 
 func (s SSH) askWith(ctx context.Context, line string) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	timeout := cmp.Or(s.Timeout, queryTimeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	out := head{max: maxAnswer}
 	err := s.run(ctx, line, nil, &out)
 	var e *Error
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
-		err = &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: "no answer within " + queryTimeout.String()}
+		err = &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: "no answer within " + timeout.String()}
 	case errors.As(err, &e) && e.Kind == ErrFailed &&
 		(e.Status == exitNotFound || strings.Contains(e.Detail, `unknown command "`+BridgeCommand+`"`)):
 		e.Kind = ErrNotInstalled

@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -35,7 +36,7 @@ func (s SSH) connect(ctx context.Context, sessionName, mode string, capabilities
 	if _, err := session.Open(s.Layout, sessionName); err != nil { // the name goes into a shell command
 		return nil, err
 	}
-	ctx, cancel := context.WithTimeout(ctx, connectTimeout)
+	ctx, cancel := context.WithTimeout(ctx, cmp.Or(s.Timeout, connectTimeout))
 	defer cancel()
 	args := BridgeCommand + " " + sessionName + mode
 	// The bridge itself writes the marker, before it starts anything.

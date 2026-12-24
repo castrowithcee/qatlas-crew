@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
@@ -32,6 +33,8 @@ type SSH struct {
 	// is set.
 	Managed bool
 	Program string // "" for the ssh in PATH
+	// Timeout replaces queryTimeout and connectTimeout, for tests.
+	Timeout time.Duration
 }
 
 // controlPath is the socket of Crew's shared connection to the target, "" where
