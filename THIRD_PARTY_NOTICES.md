@@ -53,10 +53,10 @@ pane, the kill stages and the input queue size in `internal/pty` follow herdr, a
 command tail, malformed environment entries and directories on `PATH`, with their test cases, from herdr's patches to
 portable-pty. The rule for session names and the start of the server through WMI from a Windows job and
 through launchd on macOS in `internal/session`, and the rules that encode keys, mouse events and pasted text for programs
-(`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go` and
-`internal/vt/input_*_test.go`) and the libghostty-vt source patch for cursor hyperlinks across page changes
-(`tools/buildvt/patch.go`) from it. The rule that only palette colors a program redefined are sent as RGB
-(`internal/vt/colors.go`) follows it. The image limits and the choice of images kept
+(`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go`,
+`clear_test.go` and `input_*_test.go`) and the libghostty-vt source patches for cursor hyperlinks across page changes
+and for clearing the screen (`tools/buildvt/patch.go`) from it. The rule that only palette colors a program redefined
+are sent as RGB (`internal/vt/colors.go`) follows it. The image limits and the choice of images kept
 outside the view (`internal/vt/images.go`, `imageview.go`) follow it, as do the limits of the image frames and the
 list of kept images beside the placements (`internal/proto/images.go`). Which images a client keeps while they are out
 of view (`internal/server/images.go`) follows it too, with test cases from it (`images_test.go`). Which cells a
@@ -137,6 +137,12 @@ from the pixels of a window (`internal/ui/cell.go`) follow herdr (`src/client/te
 `src/pty/fd.rs`). So does the mouse in pixels: when the mode of the user's terminal is on
 (`internal/ui/pixelmouse.go`) and where a pixel lands in a pane (`internal/vt/input_mouse.go`), with a test case
 (`src/client/terminal_setup.rs`, `src/input/mouse.rs`).
+
+The commands on agents (`internal/cli/agent.go`), how their target is found and what ends a wait for a status
+(`internal/server/agentcmd.go`, `agentwait.go`), and the forms and output of `agent explain` (`internal/cli/explain.go`,
+`internal/agent/explain_output.go`), follow herdr (`src/cli/agent.rs`, `src/cli/agent/bindings.rs`,
+`src/app/terminal_targets.rs`, `src/app/api/agents.rs`, `src/api/wait.rs`), with test cases
+(`internal/server/agentwait_test.go`, `internal/cli/agent_test.go`; `tests/cli/agent_wait.rs`, `tests/cli/agents.rs`).
 
 The stable path for the SSH agent of the attached clients (`internal/server/sshagent.go`) follows herdr
 (`src/platform/ssh_agent.rs`).

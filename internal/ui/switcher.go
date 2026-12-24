@@ -176,13 +176,25 @@ func (m *Model) menuItems() []switchItem {
 	}
 	for _, a := range narrowDirect {
 		if a.action == "update" {
-			if a.label = m.side.updateLabel(); a.label == "" {
-				continue
-			}
+			out = append(out, m.updateItems()...)
+			continue
 		}
 		out = append(out, action("do:"+a.action, a.label, func(m *Model) { m.do(a.action) }))
 	}
 	return out
+}
+
+// updateItems are the lines about versions, if this client knows of them.
+func (m *Model) updateItems() []switchItem {
+	label := m.side.updateLabel()
+	if label == "" {
+		return nil
+	}
+	update := func(m *Model) { m.do("update") }
+	if m.side.newVersion() != "" {
+		return []switchItem{action("do:update", "Update ↑", update)}
+	}
+	return []switchItem{action("do:update", label, update), action("news", whatsNew, (*Model).showOwnNews)}
 }
 
 func closeArea(width int) Rect {
