@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -19,6 +20,8 @@ const (
 	// for the suffix of 17 bytes that ssh adds while it creates the socket.
 	maxControlPath = 103 - 17
 	controlPersist = "ControlPersist=600"
+	knownHosts     = "StrictHostKeyChecking=yes"
+	neverAskpass   = "SSH_ASKPASS_REQUIRE=never"
 )
 
 // SSH reaches one target through the installed ssh. Keys, agent and settings of
@@ -68,7 +71,7 @@ func (s SSH) arguments(interactive bool, command string) []string {
 	if s.Managed {
 		args = append(append(args, "-C"), s.sharing()...)
 	}
-	options := []string{"StrictHostKeyChecking=yes"}
+	options := []string{knownHosts}
 	switch {
 	case !interactive:
 		options = append(options, "BatchMode=yes", "NumberOfPasswordPrompts=0")
@@ -85,24 +88,46 @@ func (s SSH) arguments(interactive bool, command string) []string {
 	return append(args, "-T", "--", s.Target, command)
 }
 
-func (s SSH) command(ctx context.Context, interactive bool, remoteCommand string) (*exec.Cmd, error) {
+// program checks what ssh is run for and returns its name.
+func (s SSH) program() (string, error) {
 	if err := CheckTarget(s.Target); err != nil {
-		return nil, err
+		return "", err
 	}
 	if s.Managed {
 		if err := s.Layout.Ensure(); err != nil {
-			return nil, err
+			return "", err
 		}
 	}
-	program := s.Program
-	if program == "" {
-		program = "ssh"
+	return cmp.Or(s.Program, "ssh"), nil
+}
+
+// Shares says whether a login also serves later calls, through Crew's shared connection.
+func (s SSH) Shares() bool { return s.Managed && s.controlPath() != "" }
+
+// Login is the command of Authenticate, for a terminal elsewhere on this machine, and what has to be added to its
+// environment. With newHost ssh shows the fingerprint of an unknown host key there and asks about it.
+func (s SSH) Login(newHost bool) (command, env []string, err error) {
+	program, err := s.program()
+	if err != nil {
+		return nil, nil, err
+	}
+	args := s.arguments(true, "exit")
+	if newHost {
+		args[slices.Index(args, knownHosts)] = "StrictHostKeyChecking=ask"
+	}
+	return append([]string{program}, args...), []string{neverAskpass}, nil
+}
+
+func (s SSH) command(ctx context.Context, interactive bool, remoteCommand string) (*exec.Cmd, error) {
+	program, err := s.program()
+	if err != nil {
+		return nil, err
 	}
 	cmd := exec.CommandContext(ctx, program, s.arguments(interactive, remoteCommand)...)
 	// ssh is to ask in the terminal itself or not at all.
 	cmd.Env = append(slices.DeleteFunc(os.Environ(), func(kv string) bool {
 		return strings.HasPrefix(kv, "SSH_ASKPASS=") || strings.HasPrefix(kv, "SSH_ASKPASS_REQUIRE=")
-	}), "SSH_ASKPASS_REQUIRE=never")
+	}), neverAskpass)
 	cmd.WaitDelay = pipeGrace
 	return cmd, nil
 }

@@ -86,6 +86,7 @@ var apart = [][2]string{
 	{"internal/ui", "internal/files"},
 	// The client of the machine installs updates, the user interface only asks for them.
 	{"internal/ui", "internal/release"},
+	{"internal/ui", "internal/remote/setup"},
 	{"internal/pty", "internal/vt"},
 }
 

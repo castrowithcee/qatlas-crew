@@ -19,6 +19,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
+	"github.com/castrowithcee/qatlas-crew/internal/remote/setup"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
@@ -170,7 +171,7 @@ func (f *farWindows) offer(t *testing.T, version string) []byte {
 	if err := os.WriteFile(file, program, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv(envRemoteBinary, file)
+	t.Setenv(setup.EnvProgram, file)
 	return program
 }
 
