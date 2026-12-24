@@ -35,6 +35,10 @@
         "summary": "screen frames say that the cursor has the shape of the terminal of the user"
       },
       {
+        "name": "pane.paste-guard",
+        "summary": "input can be refused if the program does not take pasted text as such"
+      },
+      {
         "name": "notify.show",
         "summary": "the server hands a client notifications to show"
       },
@@ -66,6 +70,11 @@
                 "pane_ended",
                 "ambiguous",
                 "agent_ended",
+                "name_taken",
+                "agent_blocked",
+                "agent_not_ready",
+                "agent_kind",
+                "prompt_stalled",
                 "no_agent",
                 "prompt_refused",
                 "pane_busy",
@@ -334,6 +343,9 @@
             "agent.focus",
             "agent.read",
             "agent.send_keys",
+            "agent.rename",
+            "agent.start",
+            "agent.prompt",
             "agent.wait",
             "agent.explain",
             "agent.rules",
@@ -403,6 +415,11 @@
                 "pane_ended",
                 "ambiguous",
                 "agent_ended",
+                "name_taken",
+                "agent_blocked",
+                "agent_not_ready",
+                "agent_kind",
+                "prompt_stalled",
                 "no_agent",
                 "prompt_refused",
                 "pane_busy",
@@ -925,6 +942,10 @@
                                       "pane": {
                                         "description": "pane of a leaf",
                                         "properties": {
+                                          "agent_name": {
+                                            "description": "name of the agent, empty for none",
+                                            "type": "string"
+                                          },
                                           "id": {
                                             "description": "pane",
                                             "type": "string"
@@ -1538,6 +1559,10 @@
                                       "pane": {
                                         "description": "pane of a leaf",
                                         "properties": {
+                                          "agent_name": {
+                                            "description": "name of the agent, empty for none",
+                                            "type": "string"
+                                          },
                                           "id": {
                                             "description": "pane",
                                             "type": "string"
@@ -2107,6 +2132,10 @@
                                       "pane": {
                                         "description": "pane of a leaf",
                                         "properties": {
+                                          "agent_name": {
+                                            "description": "name of the agent, empty for none",
+                                            "type": "string"
+                                          },
                                           "id": {
                                             "description": "pane",
                                             "type": "string"
@@ -7367,6 +7396,10 @@
       "command": "qcrew pane paste",
       "args": {
         "properties": {
+          "need_bracketed": {
+            "description": "refuse control characters unless the program takes bracketed pastes",
+            "type": "boolean"
+          },
           "pane": {
             "description": "pane to paste into",
             "type": "string"
@@ -8196,6 +8229,10 @@
                       "description": "id of the agent, such as claude",
                       "type": "string"
                     },
+                    "agent_name": {
+                      "description": "name of the agent, empty for none",
+                      "type": "string"
+                    },
                     "dir": {
                       "description": "directory of the program, untrusted",
                       "type": "string"
@@ -8272,7 +8309,7 @@
       "args": {
         "properties": {
           "target": {
-            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "description": "pane with an agent, by ID or short form, else name of the agent or pane, else agent id",
             "type": "string"
           }
         },
@@ -8285,6 +8322,10 @@
         "properties": {
           "agent": {
             "description": "id of the agent, such as claude",
+            "type": "string"
+          },
+          "agent_name": {
+            "description": "name of the agent, empty for none",
             "type": "string"
           },
           "dir": {
@@ -8350,7 +8391,7 @@
       "args": {
         "properties": {
           "target": {
-            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "description": "pane with an agent, by ID or short form, else name of the agent or pane, else agent id",
             "type": "string"
           }
         },
@@ -8363,6 +8404,10 @@
         "properties": {
           "agent": {
             "description": "id of the agent, such as claude",
+            "type": "string"
+          },
+          "agent_name": {
+            "description": "name of the agent, empty for none",
             "type": "string"
           },
           "dir": {
@@ -8441,7 +8486,7 @@
             "type": "string"
           },
           "target": {
-            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "description": "pane with an agent, by ID or short form, else name of the agent or pane, else agent id",
             "type": "string"
           }
         },
@@ -8566,7 +8611,7 @@
             "description": "keys to send, in order"
           },
           "target": {
-            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "description": "pane with an agent, by ID or short form, else name of the agent or pane, else agent id",
             "type": "string"
           }
         },
@@ -8578,13 +8623,308 @@
       }
     },
     {
+      "name": "agent.rename",
+      "summary": "Name an agent",
+      "command": "qcrew agent rename",
+      "args": {
+        "properties": {
+          "name": {
+            "description": "new name, unique in the session, empty for none",
+            "type": "string"
+          },
+          "target": {
+            "description": "pane with an agent, by ID or short form, else name of the agent or pane, else agent id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "agent": {
+            "description": "id of the agent, such as claude",
+            "type": "string"
+          },
+          "agent_name": {
+            "description": "name of the agent, empty for none",
+            "type": "string"
+          },
+          "dir": {
+            "description": "directory of the program, untrusted",
+            "type": "string"
+          },
+          "focused": {
+            "description": "the view has the pane focused",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "name of the pane, empty for none",
+            "type": "string"
+          },
+          "pane": {
+            "description": "pane of the agent",
+            "type": "string"
+          },
+          "short": {
+            "description": "short form of the pane",
+            "type": "string"
+          },
+          "space": {
+            "description": "space of the pane",
+            "type": "string"
+          },
+          "status": {
+            "description": "blocked, done, working, idle or unknown",
+            "enum": [
+              "blocked",
+              "done",
+              "working",
+              "idle",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "tab": {
+            "description": "tab of the pane",
+            "type": "string"
+          },
+          "title": {
+            "description": "terminal title, untrusted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane",
+          "short",
+          "agent",
+          "status",
+          "space",
+          "tab"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "agent.start",
+      "summary": "Start an agent in a pane whose shell waits for a command",
+      "command": "qcrew agent start",
+      "args": {
+        "properties": {
+          "args": {
+            "description": "arguments of the agent",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "description": "agent to start, such as claude",
+            "type": "string"
+          },
+          "name": {
+            "description": "name of the new agent, unique in the session",
+            "type": "string"
+          },
+          "pane": {
+            "description": "pane whose shell waits for a command",
+            "type": "string"
+          },
+          "timeout_ms": {
+            "description": "give up after this many milliseconds, 0 for 30 seconds, at most 300000",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "pane"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "agent": {
+            "description": "id of the agent, such as claude",
+            "type": "string"
+          },
+          "agent_name": {
+            "description": "name of the agent, empty for none",
+            "type": "string"
+          },
+          "dir": {
+            "description": "directory of the program, untrusted",
+            "type": "string"
+          },
+          "focused": {
+            "description": "the view has the pane focused",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "name of the pane, empty for none",
+            "type": "string"
+          },
+          "pane": {
+            "description": "pane of the agent",
+            "type": "string"
+          },
+          "short": {
+            "description": "short form of the pane",
+            "type": "string"
+          },
+          "space": {
+            "description": "space of the pane",
+            "type": "string"
+          },
+          "status": {
+            "description": "blocked, done, working, idle or unknown",
+            "enum": [
+              "blocked",
+              "done",
+              "working",
+              "idle",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "tab": {
+            "description": "tab of the pane",
+            "type": "string"
+          },
+          "title": {
+            "description": "terminal title, untrusted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane",
+          "short",
+          "agent",
+          "status",
+          "space",
+          "tab"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "agent.prompt",
+      "summary": "Give an agent a prompt",
+      "command": "qcrew agent prompt",
+      "args": {
+        "properties": {
+          "target": {
+            "description": "pane with an agent, by ID or short form, else name of the agent or pane, else agent id",
+            "type": "string"
+          },
+          "text": {
+            "description": "prompt to send",
+            "type": "string"
+          },
+          "timeout_ms": {
+            "description": "stop waiting after this many milliseconds, 0 for no limit",
+            "type": "integer"
+          },
+          "until": {
+            "description": "statuses to wait for, by default idle, done and blocked",
+            "items": {
+              "enum": [
+                "idle",
+                "working",
+                "blocked",
+                "done",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "wait": {
+            "description": "answer once the agent has reacted and reached a status",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target",
+          "text"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "agent": {
+            "description": "id of the agent, such as claude",
+            "type": "string"
+          },
+          "agent_name": {
+            "description": "name of the agent, empty for none",
+            "type": "string"
+          },
+          "dir": {
+            "description": "directory of the program, untrusted",
+            "type": "string"
+          },
+          "focused": {
+            "description": "the view has the pane focused",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "name of the pane, empty for none",
+            "type": "string"
+          },
+          "pane": {
+            "description": "pane of the agent",
+            "type": "string"
+          },
+          "short": {
+            "description": "short form of the pane",
+            "type": "string"
+          },
+          "space": {
+            "description": "space of the pane",
+            "type": "string"
+          },
+          "status": {
+            "description": "blocked, done, working, idle or unknown",
+            "enum": [
+              "blocked",
+              "done",
+              "working",
+              "idle",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "tab": {
+            "description": "tab of the pane",
+            "type": "string"
+          },
+          "title": {
+            "description": "terminal title, untrusted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane",
+          "short",
+          "agent",
+          "status",
+          "space",
+          "tab"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "agent.wait",
       "summary": "Wait until an agent reaches a status",
       "command": "qcrew agent wait",
       "args": {
         "properties": {
           "target": {
-            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "description": "pane with an agent, by ID or short form, else name of the agent or pane, else agent id",
             "type": "string"
           },
           "timeout_ms": {
@@ -8615,6 +8955,10 @@
         "properties": {
           "agent": {
             "description": "id of the agent, such as claude",
+            "type": "string"
+          },
+          "agent_name": {
+            "description": "name of the agent, empty for none",
             "type": "string"
           },
           "dir": {
@@ -8679,7 +9023,7 @@
       "args": {
         "properties": {
           "target": {
-            "description": "pane with an agent, by ID or short form, else pane name or agent id",
+            "description": "pane with an agent, by ID or short form, else name of the agent or pane, else agent id",
             "type": "string"
           }
         },
@@ -11015,6 +11359,26 @@
     {
       "name": "agent_ended",
       "summary": "the agent of a wait is gone, or another one is there"
+    },
+    {
+      "name": "name_taken",
+      "summary": "another agent of the session has the name"
+    },
+    {
+      "name": "agent_blocked",
+      "summary": "the agent asks something, which only an answer ends"
+    },
+    {
+      "name": "agent_not_ready",
+      "summary": "the agent is starting, or another program is in front of it"
+    },
+    {
+      "name": "agent_kind",
+      "summary": "another agent than the wanted one has started"
+    },
+    {
+      "name": "prompt_stalled",
+      "summary": "the agent did not react to the prompt"
     },
     {
       "name": "no_agent",

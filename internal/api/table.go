@@ -267,7 +267,6 @@ var Methods = []Method{
 			Example: "qcrew agent start reviewer --kind claude --pane w1:p2 -- --model opus"}},
 	{Name: MethodAgentPrompt, Summary: "Give an agent a prompt", Args: AgentPrompt{}, Result: AgentInfo{},
 		Command: &Command{Path: "agent prompt", Target: KindAgent, IDField: "target",
-			Choices: map[string][]string{"until": {AgentIdle, AgentWorking, AgentBlocked, AgentDone, AgentUnknown}},
 			Example: "qcrew agent prompt reviewer 'Review the last commit' --wait --timeout 10m"}},
 	{Name: MethodAgentWait, Summary: "Wait until an agent reaches a status", Args: AgentWait{}, Result: AgentInfo{},
 		Command: &Command{Path: "agent wait", Target: KindAgent, IDField: "target",

@@ -35,6 +35,7 @@ var values = map[string][]string{
 	"api.PaneRead.source":          {SourceScreen, SourceHistory},
 	"api.AgentRead.source": {
 		AgentSourceVisible, AgentSourceRecent, AgentSourceRecentUnwrapped, AgentSourceDetection},
+	"api.AgentPrompt.until":     {AgentIdle, AgentWorking, AgentBlocked, AgentDone, AgentUnknown},
 	"api.AgentWait.until":       {AgentIdle, AgentWorking, AgentBlocked, AgentDone, AgentUnknown},
 	"api.PaneReportAgent.state": {AgentWorking, AgentBlocked, AgentIdle},
 	"api.NotificationShow.position": {

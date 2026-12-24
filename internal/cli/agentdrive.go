@@ -114,7 +114,7 @@ func (c *control) agentPrompt(m api.Method, cmd *cobra.Command) {
 			return cobracli.Syntax(errors.New("--until and --timeout need --wait"))
 		}
 		for _, status := range p.Until {
-			if err := checkChoice(m.Command, "until", status); err != nil {
+			if err := checkChoice(m.Args, "until", status); err != nil {
 				return err
 			}
 		}
