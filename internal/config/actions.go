@@ -32,6 +32,7 @@ var Actions = []Action{
 	{Name: "resize_pane_right", Help: "Resize the pane to the right"},
 	{Name: "copy_mode", Defaults: []string{"prefix+["}, Help: "Copy mode"},
 	{Name: "edit_scrollback", Defaults: []string{"prefix+e"}, Help: "Open the output in your editor"},
+	{Name: "clear_pane", Help: "Clear the screen"},
 	{Name: "rename_pane", Defaults: []string{"prefix+shift+p"}, Help: "Rename the pane"},
 	{Name: "close_pane", Defaults: []string{"prefix+x"}, Help: "Close the pane"},
 	{Name: "new_tab", Defaults: []string{"prefix+c"}, Help: "New tab"},

@@ -40,6 +40,9 @@ const (
 	MethodPaneRatio = "pane.ratio" // PaneRatio, -
 	MethodPaneZoom  = "pane.zoom"  // Target, -
 	MethodPaneRetry = "pane.retry" // Target, -
+	// MethodPaneClear empties screen and scrollback but the line of the cursor,
+	// nothing on the alternate screen. The program gets no input.
+	MethodPaneClear = "pane.clear" // Target, -
 	MethodPaneSwap  = "pane.swap"  // PaneSwap, -
 	// MethodPaneRename sets the pane's name, empty for none.
 	MethodPaneRename = "pane.rename" // Rename, -

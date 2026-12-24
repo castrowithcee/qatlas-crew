@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -64,8 +65,13 @@ func (m *Model) leaveMode() {
 	m.placeSurfaces()
 }
 
-// checkMode leaves a mode whose pane is no longer the focused one.
+// checkMode leaves a mode whose pane is no longer the focused one, and copy
+// mode of a pane that was cleared.
 func (m *Model) checkMode() {
+	if ids := m.client.Cleared(); m.mode.kind == copyModeOn && slices.Contains(ids, m.mode.pane) {
+		m.mode, m.dirty = keyMode{}, true // the server has ended it already
+		m.placeSurfaces()
+	}
 	if m.mode.kind != noMode && m.client.Focused() != m.mode.pane {
 		m.leaveMode()
 	}

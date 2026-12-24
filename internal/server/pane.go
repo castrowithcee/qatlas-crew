@@ -41,6 +41,7 @@ type launch struct {
 
 // pane connects a program with an emulator. Its fields fall under three locks
 // that are never held together, except that Server.mu may be held around info.
+// saving is held around mu, never inside it.
 type pane struct {
 	s      *Server
 	id     state.ID
@@ -81,6 +82,8 @@ type pane struct {
 	term  pty.Terminal // nil until the program has started
 	early [][]byte     // input before that
 	ready bool         // no early input any more: started or failed
+
+	saving sync.Mutex // one checkpoint at a time
 
 	// mu guards the emulator and what was read from it.
 	mu        sync.Mutex
@@ -416,6 +419,9 @@ func (p *pane) output(term pty.Terminal, b []byte) {
 		p.s.rang(p.id)
 	}
 	p.reported(out.reports)
+	if p.owesCheckpoint() {
+		p.saveCleared() // the sequence that held it back may have ended
+	}
 	if !out.held {
 		p.show()
 	}

@@ -177,6 +177,8 @@ var Methods = []Method{
 			Example: "qcrew pane resize w1:p1 --side right --ratio 0.7"}},
 	{Name: MethodPaneZoom, Summary: "Zoom a pane to the whole tab, or back", Args: Target{},
 		Command: &Command{Path: "pane zoom", Target: KindPane, IDField: "id", Example: "qcrew pane zoom w1:p2"}},
+	{Name: MethodPaneClear, Summary: "Clear screen and scrollback of a pane but the line of the cursor", Args: Target{},
+		Command: &Command{Path: "pane clear", Target: KindPane, IDField: "id", Example: "qcrew pane clear w1:p2"}},
 	{Name: MethodPaneKey, Summary: "Send key presses to a pane", Args: PaneKey{},
 		Command: &Command{Path: "pane keys", Target: KindPane, IDField: "pane",
 			Example: "qcrew pane keys w1:p2 ctrl+c up enter"}},

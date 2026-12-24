@@ -1,13 +1,13 @@
 |┌──────────────────┐|
 |│ Copy path        ▐|
-|│ Rename pane      ▐|
+|│ Rename pane      ▕|
 |│ Swap with focused▕|
 |│ Split right      ▕|
 |└──────────────────┘|
 
 |aaaaaaaaaaaaaaaaaaaa|
 |abbbbbbbbbbbbbbbbbb.|
-|a...................|
+|a..................c|
 |a..................c|
 |a..................c|
 |aaaaaaaaaaaaaaaaaaaa|

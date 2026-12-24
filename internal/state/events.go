@@ -24,6 +24,7 @@ const (
 	EvPaneRenamed   = "pane.renamed"
 	EvPaneUpdated   = "pane.updated"
 	EvPaneExited    = "pane.exited"
+	EvPaneCleared   = "pane.cleared" // screen and scrollback, copy mode is over
 	EvLayoutChanged = "layout.changed"
 	EvClientJoined  = "client.attached"
 	EvClientLeft    = "client.detached"
