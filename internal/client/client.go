@@ -73,6 +73,7 @@ type Client struct {
 	notice  string
 	// windowTitle is the title a script set.
 	windowTitle string
+	framing     state.Framing
 	seq         uint64 // of the state
 	lastEvent   uint64 // number of the newest event
 	want        uint64 // the state must be at least this new

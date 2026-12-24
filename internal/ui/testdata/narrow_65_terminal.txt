@@ -1,5 +1,5 @@
 |  Spaces 1    Agents 1   │  1   ×   +        Files   ◫ Split   ⤢ |
-| · one                   │┌ vim main.go ─────┐┌─────────────────┐|
+| · one                   │┌ claude ──────────┐┌─────────────────┐|
 |                         ││left              ││upper right      │|
 |                         ││pane              ││                 │|
 |                         ││                  ││                 │|
@@ -16,7 +16,7 @@
 | Snippets                      ctrl+e Edit prompt    ctrl+b Keys |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb......bbbbbbb.bbbbbbbbb.bbb|
-|dddeeedddddddddddddddddddcf.ggggggggggg.ffffffccccccccccccccccccc|
+|dddeeedddddddddddddddddddcf.gggggg.fffffffffffccccccccccccccccccc|
 |.........................cf..................fc.................c|
 |.........................cf..................fc.................c|
 |.........................cf..................fc.................c|

@@ -6,19 +6,23 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// Tabs holds the settings of the tab row and of closing and creating tabs.
+// Tabs holds the settings of the tab row and of closing and creating tabs and spaces.
 type Tabs struct {
 	// AskName says whether a new tab asks for its name first.
 	AskName bool `yaml:"tab_ask_name"`
 	// ConfirmClose says when closing a tab or pane asks first: ConfirmRunning, ConfirmAlways or ConfirmNever.
+	// ConfirmNever also closes a space without a question, as ui.confirm_close = false of herdr does.
 	ConfirmClose string `yaml:"confirm_close"`
+	// AskSpaceName says whether a new space asks for its name after its folder, as ui.prompt_new_workspace_name
+	// of herdr does.
+	AskSpaceName bool `yaml:"prompt_new_workspace_name"`
 	// CloseSign says which tabs have the close sign: CloseSignActive, CloseSignEvery or CloseSignNone.
 	CloseSign string `yaml:"tab_close_sign"`
 	// MinWidth is the least width of a tab in columns: 4, 8 or 12.
 	MinWidth int `yaml:"tab_min_width"`
 }
 
-// The values of confirm_close. The last tab or pane of a space always asks.
+// The values of confirm_close. Unless it is ConfirmNever, the last tab or pane of a space always asks.
 const (
 	ConfirmRunning = "running" // while a program runs in it
 	ConfirmAlways  = "always"
@@ -56,6 +60,8 @@ func (t *Tabs) set(name string, v *yaml.Node) string {
 			return "tab_ask_name must be true or false. Fix the value or delete the line to use true."
 		}
 		t.AskName = on
+	case "prompt_new_workspace_name":
+		return setSwitch(name, v, &t.AskSpaceName)
 	case "confirm_close":
 		return setOneOf(name, v, &t.ConfirmClose, knownConfirm,
 			fmt.Sprintf("%q, %q or %q", ConfirmRunning, ConfirmAlways, ConfirmNever))

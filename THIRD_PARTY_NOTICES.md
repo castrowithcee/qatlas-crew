@@ -103,6 +103,19 @@ from herdr (`src/client/shell/mobile.rs`). The `Go to` window (`goto.go`) follow
 (`src/client/shell/aggregate_navigation.rs`, `overlay_input.rs`), with test cases from it (`goto_test.go`,
 `src/client/shell/tests/copy.rs`).
 
+The settings of the mouse, with the keys that send a right click to the program, and what `mouse_capture` turns off
+(`internal/config/mouse.go`, `internal/ui/mousesettings.go`), as well as the delay and corner of messages, follow
+herdr too.
+
+The settings of the panes (`internal/config/panes.go`), which sides of a pane are framed and how its gaps and outer
+borders work (`internal/state/frames.go`), and the lines between panes, their junctions and where they are dragged
+(`internal/ui/paneframe.go`) follow herdr as well.
+
+The settings of the sidebar (`internal/config/sidebar.go`), the symbols of `status_indicators`, how the widths bound
+each other and which of a dragged and a configured width or state counts (`internal/ui/sidebar.go`,
+`sidebar_file.go`), and the settings for the name of a new space, closing without a question and redrawing on focus
+follow herdr too.
+
 The actions, their default keys and names, the syntax of own bindings (`internal/config/actions.go`, `keys.go`,
 `keymap.go`) and the keys of copy mode (`internal/ui/copymode.go`) follow it too, as does marking and counting what
 its search finds (`internal/vt/find.go`).

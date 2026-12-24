@@ -186,7 +186,7 @@ func (c *client) paneMouse(p api.PaneMouse) (any, error) {
 	var out []byte
 	route := api.MouseToClient
 	err = target.withEmulator(func(emu *vt.Emulator) error {
-		out, route, err = routeMouse(emu, p)
+		out, route, err = routeMouse(emu, p, c.s.scrollLines())
 		return err
 	})
 	if err == nil && len(out) > 0 {
@@ -204,11 +204,11 @@ func (c *client) mouseTarget(p api.PaneMouse) (*pane, error) {
 
 // routeMouse decides what a mouse event does and returns the bytes for the
 // program.
-func routeMouse(emu *vt.Emulator, p api.PaneMouse) ([]byte, string, error) {
+func routeMouse(emu *vt.Emulator, p api.PaneMouse, scrollLines int) ([]byte, string, error) {
 	// Actions, buttons and modifiers have the same numbers in both packages.
 	m := vt.Mouse{
 		Action: vt.MouseAction(p.Action), Button: vt.MouseButton(p.Button), Mods: vt.Mods(p.Mods),
-		Col: uint16(p.Col), Row: uint16(p.Row),
+		Col: uint16(p.Col), Row: uint16(p.Row), Lines: scrollLines,
 	}
 	if o := p.Offset; o != nil { // vt keeps it within the cell
 		m.Offset = vt.CellOffset{X: o.X, Y: o.Y, Width: o.Cell.Width, Height: o.Cell.Height}

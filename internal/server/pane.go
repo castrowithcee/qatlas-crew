@@ -43,6 +43,7 @@ type pane struct {
 	left     bool          // the program goes on without the pane, valid once quit is closed
 	redraw   bool          // the screen is incomplete, set before control runs
 	resized  chan struct{} // capacity 1: want has changed
+	noBar    atomic.Bool   // pane_scrollbars is off, the program gets the gutter too
 	changed  chan struct{} // capacity 1: info has changed
 	refocus  chan struct{} // capacity 1: focused has changed
 	themed   chan struct{} // capacity 1: the colors in force have changed

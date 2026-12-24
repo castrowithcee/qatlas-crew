@@ -18,9 +18,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 )
 
-// Delay is how long a change must last before it is told.
-const Delay = time.Second
-
 // Kind is what there is to tell.
 type Kind int
 
@@ -57,9 +54,10 @@ type tracked struct {
 	due             time.Time // zero while current equals stable
 }
 
-// Observe takes the status of every pane, empty without an agent. What the
-// first call finds is how things are, not news.
-func (q *Queue) Observe(now time.Time, status map[string]string) {
+// Observe takes the status of every pane, empty without an agent, and how long
+// a change must last before it is told. What the first call finds is how things
+// are, not news.
+func (q *Queue) Observe(now time.Time, delay time.Duration, status map[string]string) {
 	if q.panes == nil {
 		q.panes = map[string]*tracked{}
 	}
@@ -77,7 +75,7 @@ func (q *Queue) Observe(now time.Time, status map[string]string) {
 		}
 		p.current, p.due = s, time.Time{}
 		if s != p.stable {
-			p.due = now.Add(Delay)
+			p.due = now.Add(delay)
 		}
 	}
 	for id := range q.panes {

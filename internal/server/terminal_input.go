@@ -160,7 +160,7 @@ func (c *client) terminalMouse(p api.TerminalMouse) (any, error) {
 	}
 	var out []byte
 	err = target.withEmulator(func(emu *vt.Emulator) error {
-		out, _, err = routeMouse(emu, m)
+		out, _, err = routeMouse(emu, m, c.s.scrollLines())
 		return err
 	})
 	if err != nil || len(out) == 0 {

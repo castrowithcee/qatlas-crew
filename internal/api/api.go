@@ -166,6 +166,8 @@ type State struct {
 	Notice string `json:"notice,omitempty"`
 	// WindowTitle wins over the configured title of the client's window.
 	WindowTitle string `json:"window_title,omitempty"`
+	// Framing is how the server frames panes, by which their programs have their size.
+	Framing state.Framing `json:"framing,omitempty,omitzero"`
 }
 
 // View is what the calling client looks at. The IDs are empty while there is
