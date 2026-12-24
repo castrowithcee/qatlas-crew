@@ -38,7 +38,8 @@ type looker struct {
 	check         func() (latest string, newer bool, err error)
 }
 
-// updates is how the client below l learns about new versions.
+// updates is how the client below l learns about new versions. It is called before the server saves anything there,
+// because it tells a new user by that.
 func updates(l store.Layout, enabled func() bool) *ui.Updates {
 	lk := looker{
 		file: filepath.Join(l.Cache(), lookFile), running: buildinfo.Version, now: time.Now, enabled: enabled,
@@ -52,6 +53,7 @@ func updates(l store.Layout, enabled func() bool) *ui.Updates {
 	}
 	return &ui.Updates{
 		Running: buildinfo.Version, Look: lk.look, Own: news.Text,
+		Seen: newsAtStart(l, buildinfo.Version, l.Unused()),
 		Notes: func(version string) (string, error) {
 			up, err := release.New()
 			if err != nil {
