@@ -249,15 +249,26 @@ func (c *client) panePaste(p api.PanePaste) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	text := p.Text
 	if p.Path {
-		if text, err = target.asArgument(text); err != nil {
-			return nil, err
-		}
+		return nil, target.pastePath(p.Text, p.NeedBracketed)
 	}
+	return nil, target.paste(p.Text, p.NeedBracketed)
+}
+
+func (p *pane) pastePath(path string, needBracketed bool) error {
+	text, err := p.asArgument(path)
+	if err != nil {
+		return err
+	}
+	return p.paste(text, needBracketed)
+}
+
+// paste gives the program text. needBracketed refuses line breaks that it would
+// take for Enter.
+func (p *pane) paste(text string, needBracketed bool) error {
 	var out []byte
-	err = target.withEmulator(func(emu *vt.Emulator) error {
-		if p.NeedBracketed && !emu.Modes().BracketedPaste && strings.ContainsFunc(text, unicode.IsControl) {
+	err := p.withEmulator(func(emu *vt.Emulator) (err error) {
+		if needBracketed && !emu.Modes().BracketedPaste && strings.ContainsFunc(text, unicode.IsControl) {
 			return invalid("the program takes no bracketed pastes, so a text with line breaks is not inserted")
 		}
 		follow(emu)
@@ -265,9 +276,9 @@ func (c *client) panePaste(p api.PanePaste) (any, error) {
 		return err
 	})
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return nil, target.input(out)
+	return p.input(out)
 }
 
 func (c *client) clientFocus(p api.ClientFocus) (any, error) {

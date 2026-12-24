@@ -174,16 +174,6 @@ func (s *Server) Notification(n api.Notification) {
 	s.send(m)
 }
 
-// Requests returns what the client asked for since the last call, apart from
-// attaching and reading the state.
-func (s *Server) Requests() []Request {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	out := s.requests
-	s.requests = nil
-	return out
-}
-
 // Change changes the session as another client would.
 func (s *Server) Change(fn func(*state.Session)) {
 	s.sendMu.Lock()

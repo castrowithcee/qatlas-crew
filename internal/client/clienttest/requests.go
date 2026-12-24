@@ -10,3 +10,13 @@ func Methods(requests []Request) []string {
 	}
 	return slices.Clip(out)
 }
+
+// Requests returns what the client asked for since the last call, apart from
+// attaching and reading the state.
+func (s *Server) Requests() []Request {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := s.requests
+	s.requests = nil
+	return out
+}

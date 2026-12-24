@@ -17,6 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
@@ -48,9 +49,9 @@ func start(t *testing.T, width, height int, setup func(*state.Session)) *fixture
 	return startSide(t, width, height, &Sidebar{Narrow: func() int { return 0 }}, setup)
 }
 
-func startSide(t *testing.T, width, height int, side *Sidebar, setup func(*state.Session)) *fixture {
+func startSide(t *testing.T, width, height int, side *Sidebar, setup func(*state.Session), lacks ...string) *fixture {
 	t.Helper()
-	server, conn := clienttest.Start(t, setup)
+	server, conn := clienttest.Start(t, setup, lacks...)
 	room := PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
 	if err != nil {
@@ -62,6 +63,7 @@ func startSide(t *testing.T, width, height int, side *Sidebar, setup func(*state
 	// Tests send the messages of waits themselves.
 	f.model.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	f.model.copy = func(text string) { f.local = append(f.local, text) }
+	f.model.image.read = func() ([]byte, error) { return nil, clipboard.ErrNoImage }
 	f.model.router = NewRouter(f.clock.now)
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
 	f.settle()
@@ -88,7 +90,7 @@ func (f *fixture) run(cmd tea.Cmd) {
 		} else {
 			f.raws = append(f.raws, fmt.Sprint(m.Msg))
 		}
-	case told, ownTold, sounded, updateSeen, updateLooked:
+	case told, ownTold, sounded, updateSeen, updateLooked, imageRead:
 		f.send(m)
 	case tea.BatchMsg:
 		for _, c := range m {

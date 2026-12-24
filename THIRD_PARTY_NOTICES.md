@@ -154,6 +154,10 @@ Keeping the connections to several machines (`internal/client/machines`) follows
 what a short connection leaves of them, what waking up changes, when a silent connection counts as lost and what changes
 of the directory leave alone (`src/client/endpoint/supervisor.rs`, `health.rs`, `registry.rs`,
 `src/client/catalog_reload.rs`), with test cases.
+Reading an image from the clipboard of each system, telling its type, finding the path of a dropped file and when an
+image goes to another machine (`internal/clipboard/image.go`, `image_windows.go`, `dib.go`,
+`internal/api/pasteimage.go`, `internal/ui/imagepaste.go`) follow herdr (`src/client/clipboard_images.rs`,
+`src/platform/linux.rs`, `macos.rs`, `windows.rs`, `windows/clipboard_image.rs`), with test cases.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow
