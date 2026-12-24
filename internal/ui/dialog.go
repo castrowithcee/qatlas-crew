@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"strconv"
 	"strings"
 
@@ -10,13 +11,21 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-const dialogWidth = 56
+const (
+	dialogWidth = 56
+
+	// These start and end what stands out in the lines of a dialog. They take no room when a line is wrapped, and
+	// clean removes them from foreign text.
+	standOut    = "\x0e"
+	standOutEnd = "\x0f"
+)
 
 // dialog is a framed question or list in the middle of the screen. Its first
 // button accepts it. Enter presses the chosen one, the first unless tab or the
 // arrows have moved on.
 type dialog struct {
 	title   string
+	width   int      // 0 for dialogWidth
 	lines   []string // wrapped to the width, they scroll
 	input   *renaming
 	buttons []string
@@ -36,7 +45,7 @@ type dialogLayout struct {
 }
 
 func (d *dialog) layout(m *Model) dialogLayout {
-	w := max(min(dialogWidth, m.width), 0)
+	w := max(min(cmp.Or(d.width, dialogWidth), m.width), 0)
 	var out dialogLayout
 	for _, line := range d.lines {
 		out.lines = append(out.lines, strings.Split(m.method.Wrap(line, max(w-4, 1), ""), "\n")...)
@@ -78,6 +87,24 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	}
 	d.first = max(min(d.first, len(out.lines)-out.text.Height), 0)
 	return out
+}
+
+// outstanding splits a line at the signs of what stands out. out says whether its start does, and the result whether
+// its end does.
+func outstanding(line string, out bool) ([]span, bool) {
+	var spans []span
+	for {
+		sign, style := standOut, uv.Style{}
+		if out {
+			sign, style = standOutEnd, look.Current().Accent
+		}
+		text, rest, found := strings.Cut(line, sign)
+		spans = append(spans, span{text, style})
+		if !found {
+			return spans, out
+		}
+		line, out = rest, !out
+	}
 }
 
 // buttonRows is the row of every button, those that do not fit going below.
@@ -213,8 +240,13 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 		c.line(l.box.X+2, l.box.Y, l.box.Width-7, span{" " + d.title + " ", bold})
 		c.line(l.box.X+l.box.Width-4, l.box.Y, 3, span{" × ", look.Current().Button})
 	}
-	for i := range l.text.Height {
-		c.line(l.text.X, l.text.Y+i, l.text.Width, span{text: l.lines[d.first+i]})
+	out := false // what stands out may go on in the next line
+	for i, line := range l.lines[:min(d.first+l.text.Height, len(l.lines))] {
+		var spans []span
+		spans, out = outstanding(line, out)
+		if i >= d.first {
+			c.line(l.text.X, l.text.Y+i-d.first, l.text.Width, spans...)
+		}
 	}
 	main := d.main()
 	for i, r := range l.buttons {

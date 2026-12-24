@@ -11,16 +11,16 @@
 | Files                                  |
 | Notifications                          |
 | Updates                                |
+| Input methods                          |
 |────────────────────────────────────────|
 | Theme                                 ▐|
-|  auto   terminal   catppuccin mocha   ▐|
+|  auto   terminal   catppuccin mocha   ▕|
 |  catppuccin latte   nord              ▕|
 |  atom one dark   atom one light       ▕|
 |  rose pine   rose pine dawn           ▕|
 |  selenized dark   selenized light     ▕|
 |  tomorrow night   tokyo night         ▕|
 |  tokyo night day   dracula   gruvbox  ▕|
-|  gruvbox light   solarized            ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
@@ -36,16 +36,16 @@
 |........................................|
 |........................................|
 |........................................|
+|........................................|
 |dddddddddddddddddddddddddddddddddddddddd|
 |.aaaaa..................................|
-|.eeeeee.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb...|
+|.eeeeee.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb..d|
 |.bbbbbbbbbbbbbbbbbb.bbbbbb.............d|
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb......d|
 |.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
 |.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbb........d|
 |.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb.d|
-|.bbbbbbbbbbbbbbb.bbbbbbbbbbb...........d|
 |........................................|
 
 a "\x1b[1m"

@@ -10,7 +10,7 @@
 |     │ Files            │  top-left   top-right   bottom-left   bottom-right                        │     |
 |     │ Notifications    │                                                                           │     |
 |     │ Updates          │ Sound                                                                     │     |
-|     │                  │  on   off                                                                 │     |
+|     │ Input methods    │  on   off                                                                 │     |
 |     │                  │                                                                           │     |
 |     │                  │ Say that text was copied                                                  │     |
 |     │                  │  on   off                                                                 │     |

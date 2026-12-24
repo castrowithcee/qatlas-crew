@@ -10,7 +10,7 @@
 |     │ Files            │ Status line                                                              ▐│     |
 |     │ Notifications    │  on   off                                                                ▐│     |
 |     │ Updates          │ Branch, changes and push state of the folder you work in                 ▐│     |
-|     │                  │                                                                          ▐│     |
+|     │ Input methods    │                                                                          ▐│     |
 |     │                  │ Widest narrow view                                                       ▐│     |
 |     │                  │ > 9                                                                      ▐│     |
 |     │                  │ Columns. This terminal is 106 columns wide                               ▐│     |

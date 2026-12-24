@@ -76,7 +76,7 @@ func (p *pane) quoting() int {
 		name = program
 	}
 	var reports bool // an agent that only reports itself
-	p.setInfo(func(i *api.Pane) { reports = i.Agent != "" })
+	p.setInfo(func(i *api.Pane) { reports = i.Agent != "" && !p.tracker.Behind() })
 	return quotingOf(name, reports, runtime.GOOS)
 }
 

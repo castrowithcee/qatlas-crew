@@ -10,7 +10,7 @@
 |     │ Files            │                                                                           │     |
 |     │ Notifications    │ OpenCode  not found                                                       │     |
 |     │ Updates          │                                                                           │     |
-|     │                  │ Cursor  installed                                                         │     |
+|     │ Input methods    │ Cursor  installed                                                         │     |
 |     │                  │  Remove                                                                   │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |

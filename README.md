@@ -616,6 +616,20 @@ colors of `terminal` show, which are those of your terminal. The other values ar
 `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
 one made in the file after `Reload config`.
 
+The cursor of your terminal stands where the program of the focused pane has it, also while the program hides it, so that
+input methods for Chinese, Japanese or Korean open their window there. It has the shape of your terminal until a program
+sets one. `host_cursor` says which cursor you see: `native` is that of your terminal, `drawn` is a reversed cell that
+`qcrew` draws itself, and the default `auto` draws on Windows and WSL and is `native` elsewhere. On Windows a new
+position also shows only once the program has left the cursor there for 20 ms, at most 100 ms later, so that redraws do
+not make it jump.
+
+Two aids for input methods are off by default. `reveal_hidden_cursor_for_cjk_ime` shows a steady block where the focused
+program hides its cursor, for input methods that only follow a visible one; programs that draw no cursor of their own
+then show an extra one. `switch_ascii_input_source_in_prefix` switches to ASCII input after the prefix, in copy and
+resize mode and in menus and dialogs without a text field, and switches back afterwards. On macOS it selects the ASCII
+capable keyboard layout, on Windows it toggles the Korean input method (others are left as they are), elsewhere it does
+nothing.
+
 `window_title` is the title of the window of your terminal while you are attached. `{hostname}` stands for the machine of
 the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the name you gave the pane and
 `{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
@@ -628,8 +642,9 @@ in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after th
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
 `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
 `redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`,
-`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `keys` and `commands` are read by the client, from the
-file on the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `keys`, `commands`, `host_cursor`,
+`reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
+the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 ```yaml
 format: 1
@@ -659,6 +674,9 @@ show_agent_labels_on_pane_borders: true   # false: the title of the program
 terminal_images: true     # whether programs in new panes may show images
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
+host_cursor: auto         # auto, native or drawn, see below
+reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
+switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
 copy_on_select: true      # false: the selection stays and ctrl+c copies it
