@@ -28,6 +28,7 @@ var errorCodes = []struct {
 	{state.ErrInvalid, api.CodeInvalid},
 	{errUnknownMethod, api.CodeUnknownMethod},
 	{errNotAttached, api.CodeNotAttached},
+	{errBackground, api.CodeBackground},
 	{pty.ErrInputFull, api.CodeInputFull},
 	{pty.ErrClosed, api.CodeNotRunning},
 	{errNotRunning, api.CodeNotRunning},
@@ -160,12 +161,14 @@ func (c *client) attach(p api.ClientAttach) (any, error) {
 	if err := checkClientEnv(p.Env); err != nil {
 		return nil, err
 	}
-	var res json.RawMessage
-	err := c.s.update(launch{}, func() error {
+	if p.Env != nil {
+		c.env = p.Env
+	}
+	res, err := c.place(p.Background, func() error {
 		if c.subscribed {
 			return invalid("the connection gets events already")
 		}
-		if err := c.s.session.Attach(c.id, p.Cols, p.Rows); err != nil {
+		if err := c.s.session.Join(c.id, p.Cols, p.Rows); err != nil {
 			return err
 		}
 		if err := c.s.session.SetCell(c.id, p.Cell); err != nil {
@@ -174,17 +177,9 @@ func (c *client) attach(p api.ClientAttach) (any, error) {
 		if !c.attached {
 			c.attached = true
 			c.s.inherit(c)
-			c.s.look(false)
-			c.seq = c.s.session.EventSeq
 		}
-		c.s.active = c
-		poke(c.s.gitWake)
-		res = encode(c.s.snapshot(c))
 		return nil
 	})
-	if err == nil && p.Env != nil {
-		c.s.ssh.attach(c.id, *p.Env) // outside of the lock: it connects to sockets
-	}
 	if err == nil && !c.sending {
 		c.sending = true
 		// The state must reach the client before the first event.
@@ -367,6 +362,9 @@ func (c *client) acting(id state.ID) (*pane, error) {
 	var target *pane
 	script := false
 	err := c.s.update(launch{}, func() error {
+		if c.background {
+			return errBackground
+		}
 		script = !c.attached
 		if c.popup != nil && c.popup.id == id {
 			target, c.s.active = c.popup, c
@@ -402,7 +400,10 @@ func (c *client) paneInput(p api.PaneInput) (any, error) {
 func (c *client) screenResync(p api.Target) (any, error) {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
-	if !c.attached {
+	switch {
+	case c.background: // it asked before it went
+		return nil, nil
+	case !c.attached:
 		return nil, errNotAttached
 	}
 	if c.s.panes[p.ID] == nil && (c.popup == nil || c.popup.id != p.ID) {

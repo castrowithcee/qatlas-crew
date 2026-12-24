@@ -71,7 +71,7 @@ func (c *client) commandRun(p api.CommandRun) (any, error) {
 func (c *client) invoked(p api.CommandRun) (invocation, error) {
 	at := invocation{CommandRun: p}
 	c.s.mu.Lock()
-	attached := c.attached
+	attached, background := c.attached, c.background
 	sp, t, err := c.s.session.FindPane(p.Pane)
 	if err == nil {
 		at.space, at.tab = sp.ID, t.ID
@@ -80,6 +80,8 @@ func (c *client) invoked(p api.CommandRun) (invocation, error) {
 	switch {
 	case !attached:
 		return at, errNotAttached
+	case background:
+		return at, errBackground
 	case err != nil:
 		return at, err
 	}

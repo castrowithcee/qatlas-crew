@@ -126,7 +126,7 @@ func (s *Server) attachedClients() bool {
 }
 
 // gitTargets returns the directory of each local space and of the focused pane
-// of each attached client. watched is false while there is none.
+// of each client in the foreground. watched is false without an attached one.
 func (s *Server) gitTargets() (spaces map[state.ID]string, panes map[*client]paneStand, watched bool) {
 	first, focused := map[state.ID]*pane{}, map[*client]*pane{}
 	s.mu.Lock()
@@ -138,7 +138,7 @@ func (s *Server) gitTargets() (spaces map[state.ID]string, panes map[*client]pan
 	}
 	for c := range s.clients {
 		v, err := s.session.View(c.id)
-		if !c.attached || err != nil {
+		if !c.inFront() || err != nil {
 			continue
 		}
 		if sp, err := s.session.FindSpace(v.Space); err == nil && sp.Host == "" && s.panes[v.Pane] != nil {
@@ -304,7 +304,7 @@ func (s *Server) notePaneGit(panes map[*client]paneStand, read map[string]gitSta
 	defer s.mu.Unlock()
 	for c, p := range panes {
 		now, ok := read[p.dir]
-		if !ok || !c.attached {
+		if !ok || !c.inFront() {
 			continue
 		}
 		if p.stand = now; p != c.paneGit {

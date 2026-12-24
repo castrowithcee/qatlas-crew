@@ -266,7 +266,7 @@ func (c *client) clientFocus(p api.ClientFocus) (any, error) {
 			return errNotAttached
 		}
 		c.blurred = !p.Focused
-		if p.Focused {
+		if p.Focused && c.inFront() {
 			c.s.active = c
 			c.s.look(true)
 		}

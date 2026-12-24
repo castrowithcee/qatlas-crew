@@ -30,25 +30,26 @@ type Server struct {
 
 	sendMu sync.Mutex // one frame after the other, in the order of the state
 
-	mu       sync.Mutex
-	session  *state.Session
-	info     map[state.ID]api.Pane
-	revision uint64
-	sent     uint64 // events up to here
-	attached bool
-	requests []Request
-	refuse   map[string]string // method to error code
-	selected string            // the answer to pane.selection
-	link     string            // the answer to pane.link_at
-	agents   map[state.ID]string
-	git      map[state.ID]api.Git
-	folders  map[state.ID]api.GitFolder
-	paneGit  *api.PaneGit
-	dirs     api.Dirs
-	answers  map[string]Answer
-	notice   string
-	problems []string // the answer to config.reload and config.check
-	popup    state.ID // the pane of a popup, empty without one
+	mu         sync.Mutex
+	session    *state.Session
+	info       map[state.ID]api.Pane
+	revision   uint64
+	sent       uint64 // events up to here
+	attached   bool
+	background bool
+	requests   []Request
+	refuse     map[string]string // method to error code
+	selected   string            // the answer to pane.selection
+	link       string            // the answer to pane.link_at
+	agents     map[state.ID]string
+	git        map[state.ID]api.Git
+	folders    map[state.ID]api.GitFolder
+	paneGit    *api.PaneGit
+	dirs       api.Dirs
+	answers    map[string]Answer
+	notice     string
+	problems   []string // the answer to config.reload and config.check
+	popup      state.ID // the pane of a popup, empty without one
 }
 
 // Problems sets what the server finds wrong in the settings.
@@ -63,8 +64,8 @@ func (s *Server) Problems(problems ...string) {
 type Answer func(params json.RawMessage) (result any, code string)
 
 // Start returns a server and the client's end of the connection to it. setup
-// prepares the session, nil leaves it empty.
-func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
+// prepares the session, nil leaves it empty. An older server lacks capabilities.
+func Start(t testing.TB, setup func(*state.Session), lacks ...string) (*Server, *proto.Conn) {
 	t.Helper()
 	near, far := net.Pipe()
 	s := &Server{t: t, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{},
@@ -75,9 +76,7 @@ func Start(t testing.TB, setup func(*state.Session)) (*Server, *proto.Conn) {
 	}
 	hello := proto.Hello{
 		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
-			proto.CapAllKeys, proto.CapScreenLinks,
-			proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify}, Program: "test",
+		Capabilities: capabilities(lacks), Program: "test",
 	}
 	ready := make(chan error, 1)
 	go func() {
@@ -383,7 +382,7 @@ func (s *Server) snapshot() api.State {
 	if s.popup != "" {
 		st.Panes = append(st.Panes, s.describe(s.popup))
 	}
-	if v, err := s.session.View(me); err == nil {
+	if v, err := s.session.View(me); err == nil && !s.background {
 		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
 	}
 	return st
@@ -395,18 +394,19 @@ var sides = map[string]state.Direction{
 
 // params holds the arguments of all methods that change the layout.
 type params struct {
-	ID        state.ID `json:"id"`
-	Space     state.ID `json:"space"`
-	Pane      state.ID `json:"pane"`
-	Direction string   `json:"direction"`
-	Side      string   `json:"side"`
-	Ratio     float64  `json:"ratio"`
-	Name      string   `json:"name"`
-	Index     int      `json:"index"`
-	Cols      int      `json:"cols"`
-	Rows      int      `json:"rows"`
-	Group     state.ID `json:"group"`
-	AutoName  bool     `json:"auto_name"`
+	ID         state.ID `json:"id"`
+	Space      state.ID `json:"space"`
+	Pane       state.ID `json:"pane"`
+	Direction  string   `json:"direction"`
+	Side       string   `json:"side"`
+	Ratio      float64  `json:"ratio"`
+	Name       string   `json:"name"`
+	Background any      `json:"background"` // a color in client.theme
+	Index      int      `json:"index"`
+	Cols       int      `json:"cols"`
+	Rows       int      `json:"rows"`
+	Group      state.ID `json:"group"`
+	AutoName   bool     `json:"auto_name"`
 }
 
 func (s *Server) handleName(method string, p params) error {
@@ -441,8 +441,9 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	}
 	switch method {
 	case api.MethodClientAttach:
-		s.attached = true
-		return s.session.Attach(me, p.Cols, p.Rows)
+		return s.attach(p)
+	case api.MethodClientBackground:
+		return s.place(p.Background == true)
 	case api.MethodClientResize:
 		return s.session.SetSize(me, p.Cols, p.Rows)
 	case api.MethodSpaceCreate:

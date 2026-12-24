@@ -37,6 +37,9 @@ const (
 	CapScreenMatches = "screen.matches"
 	// CapNotify lets the server hand a client notifications to show and answer.
 	CapNotify = "notify.show"
+	// CapBackground lets a client go into the background, where it gets events
+	// but no screens.
+	CapBackground = "client.background"
 )
 
 const (
