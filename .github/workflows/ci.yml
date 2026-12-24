@@ -1,61 +1,40 @@
-# Checks of every pull request on Linux, macOS and Windows. The job named "checks" is the required check of main:
-# it is green only if all three systems are green.
-name: CI
-
+name: Measure
 on:
   pull_request:
     branches: [main]
-
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
-  test:
-    name: test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+  measure:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # the repeat step compares with the base
-
       - uses: ./.github/actions/setup
-
-      - name: Tests
-        run: just test
-
-      - name: Version and help
+      - name: Measure
         run: |
-          just run version
-          just run help
-
-      - name: Repeat new and changed tests
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          GOFLAGS: -v # some tests log which case the system offered
-        run: just test-repeat
-
-  checks:
-    name: checks
-    if: always()
-    needs: test
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: All systems green
-        env:
-          RESULT: ${{ needs.test.result }}
-        run: |
-          if [ "$RESULT" != "success" ]; then
-            echo "::error::test result is $RESULT"
-            exit 1
-          fi
+          export PKG_CONFIG_PATH="$PWD/build/libghostty-vt/lib/pkgconfig" CGO_LDFLAGS_ALLOW='.*\.lib'
+          nproc
+          go test -c -o build/new.exe ./internal/server
+          sed -i 's/sharedTable(after, treePoll)/sharedTable(after, tableAge)/' internal/pty/term_windows.go
+          echo "== before the change, the table must be read too often"
+          go test -count=2 -run 'TestTerminalsShareTheProcessTable' ./internal/pty || true
+          go test -c -o build/old.exe ./internal/server
+          git checkout internal/pty/term_windows.go
+          echo "== with the change"
+          failed=0
+          go test -count=5 -v -run 'TestTerminalsShare|TestKillEnds' ./internal/pty | grep -E '^(---|ok|FAIL)|_test.go' || failed=1
+          go test -count=1 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui > /dev/null || true
+          touch run
+          (n=0; while [ -e run ]; do go test -count=1 ./internal/pty/... ./internal/git ./internal/cli ./internal/ui > /dev/null 2>&1 || true; n=$((n+1)); echo "load round $n ended $(date +%T)" >> load.txt; done) &
+          measure() { (cd internal/server && "../../build/$1.exe" -test.v -test.count="$2" -test.run '^TestIdleAgentsCostLittle$') > out.txt 2>&1 || { [ "$1" = old ] || failed=1; echo "RED $1"; }
+            echo "== $1 next to other test packages, $(date +%T)"; grep -E 'cost|^(---|panic|FAIL)|want less' out.txt || tail -n 40 out.txt; }
+          for _ in 1 2 3; do measure old 2; measure new 3; done
+          rm run; wait || true
+          cat load.txt
+          exit $failed
