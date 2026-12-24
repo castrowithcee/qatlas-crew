@@ -48,7 +48,10 @@ func (f *fixture) choose(label string) {
 }
 
 func (f *fixture) title() string {
-	if d, ok := f.model.pop.(*dialog); ok {
+	switch d := f.model.pop.(type) {
+	case *dialog:
+		return d.title
+	case *searchList:
 		return d.title
 	}
 	return ""
@@ -279,6 +282,9 @@ func TestEveryActionCanRun(t *testing.T) {
 		if a.Help == "" || (actions[a.Name] == nil) == (indexed[a.Name] == nil) || a.Indexed != (indexed[a.Name] != nil) {
 			t.Errorf("%s: description or handler wrong", a.Name)
 		}
+		if !slices.Contains(config.Groups, a.Group) {
+			t.Errorf("%s: no group, so the key list leaves it out", a.Name)
+		}
 	}
 	if n := len(actions) + len(indexed); n != len(config.Actions) {
 		t.Errorf("%d handlers for %d actions", n, len(config.Actions))
@@ -352,12 +358,6 @@ func TestMenuAndDialogScreens(t *testing.T) {
 	f.snapshot("dialog_close")
 	f.press("esc", "ctrl+b", "shift+w")
 	f.snapshot("dialog_rename")
-	f.press("esc", "ctrl+b", "?")
-	f.snapshot("dialog_keys")
-	for range 4 {
-		f.send(tea.KeyPressMsg{Code: tea.KeyPgDown})
-	}
-	f.snapshot("dialog_keys_end")
 	f.send(tea.WindowSizeMsg{Width: 20, Height: 4})
 	f.snapshot("dialog_tiny")
 	for w := range 8 {

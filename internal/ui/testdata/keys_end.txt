@@ -1,0 +1,60 @@
+|  Spa┌─ Keys ──────────────────────────────────────────────────────────────────────────────────── × ┐   ⤢ |
+| · on│ >  Search key or action                                                                      │     |
+|     │                                                                                              │     |
+|     │ ctrl+b l, right   Focus the pane on the right                                               ▕│     |
+|     │ ctrl+b tab        Focus the next pane                                                       ▕│     |
+|     │ ctrl+b shift+tab  Focus the previous pane                                                   ▕│     |
+|     │ ctrl+b shift+h    Swap with the pane on the left                                            ▕│     |
+|     │ ctrl+b shift+j    Swap with the pane below                                                  ▕│     |
+|     │ ctrl+b shift+k    Swap with the pane above                                                  ▕│     |
+|     │ ctrl+b shift+l    Swap with the pane on the right                                           ▕│     |
+|     │ ctrl+b z          Zoom the pane                                                             ▕│     |
+|     │ ctrl+b r          Resize the pane                                                           ▕│     |
+|     │ not set           Resize the pane to the left                                               ▕│     |
+|     │ not set           Resize the pane downwards                                                 ▕│     |
+|     │ not set           Resize the pane upwards                                                   ▕│     |
+|     │ not set           Resize the pane to the right                                              ▕│     |
+|     │ ctrl+b [          Copy mode                                                                 ▐│     |
+|     │ ctrl+b e          Open the output in your editor                                            ▐│     |
+|     │ ctrl+b shift+p    Rename the pane                                                           ▐│     |
+|     │ ctrl+b x          Close the pane                                                            ▐│     |
+|     │ ctrl+e            Edit the prompt of an agent                                               ▐│     |
+| + Ne│                                                                                              │     |
+|     │  esc Close                                                                                   │     |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+
+|aaaaabbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddbd.ddd|
+|eeeffbggg.gggggggggggggggggggg......................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
+|.....bggggggggggggggggggg..........................................................................gb.....|
+|.....bggggggggggggggggggg..........................................................................gb.....|
+|.....bggggggggggggggggggg..........................................................................gb.....|
+|.....bggggggggggggggggggg..........................................................................gb.....|
+|.....bhhhhhhhhhhhhhhhhhhh...........................................................................b.....|
+|.....bhhhhhhhhhhhhhhhhhhh...........................................................................b.....|
+|.....bhhhhhhhhhhhhhhhhhhh...........................................................................b.....|
+|.....bhhhhhhhhhhhhhhhhhhh...........................................................................b.....|
+|.....bhhhhhhhhhhhhhhhhhhh...........................................................................b.....|
+|dddddb..............................................................................................b.....|
+|dddddb.iiiiddddddd..................................................................................b.....|
+|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+
+a "\x1b[1;7;34m"
+b "\x1b[34m"
+c "\x1b[1m"
+d "\x1b[2;7m"
+e "\x1b[7m"
+f "\x1b[1;7m"
+g "\x1b[90m"
+h "\x1b[1;34m"
+i "\x1b[1;2;7m"
+cursor 9,1 shape 0 blink true
