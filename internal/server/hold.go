@@ -65,6 +65,9 @@ func (s *Server) adopt(c *holder.Client) {
 		s.log.Warn("listing the programs failed", "err", cause(err))
 		return
 	}
+	if !slices.ContainsFunc(programs, func(p holder.Program) bool { return !p.Ended }) {
+		s.dropPasted()
+	}
 	s.mu.Lock()
 	programs = slices.DeleteFunc(programs, func(p holder.Program) bool { return s.panes[state.ID(p.Key)] != nil })
 	s.mu.Unlock()
@@ -144,4 +147,13 @@ func (c *client) serverHandover(none) (any, error) {
 	c.s.log.Info("handover requested", "client", c.id)
 	c.after = c.s.Leave
 	return nil, nil
+}
+
+// adoptEarlier takes over what an earlier server has left.
+func (s *Server) adoptEarlier() {
+	if s.opts.Holder != nil {
+		_, _ = s.holder() // panes show why it failed, and try again
+	} else {
+		s.dropPasted()
+	}
 }

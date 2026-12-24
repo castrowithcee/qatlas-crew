@@ -158,6 +158,10 @@ The installation of `qcrew` on another machine (`internal/remote/install.go`, `i
 `internal/cli/machine_install.go`) follows it as well (`src/remote/attach.rs`). So do the way to tell a target with
 Windows from others (`internal/remote/shells.go`) and to run scripts and programs through PowerShell there
 (`internal/remote/powershell.go`), with test cases.
+Reading an image from the clipboard of each system, telling its type, finding the path of a dropped file and when an
+image goes to another machine (`internal/clipboard/image.go`, `image_windows.go`, `dib.go`,
+`internal/api/pasteimage.go`, `internal/ui/imagepaste.go`) follow herdr (`src/client/clipboard_images.rs`,
+`src/platform/linux.rs`, `macos.rs`, `windows.rs`, `windows/clipboard_image.rs`), with test cases.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
 with the cases of its test, and which terminals are asked for their palette (`internal/ui/colorreport.go`) follow

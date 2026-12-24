@@ -18,6 +18,8 @@ import (
 const (
 	// DefaultPromptKey is the value of prompt_key if none is set.
 	DefaultPromptKey = "ctrl+e"
+	// defaultImagePasteKey is the value of image_paste_key if none is set.
+	defaultImagePasteKey = "ctrl+v"
 	// DefaultPrefix opens the other keys of qcrew if none is set.
 	DefaultPrefix = "ctrl+b"
 
@@ -112,16 +114,21 @@ func (c chord) symbolWithShift() bool {
 	return n == len(c.key) && !unicode.IsLetter(r) && slices.Equal(c.mods, []string{"shift"})
 }
 
-func (c *Config) setPromptKey(v *yaml.Node) string {
+// setKey takes a key that has a setting of its own.
+func (c *Config) setKey(name string, v *yaml.Node) string {
+	to, normal := &c.PromptKey, DefaultPromptKey
+	if name == "image_paste_key" {
+		to, normal = &c.ImagePasteKey, defaultImagePasteKey
+	}
 	var s string
 	if err := v.Decode(&s); err == nil {
-		if name, ok := promptKeyName(s); ok {
-			c.PromptKey = name
+		if key, ok := promptKeyName(s); ok {
+			*to = key
 			return ""
 		}
 	}
-	return fmt.Sprintf("prompt_key must be a key with ctrl or alt, or f1 to f12, such as %q, and not the prefix. "+
-		`Fix the value, set "" for no key or delete the line to use %q.`, DefaultPromptKey, c.PromptKey)
+	return fmt.Sprintf("%s must be a key with ctrl or alt, or f1 to f12, such as %q, and not the prefix. "+
+		`Fix the value, set "" for no key or delete the line to use %q.`, name, normal, normal)
 }
 
 // promptKeyName returns a key as the client names it, such as "ctrl+shift+e".
@@ -142,4 +149,20 @@ func functionKey(key string) bool {
 	number, ok := strings.CutPrefix(key, "f")
 	n, err := strconv.Atoi(number)
 	return ok && err == nil && n >= 1 && n <= 12 && number == strconv.Itoa(n)
+}
+
+// checkImageKey reports an image_paste_key of the file, which starts at root,
+// that does something else already and keeps doing that.
+func (c *Config) checkImageKey(root *yaml.Node, fail func(line int, msg string) Problem) []Problem {
+	key := c.ImagePasteKey
+	if _, bound := c.Keymap().Direct(key); key == "" || !bound && !c.Keymap().IsPrefix(key) && key != c.PromptKey {
+		return nil
+	}
+	for i := 0; i+1 < len(root.Content); i += 2 {
+		if root.Content[i].Value == "image_paste_key" {
+			return []Problem{fail(root.Content[i+1].Line,
+				fmt.Sprintf("image_paste_key %q is used already for something else. Choose another key.", key))}
+		}
+	}
+	return nil
 }

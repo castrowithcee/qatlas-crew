@@ -162,6 +162,7 @@ func (f *far) adjust(side *ui.Sidebar, stdout io.Writer) error {
 	}
 	side.Prompts.Key = func() string { return cfg.PromptKey }
 	side.Prompts.Keys = cfg.Keymap
+	side.ImagePasteKey = func() string { return cfg.ImagePasteKey }
 	return nil
 }
 

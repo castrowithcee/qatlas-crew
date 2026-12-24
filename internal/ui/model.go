@@ -83,6 +83,7 @@ type Model struct {
 	after func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
 	open  func(url string) error
 	copy  func(text string) // to the clipboard of this machine
+	image imagePaste
 
 	syncing  bool // the surfaces may be older than the state
 	leaving  bool // detaching once unsaved work is kept
@@ -107,6 +108,7 @@ func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Mo
 		side:   sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		client: c, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
+		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
 	}
 	side.start()
 	// Without side.Host the client runs on the server's machine as its user: they
@@ -409,8 +411,8 @@ func (m *Model) paste(text string) {
 	m.toFocused(func(id state.ID) { m.pasteInto(id, text) })
 }
 
-// pasteInto sends a paste in pieces.
-func (m *Model) pasteInto(id state.ID, text string) {
+// pasteText sends a paste in pieces.
+func (m *Model) pasteText(id state.ID, text string) {
 	for len(text) > 0 {
 		n := min(len(text), pasteChunk)
 		for n < len(text) && !utf8.RuneStart(text[n]) {
