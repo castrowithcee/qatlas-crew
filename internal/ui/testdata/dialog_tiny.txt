@@ -1,15 +1,16 @@
-|┌─ Keys ──────── × ┐|
-|│ shift+l         ▐│|
-|│ Swap with the   ▕│|
+|┌─ Rename spac…─ × ┐|
+|│ > one            │|
+|│  Save    Cancel  │|
 |└──────────────────┘|
 
-|aabbbbbbaaaaaaaaccca|
-|a..................a|
-|a.................da|
+|aabbbbbbbbbbbbbaccca|
+|a.dd...............a|
+|a.eeeeee..cccccccc.a|
 |aaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
 b "\x1b[1m"
 c "\x1b[2;7m"
 d "\x1b[90m"
-cursor none
+e "\x1b[1;7;34m"
+cursor 7,1 shape 0 blink true

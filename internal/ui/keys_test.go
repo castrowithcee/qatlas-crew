@@ -23,10 +23,7 @@ func asks(want string) keyCase { return keyCase{want: want} }
 func shows(show func(f *fixture) bool) keyCase { return keyCase{show: show} }
 
 func dialogTitled(title string) keyCase {
-	return shows(func(f *fixture) bool {
-		d, ok := f.model.pop.(*dialog)
-		return ok && d.title == title
-	})
+	return shows(func(f *fixture) bool { return f.title() == title })
 }
 
 var prefixCases = map[string]keyCase{
