@@ -48,7 +48,10 @@ func (f *fixture) choose(label string) {
 }
 
 func (f *fixture) title() string {
-	if d, ok := f.model.pop.(*dialog); ok {
+	switch d := f.model.pop.(type) {
+	case *dialog:
+		return d.title
+	case *searchList:
 		return d.title
 	}
 	return ""
@@ -146,7 +149,8 @@ func TestPaneMenu(t *testing.T) {
 	f := start(t, wide, 24, panes)
 	ids := f.paneIDs()
 	f.rightClick("pane:" + string(ids[1]))
-	f.wantEntries("Copy path", "Rename pane", "Swap with focused pane", "Split right", "Split down", "Zoom",
+	f.wantEntries("Copy path", "Rename pane", "Swap with focused pane", "Move to…", "Last pane",
+		"Split right", "Split down", "Zoom",
 		"Send right-clicks to pane", "Close pane")
 	for label, want := range map[string]string{
 		"Split right": `pane.split {"pane":%q,"direction":"right","focus":true}`,
@@ -168,6 +172,34 @@ func TestPaneMenuSwaps(t *testing.T) {
 	f.rightClick("pane:" + string(ids[1]))
 	f.choose("Swap with focused pane")
 	f.want(fmt.Sprintf(`pane.swap {"pane":%q,"with":%q}`, ids[0], ids[1]))
+}
+
+func TestPaneMenuMoves(t *testing.T) {
+	f := start(t, wide, 24, func(s *state.Session) {
+		panes(s)
+		s.NewSpace("two", "")
+	})
+	ids := f.paneIDs()
+	two := f.space("two")
+	open := func() {
+		f.rightClick("pane:" + string(ids[1]))
+		f.choose("Move to…")
+		f.wantEntries("one · new tab", "two · 1", "two · new tab", "New space")
+	}
+	open()
+	f.choose("two · 1")
+	f.wantEntries("Right", "Down", "Left", "Up")
+	f.choose("Down")
+	f.want(fmt.Sprintf(`pane.move {"pane":%q,"tab":%q,"direction":"down","focus":true}`, ids[1], two.Tabs[0].ID))
+	open()
+	f.choose("two · new tab")
+	f.want(fmt.Sprintf(`pane.move {"pane":%q,"space":%q,"focus":true}`, ids[1], two.ID))
+	open()
+	f.choose("New space")
+	f.want(fmt.Sprintf(`pane.move {"pane":%q,"new_space":true,"focus":true}`, ids[1]))
+	f.rightClick("pane:" + string(ids[1]))
+	f.choose("Last pane")
+	f.want("pane.focus_last")
 }
 
 func TestPaneName(t *testing.T) {
@@ -218,7 +250,8 @@ func TestLongPressMenus(t *testing.T) {
 	}
 	pane := f.paneIDs()[0]
 	hold("pane:" + string(pane))
-	f.wantEntries("Copy path", "Rename pane", "Split right", "Split down", "Send right-clicks to pane", "Close pane")
+	f.wantEntries("Copy path", "Rename pane", "Move to…", "Last pane", "Split right", "Split down",
+		"Send right-clicks to pane", "Close pane")
 	f.press("esc")
 	hold("space:" + string(f.space("api").ID))
 	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
@@ -278,6 +311,9 @@ func TestEveryActionCanRun(t *testing.T) {
 	for _, a := range config.Actions {
 		if a.Help == "" || (actions[a.Name] == nil) == (indexed[a.Name] == nil) || a.Indexed != (indexed[a.Name] != nil) {
 			t.Errorf("%s: description or handler wrong", a.Name)
+		}
+		if !slices.Contains(config.Groups, a.Group) {
+			t.Errorf("%s: no group, so the key list leaves it out", a.Name)
 		}
 	}
 	if n := len(actions) + len(indexed); n != len(config.Actions) {
@@ -352,12 +388,6 @@ func TestMenuAndDialogScreens(t *testing.T) {
 	f.snapshot("dialog_close")
 	f.press("esc", "ctrl+b", "shift+w")
 	f.snapshot("dialog_rename")
-	f.press("esc", "ctrl+b", "?")
-	f.snapshot("dialog_keys")
-	for range 4 {
-		f.send(tea.KeyPressMsg{Code: tea.KeyPgDown})
-	}
-	f.snapshot("dialog_keys_end")
 	f.send(tea.WindowSizeMsg{Width: 20, Height: 4})
 	f.snapshot("dialog_tiny")
 	for w := range 8 {

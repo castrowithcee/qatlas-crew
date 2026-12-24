@@ -158,6 +158,17 @@ var fieldDocs = map[string]string{
 	"api.PaneSwap.with":      "pane of the same tab to swap with",
 	"api.PaneSwap.direction": "swap with the neighbor on this side",
 
+	"api.PaneMove.pane":      "pane to move",
+	"api.PaneMove.tab":       "tab it goes into",
+	"api.PaneMove.space":     "space that gets a new tab for it",
+	"api.PaneMove.new_space": "move it to a new space",
+	"api.PaneMove.target":    "pane of the tab to split, else the focused one",
+	"api.PaneMove.direction": "side of that pane: left, right, up or down, right if not given",
+	"api.PaneMove.ratio":     "share of the moved pane, 0 to 1",
+	"api.PaneMove.name":      "name of the new tab or space",
+	"api.PaneMove.tab_name":  "name of the tab of the new space",
+	"api.PaneMove.focus":     "show the moved pane in the view",
+
 	"api.PaneDirection.pane":      "pane to start from",
 	"api.PaneDirection.direction": "side: left, right, up or down",
 

@@ -13,7 +13,7 @@ import (
 func linked(t *testing.T, root string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "side")
-	if err := git.AddWorktree(t.Context(), root, path, "topic", true); err != nil {
+	if err := git.AddWorktree(t.Context(), root, path, "topic", "", true); err != nil {
 		t.Fatal(err)
 	}
 	return path
@@ -37,18 +37,21 @@ func TestWorktreesList(t *testing.T) {
 	// An existing branch, taken from the side of the linked tree.
 	gitIn(t, root, "branch", "other")
 	again := filepath.Join(t.TempDir(), "again")
-	if err := git.AddWorktree(t.Context(), root, again, "other", false); err != nil {
+	if err := git.AddWorktree(t.Context(), root, again, "other", "", false); err != nil {
 		t.Fatal(err)
 	}
 	if list, _ = git.Worktrees(t.Context(), path); len(list) != 3 || list[2].Branch != "other" {
 		t.Errorf("got %+v", list)
 	}
 	// A branch another working tree has is refused, and so is a name that passes for an option.
-	if err := git.AddWorktree(t.Context(), root, filepath.Join(t.TempDir(), "x"), "topic", false); err == nil {
+	if err := git.AddWorktree(t.Context(), root, filepath.Join(t.TempDir(), "x"), "topic", "", false); err == nil {
 		t.Error("a branch in use was taken")
 	}
-	if err := git.AddWorktree(t.Context(), root, filepath.Join(t.TempDir(), "y"), "--detach", true); err == nil {
+	if err := git.AddWorktree(t.Context(), root, filepath.Join(t.TempDir(), "y"), "--detach", "", true); err == nil {
 		t.Error("an option passed for a branch")
+	}
+	if err := git.AddWorktree(t.Context(), root, filepath.Join(t.TempDir(), "z"), "from", "--detach", true); err == nil {
+		t.Error("a base that passes for an option was taken")
 	}
 }
 

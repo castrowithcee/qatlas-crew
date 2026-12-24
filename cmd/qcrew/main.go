@@ -28,6 +28,7 @@ Usage:
   qcrew tab COMMAND          list, create, focus, rename, move or close tabs
   qcrew pane COMMAND         work with panes, send them keys and wait for output
   qcrew terminal COMMAND     attach to, watch or control the terminal of a pane, set the window title
+  qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
   qcrew integration COMMAND  list, install or remove the integrations of Claude Code and Codex
   qcrew events               print the events of a session as JSON lines
   qcrew api                  print the methods of the server with their JSON Schemas
@@ -54,7 +55,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunServer(args[1:], stderr)
 	case session.HolderCommand:
 		return cli.RunHolder(args[1:], stderr)
-	case "space", "tab", "pane", "integration", "events", "terminal", "layout", "api":
+	case "space", "tab", "pane", "worktree", "integration", "events", "terminal", "layout", "api":
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case cli.WatchdogCommand:
 		return cli.RunWatchdog()

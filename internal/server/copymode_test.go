@@ -3,11 +3,13 @@ package server
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
@@ -36,8 +38,24 @@ func TestCopyMode(t *testing.T) {
 	cursor(2)
 	step("up", "")
 	cursor(1)
-	if !step(api.CopyFind, "first").Found || step(api.CopyFind, "nothing").Found {
-		t.Error("search")
+	if got := step(api.CopyFind, "first"); got != (api.CopyResult{Found: true, Index: 1, Total: 1}) {
+		t.Errorf("search: %+v", got)
+	}
+	marked := func(want bool) {
+		t.Helper()
+		testutil.WaitFor(t, deadline, "the marks of the search", func() bool {
+			c.mu.Lock()
+			defer c.mu.Unlock()
+			return slices.ContainsFunc(c.views[pane].Screen().Cells, func(x proto.Cell) bool {
+				return x.Attrs&proto.AttrCurrentMatch != 0
+			}) == want
+		})
+	}
+	marked(true)
+	step(api.CopyFind, "")
+	marked(false)
+	if step(api.CopyFind, "nothing").Found {
+		t.Error("found nothing")
 	}
 	cursor(0)
 	step(api.CopySelectLines, "")
@@ -49,40 +67,39 @@ func TestCopyMode(t *testing.T) {
 }
 
 func TestScrollbackInTheEditor(t *testing.T) {
-	self, err := os.Executable()
-	if err != nil {
-		t.Fatal(err)
+	self := useEditor(t)
+	for name, zoomed := range map[string]bool{"split": false, "zoomed": true} {
+		t.Run(name, func(t *testing.T) {
+			s, fake, c, term, pane := onePane(t)
+			term.print(t, "kept output\r\n")
+			c.waitScreen(pane, "kept output")
+			var beside api.Created
+			c.must(api.MethodPaneSplit, api.PaneSplit{Pane: pane, Direction: api.Down, Ratio: 0.3}, &beside)
+			fake.next(t)
+			if zoomed {
+				c.must(api.MethodPaneZoom, api.Target{ID: pane}, nil)
+			}
+			before := s.place(c, pane)
+
+			made := c.editScrollback(pane)
+			editor := fake.next(t)
+			command := editor.opts.Command
+			if len(command) != 2 || command[0] != self || !filepath.IsAbs(command[1]) {
+				t.Fatalf("command %q", command)
+			}
+			if b, err := os.ReadFile(command[1]); err != nil || !strings.HasPrefix(string(b), "kept output") {
+				t.Errorf("%q %v", b, err)
+			}
+			checkPrivate(t, command[1])
+			if now := s.place(c, pane); now.zoomed != made.Pane || now.focus != made.Pane {
+				t.Errorf("the editor does not fill the tab: %+v", now)
+			}
+			editor.exit(pty.Result{})
+			waitGone(t, command[1])
+			testutil.WaitFor(t, deadline, "the editor to go", func() bool { return len(c.state().Panes) == 2 })
+			if now := s.place(c, pane); !now.same(before) {
+				t.Errorf("before %+v, after %+v", before, now)
+			}
+		})
 	}
-	if strings.Contains(self, " ") {
-		t.Skip("the test program has a space in its path")
-	}
-	_, fake, c, term, pane := onePane(t)
-	term.print(t, "kept output\r\n")
-	c.waitScreen(pane, "kept output")
-	ask := func() (out api.ScrollbackEditing) {
-		c.must(api.MethodPaneEditScrollback, api.PaneScrollback{Pane: pane, Focus: true}, &out)
-		return out
-	}
-	t.Setenv("VISUAL", "")
-	t.Setenv("EDITOR", "")
-	if got := ask(); got.Pane != "" || got.Reason == "" {
-		t.Errorf("no editor: %+v", got)
-	}
-	t.Setenv("EDITOR", self)
-	got := ask()
-	if got.Pane == "" {
-		t.Fatalf("%+v", got)
-	}
-	command := fake.next(t).opts.Command
-	if len(command) != 2 || command[0] != self || !filepath.IsAbs(command[1]) {
-		t.Fatalf("command %q", command)
-	}
-	if b, err := os.ReadFile(command[1]); err != nil || !strings.HasPrefix(string(b), "kept output") {
-		t.Errorf("%q %v", b, err)
-	}
-	c.must(api.MethodPaneClose, api.Target{ID: got.Pane}, nil)
-	testutil.WaitFor(t, deadline, "the file to go", func() bool {
-		_, err := os.Stat(command[1])
-		return os.IsNotExist(err)
-	})
 }

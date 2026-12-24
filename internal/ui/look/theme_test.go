@@ -118,3 +118,14 @@ func TestButtonsOfTheKitAreDimmedWithoutAFill(t *testing.T) {
 		t.Error("a line without actions changed")
 	}
 }
+
+func TestCurrentMatchShowsWithoutColors(t *testing.T) {
+	for _, profile := range []tui.ColorProfile{tui.ProfileMono, tui.ProfileANSI16, tui.ProfileTrueColor} {
+		for _, name := range []string{tui.ThemeTerminal, autoDark, autoLight} {
+			th := Resolve(name, profile, appearance.State{})
+			if th.CurrentMatch.Attrs == th.Match.Attrs && th.CurrentMatch.Underline == th.Match.Underline {
+				t.Errorf("%s, profile %v: %+v", name, profile, th.CurrentMatch)
+			}
+		}
+	}
+}

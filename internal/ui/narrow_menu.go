@@ -21,7 +21,7 @@ var narrowMenus = []narrowMenu{
 		{"rename_pane", "Rename pane"}, {"resize_mode", "Resize mode"}, {actClosePane, "Close pane"},
 	}},
 	{"Move and resize", []narrowAction{
-		{"cycle_pane_next", "Next pane"}, {"cycle_pane_previous", "Previous pane"},
+		{"cycle_pane_next", "Next pane"}, {"cycle_pane_previous", "Previous pane"}, {"last_pane", "Last pane"},
 		{"focus_pane_left", "Focus left"}, {"focus_pane_down", "Focus down"},
 		{"focus_pane_up", "Focus up"}, {"focus_pane_right", "Focus right"},
 		{"swap_pane_left", "Swap left"}, {"swap_pane_down", "Swap down"},

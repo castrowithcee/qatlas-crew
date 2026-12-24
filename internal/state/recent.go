@@ -18,6 +18,21 @@ func (s *Session) remember(c *client) {
 	}
 }
 
+// FocusLast focuses the pane a client used before the one it has focused, in
+// whatever tab or space that is. Without one nothing happens.
+func (s *Session) FocusLast(id ClientID) error {
+	c, err := s.client(id)
+	if err != nil {
+		return err
+	}
+	now := c.focus[c.tab]
+	i := slices.IndexFunc(c.recent, func(p ID) bool { return p != now })
+	if i < 0 {
+		return nil
+	}
+	return s.FocusPane(id, c.recent[i])
+}
+
 // resume puts a new client where the panes of Recent say the last one was.
 // Panes that no longer exist are passed over.
 func (s *Session) resume(c *client) {

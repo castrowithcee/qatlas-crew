@@ -192,7 +192,7 @@ func (s *testServer) connect(caps ...string) *testClient {
 // attach connects a client that can take deltas and attaches it.
 func (s *testServer) attach(cols, rows int) (*testClient, api.State) {
 	s.t.Helper()
-	c := s.connect(proto.CapScreenDelta, proto.CapAllKeys)
+	c := s.connect(proto.CapScreenDelta, proto.CapAllKeys, proto.CapScreenMatches)
 	var st api.State
 	c.must(api.MethodClientAttach, api.Size{Cols: cols, Rows: rows}, &st)
 	return c, st
@@ -412,6 +412,7 @@ type fakeTerm struct {
 	input  strings.Builder
 	dir    string // as the system tells it
 	size   pty.Size
+	sizes  int // changes of the size
 	full   bool
 	killed bool
 	result pty.Result
@@ -456,7 +457,14 @@ func (f *fakeTerm) Resize(s pty.Size) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.size = s
+	f.sizes++
 	return nil
+}
+
+func (f *fakeTerm) resizes() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.sizes
 }
 
 // front puts programs into the foreground.

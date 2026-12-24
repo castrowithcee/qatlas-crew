@@ -81,7 +81,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `z` | zoom the pane or show all again |
 | `r` | resize mode: `h` `j` `k` `l` or arrows move a border, `esc` or `×` leaves |
 | `[` | copy mode, see below |
-| `e` | open the output of the pane in `$VISUAL` or `$EDITOR`, in a pane beside it |
+| `e` | open the output of the pane in `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab until you leave it |
 | `x`, `P` | close the pane, rename it |
 | `c`, `X` | new tab, close the tab |
 | `T` | rename the tab, `enter` keeps the name, `esc` drops it |
@@ -102,7 +102,12 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 `h` `j` `k` `l` or arrows move, `w` `b` `e` by words (`W` `B` `E` by blank-separated words), `0` `$` `^` in the line,
 `{` `}` by paragraphs, `g` `G` to the start and end, `ctrl+u` `ctrl+d` half a page, `ctrl+b` `ctrl+f` or PageUp and
 PageDown a page. `v` or space starts a selection, `V` selects lines, `y` or `enter` copies and leaves. `/` and `?`
-search, `n` and `N` repeat. `esc` drops the selection, then leaves, as `q` and `×` do.
+search, `n` and `N` repeat. Every match on the screen is marked, the current one is also bold and underlined, and
+`3/12` counts it from the oldest match. From 10000 matches on, the total shows as `10000+`. `esc` drops the selection
+and the search, then leaves, as `q` and `×` do.
+
+The prefix works here as in the terminal, with the key that follows it, except while you type a search. So `ctrl+b`
+pages up only if it is not your prefix; PageUp always does.
 
 ### Your own keys
 
@@ -122,8 +127,9 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `swap_pane_left` (and so
-on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`, `split_horizontal`, `close_pane`, `zoom`,
+`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `last_pane` (no key by
+default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`,
+`split_horizontal`, `close_pane`, `zoom`,
 `resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
 There is no navigator yet: `g` only says so.
 
@@ -195,6 +201,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
+- `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
+  A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
+  use `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
   Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
@@ -321,6 +330,21 @@ shows as a group below its space.
 - A new worktree takes a new branch or a free one. Its folder follows the branch name until you change it.
 - New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
 - Deleting always asks first and names what is lost and what still runs. The branch is kept.
+
+The command line does the same, in a running session:
+
+```sh
+qcrew worktree list
+qcrew worktree create --branch fix-login --base main --label login --focus
+qcrew worktree open --branch fix-login      # or --path FOLDER
+qcrew worktree remove --space gr_5          # the group, as list shows it
+```
+
+`list`, `create` and `open` take the repository of `--space` or of the folder `--cwd`, without both that of the space of
+the pane, or else the space in view. Paths count from the folder you call them in. `create` checks an existing branch out
+and creates a missing one at `--base`, without `--branch` under a new name. `remove` deletes the folder and never the
+branch. Where changes would be lost or an agent or program still runs there, it names them, removes nothing and needs
+`--force`. Ignored files are deleted with the folder either way. `--output json` prints JSON, and a failure exits with 1.
 
 The areas `Overview`, `Files` and `Git` have a bar at the bottom with what can be done now, each entry with its key.
 Click it or press the key.
