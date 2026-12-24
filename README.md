@@ -122,8 +122,9 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `swap_pane_left` (and so
-on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`, `split_horizontal`, `close_pane`, `zoom`,
+`rename_pane`, `edit_scrollback`, `copy_mode`, `focus_pane_left` (`down`, `up`, `right`), `last_pane` (no key by
+default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical`,
+`split_horizontal`, `close_pane`, `zoom`,
 `resize_mode`, `resize_pane_left` (and so on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
 There is no navigator yet: `g` only says so.
 
@@ -195,6 +196,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The frame of the focused pane has buttons to split, zoom and close it.
+- `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
+  A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
+  use `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
 - Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
   Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that

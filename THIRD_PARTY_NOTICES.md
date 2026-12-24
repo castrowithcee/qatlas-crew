@@ -103,6 +103,9 @@ Own commands, their fields and environment and the size and place of a popup (`i
 The title of the window, its placeholders and what is dropped from the title of a program (`internal/config/title.go`,
 `internal/ui/title.go`) follow it, with test cases.
 
+The places a pane moves to, the refusal to move out of or into a zoomed tab (`internal/state/move.go`) and the action
+that goes to the last used pane follow it as well.
+
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr.
 The server tests of the terminal colors (`internal/server/theme_test.go`) adapt test cases from herdr
 (`src/app/theme_sync/tests.rs`). The wait of the client for the background after a change between light and dark,
