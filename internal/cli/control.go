@@ -37,8 +37,8 @@ const (
 )
 
 // ControlCommands are the first arguments that RunControl handles.
-var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "api", "status", "config",
-	"completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
+var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status",
+	"config", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
 
 const controlLong = `Control the spaces, tabs and panes of a running session.
 
@@ -126,20 +126,20 @@ func (c *control) sessionName() string {
 	return session.Default
 }
 
-// open connects to the running server of the session.
-func (c *control) open() (*link, error) {
+// open connects to the running server of the session, with capabilities if any.
+func (c *control) open(capabilities ...string) (*link, error) {
 	layout, err := store.Home()
 	if err != nil {
 		return nil, err
 	}
 	if c.machine != "" {
-		return openFar(layout, c.machine, c.session)
+		return openFar(layout, c.machine, c.session, capabilities...)
 	}
 	s, err := session.Open(layout, c.sessionName())
 	if err != nil {
 		return nil, err
 	}
-	conn, err := s.Connect()
+	conn, err := s.Connect(capabilities...)
 	if errors.Is(err, session.ErrUnknown) || errors.Is(err, session.ErrNotRunning) {
 		return nil, fmt.Errorf("session %q is not running, start it with 'qcrew session attach %s'", s.Name(), s.Name())
 	}

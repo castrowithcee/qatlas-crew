@@ -182,19 +182,25 @@ func (m *Model) paneSettings() config.PaneSettings {
 	return m.side.Panes()
 }
 
-// paneTitle names a pane: the name a person gave it, else its agent with the folder unless that is turned off,
+// paneTitle names a pane: the title a script reported, else the name a person gave it, else its agent with the folder unless that is turned off,
 // else the title of its program.
 func (m *Model) paneTitle(tab *state.Tab, id state.ID) string {
 	info := m.client.Pane(id)
 	title := info.Title
 	if info.Agent != "" && m.paneSettings().AgentLabels {
 		title = info.Agent
+		if r := info.Reported; r != nil && r.DisplayAgent != "" {
+			title = r.DisplayAgent
+		}
 		if info.Dir != "" {
 			title += " · " + m.tilde(info.Dir)
 		}
 	}
 	if p := tab.Pane(id); p != nil && p.Name != "" {
 		title = p.Name
+	}
+	if r := info.Reported; r != nil && r.Title != "" {
+		title = r.Title
 	}
 	return clean(title, false)
 }

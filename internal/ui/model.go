@@ -55,28 +55,27 @@ type Model struct {
 	lastText  string        // typed by the last key press
 	kbd       keyboard
 
-	targets   map[string]target // what the surfaces of the router stand for
-	areas     areaState
-	side      sideState
-	alerts    alertState
-	picker    *picker       // nil unless the user picks a folder
-	prompt    *promptWindow // over the panes, nil if closed
-	rename    *renaming     // the tab name being edited, nil if none
-	tabDrop   *tabDrop      // where a dragged tab would go, nil if nowhere
-	tabFirst  int           // the first tab the row shows
-	tabSeen   sideSeen      // the tab and room the row was last scrolled to
-	full      bool          // only the terminals show
-	peek      bool          // the way out of full screen shows
-	drag      drag
-	pop       overlay           // the open menu or dialog, nil if none
-	grip      BarGrip           // of the bars over everything and of the prompt window
-	float     *floating         // the popup of an own command, nil if none
-	passRight map[state.ID]bool // panes whose program gets the right button
-	mark      marking
-	link      *linkPress // a Ctrl+click the server has not answered yet
-	hover     linkHover  // the link under the pointer while Ctrl is held
-	unwanted  string     // the notice the user has closed
-	problems  []string   // of the settings files, until closed
+	targets  map[string]target // what the surfaces of the router stand for
+	areas    areaState
+	side     sideState
+	alerts   alertState
+	picker   *picker       // nil unless the user picks a folder
+	prompt   *promptWindow // over the panes, nil if closed
+	rename   *renaming     // the tab name being edited, nil if none
+	tabDrop  *tabDrop      // where a dragged tab would go, nil if nowhere
+	tabFirst int           // the first tab the row shows
+	tabSeen  sideSeen      // the tab and room the row was last scrolled to
+	full     bool          // only the terminals show
+	peek     bool          // the way out of full screen shows
+	drag     drag
+	pop      overlay   // the open menu or dialog, nil if none
+	grip     BarGrip   // of the bars over everything and of the prompt window
+	float    *floating // the popup of an own command, nil if none
+	mark     marking
+	link     *linkPress // a Ctrl+click the server has not answered yet
+	hover    linkHover  // the link under the pointer while Ctrl is held
+	unwanted string     // the notice the user has closed
+	problems []string   // of the settings files, until closed
 
 	clip  string    // text for the clipboard of the user's terminal
 	hint  copyHint  // says that it was copied

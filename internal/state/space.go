@@ -93,6 +93,16 @@ func (s *Session) NoteSpace(id ID) error {
 	return nil
 }
 
+// NoteSpaceMetadata reports EvSpaceMetadata: what scripts say about a space,
+// which the model does not hold, has changed.
+func (s *Session) NoteSpaceMetadata(id ID) error {
+	if _, err := s.FindSpace(id); err != nil {
+		return err
+	}
+	s.emit(Event{Kind: EvSpaceMetadata, Space: id})
+	return nil
+}
+
 // CloseSpace removes a space with all its tabs and panes. Clients that looked
 // at it move to the neighbouring space, on the tab they used there last.
 func (s *Session) CloseSpace(id ID) error {
