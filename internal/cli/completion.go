@@ -49,6 +49,7 @@ func (c *control) addOutsideCommands(root *cobra.Command) {
 	root.AddCommand(sessions, u.command(),
 		&cobra.Command{Use: "version", Short: "Print the version", Run: outside})
 	root.Flags().Bool("default-config", false, "print a settings file with all defaults")
+	addMachineCommands(root)
 }
 
 // hideForeignFlags keeps the global flags of the control commands out of what
@@ -65,25 +66,33 @@ func hideForeignFlags(root *cobra.Command, args []string) {
 		// Cobra offers required flags even where the program goes.
 		cmd.Flags().VisitAll(func(f *pflag.Flag) { delete(f.Annotations, cobra.BashCompOneRequiredFlag) })
 	}
+	for _, name := range foreignFlags(root, cmd, args) {
+		root.PersistentFlags().Lookup(name).Hidden = true
+	}
+}
+
+// foreignFlags are the global flags that cmd does not take.
+func foreignFlags(root, cmd *cobra.Command, args []string) []string {
 	top := cmd
 	for top.HasParent() && top.Parent() != root {
 		top = top.Parent()
 	}
-	var hide []string
 	switch {
-	case cmd == root, top.Name() == "version":
-		hide = []string{"session", "agent", "output"}
+	case cmd == root && slices.ContainsFunc(args, isRemote):
+		return []string{"agent", "output"}
+	case cmd == root, top.Name() == "version", top.Name() == "machine":
+		return []string{"session", "agent", "output"}
 	case top.Name() == "session" && cmd.Name() == "list":
-		hide = []string{"session", "agent"}
+		return []string{"session", "agent"}
 	case top.Name() == "session":
-		hide = []string{"session", "agent", "output"}
+		return []string{"session", "agent", "output"}
 	case top.Name() == "update":
-		hide = []string{"session"}
+		return []string{"session"}
 	}
-	for _, name := range hide {
-		root.PersistentFlags().Lookup(name).Hidden = true
-	}
+	return nil
 }
+
+func isRemote(arg string) bool { return arg == "--remote" || strings.HasPrefix(arg, "--remote=") }
 
 // addCompletion adds "qcrew completion" and says what each argument and flag is
 // completed with.
@@ -207,8 +216,12 @@ func helpTopics(cmd *cobra.Command, args []string, _ string) ([]string, cobra.Sh
 	return out, noFiles
 }
 
-// sessionNames reads the sessions from their files, no server is asked.
-func sessionNames(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
+// sessionNames reads the sessions from their files, no server is asked. Those
+// of another machine are not known.
+func sessionNames(cmd *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) {
+	if f := cmd.Flags().Lookup("remote"); f != nil && f.Changed {
+		return nil, noFiles
+	}
 	layout, err := store.Home()
 	if err != nil {
 		return nil, noFiles

@@ -63,8 +63,9 @@ It only updates what the installer has installed. A pre-release is not offered, 
 
 ### Shell completion
 
-`qcrew completion SHELL` prints a script that completes commands, options, fixed values, session names and, while the
-session runs, spaces, tabs, panes and agents. It never starts a server. Set it up once, then start a new shell:
+`qcrew completion SHELL` prints a script that completes commands, options, fixed values, the names of sessions and saved
+machines and, while the session runs, spaces, tabs, panes and agents. It never starts a server. Set it up once, then
+start a new shell:
 
 ```sh
 # bash, needs the bash-completion package

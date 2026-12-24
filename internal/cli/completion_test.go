@@ -12,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 )
 
@@ -102,12 +103,15 @@ func TestCompletionOfFixedValuesWithoutServer(t *testing.T) {
 	wantValues(t, []string{"help", "pane", ""}, "split")
 	wantValues(t, []string{"integration", "install", ""}, "claude", "codex")
 	wantValues(t, []string{"update", "--"}, "--check", "--yes")
-	for _, args := range [][]string{{"pane", "focus", ""}, {"agent", "get", ""}, {"session", "attach", ""}} {
+	wantValues(t, []string{"--remote", "host", "--"}, "--session", "--remote-keybindings")
+	wantValues(t, []string{"--remote", "host", "--remote-keybindings", ""}, "local", "server")
+	wantValues(t, []string{"machine", "add", "host", "--"}, "--name", "--session")
+	for _, args := range [][]string{{"pane", "focus", ""}, {"agent", "get", ""}, {"session", "attach", ""}, {"machine", "remove", ""}} {
 		if got, _ := complete(t, args...); len(got) != 0 {
 			t.Errorf("%q without a server offers %q", args, got)
 		}
 	}
-	for _, args := range [][]string{{"session", "attach", "--"}, {"--"}} {
+	for _, args := range [][]string{{"session", "attach", "--"}, {"machine", "list", "--"}, {"--"}} {
 		if got, _ := complete(t, args...); slices.Contains(got, "--session") || slices.Contains(got, "--agent") {
 			t.Errorf("%q offers flags that fail there: %q", args, got)
 		}
@@ -161,6 +165,33 @@ func TestSuggestionsAreHarmless(t *testing.T) {
 	s.add("w1:p1", "again")
 	if want := []string{"w1:p1\ta b c [31m d e"}; !slices.Equal(s.list, want) {
 		t.Errorf("got %q, want %q", s.list, want)
+	}
+}
+
+func TestCompletionOfMachines(t *testing.T) {
+	l := newHome(t)
+	t.Setenv(envSession, "")
+	build, err := remote.Add(l, "build", "dev@example.com", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := remote.Add(l, hostile[0], "dev@example.org", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"status", "reconnect", "rename", "remove", "enable", "disable"} {
+		got, _ := complete(t, "machine", name, "")
+		if want := []string{"build", build.ID, other.ID}; !slices.Equal(got, want) {
+			t.Errorf("machine %s offers %q, want %q", name, got, want)
+		}
+	}
+	if got, _ := complete(t, "machine", "add", ""); len(got) != 0 {
+		t.Errorf("add offers %q", got)
+	}
+	for name := range machineCommands {
+		if machineShorts[name] == "" {
+			t.Errorf("%s has no description", name)
+		}
 	}
 }
 
