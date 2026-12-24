@@ -107,7 +107,7 @@ func addObjects(out *suggestions, v view, kind api.Kind) {
 		}
 		for _, t := range sp.Tabs {
 			if kind == api.KindTab {
-				add(t.ID, sp.Name+" / "+t.Name)
+				add(t.ID, sp.Name+" / "+sp.TabName(t))
 				continue
 			}
 			for _, id := range t.PaneIDs() {
@@ -118,17 +118,18 @@ func addObjects(out *suggestions, v view, kind api.Kind) {
 	}
 }
 
-// addAgents offers the pane of each agent, its name, and the id of an agent
-// that only one pane has.
+// addAgents offers the pane of each agent, the names of both, and the id of an
+// agent that only one pane has.
 func addAgents(out *suggestions, agents []api.AgentInfo) {
 	panes := map[string]int{}
 	for _, a := range agents {
 		panes[a.Agent]++
 	}
 	for _, a := range agents {
-		description := a.Agent + " " + a.Status + " " + a.Name
+		description := a.Agent + " " + a.Status + " " + a.AgentName + " " + a.Name
 		out.add(a.Short, description)
 		out.add(string(a.Pane), description)
+		out.add(a.AgentName, description)
 		out.add(a.Name, description)
 		if panes[a.Agent] == 1 {
 			out.add(a.Agent, description)

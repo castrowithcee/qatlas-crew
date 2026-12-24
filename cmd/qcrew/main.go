@@ -28,7 +28,7 @@ Usage:
   qcrew status               print the versions of this program and of the server of the session
   qcrew config COMMAND       check, reload or reset the settings file, or print the defaults
   qcrew --default-config     print a settings file with all defaults
-  qcrew agent COMMAND        list, read, focus and wait for agents, show their detection rules
+  qcrew agent COMMAND        list, start, name, prompt and wait for agents, show their detection rules
   qcrew space COMMAND        list, create, focus, rename, move or close spaces
   qcrew tab COMMAND          list, create, focus, rename, move or close tabs
   qcrew pane COMMAND         work with panes, send them keys and wait for output
@@ -40,6 +40,7 @@ Usage:
   qcrew completion SHELL     print the completion script for bash, zsh, fish, powershell or elvish
   qcrew events               print the events of a session as JSON lines
   qcrew api                  print the methods of the server with their JSON Schemas
+  qcrew skill                print the instructions for agents that control qcrew
   qcrew help [COMMAND]       print this help or that of a command
 `
 

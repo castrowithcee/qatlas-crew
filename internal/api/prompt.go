@@ -28,7 +28,9 @@ const (
 	// text was to be written, the message of this and of every other error
 	// also names the file the server keeps it in.
 	CodePromptRefused = "prompt_refused"
-	CodePaneBusy      = "pane_busy" // a prompt is read or written, the input was dropped
+	// CodePaneBusy says that a prompt is read or written, so the input was
+	// dropped, or for MethodAgentStart that no shell waits for a command.
+	CodePaneBusy = "pane_busy"
 )
 
 // PromptOpen asks for the prompt of the agent in a pane.

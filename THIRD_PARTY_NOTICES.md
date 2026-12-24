@@ -133,8 +133,18 @@ The keys of the one-line input fields, their kill buffer and word boundaries (`i
 The title of the window, its placeholders and what is dropped from the title of a program (`internal/config/title.go`,
 `internal/ui/title.go`) follow it, with test cases.
 
+Naming, starting and prompting agents follows herdr: the rule for names (`internal/state/agentname.go`), when an agent
+loses its name (`internal/server/agentname.go`), the programs of the agents (`internal/agent/launch.go`), the wait for the
+shell and the agent (`agentstart.go`), the command lines for shells on Windows (`shellcommand.go`), the pauses, the special
+cases for Copilot and Codex and the wait after a prompt (`agentprompt.go`), and the commands (`internal/cli/agentdrive.go`),
+with test cases from it (`agentname_test.go`, `agentstart_test.go`, `agentprompt_test.go`,
+`internal/cli/agentdrive_unix_test.go`). The skill for agents (`skills/qcrew/SKILL.md`) follows the structure and several rules of
+its skill (`skills/herdr/SKILL.md`).
+
 The places a pane moves to, the refusal to move out of or into a zoomed tab (`internal/state/move.go`) and the action
 that goes to the last used pane follow it as well.
+
+The automatic name of a space (`internal/server/names.go`) follows herdr.
 
 The suggested branch name and folder of a new worktree (`internal/server/worktree_name.go`) follow herdr. The
 `qcrew worktree` commands (`internal/cli/worktree.go`) follow its arguments, with test cases from it

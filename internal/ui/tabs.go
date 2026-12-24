@@ -69,8 +69,8 @@ func (m *Model) startRename(id state.ID) {
 	m.relayout()
 }
 
-// commitRename takes the name over. As in herdr an empty one changes nothing,
-// nor does the number of a tab without a name.
+// commitRename takes the name over. An empty one takes the name away, and the
+// number of a tab without a name changes nothing.
 func (m *Model) commitRename() {
 	r := m.rename
 	if r == nil {
@@ -78,10 +78,15 @@ func (m *Model) commitRename() {
 	}
 	m.rename = nil
 	sp, t := m.tab(r.tab)
-	if name := strings.TrimSpace(r.String()); t != nil && name != "" && name != TabName(sp, t) {
+	if name := strings.TrimSpace(r.String()); t != nil && renamesTab(sp, t, name) {
 		m.client.Act(api.MethodTabRename, api.Rename{ID: r.tab, Name: name})
 	}
 	m.relayout()
+}
+
+// renamesTab reports whether name, as typed, is news for the tab.
+func renamesTab(sp *state.Space, t *state.Tab, name string) bool {
+	return name != TabName(sp, t) && (name != "" || t.Name != "")
 }
 
 func (m *Model) editRename(k tea.Key) {

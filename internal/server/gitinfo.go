@@ -105,6 +105,7 @@ func (s *Server) lookAtGit(ctx context.Context, known map[string]*git.Counter) b
 	s.folders.want(plain)
 	s.noteGit(spaces, read)
 	s.notePaneGit(panes, read)
+	s.followNames(spaces)
 	return true
 }
 

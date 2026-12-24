@@ -61,7 +61,9 @@ type Tile struct {
 type Pane struct {
 	ID   ID     `json:"id"`
 	Name string `json:"name,omitempty"`
-	Over *Cover `json:"over,omitempty"` // set while the pane lies over its tab
+	// AgentName names the agent in the pane, see NameAgent.
+	AgentName string `json:"agent_name,omitempty"`
+	Over      *Cover `json:"over,omitempty"` // set while the pane lies over its tab
 }
 
 // Node is a pane (Pane set) or a split of two children. Ratio is the share of

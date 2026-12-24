@@ -16,7 +16,7 @@ import (
 )
 
 var groups = map[string]string{
-	"agent":  "List, read, focus, drive and wait for agents, show and reload their detection rules",
+	"agent":  "List, start, name, prompt, read, focus and wait for agents, show and reload their detection rules",
 	"config": "Check, reload and reset the settings file, or print the defaults",
 	"space":  "List, create, focus, rename, move and close spaces",
 	"tab":    "List, create, focus, rename, move and close tabs",
@@ -63,6 +63,9 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodAgentRead:     (*control).agentRead,
 	api.MethodAgentSendKeys: (*control).agentKeys,
 	api.MethodAgentWait:     (*control).agentWait,
+	api.MethodAgentRename:   (*control).agentRename,
+	api.MethodAgentStart:    (*control).agentStart,
+	api.MethodAgentPrompt:   (*control).agentPrompt,
 
 	api.MethodAgentRules:       (*control).rulesList,
 	api.MethodAgentReloadRules: (*control).rulesList,
@@ -86,6 +89,7 @@ func (c *control) addCommands(root *cobra.Command) {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}
+	parents["agent"].Long = groups["agent"] + ".\n\n'qcrew skill' prints instructions for agents that start and prompt others themselves."
 	for _, m := range api.Methods {
 		if m.Command == nil || m.Command.Variant {
 			continue
@@ -106,7 +110,7 @@ func (c *control) addCommands(root *cobra.Command) {
 	c.configCommands(parents["config"])
 	root.AddCommand(c.statusCommand())
 	parents["agent"].AddCommand(c.explainCommand())
-	root.AddCommand(c.apiCommand())
+	root.AddCommand(c.apiCommand(), c.skillCommand())
 }
 
 // parentOf returns the command that the one of words belongs to, and makes the
