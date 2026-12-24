@@ -286,13 +286,13 @@ func TestServerWithAnotherProtocol(t *testing.T) {
 	}()
 	_, startErr := s.Start()
 	for what, err := range map[string]error{"Start": startErr, "Stop": s.Stop()} {
-		if !errors.Is(err, errOtherVersion) || !strings.Contains(err.Error(), "end process ") ||
+		if !errors.Is(err, ErrOtherVersion) || !strings.Contains(err.Error(), "end process ") ||
 			!strings.Contains(err.Error(), "qcrew session restart old") {
 			t.Errorf("%s: %v", what, err)
 		}
 	}
 	// This one holds its programs itself, so it is not replaced.
-	if err := s.Restart(); !errors.Is(err, errOtherVersion) || !strings.Contains(err.Error(), "cannot leave the programs") {
+	if err := s.Restart(); !errors.Is(err, ErrOtherVersion) || !strings.Contains(err.Error(), "cannot leave the programs") {
 		t.Errorf("Restart: %v", err)
 	}
 	l.Close()

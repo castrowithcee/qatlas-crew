@@ -526,7 +526,8 @@ from: the programs go on when the window closes, the terminal app quits or an SS
 ```sh
 qcrew session attach        # open the session "default", start it if it does not run
 qcrew session attach work   # the same for a session called "work"
-qcrew session list          # all sessions: running, stopped or interrupted
+qcrew session list          # all sessions: running, stopped or interrupted; --output json for scripts
+qcrew status                # versions of qcrew and of the server, and whether it needs a restart
 qcrew session restart work  # replace the server, for example after the installer ran again, the programs go on
 qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
@@ -561,6 +562,10 @@ qcrew session delete work   # remove the files of a stopped session
 In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session and say so. All other commands work there,
 and so does opening a session on another machine through SSH. `allow_nested: true` in the
 [settings](#settings-and-data) lifts this.
+
+`qcrew status` shows the version and protocol of `qcrew` and of the server of the session, where its socket is and
+whether a restart is needed; `status client` and `status server` show one side. It never starts a server and exits with
+0 also when none runs. `--session` picks the session and `--output json` prints JSON.
 
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.
@@ -647,8 +652,9 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 files `0600`) on Linux and macOS.
 
 Own rules for detecting what an agent is doing go into `agent-detection/` in the same place, one `<agent>.toml` each. A
-server reads them when it starts and ignores a broken file. `qcrew agent explain AGENT` shows which rule matches and
-where it comes from.
+server reads them when it starts and with `qcrew agent reload-rules`, and ignores a broken file. `qcrew agent rules`
+lists the rules a running session uses, with their source, version and the reason a file of yours is ignored.
+`qcrew agent explain AGENT` shows which rule matches and where it comes from.
 
 A server also fetches newer rules from this repository when it starts and every 30 minutes, so that a changed agent does
 not need a new release:
@@ -669,6 +675,19 @@ at once after a change on the settings page or `Reload config`, within seconds a
 runs, else when the next one starts. While the file or this setting has an error, nothing is saved and nothing deleted.
 
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
+
+`default_shell` is the program of a new pane that is given none, by name or path. Empty takes `$SHELL`, then
+`/bin/sh`; on Windows `pwsh.exe`, then `powershell.exe`. A shell that is not there leaves the pane with the reason and
+`Try again` (`qcrew pane retry`). `shell_mode` says whether it is a login shell: `auto` (the default) on macOS only,
+`login` or `non_login`. Both also count for a restored pane without a command of its own.
+
+`new_cwd` says where a new pane, tab or space starts that is given no folder. `follow`, the default and what an empty
+value means, takes the folder of the pane used last: of the pane you split, else of the pane last used in the space,
+and for a new space in the space you last used. That is the folder of the program in the foreground, so also that of a
+shell inside the shell; on Windows it is the folder of the shell. `home` takes your home folder, `current` the folder
+of the server, and any other value is a folder, where `~` is your home folder and a relative path starts at the folder
+of the server. A folder that is not there gives your home folder instead. In a worktree group new tabs and panes still
+start in the worktree. The server reads these three settings, from the file on its machine, for panes opened afterwards.
 
 `Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
 section. A change applies at once, without a restart, and is written to `config.yaml`; comments, order and all other
@@ -713,6 +732,15 @@ once. `theme`, `window_title`, the `notify_`, `tab_` and `sidebar_` settings, `c
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on the machine
 you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
+The command line works with the same file:
+
+```sh
+qcrew config check        # what is wrong, with line and reason; exit code 1 if anything is; needs no server
+qcrew config reload       # make the running session read the file again, exit code 1 if anything is wrong
+qcrew config reset-keys   # copy the file, then remove `keys` and `commands`; all other lines stay
+qcrew config defaults     # print a file with all defaults, as qcrew --default-config does
+```
+
 ```yaml
 format: 1
 theme: auto               # colors of the user interface, see above
@@ -727,6 +755,9 @@ tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
+default_shell: ""         # program of new panes, "" for that of the system
+shell_mode: auto          # login shell: auto (on macOS only), login or non_login
+new_cwd: follow           # where new panes start: follow, home, current or a folder
 save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in

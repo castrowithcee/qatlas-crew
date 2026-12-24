@@ -152,6 +152,11 @@ The commands on agents (`internal/cli/agent.go`), how their target is found and 
 `src/app/terminal_targets.rs`, `src/app/api/agents.rs`, `src/api/wait.rs`), with test cases
 (`internal/server/agentwait_test.go`, `internal/cli/agent_test.go`; `tests/cli/agent_wait.rs`, `tests/cli/agents.rs`).
 
+The commands `status` (`internal/cli/status.go`), `config check` and `config reset-keys` (`internal/cli/configcmd.go`,
+`internal/config/reset.go`), `agent rules` and `agent reload-rules` (`internal/cli/rulescmd.go`) follow herdr
+(`src/cli/status.rs`, `src/cli.rs`, `src/cli/server.rs`), with test cases (`internal/config/reset_test.go`;
+`src/config/io.rs`, `tests/cli/workspace.rs`).
+
 The stable path for the SSH agent of the attached clients (`internal/server/sshagent.go`) follows herdr
 (`src/platform/ssh_agent.rs`).
 
@@ -164,6 +169,10 @@ cases from `src/raw_input.rs` (`keyboard_test.go`).
 Telling keys from terminal sequences in the records of a Windows console and what such a record means
 (`internal/ui/console.go`, `consolekey.go`) follow herdr (`src/client/input/windows_vti.rs`), with test cases from it
 (`console_test.go`, `consolekey_test.go`).
+The choice of the shell of a new pane, with its login mode (`internal/pty/shell.go`), the folder of the program in the
+foreground (`internal/pty/term_unix.go`) and the settings `default_shell`, `shell_mode` and `new_cwd`
+(`internal/config/terminal.go`, `internal/server/newpane.go`) follow herdr (`src/pane.rs`, `src/app/creation.rs`,
+`src/config/model.rs`), with test cases from it (`internal/pty/shell_test.go`, `internal/config/terminal_test.go`).
 
 How the cursor of the user's terminal is placed, drawn and settled (`internal/ui/hostcursor.go`, `cursorout.go`,
 `settle.go`) follows herdr (`src/pane/cursor.rs`, `src/protocol/render_ansi.rs`), with test cases from it and from
