@@ -18,6 +18,14 @@ const (
 	noMode modeKind = iota
 	copyModeOn
 	resizeModeOn
+	navigateOn
+)
+
+// closeCells are those of the × at the end of a badge, and actSpaceList what a
+// click before them does in navigate mode.
+const (
+	closeCells   = 3
+	actSpaceList = "space_list"
 )
 
 // keyMode is a mode in which the keys do not reach the program.
@@ -28,7 +36,8 @@ type keyMode struct {
 	search    *line.Line // what is typed after / or ?, nil if nothing is
 	query     string     // of the last search
 	backward  bool
-	missed    bool // the last search found nothing
+	missed    bool     // the last search found nothing
+	preview   state.ID // the space navigate mode is on
 }
 
 func (m *Model) startResize() {
@@ -43,6 +52,8 @@ func (m *Model) modeKey(k tea.Key, name string) {
 		m.copyKey(k, name)
 	case resizeModeOn:
 		m.resizeKey(name)
+	case navigateOn:
+		m.navigateKey(k, name)
 	}
 }
 
@@ -65,9 +76,13 @@ func (m *Model) leaveMode() {
 	m.placeSurfaces()
 }
 
-// checkMode leaves a mode whose pane is no longer the focused one.
+// checkMode leaves a mode whose pane is no longer the focused one. Navigate
+// mode goes on, for its keys move the focus.
 func (m *Model) checkMode() {
-	if m.mode.kind != noMode && m.client.Focused() != m.mode.pane {
+	switch {
+	case m.mode.kind == navigateOn:
+		m.mode.pane = m.client.Focused()
+	case m.mode.kind != noMode && m.client.Focused() != m.mode.pane:
 		m.leaveMode()
 	}
 }
@@ -81,6 +96,8 @@ func (m *Model) modeLabel() string {
 	switch {
 	case m.mode.kind == resizeModeOn:
 		return " RESIZE  hjkl, esc leaves × "
+	case m.mode.kind == navigateOn:
+		return " NAVIGATE  " + m.previewName() + " ▾  ↑↓ enter, tab pane, esc × "
 	case m.mode.kind != copyModeOn:
 		return ""
 	case m.mode.search != nil:

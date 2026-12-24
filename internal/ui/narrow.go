@@ -119,6 +119,10 @@ var modeButtons = map[modeKind][2][]struct{ label, key string }{
 			{" pg↑ ", "pgup"}, {" pg↓ ", "pgdown"}, {" |← ", "home"}, {" →| ", "end"}},
 		{{" select ", "v"}, {" lines ", "V"}, {" copy ", "y"}, {" exit ", "q"}},
 	},
+	navigateOn: {
+		{}, // the previewed space is named there
+		{{" ↑ ", "up"}, {" ↓ ", "down"}, {" ⏎ ", "enter"}, {" list ", actSpaceList}, {" × ", "esc"}},
+	},
 	resizeModeOn: {
 		{{" ← ", "left"}, {" ↓ ", "down"}, {" ↑ ", "up"}, {" → ", "right"}},
 		{{" done ", "esc"}},
@@ -206,6 +210,8 @@ func (m *Model) forwardMouse(t tile, g Gesture) {
 func (m *Model) modeTap(key string) {
 	switch {
 	case m.mode.kind == noMode || key == "":
+	case key == actSpaceList:
+		m.pickSpace()
 	case key == "q" || key == "esc":
 		m.leaveMode()
 	default:
@@ -240,6 +246,8 @@ func (m *Model) drawFoot(c *canvas, l layout) {
 
 func (m *Model) drawModeNote(c *canvas, f Rect) {
 	switch {
+	case m.mode.kind == navigateOn:
+		c.line(f.X, f.Y, f.Width, span{" NAVIGATE " + m.previewName(), look.Current().Mode})
 	case m.mode.search != nil:
 		sign := "/"
 		if m.mode.backward {

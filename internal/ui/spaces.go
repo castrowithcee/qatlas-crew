@@ -8,6 +8,7 @@ import (
 
 // pickSpace opens a menu of the spaces and their groups, on the shown one.
 func (m *Model) pickSpace() {
+	m.leaveMode()
 	m.showList(false)
 	var entries []entry
 	at := 0

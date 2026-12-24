@@ -39,6 +39,11 @@ func keyLine(name, text string) string {
 func keyNames(keys *config.Keymap, action string) string {
 	var names []string
 	first, last := map[bool]string{}, map[bool]string{}
+	for _, b := range keys.Navigate {
+		if b.Action == action {
+			names = append(names, b.Key)
+		}
+	}
 	for _, b := range keys.Bound {
 		switch {
 		case b.Action != action:

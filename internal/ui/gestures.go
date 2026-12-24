@@ -160,6 +160,10 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	}
 	if r, _ := m.modeBox(l.panes); r.Height > 0 {
 		add(Surface{ID: "mode", Rect: r}, target{kind: onMode})
+		if m.mode.kind == navigateOn && r.Width > closeCells { // before its ×, the list to click
+			list := Rect{r.X, r.Y, r.Width - closeCells, 1}
+			add(Surface{ID: "modelist", Rect: list}, target{kind: onMode, action: actSpaceList})
+		}
 	}
 	if l.side.Width > 0 {
 		m.placeSide(l.side, add)
@@ -278,6 +282,9 @@ func (m *Model) focusAt(ev Event) {
 	s, _ := m.router.at(ev.X, ev.Y)
 	t, ok := m.targets[s.ID]
 	if ev.Kind == Press {
+		if m.mode.kind == navigateOn && t.kind != onMode && t.kind != onModeKey {
+			m.leaveMode() // a click elsewhere goes where it is made
+		}
 		if t.kind != onRename {
 			m.commitRename()
 		}
@@ -348,7 +355,11 @@ func (m *Model) pushed(t target) {
 	case onToast:
 		m.openToast()
 	case onMode:
-		m.leaveMode()
+		if t.action == actSpaceList {
+			m.client.Ordered(m.pickSpace)
+		} else {
+			m.leaveMode()
+		}
 	case onStatus:
 		m.client.Ordered(func() { m.statusClick(t.action) })
 	case onRetry:

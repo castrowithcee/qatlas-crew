@@ -8,6 +8,7 @@ type Action struct {
 	Help     string
 	Indexed  bool // takes a number from 1 to 9
 	Hidden   bool // there is nothing to show yet, so the key list leaves it out
+	Navigate bool // a plain key that acts only in the mode of workspace_picker
 }
 
 // Actions is the one list of all actions, in the order of the key list.
@@ -44,9 +45,15 @@ var Actions = []Action{
 	{Name: "move_tab_next", Help: "Move the tab to the back"},
 	{Name: "close_tab", Defaults: []string{"prefix+shift+x"}, Help: "Close the tab"},
 	{Name: "new_workspace", Defaults: []string{"prefix+shift+n"}, Help: "New space"},
-	{Name: "workspace_picker", Defaults: []string{"prefix+w"}, Help: "Choose a space"},
+	{Name: "workspace_picker", Defaults: []string{"prefix+w"}, Help: "Navigate spaces and panes"},
 	{Name: "previous_workspace", Help: "Previous space"},
 	{Name: "next_workspace", Help: "Next space"},
+	{Name: "navigate_workspace_up", Defaults: []string{"up"}, Help: "Navigate mode: space above", Navigate: true},
+	{Name: "navigate_workspace_down", Defaults: []string{"down"}, Help: "Navigate mode: space below", Navigate: true},
+	{Name: "navigate_pane_left", Defaults: []string{"h"}, Help: "Navigate mode: pane on the left", Navigate: true},
+	{Name: "navigate_pane_down", Defaults: []string{"j"}, Help: "Navigate mode: pane below", Navigate: true},
+	{Name: "navigate_pane_up", Defaults: []string{"k"}, Help: "Navigate mode: pane above", Navigate: true},
+	{Name: "navigate_pane_right", Defaults: []string{"l"}, Help: "Navigate mode: pane on the right", Navigate: true},
 	{Name: "switch_workspace", Help: "Space by number", Indexed: true},
 	{Name: "rename_workspace", Defaults: []string{"prefix+shift+w"}, Help: "Rename the space"},
 	{Name: "close_workspace", Defaults: []string{"prefix+shift+d"}, Help: "Close the space"},

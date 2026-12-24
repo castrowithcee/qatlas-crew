@@ -63,10 +63,7 @@ var prefixCases = map[string]keyCase{
 	"e":         asks(`pane.edit_scrollback {"pane":"$1","focus":true}`),
 	"[":         asks(`pane.copy_mode {"pane":"$1","do":"start"}`),
 	"r":         shows(func(f *fixture) bool { return f.model.mode.kind == resizeModeOn }),
-	"w": shows(func(f *fixture) bool {
-		c, ok := f.model.pop.(*contextMenu)
-		return ok && len(c.entries) == 1
-	}),
+	"w":         shows(func(f *fixture) bool { return f.model.mode.kind == navigateOn }),
 	"o": {want: `pane.focus {"id":"$2"}`, before: func(f *fixture) {
 		f.model.alerts.toasts.Add(f.model.now(), notify.Toast{Pane: string(f.paneIDs()[1]), Title: "done"})
 	}},
