@@ -170,6 +170,9 @@ func (m *Model) floatKey(k hostKey) bool {
 	if k.IsRepeat && m.swallowed[k.Code] {
 		return true // still the key that opened it
 	}
+	if m.imageKey(k) {
+		return true
+	}
 	delete(m.swallowed, k.Code)
 	m.toFloat(func(id state.ID) { m.giveKey(id, k, false) })
 	return true

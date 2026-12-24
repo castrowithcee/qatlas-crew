@@ -133,15 +133,28 @@ func (c *Client) Act(method string, params any) {
 // Ordered runs fn once the effect of all requests before it is known: what the
 // user types right after a split belongs to the new pane.
 func (c *Client) Ordered(fn func()) {
-	if c.settling != 0 {
+	if c.settling != 0 || c.paused {
 		c.held = append(c.held, fn)
 		return
 	}
 	fn()
 }
 
+// Pause holds back what Ordered gets until Resume.
+func (c *Client) Pause() { c.paused = true }
+
+// Resume ends Pause. It runs first, if that is not nil, before what was held
+// back.
+func (c *Client) Resume(first func()) {
+	c.paused = false
+	if first != nil {
+		c.held = append([]func(){first}, c.held...)
+	}
+	c.release()
+}
+
 func (c *Client) release() {
-	for c.settling == 0 && len(c.held) > 0 {
+	for c.settling == 0 && !c.paused && len(c.held) > 0 {
 		fn := c.held[0]
 		c.held = c.held[1:]
 		fn()

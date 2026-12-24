@@ -771,7 +771,9 @@ programs go on.
 - **A remote session:** it keeps running on the target when you detach or the connection breaks off, and `qcrew` then
   names the command that opens it again. The settings of the machine you sit at apply to what you see, the ones of
   the target to what its server does, such as `scrollback_lines`. `--remote-keybindings server` takes `keys`,
-  `commands` and `prompt_key` from the target.
+  `commands`, `prompt_key` and `image_paste_key` from the target.
+- **Images:** `ctrl+v` sends the image on your clipboard to the target, and so does dropping an image file on the
+  terminal. The program in the pane gets the path of the copy there. See below.
 - **Commands:** `--machine NAME` sends any command that controls a session to a saved machine, such as
   `qcrew pane read w1:p1 --machine build`. The session is the one saved with the machine unless `--session` names
   another, and it has to run. Paths have to be absolute, on that machine. Such a command never asks for a password.
@@ -782,6 +784,21 @@ programs go on.
 By default `qcrew` adds its own options to `ssh`: compression, keepalives, a connection timeout and a shared connection
 of its own, which also keeps a login for ten minutes (not on Windows). `ssh_options: false` leaves only what keeps
 `ssh` from asking in the background and from accepting unknown host keys.
+
+### Images for a program on another machine
+
+A program on another machine cannot read your clipboard or your files. In a remote session `qcrew` therefore sends the
+image when you press `ctrl+v`, when your terminal pastes nothing because the clipboard only holds an image, or when you
+drop one image file on the terminal. It never does so because a program asks for it. You can go on typing meanwhile, the
+path appears when the image has arrived.
+
+- Without an image on the clipboard `ctrl+v` goes to the program as always. It also does in a session on your own
+  machine and with an older `qcrew` on the target. `image_paste_key` sets another key, `""` for none.
+- PNG, JPEG, GIF, WebP and BMP up to 16 MiB are sent. For a larger image a message says that it was not.
+- The copy is in `state/sessions/NAME/pasted/` on the target, readable only by you, and is removed when the session stops
+  there. Restarting the server for an update keeps it. If the connection breaks off on the way, nothing is left.
+- The clipboard is read with `wl-paste` or `xclip` on Linux, through PowerShell in WSL, with `osascript` on macOS and
+  directly on Windows. If you reach the machine `qcrew` runs on through SSH yourself, only a forwarded X11 display works.
 
 ## Build
 
@@ -898,7 +915,7 @@ in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after th
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
 `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
 `redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`,
-`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `keys`, `commands`, `ssh_options`,
+`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `image_paste_key`, `keys`, `commands`, `ssh_options`,
 `host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
@@ -951,6 +968,7 @@ host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
+image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
 copy_on_select: true      # false: the selection stays and ctrl+c copies it
 mouse_scroll_lines: 3     # lines per step of the wheel, 1 to 65535

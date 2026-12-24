@@ -35,6 +35,8 @@ type Config struct {
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
+	// ImagePasteKey pastes an image of the clipboard into a session on another machine, "" for no key.
+	ImagePasteKey string `yaml:"image_paste_key"`
 	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
 	// starts with ~.
 	WorktreeDirectory string `yaml:"worktree_directory"`
@@ -109,7 +111,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
+		PromptKey: DefaultPromptKey, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
 		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true,
@@ -210,7 +212,7 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 	if bindings != [2]*yaml.Node{} {
 		cfg.Keys = km
 	}
-	return cfg, probs, false
+	return cfg, append(probs, cfg.checkImageKey(root, fail)...), false
 }
 
 func knownEditor(name string) bool { return name == EditorBuiltin || name == EditorExternal }
@@ -279,8 +281,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setNarrowWidth(v)
 	case "worktree_directory":
 		return c.setWorktreeDirectory(v)
-	case "prompt_key":
-		return c.setPromptKey(v)
+	case "prompt_key", "image_paste_key":
+		return c.setKey(name, v)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
 		c.Mouse.set, c.Cursor.set, c.Resume.set} {
@@ -353,6 +355,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if _, ok := promptKeyName(c.PromptKey); !ok {
 			return fmt.Errorf("prompt_key is not allowed")
+		}
+		if _, ok := promptKeyName(c.ImagePasteKey); !ok {
+			return fmt.Errorf("image_paste_key is not allowed")
 		}
 		if !validWorktreeDirectory(c.WorktreeDirectory) {
 			return fmt.Errorf("worktree_directory is relative")

@@ -265,6 +265,27 @@ func TestPromptKey(t *testing.T) {
 	}
 }
 
+func TestImagePasteKey(t *testing.T) {
+	for _, c := range []struct {
+		text, want string
+		problems   int
+	}{
+		{"", "ctrl+v", 0},
+		{`image_paste_key: ""`, "", 0},
+		{"image_paste_key: Alt+V", "alt+v", 0},
+		{"image_paste_key: v", "ctrl+v", 1},
+		{"image_paste_key: ctrl+b", "ctrl+b", 1}, // the prefix, which wins
+		{"image_paste_key: ctrl+e", "ctrl+e", 1}, // that of the prompt
+		{"image_paste_key: ctrl+g\nkeys:\n  help: ctrl+g", "ctrl+g", 1},
+		{"keys:\n  help: ctrl+v", "ctrl+v", 0}, // only the default gives way
+	} {
+		cfg, probs := Parse("config.yaml", []byte("format: 1\n"+c.text+"\n"))
+		if len(probs) != c.problems || cfg.ImagePasteKey != c.want || c.problems > 0 && probs[0].Line != 2 {
+			t.Errorf("%s: %q, %v", c.text, cfg.ImagePasteKey, probs)
+		}
+	}
+}
+
 func TestWorktreeDirectory(t *testing.T) {
 	cfg, probs := Parse("config.yaml", []byte("format: 1\nworktree_directory: ~/trees\n"))
 	if len(probs) != 0 || cfg.WorktreeDirectory != "~/trees" {
