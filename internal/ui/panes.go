@@ -70,6 +70,9 @@ func (m *Model) drawPanes(c *canvas, tiles []tile) {
 			if p := tab.Pane(t.id); p != nil && p.Name != "" {
 				title = p.Name
 			}
+			if r := info.Reported; r != nil && r.Title != "" {
+				title = r.Title
+			}
 			drawFrame(c, t, clean(title, false))
 		}
 		switch {

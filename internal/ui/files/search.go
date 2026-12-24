@@ -5,10 +5,13 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
 
 // maxQuery is the longest text to search for, in runes.
@@ -17,13 +20,14 @@ const maxQuery = 200
 // grep is a search of the contents of the files below a folder.
 type grep struct {
 	dir     []string
-	input   []rune
+	input   line.Line
 	typing  bool
 	query   string // the one the matches are for
 	running bool
 	root    string
 	matches []api.FileMatch
 	list    *tui.List
+	yank    yank // of the filter of the list
 }
 
 // find asks for the names the browser wants.
@@ -79,19 +83,28 @@ func (a *Area) newGrep(dir []string) *grep {
 
 func (g *grep) insert(text string) {
 	for _, r := range text {
-		if len(g.input) < maxQuery && !unicode.IsControl(r) {
-			g.input = append(g.input, r)
+		if utf8.RuneCountInString(g.input.String()) < maxQuery && !unicode.IsControl(r) {
+			g.input.Insert(string(r))
 		}
+	}
+}
+
+// edit applies a key to the text, unless that makes it too long.
+func (g *grep) edit(k tea.Key) {
+	was := g.input
+	g.input.Key(k)
+	if utf8.RuneCountInString(g.input.String()) > maxQuery {
+		g.input = was
 	}
 }
 
 // run searches for what was typed.
 func (a *Area) run(p *place) {
 	g := p.grep
-	if len(g.input) == 0 {
+	if g.input.String() == "" {
 		return
 	}
-	g.query, g.typing, g.running, g.matches = string(g.input), false, true, nil
+	g.query, g.typing, g.running, g.matches = g.input.String(), false, true, nil
 	_ = g.list.SetItems(nil)
 	g.list.SetEmpty("Searching…")
 	g.list.SetNote("", false)

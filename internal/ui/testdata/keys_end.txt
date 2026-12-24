@@ -14,7 +14,7 @@
 |     │ not set           Resize the pane upwards                                                   ▕│     |
 |     │ not set           Resize the pane to the right                                              ▕│     |
 |     │ ctrl+b [          Copy mode                                                                 ▕│     |
-|     │ ctrl+b e          Open the output in your editor                                            ▐│     |
+|     │ ctrl+b e          Open the output in your editor                                            ▕│     |
 |     │ not set           Clear the screen                                                          ▐│     |
 |     │ ctrl+b shift+p    Rename the pane                                                           ▐│     |
 |     │ ctrl+b x          Close the pane                                                            ▐│     |
@@ -39,7 +39,7 @@
 |.....bggggggggggggggggggg..........................................................................gb.....|
 |.....bggggggggggggggggggg..........................................................................gb.....|
 |.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
-|.....bhhhhhhhhhhhhhhhhhhh...........................................................................b.....|
+|.....bhhhhhhhhhhhhhhhhhhh..........................................................................gb.....|
 |.....bggggggggggggggggggg...........................................................................b.....|
 |.....bhhhhhhhhhhhhhhhhhhh...........................................................................b.....|
 |.....bhhhhhhhhhhhhhhhhhhh...........................................................................b.....|

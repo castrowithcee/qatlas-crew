@@ -205,14 +205,14 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 	entries, list := m.spaceList(p)
 	list.each(func(i int, r Rect) {
 		e := entries[i]
-		current := e.id() == m.currentEntry()
+		current, marked := e.id() == m.currentEntry(), e.id() == m.markedEntry()
 		drawCut(c, list, i, r)
 		if p.strip {
-			m.drawStripRow(c, r, e.status, e.space.Name, current)
+			m.drawStripRow(c, r, e.status, e.space.Name, marked)
 			return
 		}
 		m.drawSpace(c, r, e, current)
-		if current {
+		if marked {
 			c.shade(r)
 		}
 	})
@@ -302,6 +302,9 @@ func (m *Model) drawAgent(c *canvas, r Rect, e agentEntry, current bool) {
 	c.line(r.X+1, r.Y, r.Width-1, append([]span{dot(e.info.AgentStatus), {text: " "}}, m.agentPlace(e, r.Width-3, name)...)...)
 	if r.Height > 1 {
 		second := clean(e.info.Agent, false)
+		if r := e.info.Reported; r != nil && r.DisplayAgent != "" {
+			second = clean(r.DisplayAgent, false)
+		}
 		if host := clean(e.space.Host, false); host != "" {
 			second += " · " + host
 		}

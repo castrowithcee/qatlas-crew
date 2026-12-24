@@ -78,6 +78,9 @@ type Options struct {
 	// StateDir is where the session is saved and restored from, empty for a
 	// session that is not saved. It must exist.
 	StateDir string
+	// SessionsDir holds the StateDir of every session, empty for none but this
+	// one. What panes showed is removed from all of them, see contents.
+	SessionsDir string
 	// CacheDir holds what can be rebuilt, empty to keep nothing.
 	CacheDir string
 	// Now and SaveEvery replace the clock of older states and the pause
@@ -99,12 +102,16 @@ type Server struct {
 	session    *state.Session
 	panes      map[state.ID]*pane
 	clients    map[*client]struct{}
+	eventWaits map[chan struct{}]struct{} // see events.wait
 	lastClient uint64
 	stopping   bool
-	active     *client                   // acted last, gets what programs copy
-	theme      atomic.Pointer[hostTheme] // colors in force, see retheme
-	git        map[state.ID]api.Git
-	gitFolders map[state.ID]api.GitFolder
+	active     *client // acted last, gets what programs copy
+	// windowTitle wins over the configured title of the clients' windows.
+	windowTitle string
+	theme       atomic.Pointer[hostTheme] // colors in force, see retheme
+	git         map[state.ID]api.Git
+	spaceMeta   map[state.ID]*metadata // what scripts report, see metadata.go
+	gitFolders  map[state.ID]api.GitFolder
 
 	gitWake  chan struct{} // capacity 1: look at git now
 	gitSlots chan struct{} // one held for each repository that is watched right now
@@ -116,6 +123,7 @@ type Server struct {
 	paneWork, clientWork sync.WaitGroup
 
 	files     *store.Snapshots // nil if the session is not saved
+	contents  contents
 	ssh       sshAgent
 	signalled atomic.Bool // the stop was asked for by the system
 	held      held
@@ -152,12 +160,14 @@ func New(o Options) *Server {
 		session:    state.New(),
 		panes:      map[state.ID]*pane{},
 		clients:    map[*client]struct{}{},
+		eventWaits: map[chan struct{}]struct{}{},
 		git:        map[state.ID]api.Git{},
 		gitWake:    make(chan struct{}, 1),
 		gitSlots:   make(chan struct{}, gitParallel),
 		folders:    newFolderWatch(),
 		gitFolders: map[state.ID]api.GitFolder{},
 		ruleWake:   make(chan struct{}, 1),
+		contents:   contents{wake: make(chan struct{}, 1)},
 		counting:   make(chan struct{}, 1),
 	}
 	if o.StateDir != "" {
@@ -191,7 +201,7 @@ func (s *Server) Serve(l proto.Listener) error {
 	if s.opts.Holder != nil {
 		_, _ = s.holder() // panes show why it failed, and try again
 	}
-	saving := s.startSaving()
+	saving, keeping := s.startSaving(), s.startContents()
 	accepting := make(chan struct{})
 	go func() {
 		defer close(accepting)
@@ -208,13 +218,8 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.log.Info("stopping")
 	s.readDirs()
 	<-saving
-	s.saveMu.Lock()
-	s.mu.Lock()
-	s.stopping = true // the session does not change any more
-	last := s.capture()
-	s.mu.Unlock()
-	s.write(last, s.signalled.Load()) // before the programs end
-	s.saveMu.Unlock()
+	<-keeping
+	s.lastSave()
 	s.endPanes()
 	var err error
 	if !waitTimeout(&s.paneWork, stopTimeout) {
@@ -355,6 +360,9 @@ func (s *Server) sync(launch launch) {
 		for _, id := range s.visible(c) {
 			watchers[id] = append(watchers[id], c.wake)
 		}
+		if t := c.terminal; t != nil { // not visible(): watching a pane does not see its agent
+			watchers[t.pane.id] = append(watchers[t.pane.id], c.wake)
+		}
 		if c.popup != nil {
 			c.popup.setCell(s.session.CellOf(c.id))
 		}
@@ -366,7 +374,7 @@ func (s *Server) sync(launch launch) {
 			for _, id := range t.PaneIDs() {
 				live[id] = true
 				if s.panes[id] == nil {
-					s.panes[id] = newPane(s, id, launch)
+					s.panes[id] = newPane(s, id, launch.of(id))
 					s.panes[id].env = s.paneEnv(sp.ID, t.ID, id)
 					fresh = append(fresh, s.panes[id])
 				}
@@ -393,9 +401,7 @@ func (s *Server) sync(launch launch) {
 		s.paneWork.Add(1)
 		go p.run()
 	}
-	for c := range s.clients {
-		poke(c.wake)
-	}
+	s.wakeClients()
 }
 
 // visible lists the panes a client sees. The caller holds s.mu.
@@ -441,8 +447,9 @@ func (s *Server) paneExited(id state.ID, res pty.Result) error {
 func (s *Server) snapshot(c *client) api.State {
 	st := api.State{
 		Seq: s.session.EventSeq, Spaces: s.session.Spaces, Panes: []api.Pane{}, AgentStatus: map[state.ID]string{},
-		Notice: s.notice,
+		Notice: s.notice, WindowTitle: s.windowTitle,
 	}
+	st.SpaceTokens = s.spaceTokens()
 	if st.Spaces == nil {
 		st.Spaces = []*state.Space{}
 	}

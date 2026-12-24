@@ -127,9 +127,9 @@ func (t *unixTerm) Others() ([]Process, error) {
 			return nil, ErrNoForeground
 		case pid == t.pid || len(out) == maxJob:
 		default:
-			var p Process
+			p := Process{ID: ProcessID{PID: pid}}
 			if args, ok := processArgs(pid); ok {
-				p = processFromArgs(args)
+				p = t.process(pid, args)
 			}
 			out = append(out, p)
 		}

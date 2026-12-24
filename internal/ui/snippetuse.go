@@ -10,6 +10,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
 
 // snippetProblem is why a snippet cannot be used in a pane, "" for none.
@@ -73,10 +74,10 @@ func (m *Model) askSnippetValue(pane state.ID, sn snippets.Snippet, names []stri
 	if run {
 		verb = "Run"
 	}
-	in := &renaming{breaks: true}
+	in := &renaming{Line: line.Line{Breaks: true}}
 	m.show(&dialog{title: clean(sn.Name, false), lines: []string{clean(names[0], false)}, input: in,
 		buttons: []string{verb, "Cancel"}, accept: func(m *Model) {
-			values[names[0]] = snippetValue(string(in.text))
+			values[names[0]] = snippetValue(in.String())
 			m.askSnippetValue(pane, sn, names[1:], values, run)
 		}})
 }

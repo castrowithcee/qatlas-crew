@@ -37,6 +37,7 @@ type client struct {
 	dragging state.ID
 
 	// Guarded by Server.mu.
+	terminal   *terminal // set for a connection to the terminal of one pane
 	attached   bool
 	subscribed bool                // gets events without a view
 	seq        uint64              // last event fetched
@@ -135,6 +136,7 @@ func (c *client) leave() {
 	})
 	c.s.mu.Lock()
 	c.dropPopup()
+	c.releaseTerminal()
 	if c.s.active == c {
 		c.s.active = nil
 	}
@@ -216,6 +218,9 @@ func (s *Server) fetch(c *client, b *book) news {
 	defer s.mu.Unlock()
 	n := news{resync: c.resync, closed: s.closed(c, b)}
 	c.resync = map[state.ID]bool{}
+	if c.terminal != nil {
+		return s.terminalNews(c, n)
+	}
 	events, ok := s.session.EventsSince(c.seq)
 	c.seq = s.session.EventSeq
 	if !ok {
@@ -266,6 +271,9 @@ func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
 	if p := s.panes[e.Pane]; p != nil && e.Kind == state.EvPaneUpdated {
 		info := s.paneFor(c, p)
 		out.Info = &info
+	}
+	if e.Kind == state.EvSpaceMetadata {
+		out.Tokens = s.spaceTokens()[e.Space]
 	}
 	if e.Kind == state.EvNotice {
 		out.Text = s.notice

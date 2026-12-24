@@ -88,7 +88,7 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `T` | rename the tab, `enter` keeps the name, `esc` drops it |
 | `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
 | `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
-| `w` | choose a space |
+| `w` | navigate mode: spaces and panes without the prefix, see below |
 | `g` | go to a space or pane, see below |
 | `&` | open the [snippets](#snippets) |
 | `o` | go to the pane of the shown notification |
@@ -99,6 +99,32 @@ Press `ctrl+b`, then one of these keys. All other keys go to the program in the 
 | `?` | list all keys |
 | `q` | detach |
 | `ctrl+b` | send `ctrl+b` to the program |
+
+### Navigate mode
+
+The mode goes on until it is left, and no key reaches a program while it runs. A badge at the lower left, in the narrow
+view the rows below the terminal, names the space it is on.
+
+| Key | Action |
+|---|---|
+| `up`, `down` | move to the space or worktree above, below, without showing it yet |
+| `enter` | show it and leave |
+| `1` to `9` | show the space or worktree of that row in the list and leave |
+| `h` `j` `k` `l`, `left`, `right` | focus the pane on that side, the mode goes on |
+| `tab`, `shift+tab` | focus the next pane, the previous one, and leave |
+| any other key bound after the prefix | do that and leave, `w` only leaves |
+| `esc`, `ctrl+b` | leave |
+
+The mouse works as well: a click on the name in the badge opens the list of spaces, a click on `×` or anywhere else
+leaves.
+
+### Text fields
+
+In every line you type into, `ctrl+a` and `ctrl+e` go to the start and end, `alt+b` and `alt+f` a word back and forth,
+`ctrl+u` and `ctrl+k` delete up to the cursor and from it, `ctrl+w` the word before it and `alt+d` the word after it.
+`ctrl+y` puts back what was deleted last in that field. Two kinds of fields do not have `ctrl+y`: the filter of the file
+list, and search and replace in the editors. In the text of the editors of files, prompts and commit messages `ctrl+y`
+redoes.
 
 ### Copy mode
 
@@ -134,6 +160,9 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `right`), `last_pane` (no default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
 `split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
 `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+`navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
+`navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
+without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
 
 `g` opens `Go to`, also in the menu: every space with its panes. Type to search by space, branch, folder, tab or
 agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
@@ -196,8 +225,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
   double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
   completely and puts `» Sidebar` at the left of the top row.
-- The top row holds the tabs. Click one to show it, drag it to reorder, double-click it to rename it, click `×`
-  on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next one.
+- The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
+  rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
+  one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
   the least width of a tab. The menu of a tab always has `Close`.
@@ -532,12 +562,48 @@ qcrew session delete work   # remove the files of a stopped session
 - **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
   mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
   starts it once the folder is back. The same works for every program that could not start.
+- **Restart of the machine:** the programs end with it. The next `attach` brings back spaces, tabs and panes with their
+  folders and starts their commands anew. With `save_contents: true` in the [settings](#settings-and-data), or
+  `Save what panes show` on the settings page, each pane also shows its last screen and scrollback above the new program:
+  text with its colors, without images and links. Behind a full screen program it is the screen the program was started
+  from. After a crash, the output of about the last ten seconds can be missing. On Windows the program starts on an empty
+  screen, and what was there before is in the scrollback.
+
+  > **This writes secrets to the disk.** Everything a pane shows is saved: passwords, tokens and keys that were printed,
+  > even by accident, and what agents have read. That is why it is off by default. The files are readable only by you but
+  > not encrypted, and backups of your home folder contain them. Turning it off deletes all of them.
 - **Stop:** `qcrew session stop` returns when all programs and the server have ended. On Linux and macOS, `SIGTERM` to the
   server does the same.
 
 In a pane of `qcrew`, `qcrew` and `qcrew session attach` do not open a session and say so. All other commands work there,
 and so does opening a session on another machine through SSH. `allow_nested: true` in the
 [settings](#settings-and-data) lifts this.
+
+Scripts drive a running session with `qcrew space`, `tab`, `pane`, `terminal` and `events`; `qcrew help` lists them.
+`qcrew pane neighbor`, `edges` and `processes` tell what is beside a pane, where it reaches the edge of its tab and
+which programs run in it. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
+`qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
+`qcrew space get`, `tab get`, `pane get` and `pane current` show one of what the `list` commands show, and
+`qcrew space move-block w3 w4 --before w1` moves several spaces together. `qcrew pane input --right-click pane` hands the
+right button to the program of a pane, like the entry in its menu.
+`qcrew pane clear-agent-authority` and `release-agent` forget what an integration reported about an agent.
+`qcrew layout export w1 > layout.json` saves the tabs, splits, names, directories and start commands of a space or
+tab, and `qcrew layout apply --new-space --file layout.json` builds them again. Without `--new-space` the tabs are added
+to a space, and `--tab` replaces one tab and ends its programs. A pane without a command starts the default shell.
+
+Scripts can say things about a pane or a space of their own, for instance
+`qcrew pane report-metadata --source ci --title "deploy" --token build=passed --ttl-ms 60000`. A reported title shows on
+the frame of the pane and `--display-agent` replaces the name of the agent in the sidebar; state labels and tokens show in
+`get`, `list` and the events, as do those of `qcrew space report-metadata`. Values are cut to 80 characters without control
+characters, and a report with `--seq` is dropped if it is not newer than the last one of its source.
+
+`qcrew terminal attach w1:p2` shows the terminal of one pane in your own and types into it. The pane has the size of your
+terminal until you detach with `ctrl+b q`; `ctrl+b ctrl+b` types `ctrl+b`, and `--takeover` replaces another client that
+has it. `qcrew terminal session observe w1:p2` prints the screen as JSON lines, `terminal.frame` with escape sequences in
+base64 and `terminal.closed` at the end, and changes nothing. `terminal session control` does the same, gives the pane
+the size of `--cols` and `--rows` and reads `terminal.input`, `terminal.resize`, `terminal.scroll`, `terminal.mouse` and
+`terminal.release` as JSON lines from stdin. `qcrew terminal title set TITLE` names the window of your terminal until
+`terminal title clear`.
 
 A name has at most 64 letters, digits, `.`, `_` and `-`. On Windows, device names such as `con` and a dot at the end are
 not allowed.
@@ -620,6 +686,13 @@ A client looks for a new version of qcrew when it opens and now and then while i
 at most twice a day. The answer is kept in `cache/update.json`. `update_check: false` stops these looks, the action
 `update` still looks when you use it.
 
+`save_contents: true` lets each server keep what its panes show in `state/sessions/NAME/contents/`, one file per pane,
+for the time after a [restart of the machine](#sessions). These files can hold secrets, see there. A server saves panes
+that have changed about every ten seconds and when it stops, up to `scrollback_lines` and 32 MiB of text per pane. The
+file of a pane goes when the pane is closed. `false`, the default, saves nothing and deletes the files of all sessions:
+at once after a change on the settings page or `Reload config`, within seconds after a change in the file while a server
+runs, else when the next one starts. While the file or this setting has an error, nothing is saved and nothing deleted.
+
 `worktree_directory` is the folder where new worktrees are suggested, with one folder per repository.
 
 `Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
@@ -679,6 +752,7 @@ tab_min_width: 8          # least width of a tab in columns: 4, 8 or 12
 sidebar_content: tabs     # tabs, or stacked for the spaces above the agents
 sidebar_when_hidden: strip  # what hiding leaves of the sidebar: strip or gone
 terminal_images: true     # whether programs in new panes may show images
+save_contents: false      # whether what panes show is saved for after a restart of the machine, secrets included
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 snippet_run: true         # whether a snippet can be run at once, not only inserted

@@ -29,6 +29,8 @@ Usage:
   qcrew space COMMAND        list, create, focus, rename, move or close spaces
   qcrew tab COMMAND          list, create, focus, rename, move or close tabs
   qcrew pane COMMAND         work with panes, send them keys and wait for output
+  qcrew terminal COMMAND     attach to, watch or control the terminal of a pane, set the window title
+  qcrew layout COMMAND       save the tabs and panes of a space and build them again
   qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
   qcrew integration COMMAND  list, install or remove the integrations of Claude Code and Codex
   qcrew events               print the events of a session as JSON lines
@@ -44,6 +46,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		args = []string{"session", "attach"}
 	}
+	if slices.Contains(cli.ControlCommands, args[0]) {
+		return cli.RunControl(args, os.Stdin, stdout, stderr)
+	}
 	switch cmd := args[0]; cmd {
 	case "version", "--version":
 		fmt.Fprintf(stdout, "qcrew %s (libghostty-vt %s)\n", buildinfo.Version, vt.Version())
@@ -53,8 +58,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunServer(args[1:], stderr)
 	case session.HolderCommand:
 		return cli.RunHolder(args[1:], stderr)
-	case "agent", "space", "tab", "pane", "worktree", "integration", "events", "api":
-		return cli.RunControl(args, os.Stdin, stdout, stderr)
 	case cli.WatchdogCommand:
 		return cli.RunWatchdog()
 	case "update":

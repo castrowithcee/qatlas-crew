@@ -101,15 +101,15 @@ func TestWorktreeCreateWithKeys(t *testing.T) {
 	if !ok {
 		t.Fatalf("overlay %T", f.model.pop)
 	}
-	if string(form.name.text) != "worktree/calm" || string(form.path.text) != "/w/worktree-calm" {
-		t.Fatalf("suggested %q %q", string(form.name.text), string(form.path.text))
+	if form.name.String() != "worktree/calm" || form.path.String() != "/w/worktree-calm" {
+		t.Fatalf("suggested %q %q", form.name.String(), form.path.String())
 	}
 	for range len("worktree/calm") {
 		f.press("backspace")
 	}
 	f.typeText("fix")
 	f.settle()
-	if got := string(form.path.text); got != "/w/fix" {
+	if got := form.path.String(); got != "/w/fix" {
 		t.Errorf("folder %q does not follow", got)
 	}
 	f.press("tab") // to the folder
@@ -118,7 +118,7 @@ func TestWorktreeCreateWithKeys(t *testing.T) {
 	f.press("shift+tab")
 	f.typeText("2")
 	f.settle()
-	if got := string(form.path.text); got != "/w/fix-mine" {
+	if got := form.path.String(); got != "/w/fix-mine" {
 		t.Errorf("folder %q follows after a change", got)
 	}
 
@@ -132,7 +132,7 @@ func TestWorktreeCreateWithKeys(t *testing.T) {
 		t.Errorf("sent %q", got)
 	}
 	if f.model.pop != overlay(form) || !strings.Contains(strings.Join(form.note, " "), "already exists") ||
-		string(form.name.text) != "fix2" {
+		form.name.String() != "fix2" {
 		t.Errorf("refusal: %T %q", f.model.pop, form.note)
 	}
 	f.server.Answer(api.MethodGitWorktreeCreate, answer(api.WorktreeOpened{Status: api.ActionDone}))
@@ -152,7 +152,7 @@ func TestWorktreeCreateExistingBranchWithMouse(t *testing.T) {
 		t.Fatalf("free branches %q", got)
 	}
 	f.tapped("form:101")
-	if got := string(form.path.text); got != "/w/free2" {
+	if got := form.path.String(); got != "/w/free2" {
 		t.Errorf("folder %q", got)
 	}
 	f.server.Answer(api.MethodGitWorktreeCreate, answer(api.WorktreeOpened{Status: api.ActionDone}))

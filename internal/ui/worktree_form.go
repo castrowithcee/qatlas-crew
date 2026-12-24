@@ -3,6 +3,7 @@ package ui
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -62,7 +63,7 @@ func (m *Model) newWorktree(space state.ID) {
 
 func (f *createForm) branch() string {
 	if !f.existing {
-		return trimmed(f.name.text)
+		return strings.TrimSpace(f.name.String())
 	}
 	if f.pick < len(f.branches) {
 		return f.branches[f.pick]
@@ -79,7 +80,7 @@ func (f *createForm) suggest(m *Model, branch string) {
 			if m.pop != f || f.asked != n || err != nil {
 				return
 			}
-			if branch == "" && len(f.name.text) == 0 && !f.existing {
+			if branch == "" && f.name.String() == "" && !f.existing {
 				f.name = field(res.Branch)
 			}
 			if !f.typed {
@@ -90,8 +91,7 @@ func (f *createForm) suggest(m *Model, branch string) {
 }
 
 func field(text string) renaming {
-	r := []rune(clean(text, false))
-	return renaming{text: r, pos: len(r)}
+	return newRenaming(clean(text, false))
 }
 
 // follow lets the folder follow the branch.
@@ -148,7 +148,7 @@ func (f *createForm) create(m *Model) {
 	}
 	f.busy, f.note = true, []string{"Creating the worktree..."}
 	m.relayout()
-	req := api.WorktreeCreate{GitAt: f.at, Branch: branch, New: !f.existing, Path: trimmed(f.path.text), Focus: true}
+	req := api.WorktreeCreate{GitAt: f.at, Branch: branch, New: !f.existing, Path: strings.TrimSpace(f.path.String()), Focus: true}
 	request(m, api.MethodGitWorktreeCreate, req, func(res api.WorktreeOpened, err error) { f.created(m, res, err) })
 }
 
@@ -221,9 +221,9 @@ func (f *createForm) input(m *Model, change func(*renaming)) {
 	if f.focus == focusFolder {
 		r = &f.path
 	}
-	before := string(r.text)
+	before := r.String()
 	change(r)
-	if string(r.text) != before {
+	if r.String() != before {
 		f.note = nil
 		if f.focus == focusFolder {
 			f.typed = true
@@ -236,7 +236,7 @@ func (f *createForm) input(m *Model, change func(*renaming)) {
 
 func (f *createForm) paste(m *Model, text string) {
 	if !f.busy && (f.focus == focusFolder || f.focus == focusBranch && !f.existing) {
-		f.input(m, func(r *renaming) { r.insert(text) })
+		f.input(m, func(r *renaming) { r.Insert(text) })
 	}
 }
 

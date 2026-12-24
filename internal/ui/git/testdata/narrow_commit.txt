@@ -17,4 +17,4 @@
                          │────────────────────────────────────────────
  + New   Menu            │  esc Back   enter Diff   m Actions
       « Hide sidebar        1 Changes   3 Branches   4 Stashes
-                                                          ctrl+b Keys
+ Snippets                                                 ctrl+b Keys

@@ -41,7 +41,7 @@ func TestMain(m *testing.M) {
 		os.Exit(m.Run())
 	}
 	switch args := os.Args[2:]; os.Args[1] {
-	case session.ServerCommand, "session", "test-qcrew", "test-machine", "test-remote":
+	case session.ServerCommand, "session", "test-terminal", "test-qcrew", "test-machine", "test-remote":
 		os.Exit(runRole(os.Args[1], args))
 	case session.HolderCommand:
 		os.Exit(RunHolder(args, os.Stderr))
@@ -90,6 +90,9 @@ func runRole(role string, args []string) int {
 }
 
 func runProgram(command string, args []string) int {
+	if command == "test-terminal" {
+		return RunControl(append([]string{"terminal"}, args...), os.Stdin, os.Stdout, os.Stderr)
+	}
 	if command == "session" {
 		return RunSession(args, os.Stdout, os.Stderr)
 	}

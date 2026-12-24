@@ -47,7 +47,7 @@ func (m *Model) editSnippet(b snippetBook, old *snippets.Snippet) {
 		f.base = *old
 		for i, text := range []string{old.Name, old.Command, strings.Join(old.Tags, ", ")} {
 			f.fields[i] = field(text)
-			f.start[i] = string(f.fields[i].text)
+			f.start[i] = f.fields[i].String()
 		}
 	}
 	m.show(f)
@@ -57,7 +57,7 @@ func (m *Model) editSnippet(b snippetBook, old *snippets.Snippet) {
 // show stays in the file as it is.
 func (f *snippetForm) apply(s *snippets.Snippet) {
 	changed := func(i int) (string, bool) {
-		text := string(f.fields[i].text)
+		text := f.fields[i].String()
 		return text, f.old == nil || text != f.start[i]
 	}
 	if v, ok := changed(snippetName); ok {
@@ -174,7 +174,7 @@ func (f *snippetForm) key(m *Model, k tea.Key) {
 }
 
 func (f *snippetForm) paste(m *Model, text string) {
-	f.fields[f.focus].insert(text)
+	f.fields[f.focus].Insert(text)
 	f.say(m, "")
 }
 

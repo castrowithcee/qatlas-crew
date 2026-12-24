@@ -129,23 +129,23 @@ func (p *pane) agentInput() (in agent.Input, ok bool) {
 	}
 	in = agent.Input{OSCTitle: p.signals.Title, OSCProgress: p.signals.Progress}
 	if p.emu.ScrollInfo().OffsetFromBottom > 0 {
-		text, err := p.emu.Text(false, false)
+		text, err := p.emu.NewText(false)
 		in.Screen = text
 		return in, err == nil
 	}
 	if !p.refresh() {
 		return in, false
 	}
-	in.Screen = p.grid.text()
+	in.Screen = p.grid.text(p.emu.EarlierRows())
 	return in, true
 }
 
-// text returns the screen as lines without trailing blanks.
-func (g *grid) text() string {
+// text returns the screen from a row on as lines without trailing blanks.
+func (g *grid) text(first int) string {
 	var b strings.Builder
 	end := 0 // of the last line that shows something
-	for y := range g.lines {
-		if y > 0 {
+	for y := first; y < len(g.lines); y++ {
+		if y > first {
 			b.WriteByte('\n')
 		}
 		blanks := 0
@@ -238,6 +238,7 @@ func (s *Server) paneFor(c *client, p *pane) api.Pane {
 	if info.AgentStatus == api.AgentIdle && finished > seen {
 		info.AgentStatus = api.AgentDone
 	}
+	info.PassRight, info.Reported = p.passRight, p.scriptReport(info.Agent)
 	return info
 }
 

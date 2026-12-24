@@ -28,18 +28,6 @@ const (
 	maxHold = time.Second
 )
 
-// launch is what a new pane starts.
-type launch struct {
-	api.Launch
-	inheritedDir bool   // Dir is only a wish: a program reported it
-	resume       bool   // the holder may have the program already
-	restored     bool   // from the saved session: nothing starts without Dir
-	scratch      string // a file that is removed with the pane
-	// ended, if set, makes the pane that of a popup: its program is a child of
-	// the server, not saved, and ended is called in place of closing a pane.
-	ended func(pty.Result)
-}
-
 // pane connects a program with an emulator. Its fields fall under three locks
 // that are never held together, except that Server.mu may be held around info.
 // saving is held around mu, never inside it.
@@ -63,11 +51,14 @@ type pane struct {
 	seen     uint64        // most of finished any client has seen, guarded by Server.mu
 
 	// infoMu guards short lived data and is never held during other work.
-	infoMu  sync.Mutex
-	info    api.Pane
-	want    pty.Size // room for the pane's contents
-	alt     bool     // the program shows the alternate screen
-	focused bool     // a client has the pane focused
+	infoMu sync.Mutex
+	info   api.Pane
+	want   pty.Size // room for the pane's contents
+	// direct is the size a client that controls the terminal asks for, nil
+	// without one. It wins over want and has no room for a scrollbar.
+	direct  *pty.Size
+	alt     bool // the program shows the alternate screen
+	focused bool // a client has the pane focused
 	// systemDir and reportedDir are what is known of the directory, see
 	// directory.
 	systemDir, reportedDir string
@@ -90,6 +81,8 @@ type pane struct {
 	mu        sync.Mutex
 	emu       *vt.Emulator // nil before the start and after the end
 	fitted    pty.Size     // the size of emu
+	behindAlt bool         // the last output left the alternate screen in front
+	printed   uint64       // grows with output to the main screen and changes of size
 	dirty     bool         // the emulator has something the grid does not
 	heldUntil time.Time    // the program holds its screen, zero if not
 	grid      grid
@@ -98,6 +91,8 @@ type pane struct {
 	reports   []vt.ProgramStatus // collected while the emulator works
 	auto      automation
 	trail     trail
+	meta      metadata // guarded by Server.mu, like passRight
+	passRight bool
 }
 
 func newPane(s *Server, id state.ID, l launch) *pane {
@@ -238,6 +233,7 @@ func (p *pane) exited(res pty.Result) error {
 		p.launch.ended(res)
 		return nil
 	}
+	p.s.keepEnded(p) // the emulator goes with the pane
 	return p.s.paneExited(p.id, res)
 }
 
@@ -265,6 +261,7 @@ func (p *pane) start() (pty.Terminal, pty.Size, error) {
 			close(p.emuReady)
 			return nil, size, err
 		}
+		p.reprint(emu)
 		p.open(emu)
 	}
 	p.restyle() // before the program can ask; it follows nothing yet

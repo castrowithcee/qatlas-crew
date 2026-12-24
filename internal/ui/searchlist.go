@@ -151,7 +151,7 @@ func (s *searchList) frame(m *Model) searchListLayout {
 func (s *searchList) layout(m *Model) searchListLayout {
 	l := s.frame(m)
 	// The column of the bar stays free, so that the text never moves.
-	words := strings.Fields(strings.ToLower(string(s.input.text)))
+	words := strings.Fields(strings.ToLower(s.input.String()))
 	l.rows = s.rows(m, words, s.only, max(l.body.Width-1, 1))
 	s.follow(l.rows, l.body.Height)
 	s.first = max(min(s.first, len(l.rows)-l.body.Height), 0)
@@ -288,7 +288,7 @@ func (s *searchList) key(m *Model, k tea.Key) {
 		s.move(m, page)
 	case k.String() == "shift+tab":
 		s.filter(m, s.only-1)
-	case k.Code == tea.KeyBackspace && len(s.input.text) == 0 && s.only != 0:
+	case k.Code == tea.KeyBackspace && s.input.String() == "" && s.only != 0:
 		s.filter(m, 0)
 	default:
 		s.search(m, func() { s.input.edit(k) })
@@ -296,13 +296,13 @@ func (s *searchList) key(m *Model, k tea.Key) {
 }
 
 func (s *searchList) paste(m *Model, text string) {
-	s.search(m, func() { s.input.insert(text) })
+	s.search(m, func() { s.input.Insert(text) })
 }
 
 // search shows the first match after a change of the text.
 func (s *searchList) search(m *Model, change func()) {
-	before := string(s.input.text)
-	if change(); string(s.input.text) != before {
+	before := s.input.String()
+	if change(); s.input.String() != before {
 		s.restart()
 	}
 	m.relayout()

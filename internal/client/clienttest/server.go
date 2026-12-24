@@ -396,6 +396,7 @@ type params struct {
 	Cols      int      `json:"cols"`
 	Rows      int      `json:"rows"`
 	Group     state.ID `json:"group"`
+	Right     string   `json:"right_click"`
 }
 
 func (s *Server) handleName(method string, p params) error {
@@ -406,6 +407,11 @@ func (s *Server) handleName(method string, p params) error {
 			return err
 		}
 		return s.session.RemoveGroup(sp.ID, p.ID)
+	case api.MethodPaneInputSet:
+		info := s.describe(p.Pane)
+		info.PassRight = p.Right == api.RightClickPane
+		s.info[p.Pane] = info
+		return s.session.NotePane(p.Pane, state.EvPaneUpdated, 0)
 	case api.MethodPaneClose:
 		return s.session.ClosePane(p.ID)
 	case api.MethodPaneRename:
@@ -465,7 +471,7 @@ func (s *Server) change(method string, p params) error {
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
 	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose,
-		api.MethodSpacePin, api.MethodSpaceUnpin:
+		api.MethodSpacePin, api.MethodSpaceUnpin, api.MethodPaneInputSet:
 		return s.handleName(method, p)
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)

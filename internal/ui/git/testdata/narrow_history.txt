@@ -17,4 +17,4 @@
                          │────────────────────────────────────────────
  + New   Menu            │  enter Show commit   m Actions   1 Changes
       « Hide sidebar        3 Branches   4 Stashes
-                                                          ctrl+b Keys
+ Snippets                                                 ctrl+b Keys

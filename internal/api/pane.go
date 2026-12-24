@@ -38,7 +38,7 @@ const (
 const (
 	// MethodPaneRatio moves the border on one side of a pane.
 	MethodPaneRatio = "pane.ratio" // PaneRatio, -
-	MethodPaneZoom  = "pane.zoom"  // Target, -
+	MethodPaneZoom  = "pane.zoom"  // PaneZoom, -
 	MethodPaneRetry = "pane.retry" // Target, -
 	// MethodPaneClear empties screen and scrollback but the line of the cursor,
 	// nothing on the alternate screen. The program gets no input.
@@ -58,7 +58,12 @@ const (
 	MethodSpaceRename        = "space.rename"         // Rename, -
 	MethodSpaceMove          = "space.move"           // SpaceMove, -
 	MethodSpacePin           = "space.pin"            // Target, -
-	MethodSpaceUnpin         = "space.unpin"          // Target, -
+	// MethodSpaceMoveBlock moves several spaces together, pinned ones among
+	// the pinned and the others among the others.
+	MethodSpaceMoveBlock = "space.move_block" // SpaceMoveBlock, -
+	// MethodPaneInputSet says who gets the right mouse button in a pane.
+	MethodPaneInputSet = "pane.input.set" // PaneInputSet, -
+	MethodSpaceUnpin   = "space.unpin"    // Target, -
 )
 
 // EventClipboard carries text a program copied (OSC 52) in Event.Text, with
@@ -374,4 +379,22 @@ type TabMove struct {
 type SpaceMove struct {
 	ID    state.ID `json:"id"`
 	Index int      `json:"index"`
+}
+
+// SpaceMoveBlock moves spaces in front of another one, or to the end.
+type SpaceMoveBlock struct {
+	Spaces []state.ID `json:"spaces"`
+	Before state.ID   `json:"before,omitempty"`
+}
+
+// The targets of the right button.
+const (
+	RightClickMenu = "menu"
+	RightClickPane = "pane"
+)
+
+// PaneInputSet sends the right button to the menu or the program of a pane.
+type PaneInputSet struct {
+	Pane       state.ID `json:"pane"`
+	RightClick string   `json:"right_click"`
 }

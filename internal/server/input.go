@@ -123,6 +123,13 @@ func quiet(k api.Key) bool {
 		k.Code == api.KeyCapsLock || k.Code == api.KeyScrollLock || k.Code == api.KeyNumLock
 }
 
+// scrollbackKeys reports whether PageUp and PageDown are for the scrollback,
+// as in herdr.
+func scrollbackKeys(m vt.Modes) bool {
+	// Bracketed paste tells a shell's line editor apart from a pager.
+	return !m.Alternate && !m.Mouse && (!m.ApplicationCursor || m.BracketedPaste)
+}
+
 // pageScroll scrolls the scrollback for plain PageUp and PageDown when the
 // program would not use them, as herdr does. It reports whether the key is
 // done with.
@@ -130,9 +137,7 @@ func pageScroll(emu *vt.Emulator, k api.Key) bool {
 	if k.Code != api.KeyPageUp && k.Code != api.KeyPageDown || k.Mods != 0 {
 		return false
 	}
-	m := emu.Modes()
-	// Bracketed paste tells a shell's line editor apart from a pager.
-	if m.Alternate || m.Mouse || m.ApplicationCursor && !m.BracketedPaste {
+	if !scrollbackKeys(emu.Modes()) {
 		return false
 	}
 	if k.Action != api.KeyRelease {

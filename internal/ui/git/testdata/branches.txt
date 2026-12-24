@@ -17,4 +17,4 @@
                          │──────────────────────────────────────────────────────────────────────────────────────────────
  + New   Menu            │  enter Show history   n New branch   f Fetch   p Pull ↓1   P Push ↑2   m Actions   1 Changes
       « Hide sidebar        2 History   4 Stashes
-                                                                                                            ctrl+b Keys
+ Snippets                                                                                                   ctrl+b Keys

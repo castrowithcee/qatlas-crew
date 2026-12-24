@@ -46,6 +46,7 @@ func (e *Emulator) Clear() (bool, error) {
 		return false, nil
 	}
 	e.releaseMarks()
+	e.dropEarlier()
 	e.setOffset(0)
 	return true, nil
 }

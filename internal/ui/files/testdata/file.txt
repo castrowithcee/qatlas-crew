@@ -13,4 +13,4 @@
                          │  / search      w wrap lines off      # on        lines 1-5 of 5
  + New   Menu            │────────────────────────────────────────────────────────────────
       « Hide sidebar        esc Back   e Edit
-                                                                              ctrl+b Keys
+ Snippets                                                                     ctrl+b Keys

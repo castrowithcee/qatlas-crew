@@ -33,7 +33,7 @@ const (
 )
 
 // ControlCommands are the first arguments that RunControl handles.
-var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "integration", "events", "api"}
+var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "integration", "events", "layout", "terminal", "api"}
 
 const controlLong = `Control the spaces, tabs and panes of a running session.
 

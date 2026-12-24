@@ -309,7 +309,12 @@ func TestReloadShowsProblems(t *testing.T) {
 }
 
 func TestEveryActionCanRun(t *testing.T) {
+	runnable := 0
 	for _, a := range config.Actions {
+		if a.Navigate {
+			continue // a key of the mode, nothing to run
+		}
+		runnable++
 		if a.Help == "" || (actions[a.Name] == nil) == (indexed[a.Name] == nil) || a.Indexed != (indexed[a.Name] != nil) {
 			t.Errorf("%s: description or handler wrong", a.Name)
 		}
@@ -317,8 +322,8 @@ func TestEveryActionCanRun(t *testing.T) {
 			t.Errorf("%s: no group, so the key list leaves it out", a.Name)
 		}
 	}
-	if n := len(actions) + len(indexed); n != len(config.Actions) {
-		t.Errorf("%d handlers for %d actions", n, len(config.Actions))
+	if n := len(actions) + len(indexed); n != runnable {
+		t.Errorf("%d handlers for %d actions", n, runnable)
 	}
 }
 
