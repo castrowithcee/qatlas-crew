@@ -74,7 +74,7 @@ func (s *Server) adopt(c *holder.Client) {
 			continue
 		}
 		s.log.Info("program without a pane", "key", p.Key)
-		err := s.update(launch{resume: true}, func() error { return s.session.AdoptPane(state.ID(p.Key), recoveredSpace) })
+		err := s.update(launch{resume: true, was: earlier{lostEnv: true}}, func() error { return s.session.AdoptPane(state.ID(p.Key), recoveredSpace) })
 		if err != nil {
 			s.log.Warn("the program gets no pane", "key", p.Key, "err", err)
 		}

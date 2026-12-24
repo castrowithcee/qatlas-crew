@@ -437,7 +437,7 @@ func (m *machine) updateFromInterface(after []byte) {
 		b, _ := os.ReadFile(done)
 		return strings.TrimSpace(string(b)) == "0"
 	})
-	// A server that restores the pane later would run the client again.
+	// A server that restores the pane later would have the client typed in it.
 	m.qcrew(0, "pane", "close", pane)
 	m.qcrew(0, "session", "stop", "ui")
 }
