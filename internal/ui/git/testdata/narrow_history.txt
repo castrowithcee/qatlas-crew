@@ -1,4 +1,4 @@
-  Spaces 1    Agents 0   │  1   ×   +      ⎇ Git   >_ • ⤢ • ≡ Actions
+  Spaces 1    Agents 0   │  1   ×   +       ⎇ Git   ❯ • ⤢ • ≡ Actions
  New space • Menu        │‹ Changes  demo  History  main
  · demo                  │────────────────────────────────────────────
    main                  │  0000040 2026-02-10 Ada Example           ▐

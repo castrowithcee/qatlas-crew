@@ -16,10 +16,10 @@
 |     │  Updates          │ Window title                                    {hostname}: {workspace}  │     |
 |     │  Input methods    │ Empty leaves the title of the terminal alone                             │     |
 |     │                   │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
+|     │                   │ Icons                                                      auto       ▾  │     |
+|     │                   │ auto: pictures where the terminal draws them, else                       │     |
+|     │                   │ symbols. Nerd Font needs that font                                       │     |
+|     │                   │ ──────────────────────────────────────────────────────────────────────── │     |
 |     │                                                                                              │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
@@ -41,10 +41,10 @@
 |dddddbdddddddddddddddddddfdeeeeeeeeeeeedddddddddddddddddddddddddddddddddddcccccccccccccccccccccccccdbddddd|
 |dddddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddbddddd|
 |dddddbdddddddddddddddddddfdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidbddddd|
-|dddddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|dddddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|dddddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|dddddbdddddddddddddddddddfddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbdddddddddddddddddddfdeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddccccccccccccccdbddddd|
+|dddddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddbddddd|
+|dddddbdddddddddddddddddddfdffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbdddddddddddddddddddfdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidbddddd|
 |cccccbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |cccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
 

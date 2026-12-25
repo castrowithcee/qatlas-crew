@@ -1,4 +1,4 @@
-|  Spaces 3    Agents 1   │  1   ×   +                                   ▤ Files   ◫ Split • ⤢ • ≡ Actions |
+|  Spaces 3    Agents 1   │  1   ×   +                                   ▱ Files   ◫ Split • ⤢ • ≡ Actions |
 | New space • Menu        │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
 | ▾ this machine          ││                                      ││                                      │|
 | · home                  ││                                      ││                                      │|

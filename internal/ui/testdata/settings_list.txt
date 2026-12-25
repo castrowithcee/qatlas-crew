@@ -16,10 +16,10 @@
 |     │  Updates          │ Window title                                    {│   rose pine dawn   ▕│ │     |
 |     │  Input methods    │ Empty leaves the title of the terminal alone     │   selenized dark   ▕│ │     |
 |     │                   │ ─────────────────────────────────────────────────│   selenized light  ▕│ │     |
-|     │                   │                                                  └─────────────────────┘ │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
+|     │                   │ Icons                                            └─────────────────────┘ │     |
+|     │                   │ auto: pictures where the terminal draws them, else                       │     |
+|     │                   │ symbols. Nerd Font needs that font                                       │     |
+|     │                   │ ──────────────────────────────────────────────────────────────────────── │     |
 |     │                                                                                              │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
@@ -41,10 +41,10 @@
 |.....b...................e.dddddddddddd.....................................b....................eb.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....................eb.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb....................eb.b.....|
-|.....b...................e..................................................bbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
+|.....b...................e.ddddd............................................bbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |cccccb..............................................................................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 

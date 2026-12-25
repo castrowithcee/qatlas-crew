@@ -1,4 +1,4 @@
-  Spaces 1    Agents 0   │  1   ×   +   ▦ Overview • ⎇ Git   >_ • ⤢ • ≡ Actions
+  Spaces 1    Agents 0   │  1   ×   +    ⊞ Overview • ⎇ Git   ❯ • ⤢ • ≡ Actions
  New space • Menu        │  demo  /work/demo
  · demo                  │ Git • Files • Open as space • Copy path
    main                  │──────────────────────────────────────────────────────
