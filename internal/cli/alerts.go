@@ -45,6 +45,7 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 	side.Cursor = func() config.CursorSettings { return settings.Config().Cursor }
 	side.SudoKeep = func() string { return settings.Config().Sudo.Keep }
 	side.Theme = func() string { return settings.Config().Theme }
+	side.Icons = func() string { return settings.Config().Icons }
 	side.WindowTitle = func() string { return settings.Config().WindowTitle }
 	return func() bool { return settings.Config().UpdateCheck }
 }

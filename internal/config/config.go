@@ -71,6 +71,8 @@ type Config struct {
 	RedrawOnFocus bool `yaml:"redraw_on_focus_gained"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
+	// Icons is the form of the icons: IconsAuto, IconsNerdFont or IconsSymbols.
+	Icons string `yaml:"icons"`
 	// WindowTitle is the format of the title of the terminal's window, see ExpandTitle. "" leaves the title alone.
 	WindowTitle string `yaml:"window_title"`
 	// Keys holds the "keys" and "commands" settings, nil without them. It is read only.
@@ -122,7 +124,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptLayout: PromptBelow, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
+		PromptLayout: PromptBelow, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
 		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Sudo: DefaultSudo(),
@@ -290,6 +292,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	switch name {
 	case "theme":
 		return c.setTheme(v)
+	case "icons":
+		return setOneOf(name, v, &c.Icons, knownIcons, `"auto", "nerdfont" or "symbols"`)
 	case "window_title":
 		return c.setWindowTitle(v)
 	case "narrow_width":

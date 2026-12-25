@@ -1,4 +1,4 @@
-  Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
+  Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
  New space • Menu        │Text: needle
  · demo                  │  ⚠ Stopped after 10 seconds, more may exist.
                          │  MATCH       TEXT

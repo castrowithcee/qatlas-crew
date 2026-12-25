@@ -34,6 +34,8 @@ type canvas struct {
 	images  []drawnImage
 	covered []uint16
 	layer   uint16
+	// icons are the cells of the icons of qcrew.
+	icons []iconCell
 }
 
 // hyperlink is the link of a cell for the terminal, none for an address that

@@ -1,4 +1,4 @@
-  Spaces 1    Agents 0   │  1   ×   +  ⎇ Git   >_ With terminal • ⤢ • ≡ Actions
+  Spaces 1    Agents 0   │  1   ×   +   ⎇ Git   ❯ With terminal • ⤢ • ≡ Actions
  New space • Menu        │‹ Changes  demo  main
  · demo                  │ Stage • Commit • More
    main                  │──────────────────────────────────────────────────────

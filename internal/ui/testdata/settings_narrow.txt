@@ -14,9 +14,9 @@
 | ──────────────────────────────────────▐|
 | Widest narrow view                    ▐|
 | Columns. This terminal is 40 columns  ▐|
-| wide                                  ▐|
-|  50                                   ▐|
-| ──────────────────────────────────────▐|
+| wide                                  ▕|
+|  50                                   ▕|
+| ──────────────────────────────────────▕|
 | Redraw on focus                       ▕|
 | When the terminal gets the focus back ▕|
 |  ● on                                 ▕|
@@ -39,9 +39,9 @@
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaaaaaaaaaaaaaa.....................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
-|.bbbb...................................|
-|........................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbb..................................b|
+|.......................................b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |.aaaaaaaaaaaaaaa.......................b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b|
 |.eeeeee................................b|

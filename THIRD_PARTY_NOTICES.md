@@ -248,6 +248,15 @@ continues it and the pause between two agents (`internal/server/resume.go`) and 
 - Source: <https://github.com/herdrdev/herdr>
 - License: Apache-2.0, Copyright herdr contributors
 
+## Tabler Icons
+
+The icons of the tab row are pictures that `qatlas-kit` (`tui/icons`) embeds, scaled from SVG files of Tabler Icons
+v3.59.0 and reduced to their opacity. The other icon pictures of that package are embedded with them. The Nerd Font
+glyphs are code points only, no font data is included.
+
+- Source: <https://github.com/tabler/tabler-icons>
+- License: MIT, Copyright (c) 2020-2026 Paweł Kuna
+
 ## golang.org/x/sys
 
 System calls, version v0.51.0.

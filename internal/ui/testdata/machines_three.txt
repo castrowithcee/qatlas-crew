@@ -1,4 +1,4 @@
-|  Spaces 4    Agents 2   │  1   ×   +                                   ▤ Files   ◫ Split • ⤢ • ≡ Actions |
+|  Spaces 4    Agents 2   │  1   ×   +                                   ▱ Files   ◫ Split • ⤢ • ≡ Actions |
 | New space • Menu        │┌─────────────────────────  │  ─  □  × ┐┌ claude ──────────────────────────────┐|
 | ▾ this machine          ││                                      ││                                      │|
 | · home                  ││                                      ││                                      │|

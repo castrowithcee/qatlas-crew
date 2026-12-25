@@ -1,4 +1,4 @@
-  Spaces 1    Agents 0   │  1   ×   +                                          ⎇ Git   >_ With terminal • ⤢ • ≡ Actions
+  Spaces 1    Agents 0   │  1   ×   +                                           ⎇ Git   ❯ With terminal • ⤢ • ≡ Actions
  New space • Menu        │‹ History  demo  0000039  main                                        Next change • Copy hash
  · demo                  │──────────────────────────────────────────────────────────────────────────────────────────────
    main                  │0000039 2026-02-09 Ada Example       │main.go

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
@@ -50,7 +51,13 @@ type command struct {
 	group               string // the heading it stands under while nothing is typed
 	find                bool   // listed only once something is typed
 	navigate            bool   // a key of navigate mode
+	icon                tui.IconName
 	run                 func(*Model)
+}
+
+// actionIcons stand before the actions that have one in the tab row too.
+var actionIcons = map[string]tui.IconName{
+	"split_vertical": look.IconSplit, "split_horizontal": look.IconStack, "toggle_area_beside": look.IconTerminal,
 }
 
 // commandScope is what was shown when the list opened: what is picked acts on that.
@@ -110,7 +117,7 @@ func (m *Model) editable(s commandScope) bool {
 
 func (m *Model) promptCommand(s commandScope) command {
 	return command{id: "prompt", name: "Edit prompt", desc: "In the editor of Crew", key: m.promptKey(),
-		group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
+		icon: look.IconPrompt, group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
 }
 
 // areaCommands are what the open area names now: its actions, then the entries
@@ -150,7 +157,7 @@ func (m *Model) areaCommands() (out []command) {
 func (m *Model) openAreaCommands() (out []command) {
 	for _, i := range m.available() {
 		title := clean(m.areas.list[i-1].Title(), false)
-		out = append(out, command{id: "open:" + strconv.Itoa(i), name: title, desc: "Open the area", group: crewGroup,
+		out = append(out, command{id: "open:" + strconv.Itoa(i), name: title, desc: "Open the area", group: crewGroup, icon: areaIcons[title],
 			run: func(m *Model) { m.openArea(i) }})
 	}
 	return out
@@ -175,7 +182,8 @@ func (m *Model) ownCommands(s commandScope) (out []command) {
 // number could stand for.
 func (m *Model) actionCommands(s commandScope, a config.Action) []command {
 	one := command{id: "do:" + a.Name, name: a.Help, desc: a.Desc, key: m.boundKey(a.Name, 0), group: crewGroup,
-		run: func(m *Model) { m.runAction(s, config.Target{Action: a.Name}) }}
+		icon: actionIcons[a.Name],
+		run:  func(m *Model) { m.runAction(s, config.Target{Action: a.Name}) }}
 	switch {
 	case a.Navigate:
 		one.navigate, one.run = true, func(m *Model) { m.runNavigate(a.Name) }

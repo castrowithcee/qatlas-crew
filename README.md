@@ -954,6 +954,11 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
 
+`icons` chooses what stands before the areas and actions of the tab row, also on the settings page under
+Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows
+the glyphs of a [Nerd Font](https://www.nerdfonts.com) instead of the symbols, so choose it only if the terminal uses
+such a font. `symbols` never draws pictures.
+
 Own rules for detecting what an agent is doing go into `agent-detection/` in the same place, one `<agent>.toml` each. A
 server reads them when it starts and with `qcrew agent reload-rules`, and ignores a broken file. `qcrew agent rules`
 lists the rules a running session uses, with their source, version and the reason a file of yours is ignored.

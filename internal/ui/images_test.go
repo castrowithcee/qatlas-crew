@@ -56,7 +56,10 @@ func (f *fixture) place(id state.ID, list ...proto.ImagePlacement) {
 	f.settle()
 }
 
-func (f *fixture) images() []tea.Image { return f.model.View().Images }
+// images are those of panes, which have a key; the icons of the tab row have none.
+func (f *fixture) images() []tea.Image {
+	return slices.DeleteFunc(slices.Clone(f.model.View().Images), func(im tea.Image) bool { return im.Key == "" })
+}
 
 // shown are the cells of the screen the images of the view cover.
 func (f *fixture) shown() map[image.Point]bool {

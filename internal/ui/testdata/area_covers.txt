@@ -1,4 +1,4 @@
-|  1   ×   +          ▤ Files • ⎇ Git   >_ • ⤢ • ≡ • Actions |
+|  1   ×   +           ▱ Files • ⎇ Git   ❯ • ⤢ • ≡ • Actions |
 |Files loaded                                                |
 |60x6 focused true                                           |
 |bold evil                                                   |
@@ -7,7 +7,7 @@
 |                                                            |
 |                                                            |
 
-|aaaaaaaa.bbb........aaaaaaaaacbbbbbbb.bbbbcbbbcbbbcbbbbbbbbb|
+|aaaaaaaa.bbb.........aaaaaaaaacbbbbbbb.bbbcbbbcbbbcbbbbbbbbb|
 |............................................................|
 |............................................................|
 |dddd........................................................|

@@ -1,4 +1,4 @@
-|  Spaces 1    Agents 0   │ ‹    1   ×   ›   +      ▦ Overview • ▤ Files • ⎇ Git   ◫ • ⤢ • ≡ Actions |
+|  Spaces 1    Agents 0   │ ‹    1   ×   ›   +      ⊞ Overview • ▱ Files • ⎇ Git   ◫ • ⤢ • ≡ Actions |
 | New space • Menu        │                                                                          |
 | · one                   │                                                                          |
 |                         │                                                                          |

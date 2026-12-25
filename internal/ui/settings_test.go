@@ -34,6 +34,7 @@ func startSettings(t *testing.T, width, height int, content string) (*fixture, s
 		Settings:   func() config.SidebarSettings { return settings.Config().Sidebar },
 
 		RedrawOnFocus: func() bool { return settings.Config().RedrawOnFocus },
+		Icons:         func() string { return settings.Config().Icons },
 		Prompts:       &Prompts{Layout: func() string { return settings.Config().PromptLayout }},
 		Alerts: &Alerts{Settings: func() config.Notify { return settings.Config().Notify },
 			Reload: func() { settings.Reload() }},
