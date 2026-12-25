@@ -854,8 +854,9 @@ last picture stays and takes no input.
 - **Lists:** with a saved machine, the spaces stand below a heading for each machine that says how its connection
   stands. A click on `▾` collapses a machine, which then still shows the status of its agents. A click beside it leads
   to the settings, or to `Sign in` if the machine needs that. A right click or a long press opens its menu.
-- **Settings, Machines:** add, reconnect, rename and remove machines, with the reason if one is not connected. Removing
-  one ends nothing over there.
+- **Settings, Machines:** every saved machine with its state, its address and the reason if it is not connected. The
+  switch turns it off and on: one that is off stays here and leaves the sidebar. `More` reconnects, renames and removes
+  it. Neither switching off nor removing ends anything over there.
 - **Adding:** pick a name from your ssh config or enter the address once. The list follows `Include`, shows the file of
   each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the
   rest on every connection. The form saves `ssh://user@host:port` without the empty fields, an IPv6 address as

@@ -33,9 +33,20 @@ func (m *Model) closePopup() {
 }
 
 func (m *Model) checkPopup() {
-	if m.pop != nil && m.pop.gone(m) {
-		m.pop = nil
+	for m.pop != nil && m.pop.gone(m) {
+		m.pop = beneath(m.pop)
 	}
+}
+
+// beneath is what comes back when p closes, nil for the screen.
+func beneath(p overlay) overlay {
+	switch p := p.(type) {
+	case *contextMenu:
+		return p.under
+	case *dialog:
+		return p.under
+	}
+	return nil
 }
 
 // overlayGesture handles the folder picker, the bar after the prefix, the open
@@ -71,10 +82,15 @@ type contextMenu struct {
 	menu    menu.Menu
 	entries []entry
 	lost    func(*Model) bool // its object is gone, nil if it has none
+	under   overlay           // what comes back when it closes, nil for the screen
 }
 
 func (m *Model) openMenu(x, y int, lost func(*Model) bool, entries []entry) {
-	c := &contextMenu{menu: menu.Menu{X: x, Y: y, Method: m.method}, entries: entries, lost: lost}
+	m.openMenuOver(nil, x, y, lost, entries)
+}
+
+func (m *Model) openMenuOver(under overlay, x, y int, lost func(*Model) bool, entries []entry) {
+	c := &contextMenu{menu: menu.Menu{X: x, Y: y, Method: m.method}, entries: entries, lost: lost, under: under}
 	for _, e := range entries {
 		c.menu.Labels = append(c.menu.Labels, e.label)
 	}
@@ -83,11 +99,16 @@ func (m *Model) openMenu(x, y int, lost func(*Model) bool, entries []entry) {
 
 func (c *contextMenu) gone(m *Model) bool { return c.lost != nil && c.lost(m) }
 
+func (c *contextMenu) close(m *Model) {
+	m.pop = c.under
+	m.relayout()
+}
+
 func (c *contextMenu) paste(*Model, string) {}
 
 // choose closes the menu and then does what line i says.
 func (c *contextMenu) choose(m *Model, i int) {
-	m.closePopup()
+	c.close(m)
 	run := c.entries[i].run
 	m.client.Ordered(func() {
 		if !c.gone(m) {
@@ -99,7 +120,7 @@ func (c *contextMenu) choose(m *Model, i int) {
 func (c *contextMenu) key(m *Model, k tea.Key) {
 	switch k.Code {
 	case tea.KeyEscape:
-		m.closePopup()
+		c.close(m)
 	case tea.KeyEnter, tea.KeyKpEnter:
 		c.choose(m, c.menu.At)
 	case tea.KeyUp, tea.KeyKpUp:
@@ -128,13 +149,16 @@ func (c *contextMenu) gesture(m *Model, t target, g Gesture) {
 	case g.Kind == Hover && t.kind == onItem:
 		c.menu.At, m.dirty = t.row, true
 	case g.Kind == Click && t.kind == onOutside:
-		m.closePopup()
+		c.close(m)
 	case clicked(g) && t.kind == onItem:
 		c.choose(m, t.row)
 	}
 }
 
 func (c *contextMenu) draw(m *Model, to *canvas) *tea.Cursor {
+	if c.under != nil {
+		c.under.draw(m, to)
+	}
 	c.menu.Draw(to, m.width, m.height, look.Current().Focus, look.Current().Selected)
 	return nil
 }

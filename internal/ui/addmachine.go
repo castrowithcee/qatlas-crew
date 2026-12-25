@@ -128,7 +128,7 @@ func (m *Model) hostList(path string, hosts []remote.ConfigHost, under overlay) 
 			}
 			row := listRow{id: h.Name}
 			style, right := uv.Style{}, file
-			if slices.ContainsFunc(m.views()[1:], func(v *machineView) bool { return v.Target == h.Name }) {
+			if slices.ContainsFunc(m.machine.all.Saved(), func(one remote.Machine) bool { return one.Target == h.Name }) {
 				row.id, style, right = "", look.Current().Quiet, "already added"
 			}
 			gap := max(width-2-m.method.StringWidth(name)-m.method.StringWidth(right), 2)
