@@ -71,7 +71,7 @@ func (m *Model) machineItem(v *machineView) settingsItem {
 	it := settingsItem{label: machineName(v.Machine), state: hostState(v.Machine),
 		hint: strings.TrimSpace(at + "\n" + clean(v.Reason, true))}
 	button := func(label string, main bool, run func(m *Model, p *settingsPage)) {
-		it.controls = append(it.controls, settingsControl{label, main, run})
+		it.controls = append(it.controls, settingsControl{label: label, on: main, run: run})
 	}
 	switch v.State {
 	case machines.LoginNeeded:
