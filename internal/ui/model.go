@@ -289,9 +289,6 @@ func (m *Model) resize(width, height int) {
 }
 
 func (m *Model) keyPress(k hostKey) {
-	if m.cutKey(k.Key) {
-		return
-	}
 	k.Key = repairShift(plainKey(k.Key), m.lastText)
 	m.hoverKey(k.Key, true)
 	if k.dead || loneModifier(k.Code) {

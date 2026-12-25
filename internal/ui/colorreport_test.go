@@ -175,8 +175,9 @@ func TestOldServerIsNotAskedAgain(t *testing.T) {
 // arrive decodes what the terminal writes, one read cut off by a pause at a time.
 func (f *fixture) arrive(chunks ...string) {
 	var decoder uv.EventDecoder
+	hold := newAnswerHold(nil)
 	for _, chunk := range chunks {
-		for b := []byte(chunk); len(b) > 0; {
+		for b := hold.feed([]byte(chunk)); len(b) > 0; {
 			n, event := decoder.Decode(b)
 			if k, ok := event.(uv.KeyPressEvent); ok {
 				f.send(tea.KeyPressMsg(k))
@@ -202,24 +203,6 @@ func TestAnswersNeverReachAProgram(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-func TestTypingAfterACutAnswerArrives(t *testing.T) {
-	f := start(t, wide, 30, nil)
-	f.arrive("\x1b]4;2;rgb:11")
-	f.send(keys("x", "a")...)
-	f.arrive("\x1b]4;2;rgb:11")
-	f.clock.advance(replyWait)
-	f.send(keys("b")...)
-	var typed int
-	for _, r := range f.requests() {
-		if strings.HasPrefix(r, api.MethodPaneKey) {
-			typed++
-		}
-	}
-	if typed != 3 {
-		t.Errorf("%d keys arrived, want 3", typed)
 	}
 }
 
