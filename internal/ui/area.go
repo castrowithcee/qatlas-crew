@@ -38,7 +38,7 @@ type AreaShown struct{ Space state.ID }
 // AreaHidden tells an area that it left the screen. AreaShown brings it back.
 type AreaHidden struct{}
 
-// AreaSynced tells the area on the screen that the client took in what the
+// AreaSynced tells each area on the screen that the client took in what the
 // server sent, so answers of its requests may have arrived.
 type AreaSynced struct{}
 
@@ -50,12 +50,15 @@ const (
 
 type areaState struct {
 	list    []Area
-	open    int // 1 based, 0 for none
+	open    int // the area picked, 1 based, 0 for none
+	second  int // the other one of two stacked, 1 based, 0 for none
+	key     int // the one of both that had the keyboard last
 	focused bool
 	beside  bool
-	width   int // the width the user dragged to, 0 for the default
-	space   state.ID
-	seen    int // the area that was last on the screen, 1 based
+	width   int              // the width the user dragged to, 0 for the default
+	split   int              // the rows of the upper area the user dragged to, 0 for the default
+	told    map[int]state.ID // the space each area on the screen was told about
+	placed  []int            // those on the screen at the last relayout
 
 	set     int       // counts the lists, one for each machine that showed
 	waiting []tea.Msg // came while the machine was away
@@ -132,15 +135,6 @@ func (m *Model) available() []int {
 	return out
 }
 
-// shownArea is the open area, nil if there is none on the screen.
-func (m *Model) shownArea() Area {
-	sp := m.areaSpace()
-	if m.areas.open == 0 || m.full || sp == nil || !m.areas.list[m.areas.open-1].Available(sp) {
-		return nil
-	}
-	return m.areas.list[m.areas.open-1]
-}
-
 // besideWidth is the width of the open area beside the panes, 0 if it covers
 // them or the terminal is too narrow for both.
 func (m *Model) besideWidth() int {
@@ -159,39 +153,66 @@ func (m *Model) besideWidth() int {
 // covered reports that an open area hides the panes.
 func (m *Model) covered() bool { return m.shownArea() != nil && m.besideWidth() == 0 }
 
-// areaHasKeys reports that what is typed goes to the open area.
+// areaHasKeys reports that what is typed goes to an area.
 func (m *Model) areaHasKeys() bool {
 	return m.shownArea() != nil && (m.areas.focused || m.covered())
 }
 
-// checkArea closes an area its space has no use for and tells the open one
-// about a new space.
+// checkArea closes an area its space has no use for and tells those on the
+// screen about a new space.
 func (m *Model) checkArea() {
 	sp := m.areaSpace()
 	if m.areas.open == 0 || sp == nil || m.full {
 		return
 	}
-	if m.shownArea() == nil {
-		m.areas.open, m.areas.focused, m.areas.space = 0, false, ""
-		return
+	if m.areas.second != 0 && !m.usable(m.areas.second) {
+		m.areas.second = 0
 	}
-	if sp.ID != m.areas.space {
-		m.areas.space = sp.ID
-		m.toArea(AreaShown{sp.ID})
+	if !m.usable(m.areas.open) {
+		m.areas.open, m.areas.second = m.areas.second, 0
+		if m.areas.open == 0 {
+			m.areas.focused = false
+			return
+		}
 	}
+	// Twice, as what one area shows in a new space may make room for the other.
+	for range 2 {
+		for _, i := range m.visibleAreas() {
+			if m.areas.told[i] == sp.ID {
+				continue
+			}
+			if m.areas.told == nil {
+				m.areas.told = map[int]state.ID{}
+			}
+			m.areas.told[i] = sp.ID
+			m.deliver(i, AreaShown{sp.ID})
+		}
+	}
+	m.areas.key = m.keyed()
 }
 
+// openArea shows area i and gives it the keyboard. Of two stacked areas it takes
+// the place of the one picked before, unless i is one of them.
 func (m *Model) openArea(i int) {
-	m.full, m.areas.open, m.areas.focused, m.areas.space = false, i, true, ""
+	m.full = false
+	if i == m.areas.second {
+		m.areas.second = m.areas.open
+	}
+	m.areas.open, m.areas.key, m.areas.focused = i, i, true
+	delete(m.areas.told, i) // so that AreaShown comes again
+	// The other one would keep the whole column, so what was asked for could not show.
+	if m.areas.second != 0 && m.needsColumn(m.areas.second) && !m.needsColumn(i) {
+		m.areas.second = 0
+	}
 	m.relayout()
 }
 
 func (m *Model) closeArea() {
-	m.areas.open, m.areas.focused = 0, false
+	m.areas.open, m.areas.second, m.areas.focused = 0, 0, false
 	m.relayout()
 }
 
-// toTerminal gives the keyboard back to the panes, closing an area that hides
+// toTerminal gives the keyboard back to the panes, closing areas that hide
 // them.
 func (m *Model) toTerminal() {
 	if m.covered() {
@@ -201,15 +222,23 @@ func (m *Model) toTerminal() {
 	m.areas.focused, m.dirty = false, true
 }
 
-// cycleArea focuses the open area, else opens the next one and after the last
-// closes it.
+// cycleArea focuses the area on the screen, then the one below it, else opens
+// the next one and after the last closes them.
 func (m *Model) cycleArea() {
 	if m.shownArea() != nil && !m.areaHasKeys() {
 		m.areas.focused, m.dirty = true, true
 		return
 	}
+	if on := m.visibleAreas(); len(on) == 2 && m.keyed() == on[0] {
+		m.areas.key, m.dirty = on[1], true
+		return
+	}
+	after := m.areas.open
+	if m.paired() {
+		after = max(after, m.areas.second)
+	}
 	for _, i := range m.available() {
-		if i > m.areas.open || m.shownArea() == nil {
+		if m.shownArea() == nil || i > after {
 			m.openArea(i)
 			return
 		}
@@ -219,31 +248,27 @@ func (m *Model) cycleArea() {
 
 func (m *Model) toggleBeside() {
 	if m.shownArea() != nil {
+		m.oneArea()
 		m.areas.beside = !m.areas.beside
 		m.relayout()
 	}
 }
 
-// noteHidden tells an area that left the screen.
+// noteHidden tells the areas that left the screen.
 func (m *Model) noteHidden() {
-	now := 0
-	if m.shownArea() != nil {
-		now = m.areas.open
-	}
-	before := m.areas.seen
-	m.areas.seen = now
-	if before != 0 && before != now {
-		if now == 0 {
-			m.areas.space = "" // so that AreaShown comes again
+	on := m.visibleAreas()
+	for i := range m.areas.list {
+		if _, told := m.areas.told[i+1]; told && !slices.Contains(on, i+1) {
+			delete(m.areas.told, i+1) // so that AreaShown comes again
+			m.deliver(i+1, AreaHidden{})
 		}
-		m.deliver(before, AreaHidden{})
 	}
 }
 
-// toArea hands a message to the open area.
+// toArea hands a message to the area that has the keyboard.
 func (m *Model) toArea(msg tea.Msg) {
-	if m.shownArea() != nil {
-		m.deliver(m.areas.open, msg)
+	if i := m.keyed(); i != 0 {
+		m.deliver(i, msg)
 	}
 }
 
@@ -253,7 +278,7 @@ func (m *Model) deliver(i int, msg tea.Msg) {
 		m.later = append(m.later, ofSet(m.areas.set, cmd))
 	}
 	m.dirty = true
-	if done && i == m.areas.open && m.areaHasKeys() {
+	if done && m.areaHasKeys() && i == m.keyed() {
 		m.toTerminal()
 	}
 }
@@ -276,24 +301,34 @@ func (m *Model) dragDivider(g Gesture) {
 	m.relayout()
 }
 
-// drawArea draws the open area and returns its cursor.
-func (m *Model) drawArea(c *canvas, l layout) *tea.Cursor {
-	a := m.shownArea()
-	if a == nil || l.area.Width <= 0 || l.area.Height <= 0 {
+// drawArea draws the areas on the screen and returns the cursor of the one with
+// the keyboard.
+func (m *Model) drawArea(c *canvas, l layout) (at *tea.Cursor) {
+	if len(l.parts) == 0 {
 		return nil
 	}
 	for y := range l.divider.Height {
 		c.SetCell(l.divider.X, l.divider.Y+y, &uv.Cell{Content: "│", Width: 1, Style: look.Current().Frame})
 	}
-	text, cursor := a.View(l.area.Width, l.area.Height, m.areaHasKeys())
-	drawStyled(c, l.area, text)
-	if cursor == nil || !m.areaHasKeys() || cursor.X < 0 || cursor.Y < 0 ||
-		cursor.X >= l.area.Width || cursor.Y >= l.area.Height {
-		return nil
+	for x := range l.split.Width {
+		c.SetCell(l.split.X+x, l.split.Y, &uv.Cell{Content: "─", Width: 1, Style: look.Current().Frame})
 	}
-	at := *cursor
-	at.X, at.Y = at.X+l.area.X, at.Y+l.area.Y
-	return &at
+	keyed := m.keyed()
+	for _, p := range l.parts {
+		if p.at.Width <= 0 || p.at.Height <= 0 {
+			continue
+		}
+		focused := m.areaHasKeys() && p.area == keyed
+		text, cursor := m.areas.list[p.area-1].View(p.at.Width, p.at.Height, focused)
+		drawStyled(c, p.at, text)
+		if cursor == nil || !focused || cursor.X < 0 || cursor.Y < 0 || cursor.X >= p.at.Width || cursor.Y >= p.at.Height {
+			continue
+		}
+		moved := *cursor
+		moved.X, moved.Y = moved.X+p.at.X, moved.Y+p.at.Y
+		at = &moved
+	}
+	return at
 }
 
 // drawStyled draws text with styles into r.

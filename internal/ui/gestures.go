@@ -40,12 +40,14 @@ const (
 	onNext
 	onArea
 	onBeside
+	onStack
 	onSplitButton
 	onEditPrompt
 	onFull
 	onDivider
 	onAreaBody
-	onUnfull // the way out of full screen
+	onAreaSplit // between two stacked areas
+	onUnfull    // the way out of full screen
 	onNotice
 	onToast
 	onEdge // of the sidebar, up to onAgentBar
@@ -153,10 +155,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	for _, it := range m.bar(l.row.Width) {
 		add(Surface{ID: it.id, Rect: Rect{l.row.X + it.x, l.row.Y, it.w, 1}}, it.target)
 	}
-	if m.shownArea() != nil {
-		add(Surface{ID: "divider", Rect: l.divider}, target{kind: onDivider})
-		add(Surface{ID: "areabody", Rect: l.area}, target{kind: onAreaBody})
-	}
+	m.placeAreas(l, add)
 	if r, _ := m.noticeBox(l.panes); r.Height > 0 {
 		add(Surface{ID: "notice", Rect: r}, target{kind: onNotice})
 	}
@@ -296,7 +295,7 @@ func (m *Model) focusAt(ev Event) {
 	switch {
 	case !ok:
 	case t.kind == onAreaBody && ev.Kind == Press:
-		m.areas.focused, m.dirty = true, true
+		m.areas.focused, m.areas.key, m.dirty = true, t.area, true
 	case t.kind == onFrame || t.kind == onScreen || t.kind == onBar:
 		if m.areas.focused {
 			m.areas.focused, m.dirty = false, true
@@ -320,12 +319,12 @@ func (m *Model) gesture(g Gesture) {
 	switch t.kind {
 	case onTab:
 		m.tabGesture(t.id, g)
-	case onRename, onClose, onNewTab, onPrev, onNext, onArea, onBeside, onSplitButton, onEditPrompt, onFull:
+	case onRename, onClose, onNewTab, onPrev, onNext, onArea, onBeside, onStack, onSplitButton, onEditPrompt, onFull:
 		m.barGesture(t, g)
 	case onDivider:
 		m.dragDivider(g)
-	case onAreaBody:
-		m.toArea(g)
+	case onAreaBody, onAreaSplit:
+		m.areaGesture(t, g)
 	case onUnfull, onNotice, onToast, onButton, onRetry, onMode, onStatus:
 		if clicked(g) {
 			m.pushed(t)
