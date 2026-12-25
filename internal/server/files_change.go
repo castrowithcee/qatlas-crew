@@ -15,6 +15,8 @@ func init() {
 	methods[api.MethodFilesRename] = handle((*client).filesRename)
 	methods[api.MethodFilesCount] = handle((*client).filesCount)
 	methods[api.MethodFilesRemove] = handle((*client).filesRemove)
+	methods[api.MethodFilesMove] = handle((*client).filesMove)
+	methods[api.MethodFilesRemoveMany] = handle((*client).filesRemoveMany)
 }
 
 // atRoot runs fn with the root of a request, from a goroutine of its own.
@@ -99,4 +101,64 @@ func (c *client) filesRemove(p api.FilesRemove) (any, error) {
 		}
 		return out, nil
 	})
+}
+
+func (c *client) filesMove(p api.FilesMove) (any, error) {
+	return c.inTree(p.FilesAt, func(tree *files.Tree, root string) (any, error) {
+		moved, err := tree.Move(p.Paths, p.Into, p.Replace)
+		if err != nil {
+			return nil, changeFailed(err)
+		}
+		out := api.FilesMoved{Root: root, Entries: make([]api.EntryMoved, len(moved))}
+		for i, m := range moved {
+			e := api.EntryMoved{Path: m.Path, Status: api.FileMoved, To: m.To}
+			switch {
+			case errors.Is(m.Err, files.ErrExists):
+				e.Status = api.FileExists
+			case errors.Is(m.Err, files.ErrLeft):
+				e.Reason = m.Err.Error()
+			case m.Err != nil:
+				e.Status, e.Reason = api.FileFailed, entryReason(m.Err)
+			}
+			out.Entries[i] = e
+		}
+		return out, nil
+	})
+}
+
+func (c *client) filesRemoveMany(p api.FilesRemoveMany) (any, error) {
+	return c.inTree(p.FilesAt, func(tree *files.Tree, root string) (any, error) {
+		removed := tree.RemoveMany(p.Paths, p.All)
+		out := api.FilesRemoved{Root: root, Entries: make([]api.EntryRemoved, len(removed))}
+		for i, r := range removed {
+			e := api.EntryRemoved{Path: r.Path, Status: api.FileGone}
+			switch {
+			case errors.Is(r.Err, files.ErrNotEmpty):
+				e.Status = api.FileNotEmpty
+			case r.Err != nil:
+				e.Status, e.Reason = api.FileFailed, entryReason(r.Err)
+			}
+			out.Entries[i] = e
+		}
+		return out, nil
+	})
+}
+
+// entryReason says in the words of changeFailed why one entry of several failed.
+func entryReason(err error) string {
+	if errors.Is(err, files.ErrAside) {
+		return err.Error() // names the entry that is left
+	}
+	for _, known := range []error{
+		files.ErrReadOnly, files.ErrName, files.ErrRoot, files.ErrInside, files.ErrHolds, files.ErrTwice,
+		files.ErrOutside, files.ErrKind,
+	} {
+		if errors.Is(err, known) {
+			return known.Error()
+		}
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return "no such file or folder"
+	}
+	return "cannot change the file or folder"
 }

@@ -4,15 +4,17 @@ import "github.com/castrowithcee/qatlas-crew/internal/state"
 
 // Methods that change the files of the server's machine. None of them leaves the folder it starts in.
 const (
-	MethodFilesWrite  = "files.write"       // FilesWrite, FileWritten
-	MethodFilesCreate = "files.create"      // FilesCreate, FileCreated
-	MethodFilesRename = "files.rename"      // FilesRename, FileRenamed
-	MethodFilesCount  = "files.count"       // FilesAt, FileCount
-	MethodFilesRemove = "files.remove"      // FilesRemove, FileRemoved
-	MethodDraftWrite  = "files.draft.write" // DraftWrite, DraftStored
-	MethodDraftRead   = "files.draft.read"  // FilesAt, Draft
-	MethodDraftDrop   = "files.draft.drop"  // FilesAt, DraftStored
-	MethodFilesEdit   = "files.edit"        // FilesEdit, FileEditing
+	MethodFilesWrite      = "files.write"       // FilesWrite, FileWritten
+	MethodFilesCreate     = "files.create"      // FilesCreate, FileCreated
+	MethodFilesRename     = "files.rename"      // FilesRename, FileRenamed
+	MethodFilesCount      = "files.count"       // FilesAt, FileCount
+	MethodFilesRemove     = "files.remove"      // FilesRemove, FileRemoved
+	MethodFilesMove       = "files.move"        // FilesMove, FilesMoved
+	MethodFilesRemoveMany = "files.remove.many" // FilesRemoveMany, FilesRemoved
+	MethodDraftWrite      = "files.draft.write" // DraftWrite, DraftStored
+	MethodDraftRead       = "files.draft.read"  // FilesAt, Draft
+	MethodDraftDrop       = "files.draft.drop"  // FilesAt, DraftStored
+	MethodFilesEdit       = "files.edit"        // FilesEdit, FileEditing
 )
 
 // The line endings of a text: FileContent.EOL.
@@ -95,6 +97,56 @@ type FilesRemove struct {
 type FileRemoved struct {
 	Root   string `json:"root"`
 	Status string `json:"status"`
+}
+
+// What EntryMoved.Status and EntryRemoved.Status say, besides FileNotEmpty and FileGone.
+const (
+	FileMoved  = "moved"
+	FileExists = "exists"
+	FileFailed = "failed"
+)
+
+// FilesMove moves entries into the folder Into. FilesAt.Path is not used.
+type FilesMove struct {
+	FilesAt
+	Paths []string `json:"paths"`
+	Into  string   `json:"into,omitempty"`
+	// Replace removes what already has the name of an entry. Without it such an entry is reported as exists.
+	Replace bool `json:"replace,omitempty"`
+}
+
+// FilesMoved says what became of each entry, in the order asked for.
+type FilesMoved struct {
+	Root    string       `json:"root"`
+	Entries []EntryMoved `json:"entries"`
+}
+
+// EntryMoved is what became of one entry.
+type EntryMoved struct {
+	Path   string `json:"path"`
+	Status string `json:"status"`
+	To     string `json:"to,omitempty"`
+	Reason string `json:"reason,omitempty"`
+}
+
+// FilesRemoveMany removes entries. A folder with entries is removed only with All. FilesAt.Path is not used.
+type FilesRemoveMany struct {
+	FilesAt
+	Paths []string `json:"paths"`
+	All   bool     `json:"all,omitempty"`
+}
+
+// FilesRemoved says what became of each entry, in the order asked for.
+type FilesRemoved struct {
+	Root    string         `json:"root"`
+	Entries []EntryRemoved `json:"entries"`
+}
+
+// EntryRemoved is what became of one entry.
+type EntryRemoved struct {
+	Path   string `json:"path"`
+	Status string `json:"status"`
+	Reason string `json:"reason,omitempty"`
 }
 
 // DraftWrite keeps the unsaved text of a file.
