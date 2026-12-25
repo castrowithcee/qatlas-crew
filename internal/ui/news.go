@@ -9,6 +9,7 @@ import (
 const (
 	whatsNew  = "What's new"
 	newsWidth = 72
+	allNews   = "All changes on GitHub ↗"
 
 	// newsMost and newsLineMost bound a news file, which can be foreign text.
 	newsMost     = 300
@@ -17,41 +18,77 @@ const (
 
 func shortVersion(v string) string { return strings.TrimPrefix(clean(v, false), "v") }
 
-func newsTitle(version string) string { return "Qatlas Crew " + shortVersion(version) }
-
-// newsLines are the lines of a window about releases. Of their markup only headings and lists count, everything
-// else shows as written.
-func newsLines(releases []news.Release) []string {
-	var out []string
-	for _, r := range releases {
-		if len(releases) > 1 {
-			if len(out) > 0 {
-				out = append(out, "")
-			}
-			out = append(out, outstand("Version "+shortVersion(r.Version)))
-		}
-		for _, line := range r.Lines {
-			out = append(out, newsLine(line))
-			if len(out) >= newsMost {
-				return append(out, "...")
-			}
-		}
-	}
-	return out
+// newsWindow is the window about releases, which ends with the way to all of them.
+func newsWindow(aside string, lines []string) *dialog {
+	lines = append(lines, "", linkMark+allNews)
+	return &dialog{title: whatsNew, aside: aside, width: newsWidth, lines: lines, link: news.ReleasesURL}
 }
 
-func newsLine(line string) string {
+// newsText collects the lines of a window about releases.
+type newsText struct {
+	out, fixed []string
+	fixes      bool // the lines are under "Fixed", whose items make one paragraph
+}
+
+func (t *newsText) flush() {
+	if len(t.fixed) > 0 {
+		t.out = append(t.out, strings.Join(t.fixed, " "))
+		t.fixed = nil
+	}
+}
+
+func (t *newsText) gap() {
+	t.flush()
+	if len(t.out) > 0 && t.out[len(t.out)-1] != "" {
+		t.out = append(t.out, "")
+	}
+}
+
+// add takes a line of a news file. Of its markup only headings and lists count, everything else shows as written.
+func (t *newsText) add(line string) {
 	if runes := []rune(line); len(runes) > newsLineMost {
 		line = string(runes[:newsLineMost]) + "..."
 	}
 	line = clean(line, false) // which also takes away the signs of what stands out
-	if heading, ok := strings.CutPrefix(line, "### "); ok {
-		return outstand(heading)
+	heading, isHeading := strings.CutPrefix(line, "### ")
+	item, isItem := strings.CutPrefix(line, "- ")
+	switch {
+	case isHeading:
+		t.gap()
+		if t.fixes = heading == "Fixed"; t.fixes {
+			t.out = append(t.out, "Also better", ruleMark)
+		} else {
+			t.out = append(t.out, outstand(heading), ruleMark)
+		}
+	case line == "":
+	case isItem && t.fixes:
+		t.fixed = append(t.fixed, item)
+	case isItem:
+		t.out = append(t.out, "· "+item)
+	default:
+		t.out = append(t.out, line)
 	}
-	if item, ok := strings.CutPrefix(line, "- "); ok {
-		return "· " + item
+}
+
+// newsLines are the lines of a window about releases.
+func newsLines(releases []news.Release) []string {
+	var t newsText
+	for _, r := range releases {
+		t.fixes = false
+		if len(releases) > 1 {
+			t.gap()
+			t.out = append(t.out, outstand("Version "+shortVersion(r.Version)))
+		}
+		for _, line := range r.Lines {
+			t.add(line)
+			if len(t.out)+len(t.fixed) >= newsMost {
+				t.flush()
+				return append(t.out, "...")
+			}
+		}
+		t.flush()
 	}
-	return line
+	return t.out
 }
 
 // ownNews are the releases this program brought to the user, or else its own.
@@ -85,7 +122,7 @@ func (m *Model) showOwnNews() {
 	if len(lines) == 0 {
 		lines = []string{"There are no notes for this version."}
 	}
-	m.show(&dialog{
-		title: newsTitle(u.Running), aside: "this is your version", width: newsWidth, lines: lines, under: m.pop,
-	})
+	d := newsWindow(shortVersion(u.Running), lines)
+	d.under = m.pop
+	m.show(d)
 }

@@ -13,6 +13,9 @@ import (
 //go:embed news.md
 var Text string
 
+// ReleasesURL is the page with everything that has changed.
+const ReleasesURL = "https://github.com/castrowithcee/qatlas-crew/releases"
+
 // Release is what is new in one version.
 type Release struct {
 	Version string   // a tag such as v1.2.3

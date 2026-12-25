@@ -27,8 +27,8 @@ func main() {
 func run(text, version, out string) error {
 	releases := news.Parse(text)
 	at := slices.IndexFunc(releases, func(r news.Release) bool { return r.Version == version })
-	if at < 0 || !slices.ContainsFunc(releases[at].Lines, func(l string) bool { return strings.HasPrefix(l, "- ") }) {
-		return fmt.Errorf("internal/news/news.md has no news for %s. Add a section \"## %s\" with \"- \" lines",
+	if at < 0 || !slices.ContainsFunc(releases[at].Lines, func(l string) bool { return l != "" && !strings.HasPrefix(l, "#") }) {
+		return fmt.Errorf("internal/news/news.md has no news for %s. Add a section \"## %s\" with its news",
 			version, version)
 	}
 	if out == "" {

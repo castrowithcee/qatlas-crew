@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/castrowithcee/qatlas-crew/internal/news"
 )
 
 const testNews = `## v1.3.0
@@ -12,12 +14,15 @@ const testNews = `## v1.3.0
 
 ## v1.1.0
 
-### New
-- Pictures of programs show in the pane
-- Snippets, shared with other tools
+### Pictures in the terminal
+Programs can show images right in their pane.
+
+### Snippets everywhere
+One collection, shared with other tools.
 
 ### Fixed
-- Empty areas keep the background color of a program
+- Empty areas keep the background color of a program.
+- Your last tab is back after you connect.
 
 ## v1.0.5
 - A step that was skipped
@@ -61,7 +66,7 @@ func TestUpdateWindowWithSkippedVersions(t *testing.T) {
 	f.model.do("update")
 	f.settle()
 	lines := strings.Join(newsDialog(f).lines, "\n")
-	for _, want := range []string{"not there yet", "Pictures of programs", "A step that was skipped"} {
+	for _, want := range []string{"not there yet", "Pictures in the terminal", "A step that was skipped"} {
 		if !strings.Contains(lines, want) {
 			t.Errorf("%q is missing in %q", want, lines)
 		}
@@ -79,7 +84,7 @@ func TestUpdateWithoutUsableNews(t *testing.T) {
 		u.Notes = notes
 		f.model.do("update")
 		f.settle()
-		if got := newsDialog(f).lines; !slices.Equal(got, []string{"What is new in this version could not be loaded."}) {
+		if got := newsDialog(f).lines; !slices.Equal(got, []string{"What is new in this version could not be loaded.", "", linkMark + allNews}) {
 			t.Errorf("%s: %q", name, got)
 		}
 		f.press("enter")
@@ -99,7 +104,7 @@ func TestForeignNewsAreCleanedAndBounded(t *testing.T) {
 	f.model.do("update")
 	f.settle()
 	got := newsDialog(f).lines
-	if got[0] != "· a[2Jb" || len(got[1]) != newsLineMost+3 || len(got) != newsMost+1 {
+	if got[0] != "· a[2Jb" || len(got[1]) != newsLineMost+3 || len(got) != newsMost+3 {
 		t.Errorf("%d lines, %q and %d signs", len(got), got[0], len(got[1]))
 	}
 }
@@ -119,7 +124,7 @@ func started(t *testing.T, since string, due bool) *fixture {
 
 func TestNewsAfterAnUpdate(t *testing.T) {
 	f := started(t, "v1.0.0", true)
-	f.asks("Qatlas Crew 1.1.0")
+	f.asks(whatsNew)
 	f.snapshot("news_after_update")
 	f.press("enter")
 	f.asks("")
@@ -152,5 +157,29 @@ func TestNewsInTheNarrowView(t *testing.T) {
 	u := updating(f, "")
 	u.Running, u.Own = "v1.1.0", testNews
 	f.line("news")
-	f.asks("Qatlas Crew 1.1.0")
+	f.asks(whatsNew)
+}
+
+// The notes of the program itself are in the form with a title and a sentence each.
+func TestNewsOfThisProgram(t *testing.T) {
+	lines := newsLines(news.Between(news.Parse(news.Text), "", "v0.2.0"))
+	for i, line := range lines {
+		if strings.HasPrefix(line, "· ") {
+			t.Errorf("a list is left in %q", line)
+		}
+		if line == ruleMark && (i+1 >= len(lines) || lines[i+1] == "" || lines[i+1] == ruleMark) {
+			t.Errorf("a title without a sentence: %q", lines[i-1])
+		}
+	}
+}
+
+func TestNewsLeadToAllChanges(t *testing.T) {
+	f := started(t, "v1.0.0", true)
+	var opened []string
+	f.model.open = func(url string) error { opened = append(opened, url); return nil }
+	f.on(actLink)
+	f.asks(whatsNew)
+	if !slices.Equal(opened, []string{news.ReleasesURL}) {
+		t.Errorf("opened %q", opened)
+	}
 }

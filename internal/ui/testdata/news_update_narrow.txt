@@ -1,61 +1,61 @@
-| Qatlas Crew 1.1.0 you have 1.0.0     × |
+| What's new 1.1.0, you have 1.0.0     × |
 | ────────────────────────────────────── |
 | Version 1.1.0                          |
-| New                                    |
-| · Pictures of programs show in the     |
-| pane                                   |
-| · Snippets, shared with other tools    |
 |                                        |
-| Fixed                                  |
-| · Empty areas keep the background      |
-| color of a program                     |
+| Pictures in the terminal               |
+| ────────────────────────────────────── |
+| Programs can show images right in      |
+| their pane.                            |
+|                                        |
+| Snippets everywhere                    |
+| ────────────────────────────────────── |
+| One collection, shared with other      |
+| tools.                                 |
+|                                        |
+| Also better                            |
+| ────────────────────────────────────── |
+| Empty areas keep the background color  |
+| of a program. Your last tab is back    |
+| after you connect.                     |
 |                                        |
 | Version 1.0.5                          |
 | · A step that was skipped              |
+|                                        |
+| All changes on GitHub ↗                |
 |                                        |
 | Your programs keep running during the  |
 | update.                                |
 |                                        |
 |                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
 |                    Later   Update now  |
 
-|.aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbb.......|
+|.aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbb.......|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.ccccccccccccc..........................|
-|.ccc....................................|
+|........................................|
+|.cccccccccccccccccccccccc...............|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
+|........................................|
+|........................................|
+|.ccccccccccccccccccc....................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |........................................|
 |........................................|
 |........................................|
 |........................................|
-|.ccccc..................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
 |........................................|
 |........................................|
 |........................................|
 |.ccccccccccccc..........................|
 |........................................|
+|........................................|
+|.ccccccccccccccccccccccc................|
 |........................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
 |.bbbbbbb................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
 |........................................|
 |........................................|
 |...................ddddddd.eeeeeeeeeeee.|

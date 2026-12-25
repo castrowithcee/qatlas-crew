@@ -9,6 +9,7 @@ import (
 	"github.com/rivo/uniseg"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/news"
 )
 
 // cellOf is the cell of the first text of the screen that reads as label.
@@ -182,7 +183,35 @@ func TestDragBeyondTheKeyListScrolls(t *testing.T) {
 		t.Fatal("did not scroll")
 	}
 	f.send(cellUp(x+2, 40))
-	if len(f.copies) != 1 || !strings.HasPrefix(f.copies[0], first+"\n") || strings.Count(f.copies[0], "\n") < 25 {
+	if len(f.copies) != 1 || !strings.HasPrefix(f.copies[0], first+" ") || strings.Count(f.copies[0], "\n") < 25 {
 		t.Errorf("copied %q", f.copies)
+	}
+}
+
+func TestSelectingInOneColumnOfTheKeyList(t *testing.T) {
+	f, _ := shown(t, nil)
+	f.model.copy = func(string) {}
+	f.model.showKeys()
+	x, y := f.cellOf(inLists)
+	f.pull(x, y, x+20, y+2) // over the line below the heading
+	got := f.copies[len(f.copies)-1]
+	right := f.model.pop.(*searchList).onRight
+	if !right || !strings.HasPrefix(got, inLists+"\nMove") || strings.Count(got, "\n") != 1 {
+		t.Errorf("copied %q", got)
+	}
+}
+
+func TestSelectingNewsLeavesTheLinesOut(t *testing.T) {
+	f, _ := shown(t, nil)
+	f.model.copy = func(string) {}
+	opened := ""
+	f.model.open = func(url string) error { opened = url; return nil }
+	f.model.show(newsWindow("1.0.0", newsLines([]news.Release{{Version: "v1.0.0", Lines: []string{"### Title", "A sentence."}}})))
+	x, y := f.cellOf("Title")
+	ex, ey := f.cellOf(allNews)
+	f.pull(x, y, ex+3, ey)
+	f.copiedIs("Title\nA sentence.\n\nAll ")
+	if opened != "" {
+		t.Errorf("a drag opens %q", opened)
 	}
 }

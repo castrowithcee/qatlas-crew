@@ -1,60 +1,60 @@
-|  Spaces 1    Agents 0   │  1   ×   +                                             ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu ↑      │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
-| · one                   ││                                      ││                                      │|
-|                 ┌──────────────────────────────────────────────────────────────────────┐                │|
-|                 │ Qatlas Crew 1.1.0 you have 1.0.0                                   × │                │|
-|                 │ ──────────────────────────────────────────────────────────────────── │                │|
-|                 │ Version 1.1.0                                                        │                │|
-|                 │ New                                                                  │                │|
-|                 │ · Pictures of programs show in the pane                              │                │|
-|                 │ · Snippets, shared with other tools                                  │                │|
-|                 │                                                                      │                │|
-|                 │ Fixed                                                                │────────────────┘|
-|                 │ · Empty areas keep the background color of a program                 │────────────────┐|
-|                 │                                                                      │                │|
-|                 │ Version 1.0.5                                                        │                │|
-|                 │ · A step that was skipped                                            │                │|
+|  Spaces 1    Age┌──────────────────────────────────────────────────────────────────────┐ • ⤢ • ≡ Actions |
+| New space • Menu│ What's new 1.1.0, you have 1.0.0                                   × │────────────────┐|
+| · one           │ ──────────────────────────────────────────────────────────────────── │                │|
+|                 │ Version 1.1.0                                                       ▐│                │|
+|                 │                                                                     ▐│                │|
+|                 │ Pictures in the terminal                                            ▐│                │|
+|                 │ ────────────────────────────────────────────────────────────────────▐│                │|
+|                 │ Programs can show images right in their pane.                       ▐│                │|
+|                 │                                                                     ▐│                │|
+|                 │ Snippets everywhere                                                 ▐│                │|
+|                 │ ────────────────────────────────────────────────────────────────────▐│                │|
+|                 │ One collection, shared with other tools.                            ▐│────────────────┘|
+|                 │                                                                     ▐│────────────────┐|
+|                 │ Also better                                                         ▐│                │|
+|                 │ ────────────────────────────────────────────────────────────────────▐│                │|
+|                 │ Empty areas keep the background color of a program. Your last tab is▐│                │|
+|                 │ back after you connect.                                             ▕│                │|
+|                 │                                                                     ▕│                │|
+|                 │ Version 1.0.5                                                       ▕│                │|
 |                 │                                                                      │                │|
 |                 │ Your programs keep running during the update.                        │                │|
 |                 │                                                                      │                │|
-|                 │                                                  Later   Update now  │                │|
-|                 └──────────────────────────────────────────────────────────────────────┘                │|
-|                         ││                                      ││                                      │|
-|      « Hide sidebar      └──────────────────────────────────────┘└──────────────────────────────────────┘|
-|                                                                                     Update 1.0.0 → 1.1.0 |
+|      « Hide side│                                                  Later   Update now  │────────────────┘|
+|                 └──────────────────────────────────────────────────────────────────────┘te 1.0.0 → 1.1.0 |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...........................................bbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbbdb.....ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccc|
-|fffgggfffffffffffffffffffce......................................ec......................................c|
-|.................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee................c|
-|.................e.hhhhhhhhhhhhhhhhhccccccccccccccc.....................................e................c|
-|.................e.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.e................c|
-|.................e.iiiiiiiiiiiii........................................................e................c|
-|.................e.iii..................................................................e................c|
-|.................e......................................................................e................c|
-|.................e......................................................................e................c|
-|.................e......................................................................e................c|
-|.................e.iiiii................................................................eccccccccccccccccc|
-|.................e......................................................................eccccccccccccccccc|
-|.................e......................................................................e................c|
-|.................e.iiiiiiiiiiiii........................................................e................c|
-|.................e......................................................................e................c|
-|.................e......................................................................e................c|
-|.................e.ccccccccccccccccccccccccccccccccccccccccccccc........................e................c|
-|.................e......................................................................e................c|
-|.................e.................................................bbbbbbb.aaaaaaaaaaaa.e................c|
-|.................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee................c|
-|.........................ce......................................ec......................................c|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccccccccccccccccccccccccccccccccccccccc|
-|....................................................................................iiiiiiiiiiiiiiiiiiiiii|
+|aaaaaaaaaaaabbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbdbbbdbbbbbbbbbbb|
+|bbbbbbbbbbbdbbbbbc.eeeeeeeeeeffffffffffffffffffffff.....................................cfffffffffffffffff|
+|ggghhhgggggggggggc.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.c................f|
+|.................c.iiiiiiiiiiiii........................................................c................f|
+|.................c......................................................................c................f|
+|.................c.iiiiiiiiiiiiiiiiiiiiiiii.............................................c................f|
+|.................c.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c.iiiiiiiiiiiiiiiiiii..................................................c................f|
+|.................c.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.c................f|
+|.................c......................................................................cfffffffffffffffff|
+|.................c......................................................................cfffffffffffffffff|
+|.................c......................................................................c................f|
+|.................c.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.c................f|
+|.................c......................................................................c................f|
+|.................c.....................................................................fc................f|
+|.................c.....................................................................fc................f|
+|.................c.iiiiiiiiiiiii.......................................................fc................f|
+|.................c......................................................................c................f|
+|.................c.fffffffffffffffffffffffffffffffffffffffffffff........................c................f|
+|.................c......................................................................c................f|
+|bbbbbbbbbbbbbbbbbc.................................................bbbbbbb.aaaaaaaaaaaa.cfffffffffffffffff|
+|.................cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccciiiiiiiiiiiiiiiii|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[90m"
+c "\x1b[34m"
 d "\x1b[1;2;7m"
-e "\x1b[34m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-h "\x1b[1m"
+e "\x1b[1m"
+f "\x1b[90m"
+g "\x1b[7m"
+h "\x1b[1;7m"
 i "\x1b[1;34m"
 cursor none
