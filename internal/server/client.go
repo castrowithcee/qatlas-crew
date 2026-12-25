@@ -32,6 +32,7 @@ type client struct {
 	sending bool // as after
 	waits   atomic.Int32
 	files   fileWork
+	uploads uploads
 	sudo    sudo
 	copying state.ID // the pane in copy mode, only the goroutine that reads requests uses it
 	// dragging is the pane last dragged in, for the same goroutine.
@@ -124,7 +125,8 @@ func (c *client) handshake() error {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
-			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover},
+			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
+			proto.CapTransfer},
 		Program: c.s.opts.Version,
 	})
 	c.conn = conn
@@ -134,6 +136,7 @@ func (c *client) handshake() error {
 // leave removes the client. Nothing else ends with it.
 func (c *client) leave() {
 	c.close()
+	c.uploads.end()
 	c.takeSudo()()
 	c.endCopying()
 	c.endDrag("")

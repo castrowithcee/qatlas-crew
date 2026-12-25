@@ -13,7 +13,15 @@ func exampleMessages() map[string]*Message {
 		"message_failed.json":   {Kind: KindResponse, ID: 8, Error: &Error{Code: "not_found", Message: "no such pane"}},
 		"message_event.json":    {Kind: KindEvent, Seq: 42, Method: "pane.exited", Params: json.RawMessage(`{"pane":"p-1","code":0}`)},
 		"message_handover.json": {Kind: KindEvent, Seq: 43, Method: CapHandover, Params: json.RawMessage(`{}`)},
-		"message_error.json":    {Kind: KindError, Error: &Error{Code: "bad_request", Message: "unknown method"}},
+		"message_transfer_put.json": {Kind: KindRequest, ID: 9, Method: "files.transfer.put", Params: json.RawMessage(
+			`{"root":"/work","path":"into","entries":[{"path":"docs","kind":"dir","mode":493},` +
+				`{"path":"docs/run.sh","kind":"file","size":3,"modified":1600000000000000001,"mode":493,"data":"bHMK","replace":true},` +
+				`{"path":"docs/large.img","kind":"file","size":5368709120,"mode":420}]}`)},
+		"message_transfer_opened.json": {Kind: KindResponse, ID: 9, Result: json.RawMessage(
+			`{"entries":[{"status":"done","made":true},{"status":"done"},{"status":"open","upload":1}]}`)},
+		"message_transfer_part.json": {Kind: KindRequest, ID: 10, Method: "files.transfer.part", Params: json.RawMessage(
+			`{"upload":1,"offset":5368709117,"data":"ZW5k"}`)},
+		"message_error.json": {Kind: KindError, Error: &Error{Code: "bad_request", Message: "unknown method"}},
 	}
 }
 

@@ -1,0 +1,1 @@
+{"kind":"request","id":9,"method":"files.transfer.put","params":{"root":"/work","path":"into","entries":[{"path":"docs","kind":"dir","mode":493},{"path":"docs/run.sh","kind":"file","size":3,"modified":1600000000000000001,"mode":493,"data":"bHMK","replace":true},{"path":"docs/large.img","kind":"file","size":5368709120,"mode":420}]}}

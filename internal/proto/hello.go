@@ -49,6 +49,9 @@ const (
 	// CapHandover lets the server tell a client that another server is about to
 	// take over the session, see the package comment.
 	CapHandover = "server.handover"
+	// CapTransfer means that the server copies files and folders to and from
+	// other machines, see the methods "files.transfer".
+	CapTransfer = "files.transfer"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.
