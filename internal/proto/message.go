@@ -48,6 +48,8 @@ type Message struct {
 	Params json.RawMessage `json:"params,omitempty"`
 	Result json.RawMessage `json:"result,omitempty"`
 	Error  *Error          `json:"error,omitempty"`
+	// Secret makes Conn.Send overwrite Params, which are JSON already, and every copy it made of them.
+	Secret bool `json:"-"`
 }
 
 // ErrBadMessage marks a control frame that breaks the format.

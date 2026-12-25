@@ -585,7 +585,23 @@ contents, which are not fetched.
   `n`, `N`, `e`, `r`, `d`). Deleting always asks.
 - `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
+- A file that belongs to someone else shows its owner in the list and in the editor.
 - `esc` steps back and at last gives the keyboard to the terminal.
+
+#### Files that need sudo
+
+On Linux and macOS, when your rights are not enough to open or save a file, `Files` asks for your `sudo` password
+(or only for your consent, where `sudo` needs none). Your own rights are always tried first, and `sudo` runs only the
+SFTP service of the system, never `qcrew` or an editor, so `$EDITOR` is never started with `sudo` for such a file.
+The password is not stored or logged.
+
+- `sudo_keep` (settings, `Files`) says how long it stays open: `once`, `5m` (default), `15m` or `connection`. While it
+  is open, `Files` says so, and `End sudo` (`ctrl+l`) ends it at once. It also ends when you disconnect.
+- It holds only for the window you typed the password in. Commands, scripts and agents never get it.
+- Text that only `sudo` can read is never kept as a draft, so unsaved changes of it are lost when `qcrew` closes.
+- Saving keeps owner, group and rights. It is refused if access control lists or extended attributes would be lost,
+  or if you may not enter the folder of the file.
+- Creating, renaming and deleting never use `sudo`. Windows has none.
 
 ### Git
 
@@ -976,7 +992,7 @@ the next step. The server reads the file when it starts, after a change on the s
 in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
 `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
-`redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`,
+`redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
 `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `image_paste_key`, `keys`, `commands`, `ssh_options`,
 `host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
@@ -1026,6 +1042,7 @@ resume_agents_delay_ms: 100   # pause between the starts of two agents, 0 to 600
 narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 snippet_run: true         # whether a snippet can be run at once, not only inserted
+sudo_keep: 5m             # how long sudo stays open in Files: once, 5m, 15m or connection
 host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows

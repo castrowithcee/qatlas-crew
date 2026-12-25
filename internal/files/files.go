@@ -85,6 +85,15 @@ func (t *Tree) open(rel string, dir bool) (*os.File, fs.FileInfo, error) {
 	return f, info, nil
 }
 
+// Readable is nil if Read could open the file rel.
+func (t *Tree) Readable(rel string) error {
+	f, _, err := t.open(rel, false)
+	if err == nil {
+		_ = f.Close()
+	}
+	return err
+}
+
 // join puts a name below rel.
 func join(rel, name string) string {
 	if rel == "" {

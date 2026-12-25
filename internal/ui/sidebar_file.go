@@ -53,6 +53,8 @@ type Sidebar struct {
 	WindowTitle func() string `json:"-"`
 	// ImagePasteKey is the image_paste_key setting, nil for none.
 	ImagePasteKey func() string `json:"-"`
+	// SudoKeep is the sudo_keep setting, nil for its default.
+	SudoKeep func() string `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.

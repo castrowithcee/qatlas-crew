@@ -68,9 +68,10 @@ type Model struct {
 	full     bool          // only the terminals show
 	peek     bool          // the way out of full screen shows
 	drag     drag
-	pop      overlay   // the open menu or dialog, nil if none
-	grip     BarGrip   // of the bars over everything and of the prompt window
-	float    *floating // the popup of an own command, nil if none
+	pop      overlay    // the open menu or dialog, nil if none
+	secret   *secretAsk // the question of AskSecret on the screen
+	grip     BarGrip    // of the bars over everything and of the prompt window
+	float    *floating  // the popup of an own command, nil if none
 	mark     marking
 	link     *linkPress // a Ctrl+click the server has not answered yet
 	hover    linkHover  // the link under the pointer while Ctrl is held
@@ -202,6 +203,7 @@ func (m *Model) other(msg tea.Msg) {
 }
 
 func (m *Model) finish() tea.Cmd {
+	m.dropSecret()
 	m.tryLeave()
 	if m.done {
 		m.letGo("")

@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -40,7 +41,24 @@ func TestMain(m *testing.M) {
 	}
 	// Use the ConPTY of the system, so that no test touches the data directory.
 	os.Setenv("QCREW_CONPTY_DIR", "none")
-	os.Exit(m.Run())
+	hidden, err := hideSudo()
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	code := m.Run()
+	_ = os.RemoveAll(hidden)
+	os.Exit(code)
+}
+
+// hideSudo puts a sudo that does nothing before the real one, whatever a test forgets. It returns its folder.
+func hideSudo() (string, error) {
+	dir, err := os.MkdirTemp("", "qcrew-sudo")
+	if err != nil {
+		return "", err
+	}
+	os.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	return dir, os.WriteFile(filepath.Join(dir, "sudo"), []byte("#!/bin/sh\nexit 1\n"), 0o755)
 }
 
 // systemPrograms are test programs of one operating system.

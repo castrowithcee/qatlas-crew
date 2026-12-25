@@ -32,6 +32,7 @@ type client struct {
 	sending bool // as after
 	waits   atomic.Int32
 	files   fileWork
+	sudo    sudo
 	copying state.ID // the pane in copy mode, only the goroutine that reads requests uses it
 	// dragging is the pane last dragged in, for the same goroutine.
 	dragging state.ID
@@ -131,6 +132,7 @@ func (c *client) handshake() error {
 // leave removes the client. Nothing else ends with it.
 func (c *client) leave() {
 	c.close()
+	c.takeSudo()()
 	c.endCopying()
 	c.endDrag("")
 	c.s.ssh.leave(c.id)

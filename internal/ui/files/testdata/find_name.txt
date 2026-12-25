@@ -1,8 +1,8 @@
   Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
  New space • Menu        │  demo
  · demo                  │/ *gui
-                         │    NAME           SIZE  MODIFIED
-                         │    ─────────────────────────────
+                         │    NAME           SIZE  MODIFIED  OWNER
+                         │    ────────────────────────────────────
                          │>   docs/guide.md
                          │
                          │

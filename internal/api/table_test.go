@@ -3,6 +3,8 @@ package api
 import (
 	"encoding/json"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-kit/jsonschema"
@@ -78,5 +80,26 @@ func checkCommand(t *testing.T, m Method, paths map[string]bool) {
 		if name != "" && !fields[name] {
 			t.Errorf("%s: the command names the field %q, which the arguments lack", m.Name, name)
 		}
+	}
+}
+
+// No command, and so no script, has a way to the rights of root.
+func TestNoCommandReachesSudo(t *testing.T) {
+	found := 0
+	for _, m := range Methods {
+		sudo := strings.HasPrefix(m.Name, "files.sudo.")
+		if m.Args != nil {
+			sudo = sudo || slices.ContainsFunc(Fields(reflect.TypeOf(m.Args)), func(f Field) bool { return f.Name == "sudo" })
+		}
+		if !sudo {
+			continue
+		}
+		found++
+		if m.Command != nil || m.UsedBy != "" {
+			t.Errorf("%s has a command", m.Name)
+		}
+	}
+	if found != 6 {
+		t.Errorf("found %d methods with sudo", found)
 	}
 }

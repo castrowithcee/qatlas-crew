@@ -38,6 +38,8 @@ type Entry struct {
 	OpenDir bool
 	// Broken marks a name that is not valid UTF-8: it cannot be named in a path again.
 	Broken bool
+	// Owner is as Content.Owner.
+	Owner string
 }
 
 // IsFolder reports whether the entry can be listed.
@@ -79,6 +81,7 @@ func (t *Tree) entry(dir string, d fs.DirEntry) Entry {
 	// Info costs nothing on Windows and one lstat elsewhere. An entry that just vanished keeps its kind.
 	if info, err := d.Info(); err == nil {
 		e.Modified, e.Hidden = info.ModTime(), e.Hidden || hiddenAttr(info)
+		e.Owner = foreignOwner(info)
 		if info.Mode().IsRegular() {
 			e.Size = info.Size()
 		}

@@ -45,6 +45,13 @@ Terminal handling, used by `qatlas-kit`, version v0.49.0.
 - Source: <https://cs.opensource.google/go/x/term>
 - License: BSD-3-Clause, Copyright 2009 The Go Authors
 
+## github.com/pkg/sftp and github.com/kr/fs
+
+Reading and saving files through the SFTP service of OpenSSH that sudo starts, versions v1.13.13 and v0.1.0.
+
+- Source: <https://github.com/pkg/sftp>, <https://github.com/kr/fs>
+- License: BSD-2-Clause, Copyright (c) 2013, Dave Cheney (sftp); BSD-3-Clause, Copyright (c) 2012 The Go Authors (fs)
+
 ## herdr
 
 Terminal multiplexer whose behavior qcrew follows. The PowerShell prompt hook that reports the directory
