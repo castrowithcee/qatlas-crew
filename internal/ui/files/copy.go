@@ -9,12 +9,15 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // The actions without a key, by the ID of their button.
 const (
 	doSend      = "send"
 	doCopyPaths = "copypaths"
+	doUpload    = "upload"
+	doDownload  = "download"
 )
 
 const (
@@ -86,16 +89,49 @@ func (a *Area) sendEntries(p *place) {
 	}
 }
 
-// pasteEntries puts what was copied into the folder t is about, or else beside it.
-func (a *Area) pasteEntries(p *place, t target) {
-	marked := ""
-	if t.kind == api.FileKindDir && p.list.names[t.name] {
+// into is where new entries go: into the folder marked of in if t is about one, or else beside what t is about.
+func (t target) into() (in api.FilesAt, marked string) {
+	if t.kind == api.FileKindDir && t.place.list.names[t.name] {
 		marked = t.name
 	}
-	a.host.PasteFiles(api.FilesAt{Root: t.root, Path: strings.Join(t.dir, "/")}, marked)
+	return api.FilesAt{Root: t.root, Path: strings.Join(t.dir, "/")}, marked
 }
 
-// copyChoices are the entries of the menu that copy, paste and send.
+// pasteEntries puts what was copied into the folder t is about, or else beside it.
+func (a *Area) pasteEntries(_ *place, t target) {
+	in, marked := t.into()
+	a.host.PasteFiles(in, marked)
+}
+
+func (a *Area) upload(t target, folder bool) {
+	in, marked := t.into()
+	a.host.UploadFiles(in, marked, folder)
+}
+
+func (a *Area) download(p *place) {
+	if b := p.chosen(); a.host.Elsewhere() != "" && a.usable(b) {
+		a.host.DownloadFiles(b.at(), selectionMsg{p, barDone})
+	}
+}
+
+// exchanges are the buttons that bring entries to another machine or from there.
+func (a *Area) exchanges(p *place) []look.Action {
+	if a.host == nil || !p.browsing() {
+		return nil
+	}
+	picked := p.count() > 0 || p.marked().name != ""
+	switch {
+	case a.host.Elsewhere() != "" && picked:
+		return []look.Action{{ID: doUpload, Label: "Upload"}, {ID: doDownload, Label: "Download"}}
+	case a.host.Elsewhere() != "":
+		return []look.Action{{ID: doUpload, Label: "Upload"}}
+	case a.host.CanSend() && picked:
+		return []look.Action{{ID: doSend, Label: "Send to"}}
+	}
+	return nil
+}
+
+// copyChoices are the entries of the menu that copy and paste, also between machines.
 func (a *Area) copyChoices(t target) (out []ui.Choice) {
 	add := func(label, what string) { out = append(out, ui.Choice{Label: label, Msg: opMsg{t, what}}) }
 	usable := t.name != "" && t.place.list.names[t.name]
@@ -107,6 +143,16 @@ func (a *Area) copyChoices(t target) (out []ui.Choice) {
 	}
 	if usable && a.host.CanSend() {
 		add("Send to", opSend)
+	}
+	if a.host.Elsewhere() == "" {
+		return out
+	}
+	add("Upload here", opUpload)
+	if a.host.FoldersApart() {
+		add("Upload folder here", opUploadFolder)
+	}
+	if usable {
+		add("Download", opDownload)
 	}
 	return out
 }
@@ -122,19 +168,30 @@ func (a *Area) copyOp(msg opMsg) {
 		a.pasteEntries(t.place, t)
 	case opSend:
 		a.host.SendFiles([]api.FilesAt{t.at()}, nil)
+	case opUpload, opUploadFolder:
+		a.upload(t, msg.what == opUploadFolder)
+	case opDownload:
+		a.host.DownloadFiles([]api.FilesAt{t.at()}, nil)
 	}
 }
 
 // do runs an action that has no key.
 func (a *Area) do(id string) bool {
 	p := a.at
-	if !p.browsing() || id != doSend && id != doCopyPaths {
+	if !p.browsing() {
 		return false
 	}
-	if id == doSend {
+	switch id {
+	case doSend:
 		a.sendEntries(p)
-	} else {
+	case doCopyPaths:
 		a.copyPaths(p)
+	case doUpload:
+		a.upload(p.marked(), false)
+	case doDownload:
+		a.download(p)
+	default:
+		return false
 	}
 	return true
 }

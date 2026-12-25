@@ -132,6 +132,12 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 		a.copyEntries(p)
 	case doSend:
 		a.sendEntries(p)
+	case doUpload:
+		a.upload(p.marked(), false)
+	case opUploadFolder:
+		a.upload(p.marked(), true)
+	case doDownload:
+		a.download(p)
 	case doCopyPaths:
 		a.copyPaths(p)
 	case barMove:
@@ -146,6 +152,13 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 	out := []ui.Choice{choice("Move", barMove), choice("Copy", keyCopy)}
 	if a.host.CanSend() {
 		out = append(out, choice("Send to", doSend))
+	}
+	if a.host.Elsewhere() != "" {
+		out = append(out, choice("Upload here", doUpload))
+		if a.host.FoldersApart() {
+			out = append(out, choice("Upload folder here", opUploadFolder))
+		}
+		out = append(out, choice("Download", doDownload))
 	}
 	return append(out, choice("Copy paths", doCopyPaths), choice("Delete", barDeleteMany), choice("Done", barDone))
 }

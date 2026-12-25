@@ -47,6 +47,16 @@ type Host interface {
 	// SendFiles asks for a folder of another machine and copies the entries of one root there. The area then gets
 	// sent.
 	SendFiles(at []api.FilesAt, sent tea.Msg)
+	// Elsewhere names the machine qcrew runs on if the area shows the files of another one, else it is "". Only then
+	// UploadFiles and DownloadFiles do something.
+	Elsewhere() string
+	// FoldersApart reports that UploadFiles asks either for files or for a folder.
+	FoldersApart() bool
+	// UploadFiles lets the user choose files of the machine qcrew runs on, or with folder one folder, and copies them
+	// into the folder marked of in, or into in itself if that is "".
+	UploadFiles(in api.FilesAt, marked string, folder bool)
+	// DownloadFiles asks for a folder of that machine and copies the entries of one root there. The area then gets sent.
+	DownloadFiles(at []api.FilesAt, sent tea.Msg)
 	// ToTerminal gives the keyboard back to the panes, closing an area that hides them.
 	ToTerminal()
 	// OpenRepo opens the area that shows repositories with one of them, named as git.repos does.

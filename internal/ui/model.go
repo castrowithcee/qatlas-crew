@@ -94,6 +94,7 @@ type Model struct {
 	texts       textPaste
 
 	transfers transferState
+	hereNow   hereState
 
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays

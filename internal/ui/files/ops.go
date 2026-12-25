@@ -31,6 +31,10 @@ const (
 	opPaste     = "paste"
 	opSend      = "send"
 	opCopyPath  = "copy path"
+	opUpload    = "upload"
+	opDownload  = "download"
+	// opUploadFolder is for dialogs of a system that ask either for files or for a folder.
+	opUploadFolder = "upload folder"
 )
 
 // target is what an action on the list is about: the folder shown and, if one
@@ -227,7 +231,7 @@ func (a *Area) operate(msg opMsg) {
 		named("Rename", "Rename", t.name)
 	case opMove:
 		a.startPick(batch{place: p, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}})
-	case opCopy, opCopyPath, opPaste, opSend:
+	case opCopy, opCopyPath, opPaste, opSend, opUpload, opUploadFolder, opDownload:
 		a.copyOp(msg)
 	case opDelete:
 		if t.kind == api.FileKindDir {

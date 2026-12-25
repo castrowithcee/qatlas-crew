@@ -19,7 +19,8 @@ var about = map[string]look.Action{
 	"Move": {Desc: "To another folder"}, "Move here": {Desc: "Into the shown folder"},
 	"Select": {Desc: "More than one entry"}, "Copy paths": {Desc: "Of the selected entries, one per line"},
 	"Copy": {Key: keyCopy, Desc: "To paste it in any folder"}, "Paste here": {Key: keyPaste, Desc: "Into the marked folder"},
-	"Send to":   {Desc: "Another machine"},
+	"Send to": {Desc: "Another machine"},
+	"Upload":  {}, "Upload here": {Label: "Upload"}, "Upload folder here": {Label: "Upload folder"}, "Download": {},
 	"Copy path": {Desc: "The full path"}, "Insert path": {Desc: "Into the focused pane"},
 	"Open": {Key: "enter", Desc: "The marked entry"}, "Filter": {Key: "/", Desc: "By name, in this folder"},
 	"Find name": {Desc: "By name, in all folders"}, "Find text": {Key: barFindText, Desc: "In all files"},
@@ -44,6 +45,18 @@ func describe(a look.Action) look.Action {
 	return a
 }
 
+// describe says also which machine an upload is from and where a download goes.
+func (a *Area) describe(x look.Action) look.Action {
+	x = describe(x)
+	switch x.Label {
+	case "Upload", "Upload folder":
+		x.Desc = "From " + a.host.Elsewhere()
+	case "Download":
+		x.Desc = "To " + a.host.Elsewhere()
+	}
+	return x
+}
+
 func opensMenu(a look.Action) bool { return a.Key == barMore }
 
 // buttons are all of the head and the foot, the way back first.
@@ -58,7 +71,7 @@ func (a *Area) buttons() (out []look.Action) {
 func (a *Area) Actions() []look.Action {
 	out := slices.DeleteFunc(a.buttons(), opensMenu)
 	for i := range out {
-		out[i] = describe(out[i])
+		out[i] = a.describe(out[i])
 	}
 	return out
 }
@@ -68,7 +81,7 @@ func (a *Area) MenuEntries() []ui.MenuEntry {
 	if p := a.at; !slices.ContainsFunc(a.headButtons(), opensMenu) && !(p.browsing() && p.count() > 0) {
 		return nil
 	}
-	return ui.MenuEntries(a.choices(a.at.about()), describe)
+	return ui.MenuEntries(a.choices(a.at.about()), a.describe)
 }
 
 // Typing implements ui.ActionLister.
