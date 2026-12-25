@@ -207,17 +207,18 @@ func (m *Model) underlineLink(c *canvas, t tile) {
 		spans = m.hover.found.spans
 	}
 	for _, span := range spans {
-		if span.Row < 0 || span.Row >= rows(t) {
+		row := span.Row - t.skip
+		if row < 0 || row >= rows(t) {
 			continue
 		}
 		for x := max(span.Start, 0); x <= min(span.End, int(s.Cols)-1, t.inner.Width-1); x++ {
-			drawn := c.CellAt(t.inner.X+x, t.inner.Y+span.Row)
+			drawn := c.CellAt(t.inner.X+x, t.inner.Y+row)
 			if drawn == nil || drawn.Width == 0 || drawn.Style.Underline != uv.UnderlineNone {
 				continue
 			}
 			marked := *drawn
 			marked.Style.Underline = uv.UnderlineSingle
-			c.Buffer.SetCell(t.inner.X+x, t.inner.Y+span.Row, &marked)
+			c.Buffer.SetCell(t.inner.X+x, t.inner.Y+row, &marked)
 		}
 	}
 }

@@ -362,12 +362,24 @@ the switcher of the narrow view. Type to search by name, text or tag.
 `ctrl+e` in a pane with an agent, `Edit prompt` in the status line, or in the tab row without one, in the menu of the
 pane or in `menu`, and in the switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel`
 or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor has the
-[keys of desktop apps](#text-fields). In a pane without an agent `ctrl+e` goes to the program.
+[keys of desktop apps](#text-fields) and starts at the end of the text. In a pane without an agent `ctrl+e` goes to the
+program.
 
-With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
-sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
-your text at the cursor, without sending it and without removing what the field holds. If the program does not take
-pasted text as one block, text of more than one line is not pasted; copy it instead.
+The buttons in the upper line of the window say where it is, and `qcrew` remembers the last one you clicked:
+
+- `Below`: a third of the height, under the last lines of the agent. The programs keep their size, only less of them
+  shows.
+- `Beside`: the right half. The panes become narrower while it is open.
+- `Large`: nearly the whole screen.
+
+With `Below` and `Beside` the wheel over a pane scrolls its output, and you can select text there, while what you type
+goes to the editor. A small terminal leaves out what has no room, and the narrow view always fills the screen.
+
+With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
+With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
+without sending it and without removing what the field holds. If the program does not take pasted text as one block, text
+of more than one line is not pasted; copy it instead. `ctrl+s`, `ctrl+enter` and `ctrl+e` do the same as the button. Many
+terminals report `ctrl+enter` as `enter`, which only starts a new line.
 
 - A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
   new text and paste it, as it does whenever reading fails.
@@ -382,7 +394,7 @@ pasted text as one block, text of more than one line is not pasted; copy it inst
   holds it. A window with changes that is open when the client ends saves them to a file and names it then. These
   files are in `state/sessions/NAME/prompts/`.
 
-`prompt_key` in `config.yaml` sets another key, `""` for none.
+`prompt_key` in `config.yaml` sets another key than `ctrl+e`, `""` for none, and `prompt_layout` where the window opens.
 
 ### Integrations
 
@@ -988,9 +1000,10 @@ in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after th
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
 `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
 `redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
-`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `image_paste_key`, `keys`, `commands`, `ssh_options`,
-`host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
-the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
+`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`, `image_paste_key`, `keys`,
+`commands`, `ssh_options`, `host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix`
+are read by the client, from the file on the machine you sit at, when it attaches, after a change on its settings page
+and with `Reload config`.
 
 The command line works with the same file:
 
@@ -1042,6 +1055,7 @@ host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
+prompt_layout: below      # where the prompt of an agent is edited: below, beside or large; the last choice there
 image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
 copy_on_select: true      # false: the selection stays and ctrl+c copies it

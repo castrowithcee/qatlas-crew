@@ -89,25 +89,21 @@ func (c *client) claimed(id state.ID, fn func(*promptPane) error) error {
 	return fn(t)
 }
 
-// withPrompt reads the prompt of a pane and hands it to fn under its claim.
-func (c *client) withPrompt(id state.ID, fn func(*promptPane, promptedit.Prompt) error) error {
-	return c.claimed(id, func(t *promptPane) error { return t.read(fn) })
-}
-
 func (t *promptPane) readable() bool { return !t.reported && promptedit.Supports(t.agent) }
 
-func (t *promptPane) read(fn func(*promptPane, promptedit.Prompt) error) error {
+// read reads the prompt and hands it to fn. One that still looks like last is last.
+func (t *promptPane) read(last string, fn func(promptedit.Prompt) error) error {
 	if !t.readable() {
 		return errNoAgent
 	}
 	if err := t.unasked(); err != nil {
 		return err
 	}
-	now, err := promptedit.Read(t, promptedit.Kind(t.agent), t.p.lastPrompt())
+	now, err := promptedit.Read(t, promptedit.Kind(t.agent), last)
 	if err != nil {
 		return err
 	}
-	return fn(t, now)
+	return fn(now)
 }
 
 // look tells what the field shows and of which run of the agent.
@@ -123,8 +119,9 @@ func (c *client) promptOpen(p api.PromptOpen) (any, error) {
 				out.Insert = true
 				return nil
 			}
-			return t.read(func(t *promptPane, now promptedit.Prompt) error {
+			return t.read(t.p.lastPrompt(), func(now promptedit.Prompt) error {
 				out = api.PromptOpened{Text: now.Text, State: t.look(now) + revision(now.Text), Unsure: now.Unsure}
+				t.rememberOpened(now.Text)
 				return nil
 			})
 		})
@@ -149,7 +146,7 @@ func (c *client) promptWrite(p api.PromptWrite) (any, error) {
 		if err != nil {
 			return nil, &promptError{err: err}
 		}
-		if err := c.replacePrompt(p.Pane, look, p.Text); err != nil {
+		if err := c.replacePrompt(p.Pane, look, opened, p.Text); err != nil {
 			return nil, &promptError{err, draft}
 		}
 		c.s.dropPrompt(draft)
@@ -157,20 +154,28 @@ func (c *client) promptWrite(p api.PromptWrite) (any, error) {
 	})
 }
 
-func (c *client) replacePrompt(id state.ID, look, text string) error {
+// replacePrompt writes text if the field still shows what was opened. The same prompt looks different once the pane has
+// another width, so there its text counts.
+func (c *client) replacePrompt(id state.ID, look, opened, text string) error {
 	text = promptedit.Clean(text)
 	if len(text) > maxPrompt {
 		return promptedit.Refusal("the text is too long for an input field")
 	}
-	return c.withPrompt(id, func(t *promptPane, now promptedit.Prompt) error {
-		if t.look(now) != look {
-			return promptedit.ErrChanged
+	return c.claimed(id, func(t *promptPane) error {
+		last, known := t.openedAs(opened)
+		if !known {
+			last = t.p.lastPrompt()
 		}
-		if err := promptedit.Write(t, now, text); err != nil {
-			return err
-		}
-		t.p.rememberPrompt(t.claim, text)
-		return nil
+		return t.read(last, func(now promptedit.Prompt) error {
+			if t.look(now) != look && !(known && now.Text == last) {
+				return promptedit.ErrChanged
+			}
+			if err := promptedit.Write(t, now, text); err != nil {
+				return err
+			}
+			t.p.rememberPrompt(t.claim, text)
+			return nil
+		})
 	})
 }
 
