@@ -10,7 +10,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
@@ -27,8 +26,6 @@ const (
 	schemeWait = 750 * time.Millisecond
 	// paletteWait gathers the many answers about the palette into one report.
 	paletteWait = 100 * time.Millisecond
-	// replyWait is how long the rest of an answer cut in two may take.
-	replyWait = time.Second
 )
 
 // colorReport is what the server hears about the colors of the terminal. It
@@ -41,7 +38,6 @@ type colorReport struct {
 	gathering    bool      // the report of the palette is due
 	apart        bool      // paletteInput has every answer about the palette
 	sent         api.ClientTheme
-	cut          time.Time // until then keys may be the rest of an answer
 }
 
 type (
@@ -142,38 +138,6 @@ func hexColor(c color.Color) string {
 	}
 	r, g, b, _ := c.RGBA()
 	return fmt.Sprintf("#%02x%02x%02x", r>>8, g>>8, b>>8)
-}
-
-// noteReply notices an answer of the terminal that stalls: it arrives as an
-// unknown sequence, and its rest as plain keys.
-func (m *Model) noteReply(msg tea.Msg) {
-	r := &m.colors.report
-	switch msg := msg.(type) {
-	case uv.UnknownEvent:
-		if strings.HasPrefix(string(msg), "\x1b]") {
-			r.cut = m.now().Add(replyWait)
-		}
-	case tea.ForegroundColorMsg, tea.BackgroundColorMsg, tea.CursorColorMsg:
-		r.cut = time.Time{}
-	}
-}
-
-// cutKey keeps the rest of such an answer from the program.
-func (m *Model) cutKey(k tea.Key) bool {
-	r := &m.colors.report
-	if !m.now().Before(r.cut) {
-		return false
-	}
-	// The end of the sequence, BEL or ST, reads as a key too.
-	if k.Mod == tea.ModCtrl && k.Code == 'g' || k.Mod == tea.ModAlt && k.Code == '\\' {
-		r.cut = time.Time{}
-		return true
-	}
-	if k.Text != "" && strings.Trim(k.Text, "0123456789abcdefABCDEFrg:/;#") == "" {
-		return true
-	}
-	r.cut = time.Time{}
-	return false
 }
 
 // asksPalette says whether the terminal is asked for its palette. As in herdr,

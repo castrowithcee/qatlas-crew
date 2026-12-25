@@ -55,6 +55,8 @@ func TestThemeScreens(t *testing.T) {
 	}{
 		{"theme_dark", "auto", tui.ProfileTrueColor, color.Black},
 		{"theme_light", "auto", tui.ProfileTrueColor, color.White},
+		{"theme_qatlas_dark", "qatlas dark", tui.ProfileTrueColor, color.Black},
+		{"theme_qatlas_light", "qatlas light", tui.ProfileTrueColor, color.White},
 		{"theme_16", "terminal", tui.ProfileANSI16, color.Black},
 		{"theme_no_color", "auto", tui.ProfileMono, color.Black},
 	} {

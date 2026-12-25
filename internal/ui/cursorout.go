@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/charmbracelet/x/ansi"
 )
@@ -19,6 +20,7 @@ type cursorOutput struct {
 	// repeat places the cursor again after a synchronized update: some input
 	// methods do not see moves inside one. Windows Terminal shows it as movement.
 	repeat bool
+	asked  *queries // told what the terminal is asked, may be nil
 
 	mu     sync.Mutex
 	at     *hostPlace // to park at, nil to leave the cursor alone
@@ -39,6 +41,9 @@ const (
 func (t *cursorOutput) Write(p []byte) (int, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	if t.asked != nil {
+		t.asked.sent(p, time.Now()) // before the answer can come
+	}
 	if !t.parked && t.at == nil {
 		return t.w.Write(p)
 	}

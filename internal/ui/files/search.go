@@ -71,7 +71,7 @@ func (a *Area) newGrep(dir []string) *grep {
 			Up: keyUp, Down: keyDown, PageUp: keyPageUp, PageDown: keyPageDown, First: keyFirst, Last: keyLast,
 			Left: keyLeft, Right: keyRight, Enter: keyEnter, Search: tui.ActionSearch, Back: tui.ActionBack,
 		},
-		Empty: textNoMatch, ClickOpens: true,
+		Empty: textNoMatch,
 	}, a.keys, a.text)
 	if err != nil {
 		panic("the list of matches: " + err.Error())

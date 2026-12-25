@@ -2,7 +2,8 @@
 | Appearance ▾                           |
 |────────────────────────────────────────|
 | Theme                                 ▐|
-|  auto   terminal   catppuccin mocha   ▐|
+|  auto   qatlas dark   qatlas light    ▐|
+|  terminal   catppuccin mocha          ▐|
 |  catppuccin latte   nord              ▐|
 |  atom one dark   atom one light       ▐|
 |  rose pine   rose pine dawn           ▐|
@@ -11,8 +12,8 @@
 |  tokyo night day   dracula   gruvbox  ▐|
 |  gruvbox light   solarized            ▐|
 |  solarized light   kanagawa           ▐|
-|  kanagawa lotus   vesper              ▐|
-| auto follows light and dark of the    ▐|
+|  kanagawa lotus   vesper              ▕|
+| auto follows light and dark of the    ▕|
 | terminal                              ▕|
 |                                       ▕|
 | Status line                           ▕|
@@ -20,14 +21,14 @@
 | Branch, changes and push state of the ▕|
 | folder you work in                    ▕|
 |                                       ▕|
-| Widest narrow view                    ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |cccccccccccccccccccccccccccccccccccccccc|
 |.aaaaa..................................|
-|.dddddd.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb...|
+|.dddddd.bbbbbbbbbbbbb.bbbbbbbbbbbbbb....|
+|.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb..........|
 |.bbbbbbbbbbbbbbbbbb.bbbbbb..............|
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb.......|
 |.bbbbbbbbbbb.bbbbbbbbbbbbbbbb...........|
@@ -36,8 +37,8 @@
 |.bbbbbbbbbbbbbbbbb.bbbbbbbbb.bbbbbbbbb..|
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbb............|
 |.bbbbbbbbbbbbbbbbb.bbbbbbbbbb...........|
-|.bbbbbbbbbbbbbbbb.bbbbbbbb..............|
-|.cccccccccccccccccccccccccccccccccc.....|
+|.bbbbbbbbbbbbbbbb.bbbbbbbb.............c|
+|.cccccccccccccccccccccccccccccccccc....c|
 |.cccccccc..............................c|
 |.......................................c|
 |.aaaaaaaaaaa...........................c|
@@ -45,7 +46,6 @@
 |.ccccccccccccccccccccccccccccccccccccc.c|
 |.cccccccccccccccccc....................c|
 |.......................................c|
-|.aaaaaaaaaaaaaaaaaa....................c|
 |........................................|
 
 a "\x1b[1m"

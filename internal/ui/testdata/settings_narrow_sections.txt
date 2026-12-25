@@ -16,11 +16,11 @@
 | Input methods                          |
 |────────────────────────────────────────|
 | Theme                                 ▐|
-|  auto   terminal   catppuccin mocha   ▕|
+|  auto   qatlas dark   qatlas light    ▕|
+|  terminal   catppuccin mocha          ▕|
 |  catppuccin latte   nord              ▕|
 |  atom one dark   atom one light       ▕|
 |  rose pine   rose pine dawn           ▕|
-|  selenized dark   selenized light     ▕|
 |                                        |
 
 |aaaaaaaaa......................bbbbbbbbb|
@@ -41,11 +41,11 @@
 |........................................|
 |dddddddddddddddddddddddddddddddddddddddd|
 |.aaaaa..................................|
-|.eeeeee.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb..d|
+|.eeeeee.bbbbbbbbbbbbb.bbbbbbbbbbbbbb...d|
+|.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb.........d|
 |.bbbbbbbbbbbbbbbbbb.bbbbbb.............d|
 |.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb......d|
 |.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
 |........................................|
 
 a "\x1b[1m"

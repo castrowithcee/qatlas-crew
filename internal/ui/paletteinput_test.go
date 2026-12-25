@@ -7,11 +7,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"os"
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -74,7 +72,7 @@ func TestKeyDoesNotWaitBehindThePalette(t *testing.T) {
 			written <- err
 		}()
 	}}
-	in := &paletteInput{File: inner}
+	in := &paletteInput{File: inner, hold: newAnswerHold(nil)}
 	f.model.colors.report.apart = true
 	ctx, cancel := context.WithTimeout(t.Context(), deadline)
 	defer cancel()
@@ -183,15 +181,6 @@ func TestInputKeepsAllButTheAnswers(t *testing.T) {
 	}
 }
 
-func TestInputHoldsNothingBack(t *testing.T) {
-	p := &paletteInput{}
-	for _, chunk := range []string{"\x1b", "\x1b]", "\x1b]4;1;rgb:11", "\x1b[20", "0~", "\x1b]4;1;#112233\a"} {
-		if rest, _ := p.filter([]byte(chunk)); string(rest) != chunk {
-			t.Errorf("%q became %q", chunk, rest)
-		}
-	}
-}
-
 // What Bubble Tea makes of the input must not change where answers are gone.
 func TestInputWithoutAnswersReadsTheSame(t *testing.T) {
 	const one, two = "\x1b]4;1;#112233\a", "\x1b]4;2;#112233\x1b\\"
@@ -218,20 +207,4 @@ func TestInputWithoutAnswersReadsTheSame(t *testing.T) {
 			}
 		}
 	}
-}
-
-// The gathered answers overtake the rest of a stalled one, which must still not
-// reach the program as keys.
-func TestGatheredAnswersKeepTheRestOfACutOne(t *testing.T) {
-	f := start(t, wide, 30, nil)
-	f.model.colors.report.apart = true
-	p := &paletteInput{File: os.Stdin}
-	f.arrive("\x1b]4;1;rgb:11")
-	p.filter([]byte("\x1b]4;1;rgb:11"))
-	rest, _ := p.filter([]byte("/22/33\a\x1b]4;2;#445566\a"))
-	f.send(paletteMsg{p})
-	f.arrive(string(rest))
-	f.send(paletteDueMsg{})
-	f.clock.advance(time.Millisecond)
-	f.want(`client.theme {"palette":{"1":"#112233","2":"#445566"}}`)
 }

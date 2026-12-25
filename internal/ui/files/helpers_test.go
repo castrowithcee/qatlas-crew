@@ -149,6 +149,23 @@ type fixture struct {
 	pauses []draftMsg
 	quit   bool
 	copied bool
+	second bool // the next click counts as the second one of a double click
+}
+
+// paced decides which clicks are a double click, which else the time does.
+type paced struct {
+	*Area
+	f *fixture
+}
+
+func (p paced) Update(msg tea.Msg) (tea.Cmd, bool) {
+	if g, ok := msg.(ui.Gesture); ok && (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left {
+		if g.Kind = ui.Click; p.f.second {
+			g.Kind = ui.DoubleClick
+		}
+		msg = g
+	}
+	return p.Area.Update(msg)
 }
 
 func start(t *testing.T, width, height int, d *disk) *fixture {
@@ -168,7 +185,8 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	}
 	t.Cleanup(c.Close)
 	area := New(c)
-	f := &fixture{t: t, server: server, client: c, model: ui.NewModel(c, room, side, area), area: area, disk: d}
+	f := &fixture{t: t, server: server, client: c, area: area, disk: d}
+	f.model = ui.NewModel(c, room, side, paced{area, f})
 	// Tests send the refreshes and the pauses themselves.
 	area.after = func(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
 		if msg, ok := fn(time.Time{}).(draftMsg); ok {
@@ -273,13 +291,13 @@ func (f *fixture) click(label string) {
 	f.t.Fatalf("no %q to click\n%s", label, strings.Join(f.screen(), "\n"))
 }
 
-// open opens a row of the list: a click marks it, the next one opens it.
+// open double-clicks a row of a list.
 func (f *fixture) open(label string) {
 	f.t.Helper()
 	f.click(label)
-	if f.shows(label) && f.area.at.file == nil {
-		f.click(label)
-	}
+	f.second = true
+	f.click(label)
+	f.second = false
 }
 
 func (f *fixture) press(keys ...tea.Key) {
