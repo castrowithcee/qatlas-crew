@@ -33,7 +33,7 @@ type navCase struct {
 
 var navCases = []navCase{
 	{key: "esc"},
-	{key: "ctrl+b"},
+	{key: "ctrl+b", stays: true}, // below the list of actions
 	{key: "ctrl+["},
 	{key: "up", stays: true, preview: 2},
 	{key: "down", stays: true, preview: 1},

@@ -94,45 +94,39 @@ Add-Content $PROFILE 'qcrew completion powershell | Out-String | Invoke-Expressi
 qcrew                 # open the session "default" and start it if it does not run
 ```
 
-Split the pane, work, detach with `ctrl+b` `q`. The programs keep running; `qcrew` shows them again as you left them.
+Press `ctrl+space` for the list of everything you can do, and type what you want: `split` finds `Split right`, and so do
+its first letters `sr`. `enter` or a click does it, `esc` closes the list. Work in both panes, then pick `Detach`: the
+programs keep running, and `qcrew` shows them again as you left them.
 
-With the mouse, the top row holds `Split` and `Actions`, which opens a bar with the keys to click, and the sidebar
-has `New space` and `Menu` below its tabs. What can be clicked lights up under the pointer.
+- The list starts with what is about the pane or area in front, `Edit prompt` in a pane with an agent, then comes the
+  rest, each with its description and the key you gave it. Once you type, it also finds spaces, tabs, agents and
+  [snippets](#snippets).
+- `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
+  [narrow view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves:
+  macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
+- All other keys go to the program in the focused pane. `ctrl+space` or `ctrl+b` pressed twice sends the second one
+  there too.
+- `All keys` lists the keys, and [your own](#your-own-keys) come before all others.
 
-Press `ctrl+b`, then one of these keys. All other keys go to the program in the focused pane, apart from
-[`ctrl+e` in a pane with an agent](#editing-the-prompt-of-an-agent).
+With the mouse, the top row holds `Split` and `Actions`, and the sidebar has `New space` and `Menu` below its tabs. What
+can be clicked lights up under the pointer.
 
-| Key | Action |
-|---|---|
-| `v`, `-` | split to the right, split downwards |
-| `h` `j` `k` `l` or arrows | focus the pane on that side |
-| `space` | with [other machines](#other-machines): collapse or expand the machine of that space |
-| `tab`, `shift+tab` | focus the next pane, the previous one |
-| `H` `J` `K` `L` | swap with the pane on that side |
-| `z` | zoom the pane or show all again |
-| `r` | resize mode: `h` `j` `k` `l` or arrows move a border, `esc` or `×` leaves |
-| `[` | copy mode, see below |
-| `e` | open the output of the pane in `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab until you leave it |
-| `x`, `P` | close the pane, rename it |
-| `c`, `X` | new tab, close the tab |
-| `T` | rename the tab, `enter` keeps the name, `esc` drops it |
-| `n`, `p`, `1` to `9` | next tab, previous tab, tab by number |
-| `N`, `W`, `D` | new space in a folder you pick, rename the space, close it |
-| `w` | navigate mode: spaces and panes without the prefix, see below |
-| `g` | go to a space or pane, see below |
-| `&` | open the [snippets](#snippets) |
-| `o` | go to the pane of the shown notification |
-| `b` | hide the sidebar to a narrow strip, or show it again |
-| `f` | full screen: only the terminals, or back |
-| `s` | open the [settings](#settings-and-data) |
-| `R` | read the settings file again |
-| `?` | list all keys |
-| `q` | detach |
-| `ctrl+b` | send `ctrl+b` to the program |
+`Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab
+until you leave it. In `Resize the pane`, `h` `j` `k` `l` or the arrows move a border, and `esc` or `×` leaves.
+
+`Go to a space or pane` lists every space with its panes. Type to search by space, branch, folder, tab or
+agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
+narrow the list to one agent status. `up`, `down` or the wheel choose a line, `enter` or a click goes there, `esc`
+closes. A pane that ends while it is chosen leaves nothing chosen.
+
+`Clear the screen` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
+The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
+the menu of a pane and `qcrew pane clear`.
 
 ### Navigate mode
 
-The mode goes on until it is left, and no key reaches a program while it runs. A badge at the lower left, in the narrow
+`Navigate spaces and panes` in the list of actions starts it. The mode goes on until it is left, and no key reaches a
+program while it runs. A badge at the lower left, in the narrow
 view the rows below the terminal, names the space it is on.
 
 | Key | Action |
@@ -142,8 +136,10 @@ view the rows below the terminal, names the space it is on.
 | `1` to `9` | show the space or worktree of that row in the list and leave |
 | `h` `j` `k` `l`, `left`, `right` | focus the pane on that side, the mode goes on |
 | `tab`, `shift+tab` | focus the next pane, the previous one, and leave |
-| any other key bound after the prefix | do that and leave, `w` only leaves |
-| `esc`, `ctrl+b` | leave |
+| `space` | with [other machines](#other-machines): collapse or expand the machine of that space |
+| any other [key of yours](#your-own-keys) after the prefix | do that and leave |
+| `ctrl+space`, `ctrl+b` | the list of actions; `esc` leads back, an action leaves |
+| `esc` | leave |
 
 The mouse works as well: a click on the name in the badge opens the list of spaces, a click on `×` or anywhere else
 leaves.
@@ -175,45 +171,39 @@ search, `n` and `N` repeat. Every match on the screen is marked, the current one
 `3/12` counts it from the oldest match. From 10000 matches on, the total shows as `10000+`. `esc` drops the selection
 and the search, then leaves, as `q` and `×` do.
 
-The prefix works here as in the terminal, with the key that follows it, except while you type a search. So `ctrl+b`
-pages up only if it is not your prefix; PageUp always does.
+`ctrl+space` and `ctrl+b` open the list of actions here too, and `esc` in it leads back. So `ctrl+b` pages up only if you
+have set another prefix; PageUp always does.
 
 ### Your own keys
 
-`keys` in `config.yaml` changes what a key does. `prefix+` means after the prefix, without it the key acts at once and
-needs `ctrl` or `alt`, or is `f1` to `f12`. An action takes one key or a list, `""` switches it off, and `1..9`
-stands for the number keys. A symbol is written as the character it types. `prefix` sets the prefix itself.
+No action has a key until you give it one with `keys` in `config.yaml`. A key acts at once and needs `ctrl` or `alt`, or
+is `f1` to `f12`. With `prefix+` any key will do: it acts as the first one in the list of actions, so press the prefix,
+`ctrl+b` or `ctrl+space`, and then that key. Once something is typed there, all keys are text. An action takes one key or
+a list, and `1..9` stands for the number keys. A symbol is written as the character it types. `prefix` sets another key
+than `ctrl+b`; `ctrl+space` opens the list all the same, unless you give it to an action.
 
 ```yaml
 keys:
   prefix: ctrl+a                          # or a list
   new_tab: [prefix+c, ctrl+alt+t]
-  zoom: ""                                # off
-  switch_workspace: prefix+alt+1..9       # no default
+  zoom: prefix+z
+  switch_tab: prefix+1..9
 ```
 
 The actions are those of herdr where it has them: `help`, `settings`, `new_workspace`, `rename_workspace`,
 `close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `clear_pane` (no default), `copy_mode`, `focus_pane_left` (`down`, `up`,
-`right`), `last_pane` (no default), `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
+`rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `focus_pane_left` (`down`, `up`,
+`right`), `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
 `split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
 `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
+They alone have a default, and `""` switches one off.
 
-`g` opens `Go to`, also in the menu: every space with its panes. Type to search by space, branch, folder, tab or
-agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
-narrow the list to one agent status. `up`, `down` or the wheel choose a line, `enter` or a click goes there, `esc`
-closes. A pane that ends while it is chosen leaves nothing chosen.
-
-`clear_pane` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
-The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in
-the menu of a pane and `qcrew pane clear`.
-
-A wrong, unknown or doubled entry is reported with its line, and all others apply. Your keys win over the defaults.
+A wrong, unknown or doubled entry is reported with its line, and all others apply.
 `Reload config` applies changes at once.
 
 ### Your own commands
@@ -222,7 +212,7 @@ A wrong, unknown or doubled entry is reported with its line, and all others appl
 rules above. `type` is `shell` (the default, runs in the background and only reports a failure), `pane` (a new pane
 beside the focused one) or `popup` (a window over the panes). A popup takes all keys and the mouse, closes when its
 program ends or with `×`, and takes `width` and `height` as cells or as a share such as `"80%"`, half the screen if not
-set. `description` shows in the key list.
+set. It also stands in the list of actions, under its `description` or else the command.
 
 ```yaml
 commands:
@@ -333,7 +323,7 @@ machine of the session, so every client looking at a tab sees the same. A change
 
 A pane without an upper border has no title and no buttons; split, zoom and close it from its menu, by right-click or
 long-press. If you sent right-clicks to that pane, hold a modifier key to open the menu. With both `pane_borders: off`
-and `pane_gaps: false` there is no border to drag; resize mode (`ctrl+b` `r`) still moves it.
+and `pane_gaps: false` there is no border to drag; `Resize the pane` in the list of actions still moves it.
 
 ### Narrow view
 
@@ -358,11 +348,12 @@ run before you attach, prints it too. Change the value there, or put a line such
 ### Snippets
 
 `Snippets` shows the commands and prompts you keep in `~/.qatlas/snippets.yaml`, on the machine you sit at. Qatlas Files
-uses the same file. Open it with `ctrl+b` `&`, the menu, `Actions`, the menu of a pane or the switcher of the narrow
-view. Type to search by name, text or tag.
+uses the same file. Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the
+narrow view, and type to search by name, text or tag. The list of actions also finds each snippet by itself and inserts it.
 
 - `Insert` or `enter` puts the snippet into the pane that was focused when the window opened, and sends nothing.
-  `Run` or `ctrl+enter` also presses enter there. A snippet with `confirm: true` asks first. A terminal that cannot
+  `Run` or `ctrl+enter` also presses enter there. While you [edit a prompt](#editing-the-prompt-of-an-agent), the list of
+  actions puts it into that text at the cursor. A snippet with `confirm: true` asks first. A terminal that cannot
   tell `ctrl+enter` from `enter` inserts, so click `Run` there. `snippet_run: false` removes `Run` and its key.
 - Each `{{name}}` asks for a value, which is put in quoted for the shell in front: `powershell` snippets are listed
   in PowerShell, all others elsewhere. `cmd.exe` cannot
@@ -373,10 +364,11 @@ view. Type to search by name, text or tag.
 
 ### Editing the prompt of an agent
 
-`ctrl+e` in a pane with an agent, `Edit prompt` in the top row, in the menu of the pane or in `Menu`, and in the
-switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel` or `esc` drops the text and
-asks first if you have changed it. `Copy all` copies it. The editor has the [keys of desktop apps](#text-fields) and
-starts at the end of the text. In a pane without an agent `ctrl+e` goes to the program.
+`Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the top row, in the
+menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a window with a full editor and Markdown
+colors. `Cancel` or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor has the
+[keys of desktop apps](#text-fields) and starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of
+actions over it, for a snippet.
 
 The buttons in the upper line of the window say where it is, and `qcrew` remembers the last one you clicked:
 
@@ -391,7 +383,7 @@ goes to the editor. A small terminal leaves out what has no room, and the narrow
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
 without sending it and without removing what the field holds. If the program does not take pasted text as one block, text
-of more than one line is not pasted; copy it instead. `ctrl+s`, `ctrl+enter` and `ctrl+e` do the same as the button. Many
+of more than one line is not pasted; copy it instead. `ctrl+s` and `ctrl+enter` do the same as the button. Many
 terminals report `ctrl+enter` as `enter`, which only starts a new line.
 
 - A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
@@ -407,7 +399,8 @@ terminals report `ctrl+enter` as `enter`, which only starts a new line.
   holds it. A window with changes that is open when the client ends saves them to a file and names it then. These
   files are in `state/sessions/NAME/prompts/`.
 
-`prompt_key` in `config.yaml` sets another key than `ctrl+e`, `""` for none, and `prompt_layout` where the window opens.
+`prompt_key` in `config.yaml` or on the settings page gives it a key, such as `ctrl+e`, which then also applies the text.
+In a pane without an agent that key goes to the program. `prompt_layout` says where the window opens.
 
 ### Integrations
 
@@ -535,9 +528,8 @@ screen from standard input or `--file`. `--json` prints it as JSON.
 A worktree is another checkout of a repository with its own branch, so several agents can work on it side by side. It
 shows as a group below its space.
 
-- The menu of a space with a repository has `New worktree...` (`prefix+shift+g`) and `Open worktree...`. The menu of a
-  group has `Open`, `Close` (the folder stays) and `Delete worktree checkout...`. `keys` can bind `open_worktree` and
-  `remove_worktree`.
+- The menu of a space with a repository has `New worktree...` and `Open worktree...`. The menu of a
+  group has `Open`, `Close` (the folder stays) and `Delete worktree checkout...`. The list of actions has them too.
 - A new worktree takes a new branch or a free one. Its folder follows the branch name until you change it.
 - New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
 - Deleting always asks first and names what is lost and what still runs. The branch is kept.
@@ -979,7 +971,7 @@ of the server, and any other value is a folder, where `~` is your home folder an
 of the server. A folder that is not there gives your home folder instead. In a worktree group new tabs and panes still
 start in the worktree. The server reads these three settings, from the file on its machine, for panes opened afterwards.
 
-`Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
+`Settings` in the menu, in the list of actions or in the switcher of the narrow view open a page with the settings by
 section. A change applies at once, without a restart, and is written to `config.yaml`; comments, order and all other
 entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section. A switch flips; a
 field with `▾` opens a list that stays while you try values, with the mouse or the arrows, until a click beside it,
@@ -1004,10 +996,10 @@ not make it jump.
 
 Two aids for input methods are off by default. `reveal_hidden_cursor_for_cjk_ime` shows a steady block where the focused
 program hides its cursor, for input methods that only follow a visible one; programs that draw no cursor of their own
-then show an extra one. `switch_ascii_input_source_in_prefix` switches to ASCII input after the prefix, in copy and
-resize mode and in menus and dialogs without a text field, and switches back afterwards. On macOS it selects the ASCII
-capable keyboard layout, on Windows it toggles the Korean input method (others are left as they are), elsewhere it does
-nothing.
+then show an extra one. `switch_ascii_input_source_in_prefix` switches to ASCII input in the list of actions until you
+type there, in copy and resize mode and in menus and dialogs without a text field, and switches back afterwards. On
+macOS it selects the ASCII capable keyboard layout, on Windows it toggles the Korean input method (others are left as
+they are), elsewhere it does nothing.
 
 `window_title` is the title of the window of your terminal while you are attached. `{hostname}` stands for the machine of
 the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the name you gave the pane and
@@ -1017,7 +1009,7 @@ detaching, terminals that can remember a title show the earlier one again.
 `config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
 file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
 the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
-in the menu or `ctrl+b` `R`. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
+in the menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
 `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
 `redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
@@ -1075,7 +1067,7 @@ sudo_keep: 5m             # how long sudo stays open in Files: once, 5m, 15m or 
 host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
-prompt_key: ctrl+e        # with ctrl or alt, or f1 to f12; "" for none
+prompt_key: ""            # opens the prompt editor: with ctrl or alt, or f1 to f12, such as ctrl+e; "" for none
 prompt_layout: below      # where the prompt of an agent is edited: below, beside or large; the last choice there
 image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it

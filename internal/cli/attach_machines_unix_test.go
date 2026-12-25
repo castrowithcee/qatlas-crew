@@ -36,7 +36,7 @@ func TestAttachShowsASavedMachine(t *testing.T) {
 		t.Fatal(err)
 	}
 	expect("far-42")
-	if _, err := term.Write([]byte("\x02q")); err != nil {
+	if _, err := term.Write([]byte(detachKeys)); err != nil {
 		t.Fatal(err)
 	}
 	expect("has ended before")

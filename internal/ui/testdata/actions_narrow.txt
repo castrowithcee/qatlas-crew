@@ -3,50 +3,50 @@
 |  What do you want to do?               |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
 |  This pane                            ▐|
-|  Split right                 ctrl+b v ▐|
+|  Split right                          ▐|
 |    A new pane beside this one         ▐|
-|  Split down                  ctrl+b - ▕|
+|  Split down                           ▕|
 |    A new pane below this one          ▕|
-|  Focus the pane on the left  ctrl+b h ▕|
+|  Focus the pane on the left           ▕|
 |    Move the keyboard left             ▕|
-|  Focus the pane below        ctrl+b j ▕|
+|  Focus the pane below                 ▕|
 |    Move the keyboard down             ▕|
-|  Focus the pane above        ctrl+b k ▕|
+|  Focus the pane above                 ▕|
 |    Move the keyboard up               ▕|
-|  Focus the pane on the right ctrl+b l ▕|
+|  Focus the pane on the right          ▕|
 |    Move the keyboard right            ▕|
-|  Focus the next pane       ctrl+b tab ▕|
+|  Focus the next pane                  ▕|
 |    Go round the panes of the tab      ▕|
-|  Focus the previous… ctrl+b shift+tab ▕|
+|  Focus the previous pane              ▕|
 |    Go round the panes backwards       ▕|
 |  Focus the last used pane             ▕|
 |    Back to the pane before            ▕|
-|  Swap with the pane o… ctrl+b shift+h ▕|
+|  Swap with the pane on the left       ▕|
 
 |.aaaaaaab...............................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |..bbbbbbbbbbbbbbbbbbbbbbb...............|
 |.cccccccccccccccccccccccccccccccccccccc.|
 |.dddddddddd.............................|
-|.eeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffg.|
+|.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefg.|
 |.gggggggggggggggggggggggggggggggggggggg.|
-|.aaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhh.b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbb..........b|
-|.aaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhh.b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbb.............b|
-|.aaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhh.b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbb.............b|
-|.aaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhh.b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbb...............b|
-|.aaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhh.b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbb............b|
-|.aaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhh.b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......b|
-|.aaaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhh.b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......b|
 |.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbb............b|
-|.aaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhh.b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 
 a "\x1b[1m"
 b "\x1b[90m"

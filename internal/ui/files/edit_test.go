@@ -261,7 +261,9 @@ func TestDetachKeepsTheDraftOrAsks(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
 	f.type_("a")
-	f.press(ctrl('b'), tea.Key{Code: 'q', Text: "q"})
+	f.press(ctrl('b'))
+	f.type_("detach")
+	f.press(enter)
 	f.settle()
 	if !f.quit || len(d.drafts) != 1 {
 		t.Fatalf("quit %v, drafts %v", f.quit, d.drafts)
@@ -271,14 +273,18 @@ func TestDetachKeepsTheDraftOrAsks(t *testing.T) {
 	lost.noDrafts = true
 	g := editing(t, 100, 24, lost, mainGo)
 	g.type_("a")
-	g.press(ctrl('b'), tea.Key{Code: 'q', Text: "q"})
+	g.press(ctrl('b'))
+	g.type_("detach")
+	g.press(enter)
 	g.see("Detach?", "cannot be kept")
 	if g.quit {
 		t.Fatal("detached without asking")
 	}
 	g.press(esc)
 	g.see("apackage main")
-	g.press(ctrl('b'), tea.Key{Code: 'q', Text: "q"})
+	g.press(ctrl('b'))
+	g.type_("detach")
+	g.press(enter)
 	g.click("Detach ")
 	if !g.quit {
 		t.Error("did not detach")
@@ -289,7 +295,9 @@ func TestClosingTheSpaceNamesUnsavedChanges(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
 	f.type_("a")
-	f.press(ctrl('b'), tea.Key{Code: 'd', Text: "D", Mod: tea.ModShift})
+	f.press(ctrl('b'))
+	f.type_("close the space")
+	f.press(enter)
 	f.see("Close space?", "Unsaved changes in Files are kept as a draft.")
 	if len(d.drafts) != 1 {
 		t.Errorf("drafts %v", d.drafts)

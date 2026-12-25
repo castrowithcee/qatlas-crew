@@ -45,7 +45,7 @@ func TestAddMachineInTheUserInterface(t *testing.T) {
 		env = append(env, name+"="+os.Getenv(name))
 	}
 	term, _ := atTerminal(t, env...)
-	send(t, term, "\x02s")
+	send(t, term, "\x02settings\r")
 	expect(t, term, "Settings")
 	send(t, term, strings.Repeat("\t", 6))
 	expect(t, term, "+ Add machine")
@@ -73,7 +73,7 @@ func TestAddMachineInTheUserInterface(t *testing.T) {
 		t.Fatalf("saved %v, %v", all, err)
 	}
 
-	send(t, term, "\x02N")
+	send(t, term, "\x02new space\r")
 	expect(t, term, "On machine")
 	send(t, term, "\t")
 	expect(t, term, "zebra")
@@ -81,7 +81,7 @@ func TestAddMachineInTheUserInterface(t *testing.T) {
 	expect(t, term, "far-shell-is-up")
 	send(t, term, "echo at:$HOME:\r")
 	expect(t, term, "at:"+far+":")
-	send(t, term, "\x02q")
+	send(t, term, detachKeys)
 	expect(t, term, "code 0")
 	qcrew(t, 0, "stop")
 }

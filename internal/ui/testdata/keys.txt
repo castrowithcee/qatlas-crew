@@ -16,11 +16,11 @@
 |     │  ctrl+b shift+r    Read the settings file again                                             ▕│     |
 |     │  not set           Update qcrew                                                             ▕│     |
 |     │  ctrl+b q          Detach, programs go on                                                   ▕│     |
+|     │  ctrl+space        Find and do any action                                                   ▕│     |
+|     │  ctrl+space ctrl+space                                                                      ▕│     |
+|     │                    Send ctrl+space to the program                                           ▕│     |
+|     │  ctrl+b            Find and do any action                                                   ▕│     |
 |     │  ctrl+b ctrl+b     Send ctrl+b to the program                                               ▕│     |
-|     │  Spaces and tabs                                                                            ▕│     |
-|     │  ctrl+b c          New tab                                                                  ▕│     |
-|     │  ctrl+b n          Next tab                                                                 ▕│     |
-|     │  ctrl+b p          Previous tab                                                             ▕│     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
@@ -42,7 +42,7 @@
 |.....b.eeeeeeeeeeeeeeeeeee.........................................................................eb.....|
 |.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
 |.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
-|.....b.hhhhhhhhhhhhhhhh............................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiiiiii......................................................................eb.....|
 |.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
 |.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
 |cccccb.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|

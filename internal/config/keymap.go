@@ -55,7 +55,8 @@ func (k *Keymap) InNavigate(key string) (Target, bool) {
 	return t, ok
 }
 
-// DefaultKeymap is the keymap without a "keys" setting. Do not change it.
+// DefaultKeymap is the keymap without a "keys" setting: the prefix and the keys
+// of navigate mode. Do not change it.
 func DefaultKeymap() *Keymap { return defaultKeymap() }
 
 var defaultKeymap = sync.OnceValue(func() *Keymap {
@@ -80,22 +81,18 @@ type keymapBuilder struct {
 }
 
 // buildKeymap makes the keymap of the "keys" and "commands" nodes. promptKey is prompt_key,
-// set on promptLine, 0 if it is the default. It returns the keymap and the
-// prompt key that is left.
+// set on promptLine. It returns the keymap and the prompt key, "" if it cannot be used.
 func buildKeymap(node, commands *yaml.Node, promptKey string, promptLine int, fail func(int, string)) (*Keymap, string) {
 	b := &keymapBuilder{out: &Keymap{prefixed: map[string]Target{}, direct: map[string]Target{},
 		navigate: map[string]Target{}},
 		lines: map[string]int{}, fail: fail}
 	prefix, users := b.split(node)
 	b.out.Prefixes = b.prefixes(prefix)
-	if promptLine > 0 && promptKey != "" {
-		if b.out.IsPrefix(promptKey) {
-			fail(promptLine, fmt.Sprintf("prompt_key %q is the prefix. Choose another key.", promptKey))
-			promptKey = DefaultPromptKey
-			promptLine = 0
-		} else {
-			b.lines[promptKey] = promptLine
-		}
+	if b.out.IsPrefix(promptKey) {
+		fail(promptLine, fmt.Sprintf("prompt_key %q is the prefix. Choose another key.", promptKey))
+		promptKey = ""
+	} else if promptKey != "" {
+		b.lines[promptKey] = promptLine
 	}
 	done := map[string]bool{}
 	for _, u := range users {
@@ -105,11 +102,6 @@ func buildKeymap(node, commands *yaml.Node, promptKey string, promptLine int, fa
 	for _, a := range Actions {
 		if !done[a.Name] {
 			b.defaults(a)
-		}
-	}
-	if promptLine == 0 && promptKey != "" {
-		if _, taken := b.out.direct[promptKey]; taken || b.out.IsPrefix(promptKey) {
-			promptKey = ""
 		}
 	}
 	b.sort()
@@ -123,7 +115,7 @@ func (b *keymapBuilder) split(node *yaml.Node) (prefix *userBinding, users []use
 	}
 	if node.Kind != yaml.MappingNode {
 		if node.Tag != "!!null" {
-			b.fail(node.Line, "keys must be a list of \"action: key\" settings. The default keys are in use.")
+			b.fail(node.Line, "keys must be a list of \"action: key\" settings. None of it is used.")
 		}
 		return nil, nil
 	}
@@ -150,7 +142,7 @@ func (b *keymapBuilder) split(node *yaml.Node) (prefix *userBinding, users []use
 		case !known:
 			b.fail(k.Line, fmt.Sprintf("unknown action %q in keys. Delete the line or check the spelling.", k.Value))
 		case u.wrongFormat:
-			b.fail(k.Line, fmt.Sprintf("%s must be a key or a list of keys. The default is in use.", k.Value))
+			b.fail(k.Line, fmt.Sprintf("%s must be a key or a list of keys. The line has no effect.", k.Value))
 		default:
 			users = append(users, u)
 		}

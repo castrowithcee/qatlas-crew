@@ -17,8 +17,10 @@ func (m *Model) wantsASCII() bool {
 		return p.input == nil
 	case *contextMenu, *switcher, *treeList:
 		return true
+	case *searchList:
+		return p.scope != nil && p.input.String() == "" // where the first key may be one after the prefix
 	case nil:
-		return m.prefix || m.mode.kind != noMode
+		return m.mode.kind != noMode
 	}
 	return false
 }

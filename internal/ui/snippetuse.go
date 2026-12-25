@@ -52,8 +52,18 @@ func snippetValue(text string) string {
 	}, text)
 }
 
+// snippetUse is a snippet on its way into a pane or a prompt.
+type snippetUse struct {
+	pane   state.ID
+	prompt *promptWindow // nil for the terminal of the pane
+	sn     snippets.Snippet
+	values map[string]string
+	run    bool
+}
+
 // useSnippet asks for the values of a snippet, then whether to run it if it
-// wants that, and puts it into the pane.
+// wants that, and puts it into the prompt that is being written, else into the
+// pane.
 func (m *Model) useSnippet(b snippetBook, sn snippets.Snippet, run bool) {
 	// The window would cover the hint.
 	m.closePopup()
@@ -62,42 +72,57 @@ func (m *Model) useSnippet(b snippetBook, sn snippets.Snippet, run bool) {
 		return
 	}
 	names, _, _ := snippets.PlaceholdersFor(sn.ShellOf(), sn.Command)
-	m.askSnippetValue(b.pane, sn, names, map[string]string{}, run)
+	m.askSnippetValue(snippetUse{b.pane, m.prompt, sn, map[string]string{}, run && m.prompt == nil}, names)
 }
 
-func (m *Model) askSnippetValue(pane state.ID, sn snippets.Snippet, names []string, values map[string]string, run bool) {
+func (m *Model) askSnippetValue(u snippetUse, names []string) {
 	if len(names) == 0 {
-		m.finishSnippet(pane, sn, values, run)
+		m.finishSnippet(u)
 		return
 	}
 	verb := "Insert"
-	if run {
+	if u.run {
 		verb = "Run"
 	}
 	in := &renaming{Line: line.Line{Breaks: true}}
-	m.show(&dialog{title: clean(sn.Name, false), lines: []string{clean(names[0], false)}, input: in,
+	m.show(&dialog{title: clean(u.sn.Name, false), lines: []string{clean(names[0], false)}, input: in,
 		buttons: []string{verb, "Cancel"}, accept: func(m *Model) {
-			values[names[0]] = snippetValue(in.String())
-			m.askSnippetValue(pane, sn, names[1:], values, run)
+			u.values[names[0]] = snippetValue(in.String())
+			m.askSnippetValue(u, names[1:])
 		}})
 }
 
-func (m *Model) finishSnippet(pane state.ID, sn snippets.Snippet, values map[string]string, run bool) {
-	if why := valueProblem(m.client.Pane(pane).Program, values); why != "" {
+func (m *Model) finishSnippet(u snippetUse) {
+	if why := valueProblem(m.client.Pane(u.pane).Program, u.values); why != "" {
 		m.hintRefused("Not possible: " + why)
 		return
 	}
-	line, _, err := snippets.LineFor(sn.ShellOf(), sn.Command, snippets.Values{Named: values})
+	line, _, err := snippets.LineFor(u.sn.ShellOf(), u.sn.Command, snippets.Values{Named: u.values})
 	if err != nil {
 		m.hintRefused("Not possible: " + err.Error())
 		return
 	}
-	if !run || !sn.Confirm {
-		m.sendSnippet(pane, line, run)
+	if u.prompt != nil {
+		m.snippetToPrompt(u.prompt, line)
 		return
 	}
-	m.show(&dialog{title: "Run " + clean(sn.Name, false) + "?", lines: strings.Split(clean(line, true), "\n"),
-		buttons: []string{"Run", "Cancel"}, accept: func(m *Model) { m.sendSnippet(pane, line, true) }})
+	if !u.run || !u.sn.Confirm {
+		m.sendSnippet(u.pane, line, u.run)
+		return
+	}
+	m.show(&dialog{title: "Run " + clean(u.sn.Name, false) + "?", lines: strings.Split(clean(line, true), "\n"),
+		buttons: []string{"Run", "Cancel"}, accept: func(m *Model) { m.sendSnippet(u.pane, line, true) }})
+}
+
+func (m *Model) snippetToPrompt(w *promptWindow, line string) {
+	switch {
+	case m.prompt != w:
+		m.hintRefused("The prompt was closed, nothing was put in")
+	case w.editor == nil || w.writing:
+		m.hintRefused("The prompt takes no text now, nothing was put in")
+	default:
+		m.promptPaste(snippetValue(line))
+	}
 }
 
 // sendSnippet pastes line into the pane and, to run it, presses enter once the

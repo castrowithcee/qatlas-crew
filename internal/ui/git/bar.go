@@ -13,6 +13,7 @@ const (
 	keyRepo    = "r"
 	keyCurrent = "b"
 	keyDrop    = "ctrl+d"
+	keyMenu    = "m"
 )
 
 // What the menus of the views do besides their own actions.
@@ -128,7 +129,7 @@ func (c *changes) diffKeys(width int) keyList {
 	if e, ok := c.current(); ok && canDiscard(e) {
 		out.add("d", "Discard")
 	}
-	out.add("m", "Actions")
+	out.add(keyMenu, "Actions")
 	return out
 }
 
@@ -164,7 +165,7 @@ func (c *changes) listActions(wide bool, diffWidth int) keyList {
 	if wide {
 		out = append(out, c.diffActions(diffWidth)...)
 	}
-	out.add("m", "Actions")
+	out.add(keyMenu, "Actions")
 	return out
 }
 
@@ -187,7 +188,7 @@ func (h *history) actions(width int) []look.Action {
 		out.add("esc", "Current branch")
 	}
 	if l.sel < len(l.all) || l.path != "" || l.from != "" {
-		out.add("m", "Actions")
+		out.add(keyMenu, "Actions")
 	}
 	return out
 }
@@ -205,7 +206,7 @@ func (c *commit) actions(width int) keyList {
 	if wide && len(c.files) > 0 || !wide && c.opened {
 		out = append(out, c.diffActions(diffWidth)...)
 	}
-	out.add("m", "Actions")
+	out.add(keyMenu, "Actions")
 	return out
 }
 
@@ -230,7 +231,7 @@ func (b *branches) actions(int) []look.Action {
 		out.add("p", pull)
 		out.add("P", push)
 	}
-	out.add("m", "Actions")
+	out.add(keyMenu, "Actions")
 	return out
 }
 
@@ -243,7 +244,7 @@ func (s *stashes) actions(int) []look.Action {
 		out.add("a", "Apply")
 		out.add("p", "Pop")
 		out.add("d", "Drop")
-		out.add("m", "Actions")
+		out.add(keyMenu, "Actions")
 	}
 	return out
 }

@@ -40,7 +40,8 @@ func (m *Model) keyHelps() []keyHelp {
 		}
 		switch group {
 		case config.Everywhere:
-			for _, p := range keys.Prefixes {
+			for _, p := range m.actionsKeys() {
+				add(p, "Find and do any action")
 				add(p+" "+p, "Send "+p+" to the program")
 			}
 		case config.Panes:
@@ -51,6 +52,16 @@ func (m *Model) keyHelps() []keyHelp {
 		out = append(out, keyHelp{yourKeys, keyLabel(keys, c.Key, c.Prefix), clean(commandLabel(c), false)})
 	}
 	return out
+}
+
+// actionsKeys are the keys that open the list of actions, the one everybody has
+// first unless the user has bound it.
+func (m *Model) actionsKeys() []string {
+	keys := m.keymap().Prefixes
+	if m.isActionsKey(actionsKey) && !slices.Contains(keys, actionsKey) {
+		return append([]string{actionsKey}, keys...)
+	}
+	return keys
 }
 
 // keyRows are the lines of the key list that hold all words, below their

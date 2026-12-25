@@ -1,6 +1,7 @@
 package ui
 
 import (
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -18,6 +19,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
@@ -59,6 +61,7 @@ func startSide(t *testing.T, width, height int, side *Sidebar, setup func(*state
 	}
 	t.Cleanup(c.Close)
 	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side), clock: &clock{t: time.Unix(1000, 0)}}
+	f.readKeys(ownBindings)
 	f.model.now = f.clock.now
 	// Tests send the messages of waits themselves.
 	f.model.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
@@ -69,6 +72,34 @@ func startSide(t *testing.T, width, height int, side *Sidebar, setup func(*state
 	f.settle()
 	server.Requests()
 	return f
+}
+
+// ownBindings are the settings of a user who has bound a key after the prefix
+// for most actions, those of herdr, and one for the prompt. Most tests press
+// them; factoryBindings are what everybody else has.
+//
+//go:embed testdata/config_own_keys.yaml
+var ownBindings string
+
+const factoryBindings = "format: 1\n"
+
+// readKeys takes the keys of a settings file.
+func (f *fixture) readKeys(text string) {
+	f.t.Helper()
+	cfg, probs := config.Parse("config.yaml", []byte(text))
+	if len(probs) != 0 {
+		f.t.Fatal(probs)
+	}
+	if f.model.side.Prompts == nil {
+		f.model.side.Prompts = &Prompts{}
+	}
+	f.model.side.Prompts.Key, f.model.side.Prompts.Keys = func() string { return cfg.PromptKey }, cfg.Keymap
+}
+
+// lists reports that the list of actions is open.
+func (f *fixture) lists() bool {
+	list, ok := f.model.pop.(*searchList)
+	return ok && list.scope != nil
 }
 
 // send passes messages to the model and counts the bells it asks for.

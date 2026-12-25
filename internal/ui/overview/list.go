@@ -320,7 +320,7 @@ func (a *Area) listButtons(p *place, cards bool) []look.Action {
 	out := []look.Action{{Key: "v", Label: view}, {Key: "/", Label: "Filter"},
 		{Key: "s", Label: "Sort: " + sortNames[p.order]}, {Key: "c", Label: "Next selection"}}
 	if len(p.repos) > 0 {
-		out = append(out, look.Action{Key: "m", Label: "Menu"})
+		out = append(out, look.Action{Key: keyMenu, Label: "Menu"})
 	}
 	if p.query.String() != "" {
 		out = append(out, look.Action{Key: "x", Label: "Clear filter"})

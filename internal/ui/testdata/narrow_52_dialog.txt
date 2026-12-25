@@ -3,7 +3,7 @@
 |  Search key or action                              |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
 |  Everywhere                                       ▐|
-|  ctrl+b ?          All keys                       ▐|
+|  ctrl+b ?          All keys                       ▕|
 |  ctrl+b s          Settings                       ▕|
 |  ctrl+b g          Go to a space or pane          ▕|
 |  ctrl+b &          Snippets                       ▕|
@@ -20,7 +20,7 @@
 |..bbbbbbbbbbbbbbbbbbbb..............................|
 |.cccccccccccccccccccccccccccccccccccccccccccccccccc.|
 |.ddddddddddd........................................|
-|.eeeeeeeeeeeeeeeeeee................................|
+|.eeeeeeeeeeeeeeeeeee...............................b|
 |.eeeeeeeeeeeeeeeeeee...............................b|
 |.eeeeeeeeeeeeeeeeeee...............................b|
 |.eeeeeeeeeeeeeeeeeee...............................b|

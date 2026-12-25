@@ -76,27 +76,25 @@ func TestKeyListSearch(t *testing.T) {
 
 func TestKeyListShowsOwnKeys(t *testing.T) {
 	f := start(t, wide, 24, onePane)
-	cfg, probs := config.Parse("config.yaml", []byte(`format: 1
+	f.readKeys(`format: 1
 prompt_key: ""
 keys:
   prefix: [ctrl+a, alt+x]
   zoom: [ctrl+alt+z, prefix+y, prefix+shift+y]
   switch_tab: alt+1..9
   close_pane: ""
+  help: prefix+?
 commands:
   - key: prefix+i
     command: run it
   - key: ctrl+alt+g
     command: lazygit
     description: Git
-`))
-	if len(probs) != 0 {
-		t.Fatal(probs)
-	}
-	f.model.side.Prompts = &Prompts{Key: func() string { return cfg.PromptKey }, Keys: cfg.Keymap}
+`)
 	f.press("ctrl+a", "?")
 	got := f.listed()
 	for _, want := range []string{
+		"ctrl+space Find and do any action", "ctrl+space ctrl+space", "ctrl+a Find and do any action",
 		"ctrl+a ctrl+a Send ctrl+a to the program", "alt+x alt+x Send alt+x to the program",
 		"ctrl+alt+z or ctrl+a y, shift+y", "alt+1 to alt+9 Tab by number", "not set Close the pane",
 		"not set Edit the prompt of an agent", "Your commands", "ctrl+a i run it", "ctrl+alt+g Git",

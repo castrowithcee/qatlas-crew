@@ -80,8 +80,6 @@ const (
 	onBack
 	onModeKey
 	onSwitchItem // a line of the switcher
-	onKeyBar     // the bar after the prefix
-	onKeyBarAway // around it
 	onStatus     // a part of the status line
 )
 
@@ -134,7 +132,6 @@ func (m *Model) placeSurfaces() {
 		m.placeBars(add)
 	default:
 		m.placeAll(l, add)
-		m.placeKeyBar(add)
 	}
 	for _, g := range m.router.SetSurfaces(out) {
 		m.gesture(g)
@@ -333,8 +330,7 @@ func (m *Model) gesture(g Gesture) {
 		m.dragBorder(t.border, g)
 	case onBar, onScreen:
 		m.paneGesture(t, g)
-	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey,
-		onKeyBar, onKeyBarAway:
+	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey:
 		m.overlayGesture(t, g)
 	case onPrompt:
 		m.promptGesture(g)

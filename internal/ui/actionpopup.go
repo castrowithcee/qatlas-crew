@@ -6,9 +6,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/castrowithcee/qatlas-kit/snippets"
 	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -21,106 +21,174 @@ const (
 	commandNameWidth = 30
 )
 
-// actionsKeyOpens reports that the key is one for the list of actions now. A
-// binding of the user for it goes first.
-func (m *Model) actionsKeyOpens(name string) bool {
-	if m.picker != nil || m.rename != nil || m.prefix {
+// opensActions reports that the key opens the list of actions now. A binding of
+// the user for it goes first.
+func (m *Model) opensActions(name string) bool {
+	if m.pop != nil || m.picker != nil || m.rename != nil {
 		return false
 	}
-	switch name {
-	case actionsKey:
-		_, bound := m.keymap().Direct(name)
-		return !bound && !m.keymap().IsPrefix(name)
-	case areaActionsKey:
-		if m.prompt != nil || m.mode.kind != noMode || !m.areaHasKeys() {
-			return false
-		}
+	switch {
+	case m.isActionsKey(name):
+		// A text that is typed has the keys of the user first. Only the default
+		// prefix is none that the editor of the prompt needs.
+		return name == actionsKey || m.mode.search == nil && (m.prompt == nil || name == config.DefaultPrefix)
+	case name == areaActionsKey && m.prompt == nil && m.mode.kind == noMode && m.areaHasKeys():
 		lister, ok := m.shownArea().(ActionLister)
 		return ok && !lister.Typing()
 	}
 	return false
 }
 
-// actionsKey opens the list of actions. Pressed again in the empty list it goes
-// on to the program.
+// isActionsKey reports the keys that open the list everywhere, and pressed again
+// in the empty list go to the program.
+func (m *Model) isActionsKey(name string) bool {
+	if m.keymap().IsPrefix(name) {
+		return true
+	}
+	_, bound := m.keymap().Direct(name)
+	return name == actionsKey && !bound && name != m.promptKey() &&
+		(m.side.ImagePasteKey == nil || name != m.side.ImagePasteKey())
+}
+
+// actionsKey opens the list of actions and takes the first key in it.
 func (m *Model) actionsKey(k hostKey, name string) bool {
-	if list, ok := m.pop.(*searchList); ok && list.title == actionsTitle {
-		if name != actionsKey || list.input.String() != "" {
-			return false
-		}
-		if k.IsRepeat {
-			return true // still the key that opened it
-		}
-		m.closePopup()
-		delete(m.swallowed, k.Code)
-		if m.prompt == nil {
+	list, ok := m.pop.(*searchList)
+	switch {
+	case ok && list.scope != nil:
+		return list.input.String() == "" && m.emptyListKey(list, k, name)
+	case !m.opensActions(name):
+		return false
+	case m.stillHeld(k): // since it closed the list
+		if !m.swallowed[k.Code] {
 			m.typed(k)
 		}
 		return true
-	}
-	if m.pop != nil || !m.actionsKeyOpens(name) {
-		return false
 	}
 	m.swallowed[k.Code] = true
 	m.showActions()
 	return true
 }
 
+// stillHeld reports a key that was not let go since its press. A Windows console
+// reports that as further presses.
+func (m *Model) stillHeld(k hostKey) bool {
+	return k.IsRepeat || k.record != nil && (m.swallowed[k.Code] || m.leaseOf(k.Code) >= 0)
+}
+
+// emptyListKey takes a key while nothing is typed in the list of actions. The
+// first one is one after the prefix, for those who have bound it.
+func (m *Model) emptyListKey(list *searchList, k hostKey, name string) bool {
+	if !list.used {
+		if m.stillHeld(k) && m.swallowed[k.Code] {
+			return true // still the key that opened it
+		}
+		if c, ok := m.bound(list.scope, name); ok {
+			m.swallowed[k.Code] = true
+			m.closePopup()
+			m.carryOut(list.scope, func() (command, bool) { return c, true })
+			return true
+		}
+	}
+	if !m.isActionsKey(name) {
+		return false
+	}
+	m.closePopup()
+	if m.prompt != nil {
+		m.swallowed[k.Code] = true // the editor has no use for it
+		return true
+	}
+	delete(m.swallowed, k.Code)
+	m.typed(k)
+	return true
+}
+
+// bound is what a key after the prefix does, else one that works alone.
+func (m *Model) bound(s *commandScope, name string) (command, bool) {
+	t, ok := m.keymap().Prefixed(name)
+	if !ok {
+		t, ok = m.keymap().Direct(name)
+	}
+	switch {
+	case ok:
+		return command{id: "do:" + t.Action, run: func(m *Model) { m.runAction(*s, t) }}, true
+	case name == m.promptKey() && m.editable(*s):
+		return m.promptCommand(*s), true
+	}
+	return command{}, false
+}
+
 const actionsTitle = "Actions"
 
-// showActions opens the list of everything that can be done.
+// showActions opens the list of everything that can be done. A mode goes on
+// below it.
 func (m *Model) showActions() {
-	m.endPrefix()
-	m.leaveMode()
-	scope := m.commandScope()
-	book := snippetBook{}
-	if scope.pane != "" {
-		book = m.readSnippets(scope.pane)
-	}
-	all := func(m *Model, words []string) []command {
-		out := m.commands(scope)
-		if len(words) == 0 {
-			return slices.DeleteFunc(out, func(c command) bool { return c.find })
-		}
-		return ranked(append(out, snippetCommands(scope, book)...), words)
-	}
-	list := &searchList{title: actionsTitle, hint: "What do you want to do?",
+	scope := &commandScope{}
+	list := &searchList{title: actionsTitle, hint: "What do you want to do?", scope: scope,
 		rows: func(m *Model, words []string, _, width int) []listRow {
-			return m.commandRows(all(m, words), len(words) == 0, width)
+			all := m.commands(*scope)
+			if len(words) == 0 {
+				all = slices.DeleteFunc(all, func(c command) bool { return c.find })
+			} else {
+				all = ranked(all, words)
+			}
+			return m.commandRows(all, len(words) == 0, width)
 		}}
 	list.buttons = []listButton{{key: "enter", main: true, run: func(m *Model, s *searchList, id string) {
 		if s.chosenRow(s.layout(m).rows) < 0 {
 			return
 		}
-		list := all(m, strings.Fields(strings.ToLower(s.input.String())))
-		if i := slices.IndexFunc(list, func(c command) bool { return c.id == id }); i >= 0 {
-			m.closePopup()
-			if m.client == scope.on {
-				list[i].run(m)
+		m.closePopup()
+		m.carryOut(scope, func() (command, bool) {
+			all := m.commands(*scope)
+			i := slices.IndexFunc(all, func(c command) bool { return c.id == id })
+			if i < 0 {
+				return command{}, false
 			}
-		}
+			return all[i], true
+		})
 	}}}
+	// What was typed before, such as a split, may still change the focus.
+	on, known := m.client, false
+	m.client.Ordered(func() {
+		if m.client == on {
+			*scope, known = m.commandScope(), true
+			m.dirty = true
+		}
+	})
+	if !known {
+		*scope = m.commandScope()
+	}
 	m.show(list)
 }
 
-func snippetCommands(s commandScope, b snippetBook) (out []command) {
-	for _, sn := range b.offered() {
-		out = append(out, command{id: snippetID + sn.Name, name: clean(sn.Name, false), find: true,
-			desc: "Snippet · " + clean(sn.Command, false), run: func(m *Model) { m.pickSnippet(s, b, sn) }})
-	}
-	return out
+// carryOut does a command, once the effect of everything before it is known. In a
+// mode it does what a key after the prefix does there.
+func (m *Model) carryOut(s *commandScope, find func() (command, bool)) {
+	m.client.Ordered(func() {
+		c, ok := command{}, false
+		if m.client == s.on {
+			c, ok = find()
+		}
+		if !ok {
+			return
+		}
+		mode := m.mode.kind
+		if mode == navigateOn && !c.navigate || mode == resizeModeOn && c.id == "do:resize_mode" {
+			m.leaveMode()
+		}
+		if mode == navigateOn && c.id == "do:workspace_picker" || mode == resizeModeOn && c.id == "do:resize_mode" {
+			return
+		}
+		c.run(m)
+	})
 }
 
-// pickSnippet puts a snippet into the prompt that is being written, else into
-// the terminal.
-func (m *Model) pickSnippet(s commandScope, b snippetBook, sn snippets.Snippet) {
-	if m.prompt != nil {
-		m.promptPaste(snippetValue(sn.Command))
-		return
+func snippetCommands(b snippetBook) (out []command) {
+	for _, sn := range b.offered() {
+		out = append(out, command{id: snippetID + sn.Name, name: clean(sn.Name, false), find: true,
+			desc: "Snippet · " + clean(sn.Command, false), run: func(m *Model) { m.useSnippet(b, sn, false) }})
 	}
-	if s.pane != "" {
-		m.useSnippet(b, sn, false)
-	}
+	return out
 }
 
 // rank is how well a command matches the words, the lower the better, and

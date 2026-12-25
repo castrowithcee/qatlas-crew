@@ -3,7 +3,11 @@ package ui
 import (
 	"slices"
 	"strconv"
+	"strings"
 
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -12,11 +16,29 @@ import (
 // ActionLister is an area that names what can be done in it now.
 type ActionLister interface {
 	Area
-	// Actions are those of its bar. Their keys do them.
+	// Actions are those of its bar, but for one that only opens a menu. Their
+	// keys do them.
 	Actions() []look.Action
+	// MenuEntries are those of that menu now.
+	MenuEntries() []MenuEntry
 	// Typing reports that a text is typed into it, so that no key stands for
 	// something else.
 	Typing() bool
+}
+
+// MenuEntry is an entry of a menu of an area.
+type MenuEntry struct {
+	look.Action
+	Msg tea.Msg // as that of its Choice
+}
+
+// MenuEntries describes the choices of a menu with describe.
+func MenuEntries(choices []Choice, describe func(look.Action) look.Action) []MenuEntry {
+	out := make([]MenuEntry, len(choices))
+	for i, c := range choices {
+		out[i] = MenuEntry{describe(look.Action{Label: strings.TrimSuffix(c.Label, "...")}), c.Msg}
+	}
+	return out
 }
 
 // command is an entry of the list of actions.
@@ -24,68 +46,95 @@ type command struct {
 	id, name, desc, key string
 	group               string // the heading it stands under while nothing is typed
 	find                bool   // listed only once something is typed
+	navigate            bool   // a key of navigate mode
 	run                 func(*Model)
 }
 
 // commandScope is what was shown when the list opened: what is picked acts on that.
 type commandScope struct {
-	on    viewed
-	pane  state.ID
-	area  int // of the open area with the keyboard, 0 for a pane
-	areas int // the set of areas
+	on      viewed
+	pane    state.ID
+	area    int       // the open area with the keyboard, 0 for a pane
+	actions []command // of that area
+	book    snippetBook
 }
 
-const crewGroup = "Crew"
+const (
+	paneGroup = "This pane"
+	crewGroup = "Crew"
+)
 
 func (m *Model) commandScope() commandScope {
-	s := commandScope{on: m.client, pane: m.client.Focused(), areas: m.areas.set}
+	s := commandScope{on: m.client, pane: m.client.Focused()}
 	if m.prompt != nil {
 		s.pane = m.prompt.pane
 	} else if m.areaHasKeys() {
 		s.area = m.areas.open
+		s.actions = m.areaCommands()
+	}
+	if s.pane != "" {
+		s.book = m.readSnippets(s.pane)
 	}
 	return s
 }
 
 // commands lists what can be done, what is about the shown pane or area first.
 func (m *Model) commands(s commandScope) []command {
-	here, out := "This pane", []command(nil)
-	switch {
-	case s.area > 0:
-		here = m.areas.list[s.area-1].Title()
-		out = m.areaCommands(s)
-	case s.pane != "" && editsPrompt(m.client.Pane(s.pane).Agent):
-		out = []command{{id: "prompt", name: "Edit prompt", desc: "In the editor of Crew", key: m.promptKey(),
-			group: here, run: func(m *Model) { m.openPrompt(s.pane, nil) }}}
+	out := slices.Clone(s.actions)
+	if m.editable(s) {
+		out = []command{m.promptCommand(s)}
 	}
 	var pane, crew []command
 	for _, a := range config.Actions {
 		list := m.actionCommands(s, a)
 		if a.Group == config.Panes && s.area == 0 {
 			for i := range list {
-				list[i].group = here
+				list[i].group = paneGroup
 			}
 			pane = append(pane, list...)
 		} else {
 			crew = append(crew, list...)
 		}
 	}
-	out = append(append(out, pane...), m.openAreaCommands()...)
-	return append(out, crew...)
+	out = append(append(append(out, pane...), m.ownCommands(s)...), m.openAreaCommands()...)
+	return append(append(out, crew...), snippetCommands(s.book)...)
 }
 
-func (m *Model) areaCommands(s commandScope) (out []command) {
-	lister, ok := m.areas.list[s.area-1].(ActionLister)
+// editable reports that the prompt of the pane can be edited, and is not yet.
+func (m *Model) editable(s commandScope) bool {
+	return s.area == 0 && s.pane != "" && m.prompt == nil && editsPrompt(m.client.Pane(s.pane).Agent)
+}
+
+func (m *Model) promptCommand(s commandScope) command {
+	return command{id: "prompt", name: "Edit prompt", desc: "In the editor of Crew", key: m.promptKey(),
+		group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
+}
+
+// areaCommands are what the open area names now: its actions, then the entries
+// of the menu about what is marked in it.
+func (m *Model) areaCommands() (out []command) {
+	set, open, space := m.areas.set, m.areas.open, m.areas.space
+	lister, ok := m.areas.list[open-1].(ActionLister)
 	if !ok {
 		return nil
 	}
-	for i, a := range lister.Actions() {
-		out = append(out, command{id: "area:" + strconv.Itoa(i) + ":" + a.Label, name: a.Label, desc: a.Desc, key: a.Key,
-			group: lister.Title(), run: func(m *Model) {
-				if m.areas.set == s.areas && m.areas.open == s.area {
-					m.client.Ordered(func() { m.toArea(look.Press(a.Key)) })
+	add := func(a look.Action, run func(*Model)) {
+		if slices.ContainsFunc(out, func(c command) bool { return c.name == a.Label }) {
+			return
+		}
+		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: lister.Title(),
+			run: func(m *Model) {
+				if m.areas.set == set && m.areas.open == open && m.areas.space == space {
+					run(m)
 				}
 			}})
+	}
+	for _, a := range lister.Actions() {
+		add(a, func(m *Model) { m.toArea(look.Press(a.Key)) })
+	}
+	host := areaHost{m, open, set}
+	for _, e := range lister.MenuEntries() {
+		add(e.Action, host.sending(e.Msg))
 	}
 	return out
 }
@@ -99,6 +148,21 @@ func (m *Model) openAreaCommands() (out []command) {
 	return out
 }
 
+// ownCommands are those of the settings file.
+func (m *Model) ownCommands(s commandScope) (out []command) {
+	keys := m.keymap()
+	for i, c := range keys.Commands {
+		one := command{id: "own:" + strconv.Itoa(i+1) + ":" + c.Command, name: clean(commandLabel(c), false),
+			desc: "Your command", key: keyLabel(keys, c.Key, c.Prefix), group: yourKeys,
+			run: func(m *Model) { m.runAction(s, config.Target{Action: config.CommandAction, Index: i + 1}) }}
+		if c.Description != "" {
+			one.desc = clean(c.Command, false)
+		}
+		out = append(out, one)
+	}
+	return out
+}
+
 // actionCommands are the entries of an action: one, or one for each thing a
 // number could stand for.
 func (m *Model) actionCommands(s commandScope, a config.Action) []command {
@@ -106,7 +170,7 @@ func (m *Model) actionCommands(s commandScope, a config.Action) []command {
 		run: func(m *Model) { m.runAction(s, config.Target{Action: a.Name}) }}
 	switch {
 	case a.Navigate:
-		one.run = func(m *Model) { m.runNavigate(a.Name) }
+		one.navigate, one.run = true, func(m *Model) { m.runNavigate(a.Name) }
 	case a.Indexed:
 		var out []command
 		for i, name := range m.numbered(a.Name) {
@@ -145,30 +209,37 @@ func (m *Model) numbered(action string) (out []string) {
 	return out
 }
 
-// runAction does an action on the pane the list was opened over.
+// runAction does an action on the pane the list was opened over. If that has
+// gone it does none that is about spaces, tabs or panes.
 func (m *Model) runAction(s commandScope, t config.Target) {
-	if s.area == 0 && s.pane != "" {
-		m.focusPane(s.pane)
+	if _, tab := m.paneByID(s.pane); tab != nil && s.pane != m.client.Focused() && !m.away() {
+		m.client.Act(api.MethodPaneFocus, api.Target{ID: s.pane})
 	}
-	m.perform(t)
+	m.client.Ordered(func() {
+		if m.client.Focused() != s.pane && !config.IsGlobal(t.Action) {
+			m.hintRefused("Not done: the pane has changed")
+			return
+		}
+		m.perform(t)
+	})
 }
 
 // runNavigate does what a key of navigate mode does, which it starts.
 func (m *Model) runNavigate(action string) {
-	m.client.Ordered(func() {
-		if _, tab := m.client.Tab(); tab == nil || m.away() {
-			return
-		}
+	if _, tab := m.client.Tab(); tab == nil || m.away() {
+		return
+	}
+	if m.mode.kind != navigateOn {
 		m.startNavigate()
-		switch action {
-		case "navigate_workspace_up":
-			m.movePreview(-1)
-		case "navigate_workspace_down":
-			m.movePreview(1)
-		default:
-			m.navigatePane("", action)
-		}
-	})
+	}
+	switch action {
+	case "navigate_workspace_up":
+		m.movePreview(-1)
+	case "navigate_workspace_down":
+		m.movePreview(1)
+	default:
+		m.navigatePane("", action)
+	}
 }
 
 // boundKey is the shortest key of an action, one that works alone before one

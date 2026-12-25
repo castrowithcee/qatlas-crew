@@ -206,8 +206,8 @@ func TestPromptPaneGone(t *testing.T) {
 
 func TestPromptKeptWhenTheConnectionBreaks(t *testing.T) {
 	f, _ := claude(t, wide, 24)
-	prompts := &Prompts{Dir: t.TempDir() + "/prompts"}
-	f.model.side.Prompts = prompts
+	prompts := f.model.side.Prompts
+	prompts.Dir = t.TempDir() + "/prompts"
 	f.press("ctrl+e")
 	f.typeText("x")
 	text := f.promptText()

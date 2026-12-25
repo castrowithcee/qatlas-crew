@@ -239,7 +239,7 @@ func TestRemoteSessionGoesOn(t *testing.T) {
 	term := open()
 	send(t, term, "echo far-$((6*7))\r")
 	expect(t, term, "far-42")
-	send(t, term, "\x02q")
+	send(t, term, detachKeys)
 	expect(t, term, `Detached. The session "work" on dev@example.com keeps running.`)
 	expect(t, term, "code 0")
 	if !runs(t, there, "work") {
@@ -256,7 +256,7 @@ func TestRemoteSessionGoesOn(t *testing.T) {
 	}
 	term = open("--remote-keybindings", "server")
 	expect(t, term, "far-42")
-	send(t, term, "\x01q")
+	send(t, term, "\x01detach\r")
 	expect(t, term, "keeps running")
 
 	term = open()

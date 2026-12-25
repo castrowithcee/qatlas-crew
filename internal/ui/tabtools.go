@@ -88,7 +88,7 @@ func (m *Model) tools() []tool {
 	add := func(id, label, icon string, kind targetKind, drop int) {
 		out = append(out, tool{Action: look.Action{ID: id, Label: label, Icon: icon}, target: target{kind: kind}, drop: drop})
 	}
-	if !m.covered() && m.useful(actPrompt) {
+	if !m.covered() && m.offersPrompt() {
 		add("prompt", "Edit prompt", "✎", onEditPrompt, 200)
 	}
 	if !m.covered() {

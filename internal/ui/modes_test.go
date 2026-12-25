@@ -9,7 +9,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -179,11 +178,7 @@ func TestResizeMode(t *testing.T) {
 
 func ownKeys(t *testing.T, f *fixture, text string) {
 	t.Helper()
-	cfg, probs := config.Parse("config.yaml", []byte("format: 1\nkeys:\n"+text))
-	if len(probs) != 0 {
-		t.Fatal(probs)
-	}
-	f.model.side.Prompts = &Prompts{Key: func() string { return cfg.PromptKey }, Keys: cfg.Keymap}
+	f.readKeys("format: 1\nkeys:\n" + text)
 }
 
 func TestOwnKeysAndReload(t *testing.T) {
@@ -198,7 +193,7 @@ func TestOwnKeysAndReload(t *testing.T) {
 	f.send(alt('2'))
 	f.want(fmt.Sprintf(`tab.select {"id":%q}`, sp.Tabs[1].ID))
 	f.press("ctrl+b") // no prefix any more
-	if f.model.prefix {
+	if f.model.pop != nil {
 		t.Error("ctrl+b is still the prefix")
 	}
 	f.requests()
