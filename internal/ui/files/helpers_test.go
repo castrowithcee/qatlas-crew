@@ -17,6 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
@@ -179,7 +180,9 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	server.Answer(api.MethodFilesFind, d.search)
 	server.Answer(api.MethodFilesGrep, d.search)
 	d.serve(server)
-	side := &ui.Sidebar{}
+	quiet := config.Default().Notify
+	quiet.Copied = false // a test would wait for the end of its hint
+	side := &ui.Sidebar{Alerts: &ui.Alerts{Settings: func() config.Notify { return quiet }}}
 	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
 	if err != nil {
