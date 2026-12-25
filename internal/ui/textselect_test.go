@@ -192,11 +192,11 @@ func TestSelectingInOneColumnOfTheKeyList(t *testing.T) {
 	f, _ := shown(t, nil)
 	f.model.copy = func(string) {}
 	f.model.showKeys()
-	x, y := f.cellOf(inLists)
+	x, y := f.cellOf(inFiles)
 	f.pull(x, y, x+20, y+2) // over the line below the heading
 	got := f.copies[len(f.copies)-1]
 	right := f.model.pop.(*searchList).onRight
-	if !right || !strings.HasPrefix(got, inLists+"\nMove") || strings.Count(got, "\n") != 1 {
+	if !right || !strings.HasPrefix(got, inFiles+"\nNew file") || strings.Count(got, "\n") != 1 {
 		t.Errorf("copied %q", got)
 	}
 }

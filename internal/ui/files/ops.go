@@ -12,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -20,6 +21,12 @@ const (
 	opNewFolder = "new folder"
 	opRename    = "rename"
 	opDelete    = "delete"
+	opOpen      = "open"
+	opFilter    = "filter"
+	opFindText  = "find text"
+	opParent    = "parent"
+	opTop       = "top"
+	opMove      = "move"
 )
 
 // target is what an action on the list is about: the folder shown and, if one
@@ -51,7 +58,7 @@ type deleteMsg struct {
 
 // browsing reports that the list shows the entries of a folder, to act on.
 func (p *place) browsing() bool {
-	return p != nil && p.file == nil && p.grep == nil && p.browser != nil && !p.searching() && p.list.failed == ""
+	return p != nil && p.file == nil && p.grep == nil && p.pick == nil && p.browser != nil && !p.searching() && p.list.failed == ""
 }
 
 // marked is the marked entry, as far as the server can take its name back.
@@ -67,21 +74,60 @@ func (p *place) marked() target {
 	return t
 }
 
-// choices are what can be done with the folder and the marked entry.
+// choices are what can be done with the folder and the marked entry, or with the selected ones.
 func (a *Area) choices(t target) []ui.Choice {
-	choices := []ui.Choice{
-		{Label: "New file", Msg: opMsg{t, opNewFile}}, {Label: "New folder", Msg: opMsg{t, opNewFolder}},
+	var choices []ui.Choice
+	p := t.place
+	if p.browsing() && p.count() > 0 {
+		return selectionChoices(p)
 	}
-	if e, ok := t.place.editableEntry(); ok && e.Name == t.name {
-		choices = append([]ui.Choice{{Label: "Edit", Msg: opMsg{t, opEdit}}}, choices...)
+	if p.browsing() {
+		if e, ok := p.editableEntry(); ok && e.Name == t.name {
+			choices = append(choices, ui.Choice{Label: "Edit", Msg: opMsg{t, opEdit}})
+		}
+		if t.name != "" {
+			choices = append(choices, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}})
+		}
+		choices = append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
+			ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}})
 	}
 	if t.name != "" {
 		at := api.FilesAt{Space: t.place.space, Root: t.root, Path: t.path(t.name)}
 		choices = append(choices, a.host.PathChoices(at)...)
-		choices = append(choices, ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
+		choices = append(choices, ui.Choice{Label: "Move", Msg: opMsg{t, opMove}},
+			ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
 			ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
 	}
-	return choices
+	return append(choices, p.viewChoices(t)...)
+}
+
+// viewChoices are the entries of the menu that are about the list, not an entry.
+func (p *place) viewChoices(t target) (out []ui.Choice) {
+	add := func(label, what string) { out = append(out, ui.Choice{Label: label, Msg: opMsg{t, what}}) }
+	if p.browser != nil {
+		add("Filter", opFilter)
+	}
+	add("Find text", opFindText)
+	if p.canGoUp() {
+		add("Parent folder", opParent)
+	}
+	if p.canGoTop() {
+		add("Top folder", opTop)
+	}
+	return out
+}
+
+// about is what the menu of the list is for: the marked entry, if there is one to act on.
+func (p *place) about() target {
+	if p.browsing() {
+		return p.marked()
+	}
+	return target{place: p}
+}
+
+// more opens the menu of the list, for the marked entry if there is one.
+func (a *Area) more(p *place, x, y int) {
+	a.host.OpenMenu(x, y, a.choices(p.about()))
 }
 
 // contextMenu marks the entry under the pointer and opens the menu for it.
@@ -90,6 +136,10 @@ func (a *Area) contextMenu(p *place, x, y int) {
 		return
 	}
 	r, onEntry := a.entryAt(x, y)
+	if p.count() > 0 {
+		a.host.OpenMenu(x, y, selectionChoices(p)) // it is about the selection, which the click keeps
+		return
+	}
 	if e, ok := p.browser.Selected(); onEntry && (!ok || string(r.Item) != strconv.Quote(e.Name)) {
 		p.browser.Click(r) // an entry that is not marked yet is only marked
 	}
@@ -123,7 +173,7 @@ func (a *Area) opKey(p *place, msg tea.KeyPressMsg) bool {
 		what string
 	}{{tui.ActionEdit, opEdit}, {tui.ActionNew, opNewFile}, {keyNewFolder, opNewFolder}, {tui.ActionRename, opRename},
 		{tui.ActionDelete, opDelete}} {
-		if a.keys.Is(msg, k.id, tui.InputNavigation) {
+		if a.isOp(msg, k.id) {
 			t := p.marked()
 			_, editable := p.editableEntry()
 			if k.what == opEdit && editable || k.what != opEdit && t.name != "" || k.what == opNewFile ||
@@ -132,10 +182,6 @@ func (a *Area) opKey(p *place, msg tea.KeyPressMsg) bool {
 			}
 			return true
 		}
-	}
-	if a.keys.Is(msg, tui.ActionMenu, tui.InputNavigation) {
-		a.host.OpenMenu(1, 1, a.choices(p.marked()))
-		return true
 	}
 	return false
 }
@@ -149,7 +195,18 @@ func (a *Area) operate(msg opMsg) {
 			Named: func(name string) tea.Msg { return namedMsg{t, msg.what, name} },
 		})
 	}
-	switch msg.what {
+	switch p := t.place; msg.what {
+	case opOpen:
+		a.key(look.Press("enter"))
+	case opFilter:
+		p.browser.Act(tui.ActionSearch)
+	case opFindText:
+		a.findText(p)
+	case opParent:
+		a.leave(p, parentOf(p.root))
+	case opTop:
+		p.browser = nil
+		a.open(p, nil)
 	case opEdit:
 		a.editFile(t.place, t.root, t.path(t.name))
 	case opNewFile:
@@ -158,6 +215,8 @@ func (a *Area) operate(msg opMsg) {
 		named("New folder", "Create", "")
 	case opRename:
 		named("Rename", "Rename", t.name)
+	case opMove:
+		a.startPick(batch{place: p, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}})
 	case opDelete:
 		if t.kind == api.FileKindDir {
 			a.countAndAsk(t)
@@ -308,4 +367,11 @@ func (p *place) mark(name string) {
 		}
 		p.browser.Update(tea.KeyPressMsg{Code: tea.KeyDown})
 	}
+}
+
+// isOp reports that msg asks for the action id. f2 and delete are what desktop apps use, the kit keeps f2 for
+// saving.
+func (a *Area) isOp(msg tea.KeyPressMsg, id tui.ActionID) bool {
+	desktop := map[tui.ActionID]string{tui.ActionRename: "f2", tui.ActionDelete: "delete"}[id]
+	return desktop != "" && msg.Keystroke() == desktop || a.keys.Is(msg, id, tui.InputNavigation)
 }

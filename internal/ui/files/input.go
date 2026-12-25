@@ -19,6 +19,8 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 		a.editKey(p.edit, msg)
 	case p.file != nil:
 		a.fileKey(p, msg)
+	case p.pick != nil:
+		a.pickKey(p, msg)
 	case p.grep != nil:
 		a.grepKey(p, msg)
 	default:
@@ -30,11 +32,17 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 func (a *Area) fileKey(p *place, msg tea.KeyPressMsg) {
 	v := p.file.view
 	switch {
+	case v != nil && msg.Keystroke() == "ctrl+f" && v.Input() != tui.InputText:
+		v.Act(tui.ActionSearch)
 	case v != nil && p.file.yank.update(v, msg, func() bool { return v.Update(msg) }):
 	case a.keys.Is(msg, tui.ActionEdit, tui.InputNavigation):
 		a.startEdit(p)
 	case a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
 		a.closeFile(p)
+	case msg.String() == barCopyPath:
+		a.filePath(p, false)
+	case msg.String() == barInsertPath:
+		a.filePath(p, true)
 	}
 }
 
@@ -70,13 +78,14 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 
 func (a *Area) listKey(p *place, msg tea.KeyPressMsg) (done bool) {
 	back := a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
-	if a.opKey(p, msg) || a.listBarKey(p, msg) {
+	if a.selectionKey(p, msg) || a.opKey(p, msg) || a.listBarKey(p, msg) {
 		return false
 	}
 	if p.browser != nil {
 		was, dir := p.browser.Searching(), p.browser.Dir()
 		res, handled := p.browser.Update(msg)
 		a.result(p, res, was, len(dir))
+		a.keepSelection(p, a.keys.Is(msg, keyHidden, tui.InputNavigation))
 		if handled {
 			return false
 		}
@@ -163,6 +172,7 @@ func (a *Area) paste(text string) {
 		} else {
 			p.grep.list.Paste(text)
 		}
+	case p.pick != nil:
 	case p.browser != nil && p.browser.Input() == tui.InputText:
 		// The browser has no paste: type the text, and search once for all of it.
 		var last tui.FileResult
@@ -201,6 +211,8 @@ func (a *Area) gesture(g ui.Gesture) {
 
 func (a *Area) wheel(p *place, steps int) {
 	switch {
+	case p.pick != nil && p.file == nil && p.edit == nil:
+		p.pick.browser.Wheel(steps)
 	case p.edit != nil && p.edit.compare != nil:
 		p.edit.compare.scroll(steps)
 	case p.edit != nil:
@@ -224,14 +236,20 @@ func (a *Area) click(p *place, g ui.Gesture) {
 		if p.file.view != nil {
 			p.file.view.Click(r)
 		}
+	case p.pick != nil:
+		a.pickClick(p, r)
 	case p.grep != nil:
 		if open, _ := p.grep.list.Click(r); open != "" {
 			a.openMatch(p, open)
 		}
 	case p.browser != nil:
 		was, dir := p.browser.Searching(), p.browser.Dir()
+		if a.ctrlClick(p, g, r) {
+			return
+		}
 		res, _ := p.browser.Click(r)
 		a.result(p, res, was, len(dir))
+		a.keepSelection(p, r.Action == keyHidden)
 	}
 }
 

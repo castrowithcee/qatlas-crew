@@ -14,7 +14,7 @@ var _ ui.ActionLister = (*Area)(nil)
 
 func (f *fixture) named() (actions, entries []string) {
 	f.t.Helper()
-	for _, b := range f.area.barButtons() {
+	for _, b := range f.area.buttons() {
 		if _, ok := about[b.Label]; !ok && !opensMenu(b) {
 			f.t.Errorf("nothing says what %q does", b.Label)
 		}
@@ -38,15 +38,15 @@ func TestActionsAndTyping(t *testing.T) {
 	f := opened(t, 100, 30, demo())
 	f.press(tea.Key{Code: tea.KeyEnd}) // a file
 	actions, entries := f.named()
-	for _, want := range []string{"Open", "Edit", "New file", "Filter", "Find name", "Find text"} {
+	for _, want := range []string{"New file", "Find name", "Select"} {
 		if !slices.Contains(actions, want) {
 			t.Errorf("no %q in %q", want, actions)
 		}
 	}
-	if slices.Contains(actions, "Actions") {
+	if slices.Contains(actions, "More") {
 		t.Error("the way to the menu shows, although its entries do")
 	}
-	for _, want := range []string{"New folder", "Copy path", "Rename", "Delete"} {
+	for _, want := range []string{"Open", "Edit", "Filter", "Find text", "New folder", "Copy path", "Move", "Rename", "Delete"} {
 		if !slices.Contains(entries, want) {
 			t.Errorf("no %q in %q", want, entries)
 		}
@@ -59,7 +59,7 @@ func TestActionsAndTyping(t *testing.T) {
 	if actions, entries = f.named(); !f.area.Typing() || entries != nil || !slices.Contains(actions, "Apply") {
 		t.Errorf("typing a filter %t: %q, %q", f.area.Typing(), actions, entries)
 	}
-	f.press(tea.Key{Code: tea.KeyEscape}, tea.Key(look.Press("ctrl+f")))
+	f.press(tea.Key{Code: tea.KeyEscape}, tea.Key(look.Press("f")))
 	if f.named(); !f.area.Typing() {
 		t.Error("the search of a text takes none")
 	}
@@ -69,7 +69,7 @@ func TestActionsAndTyping(t *testing.T) {
 func TestActionsAndTypingInAFile(t *testing.T) {
 	f := opened(t, 100, 30, demo())
 	f.open(mainGo)
-	if actions, entries := f.named(); f.area.Typing() || entries != nil || !slices.Equal(actions, []string{"Back", "Edit"}) {
+	if actions, entries := f.named(); f.area.Typing() || entries != nil || !slices.Equal(actions, []string{"Back", "Edit", "Copy path", "Insert path"}) {
 		t.Errorf("a file: typing %t, %q, %q", f.area.Typing(), actions, entries)
 	}
 	f = editing(t, 100, 30, demo(), mainGo)

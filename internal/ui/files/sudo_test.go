@@ -156,7 +156,7 @@ func TestOpeningWithSudo(t *testing.T) {
 	f.press(enter)
 	f.see("listen 8080", "Belongs to root.", "Sudo is open for 5 more minutes.", "End sudo")
 
-	f.click("e Edit")
+	f.click("Edit")
 	f.see("Only sudo can read it, no draft is kept.")
 	f.type_("x")
 	f.pause()
@@ -195,7 +195,7 @@ func TestGivingUpOpening(t *testing.T) {
 func TestSavingAsksAndKeepsTheText(t *testing.T) {
 	f := sudoOpened(t, api.SudoFifteenMinutes, false)
 	f.open("hosts")
-	f.click("e Edit")
+	f.click("Edit")
 	f.type_("x")
 	f.press(save)
 	f.see("Password for sudo", "for 15 minutes")
@@ -228,12 +228,12 @@ func TestSudoEndsInTimeAndOnDemand(t *testing.T) {
 		t.Errorf("read without sudo: %v", got)
 	}
 
-	f.click("esc Back")
+	f.click("‹ Files")
 	f.open("secret.conf")
 	f.enterSecret(typed)
 	f.press(ctrl('l'))
 	f.gone("Sudo is open")
-	f.click("esc Back")
+	f.click("‹ Files")
 	f.open("secret.conf")
 	f.enterSecret(typed)
 	f.click("End sudo")
@@ -250,7 +250,7 @@ func TestSudoOnce(t *testing.T) {
 	f.enterSecret(typed)
 	f.see("listen 8080")
 	f.gone("Sudo is open")
-	f.click("e Edit")
+	f.click("Edit")
 	f.type_("x")
 	f.refresh()
 	f.gone("Password for sudo", "Could not")
@@ -273,7 +273,7 @@ func TestSudoWithoutPassword(t *testing.T) {
 func TestEditingFromTheListAndPasting(t *testing.T) {
 	f := sudoOpened(t, api.SudoOnce, false)
 	f.click("secret.conf")
-	f.click("e Edit")
+	f.more("Edit")
 	f.send(tea.PasteMsg{Content: typed + "\n"})
 	f.press(enter)
 	f.see("Only sudo can read it", "listen 8080")

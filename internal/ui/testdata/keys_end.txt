@@ -7,28 +7,28 @@
 |     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Search key or action                                                                        │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
-|     │  Move, while you search in a window             Search down and up                      / ? ▕│     |
-|     │                                ctrl+p ctrl+n    Next and previous match                 n N ▕│     |
-|     │  Open                                  enter    Drop selection and search, or leave     esc ▕│     |
-|     │  Run a snippet                    ctrl+enter    Leave                                     q ▕│     |
-|     │  Actions of the entry                      m                                                ▕│     |
-|     │  List of actions                           :    Resize mode                                 ▕│     |
-|     │  Find                                 ctrl+f    ─────────────────────────────────────────── ▕│     |
-|     │  Back                                    esc    Move a border              h j k l, ← ↓ ↑ → ▕│     |
-|     │                                                 Leave                             esc enter ▕│     |
-|     │  Files                                                                                      ▕│     |
-|     │  ───────────────────────────────────────────    Navigate mode                               ▕│     |
-|     │  New file, new folder                    n N    ─────────────────────────────────────────── ▕│     |
-|     │  Edit                                      e    Mark the space above                     up ▕│     |
-|     │  Rename                                    r    Mark the space below                   down ▕│     |
-|     │  Delete                                    d    Pane on the left                       a, ← ▕│     |
-|     │  Filter, find a file by name             / f    Pane below                                j ▕│     |
-|     │  Next and previous match in a file       ] [    Pane above                                k ▕│     |
-|     │  Wrap lines, line numbers                w #    Pane on the right                      l, → ▕│     |
-|     │  Parent, top folder, back to the space          Open the marked space                 enter ▕│     |
-|     │                                        u t b    Open a space by number               1 to 9 ▐│     |
-|     │  Sort, reverse, folders first          s S o    Next and previous pane       tab, shift+tab ▐│     |
-|     │  Hidden entries, columns                 . v    Leave                                   esc ▐│     |
+|     │  List of actions                           :                                                ▕│     |
+|     │  Find                                 ctrl+f    Resize mode                                 ▕│     |
+|     │  Back                                    esc    ─────────────────────────────────────────── ▕│     |
+|     │                                                 Move a border              h j k l, ← ↓ ↑ → ▕│     |
+|     │  Files                                          Leave                             esc enter ▕│     |
+|     │  ───────────────────────────────────────────                                                ▕│     |
+|     │  New file, new folder                    n N    Navigate mode                               ▕│     |
+|     │  Edit                                      e    ─────────────────────────────────────────── ▕│     |
+|     │  Rename                                 f2 r    Mark the space above                     up ▕│     |
+|     │  Delete                             delete d    Mark the space below                   down ▕│     |
+|     │  Select several, start or end it     space x    Pane on the left                       a, ← ▕│     |
+|     │  Move, copy paths of the selected               Pane below                                j ▕│     |
+|     │                                ctrl+x ctrl+c    Pane above                                k ▕│     |
+|     │  Move to the shown folder                  h    Pane on the right                      l, → ▕│     |
+|     │  Filter, find text in all files          / f    Open the marked space                 enter ▕│     |
+|     │  Copy, insert the path of a file         c i    Open a space by number               1 to 9 ▕│     |
+|     │  Next and previous match in a file       ] [    Next and previous pane       tab, shift+tab ▕│     |
+|     │  Wrap lines, line numbers                w #    Leave                                   esc ▕│     |
+|     │  Parent, top folder, back to the space                                                      ▕│     |
+|     │                                        u t b                                                ▐│     |
+|     │  Sort, reverse, folders first          s S o                                                ▐│     |
+|     │  Hidden entries, columns                 . v                                                ▐│     |
 |     │  Switch a column                       space                                                ▐│     |
 |     │  Stop a search                             x                                                ▐│     |
 |     │  End sudo                             ctrl+l                                                ▐│     |
@@ -48,28 +48,28 @@
 |.....g.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.g.....|
 |.....g..cccccccccccccccccccc........................................................................g.....|
 |.....g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.g.....|
-|.....g.........................................................................................iii.cg.....|
-|.....g..iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii............................................iii.cg.....|
-|.....g........................................iiiii............................................iii.cg.....|
-|.....g...................................iiiiiiiiii..............................................i.cg.....|
 |.....g............................................i................................................cg.....|
-|.....g............................................i....hhhhhhhhhhh.................................cg.....|
-|.....g.......................................iiiiii....ccccccccccccccccccccccccccccccccccccccccccc.cg.....|
-|.....g..........................................iii...............................iiiiiiiiiiiiiiii.cg.....|
-|.....g...................................................................................iiiiiiiii.cg.....|
-|.....g..hhhhh......................................................................................cg.....|
-|.....g..ccccccccccccccccccccccccccccccccccccccccccc....hhhhhhhhhhhhh...............................cg.....|
+|.....g.......................................iiiiii....hhhhhhhhhhh.................................cg.....|
 |.....g..........................................iii....ccccccccccccccccccccccccccccccccccccccccccc.cg.....|
-|.....g............................................i.............................................ii.cg.....|
+|.....g............................................................................iiiiiiiiiiiiiiii.cg.....|
+|.....g..hhhhh............................................................................iiiiiiiii.cg.....|
+|.....g..ccccccccccccccccccccccccccccccccccccccccccc................................................cg.....|
+|.....g..........................................iii....hhhhhhhhhhhhh...............................cg.....|
+|.....g............................................i....ccccccccccccccccccccccccccccccccccccccccccc.cg.....|
+|.....g.........................................iiii.............................................ii.cg.....|
+|.....g.....................................iiiiiiii...........................................iiii.cg.....|
+|.....g......................................iiiiiii...........................................iiii.cg.....|
+|.....g...........................................................................................i.cg.....|
+|.....g..iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii..............................................i.cg.....|
 |.....g............................................i...........................................iiii.cg.....|
-|.....g............................................i...........................................iiii.cg.....|
-|.....g..........................................iii..............................................i.cg.....|
-|.....g..........................................iii..............................................i.cg.....|
-|.....g..........................................iii...........................................iiii.cg.....|
-|.....g.......................................................................................iiiii.cg.....|
-|.....g..iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.........................................iiiiii..g.....|
-|.....g........................................iiiii.................................iiiiiiiiiiiiii..g.....|
-|.....g..........................................iii............................................iii..g.....|
+|.....g..........................................iii..........................................iiiii.cg.....|
+|.....g..........................................iii.........................................iiiiii.cg.....|
+|.....g..........................................iii.................................iiiiiiiiiiiiii.cg.....|
+|.....g..........................................iii............................................iii.cg.....|
+|.....g.............................................................................................cg.....|
+|.....g..iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.................................................g.....|
+|.....g........................................iiiii.................................................g.....|
+|.....g..........................................iii.................................................g.....|
 |.....g........................................iiiii.................................................g.....|
 |.....g............................................i.................................................g.....|
 |.....g.......................................iiiiii.................................................g.....|

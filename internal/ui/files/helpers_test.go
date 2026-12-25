@@ -150,6 +150,7 @@ type fixture struct {
 	pauses []draftMsg
 	quit   bool
 	copied bool
+	clip   string   // what was copied last
 	second bool     // the next click counts as the second one of a double click
 	clips  []string // what was copied, in turn
 	side   *ui.Sidebar
@@ -227,7 +228,8 @@ func (f *fixture) run(cmd tea.Cmd) {
 	case nil:
 	default:
 		if fmt.Sprintf("%T", m) == "tea.setClipboardMsg" {
-			f.copied, f.clips = true, append(f.clips, fmt.Sprint(m))
+			f.copied, f.clip = true, fmt.Sprint(m)
+			f.clips = append(f.clips, f.clip)
 		}
 		f.send(m)
 	}
@@ -296,6 +298,13 @@ func (f *fixture) click(label string) {
 		}
 	}
 	f.t.Fatalf("no %q to click\n%s", label, strings.Join(f.screen(), "\n"))
+}
+
+// more picks an entry of the menu behind "More".
+func (f *fixture) more(label string) {
+	f.t.Helper()
+	f.click("More")
+	f.click(label)
 }
 
 // open double-clicks a row of a list.

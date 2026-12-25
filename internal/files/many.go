@@ -1,0 +1,199 @@
+package files
+
+import (
+	"cmp"
+	"crypto/rand"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path"
+	"slices"
+	"strings"
+)
+
+var (
+	// ErrInside refuses to move a folder into itself.
+	ErrInside = errors.New("a folder cannot be moved into itself")
+	// ErrHolds refuses to replace a folder that holds what is moved.
+	ErrHolds = errors.New("it would replace the folder that holds it")
+	// ErrTwice refuses to replace what the same call has just moved there.
+	ErrTwice = errors.New("another entry of that name has just been moved there")
+	// ErrLeft says that an entry was moved, but what it replaced is not gone completely.
+	ErrLeft = errors.New("moved, but the replaced entry could not be removed")
+	// ErrAside says that a failed replacement could not give the old entry its name back.
+	ErrAside = errors.New("what was there is kept")
+)
+
+// Outcome is what became of one entry of Move or RemoveMany.
+type Outcome struct {
+	Path string // as asked for
+	To   string // path of the entry now, only of a moved one
+	Err  error  // why it failed; with ErrLeft it was moved all the same
+}
+
+// Move moves the entries paths into the folder into and says what became of each, in the order asked for. One
+// that fails does not stop the others. What has the name already is replaced only with replace, else ErrExists;
+// a folder is replaced as a whole. An entry below another one of paths goes with that one.
+func (t *Tree) Move(paths []string, into string, replace bool) ([]Outcome, error) {
+	folder, err := Check(into)
+	if err != nil {
+		return nil, err
+	}
+	info, err := t.root.Stat(folder)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() {
+		return nil, ErrKind
+	}
+	out, covered := selection(paths)
+	var moved []fs.FileInfo // what this call has put into the folder
+	for i := range out {
+		if covered[i] < 0 {
+			out[i].To, out[i].Err = t.moveInto(out[i].Path, folder, info, replace, &moved)
+		}
+	}
+	for i, by := range covered {
+		if by >= 0 {
+			out[i].Err = out[by].Err
+			if out[by].To != "" {
+				out[i].To = out[by].To + strings.TrimPrefix(out[i].Path, out[by].Path)
+			}
+		}
+	}
+	return out, nil
+}
+
+// RemoveMany is Remove for each of paths. With all, an entry below another one of paths goes with that one;
+// without, the deeper entries go first, so that a folder they leave empty can be removed.
+func (t *Tree) RemoveMany(paths []string, all bool) []Outcome {
+	out, covered := selection(paths)
+	order := make([]int, len(out))
+	for i := range order {
+		order[i] = i
+	}
+	if !all {
+		depth := func(i int) int { return strings.Count(out[i].Path, "/") }
+		slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(depth(b), depth(a)) })
+		covered = nil
+	}
+	for _, i := range order {
+		if covered == nil || covered[i] < 0 {
+			out[i].Err = t.Remove(out[i].Path, all)
+		}
+	}
+	for i, by := range covered {
+		if by >= 0 {
+			out[i].Err = out[by].Err
+		}
+	}
+	return out
+}
+
+// selection is the start of the outcomes. covered has for each path the index of the outermost other one that
+// holds it or names the same entry earlier, else -1.
+func selection(paths []string) (out []Outcome, covered []int) {
+	at := make(map[string]int, len(paths))
+	for i, p := range paths {
+		if _, there := at[p]; !there && p != "" {
+			if _, err := Check(p); err == nil {
+				at[p] = i
+			}
+		}
+	}
+	out, covered = make([]Outcome, len(paths)), make([]int, len(paths))
+	for i, p := range paths {
+		out[i].Path, covered[i] = p, -1
+		if first, there := at[p]; there && first != i {
+			covered[i] = first
+		}
+		if _, valid := at[p]; !valid {
+			continue
+		}
+		for dir := path.Dir(p); dir != "."; dir = path.Dir(dir) {
+			if by, there := at[dir]; there {
+				covered[i] = by // the last one found is the outermost
+			}
+		}
+	}
+	return out, covered
+}
+
+// moveInto moves rel into folder, which dest describes, and returns its path then.
+func (t *Tree) moveInto(rel, folder string, dest fs.FileInfo, replace bool, moved *[]fs.FileInfo) (string, error) {
+	if rel == "" {
+		return "", ErrRoot
+	}
+	from, err := Check(rel)
+	if err != nil {
+		return "", err
+	}
+	writes.Lock()
+	defer writes.Unlock()
+	info, err := t.root.Lstat(from)
+	if err != nil {
+		return "", err
+	}
+	// The folder it is in already, under whatever name.
+	if parent, err := t.root.Stat(path.Dir(from)); err == nil && os.SameFile(parent, dest) {
+		return from, nil
+	}
+	if strings.HasPrefix(folder+"/", from+"/") || t.within(folder, info) {
+		return "", ErrInside
+	}
+	to := path.Join(folder, path.Base(from))
+	there, err := t.root.Lstat(to)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		err = t.move(from, to, info)
+	case err != nil:
+		return "", err
+	case slices.ContainsFunc(*moved, func(m fs.FileInfo) bool { return os.SameFile(m, there) }):
+		return "", ErrTwice
+	case !replace:
+		return "", ErrExists
+	case t.within(path.Dir(from), there):
+		return "", ErrHolds
+	default:
+		err = t.replaceEntry(from, to, info, there)
+	}
+	if err != nil && !errors.Is(err, ErrLeft) {
+		return "", err
+	}
+	*moved = append(*moved, info)
+	return to, err
+}
+
+// within reports whether dir or a folder above it is the entry info describes.
+func (t *Tree) within(dir string, info fs.FileInfo) bool {
+	for ; dir != "."; dir = path.Dir(dir) {
+		if at, err := t.root.Stat(dir); err == nil && os.SameFile(at, info) {
+			return true
+		}
+	}
+	return false
+}
+
+// replaceEntry moves from to to, where old is. The old entry is put aside first and removed only after the move,
+// so a failure loses neither of the two.
+func (t *Tree) replaceEntry(from, to string, info, old fs.FileInfo) error {
+	aside := path.Join(path.Dir(to), ".qcrew-replaced-"+rand.Text())
+	if err := t.root.Rename(to, aside); err != nil {
+		return changeError(err)
+	}
+	err := fault("replace")
+	if err == nil {
+		err = t.move(from, to, info)
+	}
+	if err != nil {
+		if back := t.move(aside, to, old); back != nil {
+			return fmt.Errorf("%w; %w as %s", err, ErrAside, path.Base(aside))
+		}
+		return err
+	}
+	if err := t.root.RemoveAll(aside); err != nil {
+		return fmt.Errorf("%w and is kept as %s", ErrLeft, path.Base(aside))
+	}
+	return nil
+}

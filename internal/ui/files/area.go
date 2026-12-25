@@ -54,6 +54,7 @@ type Area struct {
 	targets       []tui.Target // of the last drawing
 	bars          []ui.Bar     // those of the last drawing that the area draws
 	grip          ui.BarGrip
+	searchRow     int    // of the field of the text search
 	pick          picked // the text selected with the mouse
 }
 
@@ -74,6 +75,8 @@ type place struct {
 	wanted     *[]string // the folder ShowDir asked for
 	note       string    // above the list
 	edit       *buffer   // in place of the file
+	selecting  bool      // the boxes show also while nothing is selected
+	pick       *picker   // of the folder to move to, in place of the list
 	opening    bool      // the editor is on the way
 }
 
@@ -158,7 +161,7 @@ func (a *Area) answered(msg tea.Msg) {
 	case deleteMsg:
 		a.delete(msg)
 	default:
-		a.colored(msg)
+		a.answeredSeveral(msg)
 	}
 }
 
@@ -220,7 +223,7 @@ func (a *Area) ShowDir(space state.ID, dir []string) {
 // takeWanted starts over in the folder ShowDir asked for. A file being edited stays, so that nothing of it is lost.
 func (a *Area) takeWanted(p *place) {
 	if p.wanted != nil && p.edit == nil {
-		p.outside, p.root, p.browser, p.grep, p.file, p.note = "", "", nil, nil, nil, ""
+		p.outside, p.root, p.browser, p.grep, p.file, p.note, p.pick = "", "", nil, nil, nil, "", nil
 		p.list = listing{seq: p.list.seq, want: *p.wanted}
 	}
 	p.wanted = nil

@@ -4,7 +4,6 @@ import (
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -12,17 +11,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// title adds the end of a path, which says more than its start.
-func (a *Area) title(g *page, path string) {
-	path = tui.Escape(path)
-	for lipgloss.Width(path) > g.width && path != "" {
-		path = string([]rune(path)[1:])
-	}
-	g.lines = append(g.lines, a.styles.Render(tui.StyleTitle, path))
-}
-
 func (a *Area) viewEdit(g *page, b *buffer, focused bool) {
-	a.title(g, b.path)
+	a.headed(g, func(room int) (string, []tui.Target) { return a.title(b.path, room), nil })
 	if b.owner != "" {
 		g.text(a.styles, tui.StyleWarn, "Belongs to "+b.owner+".")
 	}
@@ -49,7 +39,8 @@ func (a *Area) viewEdit(g *page, b *buffer, focused bool) {
 	}
 	b.editor.SetFocused(focused)
 	view, targets := b.editor.View(a.styles, g.width, g.room())
-	g.body(look.Restyle(view, targets), targets)
+	view, targets = look.Unkeyed(look.Restyle(view, targets), targets)
+	g.body(view, targets)
 }
 
 func (a *Area) editKey(b *buffer, msg tea.KeyPressMsg) {

@@ -10,10 +10,12 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// The keys of the bar that are not those of the list or the editor.
+// The keys of the actions that are not those of the list or the editor.
 const (
-	barFindName  = "f"
-	barFindText  = "ctrl+f"
+	barFindName  = "ctrl+f"
+	barFindText  = "f"
+	barNewSearch = "ctrl+f"
+	barMore      = "m"
 	barParent    = "u"
 	barTop       = "t"
 	barSpace     = "b"
@@ -23,38 +25,75 @@ const (
 	barReload    = "ctrl+r"
 	barCreate    = "ctrl+n"
 	barDiscard   = "ctrl+d"
-	barMenu      = "m"
+
+	barCopyPath   = "c" // of the open file
+	barInsertPath = "i"
+
+	barSelect     = "x" // starts or ends selecting
+	barDone       = "esc"
+	barMove       = "ctrl+x"
+	barCopyPaths  = "ctrl+c"
+	barDeleteMany = "delete"
 )
 
-// barButtons are the entries of the bar for what is on the screen: only what applies there.
-func (a *Area) barButtons() []look.Action {
-	if a.at == nil {
+// headButtons are the actions at the top right: only what applies to the screen.
+func (a *Area) headButtons() []look.Action {
+	p := a.at
+	switch {
+	case p == nil:
 		return nil
-	}
-	return a.sudoButtons(a.viewButtons())
-}
-
-func (a *Area) viewButtons() []look.Action {
-	switch p := a.at; {
 	case p.edit != nil:
-		return p.edit.barButtons()
+		return nil // the editor has its buttons below
 	case p.file != nil:
-		return p.file.barButtons()
+		return a.sudoButtons(p.file.headButtons())
+	case p.pick != nil:
+		return nil // it has its buttons below
 	case p.grep != nil:
-		return p.grep.barButtons()
-	default:
-		return p.barButtons()
+		return a.sudoButtons(p.grep.headButtons())
 	}
+	return a.sudoButtons(p.headButtons())
 }
 
-func (b *buffer) barButtons() []look.Action {
-	var out []look.Action
-	if b.compare == nil {
-		out = append(out, look.Action{Key: "ctrl+s", Label: "Save"}, look.Action{Key: "esc", Label: "Cancel"})
-	} else {
-		out = append(out, look.Action{Key: "esc", Label: "Back"})
+// footButtons confirm and cancel, at the bottom right. The main one is Active.
+func (a *Area) footButtons() []look.Action {
+	switch p := a.at; {
+	case p == nil:
+		return nil
+	case p.edit != nil:
+		return append(a.sudoButtons(nil), p.edit.footButtons()...) // Save stays at the right end
+	case p.file != nil:
+		if v := p.file.view; v != nil && v.Input() == tui.InputText {
+			return confirm("Find")
+		}
+		return nil
+	case p.pick != nil:
+		return p.pick.footButtons()
+	case p.grep != nil:
+		if p.grep.typing {
+			return confirm("Search")
+		}
+		if p.grep.list.Input() == tui.InputText {
+			return confirm("Apply")
+		}
+		return nil
+	case p.browser != nil && p.browser.Input() == tui.InputText:
+		return confirm("Apply")
+	case p.choosing():
+		return []look.Action{{Key: "esc", Label: "Done", Active: true}}
 	}
-	return append(out, b.conflictButtons()...)
+	return nil
+}
+
+func confirm(label string) []look.Action {
+	return []look.Action{{Key: "esc", Label: "Cancel"}, {Key: "enter", Label: label, Active: true}}
+}
+
+func (b *buffer) footButtons() []look.Action {
+	out := b.conflictButtons()
+	if b.compare != nil {
+		return append(out, look.Action{Key: "esc", Label: "Back"})
+	}
+	return append(out, look.Action{Key: "esc", Label: "Cancel"}, look.Action{Key: "ctrl+s", Label: "Save", Active: true})
 }
 
 // conflictButtons offer what can be done while the file is not the one edited.
@@ -72,71 +111,54 @@ func (b *buffer) conflictButtons() []look.Action {
 	return nil
 }
 
-func (d *document) barButtons() []look.Action {
-	if d.view != nil && d.view.Input() == tui.InputText {
-		return []look.Action{{Key: "enter", Label: "Find"}, {Key: "esc", Label: "Cancel"}}
-	}
-	out := []look.Action{{Key: "esc", Label: "Back"}}
+func (d *document) headButtons() []look.Action {
+	var out []look.Action
 	if d.editable() {
 		out = append(out, look.Action{Key: "e", Label: "Edit"})
 	}
-	return out
+	if d.root == "" || d.message == "This name cannot be opened." {
+		return out
+	}
+	return append(out, look.Action{Key: barCopyPath, Label: "Copy path"},
+		look.Action{Key: barInsertPath, Label: "Insert path"})
 }
 
-func (g *grep) barButtons() []look.Action {
+func (g *grep) headButtons() []look.Action {
 	switch {
-	case g.typing:
-		return []look.Action{{Key: "enter", Label: "Search"}, {Key: "esc", Label: "Back"}}
-	case g.list.Input() == tui.InputText:
-		return []look.Action{{Key: "enter", Label: "Apply"}, {Key: "esc", Label: "Cancel"}}
+	case g.typing || g.list.Input() == tui.InputText:
+		return nil
+	case g.running:
+		return []look.Action{{Key: barStop, Label: "Stop"}}
 	}
-	out := []look.Action{{Key: "esc", Label: "Back"}}
-	if g.running {
-		return append(out, look.Action{Key: barStop, Label: "Stop"})
-	}
-	if len(g.matches) > 0 {
-		out = append(out, look.Action{Key: "enter", Label: "Open"})
-	}
-	return append(out, look.Action{Key: barFindText, Label: "New search"})
+	return []look.Action{{Key: barNewSearch, Label: "New search"}}
 }
 
-func (p *place) barButtons() []look.Action {
-	if p.browser != nil && p.browser.Input() == tui.InputText {
-		return []look.Action{{Key: "enter", Label: "Apply"}, {Key: "esc", Label: "Cancel"}}
-	}
-	if p.choosing() {
-		return []look.Action{{Key: "space", Label: "Switch column"}, {Key: "esc", Label: "Done"}}
+func (p *place) headButtons() []look.Action {
+	if p.choosing() || p.browser != nil && p.browser.Input() == tui.InputText {
+		return nil
 	}
 	var out []look.Action
-	add := func(key, label string) { out = append(out, look.Action{Key: key, Label: label}) }
-	if p.searching() {
-		add("enter", "Open")
-		add("esc", "Back")
-	} else if p.browsing() {
-		if _, ok := p.browser.Selected(); ok {
-			add("enter", "Open")
-		}
-		if _, ok := p.editableEntry(); ok {
-			add("e", "Edit")
-		}
-		add("n", "New")
-		add(barMenu, "Actions")
-	}
-	if p.browser != nil {
-		add("/", "Filter")
-		add(barFindName, "Find name")
-	}
-	add(barFindText, "Find text")
-	if p.canGoUp() {
-		add(barParent, "Parent folder")
-	}
-	if p.canGoTop() {
-		add(barTop, "Top folder")
+	if p.browsing() && p.count() > 0 {
+		return []look.Action{{Key: barMove, Label: "Move"}, {Key: barCopyPaths, Label: "Copy paths"},
+			{Key: barDeleteMany, Label: "Delete"}, {Key: barDone, Label: "Done"}}
 	}
 	if p.outside != "" {
-		add(barSpace, "Back to space")
+		out = append(out, look.Action{Key: barSpace, Label: "Back to space"})
 	}
-	return out
+	if p.browsing() {
+		out = append(out, look.Action{Key: "n", Label: "New"})
+	}
+	if p.browser != nil {
+		out = append(out, look.Action{Key: barFindName, Label: "Find"})
+	}
+	if p.browsing() {
+		label := "Select"
+		if p.selecting {
+			label = "Done"
+		}
+		out = append(out, look.Action{Key: barSelect, Label: label})
+	}
+	return append(out, look.Action{Key: barMore, Label: "More"})
 }
 
 // choosing reports that the list of the columns is open, which takes the keys. The browser has actions, or an empty
@@ -173,13 +195,12 @@ func (a *Area) listBarKey(p *place, msg tea.KeyPressMsg) bool {
 		return false
 	}
 	switch key := msg.String(); {
+	case key == barMore:
+		a.more(p, 1, 1)
 	case key == barFindName && p.browser != nil:
-		// A filter that starts with "*" searches below the folder.
-		p.browser.Act(tui.ActionSearch)
-		p.browser.Update(look.Press("ctrl+u")) // drops an older filter
-		p.browser.Update(look.Press("*"))
+		a.findName(p)
 	case key == barFindText:
-		p.grep = a.newGrep(slices.Clone(p.dir()))
+		a.findText(p)
 	case key == barParent && p.canGoUp():
 		a.leave(p, parentOf(p.root))
 	case key == barTop && p.canGoTop():
@@ -193,6 +214,15 @@ func (a *Area) listBarKey(p *place, msg tea.KeyPressMsg) bool {
 	return true
 }
 
+func (a *Area) findName(p *place) {
+	// A filter that starts with "*" searches below the folder.
+	p.browser.Act(tui.ActionSearch)
+	p.browser.Update(look.Press("ctrl+u")) // drops an older filter
+	p.browser.Update(look.Press("*"))
+}
+
+func (a *Area) findText(p *place) { p.grep = a.newGrep(slices.Clone(p.dir())) }
+
 // grepBarKey takes the keys of the bar of a search that is not typed into.
 func (a *Area) grepBarKey(p *place, msg tea.KeyPressMsg) bool {
 	g := p.grep
@@ -201,7 +231,7 @@ func (a *Area) grepBarKey(p *place, msg tea.KeyPressMsg) bool {
 		return false
 	case g.running && key == barStop:
 		a.cancelSearch() // the answer says that it was canceled
-	case !g.running && key == barFindText:
+	case !g.running && key == barNewSearch:
 		p.grep = a.newGrep(slices.Clone(p.dir()))
 	default:
 		return false
@@ -215,7 +245,11 @@ func (a *Area) barClick(g ui.Gesture) bool {
 		return false
 	}
 	key, ok := look.ActionClicked(tui.NewMouseMap(a.targets, true, nil).Hit(g.LX, g.LY))
-	if ok {
+	switch {
+	case !ok:
+	case key == barMore && a.at.file == nil && a.at.grep == nil && a.at.edit == nil:
+		a.more(a.at, g.LX, g.LY) // the menu opens at the button
+	default:
 		a.key(look.Press(key))
 	}
 	return ok

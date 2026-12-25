@@ -1,12 +1,12 @@
   demo
+ New • Find
+ Select • More
+────────────────────
     NAME ▲
     ───────────────
 >   current -> docs▐
   N docs/          ▐
     logo.png       ▕
-  enter Open
-  n New   m Actions
-  / Filter
-  f Find name
-  ctrl+f Find text
-  u Parent folder
+  sort: name
+  ▲ ascending
+  [x] folders first

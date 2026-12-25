@@ -1,6 +1,7 @@
   Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │  demo
- · demo                  │/ *gui
+ New space • Menu        │‹ Files    demo
+ · demo                  │────────────────────────────────────────────────────────────────
+                         │/ *gui
                          │    NAME           SIZE  MODIFIED  OWNER
                          │    ────────────────────────────────────
                          │>   docs/guide.md
@@ -12,9 +13,8 @@
                          │
                          │
                          │
-                         │
                          │  Only the first 1 matches are shown.
+                         │
                          │  [ ] hidden entries · columns
-                         │────────────────────────────────────────────────────────────────
-      « Hide sidebar        enter Apply   esc Cancel
+      « Hide sidebar                                                       Cancel   Apply
 

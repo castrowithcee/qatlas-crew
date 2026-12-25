@@ -132,6 +132,8 @@ var Methods = []Method{
 	{Name: MethodFilesRename, Summary: "Rename a file or a folder", Args: FilesRename{}, Result: FileRenamed{}},
 	{Name: MethodFilesCount, Summary: "Count what a folder holds", Args: FilesAt{}, Result: FileCount{}},
 	{Name: MethodFilesRemove, Summary: "Remove a file, a link or a folder", Args: FilesRemove{}, Result: FileRemoved{}},
+	{Name: MethodFilesMove, Summary: "Move several files, links or folders into a folder", Args: FilesMove{}, Result: FilesMoved{}},
+	{Name: MethodFilesRemoveMany, Summary: "Remove several files, links or folders", Args: FilesRemoveMany{}, Result: FilesRemoved{}},
 	{Name: MethodDraftWrite, Summary: "Keep the unsaved text of a file", Args: DraftWrite{}, Result: DraftStored{}},
 	{Name: MethodDraftRead, Summary: "Read the unsaved text of a file", Args: FilesAt{}, Result: Draft{}},
 	{Name: MethodDraftDrop, Summary: "Forget the unsaved text of a file", Args: FilesAt{}, Result: DraftStored{}},

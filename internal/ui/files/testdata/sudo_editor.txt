@@ -1,6 +1,7 @@
   Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │Sudo is open for 5 more minutes.
- · demo                  │secret.conf
+ New space • Menu        │secret.conf
+ · demo                  │────────────────────────────────────────────────────────────────
+                         │Sudo is open for 5 more minutes.
                          │Belongs to root.
                          │Only sudo can read it, no draft is kept.
                          │1 xlisten 8080
@@ -18,7 +19,6 @@
                          │
                          │
                          │
-                         │  alt+z undo      +7 ›              ● modified  line 1, column 2
-                         │────────────────────────────────────────────────────────────────
-      « Hide sidebar        ctrl+s Save   esc Cancel   ctrl+l End sudo
+                         │        undo      +7 ›              ● modified  line 1, column 2
+      « Hide sidebar                                             End sudo   Cancel   Save
 

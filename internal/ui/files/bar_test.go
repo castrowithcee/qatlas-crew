@@ -126,7 +126,7 @@ func TestScrollBarsOfTheMatchesAndTheComparison(t *testing.T) {
 	}
 	f := start(t, 90, 20, d)
 	f.click("Files")
-	f.click("Find text")
+	f.more("Find text")
 	f.type_("hit")
 	f.press(enter)
 	f.scrolls("hit100", "hit159")

@@ -3,6 +3,7 @@ package ui
 import (
 	"encoding/json"
 	"errors"
+	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -68,6 +69,25 @@ func (m *Model) copyPath(path string) {
 	}
 	m.clip = path
 	m.machine.setup.copied = copiedPath{text: path, path: true} // noteCopied adds from where
+}
+
+// copyPaths asks for the paths one after the other and copies them, one per line.
+func (m *Model) copyPaths(at []api.FilesAt, got []string) {
+	if len(at) == 0 {
+		return
+	}
+	m.withPath(api.PathAt{FilesAt: at[0]}, func(m *Model, path string) {
+		switch {
+		case !api.PlainPath(path):
+			m.hintRefused(badPathText)
+		case len(at) > 1:
+			m.copyPaths(at[1:], append(got, path))
+		default:
+			text := strings.Join(append(got, path), "\n")
+			m.clip = text
+			m.machine.setup.copied = copiedPath{text: text, path: true}
+		}
+	})
 }
 
 // insertPath pastes path into a pane, never with a line break.

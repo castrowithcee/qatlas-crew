@@ -35,7 +35,7 @@ func TestYankInTheFilterOfTheMatches(t *testing.T) {
 	d := demo()
 	d.matches = api.FileMatches{Matches: []api.FileMatch{{Path: "main.go", Kind: api.FileKindFile, Line: 1, Text: "needle"}}}
 	f := opened(t, 90, 20, d)
-	f.click("Find text")
+	f.more("Find text")
 	f.type_("needle")
 	f.press(enter)
 	f.type_("/")
@@ -54,7 +54,7 @@ func TestYankInTheSearchOfTheViewer(t *testing.T) {
 
 func TestLongSearchTextStaysInItsRow(t *testing.T) {
 	f := opened(t, 90, 20, demo())
-	f.click("Find text")
+	f.more("Find text")
 	f.type_(strings.Repeat("abcdefghij", 15))
 	f.press(tea.Key{Code: tea.KeyHome})
 	for _, line := range f.screen() {

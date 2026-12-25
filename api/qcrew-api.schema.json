@@ -303,6 +303,8 @@
             "files.rename",
             "files.count",
             "files.remove",
+            "files.move",
+            "files.remove.many",
             "files.draft.write",
             "files.draft.read",
             "files.draft.drop",
@@ -6101,6 +6103,200 @@
         "required": [
           "root",
           "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.move",
+      "summary": "Move several files, links or folders into a folder",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "into": {
+            "description": "folder below the root to move into, empty for the root",
+            "type": "string"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "paths of the entries below the root"
+          },
+          "replace": {
+            "description": "replace what has the name already, a folder as a whole",
+            "type": "boolean"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "path": {
+                      "description": "path as asked for",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "why it failed, or what a move left behind",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "moved, exists if the name is taken and replace is not set, or failed",
+                      "enum": [
+                        "moved",
+                        "exists",
+                        "failed"
+                      ],
+                      "type": "string"
+                    },
+                    "to": {
+                      "description": "path of a moved entry now",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each path, in the order asked for"
+          },
+          "root": {
+            "description": "folder the paths are relative to",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "entries"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.remove.many",
+      "summary": "Remove several files, links or folders",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "all": {
+            "description": "also remove what folders hold",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "paths of the entries below the root"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "path": {
+                      "description": "path as asked for",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "why it failed",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "removed, not_empty without all, or failed",
+                      "enum": [
+                        "removed",
+                        "not_empty",
+                        "failed"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each path, in the order asked for"
+          },
+          "root": {
+            "description": "folder the paths are relative to",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "entries"
         ],
         "type": "object"
       }

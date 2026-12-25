@@ -9,6 +9,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // pull drags from one cell to another and lets go.
@@ -125,9 +126,9 @@ func TestDragOverTheMatchesSelectsAndOpensNothing(t *testing.T) {
 		{Path: "main.go", Kind: api.FileKindFile, Line: 2, Text: "second needle"},
 	}}
 	f := opened(t, 90, 20, d)
-	f.click("Find text")
+	f.press(tea.Key(look.Press(barFindText)))
 	f.type_("needle")
-	f.click("enter Search")
+	f.click("Search")
 	x, y := f.at("main.go:1")
 	ex, ey := f.at("second needle")
 	f.requests()
@@ -146,9 +147,9 @@ func TestDragBeyondTheMatchesScrolls(t *testing.T) {
 		want = append(want, "main.go:"+n+"\tneedle "+n)
 	}
 	f := opened(t, 90, 20, d)
-	f.click("Find text")
+	f.press(tea.Key(look.Press(barFindText)))
 	f.type_("needle")
-	f.click("enter Search")
+	f.click("Search")
 	x, y := f.at("main.go:100")
 	f.model.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
 	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: x + 1, Y: y})

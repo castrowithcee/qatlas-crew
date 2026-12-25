@@ -57,7 +57,9 @@ func (p *place) at(path string) api.FilesAt {
 // newBrowser shows the folder root, with nothing in it yet.
 func (a *Area) newBrowser(root string) *tui.FileBrowser {
 	b, err := tui.NewFileBrowser(tui.FileBrowserSpec{
+		Select: true, // the boxes are hidden while nothing is being selected
 		Keys: tui.FileBrowserKeys{
+			Range: keyRange, Unselect: keyUnselect,
 			Up: keyUp, Down: keyDown, PageUp: keyPageUp, PageDown: keyPageDown, First: keyFirst, Last: keyLast,
 			Left: keyLeft, Right: keyRight, Enter: keyEnter, Search: tui.ActionSearch, Back: tui.ActionBack,
 			Toggle: keyToggle, Sort: keySort, Reverse: keyReverse, DirsFirst: keyDirsFirst, Hidden: keyHidden,
@@ -127,6 +129,10 @@ func (a *Area) navigate(p *place, load tui.FileLoad) {
 }
 
 func (a *Area) begin(p *place, dir []string) {
+	// A selection is only of the entries on the screen.
+	if p.selecting = false; p.browser != nil {
+		p.browser.ClearSelection()
+	}
 	p.list = listing{want: p.list.want, load: p.list.load, seq: p.list.seq + 1, loading: true}
 	p.marks = marks{}
 	a.get(p, &fetch{seq: p.list.seq, dir: dir, grow: true, names: names{}})
@@ -272,9 +278,11 @@ func (a *Area) showFailed(p *place, dir []string, err error) {
 	}
 	p.list.failed = err.Error()
 	p.list.entries = nil
+	p.selecting = false
 	if p.browser == nil {
 		return
 	}
+	p.browser.ClearSelection()
 	if res := p.browser.Load(dir); res.Load != nil {
 		p.browser.SetError(*res.Load, errors.New(reason(err)))
 	}
@@ -292,6 +300,7 @@ func reason(err error) string {
 // leave shows another folder outside the space, "" for that of the space.
 func (a *Area) leave(p *place, root string) {
 	p.outside, p.root, p.browser, p.list, p.grep, p.file, p.note = root, "", nil, listing{seq: p.list.seq}, nil, nil, ""
+	p.selecting, p.pick = false, nil
 	a.open(p, nil)
 }
 

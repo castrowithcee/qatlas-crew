@@ -60,7 +60,7 @@ func TestDesktopKeysAndTheMouseInTheSearch(t *testing.T) {
 			t.Errorf("%s: text %q, copied %q", what, got, host.copied)
 		}
 	}
-	f.click("Find text")
+	f.more("Find text")
 	f.type_("one two")
 	f.press(ctrl('c'))
 	want("copying nothing", "one two", "")
@@ -94,7 +94,7 @@ func TestDesktopKeysAndTheMouseInTheSearch(t *testing.T) {
 
 func TestTheSearchTakesNoMoreThanTheServer(t *testing.T) {
 	f := opened(t, 100, 24, demo())
-	f.click("Find text")
+	f.more("Find text")
 	f.send(tea.PasteMsg{Content: strings.Repeat("x", maxQuery+1)})
 	f.type_("y")
 	if got := f.area.at.grep.input.String(); got != strings.Repeat("x", maxQuery) {
