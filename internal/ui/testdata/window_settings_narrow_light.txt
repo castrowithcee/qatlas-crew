@@ -3,24 +3,24 @@
 |  Appearance ▾                          |
 | ────────────────────────────────────── |
 | Theme                                 ▐|
-|  auto   terminal   catppuccin mocha   ▐|
-|  catppuccin latte   nord              ▐|
-|  atom one dark   atom one light       ▐|
-|  rose pine   rose pine dawn           ▐|
-|  selenized dark   selenized light     ▐|
-|  tomorrow night   tokyo night         ▐|
-|  tokyo night day   dracula   gruvbox  ▐|
-|  gruvbox light   solarized            ▐|
-|  solarized light   kanagawa           ▐|
-|  kanagawa lotus   vesper              ▕|
-| auto follows light and dark of the    ▕|
-| terminal                              ▕|
-|                                       ▕|
-| Status line                           ▕|
-|  on   off                             ▕|
-| Branch, changes and push state of the ▕|
-| folder you work in                    ▕|
-|                                       ▕|
+| auto follows light and dark of the    ▐|
+| terminal                              ▐|
+|  auto       ▾                         ▐|
+| ──────────────────────────────────────▐|
+| Status line                           ▐|
+| Branch, changes and push state of the ▐|
+| folder you work in                    ▐|
+|  ● on                                 ▐|
+| ──────────────────────────────────────▐|
+| Widest narrow view                    ▐|
+| Columns. This terminal is 40 columns  ▐|
+| wide                                  ▐|
+|  50                                   ▐|
+| ──────────────────────────────────────▐|
+| Redraw on focus                       ▕|
+| When the terminal gets the focus back ▕|
+|  ● on                                 ▕|
+| ──────────────────────────────────────▕|
 |                                        |
 
 |abbbbbbbbccccccccccccccaaaaaaaaaaaaaaaaa|
@@ -28,24 +28,24 @@
 |aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea|
 |acccccccccccccccccccccccccccccccccccccca|
 |abbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
-|affffffaeeeeeeeeeeaeeeeeeeeeeeeeeeeeeaac|
-|aeeeeeeeeeeeeeeeeeeaeeeeeeaaaaaaaaaaaaac|
-|aeeeeeeeeeeeeeeeaeeeeeeeeeeeeeeeeaaaaaac|
-|aeeeeeeeeeeeaeeeeeeeeeeeeeeeeaaaaaaaaaac|
-|aeeeeeeeeeeeeeeeeaeeeeeeeeeeeeeeeeeaaaac|
-|aeeeeeeeeeeeeeeeeaeeeeeeeeeeeeeaaaaaaaac|
-|aeeeeeeeeeeeeeeeeeaeeeeeeeeeaeeeeeeeeeac|
-|aeeeeeeeeeeeeeeeaeeeeeeeeeeeaaaaaaaaaaac|
-|aeeeeeeeeeeeeeeeeeaeeeeeeeeeeaaaaaaaaaac|
-|aeeeeeeeeeeeeeeeeaeeeeeeeeaaaaaaaaaaaaad|
-|accccccccccccccccccccccccccccccccccaaaad|
-|accccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
-|abbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaad|
-|aggggaeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|accccccccccccccccccccccccccccccccccaaaac|
+|accccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|affffffffffffffaaaaaaaaaaaaaaaaaaaaaaaac|
+|addddddddddddddddddddddddddddddddddddddc|
+|abbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|acccccccccccccccccccccccccccccccccccccac|
+|accccccccccccccccccaaaaaaaaaaaaaaaaaaaac|
+|aggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|addddddddddddddddddddddddddddddddddddddc|
+|abbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaac|
+|accccccccccccccccccccccccccccccccccccaac|
+|accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac|
+|aeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaac|
+|addddddddddddddddddddddddddddddddddddddc|
+|abbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaad|
 |acccccccccccccccccccccccccccccccccccccad|
-|accccccccccccccccccaaaaaaaaaaaaaaaaaaaad|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|aggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|addddddddddddddddddddddddddddddddddddddd|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[38;2;76;79;105;48;2;239;241;245m"
@@ -53,6 +53,6 @@ b "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
 c "\x1b[38;2;128;131;150;48;2;239;241;245m"
 d "\x1b[38;2;193;196;206;48;2;239;241;245m"
 e "\x1b[38;2;76;79;105;48;2;219;222;228m"
-f "\x1b[1;4;38;2;255;255;255;48;2;30;102;245m"
-g "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
+f "\x1b[4;38;2;76;79;105;48;2;219;222;228m"
+g "\x1b[38;2;64;160;43;48;2;239;241;245m"
 cursor none

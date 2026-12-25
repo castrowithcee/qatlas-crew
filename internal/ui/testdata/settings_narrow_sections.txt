@@ -17,10 +17,10 @@
 |  Input methods                         |
 | ────────────────────────────────────── |
 | Theme                                 ▐|
-|  auto   terminal   catppuccin mocha   ▕|
-|  catppuccin latte   nord              ▕|
-|  atom one dark   atom one light       ▕|
-|  rose pine   rose pine dawn           ▕|
+| auto follows light and dark of the    ▕|
+| terminal                              ▕|
+|  auto       ▾                         ▕|
+| ──────────────────────────────────────▕|
 |                                        |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
@@ -42,15 +42,15 @@
 |........................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaa..................................|
-|.eeeeee.cccccccccc.cccccccccccccccccc..b|
-|.cccccccccccccccccc.cccccc.............b|
-|.ccccccccccccccc.cccccccccccccccc......b|
-|.ccccccccccc.cccccccccccccccc..........b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....b|
+|.bbbbbbbb..............................b|
+|.eeeeeeeeeeeeee........................b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |........................................|
 
 a "\x1b[1m"
 b "\x1b[90m"
 c "\x1b[2;7m"
 d "\x1b[7m"
-e "\x1b[1;7;4;34m"
+e "\x1b[4m"
 cursor none

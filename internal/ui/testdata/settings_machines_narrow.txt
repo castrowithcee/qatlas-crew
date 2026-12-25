@@ -3,12 +3,12 @@
 |  Machines ▾                            |
 | ────────────────────────────────────── |
 | one  ● connected                       |
-|  Reconnect   Rename   Remove           |
 | one                                    |
-|                                        |
-|  + Add machine                         |
+|  Reconnect   Rename   Remove           |
+| ────────────────────────────────────── |
 | Uses the ssh of this machine with your |
 | keys and settings.                     |
+|  + Add machine                         |
 |                                        |
 |                                        |
 |                                        |
@@ -44,12 +44,12 @@
 |.cccccccccccccccccccccccccccccccccccccc.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaabbbbbbbbbbbbb.......................|
-|.ddddddddddd.cccccccc.cccccccc..........|
 |.bbb....................................|
-|........................................|
-|.ccccccccccccccc........................|
+|.ddddddddddd.cccccccc.cccccccc..........|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbb.....................|
+|.ccccccccccccccc........................|
 |........................................|
 |........................................|
 |........................................|

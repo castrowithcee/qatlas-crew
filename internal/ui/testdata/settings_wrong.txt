@@ -1,25 +1,25 @@
 |  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐   ⤢ |
 | · on│ Settings saved at once                                                                     × │     |
 |     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Appearance       │ Theme                                                                   ▐│     |
-|     │  Sidebar          │  auto   terminal   catppuccin mocha   catppuccin latte   nord           ▐│     |
-|     │  Tabs             │  atom one dark   atom one light   rose pine   rose pine dawn            ▐│     |
-|     │  Panes            │  selenized dark   selenized light   tomorrow night   tokyo night        ▐│     |
-|     │  Mouse            │  tokyo night day   dracula   gruvbox   gruvbox light   solarized        ▐│     |
-|     │  Terminal         │  solarized light   kanagawa   kanagawa lotus   vesper                   ▐│     |
-|     │  Machines         │ auto follows light and dark of the terminal                             ▐│     |
-|     │  Integrations     │                                                                         ▐│     |
-|     │  Prompt editor    │ Status line                                                             ▐│     |
-|     │  Snippets         │  on   off                                                               ▐│     |
-|     │  Files            │ Branch, changes and push state of the folder you work in                ▐│     |
-|     │  Notifications    │                                                                         ▐│     |
-|     │  Updates          │ Widest narrow view                                                      ▐│     |
-|     │  Input methods    │  9                                                                      ▐│     |
-|     │                   │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▕│     |
-|     │                   │ Columns. This terminal is 106 columns wide                              ▕│     |
-|     │                   │                                                                         ▕│     |
-|     │                   │ Redraw on focus                                                         ▕│     |
-| + Ne│                   │  on   off                                                               ▕│     |
+|     │  Appearance       │ Theme                                                      auto       ▾  │     |
+|     │  Sidebar          │ auto follows light and dark of the terminal                              │     |
+|     │  Tabs             │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Panes            │ Status line                                                        ● on  │     |
+|     │  Mouse            │ Branch, changes and push state of the folder you work in                 │     |
+|     │  Terminal         │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Machines         │ Widest narrow view                                                       │     |
+|     │  Integrations     │ Columns. This terminal is 106 columns wide                               │     |
+|     │  Prompt editor    │  9                                                                       │     |
+|     │  Snippets         │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │  Files            │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Notifications    │ Redraw on focus                                                    ● on  │     |
+|     │  Updates          │ When the terminal gets the focus back                                    │     |
+|     │  Input methods    │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │                   │ Window title                                    {hostname}: {workspace}  │     |
+|     │                   │ Empty leaves the title of the terminal alone                             │     |
+|     │                   │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │                   │                                                                          │     |
+| + Ne│                   │                                                                          │     |
 |     │ narrow_width must be a whole number from 20 to 200                                           │     |
 | Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
@@ -27,25 +27,25 @@
 |dddeeb.ffffffffgggggggggggggg.......................................................................b.....|
 |.....b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
 |.....b.ddddddddddddddddddg.fffff....................................................................b.....|
-|.....b...................g.aaaaaa.cccccccccc.cccccccccccccccccc.cccccccccccccccccc.cccccc...........b.....|
-|.....b...................g.ccccccccccccccc.cccccccccccccccc.ccccccccccc.cccccccccccccccc............b.....|
-|.....b...................g.cccccccccccccccc.ccccccccccccccccc.cccccccccccccccc.ccccccccccccc........b.....|
-|.....b...................g.ccccccccccccccccc.ccccccccc.ccccccccc.ccccccccccccccc.ccccccccccc........b.....|
-|.....b...................g.ccccccccccccccccc.cccccccccc.cccccccccccccccc.cccccccc...................b.....|
 |.....b...................g.ggggggggggggggggggggggggggggggggggggggggggg..............................b.....|
-|.....b...................g..........................................................................b.....|
-|.....b...................g.fffffffffff..............................................................b.....|
-|.....b...................g.aaaa.ccccc...............................................................b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
+|.....b...................g.fffffffffff.......................................................hhhhhh.b.....|
 |.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggg.................b.....|
-|.....b...................g..........................................................................b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
 |.....b...................g.ffffffffffffffffff.......................................................b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggg...............................b.....|
 |.....b...................g..........................................................................b.....|
-|.....b...................g.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgb.....|
-|.....b...................g.gggggggggggggggggggggggggggggggggggggggggg..............................gb.....|
-|.....b...................g.........................................................................gb.....|
-|.....b...................g.fffffffffffffff.........................................................gb.....|
-|cccccb...................g.aaaa.ccccc..............................................................gb.....|
-|cccccb.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...........................................b.....|
+|.....b...................g.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
+|.....b...................g.fffffffffffffff...................................................hhhhhh.b.....|
+|.....b...................g.ggggggggggggggggggggggggggggggggggggg....................................b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
+|.....b...................g.ffffffffffff.............................................................b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggg.............................b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
+|.....b...................g..........................................................................b.....|
+|cccccb...................g..........................................................................b.....|
+|cccccb.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii...........................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
@@ -55,5 +55,6 @@ d "\x1b[7m"
 e "\x1b[1;7m"
 f "\x1b[1m"
 g "\x1b[90m"
-h "\x1b[30;43m"
-cursor 29,16 shape 0 blink true
+h "\x1b[32m"
+i "\x1b[30;43m"
+cursor 29,11 shape 0 blink true

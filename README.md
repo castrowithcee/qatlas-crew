@@ -928,10 +928,11 @@ start in the worktree. The server reads these three settings, from the file on i
 
 `Settings` in the menu, `ctrl+b` `s` or `Settings` in the switcher of the narrow view open a page with the settings by
 section. A change applies at once, without a restart, and is written to `config.yaml`; comments, order and all other
-entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section, a number or path is
-typed and `enter` keeps it. The version before a change is kept in `backups/` beside the file. The page never writes a
-file with broken syntax or an unknown format number and names the reason. A file changed in the meantime is read
-again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
+entries stay. Click a value or move with the arrows and press `enter`, `tab` changes the section. A switch flips; a
+field with `▾` opens a list that stays while you try values, with the mouse or the arrows, until a click beside it,
+`esc` or `enter`. A number or path is typed and `enter` keeps it. The version before a change is kept in `backups/`
+beside the file. The page never writes a file with broken syntax or an unknown format number and names the reason. A
+file changed in the meantime is read again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
