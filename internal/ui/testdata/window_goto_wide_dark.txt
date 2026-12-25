@@ -1,0 +1,62 @@
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Go to                                                                                      × │     |
+| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|     │  Search space, branch, folder or agent                                                       │     |
+|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │ ● all  ○ waiting  ○ done  ○ working  ○ idle                                                  │     |
+|     │  one                                                                                         │     |
+|     │     · 1  shell                                                                               │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccbdeeeeefdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|ggghhbdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidbddddd|
+|dddddbdcjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjccccccccccccccccccccccccccccccccccccccccccccccccccccccdbddddd|
+|dddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddddd|
+|dddddbdkkkkkddfffffffffddffffffddfffffffffddffffffddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbdeeeeffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbdggggggggghhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggdbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|cccccbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|cccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+
+a "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
+b "\x1b[38;2;137;180;250;48;2;30;30;46m"
+c "\x1b[38;2;205;214;244;48;2;51;52;70m"
+d "\x1b[38;2;205;214;244;48;2;30;30;46m"
+e "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
+f "\x1b[38;2;135;140;165;48;2;30;30;46m"
+g "\x1b[38;2;205;214;244;48;2;65;67;86m"
+h "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
+i "\x1b[38;2;79;82;101;48;2;30;30;46m"
+j "\x1b[38;2;135;140;165;48;2;51;52;70m"
+k "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
+cursor 8,3 shape 0 blink true

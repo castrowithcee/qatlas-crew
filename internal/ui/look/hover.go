@@ -21,7 +21,7 @@ func (t Theme) Hovered(s uv.Style, reduce func(color.Color) color.Color) uv.Styl
 		dark := luminance(base) < darkFrom
 		// The least step that the colors of the terminal can tell.
 		for _, by := range []float64{0.12, 0.25, 0.45} {
-			next := reduce(mix(s.Bg, dark, by))
+			next := reduce(shift(s.Bg, dark, by))
 			if next != nil && (dark && luminance(next) > luminance(s.Bg) || !dark && luminance(next) < luminance(s.Bg)) {
 				s.Bg = next
 				return s
@@ -36,8 +36,8 @@ func (t Theme) Hovered(s uv.Style, reduce func(color.Color) color.Color) uv.Styl
 	return s
 }
 
-// mix moves c by the given share towards white, or towards black.
-func mix(c color.Color, lighter bool, by float64) color.Color {
+// shift moves c by the given share towards white, or towards black.
+func shift(c color.Color, lighter bool, by float64) color.Color {
 	to := 0.0
 	if lighter {
 		to = 0xffff

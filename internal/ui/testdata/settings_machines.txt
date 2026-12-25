@@ -1,60 +1,60 @@
-|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐ions |
-| New │ Appearance       │ one  ! needs you to sign in                                               │────┐|
-| ▾ th│ Sidebar          │  Sign in   Rename   Remove                                                │    │|
-| · ho│ Tabs             │ one                                                                       │    │|
-| ▾ on│ Panes            │ one: ssh needs you to log in                                              │    │|
-| · on│ Mouse            │                                                                           │    │|
-| ▾ tw│ Terminal         │ two  ○ no connection, trying again                                        │    │|
-| · on│ Machines         │  Reconnect   Rename   Remove                                              │    │|
-| ▾ th│ Integrations     │ two                                                                       │    │|
-| · on│ Prompt editor    │ no route                                                                  │    │|
-|     │ Snippets         │                                                                           │    │|
-|     │ Files            │ three  ● connected                                                        │    │|
-|     │ Notifications    │  Reconnect   Rename   Remove                                              │    │|
-|     │ Updates          │ three                                                                     │    │|
-|     │ Input methods    │                                                                           │    │|
-|     │                  │  + Add machine                                                            │    │|
-|     │                  │ Uses the ssh of this machine with your keys and settings.                 │    │|
-|     │                  │                                                                           │    │|
-|     │                  │                                                                           │    │|
-|     │                  │                                                                           │    │|
-|     │                  │                                                                           │    │|
-|     │                  │                                                                           │    │|
-|     │                                                                                   esc Close  │────┘|
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Settings saved at once                                                                     × │────┐|
+| ▾ th│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
+| · ho│  Appearance       │ one  ! needs you to sign in                                              │    │|
+| ▾ on│  Sidebar          │  Sign in   Rename   Remove                                               │    │|
+| · on│  Tabs             │ one                                                                      │    │|
+| ▾ tw│  Panes            │ one: ssh needs you to log in                                             │    │|
+| · on│  Mouse            │                                                                          │    │|
+| ▾ th│  Terminal         │ two  ○ no connection, trying again                                       │    │|
+| · on│  Machines         │  Reconnect   Rename   Remove                                             │    │|
+|     │  Integrations     │ two                                                                      │    │|
+|     │  Prompt editor    │ no route                                                                 │    │|
+|     │  Snippets         │                                                                          │    │|
+|     │  Files            │ three  ● connected                                                       │    │|
+|     │  Notifications    │  Reconnect   Rename   Remove                                             │    │|
+|     │  Updates          │ three                                                                    │    │|
+|     │  Input methods    │                                                                          │    │|
+|     │                   │  + Add machine                                                           │    │|
+|     │                   │ Uses the ssh of this machine with your keys and settings.                │    │|
+|     │                   │                                                                          │    │|
+|     │                   │                                                                          │    │|
+|     │                   │                                                                          │    │|
+|     │                                                                                              │────┘|
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebeeeee|
-|eeeeeb..................d.cccdddddddddddddddddddddddd...............................................bddddd|
-|.bbffb..................d.ggggggggg.eeeeeeee.eeeeeeee...............................................b....d|
-|hhhiib..................d.ddd.......................................................................b....d|
-|.bbffb..................d.dddddddddddddddddddddddddddd..............................................b....d|
-|.d...b..................d...........................................................................b....d|
-|.bbffb..................d.cccddddddddddddddddddddddddddddddd........................................b....d|
-|.d...bhhhhhhhhhhhhhhhhhhd.eeeeeeeeeee.eeeeeeee.eeeeeeee.............................................b....d|
-|.bbffb..................d.ddd.......................................................................b....d|
-|.d...b..................d.dddddddd..................................................................b....d|
-|.....b..................d...........................................................................b....d|
-|.....b..................d.cccccddddddddddddd........................................................b....d|
-|.....b..................d.eeeeeeeeeee.eeeeeeee.eeeeeeee.............................................b....d|
-|.....b..................d.ddddd.....................................................................b....d|
-|.....b..................d...........................................................................b....d|
-|.....b..................d.eeeeeeeeeeeeeee...........................................................b....d|
-|.....b..................d.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.................b....d|
-|.....b..................d...........................................................................b....d|
-|.....b..................d...........................................................................b....d|
-|.....b..................d...........................................................................b....d|
-|.....b..................d...........................................................................b....d|
-|.....b..................d...........................................................................b....d|
-|eeeeeb..................................................................................eeeeeeeeeee.bddddd|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................beeeee|
+|.bbffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|ggghhb...................e.dddeeeeeeeeeeeeeeeeeeeeeeee..............................................b....e|
+|.bbffb...................e.iiiiiiiii.cccccccc.cccccccc..............................................b....e|
+|.e...b...................e.eee......................................................................b....e|
+|.bbffb...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeee.............................................b....e|
+|.e...b...................e..........................................................................b....e|
+|.bbffb...................e.dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................................b....e|
+|.e...b.gggggggggggggggggge.ccccccccccc.cccccccc.cccccccc............................................b....e|
+|.....b...................e.eee......................................................................b....e|
+|.....b...................e.eeeeeeee.................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e.dddddeeeeeeeeeeeee.......................................................b....e|
+|.....b...................e.ccccccccccc.cccccccc.cccccccc............................................b....e|
+|.....b...................e.eeeee....................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e.ccccccccccccccc..........................................................b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|cccccb..............................................................................................beeeee|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
-c "\x1b[1m"
-d "\x1b[90m"
-e "\x1b[2;7m"
+c "\x1b[2;7m"
+d "\x1b[1m"
+e "\x1b[90m"
 f "\x1b[1;90m"
-g "\x1b[1;7;4;34m"
-h "\x1b[7m"
-i "\x1b[1;7m"
+g "\x1b[7m"
+h "\x1b[1;7m"
+i "\x1b[1;7;4;34m"
 cursor none

@@ -16,6 +16,7 @@ import (
 
 const (
 	formatDIB, formatDIBV5 = 8, 17
+	formatText             = 13 // CF_UNICODETEXT
 	openTries              = 10
 	openPause              = 5 * time.Millisecond // another program has it open
 	// maxGlobal bounds what is copied from the clipboard, where pixels are not
@@ -35,7 +36,8 @@ var (
 	globalSize     = kernel32.NewProc("GlobalSize")
 )
 
-func readWindows() ([]byte, error) {
+// opened runs read while the clipboard is open, and reports whether it did.
+func opened(read func()) bool {
 	runtime.LockOSThread() // the clipboard belongs to the thread that opened it
 	defer runtime.UnlockOSThread()
 	for try := 1; ; try++ {
@@ -43,12 +45,30 @@ func readWindows() ([]byte, error) {
 			break
 		}
 		if try == openTries {
-			return nil, ErrNoImage
+			return false
 		}
 		time.Sleep(openPause)
 	}
-	data, isPNG := readFormats()
+	read()
 	_, _, _ = closeClipboard.Call()
+	return true
+}
+
+func readWindowsText() (text string) {
+	opened(func() {
+		if data := readFormat(formatText); len(data) >= 2 {
+			text = windows.UTF16ToString(unsafe.Slice((*uint16)(unsafe.Pointer(&data[0])), len(data)/2))
+		}
+	})
+	return text
+}
+
+func readWindows() ([]byte, error) {
+	var data []byte
+	var isPNG bool
+	if !opened(func() { data, isPNG = readFormats() }) {
+		return nil, ErrNoImage
+	}
 	switch {
 	case data == nil:
 		return nil, ErrNoImage

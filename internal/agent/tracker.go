@@ -27,6 +27,10 @@ const (
 
 	probeAgent = time.Second     // shortest time between two looks for a known agent
 	probeStale = 5 * time.Second // look again after this time without any output
+	// probeQuiet is when a pane without an agent is looked at once more after
+	// its last output. The list of processes can be a little older than a look,
+	// so that a program that has just started is missing at first.
+	probeQuiet = time.Second
 )
 
 // OtherAgent names a program that reports a status for itself but is none of
@@ -77,6 +81,7 @@ type Tracker struct {
 	probed   bool
 	probedAt time.Time
 	probeSeq uint64 // output seen at the last look
+	quiet    bool   // the last look came probeQuiet or more after the output
 
 	// The screen.
 	graceEnd time.Time
@@ -144,6 +149,9 @@ func (t *Tracker) NeedsProgram(now time.Time, seq uint64) bool {
 	if seq != t.probeSeq {
 		return t.agent == "" || age >= probeAgent
 	}
+	if t.agent == "" && !t.quiet && age >= probeQuiet {
+		return true
+	}
 	return age >= probeStale && (t.agent != "" || t.self != nil || t.other)
 }
 
@@ -180,6 +188,7 @@ func (t *Tracker) Program(now time.Time, seq uint64, f Front) (forget bool) {
 	if now.Before(t.sessions.reported) {
 		return false // the look began before what an integration told since
 	}
+	t.quiet = t.probed && seq == t.probeSeq && (t.quiet || now.Sub(t.probedAt) >= probeQuiet)
 	t.probed, t.probedAt, t.probeSeq = true, now, seq
 	t.other = f.Other
 	before := t.agent

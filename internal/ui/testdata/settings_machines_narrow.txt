@@ -1,6 +1,7 @@
-| Settings                       × close |
-| Machines ▾                             |
-|────────────────────────────────────────|
+| Settings saved at once               × |
+| ────────────────────────────────────── |
+|  Machines ▾                            |
+| ────────────────────────────────────── |
 | one  ● connected                       |
 |  Reconnect   Rename   Remove           |
 | one                                    |
@@ -37,19 +38,18 @@
 |                                        |
 |                                        |
 |                                        |
-|                                        |
 
-|aaaaaaaaa......................bbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|cccccccccccccccccccccccccccccccccccccccc|
-|.aaaccccccccccccc.......................|
-|.ddddddddddd.bbbbbbbb.bbbbbbbb..........|
-|.ccc....................................|
-|........................................|
-|.bbbbbbbbbbbbbbb........................|
+|.aaaaaaaabbbbbbbbbbbbbb.................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.cccccccccccccccccccccccccccccccccccccc.|
-|.cccccccccccccccccc.....................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.aaabbbbbbbbbbbbb.......................|
+|.ddddddddddd.cccccccc.cccccccc..........|
+|.bbb....................................|
 |........................................|
+|.ccccccccccccccc........................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbbbbbbbbb.....................|
 |........................................|
 |........................................|
 |........................................|
@@ -81,7 +81,7 @@
 |........................................|
 
 a "\x1b[1m"
-b "\x1b[2;7m"
-c "\x1b[90m"
-d "\x1b[1;2;4m"
+b "\x1b[90m"
+c "\x1b[2;7m"
+d "\x1b[2;7;4m"
 cursor none

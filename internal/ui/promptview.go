@@ -122,7 +122,10 @@ func (m *Model) promptKeyPress(k tea.Key) {
 		return
 	}
 	if w.editor != nil {
-		res, handled := w.editor.Update(tea.KeyPressMsg(k))
+		res, handled, paste := look.EditorKey(w.editor, tea.KeyPressMsg(k))
+		if paste {
+			m.pasteKey()
+		}
 		if handled {
 			m.promptResult(res)
 			return

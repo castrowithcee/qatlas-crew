@@ -165,7 +165,7 @@ func (m *Model) reloadConfig() {
 		}
 		if m.pop == nil && m.picker == nil {
 			m.problems = nil // the dialog says them
-			m.show(&dialog{title: "Config", lines: lines, buttons: []string{"OK"}})
+			m.show(&dialog{title: "Config", lines: lines})
 		} else {
 			m.problems = problems
 		}

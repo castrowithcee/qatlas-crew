@@ -1,58 +1,58 @@
-|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐ions |
-| New │ Appearance       │ Tell about waiting agents                                                 │     |
-| · on│ Sidebar          │  off   in crew   terminal   system                                        │     |
-|     │ Tabs             │                                                                           │     |
-|     │ Panes            │ Wait before telling                                                       │     |
-|     │ Mouse            │  1                                                                        │     |
-|     │ Terminal         │ Seconds an agent has to keep its status                                   │     |
-|     │ Machines         │                                                                           │     |
-|     │ Integrations     │ Where crew shows it                                                       │     |
-|     │ Prompt editor    │  top-left   top-right   bottom-left   bottom-right                        │     |
-|     │ Snippets         │                                                                           │     |
-|     │ Files            │ Sound                                                                     │     |
-|     │ Notifications    │  on   off                                                                 │     |
-|     │ Updates          │                                                                           │     |
-|     │ Input methods    │ Say that text was copied                                                  │     |
-|     │                  │  on   off                                                                 │     |
-|     │                  │                                                                           │     |
-|     │                  │ Where to say it                                                           │     |
-|     │                  │  top-left   top-center   top-right   bottom-left   bottom-center          │     |
-|     │                  │  bottom-right                                                             │     |
-|     │                  │                                                                           │     |
-|     │                  │                                                                           │     |
-|     │                                                                                   esc Close  │     |
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Settings saved at once                                                                     × │     |
+| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|     │  Appearance       │ Tell about waiting agents                                               ▐│     |
+|     │  Sidebar          │  off   in crew   terminal   system                                      ▐│     |
+|     │  Tabs             │                                                                         ▐│     |
+|     │  Panes            │ Wait before telling                                                     ▐│     |
+|     │  Mouse            │  1                                                                      ▐│     |
+|     │  Terminal         │ Seconds an agent has to keep its status                                 ▐│     |
+|     │  Machines         │                                                                         ▐│     |
+|     │  Integrations     │ Where crew shows it                                                     ▐│     |
+|     │  Prompt editor    │  top-left   top-right   bottom-left   bottom-right                      ▐│     |
+|     │  Snippets         │                                                                         ▐│     |
+|     │  Files            │ Sound                                                                   ▐│     |
+|     │  Notifications    │  on   off                                                               ▐│     |
+|     │  Updates          │                                                                         ▐│     |
+|     │  Input methods    │ Say that text was copied                                                ▐│     |
+|     │                   │  on   off                                                               ▐│     |
+|     │                   │                                                                         ▐│     |
+|     │                   │ Where to say it                                                         ▐│     |
+|     │                   │  top-left   top-center   top-right   bottom-left   bottom-center        ▐│     |
+|     │                   │  bottom-right                                                           ▕│     |
+|     │                                                                                              │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebeeeee|
-|eeeeeb..................d.ccccccccccccccccccccccccc.................................................b.....|
-|fffggb..................d.eeeee.hhhhhhhhh.eeeeeeeeee.eeeeeeee.......................................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d.ccccccccccccccccccc.......................................................b.....|
-|.....b..................d.eee.......................................................................b.....|
-|.....b..................d.ddddddddddddddddddddddddddddddddddddddd...................................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d.ccccccccccccccccccc.......................................................b.....|
-|.....b..................d.eeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaa.......................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d.ccccc.....................................................................b.....|
-|.....bffffffffffffffffffd.eeee.aaaaa................................................................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d.cccccccccccccccccccccccc..................................................b.....|
-|.....b..................d.aaaa.eeeee................................................................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d.ccccccccccccccc...........................................................b.....|
-|.....b..................d.eeeeeeeeee.eeeeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaaa.........b.....|
-|.....b..................d.eeeeeeeeeeeeee............................................................b.....|
-|.....b..................d...........................................................................b.....|
-|.....b..................d...........................................................................b.....|
-|eeeeeb..................................................................................eeeeeeeeeee.b.....|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
+|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b...................e.ddddddddddddddddddddddddd................................................b.....|
+|.....b...................e.ccccc.hhhhhhhhh.cccccccccc.cccccccc......................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e.ddddddddddddddddddd......................................................b.....|
+|.....b...................e.ccc......................................................................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e.ddddddddddddddddddd......................................................b.....|
+|.....b...................e.cccccccccc.ccccccccccc.ccccccccccccc.aaaaaaaaaaaaaa......................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e.ddddd....................................................................b.....|
+|.....b.ffffffffffffffffffe.cccc.aaaaa...............................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e.dddddddddddddddddddddddd.................................................b.....|
+|.....b...................e.aaaa.ccccc...............................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e.ddddddddddddddd..........................................................b.....|
+|.....b...................e.cccccccccc.cccccccccccc.ccccccccccc.ccccccccccccc.aaaaaaaaaaaaaaa........b.....|
+|.....b...................e.cccccccccccccc..........................................................eb.....|
+|cccccb..............................................................................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
-c "\x1b[1m"
-d "\x1b[90m"
-e "\x1b[2;7m"
+c "\x1b[2;7m"
+d "\x1b[1m"
+e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[1;4;34m"

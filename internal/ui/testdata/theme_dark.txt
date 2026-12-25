@@ -2,13 +2,13 @@
 | New space • Menu        │                                               │                                |
 | · app                  ▾│                                               │32x14 focused true              |
 |   ├─ · login            │                                               │bold evil                       |
-|   └─ · search           │                                               │                                |
-| · docs                  ┌─ Close space? ──────────────────────────────────── × ┐                         |
+|   └─ · search           ┌──────────────────────────────────────────────────────┐                         |
+| · docs                  │ Close space?                                       × │                         |
+|                         │ ──────────────────────────────────────────────────── │                         |
 |                         │ All programs in "app" will end.                      │                         |
 |                         │                                                      │                         |
-|                         │  Close    Cancel                                     │                         |
+|                         │                                      Cancel   Close  │                         |
 |                         └──────────────────────────────────────────────────────┘                         |
-|                         │                                               │                                |
 |                         │                                               │                                |
 |                         │                                               │                                |
 |                         │                                               │                                |
@@ -19,13 +19,13 @@
 |bbbbbbbbbbbebbbbbbdddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |fffgggffffffffffffffffffhcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |diiiiicddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcjjjjdddddddddddddddddddddddddddd|
-|diiiiicddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
-|dcdddddddddddddddddddddddkkjjjjjjjjjjjjjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkddddddddddddddddddddddddd|
+|diiiiicddddddddddddddddddkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkddddddddddddddddddddddddd|
+|dcdddddddddddddddddddddddkdjjjjjjjjjjjjiddddddddddddddddddddddddddddddddddddddddkddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddkdccccccccccccccccccccccccccccccccccccccccccccccccccccdkddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddkddddddddddddddddddddddddddddddddddddddddddddddddddddddkddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddkddddddddddddddddddddddddddddddddddddddddddddddddddddddkddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddkdaaaaaaaddllllllllddddddddddddddddddddddddddddddddddddkddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddkdddddddddddddddddddddddddddddddddddddlllllllldaaaaaaadkddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|

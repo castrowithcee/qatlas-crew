@@ -1,61 +1,60 @@
-|  Spa┌─ Keys ──────────────────────────────────────────────────────────────────────────────────── × ┐ions |
-| New │ >  Search key or action                                                                      │     |
-| · on│                                                                                              │     |
-|     │ Everywhere                                                                                  ▐│     |
-|     │ ctrl+b ?          All keys                                                                  ▐│     |
-|     │ ctrl+b s          Settings                                                                  ▐│     |
-|     │ ctrl+b g          Go to a space or pane                                                     ▐│     |
-|     │ ctrl+b &          Snippets                                                                  ▕│     |
-|     │ ctrl+b b          Show or hide the sidebar                                                  ▕│     |
-|     │ ctrl+b f          Full screen                                                               ▕│     |
-|     │ ctrl+b a          Next area                                                                 ▕│     |
-|     │ ctrl+b d          Area beside the panes                                                     ▕│     |
-|     │ ctrl+b o          Go to the pane of the notification                                        ▕│     |
-|     │ ctrl+b shift+r    Read the settings file again                                              ▕│     |
-|     │ not set           Update qcrew                                                              ▕│     |
-|     │ ctrl+b q          Detach, programs go on                                                    ▕│     |
-|     │ ctrl+b ctrl+b     Send ctrl+b to the program                                                ▕│     |
-|     │ Spaces and tabs                                                                             ▕│     |
-|     │ ctrl+b c          New tab                                                                   ▕│     |
-|     │ ctrl+b n          Next tab                                                                  ▕│     |
-|     │ ctrl+b p          Previous tab                                                              ▕│     |
-|     │                                                                                              │     |
-|     │  esc Close                                                                                   │     |
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Keys                                                                                       × │     |
+| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|     │  Search key or action                                                                        │     |
+|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │  Everywhere                                                                                 ▐│     |
+|     │  ctrl+b ?          All keys                                                                 ▐│     |
+|     │  ctrl+b s          Settings                                                                 ▐│     |
+|     │  ctrl+b g          Go to a space or pane                                                    ▐│     |
+|     │  ctrl+b &          Snippets                                                                 ▕│     |
+|     │  ctrl+b b          Show or hide the sidebar                                                 ▕│     |
+|     │  ctrl+b f          Full screen                                                              ▕│     |
+|     │  ctrl+b a          Next area                                                                ▕│     |
+|     │  ctrl+b d          Area beside the panes                                                    ▕│     |
+|     │  ctrl+b o          Go to the pane of the notification                                       ▕│     |
+|     │  ctrl+b shift+r    Read the settings file again                                             ▕│     |
+|     │  not set           Update qcrew                                                             ▕│     |
+|     │  ctrl+b q          Detach, programs go on                                                   ▕│     |
+|     │  ctrl+b ctrl+b     Send ctrl+b to the program                                               ▕│     |
+|     │  Spaces and tabs                                                                            ▕│     |
+|     │  ctrl+b c          New tab                                                                  ▕│     |
+|     │  ctrl+b n          Next tab                                                                 ▕│     |
+|     │  ctrl+b p          Previous tab                                                             ▕│     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddbddddd|
-|dddddbeee.eeeeeeeeeeeeeeeeeeee......................................................................b.....|
-|fffggb..............................................................................................b.....|
-|.....bhhhhhhhhhhh...................................................................................b.....|
-|.....biiiiiiiiiiiiiiiiiii...........................................................................b.....|
-|.....biiiiiiiiiiiiiiiiiii...........................................................................b.....|
-|.....biiiiiiiiiiiiiiiiiii...........................................................................b.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....beeeeeeeeeeeeeeeeeee..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....bhhhhhhhhhhhhhhhh.............................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....biiiiiiiiiiiiiiiiiii..........................................................................eb.....|
-|.....b..............................................................................................b.....|
-|dddddb.jjjjddddddd..................................................................................b.....|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccb.dddde........................................................................................b.....|
+|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b..eeeeeeeeeeeeeeeeeeee........................................................................b.....|
+|.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b.hhhhhhhhhhh..................................................................................b.....|
+|.....b.iiiiiiiiiiiiiiiiiii..........................................................................b.....|
+|.....b.iiiiiiiiiiiiiiiiiii..........................................................................b.....|
+|.....b.iiiiiiiiiiiiiiiiiii..........................................................................b.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.eeeeeeeeeeeeeeeeeee.........................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.hhhhhhhhhhhhhhhh............................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|.....b.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
+|cccccb.iiiiiiiiiiiiiiiiiii.........................................................................eb.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
-c "\x1b[1m"
-d "\x1b[2;7m"
+c "\x1b[2;7m"
+d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
 h "\x1b[1;90m"
 i "\x1b[1;34m"
-j "\x1b[1;2;7m"
-cursor 9,1 shape 0 blink true
+cursor 8,3 shape 0 blink true

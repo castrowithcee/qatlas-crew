@@ -126,8 +126,8 @@ func (l *treeList) gesture(m *Model, t target, g Gesture) {
 
 // layout also scrolls, because the size of the screen and the notes decide how
 // many rows show: the selected one is always among them.
-func (l *treeList) layout(m *Model) (box, rows Rect, notes []string) {
-	w := max(min(listWidth, m.width), 0)
+func (l *treeList) layout(m *Model) (win windowLayout, rows Rect, notes []string) {
+	w := popupWindow{title: "Open worktree", width: listWidth}
 	note := l.note
 	switch {
 	case l.loading:
@@ -136,20 +136,21 @@ func (l *treeList) layout(m *Model) (box, rows Rect, notes []string) {
 		note = []string{"There is no worktree to open. Create one with New worktree."}
 	}
 	for _, line := range note {
-		notes = append(notes, wrapped(m, clean(line, false), w-4)...)
+		notes = append(notes, wrapped(m, clean(line, false), w.room(m))...)
 	}
 	n := min(len(l.trees), listRows)
-	h := max(min(n+len(notes)+2, m.height), 0)
-	box = Rect{(m.width - w) / 2, (m.height - h) / 2, w, h}
-	rows = Rect{box.X + 1, box.Y + 1, max(w-2, 0), max(min(n, h-2-len(notes)), 0)}
+	w.rows = n + len(notes)
+	win = w.layout(m)
+	in := win.content
+	rows = Rect{in.X, in.Y, in.Width, max(min(n, in.Height-len(notes)), 0)}
 	shown := max(rows.Height, 1)
 	l.first = max(min(l.first, l.pick, len(l.trees)-shown), l.pick-shown+1, 0)
-	return box, rows, notes
+	return win, rows, notes
 }
 
 func (l *treeList) place(m *Model, add func(Surface, target)) {
-	box, rows, _ := l.layout(m)
-	placeFrame(m, box, add)
+	win, rows, _ := l.layout(m)
+	win.place(m, add)
 	for i := range rows.Height {
 		if at := l.first + i; at < len(l.trees) {
 			add(Surface{ID: "tree:" + strconv.Itoa(at), Rect: Rect{rows.X, rows.Y + i, rows.Width, 1}},
@@ -159,8 +160,8 @@ func (l *treeList) place(m *Model, add func(Surface, target)) {
 }
 
 func (l *treeList) draw(m *Model, c *canvas) *tea.Cursor {
-	box, rows, notes := l.layout(m)
-	popupFrame(c, box, "Open worktree")
+	win, rows, notes := l.layout(m)
+	win.draw(c)
 	narrow := beside(rows, len(l.trees))
 	for i := range rows.Height {
 		if at := l.first + i; at < len(l.trees) {
@@ -168,8 +169,8 @@ func (l *treeList) draw(m *Model, c *canvas) *tea.Cursor {
 		}
 	}
 	for i, line := range notes {
-		if y := rows.Y + rows.Height + i; y < box.Y+box.Height-1 {
-			c.line(box.X+2, y, box.Width-4, span{line, look.Current().Quiet})
+		if y := rows.Y + rows.Height + i; y < win.content.Y+win.content.Height {
+			c.line(rows.X, y, rows.Width, span{line, look.Current().Quiet})
 		}
 	}
 	return nil
@@ -207,24 +208,3 @@ func (l *treeList) drawRow(m *Model, c *canvas, r Rect, w api.GitWorktree, selec
 	}
 	c.line(r.X, r.Y, r.Width, span{" " + name + " " + m.pad(path, room), style}, span{tag + " ", quiet})
 }
-
-// placeFrame adds the surfaces that every framed overlay has.
-func placeFrame(m *Model, box Rect, add func(Surface, target)) {
-	add(Surface{ID: "outside", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onOutside})
-	add(Surface{ID: "popup", Rect: box}, target{kind: onPopup})
-	add(Surface{ID: "popupclose", Rect: Rect{box.X + box.Width - 4, box.Y, 3, 1}}, target{kind: onOutside})
-}
-
-// popupFrame clears the box and draws its frame and title.
-func popupFrame(c *canvas, box Rect, title string) {
-	c.ClearArea(uv.Rect(box.X, box.Y, box.Width, box.Height))
-	if box.Width < 3 || box.Height < 3 {
-		return
-	}
-	bold := uv.Style{Attrs: uv.AttrBold}
-	drawBox(c, box, look.Current().Focus)
-	c.line(box.X+2, box.Y, box.Width-7, span{" " + title + " ", bold})
-	c.line(box.X+box.Width-4, box.Y, 3, span{" × ", look.Current().Button})
-}
-
-func splitLines(s string) []string { return strings.Split(s, "\n") }
