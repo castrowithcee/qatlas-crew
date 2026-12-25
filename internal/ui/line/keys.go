@@ -70,7 +70,7 @@ func (l *Line) move(s stroke) bool {
 		return false
 	}
 	at := to(l)
-	if from, to := l.selection(); from != to && !extend {
+	if from, to := l.Selection(); from != to && !extend {
 		switch s.code { // the arrows only leave the selection
 		case tea.KeyLeft:
 			at = from
@@ -94,7 +94,7 @@ func (l *Line) erase(s stroke) bool {
 	if !ok {
 		return false
 	}
-	from, to := l.selection()
+	from, to := l.Selection()
 	if from == to {
 		at := reach(l)
 		from, to = min(at, l.cursor), max(at, l.cursor)
@@ -115,7 +115,7 @@ func (l *Line) command(s stroke, clip Clipboard) bool {
 	case 'a':
 		l.selectAll()
 	case 'c', 'x':
-		from, to := l.selection()
+		from, to := l.Selection()
 		if from == to || l.Secret {
 			break
 		}

@@ -34,7 +34,7 @@ func press(code rune, mod tea.KeyMod) tea.Key {
 
 // marked is the text with | at the cursor and the selection in brackets.
 func (l *Line) marked() string {
-	from, to := l.selection()
+	from, to := l.Selection()
 	switch {
 	case from == to:
 		return l.text[:from] + "|" + l.text[from:]
@@ -237,7 +237,7 @@ func TestLongTextStaysWhereItIsWhileTheCursorIsInSight(t *testing.T) {
 	show("ghij", 1)
 	l.Point(-2, true, uniseg.StringWidth) // left of the field
 	show("efghi", 0)
-	if from, to := l.selection(); l.text[from:to] != "efg" {
+	if from, to := l.Selection(); l.text[from:to] != "efg" {
 		t.Errorf("selected %q", l.text[from:to])
 	}
 	l.Point(7, true, uniseg.StringWidth) // right of it
@@ -300,7 +300,7 @@ func TestSecret(t *testing.T) {
 	}
 	l.Point(4, false, uniseg.StringWidth)
 	l.PointWord(4, uniseg.StringWidth)
-	if from, to := l.selection(); from != 0 || to != len(secret) {
+	if from, to := l.Selection(); from != 0 || to != len(secret) {
 		t.Errorf("a double click shows a word: %d to %d", from, to)
 	}
 	for _, all := range [][]tea.Key{

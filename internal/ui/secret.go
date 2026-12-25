@@ -56,7 +56,7 @@ func (h areaHost) AskSecret(q SecretQuestion) {
 		cancel: func(m *Model) { tell(m, q.Cancel) },
 	}
 	if !q.NoInput {
-		s.value, d.input = make([]byte, 0, maxSecret), &renaming{}
+		s.value, d.input = make([]byte, 0, maxSecret), &renaming{Line: line.Line{Secret: true}}
 	}
 	h.m.show(s)
 	h.m.secret = s
@@ -93,22 +93,67 @@ func (s *secretAsk) submit(m *Model) {
 	})
 }
 
-// mask shows a mark for each typed character. Only marks ever go into a string.
-func (s *secretAsk) mask(m *Model) {
-	s.input.Line = line.New(strings.Repeat("*", utf8.RuneCount(s.value)))
-	m.relayout()
-}
-
+// add puts text in place of what is selected. The input holds a mark for each character instead: only marks ever go
+// into a string.
 func (s *secretAsk) add(m *Model, text string) {
 	if s.input == nil {
 		return
 	}
+	var typed []rune
 	for _, r := range text {
-		if !unicode.IsControl(r) && len(s.value)+utf8.RuneLen(r) <= cap(s.value) {
-			s.value = utf8.AppendRune(s.value, r)
+		if !unicode.IsControl(r) {
+			typed = append(typed, r)
 		}
 	}
-	s.mask(m)
+	defer clear(typed)
+	if len(typed) == 0 {
+		return
+	}
+	from, to := s.input.Selection()
+	s.cut(from, to)
+	at, n := s.offset(from), 0
+	for _, r := range typed {
+		size := utf8.RuneLen(r)
+		if len(s.value)+size > cap(s.value) {
+			break
+		}
+		s.value = s.value[:len(s.value)+size]
+		copy(s.value[at+size:], s.value[at:])
+		at, n = at+utf8.EncodeRune(s.value[at:], r), n+1
+	}
+	if n == 0 && from != to {
+		s.input.Key(tea.Key{Code: tea.KeyDelete}, ownClipboard{m})
+	}
+	s.input.Insert(strings.Repeat("*", n))
+	m.relayout()
+}
+
+// offset is where a character starts, counted from 0.
+func (s *secretAsk) offset(character int) (at int) {
+	for range character {
+		_, size := utf8.DecodeRune(s.value[at:])
+		at += size
+	}
+	return at
+}
+
+// cut removes the characters between two positions and wipes what they leave behind.
+func (s *secretAsk) cut(from, to int) {
+	a, b := s.offset(from), s.offset(to)
+	n := a + copy(s.value[a:], s.value[b:])
+	clear(s.value[n:])
+	s.value = s.value[:n]
+}
+
+// edit takes a key that moves, selects, deletes or pastes.
+func (s *secretAsk) edit(m *Model, k tea.Key) {
+	before := len(s.input.String())
+	s.input.Key(k, ownClipboard{m})
+	if gone := before - len(s.input.String()); gone > 0 {
+		at, _ := s.input.Selection()
+		s.cut(at, at+gone)
+	}
+	m.relayout()
 }
 
 func (s *secretAsk) key(m *Model, k tea.Key) {
@@ -120,19 +165,10 @@ func (s *secretAsk) key(m *Model, k tea.Key) {
 	case s.moveChoice(k):
 		m.relayout()
 	case s.input == nil:
-	case k.Code == 'v' && k.Mod == tea.ModCtrl:
-		m.pasteKey()
-	case k.Code == tea.KeyBackspace:
-		_, n := utf8.DecodeLastRune(s.value)
-		clear(s.value[len(s.value)-n:])
-		s.value = s.value[:len(s.value)-n]
-		s.mask(m)
-	case k.Code == 'u' && k.Mod == tea.ModCtrl:
-		s.wipe()
-		s.value = s.value[:0]
-		s.mask(m)
-	default:
+	case k.Text != "" && k.Mod&(tea.ModCtrl|tea.ModAlt) == 0:
 		s.add(m, k.Text)
+	default:
+		s.edit(m, k)
 	}
 }
 
@@ -150,6 +186,8 @@ func (s *secretAsk) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
 		s.scroll(m, g.Steps)
+	case t.action == actField && m.fieldGesture(s.input, g):
+		m.relayout()
 	case g.Kind == Click && t.kind == onOutside:
 		m.closePopup()
 	case g.Kind == Click && g.Button == Left && t.kind == onItem:

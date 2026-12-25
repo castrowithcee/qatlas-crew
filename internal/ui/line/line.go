@@ -52,8 +52,8 @@ func Selected(text string) Line {
 
 func (l *Line) String() string { return l.text }
 
-// selection is where the selected text starts and ends.
-func (l *Line) selection() (from, to int) {
+// Selection is where the selected text starts and ends.
+func (l *Line) Selection() (from, to int) {
 	return min(l.cursor, l.anchor), max(l.cursor, l.anchor)
 }
 
@@ -64,7 +64,7 @@ func (l *Line) selection() (from, to int) {
 func (l *Line) Insert(text string) { l.insert(text, otherChange) }
 
 func (l *Line) insert(text string, how change) {
-	from, to := l.selection()
+	from, to := l.Selection()
 	text = l.cleaned(text)
 	if l.Max > 0 {
 		room := l.Max - utf8.RuneCountInString(l.text[:from]) - utf8.RuneCountInString(l.text[to:])

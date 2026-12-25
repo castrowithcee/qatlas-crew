@@ -52,7 +52,7 @@ func (l *Line) Show(w int, width Width) View {
 	}
 	l.first = starts[first]
 	v := View{Cursor: columns[cursor] - columns[first]}
-	from, to := l.selection()
+	from, to := l.Selection()
 	var parts [3]strings.Builder
 	for i := first; i < last && columns[i+1]-columns[first] <= w; i++ {
 		part := 0
