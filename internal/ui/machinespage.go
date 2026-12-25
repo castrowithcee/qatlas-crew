@@ -59,7 +59,7 @@ func machineItems(m *Model, p *settingsPage) []settingsItem {
 		out = append(out, m.machineItem(v))
 	}
 	return append(out, settingsItem{hint: sshNote,
-		controls: []settingsControl{{label: "+ Add machine", run: func(m *Model, p *settingsPage) { m.addMachine(p, "", "") }}}})
+		controls: []settingsControl{{label: "+ Add machine", run: func(m *Model, p *settingsPage) { m.addMachine(p) }}}})
 }
 
 func (m *Model) machineItem(v *machineView) settingsItem {

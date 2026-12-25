@@ -856,9 +856,12 @@ last picture stays and takes no input.
   to the settings, or to `Sign in` if the machine needs that. A right click or a long press opens its menu.
 - **Settings, Machines:** add, reconnect, rename and remove machines, with the reason if one is not connected. Removing
   one ends nothing over there.
-- **Adding:** type the address as for `ssh`. If `qcrew` is missing or older there, a dialog names the version, the target
-  and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved machine whose
-  `qcrew` does not fit.
+- **Adding:** pick a name from your ssh config or enter the address once. The list follows `Include`, shows the file of
+  each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the
+  rest on every connection. The form saves `ssh://user@host:port` without the empty fields, an IPv6 address as
+  `user@address` without a port. If `qcrew` is missing or older there, a dialog names the version, the target and the
+  place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved machine whose `qcrew` does
+  not fit.
 - **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. On Windows
   and with `ssh_options: false` a login cannot be shared, so there `ssh` has to log in without asking, for example with a
   key in an agent. For a new host key, `ssh` shows its fingerprint in the tab and asks you, on every system.
