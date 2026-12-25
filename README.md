@@ -274,9 +274,10 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `sidebar_start_collapsed: true` starts with the sidebar hidden. Once you have hidden or shown it, your choice counts.
 - `status_indicators: symbols` shows the status of agents as `×` needs you, `◐` works, `✓` done and `○` idle instead
   of dots, so that they differ without color too.
-- `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
-  double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
-  completely and puts `» Sidebar` at the left of the top row.
+- Right-click or long-press `Spaces` or `Agents` and choose `Show both lists` for the spaces above the agents, or
+  `Show as tabs` to go back; the settings file keeps it as `sidebar_content`. Drag the line between the lists, or
+  double-click it for the default. A very low terminal has tabs anyway.
+- `sidebar_when_hidden: gone` hides the sidebar completely and puts `» Sidebar` at the left of the top row.
 - The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
   rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
   one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.
@@ -566,15 +567,16 @@ Click it or press the key.
 agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values come from the local
 repositories and are read only while the overview shows.
 
-- Several repositories show as a list by folder, with linked worktrees below their repository. `Cards` and `Table` (`v`)
-  switch how it looks, which is remembered. The titles of the columns or `s` sort it.
-- `/` filters by name, folder, branch and language. The selection beside it, or `c`, keeps what has changes, commits to
-  push or commits to pull; `x` clears the filter.
-- A click or `Enter` opens the page of a repository, `Back` or `esc` returns to the same place in the list. A right
+- Several repositories show as a list by folder, each group under its name and size, with linked worktrees below their
+  repository. The actions above switch between `Cards` and `Table` (`v`), which is remembered, and `Refresh` (`r`) reads
+  all again. The titles of the table's columns, `Sort` above the cards, or `s` sort it.
+- The filter (`ctrl+f` or `/`, `esc` leaves it) matches name, folder, branch and language. The selection beside it, or
+  `c`, keeps what has changes, commits to push or commits to pull; `Clear filter` (`x`) empties the filter.
+- A click or `Enter` opens the page of a repository, `‹ Overview` or `esc` returns to the same place in the list. A right
   click, a long press or `m` opens a menu.
 - The page shows the state, the languages, the commits of the last twelve weeks, the last commits, the linked worktrees
-  and the agents. `Git` (`g`), `Files` (`f`), `Open as space` (`o`) and `Copy path` (`y`) go on from there. A space with
-  one repository shows this page at once.
+  and the agents. `Git` (`g`), `Files` (`f`), `Open as space` (`o`) and `Copy path` (`y`) above it go on from there. A
+  space with one repository shows this page at once.
 
 Lines of code and languages are those of the commit checked out. Blank and comment lines, prose, data such as JSON,
 lockfiles, links and submodules do not count. They are counted in the background at low priority, one repository at a
@@ -857,11 +859,15 @@ last picture stays and takes no input.
 - **Lists:** with a saved machine, the spaces stand below a heading for each machine that says how its connection
   stands. A click on `▾` collapses a machine, which then still shows the status of its agents. A click beside it leads
   to the settings, or to `Sign in` if the machine needs that. A right click or a long press opens its menu.
-- **Settings, Machines:** add, reconnect, rename and remove machines, with the reason if one is not connected. Removing
-  one ends nothing over there.
-- **Adding:** type the address as for `ssh`. If `qcrew` is missing or older there, a dialog names the version, the target
-  and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved machine whose
-  `qcrew` does not fit.
+- **Settings, Machines:** every saved machine with its state, its address and the reason if it is not connected. The
+  switch turns it off and on: one that is off stays here and leaves the sidebar. `More` reconnects, renames and removes
+  it. Neither switching off nor removing ends anything over there.
+- **Adding:** pick a name from your ssh config or enter the address once. The list follows `Include`, shows the file of
+  each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the
+  rest on every connection. The form saves `ssh://user@host:port` without the empty fields, an IPv6 address as
+  `user@address` without a port. If `qcrew` is missing or older there, a dialog names the version, the target and the
+  place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved machine whose `qcrew` does
+  not fit.
 - **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. On Windows
   and with `ssh_options: false` a login cannot be shared, so there `ssh` has to log in without asking, for example with a
   key in an agent. For a new host key, `ssh` shows its fingerprint in the tab and asks you, on every system.

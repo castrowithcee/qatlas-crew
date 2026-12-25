@@ -50,7 +50,7 @@ func TestAddMachineInTheUserInterface(t *testing.T) {
 	send(t, term, strings.Repeat("\t", 6))
 	expect(t, term, "+ Add machine")
 	send(t, term, "\r")
-	expect(t, term, "Address as you type it")
+	expect(t, term, "Address or IP")
 	send(t, term, "bare-locked.example.com\r")
 	expect(t, term, "never sees or keeps it")
 	send(t, term, "\r")
@@ -69,7 +69,7 @@ func TestAddMachineInTheUserInterface(t *testing.T) {
 		t.Error("not installed")
 	}
 	all, err := remote.Machines(here)
-	if err != nil || len(all) != 1 || all[0].Target != "bare-locked.example.com" {
+	if err != nil || len(all) != 1 || all[0].Target != "ssh://bare-locked.example.com" {
 		t.Fatalf("saved %v, %v", all, err)
 	}
 

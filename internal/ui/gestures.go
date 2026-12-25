@@ -57,8 +57,9 @@ const (
 	onSort
 	onSpacesTab
 	onAgentsTab
-	onSpaces // the list
-	onHost   // the heading of a machine
+	onListHead // of stacked lists
+	onSpaces   // the list
+	onHost     // the heading of a machine
 	onHostFold
 	onSpace
 	onGroups // folds the groups of a space

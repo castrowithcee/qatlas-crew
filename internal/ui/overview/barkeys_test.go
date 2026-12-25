@@ -7,33 +7,46 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// entry clicks the entry of the bar with key, which stands after two blanks.
-func (f *fixture) entry(key string) {
+// entry clicks the action above with id.
+func (f *fixture) entry(id string) {
 	f.t.Helper()
-	screen := f.screen()
-	for y := len(screen) - 1; y >= 0; y-- {
-		if at := strings.LastIndex(screen[y], "  "+key+" "); at >= 0 {
-			x := len([]rune(screen[y][:at])) + 2
+	for _, t := range f.area.keys {
+		if got, ok := look.ActionClicked(tui.MouseResult{Item: t.Item}); ok && got == id {
+			// the area stands right of the sidebar and below the tab row
+			x, y := ansi.StringWidth(f.screen()[0])-f.area.width+t.Rect.X+1, t.Rect.Y+1
 			f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
 			f.sync()
 			return
 		}
 	}
-	f.t.Fatalf("no entry %q\n%s", key, strings.Join(screen, "\n"))
+	f.t.Fatalf("no action %q\n%s", id, strings.Join(f.screen(), "\n"))
 }
 
-func (f *fixture) offered() (keys []string) {
+func (f *fixture) offered() (ids []string) {
 	for _, t := range f.area.keys {
-		if key, ok := look.ActionClicked(tui.MouseResult{Item: t.Item}); ok {
-			keys = append(keys, key)
+		if id, ok := look.ActionClicked(tui.MouseResult{Item: t.Item}); ok {
+			ids = append(ids, id)
 		}
 	}
-	return keys
+	return ids
 }
+
+// trimmed drops the blanks a line may or may not end in, which depends on what was drawn before.
+func trimmed(lines []string) []string {
+	for i := range lines {
+		lines[i] = strings.TrimRight(lines[i], " ")
+	}
+	return lines
+}
+
+// keyOf are the keys of the actions, which no button shows.
+var keyOf = map[string]string{spotView: "v", spotRefresh: "r", spotSort: "s", spotClear: "x", spotBack: "esc",
+	actionGit: "g", actionFiles: "f", actionSpace: "o", actionCopy: "y"}
 
 func (f *fixture) key(key string) {
 	f.t.Helper()
@@ -51,7 +64,7 @@ func (f *fixture) methods() []string {
 	return slices.Compact(out)
 }
 
-func TestEveryShownKeyDoesWhatItsClickDoes(t *testing.T) {
+func TestEveryActionDoesWhatItsKeyDoes(t *testing.T) {
 	list := func(t *testing.T) *fixture {
 		f := start(t, 100, 44, demo())
 		f.open()
@@ -86,14 +99,21 @@ func TestEveryShownKeyDoesWhatItsClickDoes(t *testing.T) {
 		},
 	}
 	for name, set := range states {
-		for _, key := range set(t).offered() {
-			t.Run(name+" "+key, func(t *testing.T) {
+		for _, id := range set(t).offered() {
+			key := keyOf[id]
+			t.Run(name+" "+id, func(t *testing.T) {
+				if key == "" {
+					t.Fatalf("no key for %q", id)
+				}
 				pressed, clicked := set(t), set(t)
 				pressed.methods()
 				clicked.methods()
+				if pressed.area.at.typing {
+					pressed.key("esc") // a key would go into the filter
+				}
 				pressed.key(key)
-				clicked.entry(key)
-				if a, b := pressed.screen(), clicked.screen(); !slices.Equal(a, b) {
+				clicked.entry(id)
+				if a, b := trimmed(pressed.screen()), trimmed(clicked.screen()); !slices.Equal(a, b) {
 					t.Errorf("key:\n%s\nclick:\n%s", strings.Join(a, "\n"), strings.Join(b, "\n"))
 				}
 				if a, b := pressed.methods(), clicked.methods(); !slices.Equal(a, b) {
@@ -108,10 +128,10 @@ func TestTypingAFilterDoesNothingOfTheBar(t *testing.T) {
 	f := start(t, 100, 44, demo())
 	f.open()
 	f.key("/")
-	for _, r := range "vscmxgfoy" {
+	for _, r := range "vscmxgfoyr" {
 		f.key(string(r))
 	}
-	if !f.area.at.typing || f.area.at.query.String() != "vscmxgfoy" || f.area.at.only != 0 || f.area.at.order != 0 {
+	if !f.area.at.typing || f.area.at.query.String() != "vscmxgfoyr" || f.area.at.only != 0 || f.area.at.order != 0 {
 		t.Errorf("typing %v, query %q, selection %d, order %d", f.area.at.typing, f.area.at.query.String(), f.area.at.only, f.area.at.order)
 	}
 }

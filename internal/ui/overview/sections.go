@@ -21,7 +21,8 @@ const (
 	shownBars = 6
 )
 
-func (a *Area) title(p *place, repo string, r *row, width int) cell {
+// title is the line of the head of a page: the way back, if it was opened from the list, the name and the folder.
+func (a *Area) title(p *place, repo string, r *row, width int) string {
 	name, path := look.RepoName(p.root, repo), ""
 	if r != nil && r.data != nil {
 		path = r.data.Path
@@ -29,7 +30,14 @@ func (a *Area) title(p *place, repo string, r *row, width int) cell {
 			name += " (worktree)"
 		}
 	}
-	return a.styled(width, -1, a.styles.Render(tui.StyleTitle, tui.Escape(name))+"  "+a.styles.Render(tui.StyleHint, tui.Escape(path)))
+	back := ""
+	if a.backed {
+		const label = "‹ Overview"
+		back = a.styles.Render(tui.StyleActive, label) + "  "
+		a.spots = append(a.spots, spot{tui.Rect{X: 2, Width: ansi.StringWidth(label), Height: 1}, spotBack})
+	}
+	return a.styled(width, -1, back+a.styles.Render(tui.StyleTitle, tui.Escape(name))+"  "+
+		a.styles.Render(tui.StyleHint, tui.Escape(path))).text
 }
 
 // field is a named value. value is drawn already.
@@ -215,7 +223,8 @@ func (a *Area) agentsOf(p *place) []paneAgent {
 	return out
 }
 
-func (a *Area) agentSection(p *place, width int) []cell {
+// agentRows are a line for each agent of the space.
+func (a *Area) agentRows(p *place, width int) []cell {
 	var lines []cell
 	for _, g := range a.agentsOf(p) {
 		dot, color := ui.AgentDot(g.info.AgentStatus)
@@ -224,6 +233,11 @@ func (a *Area) agentSection(p *place, width int) []cell {
 			a.styles.Render(tui.StyleTitle, tui.Escape(g.info.Agent))+" "+
 			a.styles.Render(tui.StyleHint, tui.Escape(g.info.AgentStatus)+" · tab "+tui.Escape(g.tab))))
 	}
+	return lines
+}
+
+func (a *Area) agentSection(p *place, width int) []cell {
+	lines := a.agentRows(p, width)
 	if lines == nil {
 		lines = []cell{a.line(width, tui.StyleHint, "No agents running.")}
 	}

@@ -39,6 +39,11 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 			menu := func(m *Model) { m.agentMenu(t.id, g.X, g.Y) }
 			m.onMachine(t.machine, destination{pane: t.id}, menu)
 		}
+	case onSpacesTab, onAgentsTab, onListHead:
+		if m.pop != nil { // the tabs of the switcher
+			return false
+		}
+		open = func() { m.listsMenu(g.X, g.Y) }
 	default:
 		return false
 	}
@@ -58,6 +63,9 @@ func (m *Model) waitsLong(s Surface, ev Event) bool {
 	if t.kind == onAreaBody {
 		a, ok := m.areas.list[t.area-1].(LongPresser)
 		return ok && a.LongPressAt(ev.X-s.Rect.X, ev.Y-s.Rect.Y)
+	}
+	if t.kind == onSpacesTab || t.kind == onAgentsTab || t.kind == onListHead {
+		return m.pop == nil
 	}
 	return longPressable(t.kind)
 }
