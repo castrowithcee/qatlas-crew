@@ -80,11 +80,17 @@ func (p *settingsPage) row(m *Model, l *settingsLayout, it settingsItem, first, 
 func rowText(m *Model, it settingsItem, width int) []settingsLine {
 	var out []settingsLine
 	bold := uv.Style{Attrs: uv.AttrBold}
+	mark := it.mark
+	if mark.text != "" {
+		mark.text += " "
+	}
+	markWidth := m.method.StringWidth(mark.text)
 	switch {
-	case it.state != "" && m.method.StringWidth(it.label)+2+m.method.StringWidth(it.state) <= width:
-		out = append(out, settingsLine{spans: []span{{it.label, bold}, {"  " + it.state, look.Current().Quiet}}})
+	case it.state != "" && markWidth+m.method.StringWidth(it.label)+2+m.method.StringWidth(it.state) <= width:
+		out = append(out, settingsLine{spans: []span{mark, {it.label, bold}, {"  " + it.state, look.Current().Quiet}}})
 	case it.label != "":
-		out = append(out, wrapLines(m, it.label, bold, width)...)
+		out = append(out, wrapLines(m, it.label, bold, max(width-markWidth, 1))...)
+		out[0].spans = append([]span{mark}, out[0].spans...)
 		if it.state != "" {
 			out = append(out, wrapLines(m, it.state, look.Current().Quiet, width)...)
 		}

@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 	"strings"
@@ -39,6 +40,11 @@ type searchList struct {
 	title, hint string
 	note        string // beside the title
 	pickOnly    bool   // a click chooses a row and presses nothing, the pointer chooses none
+	width       int    // 0 for searchWidth
+	height      int    // 0 for searchHeight
+	tabs        *windowTabs
+	below       []string // quiet lines below the list
+	under       overlay  // what comes back when it closes, nil for the screen
 	// rows are the lines for the words of the search, which are in lower case,
 	// and the number of the filter.
 	rows    func(m *Model, words []string, only, width int) []listRow
@@ -59,6 +65,9 @@ type searchListLayout struct {
 	windowLayout
 	input, body Rect
 	chips       []Rect
+	tabs        []Rect
+	below       []string
+	belowAt     int // the row of the first line of below
 	rows        []listRow
 }
 
@@ -96,7 +105,8 @@ func (s *searchList) chip(i int) string {
 }
 
 func (s *searchList) window() popupWindow {
-	w := popupWindow{title: s.title, aside: s.note, width: searchWidth, height: searchHeight, fills: true}
+	w := popupWindow{title: s.title, aside: s.note, width: cmp.Or(s.width, searchWidth),
+		height: cmp.Or(s.height, searchHeight), fills: true}
 	for i, b := range s.buttons {
 		wb := windowButton{label: b.label, surface: "choice:" + strconv.Itoa(i),
 			target: target{kind: onItem, action: "button", row: i}, main: b.main}
@@ -115,6 +125,16 @@ func (s *searchList) window() popupWindow {
 func (s *searchList) frame(m *Model) searchListLayout {
 	l := searchListLayout{windowLayout: s.window().layout(m)}
 	in := l.content
+	if s.tabs != nil {
+		l.tabs, in = s.tabs.layout(m, in)
+	}
+	for _, line := range s.below {
+		l.below = append(l.below, wrapped(m, line, l.room(m))...)
+	}
+	if n := len(l.below); n > 0 {
+		in.Height = max(in.Height-n-1, 0)
+		l.belowAt = in.Y + in.Height + 1
+	}
 	l.input = Rect{in.X, in.Y, in.Width, min(fieldRows, in.Height)}
 	var widths []int
 	for i := range s.filters {
@@ -177,6 +197,11 @@ func pickable(rows []listRow) (out []int) {
 }
 
 func (s *searchList) gone(*Model) bool { return false }
+
+func (s *searchList) close(m *Model) {
+	m.pop = s.under
+	m.relayout()
+}
 
 func (s *searchList) scroll(m *Model, by int) {
 	s.first = max(s.first+by, 0) // layout holds it back at the end
@@ -250,14 +275,23 @@ func (s *searchList) pressKey(m *Model, k tea.Key) bool {
 	return s.pickOnly && k.Code == tea.KeyEnter && k.Mod != 0
 }
 
+// switchTab takes the keys that go to the other tab, in a window that has tabs.
+func (s *searchList) switchTab(m *Model, k tea.Key) bool {
+	if s.tabs == nil || k.Code != tea.KeyTab && !s.tabs.key(k) {
+		return false
+	}
+	s.tabs.pick(m, 1-s.tabs.on)
+	return true
+}
+
 func (s *searchList) key(m *Model, k tea.Key) {
-	if s.pressKey(m, k) {
+	if s.pressKey(m, k) || s.switchTab(m, k) {
 		return
 	}
 	page := max(s.layout(m).body.Height-1, 1)
 	switch {
 	case k.Code == tea.KeyEscape, k.Code == tea.KeyEnter, k.Code == tea.KeyKpEnter:
-		m.closePopup()
+		s.close(m)
 	case k.Code == tea.KeyUp, k.Code == tea.KeyKpUp, s.buttons != nil && k.String() == "ctrl+p":
 		s.move(m, -1)
 	case k.Code == tea.KeyDown, k.Code == tea.KeyKpDown, s.buttons != nil && k.String() == "ctrl+n":
@@ -301,6 +335,9 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 			add(Surface{ID: "row:" + id, Rect: at}, target{kind: onItem, action: "row", id: state.ID(l.rows[i].id)})
 		}
 	}
+	if s.tabs != nil {
+		s.tabs.place(l.tabs, add)
+	}
 	for i, r := range l.chips {
 		add(Surface{ID: "chip:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "filter", row: i})
 	}
@@ -319,7 +356,7 @@ func (s *searchList) gesture(m *Model, t target, g Gesture) {
 	case g.Kind == Hover && t.action == "row" && !s.pickOnly:
 		s.chosen, m.dirty = string(t.id), true
 	case g.Kind == Click && t.kind == onOutside:
-		m.closePopup()
+		s.close(m)
 	case clicked(g) && t.kind == onItem:
 		s.click(m, t)
 	}
@@ -332,6 +369,8 @@ func (s *searchList) click(m *Model, t target) {
 		if i := slices.IndexFunc(s.buttons, func(b listButton) bool { return b.main }); i >= 0 && !s.pickOnly {
 			s.press(m, s.buttons[i])
 		}
+	case "tab":
+		s.tabs.pick(m, t.row)
 	case "filter":
 		s.filter(m, t.row)
 	case "button":
@@ -348,6 +387,14 @@ func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 	l := s.layout(m)
 	l.draw(c)
 	s.drawRows(m, c, l)
+	if s.tabs != nil {
+		s.tabs.draw(c, l.tabs)
+	}
+	for i, line := range l.below {
+		if y := l.belowAt + i; y < l.content.Y+l.content.Height {
+			c.line(l.content.X, y, l.content.Width, span{line, look.Current().Quiet})
+		}
+	}
 	for i, r := range l.chips {
 		style := look.Current().Quiet
 		if i == s.only {
