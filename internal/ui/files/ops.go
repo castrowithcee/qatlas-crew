@@ -26,6 +26,7 @@ const (
 	opFindText  = "find text"
 	opParent    = "parent"
 	opTop       = "top"
+	opMove      = "move"
 )
 
 // target is what an action on the list is about: the folder shown and, if one
@@ -57,7 +58,7 @@ type deleteMsg struct {
 
 // browsing reports that the list shows the entries of a folder, to act on.
 func (p *place) browsing() bool {
-	return p != nil && p.file == nil && p.grep == nil && p.browser != nil && !p.searching() && p.list.failed == ""
+	return p != nil && p.file == nil && p.grep == nil && p.pick == nil && p.browser != nil && !p.searching() && p.list.failed == ""
 }
 
 // marked is the marked entry, as far as the server can take its name back.
@@ -77,6 +78,10 @@ func (p *place) marked() target {
 func (a *Area) menu(t target, x, y int) {
 	var choices []ui.Choice
 	p := t.place
+	if p.browsing() && p.count() > 0 {
+		a.selectionMenu(p, x, y)
+		return
+	}
 	if p.browsing() {
 		if e, ok := p.editableEntry(); ok && e.Name == t.name {
 			choices = append(choices, ui.Choice{Label: "Edit", Msg: opMsg{t, opEdit}})
@@ -90,7 +95,8 @@ func (a *Area) menu(t target, x, y int) {
 	if t.name != "" {
 		at := api.FilesAt{Space: t.place.space, Root: t.root, Path: t.path(t.name)}
 		choices = append(choices, a.host.PathChoices(at)...)
-		choices = append(choices, ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
+		choices = append(choices, ui.Choice{Label: "Move", Msg: opMsg{t, opMove}},
+			ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
 			ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
 	}
 	a.host.OpenMenu(x, y, append(choices, p.viewChoices(t)...))
@@ -127,6 +133,10 @@ func (a *Area) contextMenu(p *place, x, y int) {
 		return
 	}
 	r, onEntry := a.entryAt(x, y)
+	if p.count() > 0 {
+		a.selectionMenu(p, x, y) // it is about the selection, which the click keeps
+		return
+	}
 	if e, ok := p.browser.Selected(); onEntry && (!ok || string(r.Item) != strconv.Quote(e.Name)) {
 		p.browser.Click(r) // an entry that is not marked yet is only marked
 	}
@@ -202,6 +212,8 @@ func (a *Area) operate(msg opMsg) {
 		named("New folder", "Create", "")
 	case opRename:
 		named("Rename", "Rename", t.name)
+	case opMove:
+		a.startPick(batch{place: p, root: t.root, dir: t.dir, entries: []picked{{t.name, t.kind}}})
 	case opDelete:
 		if t.kind == api.FileKindDir {
 			a.countAndAsk(t)

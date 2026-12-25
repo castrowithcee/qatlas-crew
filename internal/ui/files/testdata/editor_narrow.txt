@@ -8,5 +8,5 @@ main.go
 6
 
 
-  alt+z      +7 ›
+             +7 ›
       Cancel   Save

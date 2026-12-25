@@ -588,13 +588,13 @@ contents, which are not fetched.
 `Files` at the right of the top row shows the folder of the space, the one its first pane is in. `With terminal`, or
 `>_` where the row is short of room, shows the panes beside it.
 
-- Click a row to mark it, double-click it to open it. The path leads back up. Below the list you switch hidden entries,
-  sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict, `·`
-  ignored.
-- `Find name` (`f`) searches names below the folder, `Find text` (`ctrl+f`) the lines of the files. A match opens the
-  file at its line.
+- The actions stand at the top right, the path at the left. Click a row to mark it, double-click it to open it. The path
+  leads back up. Below the list you switch hidden entries, sorting and columns. The letters before a name are those of
+  git: `M` changed, `N` new, `S` staged, `!` conflict, `·` ignored.
+- `Find` (`ctrl+f`) searches names below the folder, `Find text` (`f`, under `More`) the lines of the files. A match
+  opens the file at its line.
 - A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
-  numbers.
+  numbers. `Copy path` (`c`) and `Insert path` (`i`, into the focused pane) are at the top.
 - `Edit` (`e`), in the list or in the open file, changes a text file in an editor with undo, search and replace and
   syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character set. Click to place the
   cursor and drag to select, or use the [keys of desktop apps](#text-fields).
@@ -602,8 +602,13 @@ contents, which are not fetched.
   (`ctrl+o`), load the file (`ctrl+r`), or keep editing.
 - Unsaved text is kept as a draft, also when you hide the files or detach, and offered again when you edit the file.
   Leaving the editor with changes asks first.
-- `Actions` (`m`), a right-click or a long press on an entry creates a file or folder, edits, renames or deletes (keys
-  `n`, `N`, `e`, `r`, `d`). Deleting always asks.
+- `New` (`n`, folder `N`), or `More` (`m`), a right-click or a long press on an entry, create a file or folder, edit,
+  move, rename (`f2`) or delete (`delete`). Deleting always asks.
+- `Select` (`x`), `space` or `ctrl`+click select several entries of the folder. Then `Move` (`ctrl+x`), `Copy paths`
+  (`ctrl+c`) and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. Opening another folder,
+  filtering or switching hidden entries also ends it.
+- To move, open the target folder in the list that appears and press `Move here` (`h`). `qcrew` asks before it replaces
+  anything, and names every entry that could not be moved or deleted.
 - `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
 - A file that belongs to someone else shows its owner in the list and in the editor.

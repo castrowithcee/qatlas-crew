@@ -149,7 +149,8 @@ type fixture struct {
 	pauses []draftMsg
 	quit   bool
 	copied bool
-	second bool // the next click counts as the second one of a double click
+	clip   string // what was copied last
+	second bool   // the next click counts as the second one of a double click
 }
 
 // paced decides which clicks are a double click, which else the time does.
@@ -221,7 +222,9 @@ func (f *fixture) run(cmd tea.Cmd) {
 		f.quit = true
 	case nil:
 	default:
-		f.copied = f.copied || fmt.Sprintf("%T", m) == "tea.setClipboardMsg"
+		if fmt.Sprintf("%T", m) == "tea.setClipboardMsg" {
+			f.copied, f.clip = true, fmt.Sprint(m)
+		}
 		f.send(m)
 	}
 }

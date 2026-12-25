@@ -26,6 +26,9 @@ const (
 	keyHidden    tui.ActionID = "hidden"
 	keyColumns   tui.ActionID = "columns"
 	keyNewFolder tui.ActionID = "files.newfolder"
+	// The browser wants keys for its ranges, which Files does not offer: nobody has these.
+	keyRange    tui.ActionID = "range"
+	keyUnselect tui.ActionID = "unselect"
 )
 
 const (
@@ -54,7 +57,7 @@ func keymap() *tui.Keymap {
 		{keyUp, "up"}, {keyDown, "down"}, {keyPageUp, "pgup"}, {keyPageDown, "pgdown"}, {keyFirst, "home"},
 		{keyLast, "end"}, {keyLeft, "left"}, {keyRight, "right"}, {keyEnter, "enter"}, {keyToggle, "space"},
 		{keySort, "s"}, {keyReverse, "S"}, {keyDirsFirst, "o"}, {keyHidden, "."}, {keyColumns, "v"},
-		{keyNewFolder, "N"},
+		{keyNewFolder, "N"}, {keyRange, "f19"}, {keyUnselect, "f20"},
 	} {
 		actions = append(actions, tui.Action{ID: k.id, Level: tui.LevelLetter, DefaultKeys: []string{k.key}, Help: tui.TextKeyEnter})
 	}

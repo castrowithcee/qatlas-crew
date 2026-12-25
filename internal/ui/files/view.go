@@ -1,6 +1,7 @@
 package files
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 
@@ -47,6 +48,8 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 		a.viewEdit(g, p.edit, focused)
 	case p.file != nil:
 		a.viewFile(g, p.file)
+	case p.pick != nil:
+		a.viewPick(g, p.pick)
 	case p.grep != nil:
 		cursor = a.viewGrep(g, p.grep, focused)
 	default:
@@ -68,7 +71,7 @@ func (a *Area) viewList(g *page, p *place) {
 	switch {
 	case p.browser != nil:
 		// The path line of the browser stands in the head.
-		view, targets := p.browser.View(a.styles, g.width, g.room()+1)
+		view, targets := a.entries(p, g.width, g.room()+1)
 		_, view, _ = strings.Cut(look.Unbarred(a.styles, view), "\n")
 		g.body(view, tui.OffsetTargets(slices.DeleteFunc(targets, func(t tui.Target) bool { return t.Rect.Y == 0 }), 0, -1))
 	case p.list.failed != "":
@@ -84,10 +87,11 @@ func (a *Area) listHead(g *page, p *place) {
 	a.headed(g, func(room int) (string, []tui.Target) {
 		var line string
 		var targets []tui.Target
+		if p.count() > 0 {
+			return a.styles.Render(tui.StyleTitle, a.styles.Truncate(fmt.Sprintf("%d selected", p.count()), room)), nil
+		}
 		if p.browser != nil {
-			view, all := p.browser.View(a.styles, room, max(g.room(), 2))
-			line, _, _ = strings.Cut(view, "\n")
-			targets = slices.DeleteFunc(all, func(t tui.Target) bool { return t.Rect.Y != 0 })
+			line, targets = a.pathLine(p, room)
 		} else {
 			line = a.styles.Render(tui.StyleTitle, a.styles.Truncate(tui.Escape(p.root), room))
 		}
@@ -125,7 +129,8 @@ func (a *Area) viewFile(g *page, d *document) {
 		if d.jump() {
 			out, targets = d.view.View(a.styles, g.width, g.room())
 		}
-		g.body(look.Restyle(out, targets), targets)
+		out, targets = look.Unkeyed(look.Restyle(out, targets), targets)
+		g.body(out, targets)
 	}
 }
 

@@ -21,6 +21,10 @@ type writable struct {
 	noDrafts bool
 	editing  api.FileEditing
 	written  []api.FilesWrite
+	stuck    map[string]string // why an entry cannot be moved or removed
+	old      bool              // the server does not know the methods for several entries
+	moves    []api.FilesMove
+	removes  []api.FilesRemoveMany
 }
 
 func (d *disk) serve(s *clienttest.Server) {
@@ -29,6 +33,13 @@ func (d *disk) serve(s *clienttest.Server) {
 	s.Answer(api.MethodFilesCreate, d.create)
 	s.Answer(api.MethodFilesRename, d.rename)
 	s.Answer(api.MethodFilesRemove, d.removeEntry)
+	s.Answer(api.MethodFilesMove, d.moveMany)
+	s.Answer(api.MethodFilesRemoveMany, d.removeMany)
+	s.Answer(api.MethodPathOf, func(raw json.RawMessage) (any, string) {
+		d.apply()
+		p := decode[api.PathAt](raw)
+		return api.FullPath{Path: d.rootOf(p.FilesAt) + "/" + p.Path}, ""
+	})
 	s.Answer(api.MethodFilesCount, d.count)
 	s.Answer(api.MethodDraftWrite, d.draftWrite)
 	s.Answer(api.MethodDraftRead, d.draftRead)

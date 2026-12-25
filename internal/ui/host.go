@@ -29,6 +29,10 @@ type Host interface {
 	// PathChoices are the menu entries about a path on the server's machine: to copy it and to insert it
 	// into the focused pane. at.Space is the space it belongs to.
 	PathChoices(at api.FilesAt) []Choice
+	// Run does what choosing c in a menu does.
+	Run(c Choice)
+	// CopyPaths copies the absolute paths of the entries, one per line, as CopyPath does with one.
+	CopyPaths(at []api.FilesAt)
 	// ToTerminal gives the keyboard back to the panes, closing an area that hides them.
 	ToTerminal()
 	// OpenRepo opens the area that shows repositories with one of them, named as git.repos does.
@@ -184,6 +188,18 @@ func (h areaHost) PathChoices(at api.FilesAt) []Choice {
 		out = append(out, Choice{e.label, frameChoice(e.run)})
 	}
 	return out
+}
+
+func (h areaHost) Run(c Choice) {
+	if !h.gone() {
+		h.sending(c.Msg)(h.m)
+	}
+}
+
+func (h areaHost) CopyPaths(at []api.FilesAt) {
+	if !h.gone() {
+		h.m.copyPaths(at, nil)
+	}
 }
 
 func (h areaHost) ToTerminal() {

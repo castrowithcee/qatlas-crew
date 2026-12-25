@@ -25,6 +25,15 @@ const (
 	barReload    = "ctrl+r"
 	barCreate    = "ctrl+n"
 	barDiscard   = "ctrl+d"
+
+	barCopyPath   = "c" // of the open file
+	barInsertPath = "i"
+
+	barSelect     = "x" // starts or ends selecting
+	barDone       = "esc"
+	barMove       = "ctrl+x"
+	barCopyPaths  = "ctrl+c"
+	barDeleteMany = "delete"
 )
 
 // headButtons are the actions at the top right: only what applies to the screen.
@@ -37,6 +46,8 @@ func (a *Area) headButtons() []look.Action {
 		return nil // the editor has its buttons below
 	case p.file != nil:
 		return a.sudoButtons(p.file.headButtons())
+	case p.pick != nil:
+		return nil // it has its buttons below
 	case p.grep != nil:
 		return a.sudoButtons(p.grep.headButtons())
 	}
@@ -55,6 +66,8 @@ func (a *Area) footButtons() []look.Action {
 			return confirm("Find")
 		}
 		return nil
+	case p.pick != nil:
+		return p.pick.footButtons()
 	case p.grep != nil:
 		if p.grep.typing {
 			return confirm("Search")
@@ -99,10 +112,15 @@ func (b *buffer) conflictButtons() []look.Action {
 }
 
 func (d *document) headButtons() []look.Action {
+	var out []look.Action
 	if d.editable() {
-		return []look.Action{{Key: "e", Label: "Edit"}}
+		out = append(out, look.Action{Key: "e", Label: "Edit"})
 	}
-	return nil
+	if d.root == "" || d.message == "This name cannot be opened." {
+		return out
+	}
+	return append(out, look.Action{Key: barCopyPath, Label: "Copy path"},
+		look.Action{Key: barInsertPath, Label: "Insert path"})
 }
 
 func (g *grep) headButtons() []look.Action {
@@ -120,6 +138,10 @@ func (p *place) headButtons() []look.Action {
 		return nil
 	}
 	var out []look.Action
+	if p.browsing() && p.count() > 0 {
+		return []look.Action{{Key: barMove, Label: "Move"}, {Key: barCopyPaths, Label: "Copy paths"},
+			{Key: barDeleteMany, Label: "Delete"}, {Key: barDone, Label: "Done"}}
+	}
 	if p.outside != "" {
 		out = append(out, look.Action{Key: barSpace, Label: "Back to space"})
 	}
@@ -128,6 +150,13 @@ func (p *place) headButtons() []look.Action {
 	}
 	if p.browser != nil {
 		out = append(out, look.Action{Key: barFindName, Label: "Find"})
+	}
+	if p.browsing() {
+		label := "Select"
+		if p.selecting {
+			label = "Done"
+		}
+		out = append(out, look.Action{Key: barSelect, Label: label})
 	}
 	return append(out, look.Action{Key: barMore, Label: "More"})
 }

@@ -19,6 +19,6 @@
                          │
                          │
                          │
-                         │  alt+z undo      +7 ›              ● modified  line 1, column 2
+                         │        undo      +7 ›              ● modified  line 1, column 2
       « Hide sidebar                                             End sudo   Cancel   Save
 

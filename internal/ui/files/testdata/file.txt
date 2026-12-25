@@ -1,5 +1,5 @@
   Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
- New space • Menu        │‹ Files  main.go                                           Edit
+ New space • Menu        │‹ Files  main.go                 Edit • Copy path • Insert path
  · demo                  │────────────────────────────────────────────────────────────────
                          │  1 package main
                          │  2
@@ -12,5 +12,5 @@
                          │
                          │
                          │
-      « Hide sidebar        / search      w wrap lines off      # on        lines 1-5 of 5
+      « Hide sidebar          search        wrap lines off        on        lines 1-5 of 5
 

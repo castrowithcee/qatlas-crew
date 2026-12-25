@@ -1,5 +1,6 @@
   demo
- New • Find • More
+ New • Find
+ Select • More
 ────────────────────
     NAME ▲
     ───────────────
@@ -9,4 +10,3 @@
   sort: name
   ▲ ascending
   [x] folders first
-  [ ] hidden entries
