@@ -1,33 +1,32 @@
-demo  History
-aaaa..bbbbbbb.......................................................................................
+‹ Changes  demo  History  main
+aaaaaaaaa..bbbb..bbbbbbb..cccc......................................................................
+────────────────────────────────────────────────────────────────────────────────────────────────────
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
   0000005 2026-01-06 Maximiliane M…  main   v1.8.0   origin/main   feat/checkout  Show the order nu…
-ccdddddddceeeeeeeeeecffffffffffffffcggggggchhhhhhhhciiiiiiiiiiiiicgggggggggggggggccccccccccccccccccc
+eefffffffeggggggggggehhhhhhhhhhhhhheiiiiiiejjjjjjjjekkkkkkkkkkkkkeiiiiiiiiiiiiiiieeeeeeeeeeeeeeeeeee
   0000004 2026-01-05 日本日本日本…   origin/HEAD   origin/feat/checkout  Commit number 4
-..jjjjjjj.bbbbbbbbbb.k.k.k.k.k.k.kk.lllllllllllll.llllllllllllllllllllll............................
+..lllllll.cccccccccc.m.m.m.m.m.m.mm.nnnnnnnnnnnnn.nnnnnnnnnnnnnnnnnnnnnn............................
   0000003 2026-01-04 Ada Example    Merge pull request #217 from feat/stock
-..jjjjjjj.bbbbbbbbbb.kkkkkkkkkkkkkk.bbbbbbbbbbbbbbbbbbbmmmmbbbbbbbbbbbbbbbb.........................
+..lllllll.cccccccccc.mmmmmmmmmmmmmm.cccccccccccccccccccoooocccccccccccccccc.........................
   0000002 2026-01-03 Ada Example     v1.7.0  Release 1.7.0
-..jjjjjjj.bbbbbbbbbb.kkkkkkkkkkkkkk.nnnnnnnn........................................................
+..lllllll.cccccccccc.mmmmmmmmmmmmmm.pppppppp........................................................
 
 ....................................................................................................
-────────────────────────────────────────────────────────────────────────────────────────────────────
-oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
-  enter Show commit   m Actions   1 Changes   3 Branches   4 Stashes
-.pppppppqqqqqqqqqqqq.pppqqqqqqqq.pppqqqqqqqq.pppqqqqqqqqq.pppqqqqqqqq...............................
-a "\x1b[1;38;2;76;79;105m"
-b "\x1b[38;2;128;131;150m"
-c "\x1b[1;38;2;76;79;105;48;2;206;209;217m"
-d "\x1b[1;38;2;122;78;15;48;2;206;209;217m"
-e "\x1b[1;38;2;83;85;97;48;2;206;209;217m"
-f "\x1b[1;38;2;14;94;99;48;2;206;209;217m"
-g "\x1b[1;38;2;44;112;30;48;2;219;222;228m"
-h "\x1b[1;38;2;133;85;17;48;2;219;222;228m"
-i "\x1b[1;38;2;89;91;105;48;2;219;222;228m"
-j "\x1b[38;2;223;142;29m"
-k "\x1b[38;2;23;146;153m"
-l "\x1b[38;2;89;91;105;48;2;219;222;228m"
-m "\x1b[38;2;30;102;245m"
-n "\x1b[38;2;133;85;17;48;2;219;222;228m"
-o "\x1b[38;2;193;196;206m"
-p "\x1b[1;38;2;76;79;105;48;2;219;222;228m"
-q "\x1b[38;2;76;79;105;48;2;219;222;228m"
+
+....................................................................................................
+a "\x1b[1;38;2;30;102;245m"
+b "\x1b[1;38;2;76;79;105m"
+c "\x1b[38;2;128;131;150m"
+d "\x1b[38;2;193;196;206m"
+e "\x1b[1;38;2;76;79;105;48;2;206;209;217m"
+f "\x1b[1;38;2;122;78;15;48;2;206;209;217m"
+g "\x1b[1;38;2;83;85;97;48;2;206;209;217m"
+h "\x1b[1;38;2;14;94;99;48;2;206;209;217m"
+i "\x1b[1;38;2;44;112;30;48;2;219;222;228m"
+j "\x1b[1;38;2;133;85;17;48;2;219;222;228m"
+k "\x1b[1;38;2;89;91;105;48;2;219;222;228m"
+l "\x1b[38;2;223;142;29m"
+m "\x1b[38;2;23;146;153m"
+n "\x1b[38;2;89;91;105;48;2;219;222;228m"
+o "\x1b[38;2;30;102;245m"
+p "\x1b[38;2;133;85;17;48;2;219;222;228m"

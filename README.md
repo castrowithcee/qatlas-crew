@@ -557,8 +557,8 @@ and creates a missing one at `--base`, without `--branch` under a new name. `rem
 branch. Where changes would be lost or an agent or program still runs there, it names them, removes nothing and needs
 `--force`. Ignored files are deleted with the folder either way. `--output json` prints JSON, and a failure exits with 1.
 
-The areas `Overview`, `Files` and `Git` have a bar at the bottom with what can be done now, each entry with its key.
-Click it or press the key.
+The area `Files` has a bar at the bottom with what can be done now, each entry with its key. Click it or press the
+key.
 
 ### Overview
 
@@ -624,30 +624,34 @@ The password is not stored or logged.
 
 ### Git
 
-`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. Switch
-between the four views with `1` to `4`; `r` or a click on the name at the top picks the repository. `m`, a right click
-or a long press opens the menu of a row.
+`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. The head
+names the repository, its branch and where it stands against the upstream; a click on the name, or `r`, picks another
+one. Above are the actions of the view, in a narrow terminal the rare ones under `More`. `‹ Changes` or `esc` leads back
+from the other views, which are also on the keys `1` to `4`. `m`, a right click or a long press opens the menu of a row.
 
 - `Changes` lists what is not committed, with the diff beside it or, in a narrow terminal, after it. `n` and `p` go to
-  the next and previous change, `v` puts the two sides beside each other or below each other.
+  the next and previous change, `v` puts the two sides beside each other or below each other. `ctrl+f` or `Find` narrows
+  the list to the paths that hold what you type, `esc` shows all again.
   - Stage or unstage a file with `space`, everything with `a` and `u`. In the diff, click or drag over lines (a click on
     a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows, mark with `space` and press `s`;
     `S` stages the hunk.
-  - `Discard` (`d`) gives up what is not staged, after asking. The server keeps a copy in its state folder and removes
-    it at a start 30 days later.
-  - `Commit` (`c`) opens the message, `ctrl+s` commits. `C` changes the last commit; one that is already on a remote
-    needs a second yes, since there is no force push. Git cannot ask for input here: a signing key has to be unlocked.
-    The message has the [keys of desktop apps](#text-fields).
+  - `Discard` (`delete` or `d`) gives up what is not staged, after asking. The server keeps a copy in its state folder
+    and removes it at a start 30 days later.
+  - `Commit` (`c`) opens the message. `Commit` below it, `ctrl+enter` or `ctrl+s` commits, `Cancel` or `esc` keeps the
+    message for later and `Discard message` (`ctrl+d`) drops it. `Amend last commit` (`C`) changes the last commit; one
+    that is already on a remote needs a second yes, since there is no force push. Git cannot ask for input here: a
+    signing key has to be unlocked. The message has the [keys of desktop apps](#text-fields).
+  - `Push` and `Pull` show while there is something to move.
 - `History` lists the commits. `Enter` or a click opens one with its message, files and diffs. `History of this file` in
   the menu of a file shows only the commits that change it, `All files` (`esc`) shows all of them again.
 - `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and
   behind the upstream. `Enter` or `Show history` opens the history of the branch.
   - `Switch` (`s`) checks a branch out, a remote one with a local branch that follows it. `New branch` (`n`) starts one
     at the current commit. A switch that would overwrite changes is refused and changes nothing.
-  - `Fetch` (`f`), `Pull` (`p`) and `Push` (`P`) show what Git says and can be cancelled (`c`). There is no force push.
-    Git and ssh cannot ask for input here: load keys with `ssh-add` or set up a credential helper.
+  - `Fetch` (`f`), `Pull` (`p`) and `Push` (`P`) show what Git says and can be cancelled (`Cancel` or `c`). There is no
+    force push. Git and ssh cannot ask for input here: load keys with `ssh-add` or set up a credential helper.
 - `Stashes` lists the stash. `Stash changes` (`z`, with new files `Z`) saves the changes, `Apply` (`a`) and `Pop` (`p`)
-  bring them back, `Drop` (`d`) deletes an entry after asking.
+  bring them back, `Drop` (`delete` or `d`) deletes an entry after asking.
 
 ### Copying
 

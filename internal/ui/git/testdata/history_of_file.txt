@@ -1,7 +1,8 @@
   Spaces 1    Agents 0   │  1   ×   +                                          ⎇ Git   >_ With terminal • ⤢ • ≡ Actions
- New space • Menu        │demo  History
- · demo                  │File: docs/new.md
-   main                  │  0000040 2026-02-10 Ada Example     main  Commit number 40                                  ▐
+ New space • Menu        │‹ Changes  demo  History  main                                                      All files
+ · demo                  │──────────────────────────────────────────────────────────────────────────────────────────────
+   main                  │File: docs/new.md
+                         │  0000040 2026-02-10 Ada Example     main  Commit number 40                                  ▐
                          │  0000038 2026-02-08 Ada Example    Commit number 38                                         ▐
                          │  0000036 2026-02-06 Ada Example    Commit number 36                                         ▐
                          │  0000034 2026-02-04 Ada Example    Commit number 34                                         ▐
@@ -17,8 +18,7 @@
                          │  0000014 2026-01-15 Ada Example    Commit number 14                                         ▐
                          │  0000012 2026-01-13 Ada Example    Commit number 12                                         ▐
                          │  0000010 2026-01-11 Ada Example    Commit number 10                                         ▐
-                         │  0000008 2026-01-09 Ada Example    Commit number 8                                          ▕
-                         │  0000006 2026-01-07 Ada Example    Commit number 6                                          ▕
-                         │──────────────────────────────────────────────────────────────────────────────────────────────
-      « Hide sidebar        enter Show commit   esc All files   m Actions   1 Changes   3 Branches   4 Stashes
+                         │  0000008 2026-01-09 Ada Example    Commit number 8                                          ▐
+                         │  0000006 2026-01-07 Ada Example    Commit number 6                                          ▐
+      « Hide sidebar        0000004 2026-01-05 Ada Example    Commit number 4                                          ▕
 

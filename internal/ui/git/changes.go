@@ -56,7 +56,8 @@ type changes struct {
 	again   bool     // ask for the status once more
 	note    string   // the last thing to tell
 	writing *message // the commit message on the screen
-	marked  [][2]int // before the drag that marks lines
+	finder
+	marked [][2]int // before the drag that marks lines
 }
 
 // listRow is a heading if entry is -1.
@@ -75,7 +76,7 @@ func (a *Area) newChanges(p *place, repo string) view {
 
 func (c *changes) name() string { return "Changes" }
 
-func (c *changes) typing() bool { return c.writing != nil }
+func (c *changes) typing() bool { return c.writing != nil || c.editing }
 
 func (c *changes) gitAt() api.GitAt { return api.GitAt{Space: c.at.space, Repo: c.repo} }
 
@@ -120,7 +121,7 @@ func (c *changes) took(res api.GitStatus) {
 		offset = c.rowOf(index) - c.top
 	}
 	c.status, c.loaded, c.err = res, true, ""
-	c.entries, c.rows = list(res.Changes)
+	c.entries, c.rows = list(c.found())
 	found := slices.IndexFunc(c.entries, func(e entry) bool { return c.has && e.key == c.sel })
 	// The same file may only be on the other side now, after staging all of it.
 	if found < 0 && c.has {
