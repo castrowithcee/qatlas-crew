@@ -24,6 +24,7 @@ func (m *Model) restyle() {
 	}
 	indicators = m.side.settings().Indicators
 	look.Use(look.Resolve(name, m.colors.profile, m.colors.terminal))
+	m.chooseIcons()
 	m.dirty = true
 }
 
@@ -31,6 +32,7 @@ func (m *Model) restyle() {
 // It reports whether the message is done with: the many answers about the
 // palette concern nobody else, and drawing after each would hold up the keys.
 func (m *Model) noteTerminal(msg tea.Msg) (done bool) {
+	m.noteIcons(msg)
 	if gathered, ok := msg.(paletteMsg); ok {
 		for _, answer := range gathered.from.take() {
 			if i, c, ok := appearance.PaletteColor(answer); ok {

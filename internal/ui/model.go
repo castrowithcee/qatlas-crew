@@ -2,6 +2,7 @@ package ui
 
 import (
 	"errors"
+	"os"
 	"slices"
 	"time"
 	"unicode/utf8"
@@ -101,6 +102,7 @@ type Model struct {
 
 	colors colorState
 	images imageState
+	icons  *tui.Icons
 	host   hostCursor
 	ime    inputSource
 	dirty  bool
@@ -112,7 +114,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 		areas:   areaState{list: areas},
 		side:    sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
-		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
+		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
 		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }},
 	}
@@ -409,6 +411,7 @@ func (m *Model) View() tea.View {
 	c.profile = m.colors.profile
 	c.paint(look.Current().Ground)
 	cursor, at := m.placeCursor(c, m.draw(c))
+	icons := m.placeIcons(c)
 	v := tea.NewView(c.render())
 	m.host.put(at, v.Content != m.view.Content)
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, m.mouseMode()
@@ -417,7 +420,7 @@ func (m *Model) View() tea.View {
 		ReportAllKeysAsEscapeCodes: m.kbd.allKeys, ReportAssociatedText: m.kbd.allKeys,
 	}
 	v.Cursor = cursor
-	v.Images = m.frameImages(c)
+	v.Images = append(m.frameImages(c), icons...)
 	v.WindowTitle = m.title.set
 	m.view = v
 	return v

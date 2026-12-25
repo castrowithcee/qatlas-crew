@@ -1,24 +1,27 @@
 package ui
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
+	"strings"
 
 	"charm.land/lipgloss/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
-
-// actionsLabel names the button for all actions. Its sign is part of the name, so that it never gives way; next to
-// the sign of the menu it goes without.
-const actionsLabel = "≡ Actions"
 
 // wantedTabRoom is what the toolbar gives up names for, where tabs need it: the arrows of an overflowing row, the
 // button for a new tab and a tab of the least width.
 const wantedTabRoom = 20
 
 // areaIcons stand before the names of the areas, and alone where the row has no room for those.
-var areaIcons = map[string]string{"Overview": "▦", "Files": "▤", "Git": "⎇"}
+var areaIcons = map[string]tui.IconName{"Overview": look.IconOverview, "Files": look.IconFiles, "Git": look.IconGit}
+
+// toolIcons are all icons of the toolbar.
+var toolIcons = []tui.IconName{look.IconOverview, look.IconFiles, look.IconGit, look.IconTerminal, look.IconSplit,
+	look.IconStack, look.IconPrompt, look.IconActions}
 
 // tool is an action of the toolbar of the tab row. Its ID is that of its surface.
 type tool struct {
@@ -38,7 +41,7 @@ func (m *Model) toolItems(width, gap int) ([]barItem, int) {
 			tools[i].Gap = true
 		}
 	}
-	least := m.method.StringWidth(actionsLabel) + 2
+	least := m.method.StringWidth(m.actionsLabel()) + 2
 	room := min(max(width-minTabRoom, least), width)
 	for {
 		lines, targets := look.Toolbar(room, toolActions(tools))
@@ -81,37 +84,43 @@ func toolActions(tools []tool) []look.Action {
 	return out
 }
 
+// actionsLabel names the button for all actions. Its icon is part of the name, so that it never gives way.
+func (m *Model) actionsLabel() string {
+	return strings.TrimSpace(m.iconStyles().Icon(look.IconActions) + " Actions")
+}
+
 // tools are the areas and the actions behind them. Where the row has no room, "Edit prompt" goes first, then
 // "Split", then the areas from the last on, then the other signs.
 func (m *Model) tools() []tool {
 	out := m.areaTools()
+	styles := m.iconStyles()
 	add := func(id, label, icon string, kind targetKind, drop int) {
 		out = append(out, tool{Action: look.Action{ID: id, Label: label, Icon: icon}, target: target{kind: kind}, drop: drop})
 	}
 	if !m.covered() && m.offersPrompt() {
-		add("prompt", "Edit prompt", "✎", onEditPrompt, 200)
+		add("prompt", "Edit prompt", styles.Icon(look.IconPrompt), onEditPrompt, 200)
 	}
 	if !m.covered() {
-		add("splitpane", "Split", "◫", onSplitButton, 190)
+		add("splitpane", "Split", styles.Icon(look.IconSplit), onSplitButton, 190)
 	}
 	if m.shownArea() != nil {
 		label := "With terminal"
 		if m.besideWidth() > 0 {
 			label = "Full width"
 		}
-		add("beside", label, ">_", onBeside, 20)
+		add("beside", label, styles.Icon(look.IconTerminal), onBeside, 20)
 	}
 	if m.shownArea() != nil && m.roomForTwo() && (m.paired() || m.partner() != 0) {
 		label := "Two areas"
 		if m.paired() {
 			label = "One area"
 		}
-		add("stack", label, "⊟", onStack, 25)
+		add("stack", label, styles.Icon(look.IconStack), onStack, 25)
 	}
 	add("full", "⤢", "", onFull, 30)
-	label := actionsLabel
+	label := m.actionsLabel()
 	if m.sideWidth() == 0 && m.mouseSettings().Capture { // no sidebar to hold the menu
-		add("menu", "≡", "", onMenu, 10)
+		add("menu", cmp.Or(styles.Icon(look.IconActions), "≡"), "", onMenu, 10)
 		label = "Actions"
 	}
 	// A click on it is taken as one on a part of the status line.
@@ -132,10 +141,10 @@ func (m *Model) tabRoom(gap int) int {
 }
 
 func (m *Model) areaTools() (out []tool) {
-	picked := m.pickedAreas()
+	picked, styles := m.pickedAreas(), m.iconStyles()
 	for _, i := range m.available() {
 		title := m.method.Truncate(clean(m.areas.list[i-1].Title(), false), maxTabName, "…")
-		t := tool{Action: look.Action{ID: "area:" + strconv.Itoa(i), Label: title, Icon: areaIcons[title],
+		t := tool{Action: look.Action{ID: "area:" + strconv.Itoa(i), Label: title, Icon: styles.Icon(areaIcons[title]),
 			Active: slices.Contains(picked, i)}, target: target{kind: onArea, area: i}, drop: 100 + i}
 		if _, repos := m.areas.list[i-1].(RepoShower); repos {
 			if n := m.openChanges(); n > 0 {

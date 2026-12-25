@@ -4,29 +4,29 @@
 |     │  What do you want to do?                                                                     │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
 |     │  This pane                                                                                  ▐│     |
-|     │  Edit prompt                     In the editor of Crew                                      ▐│     |
-|     │  Split right                     A new pane beside this one                                 ▐│     |
-|     │  Split down                      A new pane below this one                                  ▐│     |
-|     │  Focus the pane on the left      Move the keyboard left                                     ▐│     |
-|     │  Focus the pane below            Move the keyboard down                                     ▐│     |
-|     │  Focus the pane above            Move the keyboard up                                       ▐│     |
-|     │  Focus the pane on the right     Move the keyboard right                                    ▐│     |
-|     │  Focus the next pane             Go round the panes of the tab                              ▐│     |
-|     │  Focus the previous pane         Go round the panes backwards                               ▕│     |
-|     │  Focus the last used pane        Back to the pane before                                    ▕│     |
-|     │  Swap with the pane on the left  The two panes change places                                ▕│     |
-|     │  Swap with the pane below        The two panes change places                                ▕│     |
-|     │  Swap with the pane above        The two panes change places                                ▕│     |
-|     │  Swap with the pane on the rig…  The two panes change places                                ▕│     |
-|     │  Zoom the pane                   One pane fills the tab, and back                           ▕│     |
-|     │  Resize the pane                 Change the size with the arrow keys                        ▕│     |
-|     │  Resize the pane to the left     Move the border                                            ▕│     |
-|     │  Resize the pane downwards       Move the border                                            ▕│     |
-|     │  Resize the pane upwards         Move the border                                            ▕│     |
-|     │  Resize the pane to the right    Move the border                                            ▕│     |
-|     │  Copy mode                       Select and copy output with keys                           ▕│     |
-|     │  Open the output in your editor  All output as a text file                                  ▕│     |
-|     │  Clear the screen                Removes what the pane shows                                ▕│     |
+|     │  ✎ Edit prompt                     In the editor of Crew                                    ▐│     |
+|     │  ◫ Split right                     A new pane beside this one                               ▐│     |
+|     │  ⊟ Split down                      A new pane below this one                                ▐│     |
+|     │    Focus the pane on the left      Move the keyboard left                                   ▐│     |
+|     │    Focus the pane below            Move the keyboard down                                   ▐│     |
+|     │    Focus the pane above            Move the keyboard up                                     ▐│     |
+|     │    Focus the pane on the right     Move the keyboard right                                  ▐│     |
+|     │    Focus the next pane             Go round the panes of the tab                            ▐│     |
+|     │    Focus the previous pane         Go round the panes backwards                             ▕│     |
+|     │    Focus the last used pane        Back to the pane before                                  ▕│     |
+|     │    Swap with the pane on the left  The two panes change places                              ▕│     |
+|     │    Swap with the pane below        The two panes change places                              ▕│     |
+|     │    Swap with the pane above        The two panes change places                              ▕│     |
+|     │    Swap with the pane on the rig…  The two panes change places                              ▕│     |
+|     │    Zoom the pane                   One pane fills the tab, and back                         ▕│     |
+|     │    Resize the pane                 Change the size with the arrow keys                      ▕│     |
+|     │    Resize the pane to the left     Move the border                                          ▕│     |
+|     │    Resize the pane downwards       Move the border                                          ▕│     |
+|     │    Resize the pane upwards         Move the border                                          ▕│     |
+|     │    Resize the pane to the right    Move the border                                          ▕│     |
+|     │    Copy mode                       Select and copy output with keys                         ▕│     |
+|     │    Open the output in your editor  All output as a text file                                ▕│     |
+|     │    Clear the screen                Removes what the pane shows                              ▕│     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
@@ -35,29 +35,29 @@
 |.....b..eeeeeeeeeeeeeeeeeeeeeee.....................................................................b.....|
 |.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
 |.....b.hhhhhhhhhh...................................................................................b.....|
-|.....b.gggggggggggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaa.b.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|cccccb.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.aaaggggggggggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffaa.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|cccccb.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"

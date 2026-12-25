@@ -438,6 +438,7 @@ func (s *searchList) drawRows(m *Model, c *canvas, l searchListLayout) {
 		}
 		c.line(l.body.X, l.body.Y+y, width, spans...)
 	}
+	m.markIcons(c, Rect{l.body.X, l.body.Y, width, l.body.Height}, toolIcons...)
 	if len(l.rows) == 0 && l.body.Height > 0 {
 		c.line(l.body.X, l.body.Y, l.body.Width, span{" Nothing matches.", look.Current().Quiet})
 	}

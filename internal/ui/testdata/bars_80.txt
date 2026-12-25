@@ -1,4 +1,4 @@
-|  Spaces 1    Agents 0   │ ‹    1   ×   ›   +     ▦ • ▤ • ⎇   ◫ • ⤢ • ≡ Actions |
+|  Spaces 1    Agents 0   │ ‹    1   ×   ›   +     ⊞ • ▱ • ⎇   ◫ • ⤢ • ≡ Actions |
 | New space • Menu        │                                                      |
 | · one                   │                                                      |
 |                         │                                                      |

@@ -1,25 +1,25 @@
 |  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
 | New │ Settings saved at once                                                                     × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Appearance       │ Theme                                                      auto       ▾  │     |
-|     │  Sidebar          │ auto follows light and dark of the terminal                              │     |
-|     │  Tabs             │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Panes            │ Status line                                                        ● on  │     |
-|     │  Mouse            │ Branch, changes and push state of the folder you work in                 │     |
-|     │  Terminal         │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Machines         │ Widest narrow view                                                       │     |
-|     │  Integrations     │ Columns. This terminal is 106 columns wide                               │     |
-|     │  Prompt editor    │  9                                                                       │     |
-|     │  Snippets         │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
-|     │  Files            │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Notifications    │ Redraw on focus                                                    ● on  │     |
-|     │  Updates          │ When the terminal gets the focus back                                    │     |
-|     │  Input methods    │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │                   │ Window title                                    {hostname}: {workspace}  │     |
-|     │                   │ Empty leaves the title of the terminal alone                             │     |
-|     │                   │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │                   │                                                                          │     |
-|     │                   │                                                                          │     |
+|     │  Appearance       │ Theme                                                      auto       ▾ ▐│     |
+|     │  Sidebar          │ auto follows light and dark of the terminal                             ▐│     |
+|     │  Tabs             │ ────────────────────────────────────────────────────────────────────────▐│     |
+|     │  Panes            │ Status line                                                        ● on ▐│     |
+|     │  Mouse            │ Branch, changes and push state of the folder you work in                ▐│     |
+|     │  Terminal         │ ────────────────────────────────────────────────────────────────────────▐│     |
+|     │  Machines         │ Widest narrow view                                                      ▐│     |
+|     │  Integrations     │ Columns. This terminal is 106 columns wide                              ▐│     |
+|     │  Prompt editor    │  9                                                                      ▐│     |
+|     │  Snippets         │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▐│     |
+|     │  Files            │ ────────────────────────────────────────────────────────────────────────▐│     |
+|     │  Notifications    │ Redraw on focus                                                    ● on ▐│     |
+|     │  Updates          │ When the terminal gets the focus back                                   ▐│     |
+|     │  Input methods    │ ────────────────────────────────────────────────────────────────────────▐│     |
+|     │                   │ Window title                                    {hostname}: {workspace} ▐│     |
+|     │                   │ Empty leaves the title of the terminal alone                            ▐│     |
+|     │                   │ ────────────────────────────────────────────────────────────────────────▐│     |
+|     │                   │ Icons                                                      auto       ▾ ▕│     |
+|     │                   │ auto: pictures where the terminal draws them, else                      ▕│     |
 |     │ narrow_width must be a whole number from 20 to 200                                           │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
@@ -43,8 +43,8 @@
 |.....b...................e.dddddddddddd.............................................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.............................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e..........................................................................b.....|
-|.....b...................e..........................................................................b.....|
+|.....b...................e.ddddd...................................................................eb.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee......................eb.....|
 |cccccb.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii...........................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 

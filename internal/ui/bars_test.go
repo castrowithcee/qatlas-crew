@@ -29,7 +29,7 @@ func (f *fixture) textOf(id string) string {
 // buttons in a dark and a light theme and without colors.
 func TestBarButtonsInEveryTheme(t *testing.T) {
 	want := map[string]string{
-		"area:1": " ▤ Files ", "splitpane": " ◫ Split ", "full": " ⤢ ", "actions": " ≡ Actions ",
+		"area:1": " ▱ Files ", "splitpane": " ◫ Split ", "full": " ⤢ ", "actions": " ≡ Actions ",
 		"newspace": " New space ", "menu": " Menu ↑ ", "status:update": " Update 1.0.0 → 1.1.0 ",
 	}
 	for _, c := range hoverThemes {

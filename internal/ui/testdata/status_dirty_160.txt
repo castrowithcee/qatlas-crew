@@ -1,4 +1,4 @@
-|  Spaces 1    Agents 1   │  1   ×   +                                                              ▦ Overview • ⎇ Git   ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
+|  Spaces 1    Agents 1   │  1   ×   +                                                              ⊞ Overview • ⎇ Git   ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
 | New space • Menu        │                                                                                                                                      |
 | · one                   │                                                                                                                                      |
 |                         │                                                                                                                                      |

@@ -1,4 +1,4 @@
-  Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
+  Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
  New space • Menu        │  work
  · demo                  │ Back to space • New • Find • Select • More
                          │────────────────────────────────────────────────────────────────

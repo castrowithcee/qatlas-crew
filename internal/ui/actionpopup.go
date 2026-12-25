@@ -241,16 +241,19 @@ func (m *Model) commandRow(c command, width int) []listRow {
 	bold, quiet, accent := uv.Style{Attrs: uv.AttrBold}, look.Current().Quiet, look.Current().Accent
 	key := cut(c.key, width/2)
 	keyWidth := m.method.StringWidth(key)
+	styles := m.iconStyles()
+	icons := m.method.StringWidth(styles.Icon(look.IconActions)) + 1 // the column before the names
+	icon := span{" " + m.pad(styles.Icon(c.icon), icons), accent}
 	if m.narrow() {
-		room := width - keyWidth - 3
+		room := width - keyWidth - icons - 3
 		return []listRow{
-			{id: c.id, spans: []span{{" " + m.pad(cut(c.name, room), room), bold}, {" " + key, accent}}},
-			{id: c.id, tail: true, spans: []span{{"   " + cut(c.desc, width-3), quiet}}},
+			{id: c.id, spans: []span{icon, {m.pad(cut(c.name, room), room), bold}, {" " + key, accent}}},
+			{id: c.id, tail: true, spans: []span{{strings.Repeat(" ", icons+3) + cut(c.desc, width-icons-3), quiet}}},
 		}
 	}
 	name := min(commandNameWidth, width/2)
-	desc := width - name - keyWidth - 5
+	desc := width - name - keyWidth - icons - 5
 	return []listRow{{id: c.id, spans: []span{
-		{" " + m.pad(cut(c.name, name), name), bold}, {"  " + m.pad(cut(c.desc, desc), desc), quiet}, {"  " + key, accent},
+		icon, {m.pad(cut(c.name, name), name), bold}, {"  " + m.pad(cut(c.desc, desc), desc), quiet}, {"  " + key, accent},
 	}}}
 }

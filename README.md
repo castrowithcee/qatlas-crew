@@ -578,11 +578,11 @@ contents, which are not fetched.
 
 ### Files
 
-`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `With terminal`, or
-`>_` where the row is short of room, shows the panes beside it. `Two areas`, or `⊟`, then puts a second area on the
-screen: `Git` above `Files`, the border between them can be dragged, and a click on a name in the top row closes that
-area. An open file, an editor or a diff takes the whole column until you leave it. A narrow or low terminal shows one
-area.
+`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `With terminal`
+shows the panes beside it. `Two areas` then puts a second area on the screen: `Git` above `Files`, the border between
+them can be dragged, and a click on a name in the top row closes that area. Where the row is short of room, these buttons
+show only their icons. An open file, an editor or a diff takes the whole column until you leave it. A narrow or low
+terminal shows one area.
 
 - The actions stand at the top right, the path at the left. Click a row to mark it, double-click it to open it. The path
   leads back up. Below the list you switch hidden entries, sorting and columns. The letters before a name are those of
@@ -959,6 +959,11 @@ build has none of. It has to be built for the system of the target.
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
+
+`icons` chooses what stands before the areas and actions of the tab row, also on the settings page under
+Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows
+the glyphs of a [Nerd Font](https://www.nerdfonts.com) instead of the symbols, so choose it only if the terminal uses
+such a font. `symbols` never draws pictures.
 
 Own rules for detecting what an agent is doing go into `agent-detection/` in the same place, one `<agent>.toml` each. A
 server reads them when it starts and with `qcrew agent reload-rules`, and ignores a broken file. `qcrew agent rules`
