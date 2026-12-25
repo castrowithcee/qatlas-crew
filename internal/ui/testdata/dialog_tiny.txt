@@ -1,16 +1,15 @@
-|┌─ Rename spac…─ × ┐|
-|│ > one            │|
-|│  Save    Cancel  │|
-|└──────────────────┘|
+| Rename space     × |
+| ────────────────── |
+|  one               |
+|   Cancel   Save    |
 
-|aabbbbbbbbbbbbbaccca|
-|a.dd...............a|
-|a.eeeeee..cccccccc.a|
-|aaaaaaaaaaaaaaaaaaaa|
+|.aaaaaaaaaaaab......|
+|.bbbbbbbbbbbbbbbbbb.|
+|....................|
+|..cccccccc.dddddd...|
 
-a "\x1b[34m"
-b "\x1b[1m"
+a "\x1b[1m"
+b "\x1b[90m"
 c "\x1b[2;7m"
-d "\x1b[90m"
-e "\x1b[1;7;34m"
-cursor 7,1 shape 0 blink true
+d "\x1b[1;7;34m"
+cursor 5,2 shape 0 blink true

@@ -14,12 +14,8 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-const (
-	// switchHead is the tabs of the spaces and agents and the line below them.
-	switchHead = 2
-	// closeSwitch closes a window that takes the whole narrow view.
-	closeSwitch = " × close "
-)
+// switchHead is the tabs of the spaces and agents and the line below them.
+const switchHead = 2
 
 // switcher lists the spaces or agents, the tabs and the menu over the whole
 // screen of the narrow view, above the button that closes it.
@@ -216,11 +212,6 @@ func (m *Model) updateItems() []switchItem {
 		return []switchItem{action("do:update", "Update ↑", update)}
 	}
 	return []switchItem{action("do:update", label, update), action("news", whatsNew, (*Model).showOwnNews)}
-}
-
-func closeArea(width int) Rect {
-	w := min(len([]rune(closeSwitch)), width)
-	return Rect{width - w, 0, w, 1}
 }
 
 // switchParts splits the screen into the tabs, the list and the button.

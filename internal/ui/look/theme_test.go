@@ -57,6 +57,28 @@ func TestEveryThemeReadsOnButtonsAndSelection(t *testing.T) {
 	}
 }
 
+// Neither the kit nor the other tests check colored and dimmed text of a theme that strictly.
+func TestOwnThemesRead(t *testing.T) {
+	for _, own := range ownThemes() {
+		for _, profile := range []tui.ColorProfile{tui.ProfileTrueColor, tui.ProfileANSI256} {
+			p := Resolve(own.Name, profile, terminals[0]).Kit.Palette()
+			texts := map[string]tui.Color{
+				"text": p.Text, "quiet": p.TextDim, "accent": p.Accent, "ok": p.OK, "warn": p.Warn, "fail": p.Fail, "brand": p.Brand[3],
+			}
+			for name, fg := range texts {
+				if got := contrast(colorOf(fg), colorOf(p.Base)); got < minContrast {
+					t.Errorf("%s, profile %v: %s %s on %s: contrast %.2f", own.Name, profile, name, fg, p.Base, got)
+				}
+			}
+			for name, bg := range map[string]tui.Color{"panel": p.Panel, "button": p.Surface} {
+				if got := contrast(colorOf(p.TextDim), colorOf(bg)); got < minContrast {
+					t.Errorf("%s, profile %v: quiet %s on %s %s: contrast %.2f", own.Name, profile, p.TextDim, name, bg, got)
+				}
+			}
+		}
+	}
+}
+
 func TestWithoutColorsButtonsAndSelectionShow(t *testing.T) {
 	for _, profile := range []tui.ColorProfile{tui.ProfileANSI16, tui.ProfileMono} {
 		for _, name := range config.Themes() {

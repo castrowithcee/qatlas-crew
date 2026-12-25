@@ -14,7 +14,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
-	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
 func TestSignals(t *testing.T) {
@@ -92,14 +91,14 @@ func TestShutdownKeepsPanes(t *testing.T) {
 	}
 	k.pid = 0
 	startSession(t, l, session.Default)
-	testutil.WaitFor(t, deadline, "the command", func() bool { return strings.Contains(k.text(), "test-tick") })
+	k.await("the command in the pane", func() bool { return strings.Contains(k.text(), "test-tick") })
 	if len(k.ticks()) > 0 {
 		t.Error("the program runs by itself")
 	}
 	if err := call(connect(t, l, session.Default), api.MethodPaneInput, api.PaneInput{Pane: k.pane, Data: []byte("\r")}, nil); err != nil {
 		t.Fatal(err)
 	}
-	testutil.WaitFor(t, deadline, "the program", func() bool { return len(k.ticks()) > 0 })
+	k.await("a line of the program", func() bool { return len(k.ticks()) > 0 })
 	if k.pid == before {
 		t.Error("the program is the old one")
 	}
@@ -124,7 +123,7 @@ func TestServerStartsAnotherHolder(t *testing.T) {
 	}
 	lost := k.pane
 	k.pane = made.Pane
-	testutil.WaitFor(t, deadline, "the program", func() bool { return len(k.ticks()) > 0 })
+	k.await("a line of the program", func() bool { return len(k.ticks()) > 0 })
 	var st api.State
 	if err := call(connect(t, l, session.Default), api.MethodStateGet, nil, &st); err != nil {
 		t.Fatal(err)

@@ -1,16 +1,16 @@
-|  Spa┌─ Go to ─────────────────────────────────────────────────────────────────────────────────── × ┐   ⤢ |
-| · on│ >  Search space, branch, folder or agent                                                     │────┐|
-| · tw│ ● all  ○ waiting  ○ done  ○ working  ○ idle                                                  │    │|
-|   └─│                                                                                              │    │|
-|     │ one                                                                                          │    │|
-|     │    · 1  shell  /work/api                                                                     │    │|
-|     │    ● 1  claude  blocked · /work/api/server                                                   │    │|
-|     │    ● 1  codex  working · /work/web                                                           │    │|
-|     │    · logs  shell  /var/log                                                                   │    │|
-|     │ two                                                                                          │    │|
-|     │    · fix-rounding · 1  shell  /work/trees/rounding                                           │    │|
-|     │                                                                                              │────┘|
-|     │                                                                                              │────┐|
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐   ⤢ |
+| · on│ Go to                                                                                      × │────┐|
+| · tw│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
+|   └─│  Search space, branch, folder or agent                                                       │    │|
+|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │    │|
+|     │ ● all  ○ waiting  ○ done  ○ working  ○ idle                                                  │    │|
+|     │  one                                                                                         │    │|
+|     │     · 1  shell  /work/api                                                                    │    │|
+|     │     ● 1  claude  blocked · /work/api/server                                                  │    │|
+|     │     ● 1  codex  working · /work/web                                                          │    │|
+|     │     · logs  shell  /var/log                                                                  │    │|
+|     │  two                                                                                         │────┘|
+|     │     · fix-rounding · 1  shell  /work/trees/rounding                                          │────┐|
 |     │                                                                                              │    │|
 |     │                                                                                              │    │|
 |     │                                                                                              │    │|
@@ -20,22 +20,22 @@
 |     │                                                                                              │    │|
 |     │                                                                                              │    │|
 | + Ne│                                                                                              │    │|
-|     │  enter Go   tab Filter   esc Close                                                           │────┘|
+|     │                                                                                              │────┘|
 | Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
-|aaaaabbcccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddbd.ddd|
-|eeeffbggg.ggggggggggggggggggggggggggggggggggggg.....................................................bggggg|
-|.g...b.hhhhh..ggggggggg..gggggg..ggggggggg..gggggg..................................................b....g|
-|.ggggb..............................................................................................b....g|
-|.....bccccgg........................................................................................b....g|
-|.....beeeeeeeeefffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....g|
-|.....b....i....ccccccgggggggggggggggggggggggggggg...................................................b....g|
-|.....b....j....cccccggggggggggggggggggggg...........................................................b....g|
-|.....b....g.......cccccgggggggggg...................................................................b....g|
-|.....bccccgg........................................................................................b....g|
-|.....b....g...................cccccgggggggggggggggggggggg...........................................b....g|
-|.....b..............................................................................................bggggg|
-|.....b..............................................................................................bggggg|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc.ccc|
+|dddeeb.fffffg.......................................................................................bggggg|
+|.g...b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b....g|
+|.ggggb..ggggggggggggggggggggggggggggggggggggg.......................................................b....g|
+|.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b....g|
+|.....b.hhhhh..ggggggggg..gggggg..ggggggggg..gggggg..................................................b....g|
+|.....b.ffffgg.......................................................................................b....g|
+|.....b.dddddddddeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.b....g|
+|.....b.....i....ffffffgggggggggggggggggggggggggggg..................................................b....g|
+|.....b.....j....fffffggggggggggggggggggggg..........................................................b....g|
+|.....b.....g.......fffffgggggggggg..................................................................b....g|
+|.....b.ffffgg.......................................................................................bggggg|
+|.....b.....g...................fffffgggggggggggggggggggggg..........................................bggggg|
 |.....b..............................................................................................b....g|
 |.....b..............................................................................................b....g|
 |.....b..............................................................................................b....g|
@@ -44,19 +44,18 @@
 |.....b..............................................................................................b....g|
 |.....b..............................................................................................b....g|
 |.....b..............................................................................................b....g|
-|dddddb..............................................................................................b....g|
-|dddddb.aaaaaaaaaa.kkkkdddddddd.kkkkddddddd..........................................................bggggg|
+|cccccb..............................................................................................b....g|
+|cccccb..............................................................................................bggggg|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
-c "\x1b[1m"
-d "\x1b[2;7m"
-e "\x1b[7m"
-f "\x1b[1;7m"
+c "\x1b[2;7m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[1m"
 g "\x1b[90m"
 h "\x1b[1;34m"
 i "\x1b[31m"
 j "\x1b[33m"
-k "\x1b[1;2;7m"
-cursor 9,1 shape 0 blink true
+cursor 8,3 shape 0 blink true

@@ -66,7 +66,7 @@ func TestWelcomeLeadsToTheSettings(t *testing.T) {
 				f.on("choice:" + string(rune('0'+button)))
 				f.settle()
 			} else {
-				for range button {
+				for range 3 - button { // from the right around to the left
 					f.press("tab")
 				}
 				f.press("enter")

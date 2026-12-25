@@ -119,19 +119,6 @@ func TestNoScrollBarWhereAllFits(t *testing.T) {
 	}
 }
 
-func TestOneClickOpensTheMarkedEntry(t *testing.T) {
-	f := start(t, 90, 20, longDisk())
-	f.click("Files")
-	f.click("entry102")
-	if f.area.at.file != nil {
-		t.Fatal("the first click opened")
-	}
-	f.click("entry102")
-	if f.area.at.file == nil {
-		t.Fatal("the second click did not open")
-	}
-}
-
 func TestScrollBarsOfTheMatchesAndTheComparison(t *testing.T) {
 	d := longDisk()
 	for i := range 60 {

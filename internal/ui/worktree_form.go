@@ -274,7 +274,7 @@ func (f *createForm) click(m *Model, row int) {
 
 // formLayout is where the parts of the form are.
 type formLayout struct {
-	box                  Rect
+	windowLayout
 	mode, branch, folder Rect
 	list                 Rect
 	note                 Rect
@@ -282,22 +282,34 @@ type formLayout struct {
 	parts                map[int]Rect
 }
 
+func (f *createForm) window() popupWindow {
+	return popupWindow{title: "New worktree", width: formWidth, buttons: []windowButton{
+		formButton("Create", formCreate, true), formButton("Cancel", formCancel, false),
+	}}
+}
+
+// formButton confirms or cancels a form. row is its part of the form.
+func formButton(label string, row int, main bool) windowButton {
+	return windowButton{label: label, surface: "form:" + strconv.Itoa(row), target: target{kind: onItem, row: row}, main: main, cancel: !main}
+}
+
 func (f *createForm) layout(m *Model) formLayout {
-	w := max(min(formWidth, m.width), 0)
+	w := f.window()
 	var notes []string
 	for _, line := range f.note {
-		notes = append(notes, wrapped(m, clean(line, false), w-4)...)
+		notes = append(notes, wrapped(m, clean(line, false), w.room(m))...)
 	}
-	rows := 1
-	if f.existing {
-		rows = max(min(len(f.branches), formList), 1)
+	rows, fields := max(min(len(f.branches), formList), 1), 1
+	if !f.existing {
+		rows, fields = 0, 2
 	}
-	h := max(min(rows+len(notes)+8, m.height), 0)
-	box := Rect{(m.width - w) / 2, (m.height - h) / 2, w, h}
-	x, width, y := box.X+2, max(w-4, 0), box.Y+1
-	out := formLayout{box: box, notes: notes, parts: map[int]Rect{}}
+	w.rows = 2 + rows + fields*fieldRows + len(notes)
+	out := formLayout{windowLayout: w.layout(m), notes: notes, parts: map[int]Rect{}}
+	in := out.content
+	field := fieldHeight(in.Height, w.rows)
+	y := in.Y
 	line := func(height int) Rect {
-		r := Rect{x, y, width, max(min(height, box.Y+box.Height-1-y), 0)}
+		r := Rect{in.X, y, in.Width, max(min(height, in.Y+in.Height-y), 0)}
 		y += height
 		return r
 	}
@@ -305,13 +317,11 @@ func (f *createForm) layout(m *Model) formLayout {
 	if f.existing {
 		out.list = line(rows)
 	} else {
-		out.branch = line(1)
+		out.branch = line(field)
 	}
 	line(1) // the label of the folder
-	out.folder = line(1)
+	out.folder = line(field)
 	out.note = line(len(notes))
-	line(1)
-	buttons := line(1)
 	part := func(row int, r Rect) {
 		if r.Height > 0 && r.Width > 0 {
 			out.parts[row] = r
@@ -326,18 +336,12 @@ func (f *createForm) layout(m *Model) formLayout {
 		}
 	}
 	part(formFolder, out.folder)
-	part(formCreate, Rect{buttons.X, buttons.Y, min(8, buttons.Width), buttons.Height})
-	part(formCancel, Rect{buttons.X + 10, buttons.Y, min(8, buttons.Width-10), buttons.Height})
 	return out
-}
-
-func wrapped(m *Model, text string, width int) []string {
-	return splitLines(m.method.Wrap(text, max(width, 1), ""))
 }
 
 func (f *createForm) place(m *Model, add func(Surface, target)) {
 	l := f.layout(m)
-	placeFrame(m, l.box, add)
+	l.windowLayout.place(m, add)
 	for row, r := range l.parts {
 		add(Surface{ID: "form:" + strconv.Itoa(row), Rect: r}, target{kind: onItem, row: row})
 	}
@@ -345,7 +349,7 @@ func (f *createForm) place(m *Model, add func(Surface, target)) {
 
 func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
-	popupFrame(c, l.box, "New worktree")
+	l.windowLayout.draw(c)
 	choice := func(row int, text string, on bool) {
 		style := look.Current().Button
 		if on {
@@ -358,6 +362,9 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 			c.line(r.X, r.Y, r.Width, span{text, style})
 		}
 	}
+	if l.mode.Height == 0 {
+		return nil
+	}
 	c.line(l.mode.X, l.mode.Y, l.mode.Width, span{"Branch:", look.Current().Quiet})
 	choice(formNew, " new branch ", !f.existing)
 	choice(formExisting, " existing ", f.existing)
@@ -365,26 +372,19 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 	if f.existing {
 		f.drawBranches(m, c, l.list)
 	} else {
-		cursor = f.drawField(m, c, l.branch, &f.name, focusBranch)
+		cursor = m.drawField(c, l.branch, &f.name, "", f.focus == focusBranch)
 	}
-	c.line(l.box.X+2, l.folder.Y-1, l.box.Width-4, span{"Folder:", look.Current().Quiet})
-	if at := f.drawField(m, c, l.folder, &f.path, focusFolder); at != nil {
+	if l.folder.Height > 0 {
+		c.line(l.folder.X, l.folder.Y-1, l.folder.Width, span{"Folder:", look.Current().Quiet})
+	}
+	if at := m.drawField(c, l.folder, &f.path, "", f.focus == focusFolder); at != nil {
 		cursor = at
 	}
 	for i := range l.note.Height {
 		c.line(l.note.X, l.note.Y+i, l.note.Width, span{text: l.notes[i]})
 	}
-	for _, b := range []struct {
-		row   int
-		label string
-	}{{formCreate, " Create "}, {formCancel, " Cancel "}} {
-		style := look.Current().Button
-		if b.row == formCreate {
-			style = look.Current().ButtonAccent
-		}
-		if r, ok := l.parts[b.row]; ok {
-			c.line(r.X, r.Y, r.Width, span{b.label, style})
-		}
+	if f.busy {
+		return nil
 	}
 	return cursor
 }
@@ -405,23 +405,6 @@ func (f *createForm) drawBranches(m *Model, c *canvas, r Rect) {
 			c.line(r.X, r.Y+i, r.Width, span{" " + m.pad(name, r.Width-2) + " ", style})
 		}
 	}
-}
-
-// drawField draws an input and returns its cursor if it has the keyboard.
-func (f *createForm) drawField(m *Model, c *canvas, r Rect, in *renaming, focus int) *tea.Cursor {
-	if r.Height == 0 || r.Width < 3 {
-		return nil
-	}
-	text, column := in.shown(m, r.Width-2)
-	style := look.Current().Quiet
-	if f.focus == focus {
-		style = look.Current().Accent
-	}
-	c.line(r.X, r.Y, r.Width, span{"> ", style}, span{text: text})
-	if x := r.X + 2 + column; f.focus == focus && !f.busy && x < m.width {
-		return tea.NewCursor(x, r.Y)
-	}
-	return nil
 }
 
 func (m *Model) openWorktree(space state.ID) {
