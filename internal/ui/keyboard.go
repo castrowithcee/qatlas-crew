@@ -87,10 +87,11 @@ func (m *Model) keyTarget() state.ID {
 }
 
 // modifierPress passes a modifier or a dead key on to a program. For the client
-// it means nothing: it ends no prefix, selection or anything else.
+// it means nothing: it ends no selection and is not the first key
+// in the list of actions.
 func (m *Model) modifierPress(k hostKey) {
 	switch {
-	case m.prefix || m.keyTarget() == "":
+	case m.keyTarget() == "":
 		m.swallowed[k.Code] = true
 	case k.IsRepeat && m.swallowed[k.Code]:
 	default:

@@ -77,8 +77,11 @@ func TestTheOuterTerminalFollowsThePane(t *testing.T) {
 	first := f.client.Focused()
 	f.show(first, allKeys)
 	f.asksAllKeys(true)
-	f.send(keys("ctrl+b")...) // the prefix changes nothing
+	f.send(keys("ctrl+b")...) // the list has the keys
+	f.asksAllKeys(false)
+	f.send(keys("esc")...)
 	f.asksAllKeys(true)
+	f.send(keys("ctrl+b")...)
 	f.send(keys("n")...) // to a pane that does not want it
 	f.asksAllKeys(false)
 	f.send(keys("ctrl+b", "p")...)
@@ -114,8 +117,8 @@ func TestModifiersReachTheProgramAndNothingElse(t *testing.T) {
 
 	f.send(keys("ctrl+b")...)
 	f.send(shiftDown, shiftUp, down(tea.KeyCapsLock, "", 0), up(tea.KeyCapsLock, "", 0))
-	if !f.model.prefix {
-		t.Error("a modifier ended the prefix")
+	if !f.lists() || f.goList().used {
+		t.Error("a modifier is taken for the key after the prefix")
 	}
 	f.wantKeys()
 	f.send(keys("esc")...)
@@ -144,7 +147,7 @@ func TestHeldKeysStayWithTheirPane(t *testing.T) {
 	f.requests()
 	f.send(shiftDown, down('a', "A", tea.ModShift), ctrlDown, down('b', "", tea.ModCtrl), down('n', "n", 0))
 	f.wantKeys(pane+" shift down", pane+" a down", pane+" ctrl down",
-		"tab.select", pane+" ctrl up", pane+" a up", pane+" shift up")
+		pane+" ctrl up", pane+" a up", pane+" shift up", "tab.select")
 	// The real releases come late, or repeats of what is still held.
 	f.send(tea.KeyPressMsg{Code: 'a', Text: "A", Mod: tea.ModShift, IsRepeat: true},
 		up('a', "A", tea.ModShift), ctrlUp, shiftUp)

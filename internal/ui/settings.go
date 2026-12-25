@@ -162,7 +162,7 @@ var settingsSections = []settingsSection{
 	)},
 	{name: "Input methods", items: settingRows(
 		settingRow{"reveal_hidden_cursor_for_cjk_ime", "Show hidden cursors", "Keeps input methods where the program types", onOff},
-		settingRow{"switch_ascii_input_source_in_prefix", "ASCII after the prefix", "macOS and Windows (Korean input method only)", onOff},
+		settingRow{"switch_ascii_input_source_in_prefix", "ASCII while keys are commands", "macOS and Windows (Korean input method only)", onOff},
 	)},
 }
 

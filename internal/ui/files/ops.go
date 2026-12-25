@@ -67,8 +67,8 @@ func (p *place) marked() target {
 	return t
 }
 
-// menu offers what can be done with the folder and the marked entry.
-func (a *Area) menu(t target, x, y int) {
+// choices are what can be done with the folder and the marked entry.
+func (a *Area) choices(t target) []ui.Choice {
 	choices := []ui.Choice{
 		{Label: "New file", Msg: opMsg{t, opNewFile}}, {Label: "New folder", Msg: opMsg{t, opNewFolder}},
 	}
@@ -81,7 +81,7 @@ func (a *Area) menu(t target, x, y int) {
 		choices = append(choices, ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
 			ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
 	}
-	a.host.OpenMenu(x, y, choices)
+	return choices
 }
 
 // contextMenu marks the entry under the pointer and opens the menu for it.
@@ -97,7 +97,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 	if !onEntry {
 		t.name = ""
 	}
-	a.menu(t, x, y)
+	a.host.OpenMenu(x, y, a.choices(t))
 }
 
 // entryAt reports whether a row of an entry is at x, y.
@@ -134,7 +134,7 @@ func (a *Area) opKey(p *place, msg tea.KeyPressMsg) bool {
 		}
 	}
 	if a.keys.Is(msg, tui.ActionMenu, tui.InputNavigation) {
-		a.menu(p.marked(), 1, 1)
+		a.host.OpenMenu(1, 1, a.choices(p.marked()))
 		return true
 	}
 	return false

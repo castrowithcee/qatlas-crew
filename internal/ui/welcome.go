@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/config"
 )
 
 const (
@@ -32,7 +31,7 @@ func (m *Model) welcome() {
 }
 
 func (m *Model) showWelcome(found []api.Integration) {
-	d := &dialog{title: welcomeTitle, width: welcomeWidth, lines: welcomeLines(m.narrow(), m.keymap(), m.barKey("help")),
+	d := &dialog{title: welcomeTitle, width: welcomeWidth, lines: welcomeLines(m.narrow(), m.actionsKeys()),
 		buttons: []string{"Start"}, picks: []func(*Model){func(*Model) {}}, under: m.pop}
 	var names []string
 	for _, a := range found {
@@ -56,18 +55,17 @@ func (m *Model) showWelcome(found []api.Integration) {
 	m.show(d)
 }
 
-// welcomeLines say the least one needs to know. help is the key after the prefix that lists all keys, "" for none.
-func welcomeLines(narrow bool, keys *config.Keymap, help string) []string {
-	prefix := keys.Prefixes[0]
+// welcomeLines say the least one needs to know. keys are those that open the list of actions.
+func welcomeLines(narrow bool, keys []string) []string {
 	click := outstand("Click") + " anything you see. A right click opens a menu."
 	if narrow {
 		click = outstand("Tap") + " anything you see. A long press opens a menu."
 	}
-	shown := outstand(prefix) + " shows the most important keys"
-	if help != "" {
-		shown += ", " + outstand(prefix+" "+help) + " all of them"
+	shown := outstand(keys[0]) + " finds everything you can do."
+	if len(keys) > 1 {
+		shown += " If it does nothing, press " + outstand(keys[1]) + "."
 	}
-	return []string{click, shown + ".",
+	return []string{click, shown,
 		outstand("Close the window") + " whenever you like. Your programs go on, and qcrew brings you back."}
 }
 

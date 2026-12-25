@@ -84,7 +84,7 @@ func (m *Model) openNavigated(key state.ID) {
 // navigateKey takes a key of navigate mode. None of them reaches the program.
 // The keys of the preview come first, as in herdr.
 func (m *Model) navigateKey(k tea.Key, name string) {
-	if name == "esc" || m.keymap().IsPrefix(name) {
+	if name == "esc" {
 		m.leaveMode()
 		return
 	}

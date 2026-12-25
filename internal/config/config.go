@@ -33,7 +33,7 @@ type Config struct {
 	SSHOptions bool `yaml:"ssh_options"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
-	// PromptKey opens the prompt of an agent in a window, "" for no key.
+	// PromptKey opens the prompt of an agent in a window, "" for no key, which is the default.
 	PromptKey string `yaml:"prompt_key"`
 	// PromptLayout says where that window opens: PromptBelow, PromptBeside or PromptLarge.
 	PromptLayout string `yaml:"prompt_layout"`
@@ -124,7 +124,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, PromptLayout: PromptBelow, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
+		PromptLayout: PromptBelow, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
 		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Sudo: DefaultSudo(),
@@ -218,10 +218,10 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 		return Default(), []Problem{fail(0, fmt.Sprintf("missing \"format: %d\". Add it as the first line. Defaults are in use.", Format))}, true
 	}
 	probs = append(probs, cfg.Sidebar.checkBounds(root, fail)...)
-	km, promptKey := buildKeymap(bindings[0], bindings[1], cfg.PromptKey, promptLine, func(line int, msg string) {
+	var km *Keymap
+	km, cfg.PromptKey = buildKeymap(bindings[0], bindings[1], cfg.PromptKey, promptLine, func(line int, msg string) {
 		probs = append(probs, fail(line, msg))
 	})
-	cfg.PromptKey = promptKey
 	if bindings != [2]*yaml.Node{} {
 		cfg.Keys = km
 	}

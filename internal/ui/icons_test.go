@@ -93,3 +93,32 @@ func TestHoverAndActiveStateColorTheIcon(t *testing.T) {
 		t.Errorf("the picture of the active area keeps its color: %p, %p", idle, active)
 	}
 }
+
+func TestActionsCarryTheirIcon(t *testing.T) {
+	f, _, _ := withAreas(t, wide, 24)
+	f.press("ctrl+space")
+	f.settle()
+	for _, want := range []string{"◫ Split right", "⊟ Split down"} {
+		if !strings.Contains(f.text(), want) {
+			t.Errorf("%q is missing:\n%s", want, f.text())
+		}
+	}
+	f.send(tea.ImageSupportMsg{Protocol: tea.ImageProtocolKitty, CellWidth: 10, CellHeight: 20})
+	f.settle()
+	below := 0
+	for _, im := range f.model.View().Images {
+		if im.Key == "" && im.Y > 0 {
+			below++
+		}
+	}
+	if below < 2 || strings.Contains(f.text(), "◫") {
+		t.Errorf("%d pictures in the list:\n%s", below, f.text())
+	}
+	f.press("esc")
+	f.settle()
+	for _, im := range f.model.View().Images {
+		if im.Y > 0 {
+			t.Error("a picture outlives the list")
+		}
+	}
+}

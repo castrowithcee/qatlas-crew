@@ -94,7 +94,7 @@ func (m *Model) copyKept(k tea.Key) bool {
 
 // keepsSelection reports a selection that stays after the release, in a pane in view that has the keys.
 func (m *Model) keepsSelection() bool {
-	if m.mark.pane == "" || m.mark.dragging || m.prefix || m.pop != nil || m.float != nil ||
+	if m.mark.pane == "" || m.mark.dragging || m.pop != nil || m.float != nil ||
 		m.picker != nil || m.rename != nil || m.mode.kind != noMode || m.areaHasKeys() {
 		return false
 	}

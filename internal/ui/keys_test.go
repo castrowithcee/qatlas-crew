@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -87,9 +86,10 @@ func twoTabs(s *state.Session) {
 	_, _ = s.NewTab(s.Spaces[0].ID, "", "")
 }
 
-// Every default is pressed once.
-func TestDefaultKeys(t *testing.T) {
-	bound := config.DefaultKeymap().Bound
+// Every action of the frame that a user can have on a key after the prefix is
+// done by it, the first one in the list of actions.
+func TestKeysAfterThePrefix(t *testing.T) {
+	bound := start(t, wide, 25, twoTabs).model.keymap().Bound
 	if len(prefixCases) != len(bound) {
 		t.Errorf("%d cases for %d keys", len(prefixCases), len(bound))
 	}

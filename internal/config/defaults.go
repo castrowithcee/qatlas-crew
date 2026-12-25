@@ -18,7 +18,7 @@ func DefaultDocument() ([]byte, error) {
 	}
 	var b strings.Builder
 	b.Write(data)
-	b.WriteString("\n# Keys, \"prefix+\" means after the prefix.\n# keys:\n")
+	b.WriteString("\n# Keys, \"prefix+\" means as the first key in the list of actions, which the prefix opens.\n# keys:\n")
 	fmt.Fprintf(&b, "#   prefix: %q\n", DefaultPrefix)
 	for _, a := range Actions {
 		value, err := yaml.Marshal(&yaml.Node{Kind: yaml.SequenceNode, Style: yaml.FlowStyle, Content: scalars(a.Defaults)})

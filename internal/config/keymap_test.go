@@ -46,8 +46,8 @@ func TestDefaultKeymapHasNoClash(t *testing.T) {
 			n += len(keys)
 		}
 	}
-	if got := len(DefaultKeymap().Bound) + len(DefaultKeymap().Navigate); got != n {
-		t.Errorf("%d keys of %d", got, n)
+	if got := len(DefaultKeymap().Navigate); got != n || len(DefaultKeymap().Bound) > 0 {
+		t.Errorf("%d keys of %d, and after the prefix or alone %v", got, n, DefaultKeymap().Bound)
 	}
 }
 
@@ -74,11 +74,12 @@ func TestOwnKeys(t *testing.T) {
 	wantKeys(t, k, "new_tab", "prefix+t", "ctrl+alt+t")
 	wantKeys(t, k, "zoom")
 	wantKeys(t, k, "close_pane")
-	wantKeys(t, k, "split_vertical", "prefix+c")    // the default of new_tab gives way
-	wantKeys(t, k, "resize_mode", "prefix+shift+r") // and that of reload_config
+	wantKeys(t, k, "split_vertical", "prefix+c")
+	wantKeys(t, k, "split_horizontal", "prefix+-")
+	wantKeys(t, k, "resize_mode", "prefix+shift+r")
 	wantKeys(t, k, "reload_config")
 	wantKeys(t, k, "next_workspace", "f5")
-	wantKeys(t, k, "close_tab", "ctrl+e") // and that of prompt_key
+	wantKeys(t, k, "close_tab", "ctrl+e")
 	if cfg.PromptKey != "" {
 		t.Errorf("prompt_key %q", cfg.PromptKey)
 	}
@@ -107,7 +108,7 @@ scrollback_lines: 5
 	want := []string{
 		"config.yaml:16: scrollback_lines must be a whole number from 100 to 1000000. Fix the value or delete the line to use 10000.",
 		`config.yaml:8: unknown action "jump" in keys. Delete the line or check the spelling.`,
-		`config.yaml:13: cycle_area must be a key or a list of keys. The default is in use.`,
+		`config.yaml:13: cycle_area must be a key or a list of keys. The line has no effect.`,
 		`config.yaml:14: "new_tab" is set already on line 4. Put all its keys in one list.`,
 		`config.yaml:5: next_tab: "prefix+t" is used already by new_tab on line 4.`,
 		`config.yaml:6: zoom: "z" would take a key from the programs: write "prefix+...", or add ctrl or alt.`,
@@ -122,13 +123,11 @@ scrollback_lines: 5
 	if !slices.Equal(probs, want) {
 		t.Errorf("got\n%q", probs)
 	}
-	// All other bindings apply, and a wrong one keeps the default.
+	// All other bindings apply.
 	wantKeys(t, k, "new_tab", "prefix+t")
-	wantKeys(t, k, "next_tab", "prefix+n")
-	wantKeys(t, k, "zoom", "prefix+z")
+	wantKeys(t, k, "next_tab")
 	wantKeys(t, k, "close_pane", "prefix+y")
-	wantKeys(t, k, "detach", "prefix+q")
-	wantKeys(t, k, "fullscreen", "prefix+f")
+	wantKeys(t, k, "detach")
 	if cfg.PromptKey != "ctrl+g" || cfg.ScrollbackLines != 10000 {
 		t.Errorf("%+v", cfg)
 	}

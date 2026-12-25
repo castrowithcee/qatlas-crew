@@ -116,6 +116,7 @@ func newFleet(t *testing.T, targets ...string) *fleet {
 	})
 	f.model.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	f.model.copy = func(string) {}
+	f.readKeys(ownBindings)
 	f.send(tea.WindowSizeMsg{Width: wide, Height: 24})
 	f.settle()
 	f.quiet()
@@ -431,7 +432,7 @@ func TestLostMachineKeepsItsPicture(t *testing.T) {
 		if f.model.err != nil {
 			t.Fatal(f.model.err)
 		}
-		f.send(keys("a", "ctrl+b", "%", "ctrl+b", "c")...)
+		f.send(keys("a", "ctrl+b", "%", "esc", "ctrl+b", "c")...)
 		f.send(tea.PasteMsg{Content: "pasted"})
 		f.tap(x, y)
 		f.tap(pane, row)

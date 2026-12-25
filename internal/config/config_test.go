@@ -259,9 +259,12 @@ func TestPromptKey(t *testing.T) {
 	}
 	for _, value := range []string{"e", "shift+e", "ctrl+b", "esc", "enter", "f13", "super+e", "ctrl+", "[1]"} {
 		cfg, probs := Parse("config.yaml", []byte("format: 1\nprompt_key: "+value+"\n"))
-		if len(probs) != 1 || cfg.PromptKey != DefaultPromptKey {
+		if len(probs) != 1 || cfg.PromptKey != "" {
 			t.Errorf("%s: %q, %v", value, cfg.PromptKey, probs)
 		}
+	}
+	if key := Default().PromptKey; key != "" {
+		t.Errorf("%q is taken from the programs without a setting", key)
 	}
 }
 
@@ -275,7 +278,7 @@ func TestImagePasteKey(t *testing.T) {
 		{"image_paste_key: Alt+V", "alt+v", 0},
 		{"image_paste_key: v", "ctrl+v", 1},
 		{"image_paste_key: ctrl+b", "ctrl+b", 1}, // the prefix, which wins
-		{"image_paste_key: ctrl+e", "ctrl+e", 1}, // that of the prompt
+		{"image_paste_key: ctrl+e\nprompt_key: ctrl+e", "ctrl+e", 1},
 		{"image_paste_key: ctrl+g\nkeys:\n  help: ctrl+g", "ctrl+g", 1},
 		{"keys:\n  help: ctrl+v", "ctrl+v", 0}, // only the default gives way
 	} {

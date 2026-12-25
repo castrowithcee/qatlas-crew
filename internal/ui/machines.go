@@ -359,7 +359,6 @@ func (m *Model) forget() {
 	if m.float != nil {
 		m.closeFloat()
 	}
-	m.endPrefix()
 	m.dropModal()
 	m.pop, m.link, m.hover = nil, nil, linkHover{x: m.hover.x, y: m.hover.y}
 	m.drag, m.tabDrop, m.side.dragged, m.side.slot = drag{ticking: m.drag.ticking}, nil, "", nil
@@ -386,8 +385,8 @@ func (m *Model) dropModal() {
 var offline = map[string]bool{actDetach: true, "settings": true, "help": true, "toggle_sidebar": true,
 	"fullscreen": true, "update": true, "open_notification_target": true}
 
-// awayKey takes every key while the machine is away: the prefix and what needs
-// no connection work, and nothing is kept for later.
+// awayKey takes every key while the machine is away: what needs no
+// connection works, and nothing is kept for later.
 func (m *Model) awayKey(k hostKey, name string) bool {
 	if !m.away() || m.pop != nil {
 		return false
@@ -396,10 +395,6 @@ func (m *Model) awayKey(k hostKey, name string) bool {
 	t, direct := m.keymap().Direct(name)
 	switch {
 	case k.IsRepeat:
-	case m.prefix:
-		m.afterPrefix(k, name)
-	case m.keymap().IsPrefix(name):
-		m.startPrefix()
 	case direct:
 		m.perform(t)
 	}
