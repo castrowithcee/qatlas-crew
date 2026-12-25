@@ -1,0 +1,60 @@
+|  Spaces 2    Agents 0   │  1   ×   +                                                 Files   ◫ Split   ⤢ |
+| ▾ this machine  ┌──────────────────────────────────────────────────────────────────────┐────────────────┐|
+| · home          │ Add machine                                                        × │                │|
+| ▾ one           │ ──────────────────────────────────────────────────────────────────── │                │|
+| · on one        │  From your ssh config    Enter by hand                               │                │|
+|                 │                                                                      │                │|
+|                 │  Find a host                                                         │                │|
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
+|                 │  web-server                                             ~/.ssh/work  │                │|
+|                 │  db                                                     ~/.ssh/work  │                │|
+|                 │  build                                                ~/.ssh/config  │                │|
+|                 │  one                                                  already added  │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │ User, port, key and agent come from your ssh config, now and after   │                │|
+|                 │ every change to it.                                                  │                │|
+| + New   Menu    │ ~/.ssh/config                                                        │                │|
+|      « Hide side└──────────────────────────────────────────────────────────────────────┘────────────────┘|
+| Snippets                                                                                     ctrl+b Keys |
+
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...............................................bbbbbbb.bbbbbbbbb.bbb|
+|.ddeeeeeeeeeeee..ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddccccccccccccccccc|
+|fffggggffffffffffd.hhhhhhhhhhhc.........................................................d................c|
+|.ddeee...........d.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.d................c|
+|.c...............d.aaaaaaaaaaaaaaaaaaaaaa..bbbbbbbbbbbbbbb..............................d................c|
+|.................d......................................................................d................c|
+|.................d..ccccccccccc.........................................................d................c|
+|.................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.d................c|
+|.................d.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.d................c|
+|.................d.........................................................ccccccccccc..d................c|
+|.................d.......................................................ccccccccccccc..d................c|
+|.................d.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..d................c|
+|.................d......................................................................d................c|
+|.................d......................................................................d................c|
+|.................d......................................................................d................c|
+|.................d......................................................................d................c|
+|.................d......................................................................d................c|
+|.................d......................................................................d................c|
+|.................d......................................................................d................c|
+|.................d.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc...d................c|
+|.................d.ccccccccccccccccccc..................................................d................c|
+|bbbbbbb.bbbbbb...d.ccccccccccccc........................................................d................c|
+|bbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddccccccccccccccccc|
+|..............................................................................................iiiiii......|
+
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[34m"
+e "\x1b[1;90m"
+f "\x1b[7m"
+g "\x1b[1;7m"
+h "\x1b[1m"
+i "\x1b[1;34m"
+cursor 20,6 shape 0 blink true

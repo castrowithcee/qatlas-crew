@@ -1,0 +1,61 @@
+|  Spaces 2    Agents 0   │  1   ×   +                                                 Files   ◫ Split   ⤢ |
+| ▾ this machine  ┌──────────────────────────────────────────────────────────────────────┐────────────────┐|
+| · home          │ Add machine                                                        × │                │|
+| ▾ one           │ ──────────────────────────────────────────────────────────────────── │                │|
+| · on one        │  From your ssh config    Enter by hand                               │                │|
+|                 │                                                                      │                │|
+|                 │ Address or IP  is not a host name or IP                              │                │|
+|                 │  -oProxyCommand=x                                                    │                │|
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
+|                 │ User, empty for the one ssh takes                                    │                │|
+|                 │                                                                      │                │|
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
+|                 │ Port, empty for the one ssh takes  must be a number from 1 to 65535  │                │|
+|                 │  70000                                                               │                │|
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
+|                 │ Name in the sidebar, empty for the address                           │                │|
+|                 │                                                                      │                │|
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
+|                 │ Kept by Crew, your ssh config stays as it is. ssh still picks the    │                │|
+|                 │ key.                                                                 │                │|
+|                 │                                                                      │                │|
+| + New   Menu    │                                                    Cancel   Connect  │                │|
+|      « Hide side└──────────────────────────────────────────────────────────────────────┘────────────────┘|
+| Snippets                                                                                     ctrl+b Keys |
+
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...............................................bbbbbbb.bbbbbbbbb.bbb|
+|.ddeeeeeeeeeeee..ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddccccccccccccccccc|
+|fffggggffffffffffd.hhhhhhhhhhhc.........................................................d................c|
+|.ddeee...........d.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.d................c|
+|.c...............d.bbbbbbbbbbbbbbbbbbbbbb..aaaaaaaaaaaaaaa..............................d................c|
+|.................d......................................................................d................c|
+|.................d.ccccccccccccciiiiiiiiiiiiiiiiiiiiiiiiii..............................d................c|
+|.................d......................................................................d................c|
+|.................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.d................c|
+|.................d.ccccccccccccccccccccccccccccccccc....................................d................c|
+|.................d......................................................................d................c|
+|.................d.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.d................c|
+|.................d.ccccccccccccccccccccccccccccccccciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii..d................c|
+|.................d......................................................................d................c|
+|.................d.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.d................c|
+|.................d.cccccccccccccccccccccccccccccccccccccccccc...........................d................c|
+|.................d......................................................................d................c|
+|.................d.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.d................c|
+|.................d.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc....d................c|
+|.................d.cccc.................................................................d................c|
+|.................d......................................................................d................c|
+|bbbbbbb.bbbbbb...d...................................................bbbbbbbb.aaaaaaaaa.d................c|
+|bbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddccccccccccccccccc|
+|..............................................................................................jjjjjj......|
+
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[34m"
+e "\x1b[1;90m"
+f "\x1b[7m"
+g "\x1b[1;7m"
+h "\x1b[1m"
+i "\x1b[31m"
+j "\x1b[1;34m"
+cursor 36,7 shape 0 blink true

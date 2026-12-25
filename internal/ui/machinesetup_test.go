@@ -173,7 +173,13 @@ func (f *fleet) add(target string) {
 	f.t.Helper()
 	f.heading("host:")
 	f.clickText("+ Add machine")
-	f.typeText(target)
+	user, address, found := strings.Cut(target, "@")
+	if !found {
+		address, user = user, ""
+	}
+	f.typeText(address)
+	f.send(keys("tab")...)
+	f.typeText(user)
 	f.send(keys("enter")...)
 	f.settle()
 }
@@ -215,7 +221,7 @@ func TestAddMachineAndUseIt(t *testing.T) {
 		f.quiet()
 		f.presses("Open tab")
 		tab := f.login()
-		if !slices.Equal(tab.Command, []string{"ssh", "--", "dev@build", "exit"}) || !tab.Focus || tab.Name != "Sign in to build" {
+		if !slices.Equal(tab.Command, []string{"ssh", "--", "ssh://dev@build", "exit"}) || !tab.Focus || tab.Name != "Sign in to build" {
 			t.Errorf("the tab is %+v", tab)
 		}
 		if f.model.pop != nil {
@@ -227,19 +233,19 @@ func TestAddMachineAndUseIt(t *testing.T) {
 		f.presses("Open tab")
 		delete(h.fails, "detect")
 		f.endLogin()
-		f.says("Install qcrew on build?", "v2", "Target: dev@build", h.in.Path)
+		f.says("Install qcrew on build?", "v2", "Target: ssh://dev@build", h.in.Path)
 		f.snapshot("machines_install")
 		f.presses("Install")
-		if want := []string{"deliver dev@build", "start default"}; !slices.Equal(h.done, want) {
+		if want := []string{"deliver ssh://dev@build", "start default"}; !slices.Equal(h.done, want) {
 			t.Errorf("did %q, want %q", h.done, want)
 		}
 		f.sees("build is added", true)
 		f.pass(2 * time.Second)
 		f.sees("build is connected", true)
-		f.goTo("dev@build")
+		f.goTo("ssh://dev@build")
 		f.quiet()
 		f.send(keys("x")...)
-		f.wants("dev@build", f.x())
+		f.wants("ssh://dev@build", f.x())
 	})
 }
 
@@ -273,8 +279,8 @@ func TestRestartOnlyWithConsent(t *testing.T) {
 		button string
 		want   []string
 	}{
-		{"Not now", []string{"deliver dev@build", "start one"}},
-		{"Restart", []string{"deliver dev@build", "restart one", "restart two", "start one"}},
+		{"Not now", []string{"deliver ssh://dev@build", "start one"}},
+		{"Restart", []string{"deliver ssh://dev@build", "restart one", "restart two", "start one"}},
 	} {
 		inBubble(t, func(t *testing.T) {
 			f, h := among(t, "one")
@@ -303,7 +309,7 @@ func TestFailureOfEveryStep(t *testing.T) {
 		{step: "deliver", press: []string{"Install"}},
 		{step: "sessions", version: "v2"},
 		{step: "connect", version: "v2"},
-		{step: "restart", version: "v1", press: []string{"Update", "Restart"}, done: []string{"deliver dev@build"}},
+		{step: "restart", version: "v1", press: []string{"Update", "Restart"}, done: []string{"deliver ssh://dev@build"}},
 	} {
 		t.Run(c.step, func(t *testing.T) {
 			inBubble(t, func(t *testing.T) {
@@ -371,16 +377,12 @@ func TestNamesOfNewMachines(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f, h := among(t, "build")
 		h.in.State, h.in.Version = remote.Managed, "v2"
-		f.add("-oProxyCommand=x")
-		f.says("must not start with '-'")
-		f.send(keys("esc")...)
-		f.send(keys("esc")...)
 		f.add("dev@build")
 		f.says("already exists")
 		f.typeText("er")
 		f.send(keys("enter")...)
 		f.settle()
-		if all := f.saved(); len(all) != 2 || all[1].Name != "builder" || all[1].Target != "dev@build" {
+		if all := f.saved(); len(all) != 2 || all[1].Name != "builder" || all[1].Target != "ssh://dev@build" {
 			t.Errorf("saved %v", all)
 		}
 	})

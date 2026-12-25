@@ -34,6 +34,8 @@ type SetupHost interface {
 type Setup struct {
 	Layout store.Layout
 	Host   func(target string) SetupHost // as the settings of this machine say
+	// SSHConfig is the file whose names can be picked, "" for none.
+	SSHConfig string
 	// Wanted is what belongs on a target that has in, nil if what is there fits.
 	Wanted func(ctx context.Context, in remote.Install) (*remote.Delivery, error)
 }
@@ -104,28 +106,6 @@ func (r *setupRun) title() string {
 		return "Add machine"
 	}
 	return "qcrew on " + clean(r.name, false)
-}
-
-// addMachine asks for the address of a new machine. text is what was typed before
-// and problem what is wrong with it.
-func (m *Model) addMachine(under overlay, text, problem string) {
-	field := newRenaming(text)
-	lines := []string{"Address as you type it for ssh:"}
-	if problem != "" {
-		lines = []string{clean(problem, false) + "."}
-	}
-	m.show(&dialog{
-		title: "Add machine", lines: lines, input: &field, note: sshNote, buttons: []string{"Connect", "Cancel"}, under: under,
-		accept: func(m *Model) {
-			target := strings.TrimSpace(field.String())
-			if err := remote.CheckTarget(target); err != nil {
-				m.addMachine(under, target, err.Error())
-				return
-			}
-			r := &setupRun{host: m.side.Setup.Host(target), target: target, under: under}
-			r.begin(m)
-		},
-	})
 }
 
 // repairMachine sets up a saved machine whose qcrew does not fit.
