@@ -84,6 +84,8 @@ type Job struct {
 	Order Order
 	State State
 	Taken []Taken // only while Asking
+	// Names are those of the entries at the target, once they are settled, without what is skipped.
+	Names []string
 	// Entries and Bytes are all there is to copy, with what an earlier try has done.
 	Entries, EntriesDone int
 	Bytes, BytesDone     int64

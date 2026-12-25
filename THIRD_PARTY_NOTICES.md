@@ -38,6 +38,14 @@ Command line of the control commands, through `qatlas-kit`, versions v1.10.2, v1
 - License: Apache-2.0, Copyright 2013-2023 The Cobra Authors (cobra); BSD-3-Clause, Copyright (c) 2012 Alex Ogier, The
   Go Authors (pflag); Apache-2.0, Copyright 2022 Alan Shreve (mousetrap)
 
+## github.com/ncruces/zenity and golang.org/x/image
+
+File dialogs of Windows, macOS and Linux, versions v0.10.15 and v0.44.0. On Linux they come from `zenity`, `matedialog`
+or `qarma`, which are not part of this program.
+
+- Source: <https://github.com/ncruces/zenity>, <https://cs.opensource.google/go/x/image>
+- License: MIT, Copyright (c) 2019-2026 Nuno Cruces (zenity); BSD-3-Clause, Copyright 2009 The Go Authors (image)
+
 ## golang.org/x/term
 
 Terminal handling, used by `qatlas-kit`, version v0.49.0.

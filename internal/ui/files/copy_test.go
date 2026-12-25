@@ -53,6 +53,7 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 	quiet := config.Default().Notify
 	quiet.Copied = false // a test would wait for the end of its hint
 	side := &ui.Sidebar{Alerts: &ui.Alerts{Settings: func() config.Notify { return quiet }}}
+	f.side = side
 	room := ui.PaneRoom(width, height, side)
 	own, err := client.Attach(serve(""), room, "")
 	if err != nil {

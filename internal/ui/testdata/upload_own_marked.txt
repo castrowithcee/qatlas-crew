@@ -1,0 +1,60 @@
+|  Spaces 2    Age┌──────────────────────────────────────────────────────────────────────┐ • ⤢ • ≡ Actions |
+| New space • Menu│ Upload from web-1 to one                                           × │────────────────┐|
+| ▾ this machine  │ ──────────────────────────────────────────────────────────────────── │                │|
+| · home          │  ~/with sp                                                           │                │|
+| ▾ one           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
+| · on one        │  ■ with space/                                                       │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │                                                                      │                │|
+|                 │ Into /srv/into on one.                                               │                │|
+|                 │ Type a path, tab completes it. Space marks an entry, also a folder.  │                │|
+|                 │ Crew runs on web-1, so these are its files. For the files of the     │                │|
+|                 │ computer you sit at, run qcrew there and add this machine.           │                │|
+|      « Hide side│                                                   Cancel   Upload 3  │────────────────┘|
+|                 └──────────────────────────────────────────────────────────────────────┘                 |
+
+|aaaaaaaaaaaabbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbdbbbdbbbbbbbbbbb|
+|bbbbbbbbbbbdbbbbbc.eeeeeeeeeeeeeeeeeeeeeeeef............................................cfffffffffffffffff|
+|.ccgggggggggggg..c.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.c................f|
+|.f...............c......................................................................c................f|
+|.ccggg...........c.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.c................f|
+|hhhiiiiiihhhhhhhhc.aaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c......................................................................c................f|
+|.................c.ffffffffffffffffffffff...............................................c................f|
+|.................c.fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff..c................f|
+|.................c.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.....c................f|
+|.................c.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff...........c................f|
+|bbbbbbbbbbbbbbbbbc..................................................bbbbbbbb.aaaaaaaaaa.cfffffffffffffffff|
+|.................cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.................|
+
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[34m"
+d "\x1b[1;2;7m"
+e "\x1b[1m"
+f "\x1b[90m"
+g "\x1b[1;90m"
+h "\x1b[7m"
+i "\x1b[1;7m"
+cursor 29,3 shape 0 blink true

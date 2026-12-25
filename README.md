@@ -607,6 +607,9 @@ terminal shows one area.
 - `Copy` (`ctrl+c`) takes the selected entries, or else the marked one, folders with all they hold, and `Paste here`
   (`ctrl+v`) puts them into the marked folder, or into the shown one if no folder is marked. That works on the same and
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
+- In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or into
+  the shown one. `Download` puts the selected entries, or else the marked one, there. See
+  [Upload and download](#upload-and-download).
 - To move, open the target folder in the list that appears and press `Move here` (`h`). `qcrew` asks before it replaces
   anything, and names every entry that could not be moved or deleted.
 - `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.
@@ -909,7 +912,25 @@ neither has to be the one you sit at. On your own machine, `Send to` picks anoth
 - The files go through the `qcrew` you use, on a connection of their own that ends with the last transfer. Detaching,
   switching off a machine or closing the last space asks first while files are being copied.
 - Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it.
-- With `--remote`, files can be copied within the target.
+- With `--remote`, files can be copied within the target, uploaded to it and downloaded from it.
+
+#### Upload and download
+
+Both are about the machine `qcrew` runs on, and the window that opens names both machines in its title. They need no
+server there, so they also work with `--remote`.
+
+- **With a desktop**, the file dialog of Windows, macOS or Linux opens. `Upload` asks for one or more files, and
+  `Upload folder here`, in the menu of an entry, for a folder. Linux needs `zenity`, `matedialog` or `qarma` for that.
+  You can go on working meanwhile. Only one dialog is open at a time, and it closes when you detach.
+- **Without a desktop**, or without such a program, `qcrew` shows the files in a window of its own. Type a path, which
+  `tab` completes, or go through the folders. `space`, or a click on a file or on the box of a folder, marks what to
+  upload, in as many folders as you like. For a download, open the folder and press `Download here`.
+- **Through SSH:** if you have started `qcrew` on a server, these are the files of that server, and the window says so.
+  That way you copy between the server and a third machine. For the files of the computer you sit at, run `qcrew` there
+  and [add the server](#in-the-user-interface). Such a session counts as one without a desktop, except on Linux with a
+  forwarded display.
+- After a download, `Show in folder` under `Transfers` shows it in Explorer, Finder or the file manager of a Linux
+  desktop.
 
 ### Rules for all of it
 

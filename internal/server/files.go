@@ -5,9 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io/fs"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
@@ -15,7 +13,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/files/exchange"
 )
 
 const (
@@ -109,17 +107,7 @@ func (c *client) openFiles(at api.FilesAt) (*files.Tree, string, error) {
 }
 
 // fileError keeps what the system says, which may quote names, out of the answer.
-func fileError(err error) error {
-	switch {
-	case errors.Is(err, fs.ErrNotExist):
-		return fmt.Errorf("%w: no such file or folder", state.ErrNotFound)
-	case errors.Is(err, files.ErrOutside):
-		return invalid("%v", files.ErrOutside)
-	case errors.Is(err, files.ErrKind):
-		return invalid("%v", files.ErrKind)
-	}
-	return invalid("cannot read the file or folder")
-}
+func fileError(err error) error { return exchange.Refused(err) }
 
 // revision changes with v. It cannot fail, unlike JSON with a time far in the future.
 func revision(v any) string {

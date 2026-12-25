@@ -229,6 +229,13 @@ func (j *job) settle(ctx context.Context, to *link, names []api.TransferName, ch
 		}
 	}
 	j.items = items
+	var kept []string
+	for _, it := range items {
+		if !it.skip {
+			kept = append(kept, it.name)
+		}
+	}
+	j.change(func() { j.Names = kept })
 	return nil
 }
 

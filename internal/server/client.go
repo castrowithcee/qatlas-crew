@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/files/exchange"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -28,13 +29,13 @@ type client struct {
 	closeOnce sync.Once
 	// after runs once the answer to the current request is sent. Only the
 	// goroutine that reads requests uses it.
-	after   func()
-	sending bool // as after
-	waits   atomic.Int32
-	files   fileWork
-	uploads uploads
-	sudo    sudo
-	copying state.ID // the pane in copy mode, only the goroutine that reads requests uses it
+	after    func()
+	sending  bool // as after
+	waits    atomic.Int32
+	files    fileWork
+	exchange exchange.Files
+	sudo     sudo
+	copying  state.ID // the pane in copy mode, only the goroutine that reads requests uses it
 	// dragging is the pane last dragged in, for the same goroutine.
 	dragging state.ID
 	upload   *imageUpload   // for the same goroutine, nil without one
@@ -68,11 +69,13 @@ type client struct {
 // newClient is called with s.mu held.
 func (s *Server) newClient(rw io.ReadWriteCloser) *client {
 	s.lastClient++
-	return &client{
+	c := &client{
 		s: s, id: state.ClientID("c" + strconv.FormatUint(s.lastClient, 10)), rw: rw,
 		wake: make(chan struct{}, 1), done: make(chan struct{}), resync: map[state.ID]bool{},
 		seen: map[state.ID]uint64{}, book: newBook(),
 	}
+	c.exchange.Open = c.openFiles
+	return c
 }
 
 func (c *client) close() {
@@ -136,7 +139,7 @@ func (c *client) handshake() error {
 // leave removes the client. Nothing else ends with it.
 func (c *client) leave() {
 	c.close()
-	c.uploads.end()
+	_ = c.exchange.Close()
 	c.takeSudo()()
 	c.endCopying()
 	c.endDrag("")

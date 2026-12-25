@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/files/exchange"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
@@ -210,7 +211,7 @@ func TestTransferBounds(t *testing.T) {
 	dir := t.TempDir()
 	c := startServer(t, newFake()).connect(proto.CapTransfer)
 	var many []api.TransferNew
-	for i := range maxUploads + 1 {
+	for i := range exchange.MaxOpen + 1 {
 		many = append(many, api.TransferNew{Path: fmt.Sprint(i), Kind: api.FileKindFile, Size: 1 << 40})
 	}
 	out := c.put(dir, many[:5]...)
@@ -218,8 +219,8 @@ func TestTransferBounds(t *testing.T) {
 		t.Skip(out[0].Reason)
 	}
 	out = append(out, c.put(dir, many[5:]...)...)
-	if out[maxUploads-1].Status != api.TransferOpen || out[maxUploads].Status != api.TransferFailed {
-		t.Errorf("%+v", out[maxUploads-1:])
+	if out[exchange.MaxOpen-1].Status != api.TransferOpen || out[exchange.MaxOpen].Status != api.TransferFailed {
+		t.Errorf("%+v", out[exchange.MaxOpen-1:])
 	}
 	big := make([]byte, api.MaxTransferPart+1)
 	c.wantCode(api.CodeInvalid, api.MethodTransferPart, api.TransferPart{Upload: 1, Data: big})
