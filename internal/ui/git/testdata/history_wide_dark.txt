@@ -1,0 +1,33 @@
+demo  History
+aaaa..bbbbbbb.......................................................................................
+  0000005 2026-01-06 Maximiliane M…  main   v1.8.0   origin/main   feat/checkout  Show the order nu…
+ccdddddddceeeeeeeeeecffffffffffffffcggggggchhhhhhhhciiiiiiiiiiiiicgggggggggggggggccccccccccccccccccc
+  0000004 2026-01-05 日本日本日本…   origin/HEAD   origin/feat/checkout  Commit number 4
+..jjjjjjj.bbbbbbbbbb.k.k.k.k.k.k.kk.lllllllllllll.llllllllllllllllllllll............................
+  0000003 2026-01-04 Ada Example    Merge pull request #217 from feat/stock
+..jjjjjjj.bbbbbbbbbb.kkkkkkkkkkkkkk.bbbbbbbbbbbbbbbbbbbmmmmbbbbbbbbbbbbbbbb.........................
+  0000002 2026-01-03 Ada Example     v1.7.0  Release 1.7.0
+..jjjjjjj.bbbbbbbbbb.kkkkkkkkkkkkkk.nnnnnnnn........................................................
+
+....................................................................................................
+────────────────────────────────────────────────────────────────────────────────────────────────────
+oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+  enter Show commit   m Actions   1 Changes   3 Branches   4 Stashes
+.pppppppqqqqqqqqqqqq.pppqqqqqqqq.pppqqqqqqqq.pppqqqqqqqqq.pppqqqqqqqq...............................
+a "\x1b[1;38;2;205;214;244m"
+b "\x1b[38;2;135;140;165m"
+c "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
+d "\x1b[1;38;2;249;226;175;48;2;65;67;86m"
+e "\x1b[1;38;2;177;180;196;48;2;65;67;86m"
+f "\x1b[1;38;2;148;226;213;48;2;65;67;86m"
+g "\x1b[1;38;2;166;227;161;48;2;51;52;70m"
+h "\x1b[1;38;2;249;226;175;48;2;51;52;70m"
+i "\x1b[1;38;2;153;157;178;48;2;51;52;70m"
+j "\x1b[38;2;249;226;175m"
+k "\x1b[38;2;148;226;213m"
+l "\x1b[38;2;153;157;178;48;2;51;52;70m"
+m "\x1b[38;2;137;180;250m"
+n "\x1b[38;2;249;226;175;48;2;51;52;70m"
+o "\x1b[38;2;79;82;101m"
+p "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
+q "\x1b[38;2;205;214;244;48;2;51;52;70m"

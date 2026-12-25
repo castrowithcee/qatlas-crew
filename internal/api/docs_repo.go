@@ -124,6 +124,7 @@ var repoDocs = map[string]string{
 	"api.GitCommit.author":   "name of the author, untrusted",
 	"api.GitCommit.when":     "time of writing, Unix time in milliseconds",
 	"api.GitCommit.refs":     "branches and tags on it, untrusted",
+	"api.GitCommit.remotes":  "those of refs that are branches of a remote, untrusted",
 	"api.GitCommit.subject":  "first paragraph of the message, untrusted",
 	"api.GitCommit.body":     "rest of the message, shortened, untrusted",
 

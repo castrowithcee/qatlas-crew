@@ -3097,6 +3097,13 @@
                   "description": "branches and tags on it, untrusted",
                   "type": "string"
                 },
+                "remotes": {
+                  "description": "those of refs that are branches of a remote, untrusted",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
                 "subject": {
                   "description": "first paragraph of the message, untrusted",
                   "type": "string"
@@ -3624,6 +3631,13 @@
                       "description": "branches and tags on it, untrusted",
                       "type": "string"
                     },
+                    "remotes": {
+                      "description": "those of refs that are branches of a remote, untrusted",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "subject": {
                       "description": "first paragraph of the message, untrusted",
                       "type": "string"
@@ -3713,6 +3727,13 @@
               "refs": {
                 "description": "branches and tags on it, untrusted",
                 "type": "string"
+              },
+              "remotes": {
+                "description": "those of refs that are branches of a remote, untrusted",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               },
               "subject": {
                 "description": "first paragraph of the message, untrusted",

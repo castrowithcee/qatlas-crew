@@ -1,0 +1,23 @@
+demo  History
+aaaa..bbbbbbb.......................................................................................
+  0000005 2026-01-06 Maximiliane M…  main   tag: v1.8.0   origin/main   feat/checkout  Show the ord…
+ccccccccccccccccccccccccccccccccccccaaaaaacaaaaaaaaaaaaacdddddddddddddcaaaaaaaaaaaaaaacccccccccccccc
+  0000004 2026-01-05 日本日本日本…   origin/HEAD   origin/feat/checkout  Commit number 4
+....................................eeeeeeeeeeeee.eeeeeeeeeeeeeeeeeeeeee............................
+  0000003 2026-01-04 Ada Example    Merge pull request #217 from feat/stock
+....................................................................................................
+  0000002 2026-01-03 Ada Example     tag: v1.7.0  Release 1.7.0
+....................................fffffffffffff...................................................
+
+....................................................................................................
+────────────────────────────────────────────────────────────────────────────────────────────────────
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  enter Show commit   m Actions   1 Changes   3 Branches   4 Stashes
+.gggggggeeeeeeeeeeee.gggeeeeeeee.gggeeeeeeee.gggeeeeeeeee.gggeeeeeeee...............................
+a "\x1b[1m"
+b "\x1b[2m"
+c "\x1b[1;7m"
+d "\x1b[1;2m"
+e "\x1b[2;7m"
+f "\x1b[7m"
+g "\x1b[1;2;7m"
