@@ -1,23 +1,23 @@
 / filter by name, folder, branch, langu…
 ● all 15  ○ changed 5  ○ to push 3
 ○ to pull 2
+ Table • Refresh • Sort: Name
 ────────────────────────────────────────
-  Agents here                          ▐
-  ─────────────────────────────────────▐
+  Agents 1 ────────────────────────────▐
   ● claude working · tab 1             ▐
                                        ▐
-  demo 2                               ▐
+  demo 2 ──────────────────────────────▐
   docs-site main                       ▐
   clean  =  2d ago                     ▐
-  ██████████████████████████████       ▕
-  18.9k lines  Go 75%  Shell 25%       ▕
+  ██████████████████████████████       ▐
+  18.9k lines  Go 75%  Shell 25%       ▐
                                        ▕
   shop-api main                        ▕
   4 changes  ↑1  1d ago                ▕
   ██████████████████████████████       ▕
   42.3k lines  Go 75%  Shell 25%       ▕
                                        ▕
-  clients 5                            ▕
+  clients 5 ───────────────────────────▕
   bakery-web main                      ▕
   clean  =  3d ago                     ▕
   ██████████████████████████████       ▕
@@ -26,9 +26,9 @@
   choir-calendar main                  ▕
   clean  =  7d ago                     ▕
   ██████████████████████████████       ▕
-────────────────────────────────────────
-  v Table   / Filter   s Sort: Name
-  c Next selection   m Menu
+  6.1k lines  Go 75%  Shell 25%        ▕
+                                       ▕
+  dentist-forms main                   ▕
  ‹ Terminal
  ≡ Switch   demo · 1
  0 waiting · 1 working · main

@@ -29,8 +29,8 @@
 |hhhiiiihhhhhhhhhhe.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.e................c|
 |.eefff...........e.aaaaaaaaaaaaaaaaaaaaaa..bbbbbbbbbbbbbbb..............................e................c|
 |.c...............e......................................................................e................c|
-|.................e.jkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj.e................c|
-|.................e.llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll.e................c|
+|.................e..ccccccccccc.........................................................e................c|
+|.................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.e................c|
 |.................e.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.e................c|
 |.................e.........................................................ccccccccccc..e................c|
 |.................e.......................................................ccccccccccccc..e................c|
@@ -57,7 +57,4 @@ f "\x1b[1;90m"
 g "\x1b[1m"
 h "\x1b[7m"
 i "\x1b[1;7m"
-j "\x1b[1;4m"
-k "\x1b[1;4;90m"
-l "\x1b[1;4;34m"
 cursor 20,6 shape 0 blink true

@@ -90,6 +90,7 @@ type Manager struct {
 	work   sync.WaitGroup
 
 	links    []*link // this machine first, then as in the directory
+	saved    []remote.Machine
 	selected *link
 	trouble  error // with the directory
 	recovery recovery
@@ -179,6 +180,10 @@ func (m *Manager) Machines() []Machine {
 	}
 	return out
 }
+
+// Saved returns all saved machines, also those that are switched off, in the order
+// they were added.
+func (m *Manager) Saved() []remote.Machine { return slices.Clone(m.saved) }
 
 // Selected returns the machine the user looks at. If it was removed or disabled,
 // that is this one.
@@ -276,6 +281,7 @@ func (m *Manager) apply(all []remote.Machine) {
 	if m.ctx.Err() != nil {
 		return
 	}
+	m.saved = all
 	before := m.links
 	m.links = before[:1:1]
 	for _, one := range all {

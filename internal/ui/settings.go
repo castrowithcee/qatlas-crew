@@ -25,6 +25,7 @@ type settingsSection struct {
 type settingsItem struct {
 	key         string // of the setting whose value is typed, "" for none
 	label, hint string
+	mark        span   // before the label
 	state       string // follows the label
 	controls    []settingsControl
 }
@@ -198,16 +199,20 @@ func (r settingRow) item(m *Model, now any) settingsItem {
 	return it
 }
 
+// switchOf is a switch that shows whether something is on.
+func switchOf(on bool, run func(m *Model, p *settingsPage)) settingsControl {
+	c := settingsControl{label: "○ off", on: on, kind: switchControl, run: run}
+	if on {
+		c.label = "● on"
+	}
+	return c
+}
+
 func (r settingRow) control(now any) settingsControl {
 	var text string
 	switch v := now.(type) {
 	case bool:
-		c := settingsControl{label: "○ off", on: v, kind: switchControl,
-			run: func(m *Model, p *settingsPage) { m.saveSetting(p, r.key, !v) }}
-		if v {
-			c.label = "● on"
-		}
-		return c
+		return switchOf(v, func(m *Model, p *settingsPage) { m.saveSetting(p, r.key, !v) })
 	case int:
 		text = strconv.Itoa(v)
 	case string:
