@@ -15,6 +15,9 @@ import (
 
 const (
 	directoryFormat = 1
+	// configFormat is written once a machine has an ssh configuration file of its
+	// own, so that a version without that refuses the list instead of dropping it.
+	configFormat = 2
 	// lockPatience is how long a change waits for another one.
 	lockPatience = 10 * time.Second
 	lockInterval = 20 * time.Millisecond
@@ -95,7 +98,8 @@ func Find(l store.Layout, ref string) (Machine, error) {
 }
 
 // Add saves a new, enabled machine. An empty sessionName means the default session.
-func Add(l store.Layout, name, target, sessionName string) (Machine, error) {
+// sshConfig is the file of its own that ssh reads for it, see OwnSSHConfig.
+func Add(l store.Layout, name, target, sessionName string, sshConfig ...string) (Machine, error) {
 	if sessionName == "" {
 		sessionName = session.Default
 	}
@@ -103,7 +107,8 @@ func Add(l store.Layout, name, target, sessionName string) (Machine, error) {
 	if err != nil {
 		return Machine{}, err
 	}
-	m := Machine{ID: id, Name: strings.TrimSpace(name), Target: target, Session: sessionName, Enabled: true}
+	m := Machine{ID: id, Name: strings.TrimSpace(name), Target: target, Session: sessionName, Enabled: true,
+		SSHConfig: strings.Join(sshConfig, "")}
 	if err := m.validate(l); err != nil {
 		return Machine{}, err
 	}
@@ -125,8 +130,9 @@ func Add(l store.Layout, name, target, sessionName string) (Machine, error) {
 
 // CanAdd says why Add would refuse such a machine, so that a caller learns it
 // before it reaches the target.
-func CanAdd(l store.Layout, name, target, sessionName string) error {
-	m := Machine{ID: strings.Repeat("0", 32), Name: strings.TrimSpace(name), Target: target, Session: sessionName}
+func CanAdd(l store.Layout, name, target, sessionName string, sshConfig ...string) error {
+	m := Machine{ID: strings.Repeat("0", 32), Name: strings.TrimSpace(name), Target: target, Session: sessionName,
+		SSHConfig: strings.Join(sshConfig, "")}
 	if err := m.validate(l); err != nil {
 		return err
 	}
@@ -218,7 +224,7 @@ func nameFree(all []Machine, name, id string) error {
 func load(l store.Layout) (directory, error) {
 	var d directory
 	path := directoryFile(l)
-	err := store.ReadState(path, directoryFormat, &d)
+	err := store.ReadState(path, configFormat, &d, directoryFormat)
 	if errors.Is(err, os.ErrNotExist) {
 		return directory{}, nil
 	}
@@ -255,7 +261,11 @@ func change(l store.Layout, f func(*directory) error) error {
 		if err := f(&d); err != nil {
 			return err
 		}
-		return store.WriteState(directoryFile(l), directoryFormat, d)
+		format, other := directoryFormat, configFormat
+		if slices.ContainsFunc(d.Machines, func(m Machine) bool { return m.SSHConfig != "" }) {
+			format, other = other, format
+		}
+		return store.WriteState(directoryFile(l), format, d, other)
 	})
 }
 

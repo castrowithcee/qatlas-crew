@@ -33,6 +33,8 @@ type Machine struct {
 	Target  string `json:"target"` // as ssh takes it
 	Session string `json:"session"`
 	Enabled bool   `json:"enabled"`
+	// SSHConfig is the absolute path of the file ssh reads for it, "" for its usual ones.
+	SSHConfig string `json:"ssh_config,omitempty"`
 }
 
 // CheckTarget accepts what can be handed to ssh as a destination.
@@ -70,6 +72,11 @@ func (m Machine) validate(l store.Layout) error {
 	}
 	if err := CheckTarget(m.Target); err != nil {
 		return err
+	}
+	if m.SSHConfig != "" {
+		if err := checkConfigPath(m.SSHConfig); err != nil {
+			return err
+		}
 	}
 	_, err := session.Open(l, m.Session) // checks the name
 	return err

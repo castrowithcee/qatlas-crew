@@ -21,6 +21,7 @@ import (
 // fakeSSH stands in for ssh in PATH. The host of the target says what happens,
 // and the other machine is a directory of its own on this one.
 const fakeSSH = `#!/bin/sh
+printf '%s\n' "$*" >> "$FAR/calls"
 previous=
 for argument; do
 	[ "$previous" = -- ] && target=$argument

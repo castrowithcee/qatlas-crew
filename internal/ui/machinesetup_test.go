@@ -28,6 +28,7 @@ type far struct {
 	sessions []string
 
 	done    []string // the steps that change something
+	configs []string // targets reached with a file of their own
 	ended   bool     // the step that hung was cancelled
 	newHost bool     // the login was to ask about the host key
 }
@@ -97,7 +98,12 @@ func among(t *testing.T, targets ...string) (*fleet, *far) {
 	f := newFleet(t, targets...)
 	h := &far{in: remote.Install{OS: "linux", Arch: "amd64", State: remote.Missing, Path: "/home/me/.local/bin/qcrew"}, fails: map[string]error{}}
 	f.model.side.Setup = &Setup{Layout: f.layout,
-		Host: func(target string) SetupHost { return farHost{h, f, target} },
+		Host: func(target, file string) SetupHost {
+			if file != "" {
+				h.configs = append(h.configs, target+" "+file)
+			}
+			return farHost{h, f, target}
+		},
 		Wanted: func(_ context.Context, in remote.Install) (*remote.Delivery, error) {
 			if in.Version == "v2" {
 				return nil, h.fails["wanted"]

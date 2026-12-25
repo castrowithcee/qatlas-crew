@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -72,7 +73,8 @@ func (t *windowTabs) draw(c *canvas, at []Rect) {
 
 // addMachine opens the window, at the form if the ssh config has no name.
 func (m *Model) addMachine(under overlay) {
-	path := m.side.Setup.SSHConfig
+	own := m.machine.setup.config
+	path := cmp.Or(own, m.side.Setup.SSHConfig)
 	var hosts []remote.ConfigHost
 	var unread []string
 	if path != "" {
@@ -93,12 +95,12 @@ func (m *Model) addMachine(under overlay) {
 			m.show(w.form)
 		}
 	}
-	w.list = m.hostList(path, hosts, under)
+	w.list = m.hostList(own, hosts, under)
 	w.list.tabs = &windowTabs{on: 0, pick: pick}
 	w.list.below = append([]string{"User, port, key and agent come from your ssh config, now and after every change to it.",
 		shortPath(path)}, notes...)
 	w.form = &machineForm{under: under, tabs: &windowTabs{on: 1, pick: pick}, notes: notes}
-	if len(hosts) == 0 {
+	if len(hosts) == 0 && own == "" {
 		m.show(w.form)
 		return
 	}
@@ -115,10 +117,15 @@ func shortPath(path string) string {
 	return clean(path, false)
 }
 
-func (m *Model) hostList(path string, hosts []remote.ConfigHost, under overlay) *searchList {
+// hostList lists the names of the usual ssh config, or of the file own.
+func (m *Model) hostList(own string, hosts []remote.ConfigHost, under overlay) *searchList {
 	rows := func(m *Model, words []string, _, width int) []listRow {
 		if len(hosts) == 0 {
-			return []listRow{{spans: []span{{" No names in your ssh config.", look.Current().Quiet}}}}
+			text := " No names in your ssh config."
+			if own != "" {
+				text = " No names in this file."
+			}
+			return []listRow{{spans: []span{{text, look.Current().Quiet}}}}
 		}
 		var out []listRow
 		for _, h := range hosts {
@@ -128,7 +135,7 @@ func (m *Model) hostList(path string, hosts []remote.ConfigHost, under overlay) 
 			}
 			row := listRow{id: h.Name}
 			style, right := uv.Style{}, file
-			if slices.ContainsFunc(m.machine.all.Saved(), func(one remote.Machine) bool { return one.Target == h.Name }) {
+			if slices.ContainsFunc(m.machine.all.Saved(), func(one remote.Machine) bool { return one.Target == h.Name && one.SSHConfig == own }) {
 				row.id, style, right = "", look.Current().Quiet, "already added"
 			}
 			gap := max(width-2-m.method.StringWidth(name)-m.method.StringWidth(right), 2)
@@ -144,12 +151,13 @@ func (m *Model) hostList(path string, hosts []remote.ConfigHost, under overlay) 
 		m.pop = under
 		m.relayout()
 		m.client.Ordered(func() {
-			r := &setupRun{host: m.side.Setup.Host(name), target: name, under: under}
+			r := &setupRun{host: m.side.Setup.Host(name, own), target: name, config: own, under: under}
 			r.begin(m)
 		})
 	}
+	other := func(m *Model, s *searchList, _ string) { m.show(m.configPicker(under, s)) }
 	return &searchList{title: addTitle, hint: "Find a host", width: addWidth, height: addHeight, under: under, rows: rows,
-		buttons: []listButton{{key: "enter", main: true, run: choose}}}
+		buttons: []listButton{{key: "enter", main: true, run: choose}, {label: "Other file", run: other}}}
 }
 
 // The parts of the form, as the rows of its surfaces. The first are its fields.
@@ -272,7 +280,7 @@ func (f *machineForm) connect(m *Model) {
 	name := strings.TrimSpace(f.fields[addName].String())
 	f.close(m)
 	m.client.Ordered(func() {
-		r := &setupRun{host: m.side.Setup.Host(target), target: target, name: name, under: f.under}
+		r := &setupRun{host: m.side.Setup.Host(target, ""), target: target, name: name, under: f.under}
 		r.begin(m)
 	})
 }

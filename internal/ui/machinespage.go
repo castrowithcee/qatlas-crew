@@ -71,6 +71,9 @@ func machineItems(m *Model, p *settingsPage) []settingsItem {
 func (m *Model) machineItem(one remote.Machine) settingsItem {
 	id := one.ID
 	at := clean(one.Target, false)
+	if one.SSHConfig != "" {
+		at += " · " + shortPath(one.SSHConfig)
+	}
 	if one.Session != session.Default {
 		at += " · session " + clean(one.Session, false)
 	}

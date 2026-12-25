@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
 // FormatError reports a state file whose format number this build does not know.
@@ -30,8 +31,8 @@ var renameFile = os.Rename
 
 // ReadState decodes the state file at path into v. A missing file returns an
 // error that matches os.ErrNotExist. A file with another format number returns
-// a *FormatError.
-func ReadState(path string, format int, v any) error {
+// a *FormatError. older are further numbers that are read as well.
+func ReadState(path string, format int, v any, older ...int) error {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -40,7 +41,7 @@ func ReadState(path string, format int, v any) error {
 	if err := json.Unmarshal(raw, &env); err != nil {
 		return fmt.Errorf("read %s: %w. Move the file away to start fresh", path, err)
 	}
-	if env.Format != format {
+	if env.Format != format && !slices.Contains(older, env.Format) {
 		return &FormatError{Path: path, Got: env.Format, Want: format}
 	}
 	if err := json.Unmarshal(env.Data, v); err != nil {
@@ -52,9 +53,10 @@ func ReadState(path string, format int, v any) error {
 // WriteState stores v with its format number at path through a temporary file
 // and a rename, so a reader or a crash sees the old or the new file, never a
 // partial one. It refuses to replace a file with an unknown format number.
-// The folder of path must exist (see Layout.Ensure).
-func WriteState(path string, format int, v any) error {
-	if err := ReadState(path, format, new(json.RawMessage)); err != nil {
+// The folder of path must exist (see Layout.Ensure). known are further numbers of
+// files that may be replaced.
+func WriteState(path string, format int, v any, known ...int) error {
+	if err := ReadState(path, format, new(json.RawMessage), known...); err != nil {
 		var fe *FormatError
 		if errors.As(err, &fe) {
 			return err

@@ -289,7 +289,8 @@ func (m *Manager) apply(all []remote.Machine) {
 			continue
 		}
 		i := slices.IndexFunc(before, func(l *link) bool { return l.saved.ID == one.ID })
-		if i >= 0 && before[i].saved.Target == one.Target && before[i].saved.Session == one.Session {
+		if i >= 0 && before[i].saved.Target == one.Target && before[i].saved.SSHConfig == one.SSHConfig &&
+			before[i].saved.Session == one.Session {
 			before[i].saved = one // it may have another name
 			m.links = append(m.links, before[i])
 			continue

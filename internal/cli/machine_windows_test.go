@@ -224,7 +224,7 @@ func (f *farWindows) check(t *testing.T, program []byte, aside bool) {
 func (f *farWindows) command(t *testing.T) {
 	t.Helper()
 	ctl(t, "", 0, "--machine", "2", "space", "list")
-	if conn, err := sshTo(f.here, "dev@example.com").Join(context.Background(), "other"); !errors.Is(err, remote.ErrNotRunning) {
+	if conn, err := sshTo(f.here, "dev@example.com", "").Join(context.Background(), "other"); !errors.Is(err, remote.ErrNotRunning) {
 		t.Errorf("joined a session that does not run: %v, %v", conn, err)
 	}
 }
@@ -256,7 +256,7 @@ func testWindowsMachine(t *testing.T, f *farWindows, fault string) {
 	if err := os.WriteFile(f.there.ConfigFile(), settings, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	got, err := sshTo(f.here, "dev@example.com").Settings(context.Background())
+	got, err := sshTo(f.here, "dev@example.com", "").Settings(context.Background())
 	if err != nil || !bytes.Equal(got, settings) {
 		t.Errorf("settings %q, want %q, %v", got, settings, err)
 	}
