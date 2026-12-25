@@ -180,6 +180,9 @@ func (a *Area) paste(text string) {
 	}
 }
 
+// HoverAt implements ui.Hoverer.
+func (a *Area) HoverAt(x, y int) (ui.Rect, bool) { return ui.HoverTarget(a.targets, a.bars, x, y) }
+
 // gesture takes the mouse. A double click is a click like any other.
 func (a *Area) gesture(g ui.Gesture) {
 	p := a.at

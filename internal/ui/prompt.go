@@ -48,6 +48,10 @@ type promptWindow struct {
 	note    string // why the last write failed, or what else went wrong
 	kept    bool   // the text is in a file of the client
 	insert  bool   // the field is not read, the text is pasted into it
+
+	// of the last drawing, for what is under the pointer
+	targets   []tui.Target
+	closeSign Rect
 }
 
 func (w *promptWindow) modified() bool { return w.editor != nil && w.editor.Modified() }

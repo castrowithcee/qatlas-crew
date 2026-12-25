@@ -74,6 +74,8 @@ type Model struct {
 	mark     marking
 	link     *linkPress // a Ctrl+click the server has not answered yet
 	hover    linkHover  // the link under the pointer while Ctrl is held
+	pointer  pointer    // where the mouse is
+	hot      hot        // what is drawn as under the pointer
 	unwanted string     // the notice the user has closed
 	problems []string   // of the settings files, until closed
 
@@ -156,11 +158,7 @@ func (m *Model) take(msg tea.Msg) {
 	case tea.FocusMsg:
 		m.focusGained()
 	case tea.BlurMsg:
-		m.alerts.unfocused = true
-		m.leaveTerminal()
-		m.endHover()
-		m.cancelDrag() // the release may never arrive
-		m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
+		m.focusLost()
 	case tea.MouseMsg:
 		m.mouse(msg)
 	case timerMsg:
@@ -178,6 +176,16 @@ func (m *Model) focusGained() {
 		m.later = append(m.later, tea.ClearScreen)
 	}
 	m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
+}
+
+// focusLost follows the terminal losing the focus, after which no release or motion may arrive.
+func (m *Model) focusLost() {
+	m.alerts.unfocused = true
+	m.leaveTerminal()
+	m.endHover()
+	m.pointer, m.dirty = pointer{}, m.dirty || m.hot != hot{}
+	m.cancelDrag()
+	m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
 }
 
 // other takes the keys of a Windows console, the terminal's answers about its
@@ -467,5 +475,6 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 		cursor = m.pop.draw(m, c)
 	}
 	m.drawScrollbars(c)
+	m.drawHover(c)
 	return cursor
 }

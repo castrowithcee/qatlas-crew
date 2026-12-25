@@ -83,5 +83,5 @@
 a "\x1b[1m"
 b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[2;7;4m"
+d "\x1b[1;2;4m"
 cursor none

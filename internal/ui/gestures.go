@@ -260,6 +260,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 		if !m.askLink(ev) {
 			m.route(ev)
 		}
+		m.followPointer(ev)
 	})
 }
 

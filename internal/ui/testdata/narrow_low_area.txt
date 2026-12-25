@@ -16,5 +16,5 @@
 
 a "\x1b[1m"
 b "\x1b[2;7m"
-c "\x1b[1;7;34m"
+c "\x1b[1;7;4;34m"
 cursor 1,1 shape 0 blink true

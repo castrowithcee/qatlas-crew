@@ -11,8 +11,8 @@
 |dddeeeddddddddddddddddddddddddddddddddd.|
 |dddfffffffffffffffffffffffffffffffffggdc|
 |hhhhhhhhhhhhcccccccccccccccccccccccccccc|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii|
+|iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
@@ -22,4 +22,5 @@ e "\x1b[1;7m"
 f "\x1b[7;34m"
 g "\x1b[7;33m"
 h "\x1b[1;90m"
+i "\x1b[1;7;4;34m"
 cursor none

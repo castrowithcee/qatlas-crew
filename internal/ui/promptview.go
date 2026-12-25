@@ -96,6 +96,8 @@ func (m *Model) promptButtons() []look.Button {
 
 func (m *Model) drawPrompt(c *canvas) {
 	p := m.promptPage()
+	m.prompt.targets = p.targets
+	m.prompt.closeSign = Rect{p.box.X + p.box.Width - 4, p.box.Y, 3, 1}
 	c.ClearArea(uv.Rect(p.box.X, p.box.Y, p.box.Width, p.box.Height))
 	if p.box.Width >= 3 && p.box.Height >= 3 {
 		bold := uv.Style{Attrs: uv.AttrBold}
