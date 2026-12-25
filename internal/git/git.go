@@ -31,8 +31,9 @@ type Error struct {
 func (e *Error) Error() string { return e.Text }
 func (e *Error) Unwrap() error { return e.Kind }
 
-// killDelay is how long a git that was told to stop gets to close its pipes.
-const killDelay = 5 * time.Second
+// killDelay is how long a git that has ended, or was told to stop, gets to close its pipes. A process it left behind may
+// hold them open.
+var killDelay = 5 * time.Second
 
 // unset are the variables a git that started this program may have set to name the repository.
 var unset = []string{"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"}
@@ -91,7 +92,8 @@ type job struct {
 }
 
 // start runs git with args, without a shell. It ends when git does, or when ctx ends and git is killed. A git that
-// ends with a code is no error here, see ended.
+// ends with a code is no error here, see ended. The error is exec.ErrWaitDelay where git ended with 0 but another
+// process held its output open, which may then lack its end.
 func start(ctx context.Context, j job, args ...string) (ended, error) {
 	cmd := exec.CommandContext(ctx, "git", args...)
 	var said bytes.Buffer
@@ -113,6 +115,8 @@ func start(ctx context.Context, j job, args ...string) (ended, error) {
 	var exit *exec.ExitError
 	switch {
 	case err == nil:
+	case errors.Is(err, exec.ErrWaitDelay):
+		return end, err
 	case ctx.Err() != nil:
 		return end, context.Cause(ctx)
 	case errors.As(err, &exit):
@@ -123,19 +127,48 @@ func start(ctx context.Context, j job, args ...string) (ended, error) {
 	return end, err
 }
 
+// startOnce is start for a git that changes something. It never runs twice: a git that ended with 0 has done its work,
+// even if what it said lacks the end.
+func startOnce(ctx context.Context, j job, args ...string) (ended, error) {
+	end, err := start(ctx, j, args...)
+	if errors.Is(err, exec.ErrWaitDelay) {
+		err = nil
+	}
+	return end, err
+}
+
+// output takes what a reading git writes. Reset drops it for another run.
+type output interface {
+	io.Writer
+	Reset()
+}
+
+// startTwice runs a git that only reads, and once more where its output may lack the end.
+func startTwice(ctx context.Context, j job, out output, args ...string) (ended, error) {
+	j.out = out
+	end, err := start(ctx, j, args...)
+	switch {
+	case !errors.Is(err, exec.ErrWaitDelay):
+		return end, err
+	case ctx.Err() != nil:
+		return end, context.Cause(ctx)
+	}
+	out.Reset()
+	return start(ctx, j, args...)
+}
+
+// readJob is a git in dir that only reads.
+func readJob(dir string) job {
+	return job{dir: dir, env: environment(slices.Concat(baseEnv, readEnv)...)}
+}
+
 // look starts a git that only reads.
-func look(ctx context.Context, dir string, settings []string, out io.Writer, args ...string) (ended, error) {
+func look(ctx context.Context, dir string, settings []string, out output, args ...string) (ended, error) {
 	line := readSettings()
 	for _, s := range settings {
 		line = append(line, "-c", s)
 	}
-	return start(ctx, job{dir: dir, env: environment(slices.Concat(baseEnv, readEnv)...), out: out}, append(line, args...)...)
-}
-
-// lowLook is look with a low priority and, where in is not nil, an input.
-func lowLook(ctx context.Context, dir string, in io.Reader, out io.Writer, args ...string) (ended, error) {
-	env := environment(slices.Concat(baseEnv, readEnv)...)
-	return start(ctx, job{dir: dir, env: env, in: in, out: out, low: true}, append(readSettings(), args...)...)
+	return startTwice(ctx, readJob(dir), out, append(line, args...)...)
 }
 
 // run starts a git that only reads in dir and returns its output. Any exit code beside 0 is an *Error.

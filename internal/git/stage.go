@@ -22,7 +22,7 @@ func alter(ctx context.Context, root string, in io.Reader, args ...string) error
 // alterWith is alter with the variables extra instead of changeEnv, for a command that has no paths of its own.
 func alterWith(ctx context.Context, root string, extra []string, in io.Reader, args ...string) error {
 	var said bytes.Buffer
-	end, err := start(ctx, job{dir: root, env: environment(slices.Concat(baseEnv, extra)...), in: in, out: io.Discard, err: &said, detach: true},
+	end, err := startOnce(ctx, job{dir: root, env: environment(slices.Concat(baseEnv, extra)...), in: in, out: io.Discard, err: &said, detach: true},
 		slices.Concat([]string{"--no-pager"}, noHooks, args)...)
 	if err != nil {
 		return err
@@ -136,7 +136,7 @@ func commit(ctx context.Context, root, message string, said io.Writer, options .
 	if said != nil {
 		j.err = io.MultiWriter(&errs, said)
 	}
-	end, err := start(ctx, j, append([]string{"--no-pager", "-c", "core.fsmonitor=false", "commit", "--file=-"}, options...)...)
+	end, err := startOnce(ctx, j, append([]string{"--no-pager", "-c", "core.fsmonitor=false", "commit", "--file=-"}, options...)...)
 	switch {
 	case err != nil:
 		return "", err

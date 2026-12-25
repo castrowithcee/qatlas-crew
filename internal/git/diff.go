@@ -104,6 +104,12 @@ func (l *limited) Write(p []byte) (int, error) {
 	return l.buf.Write(p)
 }
 
+// Reset drops what was read.
+func (l *limited) Reset() {
+	l.buf.Reset()
+	l.full = false
+}
+
 var hunkHead = regexp.MustCompile(`^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@ ?(.*)$`)
 
 // parseDiff reads the diff of one file.
