@@ -232,7 +232,7 @@ func TestWorktreeListKeepsTheSelectionInSight(t *testing.T) {
 		inSight("up", i)
 	}
 	f.send(tea.KeyPressMsg{Code: tea.KeyPgDown})
-	inSight("page down", 8)
+	inSight("page down", 6)
 	f.send(tea.KeyPressMsg{Code: tea.KeyPgUp})
 	inSight("page up", 0)
 

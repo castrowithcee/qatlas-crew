@@ -195,37 +195,46 @@ func (f *snippetForm) gesture(m *Model, t target, g Gesture) {
 }
 
 type snippetFormLayout struct {
-	box   Rect
-	notes []string
-	parts [snippetCancel + 1]Rect
-	note  Rect
+	windowLayout
+	notes  []string
+	fields [snippetFields]Rect // each below its label
+	note   Rect
+}
+
+func (f *snippetForm) window() popupWindow {
+	title := "Edit snippet"
+	if f.old == nil {
+		title = "New snippet"
+	}
+	return popupWindow{title: title, width: snippetFormWidth, buttons: []windowButton{
+		formButton("Save", snippetSave, true), formButton("Cancel", snippetCancel, false),
+	}}
 }
 
 func (f *snippetForm) layout(m *Model) snippetFormLayout {
-	w := max(min(snippetFormWidth, m.width), 0)
+	w := f.window()
 	var l snippetFormLayout
 	if f.note != "" {
-		l.notes = wrapped(m, clean(f.note, false), w-4)
+		l.notes = wrapped(m, clean(f.note, false), w.room(m))
 	}
-	h := max(min(2*snippetFields+len(l.notes)+5, m.height), 0)
-	l.box = Rect{(m.width - w) / 2, (m.height - h) / 2, w, h}
-	x, width, bottom := l.box.X+2, max(w-4, 0), l.box.Y+l.box.Height-1
-	line := func(y, height int) Rect { return Rect{x, y, width, max(min(height, bottom-y), 0)} }
+	w.rows = snippetFields*(1+fieldRows) + len(l.notes)
+	l.windowLayout = w.layout(m)
+	in := l.content
+	field := fieldHeight(in.Height, w.rows)
+	line := func(y, height int) Rect {
+		return Rect{in.X, in.Y + y, in.Width, max(min(height, in.Height-y), 0)}
+	}
 	for i := range snippetFields {
-		l.parts[i] = line(l.box.Y+2+2*i, 1)
+		l.fields[i] = line(i*(1+field)+1, field)
 	}
-	y := l.box.Y + 1 + 2*snippetFields
-	l.note = line(y, len(l.notes))
-	buttons := line(y+len(l.notes)+1, 1)
-	l.parts[snippetSave] = Rect{buttons.X, buttons.Y, min(6, buttons.Width), buttons.Height}
-	l.parts[snippetCancel] = Rect{buttons.X + 8, buttons.Y, max(min(12, buttons.Width-8), 0), buttons.Height}
+	l.note = line(snippetFields*(1+field), len(l.notes))
 	return l
 }
 
 func (f *snippetForm) place(m *Model, add func(Surface, target)) {
 	l := f.layout(m)
-	placeFrame(m, l.box, add)
-	for row, r := range l.parts {
+	l.windowLayout.place(m, add)
+	for row, r := range l.fields {
 		if r.Width > 0 && r.Height > 0 {
 			add(Surface{ID: "form:" + strconv.Itoa(row), Rect: r}, target{kind: onItem, row: row})
 		}
@@ -234,44 +243,23 @@ func (f *snippetForm) place(m *Model, add func(Surface, target)) {
 
 func (f *snippetForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
-	title := "Edit snippet"
-	if f.old == nil {
-		title = "New snippet"
-	}
-	popupFrame(c, l.box, title)
+	l.windowLayout.draw(c)
 	var cursor *tea.Cursor
-	t := look.Current()
-	for i := range snippetFields {
-		r := l.parts[i]
-		if r.Height == 0 || r.Width < 3 {
+	for i, r := range l.fields {
+		if r.Height == 0 {
 			continue
 		}
 		label := snippetLabels[i]
 		if i == snippetText {
 			label += "  {{name}} asks for a value"
 		}
-		c.line(r.X, r.Y-1, r.Width, span{label, t.Quiet})
-		text, column := f.fields[i].shown(m, r.Width-2)
-		style := t.Quiet
-		if i == f.focus {
-			style = t.Accent
-			if x := r.X + 2 + column; x < m.width {
-				cursor = tea.NewCursor(x, r.Y)
-			}
+		c.line(r.X, r.Y-1, r.Width, span{label, look.Current().Quiet})
+		if at := m.drawField(c, r, &f.fields[i], "", i == f.focus); at != nil {
+			cursor = at
 		}
-		c.line(r.X, r.Y, r.Width, span{"> ", style}, span{text: text})
 	}
 	for i := range l.note.Height {
 		c.line(l.note.X, l.note.Y+i, l.note.Width, span{text: l.notes[i]})
-	}
-	for row, label := range map[int]string{snippetSave: " Save ", snippetCancel: " esc Cancel "} {
-		style := t.Button
-		if row == snippetSave {
-			style = t.ButtonAccent
-		}
-		if r := l.parts[row]; r.Width > 0 && r.Height > 0 {
-			c.line(r.X, r.Y, r.Width, span{label, style})
-		}
 	}
 	return cursor
 }

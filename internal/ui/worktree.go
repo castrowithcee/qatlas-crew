@@ -46,7 +46,7 @@ func (m *Model) inform(title string, lines ...string) {
 	for i, line := range lines {
 		lines[i] = clean(line, false)
 	}
-	m.show(&dialog{title: title, lines: lines, buttons: []string{"OK"}})
+	m.show(&dialog{title: title, lines: lines})
 }
 
 // free reports that nothing else has the keyboard alone, so a late answer may

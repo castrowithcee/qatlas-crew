@@ -1,0 +1,65 @@
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐   ⤢ |
+| · on│ Snippets also in Qatlas Files                                        New • Edit • Delete   × │     |
+|     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|     │  Search name, text or tag                                                                    │     |
+|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │  disk                    df -h                                                    ops        │     |
+|     │  follow log              journalctl -fu {{service}}                                          │     |
+|     │  restart                 systemctl restart {{service}}                                       │     |
+|     │  copy files              cp {} {{target}}                                         ⚠ no run   │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+| + Ne│                                                                                              │     |
+|     │                                                                                Run   Insert  │     |
+| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcdccc|
+|eeeffbdgggggggghhhhhhhhhhhhhhhhhhhhhdddddddddddddddddddddddddddddddddddddddcccccicccccciccccccccddddbddddd|
+|dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
+|dddddbdckkkkkkkkkkkkkkkkkkkkkkkkcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdbddddd|
+|dddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddddd|
+|dddddbdfffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllleeeeeeedbddddd|
+|dddddbdggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhmmdddddddddddbddddd|
+|dddddbdggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhmmdddddddddddbddddd|
+|dddddbdggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhnnnnnnnnnndddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|cccccbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|cccccbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccccdaaaaaaaadbddddd|
+|cccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+
+a "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
+b "\x1b[38;2;137;180;250;48;2;30;30;46m"
+c "\x1b[38;2;205;214;244;48;2;51;52;70m"
+d "\x1b[38;2;205;214;244;48;2;30;30;46m"
+e "\x1b[38;2;205;214;244;48;2;65;67;86m"
+f "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
+g "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
+h "\x1b[38;2;135;140;165;48;2;30;30;46m"
+i "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
+j "\x1b[38;2;79;82;101;48;2;30;30;46m"
+k "\x1b[38;2;135;140;165;48;2;51;52;70m"
+l "\x1b[1;38;2;137;180;250;48;2;65;67;86m"
+m "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
+n "\x1b[38;2;249;226;175;48;2;30;30;46m"
+cursor 8,3 shape 0 blink true

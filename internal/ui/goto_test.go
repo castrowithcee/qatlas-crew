@@ -161,7 +161,7 @@ func TestGoToGoes(t *testing.T) {
 
 	f.press("ctrl+b", "g")
 	f.typeText("logs")
-	f.on("choice:0")
+	f.press("enter")
 	f.sends(api.MethodPaneFocus+" ", string(ids[3]))
 
 	f.press("ctrl+b", "g")
@@ -178,7 +178,7 @@ func TestGoToGoes(t *testing.T) {
 	f.press("ctrl+b", "g", "esc")
 	f.asks("")
 	f.press("ctrl+b", "g")
-	f.on("choice:2")
+	f.on("popupclose")
 	f.asks("")
 }
 
@@ -191,7 +191,6 @@ func TestGoToAPaneEnds(t *testing.T) {
 	f.settle()
 	f.requests()
 	f.press("enter")
-	f.on("choice:0")
 	f.asks("Go to")
 	f.want()
 	f.press("down", "enter")

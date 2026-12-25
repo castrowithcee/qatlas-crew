@@ -430,7 +430,7 @@ func textLines(texts ...string) []string {
 }
 
 func (m *Model) informOver(under overlay, title string, texts ...string) {
-	m.show(&dialog{title: clean(title, false), lines: textLines(texts...), buttons: []string{"OK"}, under: under})
+	m.show(&dialog{title: clean(title, false), lines: textLines(texts...), under: under})
 }
 
 // changeMachines runs a change of the saved machines, which may have to wait for

@@ -86,7 +86,6 @@ func (m *Model) showOwnNews() {
 		lines = []string{"There are no notes for this version."}
 	}
 	m.show(&dialog{
-		title: newsTitle(u.Running), aside: "this is your version", width: newsWidth, lines: lines,
-		buttons: []string{"esc Close"}, under: m.pop,
+		title: newsTitle(u.Running), aside: "this is your version", width: newsWidth, lines: lines, under: m.pop,
 	})
 }

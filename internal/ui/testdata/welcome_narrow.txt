@@ -1,68 +1,68 @@
+| Welcome to Qatlas Crew               × |
+| ────────────────────────────────────── |
+| Tap anything you see. A long press     |
+| opens a menu.                          |
+| ctrl+b shows the most important        |
+| keys, ctrl+b ? all of them.            |
+| Close the window whenever you like.    |
+| Your programs go on, and qcrew brings  |
+| you back.                              |
+|                                        |
+| Found on this machine: Claude Code,    |
+| Codex. With an integration, Crew       |
+| knows exactly when they wait for you   |
+| and continues them after a restart.    |
 |                                        |
 |                                        |
 |                                        |
 |                                        |
 |                                        |
 |                                        |
-|┌─ Welcome to Qatlas Crew ────────── × ┐|
-|│ Tap anything you see. A long press   │|
-|│ opens a menu.                        │|
-|│ ctrl+b shows the most important      │|
-|│ keys, ctrl+b ? all of them.          │|
-|│ Close the window whenever you        │|
-|│ like. Your programs go on, and qcrew │|
-|│ brings you back.                     │|
-|│                                      │|
-|│ Found on this machine: Claude        │|
-|│ Code, Codex. With an integration,    │|
-|│ Crew knows exactly when they wait    │|
-|│ for you and continues them after a   │|
-|│ restart.                             │|
-|│                                      │|
-|│  Start    Set up integrations        │|
-|│  Settings                            │|
-|└──────────────────────────────────────┘|
 |                                        |
 |                                        |
 |                                        |
 |                                        |
-| ≡ Switch   one · 1                     |
-| 0 waiting · 0 working                  |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|        Settings   Set up integrations  |
+|                                 Start  |
 
+|.aaaaaaaaaaaaaaaaaaaaaab................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.ccc....................................|
+|........................................|
+|.cccccc.................................|
+|.......cccccccc.........................|
+|.cccccccccccccccc.......................|
+|........................................|
+|........................................|
+|........................................|
+|........................ccccccccccc.....|
+|.ccccc..................................|
 |........................................|
 |........................................|
 |........................................|
 |........................................|
 |........................................|
 |........................................|
-|aabbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaccca|
-|a.ddd..................................a|
-|a......................................a|
-|a.dddddd...............................a|
-|a.......dddddddd.......................a|
-|a.dddddddddddddddd.....................a|
-|a......................................a|
-|a......................................a|
-|a......................................a|
-|a........................dddddd........a|
-|a.dddd..ddddd..........................a|
-|a......................................a|
-|a......................................a|
-|a......................................a|
-|a......................................a|
-|a.eeeeeee..ccccccccccccccccccccc.......a|
-|a.cccccccccc...........................a|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |........................................|
 |........................................|
 |........................................|
 |........................................|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|.......dddddddddd.ddddddddddddddddddddd.|
+|................................eeeeeee.|
 
-a "\x1b[34m"
-b "\x1b[1m"
-c "\x1b[2;7m"
-d "\x1b[1;34m"
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[1;34m"
+d "\x1b[2;7m"
 e "\x1b[1;7;34m"
 cursor none

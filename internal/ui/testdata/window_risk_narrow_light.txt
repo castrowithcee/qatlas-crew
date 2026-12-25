@@ -1,0 +1,58 @@
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|┌──────────────────────────────────────┐|
+|│ Discard changes?                   × │|
+|│ ──────────────────────────────────── │|
+|│ They will be lost.                   │|
+|│                                      │|
+|│              Keep editing   Discard  │|
+|└──────────────────────────────────────┘|
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| ≡ Switch   one · 1                     |
+| 0 waiting · 0 working                  |
+
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|baccccccccccccccccdaaaaaaaaaaaaaaaaaaaab|
+|baeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeab|
+|baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
+|baaaaaaaaaaaaaffffffffffffffagggggggggab|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|gggggggggggggggggggggggggggggggggggggggg|
+|gggggggggggggggggggggggggggggggggggggggg|
+
+a "\x1b[38;2;76;79;105;48;2;239;241;245m"
+b "\x1b[38;2;30;102;245;48;2;239;241;245m"
+c "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
+d "\x1b[38;2;128;131;150;48;2;239;241;245m"
+e "\x1b[38;2;193;196;206;48;2;239;241;245m"
+f "\x1b[4;38;2;76;79;105;48;2;219;222;228m"
+g "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
+cursor none

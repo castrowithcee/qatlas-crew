@@ -67,38 +67,38 @@ func (m *Model) showSnippets(pane state.ID) { m.listSnippets(m.readSnippets(pane
 
 // listSnippets opens the window with the snippet called name chosen, "" for
 // the first.
-func (m *Model) listSnippets(b snippetBook, name string) {
+func (m *Model) listSnippets(book snippetBook, name string) {
 	list := &searchList{title: "Snippets", note: "also in Qatlas Files", hint: "Search name, text or tag", pickOnly: true,
-		rows: func(m *Model, words []string, _, width int) []listRow { return m.snippetRows(b, words, width) }}
+		rows: func(m *Model, words []string, _, width int) []listRow { return m.snippetRows(book, words, width) }}
 	if name != "" {
 		list.chosen = snippetID + name
 	}
-	button := func(key, label string, run func(*Model, snippets.Snippet)) {
-		list.buttons = append(list.buttons, listButton{key: key, label: label, run: func(m *Model, s *searchList, id string) {
+	button := func(b listButton, run func(*Model, snippets.Snippet)) {
+		b.run = func(m *Model, s *searchList, id string) {
 			if s.chosenRow(s.layout(m).rows) < 0 {
 				return // the search hides it
 			}
-			if i := slices.IndexFunc(b.all, func(sn snippets.Snippet) bool { return snippetID+sn.Name == id }); i >= 0 {
-				run(m, b.all[i])
+			if i := slices.IndexFunc(book.all, func(sn snippets.Snippet) bool { return snippetID+sn.Name == id }); i >= 0 {
+				run(m, book.all[i])
 			}
-		}})
+		}
+		list.buttons = append(list.buttons, b)
 	}
-	some := len(b.offered()) > 0
+	some := len(book.offered()) > 0
 	if some {
-		button("enter", "Insert", func(m *Model, sn snippets.Snippet) { m.useSnippet(b, sn, false) })
-		list.buttons[0].main = true
+		button(listButton{key: "enter", label: "Insert", main: true}, func(m *Model, sn snippets.Snippet) { m.useSnippet(book, sn, false) })
 		if m.side.snippetRun() {
-			button("ctrl+enter", "Run", func(m *Model, sn snippets.Snippet) { m.useSnippet(b, sn, true) })
+			button(listButton{key: "ctrl+enter", label: "Run"}, func(m *Model, sn snippets.Snippet) { m.useSnippet(book, sn, true) })
 		}
 	}
-	if b.writable() {
+	if book.writable() {
 		// New needs no chosen snippet.
-		list.buttons = append(list.buttons, listButton{label: "New", run: func(m *Model, _ *searchList, _ string) {
-			m.editSnippet(b, nil)
+		list.buttons = append(list.buttons, listButton{label: "New", manage: true, run: func(m *Model, _ *searchList, _ string) {
+			m.editSnippet(book, nil)
 		}})
 		if some {
-			button("", "Edit", func(m *Model, sn snippets.Snippet) { m.editSnippet(b, &sn) })
-			button("", "Delete", func(m *Model, sn snippets.Snippet) { m.askDeleteSnippet(b, sn.Name) })
+			button(listButton{label: "Edit", manage: true}, func(m *Model, sn snippets.Snippet) { m.editSnippet(book, &sn) })
+			button(listButton{label: "Delete", manage: true}, func(m *Model, sn snippets.Snippet) { m.askDeleteSnippet(book, sn.Name) })
 		}
 	}
 	m.show(list)
