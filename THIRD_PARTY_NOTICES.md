@@ -257,6 +257,13 @@ glyphs are code points only, no font data is included.
 - Source: <https://github.com/tabler/tabler-icons>
 - License: MIT, Copyright (c) 2020-2026 Paweł Kuna
 
+## golang.org/x/crypto
+
+SSH signature checks of releases, version v0.62.0.
+
+- Source: <https://cs.opensource.google/go/x/crypto>
+- License: BSD-3-Clause, Copyright 2009 The Go Authors
+
 ## golang.org/x/sys
 
 System calls, version v0.51.0.
