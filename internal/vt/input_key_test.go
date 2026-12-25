@@ -82,6 +82,7 @@ var keyCases = []struct {
 	{"ctrl+shift+a kitty", "\x1b[>1u", char('a', ModCtrl|ModShift), "\x1b[97;6u"},
 	{"ctrl+A kitty", "\x1b[>1u", char('A', ModCtrl), "\x1b[97;6u"},
 	{"ctrl+alt+shift+a kitty", "\x1b[>1u", char('a', ModCtrl|ModAlt|ModShift), "\x1b[97;8u"},
+	{"ctrl+space", "", Key{Rune: ' ', Mods: ModCtrl, FromBytes: true}, "\x00"},
 	{"super+space", "", char(' ', ModSuper), ""},
 	{"super+space kitty", "\x1b[>1u", char(' ', ModSuper), "\x1b[32;9u"},
 	{"super+c", "", char('c', ModSuper), ""},

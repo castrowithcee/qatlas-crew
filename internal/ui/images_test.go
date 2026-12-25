@@ -165,11 +165,6 @@ func TestImagesLieUnderEverythingElse(t *testing.T) {
 	}
 	f.press("esc")
 
-	f.press("ctrl+b")
-	f.send(keyBarMsg{f.model.keys.n})
-	f.clear("the key bar", f.model.keyBarBox())
-	f.press("esc")
-
 	f.server.Notify("something happened")
 	f.settle()
 	if r, _ := f.model.noticeBox(pane); r.Height == 0 {

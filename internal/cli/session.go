@@ -29,7 +29,7 @@ A session runs in the background. It goes on when the terminal closes, until it 
 Its programs also go on when its server crashes: the list then calls it "interrupted", and
 attach or restart brings it back. "qcrew update" restarts the running sessions itself. After
 another way of installing a new version, attach brings it in: it replaces an older server.
-In an open session, ctrl+b q detaches.
+In an open session, ctrl+space (or ctrl+b) lists all actions, "Detach" among them.
 `
 
 // RunSession runs "qcrew session <args>" and returns the exit code.

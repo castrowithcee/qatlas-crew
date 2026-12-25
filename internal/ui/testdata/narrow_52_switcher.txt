@@ -7,11 +7,11 @@
 | menu ─────────────────────────────────────────────▐|
 |  Files                                            ▐|
 |  Edit prompt                                      ▕|
+|  Actions                                          ▕|
 |  Settings                                         ▕|
 |  + new space                                      ▕|
 |  Pane…                                            ▕|
 |  Move and resize…                                 ▕|
-|  Tab…                                             ▕|
 | × Close   one · 1                                  |
 | 1 waiting · 0 working                              |
 

@@ -57,7 +57,7 @@ func atTerminal(t *testing.T, env ...string) (*ptytest.Terminal, int) {
 func TestSessionInsideAPaneIfAllowed(t *testing.T) {
 	allowNested(t, newHome(t))
 	term, _ := atTerminal(t, envInPane+"=1")
-	if _, err := term.Write([]byte("\x02q")); err != nil {
+	if _, err := term.Write([]byte(detachKeys)); err != nil {
 		t.Fatal(err)
 	}
 	if err := term.WaitForText(deadline, "code 0"); err != nil {
@@ -80,7 +80,7 @@ func TestTerminalIsRestored(t *testing.T) {
 		says []string
 	}{
 		"detach": {func(t *testing.T, term *ptytest.Terminal, _ int) {
-			if _, err := term.Write([]byte("\x02q")); err != nil {
+			if _, err := term.Write([]byte(detachKeys)); err != nil {
 				t.Fatal(err)
 			}
 		}, []string{"keeps running", "code 0"}},

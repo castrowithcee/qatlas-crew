@@ -23,6 +23,7 @@ const (
 	barReload    = "ctrl+r"
 	barCreate    = "ctrl+n"
 	barDiscard   = "ctrl+d"
+	barMenu      = "m"
 )
 
 // barButtons are the entries of the bar for what is on the screen: only what applies there.
@@ -119,7 +120,7 @@ func (p *place) barButtons() []look.Action {
 			add("e", "Edit")
 		}
 		add("n", "New")
-		add("m", "Actions")
+		add(barMenu, "Actions")
 	}
 	if p.browser != nil {
 		add("/", "Filter")

@@ -49,8 +49,8 @@ func beneath(p overlay) overlay {
 	return nil
 }
 
-// overlayGesture handles the folder picker, the bar after the prefix, the open
-// menu or dialog and what opens the global menu.
+// overlayGesture handles the folder picker, the open menu or dialog and what
+// opens the global menu.
 func (m *Model) overlayGesture(t target, g Gesture) {
 	if m.grip.Own(m.overBars(), g, g.X, g.Y) {
 		return
@@ -60,8 +60,6 @@ func (m *Model) overlayGesture(t target, g Gesture) {
 		m.footGesture(t, g)
 	case t.kind == onPick || t.kind == onPicker || t.kind == onAway:
 		m.pickerGesture(t, g)
-	case t.kind == onKeyBar || t.kind == onKeyBarAway:
-		m.keyBarGesture(t, g)
 	case t.kind == onMenu:
 		if clicked(g) {
 			m.globalMenu(g.X, g.Y)

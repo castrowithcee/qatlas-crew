@@ -247,7 +247,7 @@ func (c *commit) key(s string) {
 	switch {
 	case c.hunkKey(s):
 	case s == "m":
-		c.menu(1, c.h.top+1)
+		c.h.a.menu(c.h, 1, c.h.top+1)
 	case s == "esc" || s == "backspace":
 		c.back()
 	case c.inDiff:
@@ -328,7 +328,7 @@ func (c *commit) press(id string) {
 	case buttonNext, buttonSplit:
 		c.pressDiff(id)
 	case buttonActions:
-		c.menu(1, c.h.top+1)
+		c.h.a.menu(c.h, 1, c.h.top+1)
 	}
 }
 
@@ -339,10 +339,11 @@ func (c *commit) contextMenu(x, y int) {
 	} else if c.onDiff(x, y) {
 		c.inDiff = true
 	}
-	c.menu(x, y)
+	c.h.a.menu(c.h, x, y)
 }
 
-func (c *commit) menu(x, y int) {
+// choices are what can be done with the selected file and the commit.
+func (c *commit) choices() []ui.Choice {
 	choice := func(label, do string) ui.Choice { return ui.Choice{Label: label, Msg: action{c.h, do, ""}} }
 	var choices []ui.Choice
 	if c.sel < len(c.files) {
@@ -358,7 +359,7 @@ func (c *commit) menu(x, y int) {
 	}
 	choices = append(choices, ui.Choice{Label: "Copy hash", Msg: action{c.h, actionCopyHash, c.info.ID}},
 		choice("Back", buttonBack))
-	c.h.a.host.OpenMenu(x, y, choices)
+	return choices
 }
 
 // wrap breaks an escaped line.

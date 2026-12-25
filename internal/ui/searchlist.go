@@ -60,6 +60,9 @@ type searchList struct {
 	// enter never does something with a row that took its place.
 	chosen string
 	shown  listPlace // where the chosen row was last brought into view
+	used   bool      // a key was pressed in it
+
+	scope *commandScope // of the list of actions, nil for any other
 
 	Selection
 	onBelow bool // the selection is in the lines below the list
@@ -299,6 +302,7 @@ func (s *searchList) switchTab(m *Model, k tea.Key) bool {
 }
 
 func (s *searchList) key(m *Model, k tea.Key) {
+	s.used = true
 	if s.pressKey(m, k) || s.switchTab(m, k) {
 		return
 	}

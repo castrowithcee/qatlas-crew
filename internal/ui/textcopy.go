@@ -86,7 +86,7 @@ func (m *Model) copyOnRelease(of any, g Gesture) {
 // copyKeptText copies the selection kept in a window or in the area with the keys, on ctrl+c or cmd+c, and reports
 // whether there was one. It stays.
 func (m *Model) copyKeptText(k tea.Key) bool {
-	if !copyKey(k) || m.prefix || m.pop == nil && (!m.areaHasKeys() || slices.Contains([]bool{m.float != nil,
+	if !copyKey(k) || m.pop == nil && (!m.areaHasKeys() || slices.Contains([]bool{m.float != nil,
 		m.prompt != nil, m.picker != nil, m.rename != nil, m.mode.kind != noMode}, true)) {
 		return false
 	}
