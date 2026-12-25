@@ -117,6 +117,16 @@ func TestUploadAndDownloadOfRemote(t *testing.T) {
 		got, _ := os.ReadFile(filepath.Join(home, "a.txt"))
 		return string(got) == "from there"
 	})
+
+	// A dropped file is one of this machine too, not of the target.
+	dropped := filepath.Join(home, "dropped.txt")
+	if err := os.WriteFile(dropped, []byte("from the desktop"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f.send(tea.PasteMsg{Content: dropped})
+	f.see(`Copy "dropped.txt"?`, "Into /work/demo on example.com.")
+	f.press(enter)
+	until("the dropped file", func() bool { return disk.Has("/work/demo/dropped.txt") == "from the desktop" })
 }
 
 func TestNoDownloadOfNothing(t *testing.T) {

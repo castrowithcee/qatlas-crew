@@ -133,14 +133,18 @@ func (m *Model) upload(in api.FilesAt, folder bool) {
 }
 
 func (m *Model) uploadChosen(to transfer.Place, paths []string) {
+	from := hereFiles
+	if to.Machine == machines.Own && m.side.Host == "" {
+		from = machines.Own // nothing leaves this machine
+	}
 	all, unfit := transfer.Choose(paths)
 	for _, one := range all {
-		if !m.transfer(transfer.Place{Machine: hereFiles, At: api.FilesAt{Root: one.Root}}, to, one.Paths) {
+		if !m.transfer(transfer.Place{Machine: from, At: api.FilesAt{Root: one.Root}}, to, one.Paths) {
 			return
 		}
 	}
 	if unfit > 0 {
-		m.hintRefused(counted(unfit, "entry", "entries") + " cannot be uploaded: a whole drive, or a name that is not valid text")
+		m.hintRefused(counted(unfit, "entry", "entries") + " cannot be copied: a whole drive, or a name that is not valid text")
 	}
 }
 

@@ -610,6 +610,11 @@ terminal shows one area.
 - In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or into
   the shown one. `Download` puts the selected entries, or else the marked one, there. See
   [Upload and download](#upload-and-download).
+- Files and folders that you drag from your desktop onto the list are copied into the marked folder, or into the shown one
+  if no folder is marked, on this or another machine. `qcrew` cannot tell a drop from a paste, so it always asks first.
+  The files have to be on the machine `qcrew` runs on. If they are not, it says so: start `qcrew` on the computer you sit
+  at and [add the other machine](#other-machines) there. Paths dropped on a text field stay text, and a terminal gets
+  them as before.
 - To move, open the target folder in the list that appears and press `Move here` (`h`). `qcrew` asks before it replaces
   anything, and names every entry that could not be moved or deleted.
 - `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.

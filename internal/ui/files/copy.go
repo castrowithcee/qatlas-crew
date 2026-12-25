@@ -34,7 +34,7 @@ func (a *Area) copyKey(p *place, msg tea.KeyPressMsg) bool {
 	case keyCopy:
 		a.copyEntries(p)
 	case keyPaste:
-		a.pasteEntries(p, p.marked())
+		a.pasteEntries(p.marked())
 	default:
 		return false
 	}
@@ -98,7 +98,7 @@ func (t target) into() (in api.FilesAt, marked string) {
 }
 
 // pasteEntries puts what was copied into the folder t is about, or else beside it.
-func (a *Area) pasteEntries(_ *place, t target) {
+func (a *Area) pasteEntries(t target) {
 	in, marked := t.into()
 	a.host.PasteFiles(in, marked)
 }
@@ -165,7 +165,7 @@ func (a *Area) copyOp(msg opMsg) {
 	case opCopyPath:
 		a.host.CopyPaths([]api.FilesAt{t.at()})
 	case opPaste:
-		a.pasteEntries(t.place, t)
+		a.pasteEntries(t)
 	case opSend:
 		a.host.SendFiles([]api.FilesAt{t.at()}, nil)
 	case opUpload, opUploadFolder:

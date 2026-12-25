@@ -135,7 +135,7 @@ func TestUploadWithTheDialogOfTheSystem(t *testing.T) {
 		}
 		a.gives(string(filepath.Separator))
 		f.uploads("", true)
-		if !strings.Contains(f.model.hint.text, "cannot be uploaded") {
+		if !strings.Contains(f.model.hint.text, "cannot be copied") {
 			t.Errorf("hint %q", f.model.hint.text)
 		}
 		f.apart()

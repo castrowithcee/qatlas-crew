@@ -234,8 +234,12 @@ func (m *Model) copyFiles(at []api.FilesAt, say bool) {
 
 // areCopied reports that a pasted text is that of the copied entries. Terminals may change its line breaks.
 func (s *transferState) areCopied(text string) bool {
-	text = strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\r", "\n")
-	return s.copied != nil && s.copied.text != "" && strings.TrimSpace(s.copied.text) == strings.TrimSpace(text)
+	return s.copied != nil && s.copied.text != "" && sameText(s.copied.text, text)
+}
+
+func sameText(copied, pasted string) bool {
+	pasted = strings.ReplaceAll(strings.ReplaceAll(pasted, "\r\n", "\n"), "\r", "\n")
+	return strings.TrimSpace(copied) == strings.TrimSpace(pasted)
 }
 
 // meansFiles reports that a paste of text is about the copied entries, not about their paths.
