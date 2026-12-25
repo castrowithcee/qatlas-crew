@@ -566,15 +566,16 @@ Click it or press the key.
 agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values come from the local
 repositories and are read only while the overview shows.
 
-- Several repositories show as a list by folder, with linked worktrees below their repository. `Cards` and `Table` (`v`)
-  switch how it looks, which is remembered. The titles of the columns or `s` sort it.
-- `/` filters by name, folder, branch and language. The selection beside it, or `c`, keeps what has changes, commits to
-  push or commits to pull; `x` clears the filter.
-- A click or `Enter` opens the page of a repository, `Back` or `esc` returns to the same place in the list. A right
+- Several repositories show as a list by folder, each group under its name and size, with linked worktrees below their
+  repository. The actions above switch between `Cards` and `Table` (`v`), which is remembered, and `Refresh` (`r`) reads
+  all again. The titles of the table's columns, `Sort` above the cards, or `s` sort it.
+- The filter (`ctrl+f` or `/`, `esc` leaves it) matches name, folder, branch and language. The selection beside it, or
+  `c`, keeps what has changes, commits to push or commits to pull; `Clear filter` (`x`) empties the filter.
+- A click or `Enter` opens the page of a repository, `‹ Overview` or `esc` returns to the same place in the list. A right
   click, a long press or `m` opens a menu.
 - The page shows the state, the languages, the commits of the last twelve weeks, the last commits, the linked worktrees
-  and the agents. `Git` (`g`), `Files` (`f`), `Open as space` (`o`) and `Copy path` (`y`) go on from there. A space with
-  one repository shows this page at once.
+  and the agents. `Git` (`g`), `Files` (`f`), `Open as space` (`o`) and `Copy path` (`y`) above it go on from there. A
+  space with one repository shows this page at once.
 
 Lines of code and languages are those of the commit checked out. Blank and comment lines, prose, data such as JSON,
 lockfiles, links and submodules do not count. They are counted in the background at low priority, one repository at a

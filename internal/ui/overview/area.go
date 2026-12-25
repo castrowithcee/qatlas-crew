@@ -50,7 +50,7 @@ type Area struct {
 	items  []target     // what each openable thing opens
 	hits   [][]hit      // the items on each line of the scrolled part
 	spots  []spot       // what else can be clicked
-	keys   []tui.Target // the bar
+	keys   []tui.Target // the actions above
 	paged  bool         // the page of one repository is drawn
 	drawn  string       // which
 	backed bool         // and it was opened from the list
@@ -185,13 +185,18 @@ func (a *Area) show(space state.ID) {
 	a.at, a.shown = p, true
 	a.beat++
 	a.schedule()
-	for _, r := range p.rows { // what could not be counted in full is tried once more
+	a.retry(p)
+	a.load(p)
+	a.count()
+}
+
+// retry lets what could not be counted in full be counted once more.
+func (a *Area) retry(p *place) {
+	for _, r := range p.rows {
 		if r.codeErr || r.code != nil && r.code.Incomplete {
 			r.codeFor = ""
 		}
 	}
-	a.load(p)
-	a.count()
 }
 
 func (a *Area) schedule() {

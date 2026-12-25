@@ -1,6 +1,6 @@
   Spaces 1    Agents 0   │  1   ×   +         ▦ Overview • ⎇ Git   >_ With terminal • ⤢ • ≡ Actions
- New space • Menu        │  demo  /work/demo
- · demo                  │
+ New space • Menu        │  demo  /work/demo                Git • Files • Open as space • Copy path
+ · demo                  │──────────────────────────────────────────────────────────────────────────
    main                  │  State
                          │  ────────────────────────────────────────────────────────────────────────
                          │  Branch       main
@@ -25,6 +25,6 @@
                          │
                          │
                          │
-                         │──────────────────────────────────────────────────────────────────────────
-      « Hide sidebar        g Git   f Files   o Open as space   y Copy path
+                         │
+      « Hide sidebar
 

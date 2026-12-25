@@ -1,27 +1,27 @@
   Spaces 1    Agents 1   │  1   ×   +                                                                     ▦ Overview • ⎇ Git   >_ With terminal • ⤢ • ≡ Actions
- New space • Menu        │/ filter by name, folder, branch, language  ● all 15  ○ changed 5  ○ to push 3  ○ to pull 2
- · demo                  │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last
-   main                  │  Agents here
-                         │  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ New space • Menu        │/ filter by name, folder, branch, language  ● all 15  ○ changed 5  ○ to push 3  ○ to pull 2                           Cards • Refresh
+ · demo                  │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   main                  │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last
+                         │  Agents 1 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  ● claude working · tab 1
                          │
-                         │  demo 2
+                         │  demo 2 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  docs-site                                        main                          clean     =        ████████████████████   18.9k    2d
                          │  shop-api                                         main                          4         ↑1       ████████████████████   42.3k    1d
                          │
-                         │  clients 5
+                         │  clients 5 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  bakery-web                                       main                          clean     =        ████████████████████   15.2k    3d
                          │  choir-calendar                                   main                          clean     =        ████████████████████    6.1k    7d
                          │  dentist-forms                                    main                          clean     ↓4       ████████████████████    9.4k    5d
                          │  garden-shop                                      feat/checkout                 7         ↑2       ████████████████████   28.7k    4d
                          │  museum-guide                                     main                          1         =        ████████████████████   22.8k    6d
                          │
-                         │  infra 3
+                         │  infra 3 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  backup-job                                       fix/disk-full                 2         ↓2       ████████████████████    3.1k    8d
                          │  dns-zones                                        main                          clean     =        ████████████████████    1.2k    9d
                          │  server-setup                                     main                          clean     ↑3       ████████████████████    7.6k   10d
                          │
-                         │  tools 5
+                         │  tools 5 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                          │  imgsize                                          main                          clean     =        ████████████████████     900   11d
                          │  logcut                                           main                          clean     =        ████████████████████    2.7k   12d
                          │  mailcheck                                        main                          3         =        ████████████████████    5.2k   13d
@@ -29,6 +29,6 @@
                          │  漢字-repo                                        main                          clean     =        ████████████████████     100   15d
                          │
                          │
-                         │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-      « Hide sidebar        v Cards   / Filter   s Sort: Name   c Next selection   m Menu
+                         │
+      « Hide sidebar
 
