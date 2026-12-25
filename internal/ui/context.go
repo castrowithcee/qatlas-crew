@@ -56,7 +56,7 @@ func longPressable(k targetKind) bool {
 func (m *Model) waitsLong(s Surface, ev Event) bool {
 	t := m.targets[s.ID]
 	if t.kind == onAreaBody {
-		a, ok := m.shownArea().(LongPresser)
+		a, ok := m.areas.list[t.area-1].(LongPresser)
 		return ok && a.LongPressAt(ev.X-s.Rect.X, ev.Y-s.Rect.Y)
 	}
 	return longPressable(t.kind)
