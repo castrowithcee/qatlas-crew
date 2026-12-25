@@ -1,50 +1,50 @@
 |  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
 | New │ Settings saved at once                                                                     × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Appearance       │ Tell about waiting agents                                               ▐│     |
-|     │  Sidebar          │  off   in crew   terminal   system                                      ▐│     |
-|     │  Tabs             │                                                                         ▐│     |
-|     │  Panes            │ Wait before telling                                                     ▐│     |
-|     │  Mouse            │  1                                                                      ▐│     |
-|     │  Terminal         │ Seconds an agent has to keep its status                                 ▐│     |
-|     │  Machines         │                                                                         ▐│     |
-|     │  Integrations     │ Where crew shows it                                                     ▐│     |
-|     │  Prompt editor    │  top-left   top-right   bottom-left   bottom-right                      ▐│     |
-|     │  Snippets         │                                                                         ▐│     |
-|     │  Files            │ Sound                                                                   ▐│     |
-|     │  Notifications    │  on   off                                                               ▐│     |
-|     │  Updates          │                                                                         ▐│     |
-|     │  Input methods    │ Say that text was copied                                                ▐│     |
-|     │                   │  on   off                                                               ▐│     |
-|     │                   │                                                                         ▐│     |
-|     │                   │ Where to say it                                                         ▐│     |
-|     │                   │  top-left   top-center   top-right   bottom-left   bottom-center        ▐│     |
-|     │                   │  bottom-right                                                           ▕│     |
+|     │  Appearance       │ Tell about waiting agents                                  in crew    ▾  │     |
+|     │  Sidebar          │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Tabs             │ Wait before telling                                        1             │     |
+|     │  Panes            │ Seconds an agent has to keep its status                                  │     |
+|     │  Mouse            │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Terminal         │ Where crew shows it                                      bottom-right ▾  │     |
+|     │  Machines         │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Integrations     │ Sound                                                             ○ off  │     |
+|     │  Prompt editor    │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Snippets         │ Say that text was copied                                           ● on  │     |
+|     │  Files            │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Notifications    │ Where to say it                                         bottom-center ▾  │     |
+|     │  Updates          │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Input methods    │                                                                          │     |
+|     │                   │                                                                          │     |
+|     │                   │                                                                          │     |
+|     │                   │                                                                          │     |
+|     │                   │                                                                          │     |
+|     │                   │                                                                          │     |
 |     │                                                                                              │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
 |cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.ddddddddddddddddddddddddd................................................b.....|
-|.....b...................e.ccccc.hhhhhhhhh.cccccccccc.cccccccc......................................b.....|
-|.....b...................e..........................................................................b.....|
+|.....b...................e.ddddddddddddddddddddddddd.................................hhhhhhhhhhhhhh.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b...................e.ddddddddddddddddddd......................................................b.....|
-|.....b...................e.ccc......................................................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..................................b.....|
-|.....b...................e..........................................................................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b...................e.ddddddddddddddddddd......................................................b.....|
-|.....b...................e.cccccccccc.ccccccccccc.ccccccccccccc.aaaaaaaaaaaaaa......................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b...................e.ddddd............................................................eeeeeee.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b...................e.dddddddddddddddddddddddd..........................................iiiiii.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b.ffffffffffffffffffe.ddddddddddddddd..........................................................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b...................e..........................................................................b.....|
-|.....b...................e.ddddd....................................................................b.....|
-|.....b.ffffffffffffffffffe.cccc.aaaaa...............................................................b.....|
 |.....b...................e..........................................................................b.....|
-|.....b...................e.dddddddddddddddddddddddd.................................................b.....|
-|.....b...................e.aaaa.ccccc...............................................................b.....|
 |.....b...................e..........................................................................b.....|
-|.....b...................e.ddddddddddddddd..........................................................b.....|
-|.....b...................e.cccccccccc.cccccccccccc.ccccccccccc.ccccccccccccc.aaaaaaaaaaaaaaa........b.....|
-|.....b...................e.cccccccccccccc..........................................................eb.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
 |cccccb..............................................................................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
@@ -55,5 +55,6 @@ d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
-h "\x1b[1;4;34m"
+h "\x1b[4m"
+i "\x1b[32m"
 cursor none

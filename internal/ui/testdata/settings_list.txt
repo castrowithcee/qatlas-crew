@@ -1,0 +1,60 @@
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Settings saved at once                                                                     × │     |
+| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|     │  Appearance       │ Theme                                                    qatlas light ▾  │     |
+|     │  Sidebar          │ auto follows light and dark of the terminal      ┌─────────────────────┐ │     |
+|     │  Tabs             │ ─────────────────────────────────────────────────│   auto             ▐│ │     |
+|     │  Panes            │ Status line                                      │   qatlas dark      ▐│ │     |
+|     │  Mouse            │ Branch, changes and push state of the folder you │ ● qatlas light     ▐│ │     |
+|     │  Terminal         │ ─────────────────────────────────────────────────│   terminal         ▐│ │     |
+|     │  Machines         │ Widest narrow view                               │   catppuccin mocha ▐│ │     |
+|     │  Integrations     │ Columns. This terminal is 106 columns wide       │   catppuccin latte ▐│ │     |
+|     │  Prompt editor    │ ─────────────────────────────────────────────────│   nord             ▐│ │     |
+|     │  Snippets         │ Redraw on focus                                  │   atom one dark    ▕│ │     |
+|     │  Files            │ When the terminal gets the focus back            │   atom one light   ▕│ │     |
+|     │  Notifications    │ ─────────────────────────────────────────────────│   rose pine        ▕│ │     |
+|     │  Updates          │ Window title                                    {│   rose pine dawn   ▕│ │     |
+|     │  Input methods    │ Empty leaves the title of the terminal alone     │   selenized dark   ▕│ │     |
+|     │                   │ ─────────────────────────────────────────────────│   selenized light  ▕│ │     |
+|     │                   │                                                  └─────────────────────┘ │     |
+|     │                   │                                                                          │     |
+|     │                   │                                                                          │     |
+|     │                   │                                                                          │     |
+|     │                                                                                              │     |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
+|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b.ffffffffffffffffffe.ddddd...................................................hhhhhhhhhhhhhhhh.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee......bbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb.....................b.b.....|
+|.....b...................e.ddddddddddd......................................b.....................b.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebffffffffffffffffffff.b.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebiiiiiiiiiiiiiiiiiiii.b.b.....|
+|.....b...................e.dddddddddddddddddd...............................b.....................b.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......b.....................b.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb.....................b.b.....|
+|.....b...................e.ddddddddddddddd..................................b....................eb.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee............b....................eb.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb....................eb.b.....|
+|.....b...................e.dddddddddddd.....................................b....................eb.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....................eb.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb....................eb.b.....|
+|.....b...................e..................................................bbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
+|cccccb..............................................................................................b.....|
+|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+
+a "\x1b[1;7;34m"
+b "\x1b[34m"
+c "\x1b[2;7m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[7m"
+g "\x1b[1;7m"
+h "\x1b[7;4m"
+i "\x1b[1;4m"
+cursor none

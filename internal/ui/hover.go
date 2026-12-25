@@ -93,7 +93,7 @@ func (m *Model) clickable(id string, t target) bool {
 		return t.row >= 0
 	case onItem:
 		f, form := m.pop.(*createForm)
-		return !form || !f.busy
+		return id != "listaway" && (!form || !f.busy)
 	}
 	return true
 }

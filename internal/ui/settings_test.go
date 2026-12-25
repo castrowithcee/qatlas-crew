@@ -109,21 +109,24 @@ func TestSettingsClickAppliesAtOnce(t *testing.T) {
 	f.press("ctrl+b", "s")
 	f.section("Notifications")
 	f.server.Requests()
-	f.on("setting:1") // in crew
+	f.on("setting:0") // the list of how to tell
+	f.on("choice:1")  // in crew
+	f.settle()
 	f.want("config.reload")
 	f.wantFile(path, settingsFile+"notify_delivery: crew\n")
 	if got := f.model.side.Alerts.Settings().Delivery; got != config.DeliveryCrew {
 		t.Errorf("the client has %q", got)
 	}
-	f.on("setting:1") // chosen already
+	f.on("choice:1") // chosen already
 	f.want()
+	f.press("esc")
 	f.snapshot("settings_wide")
 }
 
 func TestSettingsTypedValue(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
 	f.press("ctrl+b", "s")
-	f.on("setting:" + strconv.Itoa(len(config.Themes())+len(onOff))) // the one after the themes and the status line
+	f.on("setting:2") // after the theme and the status line
 	f.press("backspace", "backspace")
 	f.typeText("9")
 	f.press("enter") // too small
@@ -148,7 +151,7 @@ func TestSettingsTypedValue(t *testing.T) {
 func TestSettingsKeyboardReachesValues(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
 	f.press("ctrl+b", "s", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab", "tab") // Files
-	f.press("right", "enter")
+	f.press("enter", "down", "enter")
 	f.wantFile(path, settingsFile+"file_editor: external\n")
 	f.press("down", "enter")
 	if f.page().editing != "worktree_directory" {
@@ -197,10 +200,10 @@ func TestSettingsSwitchImagesOff(t *testing.T) {
 	f.section("Terminal")
 	p := f.page()
 	l := p.layout(f.model)
-	if len(l.controls) < 3 || !l.controls[1].on {
+	if len(l.controls) < 2 || !l.controls[1].on {
 		t.Fatalf("controls %+v", l.controls)
 	}
-	p.run(f.model, 2)
+	p.run(f.model, 1)
 	f.settle()
 	f.wantFile(path, "format: 1\nterminal_images: false\n")
 }
@@ -211,10 +214,10 @@ func TestSettingsSwitchRestartingProgramsOff(t *testing.T) {
 	f.section("Terminal")
 	p := f.page()
 	l := p.layout(f.model)
-	if len(l.controls) < 7 || !l.controls[5].on || l.controls[6].on {
+	if len(l.controls) < 4 || !l.controls[3].on {
 		t.Fatalf("controls %+v", l.controls)
 	}
-	p.run(f.model, 6)
+	p.run(f.model, 3)
 	f.settle()
 	f.wantFile(path, "format: 1\nrestart_programs: false\n")
 }
@@ -225,10 +228,10 @@ func TestSettingsSwitchSavingContentsOn(t *testing.T) {
 	f.section("Terminal")
 	p := f.page()
 	l := p.layout(f.model)
-	if len(l.controls) < 5 || l.controls[3].on || !l.controls[4].on {
+	if len(l.controls) < 3 || l.controls[2].on {
 		t.Fatalf("controls %+v", l.controls)
 	}
-	p.run(f.model, 3)
+	p.run(f.model, 2)
 	f.settle()
 	f.wantFile(path, "format: 1\nsave_contents: true\n")
 	f.sends(api.MethodConfigReload)

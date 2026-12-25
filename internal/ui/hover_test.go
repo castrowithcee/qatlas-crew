@@ -68,6 +68,9 @@ func (f *fixture) everySurface(where string) (clickable int) {
 		if target.kind != onAreaBody && target.kind != onPrompt && f.model.clickable(s.ID, target) {
 			want = cells
 			clickable++
+			if s.Rect.Width == f.model.width && s.Rect.Height == f.model.height {
+				f.t.Errorf("%s: %s would light the whole screen", where, s.ID)
+			}
 		}
 		if got := f.lit(base); !slices.Equal(got, want) {
 			f.t.Errorf("%s: %s lights %v, want %v", where, s.ID, got, want)
@@ -116,6 +119,16 @@ func TestHoverFrame(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestHoverSettingsList(t *testing.T) {
+	f, _ := startSettings(t, wide, 24, settingsFile)
+	f.press("ctrl+b", "s")
+	f.on("setting:0")
+	if !f.list().open() {
+		t.Fatal("no list")
+	}
+	f.everySurface("list of the settings")
 }
 
 // Fills get lighter in a dark theme and darker in a light one, also those of the active tab and the selected entry.
