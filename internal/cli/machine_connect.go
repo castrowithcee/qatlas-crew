@@ -37,8 +37,11 @@ func reach(ctx context.Context, s remote.SSH, terminal *os.File, stderr io.Write
 }
 
 // reopen is the command that opens a session on a target again.
-func reopen(target, sessionName string) string {
+func reopen(target, sshConfig, sessionName string) string {
 	cmd := "qcrew --remote " + remote.Word(target)
+	if sshConfig != "" {
+		cmd += " --ssh-config " + remote.PathWord(sshConfig)
+	}
 	if sessionName != session.Default {
 		cmd += " --session " + sessionName
 	}
@@ -50,7 +53,7 @@ func check(ctx context.Context, s remote.SSH, sessionName string) error {
 	running, err := s.Running(ctx, sessionName)
 	if err == nil && !running {
 		err = fmt.Errorf("the server of session %q does not run there, start it with '%s'",
-			sessionName, reopen(s.Target, sessionName))
+			sessionName, reopen(s.Target, s.Config, sessionName))
 	}
 	return err
 }
@@ -80,7 +83,7 @@ func (m *machines) status(args []string, f machineFlags) error {
 			continue
 		}
 		wg.Go(func() {
-			err := check(context.Background(), m.ssh(one.Target), one.Session)
+			err := check(context.Background(), m.ssh(one.Target, one.SSHConfig), one.Session)
 			switch {
 			case err == nil:
 				rows[i].Status = "reachable"
@@ -129,7 +132,7 @@ func (m *machines) reconnect(args []string, _ machineFlags) error {
 	if err != nil {
 		return err
 	}
-	ctx, s := context.Background(), m.ssh(one.Target)
+	ctx, s := context.Background(), m.ssh(one.Target, one.SSHConfig)
 	try := func() error { return check(ctx, s, one.Session) }
 	err = reach(ctx, s, m.terminal, m.stderr, try)
 	if errors.Is(err, remote.ErrNotInstalled) {
@@ -150,11 +153,15 @@ func (m *machines) add(args []string, f machineFlags) error {
 	if err := remote.CheckTarget(target); err != nil {
 		return err
 	}
-	ctx, s := context.Background(), m.ssh(target)
+	sshConfig, err := remote.OwnSSHConfig(f.sshConfig)
+	if err != nil {
+		return err
+	}
+	ctx, s := context.Background(), m.ssh(target, sshConfig)
 	// Before the target is touched, as far as the name and the session are known by then.
 	if f.name != "" || f.session != "" || m.terminal == nil {
 		sessionName := cmp.Or(f.session, session.Default)
-		if err := remote.CanAdd(m.layout, cmp.Or(f.name, remote.DefaultName(target, sessionName)), target, sessionName); err != nil {
+		if err := remote.CanAdd(m.layout, cmp.Or(f.name, remote.DefaultName(target, sessionName)), target, sessionName, sshConfig); err != nil {
 			return notSaved(err)
 		}
 	}
@@ -172,10 +179,10 @@ func (m *machines) add(args []string, f machineFlags) error {
 		name = remote.DefaultName(target, sessionName)
 	}
 	// Before a server is started there.
-	if err := remote.CanAdd(m.layout, name, target, sessionName); err != nil {
+	if err := remote.CanAdd(m.layout, name, target, sessionName, sshConfig); err != nil {
 		return notSaved(err)
 	}
-	err := reach(ctx, s, m.terminal, m.stderr, func() error {
+	err = reach(ctx, s, m.terminal, m.stderr, func() error {
 		conn, err := s.Connect(ctx, sessionName) // starts the server there
 		if err == nil {
 			_ = conn.Close()
@@ -185,7 +192,7 @@ func (m *machines) add(args []string, f machineFlags) error {
 	if err != nil {
 		return notSaved(err)
 	}
-	one, err := remote.Add(m.layout, name, target, sessionName)
+	one, err := remote.Add(m.layout, name, target, sessionName, sshConfig)
 	if err != nil {
 		return notSaved(err)
 	}

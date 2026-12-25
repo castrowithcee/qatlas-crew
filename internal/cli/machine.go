@@ -24,7 +24,7 @@ const machineUsage = `usage:
   qcrew machine list [--json]                list the saved machines
   qcrew machine status [MACHINE] [--json]    check them without asking for anything
   qcrew machine reconnect MACHINE            log in here in the terminal and check the machine
-  qcrew machine add TARGET [--name NAME] [--session NAME]
+  qcrew machine add TARGET [--name NAME] [--session NAME] [--ssh-config PATH]
                                              start qcrew on an SSH target and save it
   qcrew machine rename MACHINE --name NAME   give a machine another name
   qcrew machine remove MACHINE               forget a machine
@@ -33,7 +33,8 @@ const machineUsage = `usage:
   qcrew COMMAND --machine MACHINE            run a command that controls a session there
 
 MACHINE is the name or the ID of a saved machine. TARGET is what ssh takes: host, user@host or
-ssh://user@host:port. Removing or disabling a machine leaves its sessions running. Only add and
+ssh://user@host:port. With --ssh-config, ssh reads that file instead of its usual ones for this
+machine, every time. Removing or disabling a machine leaves its sessions running. Only add and
 reconnect ask for anything, and only in a terminal: for a password, and before they install or update
 qcrew there.
 `
@@ -53,6 +54,7 @@ type machines struct {
 type machineFlags struct {
 	json          bool
 	name, session string
+	sshConfig     string
 }
 
 type machineCommand struct {
@@ -65,7 +67,7 @@ var machineCommands = map[string]machineCommand{
 	"list":      {[]string{"json"}, 0, 0, (*machines).list},
 	"status":    {[]string{"json"}, 0, 1, (*machines).status},
 	"reconnect": {nil, 1, 1, (*machines).reconnect},
-	"add":       {[]string{"name", "session"}, 1, 1, (*machines).add},
+	"add":       {[]string{"name", "session", "ssh-config"}, 1, 1, (*machines).add},
 	"rename":    {[]string{"name"}, 1, 1, (*machines).rename},
 	"remove":    {nil, 1, 1, (*machines).remove},
 	"enable":    {nil, 1, 1, enabling(true)},
@@ -128,7 +130,7 @@ func parseMachineFlags(own, args []string) (words []string, f machineFlags, err 
 	set.SetOutput(io.Discard)
 	seen := map[string]bool{}
 	for _, name := range own {
-		to := map[string]*string{"name": &f.name, "session": &f.session}[name]
+		to := map[string]*string{"name": &f.name, "session": &f.session, "ssh-config": &f.sshConfig}[name]
 		if to == nil {
 			set.BoolVar(&f.json, name, false, "")
 			continue
@@ -157,17 +159,19 @@ func (m *machines) offer(s remote.SSH) offer {
 }
 
 // ssh is how this machine reaches target, as its settings say.
-func (m *machines) ssh(target string) remote.SSH { return sshTo(m.layout, target) }
+func (m *machines) ssh(target, sshConfig string) remote.SSH {
+	return sshTo(m.layout, target, sshConfig)
+}
 
 // targetTimeout is replaced in tests, see remote.SSH.
 var targetTimeout time.Duration
 
-func sshTo(l store.Layout, target string) remote.SSH {
+func sshTo(l store.Layout, target, sshConfig string) remote.SSH {
 	managed := config.Default().SSHOptions
 	if settings, _, err := config.Open(l.ConfigFile()); err == nil {
 		managed = settings.Config().SSHOptions
 	}
-	return remote.SSH{Target: target, Layout: l, Managed: managed, Timeout: targetTimeout}
+	return remote.SSH{Target: target, Config: sshConfig, Layout: l, Managed: managed, Timeout: targetTimeout}
 }
 
 func (m *machines) json(v any) error {

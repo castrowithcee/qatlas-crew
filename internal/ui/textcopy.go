@@ -32,7 +32,7 @@ func (u textUnmarkMsg) fire(m *Model) {
 	}
 }
 
-// textSelecter is what has a selection of its own now: the window, else the area. It is nil for none.
+// textSelecter is what has a selection of its own now: the window, else the area with the keys. It is nil for none.
 func (m *Model) textSelecter() TextSelecter {
 	if m.pop != nil {
 		s, _ := m.pop.(TextSelecter)
@@ -43,17 +43,21 @@ func (m *Model) textSelecter() TextSelecter {
 }
 
 // scrollText starts the wait for the next row of a drag held at an edge, nil if there is none to start.
-func (m *Model) scrollText() tea.Cmd {
+func (m *Model) scrollText() []tea.Cmd {
 	if s := m.textSelecter(); s == nil || m.textTicking || !s.EdgeHeld() {
 		return nil
 	}
 	m.textTicking = true
-	return m.after(autoscrollInterval, func(time.Time) tea.Msg { return textScrollMsg{} })
+	return []tea.Cmd{m.after(autoscrollInterval, func(time.Time) tea.Msg { return textScrollMsg{} })}
 }
 
-// clearTexts drops the selections of the window and the area.
+// clearTexts drops the selections of the window and the areas.
 func (m *Model) clearTexts() {
-	for _, of := range []any{m.pop, m.shownArea()} {
+	all := []any{m.pop}
+	for _, a := range m.areas.list {
+		all = append(all, a)
+	}
+	for _, of := range all {
 		if s, ok := of.(TextSelecter); ok {
 			s.ClearSelection()
 			m.dirty = true

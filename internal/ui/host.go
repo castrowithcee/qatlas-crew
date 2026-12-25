@@ -118,12 +118,18 @@ func (h areaHost) OpenMenu(x, y int, choices []Choice) {
 		return
 	}
 	l := h.m.layout()
+	at := l.area
+	for _, p := range l.parts {
+		if p.area == h.i {
+			at = p.at
+		}
+	}
 	entries := make([]entry, len(choices))
 	for i, c := range choices {
 		msg := c.Msg
 		entries[i] = entry{c.Label, h.sending(msg)}
 	}
-	h.m.openMenu(l.area.X+x, l.area.Y+y, nil, entries)
+	h.m.openMenu(at.X+x, at.Y+y, nil, entries)
 }
 
 func (h areaHost) sending(msg tea.Msg) func(*Model) {
@@ -187,7 +193,7 @@ func (h areaHost) PathChoices(at api.FilesAt) []Choice {
 }
 
 func (h areaHost) ToTerminal() {
-	if !h.gone() && h.i == h.m.areas.open && h.m.areaHasKeys() {
+	if !h.gone() && h.m.areaHasKeys() && h.i == h.m.keyed() {
 		h.m.toTerminal()
 	}
 }

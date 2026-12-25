@@ -2,11 +2,13 @@ package remote
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"os/user"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"unicode"
@@ -32,6 +34,69 @@ func DefaultSSHConfig() string {
 		return ""
 	}
 	return filepath.Join(home, ".ssh", "config")
+}
+
+// maxConfigPath bounds the path of a file of its own.
+const maxConfigPath = 4096
+
+// OwnSSHConfig is the file as a machine saves it: absolute, and "" for the usual
+// one, which ssh reads by itself together with that of the system.
+func OwnSSHConfig(path string) (string, error) {
+	if path == "" {
+		return "", nil
+	}
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return "", err
+	}
+	if abs == DefaultSSHConfig() {
+		return "", nil
+	}
+	return abs, checkConfigPath(abs)
+}
+
+func checkConfigPath(path string) error {
+	if len(path) > maxConfigPath || !plain(path) || !filepath.IsAbs(path) {
+		return fmt.Errorf("the path of the ssh config file must be absolute, at most %d bytes and contain no control characters", maxConfigPath)
+	}
+	return nil
+}
+
+// configReadable says why ssh cannot be started with this file.
+func configReadable(path string) error {
+	if err := checkConfigPath(path); err != nil {
+		return err
+	}
+	info, err := os.Stat(path)
+	if err == nil && !info.Mode().IsRegular() {
+		err = fmt.Errorf("%s is not a regular file", path)
+	}
+	if err == nil {
+		var f *os.File
+		if f, err = os.Open(path); err == nil {
+			err = f.Close()
+		}
+	}
+	if err != nil {
+		return fmt.Errorf("cannot read the ssh config file of this machine: %w", err)
+	}
+	return nil
+}
+
+// Command is the ssh command people can copy to reach target the way qcrew does.
+func Command(sshConfig, target string) string {
+	if sshConfig != "" {
+		return "ssh -F " + PathWord(sshConfig) + " -- " + Word(target)
+	}
+	return "ssh -- " + Word(target)
+}
+
+// PathWord is Word for a local path, which on Windows takes double quotes.
+func PathWord(path string) string {
+	if w := Word(path); w == path || runtime.GOOS != "windows" {
+		return w
+	}
+	return `"` + path + `"`
 }
 
 // ReadSSHConfig lists the names behind Host in file and in all it includes, as

@@ -30,6 +30,7 @@ type login struct {
 // loginAsk is a question whether to sign in to a machine.
 type loginAsk struct {
 	name, target string
+	config       string // the ssh config file of its own, "" for none
 	host         SetupHost
 	why          error // why the connection failed
 	tried        bool  // the user has tried before
@@ -56,7 +57,7 @@ func (m *Model) askLogin(a loginAsk) {
 	case !a.host.Shares() && !newHost:
 		d.lines = append(textLines(a.why.Error()), "",
 			"Here ssh asks for a password with every connection, so qcrew cannot sign in for you. In a terminal outside of qcrew, make "+
-				"'ssh -- "+clean(remote.Word(a.target), false)+"' work without a question, for example with a key in your ssh agent.")
+				"'"+clean(remote.Command(a.config, a.target), false)+"' work without a question, for example with a key in your ssh agent.")
 		d.buttons, d.picks = []string{"Try again", "Close"}, []func(*Model){a.next, nil}
 	default:
 		if a.tried {
@@ -120,8 +121,9 @@ func (m *Model) signIn(id string, under overlay, tried bool) {
 		m.informOver(under, "Sign in", v.Reason)
 		return
 	}
-	lost, showed := moved(id, v.Target), m.machine.now.ID == id
-	m.askLogin(loginAsk{name: v.Name, target: v.Target, host: m.side.Setup.Host(v.Target), why: v.Err, tried: tried, lost: lost,
+	lost, showed := moved(id, v.Target, v.SSHConfig), m.machine.now.ID == id
+	m.askLogin(loginAsk{name: v.Name, target: v.Target, config: v.SSHConfig,
+		host: m.side.Setup.Host(v.Target, v.SSHConfig), why: v.Err, tried: tried, lost: lost,
 		under: under, next: func(m *Model) {
 			switch {
 			case lost(m):
@@ -207,7 +209,7 @@ func (m *Model) followAsked(id string) {
 		m.signIn(id, nil, true)
 	case v.State == machines.Outdated && id != machines.Own && m.canSetUp():
 		m.show(&dialog{title: machineName(v.Machine), lines: textLines(v.Reason), buttons: []string{setUpLabel, "Close"},
-			picks: []func(*Model){func(m *Model) { m.repairMachine(id, nil) }, nil}, lost: moved(id, v.Target)})
+			picks: []func(*Model){func(m *Model) { m.repairMachine(id, nil) }, nil}, lost: moved(id, v.Target, v.SSHConfig)})
 	default:
 		m.informOver(nil, "No connection to "+machineName(v.Machine), v.Reason)
 	}

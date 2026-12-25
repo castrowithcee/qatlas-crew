@@ -24,11 +24,12 @@ import (
 )
 
 const remoteUsage = `usage:
-  qcrew --remote TARGET [--session NAME] [--remote-keybindings local|server]
+  qcrew --remote TARGET [--session NAME] [--remote-keybindings local|server] [--ssh-config PATH]
 
 Open a session on another machine, which is not saved. TARGET is what ssh takes: host, user@host
-or ssh://user@host:port. NAME is "default" if omitted. With "server", the keys and commands of the
-settings of the target apply instead of those here.
+or ssh://user@host:port. NAME is "default" if omitted. With --ssh-config, ssh reads that file
+instead of its usual ones. With "server", the keys and commands of the settings of the target apply
+instead of those here.
 `
 
 // far is a session on another machine that this client shows.
@@ -39,14 +40,14 @@ type far struct {
 }
 
 // parseRemote reads the arguments of "qcrew --remote".
-func parseRemote(args []string) (target, sessionName, keys string, err error) {
+func parseRemote(args []string) (target, sshConfig, sessionName, keys string, err error) {
 	values := map[string]string{}
 	for i := 0; i < len(args); i++ {
 		name, value, joined := strings.Cut(args[i], "=")
 		switch name {
-		case "--remote", "--session", "--remote-keybindings":
+		case "--remote", "--session", "--remote-keybindings", "--ssh-config":
 		default:
-			return "", "", "", fmt.Errorf("unknown argument %q", visible(args[i], ""))
+			return "", "", "", "", fmt.Errorf("unknown argument %q", visible(args[i], ""))
 		}
 		if !joined {
 			if i++; i < len(args) {
@@ -54,31 +55,33 @@ func parseRemote(args []string) (target, sessionName, keys string, err error) {
 			}
 		}
 		if _, twice := values[name]; twice {
-			return "", "", "", fmt.Errorf("%s can only be given once", name)
+			return "", "", "", "", fmt.Errorf("%s can only be given once", name)
 		}
 		if value == "" {
-			return "", "", "", fmt.Errorf("missing value for %s", name)
+			return "", "", "", "", fmt.Errorf("missing value for %s", name)
 		}
 		values[name] = value
 	}
 	target, sessionName, keys = values["--remote"], values["--session"], values["--remote-keybindings"]
 	switch {
 	case target == "":
-		err = errors.New("--session and --remote-keybindings need --remote")
+		err = errors.New("--session, --remote-keybindings and --ssh-config need --remote")
 	case keys != "" && keys != "local" && keys != "server":
 		err = errors.New("--remote-keybindings must be 'local' or 'server'")
 	default:
-		err = remote.CheckTarget(target)
+		if err = remote.CheckTarget(target); err == nil {
+			sshConfig, err = remote.OwnSSHConfig(values["--ssh-config"])
+		}
 	}
 	if sessionName == "" {
 		sessionName = session.Default
 	}
-	return target, sessionName, keys, err
+	return target, sshConfig, sessionName, keys, err
 }
 
 // RunRemote runs "qcrew --remote TARGET" and returns the exit code.
 func RunRemote(args []string, stdout, stderr io.Writer) int {
-	target, name, keys, err := parseRemote(args)
+	target, sshConfig, name, keys, err := parseRemote(args)
 	if err != nil {
 		fmt.Fprintf(stderr, "qcrew: %v\n%s", err, remoteUsage)
 		return 2
@@ -93,7 +96,7 @@ func RunRemote(args []string, stdout, stderr io.Writer) int {
 		_, err = session.Open(layout, name) // checks the name
 	}
 	if err == nil {
-		f := &far{ssh: sshTo(layout, target), session: name, serverKeys: keys == "server"}
+		f := &far{ssh: sshTo(layout, target, sshConfig), session: name, serverKeys: keys == "server"}
 		err = refuseNested(local) // before anything is offered
 		if in := terminalOf(os.Stdin); err == nil && in != nil && terminalOf(stdout) != nil {
 			err = offer{ssh: f.ssh, terminal: in, out: stdout}.run(context.Background())
@@ -118,13 +121,20 @@ func (f *far) arguments() []string {
 	if f.serverKeys {
 		args = append(args, "--remote-keybindings", "server")
 	}
+	if f.ssh.Config != "" {
+		args = append(args, "--ssh-config", f.ssh.Config)
+	}
 	return args
 }
 
 // file names what this machine keeps about f. A hash, as a target can hold
 // anything.
 func (f *far) file() string {
-	sum := sha256.Sum256([]byte(f.ssh.Target + "\x00" + f.session))
+	of := f.ssh.Target + "\x00" + f.session
+	if f.ssh.Config != "" {
+		of += "\x00" + f.ssh.Config
+	}
+	sum := sha256.Sum256([]byte(of))
 	return filepath.Join(f.ssh.Layout.State(), "remote", hex.EncodeToString(sum[:16]))
 }
 
@@ -189,7 +199,7 @@ func (f *far) farewell(err error, stdout io.Writer) error {
 		return err
 	default:
 		return fmt.Errorf("the connection to the %s has ended: %w\nOpen it again with: %s",
-			at, err, reopen(f.ssh.Target, f.session))
+			at, err, reopen(f.ssh.Target, f.ssh.Config, f.session))
 	}
 	return nil
 }

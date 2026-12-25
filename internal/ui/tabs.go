@@ -126,7 +126,7 @@ func (m *Model) barGesture(t target, g Gesture) {
 	switch {
 	case t.kind == onRename:
 		m.renameGesture(g)
-	case g.Kind == WheelStep && !g.Sideways && !slices.Contains([]targetKind{onArea, onBeside, onSplitButton, onEditPrompt, onFull}, t.kind):
+	case g.Kind == WheelStep && !g.Sideways && !slices.Contains([]targetKind{onArea, onBeside, onStack, onSplitButton, onEditPrompt, onFull}, t.kind):
 		action := actNextTab
 		if g.Steps < 0 {
 			action = actPrevTab
@@ -150,13 +150,11 @@ func (m *Model) barClick(t target, x, y int) {
 	case onNext:
 		m.scrollTabs(1)
 	case onArea:
-		if t.area == m.areas.open && m.shownArea() != nil {
-			m.closeArea()
-		} else {
-			m.openArea(t.area)
-		}
+		m.pickArea(t.area)
 	case onBeside:
 		m.toggleBeside()
+	case onStack:
+		m.toggleStack()
 	case onSplitButton:
 		m.splitMenu(x, y)
 	case onEditPrompt:

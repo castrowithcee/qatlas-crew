@@ -184,7 +184,8 @@ func (m *Model) followMachine() error {
 	switch {
 	case alone && sel.State != machines.Connected && sel.State != machines.Connecting:
 		return sel.Err
-	case sel.ID != before.ID || sel.Target != before.Target || sel.Session != before.Session: // it was removed or changed
+	case sel.ID != before.ID || sel.Target != before.Target || sel.SSHConfig != before.SSHConfig ||
+		sel.Session != before.Session: // it was removed or changed
 		m.machine.heading = nil
 		m.turnTo(sel, m.lost()...)
 	case sel.Client != before.Client && before.Client == nil:
@@ -227,8 +228,10 @@ func (m *Model) lost() []string {
 // lines are what there is to say about the one that showed.
 func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	before, pop := m.machine.now, m.pop
-	if m.areas.seen != 0 {
-		m.deliver(m.areas.seen, AreaHidden{})
+	for i := range m.areas.list {
+		if _, told := m.areas.told[i+1]; told {
+			m.deliver(i+1, AreaHidden{})
+		}
 	}
 	if kept := m.putPromptAway(); kept != "" {
 		lines = append(lines, kept)
@@ -241,7 +244,7 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	m.side.Host = remote.Host(sel.Target)
 	m.findHome()
 
-	m.areas = areaState{list: m.machine.areas(m.client.Client), set: m.areas.set + 1, beside: m.areas.beside, width: m.areas.width}
+	m.areas = areaState{list: m.machine.areas(m.client.Client), set: m.areas.set + 1, beside: m.areas.beside, width: m.areas.width, split: m.areas.split}
 	m.attach()
 	m.side.tabs = map[state.ID]state.ID{}
 	m.side.firstSpace, m.side.firstAgent, m.side.seenSpace, m.side.seenAgent = 0, 0, sideSeen{}, sideSeen{}
@@ -301,7 +304,7 @@ func (m *Model) comeBack(sel machines.Machine) {
 	}
 	m.store()
 	waiting := m.areas.waiting
-	m.areas.waiting, m.areas.space = nil, "" // so that AreaShown comes again
+	m.areas.waiting, m.areas.told = nil, nil // so that AreaShown comes again
 	for _, msg := range waiting {
 		m.broadcast(msg)
 	}
@@ -416,7 +419,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 				add(s, t)
 			}
 		case onHost, onHostFold, onFull, onUnfull, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
-			onSpacesTab, onAgentsTab, onSpaces, onSpaceBar, onAgents, onAgentBar:
+			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar:
 			add(s, t)
 		}
 	}

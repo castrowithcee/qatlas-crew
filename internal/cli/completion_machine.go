@@ -43,12 +43,15 @@ func addMachineCommands(root *cobra.Command) {
 				cmd.Flags().String(f, "", "name of the machine")
 			case "session":
 				cmd.Flags().String(f, "", "session on the machine")
+			case "ssh-config":
+				cmd.Flags().String(f, "", "ssh config file to use for the machine")
 			}
 		}
 		top.AddCommand(cmd)
 	}
 	root.AddCommand(top)
 	root.Flags().String("remote", "", "open a session on another machine through ssh")
+	root.Flags().String("ssh-config", "", "with --remote, the ssh config file to use")
 	root.Flags().String("remote-keybindings", "", "with --remote, whose keys and commands apply")
 	_ = root.RegisterFlagCompletionFunc("remote-keybindings", cobra.FixedCompletions([]string{"local", "server"}, noFiles))
 }
