@@ -177,10 +177,13 @@ func (o *outer) waitText(text string) {
 	o.wait(strconv.Quote(text), func(screen string) bool { return strings.Contains(screen, text) })
 }
 
+// detachKeys open the list of actions and pick "Detach" in it.
+const detachKeys = "\x02detach\r"
+
 // detach leaves the session with the keys and waits for the end of the client.
 func (o *outer) detach() {
 	o.t.Helper()
-	o.send("\x02q")
+	o.send(detachKeys)
 	ended := make(chan pty.Result, 1)
 	go func() {
 		r, _ := o.term.Wait()

@@ -39,7 +39,7 @@ func TestAttachSplitDetachAttach(t *testing.T) {
 	first.wait("the first prompt", func(s string) bool { return strings.TrimSpace(s) != "" })
 	first.send(shellMark(1))
 	first.wait("the first shell", func(s string) bool { return mark(1).MatchString(s) })
-	first.send("\x02v")
+	first.send("\x02sr\r")
 	first.waitText("┐┌")
 	first.send(shellMark(2))
 	first.wait("the second shell", func(s string) bool { return mark(2).MatchString(s) })

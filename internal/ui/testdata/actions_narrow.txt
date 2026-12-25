@@ -1,0 +1,59 @@
+| Actions                              × |
+| ────────────────────────────────────── |
+|  What do you want to do?               |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
+|  This pane                            ▐|
+|  Split right                          ▐|
+|    A new pane beside this one         ▐|
+|  Split down                           ▕|
+|    A new pane below this one          ▕|
+|  Focus the pane on the left           ▕|
+|    Move the keyboard left             ▕|
+|  Focus the pane below                 ▕|
+|    Move the keyboard down             ▕|
+|  Focus the pane above                 ▕|
+|    Move the keyboard up               ▕|
+|  Focus the pane on the right          ▕|
+|    Move the keyboard right            ▕|
+|  Focus the next pane                  ▕|
+|    Go round the panes of the tab      ▕|
+|  Focus the previous pane              ▕|
+|    Go round the panes backwards       ▕|
+|  Focus the last used pane             ▕|
+|    Back to the pane before            ▕|
+|  Swap with the pane on the left       ▕|
+
+|.aaaaaaab...............................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|..bbbbbbbbbbbbbbbbbbbbbbb...............|
+|.cccccccccccccccccccccccccccccccccccccc.|
+|.dddddddddd.............................|
+|.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefg.|
+|.gggggggggggggggggggggggggggggggggggggg.|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbb..........b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbb.............b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbb.............b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbb...............b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbb............b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbb............b|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[34m"
+d "\x1b[1;90m"
+e "\x1b[1;7m"
+f "\x1b[1;7;34m"
+g "\x1b[7m"
+h "\x1b[1;34m"
+cursor 2,2 shape 0 blink true

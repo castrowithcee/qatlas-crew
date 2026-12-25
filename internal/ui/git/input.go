@@ -70,7 +70,7 @@ func (c *changes) key(msg tea.KeyPressMsg) (done bool) {
 		c.startFind()
 	case c.hunkKey(s):
 	case s == "m":
-		c.menu(1, c.layout.top+1)
+		c.a.menu(c, 1, c.layout.top+1)
 	case c.inDiff && c.layout.wide || !c.layout.wide && c.opened:
 		c.openKey(s)
 	default:
@@ -255,13 +255,13 @@ func (c *changes) contextMenu(x, y int) {
 	if i, ok := c.entryAt(x, y); ok {
 		c.choose(i)
 		c.inDiff = false
-		c.menu(x, y)
+		c.a.menu(c, x, y)
 		return
 	}
 	if c.onDiff(x, y) {
 		c.inDiff = true
 		c.diff.Point(y - c.diffTop)
-		c.menu(x, y)
+		c.a.menu(c, x, y)
 	}
 }
 
@@ -290,16 +290,19 @@ func (c *changes) changeChoices(choice func(label, do string) ui.Choice) (out []
 		choice("Commit...", actionWrite), choice("Amend last commit...", actionAmend))
 }
 
-// menu offers what can be done with the selected entry.
-func (c *changes) menu(x, y int) {
-	if c.has {
-		c.a.host.OpenMenu(x, y, c.entryChoices())
+// choices are what can be done with the selected entry.
+func (c *changes) choices() []ui.Choice {
+	if !c.has {
+		return nil
 	}
+	return c.entryChoices()
 }
 
-// more offers all of that menu and what the actions above have no room for.
-func (c *changes) more(x, y int) {
-	var choices []ui.Choice
+// more are all of that menu and what the actions above have no room for.
+func (c *changes) more() (choices []ui.Choice) {
+	if c.err != "" || !c.loaded || c.writing != nil {
+		return nil
+	}
 	choice := func(label, do string) { choices = append(choices, ui.Choice{Label: label, Msg: action{c, do, ""}}) }
 	if c.has {
 		choices = c.entryChoices()
@@ -315,7 +318,7 @@ func (c *changes) more(x, y int) {
 		choice("History", buttonHistory)
 		choice("Stashes", buttonStashes)
 	}
-	c.a.host.OpenMenu(x, y, choices)
+	return choices
 }
 
 func (c *changes) entryChoices() []ui.Choice {

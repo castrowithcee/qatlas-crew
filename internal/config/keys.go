@@ -16,11 +16,9 @@ import (
 )
 
 const (
-	// DefaultPromptKey is the value of prompt_key if none is set.
-	DefaultPromptKey = "ctrl+e"
 	// defaultImagePasteKey is the value of image_paste_key if none is set.
 	defaultImagePasteKey = "ctrl+v"
-	// DefaultPrefix opens the other keys of qcrew if none is set.
+	// DefaultPrefix opens the list of actions if no prefix is set.
 	DefaultPrefix = "ctrl+b"
 
 	prefixMark = "prefix+"
@@ -116,9 +114,10 @@ func (c chord) symbolWithShift() bool {
 
 // setKey takes a key that has a setting of its own.
 func (c *Config) setKey(name string, v *yaml.Node) string {
-	to, normal := &c.PromptKey, DefaultPromptKey
+	to, such, fix := &c.PromptKey, "ctrl+e", "or delete the line for no key."
 	if name == "image_paste_key" {
-		to, normal = &c.ImagePasteKey, defaultImagePasteKey
+		to, such = &c.ImagePasteKey, defaultImagePasteKey
+		fix = fmt.Sprintf(`set "" for no key or delete the line to use %q.`, such)
 	}
 	var s string
 	if err := v.Decode(&s); err == nil {
@@ -127,8 +126,8 @@ func (c *Config) setKey(name string, v *yaml.Node) string {
 			return ""
 		}
 	}
-	return fmt.Sprintf("%s must be a key with ctrl or alt, or f1 to f12, such as %q, and not the prefix. "+
-		`Fix the value, set "" for no key or delete the line to use %q.`, name, normal, normal)
+	return fmt.Sprintf("%s must be a key with ctrl or alt, or f1 to f12, such as %q, and not the prefix. Fix the value, %s",
+		name, such, fix)
 }
 
 // promptKeyName returns a key as the client names it, such as "ctrl+shift+e".

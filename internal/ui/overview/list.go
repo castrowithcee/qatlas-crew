@@ -327,12 +327,12 @@ func (a *Area) listActions(p *place) []look.Action {
 	if a.prefs.CardsView() {
 		view = "Table"
 	}
-	out := []look.Action{{ID: spotView, Label: view}, {ID: spotRefresh, Label: "Refresh"}}
+	out := []look.Action{{ID: spotView, Key: "v", Label: view}, {ID: spotRefresh, Key: "r", Label: "Refresh"}}
 	if a.prefs.CardsView() {
-		out = append(out, look.Action{ID: spotSort, Label: "Sort: " + sortNames[p.order]})
+		out = append(out, look.Action{ID: spotSort, Key: "s", Label: "Sort: " + sortNames[p.order]})
 	}
 	if p.query.String() != "" {
-		out = append(out, look.Action{ID: spotClear, Label: "Clear filter"})
+		out = append(out, look.Action{ID: spotClear, Key: "x", Label: "Clear filter"})
 	}
 	return out
 }
