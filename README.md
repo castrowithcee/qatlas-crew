@@ -550,7 +550,7 @@ contents, which are not fetched.
 `Files` at the right of the top row shows the folder of the space, the one its first pane is in. `+ Terminal`, or
 `+ >_` where the row is short of room, shows the panes beside it.
 
-- Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
+- Click a row to mark it, double-click it to open it. The path leads back up. Below the list you switch hidden entries,
   sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict, `·`
   ignored.
 - `Find name` (`f`) searches names below the folder, `Find text` (`ctrl+f`) the lines of the files. A match opens the
