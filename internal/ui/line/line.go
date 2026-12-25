@@ -1,59 +1,89 @@
-// The keys, the kill buffer and the word boundaries follow herdr
+// The keys of a shell and the word boundaries follow herdr
 // (src/client/shell/text_editor.rs), Copyright herdr contributors, licensed
 // under the Apache License 2.0. See THIRD_PARTY_NOTICES.md.
 
-// Package line is the text of a one-line input with the keys of a shell.
+// Package line is the text of a one-line input with the keys of desktop apps
+// and some of a shell.
 package line
 
 import (
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/rivo/uniseg"
 )
 
 // Line is what is typed into one line. The zero value is an empty one.
 type Line struct {
-	text     string
-	cursor   int // bytes before it, always between two graphemes
-	selected bool
-	killed   string // what ctrl+y puts back
+	state
+	history
+	first int // bytes before what shows
 
 	Breaks bool // line breaks and tabs stay as they are
+	// Secret is for a password: it shows as dots, and neither the clipboard nor
+	// the history ever gets it.
+	Secret bool
+	Max    int // the most characters it takes, 0 for any number
+}
+
+// state is what ctrl+z brings back.
+type state struct {
+	text string
+	// Bytes before the cursor and before the other end of the selection, always
+	// between two graphemes. They are the same without a selection.
+	cursor, anchor int
 }
 
 // New is a line with text and the cursor at its end.
 func New(text string) Line {
 	var l Line
 	l.Insert(text)
+	l.history = history{}
 	return l
 }
 
 // Selected is a line whose whole text what is typed replaces.
 func Selected(text string) Line {
 	l := New(text)
-	l.selected = true
+	l.anchor = 0
 	return l
 }
 
-func (l *Line) String() string   { return l.text }
-func (l *Line) IsSelected() bool { return l.selected }
+func (l *Line) String() string { return l.text }
 
-// Before and After are the text on both sides of the cursor.
-func (l *Line) Before() string { return l.text[:l.cursor] }
-func (l *Line) After() string  { return l.text[l.cursor:] }
+// Selection is where the selected text starts and ends.
+func (l *Line) Selection() (from, to int) {
+	return min(l.cursor, l.anchor), max(l.cursor, l.anchor)
+}
 
-// Insert puts text at the cursor. Line breaks and tabs inside it become blanks,
-// line breaks at its end, other control characters and direction marks are
-// dropped. With Breaks the line breaks become plain ones and stay, like tabs.
-func (l *Line) Insert(text string) {
+// Insert puts text in place of the selection or at the cursor. Line breaks and
+// tabs inside it become blanks, line breaks at its end, other control
+// characters and direction marks are dropped. With Breaks the line breaks
+// become plain ones and stay, like tabs.
+func (l *Line) Insert(text string) { l.insert(text, otherChange) }
+
+func (l *Line) insert(text string, how change) {
+	from, to := l.Selection()
+	text = l.cleaned(text)
+	if l.Max > 0 {
+		room := l.Max - utf8.RuneCountInString(l.text[:from]) - utf8.RuneCountInString(l.text[to:])
+		if r := []rune(text); len(r) > room {
+			text = string(r[:max(room, 0)])
+		}
+	}
+	if text != "" {
+		l.replace(from, to, text, how)
+	}
+}
+
+func (l *Line) cleaned(text string) string {
 	if text = strings.ReplaceAll(text, "\r\n", "\n"); l.Breaks {
 		text = strings.ReplaceAll(text, "\r", "\n")
 	} else {
 		text = strings.TrimRight(text, "\r\n")
 	}
-	text = strings.Map(func(r rune) rune {
+	return strings.Map(func(r rune) rune {
 		switch {
 		case l.Breaks && (r == '\n' || r == '\t'):
 			return r
@@ -64,18 +94,20 @@ func (l *Line) Insert(text string) {
 		}
 		return r
 	}, text)
-	if text == "" {
-		return
-	}
-	if l.selected {
-		l.clear()
-	}
-	l.text = l.text[:l.cursor] + text + l.text[l.cursor:]
-	l.cursor += len(text)
-	l.snap()
 }
 
-func (l *Line) clear() { l.text, l.cursor, l.selected = "", 0, false }
+// replace puts text in the place of what is between two positions, with the
+// cursor behind it.
+func (l *Line) replace(from, to int, text string, how change) {
+	if from == to && text == "" {
+		return
+	}
+	l.remember(how)
+	l.text = l.text[:from] + text + l.text[to:]
+	l.cursor = from + len(text)
+	l.snap()
+	l.anchor = l.cursor
+}
 
 // snap moves the cursor behind the grapheme an edit has put it into.
 func (l *Line) snap() {
@@ -99,7 +131,7 @@ func graphemes(text string) (out []string) {
 }
 
 func (l *Line) previous() int {
-	before := graphemes(l.Before())
+	before := graphemes(l.text[:l.cursor])
 	if len(before) == 0 {
 		return 0
 	}
@@ -107,7 +139,7 @@ func (l *Line) previous() int {
 }
 
 func (l *Line) next() int {
-	cluster, _, _, _ := uniseg.FirstGraphemeClusterInString(l.After(), -1)
+	cluster, _, _, _ := uniseg.FirstGraphemeClusterInString(l.text[l.cursor:], -1)
 	return l.cursor + len(cluster)
 }
 
@@ -124,11 +156,18 @@ func class(cluster string) int {
 }
 
 // word is where the word before the cursor starts, or the one behind it ends:
-// blanks and one run of characters of the same class.
+// blanks and one run of characters of the same class. A secret does not tell
+// where its words are.
 func (l *Line) word(backward bool) int {
-	text := l.After()
+	switch {
+	case l.Secret && backward:
+		return 0
+	case l.Secret:
+		return len(l.text)
+	}
+	text := l.text[l.cursor:]
 	if backward {
-		text = l.Before()
+		text = l.text[:l.cursor]
 	}
 	clusters := graphemes(text)
 	size, run := 0, 0
@@ -147,86 +186,4 @@ func (l *Line) word(backward bool) int {
 		return l.cursor - size
 	}
 	return l.cursor + size
-}
-
-// remove deletes from start to end and keeps it for ctrl+y if asked.
-func (l *Line) remove(start, end int, kill bool) {
-	l.selected = false
-	if start == end {
-		return
-	}
-	if kill {
-		l.killed = l.text[start:end]
-	}
-	l.text, l.cursor = l.text[:start]+l.text[end:], start
-	l.snap()
-}
-
-type stroke struct {
-	code rune
-	mod  tea.KeyMod
-}
-
-var movements = map[stroke]func(*Line) int{
-	{tea.KeyLeft, 0}: (*Line).previous, {'b', tea.ModCtrl}: (*Line).previous,
-	{tea.KeyRight, 0}: (*Line).next, {'f', tea.ModCtrl}: (*Line).next,
-	{tea.KeyHome, 0}: start, {'a', tea.ModCtrl}: start,
-	{tea.KeyEnd, 0}: end, {'e', tea.ModCtrl}: end,
-	{'b', tea.ModAlt}: func(l *Line) int { return l.word(true) },
-	{'f', tea.ModAlt}: func(l *Line) int { return l.word(false) },
-}
-
-func start(*Line) int { return 0 }
-func end(l *Line) int { return len(l.text) }
-
-var edits = map[stroke]func(*Line){
-	{tea.KeyBackspace, 0}: (*Line).backspace, {'h', tea.ModCtrl}: (*Line).backspace,
-	{tea.KeyDelete, 0}: (*Line).delete,
-	{'d', tea.ModCtrl}: func(l *Line) { l.remove(l.cursor, l.next(), false) },
-	{'u', tea.ModCtrl}: func(l *Line) { l.remove(0, l.cursor, true) },
-	{'k', tea.ModCtrl}: func(l *Line) { l.remove(l.cursor, len(l.text), true) },
-	{'w', tea.ModCtrl}: killWordBack, {tea.KeyBackspace, tea.ModCtrl}: killWordBack,
-	{tea.KeyBackspace, tea.ModAlt}: killWordBack,
-	{'d', tea.ModAlt}:              func(l *Line) { l.remove(l.cursor, l.word(false), true) },
-	{'y', tea.ModCtrl}:             func(l *Line) { l.Insert(l.killed) },
-}
-
-func killWordBack(l *Line) { l.remove(l.word(true), l.cursor, true) }
-
-func (l *Line) backspace() {
-	if l.selected {
-		l.clear()
-		return
-	}
-	l.remove(l.previous(), l.cursor, false)
-}
-
-func (l *Line) delete() {
-	if l.selected {
-		l.clear()
-		return
-	}
-	l.remove(l.cursor, l.next(), false)
-}
-
-// Key takes a key that moves, deletes or types, and reports whether it was one.
-// Enter and esc are for whoever owns the line.
-func (l *Line) Key(k tea.Key) bool {
-	s := stroke{k.Code, k.Mod & (tea.ModShift | tea.ModCtrl | tea.ModAlt | tea.ModMeta | tea.ModSuper | tea.ModHyper)}
-	if k.BaseCode != 0 && s.code > unicode.MaxASCII {
-		s.code = k.BaseCode // another layout than the Latin one
-	}
-	if move, ok := movements[s]; ok {
-		l.cursor, l.selected = move(l), false
-		return true
-	}
-	if edit, ok := edits[s]; ok {
-		edit(l)
-		return true
-	}
-	if k.Text == "" || k.Mod&(tea.ModCtrl|tea.ModAlt) != 0 {
-		return false
-	}
-	l.Insert(k.Text)
-	return true
 }

@@ -117,11 +117,7 @@ func (m *Model) modeLabel() string {
 	case m.mode.kind != copyModeOn:
 		return ""
 	case m.mode.search != nil:
-		sign := "/"
-		if m.mode.backward {
-			sign = "?"
-		}
-		return " " + sign + m.mode.search.Before() + "_" + m.mode.search.After() + " × "
+		return " " + m.mode.sign() + m.mode.search.String() + "  × " // with a cell for the cursor
 	case m.mode.missed:
 		return " COPY  not found 0/0 × "
 	}
@@ -153,7 +149,12 @@ func (m *Model) modeBox(area Rect) (Rect, string) {
 	if text == "" || m.narrow() || area.Width < 1 || area.Height < 1 {
 		return Rect{}, ""
 	}
-	if m.method.StringWidth(text) > area.Width {
+	switch over := m.method.StringWidth(text) - area.Width; {
+	case over <= 0:
+	case m.mode.search != nil: // the field gets shorter
+		text = " " + m.mode.sign() + strings.Repeat(" ", max(area.Width-searchFrame, 0)) + " × "
+		text = m.method.Truncate(text, area.Width, "")
+	default:
 		text = m.method.Truncate(strings.TrimSpace(text), area.Width-2, "…") + " ×"
 	}
 	return Rect{area.X, area.Y + area.Height - 1, m.method.StringWidth(text), 1}, text
@@ -165,6 +166,20 @@ func (m *Model) drawMode(c *canvas, area Rect) Rect {
 		c.text(r.X, r.Y, r.Width, clean(text, false), look.Current().Mode)
 	}
 	return r
+}
+
+// placeMode makes the badge of the mode and what is in it react to the mouse.
+func (m *Model) placeMode(l layout, add func(Surface, target)) {
+	if r, _ := m.modeBox(l.panes); r.Height > 0 {
+		add(Surface{ID: "mode", Rect: r}, target{kind: onMode})
+		if m.mode.kind == navigateOn && r.Width > closeCells { // before its ×, the list to click
+			list := Rect{r.X, r.Y, r.Width - closeCells, 1}
+			add(Surface{ID: "modelist", Rect: list}, target{kind: onMode, action: actSpaceList})
+		}
+	}
+	if r := m.searchField(l); r.Width > 0 {
+		add(Surface{ID: "modesearch", Rect: r}, target{kind: onModeKey, action: actField})
+	}
 }
 
 // editScrollback has the server open the output of the focused pane in the

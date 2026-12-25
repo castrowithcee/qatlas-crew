@@ -46,11 +46,11 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 	case g.typing && msg.Code == tea.KeyEnter:
 		a.run(p)
 	case g.typing && msg.Code == tea.KeyBackspace:
-		g.edit(tea.Key(msg))
+		g.input.Key(tea.Key(msg), a.host)
 	case g.typing && back && g.query != "":
 		g.typing = false
 	case g.typing && !back:
-		g.edit(tea.Key(msg))
+		g.input.Key(tea.Key(msg), a.host)
 	case g.typing:
 		a.closeGrep(p)
 	default:
@@ -159,7 +159,7 @@ func (a *Area) paste(text string) {
 		}
 	case p.grep != nil:
 		if p.grep.typing {
-			p.grep.insert(text)
+			p.grep.input.Insert(text)
 		} else {
 			p.grep.list.Paste(text)
 		}
@@ -186,6 +186,7 @@ func (a *Area) gesture(g ui.Gesture) {
 		a.wheel(p, g.Steps)
 	case a.grip.Own(a.bars, g, g.LX, g.LY) || a.grip.Kit(a.targets, g, g.LX, g.LY):
 	case a.barClick(g):
+	case a.inSearch(p, g):
 	case p.edit != nil:
 		a.editGesture(p.edit, g)
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:

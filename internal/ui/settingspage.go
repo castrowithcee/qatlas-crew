@@ -181,7 +181,7 @@ func (p *settingsPage) edit(m *Model, key, text string) {
 
 // typedKey takes a key while a value is typed.
 func (p *settingsPage) typedKey(m *Model, k tea.Key) {
-	done, commit := p.input.edit(k)
+	done, commit := p.input.edit(m, k)
 	switch {
 	case commit:
 		p.commit(m)
@@ -268,6 +268,9 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 		add(Surface{ID: "section:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "section", row: i})
 	}
 	for y := range max(min(len(l.lines)-p.first, l.body.Height), 0) {
+		if l.lines[p.first+y].input {
+			placeField(add, p.field(l, y))
+		}
 		for _, h := range l.lines[p.first+y].hits {
 			at := Rect{l.body.X + h.x, l.body.Y + y, h.width, 1}
 			add(Surface{ID: "setting:" + strconv.Itoa(h.control), Rect: at},
@@ -279,6 +282,11 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 	}
 }
 
+// field is where the typed value is, at line y of the body.
+func (p *settingsPage) field(l settingsLayout, y int) Rect {
+	return Rect{l.body.X, l.body.Y + y, max(l.body.Width-1, 0), min(fieldRows, l.body.Height-y)}
+}
+
 func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	if l := p.layout(m); l.list.open() {
 		p.listGesture(m, t, g, l.list)
@@ -287,6 +295,8 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
 		p.scroll(m, g.Steps)
+	case t.action == actField && m.fieldGesture(&p.input, g):
+		m.relayout()
 	case !clicked(g):
 	case t.kind == onOutside:
 		m.closePopup()
@@ -345,7 +355,7 @@ func (p *settingsPage) drawBody(m *Model, c *canvas, l settingsLayout) *tea.Curs
 	for y := range max(min(len(l.lines)-p.first, l.body.Height), 0) {
 		line := l.lines[p.first+y]
 		if line.input {
-			cursor = m.drawField(c, Rect{l.body.X, l.body.Y + y, width, min(fieldRows, l.body.Height-y)}, &p.input, "", true)
+			cursor = m.drawField(c, p.field(l, y), &p.input, "", true)
 		} else if len(line.spans) > 0 {
 			c.line(l.body.X, l.body.Y+y, width, line.spans...)
 		}
