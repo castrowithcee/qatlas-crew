@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"sync"
+	"time"
 	"unicode/utf16"
 
 	tea "charm.land/bubbletea/v2"
@@ -23,6 +24,10 @@ const (
 	consoleHold = 50
 )
 
+// readable is not needed here: the console read returns by itself, which lets
+// answerHold give up.
+func readable(uintptr, time.Duration) bool { return false }
+
 // console reads the keys of the terminal in place of Bubble Tea's own reader,
 // which reports a press of Shift alone as Ctrl+Space. It has no Name, so Bubble
 // Tea does not take it for standard input and replace it with that reader.
@@ -31,12 +36,15 @@ type console struct {
 
 	mu    sync.Mutex
 	input consoleInput
+	hold  *answerHold
+	ready []byte // whole sequences to be read
 }
 
 // openInput returns the options for reading the terminal and what to call at
 // the end.
-func openInput() ([]tea.ProgramOption, func(), error) {
-	c := &console{handle: windows.Handle(os.Stdin.Fd()), input: consoleInput{base: baseChar}}
+func openInput(asked *queries) ([]tea.ProgramOption, func(), error) {
+	c := &console{handle: windows.Handle(os.Stdin.Fd()), hold: newAnswerHold(asked)}
+	c.input = consoleInput{base: baseChar, open: func() bool { return asked.open(time.Now()) }}
 	var before uint32
 	if err := windows.GetConsoleMode(c.handle, &before); err != nil {
 		return nil, nil, fmt.Errorf("read the mode of the console: %w", err)
@@ -95,13 +103,15 @@ func (c *console) Close() error                { return nil }
 func (c *console) Read(b []byte) (int, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if len(c.input.out) == 0 {
+	if len(c.ready) == 0 {
 		if err := c.fill(); err != nil {
 			return 0, err
 		}
+		c.ready = c.hold.feed(c.input.out) // also gives up on what has waited too long
+		c.input.out = nil
 	}
-	n := copy(b, c.input.out)
-	c.input.out = c.input.out[n:]
+	n := copy(b, c.ready)
+	c.ready = c.ready[n:]
 	return n, nil
 }
 
