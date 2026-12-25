@@ -103,6 +103,8 @@ func Press(key string) tea.KeyPressMsg {
 		m.Code = tea.KeyEnter
 	case "esc":
 		m.Code = tea.KeyEscape
+	case "delete":
+		m.Code = tea.KeyDelete
 	case "space":
 		m.Code, m.Text = tea.KeySpace, " "
 	default:

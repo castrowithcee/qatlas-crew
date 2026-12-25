@@ -30,6 +30,8 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 func (a *Area) fileKey(p *place, msg tea.KeyPressMsg) {
 	v := p.file.view
 	switch {
+	case v != nil && msg.Keystroke() == "ctrl+f" && v.Input() != tui.InputText:
+		v.Act(tui.ActionSearch)
 	case v != nil && p.file.yank.update(v, msg, func() bool { return v.Update(msg) }):
 	case a.keys.Is(msg, tui.ActionEdit, tui.InputNavigation):
 		a.startEdit(p)

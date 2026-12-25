@@ -1,6 +1,8 @@
   Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
- New space • Menu        │Outside the space: /work
- · demo                  │  work
+ New space • Menu        │  work
+ · demo                  │ Back to space • New • Find • More
+                         │────────────────────────────────────────────────────────────────
+                         │Outside the space: /work
                          │    NAME ▲       SIZE  MODIFIED  OWNER
                          │    ──────────────────────────────────
                          │>   demo/
@@ -12,9 +14,7 @@
                          │
                          │
                          │
+                         │
                          │  sort: name · ▲ ascending · [x] folders first
-                         │  [ ] hidden entries · columns
-                         │────────────────────────────────────────────────────────────────
-                         │  enter Open   n New   m Actions   / Filter   f Find name
-      « Hide sidebar        ctrl+f Find text   u Parent folder   b Back to space
+      « Hide sidebar        [ ] hidden entries · columns
 

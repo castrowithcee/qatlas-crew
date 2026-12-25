@@ -4,8 +4,11 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -21,23 +24,39 @@ func (f *fixture) methods() []string {
 	return out
 }
 
-// entry clicks the entry of the bar with key, which stands after two blanks.
+// entry clicks the button of the head or the foot whose key is key.
 func (f *fixture) entry(key string) {
 	f.t.Helper()
-	screen := f.screen()
-	for y := len(screen) - 1; y >= 0; y-- {
-		if at := strings.LastIndex(screen[y], "  "+key+" "); at >= 0 {
-			f.tap(len([]rune(screen[y][:at]))+2, y)
+	f.screen() // the targets are those of the last drawing
+	for _, t := range f.area.targets {
+		if got, ok := look.ActionClicked(tui.MouseResult{Item: t.Item}); ok && got == key {
+			x, y := f.areaAt()
+			f.tap(x+t.Rect.X, y+t.Rect.Y)
 			f.settle()
 			return
 		}
 	}
-	f.t.Fatalf("no entry %q\n%s", key, strings.Join(screen, "\n"))
+	f.t.Fatalf("no entry %q\n%s", key, strings.Join(f.screen(), "\n"))
+}
+
+// areaAt is where the area starts on the screen.
+func (f *fixture) areaAt() (x, y int) {
+	out, _ := f.area.View(f.area.width, f.area.height, true)
+	first := strings.TrimRight(ansi.Strip(strings.Split(out, "\n")[0]), " ")
+	for y, line := range f.screen() {
+		if at := strings.Index(line, first); at >= 0 {
+			return utf8.RuneCountInString(line[:at]), y
+		}
+	}
+	f.t.Fatalf("the area is not on the screen")
+	return 0, 0
 }
 
 func (f *fixture) offered() (keys []string) {
-	for _, b := range f.area.barButtons() {
-		keys = append(keys, b.Key)
+	for _, b := range append(f.area.headButtons(), f.area.footButtons()...) {
+		if b.Key != barMore { // its menu opens at the pointer
+			keys = append(keys, b.Key)
+		}
 	}
 	return keys
 }
@@ -66,7 +85,7 @@ func TestEveryShownKeyDoesWhatItsClickDoes(t *testing.T) {
 		},
 		"search typed": func(t *testing.T) *fixture {
 			f := opened(t, 100, 30, demo())
-			f.entry("ctrl+f")
+			f.more("Find text")
 			f.type_("needle")
 			return f
 		},
@@ -100,7 +119,6 @@ func TestEveryShownKeyDoesWhatItsClickDoes(t *testing.T) {
 func TestEditFromTheList(t *testing.T) {
 	f := opened(t, 100, 30, demo())
 	f.click(mainGo)
-	f.see("e Edit")
 	f.press(tea.Key{Code: 'e', Text: "e"})
 	if f.area.at.edit == nil {
 		t.Fatalf("no editor\n%s", strings.Join(f.screen(), "\n"))
@@ -121,7 +139,7 @@ func TestTypingDoesNothingOfTheBar(t *testing.T) {
 	}
 
 	f = opened(t, 100, 30, demo())
-	f.entry("ctrl+f")
+	f.more("Find text")
 	f.type_("enmfubx")
 	if f.area.at.grep.input.String() != "enmfubx" {
 		t.Errorf("searched text %q", f.area.at.grep.input.String())
@@ -151,5 +169,5 @@ func TestChosenColumnsKeepTheKeys(t *testing.T) {
 	if f.area.at.choosing() {
 		t.Error("still choosing")
 	}
-	f.see("Find name")
+	f.see("Find")
 }

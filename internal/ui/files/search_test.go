@@ -17,7 +17,7 @@ func TestSearchNames(t *testing.T) {
 		End:     api.SearchMatches, Limit: 1,
 	}
 	f := opened(t, 90, 20, d)
-	f.click("Find name")
+	f.click("Find")
 	f.requests()
 	f.type_("gui")
 	if got := f.requests(); !slices.Contains(got, api.MethodFilesFind) {
@@ -28,10 +28,10 @@ func TestSearchNames(t *testing.T) {
 	f.refresh()
 	f.see("docs/guide.md")
 	f.open("docs/guide.md")
-	f.see("# Guide", "esc Back")
+	f.see("# Guide", "‹ Files")
 
-	f.click("esc Back")
-	f.click("Find name")
+	f.click("‹ Files")
+	f.click("Find")
 	f.type_("gui")
 	f.press(esc) // leaves the matches and opens nothing
 	f.gone("# Guide")
@@ -46,29 +46,29 @@ func TestSearchContents(t *testing.T) {
 		End:     api.SearchTime, Limit: 10,
 	}
 	f := opened(t, 90, 20, d)
-	f.click("Find text")
+	f.more("Find text")
 	f.type_("needlx")
 	f.press(tea.Key{Code: tea.KeyBackspace})
 	f.type_("e")
-	f.click("enter Search")
+	f.click("Search")
 	f.see("main.go:41", "the needle here", "Stopped after 10 seconds, more may exist.")
 	f.snapshot("find_text")
 	f.refresh()
 	f.open("main.go:41")
 	f.see("the needle here", "match 1/1", " 41 ")
-	f.click("esc Back") // clears the search of the text
-	f.click("esc Back")
+	f.click("‹ Matches") // clears the search of the text
+	f.click("‹ Matches")
 	f.see("main.go:41")
 	f.press(enter)
 	f.see("match 1/1")
 	f.press(esc, esc, esc)
-	f.see("Find name")
+	f.see("Find")
 }
 
 func TestStopAndEmptySearch(t *testing.T) {
 	d := demo()
 	f := opened(t, 90, 20, d)
-	f.click("Find text")
+	f.more("Find text")
 	f.send(tea.PasteMsg{Content: "no\x1bthing"})
 	f.requests()
 	f.press(enter)
@@ -79,9 +79,9 @@ func TestStopAndEmptySearch(t *testing.T) {
 	f.send(tea.KeyPressMsg(enter)) // the answer is not taken in yet
 	f.see("Searching…")
 	f.server.Requests()
-	f.click("x Stop")
-	f.click("esc Back")
-	f.see("Find name")
+	f.click("Stop")
+	f.click("‹ Files")
+	f.see("Find")
 }
 
 func TestEscapeGivesTheKeyboardBackAtLast(t *testing.T) {
@@ -103,10 +103,10 @@ func TestFindNameStartsAnewAndTakesAPaste(t *testing.T) {
 	d := demo()
 	d.matches = api.FileMatches{Matches: []api.FileMatch{{Path: "docs/guide.md", Kind: api.FileKindFile}}}
 	f := opened(t, 90, 20, d)
-	f.click("Find name")
+	f.click("Find")
 	f.type_("old")
 	f.press(esc, esc) // while typing the bar offers only what applies to the filter
-	f.click("Find name")
+	f.click("Find")
 	f.requests()
 	f.send(tea.PasteMsg{Content: "guide"})
 	if got := f.requests(); !slices.Equal(got, []string{api.MethodFilesFind}) {

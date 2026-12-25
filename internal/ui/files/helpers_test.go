@@ -291,6 +291,13 @@ func (f *fixture) click(label string) {
 	f.t.Fatalf("no %q to click\n%s", label, strings.Join(f.screen(), "\n"))
 }
 
+// more picks an entry of the menu behind "More".
+func (f *fixture) more(label string) {
+	f.t.Helper()
+	f.click("More")
+	f.click(label)
+}
+
 // open double-clicks a row of a list.
 func (f *fixture) open(label string) {
 	f.t.Helper()

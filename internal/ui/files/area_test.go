@@ -51,13 +51,16 @@ func TestOnlyADoubleClickOpens(t *testing.T) {
 		opened []string
 	}{
 		"list":      {"", []string{"docs/", "main.go"}, []string{"guide.md", "println"}},
-		"find name": {"Find name", []string{"docs/guide.md", "main.go"}, []string{"# Guide", "println"}},
+		"find name": {"Find", []string{"docs/guide.md", "main.go"}, []string{"# Guide", "println"}},
 		"find text": {"Find text", []string{"docs/guide.md", "main.go"}, []string{"# Guide", "println"}},
 	} {
 		for i, row := range tt.rows { // the first one is marked from the start
 			t.Run(name+" "+row, func(t *testing.T) {
 				f := opened(t, 90, 20, d)
 				if tt.search != "" {
+					if name == "find text" {
+						f.click("More")
+					}
 					f.click(tt.search)
 					f.type_("m")
 				}
@@ -80,7 +83,7 @@ func TestOnlyADoubleClickOpens(t *testing.T) {
 
 func TestListFoldersHiddenAndMarks(t *testing.T) {
 	f := opened(t, 90, 20, demo())
-	f.see("docs/", "main.go", "current -> docs", "Find name", "Parent folder")
+	f.see("docs/", "main.go", "current -> docs", "Find", "More")
 	f.gone(".env")
 	if got := f.screen(); !slices.ContainsFunc(got, func(l string) bool { return strings.Contains(l, "M main.go") }) {
 		t.Errorf("no mark of git\n%s", strings.Join(got, "\n"))
@@ -112,18 +115,18 @@ func TestLeavingTheSpaceIsExplicit(t *testing.T) {
 			t.Errorf("a request left the space: %v", r)
 		}
 	}
-	f.click("Parent folder")
+	f.more("Parent folder")
 	f.see("Outside the space: /work", "outside.txt", "Back to space")
 	f.snapshot("outside")
 	f.open("outside.txt")
 	f.see("outside")
-	f.click("esc Back")
+	f.click("‹ Files")
 	f.click("Back to space")
 	f.see("main.go")
 	f.gone("Outside the space")
 
 	// Back at the root of the folder outside returns to the space, then leaves the area.
-	f.click("Parent folder")
+	f.more("Parent folder")
 	f.press(esc)
 	f.gone("Outside the space")
 	f.see("main.go")
@@ -132,7 +135,7 @@ func TestLeavingTheSpaceIsExplicit(t *testing.T) {
 func TestOpenFiles(t *testing.T) {
 	f := opened(t, 90, 16, demo())
 	f.open("main.go")
-	f.see("package main", "func main() {", "esc Back")
+	f.see("package main", "func main() {", "‹ Files")
 	if !strings.Contains(f.model.View().Content, "\x1b[") {
 		t.Error("no colors")
 	}
@@ -143,11 +146,11 @@ func TestOpenFiles(t *testing.T) {
 	}
 	f.snapshot("file")
 	f.press(esc)
-	f.see("Find name")
+	f.see("Find")
 
 	f.open("logo.png")
 	f.see("Binary file.")
-	f.click("esc Back")
+	f.click("‹ Files")
 	f.open("notes.txt")
 	f.see("Too large to show: 5120 KiB.")
 }
@@ -162,9 +165,9 @@ func TestSearchInAFile(t *testing.T) {
 	f.see("needle", "match 1/1")
 	f.press(esc) // ends the search
 	f.gone("match 1/1")
-	f.see("esc Back")
+	f.see("‹ Files")
 	f.press(esc)
-	f.see("Find name")
+	f.see("Find")
 }
 
 func TestLargeFolderStaysUsable(t *testing.T) {
@@ -222,7 +225,7 @@ func TestMouseSortsScrollsAndWraps(t *testing.T) {
 	f.see("sort: size")
 	f.open("also ->") // a link to a file opens
 	f.see("This file is gone.")
-	f.click("esc Back")
+	f.click("‹ Files")
 
 	f.open("M main.go")
 	f.gone("end")

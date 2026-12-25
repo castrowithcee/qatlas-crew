@@ -85,7 +85,7 @@ func (a *Area) newGrep(dir []string) *grep {
 
 // inSearch lets the left button put the cursor into the text to search for and select there, and reports whether it did.
 func (a *Area) inSearch(p *place, g ui.Gesture) bool {
-	if _, y := g.Origin(); p.edit != nil || p.file != nil || p.grep == nil || y != 0 {
+	if _, y := g.Origin(); p.edit != nil || p.file != nil || p.grep == nil || y != a.searchRow {
 		return false
 	}
 	if !ui.LineGesture(&p.grep.input, g, len(textLabel), look.FieldWidth) {

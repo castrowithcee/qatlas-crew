@@ -1,7 +1,7 @@
   Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
- New space • Menu        │secret.conf
- · demo                  │Could not read the file: refused
-                         │
+ New space • Menu        │‹ Files  secret.conf
+ · demo                  │────────────────────────────────────────────────────────────────
+                         │Could not read the file: refused
                          │
                          │
                  ┌──────────────────────────────────────────────────────┐
@@ -19,6 +19,6 @@
                          │
                          │
                          │
-                         │────────────────────────────────────────────────────────────────
-      « Hide sidebar        esc Back
+                         │
+      « Hide sidebar
 

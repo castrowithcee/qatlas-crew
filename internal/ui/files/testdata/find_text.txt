@@ -1,6 +1,8 @@
   Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
- New space • Menu        │Text: needle
- · demo                  │  ⚠ Stopped after 10 seconds, more may exist.
+ New space • Menu        │‹ Files  Find text                                   New search
+ · demo                  │────────────────────────────────────────────────────────────────
+                         │Text: needle
+                         │  ⚠ Stopped after 10 seconds, more may exist.
                          │  MATCH       TEXT
                          │  ───────────────────────────
                          │> main.go:41  the needle here
@@ -14,7 +16,5 @@
                          │
                          │
                          │
-                         │
-                         │────────────────────────────────────────────────────────────────
-      « Hide sidebar        esc Back   enter Open   ctrl+f New search
+      « Hide sidebar
 
