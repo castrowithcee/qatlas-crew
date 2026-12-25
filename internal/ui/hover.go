@@ -63,7 +63,7 @@ func (m *Model) hotNow() hot {
 	var at Rect
 	switch t.kind {
 	case onAreaBody:
-		at, ok = m.areaHot(s.Rect, p.x, p.y)
+		at, ok = m.areaHot(t.area, s.Rect, p.x, p.y)
 	case onPrompt:
 		at, ok = m.promptHot(p.x, p.y)
 	default:
@@ -79,7 +79,7 @@ func (m *Model) hotNow() hot {
 // only dragged are not.
 func (m *Model) clickable(id string, t target) bool {
 	switch t.kind {
-	case onFrame, onScreen, onBorder, onDivider, onSpaces, onAgents, onListHead, onFloat, onFloatAway:
+	case onFrame, onScreen, onBorder, onDivider, onAreaSplit, onSpaces, onAgents, onListHead, onFloat, onFloatAway:
 		return false
 	case onPopup:
 		return strings.HasPrefix(id, "scroll:")
@@ -96,8 +96,8 @@ func (m *Model) clickable(id string, t target) bool {
 	return true
 }
 
-func (m *Model) areaHot(area Rect, x, y int) (Rect, bool) {
-	a, ok := m.shownArea().(Hoverer)
+func (m *Model) areaHot(i int, area Rect, x, y int) (Rect, bool) {
+	a, ok := m.areas.list[i-1].(Hoverer)
 	if !ok {
 		return Rect{}, false
 	}

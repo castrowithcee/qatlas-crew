@@ -17,6 +17,10 @@ func TestEditAndSave(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
 	f.see("ctrl+s Save   esc Cancel", "package main")
+	sp, _ := f.client.Tab()
+	if !f.area.NeedsColumn(sp.ID) {
+		t.Error("an editor leaves room for another area")
+	}
 	f.requests()
 	f.press(save)
 	if got := f.requests(); slices.Contains(got, api.MethodFilesWrite) {

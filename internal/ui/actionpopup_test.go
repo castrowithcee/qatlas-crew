@@ -218,7 +218,7 @@ func TestActionsOfAnArea(t *testing.T) {
 
 	// What was marked elsewhere meanwhile is not what the list was about.
 	f.press(":")
-	f.model.areas.space = "other"
+	f.model.areas.told[1] = "other"
 	f.model.carryOut(f.goList().scope, func() (command, bool) { return f.goList().scope.actions[0], true })
 	f.took(&area.testArea)
 }

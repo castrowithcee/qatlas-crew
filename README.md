@@ -578,7 +578,10 @@ contents, which are not fetched.
 ### Files
 
 `Files` at the right of the top row shows the folder of the space, the one its first pane is in. `With terminal`, or
-`>_` where the row is short of room, shows the panes beside it.
+`>_` where the row is short of room, shows the panes beside it. `Two areas`, or `⊟`, then puts a second area on the
+screen: `Git` above `Files`, the border between them can be dragged, and a click on a name in the top row closes that
+area. An open file, an editor or a diff takes the whole column until you leave it. A narrow or low terminal shows one
+area.
 
 - Click a row to mark it, double-click it to open it. The path leads back up. Below the list you switch hidden entries,
   sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict, `·`

@@ -15,6 +15,8 @@ type layout struct {
 	room    Rect // the server lays the panes out in it, which is panes but for the window of a prompt
 	divider Rect // between the panes and an area beside them
 	area    Rect // equal to panes if the area covers them
+	parts   []areaPart
+	split   Rect // between two areas stacked in area
 	status  Rect // the status line, under the whole width
 	prompt  promptPlace
 }
@@ -64,6 +66,7 @@ func (m *Model) layout() layout {
 	} else {
 		l = wideArrange(m.width, m.height, m.full, m.sideWidth(), m.shownArea() != nil, m.besideWidth(), m.side.statusLine())
 	}
+	m.stackAreas(&l)
 	m.placePrompt(&l)
 	return l
 }
@@ -96,6 +99,7 @@ func (m *Model) relayout() {
 	m.checkRename()
 	m.followNarrow()
 	m.checkArea()
+	m.areas.placed = m.visibleAreas()
 	m.checkPopup()
 	m.checkPrompt()
 	m.checkMode()

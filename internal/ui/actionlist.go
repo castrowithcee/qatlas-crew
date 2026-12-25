@@ -72,7 +72,7 @@ func (m *Model) commandScope() commandScope {
 	if m.prompt != nil {
 		s.pane = m.prompt.pane
 	} else if m.areaHasKeys() {
-		s.area = m.areas.open
+		s.area = m.keyed()
 		s.actions = m.areaCommands()
 	}
 	if s.pane != "" {
@@ -116,7 +116,8 @@ func (m *Model) promptCommand(s commandScope) command {
 // areaCommands are what the open area names now: its actions, then the entries
 // of the menu about what is marked in it.
 func (m *Model) areaCommands() (out []command) {
-	set, open, space := m.areas.set, m.areas.open, m.areas.space
+	set, open := m.areas.set, m.keyed()
+	space := m.areas.told[open]
 	lister, ok := m.areas.list[open-1].(ActionLister)
 	if !ok {
 		return nil
@@ -127,7 +128,7 @@ func (m *Model) areaCommands() (out []command) {
 		}
 		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: lister.Title(),
 			run: func(m *Model) {
-				if m.areas.set == set && m.areas.open == open && m.areas.space == space {
+				if m.areas.set == set && m.keyed() == open && m.areas.told[open] == space {
 					run(m)
 				}
 			}})

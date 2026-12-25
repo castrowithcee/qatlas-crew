@@ -2,6 +2,7 @@ package ui
 
 import (
 	"errors"
+	"slices"
 	"time"
 	"unicode/utf8"
 
@@ -215,6 +216,9 @@ func (m *Model) finish() tea.Cmd {
 	}
 	m.followSetup()
 	m.followKeyboard()
+	if !slices.Equal(m.visibleAreas(), m.areas.placed) {
+		m.relayout() // an area took the whole column or gave it back
+	}
 	m.noteHidden()
 	m.switchPixels()
 	m.noteTitle()
@@ -288,7 +292,9 @@ func (m *Model) sync() {
 	m.watchAlerts()
 	m.relayout()
 	m.askHover()
-	m.toArea(AreaSynced{})
+	for _, i := range m.visibleAreas() {
+		m.deliver(i, AreaSynced{})
+	}
 }
 
 func (m *Model) resize(width, height int) {
