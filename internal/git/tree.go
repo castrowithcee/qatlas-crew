@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os/exec"
 	"strconv"
 	"strings"
 )
@@ -43,7 +44,9 @@ func Partial(ctx context.Context, root string) bool {
 // Files returns the regular files of commit, without links and submodules. It runs with low priority.
 func Files(ctx context.Context, root, commit string) ([]File, error) {
 	var out bytes.Buffer
-	end, err := lowLook(ctx, root, nil, &out, "ls-tree", "-r", "-z", "--full-tree", commit)
+	j := readJob(root)
+	j.low = true
+	end, err := startTwice(ctx, j, &out, append(readSettings(), "ls-tree", "-r", "-z", "--full-tree", commit)...)
 	switch {
 	case err != nil:
 		return nil, err
@@ -65,8 +68,24 @@ func Files(ctx context.Context, root, commit string) ([]File, error) {
 // and nil for a content of more than limit bytes. A content the repository does not have, which is never fetched, is
 // not handed over.
 func Blobs(ctx context.Context, root string, ids []string, limit int, each func(id string, data []byte)) error {
+	n, err := blobs(ctx, root, ids, limit, each)
+	if !errors.Is(err, exec.ErrWaitDelay) {
+		return err
+	}
+	// Git answers in the order of ids, so another run takes up behind the last answer that came whole.
+	if n < len(ids) {
+		more, err := blobs(ctx, root, ids[n:], limit, each)
+		if n += more; n < len(ids) || !errors.Is(err, exec.ErrWaitDelay) {
+			return err
+		}
+	}
+	return nil
+}
+
+// blobs is one run of git for Blobs. It also returns how many of ids git answered in full.
+func blobs(ctx context.Context, root string, ids []string, limit int, each func(id string, data []byte)) (int, error) {
 	if len(ids) == 0 {
-		return nil
+		return 0, nil
 	}
 	pr, pw := io.Pipe()
 	type result struct {
@@ -74,36 +93,38 @@ func Blobs(ctx context.Context, root string, ids []string, limit int, each func(
 		err error
 	}
 	done := make(chan result, 1)
+	j := readJob(root)
+	j.in, j.out, j.low = strings.NewReader(strings.Join(ids, "\n")+"\n"), pw, true
 	go func() {
-		end, err := lowLook(ctx, root, strings.NewReader(strings.Join(ids, "\n")+"\n"), pw, "cat-file", "--batch")
+		end, err := start(ctx, j, append(readSettings(), "cat-file", "--batch")...)
 		_ = pw.Close()
 		done <- result{end, err}
 	}()
-	read := readBatch(bufio.NewReader(pr), limit, each)
+	n, read := readBatch(bufio.NewReader(pr), limit, each)
 	_ = pr.CloseWithError(errors.New("no more is read"))
 	r := <-done
 	switch {
 	case r.err != nil:
-		return r.err
+		return n, r.err
 	case r.end.code != 0 && !Partial(ctx, root):
 		// An old git that cannot switch off the fetch of a missing object ends here in a partial clone.
-		return r.end.refusal()
+		return n, r.end.refusal()
 	case r.end.code != 0:
-		return nil
+		return n, nil
 	}
-	return read
+	return n, read
 }
 
-// readBatch reads the answers of cat-file --batch.
-func readBatch(r *bufio.Reader, limit int, each func(id string, data []byte)) error {
+// readBatch reads the answers of cat-file --batch and returns how many came whole.
+func readBatch(r *bufio.Reader, limit int, each func(id string, data []byte)) (int, error) {
 	var buf []byte
-	for {
+	for n := 0; ; n++ {
 		head, err := r.ReadString('\n')
 		if errors.Is(err, io.EOF) {
-			return nil
+			return n, nil
 		}
 		if err != nil {
-			return err
+			return n, err
 		}
 		f := strings.Fields(head)
 		if len(f) != 3 {
@@ -111,11 +132,11 @@ func readBatch(r *bufio.Reader, limit int, each func(id string, data []byte)) er
 		}
 		size, err := strconv.Atoi(f[2])
 		if err != nil {
-			return err
+			return n, err
 		}
 		if size > limit {
 			if _, err := r.Discard(size + 1); err != nil {
-				return err
+				return n, err
 			}
 			each(f[0], nil)
 			continue
@@ -124,7 +145,7 @@ func readBatch(r *bufio.Reader, limit int, each func(id string, data []byte)) er
 			buf = make([]byte, size+1)
 		}
 		if _, err := io.ReadFull(r, buf[:size+1]); err != nil {
-			return err
+			return n, err
 		}
 		each(f[0], buf[:size])
 	}
