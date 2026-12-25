@@ -35,6 +35,8 @@ type Config struct {
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
+	// PromptLayout says where that window opens: PromptBelow, PromptBeside or PromptLarge.
+	PromptLayout string `yaml:"prompt_layout"`
 	// ImagePasteKey pastes an image of the clipboard into a session on another machine, "" for no key.
 	ImagePasteKey string `yaml:"image_paste_key"`
 	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
@@ -95,6 +97,13 @@ const (
 	EditorExternal = "external"
 )
 
+// The values of prompt_layout.
+const (
+	PromptBelow  = "below"  // under the panes, whose programs keep their size
+	PromptBeside = "beside" // on the right half, next to narrower panes
+	PromptLarge  = "large"  // over nearly the whole screen
+)
+
 const (
 	minScrollback = 100
 	maxScrollback = 1_000_000
@@ -113,7 +122,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptKey: DefaultPromptKey, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
+		PromptKey: DefaultPromptKey, PromptLayout: PromptBelow, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
 		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Sudo: DefaultSudo(),
@@ -219,6 +228,10 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 
 func knownEditor(name string) bool { return name == EditorBuiltin || name == EditorExternal }
 
+func knownPromptLayout(s string) bool {
+	return s == PromptBelow || s == PromptBeside || s == PromptLarge
+}
+
 const unknownSetting = "unknown"
 
 // set takes one setting. It returns what is wrong with it, "" for nothing; the
@@ -285,6 +298,8 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setWorktreeDirectory(v)
 	case "prompt_key", "image_paste_key":
 		return c.setKey(name, v)
+	case "prompt_layout":
+		return setOneOf(name, v, &c.PromptLayout, knownPromptLayout, `"below", "beside" or "large"`)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
 		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set} {
@@ -377,6 +392,9 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if !knownEditor(c.FileEditor) {
 			return fmt.Errorf("file_editor unknown")
+		}
+		if !knownPromptLayout(c.PromptLayout) {
+			return fmt.Errorf("prompt_layout unknown")
 		}
 		return nil
 	}

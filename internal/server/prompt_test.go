@@ -285,6 +285,31 @@ type failure struct {
 	says   string
 }
 
+// A window beside the pane makes that narrower, so that the prompt wraps elsewhere.
+func TestPromptIsWrittenAtAnotherWidth(t *testing.T) {
+	p := startPrompt(t)
+	old := strings.TrimSpace(strings.Repeat("several words ", 9))
+	p.term.with(func(a *fakeagent.Agent) { a.Set(old) })
+	p.c.waitScreen(p.pane, "several words")
+	opened := p.open()
+	if opened.Text != old {
+		t.Fatalf("read %q", opened.Text)
+	}
+	p.term.with(func(a *fakeagent.Agent) { a.Cols = 30 })
+	p.c.waitScreen(p.pane, "\n"+strings.Repeat("─", 30)+" ")
+	p.c.must(api.MethodPromptWrite, api.PromptWrite{Pane: p.pane, State: opened.State, Text: "new"}, nil)
+	if got := p.term.text(); got != "new" {
+		t.Errorf("the field holds %q", got)
+	}
+
+	opened = p.open()
+	p.term.with(func(a *fakeagent.Agent) { a.Set("other"); a.Cols = 60 })
+	p.c.waitScreen(p.pane, "other")
+	if err := p.c.call(api.MethodPromptWrite, api.PromptWrite{Pane: p.pane, State: opened.State, Text: "x"}, nil); err == nil {
+		t.Error("a changed field was written")
+	}
+}
+
 func failures() map[string]failure {
 	return map[string]failure{
 		"field has changed": {code: api.CodePromptRefused, says: "changed", before: func(p *promptTest) {

@@ -23,6 +23,7 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 		return nil
 	}
 	side.Prompts.Key = func() string { return settings.Config().PromptKey }
+	side.Prompts.Layout = func() string { return settings.Config().PromptLayout }
 	side.Prompts.Keys = func() *config.Keymap { return settings.Config().Keymap() }
 	side.Alerts = &ui.Alerts{
 		Settings: func() config.Notify { return settings.Config().Notify },

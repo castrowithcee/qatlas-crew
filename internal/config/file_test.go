@@ -102,6 +102,7 @@ func TestSetRefusesWrongValues(t *testing.T) {
 	path := writeSettings(t, content)
 	for name, value := range map[string]any{
 		"narrow_width": 5, "scrollback_lines": "many", "worktree_directory": "relative", "prompt_key": "ctrl+alt+z",
+		"prompt_layout": "left",
 	} {
 		if err := ReadFile(path).Set(name, value); err == nil {
 			t.Errorf("%s: %v was accepted", name, value)
