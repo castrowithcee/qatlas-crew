@@ -42,6 +42,8 @@ type view interface {
 	// gesture takes the mouse, with places in the area.
 	gesture(g ui.Gesture)
 	longPressAt(x, y int) bool
+	// hoverAt is what a click at x, y would act on beside the targets and bars of the drawing.
+	hoverAt(x, y int) (ui.Rect, bool)
 	// take gets the choices of its menus.
 	take(msg tea.Msg)
 	// typing reports that every key belongs to the view.

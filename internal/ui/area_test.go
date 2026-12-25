@@ -134,10 +134,10 @@ func TestAreaCoversOrStandsBeside(t *testing.T) {
 		t.Error("the area is still open")
 	}
 
-	f.send(tea.WindowSizeMsg{Width: 30, Height: 8})
+	f.send(tea.WindowSizeMsg{Width: 40, Height: 8})
 	f.on("area:1")
 	f.send(keys("ctrl+b", "d")...)
-	f.want(resize(30, 6)) // too narrow for both
+	f.want(resize(40, 6)) // too narrow for both
 }
 
 func TestAreaKeysAndFocus(t *testing.T) {

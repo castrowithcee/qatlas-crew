@@ -29,8 +29,8 @@
 |...................................................c|
 |...................................................c|
 |...................................................c|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|gggggggggggggggggggggggggggggggggggggggggggggggggggg|
+|gggggggggggggggggggggggggggggggggggggggggggggggggggg|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
@@ -38,4 +38,5 @@ c "\x1b[90m"
 d "\x1b[7m"
 e "\x1b[1;7m"
 f "\x1b[1;90m"
+g "\x1b[1;7;4;34m"
 cursor none

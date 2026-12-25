@@ -1,4 +1,4 @@
-|  1   ×   +                                 ◫ Split   ≡   ⤢ |
+|  1   ×   +                       ◫ Split • ⤢ • ≡ • Actions |
 |┌ 長い title … ─  │  ─  □  × ┐┌ ]0;evil長い title 長い ti… ┐|
 |│                            ││                            │|
 |│                            ││                            │|
@@ -6,21 +6,22 @@
 |│                            │┌────────────────────────────┐|
 |│                            ││                            │|
 |└────────────────────────────┘└────────────────────────────┘|
-| Snippets                                       ctrl+b Keys |
+|                                                            |
 
-|aaaaaaaa.bbb...............................bbbbbbbbb.bbb.bbb|
-|c.d d dddddddd.c.bbbbbbbbbbbbce.eeeeeeee e eeeeeeee e eeee.e|
-|c............................ce............................e|
-|c............................ce............................e|
-|c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|c............................ce............................e|
-|cccccccccccccccccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|................................................dddddd......|
+|aaaaaaaa.bbb.....................bbbbbbbbbcbbbcbbbcbbbbbbbbb|
+|d.e e eeeeeeee.d.bbbbbbbbbbbbdf.ffffffff f ffffffff f ffff.f|
+|d............................df............................f|
+|d............................df............................f|
+|d............................dffffffffffffffffffffffffffffff|
+|d............................dffffffffffffffffffffffffffffff|
+|d............................df............................f|
+|ddddddddddddddddddddddddddddddffffffffffffffffffffffffffffff|
+|............................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[34m"
-d "\x1b[1;34m"
-e "\x1b[90m"
+c "\x1b[1;2;7m"
+d "\x1b[34m"
+e "\x1b[1;34m"
+f "\x1b[90m"
 cursor none

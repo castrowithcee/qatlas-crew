@@ -252,10 +252,11 @@ func (m *Model) slotAt(machine string, id state.ID, y int) *dropSlot {
 	p := m.side.parts(m.layout().side)
 	entries, list := m.spaceList(p)
 	lo, hi := block(entries, machine)
-	if y < p.spaces.Y-1 || y >= p.add.Y || hi == 0 {
+	below := p.spaces.Y + p.spaces.Height
+	if y < p.spaces.Y-1 || y >= below || hi == 0 {
 		return nil
 	}
-	slots, top, bottom := dropSlots(id, entries, list, lo, hi, p.add.Y)
+	slots, top, bottom := dropSlots(id, entries, list, lo, hi, below)
 	if m.grouped() && (y < top-1 || y > bottom) {
 		return nil
 	}

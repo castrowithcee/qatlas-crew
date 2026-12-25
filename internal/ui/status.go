@@ -12,11 +12,12 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// What a click on a part of the status line is for, besides actPrompt.
+// What a click on a part of the status line is for, and statusKeys that on the button "Actions" of the tab row.
 const (
 	statusRepo   = "repo"
 	statusFolder = "folder"
 	statusKeys   = "keys"
+	statusUpdate = "update"
 )
 
 const (
@@ -42,65 +43,43 @@ type statusText struct {
 	dir    string
 }
 
-// statusParts lays out the status line in r: the snippets on the left, the
-// buttons on the right, the stand of the focused pane in the rest. In little room the folder is cut
-// first, then "Edit prompt" goes, then the branch is cut.
+// statusParts lays out the status line in r: the stand of the focused pane on the left, only as wide as its text,
+// the version or the update on the right. In little room the folder is cut first, then the version goes, then the
+// branch is cut. An update stays.
 func (m *Model) statusParts(r Rect) []statusPart {
 	if r.Height == 0 {
 		return nil
 	}
-	var edit, keys statusPart
-	if m.useful(actPrompt) {
-		edit = m.statusButton(actPrompt, m.promptKey(), "Edit prompt")
-	}
-	if p := m.keymap().Prefixes; len(p) > 0 {
-		keys = m.statusButton(statusKeys, p[0], "Keys")
-	}
 	text := m.statusText()
-	snippets := m.statusButton("snippets", "", "Snippets")
-	if snippets.at.Width > r.Width {
-		snippets = statusPart{}
+	right := m.statusVersion()
+	// The blanks around the text.
+	room := max(r.Width-right.at.Width-2, 0)
+	if right.at.Width > r.Width || right.action == "" && m.spansWidth(text.spans) > room {
+		right, room = statusPart{}, max(r.Width-2, 0)
 	}
-	snippets.at.X, snippets.at.Y = r.X, r.Y
-	start := r.X + snippets.at.Width
-	room := func() int {
-		w := r.Width - snippets.at.Width - 2 // the blanks around the text
-		for _, b := range []statusPart{edit, keys} {
-			if b.at.Width > 0 {
-				w -= b.at.Width + statusGap
-			}
-		}
-		return max(w, 0)
-	}
-	if m.spansWidth(text.spans) > room() {
-		edit = statusPart{}
-	}
-	left := statusPart{action: text.action, at: Rect{start, r.Y, min(room()+2, r.X+r.Width-start), 1}}
-	left.spans = append([]span{{text: " "}}, m.fitStatus(text, room())...)
+	left := statusPart{action: text.action, spans: m.fitStatus(text, room)}
+	left.at = Rect{r.X + 1, r.Y, min(m.spansWidth(left.spans), room), 1}
 	out := []statusPart{left}
-	if snippets.at.Width > 0 {
-		out = append(out, snippets)
-	}
-	x := r.X + r.Width
-	for _, b := range []statusPart{keys, edit} {
-		if b.at.Width > 0 && x-b.at.Width >= start {
-			x -= b.at.Width
-			b.at.X, b.at.Y = x, r.Y
-			out = append(out, b)
-			x -= statusGap
-		}
+	if right.at.Width > 0 {
+		right.at.X, right.at.Y = r.X+r.Width-right.at.Width, r.Y
+		out = append(out, right)
 	}
 	return out
 }
 
-// statusButton is a button with the key that does the same, "" for none.
-func (m *Model) statusButton(action, key, label string) statusPart {
-	spans := []span{{text: " "}}
-	if key != "" {
-		spans = append(spans, span{key, look.Current().Accent}, span{text: " "})
+// statusVersion is the running version, or the button that installs a newer one.
+func (m *Model) statusVersion() statusPart {
+	u := m.side.Updates
+	if u == nil {
+		return statusPart{}
 	}
-	spans = append(spans, span{text: label + " "})
-	return statusPart{action: action, spans: spans, at: Rect{Width: m.spansWidth(spans), Height: 1}}
+	out := statusPart{spans: []span{{" " + shortVersion(u.Running) + " ", look.Current().Quiet}}}
+	if newer := m.side.newVersion(); newer != "" {
+		label := " Update " + shortVersion(u.Running) + " → " + shortVersion(newer) + " "
+		out = statusPart{action: statusUpdate, spans: []span{{label, look.Current().Accent}}}
+	}
+	out.at = Rect{Width: m.spansWidth(out.spans), Height: 1}
+	return out
 }
 
 func (m *Model) spansWidth(spans []span) (w int) {
@@ -251,8 +230,8 @@ func (m *Model) statusClick(action string) {
 		m.openFirst(func(a Area) bool { _, ok := a.(RepoShower); return ok })
 	case statusFolder:
 		m.openFirst(func(a Area) bool { _, ok := a.(FolderSummer); return ok })
-	default:
-		m.barAction(action)
+	case statusUpdate:
+		m.update()
 	}
 }
 

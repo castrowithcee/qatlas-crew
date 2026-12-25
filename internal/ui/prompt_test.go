@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -381,7 +382,7 @@ func TestPromptOfferedAfterAFailedRead(t *testing.T) {
 	}
 }
 
-// The button is in the status line, or in the tab row without one.
+// The button is in the tab row, with a status line and without one.
 func TestPromptButton(t *testing.T) {
 	for _, line := range []bool{true, false} {
 		f, id := claude(t, wide, 24)
@@ -389,13 +390,7 @@ func TestPromptButton(t *testing.T) {
 		f.model.relayout()
 		f.settle()
 		f.server.Requests()
-		f.mustHave(line, "status:"+actPrompt)
-		f.mustHave(!line, "prompt")
-		if line {
-			f.on("status:" + actPrompt)
-		} else {
-			f.on("prompt")
-		}
+		f.on("prompt")
 		f.settle()
 		f.want(opened(id))
 		if f.promptText() != promptText {
@@ -406,8 +401,7 @@ func TestPromptButton(t *testing.T) {
 
 func TestPromptInTheSwitcher(t *testing.T) {
 	f, _ := claude(t, 50, 40)
-	f.model.openSwitcher()
-	if !strings.Contains(f.screen(), "Edit prompt") {
-		t.Errorf("screen\n%s", f.screen())
+	if !slices.ContainsFunc(f.model.menuItems(), func(it switchItem) bool { return it.id == "prompt" }) {
+		t.Error("the switcher has no line for the prompt")
 	}
 }

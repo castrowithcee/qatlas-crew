@@ -1,4 +1,4 @@
-|  1   ×   +                             ◫ Split   ≡   ⤢ |
+|  1   ×   +                   ◫ Split • ⤢ • ≡ • Actions |
 |                                                        |
 |                                                        |
 |                                                        |
@@ -11,9 +11,9 @@
 |│  a very long reason a very long reason a very long   │|
 |│  reason a very long reason a very long reason a very…│|
 |└──────────────────────────────────────────────────────┘|
-| Snippets                                   ctrl+b Keys |
+|                                                        |
 
-|aaaaaaaa.bbb...........................bbbbbbbbb.bbb.bbb|
+|aaaaaaaa.bbb.................bbbbbbbbbcbbbcbbbcbbbbbbbbb|
 |........................................................|
 |........................................................|
 |........................................................|
@@ -21,16 +21,16 @@
 |........................................................|
 |........................................................|
 |........................................................|
-|cccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|cccddddddddddddddddddddddddddddddddddddddddddddddddddd.c|
-|cccddddddddddddddddddddddddddddddddddddddddddddddddd...c|
-|cccddddddddddddddddddddddddddddddddddddddddddddddddddddc|
-|cccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|............................................eeeeee......|
+|dddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.d|
+|dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...d|
+|dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
+|dddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|........................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[31m"
-d "\x1b[1m"
-e "\x1b[1;34m"
+c "\x1b[1;2;7m"
+d "\x1b[31m"
+e "\x1b[1m"
 cursor none

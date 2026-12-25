@@ -1,6 +1,6 @@
-  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
- · demo                  │  demo
-                         │/ *gui
+  Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
+ New space • Menu        │  demo
+ · demo                  │/ *gui
                          │    NAME           SIZE  MODIFIED  OWNER
                          │    ────────────────────────────────────
                          │>   docs/guide.md
@@ -15,6 +15,6 @@
                          │
                          │  Only the first 1 matches are shown.
                          │  [ ] hidden entries · columns
- + New   Menu            │────────────────────────────────────────────────────────────────
+                         │────────────────────────────────────────────────────────────────
       « Hide sidebar        enter Apply   esc Cancel
- Snippets                                                                     ctrl+b Keys
+

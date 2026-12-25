@@ -12,8 +12,17 @@ import (
 // actionRef starts the item of the target of an action of the bar.
 const actionRef = "\x00k"
 
-// Action is an entry of the bar: the key that does it, which is also what a click sends, and what it does.
-type Action struct{ Key, Label string }
+// Action is an entry of a bar: the key that does it, which is also what a click sends, and its name. A Toolbar draws
+// the name alone, with Icon before it, and shows Active as the chosen one. Desc says what it does where a list of
+// actions has room for that. A click reports ID instead of Key if it is set. Gap sets it apart from the one before
+// on a Toolbar, as the first of a new group.
+type Action struct {
+	Key, Label string
+	Desc, Icon string
+	ID         string
+	Active     bool
+	Gap        bool
+}
 
 // KeyBar draws the bar below an area of height lines: a rule, then the entries in lines of at most width cells, with a
 // target for each. It takes at most half of the height, giving up the rule first and then the last entries, whose keys

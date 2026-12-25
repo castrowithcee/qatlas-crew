@@ -1,6 +1,6 @@
-  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
- · demo                  │main.go
-                         │  1 package main
+  Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
+ New space • Menu        │main.go
+ · demo                  │  1 package main
                          │  2
                          │  3 func main() {
                          │  4     println("hi")
@@ -11,6 +11,6 @@
                          │
                          │
                          │  / search      w wrap lines off      # on        lines 1-5 of 5
- + New   Menu            │────────────────────────────────────────────────────────────────
+                         │────────────────────────────────────────────────────────────────
       « Hide sidebar        esc Back   e Edit
- Snippets                                                                     ctrl+b Keys
+

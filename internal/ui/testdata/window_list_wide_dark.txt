@@ -1,6 +1,6 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐   ⤢ |
-| · on│ Snippets also in Qatlas Files                                        New • Edit • Delete   × │     |
-|     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Snippets also in Qatlas Files                                        New • Edit • Delete   × │     |
+| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Search name, text or tag                                                                    │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
 |     │  disk                    df -h                                                    ops        │     |
@@ -19,19 +19,19 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
-| + Ne│                                                                                              │     |
+|     │                                                                                              │     |
 |     │                                                                                Run   Insert  │     |
-| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcdccc|
-|eeeffbdgggggggghhhhhhhhhhhhhhhhhhhhhdddddddddddddddddddddddddddddddddddddddcccccicccccciccccccccddddbddddd|
-|dddddbdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccbdeeeeeeeefffffffffffffffffffffdddddddddddddddddddddddddddddddddddddddcccccgccccccgccccccccddddbddddd|
+|hhhiibdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
 |dddddbdckkkkkkkkkkkkkkkkkkkkkkkkcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdbddddd|
 |dddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddddd|
-|dddddbdfffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellllleeeeeeedbddddd|
-|dddddbdggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhmmdddddddddddbddddd|
-|dddddbdggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhmmdddddddddddbddddd|
-|dddddbdggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhnnnnnnnnnndddbddddd|
+|dddddbdiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhlllllhhhhhhhdbddddd|
+|dddddbdeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffmmdddddddddddbddddd|
+|dddddbdeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffmmdddddddddddbddddd|
+|dddddbdeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffnnnnnnnnnndddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
@@ -44,7 +44,7 @@
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|cccccbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |cccccbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccccdaaaaaaaadbddddd|
 |cccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
 
@@ -52,11 +52,11 @@ a "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
 b "\x1b[38;2;137;180;250;48;2;30;30;46m"
 c "\x1b[38;2;205;214;244;48;2;51;52;70m"
 d "\x1b[38;2;205;214;244;48;2;30;30;46m"
-e "\x1b[38;2;205;214;244;48;2;65;67;86m"
-f "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
-g "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
-h "\x1b[38;2;135;140;165;48;2;30;30;46m"
-i "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
+e "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
+f "\x1b[38;2;135;140;165;48;2;30;30;46m"
+g "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
+h "\x1b[38;2;205;214;244;48;2;65;67;86m"
+i "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
 j "\x1b[38;2;79;82;101;48;2;30;30;46m"
 k "\x1b[38;2;135;140;165;48;2;51;52;70m"
 l "\x1b[1;38;2;137;180;250;48;2;65;67;86m"

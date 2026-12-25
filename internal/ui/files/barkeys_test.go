@@ -79,7 +79,14 @@ func TestEveryShownKeyDoesWhatItsClickDoes(t *testing.T) {
 				clicked.methods()
 				pressed.press(tea.Key(look.Press(key)))
 				clicked.entry(key)
-				if a, b := pressed.screen(), clicked.screen(); !slices.Equal(a, b) {
+				// What the pointer rests on keeps the blanks at its end, so these do not count.
+				blank := func(l []string) []string {
+					for i := range l {
+						l[i] = strings.TrimRight(l[i], " ")
+					}
+					return l
+				}
+				if a, b := blank(pressed.screen()), blank(clicked.screen()); !slices.Equal(a, b) {
 					t.Errorf("key:\n%s\nclick:\n%s", strings.Join(a, "\n"), strings.Join(b, "\n"))
 				}
 				if a, b := pressed.methods(), clicked.methods(); !slices.Equal(a, b) {

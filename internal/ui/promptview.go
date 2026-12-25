@@ -134,6 +134,8 @@ func (m *Model) promptFoot(in Rect) (lines []string, targets []tui.Target) {
 
 func (m *Model) drawPrompt(c *canvas) {
 	p := m.promptPage()
+	m.prompt.targets = p.targets
+	m.prompt.closeSign = Rect{p.box.X + p.box.Width - 4, p.box.Y, 3, 1}
 	c.ClearArea(uv.Rect(p.box.X, p.box.Y, p.box.Width, p.box.Height))
 	if p.framed() {
 		drawBox(c, p.box, look.Current().Focus)
