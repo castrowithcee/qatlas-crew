@@ -279,7 +279,7 @@ func snapshot(t *testing.T, dir string) map[string]string {
 		if err != nil || p == dir {
 			return err
 		}
-		info, err := d.Info()
+		info, err := os.Lstat(p) // the listing of Windows is late with the time of a folder
 		if err != nil {
 			return err
 		}
