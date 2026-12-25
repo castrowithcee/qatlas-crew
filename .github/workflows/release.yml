@@ -94,6 +94,14 @@ jobs:
             *) refuse "commit $COMMIT is not on main" ;;
           esac
 
+          # GITHUB_TOKEN may not set a tag on a commit whose workflow files differ from those of main.
+          workflows() {
+            gh api "repos/$REPO/contents/.github?ref=$1" --jq '.[] | select(.name == "workflows") | .sha'
+          }
+          before=$(workflows "$COMMIT")
+          now=$(workflows main)
+          [ "$before" = "$now" ] || refuse "the files in .github/workflows changed on main after $COMMIT, so GitHub would refuse its tag: run the workflow Final check on main and release that commit"
+
           result=$(state "$COMMIT")
           [ "$result" = success ] || refuse "$CHECK of $COMMIT is $result, a tag needs it green"
 
