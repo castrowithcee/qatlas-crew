@@ -186,6 +186,9 @@ func (c *Client) takeEvent(m *proto.Message) {
 	case api.EventBell:
 		c.rang = true
 		return
+	case api.EventHandover:
+		c.handover = true
+		return
 	}
 	if m.Seq <= c.seq {
 		return

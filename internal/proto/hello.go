@@ -46,6 +46,9 @@ const (
 	// CapBackground lets a client go into the background, where it gets events
 	// but no screens.
 	CapBackground = "client.background"
+	// CapHandover lets the server tell a client that another server is about to
+	// take over the session, see the package comment.
+	CapHandover = "server.handover"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

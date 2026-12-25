@@ -165,16 +165,22 @@ func (m *Model) wake() <-chan struct{} {
 // the user interface.
 func (m *Model) syncMachines() error {
 	if m.machine.all == nil {
-		return m.client.Sync()
+		err := m.client.Sync()
+		m.noteHandover(m.client.Client)
+		if err != nil && m.handing.from != nil {
+			return ErrHandover
+		}
+		return err
 	}
 	m.machine.all.Sync()
+	m.noteHandover(m.machine.all.Machines()[0].Client)
 	return m.followMachine()
 }
 
 // followMachine takes in how the selected machine stands now.
 func (m *Model) followMachine() error {
 	before, sel := m.machine.now, m.machine.all.Selected()
-	alone := sel.ID == machines.Own && len(m.machines()) == 1
+	alone := sel.ID == machines.Own && len(m.machines()) == 1 && !m.handing.pending(sel.Client)
 	switch {
 	case alone && sel.State != machines.Connected && sel.State != machines.Connecting:
 		return sel.Err

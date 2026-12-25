@@ -25,6 +25,9 @@ type Sidebar struct {
 	Setup *Setup `json:"-"`
 	// Welcome is set if this may be the first start of qcrew. It returns true once, for the client that greets.
 	Welcome func() bool `json:"-"`
+	// Renewed says that opening the session has replaced an older server, and shows for a moment. NotRenewed says why
+	// it has not, and shows until the user closes it.
+	Renewed, NotRenewed string `json:"-"`
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`

@@ -62,11 +62,14 @@ func (m *Model) noticeText() string {
 	if n := m.client.Notice(); n != m.unwanted && n != "" {
 		parts = append(parts, clean(n, true))
 	}
+	if m.side.NotRenewed != "" {
+		parts = append(parts, clean(m.side.NotRenewed, true))
+	}
 	return strings.Join(append(parts, m.problems...), "\n")
 }
 
 // closeNotice hides the notice until there is another one.
 func (m *Model) closeNotice() {
-	m.unwanted, m.problems = m.client.Notice(), nil
+	m.unwanted, m.problems, m.side.NotRenewed = m.client.Notice(), nil, ""
 	m.relayout()
 }

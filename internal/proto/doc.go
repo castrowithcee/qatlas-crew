@@ -105,6 +105,15 @@
 // server sends full screens and all placed images again, as to a new client.
 // Without the capability a client is always in the foreground.
 //
+// # Handover
+//
+// A server that leaves its programs to another one sends the event
+// "server.handover", whose params are empty, to every attached client with the
+// capability CapHandover. From then on it takes no new connections. It leaves as
+// soon as these clients have closed theirs, or after a moment. A client keeps
+// what it has not saved first, and connects again once there is a server.
+// Without the capability a client only sees its connection end.
+//
 // # Image frames
 //
 // Both kinds are only sent when the capability CapScreenImages was agreed; a

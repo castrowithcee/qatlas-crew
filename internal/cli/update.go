@@ -25,7 +25,7 @@ const updateLong = `Install the newest stable release of qcrew in place of this 
 
 The signature and the checksum of the release are checked before anything changes. If the update fails, this version
 stays. Afterwards the servers of the running sessions are replaced as with "qcrew session restart", so the programs in
-them go on. An update can also be started inside a pane.`
+them go on, and open windows come back by themselves. An update can also be started inside a pane.`
 
 // update is one run of "qcrew update".
 type update struct {

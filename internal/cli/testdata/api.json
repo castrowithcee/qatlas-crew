@@ -5,7 +5,16 @@
   },
   {
     "name": "server.handover",
-    "summary": "End the server and leave its programs running for the next one"
+    "summary": "End the server and leave its programs running for the next one",
+    "args": {
+      "properties": {
+        "keep_all": {
+          "description": "refuse if a popup or a command in the background would end",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    }
   },
   {
     "name": "state.get",

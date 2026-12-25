@@ -52,6 +52,7 @@ var Events = []Entry{
 	{EventPaneGit, "the git state of the focused pane changed"},
 	{EventTerminalClosed, "the connection to the terminal of a pane ended, text says why"},
 	{EventNotification, "a notification for the client to show"},
+	{EventHandover, "another server is about to take over the session"},
 }
 
 // Errors lists every error code. A new code needs an entry here.
@@ -64,6 +65,7 @@ var Errors = []Entry{
 	{CodeInputFull, "the program does not read, the input was dropped"},
 	{CodeNotRunning, "the pane has no program"},
 	{CodeStopping, "the server is stopping"},
+	{CodeBusy, "something runs that would end with the server, so it stays"},
 	{CodeTooLarge, "the answer does not fit into a frame"},
 	{CodeInternal, "an unexpected failure of the server"},
 	{CodeTimeout, "a wait ran out of time"},
@@ -98,4 +100,5 @@ var Capabilities = []Entry{
 	{proto.CapPasteImage, "an image of the clipboard can be sent to the machine of the server"},
 	{proto.CapNotify, "the server hands a client notifications to show"},
 	{proto.CapBackground, "a client may go into the background"},
+	{proto.CapHandover, "the server tells a client before another one takes over"},
 }

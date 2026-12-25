@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"slices"
 
 	manager "github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -9,6 +10,10 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
+
+// machineCapabilities are clientCapabilities without the handover: beside other machines the client stays, and only
+// connects again.
+var machineCapabilities = slices.DeleteFunc(slices.Clone(clientCapabilities), func(c string) bool { return c == proto.CapHandover })
 
 // dialer connects to the session here and to those of saved machines. Neither
 // asks for anything.
@@ -25,7 +30,7 @@ func dialer(s *session.Session, layout store.Layout) manager.Dial {
 		if start {
 			dial = sshTo(layout, to.Target).Connect
 		}
-		return dial(ctx, to.Session, clientCapabilities...)
+		return dial(ctx, to.Session, machineCapabilities...)
 	}
 }
 

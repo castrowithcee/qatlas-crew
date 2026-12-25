@@ -78,6 +78,7 @@ type Client struct {
 
 	settling uint64 // the state request that shows the effect of the last Act
 	paused   bool   // see Pause
+	handover bool   // see Handover
 	held     []func()
 
 	uploads []*upload // the first one is under way
@@ -254,6 +255,10 @@ func (c *Client) drain() {
 	for range c.in { // ends with the connection
 	}
 }
+
+// Handover reports whether another server is about to take over the session. The
+// connection ends then, at the latest a moment later.
+func (c *Client) Handover() bool { return c.handover }
 
 // Sync takes in what has arrived. An error means that the connection is gone.
 func (c *Client) Sync() error {

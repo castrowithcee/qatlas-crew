@@ -44,14 +44,17 @@ func attachTo(s *session.Session, f *far, stdout io.Writer) error {
 	if err := refuseNested(s); err != nil {
 		return err
 	}
+	name, args := s.Name(), []string{"session", "attach", s.Name()}
+	if f != nil {
+		name, args = f.session, f.arguments()
+	}
 	for {
 		version, err := showSession(s, f, stdout)
+		if errors.Is(err, ui.ErrHandover) {
+			return openAgain(s, f, args, stdout)
+		}
 		if version == "" || err != nil {
 			return err
-		}
-		name, args := s.Name(), []string{"session", "attach", s.Name()}
-		if f != nil {
-			name, args = f.session, f.arguments()
 		}
 		if again, err := updateClient(name, args, version, stdout); !again {
 			return err
@@ -120,7 +123,7 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 		version = side.Updates.Chosen
 	}
 	switch {
-	case version != "":
+	case version != "", errors.Is(err, ui.ErrHandover):
 	case err == nil && ended:
 		fmt.Fprintf(stdout, "Detached. The server of session %q has ended before.\n", s.Name())
 	case f != nil:
@@ -177,12 +180,12 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 // clientCapabilities are what this client understands, of a server here and elsewhere.
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
 	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
-	proto.CapPasteGuard, proto.CapPasteImage}
+	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {
 	if f == nil {
-		return s.Start(clientCapabilities...)
+		return openHere(s, side, stdout)
 	}
 	if err := f.adjust(side, stdout); err != nil {
 		return nil, err

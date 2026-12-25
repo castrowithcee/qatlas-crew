@@ -9,14 +9,17 @@
 // see MethodClientBackground.
 package api
 
-import "github.com/castrowithcee/qatlas-crew/internal/state"
+import (
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
 
 // Methods. Next to each: arguments, result. A dash means none.
 const (
 	MethodServerStop = "server.stop" // -, -; the connection ends once everything has stopped
 	// MethodServerHandover ends the server but not the programs. Like after a
 	// stop, the connection ends once that is done.
-	MethodServerHandover = "server.handover" // -, -
+	MethodServerHandover = "server.handover" // Handover, -
 
 	MethodStateGet     = "state.get"     // -, State
 	MethodClientAttach = "client.attach" // ClientAttach, State
@@ -40,6 +43,19 @@ const (
 // with Event as their parameters.
 const EventReset = "state.reset"
 
+// EventHandover says that another server is about to take over the session. Its
+// Event is empty, it is not part of the event log and only goes to clients with
+// proto.CapHandover.
+const EventHandover = proto.CapHandover
+
+// Handover is how a server leaves its programs to another one. An older server
+// ignores it.
+type Handover struct {
+	// KeepAll refuses if something would end that does not outlive the server: a
+	// popup or a command in the background.
+	KeepAll bool `json:"keep_all,omitempty"`
+}
+
 // Error codes of a failed request.
 const (
 	CodeNotFound      = "not_found"
@@ -49,6 +65,7 @@ const (
 	CodeInputFull     = "input_full"  // the program does not read, the input was dropped
 	CodeNotRunning    = "not_running" // the pane has no program
 	CodeStopping      = "stopping"
+	CodeBusy          = "busy" // the server cannot leave now, something runs that would end with it
 	CodeTooLarge      = "too_large"
 	CodeInternal      = "internal"
 )

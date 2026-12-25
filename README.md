@@ -40,6 +40,9 @@ the installer adds that folder to your `PATH` if needed. Before it installs anyt
 `checksums.txt` against the release key built into it and the SHA-256 of the archive. This needs `ssh-keygen`,
 part of OpenSSH.
 
+To bring in a new version this way, run the command again and then `qcrew`: it replaces the server of the session you
+open by one of the new version, and all programs in it go on, see [Sessions](#sessions).
+
 ### Updating
 
 ```sh
@@ -50,8 +53,9 @@ qcrew update --check   # only show whether there is one
 `qcrew update` checks the same signature and checksum with the key built into the installed program and tries whether
 the new version runs on your machine. Only then does it replace the program. If that fails, the version you have stays.
 Afterwards it replaces the servers of the running sessions, and their programs go on, so you can also start it inside a
-pane. Open clients end, `qcrew` opens the session again. If a session could not be restarted, the message names the
-command that tries again. `--yes` answers the question in scripts.
+pane. Open windows come back by themselves with the new version. Those of v0.2.0 and older end once, and `qcrew` opens
+the session again. If a session could not be restarted, the message names the command that tries again. `--yes` answers
+the question in scripts.
 
 When there is a newer version, the menu button of the sidebar shows `↑` and the menu has `Update to VERSION...`,
 also in the narrow view. It shows what is new since the version you have. After `Update now`, the client leaves the
@@ -682,7 +686,7 @@ qcrew session attach        # open the session "default", start it if it does no
 qcrew session attach work   # the same for a session called "work"
 qcrew session list          # all sessions: running, stopped or interrupted; --output json for scripts
 qcrew status                # versions of qcrew and of the server, and whether it needs a restart
-qcrew session restart work  # replace the server, for example after the installer ran again, the programs go on
+qcrew session restart work  # replace the server, the programs go on
 qcrew session stop work     # end the session with all its programs
 qcrew session delete work   # remove the files of a stopped session
 ```
@@ -697,6 +701,14 @@ qcrew session delete work   # remove the files of a stopped session
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
   `attach` brings it back.
+- **Older server:** opening a session on this machine replaces its server if that is of an older release than `qcrew`,
+  without a question, and says so for a moment. Every program in a pane goes on. A newer server always stays, and so does
+  one whose version cannot be compared, such as a development build. The switch waits up to ten seconds for a git action
+  like a push or commit. If that still runs, or a popup or a command in the background would end, the session opens with the
+  server it has and tells why. Commands and scripts never replace a server, nor does opening a session on another machine.
+- **Open windows:** when the server is replaced, by whatever way, the other windows of the session open it again by
+  themselves, with the `qcrew` that is installed then. Unsaved text in Files is kept as a draft before. A window with text
+  that is nowhere else, such as a commit message or a prompt you are writing, stays as it is and only connects again.
 - **Missing folder:** if the folder of a pane is not there when its session is restored, such as a drive not yet
   mounted, the pane keeps its folder and command and says so. `enter`, a click on `Try again` or `qcrew pane retry`
   starts it once the folder is back. The same works for every program that could not start.
@@ -842,8 +854,8 @@ last picture stays and takes no input.
   place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved machine whose `qcrew` does
   not fit.
 - **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. On Windows
-  and with `ssh_options: false` a login cannot be shared, so there `ssh` has to work without asking, for example with a
-  key in an agent. For a new host key, `ssh` shows its fingerprint in the tab and asks you.
+  and with `ssh_options: false` a login cannot be shared, so there `ssh` has to log in without asking, for example with a
+  key in an agent. For a new host key, `ssh` shows its fingerprint in the tab and asks you, on every system.
 - **Paths:** a path copied on one machine goes into a pane on another only after a question. For a path from elsewhere,
   such as a dropped file, a hint names the machine it went to.
 

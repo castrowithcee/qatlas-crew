@@ -1,6 +1,7 @@
 package session
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -31,11 +32,12 @@ func (s *Session) Stop() error {
 			return errors.Join(err, herr)
 		}
 	default:
+		server := readPID(s.lockFile())
 		if err == nil {
-			err = requestEnd(conn, api.MethodServerStop, deadline)
+			err = requestEnd(conn, api.MethodServerStop, nil, deadline)
 		}
 		// A server that does not answer may be stopping already.
-		if err := s.waitForEnd(deadline, err); err != nil {
+		if err := s.waitForEnd(server, deadline, err); err != nil {
 			return err
 		}
 	}
@@ -54,12 +56,16 @@ func (s *Session) Stop() error {
 	return s.stopHolder(deadline)
 }
 
-// waitForEnd returns when no server runs. cause is why it may not end.
-func (s *Session) waitForEnd(deadline time.Time, cause error) error {
+// waitForEnd returns when the server with the process id pid does not run any
+// more, also if another one does by then. cause is why it may not end.
+func (s *Session) waitForEnd(pid int, deadline time.Time, cause error) error {
 	for {
 		running, err := isLocked(s.lockFile())
 		if err != nil || !running {
 			return err
+		}
+		if now := readPID(s.lockFile()); pid != 0 && now != 0 && now != pid {
+			return nil
 		}
 		if time.Now().After(deadline) {
 			if cause == nil {
@@ -73,11 +79,11 @@ func (s *Session) waitForEnd(deadline time.Time, cause error) error {
 
 // requestEnd calls a method that ends the server and returns when the server
 // has closed the connection. It closes conn.
-func requestEnd(conn *proto.Conn, method string, deadline time.Time) error {
+func requestEnd(conn *proto.Conn, method string, params json.RawMessage, deadline time.Time) error {
 	defer conn.Close()
 	limit := time.AfterFunc(time.Until(deadline), func() { _ = conn.Close() })
 	defer limit.Stop()
-	if err := conn.Send(&proto.Message{Kind: proto.KindRequest, ID: 1, Method: method}); err != nil {
+	if err := conn.Send(&proto.Message{Kind: proto.KindRequest, ID: 1, Method: method, Params: params}); err != nil {
 		return err
 	}
 	for {
@@ -91,57 +97,6 @@ func requestEnd(conn *proto.Conn, method string, deadline time.Time) error {
 			return in.Message.Error
 		}
 	}
-}
-
-// Restart replaces the server of the session by one of this program. The
-// programs of the session go on. It also brings back a session whose server
-// has crashed. If it fails before the old server has ended, that one stays.
-func (s *Session) Restart() error {
-	if err := s.mustExist(); err != nil {
-		return err
-	}
-	held, err := isLocked(s.holderLock())
-	if err != nil {
-		return err
-	}
-	if err := s.checkHolder(); err != nil {
-		return err
-	}
-	deadline := time.Now().Add(stopTimeout)
-	conn, err := s.connect(nil)
-	switch {
-	case errors.Is(err, ErrNotRunning) && held:
-	case errors.Is(err, ErrOtherVersion):
-		if !held {
-			return s.explainKeeps(err)
-		}
-		// It cannot be asked. The programs do not depend on it, and what it has
-		// not saved are changes of the last seconds.
-		if err := s.killServer(); err != nil {
-			return err
-		}
-		if err := s.waitForEnd(deadline, nil); err != nil {
-			return err
-		}
-	case errors.Is(err, ErrNotRunning):
-		return err
-	case err != nil:
-		return s.explain(err)
-	default:
-		err := requestEnd(conn, api.MethodServerHandover, deadline)
-		var refused *proto.Error
-		if errors.As(err, &refused) {
-			return s.explainKeeps(refused)
-		}
-		if err := s.waitForEnd(deadline, err); err != nil {
-			return err
-		}
-	}
-	conn, err = s.Start()
-	if err != nil {
-		return err
-	}
-	return conn.Close()
 }
 
 func (s *Session) explainKeeps(err error) error {
