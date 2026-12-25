@@ -5,9 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
@@ -597,17 +600,176 @@ func TestMachinesInTheSettings(t *testing.T) {
 		f.lose("two", errors.New("no route"))
 		f.heading("host:")
 		f.snapshot("settings_machines")
-		f.clickText("Rename")
+		f.more("three")
+		if got := f.labels(); !slices.Equal(got, []string{"Reconnect", "Rename", "Remove"}) {
+			t.Errorf("the menu has %q", got)
+		}
+		f.sees("● three  connected", true) // the page stays in sight
+		f.snapshot("settings_machines_more")
+		f.send(keys("esc")...)
+		if f.page().section != machinesSection {
+			t.Error("the menu does not lead back to the page")
+		}
+		f.more("three")
+		f.choose("Rename")
 		f.typeText("half")
 		f.send(keys("enter")...)
 		f.pass(2 * time.Second)
-		f.sees("threehalf  ● connected", true)
-		f.clickText("Rename")
+		f.sees("● threehalf  connected, 1 space", true)
+		f.more("threehalf")
+		f.choose("Rename")
 		f.send(keys("backspace", "backspace", "backspace", "backspace", "backspace", "backspace", "backspace", "backspace", "backspace")...)
 		f.typeText("two")
 		f.send(keys("enter")...)
 		f.settle()
 		f.says("Not renamed", "already exists")
+	})
+}
+
+// more opens the menu of a machine on the page.
+func (f *fleet) more(name string) { f.control(name, "More") }
+
+// control clicks a control in the row of a machine.
+func (f *fleet) control(name, label string) {
+	f.t.Helper()
+	f.pass(time.Second) // else it is a double click
+	n, row := 0, -1
+	for _, it := range f.page().layout(f.model).items {
+		for _, c := range it.controls {
+			if it.label == name && c.label == label {
+				row = n
+			}
+			n++
+		}
+	}
+	if row < 0 {
+		f.t.Fatalf("no %q for %s:\n%s", label, name, f.screen())
+	}
+	f.on("setting:" + strconv.Itoa(row))
+	f.settle()
+}
+
+func TestSwitchMachinesOffAndOn(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f, _ := among(t, "one", "two")
+		id := f.id("one")
+		f.quiet()
+		f.heading("host:")
+		f.control("one", "● on")
+		f.pass(2 * time.Second)
+		listed := func(id string) bool { _, ok := f.model.viewOf(id); return ok } // in the sidebar
+		if f.saved()[0].Enabled || listed(id) || !listed(f.id("two")) {
+			t.Error("the wrong machines are in the sidebar")
+		}
+		f.sees("○ one  switched off, not in the sidebar", true)
+		f.snapshot("settings_machines_off")
+		if got := f.got("one"); slices.ContainsFunc(got, func(r string) bool { return strings.Contains(r, "close") || strings.Contains(r, "stop") }) {
+			t.Errorf("the machine was asked for %q", got)
+		}
+		f.more("one")
+		if got := f.labels(); !slices.Equal(got, []string{"Rename", "Remove"}) {
+			t.Errorf("the menu has %q", got)
+		}
+		f.choose("Rename")
+		f.typeText("half")
+		f.send(keys("enter")...)
+		f.pass(2 * time.Second)
+		f.control("onehalf", "○ off")
+		f.pass(2 * time.Second)
+		if !f.saved()[0].Enabled || !listed(id) {
+			t.Error("it is not back")
+		}
+		f.sees("● onehalf  connected", true)
+
+		// Changed by a command.
+		if _, err := remote.SetEnabled(f.layout, "two", false); err != nil {
+			t.Fatal(err)
+		}
+		f.pass(2 * time.Second)
+		f.sees("○ two  switched off", true)
+		f.send(tea.WindowSizeMsg{Width: 40, Height: 40})
+		f.snapshot("settings_machines_off_narrow")
+		f.control("two", "○ off")
+		f.pass(2 * time.Second)
+		f.sees("● two", true)
+	})
+}
+
+func TestSwitchOffTheMachineThatShows(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f, _ := among(t, "one")
+		f.goTo("one")
+		f.heading("host:")
+		f.control("one", "● on")
+		f.pass(2 * time.Second)
+		if f.model.machine.now.ID != machines.Own || f.page().section != machinesSection {
+			t.Error("this machine does not show behind the page")
+		}
+	})
+	inBubble(t, func(t *testing.T) {
+		f, _ := among(t, "one")
+		f.goTo("one")
+		f.areas[len(f.areas)-1].work = WorkAtRisk
+		f.heading("host:")
+		f.control("one", "● on")
+		f.says(`Switch off "one"?`, "Unsaved changes there are lost.")
+		f.presses("Cancel")
+		if !f.saved()[0].Enabled || f.model.machine.now.Target != "one" {
+			t.Error("switched off without consent")
+		}
+		f.control("one", "● on")
+		f.presses("Switch off")
+		f.pass(2 * time.Second)
+		if f.saved()[0].Enabled || f.model.machine.now.ID != machines.Own {
+			t.Error("it is still on")
+		}
+	})
+}
+
+// What happens to the machine elsewhere closes its menu and not the page.
+func TestMachinesPageStaysWhenAMachineGoes(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f, _ := among(t, "one", "two")
+		f.goTo("two")
+		f.heading("host:")
+		f.more("one")
+		if _, err := remote.Remove(f.layout, "one"); err != nil {
+			t.Fatal(err)
+		}
+		f.pass(2 * time.Second)
+		f.page()
+		f.more("two")
+		if _, err := remote.SetEnabled(f.layout, "two", false); err != nil {
+			t.Fatal(err)
+		}
+		f.pass(2 * time.Second)
+		f.page()
+		f.sees("○ two  switched off", true)
+	})
+}
+
+// The keyboard can press what the wheel has moved out of sight.
+func TestMenuOfAMachineOutOfSight(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f, _ := among(t, "one", "two", "three", "four", "five", "six", "seven")
+		f.heading("host:")
+		f.more("one")
+		f.send(keys("esc")...)
+		f.send(does(func(m *Model) { f.page().scroll(m, 12) }))
+		f.sees("● one", false)
+		f.send(keys("enter")...)
+		f.sees("● one", true)
+		if c, ok := f.model.pop.(*contextMenu); !ok || c.menu.X == 0 {
+			t.Errorf("the menu is not at the machine: %+v", c)
+		}
+	})
+}
+
+func TestMachinesPageWithoutMachines(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f, _ := among(t)
+		f.send(does((*Model).openMachines))
+		f.snapshot("settings_machines_none")
 	})
 }
 

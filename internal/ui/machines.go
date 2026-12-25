@@ -255,9 +255,14 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	m.introduce()
 	m.relayout()
 	m.goOn()
+	for p := pop; p != nil; p = beneath(p) {
+		if page, ok := p.(*settingsPage); ok && page.section == machinesSection { // it is about all machines
+			m.show(page)
+		}
+	}
 	switch {
 	case len(lines) > 0:
-		m.inform("No longer on "+machineName(before), lines...)
+		m.informOver(m.pop, "No longer on "+machineName(before), lines...)
 	case sel.ID == before.ID:
 		m.pop = pop // about something else, as there was nothing here
 	}
