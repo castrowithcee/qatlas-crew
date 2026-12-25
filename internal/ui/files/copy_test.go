@@ -3,6 +3,7 @@ package files
 import (
 	"context"
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -155,9 +156,12 @@ func TestPastedTextInFiles(t *testing.T) {
 			f.press(esc)
 		}
 	}
-	for _, other := range []string{"/srv/b.txt", "/srv", "a.txt", ""} {
+	for _, other := range []string{"/nowhere", "a.txt", ""} {
 		paste(other)
 	}
+	f.send(tea.PasteMsg{Content: "/srv/none/b.txt"})
+	f.until("the answer", func() bool { return f.shows("These files are not on this machine") })
+	f.press(esc)
 	f.press(ctrl('f')) // a field takes the text
 	paste("/srv/a.txt")
 	f.see("*/srv/a.txt")
@@ -258,4 +262,41 @@ func TestCopyOnTheOnlyMachine(t *testing.T) {
 		f.model.Update(ui.TransferWake())
 		return disk.Has("/work/demo/docs/a.txt") == "a"
 	})
+}
+
+func TestDroppedFilesAreAskedAbout(t *testing.T) {
+	f := amongMachines(t, "one")
+	dir := t.TempDir()
+	first, second := filepath.Join(dir, "a b.txt"), filepath.Join(dir, "c.txt")
+	for _, p := range []string{first, second} {
+		if err := os.WriteFile(p, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		f.disks[""].Add(filepath.ToSlash(p), "from here")
+	}
+	text := first + "\r" + second
+	f.goTo("one")
+	f.click("docs/")
+
+	f.send(tea.PasteMsg{Content: "just some text"})
+	f.settle()
+	f.press(ctrl('f')) // a field takes the text
+	f.send(tea.PasteMsg{Content: text})
+	f.settle()
+	if f.shows("Copy 2 entries?") {
+		t.Fatal("a text for a field counts as files")
+	}
+	for !f.shows("Select") {
+		f.press(esc)
+	}
+	f.click("docs/")
+	f.send(tea.PasteMsg{Content: text})
+	f.until("the question", func() bool { return f.shows("Copy 2 entries?") })
+	f.see("Into /srv/docs on one.")
+	if f.disks["one"].Has("/srv/docs/c.txt") != "" {
+		t.Fatal("it did not wait for an answer")
+	}
+	f.press(enter)
+	f.arrives("one", "/srv/docs/a b.txt", "from here")
+	f.arrives("one", "/srv/docs/c.txt", "from here")
 }

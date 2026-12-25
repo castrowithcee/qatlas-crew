@@ -607,6 +607,11 @@ terminal shows one area.
 - `Copy` (`ctrl+c`) takes the selected entries, or else the marked one, folders with all they hold, and `Paste here`
   (`ctrl+v`) puts them into the marked folder, or into the shown one if no folder is marked. That works on the same and
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
+- Files and folders that you drag from your desktop onto the list are copied into the marked folder, or into the shown one
+  if no folder is marked, on this or another machine. `qcrew` cannot tell a drop from a paste, so it always asks first.
+  The files have to be on the machine `qcrew` runs on. If they are not, it says so: start `qcrew` on the computer you sit
+  at and [add the other machine](#other-machines) there. Paths dropped on a text field stay text, and a terminal gets
+  them as before.
 - To move, open the target folder in the list that appears and press `Move here` (`h`). `qcrew` asks before it replaces
   anything, and names every entry that could not be moved or deleted.
 - `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.

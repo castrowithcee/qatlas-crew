@@ -31,7 +31,7 @@ func (a *Area) copyKey(p *place, msg tea.KeyPressMsg) bool {
 	case keyCopy:
 		a.copyEntries(p)
 	case keyPaste:
-		a.pasteEntries(p, p.marked())
+		a.pasteEntries(p.marked())
 	default:
 		return false
 	}
@@ -87,12 +87,17 @@ func (a *Area) sendEntries(p *place) {
 }
 
 // pasteEntries puts what was copied into the folder t is about, or else beside it.
-func (a *Area) pasteEntries(p *place, t target) {
-	marked := ""
-	if t.kind == api.FileKindDir && p.list.names[t.name] {
+func (a *Area) pasteEntries(t target) {
+	in, marked := t.folder()
+	a.host.PasteFiles(in, marked)
+}
+
+// folder is the shown folder, and the one in it that t is about, "" for none.
+func (t target) folder() (in api.FilesAt, marked string) {
+	if t.kind == api.FileKindDir && t.place.list.names[t.name] {
 		marked = t.name
 	}
-	a.host.PasteFiles(api.FilesAt{Root: t.root, Path: strings.Join(t.dir, "/")}, marked)
+	return api.FilesAt{Root: t.root, Path: strings.Join(t.dir, "/")}, marked
 }
 
 // copyChoices are the entries of the menu that copy, paste and send.
@@ -119,7 +124,7 @@ func (a *Area) copyOp(msg opMsg) {
 	case opCopyPath:
 		a.host.CopyPaths([]api.FilesAt{t.at()})
 	case opPaste:
-		a.pasteEntries(t.place, t)
+		a.pasteEntries(t)
 	case opSend:
 		a.host.SendFiles([]api.FilesAt{t.at()}, nil)
 	}

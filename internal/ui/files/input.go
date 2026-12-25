@@ -178,11 +178,17 @@ func (a *Area) paste(text string) {
 	}
 }
 
-// pasteList types a paste into the filter. Elsewhere in the list it does nothing, unless it stands for copied entries.
+// pasteList types a paste into the filter. Elsewhere in the list it does nothing, unless it stands for copied entries or
+// names files dropped on it.
 func (a *Area) pasteList(p *place, text string) {
 	if p.browser.Input() != tui.InputText {
-		if p.browsing() && !p.choosing() && a.host.AreCopied(text) {
-			a.pasteEntries(p, p.marked())
+		switch t := p.marked(); {
+		case !p.browsing() || p.choosing():
+		case a.host.AreCopied(text):
+			a.pasteEntries(t)
+		default:
+			in, marked := t.folder()
+			a.host.DropFiles(in, marked, text)
 		}
 		return
 	}
