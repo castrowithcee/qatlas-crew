@@ -39,6 +39,45 @@ func opened(t *testing.T, width, height int, d *disk) *fixture {
 	return f
 }
 
+func TestOnlyADoubleClickOpens(t *testing.T) {
+	d := demo()
+	d.matches = api.FileMatches{Matches: []api.FileMatch{
+		{Path: "docs/guide.md", Kind: api.FileKindFile, Line: 1, Text: "# Guide"},
+		{Path: "main.go", Kind: api.FileKindFile, Line: 1, Text: "package main"},
+	}}
+	for name, tt := range map[string]struct {
+		search string // the entry of the bar that starts it
+		rows   []string
+		opened []string
+	}{
+		"list":      {"", []string{"docs/", "main.go"}, []string{"guide.md", "println"}},
+		"find name": {"Find name", []string{"docs/guide.md", "main.go"}, []string{"# Guide", "println"}},
+		"find text": {"Find text", []string{"docs/guide.md", "main.go"}, []string{"# Guide", "println"}},
+	} {
+		for i, row := range tt.rows { // the first one is marked from the start
+			t.Run(name+" "+row, func(t *testing.T) {
+				f := opened(t, 90, 20, d)
+				if tt.search != "" {
+					f.click(tt.search)
+					f.type_("m")
+				}
+				if name == "find text" {
+					f.press(enter)
+				}
+				f.see(tt.rows...)
+				f.click(row)
+				f.click(row)
+				f.see(tt.rows...)
+				if f.area.at.file != nil || len(f.area.at.browser.Dir()) > 0 {
+					t.Fatalf("two slow clicks opened\n%s", strings.Join(f.screen(), "\n"))
+				}
+				f.open(row)
+				f.see(tt.opened[i])
+			})
+		}
+	}
+}
+
 func TestListFoldersHiddenAndMarks(t *testing.T) {
 	f := opened(t, 90, 20, demo())
 	f.see("docs/", "main.go", "current -> docs", "Find name", "Parent folder")

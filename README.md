@@ -148,6 +148,12 @@ In every line you type into, `ctrl+a` and `ctrl+e` go to the start and end, `alt
 list, and search and replace in the editors. In the text of the editors of files, prompts and commit messages `ctrl+y`
 redoes.
 
+The editors of files, prompts and commit messages have the keys of desktop apps: `ctrl+a` selects all, `ctrl+c` copies
+the selection and keeps it, `ctrl+x` cuts, `ctrl+v` pastes, `ctrl+z` undoes, `ctrl+y` redoes and `ctrl+f` searches.
+Without a selection `ctrl+c` does nothing. If your terminal does not paste on `ctrl+v` itself, `qcrew` reads the
+clipboard of the machine it is started on with `pbpaste`, `wl-paste`, `xclip` or `xsel`, on Windows directly. Where it
+cannot, as through SSH without a forwarded display, it pastes what was last copied in `qcrew`.
+
 ### Copy mode
 
 `h` `j` `k` `l` or arrows move, `w` `b` `e` by words (`W` `B` `E` by blank-separated words), `0` `$` `^` in the line,
@@ -351,7 +357,8 @@ the switcher of the narrow view. Type to search by name, text or tag.
 
 `ctrl+e` in a pane with an agent, `Edit prompt` in the status line, or in the tab row without one, in the menu of the
 pane or in `menu`, and in the switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel`
-or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
+or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor has the
+[keys of desktop apps](#text-fields). In a pane without an agent `ctrl+e` goes to the program.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
 sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
@@ -550,7 +557,7 @@ contents, which are not fetched.
 `Files` at the right of the top row shows the folder of the space, the one its first pane is in. `+ Terminal`, or
 `+ >_` where the row is short of room, shows the panes beside it.
 
-- Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
+- Click a row to mark it, double-click it to open it. The path leads back up. Below the list you switch hidden entries,
   sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict, `·`
   ignored.
 - `Find name` (`f`) searches names below the folder, `Find text` (`ctrl+f`) the lines of the files. A match opens the
@@ -559,7 +566,7 @@ contents, which are not fetched.
   numbers.
 - `Edit` (`e`), in the list or in the open file, changes a text file in an editor with undo, search and replace and
   syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character set. Click to place the
-  cursor and drag to select.
+  cursor and drag to select, or use the [keys of desktop apps](#text-fields).
 - If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two (`ctrl+t`), overwrite
   (`ctrl+o`), load the file (`ctrl+r`), or keep editing.
 - Unsaved text is kept as a draft, also when you hide the files or detach, and offered again when you edit the file.
@@ -585,6 +592,7 @@ or a long press opens the menu of a row.
     it at a start 30 days later.
   - `Commit` (`c`) opens the message, `ctrl+s` commits. `C` changes the last commit; one that is already on a remote
     needs a second yes, since there is no force push. Git cannot ask for input here: a signing key has to be unlocked.
+    The message has the [keys of desktop apps](#text-fields).
 - `History` lists the commits. `Enter` or a click opens one with its message, files and diffs. `History of this file` in
   the menu of a file shows only the commits that change it, `All files` (`esc`) shows all of them again.
 - `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and

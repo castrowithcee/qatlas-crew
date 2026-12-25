@@ -46,7 +46,7 @@ func act(ctx context.Context, root string, r Report, seen func(string), args ...
 		said.take(line)
 	}}, &lines{take: said.take}
 	env := environment(slices.Concat(baseEnv, actEnv, sshEnv(ctx, root))...)
-	end, err := start(ctx, job{dir: root, env: env, out: out, err: errs, detach: true}, slices.Concat([]string{"--no-pager", "-c", "core.fsmonitor=false"}, args)...)
+	end, err := startOnce(ctx, job{dir: root, env: env, out: out, err: errs, detach: true}, slices.Concat([]string{"--no-pager", "-c", "core.fsmonitor=false"}, args)...)
 	out.end()
 	errs.end()
 	switch {

@@ -355,8 +355,7 @@ func newHome(t *testing.T) store.Layout {
 				kill(t, pid)
 			}
 			if t.Failed() {
-				log, _ := os.ReadFile(filepath.Join(l.Logs(), s.Name+".log"))
-				t.Logf("log of %s:\n%s", s.Name, log)
+				t.Logf("log of %s without its clients:\n%s", s.Name, strings.Join(events(l, s.Name), "\n"))
 			}
 		}
 	})
@@ -587,4 +586,19 @@ func readLog(t *testing.T, l store.Layout, name string) string {
 		t.Fatal(err)
 	}
 	return string(b)
+}
+
+// events returns the lines of the log of a session without those about clients
+// that come and go. A test that asks often fills the log with them.
+func events(l store.Layout, name string) (lines []string) {
+	b, err := os.ReadFile(filepath.Join(l.Logs(), name+".log"))
+	if err != nil {
+		return []string{err.Error()}
+	}
+	for line := range strings.Lines(string(b)) {
+		if !strings.Contains(line, `msg="client connected"`) && !strings.Contains(line, `msg="client disconnected"`) {
+			lines = append(lines, strings.TrimSpace(line))
+		}
+	}
+	return lines
 }

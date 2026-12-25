@@ -84,6 +84,7 @@ type Model struct {
 	open  func(url string) error
 	copy  func(text string) // to the clipboard of this machine
 	image imagePaste
+	texts textPaste
 
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays
@@ -107,6 +108,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
+		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }},
 	}
 	m.client = m.showing(c)
 	side.start()
@@ -126,7 +128,7 @@ func (m *Model) Init() tea.Cmd {
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	if !m.noteTerminal(msg) {
+	if !m.noteTerminal(msg) && !m.waitsForPaste(msg) {
 		m.take(msg)
 	}
 	return m, m.finish()
@@ -218,9 +220,11 @@ func (m *Model) finish() tea.Cmd {
 	if m.clip != "" {
 		text, local := m.clip, m.copy
 		m.noteCopied(text)
+		written := make(chan struct{})
+		m.texts.copied, m.texts.writing = text, written
 		cmds = append(cmds,
 			tea.SetClipboard(text), // OSC 52, which also crosses SSH
-			func() tea.Msg { local(text); return nil })
+			func() tea.Msg { defer close(written); local(text); return nil })
 		m.clip = ""
 		cmds = append(cmds, m.hintCopied())
 	}
