@@ -30,8 +30,18 @@ var commitID = regexp.MustCompile(`^[0-9a-fA-F]{4,64}$`)
 func wireCommit(e git.LogEntry) api.GitCommit {
 	return api.GitCommit{
 		ID: e.ID, Parent: e.Parent, Merge: e.Merge, Author: clip(e.Author, maxGitLine), When: millis(e.When),
-		Refs: clip(e.Refs, maxGitLine), Subject: clip(e.Subject, maxGitLine), Body: clip(e.Body, maxGitBody),
+		Refs: clip(e.Refs, maxGitLine), Remotes: clipNames(e.Remotes, maxGitLine), Subject: clip(e.Subject, maxGitLine), Body: clip(e.Body, maxGitBody),
 	}
+}
+
+// clipNames returns the names from the first on that have at most n bytes together.
+func clipNames(names []string, n int) []string {
+	for i, name := range names {
+		if n -= len(name); n < 0 {
+			return names[:i]
+		}
+	}
+	return names
 }
 
 func (c *client) gitLog(p api.GitLogRead) (any, error) {

@@ -121,14 +121,15 @@ type GitHistory struct {
 
 // GitCommit is a commit. All its texts are untrusted.
 type GitCommit struct {
-	ID      string `json:"id"`
-	Parent  string `json:"parent,omitempty"`
-	Merge   bool   `json:"merge,omitempty"`
-	Author  string `json:"author"`
-	When    int64  `json:"when"` // Unix time in milliseconds
-	Refs    string `json:"refs,omitempty"`
-	Subject string `json:"subject"`
-	Body    string `json:"body,omitempty"`
+	ID      string   `json:"id"`
+	Parent  string   `json:"parent,omitempty"`
+	Merge   bool     `json:"merge,omitempty"`
+	Author  string   `json:"author"`
+	When    int64    `json:"when"` // Unix time in milliseconds
+	Refs    string   `json:"refs,omitempty"`
+	Remotes []string `json:"remotes,omitempty"`
+	Subject string   `json:"subject"`
+	Body    string   `json:"body,omitempty"`
 }
 
 // GitCommitRead asks for a commit and the files it changes.

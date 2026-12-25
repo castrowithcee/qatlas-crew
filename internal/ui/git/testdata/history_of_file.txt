@@ -1,7 +1,7 @@
   Spaces 1    Agents 0   │  1   ×   +                                                              Git   + Terminal   ⤢
  · demo                  │demo  History
    main                  │File: docs/new.md
-                         │  0000040 2026-02-10 Ada Example    (HEAD -> main) Commit number 40                          ▐
+                         │  0000040 2026-02-10 Ada Example     main  Commit number 40                                  ▐
                          │  0000038 2026-02-08 Ada Example    Commit number 38                                         ▐
                          │  0000036 2026-02-06 Ada Example    Commit number 36                                         ▐
                          │  0000034 2026-02-04 Ada Example    Commit number 34                                         ▐
