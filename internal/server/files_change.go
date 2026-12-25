@@ -17,6 +17,18 @@ func init() {
 	methods[api.MethodFilesRemove] = handle((*client).filesRemove)
 }
 
+// atRoot runs fn with the root of a request, from a goroutine of its own.
+func (c *client) atRoot(at api.FilesAt, fn func(root string) (any, error)) (any, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	return c.fileLater(ctx, cancel, func(context.Context) (any, error) {
+		root, err := c.fileRoot(at)
+		if err != nil {
+			return nil, err
+		}
+		return fn(root)
+	})
+}
+
 // inTree runs fn with the opened root of a request, from a goroutine of its own.
 func (c *client) inTree(at api.FilesAt, fn func(tree *files.Tree, root string) (any, error)) (any, error) {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -44,22 +56,6 @@ func changeFailed(err error) error {
 		return fileError(err)
 	}
 	return invalid("cannot change the file or folder")
-}
-
-func (c *client) filesWrite(p api.FilesWrite) (any, error) {
-	return c.inTree(p.FilesAt, func(tree *files.Tree, root string) (any, error) {
-		saved, err := tree.Save(p.Path, files.Edit{Text: p.Text, Encoding: p.Encoding, EOL: p.EOL, Revision: p.Revision})
-		if err != nil {
-			return nil, changeFailed(err)
-		}
-		out := api.FileWritten{Root: root, Status: api.FileSaved, Revision: saved.Revision}
-		if saved.Changed {
-			out.Status = api.FileChanged
-		} else if err := c.s.dropDraft(root, p.Path); err != nil {
-			c.s.log.Warn("a draft could not be removed", "err", cause(err))
-		}
-		return out, nil
-	})
 }
 
 func (c *client) filesCreate(p api.FilesCreate) (any, error) {

@@ -136,3 +136,33 @@ func TestAccessListThatCannotBeKept(t *testing.T) {
 		t.Errorf("got %v, want %v", err, ErrRights)
 	}
 }
+
+func TestElevatedRefusesAccessLists(t *testing.T) {
+	e, _ := service(t)
+	dir := served(t)
+	file, sub := filepath.Join(dir, "sub", "a.txt"), filepath.Join(dir, "sub")
+	save := func(text string) error {
+		t.Helper()
+		c, err := e.Read(dir, "link")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = e.Save(dir, "link", Edit{Text: text, Encoding: c.Encoding, EOL: c.EOL, Revision: c.Revision})
+		return err
+	}
+	chmod(t, "+a", "nobody deny read", file)
+	if err := save("one"); !errors.Is(err, ErrRights) {
+		t.Errorf("list of the file: %v", err)
+	}
+	chmod(t, "-N", file)
+	chmod(t, "+a", "nobody deny read,file_inherit", sub)
+	if err := save("two"); !errors.Is(err, ErrRights) {
+		t.Errorf("list for new files: %v", err)
+	}
+	chmod(t, "-N", sub)
+	chmod(t, "+a", "nobody deny delete", sub)
+	if err := save("three"); err != nil {
+		t.Errorf("list of the folder alone: %v", err)
+	}
+	chmod(t, "-N", sub)
+}
