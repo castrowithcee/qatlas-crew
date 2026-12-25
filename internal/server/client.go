@@ -61,6 +61,7 @@ type client struct {
 	paneGit    paneStand           // of the focused pane, zero until looked at
 	paneGitDue bool                // paneGit is not yet sent
 	asked      *asked              // a notification without an answer
+	warned     bool                // knows of the handover
 }
 
 // newClient is called with s.mu held.
@@ -100,12 +101,13 @@ func (c *client) serve() {
 			c.s.log.Warn("client sent something other than a request", "client", c.id)
 			return
 		}
-		if err := c.answer(in.Message); err != nil {
-			return
-		}
-		if c.after != nil {
+		err = c.answer(in.Message)
+		if c.after != nil { // also for a client that has gone meanwhile
 			c.after()
 			c.after = nil
+		}
+		if err != nil {
+			return
 		}
 	}
 }
@@ -122,7 +124,7 @@ func (c *client) handshake() error {
 		Version: proto.Version, MinVersion: proto.MinVersion,
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
-			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage},
+			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover},
 		Program: c.s.opts.Version,
 	})
 	c.conn = conn
@@ -261,6 +263,9 @@ func (s *Server) fetch(c *client, b *book) news {
 	}
 	c.commands = nil
 	if m := c.notification(); m != nil {
+		n.events = append(n.events, m)
+	}
+	if m := c.farewell(); m != nil {
 		n.events = append(n.events, m)
 	}
 	if c.paneGitDue {

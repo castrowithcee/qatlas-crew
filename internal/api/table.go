@@ -65,7 +65,7 @@ type Command struct {
 var Methods = []Method{
 	{Name: MethodServerStop, Summary: "Stop the server with all its programs", UsedBy: "session stop"},
 	{Name: MethodServerHandover, Summary: "End the server and leave its programs running for the next one",
-		UsedBy: "session restart"},
+		Args: Handover{}, UsedBy: "session restart"},
 	{Name: MethodStateGet, Summary: "Read the spaces, tabs and panes of the session", Result: State{}, UsedBy: "api snapshot"},
 	{Name: MethodClientAttach, Summary: "Give the connection a view of its own, with screens and events",
 		Args: ClientAttach{}, Result: State{}},

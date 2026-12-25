@@ -40,6 +40,9 @@ type gitSyncs struct {
 	locks map[string]chan struct{}
 	jobs  []*gitJob // the oldest first
 	last  uint64
+
+	running int  // actions, also those that wait for a lock
+	closed  bool // the server leaves, see finishGit
 }
 
 // lockRepo waits until no other action changes the repository root.
@@ -49,6 +52,11 @@ func (s *Server) lockRepo(ctx context.Context, root string) (unlock func(), err 
 		root = real
 	}
 	s.syncs.mu.Lock()
+	if s.syncs.closed {
+		s.syncs.mu.Unlock()
+		return nil, errStopping
+	}
+	s.syncs.running++
 	if s.syncs.locks == nil {
 		s.syncs.locks = map[string]chan struct{}{}
 	}
@@ -60,8 +68,9 @@ func (s *Server) lockRepo(ctx context.Context, root string) (unlock func(), err 
 	s.syncs.mu.Unlock()
 	select {
 	case l <- struct{}{}:
-		return func() { <-l }, nil
+		return func() { <-l; s.gitOver() }, nil
 	case <-ctx.Done():
+		s.gitOver()
 		return nil, invalid("another git action is running on this repository")
 	}
 }
@@ -180,7 +189,7 @@ func (s *Server) runJob(ctx context.Context, j *gitJob, root string,
 	if err == nil {
 		err = fn(ctx, root, j.report())
 		unlock()
-	} else {
+	} else if ctx.Err() != nil {
 		err = context.Cause(ctx)
 	}
 	hint := ""

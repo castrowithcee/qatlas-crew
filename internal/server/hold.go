@@ -140,15 +140,6 @@ func (s *Server) Leave() {
 	})
 }
 
-func (c *client) serverHandover(none) (any, error) {
-	if c.s.opts.Holder == nil {
-		return nil, invalid("the programs end with this server")
-	}
-	c.s.log.Info("handover requested", "client", c.id)
-	c.after = c.s.Leave
-	return nil, nil
-}
-
 // adoptEarlier takes over what an earlier server has left.
 func (s *Server) adoptEarlier() {
 	if s.opts.Holder != nil {
