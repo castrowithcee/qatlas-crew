@@ -1,8 +1,6 @@
 package ui
 
 import (
-	"time"
-
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
@@ -33,7 +31,6 @@ func (m *Model) restyle() {
 // It reports whether the message is done with: the many answers about the
 // palette concern nobody else, and drawing after each would hold up the keys.
 func (m *Model) noteTerminal(msg tea.Msg) (done bool) {
-	m.noteReply(msg)
 	if gathered, ok := msg.(paletteMsg); ok {
 		for _, answer := range gathered.from.take() {
 			if i, c, ok := appearance.PaletteColor(answer); ok {
@@ -43,7 +40,6 @@ func (m *Model) noteTerminal(msg tea.Msg) (done bool) {
 		return true
 	}
 	if i, c, ok := appearance.PaletteColor(msg); ok {
-		m.colors.report.cut = time.Time{}
 		if !m.colors.report.apart {
 			m.notePalette(i, c)
 		}
