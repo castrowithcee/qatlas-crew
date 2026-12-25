@@ -33,6 +33,8 @@ var errorCodes = []struct {
 	{pty.ErrClosed, api.CodeNotRunning},
 	{errNotRunning, api.CodeNotRunning},
 	{errStopping, api.CodeStopping},
+	{errGitRuns, api.CodeBusy},
+	{errCommandRuns, api.CodeBusy},
 	{proto.ErrFrameTooLarge, api.CodeTooLarge},
 }
 

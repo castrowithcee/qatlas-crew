@@ -12,6 +12,7 @@ func exampleMessages() map[string]*Message {
 		"message_response.json": {Kind: KindResponse, ID: 7, Result: json.RawMessage(`{"ok":true}`)},
 		"message_failed.json":   {Kind: KindResponse, ID: 8, Error: &Error{Code: "not_found", Message: "no such pane"}},
 		"message_event.json":    {Kind: KindEvent, Seq: 42, Method: "pane.exited", Params: json.RawMessage(`{"pane":"p-1","code":0}`)},
+		"message_handover.json": {Kind: KindEvent, Seq: 43, Method: CapHandover, Params: json.RawMessage(`{}`)},
 		"message_error.json":    {Kind: KindError, Error: &Error{Code: "bad_request", Message: "unknown method"}},
 	}
 }

@@ -117,15 +117,16 @@ func (c *client) runBackground(at invocation) error {
 		return errStopping
 	}
 	s.paneWork.Add(1) // the stop waits for the end of the command
+	s.handover.commands++
 	s.mu.Unlock()
 	term, err := s.localStarter().Start(c.options(at))
 	if err != nil {
-		s.paneWork.Done()
+		s.commandOver()
 		s.log.Warn("a command could not be started", "err", cause(err))
 		return err
 	}
 	go func() {
-		defer s.paneWork.Done()
+		defer s.commandOver()
 		defer s.guard("command")
 		drained := make(chan struct{})
 		go func() {

@@ -223,7 +223,7 @@ func (s *Session) Delete() error {
 		return err
 	}
 	// The directory goes last, so that a failed deletion can be repeated.
-	files := []string{s.LogFile(), s.LogFile() + oldLog, s.holderLock()}
+	files := []string{s.LogFile(), s.LogFile() + oldLog, s.holderLock(), s.turnLock()}
 	if path := s.socketFile(); path != "" {
 		files = append(files, path, s.socketFile(HolderCommand), s.AgentLink())
 	}

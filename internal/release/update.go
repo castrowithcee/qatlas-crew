@@ -47,6 +47,9 @@ func New() (*Updater, error) {
 	return newUpdater(api, key, buildinfo.Version, exe)
 }
 
+// Installed is the program to run for the version that is installed now, which can be another than the running one.
+func Installed() (string, error) { return executable() }
+
 // executable is where the running program is installed, also once it has been replaced there.
 func executable() (string, error) {
 	exe, err := os.Executable()

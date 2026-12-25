@@ -136,6 +136,9 @@ func (s *Server) Copy(pane state.ID, text string) {
 // Ring sends the bell of a program in a pane.
 func (s *Server) Ring(pane state.ID) { s.aside(api.EventBell, api.Event{Pane: pane}) }
 
+// HandOver tells the client that another server takes over.
+func (s *Server) HandOver() { s.aside(api.EventHandover, api.Event{}) }
+
 // aside sends an event that is not part of the event log.
 func (s *Server) aside(method string, e api.Event) {
 	s.sendMu.Lock()

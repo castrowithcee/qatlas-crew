@@ -28,7 +28,7 @@ NAME is "default" if omitted. It has at most 64 letters, digits, '.', '_' and '-
 A session runs in the background. It goes on when the terminal closes, until it is stopped.
 Its programs also go on when its server crashes: the list then calls it "interrupted", and
 attach or restart brings it back. "qcrew update" restarts the running sessions itself. After
-another way of installing a new version, restart brings it in.
+another way of installing a new version, attach brings it in: it replaces an older server.
 In an open session, ctrl+b q detaches.
 `
 

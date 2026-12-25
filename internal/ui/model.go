@@ -88,7 +88,8 @@ type Model struct {
 
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays
-	signaled bool       // the terminal may be gone, so nothing is asked
+	handing  handing
+	signaled bool // the terminal may be gone, so nothing is asked
 	bell     bool
 	done     bool
 	err      error // why it ended, nil after detaching
@@ -286,6 +287,7 @@ func (m *Model) resize(width, height int) {
 	m.relayout()
 	m.welcome()
 	m.greetNews()
+	m.sayRenewed()
 }
 
 func (m *Model) keyPress(k hostKey) {

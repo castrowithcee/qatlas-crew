@@ -107,6 +107,7 @@ type Server struct {
 	eventWaits map[chan struct{}]struct{} // see events.wait
 	lastClient uint64
 	stopping   bool
+	handover   handover
 	active     *client // acted last, in the foreground
 	// windowTitle wins over the configured title of the clients' windows.
 	windowTitle string
@@ -309,7 +310,7 @@ func (s *Server) accept(l proto.Listener) {
 		}
 		failing = false
 		s.mu.Lock()
-		if s.stopping {
+		if s.stopping || s.handover.begun {
 			s.mu.Unlock()
 			_ = rw.Close()
 			continue

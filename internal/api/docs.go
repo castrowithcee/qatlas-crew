@@ -5,6 +5,8 @@ package api
 var fieldDocs = map[string]string{
 	"api.ConfigReloaded.problems": "what is wrong in the settings file, with the line, untrusted",
 
+	"api.Handover.keep_all": "refuse if a popup or a command in the background would end",
+
 	"api.Target.id": "space, tab or pane to act on",
 
 	"api.Launch.command": "program and arguments, the default shell if empty",

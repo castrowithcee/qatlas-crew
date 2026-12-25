@@ -270,6 +270,8 @@ type departure struct {
 	verb string
 	run  func(*Model)
 	sure bool // unsaved work may be lost
+	// quiet stays without a question if unsaved work cannot be kept.
+	quiet bool
 }
 
 // detach ends the client once unsaved work is kept, and asks if it cannot be.
@@ -313,6 +315,9 @@ func (m *Model) tryLeave() {
 func (m *Model) askLose() {
 	d := m.leaving
 	m.leaving = nil
+	if d.quiet {
+		return
+	}
 	m.show(&dialog{
 		title: d.verb + "?", lines: []string{"Unsaved changes cannot be kept as a draft and will be lost."},
 		buttons: []string{"Cancel", d.verb}, picks: []func(*Model){nil, func(m *Model) { d.sure, m.leaving = true, d }},

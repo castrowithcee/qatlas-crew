@@ -49,6 +49,10 @@
       {
         "name": "client.background",
         "summary": "a client may go into the background"
+      },
+      {
+        "name": "server.handover",
+        "summary": "the server tells a client before another one takes over"
       }
     ]
   },
@@ -68,6 +72,7 @@
                 "input_full",
                 "not_running",
                 "stopping",
+                "busy",
                 "too_large",
                 "internal",
                 "timeout",
@@ -160,7 +165,8 @@
             "command.ended",
             "client.git",
             "terminal.closed",
-            "client.notification"
+            "client.notification",
+            "server.handover"
           ],
           "type": "string"
         },
@@ -414,6 +420,7 @@
                 "input_full",
                 "not_running",
                 "stopping",
+                "busy",
                 "too_large",
                 "internal",
                 "timeout",
@@ -515,7 +522,16 @@
     {
       "name": "server.handover",
       "summary": "End the server and leave its programs running for the next one",
-      "command": "qcrew session restart"
+      "command": "qcrew session restart",
+      "args": {
+        "properties": {
+          "keep_all": {
+            "description": "refuse if a popup or a command in the background would end",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
     },
     {
       "name": "state.get",
@@ -10995,6 +11011,10 @@
     {
       "name": "client.notification",
       "summary": "a notification for the client to show"
+    },
+    {
+      "name": "server.handover",
+      "summary": "another server is about to take over the session"
     }
   ],
   "event_data": {
@@ -11396,6 +11416,10 @@
     {
       "name": "stopping",
       "summary": "the server is stopping"
+    },
+    {
+      "name": "busy",
+      "summary": "something runs that would end with the server, so it stays"
     },
     {
       "name": "too_large",

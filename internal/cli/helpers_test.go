@@ -35,12 +35,16 @@ const (
 	lifetime  = 5 * time.Minute
 	envValue  = "QCREW_TEST_VALUE"
 	envBroken = "QCREW_TEST_BROKEN_SERVER" // servers end at once
+	// envInstalled names a file with the version of the program, as if it was installed.
+	envInstalled = "QCREW_TEST_INSTALLED"
+	envOpened    = "QCREW_TEST_OPENED" // a file that gets the version of each "session" command
 )
 
 func TestMain(m *testing.M) {
 	if len(os.Args) < 2 {
 		os.Exit(m.Run())
 	}
+	takeVersion()
 	switch args := os.Args[2:]; os.Args[1] {
 	case session.ServerCommand, "session", "test-terminal", "test-qcrew", "test-machine", "test-remote":
 		os.Exit(runRole(os.Args[1], args))
@@ -67,8 +71,8 @@ func TestMain(m *testing.M) {
 		exitWith(playForeignServer(args[0]))
 	case "test-tick":
 		exitWith(playTick(args[0]))
-	case "test-flood":
-		exitWith(playFlood())
+	case "test-words", "test-flood":
+		exitWith(map[string]func() error{"test-words": playWords, "test-flood": playFlood}[os.Args[1]]())
 	}
 	_ = os.Unsetenv(envInPane) // the tests may run in a pane themselves
 	os.Exit(m.Run())
@@ -98,6 +102,7 @@ func runProgram(command string, args []string) int {
 		return RunControl(append([]string{"terminal"}, args...), os.Stdin, os.Stdout, os.Stderr)
 	}
 	if command == "session" {
+		noteOpened()
 		return RunSession(args, os.Stdout, os.Stderr)
 	}
 	// On Windows the server can get its environment only now.
@@ -106,6 +111,7 @@ func runProgram(command string, args []string) int {
 			return fail(os.Stderr, err)
 		}
 		args = args[:n-2]
+		takeVersion()
 	}
 	if os.Getenv(envBroken) != "" {
 		return 1
