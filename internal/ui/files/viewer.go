@@ -33,6 +33,11 @@ type document struct {
 	// line and query are where to go once the view has been drawn.
 	line  int
 	query string
+
+	owner   string // of a file of somebody else
+	sudo    bool   // only sudo can read it
+	asked   bool   // sudo was asked for
+	content api.FileContent
 }
 
 type highlightedMsg struct {
@@ -55,6 +60,12 @@ func (a *Area) read(p *place) {
 		return // it only says why nothing was opened
 	}
 	req := api.FilesRead{FilesAt: api.FilesAt{Space: p.space, Root: d.root, Path: d.path}, Revision: d.revision}
+	if d.sudo {
+		if !a.sudoOpen() {
+			return // what was read with sudo stays
+		}
+		req.Sudo = true
+	}
 	ask(a, api.MethodFilesRead, req, func(res api.FileContent, err error) {
 		if p.file == d {
 			a.took(d, res, err)
@@ -63,6 +74,12 @@ func (a *Area) read(p *place) {
 }
 
 func (a *Area) took(d *document, res api.FileContent, err error) {
+	if codeOf(err) == api.CodeNoRights && !d.asked && a.at != nil && a.at.file == d {
+		d.asked = true
+		d.message = "Could not read the file: " + reason(err)
+		a.openWithSudo(a.at, d)
+		return
+	}
 	if err != nil {
 		var e *proto.Error
 		d.message, d.revision, d.view, d.edit = "Could not read the file: "+reason(err), "", nil, false
@@ -75,6 +92,7 @@ func (a *Area) took(d *document, res api.FileContent, err error) {
 		return
 	}
 	d.revision, d.message = res.Revision, ""
+	d.owner, d.sudo, d.content = res.Owner, res.Sudo, res
 	if res.Status == api.FileBinary || res.Status == api.FileTooLarge {
 		d.edit = false // the reason shows instead
 	}

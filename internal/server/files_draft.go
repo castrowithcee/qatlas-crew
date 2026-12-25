@@ -43,12 +43,14 @@ func init() {
 	methods[api.MethodDraftDrop] = handle((*client).draftDrop)
 }
 
+func absolute(root, rel string) string { return filepath.Join(root, filepath.FromSlash(rel)) }
+
 // draftFile is where the draft of the file rel below root lies. Without a state folder it is empty.
 func (s *Server) draftFile(root, rel string) (file, abs string) {
 	if s.opts.StateDir == "" {
 		return "", ""
 	}
-	abs = filepath.Join(root, filepath.FromSlash(rel))
+	abs = absolute(root, rel)
 	sum := sha256.Sum256([]byte(abs))
 	return filepath.Join(s.opts.StateDir, "drafts", hex.EncodeToString(sum[:16])+".json"), abs
 }
@@ -86,6 +88,9 @@ func (c *client) draftLater(at api.FilesAt, fn func(root string) (any, error)) (
 func (c *client) draftWrite(p api.DraftWrite) (any, error) {
 	return c.draftLater(p.FilesAt, func(root string) (any, error) {
 		if err := checkDraft(p); err != nil {
+			return nil, err
+		}
+		if err := c.s.draftable(root, p.Path); err != nil {
 			return nil, err
 		}
 		file, abs := c.s.draftFile(root, p.Path)

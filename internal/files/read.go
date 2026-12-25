@@ -2,12 +2,8 @@ package files
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"encoding/binary"
-	"encoding/hex"
 	"encoding/json"
-	"fmt"
-	"io"
 	"slices"
 	"time"
 	"unicode/utf16"
@@ -44,6 +40,8 @@ type Content struct {
 	Modified time.Time
 	// Revision changes with the content. That of a file too large to read follows size and time.
 	Revision string
+	// Owner is the user the file belongs to, empty for the one who runs this process and where that is not known.
+	Owner string
 }
 
 // Read reads the file rel.
@@ -53,29 +51,32 @@ func (t *Tree) Read(rel string) (Content, error) {
 		return Content{}, err
 	}
 	defer func() { _ = f.Close() }()
-	c := Content{Status: StatusTooLarge, Size: info.Size(), Modified: info.ModTime()}
-	c.Revision = fmt.Sprintf("%d-%d", c.Size, c.Modified.UnixNano())
-	if c.Size > MaxRead {
-		return c, nil
-	}
-	data, err := io.ReadAll(io.LimitReader(f, MaxRead+1))
+	v, err := versionOf(f, info)
 	if err != nil {
 		return Content{}, err
 	}
-	if len(data) > MaxRead { // it grew meanwhile
-		return c, nil
+	return v.content(), nil
+}
+
+// content is the file as Read returns it.
+func (v version) content() Content {
+	c := Content{
+		Status: StatusTooLarge, Size: v.info.Size(), Modified: v.info.ModTime(), Revision: v.revision,
+		Owner: foreignOwner(v.info),
 	}
-	sum := sha256.Sum256(data)
-	c.Revision, c.Size = hex.EncodeToString(sum[:16]), int64(len(data))
-	text, encoding, ok := decode(data)
+	if v.data == nil {
+		return c
+	}
+	c.Size = int64(len(v.data))
+	text, encoding, ok := decode(v.data)
 	if !ok {
 		c.Status = StatusBinary
-		return c, nil
+		return c
 	}
 	if wire, _ := json.Marshal(text); len(wire) <= maxEncoded {
 		c.Status, c.Text, c.Encoding, c.EOL = StatusText, text, encoding, eolOf(text)
 	}
-	return c, nil
+	return c
 }
 
 // decode turns the bytes of a text file into UTF-8. ok is false for a binary file.

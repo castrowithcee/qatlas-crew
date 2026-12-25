@@ -165,7 +165,7 @@ func listPart(root string, entries []files.Entry, more bool, p api.FilesList) ap
 		e := entries[i]
 		wire := api.FileEntry{
 			Name: e.Name, Kind: string(e.Kind), Size: e.Size, Modified: millis(e.Modified),
-			Hidden: e.Hidden, Target: e.Target, OpenDir: e.OpenDir, Broken: e.Broken,
+			Hidden: e.Hidden, Target: e.Target, OpenDir: e.OpenDir, Broken: e.Broken, Owner: e.Owner,
 		}
 		b, _ := json.Marshal(wire)
 		if size += len(b) + 1; size > maxFilePart {
@@ -175,26 +175,4 @@ func listPart(root string, entries []files.Entry, more bool, p api.FilesList) ap
 		out.Entries = append(out.Entries, wire)
 	}
 	return out
-}
-
-func (c *client) filesRead(p api.FilesRead) (any, error) {
-	ctx, cancel := context.WithCancel(context.Background())
-	return c.fileLater(ctx, cancel, func(context.Context) (any, error) {
-		tree, root, err := c.openFiles(p.FilesAt)
-		if err != nil {
-			return nil, err
-		}
-		defer func() { _ = tree.Close() }()
-		f, err := tree.Read(p.Path)
-		if err != nil {
-			return nil, fileError(err)
-		}
-		if f.Revision == p.Revision {
-			return api.FileContent{Root: root, Revision: f.Revision, Unchanged: true}, nil
-		}
-		return api.FileContent{
-			Root: root, Revision: f.Revision, Status: string(f.Status), Text: f.Text, Encoding: f.Encoding, EOL: f.EOL,
-			Size: f.Size, Modified: millis(f.Modified),
-		}, nil
-	})
 }

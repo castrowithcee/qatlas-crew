@@ -18,6 +18,8 @@ type Host interface {
 	OpenMenu(x, y int, choices []Choice)
 	// Ask opens a question.
 	Ask(q Question)
+	// AskSecret opens a question whose answer is never shown, see SecretQuestion.
+	AskSecret(q SecretQuestion)
 	// Copy puts text on the clipboard.
 	Copy(text string)
 	// Paste reads the clipboard, whose text comes as a tea.PasteMsg if the area still has the keyboard then.

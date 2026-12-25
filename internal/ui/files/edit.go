@@ -34,6 +34,9 @@ type buffer struct {
 	note    string           // the last thing to tell
 	failed  bool             // the note is bad news
 
+	owner string // of a file of somebody else
+	sudo  bool   // only sudo can read it, so no draft of it is sent
+
 	saving     bool
 	saveWaits  bool   // for the draft under way
 	saveOver   string // the revision it saves over
@@ -87,6 +90,11 @@ func (a *Area) startEdit(p *place) {
 	if b := a.buffers[bufferKey(d.root, d.path)]; b != nil && !b.closed {
 		p.edit = b
 		a.watch(b)
+		return
+	}
+	if d.sudo {
+		// No external editor is started with sudo, and no draft is read or kept.
+		a.offer(p, d, d.content, api.Draft{Available: true}, nil)
 		return
 	}
 	p.opening = true
@@ -223,10 +231,19 @@ func (a *Area) openBuffer(o offered, text, revision, encoding, eol string) *buff
 	}
 	b := &buffer{root: d.root, path: d.path, editor: e, base: revision, encoding: encoding, eol: eol}
 	b.draft.stored, b.draft.tried = -1, -1
+	b.foreign(o.content)
 	a.placeCursor(d, e)
 	a.buffers[bufferKey(b.root, b.path)] = b
 	o.place.edit = b
 	return b
+}
+
+// foreign takes what content says about who may read and write the file.
+func (b *buffer) foreign(content api.FileContent) {
+	b.owner = content.Owner
+	if content.Sudo {
+		b.sudo, b.draft.off = true, true
+	}
 }
 
 // maxSteps bounds the way of the cursor to the line that was read.
