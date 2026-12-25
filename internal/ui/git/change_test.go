@@ -40,7 +40,7 @@ func staged() *disk {
 func TestStageByButtonKeyAndMenu(t *testing.T) {
 	f := opened(t, 120, 24, staged())
 	f.click("M main.go") // the staged side comes first
-	f.click("space Unstage")
+	f.click(" Unstage ")
 	f.sent(`git.unstage {"space":`)
 	f.press(space)
 	f.sent(api.MethodGitUnstage)
@@ -55,7 +55,7 @@ func TestStageMarkedLines(t *testing.T) {
 	f := opened(t, 120, 24, staged())
 	f.click("M docs/guide.md")
 	f.click("+ # The guide")
-	f.click("s Stage lines")
+	f.click("Stage lines")
 	f.sent(`"lines":[{"hunk":0,"line":1}]`)
 	// A click on the head takes the whole hunk, a second one gives it back.
 	f.click("@@ -1,2")
@@ -70,7 +70,7 @@ func TestStageMarkedLines(t *testing.T) {
 func TestDiscardAsks(t *testing.T) {
 	f := opened(t, 120, 24, staged())
 	f.click("M docs/guide.md")
-	f.click("d Discard")
+	f.click(" Discard ")
 	f.see("Discard changes?", "docs/guide.md", "Everything changed in docs/guide.md")
 	f.click("Cancel")
 	f.sent()
@@ -101,13 +101,13 @@ func TestCommitMessageStaysUntilItIsCommitted(t *testing.T) {
 	f.press(ctrlS)
 	f.sent(`"message":"Fix it\n\nBecause."`)
 	f.see("hook: no tabs", "second line", "Do this next.")
-	f.click("esc Close")
+	f.click(" Close ")
 	f.see("Because.")
 	f.press(esc)
 	f.press(letter('c'))
 	f.see("Because.")
 	d.committed = api.GitCommitted{Status: api.CommitDone, Summary: "[main 1] Fix it"}
-	f.click("ctrl+s Commit")
+	f.entry(buttonSubmit)
 	f.see("Committed: [main 1] Fix it")
 	if f.area.Unsaved("") != ui.WorkNone {
 		t.Error("a committed message is still unsaved")
@@ -122,7 +122,7 @@ func TestAmendAsksBeforeRewritingAPushedCommit(t *testing.T) {
 	f.press(letter('C'))
 	f.see("Amend the last commit", "Old subject")
 	f.sent(api.MethodGitCommitLast)
-	f.click("ctrl+s Amend")
+	f.entry(buttonSubmit)
 	f.see("force push")
 	f.sent(`"amend":true`)
 	d.committed = api.GitCommitted{Status: api.CommitDone, Summary: "amended"}

@@ -1,7 +1,9 @@
   Spaces 1    Agents 0   │  1   ×   +                                          ⎇ Git   >_ With terminal • ⤢ • ≡ Actions
- New space • Menu        │demo  Changes
- · demo                  │Conflicts                            │main.go
-   main                  │  ! bad.go                           │>@@ -1,6 +1,6 @@ package main
+ New space • Menu        │demo  main
+ · demo                  │ Stage • Discard • Commit • Find • Branches • History • Stashes • More
+   main                  │──────────────────────────────────────────────────────────────────────────────────────────────
+                         │Conflicts                            │main.go
+                         │  ! bad.go                           │>@@ -1,6 +1,6 @@ package main
                          │Staged                               │   1  1   package main
                          │  M main.go                          │   2  2
                          │  R old.go -> moved.go               │   3    - func main() {}
@@ -18,7 +20,5 @@
                          │                                     │
                          │                                     │
                          │                                     │
-                         │──────────────────────────────────────────────────────────────────────────────────────────────
-                         │  space Stage   d Discard   c Commit   S Stage hunk   n Next change   m Actions   2 History
-      « Hide sidebar        3 Branches   4 Stashes
+      « Hide sidebar                                           │
 

@@ -35,8 +35,13 @@ type view interface {
 	// refresh asks what changed. It sends nothing while its last question is open.
 	refresh()
 	draw(g *page, focused bool)
-	// actions are the entries of the bar in width cells.
+	// actions are those above the view in width cells.
 	actions(width int) []look.Action
+	// way names what the way back in the head leads to in width cells, empty for none.
+	way(width int) string
+	// press does what an action or a button says, more offers the rest of the actions at x, y.
+	press(id string)
+	more(x, y int)
 	// key reports that the area is done with the keyboard.
 	key(msg tea.KeyPressMsg) (done bool)
 	// gesture takes the mouse, with places in the area.
@@ -216,8 +221,18 @@ func (a *Area) show(space state.ID) {
 	if a.takeWanted(p) {
 		return
 	}
-	if v := a.current(); v != nil {
-		v.refresh()
+	a.refreshShown()
+}
+
+// refreshShown asks what changed for the shown view and, for the head, for the changes.
+func (a *Area) refreshShown() {
+	v := a.current()
+	if v == nil {
+		return
+	}
+	v.refresh()
+	if status := a.at.views[0]; status != v {
+		status.refresh()
 	}
 }
 
@@ -312,6 +327,9 @@ func (a *Area) open(p *place, repo string) {
 	p.views = []view{a.newChanges(p, repo), a.newHistory(p, repo), a.newBranches(p, repo), a.newStashes(p, repo)}
 	p.view = min(p.view, len(p.views)-1)
 	p.views[p.view].refresh()
+	if p.view != 0 {
+		p.views[0].refresh()
+	}
 }
 
 func (a *Area) pick(msg repoMsg) {
@@ -345,7 +363,7 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 // turn shows another view.
 func (a *Area) turn(i int) {
 	a.at.view = i
-	a.at.views[i].refresh()
+	a.refreshShown()
 }
 
 func (a *Area) gesture(g ui.Gesture) {
@@ -368,18 +386,18 @@ func (a *Area) gesture(g ui.Gesture) {
 	}
 }
 
-// barClick does what the key of the entry at x, y does and reports that there was one. A title is one too.
+// barClick does what the action or button at x, y says and reports that there was one. A title is one too.
 func (a *Area) barClick(g ui.Gesture) bool {
 	if g.Kind != ui.Click && g.Kind != ui.DoubleClick || g.Button != ui.Left {
 		return false
 	}
-	key, ok := look.ActionClicked(tui.NewMouseMap(a.targets, true, nil).Hit(g.LX, g.LY))
-	switch {
-	case !ok:
-	case key == keyRepo:
-		a.repoMenu(g.LX, g.LY)
-	default:
-		a.key(look.Press(key))
+	hit := tui.NewMouseMap(a.targets, true, nil).Hit(g.LX, g.LY)
+	id, ok := look.ActionClicked(hit)
+	if !ok {
+		id, ok = look.Clicked(hit)
+	}
+	if ok {
+		a.press(id, g.LX, g.LY)
 	}
 	return ok
 }

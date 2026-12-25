@@ -276,7 +276,7 @@ func TestAWorktreeOnThePageOpensInGit(t *testing.T) {
 	f.hasNot("‹ Overview")
 	f.click("tree feature")
 	f.sync()
-	f.has("r Repo", "tree  Changes")
+	f.has("tree  main", "Stashes")
 }
 
 func TestAHangingRepositoryHoldsUpNoOther(t *testing.T) {
