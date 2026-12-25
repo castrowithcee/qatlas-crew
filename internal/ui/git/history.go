@@ -8,6 +8,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // The buttons of the history.
@@ -158,20 +159,36 @@ func (h *history) drawList(g *page, focused bool) {
 }
 
 func (h *history) drawCommit(g *page, c api.GitCommit, selected, focused bool) {
-	head := tui.Escape(short(c.ID)) + " " + h.a.date(c.When) + " " +
-		tui.Pad(h.a.styles.Truncate(tui.Escape(c.Author), 14), 14)
-	subject := tui.Escape(c.Subject)
-	if c.Refs != "" {
-		subject = "(" + tui.Escape(c.Refs) + ") " + subject
-	}
+	st := look.Current().Commit(selected)
+	line := h.a.headSpans(c, st)
+	author := &line[len(line)-1]
+	author.text = tui.Pad(h.a.styles.Truncate(author.text, 14), 14)
 	if h.wide {
-		h.a.row(g, head+" "+subject, selected, focused)
+		line = append(line, span{" ", st.Text})
+		h.a.spanRow(g, append(line, titleSpans(c, st)...), selected, focused)
 		return
 	}
-	h.a.row(g, head, selected, focused)
+	h.a.spanRow(g, line, selected, focused)
 	if g.room() > 0 {
-		g.lines = append(g.lines, "    "+h.a.styles.Truncate(subject, max(g.width-4, 0)))
+		title := titleSpans(c, look.Current().Commit(false))
+		g.lines = append(g.lines, "    "+render(h.a.styles, title, max(g.width-4, 0)))
 	}
+}
+
+// headSpans are the hash, the date and the author of c.
+func (a *Area) headSpans(c api.GitCommit, st look.CommitStyles) []span {
+	return []span{
+		{tui.Escape(short(c.ID)), st.Hash}, {" ", st.Text}, {a.date(c.When), st.Date}, {" ", st.Text},
+		{tui.Escape(c.Author), st.Author},
+	}
+}
+
+// titleSpans are the branches and tags on c and its subject.
+func titleSpans(c api.GitCommit, st look.CommitStyles) (all []span) {
+	for _, ref := range refSpans(c, st) {
+		all = append(all, ref, span{" ", st.Text})
+	}
+	return append(all, subjectSpans(tui.Escape(c.Subject), c.Merge, st)...)
 }
 
 func short(id string) string { return id[:min(len(id), 7)] }

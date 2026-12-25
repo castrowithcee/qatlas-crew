@@ -270,6 +270,24 @@ func TestLogAndCommit(t *testing.T) {
 	checkCommit(t, dir, all)
 }
 
+func TestLogTellsBranchesOfARemoteApart(t *testing.T) {
+	dir := newRepo(t)
+	gitIn(t, dir, "config", "log.decorate", "short")
+	gitIn(t, dir, "branch", "feat/origin")
+	gitIn(t, dir, "tag", "v1")
+	gitIn(t, dir, "update-ref", "refs/remotes/origin/main", "HEAD")
+	all, err := git.Log(ctx, dir, "", "", 0, 1)
+	if err != nil || len(all) != 1 {
+		t.Fatal(all, err)
+	}
+	if got, want := all[0].Refs, "HEAD -> main, tag: v1, origin/main, feat/origin"; got != want {
+		t.Errorf("refs = %q, want %q", got, want)
+	}
+	if !slices.Equal(all[0].Remotes, []string{"origin/main"}) {
+		t.Errorf("remotes = %q", all[0].Remotes)
+	}
+}
+
 func checkCommit(t *testing.T, dir string, all []git.LogEntry) {
 	t.Helper()
 	files, err := git.Touched(ctx, dir, all[0].ID, all[0].Parent)
