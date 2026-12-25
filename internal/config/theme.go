@@ -13,7 +13,7 @@ const ThemeAuto = "auto"
 
 // themes are the values of theme. The package of the colors draws them.
 var themes = []string{
-	ThemeAuto, "terminal",
+	ThemeAuto, "qatlas dark", "qatlas light", "terminal",
 	"catppuccin mocha", "catppuccin latte", "nord", "atom one dark", "atom one light", "rose pine", "rose pine dawn",
 	"selenized dark", "selenized light", "tomorrow night",
 	"tokyo night", "tokyo night day", "dracula", "gruvbox", "gruvbox light", "solarized", "solarized light",

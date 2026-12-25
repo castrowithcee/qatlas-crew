@@ -1,10 +1,10 @@
 |  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
 | · on│ Appearance       │ Theme                                                                    ▐│     |
-|     │ Sidebar          │  auto   terminal   catppuccin mocha   catppuccin latte   nord            ▐│     |
-|     │ Tabs             │  atom one dark   atom one light   rose pine   rose pine dawn             ▐│     |
-|     │ Panes            │  selenized dark   selenized light   tomorrow night   tokyo night         ▐│     |
-|     │ Mouse            │  tokyo night day   dracula   gruvbox   gruvbox light   solarized         ▐│     |
-|     │ Terminal         │  solarized light   kanagawa   kanagawa lotus   vesper                    ▐│     |
+|     │ Sidebar          │  auto   qatlas dark   qatlas light   terminal   catppuccin mocha         ▐│     |
+|     │ Tabs             │  catppuccin latte   nord   atom one dark   atom one light   rose pine    ▐│     |
+|     │ Panes            │  rose pine dawn   selenized dark   selenized light   tomorrow night      ▐│     |
+|     │ Mouse            │  tokyo night   tokyo night day   dracula   gruvbox   gruvbox light       ▐│     |
+|     │ Terminal         │  solarized   solarized light   kanagawa   kanagawa lotus   vesper        ▐│     |
 |     │ Machines         │ auto follows light and dark of the terminal                              ▐│     |
 |     │ Integrations     │                                                                          ▐│     |
 |     │ Prompt editor    │ Status line                                                              ▐│     |
@@ -25,11 +25,11 @@
 
 |aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
 |fffggbffffffffffffffffffd.ccccc.....................................................................b.....|
-|.....b..................d.aaaaaa.eeeeeeeeee.eeeeeeeeeeeeeeeeee.eeeeeeeeeeeeeeeeee.eeeeee............b.....|
-|.....b..................d.eeeeeeeeeeeeeee.eeeeeeeeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeeeeee.............b.....|
-|.....b..................d.eeeeeeeeeeeeeeee.eeeeeeeeeeeeeeeee.eeeeeeeeeeeeeeee.eeeeeeeeeeeee.........b.....|
-|.....b..................d.eeeeeeeeeeeeeeeee.eeeeeeeee.eeeeeeeee.eeeeeeeeeeeeeee.eeeeeeeeeee.........b.....|
-|.....b..................d.eeeeeeeeeeeeeeeee.eeeeeeeeee.eeeeeeeeeeeeeeee.eeeeeeee....................b.....|
+|.....b..................d.aaaaaa.eeeeeeeeeeeee.eeeeeeeeeeeeee.eeeeeeeeee.eeeeeeeeeeeeeeeeee.........b.....|
+|.....b..................d.eeeeeeeeeeeeeeeeee.eeeeee.eeeeeeeeeeeeeee.eeeeeeeeeeeeeeee.eeeeeeeeeee....b.....|
+|.....b..................d.eeeeeeeeeeeeeeee.eeeeeeeeeeeeeeee.eeeeeeeeeeeeeeeee.eeeeeeeeeeeeeeee......b.....|
+|.....b..................d.eeeeeeeeeeeee.eeeeeeeeeeeeeeeee.eeeeeeeee.eeeeeeeee.eeeeeeeeeeeeeee.......b.....|
+|.....b..................d.eeeeeeeeeee.eeeeeeeeeeeeeeeee.eeeeeeeeee.eeeeeeeeeeeeeeee.eeeeeeee........b.....|
 |.....b..................d.ddddddddddddddddddddddddddddddddddddddddddd...............................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccccccccc...............................................................b.....|

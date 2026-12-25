@@ -935,11 +935,11 @@ again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
-colors of `terminal` show, which are those of your terminal. The other values are `terminal`, `catppuccin mocha`,
-`catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`, `rose pine dawn`, `selenized dark`,
-`selenized light`, `tomorrow night`, `tokyo night`, `tokyo night day`, `dracula`, `gruvbox`, `gruvbox light`,
-`solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
-one made in the file after `Reload config`.
+colors of `terminal` show, which are those of your terminal. The other values are `qatlas dark`, `qatlas light`,
+`terminal`, `catppuccin mocha`, `catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`,
+`rose pine dawn`, `selenized dark`, `selenized light`, `tomorrow night`, `tokyo night`, `tokyo night day`, `dracula`,
+`gruvbox`, `gruvbox light`, `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the
+settings page shows at once, one made in the file after `Reload config`.
 
 The cursor of your terminal stands where the program of the focused pane has it, also while the program hides it, so that
 input methods for Chinese, Japanese or Korean open their window there. It has the shape of your terminal until a program
