@@ -6,6 +6,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -19,6 +20,9 @@ type tile struct {
 	focused      bool
 	screen       *proto.Screen // nil until the first one arrives
 	bar          Rect          // the scrollbar, empty if there is none
+	// skip are the rows of the screen above the view and most how many there can be, see lift. Both are 0 without the
+	// window of a prompt below the pane.
+	skip, most int
 }
 
 // button is an action on the frame of the focused pane.
@@ -42,8 +46,9 @@ func within(area Rect, r state.Rect) Rect { return Rect{area.X + r.X, area.Y + r
 // tiles places the panes of the active tab in area. The tab may have the size
 // of another client, so they need not fit.
 func (m *Model) tiles(area Rect) []tile {
+	l := m.layout()
 	_, tab := m.client.Tab()
-	if tab == nil {
+	if tab = l.shown(tab); tab == nil {
 		return nil
 	}
 	var out []tile
@@ -52,7 +57,10 @@ func (m *Model) tiles(area Rect) []tile {
 			id: at.Pane, outer: within(area, at.Rect), inner: within(area, at.Inner), sides: at.Sides,
 			focused: at.Pane == m.client.Focused(), screen: m.client.Screen(at.Pane),
 		}
-		if s := t.screen; s != nil && int(s.Cols) < t.inner.Width && newScrollbar(s, t.inner.Height).hidden > 0 {
+		if t.screen != nil && l.prompt.as == config.PromptBelow {
+			m.lift(&t)
+		}
+		if s := t.screen; s != nil && int(s.Cols) < t.inner.Width && newScrollbar(t, t.inner.Height).hidden > 0 {
 			t.bar = Rect{t.inner.X + t.inner.Width - 1, t.inner.Y, 1, t.inner.Height}
 		}
 		out = append(out, t)
@@ -166,11 +174,12 @@ func (t tile) buttons() []Surface {
 func drawScreen(c *canvas, t tile) {
 	s := t.screen
 	cols := int(s.Cols)
-	for y := range min(int(s.Rows), t.inner.Height) {
-		c.row(t.inner.X, t.inner.Y+y, t.inner.Width, s.Cells[y*cols:(y+1)*cols], selectedIn(s.Selection, y))
+	for y := range rows(t) {
+		row := y + t.skip
+		c.row(t.inner.X, t.inner.Y+y, t.inner.Width, s.Cells[row*cols:(row+1)*cols], selectedIn(s.Selection, row))
 	}
 	if t.bar.Width > 0 {
-		newScrollbar(s, t.bar.Height).draw(c, t.bar.X, t.bar.Y, t.focused)
+		newScrollbar(t, t.bar.Height).draw(c, t.bar.X, t.bar.Y, t.focused)
 	}
 }
 

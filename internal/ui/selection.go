@@ -94,7 +94,7 @@ func (m *Model) copyKept(k tea.Key) bool {
 
 // keepsSelection reports a selection that stays after the release, in a pane in view that has the keys.
 func (m *Model) keepsSelection() bool {
-	if m.mark.pane == "" || m.mark.dragging || m.prefix || m.pop != nil || m.float != nil || m.prompt != nil ||
+	if m.mark.pane == "" || m.mark.dragging || m.prefix || m.pop != nil || m.float != nil ||
 		m.picker != nil || m.rename != nil || m.mode.kind != noMode || m.areaHasKeys() {
 		return false
 	}
@@ -161,11 +161,12 @@ func cell(t tile, x, y int) api.PaneCell {
 	return api.PaneCell{
 		Pane: t.id,
 		Col:  min(max(x, 0), max(min(int(t.screen.Cols), t.inner.Width)-1, 0)),
-		Row:  min(max(y, 0), max(rows(t)-1, 0)),
+		Row:  min(max(y, 0), max(rows(t)-1, 0)) + t.skip,
 	}
 }
 
-func rows(t tile) int { return min(int(t.screen.Rows), t.inner.Height) }
+// rows are those of the screen of a pane that show.
+func rows(t tile) int { return min(int(t.screen.Rows)-t.skip, t.inner.Height) }
 
 // dragSelection takes the selection to the pointer. Beyond an edge it scrolls
 // there at once, faster the further out the pointer is.
@@ -188,9 +189,7 @@ func (m *Model) dragSelection(t tile, x, y int) {
 // scrollSelection moves the view, downwards if by is positive, and takes the
 // selection to what is then under the pointer.
 func (m *Model) scrollSelection(t tile, by int) {
-	m.client.Flush("select")
-	m.client.Send(api.MethodPaneScroll, api.PaneScroll{Pane: t.id, Lines: -by})
-	m.extendSelection(t)
+	m.extendSelection(m.scrollBy(t, by))
 }
 
 func (m *Model) extendSelection(t tile) {
@@ -207,11 +206,11 @@ func (m *Model) edge() (tile, int) {
 		if t.id != m.mark.pane || t.screen == nil {
 			continue
 		}
-		offset, hidden := int(t.screen.Scroll.Offset), int(t.screen.Scroll.Total)-int(t.screen.Rows)
+		hidden, below := t.span()
 		switch {
-		case m.mark.y <= 0 && offset < hidden:
+		case m.mark.y <= 0 && below < hidden:
 			return t, -1
-		case m.mark.y >= rows(t)-1 && offset > 0:
+		case m.mark.y >= rows(t)-1 && below > 0:
 			return t, 1
 		}
 	}

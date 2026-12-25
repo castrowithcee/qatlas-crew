@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/highlight/code"
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -29,7 +30,9 @@ const (
 type Prompts struct {
 	Key  func() string         // of the settings, "" for none
 	Keys func() *config.Keymap // of the settings
-	Dir  string                // where text that was not written is kept when the client ends
+	// Layout is the prompt_layout setting, nil for the default.
+	Layout func() string
+	Dir    string // where text that was not written is kept when the client ends
 
 	// Kept and Lost are set by Run if it ended with such text.
 	Kept string
@@ -48,6 +51,11 @@ type promptWindow struct {
 	note    string // why the last write failed, or what else went wrong
 	kept    bool   // the text is in a file of the client
 	insert  bool   // the field is not read, the text is pasted into it
+	views   map[state.ID]paneView
+}
+
+func newPromptWindow(id state.ID) *promptWindow {
+	return &promptWindow{pane: id, views: map[state.ID]paneView{}}
 }
 
 func (w *promptWindow) modified() bool { return w.editor != nil && w.editor.Modified() }
@@ -99,7 +107,10 @@ func (m *Model) promptEntries(id state.ID) []entry {
 func (m *Model) openPrompt(id state.ID, key *hostKey) {
 	m.commitRename()
 	m.clearSelection()
-	w := &promptWindow{pane: id}
+	if m.covered() {
+		m.closeArea() // the output is there to be read meanwhile
+	}
+	w := newPromptWindow(id)
 	m.prompt = w
 	m.client.Call(api.MethodPromptOpen, api.PromptOpen{Pane: id}, func(res json.RawMessage, err error) {
 		if m.prompt != w {
@@ -167,7 +178,8 @@ func (m *Model) insertPrompt(id state.ID) {
 		m.hintRefused("Not possible: " + err.Error())
 		return
 	}
-	m.prompt = &promptWindow{pane: id, insert: true, editor: editor}
+	m.prompt = newPromptWindow(id)
+	m.prompt.insert, m.prompt.editor = true, editor
 	m.relayout()
 }
 
@@ -194,7 +206,11 @@ func newPromptEditor(text string) (*tui.Editor, error) {
 	if err != nil {
 		return nil, err
 	}
-	return e, e.Load(text)
+	if err := e.Load(text); err != nil {
+		return nil, err
+	}
+	e.Update(tea.KeyPressMsg{Code: tea.KeyEnd, Mod: tea.ModCtrl}) // to go on writing
+	return e, nil
 }
 
 // writePrompt puts the text into the input field, or pastes it there. The

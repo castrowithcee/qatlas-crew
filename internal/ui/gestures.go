@@ -128,7 +128,7 @@ func (m *Model) placeSurfaces() {
 	case m.float != nil:
 		m.placeFloat(add)
 	case m.prompt != nil:
-		add(Surface{ID: "prompt", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onPrompt})
+		m.placePromptWindow(l, add)
 	case m.picker != nil:
 		m.placePicker(add)
 		m.placeBars(add)
@@ -382,6 +382,7 @@ func (m *Model) paneGesture(t target, g Gesture) {
 	switch {
 	case g.Kind == Forward:
 		m.forwardMouse(t.tile, g)
+	case g.Kind == WheelStep && m.wheelOutput(t.tile, g):
 	case g.Kind == WheelStep:
 		ev := Event{Kind: Wheel, Steps: g.Steps, Sideways: g.Sideways, Mods: g.Mods}
 		m.sendMouse(t.tile, ev, g.LX, g.LY)
@@ -423,6 +424,7 @@ func (m *Model) sendMouse(t tile, ev Event, x, y int) {
 	if t.screen == nil {
 		return
 	}
+	y += t.skip
 	out := api.PaneMouse{
 		Pane: t.id, Mods: ev.Mods, Button: api.MouseButton(ev.Button), // same numbers, a test pins them
 		Col: min(max(x, 0), int(t.screen.Cols)-1), Row: min(max(y, 0), int(t.screen.Rows)-1),
@@ -452,7 +454,8 @@ func (m *Model) dragBar(t tile, g Gesture) {
 	if t.screen == nil {
 		return
 	}
-	if offset, ok := newScrollbar(t.screen, t.bar.Height).drag(g, t.bar.Y, &m.drag.grab); ok {
+	if below, ok := newScrollbar(t, t.bar.Height).drag(g, t.bar.Y, &m.drag.grab); ok {
+		_, offset := m.goBack(t, below)
 		m.client.SendLatest("scroll", api.MethodPaneScrollTo, api.PaneScrollTo{Pane: t.id, Offset: offset})
 	}
 }

@@ -119,7 +119,7 @@ func TestScrollBarOfThePromptWindow(t *testing.T) {
 		t.Errorf("not at the start\n%s", f.screen())
 	}
 	f.drag(bar.X, bar.Y, [2]int{bar.X, bar.Y + 1}, [2]int{bar.X, last + 3})
-	if !strings.Contains(f.screen(), "Grüße") || f.promptText() != text {
+	if !strings.Contains(f.screen(), "row59") || f.promptText() != text {
 		t.Errorf("not at the end, or the text changed\n%s", f.screen())
 	}
 }

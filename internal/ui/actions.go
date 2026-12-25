@@ -125,7 +125,7 @@ func splitTowards(direction string) func(*Model) {
 }
 
 func (m *Model) focusPane(id state.ID) {
-	if id != m.client.Focused() {
+	if id != m.client.Focused() && m.prompt == nil { // the window of a prompt keeps the keyboard
 		m.client.Act(api.MethodPaneFocus, api.Target{ID: id})
 	}
 }

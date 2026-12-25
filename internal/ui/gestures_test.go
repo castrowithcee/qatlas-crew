@@ -132,9 +132,9 @@ func TestScrollbar(t *testing.T) {
 	for _, total := range []int{0, 24, 25, 100, 100000} {
 		for _, track := range []int{0, 1, 2, 24} {
 			s := &proto.Screen{Rows: 24, Status: proto.Status{Scroll: proto.Scroll{Total: uint32(total)}}}
-			end := newScrollbar(s, track)
+			end := newScrollbar(tile{screen: s}, track)
 			s.Scroll.Offset = uint32(end.hidden)
-			begin := newScrollbar(s, track)
+			begin := newScrollbar(tile{screen: s}, track)
 			if end.hidden == 0 || track == 0 {
 				continue
 			}

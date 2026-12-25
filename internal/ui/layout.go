@@ -11,10 +11,12 @@ type layout struct {
 	foot    Rect // of the narrow view, below the terminal
 	side    Rect // spaces and agents
 	row     Rect // the tabs and the areas
-	panes   Rect // the room the server lays the panes out in
+	panes   Rect // where the panes show
+	room    Rect // the server lays the panes out in it, which is panes but for the window of a prompt
 	divider Rect // between the panes and an area beside them
 	area    Rect // equal to panes if the area covers them
 	status  Rect // the status line, under the whole width
+	prompt  promptPlace
 }
 
 // arrange splits a terminal. side is the width of the sidebar, beside that of
@@ -56,10 +58,14 @@ func wideArrange(width, height int, full bool, side int, open bool, beside int, 
 }
 
 func (m *Model) layout() layout {
+	var l layout
 	if m.narrow() {
-		return narrowArrange(m.width, m.height, m.full, m.shownArea() != nil)
+		l = narrowArrange(m.width, m.height, m.full, m.shownArea() != nil)
+	} else {
+		l = wideArrange(m.width, m.height, m.full, m.sideWidth(), m.shownArea() != nil, m.besideWidth(), m.side.statusLine())
 	}
-	return wideArrange(m.width, m.height, m.full, m.sideWidth(), m.shownArea() != nil, m.besideWidth(), m.side.statusLine())
+	m.placePrompt(&l)
+	return l
 }
 
 // sideWidth is that of the sidebar, 0 if there is none.
@@ -75,13 +81,13 @@ func (m *Model) sideWidth() int {
 func PaneRoom(width, height int, side *Sidebar) api.Size {
 	side.start()
 	if width <= side.narrowLimit() {
-		return roomOf(narrowArrange(width, height, false, false))
+		return roomOf(narrowArrange(width, height, false, false).panes)
 	}
-	return roomOf(wideArrange(width, height, false, sideWidth(width, side), false, 0, side.statusLine()))
+	return roomOf(wideArrange(width, height, false, sideWidth(width, side), false, 0, side.statusLine()).panes)
 }
 
-func roomOf(l layout) api.Size {
-	return api.Size{Cols: max(l.panes.Width, 1), Rows: max(l.panes.Height, 1)}
+func roomOf(r Rect) api.Size {
+	return api.Size{Cols: max(r.Width, 1), Rows: max(r.Height, 1)}
 }
 
 // relayout follows a change of what shows where.
@@ -96,7 +102,7 @@ func (m *Model) relayout() {
 	m.checkFloat()
 	look.Narrow = m.narrow()
 	l := m.layout()
-	room := roomOf(l)
+	room := roomOf(l.room)
 	room.Cell = m.cell.size
 	if m.width > 0 && room != m.room {
 		m.room = room
