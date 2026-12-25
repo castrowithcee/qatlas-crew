@@ -1,12 +1,12 @@
-| ‹   16  ×   ›   +  Files   Git   ≡   ⤢ |
+| ‹   … ×   ›    ▤ • ⎇ • ⤢ • ≡ • Actions |
 |                                        |
-| Snippets                   ctrl+b Keys |
+|                                        |
 
-|aaa.bbbbbbb.aaa.aaaaaaaaaa.aaaaa.aaa.aaa|
+|aaa.bbbbb.aaa.aaaacaaacaaacaaacaaaaaaaaa|
 |........................................|
-|............................cccccc......|
+|........................................|
 
 a "\x1b[2;7m"
 b "\x1b[1;7;34m"
-c "\x1b[1;34m"
+c "\x1b[1;2;7m"
 cursor none

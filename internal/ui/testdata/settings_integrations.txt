@@ -1,6 +1,6 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐   ⤢ |
-| · on│ Settings saved at once                                                                     × │     |
-|     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Settings saved at once                                                                     × │     |
+| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Appearance       │ With an integration an agent reports its session, so that Crew knows     │     |
 |     │  Sidebar          │ which conversation runs in which pane.                                   │     |
 |     │  Tabs             │                                                                          │     |
@@ -19,41 +19,42 @@
 |     │                   │                                                                          │     |
 |     │                   │                                                                          │     |
 |     │                   │                                                                          │     |
-| + Ne│                   │                                                                          │     |
+|     │                   │                                                                          │     |
 |     │                                                                                              │     |
-| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc.ccc|
-|dddeeb.ffffffffgggggggggggggg.......................................................................b.....|
-|.....b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
-|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.....b.....|
-|.....b...................g.gggggggggggggggggggggggggggggggggggggg...................................b.....|
-|.....b...................g..........................................................................b.....|
-|.....b...................g.fffffffffffggggggggggggggg.............................hhhhhhhh.cccccccc.b.....|
-|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
-|.....b...................g.fffffggggggggggggggg...........................................ccccccccc.b.....|
-|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
-|.....b.ddddddddddddddddddg.ffffffffggggggggggg......................................................b.....|
-|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
-|.....b...................g.ffffffggggggggggg...............................................cccccccc.b.....|
-|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
-|.....b...................g..........................................................................b.....|
-|.....b...................g..........................................................................b.....|
-|.....b...................g..........................................................................b.....|
-|.....b...................g..........................................................................b.....|
-|.....b...................g..........................................................................b.....|
-|.....b...................g..........................................................................b.....|
-|.....b...................g..........................................................................b.....|
-|cccccb...................g..........................................................................b.....|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
+|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e.dddddddddddeeeeeeeeeeeeeee.............................hhhhhhhh.cccccccc.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b...................e.dddddeeeeeeeeeeeeeee...........................................ccccccccc.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b.iiiiiiiiiiiiiiiiiie.ddddddddeeeeeeeeeee......................................................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b...................e.ddddddeeeeeeeeeee...............................................cccccccc.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
+|.....b...................e..........................................................................b.....|
 |cccccb..............................................................................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
 c "\x1b[2;7m"
-d "\x1b[7m"
-e "\x1b[1;7m"
-f "\x1b[1m"
-g "\x1b[90m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[7m"
+g "\x1b[1;7m"
 h "\x1b[1;7;4;34m"
+i "\x1b[1;7;4m"
 cursor none

@@ -1,7 +1,7 @@
-  Spaces 1    Agents 1   │  1   ×   +                               Overview   Git   + Terminal   ⤢
- · demo                  │/ filter by name, folder, branch, language
-   main                  │● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
-                         │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
+  Spaces 1    Agents 1   │  1   ×   +         ▦ Overview • ⎇ Git   >_ With terminal • ⤢ • ≡ Actions
+ New space • Menu        │/ filter by name, folder, branch, language
+ · demo                  │● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
+   main                  │  Name▾             Branch      Changes   Remote   Languages   Lines  Last
                          │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────
                          │  ● claude working · tab 1
@@ -25,6 +25,6 @@
                          │
                          │
                          │
- + New   Menu            │──────────────────────────────────────────────────────────────────────────
+                         │──────────────────────────────────────────────────────────────────────────
       « Hide sidebar        v Cards   / Filter   s Sort: Name   c Next selection   m Menu
- Snippets                                                                               ctrl+b Keys
+

@@ -52,6 +52,10 @@ type promptWindow struct {
 	kept    bool   // the text is in a file of the client
 	insert  bool   // the field is not read, the text is pasted into it
 	views   map[state.ID]paneView
+
+	// of the last drawing, for what is under the pointer
+	targets   []tui.Target
+	closeSign Rect
 }
 
 func newPromptWindow(id state.ID) *promptWindow {
@@ -74,13 +78,6 @@ func (m *Model) opensPrompt(name string) bool {
 // editsPrompt reports whether the prompt of an agent can be edited: that of
 // every agent can.
 func editsPrompt(agent string) bool { return agent != "" }
-
-// offersPrompt reports whether the focused pane shows with an agent, so that
-// there is a button or a line for its prompt.
-func (m *Model) offersPrompt() bool {
-	id := m.client.Focused()
-	return id != "" && m.shownArea() == nil && editsPrompt(m.client.Pane(id).Agent)
-}
 
 // editOrType opens the prompt of the focused pane, or passes the key on to a
 // pane without an agent.

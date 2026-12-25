@@ -1,13 +1,13 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐   ⤢ |
-| ▾ th│ Settings saved at once                                                                     × │────┐|
-| · ho│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
-| ▾ on│  Appearance       │ one  ! needs you to sign in                   Sign in   Rename   Remove  │    │|
-| · on│  Sidebar          │ one                                                                      │    │|
-| ▾ tw│  Tabs             │ one: ssh needs you to log in                                             │    │|
-| · on│  Panes            │ ──────────────────────────────────────────────────────────────────────── │    │|
-| ▾ th│  Mouse            │ two  ○ no connection, trying again          Reconnect   Rename   Remove  │    │|
-| · on│  Terminal         │ two                                                                      │    │|
-|     │  Machines         │ no route                                                                 │    │|
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Settings saved at once                                                                     × │────┐|
+| ▾ th│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
+| · ho│  Appearance       │ one  ! needs you to sign in                   Sign in   Rename   Remove  │    │|
+| ▾ on│  Sidebar          │ one                                                                      │    │|
+| · on│  Tabs             │ one: ssh needs you to log in                                             │    │|
+| ▾ tw│  Panes            │ ──────────────────────────────────────────────────────────────────────── │    │|
+| · on│  Mouse            │ two  ○ no connection, trying again          Reconnect   Rename   Remove  │    │|
+| ▾ th│  Terminal         │ two                                                                      │    │|
+| · on│  Machines         │ no route                                                                 │    │|
 |     │  Integrations     │ ──────────────────────────────────────────────────────────────────────── │    │|
 |     │  Prompt editor    │ three  ● connected                          Reconnect   Rename   Remove  │    │|
 |     │  Snippets         │ three                                                                    │    │|
@@ -19,41 +19,41 @@
 |     │                   │                                                                          │    │|
 |     │                   │                                                                          │    │|
 |     │                   │                                                                          │    │|
-| + Ne│                   │                                                                          │    │|
+|     │                   │                                                                          │    │|
 |     │                                                                                              │────┘|
-| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc.ccc|
-|.bbddb.eeeeeeeeffffffffffffff.......................................................................bfffff|
-|ggghhb.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b....f|
-|.bbddb...................f.eeeffffffffffffffffffffffff..................iiiiiiiii.cccccccc.cccccccc.b....f|
-|.f...b...................f.fff......................................................................b....f|
-|.bbddb...................f.ffffffffffffffffffffffffffff.............................................b....f|
-|.f...b...................f.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b....f|
-|.bbddb...................f.eeefffffffffffffffffffffffffffffff.........ccccccccccc.cccccccc.cccccccc.b....f|
-|.f...b...................f.fff......................................................................b....f|
-|.....b.ggggggggggggggggggf.ffffffff.................................................................b....f|
-|.....b...................f.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b....f|
-|.....b...................f.eeeeefffffffffffff.........................ccccccccccc.cccccccc.cccccccc.b....f|
-|.....b...................f.fffff....................................................................b....f|
-|.....b...................f.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b....f|
-|.....b...................f.fffffffffffffffffffffffffffffffffffffffffffffffffffffffff................b....f|
-|.....b...................f.ccccccccccccccc..........................................................b....f|
-|.....b...................f..........................................................................b....f|
-|.....b...................f..........................................................................b....f|
-|.....b...................f..........................................................................b....f|
-|.....b...................f..........................................................................b....f|
-|.....b...................f..........................................................................b....f|
-|cccccb...................f..........................................................................b....f|
-|cccccb..............................................................................................bfffff|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................beeeee|
+|.bbffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|ggghhb...................e.dddeeeeeeeeeeeeeeeeeeeeeeee..................iiiiiiiii.cccccccc.cccccccc.b....e|
+|.bbffb...................e.eee......................................................................b....e|
+|.e...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeee.............................................b....e|
+|.bbffb...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|.e...b...................e.dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.........ccccccccccc.cccccccc.cccccccc.b....e|
+|.bbffb...................e.eee......................................................................b....e|
+|.e...b.gggggggggggggggggge.eeeeeeee.................................................................b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|.....b...................e.dddddeeeeeeeeeeeee.........................ccccccccccc.cccccccc.cccccccc.b....e|
+|.....b...................e.eeeee....................................................................b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee................b....e|
+|.....b...................e.ccccccccccccccc..........................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|cccccb..............................................................................................beeeee|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
 c "\x1b[2;7m"
-d "\x1b[1;90m"
-e "\x1b[1m"
-f "\x1b[90m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[1;90m"
 g "\x1b[7m"
 h "\x1b[1;7m"
 i "\x1b[1;7;4;34m"

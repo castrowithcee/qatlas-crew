@@ -1,6 +1,6 @@
-  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
- · demo                  │  demo
-                         │    NAME ▲           SIZE  MODIFIED  OWNER
+  Spaces 1    Agents 0   │  1   ×   +          ▤ Files   >_ With terminal • ⤢ • ≡ Actions
+ New space • Menu        │  demo
+ · demo                  │    NAME ▲           SIZE  MODIFIED  OWNER
                          │    ──────────────────────────────────────
                          │>   current -> docs
                          │  N docs/
@@ -15,6 +15,6 @@
                          │  sort: name · ▲ ascending · [x] folders first
                          │  [ ] hidden entries · columns
                          │────────────────────────────────────────────────────────────────
- + New   Menu            │  enter Open   n New   m Actions   / Filter   f Find name
+                         │  enter Open   n New   m Actions   / Filter   f Find name
       « Hide sidebar        ctrl+f Find text   u Parent folder
- Snippets                                                                     ctrl+b Keys
+

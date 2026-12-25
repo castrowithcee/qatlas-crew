@@ -1,6 +1,6 @@
-|  Spaces 1    Agents 1   │  1   ×   +                                                                                                     ◫ Split   ⤢ |
-| ·┌ Edit prompt claude ─────────────────────────────────────────────────────────────────────────────────────────────────── Below  Beside  Large  × ┐─┐|
-|  │one                                                                                                                                             │ │|
+|  Spaces 1    Agents 1   │  1   ×   +                                                                         ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
+| N┌ Edit prompt claude ─────────────────────────────────────────────────────────────────────────────────────────────────── Below  Beside  Large  × ┐─┐|
+| ·│one                                                                                                                                             │ │|
 |  │two                                                                                                                                             │ │|
 |  │                                                                                                                                                │ │|
 |  │                                                                                                                                                │ │|
@@ -35,14 +35,14 @@
 |  │                                                                                                                                                │ │|
 |  │                                                                                                                                                │ │|
 |  │  alt+z undo      alt+s search      ctrl+y redo      alt+w wrap lines on      alt+r line numbers off      +3 ›                  line 2, column 4│ │|
-| +│                                                                                                                      Copy all   Cancel   Apply │ │|
+|  │                                                                                                                      Copy all   Cancel   Apply │ │|
 |  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘─┘|
-| Snippets                                                                                                           ctrl+e Edit prompt    ctrl+b Keys |
+|                                                                                                                                                      |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...................................................................................................bbbbbbbbb.bbb|
-|ddefffffffffffffccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbaaaaaaabbbecc|
-|..e................................................................................................................................................e.c|
-|..e...g............................................................................................................................................e.c|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................................bbbbbbbbbbbbbbbdbbbbbbbbbdbbbdbbbbbbbbbbb|
+|bbefffffffffffffccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbaaaaaaabbbecc|
+|gge................................................................................................................................................e.c|
+|..e...h............................................................................................................................................e.c|
 |..e................................................................................................................................................e.c|
 |..e................................................................................................................................................e.c|
 |..e................................................................................................................................................e.c|
@@ -75,18 +75,17 @@
 |..e................................................................................................................................................e.c|
 |..e................................................................................................................................................e.c|
 |..e................................................................................................................................................e.c|
-|..ebbhhhhhbbbbbbb..bbhhhhhbbbbbbbbb..bbhhhhhhbbbbbbb..bbhhhhhbbbbbbbbbbbbbbbb..bbhhhhhbbbbbbbbbbbbbbbbbbb..bbbbbbbb................cccccccccccccccce.c|
-|bbe.....................................................................................................................bbbbbbbbbb.bbbbbbbb.aaaaaaae.c|
+|..ebbdddddbbbbbbb..bbdddddbbbbbbbbb..bbddddddbbbbbbb..bbdddddbbbbbbbbbbbbbbbb..bbdddddbbbbbbbbbbbbbbbbbbb..bbbbbbbb................cccccccccccccccce.c|
+|..e.....................................................................................................................bbbbbbbbbb.bbbbbbbb.aaaaaaae.c|
 |bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecc|
-|....................................................................................................................iiiiii................iiiiii......|
+|......................................................................................................................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[7m"
+d "\x1b[1;2;7m"
 e "\x1b[34m"
 f "\x1b[1m"
-g "\x1b[7;4m"
-h "\x1b[1;2;7m"
-i "\x1b[1;34m"
+g "\x1b[7m"
+h "\x1b[7;4m"
 cursor none

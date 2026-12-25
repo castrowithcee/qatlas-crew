@@ -1,6 +1,6 @@
-  Spaces 1    Agents 0   │  1   ×   +                                        Files   + Terminal   ⤢
- · demo                  │main.go
-                         │Changed on disk.
+  Spaces 1    Agents 0   │  1   ×   +                    ▤ Files   >_ With terminal • ⤢ • ≡ Actions
+ New space • Menu        │main.go
+ · demo                  │Changed on disk.
                          │Not saved.
                          │- on disk  + yours
                          │- package other
@@ -19,6 +19,6 @@
                          │
                          │
                          │
- + New   Menu            │──────────────────────────────────────────────────────────────────────────
+                         │──────────────────────────────────────────────────────────────────────────
       « Hide sidebar        esc Back   ctrl+o Overwrite   ctrl+r Load file
- Snippets                                                                               ctrl+b Keys
+

@@ -55,7 +55,7 @@ func TestWithoutMouseCapture(t *testing.T) {
 	if got := f.model.View().MouseMode; got != tea.MouseModeNone {
 		t.Errorf("without capture %v", got)
 	}
-	if strings.Contains(f.model.View().Content, " + New ") {
+	if strings.Contains(f.model.View().Content, newSpaceLabel) {
 		t.Error("the button for a new space shows")
 	}
 	for _, it := range f.model.bar(f.model.layout().row.Width) {

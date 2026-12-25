@@ -1,4 +1,4 @@
-|  1   ×   +             ◫ Split   ≡   ⤢ |
+|  1   ×   +   ◫ Split • ⤢ • ≡ • Actions |
 | The saved session could not be read. × |
 | An older state was restored. A copy    |
 | is in                                  |
@@ -13,29 +13,29 @@
 |│                  ││                  │|
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
-| Snippets                   ctrl+b Keys |
+|                                        |
 
-|aaaaaaaa.bbb...........bbbbbbbbb.bbb.bbb|
-|cccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccc|
-|cccccccccccccccccccccccccccccccccccccccc|
-|d..................de..................e|
-|d..................deeeeeeeeeeeeeeeeeeee|
-|d..................deeeeeeeeeeeeeeeeeeee|
-|d..................de..................e|
-|d..................de..................e|
-|d..................de..................e|
-|d..................de..................e|
-|d..................de..................e|
-|ddddddddddddddddddddeeeeeeeeeeeeeeeeeeee|
-|............................ffffff......|
+|aaaaaaaa.bbb.bbbbbbbbbcbbbcbbbcbbbbbbbbb|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddddddddddddddddd|
+|e..................ef..................f|
+|e..................effffffffffffffffffff|
+|e..................effffffffffffffffffff|
+|e..................ef..................f|
+|e..................ef..................f|
+|e..................ef..................f|
+|e..................ef..................f|
+|e..................ef..................f|
+|eeeeeeeeeeeeeeeeeeeeffffffffffffffffffff|
+|........................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[1;30;43m"
-d "\x1b[34m"
-e "\x1b[90m"
-f "\x1b[1;34m"
+c "\x1b[1;2;7m"
+d "\x1b[1;30;43m"
+e "\x1b[34m"
+f "\x1b[90m"
 cursor none

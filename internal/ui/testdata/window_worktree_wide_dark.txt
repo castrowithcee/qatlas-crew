@@ -1,6 +1,6 @@
-|  Spaces 1    Agents 0   │  1   ×   +                                                         ◫ Split   ⤢ |
+|  Spaces 1    Agents 0   │  1   ×   +                                             ◫ Split • ⤢ • ≡ Actions |
+| New space • Menu        │                                                                                |
 | · one                   │                                                                                |
-|                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
@@ -19,43 +19,43 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-| + New   Menu            │                                                                                |
+|                         │                                                                                |
 |      « Hide sidebar                                                                                      |
-| Snippets                                                                                     ctrl+b Keys |
+|                                                                                                          |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaadbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbdbbb|
-|eeefffeeeeeeeeeeeeeeeeeeecdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaadbbbdddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbebbbebbbbbbbbbbb|
+|bbbbbbbbbbbebbbbbbdddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|fffgggfffffffffffffffffffcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhddddddddddddddddddddd|
+|dddddddddddddddddddddhdiiiiiiiiiiiijddddddddddddddddddddddddddddddddddddddddddddddddhddddddddddddddddddddd|
+|dddddddddddddddddddddhdccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdhddddddddddddddddddddd|
+|dddddddddddddddddddddhdjjjjjjjdffffffffffffdbbbbbbbbbbddddddddddddddddddddddddddddddhddddddddddddddddddddd|
+|dddddddddddddddddddddhdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdhddddddddddddddddddddd|
+|dddddddddddddddddddddhdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdhddddddddddddddddddddd|
+|dddddddddddddddddddddhdjjjjjjjddddddddddddddddddddddddddddddddddddddddddddddddddddddhddddddddddddddddddddd|
+|dddddddddddddddddddddhdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdhddddddddddddddddddddd|
+|dddddddddddddddddddddhdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdhddddddddddddddddddddd|
+|dddddddddddddddddddddhddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhddddddddddddddddddddd|
+|dddddddddddddddddddddhddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbdaaaaaaaadhddddddddddddddddddddd|
+|dddddddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggddddddddddddddddddddd|
-|dddddddddddddddddddddgdhhhhhhhhhhhhiddddddddddddddddddddddddddddddddddddddddddddddddgddddddddddddddddddddd|
-|dddddddddddddddddddddgdccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdgddddddddddddddddddddd|
-|dddddddddddddddddddddgdiiiiiiideeeeeeeeeeeedbbbbbbbbbbddddddddddddddddddddddddddddddgddddddddddddddddddddd|
-|dddddddddddddddddddddgdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdgddddddddddddddddddddd|
-|dddddddddddddddddddddgdggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggdgddddddddddddddddddddd|
-|dddddddddddddddddddddgdiiiiiiiddddddddddddddddddddddddddddddddddddddddddddddddddddddgddddddddddddddddddddd|
-|dddddddddddddddddddddgdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdgddddddddddddddddddddd|
-|dddddddddddddddddddddgdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidgddddddddddddddddddddd|
-|dddddddddddddddddddddgddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgddddddddddddddddddddd|
-|dddddddddddddddddddddgddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbdaaaaaaaadgddddddddddddddddddddd|
-|dddddddddddddddddddddggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggddddddddddddddddddddd|
-|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|bbbbbbbdbbbbbbdddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
 a "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
 b "\x1b[38;2;205;214;244;48;2;51;52;70m"
 c "\x1b[38;2;79;82;101;48;2;30;30;46m"
 d "\x1b[38;2;205;214;244;48;2;30;30;46m"
-e "\x1b[38;2;205;214;244;48;2;65;67;86m"
-f "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
-g "\x1b[38;2;137;180;250;48;2;30;30;46m"
-h "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
-i "\x1b[38;2;135;140;165;48;2;30;30;46m"
-j "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
+e "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
+f "\x1b[38;2;205;214;244;48;2;65;67;86m"
+g "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
+h "\x1b[38;2;137;180;250;48;2;30;30;46m"
+i "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
+j "\x1b[38;2;135;140;165;48;2;30;30;46m"
 cursor 29,10 shape 0 blink true

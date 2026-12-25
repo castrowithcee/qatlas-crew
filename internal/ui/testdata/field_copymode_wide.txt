@@ -1,4 +1,5 @@
-|  Spaces 1    Agents 0   │  1   ×   +                                                         ◫ Split   ⤢ |
+|  Spaces 1    Agents 0   │  1   ×   +                                             ◫ Split • ⤢ • ≡ Actions |
+| New space • Menu        │                                                                                |
 | · one                   │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
@@ -19,12 +20,12 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-| + New   Menu            │                                                                                |
 |      « Hide sidebar       /one two  ×                                                                    |
-| Snippets                                                                                     ctrl+b Keys |
+|                                                                                                          |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaadbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbdbbb|
-|eeefffeeeeeeeeeeeeeeeeeeecdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaadbbbdddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbebbbebbbbbbbbbbb|
+|bbbbbbbbbbbebbbbbbdddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|fffgggfffffffffffffffffffcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
@@ -44,17 +45,16 @@
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|bbbbbbbdbbbbbbdddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbggggggghhggggddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbiiiiiibbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhiihhhhddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 
 a "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
 b "\x1b[38;2;205;214;244;48;2;51;52;70m"
 c "\x1b[38;2;79;82;101;48;2;30;30;46m"
 d "\x1b[38;2;205;214;244;48;2;30;30;46m"
-e "\x1b[38;2;205;214;244;48;2;65;67;86m"
-f "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
-g "\x1b[38;2;30;30;46;48;2;249;226;175m"
-h "\x1b[7;38;2;30;30;46;48;2;249;226;175m"
-i "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
+e "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
+f "\x1b[38;2;205;214;244;48;2;65;67;86m"
+g "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
+h "\x1b[38;2;30;30;46;48;2;249;226;175m"
+i "\x1b[7;38;2;30;30;46;48;2;249;226;175m"
 cursor 33,22 shape 0 blink true

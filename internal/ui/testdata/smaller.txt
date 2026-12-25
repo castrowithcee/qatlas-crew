@@ -1,12 +1,12 @@
-|  1   ×  +     ≡  ⤢ |
+|  1   ×  +  Actions |
 |┌────────┐┌────────┐|
 |│abc     ││        │|
 |│        │└────────┘|
 |│        │┌────────┐|
 |└────────┘└────────┘|
-| Snippets           |
+|                    |
 
-|aaaaaaaabbb...bbbbbb|
+|aaaaaaaabbbbbbbbbbbb|
 |ccccccccccdddddddddd|
 |c........cd........d|
 |c........cdddddddddd|

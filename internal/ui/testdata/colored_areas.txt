@@ -1,22 +1,22 @@
-|  1   ×   +   ◫ Split   ≡   ⤢ |
+|  1   ×   +   ⤢ • ≡ • Actions |
 | Title                        |
 |                              |
 |      a card                  |
 |                              |
 |                              |
-| Snippets         ctrl+b Keys |
+|                              |
 
-|aaaaaaaa.bbb.bbbbbbbbb.bbb.bbb|
-|ccccccccccccccccccccccccccccc.|
-|....dddddddddddddddd..........|
-|....dddddddddddddddd..........|
-|....dddddddddddddddd..........|
+|aaaaaaaa.bbb.bbbcbbbcbbbbbbbbb|
+|ddddddddddddddddddddddddddddd.|
+|....eeeeeeeeeeeeeeee..........|
+|....eeeeeeeeeeeeeeee..........|
+|....eeeeeeeeeeeeeeee..........|
 |..............................|
-|..................eeeeee......|
+|..............................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[44m"
-d "\x1b[48;2;30;30;46m"
-e "\x1b[1;34m"
+c "\x1b[1;2;7m"
+d "\x1b[44m"
+e "\x1b[48;2;30;30;46m"
 cursor none

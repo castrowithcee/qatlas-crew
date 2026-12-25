@@ -254,6 +254,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 		if !m.askLink(ev) {
 			m.route(ev)
 		}
+		m.followPointer(ev)
 	})
 }
 
@@ -368,9 +369,6 @@ func (m *Model) pushed(t target) {
 		m.do(t.action)
 	}
 }
-
-// clicked reports a click of the left button.
-func clicked(g Gesture) bool { return (g.Kind == Click || g.Kind == DoubleClick) && g.Button == Left }
 
 func (m *Model) paneGesture(t target, g Gesture) {
 	switch {

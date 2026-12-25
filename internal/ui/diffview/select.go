@@ -100,6 +100,23 @@ func (v *View) Point(y int) bool {
 	return true
 }
 
+// PickAt is the columns of the row y of the last drawing that ToggleAt takes as one at column x: the row, or a half
+// of it where its two sides are two lines. It is false where no row is.
+func (v *View) PickAt(x, y int) (from, width int, ok bool) {
+	i := v.top + y
+	if y < 0 || i >= len(v.rows) {
+		return 0, 0, false
+	}
+	if r := v.rows[i]; v.split && r.old >= 0 && r.now >= 0 && r.old != r.now {
+		if half := (v.width-1)/2 + 1; x < half {
+			return 0, half, true
+		} else {
+			return half, v.width - half, true
+		}
+	}
+	return 0, v.width, true
+}
+
 // ToggleAt marks or unmarks what is at x, y of the last drawing: a line, or on a head its whole hunk.
 func (v *View) ToggleAt(x, y int) {
 	if !v.Point(y) {
