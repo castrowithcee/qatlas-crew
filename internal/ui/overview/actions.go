@@ -41,14 +41,17 @@ type actionMsg struct {
 	repo, do string
 }
 
-func (a *Area) menu(x, y int) {
+func (a *Area) menu(x, y int) { a.host.OpenMenu(x, y, a.pageChoices()) }
+
+// pageChoices are what can be done with the repository of the page.
+func (a *Area) pageChoices() []ui.Choice {
 	var choices []ui.Choice
 	for _, b := range actions {
 		if b.id != actionCopy { // it is among those about the path
 			choices = append(choices, ui.Choice{Label: b.label, Msg: actionMsg{a.at.space, a.drawn, b.id}})
 		}
 	}
-	a.host.OpenMenu(x, y, append(choices, a.pathChoices(target{repo: a.drawn})...))
+	return append(choices, a.pathChoices(target{repo: a.drawn})...)
 }
 
 // pathChoices are those about the folder of a repository or working tree.
@@ -61,11 +64,13 @@ func (a *Area) pathChoices(t target) []ui.Choice {
 }
 
 // repoMenu is the menu of a repository in the list.
-func (a *Area) repoMenu(x, y int, t target) {
-	a.host.OpenMenu(x, y, append([]ui.Choice{
+func (a *Area) repoMenu(x, y int, t target) { a.host.OpenMenu(x, y, a.repoChoices(t)) }
+
+func (a *Area) repoChoices(t target) []ui.Choice {
+	return append([]ui.Choice{
 		{Label: "Details", Msg: actionMsg{a.at.space, t.repo, actionShow}},
 		{Label: "Open as space", Msg: actionMsg{a.at.space, t.repo, actionSpace}},
-	}, a.pathChoices(t)...))
+	}, a.pathChoices(t)...)
 }
 
 // press does what a button or title names.

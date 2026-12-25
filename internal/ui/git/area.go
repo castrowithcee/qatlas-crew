@@ -44,6 +44,8 @@ type view interface {
 	longPressAt(x, y int) bool
 	// hoverAt is what a click at x, y would act on beside the targets and bars of the drawing.
 	hoverAt(x, y int) (ui.Rect, bool)
+	// choices are the entries of its menu, about what is marked.
+	choices() []ui.Choice
 	// take gets the choices of its menus.
 	take(msg tea.Msg)
 	// typing reports that every key belongs to the view.
@@ -382,6 +384,13 @@ func (a *Area) barClick(g ui.Gesture) bool {
 		a.key(look.Press(key))
 	}
 	return ok
+}
+
+// menu offers what can be done with what is marked in v.
+func (a *Area) menu(v view, x, y int) {
+	if choices := v.choices(); len(choices) > 0 {
+		a.host.OpenMenu(x, y, choices)
+	}
 }
 
 func (a *Area) repoMenu(x, y int) {

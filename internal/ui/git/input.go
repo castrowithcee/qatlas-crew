@@ -61,7 +61,7 @@ func (c *changes) key(msg tea.KeyPressMsg) (done bool) {
 	switch s := msg.String(); {
 	case c.hunkKey(s):
 	case s == "m":
-		c.menu(1, c.layout.top+1)
+		c.a.menu(c, 1, c.layout.top+1)
 	case c.inDiff && c.layout.wide || !c.layout.wide && c.opened:
 		c.openKey(s)
 	default:
@@ -211,7 +211,7 @@ func (c *changes) press(id string) {
 	case buttonNext, buttonSplit:
 		c.pressDiff(id)
 	case buttonActions:
-		c.menu(1, c.layout.top+1)
+		c.a.menu(c, 1, c.layout.top+1)
 	default:
 		c.do(id)
 	}
@@ -222,13 +222,13 @@ func (c *changes) contextMenu(x, y int) {
 	if i, ok := c.entryAt(x, y); ok {
 		c.choose(i)
 		c.inDiff = false
-		c.menu(x, y)
+		c.a.menu(c, x, y)
 		return
 	}
 	if c.onDiff(x, y) {
 		c.inDiff = true
 		c.diff.Point(y - c.diffTop)
-		c.menu(x, y)
+		c.a.menu(c, x, y)
 	}
 }
 
@@ -257,10 +257,10 @@ func (c *changes) changeChoices(choice func(label, do string) ui.Choice) (out []
 		choice("Commit...", actionWrite), choice("Amend last commit...", actionAmend))
 }
 
-// menu offers what can be done with the selected entry.
-func (c *changes) menu(x, y int) {
+// choices are what can be done with the selected entry.
+func (c *changes) choices() []ui.Choice {
 	if !c.has {
-		return
+		return nil
 	}
 	choice := func(label, do string) ui.Choice {
 		return ui.Choice{Label: label, Msg: action{c, do, c.sel.path}}
@@ -278,5 +278,5 @@ func (c *changes) menu(x, y int) {
 	if !c.layout.wide && c.opened {
 		choices = append(choices, choice("Back", buttonBack))
 	}
-	c.a.host.OpenMenu(x, y, choices)
+	return choices
 }

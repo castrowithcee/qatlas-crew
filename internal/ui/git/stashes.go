@@ -119,7 +119,7 @@ func (s *stashes) key(msg tea.KeyPressMsg) (done bool) {
 	case k == "esc":
 		return true
 	case k == "m":
-		s.menu(1, s.top+1)
+		s.a.menu(s, 1, s.top+1)
 	default:
 		s.do(stashKeys[k])
 	}
@@ -133,7 +133,7 @@ func (s *stashes) do(id string) {
 	case actionApply, actionPop, actionDrop:
 		s.use(id)
 	case buttonActions:
-		s.menu(1, s.top+1)
+		s.a.menu(s, 1, s.top+1)
 	}
 }
 
@@ -188,8 +188,8 @@ func (s *stashes) take(msg tea.Msg) {
 	}
 }
 
-func (s *stashes) menu(x, y int) {
-	var choices []ui.Choice
+// choices are what can be done with the selected stash and the changes.
+func (s *stashes) choices() (choices []ui.Choice) {
 	add := func(label, do string) { choices = append(choices, ui.Choice{Label: label, Msg: action{s, do, ""}}) }
 	if s.sel < len(s.all.Stashes) {
 		add("Apply and keep", actionApply)
@@ -198,7 +198,7 @@ func (s *stashes) menu(x, y int) {
 	}
 	add("Stash changes...", actionStash)
 	add("Stash changes and new files...", actionStashNew)
-	s.a.host.OpenMenu(x, y, choices)
+	return choices
 }
 
 func (s *stashes) longPressAt(_, y int) bool {
@@ -214,7 +214,7 @@ func (s *stashes) gesture(g ui.Gesture) {
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		if on {
 			s.sel = i
-			s.menu(g.LX, g.LY)
+			s.a.menu(s, g.LX, g.LY)
 		}
 	case g.Button == ui.Left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
 		if on {

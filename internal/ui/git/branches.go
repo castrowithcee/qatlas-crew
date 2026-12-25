@@ -168,7 +168,7 @@ func (b *branches) key(msg tea.KeyPressMsg) (done bool) {
 	case "enter":
 		b.press(buttonLog)
 	case "m":
-		b.menu(1, b.top+1)
+		b.a.menu(b, 1, b.top+1)
 	default:
 		b.do(branchKeys[s])
 	}
@@ -192,7 +192,7 @@ func (b *branches) press(id string) {
 	switch {
 	case b.do(id):
 	case id == buttonActions:
-		b.menu(1, b.top+1)
+		b.a.menu(b, 1, b.top+1)
 	case id == buttonLog && b.sel < len(b.all.Branches):
 		b.a.showHistory(b.history(b.all.Branches[b.sel]))
 	}
@@ -223,7 +223,7 @@ func (b *branches) gesture(g ui.Gesture) {
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		if on {
 			b.sel = i
-			b.menu(g.LX, g.LY)
+			b.a.menu(b, g.LX, g.LY)
 		}
 	case g.Button == ui.Left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
 		if on {
@@ -235,9 +235,10 @@ func (b *branches) gesture(g ui.Gesture) {
 	}
 }
 
-func (b *branches) menu(x, y int) {
+// choices are what can be done with the selected branch.
+func (b *branches) choices() []ui.Choice {
 	if b.sel >= len(b.all.Branches) {
-		return
+		return nil
 	}
 	choice := func(label, do string) ui.Choice { return ui.Choice{Label: label, Msg: action{b, do, ""}} }
 	n := b.all.Branches[b.sel]
@@ -250,7 +251,7 @@ func (b *branches) menu(x, y int) {
 	if _, ok := b.checkedOut(); ok {
 		choices = append(choices, choice("Pull", actionPull), choice("Push", actionPush))
 	}
-	b.a.host.OpenMenu(x, y, append(choices, ui.Choice{Label: "Copy name", Msg: action{b, actionName, n.Name}}))
+	return append(choices, ui.Choice{Label: "Copy name", Msg: action{b, actionName, n.Name}})
 }
 
 func (b *branches) typing() bool { return false }

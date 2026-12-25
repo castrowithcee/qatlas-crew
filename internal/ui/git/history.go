@@ -208,7 +208,7 @@ func (h *history) key(msg tea.KeyPressMsg) (done bool) {
 	case "enter":
 		h.enter()
 	case "m":
-		h.menu(1, h.top+1)
+		h.a.menu(h, 1, h.top+1)
 	case keyCurrent:
 		if l.from != "" {
 			h.press(buttonCurrent)
@@ -247,7 +247,7 @@ func (h *history) press(id string) {
 		h.open("", "", l.path)
 		h.refresh()
 	case buttonActions:
-		h.menu(1, h.top+1)
+		h.a.menu(h, 1, h.top+1)
 	}
 }
 
@@ -272,7 +272,7 @@ func (h *history) gesture(g ui.Gesture) {
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		if on {
 			l.sel = i
-			h.menu(g.LX, g.LY)
+			h.a.menu(h, g.LX, g.LY)
 		}
 	case g.Button == ui.Left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
 		if on {
@@ -282,8 +282,11 @@ func (h *history) gesture(g ui.Gesture) {
 	}
 }
 
-// menu offers what can be done with the selected commit.
-func (h *history) menu(x, y int) {
+// choices are what can be done with the selected commit, or in the open one.
+func (h *history) choices() []ui.Choice {
+	if h.commit != nil {
+		return h.commit.choices()
+	}
 	l := h.log
 	choice := func(label, do string) ui.Choice { return ui.Choice{Label: label, Msg: action{h, do, ""}} }
 	var choices []ui.Choice
@@ -297,9 +300,7 @@ func (h *history) menu(x, y int) {
 	if l.from != "" {
 		choices = append(choices, choice("Current branch", buttonCurrent))
 	}
-	if len(choices) > 0 {
-		h.a.host.OpenMenu(x, y, choices)
-	}
+	return choices
 }
 
 // lines splits a message into lines of at most width cells, escaped.
