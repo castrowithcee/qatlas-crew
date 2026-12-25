@@ -32,6 +32,7 @@ const (
 // Error is why a target could not be used. Its message is fit for a terminal.
 type Error struct {
 	Target string
+	Config string // the ssh configuration file of its own, "" for none
 	Kind   error  // one of the errors above
 	Status int    // of ssh, -1 if it was ended
 	Detail string // what ssh and the target wrote, without control characters
@@ -46,12 +47,12 @@ func (e *Error) Error() string {
 	if e.Kind == ErrFailed {
 		msg += fmt.Sprintf(" (status %d)", e.Status)
 	}
-	check := Word(e.Target)
+	check := Command(e.Config, e.Target)
 	switch e.Kind {
 	case ErrHostKeyUnknown:
-		msg += fmt.Sprintf(". Check it yourself with 'ssh -- %s' and accept it only if the fingerprint is right", check)
+		msg += fmt.Sprintf(". Check it yourself with '%s' and accept it only if the fingerprint is right", check)
 	case ErrHostKeyChanged:
-		msg += fmt.Sprintf(". This can be an attack. Check it yourself with 'ssh -- %s', which names the old entry", check)
+		msg += fmt.Sprintf(". This can be an attack. Check it yourself with '%s', which names the old entry", check)
 	}
 	if e.Detail != "" {
 		msg += "\n" + e.Detail

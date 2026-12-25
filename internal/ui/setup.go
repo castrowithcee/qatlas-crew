@@ -33,7 +33,8 @@ type SetupHost interface {
 // them up. The client of the user's machine gives it, as with Updates.
 type Setup struct {
 	Layout store.Layout
-	Host   func(target string) SetupHost // as the settings of this machine say
+	// Host reaches target, with its ssh configuration file or "", as the settings of this machine say.
+	Host func(target, sshConfig string) SetupHost
 	// SSHConfig is the file whose names can be picked, "" for none.
 	SSHConfig string
 	// Wanted is what belongs on a target that has in, nil if what is there fits.
@@ -42,10 +43,12 @@ type Setup struct {
 
 // setupState is what goes on about the saved machines beside the user interface.
 type setupState struct {
-	job    *job
-	logins []login
-	asked  map[string]bool // machines whose next state the user waits for, true once they were listed
-	copied copiedPath
+	config    string // the other ssh config file whose names are picked, "" for the usual one
+	configDir string // the folder of the file chosen last
+	job       *job
+	logins    []login
+	asked     map[string]bool // machines whose next state the user waits for, true once they were listed
+	copied    copiedPath
 }
 
 // job is work on another machine whose dialog is open. It ends with the dialog.
@@ -87,6 +90,7 @@ func (m *Model) work(title, text string, under overlay, fn func(ctx context.Cont
 type setupRun struct {
 	host    SetupHost
 	target  string
+	config  string  // the ssh config file of its own, "" for none
 	id      string  // of the saved machine, "" for one to be added
 	name    string  // of the machine, "" for its default
 	session string  // to save, "" until it is known
@@ -111,16 +115,16 @@ func (r *setupRun) title() string {
 // repairMachine sets up a saved machine whose qcrew does not fit.
 func (m *Model) repairMachine(id string, under overlay) {
 	if v, ok := m.viewOf(id); ok && m.side.Setup != nil {
-		r := &setupRun{host: m.side.Setup.Host(v.Target), target: v.Target, id: id, name: v.Name, session: v.Session, under: under}
+		r := &setupRun{host: m.side.Setup.Host(v.Target, v.SSHConfig), target: v.Target, config: v.SSHConfig, id: id, name: v.Name, session: v.Session, under: under}
 		r.begin(m)
 	}
 }
 
 // moved reports that a saved machine is gone or stands for another target now.
-func moved(id, target string) func(*Model) bool {
+func moved(id, target, sshConfig string) func(*Model) bool {
 	return func(m *Model) bool {
 		v, ok := m.viewOf(id)
-		return !ok || v.Target != target
+		return !ok || v.Target != target || v.SSHConfig != sshConfig
 	}
 }
 
@@ -128,7 +132,7 @@ func (r *setupRun) lost() func(*Model) bool {
 	if r.id == "" {
 		return nil
 	}
-	return moved(r.id, r.target)
+	return moved(r.id, r.target, r.config)
 }
 
 // begin finds out what is on the target. It changes nothing.
@@ -156,7 +160,7 @@ func (r *setupRun) fits(l store.Layout) error {
 	if r.id != "" {
 		return nil
 	}
-	return remote.CanAdd(l, r.named(), r.target, r.sessionName())
+	return remote.CanAdd(l, r.named(), r.target, r.sessionName(), r.config)
 }
 
 // refused goes on after the directory of machines did not take one.
@@ -189,7 +193,7 @@ func (r *setupRun) undetected(m *Model, err error) {
 }
 
 func (r *setupRun) signIn(m *Model, err error, again func(*Model)) {
-	m.askLogin(loginAsk{name: r.named(), target: r.target, host: r.host, why: err, tried: r.tried, lost: r.lost(), under: r.under,
+	m.askLogin(loginAsk{name: r.named(), target: r.target, config: r.config, host: r.host, why: err, tried: r.tried, lost: r.lost(), under: r.under,
 		next: func(m *Model) {
 			if r.tried = true; m.pop == nil { // the settings have made room for the tab
 				r.under = nil
@@ -363,7 +367,7 @@ func (r *setupRun) join(m *Model) {
 		if ctx.Err() != nil {
 			return failed(ctx.Err())
 		}
-		one, err := remote.Add(s.Layout, r.named(), r.target, r.sessionName())
+		one, err := remote.Add(s.Layout, r.named(), r.target, r.sessionName(), r.config)
 		if err != nil {
 			return func(m *Model) { r.refused(m, err, r.join) }
 		}

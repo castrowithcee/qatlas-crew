@@ -31,7 +31,7 @@ func shown(c *client.Client) string {
 func TestImageReachesTheMachine(t *testing.T) {
 	here, there := otherMachine(t)
 	startSession(t, there, "work")
-	conn, err := (&far{ssh: sshTo(here, "dev@example.com"), session: "work"}).connect(io.Discard)
+	conn, err := (&far{ssh: sshTo(here, "dev@example.com", ""), session: "work"}).connect(io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}

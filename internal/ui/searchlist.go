@@ -50,9 +50,11 @@ type searchList struct {
 	rows    func(m *Model, words []string, only, width int) []listRow
 	filters []string // the first one shows everything
 	buttons []listButton
-	input   renaming
-	first   int // the first line that shows
-	only    int // the filter in effect
+	// complete takes tab, where the input can be completed.
+	complete func(m *Model)
+	input    renaming
+	first    int // the first line that shows
+	only     int // the filter in effect
 	// chosen is the id of the chosen row. It stays if the row goes, so that
 	// enter never does something with a row that took its place.
 	chosen string
@@ -275,8 +277,13 @@ func (s *searchList) pressKey(m *Model, k tea.Key) bool {
 	return s.pickOnly && k.Code == tea.KeyEnter && k.Mod != 0
 }
 
-// switchTab takes the keys that go to the other tab, in a window that has tabs.
+// switchTab takes the keys that go to the other tab, in a window that has tabs,
+// or tab where the input can be completed.
 func (s *searchList) switchTab(m *Model, k tea.Key) bool {
+	if s.complete != nil && k.Code == tea.KeyTab {
+		s.complete(m)
+		return true
+	}
 	if s.tabs == nil || k.Code != tea.KeyTab && !s.tabs.key(k) {
 		return false
 	}

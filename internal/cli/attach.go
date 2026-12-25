@@ -99,7 +99,7 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 		return "", err
 	}
 	side.Updates = updates(layout, check)
-	side.Setup = &ui.Setup{Layout: layout, Host: func(to string) ui.SetupHost { return sshTo(layout, to) }, Wanted: setup.Wanted,
+	side.Setup = &ui.Setup{Layout: layout, Host: func(to, file string) ui.SetupHost { return sshTo(layout, to, file) }, Wanted: setup.Wanted,
 		SSHConfig: remote.DefaultSSHConfig()}
 	if layout.Unused() { // before the server saves its session there
 		side.Welcome = layout.Greet

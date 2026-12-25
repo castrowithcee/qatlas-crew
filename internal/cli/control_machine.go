@@ -30,13 +30,13 @@ func openFar(layout store.Layout, ref, sessionName string, capabilities ...strin
 	if sessionName == "" {
 		sessionName = m.Session
 	}
-	conn, err := sshTo(layout, m.Target).Join(context.Background(), sessionName, capabilities...)
+	conn, err := sshTo(layout, m.Target, m.SSHConfig).Join(context.Background(), sessionName, capabilities...)
 	switch {
 	case err == nil:
 		return &link{conn: conn, session: sessionName, machine: m.Name}, nil
 	case errors.Is(err, remote.ErrNotRunning):
 		return nil, fmt.Errorf("session %q does not run on machine %q, start it with '%s'",
-			sessionName, m.Name, reopen(m.Target, sessionName))
+			sessionName, m.Name, reopen(m.Target, m.SSHConfig, sessionName))
 	case errors.Is(err, remote.ErrAuthRequired):
 		err = fmt.Errorf("%w\nLog in with 'qcrew machine reconnect %s'", err, word)
 	}

@@ -823,13 +823,14 @@ not describe.
 ## Other machines
 
 `qcrew` opens sessions on other machines with Linux, macOS or Windows through the `ssh` you have installed. Your keys,
-agent and `~/.ssh/config` apply, and `qcrew` never stores or sees credentials. On Windows the OpenSSH server can use
-`cmd.exe` or PowerShell.
+agent and `~/.ssh/config` apply, or for a machine another config file, and `qcrew` never stores or sees credentials. On
+Windows the OpenSSH server can use `cmd.exe` or PowerShell.
 
 ```sh
 qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
 qcrew --remote dev@example.com --session work   # the same for the session "work"
 qcrew machine add dev@example.com --name build  # start qcrew there and save the machine
+qcrew machine add build --ssh-config ~/work.ssh # the same, with another ssh config file
 qcrew machine list                              # the saved machines, --json for scripts
 qcrew machine status                            # check them without asking for anything, --json for scripts
 qcrew machine reconnect build                   # log in here in the terminal and check the machine
@@ -841,6 +842,12 @@ qcrew machine remove office                     # its sessions keep running
 The target is what `ssh` takes: `host`, `user@host` or `ssh://user@host:port`. Up to 64 machines are saved in
 `state/machines.json`, each with a name, the target, a session and whether it is on. `add` in a terminal offers the
 sessions that run on the target, `--session` names one.
+
+**Another config file:** `--ssh-config PATH`, with `add` and `--remote`, or `Other file` below the list of names. The
+machine keeps the absolute path, and every connection to it runs `ssh -F PATH`, so `ssh` then ignores the config of the
+system as well. Relative paths in `Include` still start in `~/.ssh`. If the file is missing or cannot be read, that is
+the reason shown, and no other file takes its place. Once such a machine is saved, older versions of `qcrew` refuse
+`state/machines.json`.
 
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
@@ -865,10 +872,11 @@ last picture stays and takes no input.
   it. Neither switching off nor removing ends anything over there.
 - **Adding:** pick a name from your ssh config or enter the address once. The list follows `Include`, shows the file of
   each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the
-  rest on every connection. The form saves `ssh://user@host:port` without the empty fields, an IPv6 address as
-  `user@address` without a port. If `qcrew` is missing or older there, a dialog names the version, the target and the
-  place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved machine whose `qcrew` does
-  not fit.
+  rest on every connection. `Other file` picks another config file: type its path, `tab` completes it, `enter` or a
+  click opens a folder or takes a file. The form uses no such file. It saves `ssh://user@host:port` without the empty
+  fields, an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the
+  version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved
+  machine whose `qcrew` does not fit.
 - **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. On Windows
   and with `ssh_options: false` a login cannot be shared, so there `ssh` has to log in without asking, for example with a
   key in an agent. For a new host key, `ssh` shows its fingerprint in the tab and asks you, on every system.
@@ -879,7 +887,10 @@ last picture stays and takes no input.
 
 - **Logging in:** only `--remote`, `add`, `reconnect` and the tab of `Sign in` let `ssh` ask for a password or
   passphrase. Everything else fails instead of asking.
-- **Host keys:** unknown host keys are refused outside of that tab, changed ones always. Check them yourself with `ssh`.
+- **Host keys:** unknown host keys are refused outside of that tab, changed ones always. Check them yourself with `ssh`,
+  with `-F` for a machine with a config file of its own.
+- **SSH files:** `qcrew` only reads them, and keeps and shows nothing of them but names and paths. The same name in two
+  files stands for two machines.
 - **Status:** `reachable`, `auth required`, `error` or `disabled`. It starts no server on the target and gives up after
   20 seconds. The command ends with status 1 if a machine cannot be used.
 - **A remote session:** it keeps running on the target when you detach or the connection breaks off, and `qcrew` then

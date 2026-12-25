@@ -184,7 +184,8 @@ func (m *Model) followMachine() error {
 	switch {
 	case alone && sel.State != machines.Connected && sel.State != machines.Connecting:
 		return sel.Err
-	case sel.ID != before.ID || sel.Target != before.Target || sel.Session != before.Session: // it was removed or changed
+	case sel.ID != before.ID || sel.Target != before.Target || sel.SSHConfig != before.SSHConfig ||
+		sel.Session != before.Session: // it was removed or changed
 		m.machine.heading = nil
 		m.turnTo(sel, m.lost()...)
 	case sel.Client != before.Client && before.Client == nil:
