@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/castrowithcee/qatlas-crew/internal/agent"
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
@@ -165,8 +166,26 @@ func TestAgentStartNeedsAWaitingShell(t *testing.T) {
 	if shell, err := pn.waitingShell(); shell != "sh" || err != nil {
 		t.Errorf("the shell: %q, %v", shell, err)
 	}
-	term.print(t, reportOf("claude-code", "idle")) // an agent that is not in front
+
+	// An agent that is stopped behind the shell. One without a program would only last until the next look.
+	look := func(what string, cond func(*agent.Tracker) bool) {
+		t.Helper()
+		testutil.WaitFor(t, deadline, what, func() bool {
+			pn.infoMu.Lock()
+			defer pn.infoMu.Unlock()
+			return cond(pn.tracker)
+		})
+	}
+	running := claudeProgram
+	running.ID = pty.ProcessID{PID: 21, Start: 7000}
+	term.front(running)
+	term.print(t, reportOf("claude-code", "idle"))
+	look("the look at the agent", func(a *agent.Tracker) bool { return a.Detected() == "claude" })
 	c.agentIn("claude", api.AgentIdle)
+	term.place(running.ID, pty.Behind)
+	term.front(shellProgram)
+	term.print(t, "$ ")
+	look("the look at the shell", (*agent.Tracker).Behind)
 	if shell, _ := pn.waitingShell(); shell != "" {
 		t.Errorf("%q waits next to an agent", shell)
 	}
