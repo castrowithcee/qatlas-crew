@@ -35,6 +35,7 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	if p := a.at; p != nil {
 		a.head(g, p)
 		a.drawBody(g, p, focused)
+		a.markSelection(g)
 	}
 	if len(buttons) > 0 {
 		g.foot(buttons, targets, g.height)
