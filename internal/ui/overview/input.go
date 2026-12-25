@@ -53,8 +53,10 @@ func (a *Area) listKey(key string) (done bool) {
 		a.choose(p.sel-1, -1)
 	case "right":
 		a.choose(p.sel+1, 1)
-	case "/":
+	case "/", "ctrl+f":
 		a.press(spotFilter)
+	case "r":
+		a.press(spotRefresh)
 	case "v":
 		a.press(spotView)
 	case "s":
@@ -62,7 +64,7 @@ func (a *Area) listKey(key string) (done bool) {
 	case "c":
 		a.press(spotOnly + strconv.Itoa((p.only+1)%len(quickNames)))
 	case "x":
-		a.filter("")
+		a.press(spotClear)
 	case "m":
 		a.menuOfSelected()
 	}
@@ -207,12 +209,9 @@ func (a *Area) itemAt(x, y int) int {
 }
 
 func (a *Area) click(x, y int) {
-	if key, ok := look.ActionClicked(tui.NewMouseMap(a.keys, true, nil).Hit(x, y)); ok {
-		if key == "ctrl+u" && a.at.typing {
-			a.filter("") // the button clears all, the key up to the cursor
-			return
-		}
-		a.key(look.Press(key))
+	if id, ok := look.ActionClicked(tui.NewMouseMap(a.keys, true, nil).Hit(x, y)); ok {
+		a.at.typing = false
+		a.press(id)
 		return
 	}
 	for _, s := range a.spots {
