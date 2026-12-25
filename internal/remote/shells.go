@@ -49,7 +49,7 @@ func notUnderstood(err error, windows bool) bool {
 // windowsNote is an empty file that exists if the target runs Windows. A hash, as a target can hold
 // anything.
 func (s SSH) windowsNote() string {
-	sum := sha256.Sum256([]byte(s.Target))
+	sum := sha256.Sum256([]byte(s.identity()))
 	return filepath.Join(s.Layout.Cache(), "remote-windows", hex.EncodeToString(sum[:16]))
 }
 

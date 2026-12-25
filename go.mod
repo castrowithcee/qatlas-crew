@@ -16,6 +16,7 @@ require (
 	github.com/pkg/sftp v1.13.13
 	github.com/rivo/uniseg v0.4.7
 	github.com/spf13/cobra v1.10.2
+	github.com/spf13/pflag v1.1.0
 	go.mitchellh.com/libghostty v0.0.0-20261210190507-cb560b30038f
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/crypto v0.62.0
@@ -34,7 +35,6 @@ require (
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-runewidth v0.0.30 // indirect
 	github.com/muesli/cancelreader v0.2.2 // indirect
-	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/xo/terminfo v1.0.0 // indirect
 	golang.org/x/sync v0.24.0 // indirect
 	golang.org/x/term v0.49.0 // indirect

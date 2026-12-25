@@ -1,0 +1,61 @@
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Settings saved at once                                                                     × │────┐|
+| ▾ th│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
+| · ho│  Appearance       │ Work on another computer from this window. Its spaces stand in the       │    │|
+| ▾ tw│  Sidebar          │ sidebar next to yours.                                                   │    │|
+| · on│  Tabs             │ Programs you start there run there and go on when you close qcrew or     │    │|
+|     │  Panes            │ lose the connection.                                                     │    │|
+|     │  Mouse            │                                                                          │    │|
+|     │  Terminal         │ ○ one  switched off, not in the sidebar                    ○ off   More  │    │|
+|     │  Machines         │ one                                                                      │    │|
+|     │  Integrations     │ ──────────────────────────────────────────────────────────────────────── │    │|
+|     │  Prompt editor    │ ● two  connected, 1 space                                   ● on   More  │    │|
+|     │  Snippets         │ two                                                                      │    │|
+|     │  Files            │ ──────────────────────────────────────────────────────────────────────── │    │|
+|     │  Notifications    │ Pick one from your ssh config or enter it once. qcrew asks before it     │    │|
+|     │  Updates          │ installs itself there.                                                   │    │|
+|     │  Input methods    │  + Add machine                                                           │    │|
+|     │                   │                                                                          │    │|
+|     │                   │                                                                          │    │|
+|     │                   │                                                                          │    │|
+|     │                   │                                                                          │    │|
+|     │                   │                                                                          │    │|
+|     │                                                                                              │────┘|
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................beeeee|
+|.bbffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|ggghhb...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......b....e|
+|.bbffb...................e.eeeeeeeeeeeeeeeeeeeeee...................................................b....e|
+|.e...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeee.....................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...................iiiiiii.cccccc.b....e|
+|.....b.gggggggggggggggggge.eee......................................................................b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|.....b...................e.jjdddeeeeeeeeeeeeeeeeeeee..................................jjjjjj.cccccc.b....e|
+|.....b...................e.eee......................................................................b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeee...................................................b....e|
+|.....b...................e.ccccccccccccccc..........................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|.....b...................e..........................................................................b....e|
+|cccccb..............................................................................................beeeee|
+|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+
+a "\x1b[1;7;34m"
+b "\x1b[34m"
+c "\x1b[2;7m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[1;90m"
+g "\x1b[7m"
+h "\x1b[1;7m"
+i "\x1b[1;7;4;90m"
+j "\x1b[32m"
+cursor none

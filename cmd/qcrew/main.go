@@ -89,7 +89,7 @@ func elsewhere(args []string, stdout, stderr io.Writer) int {
 		return cli.RunBridge(args[1:], os.Stdin, stdout, stderr)
 	case strings.HasPrefix(cmd, "--") && slices.ContainsFunc(args, func(a string) bool { return strings.HasPrefix(a, "--machine") }):
 		return cli.RunControl(args, os.Stdin, stdout, stderr)
-	case strings.HasPrefix(cmd, "--remote") || strings.HasPrefix(cmd, "--session"):
+	case strings.HasPrefix(cmd, "--remote") || strings.HasPrefix(cmd, "--session") || strings.HasPrefix(cmd, "--ssh-config"):
 		return cli.RunRemote(args, stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "qcrew: unknown command %q\n\n%s", cmd, usage)

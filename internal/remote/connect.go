@@ -55,7 +55,7 @@ func (s SSH) dial(ctx context.Context, line string, capabilities []string) (*pro
 	stop := context.AfterFunc(ctx, t.kill)
 	conn, err := handshake(t, capabilities)
 	if !stop() {
-		err = &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: "no answer: " + ctx.Err().Error()}
+		err = &Error{Target: s.Target, Config: s.Config, Kind: ErrUnreachable, Status: -1, Detail: "no answer: " + ctx.Err().Error()}
 	}
 	if err != nil {
 		_ = t.Close()
@@ -78,10 +78,10 @@ func handshake(t *stream, capabilities []string) (*proto.Conn, error) {
 	case err == nil || errors.As(err, &broken):
 		return conn, err
 	case errors.As(err, &refused): // its text comes from the other machine
-		return nil, &Error{Target: t.target, Kind: ErrOtherVersion, Status: -1,
+		return nil, &Error{Target: t.target, Config: t.config, Kind: ErrOtherVersion, Status: -1,
 			Detail: "the server there refused: " + Clean(refused.Message)}
 	case errors.Is(err, proto.ErrVersion):
-		return nil, &Error{Target: t.target, Kind: ErrOtherVersion, Status: -1}
+		return nil, &Error{Target: t.target, Config: t.config, Kind: ErrOtherVersion, Status: -1}
 	}
 	// The stream ended: ssh knows why.
 	if why := t.failure(); why != nil {
@@ -133,12 +133,12 @@ func (s SSH) Authenticate(ctx context.Context, stdin *os.File, stdout, stderr io
 		return ctx.Err()
 	}
 	if cmd.ProcessState == nil {
-		return &Error{Target: s.Target, Kind: ErrUnreachable, Status: -1, Detail: Clean(err.Error())}
+		return &Error{Target: s.Target, Config: s.Config, Kind: ErrUnreachable, Status: -1, Detail: Clean(err.Error())}
 	}
 	status := cmd.ProcessState.ExitCode()
 	if status == 0 { // only a shared connection still held the pipe
 		return nil
 	}
 	// ssh has shown its words already.
-	return &Error{Target: s.Target, Kind: classify(status, said.String(), false), Status: status}
+	return &Error{Target: s.Target, Config: s.Config, Kind: classify(status, said.String(), false), Status: status}
 }

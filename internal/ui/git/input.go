@@ -4,6 +4,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
@@ -34,6 +35,8 @@ func (c *changes) take(msg tea.Msg) {
 	}
 	if m, ok := msg.(action); ok && m.view == c {
 		switch m.do {
+		case buttonBranches, buttonHistory, buttonStashes:
+			c.a.press(m.do, 0, 0)
 		case actionCopy:
 			c.a.host.CopyPath(m.path)
 		case actionShow:
@@ -54,11 +57,17 @@ func (c *changes) open() {
 func (c *changes) back() { c.inDiff, c.opened = false, false }
 
 func (c *changes) key(msg tea.KeyPressMsg) (done bool) {
-	if c.writing != nil {
+	switch {
+	case c.writing != nil:
 		c.messageKey(c.writing, msg)
+		return false
+	case c.editing:
+		c.findKey(msg)
 		return false
 	}
 	switch s := msg.String(); {
+	case s == "ctrl+f":
+		c.startFind()
 	case c.hunkKey(s):
 	case s == "m":
 		c.menu(1, c.layout.top+1)
@@ -89,7 +98,7 @@ func (c *changes) openKey(s string) {
 		c.do(actionLines)
 	case "S":
 		c.do(actionHunk)
-	case "d":
+	case "d", "delete":
 		c.do(actionDiscard)
 	default:
 		c.diffKey(s)
@@ -99,7 +108,7 @@ func (c *changes) openKey(s string) {
 // listKeys are the keys of the list that change something.
 var listKeys = map[string]string{
 	"s": actionLines, "S": actionHunk, "space": actionStage, "a": actionStageAll, "u": actionNoneAll, "d": actionDiscard,
-	"c": actionWrite, "C": actionAmend,
+	"delete": actionDiscard, "c": actionWrite, "C": actionAmend,
 }
 
 func (c *changes) listKey(s string) (done bool) {
@@ -115,7 +124,10 @@ func (c *changes) listKey(s string) (done bool) {
 	}
 	switch s {
 	case "esc":
-		return true
+		if !c.finding {
+			return true
+		}
+		c.stopFind()
 	case "enter":
 		c.open()
 	}
@@ -142,9 +154,13 @@ func (c *changes) longPressAt(x, y int) bool {
 
 func (c *changes) gesture(g ui.Gesture) {
 	left := g.Button == ui.Left
+	if g.Kind == ui.Click {
+		c.editing = false
+	}
 	switch {
 	case g.Kind == ui.WheelStep:
 		c.wheel(g)
+	case c.inFind(g):
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		c.contextMenu(g.LX, g.LY)
 	case left && (g.Kind == ui.DragStart || g.Kind == ui.DragMove || g.Kind == ui.DragEnd):
@@ -210,11 +226,28 @@ func (c *changes) press(id string) {
 		c.back()
 	case buttonNext, buttonSplit:
 		c.pressDiff(id)
-	case buttonActions:
-		c.menu(1, c.layout.top+1)
+	case buttonFind:
+		c.startFind()
+	case buttonDrop:
+		c.drop(c.writing)
+	case buttonCancel:
+		c.writing = nil
+	case buttonSubmit:
+		c.submit(c.writing, false)
+	case actionPush, actionPull:
+		c.sync(id)
 	default:
 		c.do(id)
 	}
+}
+
+// sync pulls or pushes the checked out branch.
+func (c *changes) sync(id string) {
+	title, method := "Pull", api.MethodGitPull
+	if id == actionPush {
+		title, method = "Push", api.MethodGitPush
+	}
+	c.a.sync(c.at, title, method, api.GitSync{GitAt: c.gitAt(), Branch: c.status.Branch})
 }
 
 // contextMenu selects the entry under the pointer and opens the menu for it.
@@ -242,7 +275,7 @@ func (c *changes) changeChoices(choice func(label, do string) ui.Choice) (out []
 	if e.staged {
 		verb = "Unstage"
 	}
-	if c.inDiff && c.canPick() {
+	if (c.inDiff || c.layout.wide) && c.canPick() {
 		lines := verb + " line"
 		if len(c.diff.Marks()) > 0 {
 			lines = verb + " marked lines"
@@ -259,9 +292,33 @@ func (c *changes) changeChoices(choice func(label, do string) ui.Choice) (out []
 
 // menu offers what can be done with the selected entry.
 func (c *changes) menu(x, y int) {
-	if !c.has {
-		return
+	if c.has {
+		c.a.host.OpenMenu(x, y, c.entryChoices())
 	}
+}
+
+// more offers all of that menu and what the actions above have no room for.
+func (c *changes) more(x, y int) {
+	var choices []ui.Choice
+	choice := func(label, do string) { choices = append(choices, ui.Choice{Label: label, Msg: action{c, do, ""}}) }
+	if c.has {
+		choices = c.entryChoices()
+	} else {
+		choice("Amend last commit...", actionAmend)
+	}
+	if c.status.Upstream != "" {
+		choice("Pull", actionPull)
+	}
+	choice("Find", buttonFind)
+	if !c.layout.wide {
+		choice("Branches", buttonBranches)
+		choice("History", buttonHistory)
+		choice("Stashes", buttonStashes)
+	}
+	c.a.host.OpenMenu(x, y, choices)
+}
+
+func (c *changes) entryChoices() []ui.Choice {
 	choice := func(label, do string) ui.Choice {
 		return ui.Choice{Label: label, Msg: action{c, do, c.sel.path}}
 	}
@@ -278,5 +335,5 @@ func (c *changes) menu(x, y int) {
 	if !c.layout.wide && c.opened {
 		choices = append(choices, choice("Back", buttonBack))
 	}
-	c.a.host.OpenMenu(x, y, choices)
+	return choices
 }

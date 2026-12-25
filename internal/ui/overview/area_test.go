@@ -252,7 +252,7 @@ func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f.snapshot("narrow")
 	f.click("code")
 	f.sync()
-	f.has("esc Back", "No code yet.")
+	f.has("‹ Overview", "No code yet.")
 }
 
 func TestClickAndEnterOpenTheDetails(t *testing.T) {
@@ -260,23 +260,23 @@ func TestClickAndEnterOpenTheDetails(t *testing.T) {
 	f.open()
 	f.click("trunk")
 	f.sync()
-	f.has("esc Back", "trunk", "No code yet.")
-	f.click("esc Back")
+	f.has("‹ Overview", "trunk", "No code yet.")
+	f.click("‹ Overview")
 	f.click("worktree tree") // inside the space, so it has a page of its own
 	f.sync()
-	f.has("esc Back", "(worktree)")
+	f.has("‹ Overview", "(worktree)")
 	f.press("esc")
 	f.press("home", "down", "enter")
-	f.has("esc Back", "No code yet.")
+	f.has("‹ Overview", "No code yet.")
 }
 
 func TestAWorktreeOnThePageOpensInGit(t *testing.T) {
 	f := start(t, 100, 40, single())
 	f.openPage()
-	f.hasNot("esc Back")
+	f.hasNot("‹ Overview")
 	f.click("tree feature")
 	f.sync()
-	f.has("r Repo", "tree  Changes")
+	f.has("tree  main", "Stashes")
 }
 
 func TestAHangingRepositoryHoldsUpNoOther(t *testing.T) {
@@ -428,9 +428,9 @@ func TestPageWithoutUpstreamScrolls(t *testing.T) {
 	}
 	x := f.area.width - 1
 	side := 80 - f.area.width
-	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: side + x, Y: 2},
-		tea.MouseMotionMsg{Button: tea.MouseLeft, X: side + x, Y: 9},
-		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: side + x, Y: 9})
+	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: side + x, Y: f.area.bodyY + 1},
+		tea.MouseMotionMsg{Button: tea.MouseLeft, X: side + x, Y: f.area.bodyY + 8},
+		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: side + x, Y: f.area.bodyY + 8})
 	if f.shows("Branch") || f.area.rowOf(f.area.at, "").top == 0 {
 		t.Errorf("dragging did not scroll\n%s", strings.Join(f.screen(), "\n"))
 	}
@@ -446,7 +446,7 @@ func TestPageActions(t *testing.T) {
 	f.sent(api.MethodPaneFocus)
 	f.click("Overview")
 	f.sync()
-	f.click("o Open as space")
+	f.click("Open as space")
 	f.sync()
 	f.sent(api.MethodSpaceCreate)
 }

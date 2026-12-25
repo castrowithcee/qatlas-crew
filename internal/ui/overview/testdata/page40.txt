@@ -1,5 +1,7 @@
   demo  /work/demo
-
+ Git • Files • Open as space
+ Copy path
+────────────────────────────────────────
   State
   ──────────────────────────────────────
   Branch       main
@@ -48,9 +50,7 @@
 
 
 
-────────────────────────────────────────
-  g Git   f Files   o Open as space
-  y Copy path
+
  ‹ Terminal
  ≡ Switch   demo · 1
  0 waiting · 1 working · main

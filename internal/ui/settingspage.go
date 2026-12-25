@@ -24,8 +24,9 @@ type settingsPage struct {
 	path    string
 	file    config.File
 	section int
-	at      int // the control that has the keyboard
-	first   int // the first line that shows
+	at      int  // the control that has the keyboard
+	pressed Rect // where the last control that ran shows
+	first   int  // the first line that shows
 	picking bool
 	editing string // the key whose value is typed
 	input   renaming
@@ -164,9 +165,25 @@ func (l settingsLayout) step(at, by int) int {
 	return starts[max(min(item+by, len(starts)-1), 0)]
 }
 
+// controlRect is where a control shows, empty if it is scrolled away.
+func (p *settingsPage) controlRect(l settingsLayout, control int) Rect {
+	for y := range max(min(len(l.lines)-p.first, l.body.Height), 0) {
+		for _, h := range l.lines[p.first+y].hits {
+			if h.control == control {
+				return Rect{l.body.X + h.x, l.body.Y + y, h.width, 1}
+			}
+		}
+	}
+	return Rect{}
+}
+
 func (p *settingsPage) run(m *Model, control int) {
 	l := p.layout(m)
 	if control < len(l.controls) {
+		if p.pressed = p.controlRect(l, control); p.pressed.Width == 0 {
+			p.focus(m, control)
+			p.pressed = p.controlRect(p.layout(m), control)
+		}
 		p.at, p.editing = control, ""
 		l.controls[control].run(m, p)
 		m.relayout()

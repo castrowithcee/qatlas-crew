@@ -65,19 +65,19 @@ func (a *Area) rowOf(p *place, repo string) *row {
 	return r
 }
 
-// page draws everything about one repository of p, with the actions below.
+// page draws everything about one repository of p, with the way back and the actions above.
 func (a *Area) page(p *place, repo string, width, height int, focused bool) string {
 	a.paged, a.drawn = true, repo
 	var buttons []look.Action
-	if a.backed {
-		buttons = append(buttons, look.Action{Key: "esc", Label: "Back"})
-	}
 	for _, b := range actions {
-		buttons = append(buttons, look.Action{Key: b.key, Label: b.label})
+		buttons = append(buttons, look.Action{ID: b.id, Label: b.label})
 	}
-	below, keys := look.KeyBar(width, height, buttons)
-	room := max(height-len(below), 0)
-	a.keys = append(a.keys, tui.OffsetTargets(keys, 0, room)...)
+	head, keys := look.Head(a.styles, width, buttons, func(room int) []string {
+		return []string{a.title(p, repo, p.rows[repo], room)}
+	})
+	a.keys = append(a.keys, keys...)
+	a.bodyY = len(head)
+	room := max(height-len(head), 0)
 
 	body := width
 	lines := a.compose(p, repo, body)
@@ -85,12 +85,11 @@ func (a *Area) page(p *place, repo string, width, height int, focused bool) stri
 		body--
 		lines = a.compose(p, repo, body)
 	}
-	out := a.scrolled(a.rowOf(p, repo), lines, body, room, focused)
-	for len(out) < room {
+	out := append(head, a.scrolled(a.rowOf(p, repo), lines, body, room, focused)...)
+	for len(out) < height {
 		out = append(out, "")
 	}
-	out = append(out, below...)
-	return strings.Join(out[:min(len(out), height)], "\n")
+	return strings.Join(out[:max(min(len(out), height), 0)], "\n")
 }
 
 // scrolled is the part of lines that shows, with the mark of the selection and the scrollbar. Everything to open is
@@ -143,7 +142,7 @@ func (a *Area) compose(p *place, repo string, width int) []cell {
 	}
 	a.items = nil
 	r := p.rows[repo]
-	head := []cell{a.title(p, repo, r, width), {item: -1}}
+	var head []cell
 	switch {
 	case r != nil && r.err != "":
 		head = append(head, a.line(width, tui.StyleWarn, "Could not read: "+r.err), cell{item: -1})

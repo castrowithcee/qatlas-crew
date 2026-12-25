@@ -127,17 +127,16 @@ type listLine struct {
 
 func plain(text string) listLine { return listLine{draw: func() string { return text }} }
 
-// list draws the filter, the repositories and the buttons.
+// list draws the filter, the actions and the repositories.
 func (a *Area) list(p *place, width, height int, focused bool) (string, *tea.Cursor) {
 	shown, counts := p.entries()
 	head, cursor := a.header(p, width, counts, focused)
 	cards := a.prefs.CardsView()
-	below, keys := look.KeyBar(width, height, a.listButtons(p, cards))
 	a.bodyY = len(head)
 	if !cards {
 		a.bodyY++ // the titles
 	}
-	room := max(height-a.bodyY-len(below), 0)
+	room := max(height-a.bodyY, 0)
 
 	body := width
 	lines := a.body(p, shown, body, cards, focused)
@@ -148,12 +147,10 @@ func (a *Area) list(p *place, width, height int, focused bool) (string, *tea.Cur
 	if !cards {
 		head = append(head, a.titles(p, body, len(head)))
 	}
-	a.keys = append(a.keys, tui.OffsetTargets(keys, 0, a.bodyY+room)...)
 	out := append(head, a.window(p, lines, body, room)...)
 	for len(out) < a.bodyY+room {
 		out = append(out, "")
 	}
-	out = append(out, below...)
 	if !focused || !p.typing {
 		cursor = nil
 	}
@@ -230,7 +227,8 @@ func (a *Area) agentLines(p *place, width int, focused bool) []listLine {
 	if p.query.String() != "" || p.only != 0 || len(a.agentsOf(p)) == 0 {
 		return out
 	}
-	for _, c := range a.agentSection(p, width) {
+	out = append(out, a.heading("Agents", len(a.agentsOf(p)), width))
+	for _, c := range a.agentRows(p, width) {
 		l := plain(c.text)
 		if i := c.item; i >= 0 {
 			l = listLine{hits: []hit{{0, width, i}}, draw: func() string {
@@ -242,7 +240,7 @@ func (a *Area) agentLines(p *place, width int, focused bool) []listLine {
 		}
 		out = append(out, l)
 	}
-	return out
+	return append(out, plain(""))
 }
 
 func (a *Area) group(p *place, dir string, n, width int) listLine {
@@ -250,16 +248,35 @@ func (a *Area) group(p *place, dir string, n, width int) listLine {
 	if name == "" {
 		name = look.BaseName(p.root)
 	}
+	return a.heading(tui.Escape(name), n, width)
+}
+
+// heading is the title of a group, its size and a rule up to the edge. name is escaped already.
+func (a *Area) heading(name string, n, width int) listLine {
 	return listLine{draw: func() string {
-		return ansi.Truncate("  "+a.styles.Render(tui.StyleActive, tui.Escape(name))+" "+
-			a.styles.Render(tui.StyleHint, strconv.Itoa(n)), width, "…")
+		text := "  " + a.styles.Render(tui.StyleActive, name) + " " + a.styles.Render(tui.StyleHint, strconv.Itoa(n))
+		if rest := width - ansi.StringWidth(text) - 1; rest > 0 {
+			text += " " + a.styles.Render(tui.StyleBorder, strings.Repeat("─", rest))
+		}
+		return ansi.Truncate(text, width, "…")
 	}}
 }
 
 const filterSign = "/ "
 
-// header is the filter and the quick selections, with the cursor of the filter.
+// header is the filter and the quick selections beside the actions, with the cursor of the filter.
 func (a *Area) header(p *place, width int, counts [4]int, focused bool) ([]string, *tea.Cursor) {
+	var cursor *tea.Cursor
+	head, keys := look.Head(a.styles, width, a.listActions(p), func(room int) (lines []string) {
+		lines, cursor = a.filterRows(p, room, counts, focused)
+		return lines
+	})
+	a.keys = append(a.keys, keys...)
+	return head, cursor
+}
+
+// filterRows are the filter and the quick selections in width cells.
+func (a *Area) filterRows(p *place, width int, counts [4]int, focused bool) ([]string, *tea.Cursor) {
 	const hint = "filter by name, folder, branch, language"
 	lines, spots := a.chips(p, width, counts)
 	field := min(width, len(hint)+4)
@@ -276,10 +293,10 @@ func (a *Area) header(p *place, width int, counts [4]int, focused bool) ([]strin
 	a.spots = append(a.spots, spot{tui.Rect{Width: field, Height: 1}, spotFilter})
 	if beside {
 		a.spots = append(a.spots, offset(spots, field, 0)...)
-		return append([]string{pad(line, field) + lines[0]}, look.Divider(width)...), cursor
+		return []string{pad(line, field) + lines[0]}, cursor
 	}
 	a.spots = append(a.spots, offset(spots, 0, 1)...)
-	return append(append([]string{line}, lines...), look.Divider(width)...), cursor
+	return append([]string{line}, lines...), cursor
 }
 
 // chips is the quick selection, part of the filter: a dot marks the chosen one.
@@ -304,26 +321,18 @@ func (a *Area) chips(p *place, width int, counts [4]int) (lines []string, spots 
 	return append(lines, line), spots
 }
 
-// listButtons are the entries of the bar of the list, and while the filter is typed only what applies to it.
-func (a *Area) listButtons(p *place, cards bool) []look.Action {
-	if p.typing {
-		out := []look.Action{{Key: "esc", Label: "Done"}}
-		if p.query.String() != "" {
-			out = append(out, look.Action{Key: "ctrl+u", Label: "Clear filter"})
-		}
-		return out
-	}
+// listActions are those above the list. The table sorts by its titles, so only the cards have an action for it.
+func (a *Area) listActions(p *place) []look.Action {
 	view := "Cards"
-	if cards {
+	if a.prefs.CardsView() {
 		view = "Table"
 	}
-	out := []look.Action{{Key: "v", Label: view}, {Key: "/", Label: "Filter"},
-		{Key: "s", Label: "Sort: " + sortNames[p.order]}, {Key: "c", Label: "Next selection"}}
-	if len(p.repos) > 0 {
-		out = append(out, look.Action{Key: "m", Label: "Menu"})
+	out := []look.Action{{ID: spotView, Label: view}, {ID: spotRefresh, Label: "Refresh"}}
+	if a.prefs.CardsView() {
+		out = append(out, look.Action{ID: spotSort, Label: "Sort: " + sortNames[p.order]})
 	}
 	if p.query.String() != "" {
-		out = append(out, look.Action{Key: "x", Label: "Clear filter"})
+		out = append(out, look.Action{ID: spotClear, Label: "Clear filter"})
 	}
 	return out
 }

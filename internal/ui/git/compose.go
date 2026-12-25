@@ -1,6 +1,7 @@
 package git
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -140,13 +141,14 @@ func (c *changes) committed(m *message, run *job, res api.GitCommitted, err erro
 	}
 }
 
+// stagedEntries are all staged files, also those the field to find in hides.
+func (c *changes) stagedEntries() []entry {
+	all, _ := list(c.status.Changes)
+	return slices.DeleteFunc(all, func(e entry) bool { return !e.staged })
+}
+
 func (c *changes) hasStaged() bool {
-	for _, e := range c.entries {
-		if e.staged {
-			return true
-		}
-	}
-	return false
+	return len(c.stagedEntries()) > 0
 }
 
 // drop gives up the message, asking first where text was typed.
@@ -182,12 +184,10 @@ func (c *changes) drawMessage(g *page, m *message, focused bool) {
 		g.text(styles, tui.StyleWarn, c.note)
 	}
 	var staged []string
-	for _, e := range c.entries {
-		if e.staged {
-			staged = append(staged, e.change.Index+" "+e.path)
-		}
+	for _, e := range c.stagedEntries() {
+		staged = append(staged, e.change.Index+" "+e.path)
 	}
-	g.text(styles, tui.StyleHint, "Staged files: "+strconv.Itoa(len(staged))+". Ctrl+s commits.")
+	g.text(styles, tui.StyleHint, "Staged files: "+strconv.Itoa(len(staged)))
 	for i, s := range staged {
 		if i == shownStaged {
 			g.text(styles, tui.StyleHint, "and "+strconv.Itoa(len(staged)-i)+" more")
@@ -232,6 +232,10 @@ func (c *changes) edited(r tui.EditorResult) {
 }
 
 func (c *changes) paste(text string) {
+	if c.editing {
+		c.query.Insert(text)
+		c.refilter()
+	}
 	if m := c.writing; m != nil {
 		res, _ := m.editor.Paste(text)
 		c.edited(res)

@@ -2,6 +2,7 @@ package ui
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
@@ -9,12 +10,15 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
 	sectionMachines = "Machines"
 
-	sshNote = "Uses the ssh of this machine with your keys and settings."
+	machinesNote = "Work on another computer from this window. Its spaces stand in the sidebar next to yours.\n" +
+		"Programs you start there run there and go on when you close qcrew or lose the connection."
+	addNote = "Pick one from your ssh config or enter it once. qcrew asks before it installs itself there."
 )
 
 var machinesSection int
@@ -30,20 +34,21 @@ func (m *Model) openMachines() {
 }
 
 // hostState says in words how a connection stands.
-func hostState(one machines.Machine) string {
-	sign, _ := hostMark(one)
-	words := "no connection, trying again"
-	switch one.State {
+func hostState(v *machineView) string {
+	switch v.State {
 	case machines.Connected:
-		words = "connected"
+		if n := len(v.c.Spaces()); n != 1 {
+			return "connected, " + strconv.Itoa(n) + " spaces"
+		}
+		return "connected, 1 space"
 	case machines.Connecting:
-		words = "connecting"
+		return "connecting"
 	case machines.LoginNeeded:
-		words = "needs you to sign in"
+		return "needs you to sign in"
 	case machines.Outdated:
-		words = "qcrew there does not fit"
+		return "qcrew there does not fit"
 	}
-	return sign.text + " " + words
+	return "no connection, trying again"
 }
 
 // machineItems is the content of the section Machines.
@@ -51,48 +56,105 @@ func machineItems(m *Model, p *settingsPage) []settingsItem {
 	if !m.canSetUp() {
 		return []settingsItem{{hint: "Only the machine of this session shows here. Start qcrew without --remote for all of yours."}}
 	}
-	var out []settingsItem
+	out := []settingsItem{{hint: machinesNote}}
 	if err := m.machine.all.Trouble(); err != nil {
 		out = append(out, settingsItem{hint: clean(err.Error(), true)})
 	}
-	for _, v := range m.views()[1:] {
-		out = append(out, m.machineItem(v))
+	for _, one := range m.machine.all.Saved() {
+		out = append(out, m.machineItem(one))
 	}
-	return append(out, settingsItem{hint: sshNote,
-		controls: []settingsControl{{label: "+ Add machine", run: func(m *Model, p *settingsPage) { m.addMachine(p, "", "") }}}})
+	return append(out, settingsItem{hint: addNote,
+		controls: []settingsControl{{label: "+ Add machine", run: func(m *Model, p *settingsPage) { m.addMachine(p) }}}})
 }
 
-func (m *Model) machineItem(v *machineView) settingsItem {
-	id := v.ID
-	at := clean(v.Target, false)
-	if v.Session != session.Default {
-		at += " · session " + clean(v.Session, false)
+// machineItem is a saved machine, which has no view while it is switched off.
+func (m *Model) machineItem(one remote.Machine) settingsItem {
+	id := one.ID
+	at := clean(one.Target, false)
+	if one.SSHConfig != "" {
+		at += " · " + shortPath(one.SSHConfig)
 	}
-	it := settingsItem{label: machineName(v.Machine), state: hostState(v.Machine),
-		hint: strings.TrimSpace(at + "\n" + clean(v.Reason, true))}
-	button := func(label string, main bool, run func(m *Model, p *settingsPage)) {
-		it.controls = append(it.controls, settingsControl{label: label, on: main, run: run})
+	if one.Session != session.Default {
+		at += " · session " + clean(one.Session, false)
 	}
-	switch v.State {
-	case machines.LoginNeeded:
-		button("Sign in", true, func(m *Model, p *settingsPage) { m.signIn(id, p, false) })
-	case machines.Outdated:
-		button(setUpLabel, true, func(m *Model, p *settingsPage) { m.repairMachine(id, p) })
-	default:
-		button("Reconnect", false, func(m *Model, _ *settingsPage) { m.tryAgain(id) })
+	it := settingsItem{label: clean(one.Name, false), hint: at, mark: span{"○", look.Current().Quiet},
+		state: "switched off, not in the sidebar"}
+	v, on := m.viewOf(id)
+	if on {
+		it.mark, _ = hostMark(v.Machine)
+		it.state = hostState(v)
+		it.hint = strings.TrimSpace(at + "\n" + clean(v.Reason, true))
+		switch v.State {
+		case machines.LoginNeeded:
+			it.controls = append(it.controls, settingsControl{label: "Sign in", on: true,
+				run: func(m *Model, p *settingsPage) { m.signIn(id, p, false) }})
+		case machines.Outdated:
+			it.controls = append(it.controls, settingsControl{label: setUpLabel, on: true,
+				run: func(m *Model, p *settingsPage) { m.repairMachine(id, p) }})
+		}
 	}
-	button("Rename", false, func(m *Model, p *settingsPage) { m.renameMachine(id, p) })
-	button("Remove", false, func(m *Model, p *settingsPage) { m.askRemoveMachine(id, p) })
+	it.controls = append(it.controls,
+		switchOf(on, func(m *Model, p *settingsPage) { m.switchMachine(id, !on, p) }),
+		settingsControl{label: "More", run: func(m *Model, p *settingsPage) { m.machineMenu(id, p) }})
 	return it
 }
 
+// machineMenu opens what is seldom needed for a machine, below the control that
+// was pressed.
+func (m *Model) machineMenu(id string, p *settingsPage) {
+	var entries []entry
+	if _, on := m.viewOf(id); on {
+		entries = append(entries, entry{"Reconnect", func(m *Model) { m.tryAgain(id) }})
+	}
+	entries = append(entries,
+		entry{"Rename", func(m *Model) { m.renameMachine(id, p) }},
+		entry{"Remove", func(m *Model) { m.askRemoveMachine(id, p) }})
+	m.openMenuOver(p, p.pressed.X, p.pressed.Y+1, machineGone(id), entries)
+}
+
+// switchMachine switches a machine on or off. Its programs go on either way.
+func (m *Model) switchMachine(id string, on bool, under overlay) {
+	set := func(m *Model) {
+		m.changeMachines("Not changed", under, func(l store.Layout) error {
+			_, err := remote.SetEnabled(l, id, on)
+			return err
+		})
+	}
+	one, ok := m.savedMachine(id)
+	if !ok {
+		return
+	}
+	if on || id != m.machine.now.ID || m.unsaved("") <= WorkStored {
+		set(m)
+		return
+	}
+	m.show(&dialog{
+		title: `Switch off "` + clean(one.Name, false) + `"?`, buttons: []string{"Switch off", "Cancel"},
+		lines: []string{"Its spaces and programs go on over there.", "Unsaved changes there are lost."},
+		lost:  machineGone(id), under: under, accept: set,
+	})
+}
+
+// savedMachine finds a saved machine, on or off.
+func (m *Model) savedMachine(id string) (remote.Machine, bool) {
+	if !m.canSetUp() {
+		return remote.Machine{}, false
+	}
+	all := m.machine.all.Saved()
+	i := slices.IndexFunc(all, func(one remote.Machine) bool { return one.ID == id })
+	if i < 0 {
+		return remote.Machine{}, false
+	}
+	return all[i], true
+}
+
 func machineGone(id string) func(*Model) bool {
-	return func(m *Model) bool { _, ok := m.viewOf(id); return !ok }
+	return func(m *Model) bool { _, ok := m.savedMachine(id); return !ok }
 }
 
 func (m *Model) renameMachine(id string, under overlay) {
-	v, ok := m.viewOf(id)
-	if !ok || !m.canSetUp() {
+	v, ok := m.savedMachine(id)
+	if !ok {
 		return
 	}
 	field := newRenaming(clean(v.Name, false))
@@ -110,8 +172,8 @@ func (m *Model) renameMachine(id string, under overlay) {
 }
 
 func (m *Model) askRemoveMachine(id string, under overlay) {
-	v, ok := m.viewOf(id)
-	if !ok || !m.canSetUp() {
+	v, ok := m.savedMachine(id)
+	if !ok {
 		return
 	}
 	lines := []string{"Its spaces and programs go on over there."}
@@ -119,7 +181,7 @@ func (m *Model) askRemoveMachine(id string, under overlay) {
 		lines = append(lines, "Unsaved changes there are lost.")
 	}
 	m.show(&dialog{
-		title: `Remove "` + machineName(v.Machine) + `"?`, lines: lines, buttons: []string{"Remove", "Cancel"},
+		title: `Remove "` + clean(v.Name, false) + `"?`, lines: lines, buttons: []string{"Remove", "Cancel"},
 		lost: machineGone(id), under: under,
 		accept: func(m *Model) {
 			m.changeMachines("Not removed", under, func(l store.Layout) error {

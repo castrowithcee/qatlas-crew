@@ -20,12 +20,14 @@ const (
 
 // What else can be clicked.
 const (
-	spotBack   = "back"
-	spotView   = "view"
-	spotFilter = "filter"
-	spotSort   = "sort"  // the next order
-	spotBy     = "by:"   // one order
-	spotOnly   = "only:" // one quick selection
+	spotBack    = "back"
+	spotView    = "view"
+	spotFilter  = "filter"
+	spotSort    = "sort" // the next order
+	spotBy      = "by:"  // one order
+	spotRefresh = "refresh"
+	spotClear   = "clear"
+	spotOnly    = "only:" // one quick selection
 )
 
 var actions = []struct{ id, key, label string }{
@@ -89,6 +91,12 @@ func (a *Area) press(id string) {
 		p.reveal = true
 	case spotFilter:
 		p.typing = true
+	case spotRefresh:
+		a.retry(p)
+		a.load(p)
+		a.count()
+	case spotClear:
+		a.filter("")
 	case spotSort:
 		a.press(spotBy + strconv.Itoa((p.order+1)%len(sortNames)))
 	default:

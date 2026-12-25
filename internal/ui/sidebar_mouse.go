@@ -55,6 +55,8 @@ func (m *Model) placeSide(r Rect, add func(Surface, target)) {
 	spacesTab, agentsTab := m.sideTabs(p)
 	put("spacestab", spacesTab, onSpacesTab)
 	put("agentstab", agentsTab, onAgentsTab)
+	put("spaceshead", p.spacesHead, onListHead)
+	put("agentshead", p.agentsHead, onListHead)
 	put("sort", m.sortButton(p), onSort)
 	if p.splits {
 		put("split", p.split, onSplit)

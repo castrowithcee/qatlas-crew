@@ -1,14 +1,14 @@
   Spaces 1    Agents 0   │  1   ×   +   ▦ Overview • ⎇ Git   >_ • ⤢ • ≡ Actions
- New space • Menu        │  demo  /work/demo                                   ▐
- · demo                  │                                                     ▐
-   main                  │  State                                              ▐
-                         │  ───────────────────────────────────────────────────▕
+ New space • Menu        │  demo  /work/demo
+ · demo                  │ Git • Files • Open as space • Copy path
+   main                  │──────────────────────────────────────────────────────
+                         │  State                                              ▐
+                         │  ───────────────────────────────────────────────────▐
                          │  Branch       local                                 ▕
                          │  Changes      none                                  ▕
                          │  Upstream     no upstream                           ▕
                          │  Last commit  3d ago                                ▕
                          │                                                     ▕
                          │  Code                                               ▕
-                         │──────────────────────────────────────────────────────
-      « Hide sidebar        g Git   f Files   o Open as space   y Copy path
+      « Hide sidebar        ───────────────────────────────────────────────────▕
 
