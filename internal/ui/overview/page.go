@@ -68,11 +68,7 @@ func (a *Area) rowOf(p *place, repo string) *row {
 // page draws everything about one repository of p, with the way back and the actions above.
 func (a *Area) page(p *place, repo string, width, height int, focused bool) string {
 	a.paged, a.drawn = true, repo
-	var buttons []look.Action
-	for _, b := range actions {
-		buttons = append(buttons, look.Action{ID: b.id, Label: b.label})
-	}
-	head, keys := look.Head(a.styles, width, buttons, func(room int) []string {
+	head, keys := look.Head(a.styles, width, pageActions(), func(room int) []string {
 		return []string{a.title(p, repo, p.rows[repo], room)}
 	})
 	a.keys = append(a.keys, keys...)
@@ -189,4 +185,12 @@ func (a *Area) section(title string, width int, lines []cell) []cell {
 		a.styled(width, -1, a.styles.Render(tui.StyleBorder, strings.Repeat("─", max(width-2, 0)))),
 	}
 	return append(append(out, lines...), cell{item: -1})
+}
+
+// pageActions are those above the page of a repository.
+func pageActions() (out []look.Action) {
+	for _, b := range actions {
+		out = append(out, look.Action{ID: b.id, Key: b.key, Label: b.label})
+	}
+	return out
 }

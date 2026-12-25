@@ -39,9 +39,8 @@ type view interface {
 	actions(width int) []look.Action
 	// way names what the way back in the head leads to in width cells, empty for none.
 	way(width int) string
-	// press does what an action or a button says, more offers the rest of the actions at x, y.
+	// press does what an action or a button says.
 	press(id string)
-	more(x, y int)
 	// key reports that the area is done with the keyboard.
 	key(msg tea.KeyPressMsg) (done bool)
 	// gesture takes the mouse, with places in the area.
@@ -49,6 +48,10 @@ type view interface {
 	longPressAt(x, y int) bool
 	// hoverAt is what a click at x, y would act on beside the targets and bars of the drawing.
 	hoverAt(x, y int) (ui.Rect, bool)
+	// choices are the entries of its menu, about what is marked.
+	choices() []ui.Choice
+	// more are those of the menu "More", with what the actions above have no room for.
+	more() []ui.Choice
 	// take gets the choices of its menus.
 	take(msg tea.Msg)
 	// typing reports that every key belongs to the view.
@@ -57,6 +60,9 @@ type view interface {
 
 // Area shows the repositories of a space.
 type Area struct {
+	ui.Selection // of text in the diff and in the commit shown
+	over         selSource
+
 	client *client.Client
 	host   ui.Host
 	styles tui.Styles
@@ -158,9 +164,12 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case ui.AreaShown:
 		a.show(msg.Space)
 	case ui.AreaHidden:
+		a.ClearSelection()
 		a.shown = false
 		a.beat++
 	case ui.AreaSynced:
+	case ui.ActionMsg:
+		a.press(msg.ID, 1, 1)
 	case tickMsg:
 		a.tick(msg)
 	case tea.KeyPressMsg:
@@ -400,6 +409,17 @@ func (a *Area) barClick(g ui.Gesture) bool {
 		a.press(id, g.LX, g.LY)
 	}
 	return ok
+}
+
+// menu offers what can be done with what is marked in v.
+func (a *Area) menu(v view, x, y int) {
+	a.openMenu(v.choices(), x, y)
+}
+
+func (a *Area) openMenu(choices []ui.Choice, x, y int) {
+	if len(choices) > 0 {
+		a.host.OpenMenu(x, y, choices)
+	}
 }
 
 func (a *Area) repoMenu(x, y int) {

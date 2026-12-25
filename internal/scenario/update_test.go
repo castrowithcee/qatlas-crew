@@ -160,7 +160,7 @@ func newMachine(t *testing.T, program []byte) *machine {
 	for name, body := range files {
 		m.write(filepath.Join("prefix", filepath.FromSlash(name)), body)
 	}
-	m.write("crew/config.yaml", []byte("format: 1\nagent_rules_update: false\nallow_nested: true\nkeys:\n  update: prefix+u\n")) // no network
+	m.write("crew/config.yaml", []byte("format: 1\nagent_rules_update: false\nallow_nested: true\nkeys:\n  update: prefix+u\n  detach: prefix+q\n")) // no network
 	return m
 }
 

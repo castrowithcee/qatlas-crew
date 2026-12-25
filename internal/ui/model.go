@@ -2,6 +2,7 @@ package ui
 
 import (
 	"errors"
+	"slices"
 	"time"
 	"unicode/utf8"
 
@@ -48,8 +49,6 @@ type Model struct {
 	pixels        pixelMouse
 	started       bool // there was a tab to show
 
-	prefix    bool
-	keys      keyBar        // over the screen while the prefix waits
 	mode      keyMode       // copy or resize mode
 	swallowed map[rune]bool // keys whose press did not go to the program
 	lastText  string        // typed by the last key press
@@ -84,11 +83,13 @@ type Model struct {
 	clip  string    // text for the clipboard of the user's terminal
 	hint  copyHint  // says that it was copied
 	later []tea.Cmd // waits to start
-	after func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
-	open  func(url string) error
-	copy  func(text string) // to the clipboard of this machine
-	image imagePaste
-	texts textPaste
+	// textTicking says that the wait to scroll a selection in a window or an area runs.
+	textTicking bool
+	after       func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
+	open        func(url string) error
+	copy        func(text string) // to the clipboard of this machine
+	image       imagePaste
+	texts       textPaste
 
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays
@@ -217,6 +218,9 @@ func (m *Model) finish() tea.Cmd {
 	}
 	m.followSetup()
 	m.followKeyboard()
+	if !slices.Equal(m.visibleAreas(), m.areas.placed) {
+		m.relayout() // an area took the whole column or gave it back
+	}
 	m.noteHidden()
 	m.switchPixels()
 	m.noteTitle()
@@ -244,6 +248,7 @@ func (m *Model) finish() tea.Cmd {
 		m.mark.ticking = true
 		cmds = append(cmds, m.after(autoscrollInterval, func(time.Time) tea.Msg { return autoscrollMsg{} }))
 	}
+	cmds = append(cmds, m.scrollText()...)
 	if m.bell {
 		m.bell = false
 		cmds = append(cmds, tea.Raw("\a"))
@@ -290,7 +295,9 @@ func (m *Model) sync() {
 	m.watchAlerts()
 	m.relayout()
 	m.askHover()
-	m.toArea(AreaSynced{})
+	for _, i := range m.visibleAreas() {
+		m.deliver(i, AreaSynced{})
+	}
 }
 
 func (m *Model) resize(width, height int) {
@@ -310,23 +317,19 @@ func (m *Model) keyPress(k hostKey) {
 	}
 	m.lastText = k.Text
 	name := keyName(k.Key)
-	if m.copyKept(k.Key) {
+	if m.copyKept(k.Key) || m.copyKeptText(k.Key) {
 		m.swallowed[k.Code] = true
 		return
 	}
 	m.clearSelection()
+	m.clearTexts()
 	if m.peek {
 		m.peek, m.dirty = false, true
 	}
 	switch {
-	case m.floatKey(k), m.awayKey(k, name):
+	case m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name):
 	case m.modalKey(k.Key, name):
 	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
-	case m.prefix:
-		m.afterPrefix(k, name)
-	case m.keymap().IsPrefix(name):
-		m.swallowed[k.Code] = true
-		m.startPrefix()
 	case m.directKey(k.Key, name):
 	case m.opensPrompt(name):
 		m.swallowed[k.Code] = true
@@ -348,32 +351,13 @@ func (m *Model) modalKey(k tea.Key, name string) bool {
 		m.pickerKey(k)
 	case m.rename != nil:
 		m.editRename(k)
-	case m.mode.kind != noMode && !m.prefixInCopy(name):
+	case m.mode.kind != noMode:
 		m.modeKey(k, name)
 	default:
 		return false
 	}
 	m.swallowed[k.Code] = true
 	return true
-}
-
-func (m *Model) afterPrefix(k hostKey, name string) {
-	m.endPrefix()
-	if m.keymap().IsPrefix(name) {
-		m.typed(k)
-		return
-	}
-	m.swallowed[k.Code] = true
-	t, ok := m.keymap().Prefixed(name)
-	if !ok {
-		t, ok = m.keymap().Direct(name)
-	}
-	switch {
-	case ok:
-		m.perform(t)
-	case name == m.promptKey() && m.useful(actPrompt):
-		m.barAction(actPrompt)
-	}
 }
 
 // keymap is the keys of the settings.
@@ -454,7 +438,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at := m.drawArea(c, l); at != nil && !m.away() {
 		cursor = at
 	}
-	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes), m.keyBarBox(), l.foot}
+	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes), l.foot}
 	cursor = uncovered(cursor, said[:]...)
 	if x, editing := m.drawBar(c, l); editing {
 		cursor = tea.NewCursor(x, l.row.Y)
@@ -478,7 +462,6 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if m.float != nil {
 		cursor = m.drawFloat(c)
 	}
-	m.drawKeyBar(c)
 	cursor = uncovered(cursor, m.drawCopied(c, l.panes, said[:]))
 	if m.pop != nil {
 		cursor = m.pop.draw(m, c)

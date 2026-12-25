@@ -182,6 +182,7 @@ func (m *Model) menuItems() []switchItem {
 	if entries := m.promptEntries(m.client.Focused()); len(entries) > 0 {
 		out = append(out, action("prompt", entries[0].label, entries[0].run))
 	}
+	out = append(out, action("actions", "Actions", (*Model).showActions))
 	out = append(out, action("do:settings", "Settings", func(m *Model) { m.do("settings") }),
 		action("newspace", "+ new space", func(m *Model) { m.do(actNewSpace) }))
 	for _, menu := range narrowMenus {

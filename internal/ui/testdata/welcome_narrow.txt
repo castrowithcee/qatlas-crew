@@ -2,8 +2,9 @@
 | ────────────────────────────────────── |
 | Tap anything you see. A long press     |
 | opens a menu.                          |
-| ctrl+b shows the most important        |
-| keys, ctrl+b ? all of them.            |
+| ctrl+space finds everything you can    |
+| do. If it does nothing, press          |
+| ctrl+b.                                |
 | Close the window whenever you like.    |
 | Your programs go on, and qcrew brings  |
 | you back.                              |
@@ -25,7 +26,6 @@
 |                                        |
 |                                        |
 |                                        |
-|                                        |
 |        Settings   Set up integrations  |
 |                                 Start  |
 
@@ -33,15 +33,15 @@
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.ccc....................................|
 |........................................|
+|.cccccccccc.............................|
+|........................................|
 |.cccccc.................................|
-|.......cccccccc.........................|
 |.cccccccccccccccc.......................|
 |........................................|
 |........................................|
 |........................................|
 |........................ccccccccccc.....|
 |.ccccc..................................|
-|........................................|
 |........................................|
 |........................................|
 |........................................|

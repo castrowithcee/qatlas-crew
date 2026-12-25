@@ -25,8 +25,8 @@ const (
 	maxPrompt = 128 << 10
 )
 
-// Prompts is what a client needs to edit prompts. Without it the default key
-// applies and no text is kept when the client ends.
+// Prompts is what a client needs to edit prompts. Without it no key opens one
+// and no text is kept when the client ends.
 type Prompts struct {
 	Key  func() string         // of the settings, "" for none
 	Keys func() *config.Keymap // of the settings
@@ -68,7 +68,7 @@ func (m *Model) promptKey() string {
 	if p := m.side.Prompts; p != nil && p.Key != nil {
 		return p.Key()
 	}
-	return config.DefaultPromptKey
+	return ""
 }
 
 func (m *Model) opensPrompt(name string) bool {
@@ -78,6 +78,11 @@ func (m *Model) opensPrompt(name string) bool {
 // editsPrompt reports whether the prompt of an agent can be edited: that of
 // every agent can.
 func editsPrompt(agent string) bool { return agent != "" }
+
+// offersPrompt reports that the pane with the keyboard has a prompt to edit.
+func (m *Model) offersPrompt() bool {
+	return !m.away() && !m.areaHasKeys() && editsPrompt(m.client.Pane(m.client.Focused()).Agent)
+}
 
 // editOrType opens the prompt of the focused pane, or passes the key on to a
 // pane without an agent.

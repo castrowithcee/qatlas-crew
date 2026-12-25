@@ -61,7 +61,7 @@ func longPressable(k targetKind) bool {
 func (m *Model) waitsLong(s Surface, ev Event) bool {
 	t := m.targets[s.ID]
 	if t.kind == onAreaBody {
-		a, ok := m.shownArea().(LongPresser)
+		a, ok := m.areas.list[t.area-1].(LongPresser)
 		return ok && a.LongPressAt(ev.X-s.Rect.X, ev.Y-s.Rect.Y)
 	}
 	if t.kind == onSpacesTab || t.kind == onAgentsTab || t.kind == onListHead {
@@ -239,6 +239,7 @@ func (m *Model) globalMenu(x, y int) {
 	entries = append(entries, m.promptEntries(m.client.Focused())...)
 	entries = append(entries,
 		entry{"Settings", (*Model).openSettings},
+		entry{"Actions", (*Model).showActions},
 		entry{"Keys", (*Model).showKeys},
 		entry{"Go to", (*Model).showGoTo},
 		entry{"Snippets", func(m *Model) { m.showSnippets(m.client.Focused()) }},

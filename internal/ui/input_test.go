@@ -52,7 +52,7 @@ func TestKeysGoToTheProgram(t *testing.T) {
 	prefix := fmt.Sprintf(`pane.key {"pane":%q,"key":{"rune":98,"mods":2,"from_bytes":true}}`, id)
 	f.send(keys("a", "ctrl+b", "ctrl+b", "b")...)
 	f.want(typed(id, "a"), prefix, typed(id, "b"))
-	f.send(keys("ctrl+b", "esc", "ctrl+b", "y", "z")...) // neither esc nor an unknown key reaches the program
+	f.send(keys("ctrl+b", "esc", "ctrl+b", "y", "esc", "z")...) // neither esc nor an unknown key reaches the program
 	f.want(typed(id, "z"))
 
 	// Of a key that did not go to the program, nothing does.

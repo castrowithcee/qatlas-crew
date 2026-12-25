@@ -143,21 +143,21 @@ func TestConsoleRecordsWorkInTheClient(t *testing.T) {
 	f.console(downKey(vkControl, 29, 0, stateLeftCtrl), downKey(vkMenu, 56, 0, stateAltGr|stateEnhanced),
 		downKey('B', 48, 0, stateAltGr), upKey('B', 48, 0, stateAltGr),
 		upKey(vkControl, 29, 0, stateRightAlt|stateEnhanced), upKey(vkMenu, 56, 0, stateEnhanced))
-	if f.model.prefix {
+	if f.lists() {
 		t.Error("AltGr+B is taken for the prefix")
 	}
 	f.requests()
 
 	// Releases, modifiers and a dead key leave the prefix alone.
 	f.console(ctrl, b, bUp, ctrlUp, downKey('6', 7, 0, stateShift), upKey('6', 7, 0, stateShift))
-	if !f.model.prefix {
-		t.Error("the prefix has ended")
+	if !f.lists() || f.goList().used {
+		t.Error("the next key is not the first one after the prefix")
 	}
 	f.console(downKey('N', 49, 'n', 0), upKey('N', 49, 'n', 0))
 	f.want(
 		paneKey(pane, api.Key{Code: api.KeyLeftCtrl, Mods: api.ModCtrl,
 			Win32: &api.Win32Key{VirtualKey: vkControl, ScanCode: 29, ControlState: stateLeftCtrl}}),
-		paneKey(pane, api.Key{Code: api.KeyLeftCtrl, Action: api.KeyRelease, Win32: &api.Win32Key{VirtualKey: vkControl, ScanCode: 29}}),
+		paneKey(pane, api.Key{Code: api.KeyLeftCtrl, Mods: api.ModCtrl, Action: api.KeyRelease, Win32: &api.Win32Key{VirtualKey: vkControl, ScanCode: 29}}),
 		`tab.select {"id":"`+string(next)+`"}`,
 	)
 

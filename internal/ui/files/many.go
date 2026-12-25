@@ -92,7 +92,7 @@ func (a *Area) confirmRemoveMany(b batch, sum api.FileCount) {
 		}
 		lines = append(lines, fmt.Sprintf("Folders hold %s%d files and %d folders.", more, sum.Files, sum.Folders))
 	}
-	if slices.ContainsFunc(b.entries, func(e picked) bool { return e.kind == api.FileKindLink }) {
+	if slices.ContainsFunc(b.entries, func(e batched) bool { return e.kind == api.FileKindLink }) {
 		lines = append(lines, "Of a link only the link is removed.")
 	}
 	if a.dirtyUnder(b.root, b.paths()) {
@@ -134,7 +134,7 @@ func (a *Area) removeMany(b batch, all bool) {
 	req := api.FilesRemoveMany{FilesAt: api.FilesAt{Root: b.root}, Paths: b.paths(), All: all}
 	callMany(a, b, api.MethodFilesRemoveMany, req, func(res api.FilesRemoved) {
 		var failed []string
-		var filled []picked // meanwhile
+		var filled []batched // meanwhile
 		for _, e := range res.Entries {
 			switch e.Status {
 			case api.FileGone:
@@ -143,7 +143,7 @@ func (a *Area) removeMany(b batch, all bool) {
 				}
 				a.client.Send(api.MethodDraftDrop, api.FilesAt{Root: b.root, Path: e.Path})
 			case api.FileNotEmpty:
-				if i := slices.IndexFunc(b.entries, func(x picked) bool { return b.path(x.name) == e.Path }); i >= 0 {
+				if i := slices.IndexFunc(b.entries, func(x batched) bool { return b.path(x.name) == e.Path }); i >= 0 {
 					filled = append(filled, b.entries[i])
 				}
 			default:
@@ -186,7 +186,7 @@ func (a *Area) moveMany(b batch, into string, replace bool) {
 	req := api.FilesMove{FilesAt: api.FilesAt{Root: b.root}, Paths: b.paths(), Into: into, Replace: replace}
 	callMany(a, b, api.MethodFilesMove, req, func(res api.FilesMoved) {
 		var failed, there []string
-		var again []picked
+		var again []batched
 		for _, e := range res.Entries {
 			switch e.Status {
 			case api.FileMoved:
@@ -195,7 +195,7 @@ func (a *Area) moveMany(b batch, into string, replace bool) {
 					failed = append(failed, e.Path+": "+e.Reason)
 				}
 			case api.FileExists:
-				if i := slices.IndexFunc(b.entries, func(x picked) bool { return b.path(x.name) == e.Path }); i >= 0 {
+				if i := slices.IndexFunc(b.entries, func(x batched) bool { return b.path(x.name) == e.Path }); i >= 0 {
 					again = append(again, b.entries[i])
 					there = append(there, b.entries[i].name)
 				}
@@ -228,7 +228,7 @@ func (a *Area) entryMoved(root string, e api.EntryMoved, replaced bool) {
 	a.moved(root, e.Path, e.To)
 }
 
-func (a *Area) askReplace(b batch, again []picked, into string, there, failed []string) {
+func (a *Area) askReplace(b batch, again []batched, into string, there, failed []string) {
 	where := "the folder " + into
 	if into == "" {
 		where = "the top folder"

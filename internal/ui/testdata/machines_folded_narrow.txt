@@ -8,6 +8,7 @@
 |  + new tab                             |
 | menu ──────────────────────────────────|
 |  Files                                 |
+|  Actions                               |
 |  Settings                              |
 |  + new space                           |
 |  Pane…                                 |
@@ -23,7 +24,6 @@
 |  Keys                                  |
 |  Reload config                         |
 |  Detach                                |
-|                                        |
 |                                        |
 |                                        |
 |                                        |

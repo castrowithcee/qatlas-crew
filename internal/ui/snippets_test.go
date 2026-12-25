@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -148,11 +147,10 @@ func TestSnippetsByEveryWay(t *testing.T) {
 		"key":       func(f *fixture, _ state.ID) { f.press("ctrl+b", "&") },
 		"menu":      func(f *fixture, _ state.ID) { f.on("menu"); f.choose("Snippets") },
 		"pane menu": func(f *fixture, id state.ID) { f.rightClick("pane:" + string(id)); f.choose("Snippets") },
-		"key bar": func(f *fixture, _ state.ID) {
+		"actions": func(f *fixture, _ state.ID) {
 			f.on("actions")
-			_, buttons := f.model.keyBarLayout()
-			i := slices.IndexFunc(buttons, func(b barButton) bool { return b.action == "snippets" })
-			f.on("keys:" + strconv.Itoa(i))
+			f.send(tea.PasteMsg{Content: "insert, run and manage"})
+			f.press("enter")
 		},
 	}
 	for name, open := range ways {

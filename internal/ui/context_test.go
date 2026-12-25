@@ -276,7 +276,7 @@ func TestGlobalMenu(t *testing.T) {
 			f.model.toggleSide()
 		}
 		f.on("menu")
-		if got := f.entries(); !slices.Equal(got, []string{"Settings", "Keys", "Go to", "Snippets", "Reload config", "Detach"}) {
+		if got := f.entries(); !slices.Equal(got, []string{"Settings", "Actions", "Keys", "Go to", "Snippets", "Reload config", "Detach"}) {
 			t.Fatalf("%s: menu = %q", name, got)
 		}
 		f.requests()

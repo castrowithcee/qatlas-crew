@@ -34,10 +34,12 @@ type commit struct {
 	width  int  // of the list, 0 while it is not there
 }
 
-// commitRow is a line of the message if file is -1.
+// commitRow is a line of the message if file is -1, else name is what it shows of the file.
 type commitRow struct {
 	text string
 	file int
+	name string
+	sep  string // what stands before it in the copied text
 }
 
 func (h *history) newCommit(info api.GitCommit) *commit {
@@ -104,8 +106,8 @@ func (c *commit) drawFile(g *page, x, width int) {
 func (c *commit) layRows(width int) {
 	c.rows = c.rows[:0]
 	say := func(text string) {
-		for _, l := range lines(text, width) {
-			c.rows = append(c.rows, commitRow{l, -1})
+		for line := range strings.SplitSeq(text, "\n") {
+			c.sayWrapped(line, width, func(l string) string { return l })
 		}
 	}
 	c.layHead(width)
@@ -113,9 +115,9 @@ func (c *commit) layRows(width int) {
 		say("Merge, compared with its first parent.")
 	}
 	st := look.Current().Commit(false)
-	for _, l := range lines(c.info.Subject, width) {
-		c.rows = append(c.rows, commitRow{render(c.h.a.styles, subjectSpans(l, c.info.Merge, st), width), -1})
-	}
+	c.sayWrapped(c.info.Subject, width, func(l string) string {
+		return render(c.h.a.styles, subjectSpans(l, c.info.Merge, st), width)
+	})
 	if body := strings.TrimRight(c.info.Body, "\n"); body != "" {
 		say("\n" + body)
 	}
@@ -136,7 +138,16 @@ func (c *commit) layRows(width int) {
 			name = f.From + " -> " + name
 		}
 		name = c.h.a.styles.TruncateLeft(tui.Escape(name), max(width-4, 0))
-		c.rows = append(c.rows, commitRow{tui.Escape(f.Index) + " " + name, i})
+		c.rows = append(c.rows, commitRow{tui.Escape(f.Index) + " " + name, i, name, "\n"})
+	}
+}
+
+// sayWrapped adds one line of the message, drawn by draw, wrapped to width cells.
+func (c *commit) sayWrapped(line string, width int, draw func(string) string) {
+	pieces := lines(line, width)
+	seps := ui.WrapSeps(tui.Escape(strings.TrimRight(line, "\r")), pieces)
+	for i, l := range pieces {
+		c.rows = append(c.rows, commitRow{text: draw(l), file: -1, sep: seps[i]})
 	}
 }
 
@@ -145,13 +156,15 @@ func (c *commit) layRows(width int) {
 func (c *commit) layHead(width int) {
 	st := look.Current().Commit(false)
 	var line []span
+	sep := "\n"
 	flush := func() {
 		if len(line) > 0 {
-			c.rows = append(c.rows, commitRow{render(c.h.a.styles, line, width), -1})
-			line = nil
+			c.rows = append(c.rows, commitRow{text: render(c.h.a.styles, line, width), file: -1, sep: sep})
+			line, sep = nil, " "
 		}
 	}
 	add := func(spans []span) {
+		sep = "\n"
 		for _, s := range spans {
 			if len(line) > 0 && spansWidth(line)+1+spansWidth([]span{s}) > width {
 				flush()
@@ -234,7 +247,7 @@ func (c *commit) key(s string) {
 	switch {
 	case c.hunkKey(s):
 	case s == "m":
-		c.menu(1, c.h.top+1)
+		c.h.a.menu(c.h, 1, c.h.top+1)
 	case s == "esc" || s == "backspace":
 		c.back()
 	case c.inDiff:
@@ -269,7 +282,8 @@ func (c *commit) gesture(g ui.Gesture) {
 		c.wheel(g)
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		c.contextMenu(g.LX, g.LY)
-	case left && (g.Kind == ui.DragStart || g.Kind == ui.DragMove || g.Kind == ui.DragEnd):
+	case left && c.selectsText(g):
+	case left && drags(g):
 		c.drag(g)
 	case left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
 		c.click(g.LX, g.LY)
@@ -314,7 +328,7 @@ func (c *commit) press(id string) {
 	case buttonNext, buttonSplit:
 		c.pressDiff(id)
 	case buttonActions:
-		c.menu(1, c.h.top+1)
+		c.h.a.menu(c.h, 1, c.h.top+1)
 	}
 }
 
@@ -325,10 +339,11 @@ func (c *commit) contextMenu(x, y int) {
 	} else if c.onDiff(x, y) {
 		c.inDiff = true
 	}
-	c.menu(x, y)
+	c.h.a.menu(c.h, x, y)
 }
 
-func (c *commit) menu(x, y int) {
+// choices are what can be done with the selected file and the commit.
+func (c *commit) choices() []ui.Choice {
 	choice := func(label, do string) ui.Choice { return ui.Choice{Label: label, Msg: action{c.h, do, ""}} }
 	var choices []ui.Choice
 	if c.sel < len(c.files) {
@@ -344,7 +359,7 @@ func (c *commit) menu(x, y int) {
 	}
 	choices = append(choices, ui.Choice{Label: "Copy hash", Msg: action{c.h, actionCopyHash, c.info.ID}},
 		choice("Back", buttonBack))
-	c.h.a.host.OpenMenu(x, y, choices)
+	return choices
 }
 
 // wrap breaks an escaped line.

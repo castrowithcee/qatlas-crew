@@ -2,169 +2,216 @@ package files
 
 import (
 	"slices"
-	"strconv"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/charmbracelet/x/ansi"
 
-	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
 
-// picked is an entry of the folder that is to be moved or deleted.
-type picked struct{ name, kind string }
-
-// batch is what an action on several entries is about: entries of the folder dir.
-type batch struct {
-	place   *place
-	root    string
-	dir     []string
-	entries []picked
-	unnamed int // selected entries whose names the server cannot take back
+// picked is the text selected with the mouse in the text view or the matches, both of which the kit selects in.
+type picked struct {
+	sel      tui.TextSelection
+	at       tui.Rect // of the text that shows
+	fromX    int      // where the drag began
+	fromY    int
+	x, y     int // the pointer, which may be outside
+	scrolled int // rows since the drag began
+	dragging bool
+	stuck    bool // nothing more to scroll to
+	text     string
+	down     bool // the direction text was taken in
 }
 
-func (b batch) path(name string) string { return entryPath(b.dir, name) }
+// inText lets the left button select in the text to search for or in what shows below, and reports whether it did.
+func (a *Area) inText(p *place, g ui.Gesture) bool { return a.inSearch(p, g) || a.selects(p, g) }
 
-func (b batch) paths() (out []string) {
-	for _, e := range b.entries {
-		out = append(out, b.path(e.name))
-	}
-	return out
-}
-
-type selectionMsg struct {
-	place *place
-	what  string
-}
-
-// count is how many entries are selected.
-func (p *place) count() int {
-	if p.browser == nil {
-		return 0
-	}
-	return p.browser.SelectionCount()
-}
-
-// selected are the selected entries of the shown folder.
-func (p *place) selected() batch {
-	b := batch{place: p, root: p.root, dir: p.browser.Dir()}
-	for _, path := range p.browser.Selection() {
-		name := path[len(path)-1]
-		i := slices.IndexFunc(p.list.entries, func(x api.FileEntry) bool { return x.Name == name })
-		if i < 0 {
-			b.unnamed++
-			continue
-		}
-		b.entries = append(b.entries, picked{name, p.list.entries[i].Kind})
-	}
-	return b
-}
-
-func (p *place) unselect() {
-	p.selecting = false
-	if p.browser != nil {
-		p.browser.ClearSelection()
-	}
-}
-
-// keepSelection drops what the user can no longer see as selected: while a filter or a search changes what is
-// shown, or once hidden entries were switched.
-func (a *Area) keepSelection(p *place, hidden bool) {
-	switch {
-	case p.browser == nil:
-	case hidden || p.browser.Input() == tui.InputText || p.browser.Searching():
-		p.unselect()
-	case p.count() > 0:
-		p.selecting = true
-	}
-}
-
-// ctrlClick selects or unselects the entry under the pointer and reports that it was one.
-func (a *Area) ctrlClick(p *place, g ui.Gesture, r tui.MouseResult) bool {
-	if g.Mods&api.ModCtrl == 0 || !p.browsing() || p.browser.Input() == tui.InputText {
-		return false
-	}
-	if _, onEntry := a.entryAt(g.LX, g.LY); !onEntry {
-		return false
-	}
-	if e, ok := p.browser.Selected(); !ok || strconv.Quote(e.Name) != string(r.Item) {
-		r.Double = false
-		p.browser.Click(r)
-	}
-	p.browser.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
-	a.keepSelection(p, false)
-	return true
-}
-
-// selectionKey takes the keys of selecting, which the buttons of the head send too.
-func (a *Area) selectionKey(p *place, msg tea.KeyPressMsg) bool {
-	if !p.browsing() || p.browser.Input() == tui.InputText || p.choosing() {
+// selects takes the gestures that select text, and reports whether it did.
+func (a *Area) selects(p *place, g ui.Gesture) bool {
+	if !hasText(p) {
 		return false
 	}
 	switch {
-	case msg.String() == barSelect:
-		if p.selecting || p.count() > 0 {
-			p.unselect()
-		} else {
-			p.selecting = true
+	case g.Kind == ui.DoubleClick && g.Button == ui.Left:
+		return p.file != nil && a.selectWord(g.LX, g.LY) // in the matches a double click opens
+	case g.Kind == ui.DragStart && g.Button == ui.Left:
+		x, y := g.Origin()
+		if !a.press(x, y) {
+			return false
 		}
-	case (p.selecting || p.count() > 0) && a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
-		p.unselect()
-	case p.count() > 0 && (msg.Keystroke() == barCopyPaths || msg.Keystroke() == barMove):
-		a.selectionChoice(selectionMsg{p, msg.Keystroke()})
-	case p.count() > 0 && a.isOp(msg, tui.ActionDelete):
-		a.selectionChoice(selectionMsg{p, barDeleteMany})
+		a.pick.dragging = true
+		a.dragTo(g.LX, g.LY)
+	case (g.Kind == ui.DragMove || g.Kind == ui.DragEnd) && a.pick.dragging:
+		a.dragTo(g.LX, g.LY)
+		a.pick.dragging = g.Kind == ui.DragMove
+	case g.Kind == ui.DragCancel && a.pick.dragging:
+		a.ClearSelection()
 	default:
 		return false
 	}
 	return true
 }
 
-func (a *Area) selectionChoice(msg selectionMsg) {
-	p := msg.place
-	if !p.browsing() {
-		return
+// hasText reports that the text view or the matches show.
+func hasText(p *place) bool {
+	switch {
+	case p.edit != nil:
+		return false
+	case p.file != nil:
+		return p.file.view != nil
 	}
-	switch msg.what {
-	case barDone:
-		p.unselect()
-	case barCopyPaths:
-		a.copyPaths(p)
-	case barMove:
-		a.startPick(p.selected())
-	case barDeleteMany:
-		a.askRemoveMany(p.selected())
+	return p.grep != nil && p.grep.query != ""
+}
+
+// press starts a selection at x, y, if there is text there that can be selected.
+func (a *Area) press(x, y int) bool {
+	a.ClearSelection()
+	a.pick.sel.Mouse(a.mouseMap(), tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+	if !a.pick.sel.Holds() {
+		return false
+	}
+	a.pick.fromX, a.pick.fromY = x, y
+	for _, t := range a.targets { // the last one without an action is the text itself
+		if r := t.Rect; t.Action == "" && t.Item == "" && x >= r.X && x < r.X+r.Width && y >= r.Y && y < r.Y+r.Height {
+			a.pick.at = r
+		}
+	}
+	return true
+}
+
+func (a *Area) mouseMap() *tui.MouseMap { return tui.NewMouseMap(a.targets, true, nil) }
+
+// dragTo takes the selection to the pointer. Beyond an edge it scrolls there first, faster the further out.
+func (a *Area) dragTo(x, y int) {
+	a.pick.x, a.pick.y, a.pick.stuck = x, y, false
+	r := a.pick.at
+	switch {
+	case y < r.Y:
+		a.scrollPicked(-min(max(3*(r.Y-y), 3), 15))
+	case y >= r.Y+r.Height:
+		a.scrollPicked(min(max(3*(y-r.Y-r.Height+1), 3), 15))
+	default:
+		a.extend()
 	}
 }
 
-func (a *Area) selectionMenu(p *place, x, y int) {
-	choice := func(label, what string) ui.Choice { return ui.Choice{Label: label, Msg: selectionMsg{p, what}} }
-	a.host.OpenMenu(x, y, []ui.Choice{choice("Move", barMove), choice("Copy paths", barCopyPaths),
-		choice("Delete", barDeleteMany), choice("Done", barDone)})
-}
-
-func (a *Area) copyPaths(p *place) {
-	b := p.selected()
-	var at []api.FilesAt
-	for _, path := range b.paths() {
-		at = append(at, api.FilesAt{Space: p.space, Root: b.root, Path: path})
-	}
-	a.host.CopyPaths(at)
-}
-
-// filePath copies the path of the open file, or inserts it into the focused pane.
-func (a *Area) filePath(p *place, insert bool) {
-	d := p.file
-	if d.root == "" {
+// extend moves the end of the selection to the pointer and takes the text.
+func (a *Area) extend() {
+	k := &a.pick
+	at := tea.Mouse{Button: tea.MouseLeft, X: k.x, Y: k.y}
+	k.sel.Mouse(a.mouseMap(), tea.MouseMotionMsg(at))
+	took := k.sel // the release of a copy tells the text and leaves the drag going
+	text, ok := took.Mouse(a.mouseMap(), tea.MouseReleaseMsg(at))
+	if !ok {
 		return
 	}
-	at := api.FilesAt{Space: p.space, Root: d.root, Path: d.path}
-	if !insert {
-		a.host.CopyPaths([]api.FilesAt{at})
+	down := k.y+k.scrolled > k.fromY || k.y+k.scrolled == k.fromY && k.x >= k.fromX
+	if a.at.grep != nil && down == k.down {
+		text = keepRows(k.text, text, down)
+	}
+	k.text, k.down = text, down
+}
+
+// keepRows fills the rows of now that scrolled out of sight, which the list no longer tells, from before. Rows are
+// counted from the end where the drag began.
+func keepRows(before, now string, down bool) string {
+	old, rows := strings.Split(before, "\n"), strings.Split(now, "\n")
+	if !down {
+		slices.Reverse(old)
+		slices.Reverse(rows)
+	}
+	for i := range rows {
+		if rows[i] == "" && i < len(old) {
+			rows[i] = old[i]
+		}
+	}
+	if !down {
+		slices.Reverse(rows)
+	}
+	return strings.Join(rows, "\n")
+}
+
+// scrollPicked scrolls by rows, downwards if by is positive, and takes the selection to what is then under the
+// pointer. It reports whether anything moved. It goes row by row, since the list only tells the rows that show.
+func (a *Area) scrollPicked(by int) (moved bool) {
+	a.extend()
+	for range max(by, -by) {
+		before, _ := a.View(a.width, a.height, true)
+		a.scrollRow(by)
+		after, _ := a.View(a.width, a.height, true) // the kit selects in what it drew last
+		if before == after {
+			break
+		}
+		moved = true
+		a.pick.scrolled += max(min(by, 1), -1)
+		a.extend()
+	}
+	return moved
+}
+
+func (a *Area) scrollRow(by int) {
+	step := max(min(by, 1), -1)
+	if a.at.file == nil {
+		a.at.grep.list.Wheel(step)
 		return
 	}
-	// The second choice is to insert, which is only there for a pane of the same machine.
-	if choices := a.host.PathChoices(at); len(choices) > 1 {
-		a.host.Run(choices[1])
+	key := keyDown
+	if step < 0 {
+		key = keyUp
 	}
+	a.at.file.view.Act(key)
+}
+
+// selectWord selects the word at x, y of the text view, and reports whether there is one.
+func (a *Area) selectWord(x, y int) bool {
+	view, _ := a.View(a.width, a.height, true)
+	rows := strings.Split(view, "\n")
+	if y < 0 || y >= len(rows) {
+		return false
+	}
+	from, to, ok := line.Word(ansi.Strip(rows[y]), x, ansi.StringWidth)
+	if !ok || !a.press(from, y) {
+		return false
+	}
+	// The end is moved past the word and back, so that a word of one character counts as selected.
+	a.pick.x, a.pick.y = to, y
+	a.pick.sel.Mouse(a.mouseMap(), tea.MouseMotionMsg{Button: tea.MouseLeft, X: to, Y: y})
+	a.pick.x = to - 1
+	a.extend()
+	return a.pick.text != ""
+}
+
+// SelectedText implements ui.TextSelecter.
+func (a *Area) SelectedText() string {
+	if a.pick.dragging {
+		return ""
+	}
+	return a.pick.text
+}
+
+// ClearSelection implements ui.TextSelecter.
+func (a *Area) ClearSelection() {
+	a.pick.sel.Clear()
+	a.pick = picked{}
+}
+
+// EdgeHeld implements ui.TextSelecter.
+func (a *Area) EdgeHeld() bool {
+	k := &a.pick
+	return k.dragging && !k.stuck && (k.y <= k.at.Y || k.y >= k.at.Y+k.at.Height-1)
+}
+
+// Autoscroll implements ui.TextSelecter.
+func (a *Area) Autoscroll() {
+	if !a.EdgeHeld() {
+		return
+	}
+	by := 1
+	if a.pick.y <= a.pick.at.Y {
+		by = -1
+	}
+	a.pick.stuck = !a.scrollPicked(by)
 }

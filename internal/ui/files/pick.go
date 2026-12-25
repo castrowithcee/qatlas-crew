@@ -63,7 +63,7 @@ func (a *Area) pickList(pk *picker, load tui.FileLoad, offset int, got []api.Fil
 func (pk *picker) folders(dir []string, entries []api.FileEntry) (out []api.FileEntry) {
 	same := slices.Equal(dir, pk.batch.dir)
 	for _, e := range entries {
-		moved := same && slices.ContainsFunc(pk.batch.entries, func(x picked) bool { return x.name == e.Name })
+		moved := same && slices.ContainsFunc(pk.batch.entries, func(x batched) bool { return x.name == e.Name })
 		if e.Kind == api.FileKindDir && !moved {
 			out = append(out, e)
 		}

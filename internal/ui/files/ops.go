@@ -74,13 +74,12 @@ func (p *place) marked() target {
 	return t
 }
 
-// menu offers what can be done with the folder and the marked entry.
-func (a *Area) menu(t target, x, y int) {
+// choices are what can be done with the folder and the marked entry, or with the selected ones.
+func (a *Area) choices(t target) []ui.Choice {
 	var choices []ui.Choice
 	p := t.place
 	if p.browsing() && p.count() > 0 {
-		a.selectionMenu(p, x, y)
-		return
+		return selectionChoices(p)
 	}
 	if p.browsing() {
 		if e, ok := p.editableEntry(); ok && e.Name == t.name {
@@ -99,7 +98,7 @@ func (a *Area) menu(t target, x, y int) {
 			ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
 			ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
 	}
-	a.host.OpenMenu(x, y, append(choices, p.viewChoices(t)...))
+	return append(choices, p.viewChoices(t)...)
 }
 
 // viewChoices are the entries of the menu that are about the list, not an entry.
@@ -118,13 +117,17 @@ func (p *place) viewChoices(t target) (out []ui.Choice) {
 	return out
 }
 
+// about is what the menu of the list is for: the marked entry, if there is one to act on.
+func (p *place) about() target {
+	if p.browsing() {
+		return p.marked()
+	}
+	return target{place: p}
+}
+
 // more opens the menu of the list, for the marked entry if there is one.
 func (a *Area) more(p *place, x, y int) {
-	t := target{place: p}
-	if p.browsing() {
-		t = p.marked()
-	}
-	a.menu(t, x, y)
+	a.host.OpenMenu(x, y, a.choices(p.about()))
 }
 
 // contextMenu marks the entry under the pointer and opens the menu for it.
@@ -134,7 +137,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 	}
 	r, onEntry := a.entryAt(x, y)
 	if p.count() > 0 {
-		a.selectionMenu(p, x, y) // it is about the selection, which the click keeps
+		a.host.OpenMenu(x, y, selectionChoices(p)) // it is about the selection, which the click keeps
 		return
 	}
 	if e, ok := p.browser.Selected(); onEntry && (!ok || string(r.Item) != strconv.Quote(e.Name)) {
@@ -144,7 +147,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 	if !onEntry {
 		t.name = ""
 	}
-	a.menu(t, x, y)
+	a.host.OpenMenu(x, y, a.choices(t))
 }
 
 // entryAt reports whether a row of an entry is at x, y.
@@ -213,7 +216,7 @@ func (a *Area) operate(msg opMsg) {
 	case opRename:
 		named("Rename", "Rename", t.name)
 	case opMove:
-		a.startPick(batch{place: p, root: t.root, dir: t.dir, entries: []picked{{t.name, t.kind}}})
+		a.startPick(batch{place: p, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}})
 	case opDelete:
 		if t.kind == api.FileKindDir {
 			a.countAndAsk(t)

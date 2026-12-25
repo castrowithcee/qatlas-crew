@@ -160,10 +160,11 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case tea.KeyPressMsg:
 		done = a.key(msg)
 	case tea.PasteMsg:
-		if a.at != nil && a.at.typing && !a.paged {
-			before := a.at.query.String()
-			a.at.query.Insert(printable(msg.Content))
-			a.refiltered(before)
+		a.paste(msg.Content)
+	case ui.ActionMsg:
+		if a.at != nil {
+			a.at.typing = false
+			a.press(msg.ID)
 		}
 	case actionMsg:
 		a.act(msg.space, msg.repo, msg.do)
@@ -174,6 +175,14 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		cmd, a.cmds = tea.Batch(a.cmds...), nil
 	}
 	return cmd, done
+}
+
+func (a *Area) paste(text string) {
+	if a.Typing() {
+		before := a.at.query.String()
+		a.at.query.Insert(printable(text))
+		a.refiltered(before)
+	}
 }
 
 func (a *Area) show(space state.ID) {

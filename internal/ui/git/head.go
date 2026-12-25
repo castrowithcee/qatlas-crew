@@ -107,6 +107,9 @@ func (g *page) foot(lines []string, targets []tui.Target, height int) {
 
 // press does what the action or button id says, at x, y where it was clicked.
 func (a *Area) press(id string, x, y int) {
+	if a.current() == nil {
+		return
+	}
 	if c, ok := a.current().(*changes); ok && id != buttonFind {
 		c.editing = false
 	}
@@ -119,7 +122,7 @@ func (a *Area) press(id string, x, y int) {
 	case i >= 0:
 		a.turn(i)
 	case id == buttonActions:
-		a.current().more(x, y)
+		a.openMenu(a.current().more(), x, y)
 	default:
 		a.current().press(id)
 	}

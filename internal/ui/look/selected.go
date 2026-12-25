@@ -60,6 +60,20 @@ func Fill(line string, width int, focused bool) string {
 	return cells.Render()
 }
 
+// Mark puts the columns from to to of a styled line on the look of selected text.
+func Mark(line string, from, to int) string {
+	cells := uv.NewScreenBuffer(max(ansi.StringWidth(line), to), 1)
+	uv.NewStyledString(line).Draw(cells, cells.Bounds())
+	for x := from; x < to; x++ {
+		if cell := cells.CellAt(x, 0); cell != nil && cell.Width > 0 {
+			lit := *cell
+			lit.Style = Current().Selected
+			cells.SetCell(x, 0, &lit)
+		}
+	}
+	return cells.Render()
+}
+
 // Row is a selected line of an area over width cells, bold while the list has
 // the keyboard.
 func Row(text string, width int, focused bool) string {

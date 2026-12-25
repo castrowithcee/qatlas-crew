@@ -65,6 +65,7 @@ func (m *Model) clearSelection() {
 }
 
 func (m *Model) dropDrag() {
+	m.clearTexts()
 	if m.mark.dragging {
 		m.clearSelection()
 	}
@@ -83,8 +84,7 @@ func (m *Model) cancelDrag() {
 // copyKept copies a selection that was kept, on ctrl+c or cmd+c, and reports whether it did. Every
 // other key drops the selection and goes on.
 func (m *Model) copyKept(k tea.Key) bool {
-	if k.Code != 'c' && k.Code != 'C' || k.Mod != tea.ModCtrl && k.Mod != tea.ModSuper ||
-		m.mouseSettings().CopyOnSelect || !m.keepsSelection() {
+	if !copyKey(k) || m.mouseSettings().CopyOnSelect || !m.keepsSelection() {
 		return false
 	}
 	m.copySelection(m.mark.pane)
@@ -94,7 +94,7 @@ func (m *Model) copyKept(k tea.Key) bool {
 
 // keepsSelection reports a selection that stays after the release, in a pane in view that has the keys.
 func (m *Model) keepsSelection() bool {
-	if m.mark.pane == "" || m.mark.dragging || m.prefix || m.pop != nil || m.float != nil ||
+	if m.mark.pane == "" || m.mark.dragging || m.pop != nil || m.float != nil ||
 		m.picker != nil || m.rename != nil || m.mode.kind != noMode || m.areaHasKeys() {
 		return false
 	}

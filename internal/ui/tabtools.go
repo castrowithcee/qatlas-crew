@@ -88,7 +88,7 @@ func (m *Model) tools() []tool {
 	add := func(id, label, icon string, kind targetKind, drop int) {
 		out = append(out, tool{Action: look.Action{ID: id, Label: label, Icon: icon}, target: target{kind: kind}, drop: drop})
 	}
-	if !m.covered() && m.useful(actPrompt) {
+	if !m.covered() && m.offersPrompt() {
 		add("prompt", "Edit prompt", "✎", onEditPrompt, 200)
 	}
 	if !m.covered() {
@@ -100,6 +100,13 @@ func (m *Model) tools() []tool {
 			label = "Full width"
 		}
 		add("beside", label, ">_", onBeside, 20)
+	}
+	if m.shownArea() != nil && m.roomForTwo() && (m.paired() || m.partner() != 0) {
+		label := "Two areas"
+		if m.paired() {
+			label = "One area"
+		}
+		add("stack", label, "⊟", onStack, 25)
 	}
 	add("full", "⤢", "", onFull, 30)
 	label := actionsLabel
@@ -125,10 +132,11 @@ func (m *Model) tabRoom(gap int) int {
 }
 
 func (m *Model) areaTools() (out []tool) {
+	picked := m.pickedAreas()
 	for _, i := range m.available() {
 		title := m.method.Truncate(clean(m.areas.list[i-1].Title(), false), maxTabName, "…")
 		t := tool{Action: look.Action{ID: "area:" + strconv.Itoa(i), Label: title, Icon: areaIcons[title],
-			Active: i == m.areas.open}, target: target{kind: onArea, area: i}, drop: 100 + i}
+			Active: slices.Contains(picked, i)}, target: target{kind: onArea, area: i}, drop: 100 + i}
 		if _, repos := m.areas.list[i-1].(RepoShower); repos {
 			if n := m.openChanges(); n > 0 {
 				t.count = strconv.Itoa(n)

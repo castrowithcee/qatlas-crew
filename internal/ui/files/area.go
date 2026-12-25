@@ -54,7 +54,8 @@ type Area struct {
 	targets       []tui.Target // of the last drawing
 	bars          []ui.Bar     // those of the last drawing that the area draws
 	grip          ui.BarGrip
-	searchRow     int // of the field of the text search
+	searchRow     int    // of the field of the text search
+	pick          picked // the text selected with the mouse
 }
 
 // place is what the area keeps for one space.
