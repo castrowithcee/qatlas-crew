@@ -176,9 +176,19 @@ func TestLoginElsewhere(t *testing.T) {
 		if got := command[len(command)-3:]; !slices.Equal(got, []string{"--", "dev@example.com", "exit"}) {
 			t.Errorf("end = %q", got)
 		}
+		if only := slices.Contains(command, hostKeyOnly); only != (newHost && !s.Shares()) {
+			t.Errorf("new host %t: only the host key = %t", newHost, only)
+		}
 	}
 	if s.Managed = false; s.Shares() {
 		t.Error("without own options a login would not reach later calls")
+	}
+	want := []string{"ssh", "-o", "StrictHostKeyChecking=ask", "-o", hostKeyOnly, "-T", "--", "dev@example.com", "exit"}
+	if command, _, err := s.Login(true); err != nil || !slices.Equal(command, want) {
+		t.Errorf("without own options: %q, %v", command, err)
+	}
+	if command, _, _ := s.Login(false); slices.Contains(command, hostKeyOnly) {
+		t.Errorf("a login ends after the host key: %q", command)
 	}
 	s.Target = "-oProxyCommand=x"
 	if _, _, err := s.Login(true); err == nil {
