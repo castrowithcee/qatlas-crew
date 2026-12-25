@@ -20,6 +20,8 @@ type Host interface {
 	Ask(q Question)
 	// Copy puts text on the clipboard.
 	Copy(text string)
+	// Paste reads the clipboard, whose text comes as a tea.PasteMsg if the area still has the keyboard then.
+	Paste()
 	// CopyPath copies a path, unless it has control characters.
 	CopyPath(path string)
 	// PathChoices are the menu entries about a path on the server's machine: to copy it and to insert it
@@ -159,6 +161,12 @@ func (h areaHost) Ask(q Question) {
 func (h areaHost) Copy(text string) {
 	if !h.gone() {
 		h.m.clip = text
+	}
+}
+
+func (h areaHost) Paste() {
+	if !h.gone() {
+		h.m.pasteKey()
 	}
 }
 
