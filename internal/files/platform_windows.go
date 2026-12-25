@@ -18,6 +18,11 @@ func hiddenAttr(info fs.FileInfo) bool {
 	return ok && data.FileAttributes&syscall.FILE_ATTRIBUTE_HIDDEN != 0
 }
 
+func ownerID(fs.FileInfo) (uint32, bool) { return 0, false }
+
+// replaceable refuses every file: there are no more rights to get here.
+func replaceable(string) error { return ErrRights }
+
 // linkCount is how many names the file of f has.
 func linkCount(f *os.File) (uint64, error) {
 	var data syscall.ByHandleFileInformation

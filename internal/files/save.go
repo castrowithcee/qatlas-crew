@@ -20,6 +20,8 @@ import (
 var (
 	// ErrReadOnly refuses to replace a file, or to write in a folder, that may not be written.
 	ErrReadOnly = errors.New("the file or folder is read-only")
+	// ErrDenied is an ErrReadOnly that another user might not get.
+	ErrDenied = fmt.Errorf("%w", ErrReadOnly)
 	// ErrRights refuses to replace a file whose owner, group or access list the new one cannot get.
 	ErrRights = errors.New("cannot keep the owner and rights of the file")
 	// ErrHardLinked refuses to replace a file with several names: the others would keep the old content.
@@ -52,10 +54,19 @@ type Saved struct {
 	Revision string
 }
 
+// target is where save writes.
+type target interface {
+	look(rel string) (string, version, error)
+	writable(name string, info fs.FileInfo) error
+	replace(rel, name string, data []byte, old fs.FileInfo, revision string) error
+}
+
 // Save replaces the content of the file rel, if it still has the revision of e. The new content goes to a file
 // of its own in the same folder that then takes the name, so the old or the new file is there, never a part of
 // one. A link stays a link, and what it leads to below the root is written.
-func (t *Tree) Save(rel string, e Edit) (Saved, error) {
+func (t *Tree) Save(rel string, e Edit) (Saved, error) { return save(t, rel, e) }
+
+func save(t target, rel string, e Edit) (Saved, error) {
 	data, err := encode(e.Text, e.Encoding, e.EOL)
 	if err != nil {
 		return Saved{}, err
@@ -111,25 +122,39 @@ func (t *Tree) look(rel string) (string, version, error) {
 		return "", version{}, err
 	}
 	defer func() { _ = f.Close() }()
+	v, err := versionOf(f, info)
+	return name, v, err
+}
+
+// versionOf reads the file f, which info describes.
+func versionOf(f io.Reader, info fs.FileInfo) (version, error) {
 	v := version{info: info, revision: fmt.Sprintf("%d-%d", info.Size(), info.ModTime().UnixNano())}
 	if info.Size() > MaxRead {
-		return name, v, nil
+		return v, nil
 	}
 	data, err := io.ReadAll(io.LimitReader(f, MaxRead+1))
 	if err != nil {
-		return "", version{}, err
+		return version{}, err
 	}
-	if len(data) <= MaxRead {
+	if len(data) <= MaxRead { // else it grew meanwhile
 		v.data, v.revision = data, hashOf(data)
 	}
-	return name, v, nil
+	return v, nil
 }
 
 // maxLinks bounds the links that are followed.
 const maxLinks = 40
 
+// links looks at entries below a root without following a link.
+type links interface {
+	Lstat(name string) (fs.FileInfo, error)
+	Readlink(name string) (string, error)
+}
+
+func (t *Tree) resolve(rel string) (string, error) { return resolve(t.root, rel) }
+
 // resolve returns the name of what rel leads to, without any link on the way, and refuses to leave the root.
-func (t *Tree) resolve(rel string) (string, error) {
+func resolve(root links, rel string) (string, error) {
 	if _, err := Check(rel); err != nil {
 		return "", err
 	}
@@ -149,7 +174,7 @@ func (t *Tree) resolve(rel string) (string, error) {
 			continue
 		}
 		name := path.Join(append(done, part)...)
-		info, err := t.root.Lstat(name)
+		info, err := root.Lstat(name)
 		if err != nil {
 			return "", err
 		}
@@ -157,7 +182,7 @@ func (t *Tree) resolve(rel string) (string, error) {
 			done = append(done, part)
 			continue
 		}
-		target, err := t.root.Readlink(name)
+		target, err := root.Readlink(name)
 		if err != nil || isAbs(target) || links == maxLinks {
 			return "", ErrOutside
 		}
@@ -175,7 +200,7 @@ func (t *Tree) writable(name string, info fs.FileInfo) error {
 	// Opening to write asks the system, which knows more than the mode, and changes nothing.
 	f, err := t.root.OpenFile(name, os.O_WRONLY|openFlags, 0)
 	if errors.Is(err, fs.ErrPermission) {
-		return ErrReadOnly
+		return ErrDenied
 	}
 	if err != nil {
 		f, err = t.root.Open(name) // a running program, for example, cannot be opened to write
@@ -199,7 +224,7 @@ func (t *Tree) replace(rel, name string, data []byte, old fs.FileInfo, revision 
 	}
 	f, err := t.root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if errors.Is(err, fs.ErrPermission) {
-		return ErrReadOnly
+		return ErrDenied
 	}
 	if err != nil {
 		return err

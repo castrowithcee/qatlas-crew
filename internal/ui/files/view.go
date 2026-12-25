@@ -39,6 +39,9 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	bar, barTargets := look.KeyBar(width, height, a.barButtons())
 	g := &page{width: width, height: max(height-len(bar), 0)}
 	var cursor *tea.Cursor
+	if line := a.sudoLine(); line != "" {
+		g.text(a.styles, tui.StyleWarn, line)
+	}
 	switch p := a.at; {
 	case p == nil:
 	case p.edit != nil:
@@ -76,6 +79,9 @@ func (a *Area) viewList(g *page, p *place) {
 
 func (a *Area) viewFile(g *page, d *document) {
 	a.title(g, d.path)
+	if d.owner != "" {
+		g.text(a.styles, tui.StyleWarn, "Belongs to "+d.owner+".")
+	}
 	if d.note != "" {
 		g.text(a.styles, tui.StyleHint, d.note)
 	}

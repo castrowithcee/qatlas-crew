@@ -9,6 +9,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/pkg/sftp"
 	"golang.org/x/sys/unix"
 )
 
@@ -17,6 +18,30 @@ const openFlags = syscall.O_NONBLOCK
 
 // hiddenAttr reports the hidden mark of the system, which only Windows has.
 func hiddenAttr(fs.FileInfo) bool { return false }
+
+// ownerID is the user a file belongs to.
+func ownerID(info fs.FileInfo) (uint32, bool) {
+	switch st := info.Sys().(type) {
+	case *syscall.Stat_t:
+		return st.Uid, true
+	case *sftp.FileStat:
+		return st.UID, true
+	}
+	return 0, false
+}
+
+// replaceable refuses a file that another one of the same owner, group and permissions would not equal. The
+// service for more rights knows nothing about the rest, so this process looks itself.
+func replaceable(path string) error {
+	var st unix.Stat_t
+	if unix.Lstat(path, &st) != nil {
+		return ErrRights
+	}
+	if st.Nlink > 1 {
+		return ErrHardLinked
+	}
+	return plainRights(path)
+}
 
 // linkCount is how many names the file of f has.
 func linkCount(f *os.File) (uint64, error) {

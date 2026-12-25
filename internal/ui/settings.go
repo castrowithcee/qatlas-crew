@@ -137,6 +137,9 @@ var settingsSections = []settingsSection{
 		settingRow{"file_editor", "Edit with", "",
 			[]settingChoice{{"builtin", config.EditorBuiltin}, {"$EDITOR", config.EditorExternal}}},
 		settingRow{"worktree_directory", "Folder for new worktrees", "Absolute, or starting with ~", nil},
+		settingRow{"sudo_keep", "Sudo stays open", "After you gave the password for a file that needs sudo",
+			[]settingChoice{{"each time", config.SudoOnce}, {"5 minutes", config.SudoFiveMinutes},
+				{"15 minutes", config.SudoFifteenMinutes}, {"until disconnect", config.SudoConnection}}},
 	)},
 	{name: "Notifications", items: settingRows(
 		settingRow{"notify_delivery", "Tell about waiting agents", "", []settingChoice{{"off", config.DeliveryOff},

@@ -80,15 +80,19 @@ type FileEntry struct {
 	Target   string `json:"target,omitempty"`
 	OpenDir  bool   `json:"open_dir,omitempty"`
 	Broken   bool   `json:"broken,omitempty"`
+	// Owner is empty for the user of the server and where it is not known.
+	Owner string `json:"owner,omitempty"`
 }
 
 // FilesRead asks for the content of a file.
 type FilesRead struct {
 	FilesAt
 	Revision string `json:"revision,omitempty"`
+	// Sudo reads the file with the open sudo of the connection if the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
-// FileContent is a file. With Unchanged nothing but Root and Revision is set.
+// FileContent is a file. With Unchanged nothing but Root, Revision and Sudo is set.
 type FileContent struct {
 	Root      string `json:"root"`
 	Revision  string `json:"revision"`
@@ -100,6 +104,10 @@ type FileContent struct {
 	EOL      string `json:"eol,omitempty"`
 	Size     int64  `json:"size,omitempty"`
 	Modified int64  `json:"modified,omitempty"` // Unix time in milliseconds
+	// Sudo says that only sudo could read the file. The server keeps no draft of such a text.
+	Sudo bool `json:"sudo,omitempty"`
+	// Owner is as FileEntry.Owner.
+	Owner string `json:"owner,omitempty"`
 }
 
 // FilesSearch searches below the folder Path, for names or contents. A new search of a connection ends the one

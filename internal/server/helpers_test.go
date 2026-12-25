@@ -1,9 +1,11 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -105,6 +107,8 @@ func serveOn(t *testing.T, starter pty.Starter, addr string, l proto.Listener, a
 		Cleanup: func() { s.cleaned.Store(true) }, Agents: agents,
 		// Integrations must never reach the real home, also in a test that forgets it.
 		Environ: []string{"HOME=" + t.TempDir()},
+		// Nor may a test reach sudo.
+		Sudo: SudoOptions{Starter: noSudo{}},
 	}
 	for _, fn := range change {
 		fn(&o)
@@ -116,6 +120,13 @@ func serveOn(t *testing.T, starter pty.Starter, addr string, l proto.Listener, a
 	}()
 	t.Cleanup(s.stop)
 	return s
+}
+
+// noSudo starts nothing.
+type noSudo struct{}
+
+func (noSudo) Start(context.Context, string, io.Writer) (io.ReadWriteCloser, error) {
+	return nil, errors.New("this test has no sudo")
 }
 
 func (s *testServer) stop() {

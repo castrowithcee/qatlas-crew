@@ -12,6 +12,7 @@ var (
 	agentStatuses = []string{AgentBlocked, AgentDone, AgentWorking, AgentIdle, AgentUnknown}
 	eols          = []string{EOLLF, EOLCRLF, EOLMixed}
 	fileKinds     = []string{FileKindFile, FileKindDir, FileKindLink, FileKindOther}
+	sudoKeeps     = []string{SudoOnce, SudoFiveMinutes, SudoFifteenMinutes, SudoConnection}
 	actions       = []string{ActionDone, ActionFailed}
 )
 
@@ -70,6 +71,9 @@ var values = map[string][]string{
 	"api.FileMarks.marks":        {MarkIgnored, MarkStaged, MarkNew, MarkModified, MarkConflict},
 	"api.FileWritten.status":     {FileSaved, FileChanged},
 	"api.FileRemoved.status":     {FileGone, FileNotEmpty},
+	"api.SudoStart.keep":         sudoKeeps,
+	"api.SudoState.keep":         sudoKeeps,
+	"api.SudoState.status":       {SudoClosed, SudoAsksPassword, SudoAsksConsent, SudoOpen},
 	"api.GitDone.status":         actions,
 	"api.WorktreeOpened.status":  actions,
 	"api.WorktreeRemoved.status": actions,
