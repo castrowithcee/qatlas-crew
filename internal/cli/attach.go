@@ -113,7 +113,8 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	model, leave := surface(c, f, side, manager.Options{Layout: layout, Dial: dialer(s, layout), Own: c, Size: room, Dir: dir, Env: env})
+	model, leave := surface(c, f, side, manager.Options{Layout: layout, Dial: dialer(s, layout), DialExtra: extraDialer(s, layout),
+		Own: c, Size: room, Dir: dir, Env: env})
 	w := startWatchdog()
 	err = ui.Run(model)
 	w.stop()
@@ -180,7 +181,7 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 // clientCapabilities are what this client understands, of a server here and elsewhere.
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
 	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
-	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover}
+	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {

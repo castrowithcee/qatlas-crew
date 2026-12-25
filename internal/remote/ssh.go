@@ -39,6 +39,9 @@ type SSH struct {
 	// ssh from asking in the background and from accepting unknown host keys
 	// is set.
 	Managed bool
+	// Apart uses no shared connection, for what would hold up everything else on it. Without a login that needs
+	// no person it fails with ErrAuthRequired, also where the shared one is open.
+	Apart   bool
 	Program string // "" for the ssh in PATH
 	// Timeout replaces queryTimeout and connectTimeout, for tests.
 	Timeout time.Duration
@@ -73,7 +76,7 @@ func (s SSH) identity() string {
 // own or none, so that it never ends one of theirs.
 func (s SSH) sharing() []string {
 	path := s.controlPath()
-	if path == "" {
+	if path == "" || s.Apart {
 		return []string{"-S", "none"}
 	}
 	// ssh expands % in the path.
@@ -89,6 +92,8 @@ func (s SSH) arguments(interactive bool, command string) []string {
 	}
 	if s.Managed {
 		args = append(append(args, "-C"), s.sharing()...)
+	} else if s.Apart {
+		args = append(args, s.sharing()...)
 	}
 	options := []string{knownHosts}
 	switch {

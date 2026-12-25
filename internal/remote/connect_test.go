@@ -155,6 +155,12 @@ func TestArguments(t *testing.T) {
 	if args := long.arguments(false, "cmd"); args[1] != "-S" || args[2] != "none" {
 		t.Errorf("too long a path: %v", args)
 	}
+	for _, apart := range []SSH{short, plainSSH} {
+		apart.Apart = true
+		if args := strings.Join(apart.arguments(false, "cmd"), " "); !strings.Contains(args, "-S none") || strings.Contains(args, "ControlMaster") {
+			t.Errorf("shares a connection: %s", args)
+		}
+	}
 	want := []string{"-o", "StrictHostKeyChecking=yes", "-o", "BatchMode=yes", "-o", "NumberOfPasswordPrompts=0",
 		"-T", "--", "example.com", "cmd"}
 	if got := plainSSH.arguments(false, "cmd"); !slices.Equal(got, want) {

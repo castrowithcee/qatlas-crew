@@ -1,6 +1,7 @@
 package machines
 
 import (
+	"context"
 	"errors"
 	"path/filepath"
 	"slices"
@@ -341,5 +342,37 @@ func TestCloseDuringEverything(t *testing.T) {
 		}
 		synctest.Wait()
 		r.Sync()
+	})
+}
+
+func TestExtraConnection(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		r := newRig(t, "one").begin()
+		if _, err := r.Extra("nobody"); !errors.Is(err, remote.ErrUnknownMachine) {
+			t.Errorf("unknown machine: %v", err)
+		}
+		var to []string
+		r.o.DialExtra = func(_ context.Context, m remote.Machine, start bool) (*proto.Conn, error) {
+			if start {
+				t.Error("it may start a server")
+			}
+			to = append(to, m.Target)
+			_, conn := clienttest.Start(t, nil)
+			return conn, nil
+		}
+		for _, target := range []string{"", "one"} {
+			open, err := r.Extra(r.at(target).ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			conn, err := open(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			_ = conn.Close()
+		}
+		if len(to) != 2 || to[1] != "one" {
+			t.Errorf("connected to %q", to)
+		}
 	})
 }

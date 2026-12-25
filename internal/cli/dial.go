@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"slices"
 
 	manager "github.com/castrowithcee/qatlas-crew/internal/client/machines"
@@ -31,6 +32,25 @@ func dialer(s *session.Session, layout store.Layout) manager.Dial {
 			dial = sshTo(layout, to.Target, to.SSHConfig).Connect
 		}
 		return dial(ctx, to.Session, machineCapabilities...)
+	}
+}
+
+// extraDialer opens a connection beside that of dialer, for copying files. It starts no server and asks for nothing. An
+// ssh of its own keeps keys and screens from waiting for the files. Where that would need a password, it shares the
+// connection the user has logged in to.
+func extraDialer(s *session.Session, layout store.Layout) manager.Dial {
+	return func(ctx context.Context, to remote.Machine, _ bool) (*proto.Conn, error) {
+		if to.ID == manager.Own {
+			return dialUntil(ctx, func() (*proto.Conn, error) { return s.Connect(proto.CapTransfer) })
+		}
+		ssh := sshTo(layout, to.Target, to.SSHConfig)
+		ssh.Apart = true
+		conn, err := ssh.Join(ctx, to.Session, proto.CapTransfer)
+		if errors.Is(err, remote.ErrAuthRequired) {
+			ssh.Apart = false
+			conn, err = ssh.Join(ctx, to.Session, proto.CapTransfer)
+		}
+		return conn, err
 	}
 }
 
