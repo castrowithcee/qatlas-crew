@@ -90,7 +90,7 @@ func (f *fixture) run(cmd tea.Cmd) {
 		} else {
 			f.raws = append(f.raws, fmt.Sprint(m.Msg))
 		}
-	case told, ownTold, sounded, updateSeen, updateLooked, imageRead:
+	case told, ownTold, sounded, updateSeen, updateLooked, imageRead, textRead:
 		f.send(m)
 	case tea.BatchMsg:
 		for _, c := range m {
