@@ -26,7 +26,8 @@ const (
 )
 
 // picker asks for the folder of a new space, and for its machine if several are
-// connected. The folders are those of that machine.
+// connected, or for the one of another machine that send goes to. The folders are
+// those of that machine.
 type picker struct {
 	machine string // its id
 	dirs    api.Dirs
@@ -36,6 +37,7 @@ type picker struct {
 	at      int // the selected row
 	first   int // the first one that shows
 	asked   int // counts questions, so that a late answer is dropped
+	send    *sending
 }
 
 type pickKind int
@@ -59,9 +61,11 @@ func (m *Model) newSpace() {
 	m.relayout()
 }
 
-// pickable are the machines a space can be made on.
+// pickable are the machines the picker offers.
 func (m *Model) pickable() []*machineView {
-	return slices.DeleteFunc(m.views(), func(v *machineView) bool { return v.State != machines.Connected })
+	return slices.DeleteFunc(m.views(), func(v *machineView) bool {
+		return v.State != machines.Connected || m.picker != nil && m.picker.send != nil && v.ID == machines.Own
+	})
 }
 
 // pickOn shows the folders of another machine.
@@ -133,6 +137,12 @@ func (m *Model) pickFrom(path string) {
 	})
 }
 
+// canPick reports that a folder shows, not the list of drives on Windows.
+func (p *picker) canPick() bool {
+	drives := p.dirs.Path == api.DirDrives && len(p.dirs.Dirs) > 0 && !strings.HasPrefix(p.dirs.Dirs[0].Path, "/")
+	return p.dirs.Path != "" && !drives
+}
+
 func (p *picker) rows() []pickRow {
 	if p.waiting || p.dirs.Path == "" {
 		return nil
@@ -140,10 +150,12 @@ func (p *picker) rows() []pickRow {
 	var out []pickRow
 	filter := strings.ToLower(p.filter.String())
 	if filter == "" {
-		// The list of drives on Windows is no folder.
-		drives := p.dirs.Path == api.DirDrives && len(p.dirs.Dirs) > 0 && !strings.HasPrefix(p.dirs.Dirs[0].Path, "/")
-		if !drives {
-			out = append(out, pickRow{pickHere, "Open this folder", p.dirs.Path, p.dirs.Repo})
+		if p.canPick() {
+			label := "Open this folder"
+			if p.send != nil {
+				label = "Send into this folder"
+			}
+			out = append(out, pickRow{pickHere, label, p.dirs.Path, p.dirs.Repo})
 		}
 		if p.dirs.Parent != "" {
 			out = append(out, pickRow{pickUp, "..", p.dirs.Parent, false})
@@ -165,7 +177,11 @@ type pickerLayout struct {
 
 // pickerLayout has a line for the machine only if there is a choice.
 func (m *Model) pickerLayout() pickerLayout {
-	l := pickerLayout{windowLayout: popupWindow{title: "New space", width: pickerWidth, height: pickerHeight}.layout(m)}
+	title := "New space"
+	if m.picker.send != nil {
+		title = m.picker.send.title()
+	}
+	l := pickerLayout{windowLayout: popupWindow{title: title, width: pickerWidth, height: pickerHeight, buttons: m.picker.buttons()}.layout(m)}
 	in := l.content
 	line := func(height int) Rect {
 		r := Rect{in.X, in.Y, in.Width, min(height, in.Height)}
@@ -174,13 +190,20 @@ func (m *Model) pickerLayout() pickerLayout {
 	}
 	if name := m.pickedOn(); name != "" {
 		at := line(1)
-		x := at.X + len(pickerOn)
+		x := at.X + len(m.picker.label())
 		l.machine = Rect{x, at.Y, max(min(m.method.StringWidth(name)+4, at.X+at.Width-x), 0), at.Height}
 	}
 	l.path, l.filter = line(1), line(fieldRows)
 	l.rows = Rect{in.X, in.Y, in.Width, max(in.Height-1, 0)}
 	l.note = Rect{in.X, in.Y + l.rows.Height, in.Width, in.Height - l.rows.Height}
 	return l
+}
+
+func (p *picker) label() string {
+	if p.send != nil {
+		return pickerTo
+	}
+	return pickerOn
 }
 
 func (m *Model) pickerRows() Rect { return m.pickerLayout().rows }
@@ -206,6 +229,10 @@ func (m *Model) pick(i int) {
 	if v, ok := m.viewOf(on); !ok || v.State != machines.Connected {
 		m.picker.problem = "the machine is not connected"
 		m.relayout()
+		return
+	}
+	if m.picker.send != nil {
+		m.sendInto(on, path)
 		return
 	}
 	m.closePicker()
@@ -293,6 +320,9 @@ func (m *Model) placePicker(add func(Surface, target)) {
 		add(Surface{ID: "pickmachine", Rect: r}, target{kind: onPicker, action: actPickMachine})
 	}
 	add(Surface{ID: "pickclose", Rect: l.close}, target{kind: onAway})
+	for i, b := range l.buttons {
+		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.target)
+	}
 }
 
 func (m *Model) pickerGesture(t target, g Gesture) {
@@ -301,12 +331,24 @@ func (m *Model) pickerGesture(t target, g Gesture) {
 		m.selectRow(m.picker.at + g.Steps)
 	case t.action == actField && m.fieldGesture(&m.picker.filter, g):
 		m.relayout()
-	case t.action == actPickMachine && clicked(g):
-		m.pickMachine(g.X, g.Y+1)
+	case t.action != "":
+		if clicked(g) {
+			m.pickerPress(t.action, g)
+		}
 	case g.Kind == Click && t.kind == onAway:
 		m.closePicker()
 	case g.Kind == Click && g.Button == Left && t.kind == onPick: // the second click of a double one would hit the next list
 		m.pick(t.row)
+	}
+}
+
+// pickerPress is a click on the machine or on "Send".
+func (m *Model) pickerPress(action string, g Gesture) {
+	switch p := m.picker; {
+	case action == actPickMachine:
+		m.pickMachine(g.X, g.Y+1)
+	case action == actPickSend && !p.waiting && p.canPick():
+		m.sendInto(p.machine, p.dirs.Path)
 	}
 }
 
@@ -315,7 +357,8 @@ func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 	p, l := m.picker, m.pickerLayout()
 	l.draw(c)
 	if r := l.machine; r.Width > 0 && r.Height > 0 {
-		c.line(r.X-len(pickerOn), r.Y, len(pickerOn), span{pickerOn, look.Current().Quiet})
+		label := p.label()
+		c.line(r.X-len(label), r.Y, len(label), span{label, look.Current().Quiet})
 		c.line(r.X, r.Y, r.Width, span{" " + m.method.Truncate(m.pickedOn(), max(r.Width-4, 0), "…") + " ▾ ", look.Current().Button})
 	}
 	path := clean(p.dirs.Path, false)

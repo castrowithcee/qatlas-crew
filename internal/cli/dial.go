@@ -43,15 +43,27 @@ func extraDialer(s *session.Session, layout store.Layout) manager.Dial {
 		if to.ID == manager.Own {
 			return dialUntil(ctx, func() (*proto.Conn, error) { return s.Connect(proto.CapTransfer) })
 		}
-		ssh := sshTo(layout, to.Target, to.SSHConfig)
-		ssh.Apart = true
-		conn, err := ssh.Join(ctx, to.Session, proto.CapTransfer)
-		if errors.Is(err, remote.ErrAuthRequired) {
-			ssh.Apart = false
-			conn, err = ssh.Join(ctx, to.Session, proto.CapTransfer)
-		}
-		return conn, err
+		return joinApart(ctx, sshTo(layout, to.Target, to.SSHConfig), to.Session)
 	}
+}
+
+func joinApart(ctx context.Context, ssh remote.SSH, name string) (*proto.Conn, error) {
+	ssh.Apart = true
+	conn, err := ssh.Join(ctx, name, proto.CapTransfer)
+	if errors.Is(err, remote.ErrAuthRequired) {
+		ssh.Apart = false
+		conn, err = ssh.Join(ctx, name, proto.CapTransfer)
+	}
+	return conn, err
+}
+
+// extra is what extraDialer does for the machine of --remote.
+func (f *far) extra(ctx context.Context) (*proto.Conn, error) {
+	conn, err := joinApart(ctx, f.ssh, f.session)
+	if err == nil {
+		manager.WatchExtra(conn)
+	}
+	return conn, err
 }
 
 // dialUntil is dial for as long as ctx. A connection that comes later is closed.

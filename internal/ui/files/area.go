@@ -122,6 +122,10 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		a.paste(msg.Content)
 	case ui.Gesture:
 		a.gesture(msg)
+	case ui.ActionMsg:
+		a.do(msg.ID)
+	case ui.FilesArrived:
+		a.arrived()
 	default:
 		a.answered(msg)
 	}

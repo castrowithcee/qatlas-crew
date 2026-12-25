@@ -58,7 +58,9 @@ func (m *Model) askForeign(text string) bool {
 		}
 		return false
 	case !m.intoPane():
-		m.hintSay("This path is from " + from.name)
+		if !m.meansFiles(text) {
+			m.hintSay("This path is from " + from.name)
+		}
 		return false
 	}
 	m.show(&dialog{

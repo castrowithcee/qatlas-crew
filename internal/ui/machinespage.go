@@ -124,15 +124,27 @@ func (m *Model) switchMachine(id string, on bool, under overlay) {
 	if !ok {
 		return
 	}
-	if on || id != m.machine.now.ID || m.unsaved("") <= WorkStored {
+	lost := m.lostWith(id)
+	if on || len(lost) == 0 {
 		set(m)
 		return
 	}
 	m.show(&dialog{
 		title: `Switch off "` + clean(one.Name, false) + `"?`, buttons: []string{"Switch off", "Cancel"},
-		lines: []string{"Its spaces and programs go on over there.", "Unsaved changes there are lost."},
+		lines: append([]string{"Its spaces and programs go on over there."}, lost...),
 		lost:  machineGone(id), under: under, accept: set,
 	})
+}
+
+// lostWith says what the user loses here without a machine.
+func (m *Model) lostWith(id string) (out []string) {
+	if id == m.machine.now.ID && m.unsaved("") > WorkStored {
+		out = append(out, "Unsaved changes there are lost.")
+	}
+	if m.transfers.uses(id) {
+		out = append(out, transfersStop)
+	}
+	return out
 }
 
 // savedMachine finds a saved machine, on or off.
@@ -176,10 +188,7 @@ func (m *Model) askRemoveMachine(id string, under overlay) {
 	if !ok {
 		return
 	}
-	lines := []string{"Its spaces and programs go on over there."}
-	if id == m.machine.now.ID && m.unsaved("") > WorkStored {
-		lines = append(lines, "Unsaved changes there are lost.")
-	}
+	lines := append([]string{"Its spaces and programs go on over there."}, m.lostWith(id)...)
 	m.show(&dialog{
 		title: `Remove "` + clean(v.Name, false) + `"?`, lines: lines, buttons: []string{"Remove", "Cancel"},
 		lost: machineGone(id), under: under,

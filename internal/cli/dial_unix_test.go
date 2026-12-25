@@ -62,3 +62,19 @@ func TestExtraConnections(t *testing.T) {
 		}
 	}
 }
+
+func TestExtraConnectionOfRemote(t *testing.T) {
+	here, _ := otherMachine(t)
+	says(t, machine(t, 0, "add", "dev@example.com"), "Saved machine")
+	alone := &far{ssh: sshTo(here, "dev@example.com", ""), session: session.Default}
+	conn, err := alone.extra(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !conn.Agreed().Has(proto.CapTransfer) {
+		t.Errorf("%+v", conn.Agreed())
+	}
+	if err := conn.Close(); err != nil {
+		t.Error(err)
+	}
+}

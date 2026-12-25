@@ -39,6 +39,9 @@ type fleet struct {
 	refuse  map[string]error              // instead of a server
 	block   map[string]bool               // connections that never end
 	areas   []*testKeeper                 // of the newest client
+	disks   map[string]*clienttest.Files  // by target
+	lacks   map[string][]string           // capabilities a server does not have
+	extras  []*proto.Conn                 // the connections for copying files
 }
 
 // The ids on every machine.
@@ -72,14 +75,35 @@ func (f *fleet) serve(target string) *proto.Conn {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	s, conn := clienttest.Start(f.t, twoPanes(name))
+	s, conn := clienttest.Start(f.t, twoPanes(name), f.lacks[target]...)
+	f.disk(target).Serve(s)
 	f.servers[target] = s
 	return conn
 }
 
+func (f *fleet) disk(target string) *clienttest.Files {
+	if f.disks[target] == nil {
+		f.disks[target] = clienttest.NewFiles("/srv", nil)
+	}
+	return f.disks[target]
+}
+
+func (f *fleet) serveExtra(_ context.Context, m remote.Machine, _ bool) (*proto.Conn, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if err := f.refuse[m.Target]; err != nil {
+		return nil, err
+	}
+	s, conn := clienttest.Start(f.t, nil, f.lacks[m.Target]...)
+	f.disk(m.Target).Serve(s)
+	f.extras = append(f.extras, conn)
+	return conn, nil
+}
+
 func newFleet(t *testing.T, targets ...string) *fleet {
 	t.Helper()
-	f := &fleet{fixture: &fixture{t: t, clock: &clock{}}, servers: map[string]*clienttest.Server{}, refuse: map[string]error{}, block: map[string]bool{}}
+	f := &fleet{fixture: &fixture{t: t, clock: &clock{}}, servers: map[string]*clienttest.Server{}, refuse: map[string]error{}, block: map[string]bool{},
+		disks: map[string]*clienttest.Files{}, lacks: map[string][]string{}}
 	f.layout = store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
 	for _, target := range targets {
 		if _, err := remote.Add(f.layout, target, target, ""); err != nil {
@@ -97,7 +121,7 @@ func newFleet(t *testing.T, targets ...string) *fleet {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f.all = machines.New(machines.Options{Layout: f.layout, Own: own, Size: room, Dir: "/work",
+	f.all = machines.New(machines.Options{Layout: f.layout, Own: own, Size: room, Dir: "/work", DialExtra: f.serveExtra,
 		Dial: func(ctx context.Context, m remote.Machine, _ bool) (*proto.Conn, error) {
 			if f.blocked(m.Target) {
 				<-ctx.Done()
@@ -114,6 +138,7 @@ func newFleet(t *testing.T, targets ...string) *fleet {
 		f.areas = append(f.areas, k)
 		return []Area{k}
 	})
+	t.Cleanup(f.model.transfers.all.Close)
 	f.model.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	f.model.copy = func(string) {}
 	f.readKeys(ownBindings)
@@ -136,6 +161,8 @@ func (f *fleet) settle() {
 		select {
 		case <-f.model.wake():
 			f.send(wakeMsg{})
+		case <-f.model.transfers.all.Wake():
+			f.send(transferMsg{})
 		default:
 			return
 		}
@@ -149,6 +176,8 @@ func (f *fleet) pass(d time.Duration) {
 		select {
 		case <-f.model.wake():
 			f.send(wakeMsg{})
+		case <-f.model.transfers.all.Wake():
+			f.send(transferMsg{})
 		case <-end:
 			f.settle()
 			return

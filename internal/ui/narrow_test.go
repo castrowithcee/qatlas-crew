@@ -267,6 +267,12 @@ var ways = map[string]way{
 		f.line("do:snippets")
 		f.asks("Snippets")
 	},
+	"transfers": func(f *fixture, _ state.ID) {
+		f.line("do:transfers")
+		if !f.model.transfersShow() {
+			f.t.Error("no window")
+		}
+	},
 	"update": func(f *fixture, _ state.ID) {
 		updating(f, "v1.1.0")
 		f.line("do:update")

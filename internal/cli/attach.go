@@ -147,6 +147,7 @@ func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *
 		return []ui.Area{overview.New(c, repos, side), list, repos}
 	}
 	if f != nil {
+		side.Extra = f.extra
 		return ui.NewModel(c, o.Size, side, areas(c)...), func() bool { c.Close(); return false }
 	}
 	all := manager.New(o)

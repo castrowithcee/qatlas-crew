@@ -23,8 +23,11 @@ func (m *Manager) Extra(id string) (func(ctx context.Context) (*proto.Conn, erro
 	return func(ctx context.Context) (*proto.Conn, error) {
 		conn, err := dial(ctx, to, false)
 		if err == nil && to.ID != Own {
-			conn.Heartbeat(heartbeatInterval, extraTimeout)
+			WatchExtra(conn)
 		}
 		return conn, err
 	}, nil
 }
+
+// WatchExtra ends such a connection when its machine no longer answers.
+func WatchExtra(conn *proto.Conn) { conn.Heartbeat(heartbeatInterval, extraTimeout) }

@@ -31,11 +31,29 @@ func programOptions() []tea.ProgramOption {
 // in. Tests of an area send it themselves.
 func Wake() tea.Msg { return wakeMsg{} }
 
+// TransferWake is Wake for the files that are being copied.
+func TransferWake() tea.Msg { return transferMsg{} }
+
+// pump tells the program what wakes it until done.
+func pump(p *tea.Program, clients, transfers, done <-chan struct{}) {
+	for {
+		select {
+		case <-clients:
+			p.Send(Wake())
+		case <-transfers:
+			p.Send(TransferWake())
+		case <-done:
+			return
+		}
+	}
+}
+
 // Run shows the user interface in the terminal of this process until the user
 // detaches, a signal asks for the end or the client loses its session. It
 // returns nil in the first two cases, ErrNoSpace after the last space has
 // closed, and else what went wrong. The terminal is as before then.
 func Run(m *Model) error {
+	defer m.transfers.all.Close() // no connection of a transfer outlives the user interface
 	side := m.side
 	m.colors.profile = tui.DetectColorProfile(os.Stdout, os.Environ())
 	m.colors.terminal.Palette = asksPalette()
@@ -55,7 +73,7 @@ func Run(m *Model) error {
 	out := m.useHost(os.Stdout)
 	defer m.releaseHost()
 	out.asked = asked
-	p, wake := newProgram(m, out, asked, options), m.wake()
+	p := newProgram(m, out, asked, options)
 	done := make(chan struct{})
 	defer close(done)
 
@@ -70,16 +88,7 @@ func Run(m *Model) error {
 		case <-done:
 		}
 	}()
-	go func() {
-		for {
-			select {
-			case <-wake:
-				p.Send(Wake())
-			case <-done:
-				return
-			}
-		}
-	}()
+	go pump(p, m.wake(), m.transfers.all.Wake(), done)
 
 	_, _ = io.WriteString(os.Stdout, saveTitle)
 	err = runProgram(func() error {

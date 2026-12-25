@@ -27,6 +27,10 @@ const (
 	opParent    = "parent"
 	opTop       = "top"
 	opMove      = "move"
+	opCopy      = "copy"
+	opPaste     = "paste"
+	opSend      = "send"
+	opCopyPath  = "copy path"
 )
 
 // target is what an action on the list is about: the folder shown and, if one
@@ -40,6 +44,10 @@ type target struct {
 }
 
 func (t target) path(name string) string { return entryPath(t.dir, name) }
+
+func (t target) at() api.FilesAt {
+	return api.FilesAt{Space: t.place.space, Root: t.root, Path: t.path(t.name)}
+}
 
 type opMsg struct {
 	t    target
@@ -79,7 +87,7 @@ func (a *Area) choices(t target) []ui.Choice {
 	var choices []ui.Choice
 	p := t.place
 	if p.browsing() && p.count() > 0 {
-		return selectionChoices(p)
+		return a.selectionChoices(p)
 	}
 	if p.browsing() {
 		if e, ok := p.editableEntry(); ok && e.Name == t.name {
@@ -90,10 +98,12 @@ func (a *Area) choices(t target) []ui.Choice {
 		}
 		choices = append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
 			ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}})
+		choices = append(choices, a.copyChoices(t)...)
 	}
 	if t.name != "" {
-		at := api.FilesAt{Space: t.place.space, Root: t.root, Path: t.path(t.name)}
-		choices = append(choices, a.host.PathChoices(at)...)
+		paths := a.host.PathChoices(t.at())
+		paths[0].Msg = opMsg{t, opCopyPath} // so that the entry can be pasted too
+		choices = append(choices, paths...)
 		choices = append(choices, ui.Choice{Label: "Move", Msg: opMsg{t, opMove}},
 			ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
 			ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
@@ -137,7 +147,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 	}
 	r, onEntry := a.entryAt(x, y)
 	if p.count() > 0 {
-		a.host.OpenMenu(x, y, selectionChoices(p)) // it is about the selection, which the click keeps
+		a.host.OpenMenu(x, y, a.selectionChoices(p)) // it is about the selection, which the click keeps
 		return
 	}
 	if e, ok := p.browser.Selected(); onEntry && (!ok || string(r.Item) != strconv.Quote(e.Name)) {
@@ -217,6 +227,8 @@ func (a *Area) operate(msg opMsg) {
 		named("Rename", "Rename", t.name)
 	case opMove:
 		a.startPick(batch{place: p, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}})
+	case opCopy, opCopyPath, opPaste, opSend:
+		a.copyOp(msg)
 	case opDelete:
 		if t.kind == api.FileKindDir {
 			a.countAndAsk(t)

@@ -20,11 +20,11 @@
 |  Previous agent                        |
 |  Next agent                            |
 |  Go to notification                    |
+|  Transfers                             |
 |  Full screen                           |
 |  Keys                                  |
 |  Reload config                         |
 |  Detach                                |
-|                                        |
 |                                        |
 |                                        |
 |                                        |

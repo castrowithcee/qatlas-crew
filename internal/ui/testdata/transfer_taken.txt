@@ -1,0 +1,62 @@
+|  Spaces 3    Agents 0   │  1   ×   +                                   ▱ Files   ◫ Split • ⤢ • ≡ Actions |
+| New space • Menu        │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| ▾ this machine          ││                                      ││                                      │|
+| · home                  ││                                      ││                                      │|
+| ▾ one                 ● ││                                      ││                                      │|
+| · on one                ││                                      ││                                      │|
+| ▾ two                 ● ││                                      ││                                      │|
+| · on two                ┌──────────────────────────────────────────────────────┐                        │|
+|                         │ "a.txt" is there already                           × │                        │|
+|                         │ ──────────────────────────────────────────────────── │                        │|
+|                         │ In /srv on one.                                      │                        │|
+|                         │ What should happen with it?                          │                        │|
+|                         │                                                      │                        │|
+|                         │ Replace takes the place of files and joins folders.  │                        │|
+|                         │                                                      │                        │|
+|                         │                 Cancel   Skip   Replace   Keep both  │                        │|
+|                         └──────────────────────────────────────────────────────┘                        │|
+|                         ││                                      ││                                      │|
+|                         ││                                      ││                                      │|
+|                         ││                                      ││                                      │|
+|                         │┌──────────────────────────────────────────────┐                               │|
+|                         ││● 1 copied, paste in any folder on any machine│                               │|
+|      « Hide sidebar      └──────────────────────────────────────────────┘───────────────────────────────┘|
+|                                                                                       Copy waits for you |
+
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.................................bbbbbbbbb.bbbbbbbbbdbbbdbbbbbbbbbbb|
+|bbbbbbbbbbbdbbbbbb.......ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccc|
+|.eeffffffffffff..........ce......................................ec......................................c|
+|.c.......................ce......................................ec......................................c|
+|.eefff.................g.ce......................................ec......................................c|
+|.c.......................ce......................................ec......................................c|
+|.eefff.................g.ce......................................ec......................................c|
+|hhhiiiiiihhhhhhhhhhhhhhhheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee........................c|
+|.........................e.jjjjjjjjjjjjjjjjjjjjjjjjc............................e........................c|
+|.........................e.cccccccccccccccccccccccccccccccccccccccccccccccccccc.e........................c|
+|.........................e......................................................e........................c|
+|.........................e......................................................e........................c|
+|.........................e......................................................e........................c|
+|.........................e.ccccccccccccccccccccccccccccccccccccccccccccccccccc..e........................c|
+|.........................e......................................................e........................c|
+|.........................e................bbbbbbbb.bbbbbb.bbbbbbbbb.aaaaaaaaaaa.e........................c|
+|.........................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee........................c|
+|.........................ce......................................ec......................................c|
+|.........................ce......................................ec......................................c|
+|.........................ce......................................ec......................................c|
+|.........................cgggggggggggggggggggggggggggggggggggggggggggggggg...............................c|
+|.........................cgggjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjg...............................c|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbggggggggggggggggggggggggggggggggggggggggggggggggcccccccccccccccccccccccccccccccc|
+|......................................................................................kkkkkkkkkkkkkkkkkkkk|
+
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[1;2;7m"
+e "\x1b[34m"
+f "\x1b[1;90m"
+g "\x1b[32m"
+h "\x1b[7m"
+i "\x1b[1;7m"
+j "\x1b[1m"
+k "\x1b[1;34m"
+cursor none

@@ -197,7 +197,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `focus_pane_left` (`down`, `up`,
 `right`), `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
 `split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
-`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`.
+`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`, `transfers`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -601,9 +601,12 @@ terminal shows one area.
   Leaving the editor with changes asks first.
 - `New` (`n`, folder `N`), or `More` (`m`), a right-click or a long press on an entry, create a file or folder, edit,
   move, rename (`f2`) or delete (`delete`). Deleting always asks.
-- `Select` (`x`), `space` or `ctrl`+click select several entries of the folder. Then `Move` (`ctrl+x`), `Copy paths`
-  (`ctrl+c`) and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. Opening another folder,
-  filtering or switching hidden entries also ends it.
+- `Select` (`x`), `space` or `ctrl`+click select several entries of the folder. Then `Move` (`ctrl+x`), `Copy`
+  (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. Opening another
+  folder, filtering or switching hidden entries also ends it.
+- `Copy` (`ctrl+c`) takes the selected entries, or else the marked one, folders with all they hold, and `Paste here`
+  (`ctrl+v`) puts them into the marked folder, or into the shown one if no folder is marked. That works on the same and
+  on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
 - To move, open the target folder in the list that appears and press `Move here` (`h`). `qcrew` asks before it replaces
   anything, and names every entry that could not be moved or deleted.
 - `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.
@@ -889,6 +892,24 @@ last picture stays and takes no input.
   key in an agent. For a new host key, `ssh` shows its fingerprint in the tab and asks you, on every system.
 - **Paths:** a path copied on one machine goes into a pane on another only after a question. For a path from elsewhere,
   such as a dropped file, a hint names the machine it went to.
+
+### Copying files between machines
+
+Copy entries in `Files` on one machine, go to a space on another one and paste them there. Both have to be connected, but
+neither has to be the one you sit at. On your own machine, `Send to` picks another machine and a folder there instead.
+
+- If names are taken, `qcrew` asks once for all of them: `Keep both` gives the new ones another name, `Replace` takes the
+  place of files and joins folders, `Skip` leaves them out. `Cancel` copies nothing.
+- The status line shows the progress. A click on it, or `Transfers` in the list of actions and in the switcher of the
+  narrow view, opens a window with everything that is or was copied. `Stop` ends a transfer, `Try again` goes on with what
+  is missing. You can go on working meanwhile, also on another machine.
+- What cannot be copied is named there one by one, and the rest goes on: files you may not read, or names that Windows
+  does not allow. Links are copied as links. Sockets, pipes and devices are left out, and so are files that need `sudo`.
+- A file gets its name only once it is complete, so nothing half copied is left when you stop or a connection breaks off.
+- The files go through the `qcrew` you use, on a connection of their own that ends with the last transfer. Detaching,
+  switching off a machine or closing the last space asks first while files are being copied.
+- Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it.
+- With `--remote`, files can be copied within the target.
 
 ### Rules for all of it
 

@@ -57,10 +57,12 @@ func (m *Model) copiedSettings() (on bool, at config.Position) {
 // hintCopied starts the hint, or its time anew, and returns the wait for its
 // end, nil if it is switched off.
 func (m *Model) hintCopied() tea.Cmd {
+	h := copyHint{text: m.copySaid}
+	m.copySaid = ""
 	if on, _ := m.copiedSettings(); !on {
 		return nil
 	}
-	return m.showHint(copyHint{}, copiedShown)
+	return m.showHint(h, copiedShown)
 }
 
 // hintSay shows text for a while, whatever the settings say about copying.
