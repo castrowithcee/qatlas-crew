@@ -274,9 +274,10 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `sidebar_start_collapsed: true` starts with the sidebar hidden. Once you have hidden or shown it, your choice counts.
 - `status_indicators: symbols` shows the status of agents as `×` needs you, `◐` works, `✓` done and `○` idle instead
   of dots, so that they differ without color too.
-- `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
-  double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
-  completely and puts `» Sidebar` at the left of the top row.
+- Right-click or long-press `Spaces` or `Agents` and choose `Show both lists` for the spaces above the agents, or
+  `Show as tabs` to go back; the settings file keeps it as `sidebar_content`. Drag the line between the lists, or
+  double-click it for the default. A very low terminal has tabs anyway.
+- `sidebar_when_hidden: gone` hides the sidebar completely and puts `» Sidebar` at the left of the top row.
 - The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
   rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
   one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.

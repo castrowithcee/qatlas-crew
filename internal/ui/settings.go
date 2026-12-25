@@ -70,7 +70,7 @@ var settingsSections = []settingsSection{
 		settingRow{"redraw_on_focus_gained", "Redraw on focus", "When the terminal gets the focus back", onOff},
 		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
 	)},
-	{name: "Sidebar", items: settingRows(
+	{name: sectionSidebar, items: settingRows(
 		settingRow{"sidebar_content", "Content", "tabs: one list at full height. stacked: spaces above agents",
 			[]settingChoice{{"tabs", config.SidebarTabs}, {"stacked", config.SidebarStacked}}},
 		settingRow{"sidebar_when_hidden", "When hidden", "The button to bring it back stays in the tab row",
@@ -230,12 +230,14 @@ func (r settingRow) control(now any) settingsControl {
 		run: func(m *Model, p *settingsPage) { p.edit(m, r.key, text) }}
 }
 
-func (m *Model) openSettings() {
+func (m *Model) openSettings() { m.openSettingsAt(0) }
+
+func (m *Model) openSettingsAt(section int) {
 	if m.side.ConfigFile == "" {
 		m.show(&dialog{title: "Settings", lines: []string{"There is no settings file here."}})
 		return
 	}
-	m.show(&settingsPage{path: m.side.ConfigFile, file: config.ReadFile(m.side.ConfigFile)})
+	m.show(&settingsPage{path: m.side.ConfigFile, file: config.ReadFile(m.side.ConfigFile), section: section})
 }
 
 // saveSetting writes one setting and reads the file again. It reports whether it was written.
