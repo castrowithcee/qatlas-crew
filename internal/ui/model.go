@@ -94,7 +94,7 @@ type Model struct {
 	texts       textPaste
 
 	transfers transferState
-	exists    func(path string) bool // on the machine qcrew runs on
+	hereNow   hereState
 
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays
@@ -120,7 +120,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
-		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }}, transfers: newTransferState(), exists: onDisk,
+		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }}, transfers: newTransferState(),
 	}
 	m.client = m.showing(c)
 	side.start()

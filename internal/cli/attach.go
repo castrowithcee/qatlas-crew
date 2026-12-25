@@ -13,6 +13,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	manager "github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/desktop"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/remote/setup"
@@ -101,6 +102,7 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	side.Updates = updates(layout, check)
 	side.Setup = &ui.Setup{Layout: layout, Host: func(to, file string) ui.SetupHost { return sshTo(layout, to, file) }, Wanted: setup.Wanted,
 		SSHConfig: remote.DefaultSSHConfig()}
+	side.Here = here()
 	if layout.Unused() { // before the server saves its session there
 		side.Welcome = layout.Greet
 	}
@@ -134,6 +136,24 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	}
 	sayKept(side.Prompts, stdout)
 	return version, err
+}
+
+// here is this machine as far as the user interface takes files from it. The user sits at another one if they came
+// through SSH, and maybe if there is no desktop.
+func here() *ui.Here {
+	out := &ui.Here{}
+	if desktop.Far() || !desktop.Shown() {
+		if out.Name, _ = os.Hostname(); out.Name == "" {
+			out.Name = "this server"
+		}
+	}
+	if desktop.Shown() {
+		out.Show = desktop.Reveal
+	}
+	if desktop.HasDialog() {
+		out.Dialog = desktop.Choose
+	}
+	return out
 }
 
 // surface is the user interface for c, and how to leave its sessions, which tells

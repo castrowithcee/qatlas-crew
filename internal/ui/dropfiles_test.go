@@ -2,86 +2,69 @@ package ui
 
 import (
 	"path/filepath"
-	"runtime"
-	"slices"
-	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
 )
 
-// dropHome is a folder of the machine qcrew runs on, in the way of its system.
-func dropHome() string {
-	if runtime.GOOS == "windows" {
-		return `C:\home`
-	}
-	return "/home"
-}
-
-// drops gives the text of a terminal to the files in /srv, with files of this machine that are there.
-func (f *fleet) drops(text, marked string, there ...string) {
+// drops gives the text of a terminal to the files in /srv.
+func (f *fleet) drops(text, marked string) {
 	f.t.Helper()
-	f.model.exists = func(p string) bool { return slices.Contains(there, p) }
 	f.host(func(h areaHost) { h.DropFiles(api.FilesAt{Root: "/srv"}, marked, text) })
 }
 
 func TestDroppingFiles(t *testing.T) {
+	home := homeWith(t, "a b.txt", "other/c.txt")
 	inBubble(t, func(t *testing.T) {
-		f := newFleet(t, "one")
-		home, other := dropHome(), filepath.Join(dropHome(), "other")
-		f.disk("").Add(home+"/a b.txt", "a")
-		f.disk("").Add(other+"/c.txt", "c")
-		f.disk("one").Add("/srv/docs", "")
-		f.goTo("one")
-		one, two := filepath.Join(home, "a b.txt"), filepath.Join(other, "c.txt")
+		f, _ := atDesk(t)
+		f.disk("one").Add("/srv/docs", clienttest.Folder)
+		one, two := filepath.Join(home, "a b.txt"), filepath.Join(home, "other")
 		text := one + "\r" + two
 
-		f.drops(text, "docs", one, two)
-		f.says("Copy 2 entries?", "a b.txt", "c.txt", "Into /srv/docs on one.")
+		f.drops(text, "docs")
+		f.says("Copy 2 entries?", "a b.txt", "other", "", "Into /srv/docs on one.")
 		f.presses("Cancel")
-		f.settle()
 		if len(f.model.transfers.jobs) != 0 {
 			t.Fatal("it did not wait for an answer")
 		}
-		f.drops(`"`+one+`"`, "", one)
+		f.drops(`"`+one+`"`, "")
 		f.says(`Copy "a b.txt"?`, "Into /srv on one.")
 		f.presses("Cancel")
 
-		f.drops(text, "docs", one, two)
+		f.drops(text, "docs")
 		f.presses("Copy")
 		f.settle()
-		f.has("one", map[string]string{"/srv/docs/a b.txt": "a", "/srv/docs/c.txt": "c"})
+		f.has("one", map[string]string{"/srv/docs/a b.txt": "from a b.txt", "/srv/docs/other/c.txt": "from other/c.txt"})
 		f.apart()
 	})
 }
 
 func TestDroppedFilesOfAnotherComputer(t *testing.T) {
+	home := homeWith(t, "a.txt")
 	inBubble(t, func(t *testing.T) {
-		f := newFleet(t, "one")
-		f.goTo("one")
-		file := filepath.Join(dropHome(), "a.txt")
-		f.drops(file, "")
-		f.says("Not copied", "These files are not on this machine, where this qcrew runs.")
-		f.send(keys("esc")...)
-		// One of several is enough.
-		f.drops(file+"\n"+filepath.Join(dropHome(), "b.txt"), "", file)
-		f.says("Not copied")
+		f := onServer(t)
+		here, gone := filepath.Join(home, "a.txt"), filepath.Join(home, "b.txt")
+		for _, text := range []string{gone, here + "\n" + gone} {
+			f.drops(text, "")
+			f.says("Not copied", "These files are not on web-1, where qcrew runs.",
+				"To copy files of the computer you sit at, start qcrew there and add this machine to it.")
+			f.send(keys("esc")...)
+		}
 	})
 }
 
 func TestTextThatIsNoDrop(t *testing.T) {
+	home := homeWith(t, "a.txt")
 	inBubble(t, func(t *testing.T) {
-		f := newFleet(t, "one")
-		file := filepath.Join(dropHome(), "a.txt")
-		for _, text := range []string{"some text", "/help", "see " + file, file + " and more", "", "docs/a.txt"} {
-			f.drops(text, "", file)
-			if d, ok := f.model.pop.(*dialog); ok && !strings.HasPrefix(d.title, "Not copied") {
-				t.Errorf("%q asks %q", text, d.title)
+		f, _ := atDesk(t)
+		file := filepath.Join(home, "a.txt")
+		for _, text := range []string{"some text", "/help", "see " + file, "", "docs/a.txt", "https://example.com/a"} {
+			if f.drops(text, ""); f.model.pop != nil {
+				t.Errorf("%q opens %T", text, f.model.pop)
 			}
-			f.model.pop = nil
 		}
 		// The user has gone on before the files are found.
-		f.model.exists = func(string) bool { return true }
 		f.send(does(func(m *Model) {
 			areaHost{m, 1, m.areas.set}.DropFiles(api.FilesAt{Root: "/srv"}, "", file)
 			m.showKeys()
@@ -93,13 +76,18 @@ func TestTextThatIsNoDrop(t *testing.T) {
 	})
 }
 
-func TestDroppingAFolderOnItself(t *testing.T) {
+// On this machine its own server copies, and a folder that is dropped on itself goes beside it.
+func TestDroppingOnFilesOfThisMachine(t *testing.T) {
+	home := homeWith(t, "docs/a.txt")
 	inBubble(t, func(t *testing.T) {
-		f := newFleet(t, "one")
-		if runtime.GOOS == "windows" {
-			t.Skip("the folders of the test are those of Unix")
+		f, _ := atDesk(t)
+		f.goTo("")
+		f.host(func(h areaHost) { h.DropFiles(api.FilesAt{Root: home}, "docs", filepath.Join(home, "docs")) })
+		f.says(`Copy "docs"?`, "Into "+home+" on this machine.")
+		f.presses("Copy")
+		f.settle()
+		if got := f.job().Order.From.Name; got != "this machine" {
+			t.Errorf("it comes from %q", got)
 		}
-		f.drops("/srv/docs", "docs", "/srv/docs")
-		f.says(`Copy "docs"?`, "Into /srv on this machine.")
 	})
 }

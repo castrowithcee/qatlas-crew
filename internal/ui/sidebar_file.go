@@ -28,6 +28,8 @@ type Sidebar struct {
 	// Extra opens another connection to the one machine of NewModel, for copying files, nil if there is no way. It asks
 	// for nothing. NewMachines has those of its Manager.
 	Extra func(context.Context) (*proto.Conn, error) `json:"-"`
+	// Here is the machine of this client as far as its files are concerned, nil for the zero value.
+	Here *Here `json:"-"`
 	// Welcome is set if this may be the first start of qcrew. It returns true once, for the client that greets.
 	Welcome func() bool `json:"-"`
 	// Renewed says that opening the session has replaced an older server, and shows for a moment. NotRenewed says why

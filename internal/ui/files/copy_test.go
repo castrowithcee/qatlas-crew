@@ -54,6 +54,7 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 	quiet := config.Default().Notify
 	quiet.Copied = false // a test would wait for the end of its hint
 	side := &ui.Sidebar{Alerts: &ui.Alerts{Settings: func() config.Notify { return quiet }}}
+	f.side = side
 	room := ui.PaneRoom(width, height, side)
 	own, err := client.Attach(serve(""), room, "")
 	if err != nil {
@@ -160,7 +161,7 @@ func TestPastedTextInFiles(t *testing.T) {
 		paste(other)
 	}
 	f.send(tea.PasteMsg{Content: "/srv/none/b.txt"})
-	f.until("the answer", func() bool { return f.shows("These files are not on this machine") })
+	f.until("the answer", func() bool { return f.shows("These files are not on this computer") })
 	f.press(esc)
 	f.press(ctrl('f')) // a field takes the text
 	paste("/srv/a.txt")
@@ -269,10 +270,9 @@ func TestDroppedFilesAreAskedAbout(t *testing.T) {
 	dir := t.TempDir()
 	first, second := filepath.Join(dir, "a b.txt"), filepath.Join(dir, "c.txt")
 	for _, p := range []string{first, second} {
-		if err := os.WriteFile(p, []byte("x"), 0o600); err != nil {
+		if err := os.WriteFile(p, []byte("from here"), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		f.disks[""].Add(filepath.ToSlash(p), "from here")
 	}
 	text := first + "\r" + second
 	f.goTo("one")

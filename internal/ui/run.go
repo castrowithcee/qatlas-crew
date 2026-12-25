@@ -54,6 +54,7 @@ func pump(p *tea.Program, clients, transfers, done <-chan struct{}) {
 // closed, and else what went wrong. The terminal is as before then.
 func Run(m *Model) error {
 	defer m.transfers.all.Close() // no connection of a transfer outlives the user interface
+	defer m.hereNow.close()       // and no dialog of the system
 	side := m.side
 	m.colors.profile = tui.DetectColorProfile(os.Stdout, os.Environ())
 	m.colors.terminal.Palette = asksPalette()

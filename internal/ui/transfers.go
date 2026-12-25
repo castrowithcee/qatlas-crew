@@ -33,7 +33,7 @@ type transferState struct {
 	states map[int]transfer.State // of the jobs that were followed so far
 	given  map[int]bool           // questions with an answer that the jobs do not show yet
 	copied *copiedFiles           // what a paste in Files means, nil for nothing
-	unseen bool                   // one went wrong, and the user has not looked at it
+	unseen string                 // says that one went wrong until the user looks at it
 	label  string                 // as in the status line
 }
 
@@ -88,11 +88,13 @@ func (m *Model) transfersShow() bool {
 // transferEnded says how a transfer went, and has the files that show read again.
 func (m *Model) transferEnded(j transfer.Job) {
 	here := j.Order.To.Machine == m.machine.now.ID
-	if here && !m.away() {
+	if (here || j.Order.To.Machine == hereFiles && m.machine.now.ID == machines.Own) && !m.away() {
 		m.broadcast(FilesArrived{})
 	}
 	if j.State == transfer.Failed || j.Trouble > 0 {
-		m.transfers.unseen = !m.transfersShow()
+		if m.transfers.unseen = ""; !m.transfersShow() {
+			m.transfers.unseen = transferVerb(j.Order) + " incomplete"
+		}
 	}
 	switch {
 	case j.State == transfer.Failed:
@@ -103,6 +105,8 @@ func (m *Model) transferEnded(j transfer.Job) {
 		m.hintRefused(counted(j.Trouble, "entry was", "entries were") + " not copied")
 	case j.Entries == 0:
 		m.hintSay("Nothing copied")
+	case j.Order.To.Machine == hereFiles:
+		m.hintSay("Saved in " + shortPath(j.Order.To.At.Root))
 	case !here:
 		m.hintSay("Copied to " + j.Order.To.Name)
 	case len(j.Order.Paths) == 1:
@@ -155,22 +159,23 @@ func (s *transferState) uses(machine string) bool {
 func (m *Model) transferLabel() string {
 	on := m.transfers.running()
 	if len(on) == 0 {
-		if m.transfers.unseen {
-			return "Copy incomplete"
-		}
-		return ""
+		return m.transfers.unseen
 	}
+	what, many := transferVerb(on[0].Order), "copies"
 	all := transfer.Job{}
 	for _, j := range on {
+		verb := transferVerb(j.Order)
 		if j.State == transfer.Asking {
-			return "Copy waits for you"
+			return verb + " waits for you"
+		}
+		if verb != "Copy" {
+			many = "transfers"
 		}
 		all.Entries, all.EntriesDone = all.Entries+j.Entries, all.EntriesDone+j.EntriesDone
 		all.Bytes, all.BytesDone = all.Bytes+j.Bytes, all.BytesDone+j.BytesDone
 	}
-	what := "Copy"
 	if len(on) > 1 {
-		what = strconv.Itoa(len(on)) + " copies"
+		what = strconv.Itoa(len(on)) + " " + many
 	}
 	return fmt.Sprintf("%s %d %%", what, transferPercent(all))
 }
@@ -279,6 +284,11 @@ func (m *Model) transfer(from, to transfer.Place, paths []string) bool {
 
 // reach fills in the way to the machine of p, or says why there is none.
 func (m *Model) reach(p *transfer.Place) (why string) {
+	if p.Machine == hereFiles {
+		p.Name = m.here().name()
+		p.Open = func(context.Context) (transfer.Side, error) { return transfer.Local(), nil }
+		return ""
+	}
 	v, ok := m.viewOf(p.Machine)
 	if !ok {
 		return "That machine is no longer there"
@@ -380,9 +390,10 @@ func folderOf(at api.FilesAt) string {
 // stopLost stops what is copied from or to a machine that was removed or switched off.
 func (m *Model) stopLost() {
 	for _, j := range m.transfers.running() {
-		_, from := m.viewOf(j.Order.From.Machine)
-		if _, to := m.viewOf(j.Order.To.Machine); !from || !to {
-			m.transfers.all.Stop(j.ID)
+		for _, machine := range []string{j.Order.From.Machine, j.Order.To.Machine} {
+			if _, ok := m.viewOf(machine); !ok && machine != hereFiles {
+				m.transfers.all.Stop(j.ID)
+			}
 		}
 	}
 }

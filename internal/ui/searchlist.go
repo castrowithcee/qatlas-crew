@@ -15,6 +15,7 @@ import (
 const (
 	searchWidth  = 96
 	searchHeight = 32
+	rowSign      = 3 // the width of the sign of a row that can be marked, with its blanks
 )
 
 // listRow is a line of a searchList. One with an id can be chosen.
@@ -54,9 +55,14 @@ type searchList struct {
 	buttons []listButton
 	// complete takes tab, where the input can be completed.
 	complete func(m *Model)
-	input    renaming
-	first    int // the first line that shows
-	only     int // the filter in effect
+	// opens says that a click may bring another list, which the second click of a double one must not hit.
+	opens bool
+	// mark marks a row where several can be chosen, with a click on the sign at its start or with a space, typed. It
+	// reports whether it did.
+	mark  func(m *Model, id string, typed bool) bool
+	input renaming
+	first int // the first line that shows
+	only  int // the filter in effect
 	// chosen is the id of the chosen row. It stays if the row goes, so that
 	// enter never does something with a row that took its place.
 	chosen string
@@ -303,9 +309,13 @@ func (s *searchList) switchTab(m *Model, k tea.Key) bool {
 	return true
 }
 
+func (s *searchList) marks(m *Model, k tea.Key) bool {
+	return s.mark != nil && k.Code == tea.KeySpace && k.Mod == 0 && s.mark(m, s.chosen, true)
+}
+
 func (s *searchList) key(m *Model, k tea.Key) {
 	s.used = true
-	if s.pressKey(m, k) || s.switchTab(m, k) {
+	if s.pressKey(m, k) || s.switchTab(m, k) || s.marks(m, k) {
 		return
 	}
 	page := max(s.layout(m).body.Height-1, 1)
@@ -380,17 +390,24 @@ func (s *searchList) gesture(m *Model, t target, g Gesture) {
 	case g.Kind == Click && t.kind == onOutside:
 		s.close(m)
 	case clicked(g) && t.kind == onItem:
-		s.click(m, t)
+		s.click(m, t, g)
 	}
 }
 
-func (s *searchList) click(m *Model, t target) {
+func (s *searchList) clickRow(m *Model, id string, g Gesture) {
+	if s.opens && g.Kind == DoubleClick || s.mark != nil && g.LX < rowSign && s.mark(m, id, false) {
+		return
+	}
+	s.chosen = id
+	if i := slices.IndexFunc(s.buttons, func(b listButton) bool { return b.main }); i >= 0 && !s.pickOnly {
+		s.press(m, s.buttons[i])
+	}
+}
+
+func (s *searchList) click(m *Model, t target, g Gesture) {
 	switch t.action {
 	case "row":
-		s.chosen = string(t.id)
-		if i := slices.IndexFunc(s.buttons, func(b listButton) bool { return b.main }); i >= 0 && !s.pickOnly {
-			s.press(m, s.buttons[i])
-		}
+		s.clickRow(m, string(t.id), g)
 	case "tab":
 		s.tabs.pick(m, t.row)
 	case "filter":

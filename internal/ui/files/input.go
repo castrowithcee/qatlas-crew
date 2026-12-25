@@ -187,7 +187,7 @@ func (a *Area) pasteList(p *place, text string) {
 		case a.host.AreCopied(text):
 			a.pasteEntries(t)
 		default:
-			in, marked := t.folder()
+			in, marked := t.into()
 			a.host.DropFiles(in, marked, text)
 		}
 		return

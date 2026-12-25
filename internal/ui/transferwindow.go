@@ -24,6 +24,7 @@ const (
 	transferStop   = "Stop"
 	transferRetry  = "Try again"
 	transferForget = "Remove"
+	transferShow   = "Show in folder"
 )
 
 // transferWindow shows what is and was copied, the newest first. The buttons are about the chosen one.
@@ -43,7 +44,7 @@ type transferLine struct {
 }
 
 func (m *Model) showTransfers() {
-	m.transfers.unseen = false
+	m.transfers.unseen = ""
 	m.show(&transferWindow{})
 	m.followTransfers()
 }
@@ -71,6 +72,9 @@ func (w *transferWindow) buttons(m *Model) []windowButton {
 	} else if ok {
 		if j.State != transfer.Done || j.Trouble > 0 {
 			labels = append(labels, transferRetry)
+		}
+		if m.canShow(j) {
+			labels = append(labels, transferShow)
 		}
 		labels = append(labels, transferForget)
 	}
@@ -147,7 +151,7 @@ func transferTitle(j transfer.Job) string {
 	if from.Machine == to.Machine {
 		return "Copy"
 	}
-	return "Copy from " + from.Name + " to " + to.Name
+	return transferVerb(j.Order) + " from " + from.Name + " to " + to.Name
 }
 
 func transferEntries(j transfer.Job) (out []string) {
@@ -246,6 +250,8 @@ func (w *transferWindow) press(m *Model, label string) {
 		return
 	case label == transferStop:
 		m.transfers.all.Stop(j.ID)
+	case label == transferShow:
+		m.showInFolder(j)
 	case label == transferForget:
 		m.transfers.all.Remove(j.ID)
 		delete(m.transfers.states, j.ID)

@@ -50,7 +50,7 @@ func (a *Area) headButtons() []look.Action {
 	case p.grep != nil:
 		return a.sudoButtons(p.grep.headButtons())
 	}
-	return a.sudoButtons(p.headButtons(a.host != nil && a.host.CanSend()))
+	return a.sudoButtons(p.headButtons(a.exchanges(p)))
 }
 
 // footButtons confirm and cancel, at the bottom right. The main one is Active.
@@ -132,18 +132,14 @@ func (g *grep) headButtons() []look.Action {
 	return []look.Action{{Key: barNewSearch, Label: "New search"}}
 }
 
-// headButtons are those of the list. With send its entries can go to another machine.
-func (p *place) headButtons(send bool) []look.Action {
+// headButtons are those of the list, with exchanges among them.
+func (p *place) headButtons(exchanges []look.Action) []look.Action {
 	if p.choosing() || p.browser != nil && p.browser.Input() == tui.InputText {
 		return nil
 	}
 	var out []look.Action
-	sending := look.Action{ID: doSend, Label: "Send to"}
 	if p.browsing() && p.count() > 0 {
-		out = append(out, look.Action{Key: barMove, Label: "Move"})
-		if send {
-			out = append(out, sending)
-		}
+		out = append(append(out, look.Action{Key: barMove, Label: "Move"}), exchanges...)
 		return append(out, look.Action{ID: doCopyPaths, Label: "Copy paths"},
 			look.Action{Key: barDeleteMany, Label: "Delete"}, look.Action{Key: barDone, Label: "Done"})
 	}
@@ -161,10 +157,7 @@ func (p *place) headButtons(send bool) []look.Action {
 		if p.selecting {
 			label = "Done"
 		}
-		out = append(out, look.Action{Key: barSelect, Label: label})
-		if send && p.marked().name != "" {
-			out = append(out, sending)
-		}
+		out = append(append(out, look.Action{Key: barSelect, Label: label}), exchanges...)
 	}
 	return append(out, look.Action{Key: barMore, Label: "More"})
 }

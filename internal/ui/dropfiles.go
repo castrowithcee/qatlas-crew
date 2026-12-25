@@ -36,10 +36,10 @@ func (m *Model) dropFiles(in api.FilesAt, marked, text string) {
 	}
 	out := droppedFiles{from: m.client, into: in, named: named}
 	out.into.Path = path.Join(in.Path, marked)
-	here, exists := m.machine.now.ID == machines.Own && !m.alone(), m.exists
+	here := m.machine.now.ID == machines.Own && m.side.Host == ""
 	m.later = append(m.later, func() tea.Msg {
 		found := make(chan []string, 1)
-		go func() { found <- present(readings, exists) }()
+		go func() { found <- present(readings) }()
 		select {
 		case out.paths = <-found:
 		case <-time.After(dropLimit):
@@ -52,9 +52,9 @@ func (m *Model) dropFiles(in api.FilesAt, marked, text string) {
 }
 
 // present returns the first reading whose files are all there.
-func present(readings [][]string, exists func(string) bool) []string {
+func present(readings [][]string) []string {
 	for _, paths := range readings {
-		if !slices.ContainsFunc(paths, func(p string) bool { return !exists(p) }) {
+		if !slices.ContainsFunc(paths, func(p string) bool { return !onDisk(p) }) {
 			return paths
 		}
 	}
@@ -72,11 +72,7 @@ func (d droppedFiles) fire(m *Model) {
 	case len(d.paths) > 0:
 		m.askDropped(d)
 	case d.named:
-		where := "this computer"
-		if v, ok := m.viewOf(machines.Own); ok && !m.alone() {
-			where = machineName(v.Machine)
-		}
-		m.informOver(nil, "Not copied", "These files are not on "+where+", where this qcrew runs.",
+		m.informOver(nil, "Not copied", "These files are not on "+m.here().name()+", where qcrew runs.",
 			"To copy files of the computer you sit at, start qcrew there and add this machine to it.")
 	}
 }
@@ -94,49 +90,17 @@ func (m *Model) askDropped(d droppedFiles) {
 		}
 		lines = append(lines, "")
 	}
-	to := m.machine.now
-	name := machineName(to)
-	if m.alone() {
-		name = clean(m.side.Host, false)
+	to := transfer.Place{Machine: m.machine.now.ID, At: d.into}
+	if why := m.reach(&to); why != "" {
+		m.informOver(nil, "Not copied", why+".")
+		return
 	}
 	m.show(&dialog{
-		title: "Copy " + title + "?", lines: append(lines, "Into "+clean(folderOf(d.into), false)+" on "+name+"."),
+		title: "Copy " + title + "?", lines: append(lines, "Into "+clean(folderOf(d.into), false)+" on "+to.Name+"."),
 		buttons: []string{"Copy", "Cancel"},
-		lost:    func(m *Model) bool { return m.machine.now.ID != to.ID },
-		accept: func(m *Model) {
-			for _, from := range byFolder(d.paths) {
-				if !m.transfer(m.ownFolder(from.root), transfer.Place{Machine: to.ID, At: d.into}, from.paths) {
-					return
-				}
-			}
-		},
+		lost:    func(m *Model) bool { return m.machine.now.ID != to.Machine },
+		accept:  func(m *Model) { m.uploadChosen(to, d.paths) },
 	})
-}
-
-type inFolder struct {
-	root  string
-	paths []string
-}
-
-// byFolder sorts paths by the folder they are in. Mostly it is one.
-func byFolder(paths []string) (out []inFolder) {
-	for _, p := range paths {
-		dir := filepath.Dir(p)
-		i := slices.IndexFunc(out, func(f inFolder) bool { return f.root == dir })
-		if i < 0 {
-			i, out = len(out), append(out, inFolder{root: dir})
-		}
-		out[i].paths = append(out[i].paths, filepath.Base(p))
-	}
-	return out
-}
-
-// alone reports that the only machine is another one, as with --remote.
-func (m *Model) alone() bool { return m.machine.all == nil && m.side.Host != "" }
-
-// ownFolder is a folder of the machine that qcrew runs on.
-func (m *Model) ownFolder(root string) transfer.Place {
-	return transfer.Place{Machine: machines.Own, At: api.FilesAt{Root: root}}
 }
 
 func (h areaHost) DropFiles(in api.FilesAt, marked, text string) {
