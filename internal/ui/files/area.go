@@ -66,8 +66,7 @@ type place struct {
 	marks   marks
 	file    *document
 	grep    *grep
-	finding bool   // a search for names is under way
-	clicked string // the row clicked last
+	finding bool // a search for names is under way
 	// openMarked opens the marked file once the folder of a match is listed.
 	openMarked bool
 	markName   string    // the entry to mark once the folder is listed

@@ -1,8 +1,6 @@
 package files
 
 import (
-	"strconv"
-
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
@@ -12,9 +10,6 @@ import (
 // key takes a key and reports that the area is done with the keyboard.
 func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	p := a.at
-	if p != nil {
-		p.clicked = "" // the mark may move
-	}
 	switch {
 	case msg.String() == keyEndSudo && a.sudoOpen():
 		a.stopSudo()
@@ -182,7 +177,7 @@ func (a *Area) paste(text string) {
 	}
 }
 
-// gesture takes the mouse. A double click is a click like any other.
+// gesture takes the mouse. Only a list tells a double click from a click.
 func (a *Area) gesture(g ui.Gesture) {
 	p := a.at
 	switch {
@@ -190,14 +185,13 @@ func (a *Area) gesture(g ui.Gesture) {
 	case g.Kind == ui.WheelStep && !g.Sideways:
 		a.wheel(p, g.Steps)
 	case a.grip.Own(a.bars, g, g.LX, g.LY) || a.grip.Kit(a.targets, g, g.LX, g.LY):
-		p.clicked = ""
 	case a.barClick(g):
 	case p.edit != nil:
 		a.editGesture(p.edit, g)
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		a.contextMenu(p, g.LX, g.LY)
 	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
-		a.click(p, g.LX, g.LY)
+		a.click(p, g)
 	}
 }
 
@@ -218,8 +212,9 @@ func (a *Area) wheel(p *place, steps int) {
 	}
 }
 
-func (a *Area) click(p *place, x, y int) {
-	r := tui.NewMouseMap(a.targets, true, nil).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
+func (a *Area) click(p *place, g ui.Gesture) {
+	r := tui.NewMouseMap(a.targets, true, nil).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: g.LX, Y: g.LY})
+	r.Double = g.Kind == ui.DoubleClick // the map is new for each click and knows none
 	switch {
 	case p.file != nil:
 		if p.file.view != nil {
@@ -231,7 +226,7 @@ func (a *Area) click(p *place, x, y int) {
 		}
 	case p.browser != nil:
 		was, dir := p.browser.Searching(), p.browser.Dir()
-		res, _ := p.browser.Click(a.again(p, r))
+		res, _ := p.browser.Click(r)
 		a.result(p, res, was, len(dir))
 	}
 }
@@ -245,21 +240,4 @@ func (a *Area) editGesture(b *buffer, g ui.Gesture) {
 	default:
 		a.drag(b, g)
 	}
-}
-
-// again makes a click on the row that is marked already a double click, which
-// opens it however long ago it was marked. The kit only opens at a quick pair.
-// Among the matches of a search, which the kit does not tell the mark of, that
-// is the row clicked last.
-func (a *Area) again(p *place, r tui.MouseResult) tui.MouseResult {
-	if r.Action != keyEnter || r.Item == "" {
-		return r
-	}
-	if p.browser.Searching() {
-		r.Double = r.Double || r.Item == p.clicked
-	} else if e, ok := p.browser.Selected(); ok {
-		r.Double = r.Double || r.Item == strconv.Quote(e.Name)
-	}
-	p.clicked = r.Item
-	return r
 }

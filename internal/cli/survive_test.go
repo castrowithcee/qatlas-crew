@@ -23,7 +23,8 @@ import (
 )
 
 // playTick prints numbered lines without end and repeats what it is told. The
-// file at path always holds the number of the last line.
+// file at path always holds the number of the last line. It stands still while
+// there is a file with the suffix ".halt" beside it.
 func playTick(path string) error {
 	go func() {
 		in := bufio.NewScanner(os.Stdin)
@@ -32,6 +33,9 @@ func playTick(path string) error {
 		}
 	}()
 	for i := 1; i < int(lifetime/(10*time.Millisecond)); i++ {
+		for halted(path) {
+			time.Sleep(10 * time.Millisecond)
+		}
 		fmt.Printf("tick %d of %d.\n", i, os.Getpid())
 		if err := os.WriteFile(path, []byte(strconv.Itoa(i)), 0o600); err != nil {
 			return err
@@ -41,6 +45,11 @@ func playTick(path string) error {
 	return nil
 }
 
+func halted(path string) bool {
+	_, err := os.Stat(path + ".halt")
+	return err == nil
+}
+
 // ticker is a running playTick in a pane.
 type ticker struct {
 	t    *testing.T
@@ -48,6 +57,7 @@ type ticker struct {
 	path string
 	pane state.ID
 	pid  int
+	read string // the last line of the pane that was read
 }
 
 func startTicker(t *testing.T, l store.Layout) *ticker {
@@ -65,7 +75,7 @@ func startTicker(t *testing.T, l store.Layout) *ticker {
 	}
 	k.pane = made.Pane
 	k.waitFor(5)
-	testutil.WaitFor(t, deadline, "the first line", func() bool { return len(k.ticks()) > 0 })
+	k.await("a first line", func() bool { return len(k.ticks()) > 0 })
 	return k
 }
 
@@ -77,7 +87,36 @@ func (k *ticker) count() int {
 
 func (k *ticker) waitFor(n int) {
 	k.t.Helper()
-	testutil.WaitFor(k.t, deadline, "the program to go on", func() bool { return k.count() >= n })
+	k.await(fmt.Sprintf("the number %d in the file of the program", n), func() bool { return k.count() >= n })
+}
+
+// await fails the test with the state of the program unless cond becomes true.
+func (k *ticker) await(what string, cond func() bool) {
+	k.t.Helper()
+	if err := k.try(deadline, what, cond); err != nil {
+		k.t.Fatal(err)
+	}
+}
+
+// try is await with a deadline of its own and without failing the test. It asks
+// seldom, because each look into the pane is a connection in the log.
+func (k *ticker) try(deadline time.Duration, what string, cond func() bool) error {
+	k.t.Helper()
+	if testutil.WaitEvery(100*time.Millisecond, deadline, cond) {
+		return nil
+	}
+	pid := "unknown"
+	if k.pid != 0 {
+		pid = fmt.Sprintf("%d, alive: %t", k.pid, testutil.Alive(k.pid))
+	}
+	counter := "missing"
+	if st, err := os.Stat(k.path); err == nil {
+		counter = fmt.Sprintf("%d, written %s ago", k.count(), time.Since(st.ModTime()).Round(time.Millisecond))
+	}
+	log := events(k.l, session.Default)
+	log = log[max(0, len(log)-10):]
+	return fmt.Errorf("%s: timed out after %s waiting for %s\nlast line read: %q\nprocess: %s\nnumber in the file: %s\nend of the log:\n%s",
+		k.t.Name(), deadline, what, k.read, pid, counter, strings.Join(log, "\n"))
 }
 
 func (k *ticker) text() string {
@@ -89,6 +128,8 @@ func (k *ticker) text() string {
 	if err := call(conn, api.MethodPaneRead, read, &out); err != nil {
 		k.t.Fatal(err)
 	}
+	lines := strings.Split(strings.TrimSpace(out.Text), "\n")
+	k.read = strings.TrimSpace(lines[len(lines)-1])
 	return out.Text
 }
 
@@ -116,7 +157,7 @@ func (k *ticker) ticks() (seen []int) {
 // last are there and that input reaches it.
 func (k *ticker) checkContinued(last int) {
 	k.t.Helper()
-	testutil.WaitFor(k.t, deadline, "the output so far", func() bool {
+	k.await(fmt.Sprintf("line %d in the pane", last), func() bool {
 		seen := k.ticks()
 		return len(seen) > 0 && seen[len(seen)-1] >= last
 	})
@@ -138,7 +179,7 @@ func (k *ticker) checkContinued(last int) {
 	if err := call(conn, api.MethodPaneInput, api.PaneInput{Pane: k.pane, Data: []byte(word + "\r")}, nil); err != nil {
 		k.t.Fatal(err)
 	}
-	testutil.WaitFor(k.t, deadline, "the answer", func() bool { return strings.Contains(k.text(), "got ["+word+"]") })
+	k.await(fmt.Sprintf("the answer %q in the pane", "got ["+word+"]"), func() bool { return strings.Contains(k.text(), "got ["+word+"]") })
 }
 
 // stop ends the session and checks that nothing is left of it.
@@ -155,6 +196,31 @@ func (k *ticker) stop(pids ...int) {
 	if log := readLog(k.t, k.l, session.Default); strings.Contains(log, "tick") || strings.Contains(log, "word-") {
 		k.t.Errorf("the log holds what the program printed or read:\n%s", log)
 	}
+}
+
+// A wait that fails has to tell what the program did last.
+func TestTickerTellsWhereItStopped(t *testing.T) {
+	l := newHome(t)
+	k := startTicker(t, l)
+	if err := os.WriteFile(k.path+".halt", nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	last := 0
+	k.await("the last line", func() bool { // no more than one line can follow the file
+		seen, before := k.count(), last
+		last = seen
+		return seen == before && k.ticks()[len(k.ticks())-1] == seen
+	})
+	err := k.try(300*time.Millisecond, "a line that never comes", func() bool { return len(k.ticks()) > last })
+	if err == nil {
+		t.Fatal("the program went on")
+	}
+	says(t, err.Error(), t.Name(), "a line that never comes", fmt.Sprintf(`"tick %d of %d."`, last, k.pid),
+		fmt.Sprintf("process: %d, alive: true", k.pid), fmt.Sprintf("number in the file: %d,", last), "end of the log:\n")
+	if lines := strings.Count(err.Error(), "\n"); lines > 20 {
+		t.Errorf("the message has %d lines:\n%s", lines, err)
+	}
+	k.stop()
 }
 
 func TestProgramSurvivesAKilledServer(t *testing.T) {
