@@ -30,10 +30,22 @@ type settingsItem struct {
 }
 
 type settingsControl struct {
-	label string
-	on    bool // the value in effect
-	run   func(m *Model, p *settingsPage)
+	label   string
+	on      bool // the main action, or a switch that is on
+	kind    controlKind
+	key     string          // of the setting, for a list
+	choices []settingChoice // of a list
+	run     func(m *Model, p *settingsPage)
 }
+
+type controlKind int
+
+const (
+	actionControl controlKind = iota
+	switchControl             // on and off with one click
+	listControl               // a field that opens a list
+	valueControl              // a field that is typed into
+)
 
 // settingRow is a setting with a simple value. Without choices it is typed.
 type settingRow struct {
@@ -178,30 +190,43 @@ func settingRows(list ...settingRow) func(*Model, *settingsPage) []settingsItem 
 
 func (r settingRow) item(m *Model, now any) settingsItem {
 	it := settingsItem{label: r.label, hint: strings.ReplaceAll(r.hint, "{columns}", strconv.Itoa(m.width))}
-	for _, c := range r.choices {
-		it.controls = append(it.controls, settingsControl{c.label, c.value == now, func(m *Model, p *settingsPage) {
-			if c.value != now {
-				m.saveSetting(p, r.key, c.value)
-			}
-		}})
+	if r.choices == nil {
+		it.key = r.key
 	}
-	if r.choices != nil {
-		return it
-	}
-	it.key = r.key
+	it.controls = []settingsControl{r.control(now)}
+	return it
+}
+
+func (r settingRow) control(now any) settingsControl {
 	var text string
 	switch v := now.(type) {
+	case bool:
+		c := settingsControl{label: "○ off", on: v, kind: switchControl,
+			run: func(m *Model, p *settingsPage) { m.saveSetting(p, r.key, !v) }}
+		if v {
+			c.label = "● on"
+		}
+		return c
 	case int:
 		text = strconv.Itoa(v)
 	case string:
 		text = v
 	}
+	if r.choices != nil {
+		for _, c := range r.choices {
+			if c.value == now {
+				text = c.label
+			}
+		}
+		return settingsControl{label: clean(text, false), kind: listControl, key: r.key, choices: r.choices,
+			run: func(m *Model, p *settingsPage) { p.openList(m, r.key) }}
+	}
 	label := clean(text, false)
 	if label == "" {
 		label = "none"
 	}
-	it.controls = []settingsControl{{label: label, run: func(m *Model, p *settingsPage) { p.edit(m, r.key, text) }}}
-	return it
+	return settingsControl{label: label, kind: valueControl,
+		run: func(m *Model, p *settingsPage) { p.edit(m, r.key, text) }}
 }
 
 func (m *Model) openSettings() {

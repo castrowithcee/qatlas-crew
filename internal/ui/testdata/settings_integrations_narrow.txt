@@ -8,15 +8,15 @@
 |                                        |
 | Claude Code  older version             |
 |  Update   Remove                       |
-|                                        |
+| ────────────────────────────────────── |
 | Codex  not installed                   |
 |  Install                               |
-|                                        |
+| ────────────────────────────────────── |
 | OpenCode  not found                    |
-|                                        |
+| ────────────────────────────────────── |
 | Cursor  installed                      |
 |  Remove                                |
-|                                        |
+| ────────────────────────────────────── |
 |                                        |
 |                                        |
 |                                        |
@@ -39,15 +39,15 @@
 |........................................|
 |.aaaaaaaaaaabbbbbbbbbbbbbbb.............|
 |.dddddddd.cccccccc......................|
-|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaabbbbbbbbbbbbbbb...................|
 |.ccccccccc..............................|
-|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaaaabbbbbbbbbbb....................|
-|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaabbbbbbbbbbb......................|
 |.cccccccc...............................|
-|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |........................................|
 |........................................|
 |........................................|

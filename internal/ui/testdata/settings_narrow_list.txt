@@ -1,0 +1,57 @@
+| Settings saved at once               × |
+| ────────────────────────────────────── |
+|  Appearance ▾                          |
+| ────────────────────────────────────── |
+| Theme                                  |
+| auto follows light and dark of the     |
+| terminal                               |
+|  auto       ▾                          |
+|┌─────────────────────┐──────────────── |
+|│ ● auto             ▐│                 |
+|│   qatlas dark      ▐│sh state of the  |
+|│   qatlas light     ▐│                 |
+|│   terminal         ▐│                 |
+|│   catppuccin mocha ▐│──────────────── |
+|│   catppuccin latte ▐│                 |
+|│   nord             ▐│ is 40 columns   |
+|│   atom one dark    ▕│                 |
+|│   atom one light   ▕│                 |
+|│   rose pine        ▕│──────────────── |
+|│   rose pine dawn   ▕│                 |
+|│   selenized dark   ▕│ the focus back  |
+|│   selenized light  ▕│                 |
+|└─────────────────────┘──────────────── |
+|                                        |
+
+|.aaaaaaaabbbbbbbbbbbbbb.................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.cccccccccccccccccccccccccccccccccccccc.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.aaaaa..................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.bbbbbbbb...............................|
+|.dddddddddddddd.........................|
+|eeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbb.|
+|effffffffffffffffffff.e.................|
+|e.....................ebbbbbbbbbbbbbbb..|
+|e.....................e.................|
+|e.....................e.................|
+|e.....................ebbbbbbbbbbbbbbbb.|
+|e.....................e.................|
+|e.....................ebbbbbbbbbbbbbb...|
+|e....................be.................|
+|e....................be.................|
+|e....................bebbbbbbbbbbbbbbbb.|
+|e....................be.................|
+|e....................bebbbbbbbbbbbbbbb..|
+|e....................be.................|
+|eeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbb.|
+|........................................|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[2;7m"
+d "\x1b[7;4m"
+e "\x1b[34m"
+f "\x1b[7m"
+cursor none
