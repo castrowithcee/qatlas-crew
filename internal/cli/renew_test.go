@@ -217,9 +217,14 @@ func openWindow(t *testing.T, env ...string) *window {
 		t.Fatal(err)
 	}
 	w := &window{t: t, opened: filepath.Join(shortDir(t), "opened")}
-	env = append(slices.DeleteFunc(os.Environ(), func(kv string) bool { return strings.HasPrefix(kv, "TERM=") }), env...)
+	env = append(env, "TERM=xterm-256color", envOpened+"="+w.opened)
+	// Which of two values for one name counts differs between systems.
+	inherited := slices.DeleteFunc(os.Environ(), func(kv string) bool {
+		name, _, _ := strings.Cut(kv, "=")
+		return slices.ContainsFunc(env, func(own string) bool { return strings.HasPrefix(own, name+"=") })
+	})
 	w.Terminal, err = ptytest.Start(ptytest.Command{Path: exe, Args: []string{"session", "attach"}, Dir: shortDir(t),
-		Env: append(env, "TERM=xterm-256color", envOpened+"="+w.opened)})
+		Env: append(inherited, env...)})
 	if err != nil {
 		t.Fatal(err)
 	}
