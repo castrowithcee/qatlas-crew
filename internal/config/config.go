@@ -77,6 +77,8 @@ type Config struct {
 	Notify Notify `yaml:",inline"`
 	// Cursor says how a client shows the cursor and helps input methods.
 	Cursor CursorSettings `yaml:",inline"`
+	// Sudo says how sudo is used for files of root.
+	Sudo SudoSettings `yaml:",inline"`
 }
 
 // Keymap returns the keys in effect.
@@ -114,7 +116,7 @@ func Default() Config {
 		PromptKey: DefaultPromptKey, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
-		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true,
+		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Sudo: DefaultSudo(),
 	}
 }
 
@@ -285,7 +287,7 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return c.setKey(name, v)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
-		c.Mouse.set, c.Cursor.set, c.Resume.set} {
+		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set} {
 		if msg := set(name, v); msg != unknownSetting {
 			return msg
 		}
@@ -364,7 +366,7 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if err := errors.Join(c.Tabs.validate(), c.Terminal.validate(), c.Sidebar.validate(), c.Panes.validate(),
 			c.Mouse.validate(), c.Cursor.validate(), c.Notify.validate(),
-			c.Resume.validate()); err != nil {
+			c.Resume.validate(), c.Sudo.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {

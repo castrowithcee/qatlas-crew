@@ -66,7 +66,7 @@ func (a *Area) newBrowser(root string) *tui.FileBrowser {
 		RootLabel: baseName(root),
 		Sort:      tui.FileSort{By: tui.FileSortName, DirsFirst: true},
 		Hidden:    tui.FileHiddenOff,
-		Columns:   &tui.FileColumns{Size: true, Modified: true},
+		Columns:   &tui.FileColumns{Size: true, Modified: true, Owner: true},
 		Marks:     true,
 	}, a.keys, a.text)
 	if err != nil {
