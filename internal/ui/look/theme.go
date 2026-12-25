@@ -96,6 +96,9 @@ func Resolve(name string, profile tui.ColorProfile, term appearance.State) Theme
 		reported = &tui.TerminalColors{Foreground: tui.ColorOf(term.Foreground), Background: tui.ColorOf(term.Background)}
 	}
 	kit, _ := set().Resolve(name, profile, tui.CharsetUnicode, reported)
+	if reported != nil && kit.Palette().Text == "" {
+		diffColors(kit, term.Foreground)
+	}
 	return themeOf(kit)
 }
 

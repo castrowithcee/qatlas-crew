@@ -2,12 +2,15 @@ package diffview
 
 import (
 	"fmt"
+	"image/color"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -31,7 +34,8 @@ func (v *View) Draw(width, height int) []string {
 	}
 	out := make([]string, 0, min(height, len(v.rows)))
 	for i := v.top; i < min(v.top+height, len(v.rows)); i++ {
-		out = append(out, v.pointer(i)+v.drawRow(v.rows[i], body-len(v.pointer(i))))
+		p := v.pointer(i)
+		out = append(out, v.styles.Render(tui.StyleTitle, p)+v.drawRow(v.rows[i], body-len(p)))
 	}
 	if body < width {
 		for y := range out {
@@ -58,26 +62,104 @@ func (v *View) drawRow(r row, width int) string {
 	h := v.diff.Hunks[r.hunk]
 	if r.old < 0 && r.now < 0 {
 		head := fmt.Sprintf("@@ -%d,%d +%d,%d @@ %s", h.OldStart, h.OldLines, h.NewStart, h.NewLines, h.Section)
-		return v.styles.Render(tui.StyleActive, v.styles.Truncate(tui.Escape(strings.TrimSpace(head)), width))
+		head = v.styles.Truncate(tui.Escape(strings.TrimSpace(head)), width)
+		if v.fills == nil {
+			return v.styles.Render(tui.StyleActive, head)
+		}
+		return lipgloss.NewStyle().Foreground(v.fills.HeadText).Background(v.fills.Head).Render(tui.Pad(head, width))
 	}
 	if !v.split {
 		at := v.at[r.hunk][r.old]
-		gutter := v.mark(r.hunk, r.old) + v.number(at.old) + " " + v.number(at.now) + " "
-		return v.styles.Render(tui.StyleHint, gutter) + v.cell(r.hunk, r.old, width-len(gutter))
+		return v.side(r.hunk, r.old, v.number(at.old)+" "+v.number(at.now)+" ", width)
 	}
 	half := (width - 1) / 2
 	side := func(j int, old bool, width int) string {
 		if j < 0 {
-			return ""
+			// Beside a change the missing side is an area of its own.
+			if v.fills == nil {
+				return ""
+			}
+			return v.blank(v.fills.Empty, width)
 		}
 		n := v.at[r.hunk][j].now
 		if old {
 			n = v.at[r.hunk][j].old
 		}
-		gutter := v.mark(r.hunk, j) + v.number(n) + " "
-		return v.styles.Render(tui.StyleHint, gutter) + v.cell(r.hunk, j, width-len(gutter))
+		return v.side(r.hunk, j, v.number(n)+" ", width)
 	}
 	return tui.Pad(side(r.old, true, half), half) + v.styles.Render(tui.StyleHint, "│") + side(r.now, false, width-half-1)
+}
+
+// side draws the mark, the numbers and the text of a line over width cells.
+func (v *View) side(hunk, j int, numbers string, width int) string {
+	fill := v.fill(v.diff.Hunks[hunk].Lines[j].Sign)
+	mark := v.mark(hunk, j)
+	gutter := ""
+	if mark == "*" {
+		gutter = v.paint(tui.StyleTitle, fill.Line).Styled(mark) + v.paint(tui.StyleHint, fill.Line).Styled(numbers)
+	} else {
+		gutter = v.paint(tui.StyleHint, fill.Line).Styled(mark + numbers)
+	}
+	return gutter + v.cell(hunk, j, width-len(mark)-len(numbers))
+}
+
+// fill is the fill of a line with the sign, none for context.
+func (v *View) fill(sign byte) look.DiffFill {
+	switch {
+	case v.fills == nil:
+	case sign == '-':
+		return v.fills.Del
+	case sign == '+':
+		return v.fills.Add
+	}
+	return look.DiffFill{}
+}
+
+// paint is the style t on the fill bg, nil for none. Drawing takes most of its
+// time with styles, so each is made once.
+func (v *View) paint(t tui.TextStyle, bg color.Color) *uv.Style {
+	key := paintKey{t, bg}
+	if s, ok := v.paints[key]; ok {
+		return s
+	}
+	from := v.styles.Style(t)
+	fg := from.GetForeground()
+	if bg != nil {
+		fg = v.fills.On(fg, bg)
+	}
+	s := &uv.Style{Fg: fg, Bg: bg}
+	if _, none := fg.(lipgloss.NoColor); none {
+		s.Fg = nil
+	}
+	for attr, on := range map[uint8]bool{
+		uv.AttrBold: from.GetBold(), uv.AttrFaint: from.GetFaint(), uv.AttrItalic: from.GetItalic(),
+		uv.AttrReverse: from.GetReverse(),
+	} {
+		if on {
+			s.Attrs |= attr
+		}
+	}
+	if from.GetUnderline() {
+		s.Underline = uv.UnderlineSingle
+	}
+	v.paints[key] = s
+	return s
+}
+
+type paintKey struct {
+	style tui.TextStyle
+	bg    color.Color
+}
+
+func (v *View) blank(bg color.Color, width int) string {
+	if width <= 0 {
+		return ""
+	}
+	s := strings.Repeat(" ", width)
+	if bg == nil {
+		return s
+	}
+	return (&uv.Style{Bg: bg}).Styled(s)
 }
 
 func (v *View) number(n int) string {
@@ -90,7 +172,8 @@ func (v *View) number(n int) string {
 
 var signStyles = map[byte]tui.TextStyle{'-': tui.StyleFail, '+': tui.StyleOK, ' ': tui.StyleText}
 
-// cell draws the sign and the text of a line in at most width cells.
+// cell draws the sign and the text of a line in at most width cells, on its
+// fill over exactly that many.
 func (v *View) cell(hunk, j, width int) string {
 	v.drawn++
 	l := v.diff.Hunks[hunk].Lines[j]
@@ -101,33 +184,75 @@ func (v *View) cell(hunk, j, width int) string {
 	if l.NoBreak && l.Sign != ' ' {
 		mark += noBreakMark
 	}
-	out := v.styles.Render(signStyles[l.Sign], string(rune(l.Sign))) + " "
-	room := max(width-2-len(mark), 0)
-	out += v.text(strings.TrimSuffix(l.Text, "\r"), v.spans(hunk, j), room)
-	if mark != "" {
-		out += v.styles.Render(tui.StyleWarn, mark)
+	k := ink{fill: v.fill(l.Sign), spans: v.spans(hunk, j)}
+	if k.fill.Line != nil {
+		k.words = v.words(hunk, j)
+	} else if l.Sign != ' ' && v.fills == nil && !v.styles.Profile().Colorless() {
+		// Without fills the whole text of a changed line has its color.
+		k.plain = signStyles[l.Sign]
 	}
-	return tui.Clip(out, width)
+	out := v.paint(signStyles[l.Sign], k.fill.Line).Styled(string(rune(l.Sign))) + v.blank(k.fill.Line, 1)
+	room := max(width-2-len(mark), 0)
+	text, used := v.text(strings.TrimSuffix(l.Text, "\r"), k, room)
+	out += text
+	if mark != "" {
+		out += v.paint(tui.StyleWarn, k.fill.Line).Styled(mark)
+	}
+	if width < 2+len(mark) {
+		return tui.Clip(out, width)
+	}
+	if k.fill.Line != nil {
+		out += v.blank(k.fill.Line, room-used)
+	}
+	return out
+}
+
+// ink is how the text of a line is colored.
+type ink struct {
+	fill  look.DiffFill
+	plain tui.TextStyle // one color instead of the syntax colors, unless StyleText
+	spans []tui.TextSpan
+	words []span // what changed inside the line
+}
+
+// at is the style of the byte i and whether it changed.
+func (k ink) at(i int) (tui.TextStyle, bool) {
+	changed := slices.ContainsFunc(k.words, func(s span) bool { return i >= s.start && i < s.end })
+	if k.plain != tui.StyleText {
+		return k.plain, changed
+	}
+	return styleAt(k.spans, i), changed
 }
 
 // text draws the part of a line from the column left on, at most room cells.
 // Nothing after it is looked at. Control and bidirectional characters show as
-// their escapes.
-func (v *View) text(line string, spans []tui.TextSpan, room int) string {
+// their escapes. used is how many cells the text takes.
+func (v *View) text(line string, k ink, room int) (string, int) {
 	var out, part strings.Builder
-	style := tui.StyleText
-	flush := func(next tui.TextStyle) {
-		if part.Len() > 0 {
-			out.WriteString(v.styles.Render(style, part.String()))
-			part.Reset()
+	style, changed := tui.StyleText, false
+	flush := func() {
+		if part.Len() == 0 {
+			return
 		}
-		style = next
+		bg := k.fill.Line
+		if changed {
+			bg = k.fill.Word
+		}
+		s := v.paint(style, bg)
+		if k.plain != tui.StyleText {
+			light := *s
+			light.Attrs &^= uv.AttrBold
+			s = &light
+		}
+		out.WriteString(s.Styled(part.String()))
+		part.Reset()
 	}
 	col, used := 0, 0
 	for i := 0; i < len(line) && used < room; {
 		r, n := utf8.DecodeRuneInString(line[i:])
-		if next := styleAt(spans, i); next != style {
-			flush(next)
+		if next, marked := k.at(i); next != style || marked != changed {
+			flush()
+			style, changed = next, marked
 		}
 		s := shown(r, col)
 		i += n
@@ -147,8 +272,8 @@ func (v *View) text(line string, spans []tui.TextSpan, room int) string {
 		used += w
 		part.WriteString(s)
 	}
-	flush(style)
-	return out.String()
+	flush()
+	return out.String(), used
 }
 
 // shown is how a character stands at column col.
