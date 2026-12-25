@@ -40,7 +40,7 @@ func TestContentCannotActOnTheTerminal(t *testing.T) {
 	f.type_("a")
 	f.press(enter)
 	f.harmless()
-	f.click(".go:1")
+	f.open(".go:1")
 	f.harmless()
 	f.see("package a //")
 }

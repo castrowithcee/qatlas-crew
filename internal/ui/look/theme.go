@@ -55,7 +55,7 @@ type Theme struct {
 }
 
 var set = sync.OnceValue(func() *tui.ThemeSet {
-	s, err := tui.NewThemeSet(themes())
+	s, err := tui.NewThemeSet(append(ownThemes(), themes()...))
 	if err != nil {
 		panic(err) // the themes are fixed
 	}

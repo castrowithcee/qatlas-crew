@@ -30,6 +30,7 @@ type scene struct {
 	eval func(Input) Explain
 
 	scans int
+	looks int      // at the foreground
 	log   []string // every change as "seconds status"
 	start time.Time
 }
@@ -75,6 +76,7 @@ func (s *scene) tick() {
 
 // look takes a look at the foreground.
 func (s *scene) look() {
+	s.looks++
 	f := s.front
 	if id := s.tr.Missing(f); id != (pty.ProcessID{}) {
 		s.asked++
@@ -310,6 +312,36 @@ func TestAgentEnds(t *testing.T) {
 	}
 	s.tick()
 	s.want("", Unknown)
+}
+
+// An agent may print its last output before it shows among the programs, since
+// the list of these can be a little older than the output.
+func TestSilentAgentIsFound(t *testing.T) {
+	s := newScene(t)
+	s.front = Front{Own: true}
+	s.show(Input{Screen: "ready"})
+	s.tick()
+	s.want("", Unknown)
+	s.front = Front{Agent: "claude", Own: true}
+	s.run(3 * time.Second)
+	if got := s.tr.Status().Agent; got != "claude" {
+		t.Errorf("the silent agent is %q", got)
+	}
+}
+
+// Without an agent a pane at rest is looked at once more after each output, and
+// then no longer.
+func TestRestingPaneIsLeftAlone(t *testing.T) {
+	s := newScene(t)
+	s.front = Front{Own: true, Prompt: true}
+	for range 2 {
+		s.show(Input{Screen: "$ "})
+		before := s.looks
+		s.run(time.Minute)
+		if n := s.looks - before; n != 2 {
+			t.Errorf("%d looks at the programs, want 2", n)
+		}
+	}
 }
 
 func TestOtherProgramInFront(t *testing.T) {

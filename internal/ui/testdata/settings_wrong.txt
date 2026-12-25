@@ -2,11 +2,11 @@
 | · on│ Settings saved at once                                                                     × │     |
 |     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Appearance       │ Theme                                                                   ▐│     |
-|     │  Sidebar          │  auto   terminal   catppuccin mocha   catppuccin latte   nord           ▐│     |
-|     │  Tabs             │  atom one dark   atom one light   rose pine   rose pine dawn            ▐│     |
-|     │  Panes            │  selenized dark   selenized light   tomorrow night   tokyo night        ▐│     |
-|     │  Mouse            │  tokyo night day   dracula   gruvbox   gruvbox light   solarized        ▐│     |
-|     │  Terminal         │  solarized light   kanagawa   kanagawa lotus   vesper                   ▐│     |
+|     │  Sidebar          │  auto   qatlas dark   qatlas light   terminal   catppuccin mocha        ▐│     |
+|     │  Tabs             │  catppuccin latte   nord   atom one dark   atom one light   rose pine   ▐│     |
+|     │  Panes            │  rose pine dawn   selenized dark   selenized light   tomorrow night     ▐│     |
+|     │  Mouse            │  tokyo night   tokyo night day   dracula   gruvbox   gruvbox light      ▐│     |
+|     │  Terminal         │  solarized   solarized light   kanagawa   kanagawa lotus   vesper       ▐│     |
 |     │  Machines         │ auto follows light and dark of the terminal                             ▐│     |
 |     │  Integrations     │                                                                         ▐│     |
 |     │  Prompt editor    │ Status line                                                             ▐│     |
@@ -27,11 +27,11 @@
 |dddeeb.ffffffffgggggggggggggg.......................................................................b.....|
 |.....b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
 |.....b.ddddddddddddddddddg.fffff....................................................................b.....|
-|.....b...................g.aaaaaa.cccccccccc.cccccccccccccccccc.cccccccccccccccccc.cccccc...........b.....|
-|.....b...................g.ccccccccccccccc.cccccccccccccccc.ccccccccccc.cccccccccccccccc............b.....|
-|.....b...................g.cccccccccccccccc.ccccccccccccccccc.cccccccccccccccc.ccccccccccccc........b.....|
-|.....b...................g.ccccccccccccccccc.ccccccccc.ccccccccc.ccccccccccccccc.ccccccccccc........b.....|
-|.....b...................g.ccccccccccccccccc.cccccccccc.cccccccccccccccc.cccccccc...................b.....|
+|.....b...................g.aaaaaa.ccccccccccccc.cccccccccccccc.cccccccccc.cccccccccccccccccc........b.....|
+|.....b...................g.cccccccccccccccccc.cccccc.ccccccccccccccc.cccccccccccccccc.ccccccccccc...b.....|
+|.....b...................g.cccccccccccccccc.cccccccccccccccc.ccccccccccccccccc.cccccccccccccccc.....b.....|
+|.....b...................g.ccccccccccccc.ccccccccccccccccc.ccccccccc.ccccccccc.ccccccccccccccc......b.....|
+|.....b...................g.ccccccccccc.ccccccccccccccccc.cccccccccc.cccccccccccccccc.cccccccc.......b.....|
 |.....b...................g.ggggggggggggggggggggggggggggggggggggggggggg..............................b.....|
 |.....b...................g..........................................................................b.....|
 |.....b...................g.fffffffffff..............................................................b.....|

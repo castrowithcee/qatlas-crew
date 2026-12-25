@@ -1,0 +1,47 @@
+|  Spaces 2    Agents 0   │  1   ×     2        3        4      +   Files   Git   + Terminal   ◫ Split   ⤢ |
+| · app                  ▾│                                               │                                |
+|   ├─ · login            │                                               │32x14 focused true              |
+|   └─ · search           │                                               │bold evil                       |
+| · docs                  ┌──────────────────────────────────────────────────────┐                         |
+|                         │ Close space?                                       × │                         |
+|                         │ ──────────────────────────────────────────────────── │                         |
+|                         │ All programs in "app" will end.                      │                         |
+|                         │                                                      │                         |
+|                         │                                      Cancel   Close  │                         |
+|                         └──────────────────────────────────────────────────────┘                         |
+|                         │                                               │                                |
+|                         │                                               │                                |
+| + New   Menu            │                                               │                                |
+|      « Hide sidebar                                                     │                                |
+| Snippets                                                                                     ctrl+b Keys |
+
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaadbbbbbbbbdbbbbbbbbdbbbbbbbbdbbbdaaaaaaadbbbbbdaaaaaaaaaaaadbbbbbbbbbdbbb|
+|eeefffeeeeeeeeeeeeeeeeeegcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
+|dhhhhhcddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
+|dhhhhhcddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddciiiidddddddddddddddddddddddddddd|
+|dcdddddddddddddddddddddddjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddjdiiiiiiiiiiiihddddddddddddddddddddddddddddddddddddddddjddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddjdccccccccccccccccccccccccccccccccccccccccccccccccccccdjddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddjddddddddddddddddddddddddddddddddddddddddddddddddddddddjddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddjddddddddddddddddddddddddddddddddddddddddddddddddddddddjddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddjdddddddddddddddddddddddddddddddddddddkkkkkkkkdaaaaaaadjddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
+|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
+|bbbbbbbdbbbbbbdddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbllllllbbbbbb|
+
+a "\x1b[1;38;2;247;248;249;48;2;15;116;136m"
+b "\x1b[38;2;40;50;60;48;2;228;230;232m"
+c "\x1b[38;2;193;197;200;48;2;247;248;249m"
+d "\x1b[38;2;40;50;60;48;2;247;248;249m"
+e "\x1b[38;2;40;50;60;48;2;206;208;211m"
+f "\x1b[1;38;2;40;50;60;48;2;206;208;211m"
+g "\x1b[38;2;15;116;136;48;2;206;208;211m"
+h "\x1b[38;2;90;98;105;48;2;247;248;249m"
+i "\x1b[1;38;2;40;50;60;48;2;247;248;249m"
+j "\x1b[38;2;15;116;136;48;2;247;248;249m"
+k "\x1b[4;38;2;40;50;60;48;2;228;230;232m"
+l "\x1b[1;38;2;15;116;136;48;2;228;230;232m"
+cursor none

@@ -10,6 +10,11 @@ const pollInterval = 5 * time.Millisecond
 
 // Wait polls cond until it is true or the deadline passes, and reports which.
 func Wait(deadline time.Duration, cond func() bool) bool {
+	return WaitEvery(pollInterval, deadline, cond)
+}
+
+// WaitEvery is Wait with a longer interval, for a cond that costs something or leaves a trace such as a line in a log.
+func WaitEvery(interval, deadline time.Duration, cond func() bool) bool {
 	end := time.Now().Add(deadline)
 	for {
 		if cond() {
@@ -18,7 +23,7 @@ func Wait(deadline time.Duration, cond func() bool) bool {
 		if time.Now().After(end) {
 			return false
 		}
-		time.Sleep(pollInterval)
+		time.Sleep(interval)
 	}
 }
 

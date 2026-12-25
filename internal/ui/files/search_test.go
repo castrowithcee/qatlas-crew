@@ -54,7 +54,7 @@ func TestSearchContents(t *testing.T) {
 	f.see("main.go:41", "the needle here", "Stopped after 10 seconds, more may exist.")
 	f.snapshot("find_text")
 	f.refresh()
-	f.click("main.go:41")
+	f.open("main.go:41")
 	f.see("the needle here", "match 1/1", " 41 ")
 	f.click("esc Back") // clears the search of the text
 	f.click("esc Back")

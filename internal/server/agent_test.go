@@ -37,7 +37,7 @@ func (c *testClient) waitStatus(pane state.ID, agent, status string) (last api.E
 		}
 		return false
 	}) {
-		c.t.Fatalf("pane %s never became %s %s, last %+v", pane, agent, status, last.Info)
+		c.t.Fatalf("pane %s never became %s %s, last %+v, text:\n%s", pane, agent, status, last.Info, c.history(pane))
 	}
 	return last
 }
