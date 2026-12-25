@@ -128,7 +128,7 @@ func (l updateLooked) fire(m *Model) {
 }
 
 func (m *Model) tellUpdate(title string, lines ...string) {
-	m.show(&dialog{title: title, lines: lines, buttons: []string{"OK"}})
+	m.show(&dialog{title: title, lines: lines})
 }
 
 // askUpdate shows what is new in version and asks before the client detaches to install it. notes is the news
@@ -141,7 +141,7 @@ func (m *Model) askUpdate(version, notes string) {
 	}
 	m.show(&dialog{
 		title: newsTitle(version), aside: "you have " + shortVersion(u.Running), width: newsWidth, lines: lines,
-		note: "Your programs keep running during the update.", buttons: []string{"Update now", "esc Later"},
+		note: "Your programs keep running during the update.", buttons: []string{"Update now", "Later"},
 		accept: func(m *Model) {
 			m.detach()
 			u.Chosen = version // detach forgets an earlier choice

@@ -1,12 +1,12 @@
-|  Spa┌─ Snippets also in Qatlas Files ─────────────────────────────────────────────────────────── × ┐   ⤢ |
-| · on│ >  Search name, text or tag                                                                  │     |
-|     │                                                                                              │     |
-|     │ disk                    df -h                                                     ops        │     |
-|     │ follow log              journalctl -fu {{service}}                                           │     |
-|     │ restart                 systemctl restart {{service}}                                        │     |
-|     │ copy files              cp {} {{target}}                                          ⚠ no run   │     |
-|     │                                                                                              │     |
-|     │                                                                                              │     |
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐   ⤢ |
+| · on│ Snippets also in Qatlas Files                                        New • Edit • Delete   × │     |
+|     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|     │  Search name, text or tag                                                                    │     |
+|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │  disk                    df -h                                                    ops        │     |
+|     │  follow log              journalctl -fu {{service}}                                          │     |
+|     │  restart                 systemctl restart {{service}}                                       │     |
+|     │  copy files              cp {} {{target}}                                         ⚠ no run   │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -20,20 +20,18 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 | + Ne│                                                                                              │     |
-|     │  enter Insert   ctrl+enter Run   New   Edit   Delete   esc Close                             │     |
+|     │                                                                                Run   Insert  │     |
 | Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
-|aaaaabbccccccccccdddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
-|fffggbddd.dddddddddddddddddddddddd..................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....bgggggggggggggggggggggggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaafffffff.b.....|
-|.....bcccccccccccccccccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhh...........b.....|
-|.....bcccccccccccccccccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhh...........b.....|
-|.....bcccccccccccccccccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddiiiiiiiiii...b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
-|.....b..............................................................................................b.....|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc.ccc|
+|dddeeb.ffffffffggggggggggggggggggggg.......................................ccccchcccccchcccccccc....b.....|
+|.....b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
+|.....b..gggggggggggggggggggggggg....................................................................b.....|
+|.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b.eeeeeeeeeeeeeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddaaaaaddddddd.b.....|
+|.....b.fffffffffffffffffffffffgggggggggggggggggggggggggggggggggggggggggggggggggggggggggii...........b.....|
+|.....b.fffffffffffffffffffffffgggggggggggggggggggggggggggggggggggggggggggggggggggggggggii...........b.....|
+|.....b.fffffffffffffffffffffffgggggggggggggggggggggggggggggggggggggggggggggggggggggggggjjjjjjjjjj...b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
@@ -44,18 +42,20 @@
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
-|eeeeeb..............................................................................................b.....|
-|eeeeeb.aaaaaaaaaaaaaa.jjjjjjjjjjjeeeee.eeeee.eeeeee.eeeeeeee.jjjjeeeeeee............................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|cccccb..............................................................................................b.....|
+|cccccb...............................................................................ccccc.aaaaaaaa.b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
-c "\x1b[1m"
-d "\x1b[90m"
-e "\x1b[2;7m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-h "\x1b[1;34m"
-i "\x1b[33m"
-j "\x1b[1;2;7m"
-cursor 9,1 shape 0 blink true
+c "\x1b[2;7m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[1m"
+g "\x1b[90m"
+h "\x1b[1;2;7m"
+i "\x1b[1;34m"
+j "\x1b[33m"
+cursor 8,3 shape 0 blink true

@@ -1,11 +1,11 @@
-|  Spa┌─ Go to ─────────────────────────────────────────────────────────────────────────────────── × ┐   ⤢ |
-| · on│ >  Search space, branch, folder or agent                                                     │────┐|
-| · tw│ ○ all  ● waiting  ○ done  ○ working  ○ idle                                                  │    │|
-|   └─│                                                                                              │    │|
-|     │ one                                                                                          │    │|
-|     │    ● 1  claude  blocked · /work/api/server                                                   │    │|
-|     │                                                                                              │    │|
-|     │                                                                                              │    │|
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐   ⤢ |
+| · on│ Go to                                                                                      × │────┐|
+| · tw│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
+|   └─│  Search space, branch, folder or agent                                                       │    │|
+|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │    │|
+|     │ ○ all  ● waiting  ○ done  ○ working  ○ idle                                                  │    │|
+|     │  one                                                                                         │    │|
+|     │     ● 1  claude  blocked · /work/api/server                                                  │    │|
 |     │                                                                                              │    │|
 |     │                                                                                              │    │|
 |     │                                                                                              │    │|
@@ -20,17 +20,17 @@
 |     │                                                                                              │    │|
 |     │                                                                                              │    │|
 | + Ne│                                                                                              │    │|
-|     │  enter Go   tab Filter   esc Close                                                           │────┘|
+|     │                                                                                              │────┘|
 | Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
 
-|aaaaabbcccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddbd.ddd|
-|eeeffbggg.ggggggggggggggggggggggggggggggggggggg.....................................................bggggg|
-|.g...b.ggggg..hhhhhhhhh..gggggg..ggggggggg..gggggg..................................................b....g|
-|.ggggb..............................................................................................b....g|
-|.....bccccgg........................................................................................b....g|
-|.....beeeeieeeeffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....g|
-|.....b..............................................................................................b....g|
-|.....b..............................................................................................b....g|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc.ccc|
+|dddeeb.fffffg.......................................................................................bggggg|
+|.g...b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b....g|
+|.ggggb..ggggggggggggggggggggggggggggggggggggg.......................................................b....g|
+|.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b....g|
+|.....b.ggggg..hhhhhhhhh..gggggg..ggggggggg..gggggg..................................................b....g|
+|.....b.ffffgg.......................................................................................b....g|
+|.....b.ddddiddddeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.b....g|
 |.....b..............................................................................................b....g|
 |.....b..............................................................................................b....g|
 |.....b..............................................................................................b....g|
@@ -44,18 +44,17 @@
 |.....b..............................................................................................b....g|
 |.....b..............................................................................................b....g|
 |.....b..............................................................................................b....g|
-|dddddb..............................................................................................b....g|
-|dddddb.aaaaaaaaaa.jjjjdddddddd.jjjjddddddd..........................................................bggggg|
+|cccccb..............................................................................................b....g|
+|cccccb..............................................................................................bggggg|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[1;7;34m"
 b "\x1b[34m"
-c "\x1b[1m"
-d "\x1b[2;7m"
-e "\x1b[7m"
-f "\x1b[1;7m"
+c "\x1b[2;7m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[1m"
 g "\x1b[90m"
 h "\x1b[1;34m"
 i "\x1b[7;31m"
-j "\x1b[1;2;7m"
-cursor 9,1 shape 0 blink true
+cursor 8,3 shape 0 blink true

@@ -204,7 +204,7 @@ func (r settingRow) item(m *Model, now any) settingsItem {
 
 func (m *Model) openSettings() {
 	if m.side.ConfigFile == "" {
-		m.show(&dialog{title: "Settings", lines: []string{"There is no settings file here."}, buttons: []string{"OK"}})
+		m.show(&dialog{title: "Settings", lines: []string{"There is no settings file here."}})
 		return
 	}
 	m.show(&settingsPage{path: m.side.ConfigFile, file: config.ReadFile(m.side.ConfigFile)})

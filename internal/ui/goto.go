@@ -37,8 +37,8 @@ func (m *Model) showGoTo() {
 		rows:   (*Model).gotoRows,
 		chosen: gotoPane + string(m.foldID(m.client.Focused())),
 		buttons: []listButton{
-			{key: "enter", label: "Go", main: true, run: func(m *Model, s *searchList, id string) { m.goTo(s, id) }},
-			{key: "tab", label: "Filter", run: func(m *Model, s *searchList, _ string) { s.filter(m, s.only+1) }},
+			{key: "enter", main: true, run: func(m *Model, s *searchList, id string) { m.goTo(s, id) }},
+			{key: "tab", run: func(m *Model, s *searchList, _ string) { s.filter(m, s.only+1) }},
 		},
 	}
 	for _, f := range gotoFilters {

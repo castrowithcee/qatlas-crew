@@ -16,7 +16,6 @@ const (
 	settingsWidth  = 96
 	settingsHeight = 30
 	settingsNav    = 18
-	settingsClose  = " esc Close "
 )
 
 // settingsPage is the window of the settings: sections on the left and their settings on the right. In the narrow
@@ -39,27 +38,32 @@ type settingsPage struct {
 type settingsLine struct {
 	spans []span
 	hits  []settingsHit
-	input bool // the typed value
+	input bool // the typed value, which also takes the next line
 }
 
 type settingsHit struct{ x, width, control int }
 
 type settingsLayout struct {
-	box, close, selector, body, rule, note Rect
-	button                                 Rect   // Close, only in the wide view
-	sections                               []Rect // empty while the list of the narrow view is closed
-	items                                  []settingsItem
-	controls                               []settingsControl // of all items, in order
-	lines                                  []settingsLine
-	notes                                  []string
+	windowLayout
+	selector, body, note Rect
+	divider              Rect   // between the sections and the settings
+	sections             []Rect // empty while the list of the narrow view is closed
+	items                []settingsItem
+	controls             []settingsControl // of all items, in order
+	lines                []settingsLine
+	notes                []string
 }
 
 func (p *settingsPage) layout(m *Model) settingsLayout {
-	var l settingsLayout
+	w := popupWindow{title: "Settings", aside: "saved at once", width: settingsWidth, height: settingsHeight, fills: true}
+	l := settingsLayout{windowLayout: w.layout(m)}
+	in := l.content
+	l.note = Rect{in.X, in.Y + max(in.Height-1, 0), in.Width, min(1, in.Height)}
+	in.Height = max(in.Height-1, 0)
 	if m.narrow() {
-		p.layoutNarrow(m, &l)
+		p.layoutNarrow(in, &l)
 	} else {
-		p.layoutWide(m, &l)
+		p.layoutWide(in, &l)
 	}
 	if p.note != "" { // it grows upwards over the content
 		l.notes = strings.Split(m.method.Wrap(p.note, max(l.note.Width, 1), ""), "\n")
@@ -78,34 +82,27 @@ func (p *settingsPage) layout(m *Model) settingsLayout {
 	return l
 }
 
-func (p *settingsPage) layoutWide(m *Model, l *settingsLayout) {
-	w, h := min(settingsWidth, m.width), min(settingsHeight, m.height)
-	l.box = Rect{(m.width - w) / 2, (m.height - h) / 2, w, h}
-	l.close = Rect{l.box.X + w - 4, l.box.Y, 3, 1}
-	inner := max(h-3, 0) // the frame and the note
-	for i := range min(len(settingsSections), inner) {
-		l.sections = append(l.sections, Rect{l.box.X + 1, l.box.Y + 1 + i, min(settingsNav, max(w-2, 0)), 1})
+func (p *settingsPage) layoutWide(in Rect, l *settingsLayout) {
+	nav := min(settingsNav, in.Width)
+	for i := range min(len(settingsSections), in.Height) {
+		l.sections = append(l.sections, Rect{in.X, in.Y + i, nav, 1})
 	}
-	l.body = Rect{l.box.X + settingsNav + 3, l.box.Y + 1, max(w-settingsNav-4, 0), inner}
-	button := min(len(settingsClose), max(w-4, 0))
-	l.button = Rect{l.box.X + w - 2 - button, l.box.Y + h - 2, button, min(1, h)}
-	l.note = Rect{l.box.X + 2, l.button.Y, max(w-5-button, 0), l.button.Height}
+	l.divider = Rect{in.X + nav, in.Y, min(1, in.Width-nav), in.Height}
+	// The scrollbar is beside the content.
+	l.body = Rect{in.X + nav + 2, in.Y, max(in.Width-nav-1, 0), in.Height}
 }
 
-func (p *settingsPage) layoutNarrow(m *Model, l *settingsLayout) {
-	l.box = Rect{0, 0, m.width, m.height}
-	l.close = closeArea(m.width)
-	l.selector = Rect{0, 1, m.width, 1}
-	y := 2
+func (p *settingsPage) layoutNarrow(in Rect, l *settingsLayout) {
+	l.selector = Rect{in.X, in.Y, in.Width, min(1, in.Height)}
+	y := 1
 	if p.picking {
-		for range settingsSections {
-			l.sections = append(l.sections, Rect{0, y, m.width, 1})
+		for range min(len(settingsSections), max(in.Height-1, 0)) {
+			l.sections = append(l.sections, Rect{in.X, in.Y + y, in.Width, 1})
 			y++
 		}
 	}
-	l.rule = Rect{0, y, m.width, 1}
-	l.note = Rect{1, max(m.height-1, 0), max(m.width-2, 0), 1}
-	l.body = Rect{1, y + 1, max(m.width-1, 0), max(m.height-y-2, 0)}
+	l.divider = Rect{in.X, in.Y + y, in.Width, min(1, max(in.Height-y, 0))}
+	l.body = Rect{in.X, in.Y + y + 1, in.Width + 1, max(in.Height-y-1, 0)}
 }
 
 // content makes the lines of the items. The last column of the body is left to the scrollbar.
@@ -136,8 +133,7 @@ func (p *settingsPage) content(m *Model, l *settingsLayout) {
 			wrap(it.label, uv.Style{Attrs: uv.AttrBold})
 		}
 		if it.key != "" && it.key == p.editing {
-			text, _ := p.input.shown(m, max(width-2, 1))
-			l.lines = append(l.lines, settingsLine{spans: []span{{"> ", look.Current().Quiet}, {text: text}}, input: true})
+			l.lines = append(l.lines, settingsLine{input: true}, settingsLine{})
 			control += len(it.controls)
 		} else if len(it.controls) > 0 {
 			control = p.controlLines(m, l, it.controls, control, width)
@@ -314,12 +310,7 @@ func (p *settingsPage) bars(m *Model) []Bar {
 
 func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 	l := p.layout(m)
-	add(Surface{ID: "outside", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onOutside})
-	add(Surface{ID: "popup", Rect: l.box}, target{kind: onPopup})
-	add(Surface{ID: "popupclose", Rect: l.close}, target{kind: onOutside})
-	if l.button.Height > 0 {
-		add(Surface{ID: "settingsclose", Rect: l.button}, target{kind: onOutside})
-	}
+	l.place(m, add)
 	if l.selector.Height > 0 {
 		add(Surface{ID: "settingspick", Rect: l.selector}, target{kind: onItem, action: "pick"})
 	}
@@ -354,11 +345,13 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 
 func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 	l := p.layout(m)
-	c.ClearArea(uv.Rect(l.box.X, l.box.Y, l.box.Width, l.box.Height))
+	l.windowLayout.draw(c)
 	if m.narrow() {
-		p.drawNarrowHead(m, c, l)
+		p.drawSelector(m, c, l)
 	} else {
-		p.drawFrame(c, l)
+		for y := range l.divider.Height {
+			c.line(l.divider.X, l.divider.Y+y, l.divider.Width, span{"│", look.Current().Quiet})
+		}
 	}
 	for i, r := range l.sections {
 		style := uv.Style{}
@@ -373,41 +366,27 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 	return p.drawBody(m, c, l)
 }
 
-func (p *settingsPage) drawFrame(c *canvas, l settingsLayout) {
-	if l.box.Width < 3 || l.box.Height < 3 {
-		return
-	}
-	bold := uv.Style{Attrs: uv.AttrBold}
-	drawBox(c, l.box, look.Current().Focus)
-	c.line(l.box.X+2, l.box.Y, l.box.Width-7,
-		span{" Settings ", bold}, span{"saved to config.yaml at once ", look.Current().Quiet})
-	c.line(l.close.X, l.close.Y, l.close.Width, span{" × ", look.Current().Button})
-	c.line(l.button.X, l.button.Y, l.button.Width, span{settingsClose, look.Current().Button})
-	for y := l.body.Y; y < l.body.Y+l.body.Height && l.box.Width > settingsNav+4; y++ {
-		c.line(l.box.X+settingsNav+1, y, 1, span{"│", look.Current().Quiet})
-	}
-}
-
-func (p *settingsPage) drawNarrowHead(m *Model, c *canvas, l settingsLayout) {
-	c.line(0, 0, l.box.Width, span{" Settings", uv.Style{Attrs: uv.AttrBold}})
-	c.line(l.close.X, l.close.Y, l.close.Width, span{closeSwitch, look.Current().Button})
+func (p *settingsPage) drawSelector(m *Model, c *canvas, l settingsLayout) {
 	arrow := " ▾"
 	if p.picking {
 		arrow = " ▴"
 	}
-	c.line(l.selector.X, l.selector.Y, l.selector.Width,
-		span{m.pad(" "+settingsSections[p.section].name+arrow, l.selector.Width), look.Current().Button})
-	c.rule(l.rule, look.Current().Quiet)
+	if l.selector.Height > 0 {
+		c.line(l.selector.X, l.selector.Y, l.selector.Width,
+			span{m.pad(" "+settingsSections[p.section].name+arrow, l.selector.Width), look.Current().Button})
+	}
+	c.rule(l.divider, look.Current().Quiet)
 }
 
 func (p *settingsPage) drawBody(m *Model, c *canvas, l settingsLayout) *tea.Cursor {
 	var cursor *tea.Cursor
+	width := max(l.body.Width-1, 0)
 	for y := range max(min(len(l.lines)-p.first, l.body.Height), 0) {
 		line := l.lines[p.first+y]
-		c.line(l.body.X, l.body.Y+y, max(l.body.Width-1, 0), line.spans...)
 		if line.input {
-			_, column := p.input.shown(m, max(l.body.Width-3, 1))
-			cursor = tea.NewCursor(l.body.X+2+column, l.body.Y+y)
+			cursor = m.drawField(c, Rect{l.body.X, l.body.Y + y, width, min(fieldRows, l.body.Height-y)}, &p.input, "", true)
+		} else if len(line.spans) > 0 {
+			c.line(l.body.X, l.body.Y+y, width, line.spans...)
 		}
 	}
 	return cursor
