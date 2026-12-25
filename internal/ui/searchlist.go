@@ -22,6 +22,8 @@ type listRow struct {
 	id    string
 	head  bool // a heading, chosen only if the user asks for it
 	tail  bool // a further line of the row above, with its id
+	more  bool // goes on the text of the row above, which was wrapped
+	split int  // where the second of two columns starts, 0 for one column
 	spans []span
 }
 
@@ -62,6 +64,10 @@ type searchList struct {
 	used   bool      // a key was pressed in it
 
 	scope *commandScope // of the list of actions, nil for any other
+
+	Selection
+	onBelow bool // the selection is in the lines below the list
+	onRight bool // it is in the second of two columns
 }
 
 type listPlace struct{ row, height int }
@@ -72,6 +78,7 @@ type searchListLayout struct {
 	chips       []Rect
 	tabs        []Rect
 	below       []string
+	belowSeps   []string
 	belowAt     int // the row of the first line of below
 	rows        []listRow
 }
@@ -134,7 +141,9 @@ func (s *searchList) frame(m *Model) searchListLayout {
 		l.tabs, in = s.tabs.layout(m, in)
 	}
 	for _, line := range s.below {
-		l.below = append(l.below, wrapped(m, line, l.room(m))...)
+		pieces := wrapped(m, line, l.room(m))
+		l.below = append(l.below, pieces...)
+		l.belowSeps = append(l.belowSeps, WrapSeps(line, pieces)...)
 	}
 	if n := len(l.below); n > 0 {
 		in.Height = max(in.Height-n-1, 0)
@@ -364,6 +373,8 @@ func (s *searchList) gesture(m *Model, t target, g Gesture) {
 		}
 	case t.action == actField && m.fieldGesture(&s.input, g):
 		m.relayout()
+	case s.selects(m, g):
+		m.dirty = true
 	case g.Kind == Hover && t.action == "row" && !s.pickOnly:
 		s.chosen, m.dirty = string(t.id), true
 	case g.Kind == Click && t.kind == onOutside:
@@ -413,6 +424,7 @@ func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 		}
 		c.line(r.X, r.Y, r.Width, span{s.chip(i), style})
 	}
+	markText(c, s.Marked())
 	return m.drawField(c, l.input, &s.input, s.hint, true)
 }
 

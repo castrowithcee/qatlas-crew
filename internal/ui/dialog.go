@@ -44,14 +44,18 @@ type dialog struct {
 	under   overlay           // what comes back when it closes, nil for the screen
 	first   int               // the first line that shows
 	at      int               // the chosen button
+
+	Selection
+	onNote bool // the selection is in the note, not in the lines
 }
 
 // dialogLayout is where the parts of a dialog are.
 type dialogLayout struct {
 	windowLayout
-	text, input Rect
-	lines, note []string
-	noteAt      int // the row of the first line of note
+	text, input    Rect
+	lines, note    []string
+	seps, noteSeps []string // what stands before each of them in the text
+	noteAt         int      // the row of the first line of note
 }
 
 // window is the window of the dialog without the height of its content.
@@ -76,14 +80,16 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	var out dialogLayout
 	w := d.window(m)
 	if w.aside != d.aside {
-		out.lines = append(wrapped(m, d.aside, w.room(m)), "")
+		out.wrap(m, d.aside, w.room(m))
+		out.wrap(m, "", w.room(m))
 	}
 	for _, line := range d.lines {
-		out.lines = append(out.lines, wrapped(m, line, w.room(m))...)
+		out.wrap(m, line, w.room(m))
 	}
 	extra := 0
 	if d.note != "" {
 		out.note = wrapped(m, d.note, w.room(m))
+		out.noteSeps = WrapSeps(d.note, out.note)
 		extra += len(out.note) + 1 // and a blank line above
 	}
 	if d.input != nil {
@@ -100,6 +106,55 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	}
 	d.first = max(min(d.first, len(out.lines)-out.text.Height), 0)
 	return out
+}
+
+var unmarked = strings.NewReplacer(standOut, "", standOutEnd, "", ruleMark, "", linkMark, "")
+
+func (l *dialogLayout) wrap(m *Model, line string, width int) {
+	pieces := wrapped(m, line, width)
+	l.lines = append(l.lines, pieces...)
+	plain := make([]string, len(pieces))
+	for i, p := range pieces {
+		plain[i] = unmarked.Replace(p)
+	}
+	if line == ruleMark {
+		l.seps = append(l.seps, "") // no line of the text
+		return
+	}
+	l.seps = append(l.seps, WrapSeps(unmarked.Replace(line), plain)...)
+}
+
+// selectable is the text of the dialog that the mouse selects, its note or the lines above.
+func (d *dialog) selectable(m *Model) Text {
+	area := func() TextArea {
+		l := d.layout(m)
+		rows, seps, at, top := l.lines, l.seps, l.text, d.first
+		if d.onNote {
+			shown := max(min(len(l.note), l.content.Y+l.content.Height-l.noteAt), 0)
+			rows, seps, at, top = l.note, l.noteSeps, Rect{l.text.X, l.noteAt, l.text.Width, shown}, 0
+		}
+		return TextArea{Area: at, Top: top, Len: len(rows), Width: m.method.StringWidth, Row: func(i int) TextRow {
+			return TextRow{X: at.X, Text: unmarked.Replace(rows[i]), Sep: seps[i]}
+		}}
+	}
+	if d.onNote {
+		return Text{Area: area}
+	}
+	return Text{Area: area, Scroll: func(by int) { d.scroll(m, by) }}
+}
+
+// startRow is the row of the screen where a gesture began.
+func startRow(g Gesture) int {
+	_, y := g.Origin()
+	return y + g.Y - g.LY
+}
+
+// selects takes the gestures that select the text of the dialog.
+func (d *dialog) selects(m *Model, g Gesture) bool {
+	if g.Kind == DoubleClick || g.Kind == DragStart {
+		d.onNote = d.note != "" && startRow(g) >= d.layout(m).noteAt
+	}
+	return d.Gesture(d.selectable(m), g, g.X, g.Y)
 }
 
 // outstanding splits a line at the signs of what stands out. out says whether its start does, and the result whether
@@ -233,6 +288,8 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 		d.scroll(m, g.Steps)
 	case t.action == actField && m.fieldGesture(d.input, g):
 		m.relayout()
+	case d.selects(m, g):
+		m.dirty = true
 	case t.action == actLink:
 		if g.Kind == Click && g.Button == Left {
 			m.follow(d.link)
@@ -254,6 +311,7 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 			c.line(l.text.X, y, l.text.Width, span{line, look.Current().Quiet})
 		}
 	}
+	markText(c, d.Marked())
 	if d.input == nil {
 		return nil
 	}

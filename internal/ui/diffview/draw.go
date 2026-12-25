@@ -177,13 +177,7 @@ var signStyles = map[byte]tui.TextStyle{'-': tui.StyleFail, '+': tui.StyleOK, ' 
 func (v *View) cell(hunk, j, width int) string {
 	v.drawn++
 	l := v.diff.Hunks[hunk].Lines[j]
-	mark := ""
-	if l.Shortened {
-		mark += shortenedMark
-	}
-	if l.NoBreak && l.Sign != ' ' {
-		mark += noBreakMark
-	}
+	mark := notes(l)
 	k := ink{fill: v.fill(l.Sign), spans: v.spans(hunk, j)}
 	if k.fill.Line != nil {
 		k.words = v.words(hunk, j)

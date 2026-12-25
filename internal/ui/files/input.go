@@ -189,7 +189,7 @@ func (a *Area) gesture(g ui.Gesture) {
 		a.wheel(p, g.Steps)
 	case a.grip.Own(a.bars, g, g.LX, g.LY) || a.grip.Kit(a.targets, g, g.LX, g.LY):
 	case a.barClick(g):
-	case a.inSearch(p, g):
+	case a.inText(p, g):
 	case p.edit != nil:
 		a.editGesture(p.edit, g)
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:

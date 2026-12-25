@@ -247,6 +247,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 		}
 		if ev.Kind == Press && ev.Button == Left {
 			m.clearSelection()
+			m.clearTexts()
 		}
 		if !m.askLink(ev) {
 			m.route(ev)

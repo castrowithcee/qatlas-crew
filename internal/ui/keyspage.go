@@ -66,7 +66,7 @@ func (m *Model) twoColumns(groups [][][]span, column int) []listRow {
 	first, second := slices.Concat(groups[:split]...), slices.Concat(groups[split:]...)
 	var out []listRow
 	for i := range max(len(first), len(second)) {
-		spans, used := []span{{text: " "}}, 0
+		spans, used, split := []span{{text: " "}}, 0, 1+column+keyGap
 		if i < len(first) {
 			spans = append(spans, first[i]...)
 			for _, s := range first[i] {
@@ -77,7 +77,7 @@ func (m *Model) twoColumns(groups [][][]span, column int) []listRow {
 			spans = append(spans, span{text: strings.Repeat(" ", max(column-used, 0)+keyGap)})
 			spans = append(spans, second[i]...)
 		}
-		out = append(out, listRow{spans: spans})
+		out = append(out, listRow{spans: spans, split: split})
 	}
 	return out
 }
