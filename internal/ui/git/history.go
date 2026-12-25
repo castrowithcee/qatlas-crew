@@ -99,11 +99,7 @@ func (h *history) take(msg tea.Msg) {
 			h.commit.openDiff()
 		}
 	default:
-		if h.commit != nil {
-			h.commit.press(m.do)
-		} else {
-			h.press(m.do)
-		}
+		h.press(m.do)
 	}
 }
 
@@ -209,7 +205,7 @@ func (h *history) key(msg tea.KeyPressMsg) (done bool) {
 		h.enter()
 	case "m":
 		h.a.menu(h, 1, h.top+1)
-	case keyCurrent:
+	case "b":
 		if l.from != "" {
 			h.press(buttonCurrent)
 		}
@@ -220,7 +216,7 @@ func (h *history) key(msg tea.KeyPressMsg) (done bool) {
 		case l.from != "":
 			h.press(buttonCurrent)
 		default:
-			return s == "esc"
+			h.a.turn(0)
 		}
 	}
 	return false
@@ -238,8 +234,14 @@ func (h *history) move(by int) {
 }
 
 func (h *history) press(id string) {
+	if h.commit != nil {
+		h.commit.press(id)
+		return
+	}
 	l := h.log
 	switch id {
+	case buttonBack:
+		h.a.turn(0)
 	case buttonAllFiles:
 		h.open(l.from, l.label, "")
 		h.refresh()
@@ -312,3 +314,5 @@ func lines(message string, width int) (all []string) {
 }
 
 func (h *history) typing() bool { return false }
+
+func (h *history) more() []ui.Choice { return h.choices() }

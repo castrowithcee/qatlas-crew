@@ -184,7 +184,8 @@ func (m *Model) followMachine() error {
 	switch {
 	case alone && sel.State != machines.Connected && sel.State != machines.Connecting:
 		return sel.Err
-	case sel.ID != before.ID || sel.Target != before.Target || sel.Session != before.Session: // it was removed or changed
+	case sel.ID != before.ID || sel.Target != before.Target || sel.SSHConfig != before.SSHConfig ||
+		sel.Session != before.Session: // it was removed or changed
 		m.machine.heading = nil
 		m.turnTo(sel, m.lost()...)
 	case sel.Client != before.Client && before.Client == nil:
@@ -255,9 +256,14 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	m.introduce()
 	m.relayout()
 	m.goOn()
+	for p := pop; p != nil; p = beneath(p) {
+		if page, ok := p.(*settingsPage); ok && page.section == machinesSection { // it is about all machines
+			m.show(page)
+		}
+	}
 	switch {
 	case len(lines) > 0:
-		m.inform("No longer on "+machineName(before), lines...)
+		m.informOver(m.pop, "No longer on "+machineName(before), lines...)
 	case sel.ID == before.ID:
 		m.pop = pop // about something else, as there was nothing here
 	}
@@ -406,7 +412,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 				add(s, t)
 			}
 		case onHost, onHostFold, onFull, onUnfull, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
-			onSpacesTab, onAgentsTab, onSpaces, onSpaceBar, onAgents, onAgentBar:
+			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar:
 			add(s, t)
 		}
 	}

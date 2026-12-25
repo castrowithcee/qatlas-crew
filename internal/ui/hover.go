@@ -79,7 +79,7 @@ func (m *Model) hotNow() hot {
 // only dragged are not.
 func (m *Model) clickable(id string, t target) bool {
 	switch t.kind {
-	case onFrame, onScreen, onBorder, onDivider, onSpaces, onAgents, onFloat, onFloatAway:
+	case onFrame, onScreen, onBorder, onDivider, onSpaces, onAgents, onListHead, onFloat, onFloatAway:
 		return false
 	case onPopup:
 		return strings.HasPrefix(id, "scroll:")

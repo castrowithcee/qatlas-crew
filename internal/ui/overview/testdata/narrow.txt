@@ -1,8 +1,9 @@
-/ filter by name, folder, branch, language
-● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
+/ filter by name, folder, bran…   Cards • Refresh
+● all 3  ○ changed 1
+○ to push 1  ○ to pull 1
 ──────────────────────────────────────────────────
   Name▾                          Changes   Remote
-  demo 3
+  demo 3 ─────────────────────────────────────────
   broken        Could not read: not a repository
   code                           clean     none
   demo                           3         ↑1 ↓2
@@ -16,9 +17,8 @@
 
 
 
-──────────────────────────────────────────────────
-  v Cards   / Filter   s Sort: Name
-  c Next selection   m Menu
+
+
  ‹ Terminal
  ≡ Switch   demo · 1
  0 waiting · 0 working · main

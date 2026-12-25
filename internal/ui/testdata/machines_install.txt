@@ -10,7 +10,7 @@
 |                         │ qcrew is missing there. This version is copied over  │                        │|
 |                         │ ssh and checked, nothing else changes:               │                        │|
 |                         │ Version: v2                                          │                        │|
-|                         │ Target: dev@build                                    │                        │|
+|                         │ Target: ssh://dev@build                              │                        │|
 |                         │ Place: /home/me/.local/bin/qcrew                     │                        │|
 |                         │                                                      │                        │|
 |                         │                                    Cancel   Install  │                        │|

@@ -17,6 +17,7 @@ type page struct {
 	lines         []string
 	targets       []tui.Target
 	bars          []ui.Bar // the scroll bars the area draws
+	cursor        *tea.Cursor
 }
 
 func (g *page) room() int { return max(g.height-len(g.lines), 0) }
@@ -29,27 +30,36 @@ func (g *page) text(styles tui.Styles, style tui.TextStyle, s string) {
 // View implements ui.Area.
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	a.styles = look.Styles() // the theme may have changed
-	bar, barTargets := look.KeyBar(width, height, a.barActions(width))
-	g := &page{width: width, height: max(height-len(bar), 0)}
+	buttons, targets := look.Buttons(a.styles, width, a.bottom())
+	g := &page{width: width, height: max(height-len(buttons), 0)}
 	if p := a.at; p != nil {
-		a.repoTitle(g, p)
-		switch v := a.current(); {
-		case v != nil && p.job != nil:
-			a.drawJob(g, p.job)
-		case v != nil:
-			v.draw(g, focused)
-		case p.err != "":
-			g.text(a.styles, tui.StyleHint, "Could not read the repositories.")
-			g.text(a.styles, tui.StyleHint, p.err)
-		case p.known:
-			g.text(a.styles, tui.StyleHint, "No repository here.")
-		default:
-			g.text(a.styles, tui.StyleHint, "Loading…")
-		}
+		a.head(g, p)
+		a.drawBody(g, p, focused)
 	}
-	lines, targets := look.Dock(g.lines, g.targets, height, bar, barTargets)
-	a.targets, a.bars, a.drawn = targets, g.bars, width
-	return strings.Join(lines, "\n"), nil
+	if len(buttons) > 0 {
+		g.foot(buttons, targets, g.height)
+	}
+	for len(g.lines) < height {
+		g.lines = append(g.lines, "")
+	}
+	a.targets, a.bars, a.drawn = g.targets, g.bars, width
+	return strings.Join(g.lines[:max(height, 0)], "\n"), g.cursor
+}
+
+func (a *Area) drawBody(g *page, p *place, focused bool) {
+	switch v := a.current(); {
+	case v != nil && p.job != nil:
+		a.drawJob(g, p.job)
+	case v != nil:
+		v.draw(g, focused)
+	case p.err != "":
+		g.text(a.styles, tui.StyleHint, "Could not read the repositories.")
+		g.text(a.styles, tui.StyleHint, p.err)
+	case p.known:
+		g.text(a.styles, tui.StyleHint, "No repository here.")
+	default:
+		g.text(a.styles, tui.StyleHint, "Loading…")
+	}
 }
 
 // width is the number of cells s takes.

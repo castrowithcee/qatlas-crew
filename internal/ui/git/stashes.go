@@ -105,7 +105,7 @@ func (s *stashes) draw(g *page, focused bool) {
 
 // keys of the view and what they do.
 var stashKeys = map[string]string{
-	"a": actionApply, "enter": actionApply, "p": actionPop, "d": actionDrop, "z": actionStash, "Z": actionStashNew,
+	"a": actionApply, "enter": actionApply, "p": actionPop, "d": actionDrop, "delete": actionDrop, "z": actionStash, "Z": actionStashNew,
 }
 
 func (s *stashes) key(msg tea.KeyPressMsg) (done bool) {
@@ -117,7 +117,7 @@ func (s *stashes) key(msg tea.KeyPressMsg) (done bool) {
 	}
 	switch {
 	case k == "esc":
-		return true
+		s.a.turn(0)
 	case k == "m":
 		s.a.menu(s, 1, s.top+1)
 	default:
@@ -135,6 +135,21 @@ func (s *stashes) do(id string) {
 	case buttonActions:
 		s.a.menu(s, 1, s.top+1)
 	}
+}
+
+func (s *stashes) press(id string) {
+	if id == buttonBack {
+		s.a.turn(0)
+		return
+	}
+	s.do(id)
+}
+
+func (s *stashes) more() []ui.Choice {
+	if s.err != "" || !s.loaded {
+		return nil
+	}
+	return s.choices()
 }
 
 func (s *stashes) askName(untracked bool) {

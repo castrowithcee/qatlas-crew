@@ -305,7 +305,12 @@ func (c *commit) click(x, y int) {
 func (c *commit) press(id string) {
 	switch id {
 	case buttonBack:
+		if c.h.wide {
+			c.inDiff, c.opened = false, false // beside the files there is one way only
+		}
 		c.back()
+	case actionCopyHash:
+		c.h.a.host.CopyPath(c.info.ID)
 	case buttonNext, buttonSplit:
 		c.pressDiff(id)
 	case buttonActions:

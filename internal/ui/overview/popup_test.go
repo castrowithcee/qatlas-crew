@@ -20,7 +20,7 @@ func (f *fixture) named() (actions, entries []string) {
 	for _, a := range f.area.Actions() {
 		known(a.Label)
 		actions = append(actions, a.Label)
-		if a.Key == "" || a.Desc == "" {
+		if a.ID == "" || a.Desc == "" {
 			f.t.Errorf("%+v is not whole", a)
 		}
 	}
@@ -39,7 +39,7 @@ func TestActionsAndTyping(t *testing.T) {
 	f.open()
 	f.wait("the repositories", func() bool { return f.shows("demo 3") })
 	actions, entries := f.named()
-	if !slices.Contains(actions, "Filter") || slices.Contains(actions, "Menu") || f.area.Typing() {
+	if !slices.Contains(actions, "Filter") || f.area.Typing() {
 		t.Errorf("list: typing %t, %q", f.area.Typing(), actions)
 	}
 	for _, want := range []string{"Details", "Open as space", "Copy path"} {
@@ -49,7 +49,7 @@ func TestActionsAndTyping(t *testing.T) {
 	}
 
 	f.key("/")
-	if actions, entries = f.named(); !f.area.Typing() || entries != nil || !slices.Contains(actions, "Done") {
+	if actions, entries = f.named(); !f.area.Typing() || entries != nil {
 		t.Errorf("filter: typing %t, %q, %q", f.area.Typing(), actions, entries)
 	}
 	f.key("esc")
@@ -58,5 +58,20 @@ func TestActionsAndTyping(t *testing.T) {
 	f.key("enter")
 	if actions, entries = f.named(); f.area.Typing() || !slices.Contains(actions, "Git") || !slices.Contains(entries, "Copy path") {
 		t.Errorf("page: typing %t, %q, %q", f.area.Typing(), actions, entries)
+	}
+}
+
+func TestActionsAreDoneByTheirID(t *testing.T) {
+	f := start(t, 100, 44, demo())
+	f.open()
+	f.wait("the repositories", func() bool { return f.shows("demo 3") })
+	f.area.Update(ui.ActionMsg{ID: spotFilter})
+	if !f.area.Typing() {
+		t.Error("Filter does not take the keyboard")
+	}
+	cards := f.area.prefs.CardsView()
+	f.area.Update(ui.ActionMsg{ID: spotView})
+	if f.area.Typing() || f.area.prefs.CardsView() == cards {
+		t.Errorf("typing %t, cards %t", f.area.Typing(), cards)
 	}
 }

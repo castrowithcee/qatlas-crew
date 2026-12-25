@@ -31,6 +31,8 @@ const (
 // the user's ssh apply.
 type SSH struct {
 	Target string
+	// Config is the ssh configuration file to use instead of the usual ones, "" for those.
+	Config string
 	Layout store.Layout
 	// Managed adds Crew's own options: compression, keepalives, a connection
 	// timeout and a shared connection of its own. Without it, only what keeps
@@ -50,12 +52,21 @@ func (s SSH) controlPath() string {
 	if runtime.GOOS == "windows" {
 		return ""
 	}
-	sum := sha256.Sum256([]byte(s.Target))
+	sum := sha256.Sum256([]byte(s.identity()))
 	path, err := filepath.Abs(filepath.Join(s.Layout.Run(), "cm-"+hex.EncodeToString(sum[:8])))
 	if err != nil || len(path) > maxControlPath {
 		return ""
 	}
 	return path
+}
+
+// identity tells apart what is reached: the same name can stand for another
+// machine in another configuration file.
+func (s SSH) identity() string {
+	if s.Config == "" {
+		return s.Target
+	}
+	return s.Target + "\x00" + s.Config
 }
 
 // sharing keeps Crew apart from the shared connections of the user: it uses its
@@ -73,6 +84,9 @@ func (s SSH) sharing() []string {
 // call may ask for a password, and no call accepts an unknown host key.
 func (s SSH) arguments(interactive bool, command string) []string {
 	var args []string
+	if s.Config != "" {
+		args = []string{"-F", s.Config}
+	}
 	if s.Managed {
 		args = append(append(args, "-C"), s.sharing()...)
 	}
@@ -97,6 +111,11 @@ func (s SSH) arguments(interactive bool, command string) []string {
 func (s SSH) program() (string, error) {
 	if err := CheckTarget(s.Target); err != nil {
 		return "", err
+	}
+	if s.Config != "" {
+		if err := configReadable(s.Config); err != nil {
+			return "", err
+		}
 	}
 	if s.Managed {
 		if err := s.Layout.Ensure(); err != nil {

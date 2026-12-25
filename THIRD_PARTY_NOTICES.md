@@ -312,7 +312,7 @@ Cells and styles on which Bubble Tea draws, pinned to commit `39a299002c94`.
 
 ## github.com/charmbracelet/x
 
-Helpers for escape sequences and character widths (`ansi` v0.12.0), the terminal mode (`term` v0.2.2, `termios` v0.1.1)
+Helpers for escape sequences and character widths (`ansi` v0.12.1), the terminal mode (`term` v0.2.2, `termios` v0.1.1)
 and Windows consoles (`windows` v0.2.2).
 
 - Source: <https://github.com/charmbracelet/x>

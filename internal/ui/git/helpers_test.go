@@ -48,6 +48,9 @@ type disk struct {
 	last      api.GitLast
 
 	commits  int // of the history, numbered from 1, the oldest
+	upstream string
+	ahead    int
+	behind   int
 	branches []api.GitBranch
 	stashes  []api.GitStash
 	done     api.GitDone // the answer of the next action
@@ -100,7 +103,8 @@ func (d *disk) status(raw json.RawMessage) (any, string) {
 	if rev == p.Revision {
 		return api.GitStatus{Revision: rev, Unchanged: true}, ""
 	}
-	return api.GitStatus{Revision: rev, Branch: "main", Commit: commitID(d.commits), Changes: r.changes, Total: len(r.changes)}, ""
+	return api.GitStatus{Revision: rev, Branch: "main", Commit: commitID(d.commits), Changes: r.changes, Total: len(r.changes),
+		Upstream: d.upstream, Ahead: d.ahead, Behind: d.behind}, ""
 }
 
 func (d *disk) diff(raw json.RawMessage) (any, string) {

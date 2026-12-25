@@ -8,7 +8,7 @@ func TestHoverAt(t *testing.T) {
 		f := start(t, 100, 34, many(15))
 		f.open()
 		if cards {
-			f.click("v Cards")
+			f.click("Cards")
 		}
 		var rows, nothing, tallest int
 		for y := range 34 {

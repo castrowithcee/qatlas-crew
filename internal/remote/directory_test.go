@@ -82,7 +82,7 @@ func TestDirectoryKeepsForeignFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, content := range []string{
-		`{"format":2,"data":{}}`,
+		`{"format":3,"data":{}}`,
 		`{"format":1,"data":{"machines":[{"id":"00000000000000000000000000000000","name":"m","target":"-x","session":"default"}]}}`,
 	} {
 		if err := os.WriteFile(directoryFile(l), []byte(content), 0o600); err != nil {

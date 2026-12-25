@@ -14,7 +14,7 @@ import (
 var about = map[string]look.Action{
 	"Changes": {Desc: "What differs from the last commit"}, "History": {Desc: "Commits of this branch"},
 	"Branches": {Desc: "Switch, create and fetch"}, "Stashes": {Desc: "Changes put aside"},
-	"Repo": {Desc: "Choose another repository"}, "Back": {Desc: "To what showed before"},
+	"Find": {Desc: "A file by its name"}, "Back": {Desc: "To what showed before"},
 	"Close": {Desc: "Close the report"}, "Cancel": {Desc: "Stop what runs"},
 
 	"Stage": {Label: "Stage file"}, "Unstage": {Label: "Unstage file"},
@@ -56,11 +56,21 @@ func describe(a look.Action) look.Action {
 	return a
 }
 
-func opensMenu(a look.Action) bool { return a.Key == keyMenu }
+func opensMenu(a look.Action) bool { return a.ID == buttonActions }
 
 // Actions implements ui.ActionLister.
 func (a *Area) Actions() []look.Action {
-	out := slices.DeleteFunc(a.barActions(a.drawn), opensMenu)
+	if a.at == nil {
+		return nil
+	}
+	var out []look.Action
+	for _, b := range a.bottom() {
+		out = append(out, look.Action{ID: b.ID, Label: b.Label})
+	}
+	out = append(out, slices.DeleteFunc(a.barActions(a.drawn), opensMenu)...)
+	if v := a.current(); v != nil && a.at.job == nil && v.way(a.drawn) != "" {
+		out = append(out, look.Action{ID: buttonBack, Key: "esc", Label: "Back"})
+	}
 	for i := range out {
 		out[i] = describe(out[i])
 	}
@@ -69,10 +79,11 @@ func (a *Area) Actions() []look.Action {
 
 // MenuEntries implements ui.ActionLister.
 func (a *Area) MenuEntries() []ui.MenuEntry {
-	if !slices.ContainsFunc(a.barActions(a.drawn), opensMenu) {
+	v := a.current()
+	if v == nil || a.at.job != nil {
 		return nil
 	}
-	return ui.MenuEntries(a.current().choices(), describe)
+	return ui.MenuEntries(v.more(), describe)
 }
 
 // Typing implements ui.ActionLister.

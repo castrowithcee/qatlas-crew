@@ -65,12 +65,15 @@ func (a *Area) rowOf(p *place, repo string) *row {
 	return r
 }
 
-// page draws everything about one repository of p, with the actions below.
+// page draws everything about one repository of p, with the way back and the actions above.
 func (a *Area) page(p *place, repo string, width, height int, focused bool) string {
 	a.paged, a.drawn = true, repo
-	below, keys := look.KeyBar(width, height, a.pageButtons())
-	room := max(height-len(below), 0)
-	a.keys = append(a.keys, tui.OffsetTargets(keys, 0, room)...)
+	head, keys := look.Head(a.styles, width, pageActions(), func(room int) []string {
+		return []string{a.title(p, repo, p.rows[repo], room)}
+	})
+	a.keys = append(a.keys, keys...)
+	a.bodyY = len(head)
+	room := max(height-len(head), 0)
 
 	body := width
 	lines := a.compose(p, repo, body)
@@ -78,12 +81,11 @@ func (a *Area) page(p *place, repo string, width, height int, focused bool) stri
 		body--
 		lines = a.compose(p, repo, body)
 	}
-	out := a.scrolled(a.rowOf(p, repo), lines, body, room, focused)
-	for len(out) < room {
+	out := append(head, a.scrolled(a.rowOf(p, repo), lines, body, room, focused)...)
+	for len(out) < height {
 		out = append(out, "")
 	}
-	out = append(out, below...)
-	return strings.Join(out[:min(len(out), height)], "\n")
+	return strings.Join(out[:max(min(len(out), height), 0)], "\n")
 }
 
 // scrolled is the part of lines that shows, with the mark of the selection and the scrollbar. Everything to open is
@@ -136,7 +138,7 @@ func (a *Area) compose(p *place, repo string, width int) []cell {
 	}
 	a.items = nil
 	r := p.rows[repo]
-	head := []cell{a.title(p, repo, r, width), {item: -1}}
+	var head []cell
 	switch {
 	case r != nil && r.err != "":
 		head = append(head, a.line(width, tui.StyleWarn, "Could not read: "+r.err), cell{item: -1})
@@ -185,14 +187,10 @@ func (a *Area) section(title string, width int, lines []cell) []cell {
 	return append(append(out, lines...), cell{item: -1})
 }
 
-// pageButtons are the entries of the bar of the page of a repository.
-func (a *Area) pageButtons() []look.Action {
-	var out []look.Action
-	if a.backed {
-		out = append(out, look.Action{Key: "esc", Label: "Back"})
-	}
+// pageActions are those above the page of a repository.
+func pageActions() (out []look.Action) {
 	for _, b := range actions {
-		out = append(out, look.Action{Key: b.key, Label: b.label})
+		out = append(out, look.Action{ID: b.id, Key: b.key, Label: b.label})
 	}
 	return out
 }

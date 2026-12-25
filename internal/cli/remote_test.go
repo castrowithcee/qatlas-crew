@@ -29,7 +29,7 @@ func TestParseRemote(t *testing.T) {
 		{args: "--remote a --remote-keybindings=local --remote-keybindings=server", wrong: "only be given once"},
 		{args: "--remote a extra", wrong: "unknown argument"},
 	} {
-		target, session, keys, err := parseRemote(strings.Fields(tt.args))
+		target, _, session, keys, err := parseRemote(strings.Fields(tt.args))
 		switch {
 		case tt.wrong != "":
 			if err == nil || !strings.Contains(err.Error(), tt.wrong) {

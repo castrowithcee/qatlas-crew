@@ -1,0 +1,62 @@
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Settings saved at once                                                                     × │────┐|
+| ▾ th│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
+| · ho│  Appearance       │ Work on another computer from this window. Its spaces stand in the       │    │|
+| ▾ on│  Sidebar          │ sidebar next to yours.                                                   │    │|
+| · on│  Tabs             │ Programs you start there run there and go on when you close qcrew or     │    │|
+| ▾ tw│  Panes            │ lose the connection.                                                     │    │|
+| · on│  Mouse            │                                                                          │    │|
+| ▾ th│  Terminal         │ ! one  needs you to sign in                       Sign in   ● on   More  │    │|
+| · on│  Machines         │ one                                                                      │    │|
+|     │  Integrations     │ one: ssh needs you to log in                                             │    │|
+|     │  Prompt editor    │ ──────────────────────────────────────────────────────────────────────── │    │|
+|     │  Snippets         │ ○ two  no connection, trying again                          ● on   More  │    │|
+|     │  Files            │ two                                                                      │    │|
+|     │  Notifications    │ no route                                                                 │    │|
+|     │  Updates          │ ──────────────────────────────────────────────────────────────────────── │    │|
+|     │  Input methods    │ ● three  connected, 1 space                                 ● on   More  │    │|
+|     │                   │ three                                                             ┌───────────┐|
+|     │                   │ ──────────────────────────────────────────────────────────────────│ Reconnect │|
+|     │                   │ Pick one from your ssh config or enter it once. qcrew asks before │ Rename    │|
+|     │                   │ installs itself there.                                            │ Remove    │|
+|     │                   │  + Add machine                                                    └───────────┘|
+|     │                                                                                              │────┘|
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccb.ddddddddeeeeeeeeeeeeee.......................................................................beeeee|
+|.bbffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|ggghhb...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......b....e|
+|.bbffb...................e.eeeeeeeeeeeeeeeeeeeeee...................................................b....e|
+|.e...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....e|
+|.bbffb...................e.eeeeeeeeeeeeeeeeeeee.....................................................b....e|
+|.e...b...................e..........................................................................b....e|
+|.bbffb...................e.iidddeeeeeeeeeeeeeeeeeeeeee......................aaaaaaaaa.jjjjjj.cccccc.b....e|
+|.e...b.gggggggggggggggggge.eee......................................................................b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeee.............................................b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|.....b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeee.........................jjjjjj.cccccc.b....e|
+|.....b...................e.eee......................................................................b....e|
+|.....b...................e.eeeeeeee.................................................................b....e|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
+|.....b...................e.jjdddddeeeeeeeeeeeeeeeeeeee................................jjjjjj.kkkkkk.b....e|
+|.....b...................e.eeeee.............................................................bbbbbbbbbbbbb|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebgggggggggggb|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb...........b|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeee............................................b...........b|
+|.....b...................e.ccccccccccccccc...................................................bbbbbbbbbbbbb|
+|cccccb..............................................................................................beeeee|
+|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+
+a "\x1b[1;7;34m"
+b "\x1b[34m"
+c "\x1b[2;7m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[1;90m"
+g "\x1b[7m"
+h "\x1b[1;7m"
+i "\x1b[1;33m"
+j "\x1b[32m"
+k "\x1b[2;7;4m"
+cursor none

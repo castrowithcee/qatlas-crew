@@ -50,7 +50,7 @@ type Area struct {
 	items  []target     // what each openable thing opens
 	hits   [][]hit      // the items on each line of the scrolled part
 	spots  []spot       // what else can be clicked
-	keys   []tui.Target // the bar
+	keys   []tui.Target // the actions above
 	paged  bool         // the page of one repository is drawn
 	drawn  string       // which
 	backed bool         // and it was opened from the list
@@ -160,10 +160,11 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case tea.KeyPressMsg:
 		done = a.key(msg)
 	case tea.PasteMsg:
-		if a.at != nil && a.at.typing && !a.paged {
-			before := a.at.query.String()
-			a.at.query.Insert(printable(msg.Content))
-			a.refiltered(before)
+		a.paste(msg.Content)
+	case ui.ActionMsg:
+		if a.at != nil {
+			a.at.typing = false
+			a.press(msg.ID)
 		}
 	case actionMsg:
 		a.act(msg.space, msg.repo, msg.do)
@@ -176,6 +177,14 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	return cmd, done
 }
 
+func (a *Area) paste(text string) {
+	if a.Typing() {
+		before := a.at.query.String()
+		a.at.query.Insert(printable(text))
+		a.refiltered(before)
+	}
+}
+
 func (a *Area) show(space state.ID) {
 	p := a.places[space]
 	if p == nil {
@@ -185,13 +194,18 @@ func (a *Area) show(space state.ID) {
 	a.at, a.shown = p, true
 	a.beat++
 	a.schedule()
-	for _, r := range p.rows { // what could not be counted in full is tried once more
+	a.retry(p)
+	a.load(p)
+	a.count()
+}
+
+// retry lets what could not be counted in full be counted once more.
+func (a *Area) retry(p *place) {
+	for _, r := range p.rows {
 		if r.codeErr || r.code != nil && r.code.Incomplete {
 			r.codeFor = ""
 		}
 	}
-	a.load(p)
-	a.count()
 }
 
 func (a *Area) schedule() {

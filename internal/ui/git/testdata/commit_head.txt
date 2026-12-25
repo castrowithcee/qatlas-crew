@@ -1,32 +1,32 @@
-demo  History
-aaaa..bbbbbbb...............................
+‹ History  demo  0000005  main    Copy hash
+aaaaaaaaa..bbbb..bbbbbbb..cccc...ddddddddddd
+────────────────────────────────────────────
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 0000005 2026-01-06 Maximiliane Musterfrau
-ccccccc.bbbbbbbbbb.dddddddddddddddddddddd...
+fffffff.cccccccccc.gggggggggggggggggggggg...
  main   v1.8.0   origin/main
-eeeeee.ffffffff.ggggggggggggg...............
+hhhhhh.iiiiiiii.jjjjjjjjjjjjj...............
  feat/checkout
-hhhhhhhhhhhhhhh.............................
+kkkkkkkkkkkkkkk.............................
 Show the order number (#218) in every mail
-.......................iiii.................
+.......................llll.................
 
 ............................................
 Files: 0
 ............................................
-────────────────────────────────────────────
-jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-  esc Back   m Actions   1 Changes
-.kkkkklllll.kkkllllllll.kkkllllllll.........
-  3 Branches   4 Stashes
-.kkklllllllll.kkkllllllll...................
-a "\x1b[1;38;2;205;214;244m"
-b "\x1b[38;2;135;140;165m"
-c "\x1b[38;2;249;226;175m"
-d "\x1b[38;2;148;226;213m"
-e "\x1b[1;38;2;166;227;161;48;2;51;52;70m"
-f "\x1b[38;2;249;226;175;48;2;51;52;70m"
-g "\x1b[38;2;153;157;178;48;2;51;52;70m"
-h "\x1b[38;2;166;227;161;48;2;51;52;70m"
-i "\x1b[38;2;137;180;250m"
-j "\x1b[38;2;79;82;101m"
-k "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
-l "\x1b[38;2;205;214;244;48;2;51;52;70m"
+
+............................................
+
+............................................
+a "\x1b[1;38;2;137;180;250m"
+b "\x1b[1;38;2;205;214;244m"
+c "\x1b[38;2;135;140;165m"
+d "\x1b[38;2;205;214;244;48;2;51;52;70m"
+e "\x1b[38;2;79;82;101m"
+f "\x1b[38;2;249;226;175m"
+g "\x1b[38;2;148;226;213m"
+h "\x1b[1;38;2;166;227;161;48;2;51;52;70m"
+i "\x1b[38;2;249;226;175;48;2;51;52;70m"
+j "\x1b[38;2;153;157;178;48;2;51;52;70m"
+k "\x1b[38;2;166;227;161;48;2;51;52;70m"
+l "\x1b[38;2;137;180;250m"

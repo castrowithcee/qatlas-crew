@@ -16,8 +16,8 @@ import (
 // ActionLister is an area that names what can be done in it now.
 type ActionLister interface {
 	Area
-	// Actions are those of its bar, but for one that only opens a menu. Their
-	// keys do them.
+	// Actions are those of its bar, but for one that only opens a menu. One
+	// with an ID comes back as an ActionMsg, else its key does it.
 	Actions() []look.Action
 	// MenuEntries are those of that menu now.
 	MenuEntries() []MenuEntry
@@ -25,6 +25,9 @@ type ActionLister interface {
 	// something else.
 	Typing() bool
 }
+
+// ActionMsg tells an area to do the action with that ID.
+type ActionMsg struct{ ID string }
 
 // MenuEntry is an entry of a menu of an area.
 type MenuEntry struct {
@@ -130,7 +133,11 @@ func (m *Model) areaCommands() (out []command) {
 			}})
 	}
 	for _, a := range lister.Actions() {
-		add(a, func(m *Model) { m.toArea(look.Press(a.Key)) })
+		var msg tea.Msg = look.Press(a.Key)
+		if a.ID != "" {
+			msg = ActionMsg{a.ID}
+		}
+		add(a, func(m *Model) { m.toArea(msg) })
 	}
 	host := areaHost{m, open, set}
 	for _, e := range lister.MenuEntries() {

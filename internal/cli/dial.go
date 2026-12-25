@@ -26,9 +26,9 @@ func dialer(s *session.Session, layout store.Layout) manager.Dial {
 			}
 			return dialUntil(ctx, func() (*proto.Conn, error) { return dial(clientCapabilities...) })
 		}
-		dial := sshTo(layout, to.Target).Join
+		dial := sshTo(layout, to.Target, to.SSHConfig).Join
 		if start {
-			dial = sshTo(layout, to.Target).Connect
+			dial = sshTo(layout, to.Target, to.SSHConfig).Connect
 		}
 		return dial(ctx, to.Session, machineCapabilities...)
 	}

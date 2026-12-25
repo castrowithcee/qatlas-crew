@@ -3,134 +3,83 @@ package git
 import (
 	"strconv"
 
-	"github.com/castrowithcee/qatlas-kit/tui"
-
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// The keys of the bar that no list knows.
-const (
-	keyRepo    = "r"
-	keyCurrent = "b"
-	keyDrop    = "ctrl+d"
-	keyMenu    = "m"
-)
-
-// What the menus of the views do besides their own actions.
+// What the actions above, the buttons below and the menus of the views do.
 const (
 	buttonBack    = "back"
 	buttonNext    = "next"
 	buttonSplit   = "split"
-	buttonActions = "actions"
+	buttonActions = "actions" // opens the rest of the actions
+	buttonFind    = "find"
+	buttonDrop    = "drop-message"
+	buttonCancel  = "cancel"
+	buttonSubmit  = "submit"
+	// The views, in the order of their number keys.
+	buttonChanges  = "1"
+	buttonHistory  = "2"
+	buttonBranches = "3"
+	buttonStashes  = "4"
+	// The keys of the choice of repositories and of dropping a message.
+	keyRepo = "r"
+	keyDrop = "ctrl+d"
 )
 
-// keyList collects the entries of the bar.
+// keyList collects the actions above a view.
 type keyList []look.Action
 
-func (l *keyList) add(key, label string) { *l = append(*l, look.Action{Key: key, Label: label}) }
-
-// barActions are the entries of the bar for what is on the screen: only what applies there.
-func (a *Area) barActions(width int) []look.Action {
-	p, v := a.at, a.current()
-	switch {
-	case p == nil || v == nil:
-		return nil
-	case p.job != nil:
-		return p.job.actions()
-	}
-	out := v.actions(width)
-	if v.typing() {
-		return out
-	}
-	for i, other := range p.views {
-		if i != p.view {
-			out = append(out, look.Action{Key: strconv.Itoa(i + 1), Label: other.name()})
-		}
-	}
-	if len(p.repos) > 1 {
-		out = append(out, look.Action{Key: keyRepo, Label: "Repo"})
-	}
-	return out
+// add appends an action: what a click does and the key that does the same.
+func (l *keyList) add(id, key, label string) {
+	*l = append(*l, look.Action{ID: id, Key: key, Label: label})
 }
 
-func (j *job) actions() (out []look.Action) {
-	switch {
-	case !j.running:
-		out = []look.Action{{Key: "esc", Label: "Close"}}
-	case j.id != "":
-		out = []look.Action{{Key: "c", Label: "Cancel"}}
+// barActions are the actions above what is on the screen: only what applies there.
+func (a *Area) barActions(width int) []look.Action {
+	if v := a.current(); v != nil && a.at.job == nil {
+		return v.actions(width)
 	}
-	return out
+	return nil
+}
+
+// bottom are the buttons that confirm or dismiss what covers the views.
+func (a *Area) bottom() []look.Button {
+	if a.at == nil {
+		return nil
+	}
+	if j := a.at.job; j != nil {
+		switch {
+		case !j.running:
+			return []look.Button{{ID: "esc", Label: "Close"}}
+		case j.id != "":
+			return []look.Button{{ID: "c", Label: "Cancel"}}
+		}
+		return nil
+	}
+	if c, ok := a.current().(*changes); ok && c.writing != nil {
+		label := "Commit"
+		if c.writing.amend {
+			label = "Amend"
+		}
+		return []look.Button{{ID: buttonCancel, Label: "Cancel"}, {ID: buttonSubmit, Label: label, Accent: true}}
+	}
+	return nil
 }
 
 // listWidth is the width of the list beside the diff.
 func listWidth(width int) int { return min(max(width*2/5, minList), maxList) }
 
-// diffActions are what the diff in width cells offers, to move in it and to turn it.
-func (p *pane) diffActions(width int) (out keyList) {
+// splitAction turns the diff in width cells, where it can be turned.
+func (p *pane) splitAction(out *keyList, width int) {
 	p.diff.Arrange(width)
-	if p.diff.Empty() {
-		return nil
+	if p.diff.Empty() || !p.diff.CanSplit() {
+		return
 	}
-	out.add("n", "Next change")
-	if p.diff.CanSplit() {
-		label := "Side by side"
-		if p.diff.Split() {
-			label = "Below each other"
-		}
-		out.add("v", label)
+	label := "Side by side"
+	if p.diff.Split() {
+		label = "Below each other"
 	}
-	return out
-}
-
-func (c *changes) actions(width int) []look.Action {
-	var out keyList
-	switch {
-	case c.writing != nil:
-		label := "Commit"
-		if c.writing.amend {
-			label = "Amend"
-		}
-		out.add("ctrl+s", label)
-		out.add("esc", "Back")
-		out.add(keyDrop, "Discard message")
-		return out
-	case c.err != "" || !c.loaded:
-		return nil
-	case len(c.entries) == 0:
-		out.add("C", "Amend")
-		return out
-	}
-	wide := width >= wideFrom
-	diffWidth := width
-	if wide {
-		diffWidth = width - listWidth(width) - 1
-	}
-	if c.inDiff && wide || !wide && c.opened {
-		return c.diffKeys(diffWidth)
-	}
-	return c.listActions(wide, diffWidth)
-}
-
-// diffKeys are the entries while the diff has the keyboard.
-func (c *changes) diffKeys(width int) keyList {
-	out := keyList{{Key: "esc", Label: "Back"}}
-	out = append(out, c.diffActions(width)...)
-	if c.canPick() {
-		verb := c.verb()
-		out.add("space", "Mark")
-		if len(c.diff.Marks()) > 0 {
-			out.add("s", verb+" lines")
-		} else {
-			out.add("s", verb+" line")
-		}
-		out.add("S", verb+" hunk")
-	}
-	if e, ok := c.current(); ok && canDiscard(e) {
-		out.add("d", "Discard")
-	}
-	out.add(keyMenu, "Actions")
-	return out
+	out.add(buttonSplit, "v", label)
 }
 
 func (c *changes) verb() string {
@@ -140,33 +89,62 @@ func (c *changes) verb() string {
 	return "Stage"
 }
 
-func (c *changes) listActions(wide bool, diffWidth int) keyList {
-	var out keyList
-	if e, ok := c.current(); ok {
-		verb := "Stage"
-		if e.staged {
-			verb = "Unstage"
-		}
-		out.add("space", verb)
-		if canDiscard(e) {
-			out.add("d", "Discard")
-		}
+// syncLabel is the name of a pull or push with the number of commits it moves.
+func syncLabel(name, arrow string, n int) string {
+	if n > 0 {
+		name += " " + arrow + strconv.Itoa(n)
 	}
-	out.add("c", "Commit")
-	if !wide {
-		out.add("enter", "Diff")
-	} else if c.canPick() {
-		if len(c.diff.Marks()) > 0 {
-			out.add("s", c.verb()+" lines")
-		} else {
-			out.add("S", c.verb()+" hunk")
-		}
+	return name
+}
+
+func (c *changes) actions(width int) []look.Action {
+	var out keyList
+	if c.writing != nil {
+		out.add(buttonDrop, keyDrop, "Discard message")
+		return out
+	}
+	if c.err != "" || !c.loaded {
+		return nil
+	}
+	wide := width >= wideFrom
+	c.entryActions(&out, wide)
+	if c.status.Ahead > 0 {
+		out.add(actionPush, "", syncLabel("Push", "↑", c.status.Ahead))
 	}
 	if wide {
-		out = append(out, c.diffActions(diffWidth)...)
+		if c.status.Behind > 0 {
+			out.add(actionPull, "", syncLabel("Pull", "↓", c.status.Behind))
+		}
+		if c.has {
+			c.splitAction(&out, width-listWidth(width)-1)
+		}
+		out.add(buttonFind, "ctrl+f", "Find")
+		out.add(buttonBranches, buttonBranches, "Branches")
+		out.add(buttonHistory, buttonHistory, "History")
+		out.add(buttonStashes, buttonStashes, "Stashes")
 	}
-	out.add(keyMenu, "Actions")
+	out.add(buttonActions, "", "More")
 	return out
+}
+
+// entryActions are those about the selected entry and what is staged.
+func (c *changes) entryActions(out *keyList, wide bool) {
+	e, ok := c.current()
+	if !ok {
+		return
+	}
+	verb := "Stage"
+	if e.staged {
+		verb = "Unstage"
+	}
+	out.add(actionStage, "space", verb)
+	if c.canPick() && len(c.diff.Marks()) > 0 {
+		out.add(actionLines, "s", c.verb()+" lines")
+	}
+	if wide && canDiscard(e) {
+		out.add(actionDiscard, "delete", "Discard")
+	}
+	out.add(actionWrite, "c", "Commit")
 }
 
 func (h *history) actions(width int) []look.Action {
@@ -175,93 +153,81 @@ func (h *history) actions(width int) []look.Action {
 	}
 	var out keyList
 	l := h.log
-	if l.sel < len(l.all) {
-		out.add("enter", "Show commit")
+	if l.path != "" {
+		out.add(buttonAllFiles, "esc", "All files")
 	}
-	switch {
-	case l.path != "":
-		out.add("esc", "All files")
-		if l.from != "" {
-			out.add(keyCurrent, "Current branch")
+	if l.from != "" {
+		key := "esc"
+		if l.path != "" {
+			key = "b"
 		}
-	case l.from != "":
-		out.add("esc", "Current branch")
-	}
-	if l.sel < len(l.all) || l.path != "" || l.from != "" {
-		out.add(keyMenu, "Actions")
+		out.add(buttonCurrent, key, "Current branch")
 	}
 	return out
 }
 
-func (c *commit) actions(width int) keyList {
-	out := keyList{{Key: "esc", Label: "Back"}}
+func (c *commit) actions(width int) []look.Action {
+	var out keyList
 	wide := width >= wideFrom
 	diffWidth := width
 	if wide {
 		diffWidth = width - listWidth(width) - 1
 	}
-	if c.sel < len(c.files) && !c.inDiff {
-		out.add("enter", "Diff")
-	}
 	if wide && len(c.files) > 0 || !wide && c.opened {
-		out = append(out, c.diffActions(diffWidth)...)
+		c.splitAction(&out, diffWidth)
+		if !c.diff.Empty() {
+			out.add(buttonNext, "n", "Next change")
+		}
 	}
-	out.add(keyMenu, "Actions")
+	out.add(actionCopyHash, "", "Copy hash")
 	return out
 }
 
-func (b *branches) actions(int) []look.Action {
+func (b *branches) actions(width int) []look.Action {
 	if b.err != "" || !b.loaded || len(b.all.Branches) == 0 {
 		return nil
 	}
-	out := keyList{{Key: "enter", Label: "Show history"}}
+	var out keyList
+	wide := width >= wideFrom
+	if wide {
+		out.add(buttonLog, "enter", "Show history")
+	}
 	if b.sel < len(b.all.Branches) && !b.all.Branches[b.sel].Current {
-		out.add("s", "Switch")
+		out.add(actionSwitch, "s", "Switch")
 	}
-	out.add("n", "New branch")
-	out.add("f", "Fetch")
+	if wide {
+		out.add(actionNew, "n", "New branch")
+		out.add(actionFetch, "f", "Fetch")
+	}
 	if n, ok := b.checkedOut(); ok {
-		pull, push := "Pull", "Push"
-		if n.Behind > 0 {
-			pull += " ↓" + strconv.Itoa(n.Behind)
-		}
-		if n.Ahead > 0 {
-			push += " ↑" + strconv.Itoa(n.Ahead)
-		}
-		out.add("p", pull)
-		out.add("P", push)
+		out.add(actionPull, "p", syncLabel("Pull", "↓", n.Behind))
+		out.add(actionPush, "P", syncLabel("Push", "↑", n.Ahead))
 	}
-	out.add(keyMenu, "Actions")
+	if !wide {
+		out.add(buttonActions, "", "More")
+	}
 	return out
 }
 
-func (s *stashes) actions(int) []look.Action {
+func (s *stashes) actions(width int) []look.Action {
 	if s.err != "" || !s.loaded {
 		return nil
 	}
-	out := keyList{{Key: "z", Label: "Stash changes"}, {Key: "Z", Label: "With new files"}}
+	var out keyList
+	wide := width >= wideFrom
+	out.add(actionStash, "z", "Stash changes")
+	if wide {
+		out.add(actionStashNew, "Z", "With new files")
+	}
 	if len(s.all.Stashes) > 0 {
-		out.add("a", "Apply")
-		out.add("p", "Pop")
-		out.add("d", "Drop")
-		out.add(keyMenu, "Actions")
+		out.add(actionApply, "a", "Apply")
+		out.add(actionPop, "p", "Pop")
+		if wide {
+			out.add(actionDrop, "delete", "Drop")
+		}
+	}
+	if !wide {
+		out.add(buttonActions, "", "More")
 	}
 	return out
-}
-
-// repoTitle is the line that says which repository and view is shown. The name opens the choice of repositories.
-func (a *Area) repoTitle(g *page, p *place) {
-	if len(p.views) == 0 {
-		return
-	}
-	name := a.styles.Truncate(tui.Escape(look.RepoName(p.root, p.repo)), g.width)
-	line := a.styles.Render(tui.StyleTitle, name)
-	if len(p.repos) > 1 {
-		g.targets = append(g.targets, look.TitleTarget(keyRepo,
-			tui.Rect{X: 0, Y: len(g.lines), Width: width(name), Height: 1}))
-	}
-	if rest := g.width - width(name) - 2; rest > 0 {
-		line += "  " + a.styles.Render(tui.StyleHint, a.styles.Truncate(p.views[p.view].name(), rest))
-	}
-	g.lines = append(g.lines, line)
 }

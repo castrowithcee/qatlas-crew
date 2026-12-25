@@ -2,21 +2,21 @@
 | ────────────────────────────────────── |
 |  Machines ▾                            |
 | ────────────────────────────────────── |
-| one  ● connected                       |
+| Work on another computer from this     |
+| window. Its spaces stand in the        |
+| sidebar next to yours.                 |
+| Programs you start there run there and |
+| go on when you close qcrew or lose the |
+| connection.                            |
+|                                        |
+| ● one  connected, 1 space              |
 | one                                    |
-|  Reconnect   Rename   Remove           |
+|  ● on   More                           |
 | ────────────────────────────────────── |
-| Uses the ssh of this machine with your |
-| keys and settings.                     |
+| Pick one from your ssh config or enter |
+| it once. qcrew asks before it installs |
+| itself there.                          |
 |  + Add machine                         |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
 |                                        |
 |                                        |
 |                                        |
@@ -43,21 +43,21 @@
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.cccccccccccccccccccccccccccccccccccccc.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.aaabbbbbbbbbbbbb.......................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
+|.bbbbbbbbbbbbbbbbbbbbbb.................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbb............................|
+|........................................|
+|.ddaaabbbbbbbbbbbbbbbbbbbb..............|
 |.bbb....................................|
-|.ddddddddddd.cccccccc.cccccccc..........|
+|.eeeeee.cccccc..........................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.bbbbbbbbbbbbbbbbbb.....................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbbbb..........................|
 |.ccccccccccccccc........................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
 |........................................|
 |........................................|
 |........................................|
@@ -83,5 +83,6 @@
 a "\x1b[1m"
 b "\x1b[90m"
 c "\x1b[2;7m"
-d "\x1b[2;7;4m"
+d "\x1b[32m"
+e "\x1b[4;32m"
 cursor none

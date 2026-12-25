@@ -25,6 +25,7 @@ type settingsSection struct {
 type settingsItem struct {
 	key         string // of the setting whose value is typed, "" for none
 	label, hint string
+	mark        span   // before the label
 	state       string // follows the label
 	controls    []settingsControl
 }
@@ -70,7 +71,7 @@ var settingsSections = []settingsSection{
 		settingRow{"redraw_on_focus_gained", "Redraw on focus", "When the terminal gets the focus back", onOff},
 		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
 	)},
-	{name: "Sidebar", items: settingRows(
+	{name: sectionSidebar, items: settingRows(
 		settingRow{"sidebar_content", "Content", "tabs: one list at full height. stacked: spaces above agents",
 			[]settingChoice{{"tabs", config.SidebarTabs}, {"stacked", config.SidebarStacked}}},
 		settingRow{"sidebar_when_hidden", "When hidden", "The button to bring it back stays in the tab row",
@@ -198,16 +199,20 @@ func (r settingRow) item(m *Model, now any) settingsItem {
 	return it
 }
 
+// switchOf is a switch that shows whether something is on.
+func switchOf(on bool, run func(m *Model, p *settingsPage)) settingsControl {
+	c := settingsControl{label: "○ off", on: on, kind: switchControl, run: run}
+	if on {
+		c.label = "● on"
+	}
+	return c
+}
+
 func (r settingRow) control(now any) settingsControl {
 	var text string
 	switch v := now.(type) {
 	case bool:
-		c := settingsControl{label: "○ off", on: v, kind: switchControl,
-			run: func(m *Model, p *settingsPage) { m.saveSetting(p, r.key, !v) }}
-		if v {
-			c.label = "● on"
-		}
-		return c
+		return switchOf(v, func(m *Model, p *settingsPage) { m.saveSetting(p, r.key, !v) })
 	case int:
 		text = strconv.Itoa(v)
 	case string:
@@ -230,12 +235,14 @@ func (r settingRow) control(now any) settingsControl {
 		run: func(m *Model, p *settingsPage) { p.edit(m, r.key, text) }}
 }
 
-func (m *Model) openSettings() {
+func (m *Model) openSettings() { m.openSettingsAt(0) }
+
+func (m *Model) openSettingsAt(section int) {
 	if m.side.ConfigFile == "" {
 		m.show(&dialog{title: "Settings", lines: []string{"There is no settings file here."}})
 		return
 	}
-	m.show(&settingsPage{path: m.side.ConfigFile, file: config.ReadFile(m.side.ConfigFile)})
+	m.show(&settingsPage{path: m.side.ConfigFile, file: config.ReadFile(m.side.ConfigFile), section: section})
 }
 
 // saveSetting writes one setting and reads the file again. It reports whether it was written.

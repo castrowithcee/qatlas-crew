@@ -264,9 +264,10 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `sidebar_start_collapsed: true` starts with the sidebar hidden. Once you have hidden or shown it, your choice counts.
 - `status_indicators: symbols` shows the status of agents as `×` needs you, `◐` works, `✓` done and `○` idle instead
   of dots, so that they differ without color too.
-- `sidebar_content: stacked` shows the spaces above the agents instead of the tabs; drag the line between them, or
-  double-click it for the default. A very low terminal has tabs anyway. `sidebar_when_hidden: gone` hides the sidebar
-  completely and puts `» Sidebar` at the left of the top row.
+- Right-click or long-press `Spaces` or `Agents` and choose `Show both lists` for the spaces above the agents, or
+  `Show as tabs` to go back; the settings file keeps it as `sidebar_content`. Drag the line between the lists, or
+  double-click it for the default. A very low terminal has tabs anyway.
+- `sidebar_when_hidden: gone` hides the sidebar completely and puts `» Sidebar` at the left of the top row.
 - The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
   rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
   one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.
@@ -549,8 +550,8 @@ and creates a missing one at `--base`, without `--branch` under a new name. `rem
 branch. Where changes would be lost or an agent or program still runs there, it names them, removes nothing and needs
 `--force`. Ignored files are deleted with the folder either way. `--output json` prints JSON, and a failure exits with 1.
 
-The areas `Overview`, `Files` and `Git` have a bar at the bottom with what can be done now, each entry with its key.
-Click it or press the key.
+The area `Files` has a bar at the bottom with what can be done now, each entry with its key. Click it or press the
+key.
 
 ### Overview
 
@@ -558,15 +559,16 @@ Click it or press the key.
 agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values come from the local
 repositories and are read only while the overview shows.
 
-- Several repositories show as a list by folder, with linked worktrees below their repository. `Cards` and `Table` (`v`)
-  switch how it looks, which is remembered. The titles of the columns or `s` sort it.
-- `/` filters by name, folder, branch and language. The selection beside it, or `c`, keeps what has changes, commits to
-  push or commits to pull; `x` clears the filter.
-- A click or `Enter` opens the page of a repository, `Back` or `esc` returns to the same place in the list. A right
+- Several repositories show as a list by folder, each group under its name and size, with linked worktrees below their
+  repository. The actions above switch between `Cards` and `Table` (`v`), which is remembered, and `Refresh` (`r`) reads
+  all again. The titles of the table's columns, `Sort` above the cards, or `s` sort it.
+- The filter (`ctrl+f` or `/`, `esc` leaves it) matches name, folder, branch and language. The selection beside it, or
+  `c`, keeps what has changes, commits to push or commits to pull; `Clear filter` (`x`) empties the filter.
+- A click or `Enter` opens the page of a repository, `‹ Overview` or `esc` returns to the same place in the list. A right
   click, a long press or `m` opens a menu.
 - The page shows the state, the languages, the commits of the last twelve weeks, the last commits, the linked worktrees
-  and the agents. `Git` (`g`), `Files` (`f`), `Open as space` (`o`) and `Copy path` (`y`) go on from there. A space with
-  one repository shows this page at once.
+  and the agents. `Git` (`g`), `Files` (`f`), `Open as space` (`o`) and `Copy path` (`y`) above it go on from there. A
+  space with one repository shows this page at once.
 
 Lines of code and languages are those of the commit checked out. Blank and comment lines, prose, data such as JSON,
 lockfiles, links and submodules do not count. They are counted in the background at low priority, one repository at a
@@ -616,30 +618,34 @@ The password is not stored or logged.
 
 ### Git
 
-`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. Switch
-between the four views with `1` to `4`; `r` or a click on the name at the top picks the repository. `m`, a right click
-or a long press opens the menu of a row.
+`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. The head
+names the repository, its branch and where it stands against the upstream; a click on the name, or `r`, picks another
+one. Above are the actions of the view, in a narrow terminal the rare ones under `More`. `‹ Changes` or `esc` leads back
+from the other views, which are also on the keys `1` to `4`. `m`, a right click or a long press opens the menu of a row.
 
 - `Changes` lists what is not committed, with the diff beside it or, in a narrow terminal, after it. `n` and `p` go to
-  the next and previous change, `v` puts the two sides beside each other or below each other.
+  the next and previous change, `v` puts the two sides beside each other or below each other. `ctrl+f` or `Find` narrows
+  the list to the paths that hold what you type, `esc` shows all again.
   - Stage or unstage a file with `space`, everything with `a` and `u`. In the diff, click or drag over lines (a click on
     a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows, mark with `space` and press `s`;
     `S` stages the hunk.
-  - `Discard` (`d`) gives up what is not staged, after asking. The server keeps a copy in its state folder and removes
-    it at a start 30 days later.
-  - `Commit` (`c`) opens the message, `ctrl+s` commits. `C` changes the last commit; one that is already on a remote
-    needs a second yes, since there is no force push. Git cannot ask for input here: a signing key has to be unlocked.
-    The message has the [keys of desktop apps](#text-fields).
+  - `Discard` (`delete` or `d`) gives up what is not staged, after asking. The server keeps a copy in its state folder
+    and removes it at a start 30 days later.
+  - `Commit` (`c`) opens the message. `Commit` below it, `ctrl+enter` or `ctrl+s` commits, `Cancel` or `esc` keeps the
+    message for later and `Discard message` (`ctrl+d`) drops it. `Amend last commit` (`C`) changes the last commit; one
+    that is already on a remote needs a second yes, since there is no force push. Git cannot ask for input here: a
+    signing key has to be unlocked. The message has the [keys of desktop apps](#text-fields).
+  - `Push` and `Pull` show while there is something to move.
 - `History` lists the commits. `Enter` or a click opens one with its message, files and diffs. `History of this file` in
   the menu of a file shows only the commits that change it, `All files` (`esc`) shows all of them again.
 - `Branches` lists local and remote branches, `*` marks the current one, `↑` and `↓` count the commits ahead of and
   behind the upstream. `Enter` or `Show history` opens the history of the branch.
   - `Switch` (`s`) checks a branch out, a remote one with a local branch that follows it. `New branch` (`n`) starts one
     at the current commit. A switch that would overwrite changes is refused and changes nothing.
-  - `Fetch` (`f`), `Pull` (`p`) and `Push` (`P`) show what Git says and can be cancelled (`c`). There is no force push.
-    Git and ssh cannot ask for input here: load keys with `ssh-add` or set up a credential helper.
+  - `Fetch` (`f`), `Pull` (`p`) and `Push` (`P`) show what Git says and can be cancelled (`Cancel` or `c`). There is no
+    force push. Git and ssh cannot ask for input here: load keys with `ssh-add` or set up a credential helper.
 - `Stashes` lists the stash. `Stash changes` (`z`, with new files `Z`) saves the changes, `Apply` (`a`) and `Pop` (`p`)
-  bring them back, `Drop` (`d`) deletes an entry after asking.
+  bring them back, `Drop` (`delete` or `d`) deletes an entry after asking.
 
 ### Copying
 
@@ -809,13 +815,14 @@ not describe.
 ## Other machines
 
 `qcrew` opens sessions on other machines with Linux, macOS or Windows through the `ssh` you have installed. Your keys,
-agent and `~/.ssh/config` apply, and `qcrew` never stores or sees credentials. On Windows the OpenSSH server can use
-`cmd.exe` or PowerShell.
+agent and `~/.ssh/config` apply, or for a machine another config file, and `qcrew` never stores or sees credentials. On
+Windows the OpenSSH server can use `cmd.exe` or PowerShell.
 
 ```sh
 qcrew --remote dev@example.com                  # open the session "default" there, without saving the machine
 qcrew --remote dev@example.com --session work   # the same for the session "work"
 qcrew machine add dev@example.com --name build  # start qcrew there and save the machine
+qcrew machine add build --ssh-config ~/work.ssh # the same, with another ssh config file
 qcrew machine list                              # the saved machines, --json for scripts
 qcrew machine status                            # check them without asking for anything, --json for scripts
 qcrew machine reconnect build                   # log in here in the terminal and check the machine
@@ -827,6 +834,12 @@ qcrew machine remove office                     # its sessions keep running
 The target is what `ssh` takes: `host`, `user@host` or `ssh://user@host:port`. Up to 64 machines are saved in
 `state/machines.json`, each with a name, the target, a session and whether it is on. `add` in a terminal offers the
 sessions that run on the target, `--session` names one.
+
+**Another config file:** `--ssh-config PATH`, with `add` and `--remote`, or `Other file` below the list of names. The
+machine keeps the absolute path, and every connection to it runs `ssh -F PATH`, so `ssh` then ignores the config of the
+system as well. Relative paths in `Include` still start in `~/.ssh`. If the file is missing or cannot be read, that is
+the reason shown, and no other file takes its place. Once such a machine is saved, older versions of `qcrew` refuse
+`state/machines.json`.
 
 **Installing on the target:** in a terminal, `add` and `--remote` offer to install the version you run if `qcrew` is
 missing or older there, `reconnect` does so when it fails for that reason. The answer is no unless you say yes, and
@@ -846,11 +859,16 @@ last picture stays and takes no input.
 - **Lists:** with a saved machine, the spaces stand below a heading for each machine that says how its connection
   stands. A click on `▾` collapses a machine, which then still shows the status of its agents. A click beside it leads
   to the settings, or to `Sign in` if the machine needs that. A right click or a long press opens its menu.
-- **Settings, Machines:** add, reconnect, rename and remove machines, with the reason if one is not connected. Removing
-  one ends nothing over there.
-- **Adding:** type the address as for `ssh`. If `qcrew` is missing or older there, a dialog names the version, the target
-  and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved machine whose
-  `qcrew` does not fit.
+- **Settings, Machines:** every saved machine with its state, its address and the reason if it is not connected. The
+  switch turns it off and on: one that is off stays here and leaves the sidebar. `More` reconnects, renames and removes
+  it. Neither switching off nor removing ends anything over there.
+- **Adding:** pick a name from your ssh config or enter the address once. The list follows `Include`, shows the file of
+  each name, leaves out patterns, and runs and changes nothing. A picked name is saved as it is, so `ssh` reads the
+  rest on every connection. `Other file` picks another config file: type its path, `tab` completes it, `enter` or a
+  click opens a folder or takes a file. The form uses no such file. It saves `ssh://user@host:port` without the empty
+  fields, an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the
+  version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved
+  machine whose `qcrew` does not fit.
 - **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. On Windows
   and with `ssh_options: false` a login cannot be shared, so there `ssh` has to log in without asking, for example with a
   key in an agent. For a new host key, `ssh` shows its fingerprint in the tab and asks you, on every system.
@@ -861,7 +879,10 @@ last picture stays and takes no input.
 
 - **Logging in:** only `--remote`, `add`, `reconnect` and the tab of `Sign in` let `ssh` ask for a password or
   passphrase. Everything else fails instead of asking.
-- **Host keys:** unknown host keys are refused outside of that tab, changed ones always. Check them yourself with `ssh`.
+- **Host keys:** unknown host keys are refused outside of that tab, changed ones always. Check them yourself with `ssh`,
+  with `-F` for a machine with a config file of its own.
+- **SSH files:** `qcrew` only reads them, and keeps and shows nothing of them but names and paths. The same name in two
+  files stands for two machines.
 - **Status:** `reachable`, `auth required`, `error` or `disabled`. It starts no server on the target and gives up after
   20 seconds. The command ends with status 1 if a machine cannot be used.
 - **A remote session:** it keeps running on the target when you detach or the connection breaks off, and `qcrew` then

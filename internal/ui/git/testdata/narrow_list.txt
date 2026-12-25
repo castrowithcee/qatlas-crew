@@ -1,7 +1,9 @@
   Spaces 1    Agents 0   │  1   ×   +  ⎇ Git   >_ With terminal • ⤢ • ≡ Actions
- New space • Menu        │demo  Changes
- · demo                  │Conflicts
-   main                  │  ! bad.go
+ New space • Menu        │demo  main
+ · demo                  │ Stage • Commit • More
+   main                  │──────────────────────────────────────────────────────
+                         │Conflicts
+                         │  ! bad.go
                          │Staged
                          │  M main.go
                          │  R old.go -> moved.go
@@ -14,7 +16,5 @@
                          │
                          │
                          │
-                         │──────────────────────────────────────────────────────
-                         │  space Stage   c Commit   enter Diff   m Actions
-      « Hide sidebar        2 History   3 Branches   4 Stashes
+      « Hide sidebar
 

@@ -164,7 +164,7 @@ func (b *branches) key(msg tea.KeyPressMsg) (done bool) {
 	}
 	switch s {
 	case "esc":
-		return true
+		b.a.turn(0)
 	case "enter":
 		b.press(buttonLog)
 	case "m":
@@ -191,6 +191,8 @@ func (b *branches) take(msg tea.Msg) {
 func (b *branches) press(id string) {
 	switch {
 	case b.do(id):
+	case id == buttonBack:
+		b.a.turn(0)
 	case id == buttonActions:
 		b.a.menu(b, 1, b.top+1)
 	case id == buttonLog && b.sel < len(b.all.Branches):
@@ -255,3 +257,5 @@ func (b *branches) choices() []ui.Choice {
 }
 
 func (b *branches) typing() bool { return false }
+
+func (b *branches) more() []ui.Choice { return b.choices() }

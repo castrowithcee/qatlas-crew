@@ -27,7 +27,7 @@ func (f *fixture) named() (actions, entries []string) {
 	}
 	for _, a := range f.area.Actions() {
 		actions = append(actions, a.Label)
-		if a.Key == "" || a.Desc == "" {
+		if a.ID == "" || a.Desc == "" {
 			f.t.Errorf("%+v is not whole", a)
 		}
 	}
@@ -51,13 +51,13 @@ func TestActionsAndTyping(t *testing.T) {
 		actions, entries []string
 		typing           bool
 	}{
-		"changes": {nil, 120, "", []string{"Stage file", "Commit", "History", "Branches"},
+		"changes": {nil, 120, "", []string{"Stage file", "Commit", "History", "Branches", "Find"},
 			[]string{"Stage file", "Stage all", "Amend last commit", "Copy path"}, false},
 		"modified": {nil, 120, "jjj", []string{"Discard changes"}, []string{"Discard changes", "Unstage all"}, false},
-		"diff":     {nil, 80, "\r", []string{"Back", "Stage hunk", "Mark line"}, []string{"Next change"}, false},
-		"message":  {staged(), 120, "c", []string{"Commit", "Back"}, nil, true},
-		"history":  {longRepo(), 120, "2", []string{"Show commit", "Changes"}, []string{"Copy hash"}, false},
-		"commit":   {longRepo(), 120, "2\r", []string{"Back"}, []string{"History of this file", "Copy hash"}, false},
+		"diff":     {nil, 80, "\r", []string{"Stage file"}, []string{"Stage hunk", "Back"}, false},
+		"message":  {staged(), 120, "c", []string{"Commit", "Cancel", "Discard message"}, nil, true},
+		"history":  {longRepo(), 120, "2", []string{"Back"}, []string{"Show commit", "Copy hash"}, false},
+		"commit":   {longRepo(), 120, "2\r", []string{"Copy hash"}, []string{"History of this file", "Back"}, false},
 		"branches": {longRepo(), 120, "3", []string{"History of this branch", "New branch", "Fetch"}, []string{"Copy name"}, false},
 		"stashes":  {longRepo(), 120, "4", []string{"Stash changes", "Apply and keep"}, []string{"Drop"}, false},
 	} {
@@ -87,9 +87,19 @@ func TestActionsAndTyping(t *testing.T) {
 			if c.entries == nil && entries != nil {
 				t.Errorf("entries %q", entries)
 			}
-			if slices.Contains(actions, "Actions") || f.area.Typing() != c.typing {
+			if slices.Contains(actions, "More") || f.area.Typing() != c.typing {
 				t.Errorf("typing %t, actions %q", f.area.Typing(), actions)
 			}
 		})
+	}
+}
+
+func TestActionsAreDoneByTheirID(t *testing.T) {
+	f := opened(t, 120, 30, longRepo())
+	for _, c := range []struct{ id, view string }{{buttonHistory, "History"}, {buttonBack, "Changes"}, {buttonBranches, "Branches"}} {
+		f.area.Update(ui.ActionMsg{ID: c.id})
+		if got := f.area.current().name(); got != c.view {
+			t.Errorf("%s shows %s, want %s", c.id, got, c.view)
+		}
 	}
 }
