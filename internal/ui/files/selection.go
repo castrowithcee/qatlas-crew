@@ -110,7 +110,7 @@ func (a *Area) selectionKey(p *place, msg tea.KeyPressMsg) bool {
 		}
 	case (p.selecting || p.count() > 0) && a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
 		p.unselect()
-	case p.count() > 0 && (msg.Keystroke() == barCopyPaths || msg.Keystroke() == barMove):
+	case p.count() > 0 && msg.Keystroke() == barMove:
 		a.selectionChoice(selectionMsg{p, msg.Keystroke()})
 	case p.count() > 0 && a.isOp(msg, tui.ActionDelete):
 		a.selectionChoice(selectionMsg{p, barDeleteMany})
@@ -128,7 +128,11 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 	switch msg.what {
 	case barDone:
 		p.unselect()
-	case barCopyPaths:
+	case keyCopy:
+		a.copyEntries(p)
+	case doSend:
+		a.sendEntries(p)
+	case doCopyPaths:
 		a.copyPaths(p)
 	case barMove:
 		a.startPick(p.selected())
@@ -137,19 +141,19 @@ func (a *Area) selectionChoice(msg selectionMsg) {
 	}
 }
 
-func selectionChoices(p *place) []ui.Choice {
+func (a *Area) selectionChoices(p *place) []ui.Choice {
 	choice := func(label, what string) ui.Choice { return ui.Choice{Label: label, Msg: selectionMsg{p, what}} }
-	return []ui.Choice{choice("Move", barMove), choice("Copy paths", barCopyPaths), choice("Delete", barDeleteMany),
-		choice("Done", barDone)}
+	out := []ui.Choice{choice("Move", barMove), choice("Copy", keyCopy)}
+	if a.host.CanSend() {
+		out = append(out, choice("Send to", doSend))
+	}
+	return append(out, choice("Copy paths", doCopyPaths), choice("Delete", barDeleteMany), choice("Done", barDone))
 }
 
 func (a *Area) copyPaths(p *place) {
-	b := p.selected()
-	var at []api.FilesAt
-	for _, path := range b.paths() {
-		at = append(at, api.FilesAt{Space: p.space, Root: b.root, Path: path})
+	if b := p.selected(); a.usable(b) {
+		a.host.CopyPaths(b.at())
 	}
-	a.host.CopyPaths(at)
 }
 
 // filePath copies the path of the open file, or inserts it into the focused pane.

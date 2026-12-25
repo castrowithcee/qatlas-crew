@@ -81,6 +81,7 @@ var Actions = []Action{
 	{Name: "settings", Group: Everywhere, Help: "Settings", Desc: "Looks, keys and behavior"},
 	{Name: "goto", Group: Everywhere, Help: "Go to a space or pane", Desc: "All spaces, tabs and agents"},
 	{Name: "snippets", Group: Everywhere, Help: "Snippets", Desc: "Insert, run and manage"},
+	{Name: "transfers", Group: Everywhere, Help: "Transfers", Desc: "Files being copied between folders and machines"},
 	{Name: "toggle_sidebar", Group: Everywhere, Help: "Show or hide the sidebar", Desc: "The list of spaces and agents"},
 	{Name: "fullscreen", Group: Everywhere, Help: "Full screen", Desc: "Only the terminals, and back"},
 	{Name: "cycle_area", Group: Everywhere, Help: "Next area", Desc: "Overview, Files or Git"},

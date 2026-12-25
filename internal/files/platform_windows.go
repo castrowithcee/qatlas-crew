@@ -83,3 +83,10 @@ func isAbs(target string) bool {
 
 // slashed is a link target with "/" between the names.
 func slashed(target string) string { return filepath.ToSlash(target) }
+
+// What the system says of a new entry, see copyError.
+var (
+	noRoom   = []error{windows.ERROR_DISK_FULL, windows.ERROR_HANDLE_DISK_FULL, windows.ERROR_DISK_QUOTA_EXCEEDED}
+	tooLarge = []error{windows.ERROR_FILE_TOO_LARGE}
+	badName  = []error{windows.ERROR_INVALID_NAME, windows.ERROR_FILENAME_EXCED_RANGE}
+)

@@ -18,8 +18,8 @@
 |     │  Rename                                 f2 r    Mark the space above                     up ▕│     |
 |     │  Delete                             delete d    Mark the space below                   down ▕│     |
 |     │  Select several, start or end it     space x    Pane on the left                       a, ← ▕│     |
-|     │  Move, copy paths of the selected               Pane below                                j ▕│     |
-|     │                                ctrl+x ctrl+c    Pane above                                k ▕│     |
+|     │  Move the selected entries            ctrl+x    Pane below                                j ▕│     |
+|     │  Copy, paste on any machine    ctrl+c ctrl+v    Pane above                                k ▕│     |
 |     │  Move to the shown folder                  h    Pane on the right                      l, → ▕│     |
 |     │  Filter, find text in all files          / f    Open the marked space                 enter ▕│     |
 |     │  Copy, insert the path of a file         c i    Open a space by number               1 to 9 ▕│     |
@@ -59,8 +59,8 @@
 |.....g.........................................iiii.............................................ii.cg.....|
 |.....g.....................................iiiiiiii...........................................iiii.cg.....|
 |.....g......................................iiiiiii...........................................iiii.cg.....|
-|.....g...........................................................................................i.cg.....|
-|.....g..iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii..............................................i.cg.....|
+|.....g.......................................iiiiii..............................................i.cg.....|
+|.....g................................iiiiiiiiiiiii..............................................i.cg.....|
 |.....g............................................i...........................................iiii.cg.....|
 |.....g..........................................iii..........................................iiiii.cg.....|
 |.....g..........................................iii.........................................iiiiii.cg.....|

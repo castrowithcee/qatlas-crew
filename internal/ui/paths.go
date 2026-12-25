@@ -71,8 +71,8 @@ func (m *Model) copyPath(path string) {
 	m.machine.setup.copied = copiedPath{text: path, path: true} // noteCopied adds from where
 }
 
-// copyPaths asks for the paths one after the other and copies them, one per line.
-func (m *Model) copyPaths(at []api.FilesAt, got []string) {
+// copyPaths asks for the paths one after the other and copies them, one per line. done gets that text.
+func (m *Model) copyPaths(at []api.FilesAt, got []string, done func(text string)) {
 	if len(at) == 0 {
 		return
 	}
@@ -81,11 +81,12 @@ func (m *Model) copyPaths(at []api.FilesAt, got []string) {
 		case !api.PlainPath(path):
 			m.hintRefused(badPathText)
 		case len(at) > 1:
-			m.copyPaths(at[1:], append(got, path))
+			m.copyPaths(at[1:], append(got, path), done)
 		default:
 			text := strings.Join(append(got, path), "\n")
 			m.clip = text
 			m.machine.setup.copied = copiedPath{text: text, path: true}
+			done(text)
 		}
 	})
 }

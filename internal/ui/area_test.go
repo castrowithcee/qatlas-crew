@@ -38,6 +38,8 @@ func (a *testArea) Update(msg tea.Msg) (tea.Cmd, bool) {
 		return nil, msg.Code == tea.KeyEscape
 	case tea.PasteMsg:
 		a.got = append(a.got, "paste "+msg.Content)
+	case FilesArrived:
+		a.got = append(a.got, "files arrived")
 	case Gesture:
 		if msg.Kind == Click {
 			a.got = append(a.got, fmt.Sprintf("click %d,%d", msg.LX, msg.LY))

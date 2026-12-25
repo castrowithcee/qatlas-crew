@@ -31,8 +31,22 @@ type Host interface {
 	PathChoices(at api.FilesAt) []Choice
 	// Run does what choosing c in a menu does.
 	Run(c Choice)
-	// CopyPaths copies the absolute paths of the entries, one per line, as CopyPath does with one.
+	// CopyPaths copies the absolute paths of the entries of one root, one per line, as CopyPath does with one. It
+	// remembers the entries as CopyFiles does.
 	CopyPaths(at []api.FilesAt)
+	// CopyFiles remembers the entries of one root for PasteFiles, on any machine, and copies their paths.
+	CopyFiles(at []api.FilesAt)
+	// FilesCopied reports that there is something for PasteFiles, and AreCopied that text, which a terminal has
+	// pasted, stands for it.
+	FilesCopied() bool
+	AreCopied(text string) bool
+	// PasteFiles copies the remembered entries into the folder marked of in, or into in itself if that is "".
+	PasteFiles(in api.FilesAt, marked string)
+	// CanSend reports that this is the machine of the user and that there are others.
+	CanSend() bool
+	// SendFiles asks for a folder of another machine and copies the entries of one root there. The area then gets
+	// sent.
+	SendFiles(at []api.FilesAt, sent tea.Msg)
 	// ToTerminal gives the keyboard back to the panes, closing an area that hides them.
 	ToTerminal()
 	// OpenRepo opens the area that shows repositories with one of them, named as git.repos does.
@@ -202,12 +216,6 @@ func (h areaHost) Run(c Choice) {
 	}
 }
 
-func (h areaHost) CopyPaths(at []api.FilesAt) {
-	if !h.gone() {
-		h.m.copyPaths(at, nil)
-	}
-}
-
 func (h areaHost) ToTerminal() {
 	if !h.gone() && h.m.areaHasKeys() && h.i == h.m.keyed() {
 		h.m.toTerminal()
@@ -293,6 +301,7 @@ func (m *Model) store() {
 type departure struct {
 	verb string
 	run  func(*Model)
+	ends bool // the user interface, and with it what is being copied
 	sure bool // unsaved work may be lost
 	// quiet stays without a question if unsaved work cannot be kept.
 	quiet bool
@@ -303,7 +312,7 @@ func (m *Model) detach() {
 	if u := m.side.Updates; u != nil {
 		u.Chosen = ""
 	}
-	m.depart(departure{verb: "Detach", run: func(m *Model) { m.quit(nil) }})
+	m.depart(departure{verb: "Detach", ends: true, run: func(m *Model) { m.quit(nil) }})
 }
 
 func (m *Model) depart(d departure) {
@@ -328,7 +337,7 @@ func (m *Model) tryLeave() {
 	}
 	switch work := m.unsaved(""); {
 	case work == WorkPending && !d.sure:
-	case work == WorkAtRisk && !m.signaled && !d.sure:
+	case (work == WorkAtRisk || m.stopsCopying(d)) && !m.signaled && !d.sure:
 		m.askLose()
 	default:
 		m.leaving = nil
@@ -336,14 +345,24 @@ func (m *Model) tryLeave() {
 	}
 }
 
+// stopsCopying reports that files are being copied, which d ends.
+func (m *Model) stopsCopying(d *departure) bool { return d.ends && len(m.transfers.running()) > 0 }
+
 func (m *Model) askLose() {
 	d := m.leaving
 	m.leaving = nil
 	if d.quiet {
 		return
 	}
+	var lines []string
+	if m.unsaved("") > WorkStored {
+		lines = append(lines, "Unsaved changes cannot be kept as a draft and will be lost.")
+	}
+	if m.stopsCopying(d) {
+		lines = append(lines, transfersStop)
+	}
 	m.show(&dialog{
-		title: d.verb + "?", lines: []string{"Unsaved changes cannot be kept as a draft and will be lost."},
+		title: d.verb + "?", lines: lines,
 		buttons: []string{"Cancel", d.verb}, picks: []func(*Model){nil, func(m *Model) { d.sure, m.leaving = true, d }},
 	})
 }
@@ -356,15 +375,18 @@ func (m *Model) unsavedWith(space state.ID) Work {
 	return m.unsaved(space)
 }
 
-// keepNote is the line a closing question adds about unsaved work.
-func (m *Model) keepNote(space state.ID) []string {
+// keepNote are the lines a closing question adds about unsaved work and what is being copied.
+func (m *Model) keepNote(space state.ID) (out []string) {
+	if m.stopsWith(space) {
+		out = append(out, transfersStop)
+	}
 	work := m.unsavedWith(space)
 	if work == WorkNone {
-		return nil
+		return out
 	}
 	m.store()
 	if work == WorkAtRisk {
-		return []string{"Unsaved changes will be lost."}
+		return append(out, "Unsaved changes will be lost.")
 	}
-	return []string{"Unsaved changes in Files are kept as a draft."}
+	return append(out, "Unsaved changes in Files are kept as a draft.")
 }

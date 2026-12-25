@@ -114,6 +114,16 @@
 // what it has not saved first, and connects again once there is a server.
 // Without the capability a client only sees its connection end.
 //
+// # Files to and from other machines
+//
+// With the capability CapTransfer the server answers the methods
+// "files.transfer.*", see package api. Servers do not know each other: a client
+// reads from one and writes to the other, with many requests under way at a
+// time. It uses a connection for this alone, for the frames of one connection
+// wait for each other. Contents travel as base64 in the JSON of ordinary
+// requests, in parts far below MaxFrame. Parts and answers may pass each other.
+// What has not arrived completely is gone with the connection.
+//
 // # Image frames
 //
 // Both kinds are only sent when the capability CapScreenImages was agreed; a

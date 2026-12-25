@@ -53,6 +53,10 @@
       {
         "name": "server.handover",
         "summary": "the server tells a client before another one takes over"
+      },
+      {
+        "name": "files.transfer",
+        "summary": "the server copies files and folders to and from other machines"
       }
     ]
   },
@@ -305,6 +309,12 @@
             "files.remove",
             "files.move",
             "files.remove.many",
+            "files.transfer.list",
+            "files.transfer.read",
+            "files.transfer.check",
+            "files.transfer.put",
+            "files.transfer.part",
+            "files.transfer.end",
             "files.draft.write",
             "files.draft.read",
             "files.draft.drop",
@@ -6297,6 +6307,579 @@
         "required": [
           "root",
           "entries"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.transfer.list",
+      "summary": "List files and folders with all they hold, to copy them to another machine",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "cursor": {
+            "description": "cursor of the part before, none for the first",
+            "type": "string"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "paths of the entries below the root"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "cursor": {
+            "description": "asks for the next part, none after the last",
+            "type": "string"
+          },
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "index": {
+                      "description": "which of the paths asked for it belongs to, from 0",
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "description": "file, dir, link or other, which cannot be copied",
+                      "enum": [
+                        "file",
+                        "dir",
+                        "link",
+                        "other"
+                      ],
+                      "type": "string"
+                    },
+                    "mode": {
+                      "description": "permissions as on Unix",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "modified": {
+                      "description": "last change, Unix time in nanoseconds",
+                      "type": "integer"
+                    },
+                    "path": {
+                      "description": "path below that one, empty for itself, untrusted",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "why the entry, or what the folder holds, cannot be copied",
+                      "type": "string"
+                    },
+                    "revision": {
+                      "description": "changes with the file, needed to read it",
+                      "type": "string"
+                    },
+                    "size": {
+                      "description": "bytes of a file",
+                      "type": "integer"
+                    },
+                    "target": {
+                      "description": "where a link points, untrusted",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "kind"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "each folder before what it holds"
+          },
+          "root": {
+            "description": "folder the paths are relative to",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "entries"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.transfer.read",
+      "summary": "Read parts of files to copy",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "parts": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "offset": {
+                      "description": "where the part starts",
+                      "type": "integer"
+                    },
+                    "path": {
+                      "description": "path of the file below the root",
+                      "type": "string"
+                    },
+                    "revision": {
+                      "description": "revision of the file as listed",
+                      "type": "string"
+                    },
+                    "size": {
+                      "description": "bytes to read",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "revision"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "parts to read, 256 KiB in all at most"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parts"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "parts": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "data": {
+                      "description": "bytes of the part, base64, untrusted",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "why it failed",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "done, changed if the file is not the one that was listed, or failed",
+                      "enum": [
+                        "done",
+                        "changed",
+                        "failed"
+                      ],
+                      "type": "string"
+                    },
+                    "zeros": {
+                      "description": "all bytes are zero and left out",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each part, in the order asked for"
+          }
+        },
+        "required": [
+          "parts"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.transfer.check",
+      "summary": "Find which names are taken in a folder",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "names": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "names to look for in the folder"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "names"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "names": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "free": {
+                      "description": "another name that is free, none for a name that cannot be used",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "kind of the entry that has the name, none if it is free",
+                      "enum": [
+                        "file",
+                        "dir",
+                        "link",
+                        "other"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each name, in the order asked for"
+          },
+          "root": {
+            "description": "folder the path is relative to",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "names"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.transfer.put",
+      "summary": "Make copied folders, links and files",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "again": {
+                      "description": "count an entry as done that an earlier try has made",
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "description": "whole content of a file, base64, or none to send it in parts",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "file, dir or link",
+                      "enum": [
+                        "file",
+                        "dir",
+                        "link"
+                      ],
+                      "type": "string"
+                    },
+                    "mode": {
+                      "description": "permissions of a new entry, a replaced file keeps its own",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "modified": {
+                      "description": "last change to set, Unix time in nanoseconds",
+                      "type": "integer"
+                    },
+                    "path": {
+                      "description": "path below the folder, through real folders only",
+                      "type": "string"
+                    },
+                    "replace": {
+                      "description": "take the place of a file or a link, a folder is never replaced",
+                      "type": "boolean"
+                    },
+                    "size": {
+                      "description": "bytes of a file",
+                      "type": "integer"
+                    },
+                    "stamp": {
+                      "description": "only set the last change of a folder that is there",
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "description": "where a link points",
+                      "type": "string"
+                    },
+                    "zeros": {
+                      "description": "all bytes of the file are zero and left out",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "kind"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "entries to make, in this order"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "made": {
+                      "description": "the folder is new",
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "description": "why it failed",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "done, open if the content has to follow, exists or failed",
+                      "enum": [
+                        "done",
+                        "open",
+                        "exists",
+                        "failed"
+                      ],
+                      "type": "string"
+                    },
+                    "upload": {
+                      "description": "names the opened file on this connection",
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each entry, in the order asked for"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.transfer.part",
+      "summary": "Write a part of a copied file",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "data": {
+            "description": "bytes of the part, base64, 256 KiB at most",
+            "type": "string"
+          },
+          "offset": {
+            "description": "where the part starts",
+            "type": "integer"
+          },
+          "upload": {
+            "description": "file as opened on this connection",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "zeros": {
+            "description": "size of a part whose bytes are all zero, instead of data",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "upload"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "made": {
+            "description": "the folder is new",
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "why it failed",
+            "type": "string"
+          },
+          "status": {
+            "description": "done, open if the content has to follow, exists or failed",
+            "enum": [
+              "done",
+              "open",
+              "exists",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "upload": {
+            "description": "names the opened file on this connection",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.transfer.end",
+      "summary": "Give a copied file its name, or give it up",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "discard": {
+            "description": "give the file up",
+            "type": "boolean"
+          },
+          "upload": {
+            "description": "file as opened on this connection",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "upload"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "made": {
+            "description": "the folder is new",
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "why it failed",
+            "type": "string"
+          },
+          "status": {
+            "description": "done, open if the content has to follow, exists or failed",
+            "enum": [
+              "done",
+              "open",
+              "exists",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "upload": {
+            "description": "names the opened file on this connection",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status"
         ],
         "type": "object"
       }

@@ -32,7 +32,6 @@ const (
 	barSelect     = "x" // starts or ends selecting
 	barDone       = "esc"
 	barMove       = "ctrl+x"
-	barCopyPaths  = "ctrl+c"
 	barDeleteMany = "delete"
 )
 
@@ -51,7 +50,7 @@ func (a *Area) headButtons() []look.Action {
 	case p.grep != nil:
 		return a.sudoButtons(p.grep.headButtons())
 	}
-	return a.sudoButtons(p.headButtons())
+	return a.sudoButtons(p.headButtons(a.host != nil && a.host.CanSend()))
 }
 
 // footButtons confirm and cancel, at the bottom right. The main one is Active.
@@ -133,14 +132,20 @@ func (g *grep) headButtons() []look.Action {
 	return []look.Action{{Key: barNewSearch, Label: "New search"}}
 }
 
-func (p *place) headButtons() []look.Action {
+// headButtons are those of the list. With send its entries can go to another machine.
+func (p *place) headButtons(send bool) []look.Action {
 	if p.choosing() || p.browser != nil && p.browser.Input() == tui.InputText {
 		return nil
 	}
 	var out []look.Action
+	sending := look.Action{ID: doSend, Label: "Send to"}
 	if p.browsing() && p.count() > 0 {
-		return []look.Action{{Key: barMove, Label: "Move"}, {Key: barCopyPaths, Label: "Copy paths"},
-			{Key: barDeleteMany, Label: "Delete"}, {Key: barDone, Label: "Done"}}
+		out = append(out, look.Action{Key: barMove, Label: "Move"})
+		if send {
+			out = append(out, sending)
+		}
+		return append(out, look.Action{ID: doCopyPaths, Label: "Copy paths"},
+			look.Action{Key: barDeleteMany, Label: "Delete"}, look.Action{Key: barDone, Label: "Done"})
 	}
 	if p.outside != "" {
 		out = append(out, look.Action{Key: barSpace, Label: "Back to space"})
@@ -157,6 +162,9 @@ func (p *place) headButtons() []look.Action {
 			label = "Done"
 		}
 		out = append(out, look.Action{Key: barSelect, Label: label})
+		if send && p.marked().name != "" {
+			out = append(out, sending)
+		}
 	}
 	return append(out, look.Action{Key: barMore, Label: "More"})
 }
@@ -246,7 +254,7 @@ func (a *Area) barClick(g ui.Gesture) bool {
 	}
 	key, ok := look.ActionClicked(tui.NewMouseMap(a.targets, true, nil).Hit(g.LX, g.LY))
 	switch {
-	case !ok:
+	case !ok || a.do(key):
 	case key == barMore && a.at.file == nil && a.at.grep == nil && a.at.edit == nil:
 		a.more(a.at, g.LX, g.LY) // the menu opens at the button
 	default:

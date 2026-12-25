@@ -18,6 +18,8 @@ var about = map[string]look.Action{
 	"Rename": {Key: "f2", Desc: "The marked entry"}, "Delete": {Key: "delete", Desc: "What is marked or selected"},
 	"Move": {Desc: "To another folder"}, "Move here": {Desc: "Into the shown folder"},
 	"Select": {Desc: "More than one entry"}, "Copy paths": {Desc: "Of the selected entries, one per line"},
+	"Copy": {Key: keyCopy, Desc: "To paste it in any folder"}, "Paste here": {Key: keyPaste, Desc: "Into the marked folder"},
+	"Send to":   {Desc: "Another machine"},
 	"Copy path": {Desc: "The full path"}, "Insert path": {Desc: "Into the focused pane"},
 	"Open": {Key: "enter", Desc: "The marked entry"}, "Filter": {Key: "/", Desc: "By name, in this folder"},
 	"Find name": {Desc: "By name, in all folders"}, "Find text": {Key: barFindText, Desc: "In all files"},
@@ -63,7 +65,7 @@ func (a *Area) Actions() []look.Action {
 
 // MenuEntries implements ui.ActionLister.
 func (a *Area) MenuEntries() []ui.MenuEntry {
-	if !slices.ContainsFunc(a.headButtons(), opensMenu) {
+	if p := a.at; !slices.ContainsFunc(a.headButtons(), opensMenu) && !(p.browsing() && p.count() > 0) {
 		return nil
 	}
 	return ui.MenuEntries(a.choices(a.at.about()), describe)

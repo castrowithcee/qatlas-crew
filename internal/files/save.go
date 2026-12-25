@@ -128,7 +128,7 @@ func (t *Tree) look(rel string) (string, version, error) {
 
 // versionOf reads the file f, which info describes.
 func versionOf(f io.Reader, info fs.FileInfo) (version, error) {
-	v := version{info: info, revision: fmt.Sprintf("%d-%d", info.Size(), info.ModTime().UnixNano())}
+	v := version{info: info, revision: sizeAndTime(info)}
 	if info.Size() > MaxRead {
 		return v, nil
 	}

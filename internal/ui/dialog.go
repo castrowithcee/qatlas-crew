@@ -39,6 +39,7 @@ type dialog struct {
 	buttons []string
 	accept  func(*Model)
 	picks   []func(*Model)    // what each button does instead of accept
+	refused func(*Model)      // what closing it without an answer does, nil for nothing
 	link    string            // the address the line with linkMark opens
 	lost    func(*Model) bool // its object is gone, nil if it has none
 	under   overlay           // what comes back when it closes, nil for the screen
@@ -206,6 +207,14 @@ func (d *dialog) close(m *Model) {
 	m.relayout()
 }
 
+// refuse closes the dialog without an answer.
+func (d *dialog) refuse(m *Model) {
+	d.close(m)
+	if d.refused != nil {
+		d.refused(m)
+	}
+}
+
 // press does what button i says.
 func (d *dialog) press(m *Model, i int) {
 	d.close(m)
@@ -215,6 +224,9 @@ func (d *dialog) press(m *Model, i int) {
 		run = d.picks[i]
 	case i != 0:
 		run = nil
+	}
+	if run == nil {
+		run = d.refused
 	}
 	if run != nil {
 		m.client.Ordered(func() {
@@ -229,7 +241,7 @@ func (d *dialog) key(m *Model, k tea.Key) {
 	page := max(d.layout(m).text.Height-1, 1)
 	switch {
 	case k.Code == tea.KeyEscape:
-		d.close(m)
+		d.refuse(m)
 	case k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter:
 		d.press(m, d.at)
 	case d.moveChoice(k):
@@ -295,7 +307,7 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 			m.follow(d.link)
 		}
 	case g.Kind == Click && t.kind == onOutside:
-		d.close(m)
+		d.refuse(m)
 	case g.Kind == Click && g.Button == Left && t.kind == onItem:
 		d.press(m, t.row)
 	}

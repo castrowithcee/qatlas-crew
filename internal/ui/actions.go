@@ -27,7 +27,7 @@ var keepsArea = map[string]bool{"fullscreen": true, "cycle_area": true, "toggle_
 	"toggle_sidebar": true, actNewSpace: true, "rename_workspace": true, "close_workspace": true,
 	"workspace_picker": true, "previous_workspace": true, "next_workspace": true, "switch_workspace": true,
 	"reload_config": true, "help": true, "new_worktree": true, "open_worktree": true,
-	"remove_worktree": true, "settings": true, "goto": true, "snippets": true, "update": true, actDetach: true}
+	"remove_worktree": true, "settings": true, "goto": true, "snippets": true, "transfers": true, "update": true, actDetach: true}
 
 var (
 	actions map[string]func(*Model)
@@ -67,11 +67,12 @@ func makeActions() map[string]func(*Model) {
 		"remove_worktree": removeWorktreeAction,
 		"rename_pane":     func(m *Model) { m.renamePane(m.client.Focused()) },
 		"reload_config":   (*Model).reloadConfig, "help": (*Model).showKeys,
-		actDetach:  (*Model).detach,
-		"update":   (*Model).update,
-		"settings": (*Model).openSettings,
-		"goto":     (*Model).showGoTo,
-		"snippets": func(m *Model) { m.showSnippets(m.client.Focused()) },
+		actDetach:   (*Model).detach,
+		"update":    (*Model).update,
+		"settings":  (*Model).openSettings,
+		"goto":      (*Model).showGoTo,
+		"transfers": (*Model).showTransfers,
+		"snippets":  func(m *Model) { m.showSnippets(m.client.Focused()) },
 	}
 }
 

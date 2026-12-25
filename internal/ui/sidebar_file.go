@@ -1,11 +1,13 @@
 package ui
 
 import (
+	"context"
 	"errors"
 	"os"
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 )
@@ -23,6 +25,9 @@ type Sidebar struct {
 	Updates *Updates `json:"-"`
 	// Setup changes the saved machines, nil if they cannot be changed here.
 	Setup *Setup `json:"-"`
+	// Extra opens another connection to the one machine of NewModel, for copying files, nil if there is no way. It asks
+	// for nothing. NewMachines has those of its Manager.
+	Extra func(context.Context) (*proto.Conn, error) `json:"-"`
 	// Welcome is set if this may be the first start of qcrew. It returns true once, for the client that greets.
 	Welcome func() bool `json:"-"`
 	// Renewed says that opening the session has replaced an older server, and shows for a moment. NotRenewed says why

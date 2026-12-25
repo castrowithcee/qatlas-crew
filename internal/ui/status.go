@@ -44,25 +44,30 @@ type statusText struct {
 }
 
 // statusParts lays out the status line in r: the stand of the focused pane on the left, only as wide as its text,
-// the version or the update on the right. In little room the folder is cut first, then the version goes, then the
-// branch is cut. An update stays.
+// what is being copied and the version or the update on the right. In little room the folder is cut first, then the
+// version goes, then the branch is cut. An update and what is being copied stay.
 func (m *Model) statusParts(r Rect) []statusPart {
 	if r.Height == 0 {
 		return nil
 	}
 	text := m.statusText()
-	right := m.statusVersion()
+	right, transfers := m.statusVersion(), m.statusTransfer()
 	// The blanks around the text.
-	room := max(r.Width-right.at.Width-2, 0)
+	all := max(r.Width-transfers.at.Width-2, 0)
+	room := max(all-right.at.Width, 0)
 	if right.at.Width > r.Width || right.action == "" && m.spansWidth(text.spans) > room {
-		right, room = statusPart{}, max(r.Width-2, 0)
+		right, room = statusPart{}, all
 	}
 	left := statusPart{action: text.action, spans: m.fitStatus(text, room)}
 	left.at = Rect{r.X + 1, r.Y, min(m.spansWidth(left.spans), room), 1}
 	out := []statusPart{left}
-	if right.at.Width > 0 {
-		right.at.X, right.at.Y = r.X+r.Width-right.at.Width, r.Y
-		out = append(out, right)
+	end := r.X + r.Width
+	for _, p := range []statusPart{right, transfers} {
+		if p.at.Width > 0 {
+			end -= p.at.Width
+			p.at.X, p.at.Y = end, r.Y
+			out = append(out, p)
+		}
 	}
 	return out
 }
@@ -229,6 +234,8 @@ func (m *Model) statusClick(action string) {
 		m.openFirst(func(a Area) bool { _, ok := a.(FolderSummer); return ok })
 	case statusUpdate:
 		m.update()
+	case statusTransfers:
+		m.showTransfers()
 	}
 }
 

@@ -77,7 +77,8 @@ func (m *Model) askCloseSpace(id state.ID) {
 }
 
 // closesUnasked reports that confirm_close lets what takes space with it close without a question, "" for no
-// space. It still asks while unsaved work would be lost, and has drafts stored otherwise.
+// space. It still asks while unsaved work would be lost or copying files would stop, and has drafts
+// stored otherwise.
 func (m *Model) closesUnasked(space state.ID) bool {
 	if m.tabSettings().ConfirmClose != config.ConfirmNever {
 		return false
@@ -85,7 +86,7 @@ func (m *Model) closesUnasked(space state.ID) bool {
 	if space == "" {
 		return true
 	}
-	if m.unsavedWith(space) == WorkAtRisk {
+	if m.unsavedWith(space) == WorkAtRisk || m.stopsWith(space) {
 		return false
 	}
 	m.keepNote(space)

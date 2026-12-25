@@ -73,6 +73,8 @@ type Dial func(ctx context.Context, m remote.Machine, start bool) (*proto.Conn, 
 type Options struct {
 	Layout store.Layout
 	Dial   Dial
+	// DialExtra opens the connections of Extra. It is always called without start.
+	DialExtra Dial
 	// Own is the client of this machine. It belongs to the Manager from now on.
 	// Dir and Env are what it was attached with, and Size what every machine gets.
 	Own  *client.Client

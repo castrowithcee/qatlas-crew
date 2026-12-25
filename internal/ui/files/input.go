@@ -78,7 +78,7 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 
 func (a *Area) listKey(p *place, msg tea.KeyPressMsg) (done bool) {
 	back := a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
-	if a.selectionKey(p, msg) || a.opKey(p, msg) || a.listBarKey(p, msg) {
+	if a.copyKey(p, msg) || a.selectionKey(p, msg) || a.opKey(p, msg) || a.listBarKey(p, msg) {
 		return false
 	}
 	if p.browser != nil {
@@ -173,17 +173,28 @@ func (a *Area) paste(text string) {
 			p.grep.list.Paste(text)
 		}
 	case p.pick != nil:
-	case p.browser != nil && p.browser.Input() == tui.InputText:
-		// The browser has no paste: type the text, and search once for all of it.
-		var last tui.FileResult
-		for _, r := range text {
-			if res, _ := p.browser.Update(tea.KeyPressMsg{Code: r, Text: string(r)}); res.Search != nil {
-				last = res
-			}
+	case p.browser != nil:
+		a.pasteList(p, text)
+	}
+}
+
+// pasteList types a paste into the filter. Elsewhere in the list it does nothing, unless it stands for copied entries.
+func (a *Area) pasteList(p *place, text string) {
+	if p.browser.Input() != tui.InputText {
+		if p.browsing() && !p.choosing() && a.host.AreCopied(text) {
+			a.pasteEntries(p, p.marked())
 		}
-		if last.Search != nil {
-			a.find(p, *last.Search)
+		return
+	}
+	// The browser has no paste: type the text, and search once for all of it.
+	var last tui.FileResult
+	for _, r := range text {
+		if res, _ := p.browser.Update(tea.KeyPressMsg{Code: r, Text: string(r)}); res.Search != nil {
+			last = res
 		}
+	}
+	if last.Search != nil {
+		a.find(p, *last.Search)
 	}
 }
 

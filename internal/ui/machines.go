@@ -383,7 +383,7 @@ func (m *Model) dropModal() {
 
 // offline are the actions that need no connection.
 var offline = map[string]bool{actDetach: true, "settings": true, "help": true, "toggle_sidebar": true,
-	"fullscreen": true, "update": true, "open_notification_target": true}
+	"fullscreen": true, "update": true, "open_notification_target": true, "transfers": true}
 
 // awayKey takes every key while the machine is away: what needs no
 // connection works, and nothing is kept for later.

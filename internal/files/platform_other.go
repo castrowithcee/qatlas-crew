@@ -132,3 +132,10 @@ func isAbs(target string) bool { return path.IsAbs(target) }
 
 // slashed is a link target with "/" between the names.
 func slashed(target string) string { return target }
+
+// What the system says of a new entry, see copyError. EINVAL comes from file systems with the names of Windows.
+var (
+	noRoom   = []error{syscall.ENOSPC, syscall.EDQUOT}
+	tooLarge = []error{syscall.EFBIG}
+	badName  = []error{syscall.ENAMETOOLONG, syscall.EILSEQ, syscall.EINVAL}
+)

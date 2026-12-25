@@ -81,9 +81,10 @@ type Model struct {
 	unwanted string     // the notice the user has closed
 	problems []string   // of the settings files, until closed
 
-	clip  string    // text for the clipboard of the user's terminal
-	hint  copyHint  // says that it was copied
-	later []tea.Cmd // waits to start
+	clip     string    // text for the clipboard of the user's terminal
+	hint     copyHint  // says that it was copied
+	copySaid string    // instead of that, "" for the usual words
+	later    []tea.Cmd // waits to start
 	// textTicking says that the wait to scroll a selection in a window or an area runs.
 	textTicking bool
 	after       func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
@@ -91,6 +92,8 @@ type Model struct {
 	copy        func(text string) // to the clipboard of this machine
 	image       imagePaste
 	texts       textPaste
+
+	transfers transferState
 
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays
@@ -116,7 +119,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
 		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
-		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }},
+		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }}, transfers: newTransferState(),
 	}
 	m.client = m.showing(c)
 	side.start()
@@ -218,6 +221,7 @@ func (m *Model) finish() tea.Cmd {
 	if m.away() {
 		m.dropModal() // it could not be closed
 	}
+	m.askTaken()
 	m.followSetup()
 	m.followKeyboard()
 	if !slices.Equal(m.visibleAreas(), m.areas.placed) {
@@ -291,6 +295,7 @@ func (m *Model) sync() {
 		m.unwanted = "" // it shows again, even with the same text
 	}
 	m.commandsEnded(m.client.Client)
+	m.stopLost()
 	m.takeNotifications()
 	m.takeBehind()
 	m.noteAgents()
