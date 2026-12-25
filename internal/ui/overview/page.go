@@ -68,14 +68,7 @@ func (a *Area) rowOf(p *place, repo string) *row {
 // page draws everything about one repository of p, with the actions below.
 func (a *Area) page(p *place, repo string, width, height int, focused bool) string {
 	a.paged, a.drawn = true, repo
-	var buttons []look.Action
-	if a.backed {
-		buttons = append(buttons, look.Action{Key: "esc", Label: "Back"})
-	}
-	for _, b := range actions {
-		buttons = append(buttons, look.Action{Key: b.key, Label: b.label})
-	}
-	below, keys := look.KeyBar(width, height, buttons)
+	below, keys := look.KeyBar(width, height, a.pageButtons())
 	room := max(height-len(below), 0)
 	a.keys = append(a.keys, tui.OffsetTargets(keys, 0, room)...)
 
@@ -190,4 +183,16 @@ func (a *Area) section(title string, width int, lines []cell) []cell {
 		a.styled(width, -1, a.styles.Render(tui.StyleBorder, strings.Repeat("─", max(width-2, 0)))),
 	}
 	return append(append(out, lines...), cell{item: -1})
+}
+
+// pageButtons are the entries of the bar of the page of a repository.
+func (a *Area) pageButtons() []look.Action {
+	var out []look.Action
+	if a.backed {
+		out = append(out, look.Action{Key: "esc", Label: "Back"})
+	}
+	for _, b := range actions {
+		out = append(out, look.Action{Key: b.key, Label: b.label})
+	}
+	return out
 }

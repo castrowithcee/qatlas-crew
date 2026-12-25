@@ -103,9 +103,8 @@ func TestStatusLineClicks(t *testing.T) {
 	}
 	f.model.closeArea()
 	f.on("actions")
-	box := f.model.keyBarBox()
-	if !f.model.prefix || box.Height == 0 || box.Y+box.Height != f.model.height-1 {
-		t.Errorf("the bar is at %v", box)
+	if list, ok := f.model.pop.(*searchList); !ok || list.title != actionsTitle {
+		t.Errorf("open is %T", f.model.pop)
 	}
 }
 

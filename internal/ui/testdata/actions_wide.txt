@@ -1,0 +1,72 @@
+|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| New │ Actions                                                                                    × │     |
+| · 1 │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|     │  What do you want to do?                                                                     │     |
+|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │  This pane                                                                                  ▐│     |
+|     │  Edit prompt                     In the editor of Crew                                ctrl+e▐│     |
+|     │  Split right                     A new pane beside this one                         ctrl+b v▐│     |
+|     │  Split down                      A new pane below this one                          ctrl+b -▐│     |
+|     │  Focus the pane on the left      Move the keyboard left                             ctrl+b h▐│     |
+|     │  Focus the pane below            Move the keyboard down                             ctrl+b j▐│     |
+|     │  Focus the pane above            Move the keyboard up                               ctrl+b k▐│     |
+|     │  Focus the pane on the right     Move the keyboard right                            ctrl+b l▐│     |
+|     │  Focus the next pane             Go round the panes of the tab                    ctrl+b tab▐│     |
+|     │  Focus the previous pane         Go round the panes backwards               ctrl+b shift+tab▕│     |
+|     │  Focus the last used pane        Back to the pane before                                    ▕│     |
+|     │  Swap with the pane on the left  The two panes change places                  ctrl+b shift+h▕│     |
+|     │  Swap with the pane below        The two panes change places                  ctrl+b shift+j▕│     |
+|     │  Swap with the pane above        The two panes change places                  ctrl+b shift+k▕│     |
+|     │  Swap with the pane on the rig…  The two panes change places                  ctrl+b shift+l▕│     |
+|     │  Zoom the pane                   One pane fills the tab, and back                   ctrl+b z▕│     |
+|     │  Resize the pane                 Change the size with the arrow keys                ctrl+b r▕│     |
+|     │  Resize the pane to the left     Move the border                                            ▕│     |
+|     │  Resize the pane downwards       Move the border                                            ▕│     |
+|     │  Resize the pane upwards         Move the border                                            ▕│     |
+|     │  Resize the pane to the right    Move the border                                            ▕│     |
+|     │  Copy mode                       Select and copy output with keys                   ctrl+b [▕│     |
+|     │  Open the output in your editor  All output as a text file                          ctrl+b e▕│     |
+|     │  Clear the screen                Removes what the pane shows                                ▕│     |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|cccccb.ddddddde.....................................................................................b.....|
+|fffgfb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b..eeeeeeeeeeeeeeeeeeeeeee.....................................................................b.....|
+|.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b.hhhhhhhhhh...................................................................................b.....|
+|.....b.gggggggggggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaaaaa.b.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiii.b.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiii.b.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiii.b.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiii.b.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiii.b.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiii.b.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiii.b.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiiiiiiiiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiiiiiiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiiiiiiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiiiiiiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiiiiiiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiieb.....|
+|.....b.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiieb.....|
+|cccccb.dddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+
+a "\x1b[1;7;34m"
+b "\x1b[34m"
+c "\x1b[2;7m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[7m"
+g "\x1b[1;7m"
+h "\x1b[1;90m"
+i "\x1b[1;34m"
+cursor 8,3 shape 0 blink true

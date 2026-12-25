@@ -222,10 +222,7 @@ func (m *Model) placeStatus(r Rect, add func(Surface, target)) {
 func (m *Model) statusClick(action string) {
 	switch action {
 	case statusKeys:
-		m.leaveMode()
-		m.prefix, m.keys.shows = true, true
-		m.keys.n++
-		m.relayout()
+		m.showActions()
 	case statusRepo:
 		m.openFirst(func(a Area) bool { _, ok := a.(RepoShower); return ok })
 	case statusFolder:

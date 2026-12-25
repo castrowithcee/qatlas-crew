@@ -319,7 +319,7 @@ func (m *Model) keyPress(k hostKey) {
 		m.peek, m.dirty = false, true
 	}
 	switch {
-	case m.floatKey(k), m.awayKey(k, name):
+	case m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name):
 	case m.modalKey(k.Key, name):
 	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
 	case m.prefix:

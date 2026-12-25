@@ -9,17 +9,17 @@
 |  + new tab                            ▐|
 | menu ─────────────────────────────────▐|
 |  Files                                ▐|
+|  Actions                              ▐|
 |  Settings                             ▐|
 |  + new space                          ▐|
 |  Pane…                                ▐|
 |  Move and resize…                     ▐|
 |  Tab…                                 ▐|
 |  Space…                               ▐|
-|  Go to                                ▐|
+|  Go to                                ▕|
 |  Snippets                             ▕|
 |  Previous agent                       ▕|
 |  Next agent                           ▕|
-|  Go to notification                   ▕|
 | × Close   home · 1                     |
 | 0 waiting · 0 working                  |
 
