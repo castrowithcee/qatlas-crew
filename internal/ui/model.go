@@ -61,12 +61,13 @@ type Model struct {
 	alerts   alertState
 	picker   *picker       // nil unless the user picks a folder
 	prompt   *promptWindow // over the panes, nil if closed
-	rename   *renaming     // the tab name being edited, nil if none
-	tabDrop  *tabDrop      // where a dragged tab would go, nil if nowhere
-	tabFirst int           // the first tab the row shows
-	tabSeen  sideSeen      // the tab and room the row was last scrolled to
-	full     bool          // only the terminals show
-	peek     bool          // the way out of full screen shows
+	promptAs promptChoice
+	rename   *renaming // the tab name being edited, nil if none
+	tabDrop  *tabDrop  // where a dragged tab would go, nil if nowhere
+	tabFirst int       // the first tab the row shows
+	tabSeen  sideSeen  // the tab and room the row was last scrolled to
+	full     bool      // only the terminals show
+	peek     bool      // the way out of full screen shows
 	drag     drag
 	pop      overlay    // the open menu or dialog, nil if none
 	secret   *secretAsk // the question of AskSecret on the screen
@@ -459,7 +460,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	m.drawSide(c, l)
 	m.drawStatusLine(c, l.status)
 	m.drawFoot(c, l)
-	if m.full && m.peek {
+	if m.full && m.peek && m.prompt == nil {
 		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
 	}
 	if m.picker != nil {

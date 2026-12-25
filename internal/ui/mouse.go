@@ -103,3 +103,6 @@ type Gesture struct {
 	Event          Event
 	Double         bool // a drag that began with the second press of a double click
 }
+
+// clicked reports a click of the left button.
+func clicked(g Gesture) bool { return (g.Kind == Click || g.Kind == DoubleClick) && g.Button == Left }

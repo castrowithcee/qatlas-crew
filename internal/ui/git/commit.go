@@ -10,6 +10,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // commit is an opened commit: its message and files, and the diff of the
@@ -107,14 +108,17 @@ func (c *commit) layRows(width int) {
 			c.rows = append(c.rows, commitRow{l, -1})
 		}
 	}
-	say(short(c.info.ID) + " " + c.h.a.date(c.info.When) + " " + c.info.Author)
-	if c.info.Refs != "" {
-		say("(" + c.info.Refs + ")")
-	}
+	c.layHead(width)
 	if c.info.Merge {
 		say("Merge, compared with its first parent.")
 	}
-	say(strings.TrimRight(c.info.Subject+"\n\n"+c.info.Body, "\n"))
+	st := look.Current().Commit(false)
+	for _, l := range lines(c.info.Subject, width) {
+		c.rows = append(c.rows, commitRow{render(c.h.a.styles, subjectSpans(l, c.info.Merge, st), width), -1})
+	}
+	if body := strings.TrimRight(c.info.Body, "\n"); body != "" {
+		say("\n" + body)
+	}
 	say("")
 	switch {
 	case c.err != "":
@@ -134,6 +138,38 @@ func (c *commit) layRows(width int) {
 		name = c.h.a.styles.TruncateLeft(tui.Escape(name), max(width-4, 0))
 		c.rows = append(c.rows, commitRow{tui.Escape(f.Index) + " " + name, i})
 	}
+}
+
+// layHead makes the lines with hash, date and author and with the branches and
+// tags. What does not fit beside each other goes on below.
+func (c *commit) layHead(width int) {
+	st := look.Current().Commit(false)
+	var line []span
+	flush := func() {
+		if len(line) > 0 {
+			c.rows = append(c.rows, commitRow{render(c.h.a.styles, line, width), -1})
+			line = nil
+		}
+	}
+	add := func(spans []span) {
+		for _, s := range spans {
+			if len(line) > 0 && spansWidth(line)+1+spansWidth([]span{s}) > width {
+				flush()
+			}
+			if len(line) > 0 {
+				line = append(line, span{" ", st.Text})
+			}
+			line = append(line, s)
+		}
+		flush()
+	}
+	head := c.h.a.headSpans(c.info, st)
+	parts := []span{head[0], head[2]}
+	for _, l := range wrap(head[4].text, width) {
+		parts = append(parts, span{l, st.Author})
+	}
+	add(parts)
+	add(refSpans(c.info, st))
 }
 
 func (c *commit) drawList(g *page, focused bool) {

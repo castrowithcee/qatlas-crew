@@ -124,6 +124,7 @@ func touches(p point, t tile, gaps bool) bool {
 // drawBorders draws the lines of all panes and names them in their upper one.
 func (m *Model) drawBorders(c *canvas, tiles []tile) {
 	_, tab := m.client.Tab()
+	tab = m.layout().shown(tab)
 	cells := borderCells{}
 	var focused *tile
 	for i, t := range tiles {

@@ -9,7 +9,6 @@ import (
 
 	uv "github.com/charmbracelet/ultraviolet"
 
-	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -20,8 +19,9 @@ type scrollbar struct {
 	top, length           int // the thumb
 }
 
-func newScrollbar(s *proto.Screen, track int) scrollbar {
-	return makeScrollbar(int(s.Scroll.Total), int(s.Rows), int(s.Scroll.Offset), track)
+func newScrollbar(t tile, track int) scrollbar {
+	hidden, below := t.span()
+	return makeScrollbar(hidden+int(t.screen.Rows), int(t.screen.Rows), below, track)
 }
 
 func makeScrollbar(total, rows, offset, track int) scrollbar {

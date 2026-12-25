@@ -104,7 +104,7 @@ func (m *Model) placeImages(c *canvas, tiles []tile) {
 // paneArea are the cells of the screen of t that an image may cover.
 func paneArea(t tile) image.Rectangle {
 	w := min(int(t.screen.Cols), t.inner.Width-t.bar.Width)
-	h := min(int(t.screen.Rows), t.inner.Height)
+	h := rows(t)
 	return image.Rect(t.inner.X, t.inner.Y, t.inner.X+max(w, 0), t.inner.Y+max(h, 0))
 }
 
@@ -130,7 +130,7 @@ func (m *Model) placeImage(c *canvas, t tile, area image.Rectangle, p proto.Imag
 	if rows == 0 {
 		rows = (k.offset.Y + k.size.Y + cell.Height - 1) / cell.Height
 	}
-	origin := image.Pt(t.inner.X+int(p.Col), t.inner.Y+int(p.Row))
+	origin := image.Pt(t.inner.X+int(p.Col), t.inner.Y+int(p.Row)-t.skip)
 	k.box = image.Rect(0, 0, cols, rows)
 	if k.box.Add(origin).Intersect(area).Empty() {
 		return

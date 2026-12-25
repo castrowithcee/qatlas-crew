@@ -16,8 +16,9 @@ type LogEntry struct {
 	Merge  bool
 	Author string
 	When   time.Time
-	// Refs are the branches and tags on it, as git lists them.
-	Refs string
+	// Refs are the branches and tags on it, as git lists them, and Remotes those of them that are branches of a remote.
+	Refs    string
+	Remotes []string
 	// Subject is the first paragraph of the message in one line, and Body what follows.
 	Subject, Body string
 }
@@ -41,7 +42,7 @@ func Log(ctx context.Context, root, from, path string, skip, n int) ([]LogEntry,
 		}
 	}
 	// A setting can ask for signatures, which a program of the configuration checks.
-	args := []string{"log", "-z", "--no-show-signature", "--encoding=UTF-8", "--max-count=" + strconv.Itoa(n),
+	args := []string{"log", "-z", "--no-show-signature", "--decorate=full", "--encoding=UTF-8", "--max-count=" + strconv.Itoa(n),
 		"--skip=" + strconv.Itoa(skip), logFields, "--end-of-options", from, "--"}
 	if path != "" {
 		args = append(args, path)
@@ -56,10 +57,37 @@ func Log(ctx context.Context, root, from, path string, skip, n int) ([]LogEntry,
 	for ; len(f) >= fields; f = f[fields:] {
 		parent, others, _ := strings.Cut(f[1], " ")
 		seconds, _ := strconv.ParseInt(f[3], 10, 64)
-		all = append(all, LogEntry{ID: f[0], Parent: parent, Merge: others != "", Author: f[2], When: time.Unix(seconds, 0), Refs: f[4], Subject: f[5],
-			Body: strings.TrimSpace(f[6])})
+		refs, remotes := shortRefs(f[4])
+		all = append(all, LogEntry{ID: f[0], Parent: parent, Merge: others != "", Author: f[2], When: time.Unix(seconds, 0),
+			Refs: refs, Remotes: remotes, Subject: f[5], Body: strings.TrimSpace(f[6])})
 	}
 	return all, nil
+}
+
+// shortRefs takes the names of refs in full, which alone tell a remote apart, and returns them as git shortens them.
+func shortRefs(full string) (refs string, remotes []string) {
+	if full == "" {
+		return "", nil
+	}
+	all := strings.Split(full, ", ")
+	for i, ref := range all {
+		mark := ""
+		for _, m := range []string{"HEAD -> ", "tag: "} {
+			if name, ok := strings.CutPrefix(ref, m); ok {
+				mark, ref = m, name
+			}
+		}
+		if name, ok := strings.CutPrefix(ref, "refs/remotes/"); ok {
+			ref = name
+			remotes = append(remotes, name)
+		} else if name, ok := strings.CutPrefix(ref, "refs/heads/"); ok {
+			ref = name
+		} else if name, ok := strings.CutPrefix(ref, "refs/tags/"); ok {
+			ref = name
+		}
+		all[i] = mark + ref
+	}
+	return strings.Join(all, ", "), remotes
 }
 
 // Count returns the number of commits that lead to the one checked out. There must be one.

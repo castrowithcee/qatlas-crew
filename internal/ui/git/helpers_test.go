@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -459,6 +460,33 @@ func (f *fixture) snapshotArea(name string, width, height int) {
 	f.t.Helper()
 	out, _ := f.area.View(width, height, true)
 	f.compare(name, strings.Split(ansi.Strip(out), "\n"))
+}
+
+// snapshotColors is snapshotArea with the style of each cell.
+func (f *fixture) snapshotColors(name string, width, height int) {
+	f.t.Helper()
+	out, _ := f.area.View(width, height, true)
+	cells := uv.NewScreenBuffer(width, height)
+	uv.NewStyledString(out).Draw(cells, cells.Bounds())
+	letters := map[string]rune{"": '.'}
+	var all, legend []string
+	for _, line := range cells.Lines {
+		var text, styles strings.Builder
+		for _, cell := range line {
+			s := ""
+			if !cell.Style.IsZero() {
+				s = cell.Style.String()
+			}
+			if _, ok := letters[s]; !ok {
+				letters[s] = rune('a' + len(letters) - 1)
+				legend = append(legend, fmt.Sprintf("%c %q", letters[s], s))
+			}
+			text.WriteString(cell.Content)
+			styles.WriteRune(letters[s])
+		}
+		all = append(all, text.String(), styles.String())
+	}
+	f.compare(name, append(all, legend...))
 }
 
 func (f *fixture) compare(name string, lines []string) {

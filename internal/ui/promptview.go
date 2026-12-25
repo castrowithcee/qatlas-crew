@@ -1,10 +1,12 @@
 package ui
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	uv "github.com/charmbracelet/ultraviolet"
 
@@ -16,33 +18,66 @@ const (
 	promptApply  = "apply"
 	promptCancel = "cancel"
 	promptCopy   = "copy"
-
-	// narrowPrompt is the width below which the window takes the whole screen.
-	narrowPrompt = 60
+	promptMove   = "layout:" // starts the ID of the button of a layout
 )
 
 // promptPage is the window as it is drawn, with its targets on the screen.
 type promptPage struct {
 	box, inner Rect
 	lines      []string
+	layouts    []string // the buttons in the upper line, the last one ending before the close sign
 	targets    []tui.Target
 }
 
 func (m *Model) promptPage() promptPage {
-	out := promptPage{box: Rect{0, 0, m.width, m.height}}
-	if m.width >= narrowPrompt && m.height >= 12 {
-		out.box = Rect{2, 1, m.width - 4, m.height - 2}
-	}
-	out.inner = out.box
-	if out.box.Width >= 3 && out.box.Height >= 3 {
+	place := m.layout().prompt
+	out := promptPage{box: place.box, inner: place.box}
+	if out.framed() {
 		out.inner = Rect{out.box.X + 1, out.box.Y + 1, out.box.Width - 2, out.box.Height - 2}
 	}
+	out.head(place)
 	w, styles, in := m.prompt, look.Styles(), out.inner
-	lines, targets := look.Buttons(styles, in.Width, m.promptButtons())
-	out.lines, out.targets = lines, tui.OffsetTargets(targets, in.X, in.Y)
+	foot, feet := m.promptFoot(in)
+	room := in.Height - len(foot)
+	out.targets = append(out.targets, tui.OffsetTargets(feet, in.X, in.Y+room)...)
+	out.lines = m.promptNotes(max(in.Width, 1))
+	if left := room - len(out.lines); left > 0 && w.editor != nil && !w.leaving {
+		view, targets := w.editor.View(styles, in.Width, left)
+		out.targets = append(out.targets, tui.OffsetTargets(targets, in.X, in.Y+len(out.lines))...)
+		out.lines = append(out.lines, strings.Split(look.Restyle(view, targets), "\n")...)
+	}
+	out.lines = append(out.lines, make([]string, max(room-len(out.lines), 0))...)
+	out.lines = append(out.lines[:max(room, 0)], foot...)
+	return out
+}
+
+func (p *promptPage) framed() bool { return p.box.Width >= 3 && p.box.Height >= 3 }
+
+// head puts the buttons that move the window into its upper line.
+func (p *promptPage) head(place promptPlace) {
+	if len(place.fits) < 2 {
+		return
+	}
+	x := p.box.X + p.box.Width - closeCells - 1
+	for _, c := range slices.Backward(promptLayouts()) {
+		if !slices.Contains(place.fits, c.value.(string)) {
+			continue
+		}
+		b := look.Button{ID: promptMove + c.value.(string), Label: strings.ToUpper(c.label[:1]) + c.label[1:], Accent: c.value == place.as}
+		lines, targets := look.Buttons(look.Styles(), p.box.Width, []look.Button{b})
+		x -= targets[0].Rect.Width
+		p.layouts = append(p.layouts, lines...)
+		p.targets = append(p.targets, tui.OffsetTargets(targets, x, p.box.Y)...)
+	}
+}
+
+// promptNotes is what the window says above the text.
+func (m *Model) promptNotes(width int) []string {
+	w := m.prompt
+	var out []string
 	say := func(style tui.TextStyle, text string) {
-		for _, line := range strings.Split(m.method.Wrap(clean(text, false), max(in.Width, 1), ""), "\n") {
-			out.lines = append(out.lines, styles.Render(style, line))
+		for _, line := range strings.Split(m.method.Wrap(clean(text, false), width, ""), "\n") {
+			out = append(out, look.Styles().Render(style, line))
 		}
 	}
 	switch {
@@ -64,34 +99,37 @@ func (m *Model) promptPage() promptPage {
 	if w.unsure > 0 {
 		say(tui.StyleHint, "A line break may have been read as a space in "+strconv.Itoa(w.unsure)+" place(s).")
 	}
-	if room := in.Height - len(out.lines); room > 0 {
-		view, targets := w.editor.View(styles, in.Width, room)
-		out.targets = append(out.targets, tui.OffsetTargets(targets, in.X, in.Y+len(out.lines))...)
-		out.lines = append(out.lines, strings.Split(look.Restyle(view, targets), "\n")...)
-	}
 	return out
 }
 
-func (m *Model) promptButtons() []look.Button {
+// promptFoot are the buttons at the lower right.
+func (m *Model) promptFoot(in Rect) (lines []string, targets []tui.Target) {
 	w := m.prompt
-	var out []look.Button
+	var buttons []look.Button
+	if w.editor != nil {
+		buttons = append(buttons, look.Button{ID: promptCopy, Label: "Copy all"})
+	}
+	if !w.writing {
+		buttons = append(buttons, look.Button{ID: promptCancel, Label: "Cancel"})
+	}
 	if w.editor != nil && !w.writing && !w.gone {
 		label := "Apply"
 		if w.insert {
 			label = "Paste"
 		}
-		if key := m.promptKey(); key != "" {
-			label += " " + key
+		buttons = append(buttons, look.Button{ID: promptApply, Label: label, Accent: true})
+	}
+	lines, targets = look.Buttons(look.Styles(), in.Width, buttons)
+	for i, line := range lines {
+		left := max(in.Width-lipgloss.Width(line), 0)
+		lines[i] = strings.Repeat(" ", left) + line
+		for j := range targets {
+			if targets[j].Rect.Y == i {
+				targets[j].Rect.X += left
+			}
 		}
-		out = append(out, look.Button{ID: promptApply, Label: label, Accent: true})
 	}
-	if !w.writing {
-		out = append(out, look.Button{ID: promptCancel, Label: "Cancel esc"})
-	}
-	if w.editor != nil {
-		out = append(out, look.Button{ID: promptCopy, Label: "Copy all"})
-	}
-	return out
+	return lines, targets
 }
 
 func (m *Model) drawPrompt(c *canvas) {
@@ -99,11 +137,20 @@ func (m *Model) drawPrompt(c *canvas) {
 	m.prompt.targets = p.targets
 	m.prompt.closeSign = Rect{p.box.X + p.box.Width - 4, p.box.Y, 3, 1}
 	c.ClearArea(uv.Rect(p.box.X, p.box.Y, p.box.Width, p.box.Height))
-	if p.box.Width >= 3 && p.box.Height >= 3 {
-		bold := uv.Style{Attrs: uv.AttrBold}
+	if p.framed() {
 		drawBox(c, p.box, look.Current().Focus)
-		c.line(p.box.X+2, p.box.Y, p.box.Width-7, span{" Edit prompt ", bold})
-		c.line(p.box.X+p.box.Width-4, p.box.Y, 3, span{" × ", look.Current().Button})
+		end := p.box.X + p.box.Width - closeCells - 1
+		c.line(end, p.box.Y, closeCells, span{" × ", look.Current().Button})
+		for i, button := range p.layouts {
+			r := p.targets[i].Rect
+			drawStyled(c, Rect{r.X, r.Y, r.Width, 1}, button)
+			end = r.X
+		}
+		title := []span{{" Edit prompt ", uv.Style{Attrs: uv.AttrBold}}}
+		if agent := clean(m.client.Pane(m.prompt.pane).Agent, false); agent != "" {
+			title = append(title, span{agent + " ", look.Current().Quiet})
+		}
+		c.line(p.box.X+1, p.box.Y, end-p.box.X-1, title...)
 	}
 	if p.inner.Width <= 0 || p.inner.Height <= 0 {
 		return
@@ -112,10 +159,18 @@ func (m *Model) drawPrompt(c *canvas) {
 	drawStyled(c, p.inner, strings.Join(lines, "\n"))
 }
 
+// appliesPrompt reports the keys that do what "Apply" does. Many terminals report ctrl+enter as enter, so ctrl+s always
+// does it too.
+func (m *Model) appliesPrompt(k tea.Key) bool {
+	name := keyName(k)
+	return name == "ctrl+s" || k.Mod == tea.ModCtrl && (k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter) ||
+		name != "" && name == m.promptKey()
+}
+
 func (m *Model) promptKeyPress(k tea.Key) {
 	w := m.prompt
 	m.dirty = true
-	if key := m.promptKey(); key != "" && keyName(k) == key {
+	if m.appliesPrompt(k) {
 		if !k.IsRepeat {
 			m.writePrompt()
 		}
@@ -185,7 +240,7 @@ func (m *Model) promptGesture(g Gesture) {
 // text, then the status row of the editor.
 func (m *Model) promptClick(g Gesture) {
 	p, w := m.promptPage(), m.prompt
-	if g.Y == p.box.Y && g.X >= p.box.X+p.box.Width-4 && g.X < p.box.X+p.box.Width-1 {
+	if end := p.box.X + p.box.Width - 1; g.Y == p.box.Y && g.X >= end-closeCells && g.X < end {
 		m.cancelPrompt()
 		return
 	}
@@ -200,6 +255,8 @@ func (m *Model) promptClick(g Gesture) {
 			m.cancelPrompt()
 		case promptCopy:
 			m.clip, _ = w.editor.Snapshot()
+		default:
+			m.choosePromptLayout(strings.TrimPrefix(id, promptMove))
 		}
 		return
 	}
