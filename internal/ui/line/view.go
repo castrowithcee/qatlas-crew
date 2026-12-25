@@ -108,8 +108,14 @@ func (l *Line) PointWord(x int, width Width) {
 		return
 	}
 	at, _, _ := l.under(x, width)
-	from, to, before := 0, 0, -1
-	for _, cluster := range graphemes(l.text) {
+	from, to := wordBounds(l.text, at)
+	l.anchor, l.cursor, l.last = from, to, otherChange
+}
+
+// wordBounds is the run of one class in text that byte at lies in, or the last one.
+func wordBounds(text string, at int) (from, to int) {
+	before := -1
+	for _, cluster := range graphemes(text) {
 		if now := class(cluster); now != before {
 			if to > at {
 				break
@@ -118,5 +124,23 @@ func (l *Line) PointWord(x int, width Width) {
 		}
 		to += len(cluster)
 	}
-	l.anchor, l.cursor, l.last = from, to, otherChange
+	return from, to
+}
+
+// Word is the columns of the word or run of signs at column x of text, none beside the text or on a blank.
+func Word(text string, x int, width Width) (from, to int, ok bool) {
+	at, col := 0, 0
+	for _, cluster := range graphemes(text) {
+		if w := width(cluster); x >= col && x < col+w {
+			if class(cluster) == 0 {
+				break
+			}
+			a, b := wordBounds(text, at)
+			return width(text[:a]), width(text[:b]), true
+		} else {
+			col += w
+		}
+		at += len(cluster)
+	}
+	return 0, 0, false
 }

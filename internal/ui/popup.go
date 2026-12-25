@@ -67,7 +67,9 @@ func (m *Model) overlayGesture(t target, g Gesture) {
 			m.globalMenu(g.X, g.Y)
 		}
 	case m.pop != nil:
-		m.pop.gesture(m, t, g)
+		p := m.pop
+		p.gesture(m, t, g)
+		m.copyOnRelease(p, g)
 	}
 }
 

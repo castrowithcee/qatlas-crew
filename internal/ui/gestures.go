@@ -250,6 +250,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 		}
 		if ev.Kind == Press && ev.Button == Left {
 			m.clearSelection()
+			m.clearTexts()
 		}
 		if !m.askLink(ev) {
 			m.route(ev)
@@ -325,6 +326,7 @@ func (m *Model) gesture(g Gesture) {
 		m.dragDivider(g)
 	case onAreaBody:
 		m.toArea(g)
+		m.copyOnRelease(m.shownArea(), g)
 	case onUnfull, onNotice, onToast, onButton, onRetry, onMode, onStatus:
 		if clicked(g) {
 			m.pushed(t)

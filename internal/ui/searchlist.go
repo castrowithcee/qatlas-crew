@@ -22,6 +22,7 @@ type listRow struct {
 	id    string
 	head  bool // a heading, chosen only if the user asks for it
 	tail  bool // a further line of the row above, with its id
+	more  bool // goes on the text of the row above, which was wrapped
 	spans []span
 }
 
@@ -57,6 +58,9 @@ type searchList struct {
 	// enter never does something with a row that took its place.
 	chosen string
 	shown  listPlace // where the chosen row was last brought into view
+
+	Selection
+	onBelow bool // the selection is in the lines below the list
 }
 
 type listPlace struct{ row, height int }
@@ -67,6 +71,7 @@ type searchListLayout struct {
 	chips       []Rect
 	tabs        []Rect
 	below       []string
+	belowSeps   []string
 	belowAt     int // the row of the first line of below
 	rows        []listRow
 }
@@ -129,7 +134,9 @@ func (s *searchList) frame(m *Model) searchListLayout {
 		l.tabs, in = s.tabs.layout(m, in)
 	}
 	for _, line := range s.below {
-		l.below = append(l.below, wrapped(m, line, l.room(m))...)
+		pieces := wrapped(m, line, l.room(m))
+		l.below = append(l.below, pieces...)
+		l.belowSeps = append(l.belowSeps, wrapSeps(line, pieces)...)
 	}
 	if n := len(l.below); n > 0 {
 		in.Height = max(in.Height-n-1, 0)
@@ -353,6 +360,8 @@ func (s *searchList) gesture(m *Model, t target, g Gesture) {
 		}
 	case t.action == actField && m.fieldGesture(&s.input, g):
 		m.relayout()
+	case s.selects(m, g):
+		m.dirty = true
 	case g.Kind == Hover && t.action == "row" && !s.pickOnly:
 		s.chosen, m.dirty = string(t.id), true
 	case g.Kind == Click && t.kind == onOutside:
@@ -360,6 +369,54 @@ func (s *searchList) gesture(m *Model, t target, g Gesture) {
 	case clicked(g) && t.kind == onItem:
 		s.click(m, t)
 	}
+}
+
+// selectable is the text of the window that the mouse selects, the lines below the list or those of the list.
+func (s *searchList) selectable(m *Model) Text {
+	below := func() TextArea {
+		l := s.layout(m)
+		shown := max(min(len(l.below), l.content.Y+l.content.Height-l.belowAt), 0)
+		at := Rect{l.content.X, l.belowAt, l.content.Width, shown}
+		return TextArea{Area: at, Len: len(l.below), Width: m.method.StringWidth, Row: func(i int) TextRow {
+			return TextRow{X: at.X, Text: l.below[i], Sep: l.belowSeps[i]}
+		}}
+	}
+	if s.onBelow {
+		return Text{Area: below}
+	}
+	return Text{Scroll: func(by int) { s.scroll(m, by) }, Area: func() TextArea {
+		l := s.layout(m)
+		at := Rect{l.body.X, l.body.Y, max(l.body.Width-1, 0), l.body.Height}
+		return TextArea{Area: at, Top: s.first, Len: len(l.rows), Width: m.method.StringWidth, Row: func(i int) TextRow {
+			return listText(m, l.rows[i], at.X)
+		}}
+	}}
+}
+
+// listText is the text of a row without the blanks around it.
+func listText(m *Model, row listRow, x int) TextRow {
+	var all strings.Builder
+	for _, sp := range row.spans {
+		all.WriteString(sp.text)
+	}
+	text := strings.TrimLeft(all.String(), " ")
+	out := TextRow{X: x + m.method.StringWidth(all.String()[:all.Len()-len(text)]), Text: strings.TrimRight(text, " "),
+		Sep: "\n"}
+	if row.more {
+		out.Sep = " "
+	}
+	return out
+}
+
+// selects takes the gestures that select text. A double click keeps its meaning where a click on a row does something.
+func (s *searchList) selects(m *Model, g Gesture) bool {
+	if g.Kind == DoubleClick && (s.pickOnly || slices.ContainsFunc(s.buttons, func(b listButton) bool { return b.main })) {
+		return false
+	}
+	if g.Kind == DoubleClick || g.Kind == DragStart {
+		s.onBelow = len(s.below) > 0 && startRow(g) >= s.layout(m).belowAt
+	}
+	return s.Gesture(s.selectable(m), g, g.X, g.Y)
 }
 
 func (s *searchList) click(m *Model, t target) {
@@ -402,6 +459,7 @@ func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 		}
 		c.line(r.X, r.Y, r.Width, span{s.chip(i), style})
 	}
+	markText(c, s.Marked())
 	return m.drawField(c, l.input, &s.input, s.hint, true)
 }
 

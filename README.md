@@ -242,6 +242,7 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 - What can be clicked lights up under the pointer, lighter in a dark theme and darker in a light one. Programs in
   panes and everything else stay as they are.
+- Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
 - `Menu` below the tabs of the sidebar opens the settings, lists the keys, reads the settings again and detaches. It
   shrinks to `≡` at the foot of the strip and, without a sidebar, in the top row.
@@ -593,7 +594,7 @@ contents, which are not fetched.
 - `Find name` (`f`) searches names below the folder, `Find text` (`ctrl+f`) the lines of the files. A match opens the
   file at its line.
 - A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
-  numbers.
+  numbers. [Drag to copy](#copying) from it or from the matches of `Find text`.
 - `Edit` (`e`), in the list or in the open file, changes a text file in an editor with undo, search and replace and
   syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character set. Click to place the
   cursor and drag to select, or use the [keys of desktop apps](#text-fields).
@@ -656,12 +657,16 @@ from the other views, which are also on the keys `1` to `4`. `m`, a right click 
 
 ### Copying
 
-Drag over text to select it, or double-click a word. Hold the second click and drag to take whole words. Letting go
-copies what is selected then, even if the program changed it meanwhile. A drag beyond the top or bottom of a pane
-scrolls on.
+Drag to select text in a pane, in an open file, in the matches of `Find text` and in windows such as `Keys`,
+`What's new` and questions. Letting go copies what is selected then, even if a program changed it meanwhile. A drag
+beyond the top or bottom scrolls on. Line numbers and frames are never copied, and a line that only wraps is copied as
+one.
+
+Double-click a word to copy it, except where a double-click does something else, as on a match. In a pane, hold the
+second click and drag to take whole words.
 
 With `copy_on_select: false` the selection stays instead, and `ctrl+c` (or `cmd+c`) copies it. Any other key drops
-it and reaches the program.
+it, and in a pane it reaches the program.
 
 Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.
