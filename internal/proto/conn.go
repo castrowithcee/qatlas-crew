@@ -74,6 +74,9 @@ func (c *Conn) why(err error) error {
 
 // Send writes a control message.
 func (c *Conn) Send(m *Message) error {
+	if m.Secret {
+		return c.sendSecret(m)
+	}
 	b, err := EncodeMessage(m)
 	if err != nil {
 		return err
@@ -189,6 +192,7 @@ func (c *Conn) recvOne() (*Incoming, error) {
 	case FramePong:
 		return nil, nil
 	case FrameControl:
+		defer clear(p) // the message has a copy, and the receiver knows whether it is secret
 		m, err := DecodeMessage(p)
 		return &Incoming{Message: m}, err
 	case FrameScreen:

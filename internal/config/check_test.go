@@ -45,3 +45,14 @@ func TestDefaultDocument(t *testing.T) {
 		t.Errorf("%v, %+v", problems, cfg.Keymap().Bound)
 	}
 }
+
+func TestSudoKeep(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nsudo_keep: once\n"))
+	if len(probs) != 0 || cfg.Sudo.Keep != SudoOnce {
+		t.Errorf("%q %v", cfg.Sudo.Keep, probs)
+	}
+	cfg, probs = Parse("config.yaml", []byte("format: 1\nsudo_keep: forever\n"))
+	if len(probs) != 1 || cfg.Sudo.Keep != SudoFiveMinutes {
+		t.Errorf("%q %v", cfg.Sudo.Keep, probs)
+	}
+}

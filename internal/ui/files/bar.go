@@ -27,9 +27,14 @@ const (
 
 // barButtons are the entries of the bar for what is on the screen: only what applies there.
 func (a *Area) barButtons() []look.Action {
-	switch p := a.at; {
-	case p == nil:
+	if a.at == nil {
 		return nil
+	}
+	return a.sudoButtons(a.viewButtons())
+}
+
+func (a *Area) viewButtons() []look.Action {
+	switch p := a.at; {
 	case p.edit != nil:
 		return p.edit.barButtons()
 	case p.file != nil:

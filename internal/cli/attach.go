@@ -136,7 +136,9 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *ui.Model, leave func() bool) {
 	areas := func(c *client.Client) []ui.Area {
 		repos := git.New(c)
-		return []ui.Area{overview.New(c, repos, side), files.New(c), repos}
+		list := files.New(c)
+		list.SudoKeep = side.SudoKeep
+		return []ui.Area{overview.New(c, repos, side), list, repos}
 	}
 	if f != nil {
 		return ui.NewModel(c, o.Size, side, areas(c)...), func() bool { c.Close(); return false }

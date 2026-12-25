@@ -11,6 +11,8 @@ import (
 func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	p := a.at
 	switch {
+	case msg.String() == keyEndSudo && a.sudoOpen():
+		a.stopSudo()
 	case p == nil:
 		return a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
 	case p.edit != nil:

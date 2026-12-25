@@ -23,6 +23,12 @@ func (a *Area) title(g *page, path string) {
 
 func (a *Area) viewEdit(g *page, b *buffer, focused bool) {
 	a.title(g, b.path)
+	if b.owner != "" {
+		g.text(a.styles, tui.StyleWarn, "Belongs to "+b.owner+".")
+	}
+	if b.sudo {
+		g.text(a.styles, tui.StyleWarn, "Only sudo can read it, no draft is kept.")
+	}
 	if b.conflictButtons() != nil {
 		what := "Changed on disk."
 		if b.gone {

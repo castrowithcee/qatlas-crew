@@ -31,11 +31,19 @@ func (a *Area) write(b *buffer, revision string) {
 		b.saveWaits, b.saveOver = true, revision
 		return
 	}
+	a.send(b, revision, a.sudoOpen(), false)
+}
+
+// send writes the text, with sudo if asked to. fresh says that sudo was just opened for it.
+func (a *Area) send(b *buffer, revision string, sudo, fresh bool) {
+	if b.saving || b.closed {
+		return
+	}
 	text, snapshot := b.editor.Snapshot()
 	b.saving = true
 	b.gen++
 	b.say("Saving…", false)
-	req := api.FilesWrite{FilesAt: b.at(), Text: text, Revision: revision, Encoding: b.encoding, EOL: b.eol}
+	req := api.FilesWrite{FilesAt: b.at(), Text: text, Revision: revision, Encoding: b.encoding, EOL: b.eol, Sudo: sudo}
 	a.client.Call(api.MethodFilesWrite, req, func(res json.RawMessage, err error) {
 		b.saving = false
 		b.gen++
@@ -45,6 +53,10 @@ func (a *Area) write(b *buffer, revision string) {
 		}
 		switch {
 		case b.closed:
+			a.syncDraft(b)
+		case !sudo && codeOf(err) == api.CodeNoRights, !fresh && codeOf(err) == api.CodeSudoClosed:
+			a.sudo.open = false
+			a.saveWithSudo(b, revision)
 			a.syncDraft(b)
 		case err != nil:
 			b.closeAfter = false
@@ -75,33 +87,44 @@ func (a *Area) saved(b *buffer, revision string, snapshot uint64) {
 // conflicted reads what the file holds now and asks what to do.
 func (a *Area) conflicted(b *buffer) {
 	b.say("Not saved.", true)
-	a.fetch(b, "", func() { a.askConflict(b) })
+	ask := func() { a.askConflict(b) }
+	if b.sudo && !a.sudoOpen() {
+		// The user is saving, so sudo may be asked for to see what is there now.
+		a.withSudo(a.bufferUnlock(b, "Compare", func(bool) { a.fetch(b, "", true, ask) }))
+	} else {
+		a.fetch(b, "", b.sudo, ask)
+	}
 	a.syncDraft(b)
 }
 
 // watch looks whether the file is still the one the edits are made on.
 func (a *Area) watch(b *buffer) {
-	if b.watching || b.saving || b.closed {
+	if b.watching || b.saving || b.closed || b.sudo && !a.sudoOpen() {
 		return
 	}
 	known := b.base
 	if b.disk != nil {
 		known = b.disk.Revision
 	}
-	a.fetch(b, known, nil)
+	a.fetch(b, known, b.sudo, nil)
 }
 
 // fetch takes what the file holds, if it is not of revision known.
-func (a *Area) fetch(b *buffer, known string, then func()) {
+func (a *Area) fetch(b *buffer, known string, sudo bool, then func()) {
 	b.watching = true
 	gen := b.gen
-	req := api.FilesRead{FilesAt: b.at(), Revision: known}
+	req := api.FilesRead{FilesAt: b.at(), Revision: known, Sudo: sudo}
 	direct(a, api.MethodFilesRead, req, func(res api.FileContent, err error) {
 		b.watching = false
 		if gen != b.gen || b.closed {
 			return
 		}
 		switch {
+		case codeOf(err) == api.CodeSudoClosed:
+			a.sudo.open = false
+			return
+		case codeOf(err) == api.CodeNoRights:
+			return // only a save asks for sudo
 		case isGone(err):
 			b.gone, b.disk = true, nil
 			b.compare = nil
@@ -121,6 +144,7 @@ func (a *Area) fetch(b *buffer, known string, then func()) {
 // seen takes a new content of the file.
 func (a *Area) seen(b *buffer, content api.FileContent) {
 	b.gone = false
+	b.foreign(content)
 	switch {
 	case content.Revision == b.base:
 		b.disk, b.compare = nil, nil
