@@ -96,23 +96,17 @@ func (s *secretAsk) submit(m *Model) {
 // add puts text in place of what is selected. The input holds a mark for each character instead: only marks ever go
 // into a string.
 func (s *secretAsk) add(m *Model, text string) {
-	if s.input == nil {
-		return
-	}
-	var typed []rune
-	for _, r := range text {
-		if !unicode.IsControl(r) {
-			typed = append(typed, r)
-		}
-	}
-	defer clear(typed)
-	if len(typed) == 0 {
+	printable := func(r rune) bool { return !unicode.IsControl(r) }
+	if s.input == nil || !strings.ContainsFunc(text, printable) {
 		return
 	}
 	from, to := s.input.Selection()
 	s.cut(from, to)
 	at, n := s.offset(from), 0
-	for _, r := range typed {
+	for _, r := range text {
+		if !printable(r) {
+			continue
+		}
 		size := utf8.RuneLen(r)
 		if len(s.value)+size > cap(s.value) {
 			break
