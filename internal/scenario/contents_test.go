@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
@@ -42,13 +43,15 @@ func (m *machine) crash() {
 // What a pane shows comes back after a crash of the machine, and leaves the disk with the setting.
 func TestContentsSurviveTheMachine(t *testing.T) {
 	m := newMachine(t, updateProgram(t, oldVersion))
-	m.env = append(m.env, "SHELL=/bin/sh")
+	// Without a prompt: the system may write that into the middle of the command it echoes.
+	m.env = append(m.env, "SHELL=/bin/sh", "PS1=")
 	settings := "format: 1\nagent_rules_update: false\n"
 	m.write("crew/config.yaml", []byte(settings+"save_contents: true\n"))
+	var out string // what the pane last had
 	t.Cleanup(func() {
 		if t.Failed() {
 			log, _ := os.ReadFile(filepath.Join(m.root, "crew", "logs", "default.log"))
-			t.Logf("log:\n%s", log)
+			t.Logf("log:\n%s\nthe pane had %q", log, out) // last, as only the end of a long log is easy to read
 			m.qcrew(0, "session", "stop")
 		}
 	})
@@ -63,10 +66,13 @@ func TestContentsSurviveTheMachine(t *testing.T) {
 
 	m.startServer()
 	// The program has no screen of its own, so its command waits for enter.
-	testutil.WaitFor(t, deadline, "the command", func() bool {
-		_, after, _ := strings.Cut(m.qcrew(0, "pane", "read", m.pane, "--source", "history"), "got [earlier]")
+	if !testutil.WaitEvery(100*time.Millisecond, deadline, func() bool {
+		out = m.qcrew(0, "pane", "read", m.pane, "--source", "history")
+		_, after, _ := strings.Cut(out, "got [earlier]")
 		return strings.Contains(strings.NewReplacer("\r", "", "\n", "").Replace(after), "test-tick") // it may wrap
-	})
+	}) {
+		t.Fatalf("timed out after %s waiting for the command", deadline)
+	}
 	if started() {
 		t.Error("the program runs by itself")
 	}
@@ -74,7 +80,7 @@ func TestContentsSurviveTheMachine(t *testing.T) {
 	testutil.WaitFor(t, deadline, "the new program", started)
 	m.tickPID, _ = m.ticks()
 	m.wantProgramGoesOn("later")
-	out := m.qcrew(0, "pane", "read", m.pane, "--source", "history")
+	out = m.qcrew(0, "pane", "read", m.pane, "--source", "history")
 	if before, after, ok := strings.Cut(out, "got [earlier]"); !ok || strings.Contains(before, "later") || !strings.Contains(after, "got [later]") {
 		t.Errorf("the pane has %q", out)
 	}
