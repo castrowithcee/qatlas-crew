@@ -32,16 +32,19 @@ func (c *changes) draw(g *page, focused bool) {
 	}
 	if c.note != "" {
 		g.text(c.a.styles, tui.StyleWarn, c.note)
-		c.layout.top = len(g.lines)
 	}
+	c.drawFind(g, focused)
+	c.layout.top = len(g.lines)
 	switch {
 	case c.err != "":
 		g.text(c.a.styles, tui.StyleHint, "Could not read the changes.")
 		g.text(c.a.styles, tui.StyleHint, c.err)
 	case !c.loaded:
 		g.text(c.a.styles, tui.StyleHint, "Loading…")
-	case len(c.entries) == 0:
+	case len(c.status.Changes) == 0:
 		g.text(c.a.styles, tui.StyleHint, "Nothing to commit.")
+	case len(c.entries) == 0:
+		g.text(c.a.styles, tui.StyleHint, "No path matches.")
 	case c.layout.wide:
 		c.drawBoth(g, focused)
 	case c.opened:

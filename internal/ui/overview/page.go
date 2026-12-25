@@ -72,9 +72,10 @@ func (a *Area) page(p *place, repo string, width, height int, focused bool) stri
 	for _, b := range actions {
 		buttons = append(buttons, look.Action{ID: b.id, Label: b.label})
 	}
-	head := a.headed(width, buttons, func(room int) []string {
+	head, keys := look.Head(a.styles, width, buttons, func(room int) []string {
 		return []string{a.title(p, repo, p.rows[repo], room)}
 	})
+	a.keys = append(a.keys, keys...)
 	a.bodyY = len(head)
 	room := max(height-len(head), 0)
 

@@ -1,5 +1,7 @@
-demo  History
-aaaa..bbbbbbb.......................................................................................
+‹ Changes  demo  History  main
+aaaaaaaaa..aaaa..aaaaaaa..bbbb......................................................................
+────────────────────────────────────────────────────────────────────────────────────────────────────
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   0000005 2026-01-06 Maximiliane M…  main   tag: v1.8.0   origin/main   feat/checkout  Show the ord…
 ccccccccccccccccccccccccccccccccccccaaaaaacaaaaaaaaaaaaacdddddddddddddcaaaaaaaaaaaaaaacccccccccccccc
   0000004 2026-01-05 日本日本日本…   origin/HEAD   origin/feat/checkout  Commit number 4
@@ -10,14 +12,11 @@ ccccccccccccccccccccccccccccccccccccaaaaaacaaaaaaaaaaaaacdddddddddddddcaaaaaaaaa
 ....................................fffffffffffff...................................................
 
 ....................................................................................................
-────────────────────────────────────────────────────────────────────────────────────────────────────
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-  enter Show commit   m Actions   1 Changes   3 Branches   4 Stashes
-.gggggggeeeeeeeeeeee.gggeeeeeeee.gggeeeeeeee.gggeeeeeeeee.gggeeeeeeee...............................
+
+....................................................................................................
 a "\x1b[1m"
 b "\x1b[2m"
 c "\x1b[1;7m"
 d "\x1b[1;2m"
 e "\x1b[2;7m"
 f "\x1b[7m"
-g "\x1b[1;2;7m"
