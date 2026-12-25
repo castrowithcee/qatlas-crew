@@ -30,7 +30,14 @@ var (
 type claim struct {
 	until time.Time
 	last  string // the prompt last written, passed on from claim to claim
-	over  bool
+	// opened is the prompt last handed out for editing, and the run of its agent, passed on too.
+	opened openedPrompt
+	over   bool
+}
+
+type openedPrompt struct {
+	run  uint64 // see pane.agentRun
+	text string
 }
 
 func (c *claim) valid() bool { return c != nil && !c.over && time.Now().Before(c.until) }
@@ -76,7 +83,7 @@ func (p *pane) takeClaim() (*claim, error) {
 	}
 	c := &claim{until: time.Now().Add(promptTime)}
 	if p.claim != nil {
-		c.last = p.claim.last
+		c.last, c.opened = p.claim.last, p.claim.opened
 	}
 	p.claim = c
 	return c, nil
@@ -101,6 +108,21 @@ func (p *pane) rememberPrompt(c *claim, text string) {
 	p.inMu.Lock()
 	defer p.inMu.Unlock()
 	c.last = text
+}
+
+func (t *promptPane) rememberOpened(text string) {
+	t.p.inMu.Lock()
+	defer t.p.inMu.Unlock()
+	t.claim.opened = openedPrompt{t.run, text}
+}
+
+// openedAs is the prompt handed out for editing with that revision, if the agent still runs and no other was handed
+// out since.
+func (t *promptPane) openedAs(rev string) (string, bool) {
+	t.p.inMu.Lock()
+	defer t.p.inMu.Unlock()
+	o := t.claim.opened
+	return o.text, o.run == t.run && revision(o.text) == rev
 }
 
 // present checks that an agent is there and gets the input.
