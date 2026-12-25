@@ -16,6 +16,7 @@ const yourKeys = "Your commands"
 const (
 	inTerminal = "In a terminal"
 	inEditors  = "Editors"
+	inFields   = "Text fields"
 	inLists    = "Files, Git and lists"
 	inFiles    = "Files"
 	inGit      = "Git"

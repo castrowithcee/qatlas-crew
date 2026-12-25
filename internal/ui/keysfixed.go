@@ -97,9 +97,18 @@ var fixedHelps = []keyHelp{
 	{inEditors, "Discard a deleted file or a message", "ctrl+d"},
 	{inEditors, "Cancel", "esc"},
 
+	{inFields, "Copy, undo and select as in editors", "ctrl+a c x v z y"},
+	{inFields, "Select", "shift and the arrows"},
+	{inFields, "Start, end", "home ctrl+e"},
+	{inFields, "A word back, forth", "alt+b alt+f"},
+	{inFields, "Delete up to the cursor, from it", "ctrl+u ctrl+k"},
+	{inFields, "Delete the word before, after", "ctrl+w alt+d"},
+
 	{inLists, "Move", "↑ ↓ pgup pgdown home end"},
 	{inLists, "Move, in Git and Overview", "k j"},
+	{inLists, "Move, while you search in a window", "ctrl+p ctrl+n"},
 	{inLists, "Open", "enter"},
+	{inLists, "Run a snippet", "ctrl+enter"},
 	{inLists, "Actions of the entry", "m"},
 	{inLists, "List of actions", ":"},
 	{inLists, "Find", "ctrl+f"},
