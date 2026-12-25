@@ -19,6 +19,11 @@ const (
 	// clean removes them from foreign text.
 	standOut    = "\x0e"
 	standOutEnd = "\x0f"
+
+	// A line of a dialog that is ruleMark alone is drawn as a line across, and one that starts with linkMark opens
+	// the address of the dialog on a click.
+	ruleMark = "\x10"
+	linkMark = "\x11"
 )
 
 // dialog is a framed question or list in the middle of the screen. Its first
@@ -34,6 +39,7 @@ type dialog struct {
 	buttons []string
 	accept  func(*Model)
 	picks   []func(*Model)    // what each button does instead of accept
+	link    string            // the address the line with linkMark opens
 	lost    func(*Model) bool // its object is gone, nil if it has none
 	under   overlay           // what comes back when it closes, nil for the screen
 	first   int               // the first line that shows
@@ -215,6 +221,7 @@ func (d *dialog) paste(m *Model, text string) {
 func (d *dialog) place(m *Model, add func(Surface, target)) {
 	l := d.layout(m)
 	l.place(m, add)
+	d.placeLink(l, add)
 	if d.input != nil {
 		placeField(add, l.input)
 	}
@@ -226,6 +233,10 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 		d.scroll(m, g.Steps)
 	case t.action == actField && m.fieldGesture(d.input, g):
 		m.relayout()
+	case t.action == actLink:
+		if g.Kind == Click && g.Button == Left {
+			m.follow(d.link)
+		}
 	case g.Kind == Click && t.kind == onOutside:
 		d.close(m)
 	case g.Kind == Click && g.Button == Left && t.kind == onItem:
@@ -237,14 +248,7 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	l := d.layout(m)
 	l.draw(c)
-	out := false // what stands out may go on in the next line
-	for i, line := range l.lines[:min(d.first+l.text.Height, len(l.lines))] {
-		var spans []span
-		spans, out = outstanding(line, out)
-		if i >= d.first {
-			c.line(l.text.X, l.text.Y+i-d.first, l.text.Width, spans...)
-		}
-	}
+	d.drawLines(c, l)
 	for i, line := range l.note {
 		if y := l.noteAt + i; y < l.content.Y+l.content.Height {
 			c.line(l.text.X, y, l.text.Width, span{line, look.Current().Quiet})
@@ -254,4 +258,34 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 		return nil
 	}
 	return m.drawField(c, l.input, d.input, "", true)
+}
+
+const actLink = "link"
+
+func (d *dialog) placeLink(l dialogLayout, add func(Surface, target)) {
+	for i := d.first; i < min(d.first+l.text.Height, len(l.lines)); i++ {
+		if strings.HasPrefix(l.lines[i], linkMark) {
+			at := Rect{l.text.X, l.text.Y + i - d.first, l.text.Width, 1}
+			add(Surface{ID: actLink, Rect: at}, target{kind: onItem, action: actLink})
+		}
+	}
+}
+
+func (d *dialog) drawLines(c *canvas, l dialogLayout) {
+	out := false // what stands out may go on in the next line
+	for i, line := range l.lines[:min(d.first+l.text.Height, len(l.lines))] {
+		var spans []span
+		if label, ok := strings.CutPrefix(line, linkMark); ok {
+			spans = []span{{label, look.Current().Accent}}
+		} else if line != ruleMark {
+			spans, out = outstanding(line, out)
+		}
+		switch y := l.text.Y + i - d.first; {
+		case i < d.first:
+		case line == ruleMark:
+			c.rule(Rect{l.text.X, y, l.text.Width, 1}, look.Current().Frame)
+		default:
+			c.line(l.text.X, y, l.text.Width, spans...)
+		}
+	}
 }

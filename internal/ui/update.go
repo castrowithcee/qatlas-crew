@@ -139,14 +139,13 @@ func (m *Model) askUpdate(version, notes string) {
 	if len(lines) == 0 {
 		lines = []string{"What is new in this version could not be loaded."}
 	}
-	m.show(&dialog{
-		title: newsTitle(version), aside: "you have " + shortVersion(u.Running), width: newsWidth, lines: lines,
-		note: "Your programs keep running during the update.", buttons: []string{"Update now", "Later"},
-		accept: func(m *Model) {
-			m.detach()
-			u.Chosen = version // detach forgets an earlier choice
-		},
-	})
+	d := newsWindow(shortVersion(version)+", you have "+shortVersion(u.Running), lines)
+	d.note, d.buttons = "Your programs keep running during the update.", []string{"Update now", "Later"}
+	d.accept = func(m *Model) {
+		m.detach()
+		u.Chosen = version // detach forgets an earlier choice
+	}
+	m.show(d)
 }
 
 // updateEntries are the lines of the menu about versions, if this client knows of them: the update that waits, or

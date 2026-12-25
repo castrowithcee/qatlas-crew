@@ -1,27 +1,41 @@
 <!--
 What is new in each release, newest first. The program carries this file and every release publishes it.
 Before a release, add a section "## vX.Y.Z" for exactly that version, or the release build fails.
-Under it, "### New" and "### Fixed" hold "- " lines written for users, without internal numbers or names.
+Under it, each piece of news is a "### Title" with one sentence below, and "### Fixed" holds "- " lines, which show
+as one paragraph. Write for users, without internal numbers or names.
 -->
 
 ## v0.2.0
 
-### New
-- Other machines: open sessions on Linux, macOS and Windows machines through SSH, keep several connected at once and see their spaces and agents in the sidebar. `qcrew` can install and update itself there, and `ctrl+v` sends an image from your clipboard.
-- After a restart of the machine, full screen programs start again and agents with an integration continue their conversation. Scripts never start by themselves. What panes showed before can come back too, off by default.
-- Integrations for 18 agents, Claude Code and Codex among them, tell `qcrew` which conversation runs in which pane. Install them under `Settings`, `Integrations`.
-- Start, name, prompt and wait for agents by command, and a skill that lets agents control `qcrew` themselves.
-- `Edit prompt` opens an editor for the prompt of every agent, not only of Claude Code and Codex.
-- A settings page with themes, and settings for messages, the mouse, panes and the sidebar.
-- `Go to` finds any space, tab, pane or agent, and navigate mode moves between spaces and panes by key.
-- Snippets keep commands and prompts that you insert or run in a pane.
-- The narrow view for phones has a large button at the bottom that leads to everything.
-- Programs can show images in their panes, in terminals that support them.
-- Pin spaces, move panes to other tabs and spaces, and jump back to the last pane.
-- A status line shows branch and changes, and `Overview` lists many repositories to filter and sort.
-- Copy mode marks and counts what a search finds, and holding Ctrl over a web link underlines it.
-- Search in the list of all keys, a greeting at the first start, and what is new before and after an update.
-- Commands for worktrees, layouts, notifications, settings and detection rules, completion for five shells, and a schema of the whole interface.
+### Spaces on other machines
+Open sessions on Linux, macOS and Windows machines through SSH, with their spaces and agents in the sidebar, where `qcrew` can install and update itself and `ctrl+v` sends an image from your clipboard.
+
+### Back after a restart
+Full screen programs start again and agents with an integration continue their conversation, while scripts never start by themselves and what panes showed before comes back only if you switch it on.
+
+### Agents
+Integrations for 18 agents, Claude Code and Codex among them, installed under `Settings`, `Integrations`, tell `qcrew` which conversation runs in which pane, and commands and a skill let you and your agents start, prompt and wait for agents.
+
+### Prompts and snippets
+`Edit prompt` opens an editor for the prompt of every agent, and snippets keep commands and prompts that you insert or run in a pane.
+
+### Finding your way
+`Go to` finds any space, tab, pane or agent, navigate mode moves between them by key, and you can pin spaces, move panes to other tabs and spaces and jump back to the last pane.
+
+### Changes at a glance
+A status line shows branch and changes, and `Overview` lists many repositories to filter and sort.
+
+### In the terminal
+Programs can show images in their panes in terminals that support them, copy mode marks and counts what a search finds, and holding Ctrl over a web link underlines it.
+
+### Settings and help
+A settings page brings themes and the behavior of messages, mouse, panes and sidebar, the list of all keys has a search, and a greeting and notes on what is new help you along.
+
+### On the phone
+The narrow view has a large button at the bottom that leads to everything.
+
+### For scripts
+There are commands for worktrees, layouts, notifications, settings and detection rules, completion for five shells and a schema of the whole interface.
 
 ### Fixed
 - Colors of programs reach your terminal unchanged, and programs learn the colors of your terminal.

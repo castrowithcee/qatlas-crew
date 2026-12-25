@@ -1,31 +1,32 @@
-| Qatlas Crew 1.1.0 you have 1.0.0     × |
+| What's new 1.1.0, you have 1.0.0     × |
 | ────────────────────────────────────── |
 | What is new in this version could not  |
 | be loaded.                             |
+|                                        |
+| All changes on GitHub ↗                |
 |                                        |
 | Your programs keep running during the  |
 | update.                                |
 |                                        |
 |                                        |
-|                                        |
-|                                        |
 |                    Later   Update now  |
 
-|.aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbb.......|
+|.aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbb.......|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |........................................|
 |........................................|
+|........................................|
+|.ccccccccccccccccccccccc................|
 |........................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
 |.bbbbbbb................................|
 |........................................|
 |........................................|
-|........................................|
-|........................................|
-|...................ccccccc.dddddddddddd.|
+|...................ddddddd.eeeeeeeeeeee.|
 
 a "\x1b[1m"
 b "\x1b[90m"
-c "\x1b[2;7m"
-d "\x1b[1;7;34m"
+c "\x1b[1;34m"
+d "\x1b[2;7m"
+e "\x1b[1;7;34m"
 cursor none
