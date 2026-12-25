@@ -23,6 +23,8 @@ const (
 	controlPersist = "ControlPersist=600"
 	knownHosts     = "StrictHostKeyChecking=yes"
 	neverAskpass   = "SSH_ASKPASS_REQUIRE=never"
+	// hostKeyOnly ends a connection after the host key, before ssh asks for a password.
+	hostKeyOnly = "PreferredAuthentications=none"
 )
 
 // SSH reaches one target through the installed ssh. Keys, agent and settings of
@@ -108,7 +110,8 @@ func (s SSH) program() (string, error) {
 func (s SSH) Shares() bool { return s.Managed && s.controlPath() != "" }
 
 // Login is the command of Authenticate, for a terminal elsewhere on this machine, and what has to be added to its
-// environment. With newHost ssh shows the fingerprint of an unknown host key there and asks about it.
+// environment. With newHost ssh shows the fingerprint of an unknown host key there and asks about it, and nothing else
+// where a login would not serve later calls.
 func (s SSH) Login(newHost bool) (command, env []string, err error) {
 	program, err := s.program()
 	if err != nil {
@@ -116,7 +119,11 @@ func (s SSH) Login(newHost bool) (command, env []string, err error) {
 	}
 	args := s.arguments(true, "exit")
 	if newHost {
-		args[slices.Index(args, knownHosts)] = "StrictHostKeyChecking=ask"
+		at := slices.Index(args, knownHosts)
+		args[at] = "StrictHostKeyChecking=ask"
+		if !s.Shares() {
+			args = slices.Insert(args, at+1, "-o", hostKeyOnly)
+		}
 	}
 	return append([]string{program}, args...), []string{neverAskpass}, nil
 }

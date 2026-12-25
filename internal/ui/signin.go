@@ -44,8 +44,8 @@ func needsPerson(err error) bool {
 }
 
 // askLogin offers a tab in which ssh asks for what it needs. qcrew sees nothing of
-// it. Where a login there would not reach the connections of qcrew, it names the
-// way outside.
+// it. Where a login there would not reach the connections of qcrew, the tab only
+// serves to accept a new host key, for the rest it names the way outside.
 func (m *Model) askLogin(a loginAsk) {
 	d := &dialog{title: "Sign in to " + clean(a.name, false), lost: a.lost, under: a.under}
 	newHost := errors.Is(a.why, remote.ErrHostKeyUnknown)
@@ -53,7 +53,7 @@ func (m *Model) askLogin(a loginAsk) {
 	case errors.Is(a.why, remote.ErrHostKeyChanged):
 		d.lines, d.buttons = textLines(a.why.Error()), []string{"Try again", "Close"}
 		d.picks = []func(*Model){a.next, nil}
-	case !a.host.Shares():
+	case !a.host.Shares() && !newHost:
 		d.lines = append(textLines(a.why.Error()), "",
 			"Here ssh asks for a password with every connection, so qcrew cannot sign in for you. In a terminal outside of qcrew, make "+
 				"'ssh -- "+clean(remote.Word(a.target), false)+"' work without a question, for example with a key in your ssh agent.")
@@ -65,7 +65,10 @@ func (m *Model) askLogin(a loginAsk) {
 		text := "ssh asks for the password in a tab of its own. qcrew never sees or keeps it."
 		if newHost {
 			text = "This machine is not known here yet. ssh shows the fingerprint of its host key in a tab of its own and asks you. " +
-				"Accept it only if it is right. A password is asked for there too, qcrew never sees or keeps it."
+				"Accept it only if it is right."
+			if a.host.Shares() {
+				text += " A password is asked for there too, qcrew never sees or keeps it."
+			}
 		}
 		d.lines, d.buttons = append(d.lines, text), []string{"Open tab", "Cancel"}
 		d.accept = func(m *Model) { m.openLogin(a, newHost) }

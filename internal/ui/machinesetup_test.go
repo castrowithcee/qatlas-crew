@@ -453,6 +453,60 @@ func TestSignInOutsideAndHostKeys(t *testing.T) {
 	})
 }
 
+// Without a shared connection the tab only serves to accept the key.
+func TestNewHostKeyWithoutASharedConnection(t *testing.T) {
+	unknown := &remote.Error{Target: "two", Kind: remote.ErrHostKeyUnknown}
+	start := func(t *testing.T) (*fleet, *far) {
+		f, h := among(t, "one")
+		h.alone, h.in.State, h.in.Version = true, remote.Managed, "v2"
+		h.fails["detect"] = unknown
+		f.add("two")
+		f.says("Sign in to two", "fingerprint")
+		if text := strings.Join(f.dialog().lines, "\n"); strings.Contains(text, "password") {
+			t.Errorf("a password is announced: %s", text)
+		}
+		f.presses("Open tab")
+		if f.login(); !h.newHost {
+			t.Error("ssh does not ask about the host key")
+		}
+		return f, h
+	}
+	inBubble(t, func(t *testing.T) { // accepted, with an agent
+		f, h := start(t)
+		delete(h.fails, "detect")
+		f.endLogin()
+		if all := f.saved(); len(all) != 2 || all[1].Target != "two" {
+			t.Errorf("saved = %+v", all)
+		}
+	})
+	inBubble(t, func(t *testing.T) { // accepted, but ssh would ask for a password
+		f, h := start(t)
+		h.fails["detect"] = auth("two")
+		f.endLogin()
+		f.says("outside of qcrew", "ssh agent")
+		if slices.Contains(f.dialog().buttons, "Open tab") {
+			t.Error("a login that does not last is offered")
+		}
+	})
+	inBubble(t, func(t *testing.T) { // not accepted
+		f, _ := start(t)
+		f.endLogin()
+		f.says("the host key is not known yet", "fingerprint")
+		if len(f.saved()) != 1 {
+			t.Error("it was added")
+		}
+	})
+	inBubble(t, func(t *testing.T) { // changed
+		f, h := start(t)
+		h.fails["detect"] = &remote.Error{Target: "two", Kind: remote.ErrHostKeyChanged}
+		f.endLogin()
+		f.says("can be an attack")
+		if slices.Contains(f.dialog().buttons, "Open tab") {
+			t.Error("a changed host key can be accepted")
+		}
+	})
+}
+
 func TestReconnectTellsWhyItFailed(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f, _ := among(t, "one")
