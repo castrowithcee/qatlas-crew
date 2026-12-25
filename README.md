@@ -638,9 +638,10 @@ from the other views, which are also on the keys `1` to `4`. `m`, a right click 
 - `Changes` lists what is not committed, with the diff beside it or, in a narrow terminal, after it. `n` and `p` go to
   the next and previous change, `v` puts the two sides beside each other or below each other. `ctrl+f` or `Find` narrows
   the list to the paths that hold what you type, `esc` shows all again.
-  - Stage or unstage a file with `space`, everything with `a` and `u`. In the diff, click or drag over lines (a click on
-    a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows, mark with `space` and press `s`;
-    `S` stages the hunk.
+  - Stage or unstage a file with `space`, everything with `a` and `u`. In the diff, click a line or drag over the line
+    numbers and signs (a click on a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows,
+    mark with `space` and press `s`; `S` stages the hunk. A drag over the text selects it for
+    [copying](#copying), side by side only within the half where it began.
   - `Discard` (`delete` or `d`) gives up what is not staged, after asking. The server keeps a copy in its state folder
     and removes it at a start 30 days later.
   - `Commit` (`c`) opens the message. `Commit` below it, `ctrl+enter` or `ctrl+s` commits, `Cancel` or `esc` keeps the
@@ -661,13 +662,13 @@ from the other views, which are also on the keys `1` to `4`. `m`, a right click 
 
 ### Copying
 
-Drag to select text in a pane, in an open file, in the matches of `Find text` and in windows such as `Keys`,
-`What's new` and questions. Letting go copies what is selected then, even if a program changed it meanwhile. A drag
-beyond the top or bottom scrolls on. Line numbers and frames are never copied, and a line that only wraps is copied as
-one.
+Drag to select text in a pane, in an open file, in the matches of `Find text`, in the diffs, the commits and the output
+of [Git](#git) and in windows such as `Keys`, `What's new` and questions. Letting go copies what is selected then, even
+if a program changed it meanwhile. A drag beyond the top or bottom scrolls on. Line numbers, frames, the `+` and `-` of a
+diff and the heads of its hunks are never copied, and a line that only wraps is copied as one.
 
-Double-click a word to copy it, except where a double-click does something else, as on a match. In a pane, hold the
-second click and drag to take whole words.
+Double-click a word to copy it, except where a double-click does something else, as on a match or on a line that can
+be staged. In a pane, hold the second click and drag to take whole words.
 
 With `copy_on_select: false` the selection stays instead, and `ctrl+c` (or `cmd+c`) copies it. Any other key drops
 it, and in a pane it reaches the program.

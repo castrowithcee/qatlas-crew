@@ -138,7 +138,7 @@ func (s *searchList) frame(m *Model) searchListLayout {
 	for _, line := range s.below {
 		pieces := wrapped(m, line, l.room(m))
 		l.below = append(l.below, pieces...)
-		l.belowSeps = append(l.belowSeps, wrapSeps(line, pieces)...)
+		l.belowSeps = append(l.belowSeps, WrapSeps(line, pieces)...)
 	}
 	if n := len(l.below); n > 0 {
 		in.Height = max(in.Height-n-1, 0)

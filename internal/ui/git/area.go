@@ -57,6 +57,9 @@ type view interface {
 
 // Area shows the repositories of a space.
 type Area struct {
+	ui.Selection // of text in the diff and in the commit shown
+	over         selSource
+
 	client *client.Client
 	host   ui.Host
 	styles tui.Styles
@@ -158,6 +161,7 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case ui.AreaShown:
 		a.show(msg.Space)
 	case ui.AreaHidden:
+		a.ClearSelection()
 		a.shown = false
 		a.beat++
 	case ui.AreaSynced:

@@ -83,7 +83,7 @@ func (d *dialog) layout(m *Model) dialogLayout {
 	extra := 0
 	if d.note != "" {
 		out.note = wrapped(m, d.note, w.room(m))
-		out.noteSeps = wrapSeps(d.note, out.note)
+		out.noteSeps = WrapSeps(d.note, out.note)
 		extra += len(out.note) + 1 // and a blank line above
 	}
 	if d.input != nil {
@@ -111,7 +111,7 @@ func (l *dialogLayout) wrap(m *Model, line string, width int) {
 	for i, p := range pieces {
 		plain[i] = unmarked.Replace(p)
 	}
-	l.seps = append(l.seps, wrapSeps(unmarked.Replace(line), plain)...)
+	l.seps = append(l.seps, WrapSeps(unmarked.Replace(line), plain)...)
 }
 
 // selectable is the text of the dialog that the mouse selects, its note or the lines above.

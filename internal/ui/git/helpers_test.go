@@ -55,6 +55,7 @@ type disk struct {
 	stashes  []api.GitStash
 	done     api.GitDone // the answer of the next action
 	job      api.GitJob  // the answer of every read of a job, with Done once it is cancelled
+	body     string      // of every commit, instead of the usual one
 }
 
 func newDisk() *disk {
@@ -167,6 +168,9 @@ func (d *disk) commit(raw json.RawMessage) (any, string) {
 	_, _ = fmt.Sscanf(p.Commit[:7], "%d", &n)
 	c := commitOf(n)
 	c.Body = "Why it was done,\nin two lines \u202e."
+	if d.body != "" {
+		c.Body = d.body
+	}
 	files := []api.GitChange{{Path: "main.go", Index: "M"}, {Path: "docs/new.md", From: "docs/old.md", Index: "R"}}
 	return api.GitCommitFiles{Commit: c, Files: files, Total: 3, Truncated: true}, ""
 }
@@ -268,6 +272,8 @@ type fixture struct {
 	area   *Area
 	disk   *disk
 	clock  time.Time
+	side   *ui.Sidebar
+	copies []string // what the clipboard of the terminal got
 }
 
 func start(t *testing.T, width, height int, d *disk) *fixture {
@@ -297,7 +303,7 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	t.Cleanup(c.Close)
 	area := New(c)
 	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
-	f := &fixture{t: t, server: server, client: c, area: area, disk: d, clock: d.now}
+	f := &fixture{t: t, server: server, client: c, area: area, disk: d, clock: d.now, side: side}
 	area.now, area.zone = func() time.Time { return f.clock }, time.UTC
 	f.model = ui.NewModel(c, room, side, area)
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
@@ -335,6 +341,10 @@ func (f *fixture) run(cmd tea.Cmd) {
 		}
 	case nil:
 	default:
+		if fmt.Sprintf("%T", m) == "tea.setClipboardMsg" {
+			f.copies = append(f.copies, fmt.Sprint(m))
+			return
+		}
 		f.send(m)
 	}
 }

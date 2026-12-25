@@ -196,11 +196,13 @@ func (s *Selection) span(i, n int) (a, b int) {
 func (s *Selection) collect(a TextArea) string {
 	from, to := s.ends()
 	var out strings.Builder
+	started := false // a row with neither text nor Sep is none, and no line break follows it
 	for i := from.row; i <= to.row && i < a.Len; i++ {
 		row := a.Row(i)
-		if i > from.row {
+		if started {
 			out.WriteString(row.Sep)
 		}
+		started = started || row.Sep != "" || row.Text != ""
 		c := clusters(row.Text)
 		lo, hi := s.span(i, len(c))
 		out.WriteString(strings.Join(c[lo:hi], ""))
@@ -253,8 +255,8 @@ func clusters(text string) (out []string) {
 	return out
 }
 
-// wrapSeps is what a wrap of text into pieces dropped before each of them, a line break before the first.
-func wrapSeps(text string, pieces []string) []string {
+// WrapSeps is what a wrap of text into pieces dropped before each of them, a line break before the first.
+func WrapSeps(text string, pieces []string) []string {
 	out, at := make([]string, len(pieces)), 0
 	for i, p := range pieces {
 		n := strings.Index(text[at:], p)
