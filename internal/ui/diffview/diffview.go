@@ -66,6 +66,7 @@ type View struct {
 	split   bool
 	digits  int
 	widest  int // bytes of the longest line, which bounds the move to the side
+	version int
 
 	top, left     int
 	width, height int // of the last drawing
@@ -106,6 +107,7 @@ func (v *View) Set(d Diff) {
 
 // Reset shows nothing, from the top.
 func (v *View) Reset() {
+	v.version++
 	v.diff, v.rows, v.at, v.top, v.left, v.cursor = Diff{}, nil, nil, 0, 0, 0
 	clear(v.colors)
 	clear(v.changes)
@@ -160,6 +162,7 @@ func digits(n int) (d int) {
 
 // lay builds the rows.
 func (v *View) lay() {
+	v.version++
 	v.rows = v.rows[:0]
 	for i, h := range v.diff.Hunks {
 		v.rows = append(v.rows, row{i, -1, -1})

@@ -144,6 +144,7 @@ func (a *Area) setText(d *document, text string, spans [][]tui.TextSpan) {
 		}
 		return
 	}
+	a.ClearSelection() // the text it was made in is gone
 	top := a.topLine(d.view)
 	d.view.SetText(text, spans)
 	scrollTo(d.view, top)

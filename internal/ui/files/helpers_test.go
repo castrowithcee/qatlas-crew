@@ -17,6 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
@@ -149,7 +150,9 @@ type fixture struct {
 	pauses []draftMsg
 	quit   bool
 	copied bool
-	second bool // the next click counts as the second one of a double click
+	second bool     // the next click counts as the second one of a double click
+	clips  []string // what was copied, in turn
+	side   *ui.Sidebar
 }
 
 // paced decides which clicks are a double click, which else the time does.
@@ -177,7 +180,9 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	server.Answer(api.MethodFilesFind, d.search)
 	server.Answer(api.MethodFilesGrep, d.search)
 	d.serve(server)
-	side := &ui.Sidebar{}
+	quiet := config.Default().Notify
+	quiet.Copied = false // a test would wait for the end of its hint
+	side := &ui.Sidebar{Alerts: &ui.Alerts{Settings: func() config.Notify { return quiet }}}
 	room := ui.PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
 	if err != nil {
@@ -185,7 +190,7 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	}
 	t.Cleanup(c.Close)
 	area := New(c)
-	f := &fixture{t: t, server: server, client: c, area: area, disk: d}
+	f := &fixture{t: t, server: server, client: c, area: area, disk: d, side: side}
 	f.model = ui.NewModel(c, room, side, paced{area, f})
 	// Tests send the refreshes and the pauses themselves.
 	area.after = func(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
@@ -221,7 +226,9 @@ func (f *fixture) run(cmd tea.Cmd) {
 		f.quit = true
 	case nil:
 	default:
-		f.copied = f.copied || fmt.Sprintf("%T", m) == "tea.setClipboardMsg"
+		if fmt.Sprintf("%T", m) == "tea.setClipboardMsg" {
+			f.copied, f.clips = true, append(f.clips, fmt.Sprint(m))
+		}
 		f.send(m)
 	}
 }

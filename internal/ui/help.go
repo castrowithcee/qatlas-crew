@@ -94,12 +94,12 @@ func (m *Model) keyRow(h keyHelp, width int) []listRow {
 	var out []listRow
 	if m.method.StringWidth(h.keys) >= column {
 		for _, line := range strings.Split(m.method.Wrap(h.keys, max(width-2, 1), ""), "\n") {
-			out = append(out, listRow{spans: []span{{" " + line, style}}})
+			out = append(out, listRow{spans: []span{{" " + line, style}}, more: len(out) > 0})
 		}
 		h.keys = ""
 	}
-	for _, line := range text {
-		out = append(out, listRow{spans: []span{{" " + m.pad(h.keys, column), style}, {text: line}}})
+	for i, line := range text {
+		out = append(out, listRow{spans: []span{{" " + m.pad(h.keys, column), style}, {text: line}}, more: i > 0})
 		h.keys = ""
 	}
 	return out

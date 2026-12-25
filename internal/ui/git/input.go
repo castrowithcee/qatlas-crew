@@ -163,7 +163,8 @@ func (c *changes) gesture(g ui.Gesture) {
 	case c.inFind(g):
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		c.contextMenu(g.LX, g.LY)
-	case left && (g.Kind == ui.DragStart || g.Kind == ui.DragMove || g.Kind == ui.DragEnd):
+	case left && c.selects(g, c.canPick()):
+	case left && drags(g):
 		c.markDrag(g)
 	case left && (g.Kind == ui.Click || g.Kind == ui.DoubleClick):
 		c.click(g.LX, g.LY)

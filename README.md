@@ -232,6 +232,7 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 - What can be clicked lights up under the pointer, lighter in a dark theme and darker in a light one. Programs in
   panes and everything else stay as they are.
+- Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
 - `Menu` below the tabs of the sidebar opens the settings, lists the keys, reads the settings again and detaches. It
   shrinks to `≡` at the foot of the strip and, without a sidebar, in the top row.
@@ -589,7 +590,7 @@ area.
 - `Find name` (`f`) searches names below the folder, `Find text` (`ctrl+f`) the lines of the files. A match opens the
   file at its line.
 - A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
-  numbers.
+  numbers. [Drag to copy](#copying) from it or from the matches of `Find text`.
 - `Edit` (`e`), in the list or in the open file, changes a text file in an editor with undo, search and replace and
   syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character set. Click to place the
   cursor and drag to select, or use the [keys of desktop apps](#text-fields).
@@ -629,9 +630,10 @@ from the other views, which are also on the keys `1` to `4`. `m`, a right click 
 - `Changes` lists what is not committed, with the diff beside it or, in a narrow terminal, after it. `n` and `p` go to
   the next and previous change, `v` puts the two sides beside each other or below each other. `ctrl+f` or `Find` narrows
   the list to the paths that hold what you type, `esc` shows all again.
-  - Stage or unstage a file with `space`, everything with `a` and `u`. In the diff, click or drag over lines (a click on
-    a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows, mark with `space` and press `s`;
-    `S` stages the hunk.
+  - Stage or unstage a file with `space`, everything with `a` and `u`. In the diff, click a line or drag over the line
+    numbers and signs (a click on a `@@` head takes the whole hunk) and press `Stage lines`, or move with the arrows,
+    mark with `space` and press `s`; `S` stages the hunk. A drag over the text selects it for
+    [copying](#copying), side by side only within the half where it began.
   - `Discard` (`delete` or `d`) gives up what is not staged, after asking. The server keeps a copy in its state folder
     and removes it at a start 30 days later.
   - `Commit` (`c`) opens the message. `Commit` below it, `ctrl+enter` or `ctrl+s` commits, `Cancel` or `esc` keeps the
@@ -652,12 +654,16 @@ from the other views, which are also on the keys `1` to `4`. `m`, a right click 
 
 ### Copying
 
-Drag over text to select it, or double-click a word. Hold the second click and drag to take whole words. Letting go
-copies what is selected then, even if the program changed it meanwhile. A drag beyond the top or bottom of a pane
-scrolls on.
+Drag to select text in a pane, in an open file, in the matches of `Find text`, in the diffs, the commits and the output
+of [Git](#git) and in windows such as `Keys`, `What's new` and questions. Letting go copies what is selected then, even
+if a program changed it meanwhile. A drag beyond the top or bottom scrolls on. Line numbers, frames, the `+` and `-` of a
+diff and the heads of its hunks are never copied, and a line that only wraps is copied as one.
+
+Double-click a word to copy it, except where a double-click does something else, as on a match or on a line that can
+be staged. In a pane, hold the second click and drag to take whole words.
 
 With `copy_on_select: false` the selection stays instead, and `ctrl+c` (or `cmd+c`) copies it. Any other key drops
-it and reaches the program.
+it, and in a pane it reaches the program.
 
 Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.

@@ -207,6 +207,7 @@ func (m *Model) areaGesture(t target, g Gesture) {
 		m.dragStacked(g)
 	case slices.Contains(m.visibleAreas(), t.area):
 		m.deliver(t.area, g)
+		m.copyOnRelease(m.areas.list[t.area-1], g)
 	}
 }
 

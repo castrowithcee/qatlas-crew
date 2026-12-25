@@ -84,11 +84,13 @@ type Model struct {
 	clip  string    // text for the clipboard of the user's terminal
 	hint  copyHint  // says that it was copied
 	later []tea.Cmd // waits to start
-	after func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
-	open  func(url string) error
-	copy  func(text string) // to the clipboard of this machine
-	image imagePaste
-	texts textPaste
+	// textTicking says that the wait to scroll a selection in a window or an area runs.
+	textTicking bool
+	after       func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
+	open        func(url string) error
+	copy        func(text string) // to the clipboard of this machine
+	image       imagePaste
+	texts       textPaste
 
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays
@@ -248,6 +250,7 @@ func (m *Model) finish() tea.Cmd {
 		m.mark.ticking = true
 		cmds = append(cmds, m.after(autoscrollInterval, func(time.Time) tea.Msg { return autoscrollMsg{} }))
 	}
+	cmds = append(cmds, m.scrollText()...)
 	if m.bell {
 		m.bell = false
 		cmds = append(cmds, tea.Raw("\a"))
@@ -316,11 +319,12 @@ func (m *Model) keyPress(k hostKey) {
 	}
 	m.lastText = k.Text
 	name := keyName(k.Key)
-	if m.copyKept(k.Key) {
+	if m.copyKept(k.Key) || m.copyKeptText(k.Key) {
 		m.swallowed[k.Code] = true
 		return
 	}
 	m.clearSelection()
+	m.clearTexts()
 	if m.peek {
 		m.peek, m.dirty = false, true
 	}
