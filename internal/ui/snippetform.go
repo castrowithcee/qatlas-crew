@@ -168,7 +168,7 @@ func (f *snippetForm) key(m *Model, k tea.Key) {
 		f.focus = (f.focus + by) % snippetFields
 		m.relayout()
 	default:
-		f.fields[f.focus].edit(k)
+		f.fields[f.focus].edit(m, k)
 		f.say(m, "")
 	}
 }
@@ -180,6 +180,11 @@ func (f *snippetForm) paste(m *Model, text string) {
 
 func (f *snippetForm) gesture(m *Model, t target, g Gesture) {
 	switch {
+	case t.kind == onItem && t.row < snippetFields:
+		if m.fieldGesture(&f.fields[t.row], g) {
+			f.focus = t.row
+			m.relayout()
+		}
 	case g.Kind != Click:
 	case t.kind == onOutside:
 		f.cancel(m)
@@ -188,9 +193,6 @@ func (f *snippetForm) gesture(m *Model, t target, g Gesture) {
 		f.save(m)
 	case t.row == snippetCancel:
 		f.cancel(m)
-	default:
-		f.focus = t.row
-		m.relayout()
 	}
 }
 

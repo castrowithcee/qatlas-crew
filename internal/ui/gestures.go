@@ -166,13 +166,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if m.full {         // on the left, where no frame has a button
 		add(Surface{ID: "unfull", Rect: Rect{0, 0, fullWidth, 1}}, target{kind: onUnfull})
 	}
-	if r, _ := m.modeBox(l.panes); r.Height > 0 {
-		add(Surface{ID: "mode", Rect: r}, target{kind: onMode})
-		if m.mode.kind == navigateOn && r.Width > closeCells { // before its ×, the list to click
-			list := Rect{r.X, r.Y, r.Width - closeCells, 1}
-			add(Surface{ID: "modelist", Rect: list}, target{kind: onMode, action: actSpaceList})
-		}
-	}
+	m.placeMode(l, add)
 	if l.side.Width > 0 {
 		m.placeSide(l.side, add)
 	}
@@ -324,7 +318,7 @@ func (m *Model) gesture(g Gesture) {
 	switch t.kind {
 	case onTab:
 		m.tabGesture(t.id, g)
-	case onClose, onNewTab, onPrev, onNext, onArea, onBeside, onSplitButton, onEditPrompt, onFull:
+	case onRename, onClose, onNewTab, onPrev, onNext, onArea, onBeside, onSplitButton, onEditPrompt, onFull:
 		m.barGesture(t, g)
 	case onDivider:
 		m.dragDivider(g)

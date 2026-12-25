@@ -103,7 +103,7 @@ func (a *Area) typed(msg tea.KeyPressMsg) {
 		a.move(key)
 	default:
 		before := p.query.String()
-		p.query.Key(tea.Key(msg))
+		p.query.Key(tea.Key(msg), a.host)
 		a.refiltered(before)
 	}
 }
@@ -160,6 +160,8 @@ func (a *Area) gesture(g ui.Gesture) {
 	case a.at == nil:
 	case g.Kind == ui.WheelStep:
 		*a.top() += g.Steps * tui.WheelTextLines
+	case a.inFilter(g):
+		a.press(spotFilter)
 	case g.Kind == ui.DragStart:
 		a.dragging = a.onBar(g.LX-(g.X-g.StartX), g.LY-(g.Y-g.StartY))
 		a.drag(g.LY)
@@ -173,6 +175,13 @@ func (a *Area) gesture(g ui.Gesture) {
 	case g.Kind == ui.Click && g.Button == ui.Left: // a double click has come as a click before
 		a.click(g.LX, g.LY)
 	}
+}
+
+// inFilter lets the left button put the cursor into the filter and select there, and reports whether it did.
+func (a *Area) inFilter(g ui.Gesture) bool {
+	x, y := g.Origin()
+	i := slices.IndexFunc(a.spots, func(s spot) bool { return s.id == spotFilter })
+	return i >= 0 && a.spots[i].holds(x, y) && ui.LineGesture(&a.at.query, g, len(filterSign), look.FieldWidth)
 }
 
 func (a *Area) onBar(x, y int) bool {
@@ -207,7 +216,7 @@ func (a *Area) click(x, y int) {
 		return
 	}
 	for _, s := range a.spots {
-		if y == s.rect.Y && x >= s.rect.X && x < s.rect.X+s.rect.Width {
+		if s.holds(x, y) {
 			a.press(s.id)
 			return
 		}

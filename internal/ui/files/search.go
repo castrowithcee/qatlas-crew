@@ -4,18 +4,20 @@ import (
 	"errors"
 	"strconv"
 	"strings"
-	"unicode"
-	"unicode/utf8"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // maxQuery is the longest text to search for, in runes.
 const maxQuery = 200
+
+// textLabel is before the text to search for, in the first row.
+const textLabel = "Text: "
 
 // grep is a search of the contents of the files below a folder.
 type grep struct {
@@ -78,24 +80,19 @@ func (a *Area) newGrep(dir []string) *grep {
 	}
 	list.SetFocused(true)
 	list.SetEmpty("")
-	return &grep{dir: dir, typing: true, list: list}
+	return &grep{dir: dir, input: line.Line{Max: maxQuery}, typing: true, list: list}
 }
 
-func (g *grep) insert(text string) {
-	for _, r := range text {
-		if utf8.RuneCountInString(g.input.String()) < maxQuery && !unicode.IsControl(r) {
-			g.input.Insert(string(r))
-		}
+// inSearch lets the left button put the cursor into the text to search for and select there, and reports whether it did.
+func (a *Area) inSearch(p *place, g ui.Gesture) bool {
+	if _, y := g.Origin(); p.edit != nil || p.file != nil || p.grep == nil || y != 0 {
+		return false
 	}
-}
-
-// edit applies a key to the text, unless that makes it too long.
-func (g *grep) edit(k tea.Key) {
-	was := g.input
-	g.input.Key(k)
-	if utf8.RuneCountInString(g.input.String()) > maxQuery {
-		g.input = was
+	if !ui.LineGesture(&p.grep.input, g, len(textLabel), look.FieldWidth) {
+		return false
 	}
+	p.grep.typing = true
+	return true
 }
 
 // run searches for what was typed.
