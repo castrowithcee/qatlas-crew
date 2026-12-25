@@ -452,6 +452,9 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	m.drawSide(c, l)
 	m.drawStatusLine(c, l.status)
 	m.drawFoot(c, l)
+	if at := m.drawSearch(c, l); at != nil {
+		cursor = at
+	}
 	if m.full && m.peek && m.prompt == nil {
 		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
 	}

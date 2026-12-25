@@ -16,7 +16,7 @@
 |                 │ Name in the sidebar, empty for the address                           │                │|
 |                 │                                                                      │                │|
 |                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
-|                 │ Kept by Crew, your ssh config stays as it is. ssh still picks the    │                │|
+|                 │ Kept by qcrew, your ssh config stays as it is. ssh still picks the   │                │|
 |                 │ key.                                                                 │                │|
 |                 │                                                                      │                │|
 | + New   Menu    │                                                    Cancel   Connect  │                │|
@@ -41,7 +41,7 @@
 |.................d.cccccccccccccccccccccccccccccccccccccccccc...........................d................c|
 |.................d......................................................................d................c|
 |.................d.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.d................c|
-|.................d.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc....d................c|
+|.................d.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc...d................c|
 |.................d.cccc.................................................................d................c|
 |.................d......................................................................d................c|
 |bbbbbbb.bbbbbb...d...................................................bbbbbbbb.aaaaaaaaa.d................c|

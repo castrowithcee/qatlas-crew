@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -22,28 +21,16 @@ type renaming struct {
 // newRenaming is a field with text and the cursor at its end.
 func newRenaming(text string) renaming { return renaming{Line: line.New(text)} }
 
-// shown is the part of the text that fits in w cells with the cursor in it,
-// and the column of the cursor.
-func (r *renaming) shown(m *Model, w int) (string, int) {
-	before := r.Before()
-	for before != "" && m.method.StringWidth(before) >= w {
-		cluster, _ := ansi.FirstGraphemeCluster(before, m.method)
-		before = before[len(cluster):]
-	}
-	seen := strings.NewReplacer("\n", "⏎", "\t", " ").Replace
-	return m.method.Truncate(seen(before+r.After()), w, ""), m.method.StringWidth(seen(before))
-}
-
 // edit applies a key and reports whether the editing ends, and if so whether
 // the name is to be taken.
-func (r *renaming) edit(k tea.Key) (done, commit bool) {
+func (r *renaming) edit(m *Model, k tea.Key) (done, commit bool) {
 	switch k.Code {
 	case tea.KeyEnter, tea.KeyKpEnter:
 		return true, true
 	case tea.KeyEscape:
 		return true, false
 	}
-	r.Key(k)
+	r.Key(k, ownClipboard{m})
 	return false, false
 }
 
@@ -90,7 +77,7 @@ func renamesTab(sp *state.Space, t *state.Tab, name string) bool {
 }
 
 func (m *Model) editRename(k tea.Key) {
-	switch done, commit := m.rename.edit(k); {
+	switch done, commit := m.rename.edit(m, k); {
 	case commit:
 		m.commitRename()
 	case done:
@@ -137,6 +124,8 @@ func (m *Model) tabGesture(id state.ID, g Gesture) {
 // barGesture handles the rest of the tab row.
 func (m *Model) barGesture(t target, g Gesture) {
 	switch {
+	case t.kind == onRename:
+		m.renameGesture(g)
 	case g.Kind == WheelStep && !g.Sideways && !slices.Contains([]targetKind{onArea, onBeside, onSplitButton, onEditPrompt, onFull}, t.kind):
 		action := actNextTab
 		if g.Steps < 0 {

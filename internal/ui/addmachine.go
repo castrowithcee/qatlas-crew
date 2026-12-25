@@ -300,7 +300,7 @@ func (f *machineForm) key(m *Model, k tea.Key) {
 		f.focus = (f.focus + by) % addFields
 		m.relayout()
 	default:
-		f.fields[f.focus].edit(k)
+		f.fields[f.focus].edit(m, k)
 		f.errs[f.focus] = ""
 		m.relayout()
 	}
@@ -314,6 +314,11 @@ func (f *machineForm) paste(m *Model, text string) {
 
 func (f *machineForm) gesture(m *Model, t target, g Gesture) {
 	switch {
+	case t.kind == onItem && t.action == "" && t.row < addFields:
+		if m.fieldGesture(&f.fields[t.row], g) {
+			f.focus = t.row
+			m.relayout()
+		}
 	case g.Kind != Click:
 	case t.kind == onOutside:
 		f.close(m)
@@ -324,9 +329,6 @@ func (f *machineForm) gesture(m *Model, t target, g Gesture) {
 		f.connect(m)
 	case t.row == addCancel:
 		f.close(m)
-	default:
-		f.focus = t.row
-		m.relayout()
 	}
 }
 

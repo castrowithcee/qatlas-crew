@@ -151,7 +151,7 @@ func TestOpeningWithSudo(t *testing.T) {
 	f.enterSecret(mistyped)
 	f.see("Wrong password, try again.")
 	f.type_(typed)
-	f.see(strings.Repeat("*", len(typed)))
+	f.see(strings.Repeat("•", len(typed)))
 	f.gone(typed)
 	f.press(enter)
 	f.see("listen 8080", "Belongs to root.", "Sudo is open for 5 more minutes.", "End sudo")
