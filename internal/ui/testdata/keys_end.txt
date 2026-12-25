@@ -1,59 +1,92 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| New │ Keys                                                                                       × │     |
-| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|  Spaces 1    Agents 0   │  1   ×   +                                             ◫ Split • ⤢ • ≡ Actions |
+| New space • Menu        │                                                                                |
+| · one                   │                                                                                |
+|                         │                                                                                |
+|     ┌──────────────────────────────────────────────────────────────────────────────────────────────┐     |
+|     │ Keys                                                                                       × │     |
+|     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Search key or action                                                                        │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
-|     │  ctrl+b shift+tab  Focus the previous pane                                                  ▕│     |
-|     │  not set           Focus the last used pane                                                 ▕│     |
-|     │  ctrl+b shift+h    Swap with the pane on the left                                           ▕│     |
-|     │  ctrl+b shift+j    Swap with the pane below                                                 ▕│     |
-|     │  ctrl+b shift+k    Swap with the pane above                                                 ▕│     |
-|     │  ctrl+b shift+l    Swap with the pane on the right                                          ▕│     |
-|     │  ctrl+b z          Zoom the pane                                                            ▕│     |
-|     │  ctrl+b r          Resize the pane                                                          ▕│     |
-|     │  not set           Resize the pane to the left                                              ▕│     |
-|     │  not set           Resize the pane downwards                                                ▕│     |
-|     │  not set           Resize the pane upwards                                                  ▕│     |
-|     │  not set           Resize the pane to the right                                             ▕│     |
-|     │  ctrl+b [          Copy mode                                                                ▕│     |
-|     │  ctrl+b e          Open the output in your editor                                           ▕│     |
-|     │  not set           Clear the screen                                                         ▐│     |
-|     │  ctrl+b shift+p    Rename the pane                                                          ▐│     |
-|     │  ctrl+b x          Close the pane                                                           ▐│     |
-|     │  ctrl+e            Edit the prompt of an agent                                              ▐│     |
+|     │  New file, new folder                    n N    Half a page up and down       ctrl+u ctrl+d ▕│     |
+|     │  Edit                                      e    Select, select lines              v space V ▕│     |
+|     │  Rename                                    r    Copy and leave                      y enter ▕│     |
+|     │  Delete                                    d    Search down and up                      / ? ▕│     |
+|     │  Filter, find a file by name             / f    Next and previous match                 n N ▕│     |
+|     │  Next and previous match in a file       ] [    Drop selection and search, or leave     esc ▕│     |
+|     │  Wrap lines, line numbers                w #    Leave                                     q ▕│     |
+|     │  Parent, top folder, back to the space                                                      ▕│     |
+|     │                                        u t b    Resize mode                                 ▕│     |
+|     │  Sort, reverse, folders first          s S o    ─────────────────────────────────────────── ▕│     |
+|     │  Hidden entries, columns                 . v    Move a border              h j k l, ← ↓ ↑ → ▕│     |
+|     │  Switch a column                       space    Leave                             esc enter ▕│     |
+|     │  Stop a search                             x                                                ▕│     |
+|     │  End sudo                             ctrl+l    Navigate mode                               ▕│     |
+|     │                                                 ─────────────────────────────────────────── ▕│     |
+|     │                                                 Mark the space above                     up ▕│     |
+|     │                                                 Mark the space below                   down ▕│     |
+|     │                                                 Pane on the left                       a, ← ▕│     |
+|     │                                                 Pane below                                j ▐│     |
+|     │                                                 Pane above                                k ▐│     |
+|     │                                                 Pane on the right                      l, → ▐│     |
+|     │                                                 Open the marked space                 enter ▐│     |
+|     │                                                 Open a space by number               1 to 9 ▐│     |
+|     │                                                 Next and previous pane       tab, shift+tab ▐│     |
+|     │                                                 Leave                                   esc ▐│     |
+|     │                                                                                             ▐│     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+|                         │                                                                                |
+|                         │                                                                                |
+|      « Hide sidebar                                                                                      |
+|                                                                                                          |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
-|cccccb.dddde........................................................................................b.....|
-|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b..eeeeeeeeeeeeeeeeeeee........................................................................b.....|
-|.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b.hhhhhhhhhhhhhhhhhhh.........................................................................eb.....|
-|.....b.eeeeeeeeeeeeeeeeeee.........................................................................eb.....|
-|.....b.hhhhhhhhhhhhhhhhhhh.........................................................................eb.....|
-|.....b.hhhhhhhhhhhhhhhhhhh.........................................................................eb.....|
-|.....b.hhhhhhhhhhhhhhhhhhh.........................................................................eb.....|
-|.....b.hhhhhhhhhhhhhhhhhhh.........................................................................eb.....|
-|.....b.hhhhhhhhhhhhhhhhhhh.........................................................................eb.....|
-|.....b.hhhhhhhhhhhhhhhhhhh.........................................................................eb.....|
-|.....b.eeeeeeeeeeeeeeeeeee.........................................................................eb.....|
-|.....b.eeeeeeeeeeeeeeeeeee.........................................................................eb.....|
-|.....b.eeeeeeeeeeeeeeeeeee.........................................................................eb.....|
-|.....b.eeeeeeeeeeeeeeeeeee.........................................................................eb.....|
-|.....b.hhhhhhhhhhhhhhhhhhh.........................................................................eb.....|
-|.....b.hhhhhhhhhhhhhhhhhhh.........................................................................eb.....|
-|.....b.eeeeeeeeeeeeeeeeeee..........................................................................b.....|
-|.....b.hhhhhhhhhhhhhhhhhhh..........................................................................b.....|
-|.....b.hhhhhhhhhhhhhhhhhhh..........................................................................b.....|
-|cccccb.hhhhhhhhhhhhhhhhhhh..........................................................................b.....|
-|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...........................................bbbbbbbbbdbbbdbbbbbbbbbbb|
+|bbbbbbbbbbbdbbbbbb.......c................................................................................|
+|eeefffeeeeeeeeeeeeeeeeeeec................................................................................|
+|.........................c................................................................................|
+|.....gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.....|
+|.....g.hhhhc........................................................................................g.....|
+|.....g.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.g.....|
+|.....g..cccccccccccccccccccc........................................................................g.....|
+|.....g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.g.....|
+|.....g..........................................iii..................................iiiiiiiiiiiii.cg.....|
+|.....g............................................i......................................iiiiiiiii.cg.....|
+|.....g............................................i........................................iiiiiii.cg.....|
+|.....g............................................i............................................iii.cg.....|
+|.....g..........................................iii............................................iii.cg.....|
+|.....g..........................................iii............................................iii.cg.....|
+|.....g..........................................iii..............................................i.cg.....|
+|.....g.............................................................................................cg.....|
+|.....g..iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii....hhhhhhhhhhh.................................cg.....|
+|.....g........................................iiiii....ccccccccccccccccccccccccccccccccccccccccccc.cg.....|
+|.....g..........................................iii...............................iiiiiiiiiiiiiiii.cg.....|
+|.....g........................................iiiii......................................iiiiiiiii.cg.....|
+|.....g............................................i................................................cg.....|
+|.....g.......................................iiiiii....hhhhhhhhhhhhh...............................cg.....|
+|.....g.................................................ccccccccccccccccccccccccccccccccccccccccccc.cg.....|
+|.....g..........................................................................................ii.cg.....|
+|.....g........................................................................................iiii.cg.....|
+|.....g........................................................................................iiii.cg.....|
+|.....g...........................................................................................i..g.....|
+|.....g...........................................................................................i..g.....|
+|.....g........................................................................................iiii..g.....|
+|.....g.......................................................................................iiiii..g.....|
+|.....g......................................................................................iiiiii..g.....|
+|.....g..............................................................................iiiiiiiiiiiiii..g.....|
+|.....g.........................................................................................iii..g.....|
+|.....g..............................................................................................g.....|
+|.....gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.....|
+|.........................c................................................................................|
+|.........................c................................................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbb................................................................................|
+|..........................................................................................................|
 
 a "\x1b[1;7;34m"
-b "\x1b[34m"
-c "\x1b[2;7m"
-d "\x1b[1m"
-e "\x1b[90m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-h "\x1b[1;34m"
-cursor 8,3 shape 0 blink true
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[1;2;7m"
+e "\x1b[7m"
+f "\x1b[1;7m"
+g "\x1b[34m"
+h "\x1b[1m"
+i "\x1b[1;34m"
+cursor 8,7 shape 0 blink true

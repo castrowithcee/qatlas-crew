@@ -2,39 +2,38 @@
 | ────────────────────────────────────────────────────────────── |
 |  Search key or action                                          |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
-|  Everywhere                                                   ▐|
-|  ctrl+b ?          All keys                                   ▐|
-|  ctrl+b s          Settings                                   ▕|
-|  ctrl+b g          Go to a space or pane                      ▕|
-|  ctrl+b &          Snippets                                   ▕|
-|  ctrl+b b          Show or hide the sidebar                   ▕|
-|  ctrl+b f          Full screen                                ▕|
-|  ctrl+b a          Next area                                  ▕|
-|  ctrl+b d          Area beside the panes                      ▕|
-|  ctrl+b o          Go to the pane of the notification         ▕|
-|  ctrl+b shift+r    Read the settings file again               ▕|
-|  not set           Update qcrew                               ▕|
+|  In a terminal                                                ▐|
+|  ──────────────────────────────────────────────────────────── ▕|
+|  Actions, search for anything                      ctrl+space ▕|
+|  The same                                              ctrl+b ▕|
+|  Every other key                          goes to the program ▕|
+|  Send one of these to the program              press it twice ▕|
+|  Split right                                         ctrl+b v ▕|
+|  Split down                                          ctrl+b - ▕|
+|  Focus the pane on the left                    ctrl+b h, left ▕|
+|  Focus the pane below                          ctrl+b j, down ▕|
+|  Focus the pane above                            ctrl+b k, up ▕|
+|  Focus the pane on the right                  ctrl+b l, right ▕|
 
 |.aaaab..........................................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |..bbbbbbbbbbbbbbbbbbbb..........................................|
 |.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.|
-|.ddddddddddd....................................................|
-|.eeeeeeeeeeeeeeeeeee............................................|
-|.eeeeeeeeeeeeeeeeeee...........................................b|
-|.eeeeeeeeeeeeeeeeeee...........................................b|
-|.eeeeeeeeeeeeeeeeeee...........................................b|
-|.eeeeeeeeeeeeeeeeeee...........................................b|
-|.eeeeeeeeeeeeeeeeeee...........................................b|
-|.eeeeeeeeeeeeeeeeeee...........................................b|
-|.eeeeeeeeeeeeeeeeeee...........................................b|
-|.eeeeeeeeeeeeeeeeeee...........................................b|
-|.eeeeeeeeeeeeeeeeeee...........................................b|
-|.bbbbbbbbbbbbbbbbbbb...........................................b|
+|..aaaaaaaaaaaaa.................................................|
+|..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b|
+|....................................................dddddddddd.b|
+|........................................................dddddd.b|
+|...........................................ddddddddddddddddddd.b|
+|................................................dddddddddddddd.b|
+|......................................................dddddddd.b|
+|......................................................dddddddd.b|
+|................................................dddddddddddddd.b|
+|................................................dddddddddddddd.b|
+|..................................................dddddddddddd.b|
+|...............................................ddddddddddddddd.b|
 
 a "\x1b[1m"
 b "\x1b[90m"
 c "\x1b[34m"
-d "\x1b[1;90m"
-e "\x1b[1;34m"
+d "\x1b[1;34m"
 cursor 2,2 shape 0 blink true

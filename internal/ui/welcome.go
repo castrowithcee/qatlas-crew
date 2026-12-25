@@ -61,7 +61,7 @@ func welcomeLines(narrow bool, keys []string) []string {
 	if narrow {
 		click = outstand("Tap") + " anything you see. A long press opens a menu."
 	}
-	shown := outstand(keys[0]) + " finds everything you can do."
+	shown := outstand(keys[0]) + " finds every action, space and snippet."
 	if len(keys) > 1 {
 		shown += " If it does nothing, press " + outstand(keys[1]) + "."
 	}
