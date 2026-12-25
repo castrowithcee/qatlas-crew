@@ -1,6 +1,6 @@
-|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
-| · on│ Appearance       │ config.yaml:1: unknown format "9", this version reads format 1. The file  │     |
-|     │ Sidebar          │ was not changed. Update qcrew or set "format: 1". Defaults are in use.    │     |
+|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐ions |
+| New │ Appearance       │ config.yaml:1: unknown format "9", this version reads format 1. The file  │     |
+| · on│ Sidebar          │ was not changed. Update qcrew or set "format: 1". Defaults are in use.    │     |
 |     │ Tabs             │                                                                           │     |
 |     │ Panes            │                                                                           │     |
 |     │ Mouse            │                                                                           │     |
@@ -19,12 +19,13 @@
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
-| + Ne│                  │                                                                           │     |
+|     │                  │                                                                           │     |
 |     │                                                                                   esc Close  │     |
-| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
-|fffggbffffffffffffffffffd...........................................................................b.....|
+|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebeeeee|
+|eeeeebffffffffffffffffffd...........................................................................b.....|
+|fffggb..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
@@ -44,7 +45,6 @@
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
-|eeeeeb..................d...........................................................................b.....|
 |eeeeeb..................................................................................eeeeeeeeeee.b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 

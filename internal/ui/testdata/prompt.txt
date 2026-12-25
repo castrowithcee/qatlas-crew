@@ -1,6 +1,6 @@
-|  Spaces 1    Agents 1   │  1   ×   +                                                         ◫ Split   ⤢ |
-| ·┌─ Edit prompt ─────────────────────────────────────────────────────────────────────────────────── × ┐  |
-|  │ Apply ctrl+e   Cancel esc   Copy all                                                               │  |
+|  Spaces 1    Agents 1   │  1   ×   +                             ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
+| N┌─ Edit prompt ─────────────────────────────────────────────────────────────────────────────────── × ┐  |
+| ·│ Apply ctrl+e   Cancel esc   Copy all                                                               │  |
 |  │# Plan                                                                                              │  |
 |  │                                                                                                    │  |
 |  │Fix the **login** of `app`.                                                                         │  |
@@ -19,16 +19,16 @@
 |  │                                                                                                    │  |
 |  │                                                                                                    │  |
 |  │                                                                                                    │  |
-| +│  alt+z undo      alt+s search      ctrl+y redo      +5 ›                           line 1, column 1│  |
+|  │  alt+z undo      alt+s search      ctrl+y redo      +5 ›                           line 1, column 1│  |
 |  └────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
-| Snippets                                                               ctrl+e Edit prompt    ctrl+b Keys |
+|                                                                                                          |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................bbbbbbbbb.bbb|
-|ddeefffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbe..|
-|..eaaaaaaaaaaaaaa.bbbbbbbbbbbb.bbbbbbbbbb..............................................................e..|
-|..eghhhhh..............................................................................................e..|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...........................bbbbbbbbbbbbbbbdbbbbbbbbbdbbbdbbbbbbbbbbb|
+|bbeefffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbe..|
+|ggeaaaaaaaaaaaaaa.bbbbbbbbbbbb.bbbbbbbbbb..............................................................e..|
+|..ehiiiii..............................................................................................e..|
 |..e....................................................................................................e..|
-|..e.....................iiiii..........................................................................e..|
+|..e.....................jjjjj..........................................................................e..|
 |..e....... ............................................................................................e..|
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
@@ -44,19 +44,18 @@
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
-|bbebbjjjjjbbbbbbb..bbjjjjjbbbbbbbbb..bbjjjjjjbbbbbbb..bbbbbbbb.........................cccccccccccccccce..|
+|..ebbdddddbbbbbbb..bbdddddbbbbbbbbb..bbddddddbbbbbbb..bbbbbbbb.........................cccccccccccccccce..|
 |bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..|
-|........................................................................kkkkkk................kkkkkk......|
+|..........................................................................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[7m"
+d "\x1b[1;2;7m"
 e "\x1b[34m"
 f "\x1b[1m"
-g "\x1b[7;4m"
-h "\x1b[35m"
-i "\x1b[32m"
-j "\x1b[1;2;7m"
-k "\x1b[1;34m"
+g "\x1b[7m"
+h "\x1b[7;4m"
+i "\x1b[35m"
+j "\x1b[32m"
 cursor none

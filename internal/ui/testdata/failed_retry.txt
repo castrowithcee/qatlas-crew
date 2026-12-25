@@ -1,4 +1,4 @@
-|  1   ×   +                                 ◫ Split   ≡   ⤢ |
+|  1   ×   +                       ◫ Split • ⤢ • ≡ • Actions |
 |┌───────────────  │  ─  □  × ┐┌────────────────────────────┐|
 |│                            ││                            │|
 |│                            ││                            │|
@@ -10,26 +10,25 @@
 |│                            ││start: the saved folder     │|
 |│                            ││ enter Try again not        │|
 |└────────────────────────────┘└────────────────────────────┘|
-| Snippets                                       ctrl+b Keys |
+|                                                            |
 
-|aaaaaaaa.bbb...............................bbbbbbbbb.bbb.bbb|
-|cccccccccccccccc.bbbbbbbbbbbbcdddddddddddddddddddddddddddddd|
-|c............................cd............................d|
-|c............................cd............................d|
-|c............................cd............................d|
-|c............................cd............................d|
-|c............................cdddddddddddddddddddddddddddddd|
-|c............................cdddddddddddddddddddddddddddddd|
-|c............................cd............................d|
-|c............................cd............................d|
-|c............................cdeeeeeebbbbbbbbbbb...........d|
-|ccccccccccccccccccccccccccccccdddddddddddddddddddddddddddddd|
-|................................................ffffff......|
+|aaaaaaaa.bbb.....................bbbbbbbbbcbbbcbbbcbbbbbbbbb|
+|dddddddddddddddd.bbbbbbbbbbbbdeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|d............................de............................e|
+|d............................de............................e|
+|d............................de............................e|
+|d............................de............................e|
+|d............................deeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|d............................deeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|d............................de............................e|
+|d............................de............................e|
+|d............................deccccccbbbbbbbbbbb...........e|
+|ddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|............................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[34m"
-d "\x1b[90m"
-e "\x1b[1;2;7m"
-f "\x1b[1;34m"
+c "\x1b[1;2;7m"
+d "\x1b[34m"
+e "\x1b[90m"
 cursor none

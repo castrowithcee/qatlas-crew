@@ -1,7 +1,7 @@
-  Spaces 1    Agents 1   │  1   ×   +           Overview   Git   + Terminal   ⤢
- · demo                  │  demo  /work/demo
-   main                  │
-                         │  State
+  Spaces 1    Agents 1   │  1   ×   +   ▦ Overview • ⎇ Git   >_ • ⤢ • ≡ Actions
+ New space • Menu        │  demo  /work/demo
+ · demo                  │
+   main                  │  State
                          │  ────────────────────────────────────────────────────
                          │  Branch       main
                          │  Changes      3
@@ -45,6 +45,6 @@
                          │
                          │
                          │
- + New   Menu            │──────────────────────────────────────────────────────
+                         │──────────────────────────────────────────────────────
       « Hide sidebar        g Git   f Files   o Open as space   y Copy path
- Snippets                                                           ctrl+b Keys
+

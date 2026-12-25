@@ -145,12 +145,11 @@ func (f *fixture) clickText(label string) {
 
 func TestSnippetsByEveryWay(t *testing.T) {
 	ways := map[string]func(f *fixture, id state.ID){
-		"key":         func(f *fixture, _ state.ID) { f.press("ctrl+b", "&") },
-		"status line": func(f *fixture, _ state.ID) { f.on("status:snippets") },
-		"menu":        func(f *fixture, _ state.ID) { f.on("menu"); f.choose("Snippets") },
-		"pane menu":   func(f *fixture, id state.ID) { f.rightClick("pane:" + string(id)); f.choose("Snippets") },
+		"key":       func(f *fixture, _ state.ID) { f.press("ctrl+b", "&") },
+		"menu":      func(f *fixture, _ state.ID) { f.on("menu"); f.choose("Snippets") },
+		"pane menu": func(f *fixture, id state.ID) { f.rightClick("pane:" + string(id)); f.choose("Snippets") },
 		"key bar": func(f *fixture, _ state.ID) {
-			f.on("status:keys")
+			f.on("actions")
 			_, buttons := f.model.keyBarLayout()
 			i := slices.IndexFunc(buttons, func(b barButton) bool { return b.action == "snippets" })
 			f.on("keys:" + strconv.Itoa(i))

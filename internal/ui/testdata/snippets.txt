@@ -1,6 +1,6 @@
-|  Spa┌─ Snippets also in Qatlas Files ─────────────────────────────────────────────────────────── × ┐   ⤢ |
-| · on│ >  Search name, text or tag                                                                  │     |
-|     │                                                                                              │     |
+|  Spa┌─ Snippets also in Qatlas Files ─────────────────────────────────────────────────────────── × ┐ions |
+| New │ >  Search name, text or tag                                                                  │     |
+| · on│                                                                                              │     |
 |     │ disk                    df -h                                                     ops        │     |
 |     │ follow log              journalctl -fu {{service}}                                           │     |
 |     │ restart                 systemctl restart {{service}}                                        │     |
@@ -19,13 +19,13 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
-| + Ne│                                                                                              │     |
+|     │                                                                                              │     |
 |     │  enter Insert   ctrl+enter Run   New   Edit   Delete   esc Close                             │     |
-| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccccccdddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
-|fffggbddd.dddddddddddddddddddddddd..................................................................b.....|
-|.....b..............................................................................................b.....|
+|aaaaabbccccccccccdddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebeeeee|
+|eeeeebddd.dddddddddddddddddddddddd..................................................................b.....|
+|fffggb..............................................................................................b.....|
 |.....bgggggggggggggggggggggggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaafffffff.b.....|
 |.....bcccccccccccccccccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhh...........b.....|
 |.....bcccccccccccccccccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhh...........b.....|
@@ -44,7 +44,7 @@
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
-|eeeeeb..............................................................................................b.....|
+|.....b..............................................................................................b.....|
 |eeeeeb.aaaaaaaaaaaaaa.jjjjjjjjjjjeeeee.eeeee.eeeeee.eeeeeeee.jjjjeeeeeee............................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 

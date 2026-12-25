@@ -53,11 +53,12 @@ Afterwards it replaces the servers of the running sessions, and their programs g
 pane. Open clients end, `qcrew` opens the session again. If a session could not be restarted, the message names the
 command that tries again. `--yes` answers the question in scripts.
 
-When there is a newer version, the menu button of the sidebar shows `↑` and the menu has `Update to VERSION...`,
-also in the narrow view. It shows what is new since the version you have. After `Update now`, the client leaves the
-session, updates like `qcrew update` and opens the session again with the new version. If that fails, you read why and
-return to the session with the version you have. Without a newer version, the menu has `Check for updates...`, which asks
-the release server at once. After an update, what is new shows once on its own and then under `What's new` in the menu.
+When there is a newer version, the status line offers the update, the menu button of the sidebar shows `↑` and the menu
+has `Update to VERSION...`, also in the narrow view. It shows what is new since the version you have. After `Update
+now`, the client leaves the session, updates like `qcrew update` and opens the session again with the new version. If
+that fails, you read why and return to the session with the version you have. Without a newer version, the menu has
+`Check for updates...`, which asks the release server at once. After an update, what is new shows once on its own and
+then under `What's new` in the menu.
 
 It only updates what the installer has installed. A pre-release is not offered, install it as above.
 
@@ -90,6 +91,9 @@ qcrew                 # open the session "default" and start it if it does not r
 ```
 
 Split the pane, work, detach with `ctrl+b` `q`. The programs keep running; `qcrew` shows them again as you left them.
+
+With the mouse, the top row holds `Split` and `Actions`, which opens a bar with the keys to click, and the sidebar
+has `New space` and `Menu` below its tabs. What can be clicked lights up under the pointer.
 
 Press `ctrl+b`, then one of these keys. All other keys go to the program in the focused pane, apart from
 [`ctrl+e` in a pane with an agent](#editing-the-prompt-of-an-agent).
@@ -222,9 +226,11 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 ### Mouse
 
+- What can be clicked lights up under the pointer, lighter in a dark theme and darker in a light one. Programs in
+  panes and everything else stay as they are.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
-- `Menu` at the bottom of the sidebar opens the settings, lists the keys, reads the settings again and detaches. It
-  shrinks to `≡` in the strip and, without a sidebar, in the top row.
+- `Menu` below the tabs of the sidebar opens the settings, lists the keys, reads the settings again and detaches. It
+  shrinks to `≡` at the foot of the strip and, without a sidebar, in the top row.
 - Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
   menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
   `qcrew` also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a
@@ -244,9 +250,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
   use `qcrew space pin`, `unpin` and `move`.
-- `+ New` below the spaces opens a space: pick its folder in the list, or type to filter. `esc` or a click beside
-  the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named after the
-  folder; with `prompt_new_workspace_name: true` it asks for the name first.
+- `New space` below the `Spaces` tab opens a space: pick its folder in the list, or type to filter. `esc` or a click
+  beside the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named
+  after the folder; with `prompt_new_workspace_name: true` it asks for the name first.
 - Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
   row, leaves a narrow strip, and `»` at its foot brings the sidebar back. `qcrew` remembers this for each session.
 - `sidebar_width` is the width until you drag the edge, 26 columns by default. `sidebar_min_width` and
@@ -263,14 +269,18 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
   the least width of a tab. The menu of a tab always has `Close`.
-- `◫ Split` at the right of the top row, shown while a terminal is, splits the focused pane to the right or
-  downwards. A very narrow row leaves it out; the menu of the pane splits too.
+- At the right of the top row are `Overview`, `Files` and `Git`, then `Edit prompt` for a pane with an agent,
+  `Split` and `Actions`. Where the row is narrow, names give way to the signs before them, and then buttons go;
+  `Actions` stays.
+- `Split`, shown while a terminal is, splits the focused pane to the right or downwards. The menu of the pane splits
+  too.
+- `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
 - The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. On its left is `Snippets`, on its right are `Edit prompt` for a pane with an agent, and `Keys` for the keys after the prefix.
+  repositories. At its right end is the version, or `Update VERSION → VERSION` to install a newer one.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has buttons to split, zoom and close
@@ -333,9 +343,9 @@ run before you attach, prints it too. Change the value there, or put a line such
 
 ### Snippets
 
-`Snippets` shows the commands and prompts you keep in `~/.qatlas/snippets.yaml`, on the machine you sit at. Qatlas
-Files uses the same file. Open it with `Snippets` in the status line, `ctrl+b` `&`, the menu, the menu of a pane or
-the switcher of the narrow view. Type to search by name, text or tag.
+`Snippets` shows the commands and prompts you keep in `~/.qatlas/snippets.yaml`, on the machine you sit at. Qatlas Files
+uses the same file. Open it with `ctrl+b` `&`, the menu, `Actions`, the menu of a pane or the switcher of the narrow
+view. Type to search by name, text or tag.
 
 - `Insert` or `enter` puts the snippet into the pane that was focused when the window opened, and sends nothing.
   `Run` or `ctrl+enter` also presses enter there. A snippet with `confirm: true` asks first. A terminal that cannot
@@ -349,9 +359,9 @@ the switcher of the narrow view. Type to search by name, text or tag.
 
 ### Editing the prompt of an agent
 
-`ctrl+e` in a pane with an agent, `Edit prompt` in the status line, or in the tab row without one, in the menu of the
-pane or in `menu`, and in the switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel`
-or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
+`ctrl+e` in a pane with an agent, `Edit prompt` in the top row, in the menu of the pane or in `Menu`, and in the
+switcher of the narrow view open a window with a full editor and Markdown colors. `Cancel` or `esc` drops the text and
+asks first if you have changed it. `Copy all` copies it. In a pane without an agent `ctrl+e` goes to the program.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` or `ctrl+e` puts it back without
 sending it. With every other agent the field cannot be read: the window starts empty, and `Paste` or `ctrl+e` pastes
@@ -547,8 +557,8 @@ contents, which are not fetched.
 
 ### Files
 
-`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `+ Terminal`, or
-`+ >_` where the row is short of room, shows the panes beside it.
+`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `With terminal`, or
+`>_` where the row is short of room, shows the panes beside it.
 
 - Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
   sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict, `·`

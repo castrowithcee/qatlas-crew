@@ -30,13 +30,13 @@ func (f *fixture) shows(want bool, parts ...string) {
 func TestSidebarTabs(t *testing.T) {
 	f := start(t, 100, 20, spacesNamed("api", "web"))
 	pane := f.agent(f.space("web").Tabs[0], "codex", api.AgentBlocked)
-	f.shows(true, "Spaces 2", "Agents 1", "+ New", "Menu", "« Hide sidebar")
+	f.shows(true, "Spaces 2", "Agents 1", "New space", "Menu", "« Hide sidebar")
 	f.mustHave(false, "sort", "split", "agent:"+string(pane))
 	f.on("agentstab")
 	f.mustHave(true, "sort", "agent:"+string(pane))
 	f.mustHave(false, "newspace", "space:"+string(f.space("web").ID))
 	f.shows(true, "web · 1", "codex", "by space ▾", "Menu")
-	f.shows(false, "+ New", "blocked")
+	f.shows(false, "New space", "blocked")
 	f.on("sort")
 	f.shows(true, "by urgency ▾")
 }

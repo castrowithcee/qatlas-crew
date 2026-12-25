@@ -1,0 +1,21 @@
+|  Spaces 1    Agents 0   │ ‹    1   ×   ›   +      ▦ Overview • ▤ Files • ⎇ Git   ◫ • ⤢ • ≡ Actions |
+| New space • Menu        │                                                                          |
+| · one                   │                                                                          |
+|                         │                                                                          |
+|      « Hide sidebar                                                                                |
+|                                                                                              1.0.0 |
+
+|aaaaaaaaaaaabbbbbbbbbbbbbcbbb.aaaaaaaa.bbb.bbb....bbbbbbbbbbbbdbbbbbbbbbdbbbbbbb.bbbdbbbdbbbbbbbbbbb|
+|bbbbbbbbbbbdbbbbbb.......c..........................................................................|
+|eeefffeeeeeeeeeeeeeeeeeeec..........................................................................|
+|.........................c..........................................................................|
+|bbbbbbbbbbbbbbbbbbbbbbbbbb..........................................................................|
+|.............................................................................................ccccccc|
+
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[1;2;7m"
+e "\x1b[7m"
+f "\x1b[1;7m"
+cursor none

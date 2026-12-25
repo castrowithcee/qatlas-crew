@@ -1,21 +1,21 @@
-|  Spaces 3    Agents 2   │  1   ×   +                               ◫ Split   ⤢ |
-| ● api · 1              ▕│                                                      |
+|  Spaces 3    Agents 2   │  1   ×   +   ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
 | Menu                    │                                                      |
+| ● api · 1              ▕│                                                      |
 |      « Hide sidebar                                                            |
-| Snippets                                     ctrl+e Edit prompt    ctrl+b Keys |
+|                                                                                |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcdddddddd.aaa.............................aaaaaaaaa.aaa|
-|efegggeeeeeeeeeeeeeeeeeecc......................................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcdddddddd.aaa.aaaaaaaaaaaaaaaeaaaaaaaaaeaaaeaaaaaaaaaaa|
 |aaaaaa...................c......................................................|
+|fgfhhhffffffffffffffffffcc......................................................|
 |aaaaaaaaaaaaaaaaaaaaaaaaaa......................................................|
-|..............................................hhhhhh................hhhhhh......|
+|................................................................................|
 
 a "\x1b[2;7m"
 b "\x1b[1;7;4;34m"
 c "\x1b[90m"
 d "\x1b[1;7;34m"
-e "\x1b[7m"
-f "\x1b[7;33m"
-g "\x1b[1;7m"
-h "\x1b[1;34m"
+e "\x1b[1;2;7m"
+f "\x1b[7m"
+g "\x1b[7;33m"
+h "\x1b[1;7m"
 cursor none

@@ -1,6 +1,6 @@
-|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
-| · on│ Appearance       │ Tell about waiting agents                                                 │     |
-|     │ Sidebar          │  off   in crew   terminal   system                                        │     |
+|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐ions |
+| New │ Appearance       │ Tell about waiting agents                                                 │     |
+| · on│ Sidebar          │  off   in crew   terminal   system                                        │     |
 |     │ Tabs             │                                                                           │     |
 |     │ Panes            │ Wait before telling                                                       │     |
 |     │ Mouse            │  1                                                                        │     |
@@ -19,13 +19,13 @@
 |     │                  │  top-left   top-center   top-right   bottom-left   bottom-center          │     |
 |     │                  │  bottom-right                                                             │     |
 |     │                  │                                                                           │     |
-| + Ne│                  │                                                                           │     |
+|     │                  │                                                                           │     |
 |     │                                                                                   esc Close  │     |
-| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
-|fffggb..................d.ccccccccccccccccccccccccc.................................................b.....|
-|.....b..................d.eeeee.hhhhhhhhh.eeeeeeeeee.eeeeeeee.......................................b.....|
+|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebeeeee|
+|eeeeeb..................d.ccccccccccccccccccccccccc.................................................b.....|
+|fffggb..................d.eeeee.hhhhhhhhh.eeeeeeeeee.eeeeeeee.......................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.ccccccccccccccccccc.......................................................b.....|
 |.....b..................d.eee.......................................................................b.....|
@@ -44,7 +44,7 @@
 |.....b..................d.eeeeeeeeee.eeeeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeee.aaaaaaaaaaaaaaa.........b.....|
 |.....b..................d.eeeeeeeeeeeeee............................................................b.....|
 |.....b..................d...........................................................................b.....|
-|eeeeeb..................d...........................................................................b.....|
+|.....b..................d...........................................................................b.....|
 |eeeeeb..................................................................................eeeeeeeeeee.b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 

@@ -71,13 +71,6 @@ func (m *Model) opensPrompt(name string) bool {
 // every agent can.
 func editsPrompt(agent string) bool { return agent != "" }
 
-// offersPrompt reports whether the focused pane shows with an agent, so that
-// there is a button or a line for its prompt.
-func (m *Model) offersPrompt() bool {
-	id := m.client.Focused()
-	return id != "" && m.shownArea() == nil && editsPrompt(m.client.Pane(id).Agent)
-}
-
 // editOrType opens the prompt of the focused pane, or passes the key on to a
 // pane without an agent.
 func (m *Model) editOrType(k hostKey) {

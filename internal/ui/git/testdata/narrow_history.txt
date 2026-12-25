@@ -1,7 +1,7 @@
-  Spaces 1    Agents 0   │  1   ×   +            Git   + Terminal   ⤢
- · demo                  │demo  History
-   main                  │  0000040 2026-02-10 Ada Example           ▐
-                         │    (HEAD -> main) Commit number 40        ▐
+  Spaces 1    Agents 0   │  1   ×   +      ⎇ Git   >_ • ⤢ • ≡ Actions
+ New space • Menu        │demo  History
+ · demo                  │  0000040 2026-02-10 Ada Example           ▐
+   main                  │    (HEAD -> main) Commit number 40        ▐
                          │  0000039 2026-02-09 Ada Example           ▕
                          │    Commit number 39                       ▕
                          │  0000038 2026-02-08 Ada Example           ▕
@@ -15,6 +15,6 @@
                          │  0000034 2026-02-04 Ada Example           ▕
                          │    Commit number 34                       ▕
                          │────────────────────────────────────────────
- + New   Menu            │  enter Show commit   m Actions   1 Changes
+                         │  enter Show commit   m Actions   1 Changes
       « Hide sidebar        3 Branches   4 Stashes
- Snippets                                                 ctrl+b Keys
+

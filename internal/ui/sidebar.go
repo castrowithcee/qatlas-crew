@@ -30,9 +30,9 @@ const (
 	splitLeast   = 0.1
 	splitMost    = 0.9
 
-	newSpaceLabel = " + New "
-	menuLabel     = " Menu "
-	newMenuLabel  = " Menu ↑ " // while there is a newer version
+	newSpaceLabel = "New space"
+	menuLabel     = "Menu"
+	newMenuLabel  = "Menu ↑" // while there is a newer version
 	hideLabel     = "« Hide sidebar"
 	showLabel     = "» Sidebar" // in the tab row while nothing of the sidebar shows
 

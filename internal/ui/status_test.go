@@ -87,32 +87,23 @@ func TestStatusLineFollowsThePaneAndItsStand(t *testing.T) {
 	if f.settle(); strings.Contains(f.statusRow(), "⎇") || strings.Contains(f.statusRow(), "/elsewhere") {
 		t.Errorf("the stand of another pane shows: %q", f.statusRow())
 	}
-	f.mustHave(false, "status:repo", "status:"+actPrompt)
+	f.mustHave(false, "status:repo")
 }
 
 func TestStatusLineClicks(t *testing.T) {
 	f, git, sum := startStatus(t, 100)
-	f.agent(f.client.Spaces()[0].Tabs[0], "claude", api.AgentIdle)
 	f.stand(statusStands["dirty"])
 	f.on("status:repo")
 	if f.model.shownArea() != Area(git) {
 		t.Error("Git is not open")
 	}
-	f.mustHave(false, "status:"+actPrompt) // the area has the keyboard
 	f.stand(statusStands["repos"])
 	f.on("status:folder")
 	if f.model.shownArea() != Area(sum) {
 		t.Error("the overview is not open")
 	}
 	f.model.closeArea()
-	f.server.Requests()
-	f.on("status:" + actPrompt)
-	if got := f.requests(); len(got) == 0 || f.model.prompt == nil {
-		t.Errorf("no prompt: %v", got)
-	}
-	f.model.prompt = nil
-	f.model.relayout()
-	f.on("status:keys")
+	f.on("actions")
 	box := f.model.keyBarBox()
 	if !f.model.prefix || box.Height == 0 || box.Y+box.Height != f.model.height-1 {
 		t.Errorf("the bar is at %v", box)
@@ -128,7 +119,9 @@ func TestStatusLineGivesItsRowBack(t *testing.T) {
 	f.want("config.reload", resize(f.model.room.Cols, rows+1))
 	f.wantFile(path, settingsFile+"status_line: false\n")
 	f.press("esc")
-	f.mustHave(false, "status:keys")
+	if f.model.layout().status.Height != 0 {
+		t.Error("the status line is still there")
+	}
 
 	f.send(keys("ctrl+b", "f")...)
 	f.want(resize(wide, 24))
@@ -136,10 +129,12 @@ func TestStatusLineGivesItsRowBack(t *testing.T) {
 
 func TestFullScreenAndNarrowViewHaveNoStatusLine(t *testing.T) {
 	f, _, _ := startStatus(t, 100)
-	f.send(keys("ctrl+b", "f")...)
-	f.mustHave(false, "status:keys")
-	f.send(keys("ctrl+b", "f")...)
-	f.mustHave(true, "status:keys")
+	for _, want := range []int{0, 1} { // in full screen and back
+		f.send(keys("ctrl+b", "f")...)
+		if got := f.model.layout().status.Height; got != want {
+			t.Errorf("the status line has %d rows, want %d", got, want)
+		}
+	}
 	if size := PaneRoom(50, 20, &Sidebar{}); size != PaneRoom(50, 20, &Sidebar{StatusLine: func() bool { return false }}) {
 		t.Errorf("the narrow view has %+v", size)
 	}

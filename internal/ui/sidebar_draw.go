@@ -5,6 +5,7 @@
 package ui
 
 import (
+	"image/color"
 	"strconv"
 	"strings"
 
@@ -96,24 +97,25 @@ func (m *Model) centered(text string, width int) string {
 
 func (m *Model) drawSideButtons(c *canvas, p sideParts) {
 	if !m.mouseSettings().Capture {
-		p.add, p.menu = Rect{}, Rect{}
-	}
-	if p.add.Height > 0 {
-		c.line(p.add.X, p.add.Y, p.add.Width, span{newSpaceLabel, look.Current().Button})
+		p.bar, p.menu = Rect{}, Rect{}
 	}
 	newer := m.side.newVersion() != ""
-	if p.menu.Height > 0 {
-		label, style := m.side.menuLabel(), look.Current().Button
-		if p.strip {
-			label = m.centered("≡", p.menu.Width)
-			if newer {
-				label = m.centered("↑", p.menu.Width)
-			}
-		}
+	switch {
+	case p.strip && p.menu.Height > 0:
+		label, style := "≡", look.Current().Button
 		if newer {
-			style.Attrs |= uv.AttrBold
+			label, style.Attrs = "↑", style.Attrs|uv.AttrBold
 		}
-		c.line(p.menu.X, p.menu.Y, p.menu.Width, span{label, style})
+		c.line(p.menu.X, p.menu.Y, p.menu.Width, span{m.centered(label, p.menu.Width), style})
+	case p.bar.Height > 0:
+		for y := range p.bar.Height { // one fill over the whole width
+			c.line(p.bar.X, p.bar.Y+y, p.bar.Width, span{m.pad("", p.bar.Width), look.Current().Button})
+		}
+		lines, _ := m.side.toolbar(p.bar.Width)
+		drawStyled(c, p.bar, strings.Join(lines, "\n"))
+		if newer && p.menu.Height > 0 {
+			c.tint(p.menu.X+p.menu.Width-2, p.menu.Y, 1, look.Current().Idle)
+		}
 	}
 	label := hideLabel
 	if p.strip {
@@ -125,6 +127,22 @@ func (m *Model) drawSideButtons(c *canvas, p sideParts) {
 			text = label
 		}
 		c.line(p.toggle.X, p.toggle.Y+y, p.toggle.Width, span{m.centered(text, p.toggle.Width), look.Current().Button})
+	}
+}
+
+// tint puts the w cells from x, y in bold and in fg. Reversed ones keep their color, which would be that of a block.
+func (c *canvas) tint(x, y, w int, fg color.Color) {
+	for i := range w {
+		cell := c.CellAt(x+i, y)
+		if cell == nil {
+			continue
+		}
+		tinted := *cell
+		if tinted.Style.Attrs&uv.AttrReverse == 0 {
+			tinted.Style.Fg = fg
+		}
+		tinted.Style.Attrs |= uv.AttrBold
+		c.SetCell(x+i, y, &tinted)
 	}
 }
 

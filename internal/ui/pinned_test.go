@@ -79,7 +79,7 @@ func TestDragPinnedSpaces(t *testing.T) {
 		}
 		_, top := row("docs")
 		// A pinned space dragged far down goes to the end of the pinned ones.
-		drag("docs", f.model.side.parts(f.model.layout().side).add.Y-1)
+		drag("docs", f.model.side.parts(f.model.layout().side).spaces.Y+f.model.side.parts(f.model.layout().side).spaces.Height-1)
 		f.want(move("docs", 1))
 		drag("docs", top-1)
 		f.want(move("docs", 0))

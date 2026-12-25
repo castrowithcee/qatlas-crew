@@ -14,9 +14,9 @@ func TestToolbar(t *testing.T) {
 		width int
 		want  []string
 	}{
-		{40, []string{" E Edit · S Split · Actions "}},
-		{20, []string{" E · S · Actions "}},
-		{8, []string{" E · S ", " Action…"}},
+		{40, []string{" E Edit • S Split • Actions "}},
+		{20, []string{" E • S • Actions "}},
+		{8, []string{" E • S ", " Action…"}},
 	} {
 		lines, targets := Toolbar(c.width, actions)
 		var got []string

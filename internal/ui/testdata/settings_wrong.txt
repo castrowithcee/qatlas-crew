@@ -1,6 +1,6 @@
-|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
-| · on│ Appearance       │ Theme                                                                    ▐│     |
-|     │ Sidebar          │  auto   terminal   catppuccin mocha   catppuccin latte   nord            ▐│     |
+|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐ions |
+| New │ Appearance       │ Theme                                                                    ▐│     |
+| · on│ Sidebar          │  auto   terminal   catppuccin mocha   catppuccin latte   nord            ▐│     |
 |     │ Tabs             │  atom one dark   atom one light   rose pine   rose pine dawn             ▐│     |
 |     │ Panes            │  selenized dark   selenized light   tomorrow night   tokyo night         ▐│     |
 |     │ Mouse            │  tokyo night day   dracula   gruvbox   gruvbox light   solarized         ▐│     |
@@ -19,13 +19,13 @@
 |     │                  │  on   off                                                                ▐│     |
 |     │                  │ When the terminal gets the focus back                                    ▕│     |
 |     │                  │                                                                          ▕│     |
-| + Ne│                  │ Window title                                                             ▕│     |
+|     │                  │ Window title                                                             ▕│     |
 |     │ narrow_width must be a whole number from 20 to 200                                esc Close  │     |
-| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
-|fffggbffffffffffffffffffd.ccccc.....................................................................b.....|
-|.....b..................d.aaaaaa.eeeeeeeeee.eeeeeeeeeeeeeeeeee.eeeeeeeeeeeeeeeeee.eeeeee............b.....|
+|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebeeeee|
+|eeeeebffffffffffffffffffd.ccccc.....................................................................b.....|
+|fffggb..................d.aaaaaa.eeeeeeeeee.eeeeeeeeeeeeeeeeee.eeeeeeeeeeeeeeeeee.eeeeee............b.....|
 |.....b..................d.eeeeeeeeeeeeeee.eeeeeeeeeeeeeeee.eeeeeeeeeee.eeeeeeeeeeeeeeee.............b.....|
 |.....b..................d.eeeeeeeeeeeeeeee.eeeeeeeeeeeeeeeee.eeeeeeeeeeeeeeee.eeeeeeeeeeeee.........b.....|
 |.....b..................d.eeeeeeeeeeeeeeeee.eeeeeeeee.eeeeeeeee.eeeeeeeeeeeeeee.eeeeeeeeeee.........b.....|
@@ -44,7 +44,7 @@
 |.....b..................d.aaaa.eeeee................................................................b.....|
 |.....b..................d.ddddddddddddddddddddddddddddddddddddd....................................db.....|
 |.....b..................d..........................................................................db.....|
-|eeeeeb..................d.cccccccccccc.............................................................db.....|
+|.....b..................d.cccccccccccc.............................................................db.....|
 |eeeeeb.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...............................eeeeeeeeeee.b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 

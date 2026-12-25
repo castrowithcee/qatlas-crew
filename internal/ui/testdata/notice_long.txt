@@ -1,13 +1,13 @@
-|  1   ×  +     ≡  ⤢ |
+|  1   ×  +  Actions |
 | [2Jab            × |
 | 漢字/漢字/漢字/    |
 | 漢字/漢字/漢字/…   |
 |                    |
 |                    |
 |                    |
-| Snippets           |
+|                    |
 
-|aaaaaaaabbb...bbbbbb|
+|aaaaaaaabbbbbbbbbbbb|
 |cccccccccccccccccccc|
 |cc c cc c cc c ccccc|
 |cc c cc c cc c ccccc|

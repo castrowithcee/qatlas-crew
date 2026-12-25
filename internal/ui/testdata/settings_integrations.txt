@@ -1,6 +1,6 @@
-|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐   ⤢ |
-| · on│ Appearance       │ With an integration an agent reports its session, so that Crew knows      │     |
-|     │ Sidebar          │ which conversation runs in which pane.                                    │     |
+|  Spa┌─ Settings saved to config.yaml at once ─────────────────────────────────────────────────── × ┐ions |
+| New │ Appearance       │ With an integration an agent reports its session, so that Crew knows      │     |
+| · on│ Sidebar          │ which conversation runs in which pane.                                    │     |
 |     │ Tabs             │                                                                           │     |
 |     │ Panes            │ Claude Code  older version                                                │     |
 |     │ Mouse            │  Update   Remove                                                          │     |
@@ -19,13 +19,13 @@
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
 |     │                  │                                                                           │     |
-| + Ne│                  │                                                                           │     |
+|     │                  │                                                                           │     |
 |     │                                                                                   esc Close  │     |
-| Snip└──────────────────────────────────────────────────────────────────────────────────────────────┘Keys |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebe.eee|
-|fffggb..................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd......b.....|
-|.....b..................d.dddddddddddddddddddddddddddddddddddddd....................................b.....|
+|aaaaabbccccccccccdddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebeeeee|
+|eeeeeb..................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd......b.....|
+|fffggb..................d.dddddddddddddddddddddddddddddddddddddd....................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d.cccccccccccddddddddddddddd................................................b.....|
 |.....b..................d.hhhhhhhh.eeeeeeee.........................................................b.....|
@@ -44,7 +44,7 @@
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
 |.....b..................d...........................................................................b.....|
-|eeeeeb..................d...........................................................................b.....|
+|.....b..................d...........................................................................b.....|
 |eeeeeb..................................................................................eeeeeeeeeee.b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
