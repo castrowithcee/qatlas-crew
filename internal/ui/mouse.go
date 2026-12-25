@@ -103,3 +103,12 @@ type Gesture struct {
 	Event          Event
 	Double         bool // a drag that began with the second press of a double click
 }
+
+// Origin is where in its surface a gesture began.
+func (g Gesture) Origin() (x, y int) {
+	switch g.Kind {
+	case DragStart, DragMove, DragEnd, DragCancel:
+		return g.LX - (g.X - g.StartX), g.LY - (g.Y - g.StartY)
+	}
+	return g.LX, g.LY
+}

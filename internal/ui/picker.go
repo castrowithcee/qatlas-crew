@@ -260,7 +260,7 @@ func (m *Model) pickerKey(k tea.Key) {
 			return
 		}
 		before := p.filter.String()
-		p.filter.edit(k)
+		p.filter.edit(m, k)
 		m.filtered(before)
 	}
 }
@@ -283,6 +283,7 @@ func (m *Model) placePicker(add func(Surface, target)) {
 	l := m.pickerLayout()
 	add(Surface{ID: "away", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onAway})
 	add(Surface{ID: "picker", Rect: l.box}, target{kind: onPicker})
+	add(Surface{ID: "pickfilter", Rect: l.filter}, target{kind: onPicker, action: actField})
 	r := l.rows
 	for i := m.picker.first; i < min(len(m.picker.rows()), m.picker.first+r.Height); i++ {
 		at := Rect{r.X, r.Y + i - m.picker.first, r.Width, 1}
@@ -298,6 +299,8 @@ func (m *Model) pickerGesture(t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways && t.kind != onAway:
 		m.selectRow(m.picker.at + g.Steps)
+	case t.action == actField && m.fieldGesture(&m.picker.filter, g):
+		m.relayout()
 	case t.action == actPickMachine && clicked(g):
 		m.pickMachine(g.X, g.Y+1)
 	case g.Kind == Click && t.kind == onAway:

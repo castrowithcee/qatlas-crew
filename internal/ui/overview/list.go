@@ -130,7 +130,7 @@ func plain(text string) listLine { return listLine{draw: func() string { return 
 // list draws the filter, the repositories and the buttons.
 func (a *Area) list(p *place, width, height int, focused bool) (string, *tea.Cursor) {
 	shown, counts := p.entries()
-	head, cursor := a.header(p, width, counts)
+	head, cursor := a.header(p, width, counts, focused)
 	cards := a.prefs.CardsView()
 	below, keys := look.KeyBar(width, height, a.listButtons(p, cards))
 	a.bodyY = len(head)
@@ -256,8 +256,10 @@ func (a *Area) group(p *place, dir string, n, width int) listLine {
 	}}
 }
 
+const filterSign = "/ "
+
 // header is the filter and the quick selections, with the cursor of the filter.
-func (a *Area) header(p *place, width int, counts [4]int) ([]string, *tea.Cursor) {
+func (a *Area) header(p *place, width int, counts [4]int, focused bool) ([]string, *tea.Cursor) {
 	const hint = "filter by name, folder, branch, language"
 	lines, spots := a.chips(p, width, counts)
 	field := min(width, len(hint)+4)
@@ -265,17 +267,12 @@ func (a *Area) header(p *place, width int, counts [4]int) ([]string, *tea.Cursor
 	if !beside {
 		field = width
 	}
-	room := max(field-3, 0) // "/ " and the cursor
-	text, style := tui.Escape(p.query.String()), tui.StyleText
-	before := ansi.StringWidth(tui.Escape(p.query.Before()))
-	if over := before - room; over > 0 {
-		text, before = ansi.TruncateLeft(text, over+1, "…"), room
-	}
-	cursor := tea.NewCursor(min(2+before, max(width-1, 0)), 0)
+	text, column := look.Field(&p.query, max(field-len(filterSign), 0), focused && p.typing, a.styles, tui.StyleText)
+	cursor := tea.NewCursor(min(len(filterSign)+column, max(width-1, 0)), 0)
 	if p.query.String() == "" {
-		text, style = hint, tui.StyleHint
+		text = a.styles.Render(tui.StyleHint, hint)
 	}
-	line := ansi.Truncate(a.styles.Render(tui.StyleKey, "/ ")+a.styles.Render(style, text), field, "…")
+	line := ansi.Truncate(a.styles.Render(tui.StyleKey, filterSign)+text, field, "…")
 	a.spots = append(a.spots, spot{tui.Rect{Width: field, Height: 1}, spotFilter})
 	if beside {
 		a.spots = append(a.spots, offset(spots, field, 0)...)

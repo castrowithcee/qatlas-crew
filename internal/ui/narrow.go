@@ -177,6 +177,10 @@ func (m *Model) placeFoot(l layout, add func(Surface, target)) {
 
 // footGesture handles what is tapped below the terminal.
 func (m *Model) footGesture(t target, g Gesture) {
+	if t.action == actField {
+		m.searchGesture(g)
+		return
+	}
 	if !clicked(g) {
 		return
 	}
@@ -250,11 +254,7 @@ func (m *Model) drawModeNote(c *canvas, f Rect) {
 	case m.mode.kind == navigateOn:
 		c.line(f.X, f.Y, f.Width, span{" NAVIGATE " + m.previewName(), look.Current().Mode})
 	case m.mode.search != nil:
-		sign := "/"
-		if m.mode.backward {
-			sign = "?"
-		}
-		c.line(f.X, f.Y, f.Width, span{" " + sign + m.mode.search.Before() + "_" + m.mode.search.After(), look.Current().Mode})
+		c.line(f.X, f.Y, f.Width, span{" " + m.mode.sign(), look.Current().Mode})
 	case f.Height > 1:
 		text := strings.TrimSpace(m.mode.counter())
 		if m.mode.missed {

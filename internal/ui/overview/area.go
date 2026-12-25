@@ -73,6 +73,10 @@ type spot struct {
 	id   string
 }
 
+func (s spot) holds(x, y int) bool {
+	return y == s.rect.Y && x >= s.rect.X && x < s.rect.X+s.rect.Width
+}
+
 // target is what an item opens: a pane, or else a repository, or one of its working trees, whose folder is
 // tree then.
 type target struct {

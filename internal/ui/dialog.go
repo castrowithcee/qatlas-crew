@@ -182,7 +182,7 @@ func (d *dialog) key(m *Model, k tea.Key) {
 	case k.Code == tea.KeyPgDown || k.Code == tea.KeyKpPgDown:
 		d.scroll(m, page)
 	case d.input != nil:
-		d.input.edit(k)
+		d.input.edit(m, k)
 		m.relayout()
 	}
 }
@@ -213,13 +213,19 @@ func (d *dialog) paste(m *Model, text string) {
 }
 
 func (d *dialog) place(m *Model, add func(Surface, target)) {
-	d.layout(m).place(m, add)
+	l := d.layout(m)
+	l.place(m, add)
+	if d.input != nil {
+		placeField(add, l.input)
+	}
 }
 
 func (d *dialog) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
 		d.scroll(m, g.Steps)
+	case t.action == actField && m.fieldGesture(d.input, g):
+		m.relayout()
 	case g.Kind == Click && t.kind == onOutside:
 		d.close(m)
 	case g.Kind == Click && g.Button == Left && t.kind == onItem:

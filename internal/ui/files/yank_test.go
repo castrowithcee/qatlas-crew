@@ -56,10 +56,10 @@ func TestLongSearchTextStaysInItsRow(t *testing.T) {
 	f := opened(t, 90, 20, demo())
 	f.click("Find text")
 	f.type_(strings.Repeat("abcdefghij", 15))
-	f.press(ctlKey('a'))
+	f.press(tea.Key{Code: tea.KeyHome})
 	for _, line := range f.screen() {
 		if strings.Contains(line, "Text: ") {
-			if !strings.Contains(line, "Text: abc") || !strings.Contains(line, "…") {
+			if !strings.Contains(line, "Text: abc") {
 				t.Errorf("row %q", line)
 			}
 			return

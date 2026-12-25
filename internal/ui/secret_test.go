@@ -49,3 +49,53 @@ func TestSecretIsWiped(t *testing.T) {
 		}
 	})
 }
+
+// The keys and the mouse work as in every field, on the bytes behind the marks.
+func TestSecretIsEdited(t *testing.T) {
+	f := start(t, wide, 24, onePane)
+	f.model.areas.list = []Area{&testArea{title: "Files", available: true}}
+	areaHost{f.model, 1, f.model.areas.set}.AskSecret(SecretQuestion{
+		Title: "Password for sudo", Accept: "Open", Answer: func([]byte) tea.Msg { return nil },
+	})
+	want := func(what, value string) {
+		t.Helper()
+		s := f.model.secret
+		if s == nil {
+			t.Fatalf("%s: the question is gone", what)
+		}
+		if got := string(s.value); got != value || len(s.input.String()) != len([]rune(value)) {
+			t.Errorf("%s: %q behind %q, want %q", what, got, s.input.String(), value)
+		}
+		if rest := s.value[len(s.value):cap(s.value)]; len(bytes.Trim(rest, "\x00")) > 0 {
+			t.Errorf("%s: left %q in memory", what, bytes.Trim(rest, "\x00"))
+		}
+	}
+	left, shiftLeft := tea.Key{Code: tea.KeyLeft}, tea.Key{Code: tea.KeyLeft, Mod: tea.ModShift}
+	f.typeText("grüß dich")
+	f.strike(left, left, left, left)
+	f.typeText("中")
+	want("typing in the middle", "grüß 中dich")
+	f.strike(shiftLeft, shiftLeft, shiftLeft)
+	f.typeText("x")
+	want("typing over a selection", "grüxdich")
+	f.strike(tea.Key{Code: tea.KeyBackspace}, tea.Key{Code: tea.KeyDelete})
+	want("deleting on both sides", "grüich")
+	f.model.texts.read = func() string { return "–\n" }
+	f.strike(tea.Key{Code: tea.KeyHome}, ctrl('v'))
+	want("pasting", "–grüich")
+	f.strike(ctrl('z'), ctrl('y'), ctrl('a'), ctrl('c'), ctrl('x'))
+	want("copying and undoing", "–grüich")
+	x, y := f.find("field")
+	f.tap(x+1, y)
+	f.strike(tea.Key{Code: tea.KeyDelete})
+	want("a click", "grüich")
+	f.tap(x+3, y)
+	f.tap(x+3, y)
+	f.strike(ctrl('c'), tea.Key{Code: tea.KeyBackspace})
+	want("a double click", "")
+	if f.model.texts.copied != "" || len(f.copies) != 0 {
+		t.Errorf("copied %q %q", f.model.texts.copied, f.copies)
+	}
+	f.typeText(strings.Repeat("ü", maxSecret))
+	want("too much", strings.Repeat("ü", maxSecret/2))
+}

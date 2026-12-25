@@ -131,7 +131,7 @@ func (m *Model) searchKey(k tea.Key) {
 			m.find(m.mode.backward)
 		}
 	default:
-		m.mode.search.Key(k)
+		m.mode.search.Key(k, ownClipboard{m})
 	}
 	m.relayout()
 }

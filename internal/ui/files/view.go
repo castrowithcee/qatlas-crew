@@ -4,7 +4,6 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
 
@@ -49,7 +48,7 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	case p.file != nil:
 		a.viewFile(g, p.file)
 	case p.grep != nil:
-		cursor = a.viewGrep(g, p.grep)
+		cursor = a.viewGrep(g, p.grep, focused)
 	default:
 		a.viewList(g, p)
 	}
@@ -99,18 +98,12 @@ func (a *Area) viewFile(g *page, d *document) {
 	}
 }
 
-func (a *Area) viewGrep(g *page, s *grep) (cursor *tea.Cursor) {
-	const label = "Text: "
-	before := []rune(tui.Escape(s.input.Before()))
-	for len(before) > 0 && lipgloss.Width(label+string(before)) >= g.width {
-		before = before[1:]
-	}
+func (a *Area) viewGrep(g *page, s *grep, focused bool) (cursor *tea.Cursor) {
+	text, column := look.Field(&s.input, max(g.width-len(textLabel), 0), focused && s.typing, a.styles, tui.StyleText)
 	if s.typing {
-		cursor = tea.NewCursor(lipgloss.Width(label+string(before)), len(g.lines))
+		cursor = tea.NewCursor(len(textLabel)+column, len(g.lines))
 	}
-	// What is behind the cursor is cut where the row ends.
-	after := ansi.Truncate(tui.Escape(s.input.After()), max(g.width-lipgloss.Width(label+string(before)), 0), "…")
-	g.lines = append(g.lines, a.styles.Render(tui.StyleHint, label)+string(before)+after)
+	g.lines = append(g.lines, ansi.Truncate(a.styles.Render(tui.StyleHint, textLabel)+text, g.width, ""))
 	g.lines = append(g.lines, look.Divider(g.width)...)
 	if s.query != "" {
 		view, targets := s.list.View(a.styles, g.width, g.room())
