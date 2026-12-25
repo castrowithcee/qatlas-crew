@@ -1,0 +1,7 @@
+name: Set up just
+description: Install a pinned version of just and check its checksum.
+runs:
+  using: composite
+  steps:
+    - run: bash "$GITHUB_ACTION_PATH/install.sh"
+      shell: bash

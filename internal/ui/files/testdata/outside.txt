@@ -1,8 +1,8 @@
   Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
  · demo                  │Outside the space: /work
                          │  work
-                         │    NAME ▲       SIZE  MODIFIED
-                         │    ───────────────────────────
+                         │    NAME ▲       SIZE  MODIFIED  OWNER
+                         │    ──────────────────────────────────
                          │>   demo/
                          │    outside.txt  12 B
                          │

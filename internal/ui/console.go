@@ -36,6 +36,8 @@ type consoleInput struct {
 	// base returns what a key types without modifiers, 0 if nothing. It may be
 	// nil.
 	base func(key, scan uint16) rune
+	// open reports whether an answer of the terminal is awaited. It may be nil.
+	open func() bool
 }
 
 // record takes in a key record as the console reports it.
@@ -181,7 +183,8 @@ func (c *consoleInput) event(k consoleKey) {
 }
 
 // flushEscape passes on an Escape that starts no sequence. It is not the plain
-// character: the parser would take what follows for a key with Alt.
+// character: the parser would take what follows for a key with Alt. While an
+// answer is awaited it may be the start of one, which answerHold decides.
 func (c *consoleInput) flushEscape() {
 	k := c.escape
 	c.escape = nil
@@ -189,6 +192,8 @@ func (c *consoleInput) flushEscape() {
 	case k == nil:
 	case k.key != 0:
 		c.event(*k)
+	case c.open != nil && c.open():
+		c.out = append(c.out, '\x1b')
 	default:
 		c.out = append(c.out, kittyEscape...)
 	}

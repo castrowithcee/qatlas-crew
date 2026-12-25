@@ -6,6 +6,9 @@ package diffview
 import (
 	"github.com/castrowithcee/qatlas-kit/highlight/code"
 	"github.com/castrowithcee/qatlas-kit/tui"
+	uv "github.com/charmbracelet/ultraviolet"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 const (
@@ -42,12 +45,15 @@ type row struct {
 	hunk, old, now int
 }
 
-// numbers are the line numbers of both sides, 0 for none.
-type numbers struct{ old, now int }
+// numbers are the line numbers of both sides, 0 for none, and the line that
+// stands in place of this one or that this one stands for, -1 for none.
+type numbers struct{ old, now, partner int }
 
 // View shows a diff. The zero value is not usable.
 type View struct {
 	styles  tui.Styles
+	fills   *look.Diff // nil where lines cannot be filled
+	paints  map[paintKey]*uv.Style
 	syntax  *code.Highlighter
 	diff    Diff
 	unified bool // the user wants the lines below each other even where there is room
@@ -55,9 +61,11 @@ type View struct {
 	rows   []row
 	at     [][]numbers
 	colors map[chunk][][]tui.TextSpan
-	split  bool
-	digits int
-	widest int // bytes of the longest line, which bounds the move to the side
+	// changes are the changed parts of the lines drawn so far.
+	changes map[Pick][]span
+	split   bool
+	digits  int
+	widest  int // bytes of the longest line, which bounds the move to the side
 
 	top, left     int
 	width, height int // of the last drawing
@@ -66,22 +74,29 @@ type View struct {
 	cursor     int // row
 	marks      map[Pick]bool
 
-	drawn, colored int // lines formatted and colored, to check that only the visible ones are
+	// Lines formatted, colored and compared, to check that only the visible
+	// ones are.
+	drawn, colored, compared int
 }
 
 // New returns a view without a diff.
 func New(styles tui.Styles, syntax *code.Highlighter) *View {
-	return &View{styles: styles, syntax: syntax, colors: map[chunk][][]tui.TextSpan{}, marks: map[Pick]bool{}, digits: 2}
+	v := &View{syntax: syntax, colors: map[chunk][][]tui.TextSpan{}, changes: map[Pick][]span{}, marks: map[Pick]bool{}, digits: 2}
+	v.SetStyles(styles)
+	return v
 }
 
 // SetStyles changes the look, after the theme changed.
-func (v *View) SetStyles(styles tui.Styles) { v.styles = styles }
+func (v *View) SetStyles(styles tui.Styles) {
+	v.styles, v.fills, v.paints = styles, look.DiffColors(styles), map[paintKey]*uv.Style{}
+}
 
 // Set shows another diff, at the line that was at the top if it is still there.
 func (v *View) Set(d Diff) {
 	a := v.anchor()
 	v.diff = d
 	clear(v.colors)
+	clear(v.changes)
 	clear(v.marks)
 	v.count()
 	v.lay()
@@ -93,6 +108,7 @@ func (v *View) Set(d Diff) {
 func (v *View) Reset() {
 	v.diff, v.rows, v.at, v.top, v.left, v.cursor = Diff{}, nil, nil, 0, 0, 0
 	clear(v.colors)
+	clear(v.changes)
 	clear(v.marks)
 }
 
@@ -108,6 +124,7 @@ func (v *View) count() {
 		old, now := h.OldStart, h.NewStart
 		v.at[i] = make([]numbers, len(h.Lines))
 		for j, l := range h.Lines {
+			v.at[i][j].partner = -1
 			v.widest = max(v.widest, len(l.Text))
 			if l.Sign != '+' {
 				v.at[i][j].old = old
@@ -119,6 +136,17 @@ func (v *View) count() {
 			}
 		}
 		most = max(most, old, now)
+		for j := 0; j < len(h.Lines); {
+			if h.Lines[j].Sign == ' ' {
+				j++
+				continue
+			}
+			came, end := change(h.Lines, j)
+			for n := range min(came-j, end-came) {
+				v.at[i][j+n].partner, v.at[i][came+n].partner = came+n, j+n
+			}
+			j = end
+		}
 	}
 	v.digits = max(digits(most), 2)
 }
@@ -145,6 +173,18 @@ func (v *View) lay() {
 	}
 }
 
+// change is the change that starts at line i: the lines that went end at came,
+// those that came in their place at end.
+func change(lines []Line, i int) (came, end int) {
+	for came = i; came < len(lines) && lines[came].Sign == '-'; {
+		came++
+	}
+	for end = came; end < len(lines) && lines[end].Sign == '+'; {
+		end++
+	}
+	return came, end
+}
+
 // pair puts what went beside what came in its place.
 func (v *View) pair(hunk int, lines []Line) {
 	for i := 0; i < len(lines); {
@@ -154,13 +194,8 @@ func (v *View) pair(hunk int, lines []Line) {
 			continue
 		}
 		gone := i
-		for i < len(lines) && lines[i].Sign == '-' {
-			i++
-		}
-		came := i
-		for i < len(lines) && lines[i].Sign == '+' {
-			i++
-		}
+		came, end := change(lines, i)
+		i = end
 		for n := range max(came-gone, i-came) {
 			r := row{hunk, -1, -1}
 			if gone+n < came {

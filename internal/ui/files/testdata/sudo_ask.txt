@@ -1,0 +1,24 @@
+  Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
+ · demo                  │secret.conf
+                         │Could not read the file: refused
+                         │
+                         │
+                         │
+                 ┌──────────────────────────────────────────────────────┐
+                 │ Password for sudo                                  × │
+                 │ ──────────────────────────────────────────────────── │
+                 │ File: /work/demo/secret.conf                         │
+                 │ Sudo stays open for 5 minutes.                       │
+                 │ Machine: this machine                                │
+                 │                                                      │
+                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │
+                 │                                                      │
+                 │                                       Cancel   Open  │
+                 └──────────────────────────────────────────────────────┘
+                         │
+                         │
+                         │
+                         │
+ + New   Menu            │────────────────────────────────────────────────────────────────
+      « Hide sidebar        esc Back
+ Snippets                                                                     ctrl+b Keys

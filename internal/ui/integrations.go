@@ -20,8 +20,8 @@ func integrationItems(_ *Model, p *settingsPage) []settingsItem {
 		it := settingsItem{label: clean(a.Name, false), state: clean(api.IntegrationStateText(a.State), false),
 			hint: clean(a.Problem, false)}
 		button := func(label string, main, remove bool) {
-			it.controls = append(it.controls, settingsControl{label, main,
-				func(m *Model, p *settingsPage) { m.askIntegration(p, a, label, remove) }})
+			it.controls = append(it.controls, settingsControl{label: label, on: main,
+				run: func(m *Model, p *settingsPage) { m.askIntegration(p, a, label, remove) }})
 		}
 		switch a.State {
 		case api.IntegrationAvailable:

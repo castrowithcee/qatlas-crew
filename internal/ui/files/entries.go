@@ -54,7 +54,7 @@ func (n names) convert(in []api.FileEntry, m marks) []tui.FileEntry {
 		}
 		n[shown] = usable
 		f := tui.FileEntry{
-			Name: shown, Size: e.Size, Hidden: e.Hidden, LinkTarget: e.Target, OpenLink: e.OpenDir && usable,
+			Name: shown, Size: e.Size, Owner: e.Owner, Hidden: e.Hidden, LinkTarget: e.Target, OpenLink: e.OpenDir && usable,
 			Mark: gitMarks[m.byName[e.Name]],
 		}
 		if m.ignored {

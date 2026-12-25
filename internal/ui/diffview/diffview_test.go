@@ -24,7 +24,7 @@ func TestScrollingCostsOnlyTheLinesOnTheScreen(t *testing.T) {
 		v := New(look.Styles(), code.New())
 		v.Set(long(20_000))
 		v.Draw(width, 30)
-		v.drawn, v.colored = 0, 0
+		v.drawn, v.colored, v.compared = 0, 0, 0
 		const steps = 50
 		for range steps {
 			v.Scroll(3)
@@ -36,6 +36,9 @@ func TestScrollingCostsOnlyTheLinesOnTheScreen(t *testing.T) {
 		}
 		if v.drawn > steps*30*sides {
 			t.Errorf("width %d: %d lines formatted in %d drawings", width, v.drawn, steps)
+		}
+		if v.compared > steps*30*sides {
+			t.Errorf("width %d: %d pairs compared in %d drawings", width, v.compared, steps)
 		}
 		if v.colored > 2*colorLines {
 			t.Errorf("width %d: %d lines colored", width, v.colored)

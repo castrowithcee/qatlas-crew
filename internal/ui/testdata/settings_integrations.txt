@@ -4,16 +4,16 @@
 |     │  Appearance       │ With an integration an agent reports its session, so that Crew knows     │     |
 |     │  Sidebar          │ which conversation runs in which pane.                                   │     |
 |     │  Tabs             │                                                                          │     |
-|     │  Panes            │ Claude Code  older version                                               │     |
-|     │  Mouse            │  Update   Remove                                                         │     |
-|     │  Terminal         │                                                                          │     |
-|     │  Machines         │ Codex  not installed                                                     │     |
-|     │  Integrations     │  Install                                                                 │     |
-|     │  Prompt editor    │                                                                          │     |
-|     │  Snippets         │ OpenCode  not found                                                      │     |
-|     │  Files            │                                                                          │     |
-|     │  Notifications    │ Cursor  installed                                                        │     |
-|     │  Updates          │  Remove                                                                  │     |
+|     │  Panes            │ Claude Code  older version                              Update   Remove  │     |
+|     │  Mouse            │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Terminal         │ Codex  not installed                                            Install  │     |
+|     │  Machines         │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Integrations     │ OpenCode  not found                                                      │     |
+|     │  Prompt editor    │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Snippets         │ Cursor  installed                                                Remove  │     |
+|     │  Files            │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Notifications    │                                                                          │     |
+|     │  Updates          │                                                                          │     |
 |     │  Input methods    │                                                                          │     |
 |     │                   │                                                                          │     |
 |     │                   │                                                                          │     |
@@ -29,16 +29,16 @@
 |.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.....b.....|
 |.....b...................g.gggggggggggggggggggggggggggggggggggggg...................................b.....|
 |.....b...................g..........................................................................b.....|
-|.....b...................g.fffffffffffggggggggggggggg...............................................b.....|
-|.....b...................g.hhhhhhhh.cccccccc........................................................b.....|
+|.....b...................g.fffffffffffggggggggggggggg.............................hhhhhhhh.cccccccc.b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
+|.....b...................g.fffffggggggggggggggg...........................................ccccccccc.b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
+|.....b.ddddddddddddddddddg.ffffffffggggggggggg......................................................b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
+|.....b...................g.ffffffggggggggggg...............................................cccccccc.b.....|
+|.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
 |.....b...................g..........................................................................b.....|
-|.....b...................g.fffffggggggggggggggg.....................................................b.....|
-|.....b.ddddddddddddddddddg.ccccccccc................................................................b.....|
 |.....b...................g..........................................................................b.....|
-|.....b...................g.ffffffffggggggggggg......................................................b.....|
-|.....b...................g..........................................................................b.....|
-|.....b...................g.ffffffggggggggggg........................................................b.....|
-|.....b...................g.cccccccc.................................................................b.....|
 |.....b...................g..........................................................................b.....|
 |.....b...................g..........................................................................b.....|
 |.....b...................g..........................................................................b.....|

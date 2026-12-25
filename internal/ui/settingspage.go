@@ -31,6 +31,11 @@ type settingsPage struct {
 	input   renaming
 	note    string // why the last change was not made
 
+	list      string // the key whose list is open
+	listFirst int    // the first choice that shows
+	listRows  int    // that showed last
+	reveal    bool   // the list scrolls to the value in effect
+
 	agents []api.Integration // of the section Integrations, nil until the server has answered
 }
 
@@ -52,6 +57,7 @@ type settingsLayout struct {
 	controls             []settingsControl // of all items, in order
 	lines                []settingsLine
 	notes                []string
+	list                 settingsList
 }
 
 func (p *settingsPage) layout(m *Model) settingsLayout {
@@ -79,6 +85,7 @@ func (p *settingsPage) layout(m *Model) settingsLayout {
 	}
 	p.at = max(min(p.at, len(l.controls)-1), 0)
 	p.first = max(min(p.first, len(l.lines)-l.body.Height), 0)
+	p.layoutList(m, &l)
 	return l
 }
 
@@ -105,70 +112,6 @@ func (p *settingsPage) layoutNarrow(in Rect, l *settingsLayout) {
 	l.body = Rect{in.X, in.Y + y + 1, in.Width + 1, max(in.Height-y-1, 0)}
 }
 
-// content makes the lines of the items. The last column of the body is left to the scrollbar.
-func (p *settingsPage) content(m *Model, l *settingsLayout) {
-	width := max(l.body.Width-1, 1)
-	wrap := func(text string, style uv.Style) {
-		for _, s := range strings.Split(m.method.Wrap(text, width, ""), "\n") {
-			l.lines = append(l.lines, settingsLine{spans: []span{{s, style}}})
-		}
-	}
-	for _, problem := range p.file.Problems {
-		wrap(clean(problem.Error(), false), uv.Style{})
-	}
-	if p.file.Blocked != "" && settingsSections[p.section].load == nil {
-		if len(p.file.Problems) == 0 {
-			wrap(clean(p.file.Blocked, false), uv.Style{})
-		}
-		l.items = nil
-		return
-	}
-	control := 0
-	for _, it := range l.items {
-		switch {
-		case it.state != "":
-			l.lines = append(l.lines, settingsLine{spans: []span{
-				{m.method.Truncate(it.label, width, "…"), uv.Style{Attrs: uv.AttrBold}}, {"  " + it.state, look.Current().Quiet}}})
-		case it.label != "":
-			wrap(it.label, uv.Style{Attrs: uv.AttrBold})
-		}
-		if it.key != "" && it.key == p.editing {
-			l.lines = append(l.lines, settingsLine{input: true}, settingsLine{})
-			control += len(it.controls)
-		} else if len(it.controls) > 0 {
-			control = p.controlLines(m, l, it.controls, control, width)
-		}
-		if it.hint != "" {
-			wrap(it.hint, look.Current().Quiet)
-		}
-		l.lines = append(l.lines, settingsLine{})
-	}
-}
-
-// controlLines puts the controls side by side, those that do not fit below. first is the number of the first one.
-func (p *settingsPage) controlLines(m *Model, l *settingsLayout, controls []settingsControl, first, width int) int {
-	line, x := settingsLine{}, 0
-	for i, c := range controls {
-		label := " " + m.method.Truncate(c.label, max(width-2, 1), "…") + " "
-		w := m.method.StringWidth(label)
-		if x > 0 && x+w > width {
-			l.lines, line, x = append(l.lines, line), settingsLine{}, 0
-		}
-		style := look.Current().Button
-		if c.on {
-			style = look.Current().ButtonAccent
-		}
-		if first+i == p.at {
-			style.Underline = uv.UnderlineSingle
-		}
-		line.spans = append(line.spans, span{label, style}, span{text: " "})
-		line.hits = append(line.hits, settingsHit{x, w, first + i})
-		x += w + 1
-	}
-	l.lines = append(l.lines, line)
-	return first + len(controls)
-}
-
 func (p *settingsPage) gone(*Model) bool { return false }
 
 func (p *settingsPage) scroll(m *Model, by int) {
@@ -179,7 +122,7 @@ func (p *settingsPage) scroll(m *Model, by int) {
 func (p *settingsPage) show(m *Model, section int) {
 	n := len(settingsSections)
 	p.section, p.picking = (section+n)%n, false
-	p.at, p.first, p.editing, p.note = 0, 0, "", ""
+	p.at, p.first, p.editing, p.note, p.list = 0, 0, "", "", ""
 	if load := settingsSections[p.section].load; load != nil {
 		load(m, p)
 	}
@@ -262,6 +205,10 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 		return
 	}
 	l := p.layout(m)
+	if l.list.open() {
+		p.listKey(m, k, l.list)
+		return
+	}
 	switch k.Code {
 	case tea.KeyEscape:
 		if p.picking {
@@ -302,6 +249,9 @@ func (p *settingsPage) paste(m *Model, text string) {
 
 func (p *settingsPage) bars(m *Model) []Bar {
 	l := p.layout(m)
+	if l.list.open() {
+		return p.listBar(m, l.list)
+	}
 	return rowBar(l.body, len(l.lines), p.first, func(top int) {
 		p.first = top
 		m.relayout()
@@ -327,6 +277,9 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 				target{kind: onItem, action: "control", row: h.control})
 		}
 	}
+	if l.list.open() {
+		l.list.place(m, add)
+	}
 }
 
 // field is where the typed value is, at line y of the body.
@@ -335,6 +288,10 @@ func (p *settingsPage) field(l settingsLayout, y int) Rect {
 }
 
 func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
+	if l := p.layout(m); l.list.open() {
+		p.listGesture(m, t, g, l.list)
+		return
+	}
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
 		p.scroll(m, g.Steps)
@@ -373,7 +330,11 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 	for i := range min(len(l.notes), l.note.Height) {
 		c.line(l.note.X, l.note.Y+i, l.note.Width, span{l.notes[i], look.Current().Mode})
 	}
-	return p.drawBody(m, c, l)
+	cursor := p.drawBody(m, c, l)
+	if l.list.open() {
+		p.drawList(m, c, l.list)
+	}
+	return cursor
 }
 
 func (p *settingsPage) drawSelector(m *Model, c *canvas, l settingsLayout) {

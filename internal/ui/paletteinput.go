@@ -5,10 +5,12 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"runtime"
 	"sync"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/term"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/appearance"
 )
@@ -22,13 +24,14 @@ var paletteToken = regexp.MustCompile(`\x1b\[20[01]~|` + appearance.PaletteAnswe
 // palette, which would be messages in one line with the keys: with a frame due
 // after each of 256, a key would wait for as many frames.
 //
-// It holds nothing back, because a read cannot end by itself when the rest does
-// not come. An answer leaves the input only right behind another whole one,
-// where the reader of Bubble Tea is at no sequence that would then go on. The
-// embedded file makes it a terminal for Bubble Tea.
+// What it passes on is made of whole sequences, see answerHold. An answer about
+// the palette leaves the input only right behind another whole one, where the
+// reader of Bubble Tea is at no sequence that would then go on. The embedded
+// file makes it a terminal for Bubble Tea.
 type paletteInput struct {
 	*os.File
 	send func(tea.Msg)
+	hold *answerHold
 
 	recent  []byte // the end of what was passed on, where a token may begin
 	pasting bool
@@ -41,26 +44,38 @@ type paletteInput struct {
 // paletteMsg says that there are answers to take.
 type paletteMsg struct{ from *paletteInput }
 
-// newProgram returns the program that shows m on out. Only a terminal that is
-// asked for its palette has its input read through paletteInput.
-func newProgram(m *Model, out io.Writer, options []tea.ProgramOption) *tea.Program {
+// newProgram returns the program that shows m on out. A Windows console brings
+// its own input with options.
+func newProgram(m *Model, out io.Writer, asked *queries, options []tea.ProgramOption) *tea.Program {
 	options = append(options, programOptions()...)
 	options = append(options, tea.WithOutput(out))
-	if !m.colors.terminal.Palette {
+	if runtime.GOOS == "windows" || !term.IsTerminal(os.Stdin.Fd()) {
 		return tea.NewProgram(m, options...)
 	}
-	in := &paletteInput{File: os.Stdin}
-	m.colors.report.apart = true
+	in := &paletteInput{File: os.Stdin, hold: newAnswerHold(asked)}
+	m.colors.report.apart = m.colors.terminal.Palette
 	p := tea.NewProgram(m, append(options, tea.WithInput(in))...)
 	in.send = p.Send
 	return p
 }
 
 // Read may return nothing: only the caller can wait for more, as its wait can
-// be canceled.
+// be canceled. It waits itself only for what goes on if nothing follows, as no
+// read would come for that.
 func (p *paletteInput) Read(b []byte) (int, error) {
-	n, err := p.File.Read(b)
-	rest, found := p.filter(b[:n])
+	// Room for what is held, and for an Escape that grows into its long form.
+	room := func(used int) []byte { return b[:max(len(b)-used-len(p.hold.held)-len(kittyEscape), 1)] }
+	n, err := p.File.Read(room(0))
+	out := p.hold.feed(b[:n])
+	for err == nil && p.hold.keyLike() && len(out)+len(p.hold.held)+len(kittyEscape) < len(b) {
+		if !readable(p.Fd(), p.hold.deadline().Sub(p.hold.now())) {
+			out = append(out, p.hold.expire()...)
+			break
+		}
+		n, err = p.File.Read(room(len(out)))
+		out = append(out, p.hold.feed(b[:n])...)
+	}
+	rest, found := p.filter(b[:copy(b, out)])
 	if found {
 		go p.send(paletteMsg{p}) // never holds up the keys behind
 	}

@@ -25,8 +25,7 @@ func (c *Client) Call(method string, params any, done func(json.RawMessage, erro
 		done(nil, ErrClosed)
 		return
 	}
-	c.lastID++
-	m := &proto.Message{Kind: proto.KindRequest, ID: c.lastID, Method: method}
+	m := &proto.Message{Method: method}
 	if params != nil {
 		b, err := json.Marshal(params)
 		if err != nil {
@@ -35,6 +34,13 @@ func (c *Client) Call(method string, params any, done func(json.RawMessage, erro
 		}
 		m.Params = b
 	}
+	c.request(m, done)
+}
+
+// request sends m, which has its method and params.
+func (c *Client) request(m *proto.Message, done func(json.RawMessage, error)) {
+	c.lastID++
+	m.Kind, m.ID = proto.KindRequest, c.lastID
 	c.pending[m.ID] = done
 	select {
 	case c.out <- m:
