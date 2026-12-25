@@ -25,7 +25,8 @@ got=${got%% *}
 [ "$got" = "$sum" ] || { echo "::error::checksum of just-$version-$asset is $got, want $sum"; exit 1; }
 
 case "$asset" in
-    *.zip) unzip -oq "$asset" just.exe ;;
+    # Git Bash has no unzip and its own tar reads no zip, the tar of Windows does.
+    *.zip) "$SYSTEMROOT/System32/tar.exe" -xf "$asset" just.exe ;;
     *) tar -xzf "$asset" just ;;
 esac
 echo "$RUNNER_TEMP/just" >>"$GITHUB_PATH"
