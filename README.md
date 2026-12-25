@@ -557,7 +557,7 @@ contents, which are not fetched.
 `Files` at the right of the top row shows the folder of the space, the one its first pane is in. `+ Terminal`, or
 `+ >_` where the row is short of room, shows the panes beside it.
 
-- Click a row to mark it and click again to open it. The path leads back up. Below the list you switch hidden entries,
+- Click a row to mark it, double-click it to open it. The path leads back up. Below the list you switch hidden entries,
   sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged, `!` conflict, `·`
   ignored.
 - `Find name` (`f`) searches names below the folder, `Find text` (`ctrl+f`) the lines of the files. A match opens the
@@ -936,11 +936,11 @@ file changed in the meantime is read again, not overwritten. `keys`, `commands`,
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the
-colors of `terminal` show, which are those of your terminal. The other values are `terminal`, `catppuccin mocha`,
-`catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`, `rose pine dawn`, `selenized dark`,
-`selenized light`, `tomorrow night`, `tokyo night`, `tokyo night day`, `dracula`, `gruvbox`, `gruvbox light`,
-`solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the settings page shows at once,
-one made in the file after `Reload config`.
+colors of `terminal` show, which are those of your terminal. The other values are `qatlas dark`, `qatlas light`,
+`terminal`, `catppuccin mocha`, `catppuccin latte`, `nord`, `atom one dark`, `atom one light`, `rose pine`,
+`rose pine dawn`, `selenized dark`, `selenized light`, `tomorrow night`, `tokyo night`, `tokyo night day`, `dracula`,
+`gruvbox`, `gruvbox light`, `solarized`, `solarized light`, `kanagawa`, `kanagawa lotus` and `vesper`. A change on the
+settings page shows at once, one made in the file after `Reload config`.
 
 The cursor of your terminal stands where the program of the focused pane has it, also while the program hides it, so that
 input methods for Chinese, Japanese or Korean open their window there. It has the shape of your terminal until a program

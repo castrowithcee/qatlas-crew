@@ -8,18 +8,18 @@
 |  auto       ▾                          |
 |┌─────────────────────┐──────────────── |
 |│ ● auto             ▐│                 |
-|│   terminal         ▐│sh state of the  |
-|│   catppuccin mocha ▐│                 |
+|│   qatlas dark      ▐│sh state of the  |
+|│   qatlas light     ▐│                 |
+|│   terminal         ▐│                 |
+|│   catppuccin mocha ▐│──────────────── |
 |│   catppuccin latte ▐│                 |
-|│   nord             ▐│──────────────── |
-|│   atom one dark    ▐│                 |
-|│   atom one light   ▐│ is 40 columns   |
-|│   rose pine        ▕│                 |
+|│   nord             ▐│ is 40 columns   |
+|│   atom one dark    ▕│                 |
+|│   atom one light   ▕│                 |
+|│   rose pine        ▕│──────────────── |
 |│   rose pine dawn   ▕│                 |
-|│   selenized dark   ▕│──────────────── |
+|│   selenized dark   ▕│ the focus back  |
 |│   selenized light  ▕│                 |
-|│   tomorrow night   ▕│ the focus back  |
-|│   tokyo night      ▕│                 |
 |└─────────────────────┘──────────────── |
 |                                        |
 

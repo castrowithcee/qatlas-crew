@@ -1,21 +1,21 @@
 |  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐   ⤢ |
 | · on│ Settings saved at once                                                                     × │     |
 |     │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-|     │  Appearance       │ Theme                                                catppuccin mocha ▾  │     |
+|     │  Appearance       │ Theme                                                    qatlas light ▾  │     |
 |     │  Sidebar          │ auto follows light and dark of the terminal      ┌─────────────────────┐ │     |
 |     │  Tabs             │ ─────────────────────────────────────────────────│   auto             ▐│ │     |
-|     │  Panes            │ Status line                                      │   terminal         ▐│ │     |
-|     │  Mouse            │ Branch, changes and push state of the folder you │ ● catppuccin mocha ▐│ │     |
-|     │  Terminal         │ ─────────────────────────────────────────────────│   catppuccin latte ▐│ │     |
-|     │  Machines         │ Widest narrow view                               │   nord             ▐│ │     |
-|     │  Integrations     │ Columns. This terminal is 106 columns wide       │   atom one dark    ▐│ │     |
-|     │  Prompt editor    │ ─────────────────────────────────────────────────│   atom one light   ▐│ │     |
-|     │  Snippets         │ Redraw on focus                                  │   rose pine        ▕│ │     |
-|     │  Files            │ When the terminal gets the focus back            │   rose pine dawn   ▕│ │     |
-|     │  Notifications    │ ─────────────────────────────────────────────────│   selenized dark   ▕│ │     |
-|     │  Updates          │ Window title                                    {│   selenized light  ▕│ │     |
-|     │  Input methods    │ Empty leaves the title of the terminal alone     │   tomorrow night   ▕│ │     |
-|     │                   │ ─────────────────────────────────────────────────│   tokyo night      ▕│ │     |
+|     │  Panes            │ Status line                                      │   qatlas dark      ▐│ │     |
+|     │  Mouse            │ Branch, changes and push state of the folder you │ ● qatlas light     ▐│ │     |
+|     │  Terminal         │ ─────────────────────────────────────────────────│   terminal         ▐│ │     |
+|     │  Machines         │ Widest narrow view                               │   catppuccin mocha ▐│ │     |
+|     │  Integrations     │ Columns. This terminal is 106 columns wide       │   catppuccin latte ▐│ │     |
+|     │  Prompt editor    │ ─────────────────────────────────────────────────│   nord             ▐│ │     |
+|     │  Snippets         │ Redraw on focus                                  │   atom one dark    ▕│ │     |
+|     │  Files            │ When the terminal gets the focus back            │   atom one light   ▕│ │     |
+|     │  Notifications    │ ─────────────────────────────────────────────────│   rose pine        ▕│ │     |
+|     │  Updates          │ Window title                                    {│   rose pine dawn   ▕│ │     |
+|     │  Input methods    │ Empty leaves the title of the terminal alone     │   selenized dark   ▕│ │     |
+|     │                   │ ─────────────────────────────────────────────────│   selenized light  ▕│ │     |
 |     │                   │                                                  └─────────────────────┘ │     |
 |     │                   │                                                                          │     |
 |     │                   │                                                                          │     |
@@ -26,7 +26,7 @@
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc.ccc|
 |dddeeb.ffffffffgggggggggggggg.......................................................................b.....|
 |.....b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
-|.....b.ddddddddddddddddddg.fffff...............................................hhhhhhhhhhhhhhhhhhhh.b.....|
+|.....b.ddddddddddddddddddg.fffff...................................................hhhhhhhhhhhhhhhh.b.....|
 |.....b...................g.ggggggggggggggggggggggggggggggggggggggggggg......bbbbbbbbbbbbbbbbbbbbbbb.b.....|
 |.....b...................g.gggggggggggggggggggggggggggggggggggggggggggggggggb.....................b.b.....|
 |.....b...................g.fffffffffff......................................b.....................b.b.....|
