@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -36,34 +37,81 @@ func (f *fixture) wantListed(want ...string) {
 	}
 }
 
-func TestKeyListHasEveryActionOnce(t *testing.T) {
+const pageSettings = `format: 1
+prompt_key: alt+e
+image_paste_key: alt+v
+keys:
+  prefix: [ctrl+a, alt+x]
+  zoom: [ctrl+alt+z, prefix+y, prefix+shift+y]
+  switch_tab: alt+1..9
+  split_vertical: prefix+v
+  navigate_pane_left: a
+  help: prefix+?
+commands:
+  - key: prefix+i
+    command: run it
+  - key: ctrl+alt+g
+    command: lazygit
+    description: Git
+`
+
+// bindingLine is what the page says in the line of an action.
+func bindingLine(action string) string {
+	if text, ok := map[string]string{"navigate_workspace_up": "Mark the space above",
+		"navigate_workspace_down": "Mark the space below", "navigate_pane_left": "Pane on the left",
+		"navigate_pane_down": "Pane below", "navigate_pane_up": "Pane above",
+		"navigate_pane_right": "Pane on the right"}[action]; ok {
+		return text
+	}
+	i := slices.IndexFunc(config.Actions, func(a config.Action) bool { return a.Name == action })
+	return config.Actions[i].Help
+}
+
+// Every key of the keymap is on the page once, in the line of what it does.
+func TestKeyListHasEveryBindingOnce(t *testing.T) {
 	f := start(t, wide, 24, onePane)
-	times := map[string]int{}
-	for _, h := range f.model.keyHelps() {
-		times[h.group+"/"+h.text]++
-		if h.keys == "" {
-			t.Errorf("%q names no key and does not say so", h.text)
+	f.readKeys(pageSettings)
+	keys, helps := f.model.keymap(), f.model.keyHelps()
+	want := func(text, key string) {
+		t.Helper()
+		var found []string
+		for _, h := range helps {
+			if h.text == text {
+				found = append(found, h.keys)
+			}
+		}
+		if len(found) != 1 || !strings.Contains(found[0], key) {
+			t.Errorf("%q: %q, want one line with %q", text, found, key)
 		}
 	}
-	for _, a := range config.Actions {
-		if n := times[string(a.Group)+"/"+a.Help]; n != 1 {
-			t.Errorf("%s: %d times in its group, want once", a.Name, n)
+	for _, b := range append(slices.Clone(keys.Bound), keys.Navigate...) {
+		if b.Index > 1 && b.Index < 9 { // a range stands as one
+			continue
 		}
+		want(bindingLine(b.Action), b.Key)
+	}
+	for _, c := range keys.Commands {
+		want(commandLabel(c), c.Key)
+	}
+	want("Actions, search for anything", "ctrl+space")
+	want("The same", "ctrl+a, alt+x")
+	want("Edit the prompt of an agent, and apply it", "alt+e")
+	seen := map[keyHelp]bool{}
+	for _, h := range helps {
+		if h.keys == "" || h.text == "Close the pane" || seen[h] {
+			t.Errorf("line %+v", h)
+		}
+		seen[h] = true
 	}
 }
 
 func TestKeyListSearch(t *testing.T) {
-	f := start(t, wide, 24, onePane)
-	f.press("ctrl+b", "?")
-	f.typeText("SPACE clo")
-	f.wantListed("Spaces and tabs", "ctrl+b shift+d Close the space")
-	f.press("esc", "ctrl+b", "?")
-	f.send(tea.PasteMsg{Content: "ctrl+b 1"})
-	f.wantListed("Spaces and tabs", "ctrl+b 1 to 9 Tab by number")
-	f.press("esc", "ctrl+b", "?")
-	f.typeText("not set by number")
-	f.wantListed("Spaces and tabs", "not set Space by number", "not set Agent by number")
-	f.typeText("nonsense")
+	f := start(t, 70, 24, onePane)
+	f.readKeys(pageSettings)
+	f.press("ctrl+a", "?")
+	f.typeText("SPLIT right")
+	f.wantListed("In a terminal", strings.Repeat("─", 64), "Split right ctrl+a v", "")
+	f.typeText(" nonsense")
 	f.wantListed()
 	if !strings.Contains(f.screen(), "Nothing matches.") {
 		t.Errorf("no word about it:\n%s", f.screen())
@@ -74,34 +122,54 @@ func TestKeyListSearch(t *testing.T) {
 	f.want() // nothing reached the program
 }
 
-func TestKeyListShowsOwnKeys(t *testing.T) {
-	f := start(t, wide, 24, onePane)
-	f.readKeys(`format: 1
-prompt_key: ""
-keys:
-  prefix: [ctrl+a, alt+x]
-  zoom: [ctrl+alt+z, prefix+y, prefix+shift+y]
-  switch_tab: alt+1..9
-  close_pane: ""
-  help: prefix+?
-commands:
-  - key: prefix+i
-    command: run it
-  - key: ctrl+alt+g
-    command: lazygit
-    description: Git
-`)
-	f.press("ctrl+a", "?")
-	got := f.listed()
-	for _, want := range []string{
-		"ctrl+space Find and do any action", "ctrl+space ctrl+space", "ctrl+a Find and do any action",
-		"ctrl+a ctrl+a Send ctrl+a to the program", "alt+x alt+x Send alt+x to the program",
-		"ctrl+alt+z or ctrl+a y, shift+y", "alt+1 to alt+9 Tab by number", "not set Close the pane",
-		"not set Edit the prompt of an agent", "Your commands", "ctrl+a i run it", "ctrl+alt+g Git",
-	} {
-		if !slices.Contains(got, want) {
-			t.Errorf("no line %q in %q", want, got)
+// The demonstration goes on while the page is open, and no timer of a closed page draws anything.
+func TestKeyDemo(t *testing.T) {
+	f := start(t, wide, 30, onePane)
+	var waits []func(time.Time) tea.Msg
+	f.model.after = func(d time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
+		if d == demoEvery {
+			waits = append(waits, fn)
 		}
+		return nil
+	}
+	next := func() {
+		t.Helper()
+		fn := waits[len(waits)-1]
+		f.send(fn(time.Time{}))
+	}
+	f.model.showKeys()
+	f.settle()
+	for i, want := range []string{"1/3  Press ctrl+space", "2/3  Type the first letters, sr", "3/3  Press enter",
+		"1/3  Press ctrl+space"} {
+		if i > 0 {
+			next()
+		}
+		if got := f.screen(); !strings.Contains(got, want) {
+			t.Fatalf("no %q in\n%s", want, got)
+		}
+	}
+	next()
+	f.typeText("z")
+	if strings.Contains(f.screen(), "/3") {
+		t.Error("the demonstration shows while searching")
+	}
+	old := waits[len(waits)-1]
+	f.press("esc")
+	n := len(waits)
+	f.send(old(time.Time{}))
+	if len(waits) != n {
+		t.Error("the closed page asks for another picture")
+	}
+	f.model.showKeys()
+	f.settle()
+	n = len(waits)
+	f.send(old(time.Time{}))
+	if len(waits) != n || !strings.Contains(f.screen(), "1/3") {
+		t.Errorf("a timer of the page before moves the new one:\n%s", f.screen())
+	}
+	f.send(tea.WindowSizeMsg{Width: wide, Height: demoHeight - 1})
+	if strings.Contains(f.screen(), "1/3") {
+		t.Error("the demonstration shows on a low screen")
 	}
 }
 
@@ -127,17 +195,22 @@ func TestKeyListByMouse(t *testing.T) {
 }
 
 func TestKeyListScreens(t *testing.T) {
-	f := start(t, wide, 24, onePane)
-	f.press("ctrl+b", "?")
+	f := start(t, wide, 40, onePane)
+	f.readKeys(pageSettings)
+	f.press("ctrl+a", "?")
 	f.snapshot("keys")
 	for range 6 {
 		f.send(tea.KeyPressMsg{Code: tea.KeyPgDown})
 	}
 	f.snapshot("keys_end")
-	f.typeText("pane left")
+	f.typeText("pane")
 	f.snapshot("keys_search")
 	f.send(tea.WindowSizeMsg{Width: 40, Height: 24})
 	f.snapshot("keys_search_small")
+	for range 4 {
+		f.send(tea.KeyPressMsg{Code: tea.KeyBackspace})
+	}
+	f.snapshot("keys_small")
 	for w := range 12 {
 		for h := range 12 {
 			f.send(tea.WindowSizeMsg{Width: w, Height: h})

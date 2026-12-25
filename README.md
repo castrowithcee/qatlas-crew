@@ -106,7 +106,7 @@ programs keep running, and `qcrew` shows them again as you left them.
   macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
 - All other keys go to the program in the focused pane. `ctrl+space` or `ctrl+b` pressed twice sends the second one
   there too.
-- `All keys` lists the keys, and [your own](#your-own-keys) come before all others.
+- `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
 
 With the mouse, the top row holds `Split` and `Actions`, and the sidebar has `New space` and `Menu` below its tabs. What
 can be clicked lights up under the pointer.

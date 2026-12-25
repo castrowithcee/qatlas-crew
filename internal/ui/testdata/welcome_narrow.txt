@@ -2,8 +2,8 @@
 | ────────────────────────────────────── |
 | Tap anything you see. A long press     |
 | opens a menu.                          |
-| ctrl+space finds everything you can    |
-| do. If it does nothing, press          |
+| ctrl+space finds every action, space   |
+| and snippet. If it does nothing, press |
 | ctrl+b.                                |
 | Close the window whenever you like.    |
 | Your programs go on, and qcrew brings  |

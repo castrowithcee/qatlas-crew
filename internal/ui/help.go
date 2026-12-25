@@ -8,48 +8,65 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
+const yourKeys = "Your commands"
+
+// The groups of the page of keys, by where the keys work, in its order.
 const (
-	// keyColumn is how wide the column of keys is.
-	keyColumn = 18
-	notSet    = "not set"
-	yourKeys  = "Your commands"
+	inTerminal = "In a terminal"
+	inEditors  = "Editors"
+	inFields   = "Text fields"
+	inLists    = "Files, Git and lists"
+	inFiles    = "Files"
+	inGit      = "Git"
+	inOverview = "Overview"
+	byMouse    = "Mouse"
+	inCopy     = "Copy mode"
+	inResize   = "Resize mode"
+	inNavigate = "Navigate mode"
 )
 
-// keyHelp is what one line of the key list says.
+// keyHelp is what one line of the page says.
 type keyHelp struct {
 	group      string
-	keys, text string
+	text, keys string
 }
 
-// keyHelps lists every action with the keys in effect, one after the other as
-// their groups follow.
+// keyHelps lists every key in effect once, group after group. An action without a key is in the list of actions only.
 func (m *Model) keyHelps() []keyHelp {
+	out := m.terminalKeys()
+	out = append(out, fixedHelps...)
 	keys := m.keymap()
+	for _, c := range keys.Commands {
+		out = append(out, keyHelp{yourKeys, clean(commandLabel(c), false), keyLabel(keys, c.Key, c.Prefix)})
+	}
+	// The modes have the most keys and are the least used.
+	return slices.Concat(out, m.copyKeys(), resizeHelps, m.navigateKeys())
+}
+
+// terminalKeys are those of a pane, with the actions the user has bound.
+func (m *Model) terminalKeys() []keyHelp {
 	var out []keyHelp
-	for _, group := range config.Groups {
-		add := func(names, text string) {
-			out = append(out, keyHelp{string(group), cmp.Or(names, notSet), text})
-		}
-		for _, a := range config.Actions {
-			if a.Group == group {
-				add(keyNames(keys, a.Name), a.Help)
-			}
-		}
-		switch group {
-		case config.Everywhere:
-			for _, p := range m.actionsKeys() {
-				add(p, "Find and do any action")
-				add(p+" "+p, "Send "+p+" to the program")
-			}
-		case config.Panes:
-			add(m.promptKey(), "Edit the prompt of an agent")
+	add := func(text, names string) {
+		if names != "" {
+			out = append(out, keyHelp{inTerminal, text, names})
 		}
 	}
-	for _, c := range keys.Commands {
-		out = append(out, keyHelp{yourKeys, keyLabel(keys, c.Key, c.Prefix), clean(commandLabel(c), false)})
+	open := m.actionsKeys()
+	add("Actions, search for anything", open[0])
+	add("The same", strings.Join(open[1:], ", "))
+	add("Every other key", "goes to the program")
+	add("Send one of these to the program", "press it twice")
+	keys := m.keymap()
+	for _, a := range config.Actions {
+		if !a.Navigate {
+			add(a.Help, keyNames(keys, a.Name))
+		}
+	}
+	add("Edit the prompt of an agent, and apply it", m.promptKey())
+	if m.sendsImages() && m.side.ImagePasteKey != nil {
+		add("Paste an image on the other machine", m.side.ImagePasteKey())
 	}
 	return out
 }
@@ -62,47 +79,6 @@ func (m *Model) actionsKeys() []string {
 		return append([]string{actionsKey}, keys...)
 	}
 	return keys
-}
-
-// keyRows are the lines of the key list that hold all words, below their
-// headings.
-func (m *Model) keyRows(words []string, _, width int) []listRow {
-	var out []listRow
-	group := ""
-	for _, h := range m.keyHelps() {
-		if !holdsAll(h.keys+" "+h.text, words) {
-			continue
-		}
-		if h.group != group {
-			group = h.group
-			out = append(out, listRow{spans: []span{{" " + group, look.Current().Head}}})
-		}
-		out = append(out, m.keyRow(h, width)...)
-	}
-	return out
-}
-
-// keyRow is h in as many lines as it needs: keys that are too long for their
-// column stand above the text.
-func (m *Model) keyRow(h keyHelp, width int) []listRow {
-	style := look.Current().Accent
-	if h.keys == notSet {
-		style = look.Current().Quiet
-	}
-	column := min(keyColumn, width/2)
-	text := strings.Split(m.method.Wrap(h.text, max(width-column-2, 1), ""), "\n")
-	var out []listRow
-	if m.method.StringWidth(h.keys) >= column {
-		for _, line := range strings.Split(m.method.Wrap(h.keys, max(width-2, 1), ""), "\n") {
-			out = append(out, listRow{spans: []span{{" " + line, style}}, more: len(out) > 0})
-		}
-		h.keys = ""
-	}
-	for i, line := range text {
-		out = append(out, listRow{spans: []span{{" " + m.pad(h.keys, column), style}, {text: line}}, more: i > 0})
-		h.keys = ""
-	}
-	return out
 }
 
 // keyNames names the keys of an action, a range of numbers in one. Those that
@@ -144,10 +120,6 @@ func keyLabel(keys *config.Keymap, key string, prefixed bool) string {
 		return keys.Prefixes[0] + " " + key
 	}
 	return key
-}
-
-func (m *Model) showKeys() {
-	m.show(&searchList{title: "Keys", hint: "Search key or action", rows: (*Model).keyRows})
 }
 
 // reloadConfig has the server read the settings file again and shows how that

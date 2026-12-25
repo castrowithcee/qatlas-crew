@@ -11,7 +11,7 @@ import (
 )
 
 // updateWindow is the title of the window that asks about v1.1.0.
-const updateWindow = "Qatlas Crew 1.1.0"
+const updateWindow = whatsNew
 
 // fakeUpdates imitates what the client of the machine gives the interface.
 type fakeUpdates struct {

@@ -1,26 +1,26 @@
 |┌──────────────────────────────────────┐|
 |│ Keys                               × │|
 |│ ──────────────────────────────────── │|
-|│  pane left                           │|
+|│  pane                                │|
 |│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │|
-|│  Spaces and tabs                     │|
-|│  h                 Navigate mode:    │|
-|│                    pane on the left  │|
-|│  Panes                               │|
-|│  ctrl+b h, left    Focus the pane    │|
-|│                    on the left       │|
-|│  ctrl+b shift+h    Swap with the     │|
-|│                    pane on the left  │|
-|│  not set           Resize the pane   │|
-|│                    to the left       │|
-|│                                      │|
-|│                                      │|
-|│                                      │|
-|│                                      │|
-|│                                      │|
-|│                                      │|
-|│                                      │|
-|│                                      │|
+|│  In a terminal                      ▐│|
+|│  ────────────────────────────────── ▐│|
+|│  Zoom the pane                      ▐│|
+|│     ctrl+alt+z or ctrl+a y, shift+y ▐│|
+|│                                     ▐│|
+|│  Mouse                              ▐│|
+|│  ────────────────────────────────── ▐│|
+|│  Open a web link in a pane          ▐│|
+|│                          ctrl+click ▐│|
+|│                                     ▐│|
+|│  Navigate mode                      ▐│|
+|│  ────────────────────────────────── ▐│|
+|│  Pane on the left              a, ← ▐│|
+|│  Pane below                       j ▐│|
+|│  Pane above                       k ▐│|
+|│  Pane on the right             l, → ▐│|
+|│  Next and previous pane             ▐│|
+|│                      tab, shift+tab ▕│|
 |└──────────────────────────────────────┘|
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
@@ -28,29 +28,28 @@
 |a.cccccccccccccccccccccccccccccccccccc.a|
 |a......................................a|
 |a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.a|
-|a.dddddddddddddddd.....................a|
-|a.eeeeeeeeeeeeeeeeeee..................a|
-|a.eeeeeeeeeeeeeeeeeee..................a|
-|a.dddddd...............................a|
-|a.eeeeeeeeeeeeeeeeeee..................a|
-|a.eeeeeeeeeeeeeeeeeee..................a|
-|a.eeeeeeeeeeeeeeeeeee..................a|
-|a.eeeeeeeeeeeeeeeeeee..................a|
-|a.ccccccccccccccccccc..................a|
-|a.ccccccccccccccccccc..................a|
+|a..bbbbbbbbbbbbb.......................a|
+|a..cccccccccccccccccccccccccccccccccc..a|
 |a......................................a|
+|a..dddddddddddddddddddddddddddddddddd..a|
 |a......................................a|
+|a..bbbbb...............................a|
+|a..cccccccccccccccccccccccccccccccccc..a|
 |a......................................a|
+|a..dddddddddddddddddddddddddddddddddd..a|
 |a......................................a|
+|a..bbbbbbbbbbbbb.......................a|
+|a..cccccccccccccccccccccccccccccccccc..a|
+|a................................dddd..a|
+|a...................................d..a|
+|a...................................d..a|
+|a................................dddd..a|
 |a......................................a|
-|a......................................a|
-|a......................................a|
-|a......................................a|
+|a..dddddddddddddddddddddddddddddddddd.ca|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
 b "\x1b[1m"
 c "\x1b[90m"
-d "\x1b[1;90m"
-e "\x1b[1;34m"
-cursor 12,3 shape 0 blink true
+d "\x1b[1;34m"
+cursor 7,3 shape 0 blink true
