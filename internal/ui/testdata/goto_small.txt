@@ -1,15 +1,16 @@
-| Go to                          × close |
-| >  Search space, branch, folder or age…|
+| Go to                                × |
+| ────────────────────────────────────── |
+|  Search space, branch, folder or age…  |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
 | ● all  ○ waiting  ○ done  ○ working    |
 | ○ idle                                 |
-|────────────────────────────────────────|
-| one                                    |
-|    · 1  shell  /work/api               |
-|    ● 1  claude  blocked · …/api/server |
-|    ● 1  codex  working · /work/web     |
-|    · logs  shell  /var/log             |
-| two                                    |
-|    · fix-rounding · 1  shell  …ounding |
+|  one                                   |
+|     · 1  shell  /work/api              |
+|     ● 1  claude  blocked · …api/server |
+|     ● 1  codex  working · /work/web    |
+|     · logs  shell  /var/log            |
+|  two                                   |
+|     · fix-rounding · 1  shell  …unding |
 |                                        |
 |                                        |
 |                                        |
@@ -21,20 +22,20 @@
 |                                        |
 |                                        |
 |                                        |
-|  enter Go   tab Filter                 |
 
-|aaaaaabb.......................ccccccccc|
-|bbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|.aaaaab.................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
+|.cccccccccccccccccccccccccccccccccccccc.|
 |.ddddd..bbbbbbbbb..bbbbbb..bbbbbbbbb....|
 |.bbbbbb.................................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|aaaabb..................................|
-|eeeeeeeeefffffeeeeeeeeeeeeeeeeeeeeeeeee.|
-|....g....aaaaaabbbbbbbbbbbbbbbbbbbbbbbb.|
-|....h....aaaaabbbbbbbbbbbbbbbbbbbbb.....|
-|....b.......aaaaabbbbbbbbbb.............|
-|aaaabb..................................|
-|....b...................aaaaabbbbbbbbbb.|
+|.aaaabb.................................|
+|.eeeeeeeeefffffeeeeeeeeeeeeeeeeeeeeeeee.|
+|.....g....aaaaaabbbbbbbbbbbbbbbbbbbbbbb.|
+|.....h....aaaaabbbbbbbbbbbbbbbbbbbbb....|
+|.....b.......aaaaabbbbbbbbbb............|
+|.aaaabb.................................|
+|.....b...................aaaaabbbbbbbbb.|
 |........................................|
 |........................................|
 |........................................|
@@ -46,16 +47,13 @@
 |........................................|
 |........................................|
 |........................................|
-|.iiiiiiiiii.jjjjcccccccc................|
 
 a "\x1b[1m"
 b "\x1b[90m"
-c "\x1b[2;7m"
+c "\x1b[34m"
 d "\x1b[1;34m"
 e "\x1b[7m"
 f "\x1b[1;7m"
 g "\x1b[31m"
 h "\x1b[33m"
-i "\x1b[1;7;34m"
-j "\x1b[1;2;7m"
-cursor 3,1 shape 0 blink true
+cursor 2,2 shape 0 blink true

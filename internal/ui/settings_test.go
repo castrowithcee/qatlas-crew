@@ -118,10 +118,6 @@ func TestSettingsClickAppliesAtOnce(t *testing.T) {
 	f.on("setting:1") // chosen already
 	f.want()
 	f.snapshot("settings_wide")
-	f.on("settingsclose")
-	if f.model.pop != nil {
-		t.Error("Close did not close the page")
-	}
 }
 
 func TestSettingsTypedValue(t *testing.T) {

@@ -19,12 +19,8 @@ import (
 )
 
 const (
-	pickerWidth  = 60
-	pickerHeight = 20
-	// pickerExtra is what the picker takes beside its rows: the frame, the
-	// folder, the filter and a line for notes.
-	pickerExtra = 5
-
+	pickerWidth    = 60
+	pickerHeight   = 20
 	pickerOn       = "On machine "
 	actPickMachine = "machine"
 )
@@ -161,27 +157,33 @@ func (p *picker) rows() []pickRow {
 	return out
 }
 
-func (m *Model) pickerRect() Rect {
-	w, h := min(pickerWidth, m.width), min(pickerHeight, m.height)
-	return Rect{(m.width - w) / 2, (m.height - h) / 2, w, h}
+// pickerLayout is where the parts of the picker are.
+type pickerLayout struct {
+	windowLayout
+	machine, path, filter, rows, note Rect
 }
 
-// pickerBody is what lies below the line of the machine, which shows only if there
-// is a choice.
-func (m *Model) pickerBody() Rect {
-	box := m.pickerRect()
-	if m.pickedOn() == "" {
-		return box
+// pickerLayout has a line for the machine only if there is a choice.
+func (m *Model) pickerLayout() pickerLayout {
+	l := pickerLayout{windowLayout: popupWindow{title: "New space", width: pickerWidth, height: pickerHeight}.layout(m)}
+	in := l.content
+	line := func(height int) Rect {
+		r := Rect{in.X, in.Y, in.Width, min(height, in.Height)}
+		in.Y, in.Height = in.Y+r.Height, in.Height-r.Height
+		return r
 	}
-	return Rect{box.X, box.Y + 1, box.Width, max(box.Height-1, 0)}
+	if name := m.pickedOn(); name != "" {
+		at := line(1)
+		x := at.X + len(pickerOn)
+		l.machine = Rect{x, at.Y, max(min(m.method.StringWidth(name)+4, at.X+at.Width-x), 0), at.Height}
+	}
+	l.path, l.filter = line(1), line(fieldRows)
+	l.rows = Rect{in.X, in.Y, in.Width, max(in.Height-1, 0)}
+	l.note = Rect{in.X, in.Y + l.rows.Height, in.Width, in.Height - l.rows.Height}
+	return l
 }
 
-// pickerRows is the room for rows.
-func (m *Model) pickerRows() Rect {
-	box := m.pickerBody()
-	rule := len(look.Divider(box.Width)) // below the filter
-	return Rect{box.X + 1, box.Y + 3 + rule, max(box.Width-2, 0), max(box.Height-pickerExtra-rule, 0)}
-}
+func (m *Model) pickerRows() Rect { return m.pickerLayout().rows }
 
 // selectRow moves the selection and keeps it in view.
 func (m *Model) selectRow(i int) {
@@ -278,18 +280,18 @@ func (m *Model) pickerPaste(text string) {
 }
 
 func (m *Model) placePicker(add func(Surface, target)) {
-	box := m.pickerRect()
+	l := m.pickerLayout()
 	add(Surface{ID: "away", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onAway})
-	add(Surface{ID: "picker", Rect: box}, target{kind: onPicker})
-	r := m.pickerRows()
+	add(Surface{ID: "picker", Rect: l.box}, target{kind: onPicker})
+	r := l.rows
 	for i := m.picker.first; i < min(len(m.picker.rows()), m.picker.first+r.Height); i++ {
 		at := Rect{r.X, r.Y + i - m.picker.first, r.Width, 1}
 		add(Surface{ID: "pick:" + strconv.Itoa(i), Rect: at}, target{kind: onPick, row: i})
 	}
-	if r := m.pickerMachine(); r.Width > 0 {
+	if r := l.machine; r.Width > 0 {
 		add(Surface{ID: "pickmachine", Rect: r}, target{kind: onPicker, action: actPickMachine})
 	}
-	add(Surface{ID: "pickclose", Rect: Rect{box.X + box.Width - 4, box.Y, 3, 1}}, target{kind: onAway})
+	add(Surface{ID: "pickclose", Rect: l.close}, target{kind: onAway})
 }
 
 func (m *Model) pickerGesture(t target, g Gesture) {
@@ -305,64 +307,30 @@ func (m *Model) pickerGesture(t target, g Gesture) {
 	}
 }
 
-// pickerMachine is the button with the machine, empty if there is no choice.
-func (m *Model) pickerMachine() Rect {
-	name := m.pickedOn()
-	if name == "" {
-		return Rect{}
-	}
-	box := m.pickerRect()
-	x := box.X + 2 + len(pickerOn)
-	return Rect{x, box.Y + 1, max(min(m.method.StringWidth(name)+4, box.X+box.Width-2-x), 0), 1}
-}
-
-func (m *Model) drawPickerMachine(c *canvas) {
-	r := m.pickerMachine()
-	if r.Width == 0 {
-		return
-	}
-	c.line(r.X-len(pickerOn), r.Y, len(pickerOn), span{pickerOn, look.Current().Quiet})
-	c.line(r.X, r.Y, r.Width, span{" " + m.method.Truncate(m.pickedOn(), max(r.Width-4, 0), "…") + " ▾ ", look.Current().Button})
-}
-
 // drawPicker draws the picker over everything else and returns its cursor.
 func (m *Model) drawPicker(c *canvas) *tea.Cursor {
-	p, box := m.picker, m.pickerRect()
-	c.ClearArea(uv.Rect(box.X, box.Y, box.Width, box.Height))
-	drawBox(c, box, look.Current().Focus)
-	bold := uv.Style{Attrs: uv.AttrBold}
-	c.line(box.X+2, box.Y, box.Width-7, span{" New space ", bold})
-	c.line(box.X+box.Width-4, box.Y, 3, span{" × ", look.Current().Button})
-
-	m.drawPickerMachine(c)
-	in := m.pickerBody()
-	x, w := in.X+2, max(in.Width-4, 0)
+	p, l := m.picker, m.pickerLayout()
+	l.draw(c)
+	if r := l.machine; r.Width > 0 && r.Height > 0 {
+		c.line(r.X-len(pickerOn), r.Y, len(pickerOn), span{pickerOn, look.Current().Quiet})
+		c.line(r.X, r.Y, r.Width, span{" " + m.method.Truncate(m.pickedOn(), max(r.Width-4, 0), "…") + " ▾ ", look.Current().Button})
+	}
 	path := clean(p.dirs.Path, false)
-	if over := m.method.StringWidth(path) - w; over > 0 {
+	if over := m.method.StringWidth(path) - l.path.Width; over > 0 {
 		path = m.method.TruncateLeft(path, over+1, "…")
 	}
-	c.line(x, in.Y+1, w, span{path, bold})
-	text, column := p.filter.shown(m, max(w-2, 1))
-	c.line(x, in.Y+2, w, span{"> ", look.Current().Quiet}, span{text: text})
-	if text == "" {
-		c.line(x+3, in.Y+2, w-3, span{"type to filter", look.Current().Quiet})
-	}
-
-	if at := m.pickerRows(); at.Y > in.Y+3 && at.Height > 0 {
-		c.rule(Rect{at.X, at.Y - 1, at.Width, 1}, look.Current().Quiet)
+	if l.path.Height > 0 {
+		c.line(l.path.X, l.path.Y, l.path.Width, span{path, uv.Style{Attrs: uv.AttrBold}})
 	}
 	rows := p.rows()
-	r := beside(m.pickerRows(), len(rows))
+	r := beside(l.rows, len(rows))
 	for i := p.first; i < min(len(rows), p.first+r.Height); i++ {
 		m.drawPickRow(c, Rect{r.X, r.Y + i - p.first, r.Width, 1}, rows[i], i == p.at)
 	}
-	if note := p.note(len(rows)); note != "" && in.Height >= pickerExtra {
-		c.line(x, in.Y+in.Height-2, w, span{clean(note, false), look.Current().Quiet})
+	if note := p.note(len(rows)); note != "" && l.note.Height > 0 {
+		c.line(l.note.X, l.note.Y, l.note.Width, span{clean(note, false), look.Current().Quiet})
 	}
-	if x += 2 + column; x >= m.width || in.Y+2 >= m.height {
-		return nil
-	}
-	return tea.NewCursor(x, in.Y+2)
+	return m.drawField(c, l.filter, &p.filter, "type to filter", true)
 }
 
 func (p *picker) note(rows int) string {

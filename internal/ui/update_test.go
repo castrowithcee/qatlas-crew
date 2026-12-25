@@ -172,7 +172,7 @@ func TestUpdateSaysWhyNot(t *testing.T) {
 			f.model.do("update")
 			f.settle()
 			d, ok := f.model.pop.(*dialog)
-			if !ok || d.title != noUpdate || d.lines[len(d.lines)-1] != tt.want || len(d.buttons) != 1 {
+			if !ok || d.title != noUpdate || d.lines[len(d.lines)-1] != tt.want || len(d.buttons) != 0 {
 				t.Fatalf("dialog %+v", d)
 			}
 			f.press("enter")

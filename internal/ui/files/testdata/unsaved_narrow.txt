@@ -1,12 +1,12 @@
 main.go
-1 xpackage main    ▐
-┌─ Unsaved cha…─ × ┐
+┌──────────────────┐
+│ Unsaved chang… × │
+│ ──────────────── │
 │ main.go has      │
 │ unsaved changes. │
 │                  │
-│  Save            │
-│  Discard         │
-│  Cancel          │
+│          Cancel  │
+│  Discard   Save  │
 └──────────────────┘
  ≡ Switch   demo · 1
  0 waiting · 0 work…

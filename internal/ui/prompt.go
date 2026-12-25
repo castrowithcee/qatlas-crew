@@ -147,7 +147,7 @@ func (m *Model) failedPrompt(id state.ID, key *hostKey, err error) {
 // refusedPrompt says why the field was not read and, while the pane has an
 // agent, offers to write new text for it.
 func (m *Model) refusedPrompt(id state.ID, e *proto.Error, why string) *dialog {
-	d := &dialog{title: "Edit prompt", lines: []string{"Not possible: " + why}, buttons: []string{"OK"}}
+	d := &dialog{title: "Edit prompt", lines: []string{"Not possible: " + why}}
 	if e != nil {
 		switch e.Code {
 		case api.CodeNoAgent, api.CodeNotFound, api.CodeNotRunning, api.CodePaneEnded, api.CodeStopping:

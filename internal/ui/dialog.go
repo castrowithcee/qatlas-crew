@@ -2,6 +2,7 @@ package ui
 
 import (
 	"cmp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -41,64 +42,55 @@ type dialog struct {
 
 // dialogLayout is where the parts of a dialog are.
 type dialogLayout struct {
-	box, text, input Rect
-	lines, note      []string
-	aside            string // as far as it goes into the title row
-	noteAt           int    // the row of the first line of note
-	buttons          []Rect
+	windowLayout
+	text, input Rect
+	lines, note []string
+	noteAt      int // the row of the first line of note
+}
+
+// window is the window of the dialog without the height of its content.
+func (d *dialog) window(m *Model) popupWindow {
+	w := popupWindow{title: d.title, aside: d.aside, width: cmp.Or(d.width, dialogWidth), fills: d.width > 0, buttons: d.windowButtons()}
+	if d.aside != "" && m.method.StringWidth(d.title+" "+d.aside+windowClose) > w.room(m) {
+		w.aside = ""
+	}
+	return w
+}
+
+func (d *dialog) windowButtons() (out []windowButton) {
+	main := d.main()
+	for i, label := range d.buttons {
+		out = append(out, windowButton{label: label, surface: "choice:" + strconv.Itoa(i), target: target{kind: onItem, row: i},
+			main: i == main, cancel: d.closes(i), chosen: i == d.at})
+	}
+	return out
 }
 
 func (d *dialog) layout(m *Model) dialogLayout {
-	w := max(min(cmp.Or(d.width, dialogWidth), m.width), 0)
 	var out dialogLayout
-	wrap := func(line string) []string { return strings.Split(m.method.Wrap(line, max(w-4, 1), ""), "\n") }
-	out.aside = d.aside
-	// Next to the title, the frame and the button that closes take 9 columns.
-	if d.aside != "" && m.method.StringWidth(d.title+d.aside)+10 > w {
-		out.aside, out.lines = "", append(wrap(d.aside), "")
+	w := d.window(m)
+	if w.aside != d.aside {
+		out.lines = append(wrapped(m, d.aside, w.room(m)), "")
 	}
 	for _, line := range d.lines {
-		out.lines = append(out.lines, wrap(line)...)
+		out.lines = append(out.lines, wrapped(m, line, w.room(m))...)
 	}
 	extra := 0
 	if d.note != "" {
-		out.note = wrap(d.note)
+		out.note = wrapped(m, d.note, w.room(m))
 		extra += len(out.note) + 1 // and a blank line above
 	}
 	if d.input != nil {
-		extra++
+		extra += fieldRows
 	}
-	rows := buttonRows(d.buttons, w-4)
-	if len(d.buttons) > 0 {
-		extra += rows[len(rows)-1] + 1
-		if len(out.lines) > 0 || d.input != nil {
-			extra++ // a blank line before them
-		}
-	}
-	h := max(min(len(out.lines)+extra+2, m.height), 0)
-	out.box = Rect{(m.width - w) / 2, (m.height - h) / 2, w, h}
-	in := out.box
-	if w >= 3 && h >= 3 {
-		in = Rect{out.box.X + 1, out.box.Y + 1, w - 2, h - 2}
-	}
-	x, width := min(in.X+1, in.X+in.Width), max(in.Width-2, 0)
-	out.text = Rect{x, in.Y, width, max(min(len(out.lines), in.Height-extra), 0)}
+	w.rows = len(out.lines) + extra
+	out.windowLayout = w.layout(m)
+	in := out.content
+	out.text = Rect{in.X, in.Y, in.Width, max(min(len(out.lines), in.Height-extra), 0)}
+	out.noteAt = in.Y + out.text.Height + 1
 	if d.input != nil {
-		out.input = Rect{x, in.Y + out.text.Height, width, min(1, in.Height)}
-	}
-	out.noteAt = out.text.Y + out.text.Height + 1
-	row := 0
-	for i, label := range d.buttons {
-		if rows[i] != row {
-			row, x = rows[i], min(in.X+1, in.X+in.Width)
-		}
-		y := in.Y + in.Height - 1 - (rows[len(rows)-1] - row)
-		bw := min(len(label)+2, max(in.X+in.Width-x, 0))
-		if y < in.Y {
-			bw, y = 0, in.Y
-		}
-		out.buttons = append(out.buttons, Rect{x, y, bw, min(1, in.Height)})
-		x += bw + min(2, max(in.X+in.Width-x-bw, 0))
+		out.input = Rect{in.X, in.Y + out.text.Height, in.Width, min(fieldRows, in.Height-out.text.Height)}
+		out.noteAt += fieldRows
 	}
 	d.first = max(min(d.first, len(out.lines)-out.text.Height), 0)
 	return out
@@ -122,28 +114,23 @@ func outstanding(line string, out bool) ([]span, bool) {
 	}
 }
 
-// buttonRows is the row of every button, those that do not fit going below.
-func buttonRows(labels []string, width int) []int {
-	rows := make([]int, len(labels))
-	row, x := 0, 0
-	for i, l := range labels {
-		if x > 0 && x+len(l)+2 > width {
-			row, x = row+1, 0
-		}
-		rows[i], x = row, x+len(l)+4
-	}
-	return rows
-}
-
 // main is the button of the action the dialog is about: the first that does
-// something.
+// something, -1 if none does.
 func (d *dialog) main() int {
-	for i, run := range d.picks {
-		if run != nil {
+	for i := range d.buttons {
+		if !d.closes(i) {
 			return i
 		}
 	}
-	return 0
+	return -1
+}
+
+// closes reports that button i only closes the dialog.
+func (d *dialog) closes(i int) bool {
+	if d.picks != nil {
+		return d.picks[i] == nil
+	}
+	return i != 0
 }
 
 func (d *dialog) gone(m *Model) bool { return d.lost != nil && d.lost(m) }
@@ -213,7 +200,8 @@ func (d *dialog) moveChoice(k tea.Key) bool {
 	if by == 0 || len(d.buttons) == 0 {
 		return false
 	}
-	d.at = (d.at + by + len(d.buttons)) % len(d.buttons)
+	order := footOrder(d.windowButtons())
+	d.at = order[(slices.Index(order, d.at)+by+len(order))%len(order)]
 	return true
 }
 
@@ -225,13 +213,7 @@ func (d *dialog) paste(m *Model, text string) {
 }
 
 func (d *dialog) place(m *Model, add func(Surface, target)) {
-	l := d.layout(m)
-	add(Surface{ID: "outside", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onOutside})
-	add(Surface{ID: "popup", Rect: l.box}, target{kind: onPopup})
-	for i, r := range l.buttons {
-		add(Surface{ID: "choice:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, row: i})
-	}
-	add(Surface{ID: "popupclose", Rect: Rect{l.box.X + l.box.Width - 4, l.box.Y, 3, 1}}, target{kind: onOutside})
+	d.layout(m).place(m, add)
 }
 
 func (d *dialog) gesture(m *Model, t target, g Gesture) {
@@ -248,17 +230,7 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 // draw draws the dialog and returns the cursor of its input.
 func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	l := d.layout(m)
-	c.ClearArea(uv.Rect(l.box.X, l.box.Y, l.box.Width, l.box.Height))
-	bold := uv.Style{Attrs: uv.AttrBold}
-	if l.box.Width >= 3 && l.box.Height >= 3 {
-		drawBox(c, l.box, look.Current().Focus)
-		title := []span{{" " + d.title + " ", bold}}
-		if l.aside != "" {
-			title = append(title, span{l.aside + " ", look.Current().Quiet})
-		}
-		c.line(l.box.X+2, l.box.Y, l.box.Width-7, title...)
-		c.line(l.box.X+l.box.Width-4, l.box.Y, 3, span{" × ", look.Current().Button})
-	}
+	l.draw(c)
 	out := false // what stands out may go on in the next line
 	for i, line := range l.lines[:min(d.first+l.text.Height, len(l.lines))] {
 		var spans []span
@@ -267,38 +239,13 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 			c.line(l.text.X, l.text.Y+i-d.first, l.text.Width, spans...)
 		}
 	}
-	d.drawFoot(c, l)
-	if d.input == nil || l.input.Width < 3 || l.input.Height == 0 {
-		return nil
-	}
-	text, column := d.input.shown(m, l.input.Width-2)
-	var style uv.Style
-	if d.input.IsSelected() {
-		style.Attrs = uv.AttrReverse
-	}
-	c.line(l.input.X, l.input.Y, l.input.Width, span{"> ", look.Current().Quiet}, span{text, style})
-	if x := l.input.X + 2 + column; x < m.width {
-		return tea.NewCursor(x, l.input.Y)
-	}
-	return nil
-}
-
-// drawFoot draws the note below the text and the buttons.
-func (d *dialog) drawFoot(c *canvas, l dialogLayout) {
 	for i, line := range l.note {
-		if y := l.noteAt + i; y < l.box.Y+l.box.Height-1 {
+		if y := l.noteAt + i; y < l.content.Y+l.content.Height {
 			c.line(l.text.X, y, l.text.Width, span{line, look.Current().Quiet})
 		}
 	}
-	main := d.main()
-	for i, r := range l.buttons {
-		style := look.Current().Button
-		if i == main {
-			style = look.Current().ButtonAccent
-		}
-		if i == d.at && i != main { // the keyboard is elsewhere
-			style.Underline = uv.UnderlineSingle
-		}
-		c.line(r.X, r.Y, r.Width, span{" " + d.buttons[i] + " ", style})
+	if d.input == nil {
+		return nil
 	}
+	return m.drawField(c, l.input, d.input, "", true)
 }
