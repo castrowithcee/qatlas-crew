@@ -106,3 +106,12 @@ type Gesture struct {
 
 // clicked reports a click of the left button.
 func clicked(g Gesture) bool { return (g.Kind == Click || g.Kind == DoubleClick) && g.Button == Left }
+
+// Origin is where in its surface a gesture began.
+func (g Gesture) Origin() (x, y int) {
+	switch g.Kind {
+	case DragStart, DragMove, DragEnd, DragCancel:
+		return g.LX - (g.X - g.StartX), g.LY - (g.Y - g.StartY)
+	}
+	return g.LX, g.LY
+}

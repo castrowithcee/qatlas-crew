@@ -211,7 +211,7 @@ func (f *createForm) edit(m *Model, k tea.Key) {
 			f.choose(m, f.pick+1)
 		}
 	default:
-		f.input(m, func(r *renaming) { r.edit(k) })
+		f.input(m, func(r *renaming) { r.edit(m, k) })
 	}
 }
 
@@ -242,6 +242,8 @@ func (f *createForm) paste(m *Model, text string) {
 
 func (f *createForm) gesture(m *Model, t target, g Gesture) {
 	switch {
+	case t.kind == onItem && !f.busy && f.inField(m, t.row, g):
+		m.relayout()
 	case g.Kind == WheelStep && !g.Sideways && f.existing && !f.busy:
 		f.choose(m, f.pick+g.Steps)
 	case g.Kind != Click:
@@ -252,6 +254,23 @@ func (f *createForm) gesture(m *Model, t target, g Gesture) {
 	}
 }
 
+// inField gives a gesture to the field it is in, which gets the keyboard, and reports whether it was one for a field.
+func (f *createForm) inField(m *Model, row int, g Gesture) bool {
+	in, focus := &f.name, focusBranch
+	switch row {
+	case formBranch:
+	case formFolder:
+		in, focus = &f.path, focusFolder
+	default:
+		return false
+	}
+	if !m.fieldGesture(in, g) {
+		return false
+	}
+	f.focus = focus
+	return true
+}
+
 func (f *createForm) click(m *Model, row int) {
 	switch {
 	case row >= formRows:
@@ -260,10 +279,6 @@ func (f *createForm) click(m *Model, row int) {
 	case row == formNew || row == formExisting:
 		f.focus = focusMode
 		f.setMode(m, row == formExisting)
-	case row == formBranch:
-		f.focus = focusBranch
-	case row == formFolder:
-		f.focus = focusFolder
 	case row == formCreate:
 		f.create(m)
 	case row == formCancel:

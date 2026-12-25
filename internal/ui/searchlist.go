@@ -271,7 +271,7 @@ func (s *searchList) key(m *Model, k tea.Key) {
 	case k.Code == tea.KeyBackspace && s.input.String() == "" && s.only != 0:
 		s.filter(m, 0)
 	default:
-		s.search(m, func() { s.input.edit(k) })
+		s.search(m, func() { s.input.edit(m, k) })
 	}
 }
 
@@ -291,6 +291,7 @@ func (s *searchList) search(m *Model, change func()) {
 func (s *searchList) place(m *Model, add func(Surface, target)) {
 	l := s.layout(m)
 	l.place(m, add)
+	placeField(add, l.input)
 	for i := s.first; i < min(len(l.rows), s.first+l.body.Height); i++ {
 		if id := l.rows[i].id; id != "" {
 			at := Rect{l.body.X, l.body.Y + i - s.first, max(l.body.Width-1, 0), 1}
@@ -313,6 +314,8 @@ func (s *searchList) gesture(m *Model, t target, g Gesture) {
 		} else {
 			s.scroll(m, g.Steps)
 		}
+	case t.action == actField && m.fieldGesture(&s.input, g):
+		m.relayout()
 	case g.Kind == Hover && t.action == "row" && !s.pickOnly:
 		s.chosen, m.dirty = string(t.id), true
 	case g.Kind == Click && t.kind == onOutside:

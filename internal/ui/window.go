@@ -224,14 +224,11 @@ func (m *Model) drawField(c *canvas, r Rect, in *renaming, hint string, focused 
 		return nil
 	}
 	t, room := look.Current(), r.Width-2
-	text, column := in.shown(m, room)
 	style, quiet, below := t.Field, t.Quiet, t.Quiet
 	quiet.Bg = t.Field.Bg
 	c.line(r.X, r.Y, r.Width, span{strings.Repeat(" ", r.Width), style})
-	if in.IsSelected() {
-		style.Attrs |= uv.AttrReverse
-	}
-	if c.line(r.X+1, r.Y, room, span{text, style}); text == "" {
+	column := m.drawInput(c, Rect{r.X + 1, r.Y, room, 1}, &in.Line, style, focused)
+	if in.String() == "" {
 		c.line(r.X+1, r.Y, room, span{hint, quiet})
 	}
 	if focused {

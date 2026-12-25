@@ -215,8 +215,7 @@ func (m *Model) addTab(add func(string, string, int, target, uv.Style), sp *stat
 	}
 	id := string(t.ID)
 	if m.rename != nil && m.rename.tab == t.ID {
-		text, _ := m.rename.shown(m, w-2)
-		add("tab:"+id, " "+m.pad(text, w-2)+" ", w, target{kind: onRename, id: t.ID}, style)
+		add("tab:"+id, m.pad("", w), w, target{kind: onRename, id: t.ID}, style)
 		return
 	}
 	closes := m.closes(active)
@@ -250,8 +249,8 @@ func (m *Model) drawBar(c *canvas, l layout) (x int, editing bool) {
 			c.tint(l.row.X+it.x+it.w-1-len(it.count), l.row.Y, len(it.count), look.Current().Working)
 		}
 		if it.target.kind == onRename {
-			_, at := m.rename.shown(m, it.w-2)
-			x, editing = l.row.X+it.x+1+at, true
+			x, editing = l.row.X+it.x+1, true
+			x += m.drawInput(c, Rect{x, l.row.Y, it.w - 2, 1}, &m.rename.Line, it.style, true)
 		}
 	}
 	m.drawTabDrop(c, l.row)
