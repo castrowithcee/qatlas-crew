@@ -414,7 +414,7 @@ func (m *machine) updateFromInterface(after []byte) {
 
 	shows(hint)
 	press("ctrl+b", "u")
-	shows(`Qatlas Crew 0\.0\.4`) // without news, which the update does not need
+	shows(`0\.0\.4, you have`) // without news, which the update does not need
 	press("enter")
 	shows("does not run on this machine")
 	shows("Press Enter to return")
