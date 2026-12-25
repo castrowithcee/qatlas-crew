@@ -12,35 +12,17 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-const (
-	// leastHead is the least width left of the actions, below it they go on lines of their own.
-	leastHead = 30
-	headGap   = 2
-)
-
 // head draws the head of the area: what is shown at the left, the actions at the right of its line or below it where
 // that is too narrow, and a rule.
 func (a *Area) head(g *page, p *place) {
 	if len(p.views) == 0 {
 		return
 	}
-	bar, targets := look.Toolbar(g.width, a.barActions(g.width))
-	room, x := g.width, 0
-	if len(bar) == 1 {
-		if w := width(bar[0]); g.width-w-headGap >= leastHead {
-			room, x = g.width-w-headGap, g.width-w
-		}
-	}
-	line := a.headLine(g, p, room)
-	if x > 0 {
-		g.lines = append(g.lines, tui.Pad(line, x)+bar[0])
-		g.targets = append(g.targets, tui.OffsetTargets(targets, x, len(g.lines)-1)...)
-	} else {
-		g.lines = append(g.lines, line)
-		g.targets = append(g.targets, tui.OffsetTargets(targets, 0, len(g.lines))...)
-		g.lines = append(g.lines, bar...)
-	}
-	g.lines = append(g.lines, a.styles.Render(tui.StyleBorder, strings.Repeat("─", max(g.width, 0))))
+	lines, targets := look.Head(a.styles, g.width, a.barActions(g.width), func(room int) []string {
+		return []string{a.headLine(g, p, room)}
+	})
+	g.targets = append(g.targets, tui.OffsetTargets(targets, 0, len(g.lines))...)
+	g.lines = append(g.lines, lines...)
 }
 
 // headLine is the way back, the repository, the view and where the branch stands, in room cells. The name opens the
@@ -50,7 +32,7 @@ func (a *Area) headLine(g *page, p *place, room int) string {
 	add := func(style tui.TextStyle, s, click string) {
 		x := width(line)
 		if x > 0 {
-			x += headGap
+			x += look.HeadGap
 		}
 		if x >= room || s == "" {
 			return
