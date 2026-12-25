@@ -477,7 +477,7 @@ func TestNewHostKeyWithoutASharedConnection(t *testing.T) {
 		f, h := start(t)
 		delete(h.fails, "detect")
 		f.endLogin()
-		if all := f.saved(); len(all) != 2 || all[1].Target != "two" {
+		if all := f.saved(); len(all) != 2 || all[1].Target != "ssh://two" {
 			t.Errorf("saved = %+v", all)
 		}
 	})
