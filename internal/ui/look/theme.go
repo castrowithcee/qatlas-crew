@@ -38,6 +38,7 @@ type Theme struct {
 	ButtonKey    uv.Style // the key named on a Button
 	ButtonAccent uv.Style // the active tab or area and the main action
 	Selected     uv.Style // the selected entry, over its whole width
+	Field        uv.Style // something to type in, zero where the theme has no fill
 
 	Toast  uv.Style
 	Notice uv.Style
@@ -54,7 +55,7 @@ type Theme struct {
 }
 
 var set = sync.OnceValue(func() *tui.ThemeSet {
-	s, err := tui.NewThemeSet(themes())
+	s, err := tui.NewThemeSet(append(ownThemes(), themes()...))
 	if err != nil {
 		panic(err) // the themes are fixed
 	}
@@ -96,6 +97,9 @@ func Resolve(name string, profile tui.ColorProfile, term appearance.State) Theme
 		reported = &tui.TerminalColors{Foreground: tui.ColorOf(term.Foreground), Background: tui.ColorOf(term.Background)}
 	}
 	kit, _ := set().Resolve(name, profile, tui.CharsetUnicode, reported)
+	if reported != nil && kit.Palette().Text == "" {
+		diffColors(kit, term.Foreground)
+	}
 	return themeOf(kit)
 }
 
@@ -113,6 +117,9 @@ func themeOf(kit tui.Styles) Theme {
 	t.CurrentMatch.Attrs |= uv.AttrBold
 	t.CurrentMatch.Underline = uv.UnderlineSingle
 	t.ButtonKey = keyOn(t.Button, p.Accent)
+	if known(p.Surface) {
+		t.Field = filled(p.Surface, p.Text)
+	}
 	t.Series = [...]color.Color{t.Done, t.Working, t.Idle, colorOf(p.Brand[4]), t.Blocked, colorOf(p.Accent)}
 	t.Head.Attrs, t.Notice.Attrs = uv.AttrBold, t.Notice.Attrs|uv.AttrBold
 	if kit.Paints() {

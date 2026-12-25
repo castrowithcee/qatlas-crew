@@ -181,7 +181,7 @@ func (m *Model) editScrollback() {
 			why = reason(err)
 		}
 		if why != "" && m.pop == nil && m.picker == nil {
-			m.show(&dialog{title: "Open output", lines: []string{"Not possible: " + clean(why, false)}, buttons: []string{"OK"}})
+			m.show(&dialog{title: "Open output", lines: []string{"Not possible: " + clean(why, false)}})
 		}
 	})
 }

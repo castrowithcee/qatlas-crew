@@ -89,6 +89,7 @@ type Options struct {
 	// between saves, for tests.
 	Now       func() time.Time
 	SaveEvery time.Duration
+	Sudo      SudoOptions // for tests
 }
 
 // Server runs one session.
@@ -150,6 +151,7 @@ type Server struct {
 	syncs    gitSyncs
 	notices  notices       // guarded by mu
 	counting chan struct{} // capacity 1: held while a repository is counted
+	onlySudo sync.Map      // see noteSudo
 }
 
 // New returns a server with an empty session.

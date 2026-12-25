@@ -36,7 +36,7 @@ func (r *recordReader) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func readConsole(t *testing.T) {
-	options, closeInput, err := openInput()
+	options, closeInput, err := openInput(nil)
 	if err != nil {
 		t.Fatal(err)
 	}

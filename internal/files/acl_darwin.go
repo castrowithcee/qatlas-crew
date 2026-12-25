@@ -4,6 +4,7 @@ package files
 #include <errno.h>
 #include <fcntl.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <sys/acl.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -33,6 +34,24 @@ static int copy_acl(int fd, int from) {
 	acl_free(acl);
 	return remove_acl(fd);
 }
+
+// has_acl reports whether path has an access list, with inherited one that its new entries get. It is -1 if
+// that is not known.
+static int has_acl(const char *path, int inherited) {
+	acl_t acl = acl_get_link_np(path, ACL_TYPE_EXTENDED);
+	if (acl == NULL) return errno == ENOENT ? 0 : -1;
+	int found = !inherited;
+	acl_entry_t entry;
+	acl_flagset_t flags;
+	int id = ACL_FIRST_ENTRY;
+	while (!found && acl_get_entry(acl, id, &entry) == 0) {
+		found = acl_get_flagset_np(entry, &flags) != 0 || acl_get_flag_np(flags, ACL_ENTRY_FILE_INHERIT) != 0 ||
+			acl_get_flag_np(flags, ACL_ENTRY_DIRECTORY_INHERIT) != 0;
+		id = ACL_NEXT_ENTRY;
+	}
+	acl_free(acl);
+	return found;
+}
 */
 import "C"
 
@@ -40,6 +59,8 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path"
+	"unsafe"
 
 	"golang.org/x/sys/unix"
 )
@@ -52,6 +73,17 @@ func keepAccessList(f, from *os.File) error {
 	// A list that forbids to delete the file also forbids to rename it or to clean it up.
 	if errors.Is(unix.Access(f.Name(), C._DELETE_OK), fs.ErrPermission) {
 		_ = C.remove_acl(C.int(f.Fd()))
+		return ErrRights
+	}
+	return nil
+}
+
+// plainRights refuses a file with an access list, and one whose folder gives new files one.
+func plainRights(name string) error {
+	file, folder := C.CString(name), C.CString(path.Dir(name)+"/.")
+	defer C.free(unsafe.Pointer(file))
+	defer C.free(unsafe.Pointer(folder))
+	if C.has_acl(file, 0) != 0 || C.has_acl(folder, 1) != 0 {
 		return ErrRights
 	}
 	return nil

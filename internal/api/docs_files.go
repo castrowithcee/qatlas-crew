@@ -26,7 +26,9 @@ var fileDocs = map[string]string{
 	"api.FileEntry.target":   "where a link points, untrusted",
 	"api.FileEntry.open_dir": "a link to a folder below the root, which can be listed",
 	"api.FileEntry.broken":   "the name is not valid UTF-8 and cannot be used in a path",
+	"api.FileEntry.owner":    "user the entry belongs to, none for the one of the server, untrusted",
 
+	"api.FilesRead.sudo":        "use the sudo opened on this connection if the rights of the server are not enough",
 	"api.FilesRead.revision":    "revision last seen, to learn only that nothing changed",
 	"api.FileContent.root":      "the root that was used",
 	"api.FileContent.revision":  "changes with the content",
@@ -36,6 +38,8 @@ var fileDocs = map[string]string{
 	"api.FileContent.encoding":  "utf-8, utf-8-bom, utf-16le or utf-16be",
 	"api.FileContent.size":      "bytes of the file",
 	"api.FileContent.modified":  "last change, Unix time in milliseconds",
+	"api.FileContent.sudo":      "only sudo could read the file, no draft of it is kept",
+	"api.FileContent.owner":     "user the file belongs to, none for the one of the server, untrusted",
 
 	"api.FilesSearch.query":   "text to find, without case unless it has a capital letter",
 	"api.FilesSearch.ignored": "also search what git ignores",

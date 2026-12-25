@@ -41,6 +41,8 @@ type FilesWrite struct {
 	Revision string `json:"revision"`
 	Encoding string `json:"encoding"`
 	EOL      string `json:"eol,omitempty"`
+	// Sudo saves with the open sudo of the connection if the user of the server may not.
+	Sudo bool `json:"sudo,omitempty"`
 }
 
 // FileWritten says whether the text was saved.

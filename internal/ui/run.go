@@ -45,7 +45,8 @@ func Run(m *Model) error {
 	if side.Alerts != nil {
 		defer side.Alerts.System.Close()
 	}
-	options, closeInput, err := openInput()
+	asked := &queries{}
+	options, closeInput, err := openInput(asked)
 	if err != nil {
 		return err
 	}
@@ -53,7 +54,8 @@ func Run(m *Model) error {
 	defer m.restoreMouse(os.Stdout)
 	out := m.useHost(os.Stdout)
 	defer m.releaseHost()
-	p, wake := newProgram(m, out, options), m.wake()
+	out.asked = asked
+	p, wake := newProgram(m, out, asked, options), m.wake()
 	done := make(chan struct{})
 	defer close(done)
 

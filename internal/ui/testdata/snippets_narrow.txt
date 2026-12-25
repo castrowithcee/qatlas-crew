@@ -1,14 +1,15 @@
-| Snippets  also in Qatlas Files × close |
-| >  Search name, text or tag            |
-|────────────────────────────────────────|
-| disk                                   |
-|   df -h                                |
-| follow log                             |
-|   journalctl -fu {{service}}           |
-| restart                                |
-|   systemctl restart {{service}}        |
-| copy files  ⚠ no run                   |
-|   cp {} {{target}}                     |
+| Snippets als…  New • Edit • Delete   × |
+| ────────────────────────────────────── |
+|  Search name, text or tag              |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
+|  disk                                  |
+|    df -h                               |
+|  follow log                            |
+|    journalctl -fu {{service}}          |
+|  restart                               |
+|    systemctl restart {{service}}       |
+|  copy files  ⚠ no run                  |
+|    cp {} {{target}}                    |
 |                                        |
 |                                        |
 |                                        |
@@ -16,20 +17,20 @@
 |                                        |
 |                                        |
 |                                        |
-|  enter Insert   ctrl+enter Run   New   |
-|  Edit   Delete                         |
+|                          Run   Insert  |
 
-|aaaaaaaaabbbbbbbbbbbbbbbbbbbbbbccccccccc|
-|bbb.bbbbbbbbbbbbbbbbbbbbbbbb............|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|dddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
-|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
-|aaaaaaaaaaa.............................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbb...........|
-|aaaaaaaa................................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
-|aaaaaaaaaaaffffffffff...................|
-|bbbbbbbbbbbbbbbbbbb.....................|
+|.aaaaaaaabbbbb.cccccdccccccdcccccccc....|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|..bbbbbbbbbbbbbbbbbbbbbbbb..............|
+|.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
+|.fffffggggggggggggggggggggggggggggggggg.|
+|.gggggggggggggggggggggggggggggggggggggg.|
+|.aaaaaaaaaaa............................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbb..........|
+|.aaaaaaaa...............................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......|
+|.aaaaaaaaaaahhhhhhhhhh..................|
+|.bbbbbbbbbbbbbbbbbbb....................|
 |........................................|
 |........................................|
 |........................................|
@@ -37,15 +38,15 @@
 |........................................|
 |........................................|
 |........................................|
-|.gggggggggggggg.hhhhhhhhhhhccccc.ccccc..|
-|.cccccc.cccccccc........................|
+|.........................ccccc.iiiiiiii.|
 
 a "\x1b[1m"
 b "\x1b[90m"
 c "\x1b[2;7m"
-d "\x1b[1;7m"
-e "\x1b[7m"
-f "\x1b[33m"
-g "\x1b[1;7;34m"
-h "\x1b[1;2;7m"
-cursor 3,1 shape 0 blink true
+d "\x1b[1;2;7m"
+e "\x1b[34m"
+f "\x1b[1;7m"
+g "\x1b[7m"
+h "\x1b[33m"
+i "\x1b[1;7;34m"
+cursor 2,2 shape 0 blink true

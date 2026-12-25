@@ -110,11 +110,9 @@ commands:
 func TestKeyListByMouse(t *testing.T) {
 	f := start(t, wide, 16, onePane)
 	list := func() *searchList { l, _ := f.model.pop.(*searchList); return l }
-	for _, id := range []string{"choice:0", "popupclose"} {
-		f.press("ctrl+b", "?")
-		f.on(id)
-		f.asks("")
-	}
+	f.press("ctrl+b", "?")
+	f.on("popupclose")
+	f.asks("")
 	f.press("ctrl+b", "?")
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: wide / 2, Y: 8})
 	if list().first == 0 {

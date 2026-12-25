@@ -87,6 +87,10 @@
                 "no_agent",
                 "prompt_refused",
                 "pane_busy",
+                "no_rights",
+                "sudo_wrong",
+                "sudo_unavailable",
+                "sudo_closed",
                 "handshake_failed"
               ],
               "type": "string"
@@ -291,6 +295,10 @@
             "git.job.read",
             "git.job.cancel",
             "files.write",
+            "files.sudo.start",
+            "files.sudo.answer",
+            "files.sudo.state",
+            "files.sudo.stop",
             "files.create",
             "files.rename",
             "files.count",
@@ -435,6 +443,10 @@
                 "no_agent",
                 "prompt_refused",
                 "pane_busy",
+                "no_rights",
+                "sudo_wrong",
+                "sudo_unavailable",
+                "sudo_closed",
                 "handshake_failed"
               ],
               "type": "string"
@@ -2553,6 +2565,10 @@
                       "description": "a link to a folder below the root, which can be listed",
                       "type": "boolean"
                     },
+                    "owner": {
+                      "description": "user the entry belongs to, none for the one of the server, untrusted",
+                      "type": "string"
+                    },
                     "size": {
                       "description": "bytes of a file",
                       "type": "integer"
@@ -2630,6 +2646,10 @@
           "space": {
             "description": "space whose folder is the root, not needed with root",
             "type": "string"
+          },
+          "sudo": {
+            "description": "use the sudo opened on this connection if the rights of the server are not enough",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -2653,6 +2673,10 @@
             "description": "last change, Unix time in milliseconds",
             "type": "integer"
           },
+          "owner": {
+            "description": "user the file belongs to, none for the one of the server, untrusted",
+            "type": "string"
+          },
           "revision": {
             "description": "changes with the content",
             "type": "string"
@@ -2673,6 +2697,10 @@
               "too_large"
             ],
             "type": "string"
+          },
+          "sudo": {
+            "description": "only sudo could read the file, no draft of it is kept",
+            "type": "boolean"
           },
           "text": {
             "description": "content as UTF-8, untrusted",
@@ -5674,6 +5702,10 @@
             "description": "space whose folder is the root, not needed with root",
             "type": "string"
           },
+          "sudo": {
+            "description": "use the sudo opened on this connection if the rights of the server are not enough",
+            "type": "boolean"
+          },
           "text": {
             "description": "new text, UTF-8 without a byte order mark",
             "type": "string"
@@ -5711,6 +5743,163 @@
         ],
         "type": "object"
       }
+    },
+    {
+      "name": "files.sudo.start",
+      "summary": "Ask sudo for the rights of root, only for files on this connection",
+      "view": "own",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "keep": {
+            "description": "how long sudo stays open: once, 5m, 15m or connection",
+            "enum": [
+              "once",
+              "5m",
+              "15m",
+              "connection"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "keep"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "again": {
+            "description": "the password before was wrong",
+            "type": "boolean"
+          },
+          "keep": {
+            "description": "how long sudo stays open, as asked",
+            "enum": [
+              "once",
+              "5m",
+              "15m",
+              "connection"
+            ],
+            "type": "string"
+          },
+          "left_ms": {
+            "description": "milliseconds until sudo ends, none for the end of the connection",
+            "type": "integer"
+          },
+          "status": {
+            "description": "closed, password, consent or open; password and consent wait for an answer",
+            "enum": [
+              "closed",
+              "password",
+              "consent",
+              "open"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.sudo.answer",
+      "summary": "Agree to sudo, with the password if it wants one",
+      "view": "own",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "password": {
+            "description": "password in base64, none to agree where sudo wants none",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "again": {
+            "description": "the password before was wrong",
+            "type": "boolean"
+          },
+          "keep": {
+            "description": "how long sudo stays open, as asked",
+            "enum": [
+              "once",
+              "5m",
+              "15m",
+              "connection"
+            ],
+            "type": "string"
+          },
+          "left_ms": {
+            "description": "milliseconds until sudo ends, none for the end of the connection",
+            "type": "integer"
+          },
+          "status": {
+            "description": "closed, password, consent or open; password and consent wait for an answer",
+            "enum": [
+              "closed",
+              "password",
+              "consent",
+              "open"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.sudo.state",
+      "summary": "Read how sudo stands on this connection",
+      "protocol_only": true,
+      "result": {
+        "properties": {
+          "again": {
+            "description": "the password before was wrong",
+            "type": "boolean"
+          },
+          "keep": {
+            "description": "how long sudo stays open, as asked",
+            "enum": [
+              "once",
+              "5m",
+              "15m",
+              "connection"
+            ],
+            "type": "string"
+          },
+          "left_ms": {
+            "description": "milliseconds until sudo ends, none for the end of the connection",
+            "type": "integer"
+          },
+          "status": {
+            "description": "closed, password, consent or open; password and consent wait for an answer",
+            "enum": [
+              "closed",
+              "password",
+              "consent",
+              "open"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.sudo.stop",
+      "summary": "End sudo on this connection, or give up its question",
+      "protocol_only": true
     },
     {
       "name": "files.create",
@@ -11476,6 +11665,22 @@
     {
       "name": "pane_busy",
       "summary": "a prompt is read or written, the input was dropped"
+    },
+    {
+      "name": "no_rights",
+      "summary": "the user of the server may not read or save the file, sudo may help"
+    },
+    {
+      "name": "sudo_wrong",
+      "summary": "sudo took none of the passwords"
+    },
+    {
+      "name": "sudo_unavailable",
+      "summary": "sudo cannot be used here, the message says why"
+    },
+    {
+      "name": "sudo_closed",
+      "summary": "no sudo is open on this connection: never opened, over or ended"
     },
     {
       "name": "handshake_failed",

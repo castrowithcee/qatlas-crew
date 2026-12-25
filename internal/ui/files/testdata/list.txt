@@ -1,7 +1,7 @@
   Spaces 1    Agents 0   │  1   ×   +                              Files   + Terminal   ⤢
  · demo                  │  demo
-                         │    NAME ▲           SIZE  MODIFIED
-                         │    ───────────────────────────────
+                         │    NAME ▲           SIZE  MODIFIED  OWNER
+                         │    ──────────────────────────────────────
                          │>   current -> docs
                          │  N docs/
                          │    logo.png         12 B

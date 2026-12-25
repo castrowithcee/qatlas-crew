@@ -9,6 +9,7 @@ var editDocs = map[string]string{
 	"api.FilesWrite.revision":   "revision the text replaces",
 	"api.FilesWrite.encoding":   "encoding of the file, as read",
 	"api.FilesWrite.eol":        "line endings as read: lf, crlf, mixed or none; mixed writes the text as it is",
+	"api.FilesWrite.sudo":       "use the sudo opened on this connection if the rights of the server are not enough",
 	"api.FileContent.eol":       "line endings of the text: lf, crlf or mixed, none without a line break",
 	"api.FileWritten.root":      "folder the path is relative to",
 	"api.FileWritten.status":    "saved or changed; changed wrote nothing",

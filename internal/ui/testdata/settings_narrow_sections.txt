@@ -1,31 +1,32 @@
-| Settings                       × close |
-| Appearance ▴                           |
-| Appearance                             |
-| Sidebar                                |
-| Tabs                                   |
-| Panes                                  |
-| Mouse                                  |
-| Terminal                               |
-| Machines                               |
-| Integrations                           |
-| Prompt editor                          |
-| Snippets                               |
-| Files                                  |
-| Notifications                          |
-| Updates                                |
-| Input methods                          |
-|────────────────────────────────────────|
+| Settings saved at once               × |
+| ────────────────────────────────────── |
+|  Appearance ▴                          |
+|  Appearance                            |
+|  Sidebar                               |
+|  Tabs                                  |
+|  Panes                                 |
+|  Mouse                                 |
+|  Terminal                              |
+|  Machines                              |
+|  Integrations                          |
+|  Prompt editor                         |
+|  Snippets                              |
+|  Files                                 |
+|  Notifications                         |
+|  Updates                               |
+|  Input methods                         |
+| ────────────────────────────────────── |
 | Theme                                 ▐|
-|  auto   terminal   catppuccin mocha   ▕|
+|  auto   qatlas dark   qatlas light    ▕|
+|  terminal   catppuccin mocha          ▕|
 |  catppuccin latte   nord              ▕|
 |  atom one dark   atom one light       ▕|
-|  rose pine   rose pine dawn           ▕|
-|  selenized dark   selenized light     ▕|
 |                                        |
 
-|aaaaaaaaa......................bbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|cccccccccccccccccccccccccccccccccccccccc|
+|.aaaaaaaabbbbbbbbbbbbbb.................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.cccccccccccccccccccccccccccccccccccccc.|
+|.dddddddddddddddddddddddddddddddddddddd.|
 |........................................|
 |........................................|
 |........................................|
@@ -39,18 +40,17 @@
 |........................................|
 |........................................|
 |........................................|
-|dddddddddddddddddddddddddddddddddddddddd|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaa..................................|
-|.eeeeee.bbbbbbbbbb.bbbbbbbbbbbbbbbbbb..d|
-|.bbbbbbbbbbbbbbbbbb.bbbbbb.............d|
-|.bbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbb......d|
-|.bbbbbbbbbbb.bbbbbbbbbbbbbbbb..........d|
-|.bbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbb....d|
+|.eeeeee.ccccccccccccc.cccccccccccccc...b|
+|.cccccccccc.cccccccccccccccccc.........b|
+|.cccccccccccccccccc.cccccc.............b|
+|.ccccccccccccccc.cccccccccccccccc......b|
 |........................................|
 
 a "\x1b[1m"
-b "\x1b[2;7m"
-c "\x1b[7m"
-d "\x1b[90m"
+b "\x1b[90m"
+c "\x1b[2;7m"
+d "\x1b[7m"
 e "\x1b[1;7;4;34m"
 cursor none

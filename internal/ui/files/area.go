@@ -40,8 +40,12 @@ type Area struct {
 	beat   int // which chain of refreshes counts
 	beats  int
 	git    api.Git
-	busy   map[string]func(json.RawMessage, error) // requests under way
-	cmds   []tea.Cmd                               // wait to start
+	sudo   sudoState
+	// SudoKeep is how long sudo stays open, one of the values of api.SudoStart.Keep, nil for five minutes.
+	SudoKeep func() string
+	now      func() time.Time
+	busy     map[string]func(json.RawMessage, error) // requests under way
+	cmds     []tea.Cmd                               // wait to start
 
 	host    ui.Host
 	buffers map[string]*buffer // files being edited, by root and path
@@ -62,8 +66,7 @@ type place struct {
 	marks   marks
 	file    *document
 	grep    *grep
-	finding bool   // a search for names is under way
-	clicked string // the row clicked last
+	finding bool // a search for names is under way
 	// openMarked opens the marked file once the folder of a match is listed.
 	openMarked bool
 	markName   string    // the entry to mark once the folder is listed
@@ -79,13 +82,16 @@ type tickMsg struct{ beat int }
 func New(c *client.Client) *Area {
 	keys := keymap()
 	return &Area{
-		client: c, styles: look.Styles(), keys: keys, text: texts(keys), syntax: code.New(), after: tea.Tick,
+		client: c, styles: look.Styles(), keys: keys, text: texts(keys), syntax: code.New(), after: tea.Tick, now: time.Now,
 		places: map[state.ID]*place{}, busy: map[string]func(json.RawMessage, error){}, buffers: map[string]*buffer{},
 	}
 }
 
 // Reconnect implements ui.Reconnector.
-func (a *Area) Reconnect(c *client.Client) { a.client = c }
+func (a *Area) Reconnect(c *client.Client) {
+	a.client = c
+	a.sudo = sudoState{epoch: a.sudo.epoch + 1}
+}
 
 // Title implements ui.Area.
 func (a *Area) Title() string { return "Files" }
@@ -128,6 +134,10 @@ func (a *Area) answered(msg tea.Msg) {
 		a.highlighted(msg)
 	case draftMsg:
 		a.draftDue(msg)
+	case sudoAnswerMsg:
+		a.answerSudo(msg)
+	case sudoCancelMsg:
+		a.cancelSudo(msg.u)
 	case editHereMsg:
 		a.load(msg.place, msg.doc)
 	case restoreMsg:
@@ -178,6 +188,7 @@ func (a *Area) show(space state.ID) {
 		a.places[space] = p
 	}
 	a.at, a.shown = p, true
+	a.readSudo()
 	a.git, _ = a.client.Git(space)
 	a.beat++
 	a.schedule()

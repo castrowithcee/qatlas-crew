@@ -80,6 +80,10 @@ var Errors = []Entry{
 	{CodeNoAgent, "the pane has no agent whose prompt can be edited"},
 	{CodePromptRefused, "the prompt was not read or written, the message says why"},
 	{CodePaneBusy, "a prompt is read or written, the input was dropped"},
+	{CodeNoRights, "the user of the server may not read or save the file, sudo may help"},
+	{CodeSudoWrong, "sudo took none of the passwords"},
+	{CodeSudoUnavailable, "sudo cannot be used here, the message says why"},
+	{CodeSudoClosed, "no sudo is open on this connection: never opened, over or ended"},
 	{proto.CodeHandshakeFailed, "the negotiation failed, the connection ends"},
 }
 

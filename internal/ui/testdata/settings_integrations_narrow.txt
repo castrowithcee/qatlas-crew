@@ -1,6 +1,7 @@
-| Settings                       × close |
-| Integrations ▾                         |
-|────────────────────────────────────────|
+| Settings saved at once               × |
+| ────────────────────────────────────── |
+|  Integrations ▾                        |
+| ────────────────────────────────────── |
 | With an integration an agent reports   |
 | its session, so that Crew knows which  |
 | conversation runs in which pane.       |
@@ -27,26 +28,25 @@
 |                                        |
 |                                        |
 |                                        |
-|                                        |
 
-|aaaaaaaaa......................bbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|cccccccccccccccccccccccccccccccccccccccc|
-|.cccccccccccccccccccccccccccccccccccc...|
-|.ccccccccccccccccccccccccccccccccccccc..|
-|.cccccccccccccccccccccccccccccccc.......|
+|.aaaaaaaabbbbbbbbbbbbbb.................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.cccccccccccccccccccccccccccccccccccccc.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......|
 |........................................|
-|.aaaaaaaaaaaccccccccccccccc.............|
-|.dddddddd.bbbbbbbb......................|
+|.aaaaaaaaaaabbbbbbbbbbbbbbb.............|
+|.dddddddd.cccccccc......................|
 |........................................|
-|.aaaaaccccccccccccccc...................|
-|.bbbbbbbbb..............................|
+|.aaaaabbbbbbbbbbbbbbb...................|
+|.ccccccccc..............................|
 |........................................|
-|.aaaaaaaaccccccccccc....................|
+|.aaaaaaaabbbbbbbbbbb....................|
 |........................................|
-|.aaaaaaccccccccccc......................|
-|.bbbbbbbb...............................|
-|........................................|
+|.aaaaaabbbbbbbbbbb......................|
+|.cccccccc...............................|
 |........................................|
 |........................................|
 |........................................|
@@ -61,7 +61,7 @@
 |........................................|
 
 a "\x1b[1m"
-b "\x1b[2;7m"
-c "\x1b[90m"
+b "\x1b[90m"
+c "\x1b[2;7m"
 d "\x1b[1;7;4;34m"
 cursor none

@@ -2,13 +2,13 @@
 |│left              ││upper right       │|
 |│pane              ││                  │|
 |│                  ││                  │|
-|│                  ││                  │|
-|┌─ Close space? ──────────────────── × ┐|
+|┌──────────────────────────────────────┐|
+|│ Close space?                       × │|
+|│ ──────────────────────────────────── │|
 |│ All programs in "one" will end.      │|
 |│                                      │|
-|│  Close    Cancel                     │|
+|│                      Cancel   Close  │|
 |└──────────────────────────────────────┘|
-|│                  ││                  │|
 |│                  ││                  │|
 |│                  ││                  │|
 |└──────────────────┘└──────────────────┘|
@@ -19,13 +19,13 @@
 |a..................ac..................c|
 |a..................ac..................c|
 |a..................ac..................c|
-|a..................ac..................c|
-|aaddddddddddddddaaaaaaaaaaaaaaaaaaaaeeea|
-|a......................................a|
-|a......................................a|
-|a.fffffff..eeeeeeee....................a|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|a..................ac..................c|
+|a.ddddddddddddc........................a|
+|a.cccccccccccccccccccccccccccccccccccc.a|
+|a......................................a|
+|a......................................a|
+|a.....................eeeeeeee.fffffff.a|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |a..................ac..................c|
 |a..................ac..................c|
 |aaaaaaaaaaaaaaaaaaaacccccccccccccccccccc|
