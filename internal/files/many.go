@@ -37,7 +37,8 @@ type Outcome struct {
 
 // Move moves the entries paths into the folder into and says what became of each, in the order asked for. One
 // that fails does not stop the others. What has the name already is replaced only with replace, else ErrExists;
-// a folder is replaced as a whole. An entry below another one of paths goes with that one.
+// a folder is replaced as a whole. An entry below another one of paths goes with that one, unless a link lies between
+// them: then it moves by itself.
 func (t *Tree) Move(paths []string, into string, replace bool) ([]Outcome, error) {
 	folder, err := Check(into)
 	if err != nil {
@@ -50,12 +51,10 @@ func (t *Tree) Move(paths []string, into string, replace bool) ([]Outcome, error
 	if !info.IsDir() {
 		return nil, ErrKind
 	}
-	out, covered := selection(paths)
+	out, covered, order := t.selection(paths)
 	var moved []fs.FileInfo // what this call has put into the folder
-	for i := range out {
-		if covered[i] < 0 {
-			out[i].To, out[i].Err = t.moveInto(out[i].Path, folder, info, replace, &moved)
-		}
+	for _, i := range order {
+		out[i].To, out[i].Err = t.moveInto(out[i].Path, folder, info, replace, &moved)
 	}
 	for i, by := range covered {
 		if by >= 0 {
@@ -68,23 +67,20 @@ func (t *Tree) Move(paths []string, into string, replace bool) ([]Outcome, error
 	return out, nil
 }
 
-// RemoveMany is Remove for each of paths. With all, an entry below another one of paths goes with that one;
-// without, the deeper entries go first, so that a folder they leave empty can be removed.
+// RemoveMany is Remove for each of paths. With all, an entry below another one of paths goes with that one
+// as with Move; without, the deeper entries go first, so that a folder they leave empty can be removed.
 func (t *Tree) RemoveMany(paths []string, all bool) []Outcome {
-	out, covered := selection(paths)
-	order := make([]int, len(out))
-	for i := range order {
-		order[i] = i
-	}
+	out, covered, order := t.selection(paths)
 	if !all {
-		depth := func(i int) int { return strings.Count(out[i].Path, "/") }
-		slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(depth(b), depth(a)) })
+		order = order[:0]
+		for i := range out {
+			order = append(order, i)
+		}
+		slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(depth(out[b].Path), depth(out[a].Path)) })
 		covered = nil
 	}
 	for _, i := range order {
-		if covered == nil || covered[i] < 0 {
-			out[i].Err = t.Remove(out[i].Path, all)
-		}
+		out[i].Err = t.Remove(out[i].Path, all)
 	}
 	for i, by := range covered {
 		if by >= 0 {
@@ -94,9 +90,12 @@ func (t *Tree) RemoveMany(paths []string, all bool) []Outcome {
 	return out
 }
 
+func depth(p string) int { return strings.Count(p, "/") }
+
 // selection is the start of the outcomes. covered has for each path the index of the outermost other one that
-// holds it or names the same entry earlier, else -1.
-func selection(paths []string) (out []Outcome, covered []int) {
+// takes it along or names the same entry earlier, else -1. order has the indexes of those with -1. What is reached
+// through a link of paths comes first there, as its path ends with the link.
+func (t *Tree) selection(paths []string) (out []Outcome, covered, order []int) {
 	at := make(map[string]int, len(paths))
 	for i, p := range paths {
 		if _, there := at[p]; !there && p != "" {
@@ -106,21 +105,52 @@ func selection(paths []string) (out []Outcome, covered []int) {
 		}
 	}
 	out, covered = make([]Outcome, len(paths)), make([]int, len(paths))
+	folders := map[string]bool{}
+	linked := make([]int, len(paths)) // the depth of those reached through a link of paths, else 0
 	for i, p := range paths {
 		out[i].Path, covered[i] = p, -1
-		if first, there := at[p]; there && first != i {
+		first, valid := at[p]
+		if valid && first != i {
 			covered[i] = first
-		}
-		if _, valid := at[p]; !valid {
-			continue
-		}
-		for dir := path.Dir(p); dir != "."; dir = path.Dir(dir) {
-			if by, there := at[dir]; there {
-				covered[i] = by // the last one found is the outermost
+		} else if valid {
+			by, link := t.holder(p, at, folders)
+			if covered[i] = by; link {
+				linked[i] = depth(p)
 			}
 		}
+		if covered[i] < 0 {
+			order = append(order, i)
+		}
 	}
-	return out, covered
+	for i, by := range covered { // of the same entry named twice
+		if by >= 0 && covered[by] >= 0 {
+			covered[i] = covered[by]
+		}
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(linked[b], linked[a]) })
+	return out, covered, order
+}
+
+// holder returns the index in at of the outermost entry that takes p along, -1 for none, and whether p is reached
+// through a link that is in at or lies below an entry in at. folders keeps which paths are real folders.
+func (t *Tree) holder(p string, at map[string]int, folders map[string]bool) (by int, linked bool) {
+	by = -1
+	through := false
+	for dir := path.Dir(p); dir != "."; dir = path.Dir(dir) {
+		real, known := folders[dir]
+		if !known {
+			info, err := t.root.Lstat(dir)
+			real = err == nil && info.IsDir()
+			folders[dir] = real
+		}
+		through = through || !real
+		if i, there := at[dir]; there && through {
+			linked = true
+		} else if there {
+			by = i // the last one found is the outermost
+		}
+	}
+	return by, linked
 }
 
 // moveInto moves rel into folder, which dest describes, and returns its path then.
