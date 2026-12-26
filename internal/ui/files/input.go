@@ -211,6 +211,8 @@ func (a *Area) paste(text string) {
 	case p == nil:
 	case p.edit != nil:
 		a.editPaste(p.edit, text)
+	case p.file == nil && p.pick != nil:
+		a.pickPaste(p.pick, text)
 	case p.file == nil && p.grep != nil && p.grep.typing:
 		p.grep.input.Insert(text)
 	case p.field() != nil:
