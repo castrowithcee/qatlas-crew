@@ -3,6 +3,7 @@ package files
 import (
 	"encoding/json"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -98,8 +99,8 @@ func (a *Area) confirmRemoveMany(b batch, sum api.FileCount) {
 	if a.dirtyUnder(b.root, b.paths()) {
 		lines = append(lines, "Unsaved changes are lost with it.")
 	}
-	if b.unnamed > 0 {
-		lines = append(lines, fmt.Sprintf("%d entries with names that cannot be used stay.", b.unnamed))
+	if out := b.leftOut(); out != "" {
+		lines = append(lines, out)
 	}
 	a.host.Ask(ui.Question{Title: "Delete?", Lines: lines, Choices: []ui.Choice{
 		{Label: "Delete", Msg: removeManyMsg{b, held}}, {Label: "Cancel"},
@@ -153,7 +154,7 @@ func (a *Area) removeMany(b batch, all bool) {
 		switch {
 		case len(filled) > 0 && len(failed) == 0 && a.shown:
 			again := b
-			again.entries, again.unnamed = filled, 0
+			again.entries, again.unnamed, again.linked = filled, 0, 0
 			a.askRemoveMany(again)
 		case len(filled)+len(failed) > 0: // one question or report at a time
 			for _, e := range filled {
@@ -198,7 +199,7 @@ func (a *Area) moveMany(b batch, into string, replace bool) {
 			case api.FileExists:
 				if i := slices.IndexFunc(b.entries, func(x batched) bool { return b.path(x.name) == e.Path }); i >= 0 {
 					again = append(again, b.entries[i])
-					there = append(there, b.entries[i].name)
+					there = append(there, path.Base(b.entries[i].name))
 				}
 			case api.FileApart:
 				apart = append(apart, api.FilesAt{Space: b.place.space, Root: res.Root, Path: e.Path})
@@ -232,12 +233,15 @@ func (a *Area) entryMoved(root string, e api.EntryMoved, replaced bool) {
 	a.moved(root, e.Path, e.To)
 }
 
-func (a *Area) askReplace(b batch, again []batched, into string, there, failed []string) {
-	where := "the folder " + into
-	if into == "" {
-		where = "the top folder"
+func whichFolder(path string) string {
+	if path == "" {
+		return "the top folder"
 	}
-	lines := append([]string{"Already in " + where + ":"}, shortened(there)...)
+	return "the folder " + path
+}
+
+func (a *Area) askReplace(b batch, again []batched, into string, there, failed []string) {
+	lines := append([]string{"Already in " + whichFolder(into) + ":"}, shortened(there)...)
 	var targets []string
 	for _, name := range there {
 		targets = append(targets, strings.TrimPrefix(into+"/"+name, "/"))
@@ -249,7 +253,7 @@ func (a *Area) askReplace(b batch, again []batched, into string, there, failed [
 		lines = append(append(lines, "Not moved:"), shortened(failed)...)
 	}
 	rest := b
-	rest.entries, rest.unnamed = again, 0
+	rest.entries, rest.unnamed, rest.linked = again, 0, 0
 	a.host.Ask(ui.Question{Title: "Replace?", Lines: lines, Choices: []ui.Choice{
 		{Label: "Replace", Msg: replaceMsg{rest, into}}, {Label: "Skip"},
 	}})

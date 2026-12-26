@@ -121,7 +121,13 @@ func (d *disk) read(raw json.RawMessage) (any, string) {
 func (d *disk) gitMarks(raw json.RawMessage) (any, string) {
 	d.apply()
 	p := decode[api.FilesMarks](raw)
-	out := api.FileMarks{Root: d.rootOf(p.FilesAt), Revision: fmt.Sprint(d.marks), Marks: d.marks}
+	marks := map[string]string{}
+	for path, mark := range d.marks {
+		if parentKey(path) == p.Path {
+			marks[path[strings.LastIndexByte(path, '/')+1:]] = mark
+		}
+	}
+	out := api.FileMarks{Root: d.rootOf(p.FilesAt), Revision: fmt.Sprint(marks), Marks: marks}
 	if out.Revision == p.Revision {
 		return api.FileMarks{Root: out.Root, Revision: out.Revision, Unchanged: true}, ""
 	}

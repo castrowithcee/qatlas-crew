@@ -1,6 +1,9 @@
 package files
 
 import (
+	"slices"
+	"strings"
+
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
@@ -115,9 +118,13 @@ func (a *Area) listKey(p *place, msg tea.KeyPressMsg) (done bool) {
 		return false
 	}
 	if p.browser != nil {
-		was, dir := p.browser.Searching(), p.browser.Dir()
+		p.forget()
+		was, dir, match, folding := p.browser.Searching(), p.browser.Dir(), p.match(), a.folding(p, msg)
 		res, handled := p.browser.Update(msg)
-		a.result(p, res, was, len(dir))
+		a.result(p, res, was, dir, match)
+		if folding && res.Load == nil {
+			a.mayFold(p)
+		}
 		a.keepSelection(p, a.keys.Is(msg, keyHidden, tui.InputNavigation))
 		if handled {
 			return false
@@ -126,30 +133,39 @@ func (a *Area) listKey(p *place, msg tea.KeyPressMsg) (done bool) {
 	if !back {
 		return false
 	}
-	if p.outside != "" {
+	switch {
+	case p.browser != nil && len(p.browser.Dir()) > 0:
+		a.up(p)
+	case p.outside != "":
 		a.leave(p, "")
-		return false
+	default:
+		return true
 	}
-	return true
+	return false
 }
 
 // result does what the browser asks for. searched says that it showed matches
-// before, depth how deep the shown folder was then.
-func (a *Area) result(p *place, res tui.FileResult, searched bool, depth int) {
+// before, match which one was marked and dir which folder it showed.
+func (a *Area) result(p *place, res tui.FileResult, searched bool, dir, match []string) {
 	b := p.browser
 	if searched && !b.Searching() && p.finding {
 		p.finding = false
 		a.cancelSearch()
 	}
 	switch {
+	case res.Up:
+		a.up(p)
+	// A match is never above the searched folder, the path line only leads up.
+	case res.Load != nil && searched && match != nil && len(res.Load.Dir) >= len(dir):
+		a.jump(p, dir, match, res)
+	case res.Load != nil && !slices.Equal(res.Load.Dir, b.Dir()):
+		a.unfolded(p, *res.Load)
 	case res.Load != nil:
-		// A match is never above the searched folder, the path line only leads up.
-		p.openMarked = searched && len(res.Load.Dir) >= depth
 		a.navigate(p, *res.Load)
 	case res.Search != nil:
 		a.find(p, *res.Search)
 	case res.Action != nil && res.Action.HasEntry:
-		a.openEntry(p, res.Action.Entry)
+		a.openEntry(p, res.Action.Dir, res.Action.Entry)
 	}
 }
 
@@ -158,16 +174,16 @@ func (a *Area) openSelected(p *place) {
 		return
 	}
 	if e, ok := p.browser.Selected(); ok && e.Kind == tui.FileRegular {
-		a.openEntry(p, e)
+		a.openEntry(p, p.browser.SelectedDir(), e)
 	}
 }
 
-func (a *Area) openEntry(p *place, e tui.FileEntry) {
-	if !p.list.names[e.Name] {
+func (a *Area) openEntry(p *place, dir []string, e tui.FileEntry) {
+	if _, usable := p.listing(dir).find(e.Name); !usable {
 		p.file = &document{path: e.Name, message: "This name cannot be opened."}
 		return
 	}
-	a.openFile(p, p.root, entryPath(p.browser.Dir(), e.Name), 0, "")
+	a.openFile(p, p.root, entryPath(dir, e.Name), 0, "")
 }
 
 func (a *Area) closeFile(p *place) {
@@ -207,7 +223,8 @@ func (a *Area) paste(text string) {
 		if search, ok := p.browser.TakeSearch(); ok {
 			res.Search = &search
 		}
-		a.result(p, res, was, 0)
+		a.result(p, res, was, p.browser.Dir(), nil)
+		a.mayFold(p)
 	case p.browsing() && !p.choosing():
 		a.pasteList(p, text)
 	}
@@ -281,12 +298,20 @@ func (a *Area) click(p *place, g ui.Gesture) {
 			a.openMatch(p, open)
 		}
 	case p.browser != nil:
-		was, dir := p.browser.Searching(), p.browser.Dir()
-		if a.ctrlClick(p, g, r) {
+		p.forget()
+		if a.ctrlClick(p, g) {
 			return
 		}
+		was, dir := p.browser.Searching(), p.browser.Dir()
+		if was && r.Double {
+			p.markRow(r.Item) // so that it is the match opened
+		}
+		match := p.match()
 		res, _ := p.browser.Click(r)
-		a.result(p, res, was, len(dir))
+		a.result(p, res, was, dir, match)
+		if res.Load == nil && (r.Double || strings.HasPrefix(r.Item, foldTarget)) {
+			a.mayFold(p)
+		}
 		a.keepSelection(p, r.Action == keyHidden)
 	}
 }

@@ -65,13 +65,17 @@ type place struct {
 	root    string // the folder the list came from
 	browser *tui.FileBrowser
 	list    listing
-	marks   marks
-	file    *document
-	grep    *grep
-	finding bool // a search for names is under way
-	// openMarked opens the marked file once the folder of a match is listed.
-	openMarked bool
-	markName   string    // the entry to mark once the folder is listed
+	// below are the folders below the shown one that were read in the tree, by their paths. open are those that are
+	// open there, with false for one the browser has to open again.
+	below      map[string]*listing
+	open       map[string]bool
+	stale      bool // something was read again that the browser does not show yet
+	unsure     bool // the user may have opened or closed a folder
+	file       *document
+	grep       *grep
+	finding    bool      // a search for names is under way
+	markName   string    // the path of the entry to mark once it is listed
+	openMarked bool      // it is a match, to open then
 	wanted     *[]string // the folder ShowDir asked for
 	note       string    // above the list
 	edit       *buffer   // in place of the file
@@ -206,9 +210,16 @@ func (a *Area) show(space state.ID) {
 		a.watch(p.edit)
 	case p.file != nil:
 		a.read(p)
-	case p.browser == nil || p.list.loading:
+	case p.browser == nil:
 		a.open(p, p.dir())
 	default:
+		// Nothing more was asked for while the area was hidden.
+		for _, l := range p.shows() {
+			if l.loading {
+				a.restart(p, &fetch{list: l, grow: true})
+			}
+		}
+		a.settle(p)
 		a.refresh(p)
 		a.askMarks(p)
 	}
@@ -228,6 +239,8 @@ func (a *Area) ShowDir(space state.ID, dir []string) {
 func (a *Area) takeWanted(p *place) {
 	if p.wanted != nil && p.edit == nil {
 		p.outside, p.root, p.browser, p.grep, p.file, p.note, p.pick = "", "", nil, nil, nil, "", nil
+		p.open = nil
+		p.forget()
 		p.list = listing{seq: p.list.seq, want: *p.wanted}
 	}
 	p.wanted = nil
@@ -267,6 +280,7 @@ func (a *Area) synced() {
 	if !a.shown || a.at == nil {
 		return
 	}
+	a.settle(a.at)
 	if info, _ := a.client.Git(a.at.space); info != a.git {
 		a.git = info
 		if a.at.file == nil {

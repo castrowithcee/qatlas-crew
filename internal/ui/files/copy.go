@@ -1,7 +1,6 @@
 package files
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 
@@ -50,7 +49,7 @@ func (p *place) chosen() batch {
 	t := p.marked()
 	b := batch{place: p, root: t.root, dir: t.dir}
 	switch _, ok := p.browser.Selected(); {
-	case t.name != "" && p.list.names[t.name]:
+	case t.name != "":
 		b.entries = []batched{{t.name, t.kind}}
 	case ok:
 		b.unnamed = 1
@@ -68,12 +67,10 @@ func (b batch) at() (out []api.FilesAt) {
 // usable says what of b cannot be named to the server, and reports whether anything is left.
 func (a *Area) usable(b batch) bool {
 	switch {
-	case b.unnamed > 0 && len(b.entries) == 0:
+	case len(b.entries) == 0:
 		a.tell(b.place, "These names cannot be used.")
-	case b.unnamed > 0:
-		a.tell(b.place, fmt.Sprintf("%d entries with names that cannot be used are left out.", b.unnamed))
 	default:
-		a.tell(b.place, "")
+		a.tell(b.place, b.leftOut())
 	}
 	return len(b.entries) > 0
 }
@@ -92,7 +89,7 @@ func (a *Area) sendEntries(p *place) {
 
 // into is where new entries go: into the folder marked of in if t is about one, or else beside what t is about.
 func (t target) into() (in api.FilesAt, marked string) {
-	if t.kind == api.FileKindDir && t.place.list.names[t.name] {
+	if t.kind == api.FileKindDir {
 		marked = t.name
 	}
 	return api.FilesAt{Root: t.root, Path: strings.Join(t.dir, "/")}, marked
@@ -120,7 +117,7 @@ func (a *Area) exchanges(p *place) []look.Action {
 	if a.host == nil || !p.browsing() {
 		return nil
 	}
-	picked := p.count() > 0 || p.marked().name != ""
+	picked := p.count() > 0 || p.markedPath() != ""
 	switch {
 	case a.host.Elsewhere() != "" && picked:
 		return []look.Action{{ID: doUpload, Label: "Upload"}, {ID: doDownload, Label: "Download"}}
@@ -135,7 +132,7 @@ func (a *Area) exchanges(p *place) []look.Action {
 // copyChoices are the entries of the menu that copy and paste, also between machines.
 func (a *Area) copyChoices(t target) (out []ui.Choice) {
 	add := func(label, what string) { out = append(out, ui.Choice{Label: label, Msg: opMsg{t, what}}) }
-	usable := t.name != "" && t.place.list.names[t.name]
+	usable := t.name != ""
 	if usable {
 		add("Copy", opCopy)
 	}

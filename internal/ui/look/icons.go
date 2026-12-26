@@ -1,8 +1,6 @@
 package look
 
 import (
-	"slices"
-
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/castrowithcee/qatlas-kit/tui/icons"
 )
@@ -17,11 +15,18 @@ const (
 	IconStack    = tui.IconName("split-rows")
 	IconPrompt   = icons.Edit
 	IconActions  = icons.Menu
+
+	IconFolder   = icons.Folder
+	IconFile     = icons.File
+	IconCode     = icons.FileCode
+	IconText     = icons.FileText
+	IconSettings = icons.FileSettings
 )
 
 // symbols replace those of the kit where it has none or one that does not fit here.
 var symbols = map[tui.IconName]string{
 	IconOverview: "⊞", IconFiles: "▱", IconTerminal: "❯", IconPrompt: "✎", IconActions: "≡",
+	IconFile: "▯", IconCode: "▯", IconText: "▯", IconSettings: "▯",
 }
 
 // NewIcons returns the icon set of the terminal environ describes: that of the kit and what it lacks. Every icon takes
@@ -30,10 +35,9 @@ var symbols = map[tui.IconName]string{
 func NewIcons(environ []string) *tui.Icons {
 	base := icons.General()
 	for i, ic := range base {
-		if !slices.Contains([]tui.IconName{IconOverview, IconFiles, IconTerminal, IconPrompt, IconActions}, ic.Name) {
-			continue
+		if symbol := symbols[ic.Name]; symbol != "" {
+			base[i].Symbol, base[i].Boxes, base[i].Filled, base[i].Role = symbol, "", "", nil
 		}
-		base[i].Symbol, base[i].Boxes, base[i].Filled, base[i].Role = symbols[ic.Name], "", "", nil
 	}
 	set, err := tui.NewIcons(tui.IconsSpec{Icons: base, Own: ownIcons(), Environ: environ})
 	if err != nil {
