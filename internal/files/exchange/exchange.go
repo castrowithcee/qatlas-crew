@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"path"
 	"strconv"
 	"time"
 
@@ -50,7 +51,7 @@ func Refused(err error) error {
 func Reason(err error) string {
 	for _, known := range []error{
 		files.ErrReadOnly, files.ErrRights, files.ErrHardLinked, files.ErrExists, files.ErrName, files.ErrOutside,
-		files.ErrRoot, files.ErrChanged, files.ErrSpecial, files.ErrOtherKind, files.ErrNoRoom, files.ErrLargeFile,
+		files.ErrRoot, files.ErrChanged, files.ErrSpecial, files.ErrOtherKind, files.ErrNoRoom, files.ErrLargeFile, files.ErrStalled,
 		files.ErrIncomplete, files.ErrMeanwhile, files.ErrUnfit, files.ErrLeft, files.ErrAside,
 		files.ErrStale, files.ErrNoCopy, files.ErrNotEmpty,
 	} {
@@ -226,6 +227,7 @@ func checkPut(entries []api.TransferNew) error {
 
 // Put makes folders, links and files. A larger file stays open for Part and End.
 func (f *Files) Put(ctx context.Context, p api.TransferPut) (out api.TransferOutcomes, err error) {
+	defer f.active()()
 	if err := checkPut(p.Entries); err != nil {
 		return out, err
 	}
@@ -243,6 +245,9 @@ func (f *Files) Put(ctx context.Context, p api.TransferPut) (out api.TransferOut
 	for i, e := range p.Entries {
 		if err := ctx.Err(); err != nil { // nobody waits for the rest
 			return out, err
+		}
+		if e.Kind == api.FileKindFile {
+			f.sweep(folder, p.FilesAt, path.Dir(e.Path))
 		}
 		out.Entries[i] = f.put(tree, folder, e)
 	}
@@ -350,6 +355,7 @@ func outcome(err error) api.TransferOutcome {
 
 // Part writes a part of a file that Put has left open.
 func (f *Files) Part(ctx context.Context, p api.TransferPart) (api.TransferOutcome, error) {
+	defer f.active()()
 	if len(p.Data) > api.MaxTransferPart || len(p.Data) > 0 && p.Zeros != 0 {
 		return api.TransferOutcome{}, invalid("a part has at most %d bytes, or only a number of zeros", api.MaxTransferPart)
 	}
@@ -376,6 +382,7 @@ func (f *Files) Part(ctx context.Context, p api.TransferPart) (api.TransferOutco
 
 // End gives such a file its name, or gives it up.
 func (f *Files) End(_ context.Context, p api.TransferEnd) (api.TransferOutcome, error) {
+	defer f.active()()
 	one, err := f.find(p.Upload, true)
 	if err != nil {
 		return api.TransferOutcome{}, err
