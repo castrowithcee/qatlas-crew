@@ -45,7 +45,10 @@ type copiedFiles struct {
 }
 
 // FilesArrived tells the areas that a transfer to the machine that shows is over, so that its files may have changed.
-type FilesArrived struct{}
+type FilesArrived struct {
+	Root  string           // of what has moved
+	Moved []transfer.Moved // entries that have another place now
+}
 
 func newTransferState() transferState {
 	return transferState{all: transfer.New(), states: map[int]transfer.State{}, given: map[int]bool{}}
@@ -89,24 +92,33 @@ func (m *Model) transfersShow() bool {
 func (m *Model) transferEnded(j transfer.Job) {
 	here := j.Order.To.Machine == m.machine.now.ID
 	if (here || j.Order.To.Machine == hereFiles && m.machine.now.ID == machines.Own) && !m.away() {
-		m.broadcast(FilesArrived{})
+		m.broadcast(FilesArrived{Root: j.Order.From.At.Root, Moved: j.Moved})
 	}
 	if j.State == transfer.Failed || j.Trouble > 0 {
 		if m.transfers.unseen = ""; !m.transfersShow() {
 			m.transfers.unseen = transferVerb(j.Order) + " incomplete"
 		}
 	}
+	m.hintEnded(j, here)
+}
+
+// hintEnded says it in a few words. here is whether the machine shows that the files went to.
+func (m *Model) hintEnded(j transfer.Job, here bool) {
 	switch {
 	case j.State == transfer.Failed:
-		m.hintRefused("Not copied: " + transferProblem(j.Err))
+		m.hintRefused(notDone(j.Order) + ": " + transferProblem(j.Err))
+	case j.Order.Move && (j.State == transfer.Stopped || j.Trouble > 0):
+		m.hintUnmoved(j)
 	case j.State == transfer.Stopped:
 		m.hintSay("Stopped, nothing half copied is left")
 	case j.Trouble > 0:
 		m.hintRefused(counted(j.Trouble, "entry was", "entries were") + " not copied")
 	case j.Entries == 0:
-		m.hintSay("Nothing copied")
+		m.hintSay("Nothing " + strings.ToLower(strings.TrimPrefix(notDone(j.Order), "Not ")))
 	case j.Order.To.Machine == hereFiles:
 		m.hintSay("Saved in " + shortPath(j.Order.To.At.Root))
+	case !here && j.Order.Move:
+		m.hintSay("Moved on " + j.Order.To.Name)
 	case !here:
 		m.hintSay("Copied to " + j.Order.To.Name)
 	case len(j.Order.Paths) == 1:
@@ -114,6 +126,22 @@ func (m *Model) transferEnded(j transfer.Job) {
 	default:
 		m.hintSay(strconv.Itoa(len(j.Order.Paths)) + " entries are there")
 	}
+}
+
+func (m *Model) hintUnmoved(j transfer.Job) {
+	if j.State == transfer.Stopped {
+		m.hintSay("Stopped, the originals stay")
+		return
+	}
+	m.hintRefused("Not all could be moved, see Transfers")
+}
+
+// notDone heads what is said about a transfer that did not work.
+func notDone(o transfer.Order) string {
+	if o.Move {
+		return "Not moved"
+	}
+	return "Not copied"
 }
 
 func counted(n int, one, more string) string {
@@ -264,11 +292,31 @@ func (m *Model) pasteFiles(in api.FilesAt, marked string) {
 	m.transfer(transfer.Place{Machine: c.machine, At: api.FilesAt{Root: c.root}}, transfer.Place{Machine: m.machine.now.ID, At: in}, c.paths)
 }
 
+// moveFiles moves entries of the machine that shows to another of its file systems.
+func (m *Model) moveFiles(at []api.FilesAt, into api.FilesAt) {
+	if len(at) == 0 {
+		return
+	}
+	machine := m.machine.now.ID
+	o := transfer.Order{From: transfer.Place{Machine: machine, At: api.FilesAt{Root: at[0].Root}},
+		To: transfer.Place{Machine: machine, At: into}, Move: true}
+	for _, one := range at {
+		o.Paths = append(o.Paths, one.Path)
+	}
+	if m.order(o) {
+		m.hintSay("Moving to another file system, see Transfers")
+	}
+}
+
 // transfer starts to copy, and reports whether it did.
 func (m *Model) transfer(from, to transfer.Place, paths []string) bool {
-	why := cmp.Or(m.reach(&from), m.reach(&to))
+	return m.order(transfer.Order{From: from, To: to, Paths: paths})
+}
+
+func (m *Model) order(o transfer.Order) bool {
+	why := cmp.Or(m.reach(&o.From), m.reach(&o.To))
 	if why != "" {
-		m.informOver(m.pop, "Not copied", why+".")
+		m.informOver(m.pop, notDone(o), why+".")
 		return false
 	}
 	for _, j := range m.transfers.jobs {
@@ -277,7 +325,7 @@ func (m *Model) transfer(from, to transfer.Place, paths []string) bool {
 			delete(m.transfers.states, j.ID)
 		}
 	}
-	m.transfers.all.Start(transfer.Order{From: from, To: to, Paths: paths})
+	m.transfers.all.Start(o)
 	m.followTransfers()
 	return true
 }
@@ -422,6 +470,12 @@ func (h areaHost) AreCopied(text string) bool { return !h.gone() && h.m.transfer
 func (h areaHost) PasteFiles(in api.FilesAt, marked string) {
 	if !h.gone() {
 		h.m.pasteFiles(in, marked)
+	}
+}
+
+func (h areaHost) MoveFiles(at []api.FilesAt, into api.FilesAt) {
+	if !h.gone() {
+		h.m.moveFiles(at, into)
 	}
 }
 

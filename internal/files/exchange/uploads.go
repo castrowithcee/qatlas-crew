@@ -1,9 +1,11 @@
 package exchange
 
 import (
+	"context"
 	"errors"
 	"sync"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
 )
 
@@ -16,11 +18,49 @@ var errEnded = errors.New("the transfer has ended")
 type upload struct {
 	in   *files.Incoming
 	tree *files.Tree // its own, for later requests
+	// The content comes from here if there is a source.
+	from   *files.Tree
+	source *api.TransferSource
+}
+
+func (u *upload) close() {
+	for _, tree := range []*files.Tree{u.tree, u.from} {
+		if tree != nil {
+			_ = tree.Close()
+		}
+	}
 }
 
 func (u *upload) discard() {
 	u.in.Discard()
-	_ = u.tree.Close()
+	u.close()
+}
+
+// carry copies a part from the source.
+func (u *upload) carry(ctx context.Context, offset, size int64) error {
+	if u.source == nil {
+		return files.ErrUnfit
+	}
+	for size > 0 {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		n := min(size, api.MaxTransferPart)
+		data, err := u.from.ReadPart(u.source.Path, u.source.Revision, offset, int(n))
+		if err != nil {
+			return err
+		}
+		if allZero(data) {
+			err = u.in.Zeros(n, offset)
+		} else {
+			err = u.in.Write(data, offset)
+		}
+		if err != nil {
+			return err
+		}
+		offset, size = offset+n, size-n
+	}
+	return nil
 }
 
 // uploads are the open files of a Files. They go with it.

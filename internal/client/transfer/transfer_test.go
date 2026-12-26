@@ -25,6 +25,8 @@ type fakeSide struct {
 	taken  map[string]string // name to kind
 	news   []api.TransferNew
 	ended  []api.TransferEnd
+	gone   []api.TransferMoved
+	keep   map[string]string // why an original stays
 	opened int
 	closed int
 }
@@ -95,6 +97,21 @@ func (f *fakeSide) End(_ context.Context, p api.TransferEnd) (api.TransferOutcom
 	defer f.mu.Unlock()
 	f.ended = append(f.ended, p)
 	return api.TransferOutcome{Status: api.TransferDone}, nil
+}
+
+func (f *fakeSide) Finish(_ context.Context, p api.TransferFinish) (out api.TransferOutcomes, err error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, e := range p.Entries {
+		o := api.TransferOutcome{Status: api.TransferDone}
+		if why := f.keep[e.Path]; why != "" {
+			o = api.TransferOutcome{Status: api.TransferFailed, Reason: why}
+		} else {
+			f.gone = append(f.gone, e)
+		}
+		out.Entries = append(out.Entries, o)
+	}
+	return out, nil
 }
 
 func order(from, to *fakeSide, paths ...string) Order {

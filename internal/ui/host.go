@@ -42,6 +42,9 @@ type Host interface {
 	AreCopied(text string) bool
 	// PasteFiles copies the remembered entries into the folder marked of in, or into in itself if that is "".
 	PasteFiles(in api.FilesAt, marked string)
+	// MoveFiles moves entries of one root into the folder into on another file system of the machine, which takes a while.
+	// The areas get FilesArrived afterwards.
+	MoveFiles(at []api.FilesAt, into api.FilesAt)
 	// DropFiles is PasteFiles for files of the machine qcrew runs on that text names, as when they are dropped on the
 	// terminal. It asks first, and does nothing with any other text.
 	DropFiles(in api.FilesAt, marked, text string)

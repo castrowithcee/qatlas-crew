@@ -128,6 +128,23 @@ func keepMode(f *os.File, old fs.FileInfo) error {
 	return f.Chmod(old.Mode() & (fs.ModePerm | fs.ModeSetuid | fs.ModeSetgid | fs.ModeSticky))
 }
 
+// setMode gives f permissions.
+func setMode(f *os.File, mode fs.FileMode) error { return f.Chmod(mode) }
+
+// handAttributes is keepAttributes for a file that goes to another file system.
+func handAttributes(f, from *os.File) error { return keepAttributes(f, from) }
+
+// apart reports that two folders are known to lie on different file systems. A move can find out that they do even if
+// this does not.
+func apart(a, b fs.FileInfo) bool {
+	x, ok := a.Sys().(*syscall.Stat_t)
+	y, also := b.Sys().(*syscall.Stat_t)
+	return ok && also && x.Dev != y.Dev
+}
+
+// otherDevice is what the system says about a rename to another file system.
+const otherDevice = syscall.EXDEV
+
 func isAbs(target string) bool { return path.IsAbs(target) }
 
 // slashed is a link target with "/" between the names.

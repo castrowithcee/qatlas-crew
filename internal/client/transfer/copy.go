@@ -74,14 +74,21 @@ func (c *copying) arrival(e *entry) api.TransferNew {
 	if e.Path != "" {
 		name += "/" + e.Path
 	}
-	return api.TransferNew{Path: name, Kind: e.Kind, Size: e.Size, Modified: e.Modified, Mode: e.Mode, Target: e.Target,
+	n := api.TransferNew{Path: name, Kind: e.Kind, Size: e.Size, Modified: e.Modified, Mode: e.Mode, Target: e.Target,
 		Replace: it.replace && !e.twin, Again: c.tried}
+	if c.Order.Move && e.Kind == api.FileKindFile {
+		n.Source = &api.TransferSource{Path: path.Join(it.path, e.Path), Revision: e.Revision}
+	}
+	return n
 }
 
 // copied notes that e is at the target.
-func (c *copying) copied(e *entry) {
+func (c *copying) copied(e *entry, made bool) {
 	c.mu.Lock()
 	c.done[e.key()] = true
+	if c.Order.Move {
+		c.moves[e.key()] = c.handed(e, made)
+	}
 	c.mu.Unlock()
 	c.progress(func() {
 		c.EntriesDone++
@@ -112,7 +119,7 @@ func (c *copying) failed(e *entry, reason string) {
 // took notes what became of e.
 func (c *copying) took(e *entry, o api.TransferOutcome) {
 	if o.Status == api.TransferDone {
-		c.copied(e)
+		c.copied(e, o.Made)
 	} else {
 		c.failed(e, o.Reason)
 	}
@@ -217,12 +224,17 @@ func (c *copying) files(all []*entry) {
 		}
 		n := c.arrival(e)
 		size := e.Size + int64(len(n.Path)+len(n.Target))
-		if limit := int64(c.pace.part()); size > limit {
+		limit := int64(c.pace.part())
+		if c.Order.Move { // nothing of it goes over the line
+			limit = api.MaxTransferPart
+		}
+		if size > limit {
 			if !c.large(e, n) {
 				return
 			}
 			continue
-		} else if len(b.entries) == maxBatch || b.bytes+size > limit {
+		}
+		if len(b.entries) == maxBatch || b.bytes+size > limit {
 			if !send() {
 				return
 			}
@@ -277,7 +289,7 @@ func (c *copying) wanted(e *entry, offset int64, size int) api.TransferWanted {
 func (c *copying) small(b batch) {
 	var wanted []api.TransferWanted
 	for _, e := range b.entries {
-		if e.Kind == api.FileKindFile {
+		if e.Kind == api.FileKindFile && !c.Order.Move {
 			wanted = append(wanted, c.wanted(e, 0, int(e.Size)))
 		}
 	}
@@ -290,7 +302,7 @@ func (c *copying) small(b batch) {
 	entries, news := b.entries[:0], b.news[:0]
 	for i, e := range b.entries {
 		n := b.news[i]
-		if e.Kind == api.FileKindFile {
+		if e.Kind == api.FileKindFile && !c.Order.Move {
 			got := contents[0]
 			contents = contents[1:]
 			if got.Status != api.TransferDone {
@@ -358,7 +370,11 @@ func (f *file) givenUp() string {
 func (c *copying) parts(e *entry, upload uint64) {
 	f := &file{copying: c, e: e, upload: upload}
 	for offset := int64(0); offset < e.Size && f.givenUp() == ""; {
-		at, size := offset, int(min(int64(c.pace.part()), e.Size-offset))
+		part := c.pace.part()
+		if c.Order.Move {
+			part = api.MaxTransferOwn
+		}
+		at, size := offset, int(min(int64(part), e.Size-offset))
 		offset += int64(size)
 		f.parts.Add(1)
 		if !c.part(func() { defer f.parts.Done(); f.carry(at, size) }) {
@@ -400,17 +416,21 @@ func (f *file) carry(offset int64, size int) {
 	if f.givenUp() != "" {
 		return
 	}
-	got := f.read([]api.TransferWanted{f.wanted(f.e, offset, size)})
-	if got == nil {
-		return
-	}
-	if got[0].Status != api.TransferDone {
-		f.giveUp(got[0].Reason)
-		return
-	}
-	part := api.TransferPart{Upload: f.upload, Offset: offset, Data: got[0].Data}
-	if got[0].Zeros {
-		part.Zeros = int64(size)
+	part := api.TransferPart{Upload: f.upload, Offset: offset}
+	if f.Order.Move {
+		part.Size = int64(size)
+	} else {
+		got := f.read([]api.TransferWanted{f.wanted(f.e, offset, size)})
+		if got == nil {
+			return
+		}
+		if got[0].Status != api.TransferDone {
+			f.giveUp(got[0].Reason)
+			return
+		}
+		if part.Data = got[0].Data; got[0].Zeros {
+			part.Zeros = int64(size)
+		}
 	}
 	o, ok := f.answered(f.to.Part(f.ctx, part))
 	switch {

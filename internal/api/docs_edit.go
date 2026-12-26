@@ -33,7 +33,7 @@ var editDocs = map[string]string{
 	"api.FilesMoved.root":       "folder the paths are relative to",
 	"api.FilesMoved.entries":    "one for each path, in the order asked for",
 	"api.EntryMoved.path":       "path as asked for",
-	"api.EntryMoved.status":     "moved, exists if the name is taken and replace is not set, or failed",
+	"api.EntryMoved.status":     "moved, exists if the name is taken and replace is not set, apart if the folder is on another file system, or failed",
 	"api.EntryMoved.to":         "path of a moved entry now",
 	"api.EntryMoved.reason":     "why it failed, or what a move left behind",
 	"api.FilesRemoveMany.paths": "paths of the entries below the root",

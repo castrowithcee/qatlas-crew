@@ -48,7 +48,7 @@ func (c *client) inTree(at api.FilesAt, fn func(tree *files.Tree, root string) (
 func changeFailed(err error) error {
 	for _, known := range []error{
 		files.ErrReadOnly, files.ErrRights, files.ErrHardLinked, files.ErrText, files.ErrTooLarge,
-		files.ErrExists, files.ErrName, files.ErrNotEmpty, files.ErrRoot,
+		files.ErrExists, files.ErrName, files.ErrNotEmpty, files.ErrRoot, files.ErrApart,
 	} {
 		if errors.Is(err, known) {
 			return invalid("%v", known)
@@ -115,6 +115,8 @@ func (c *client) filesMove(p api.FilesMove) (any, error) {
 			switch {
 			case errors.Is(m.Err, files.ErrExists):
 				e.Status = api.FileExists
+			case errors.Is(m.Err, files.ErrApart) && !errors.Is(m.Err, files.ErrAside):
+				e.Status, e.Reason = api.FileApart, entryReason(m.Err)
 			case errors.Is(m.Err, files.ErrLeft):
 				e.Reason = m.Err.Error()
 			case m.Err != nil:
@@ -151,7 +153,7 @@ func entryReason(err error) string {
 	}
 	for _, known := range []error{
 		files.ErrReadOnly, files.ErrName, files.ErrRoot, files.ErrInside, files.ErrHolds, files.ErrTwice,
-		files.ErrOutside, files.ErrKind,
+		files.ErrOutside, files.ErrKind, files.ErrApart,
 	} {
 		if errors.Is(err, known) {
 			return known.Error()

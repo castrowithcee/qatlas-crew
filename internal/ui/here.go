@@ -190,6 +190,8 @@ func downloads() string {
 // transferVerb is what a transfer is called, by whether this machine sends or gets the files.
 func transferVerb(o transfer.Order) string {
 	switch {
+	case o.Move:
+		return "Move"
 	case o.From.Machine == hereFiles:
 		return "Upload"
 	case o.To.Machine == hereFiles:

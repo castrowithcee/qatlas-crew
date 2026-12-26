@@ -1,0 +1,62 @@
+|  Spaces 2    Agents 0   │  1   ×   +                                   ▱ Files   ◫ Split • ⤢ • ≡ Actions |
+| New space • Menu        │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| ▾ this machine          ││                                      ││                                      │|
+| · home                  ││                                      ││                                      │|
+| ▾ one               ┌──────────────────────────────────────────────────────────────┐                    │|
+| · on one            │ Transfers                                                  × │                    │|
+|                     │ ──────────────────────────────────────────────────────────── │                    │|
+|                     │ Move                                                         │                    │|
+|                     │ a.txt                                                        │                    │|
+|                     │ b.txt                                                        │                    │|
+|                     │ Into /srv/mnt                                                │                    │|
+|                     │ ████████████████████████░ 99 %                               │                    │|
+|                     │ 2 of 2 entries, 2 B of 2 B, 1 entry not moved. What is       │                    │|
+|                     │ incomplete also stays at its old place:                      │                    │|
+|                     │ b.txt: copied, but the original stays: it changed after it   │                    │|
+|                     │ was copied                                                   │                    │|
+|                     │                                                              │                    │|
+|                     │                                  Remove   Try again   Close  │                    │|
+|                     └──────────────────────────────────────────────────────────────┘                    │|
+|                         ││                                      ││                                      │|
+|                         │┌───────────────────────────────────────┐                                      │|
+|                         ││● Not all could be moved, see Transfers│                                      │|
+|      « Hide sidebar      └───────────────────────────────────────┘──────────────────────────────────────┘|
+|                                                                                                          |
+
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.................................bbbbbbbbb.bbbbbbbbbdbbbdbbbbbbbbbbb|
+|bbbbbbbbbbbdbbbbbb.......ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccc|
+|.eeffffffffffff..........ce......................................ec......................................c|
+|.c.......................ce......................................ec......................................c|
+|.eefff...............eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....................c|
+|ggghhhhhhgggggggggggge.iiiiiiiiic...................................................e....................c|
+|.....................e.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.e....................c|
+|.....................e.iiii.........................................................e....................c|
+|.....................e.ccccc........................................................e....................c|
+|.....................e.ccccc........................................................e....................c|
+|.....................e.ccccccccccccc................................................e....................c|
+|.....................e.jjjjjjjjjjjjjjjjjjjjjjjjc....................................e....................c|
+|.....................e.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.......e....................c|
+|.....................e.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk......................e....................c|
+|.....................e..............................................................e....................c|
+|.....................e..............................................................e....................c|
+|.....................e..............................................................e....................c|
+|.....................e.................................bbbbbbbb.bbbbbbbbbbb.aaaaaaa.e....................c|
+|.....................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....................c|
+|.........................ce......................................ec......................................c|
+|.........................ckkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk......................................c|
+|.........................ckkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiik......................................c|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkccccccccccccccccccccccccccccccccccccccc|
+|..........................................................................................................|
+
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[1;2;7m"
+e "\x1b[34m"
+f "\x1b[1;90m"
+g "\x1b[7m"
+h "\x1b[1;7m"
+i "\x1b[1m"
+j "\x1b[1;34m"
+k "\x1b[31m"
+cursor none

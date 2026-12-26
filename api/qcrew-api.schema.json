@@ -314,6 +314,7 @@
             "files.transfer.check",
             "files.transfer.put",
             "files.transfer.part",
+            "files.transfer.finish",
             "files.transfer.end",
             "files.draft.write",
             "files.draft.read",
@@ -6179,11 +6180,12 @@
                       "type": "string"
                     },
                     "status": {
-                      "description": "moved, exists if the name is taken and replace is not set, or failed",
+                      "description": "moved, exists if the name is taken and replace is not set, apart if the folder is on another file system, or failed",
                       "enum": [
                         "moved",
                         "exists",
-                        "failed"
+                        "failed",
+                        "apart"
                       ],
                       "type": "string"
                     },
@@ -6674,6 +6676,24 @@
                       "description": "bytes of a file",
                       "type": "integer"
                     },
+                    "source": {
+                      "description": "file of this machine with the content, instead of data",
+                      "properties": {
+                        "path": {
+                          "description": "path of the file below the root",
+                          "type": "string"
+                        },
+                        "revision": {
+                          "description": "revision of the file as listed",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "revision"
+                      ],
+                      "type": "object"
+                    },
                     "stamp": {
                       "description": "only set the last change of a folder that is there",
                       "type": "boolean"
@@ -6784,6 +6804,10 @@
             "description": "where the part starts",
             "type": "integer"
           },
+          "size": {
+            "description": "size of a part to read from the source of the file, instead of data, 8 MiB at most",
+            "type": "integer"
+          },
           "upload": {
             "description": "file as opened on this connection",
             "minimum": 0,
@@ -6827,6 +6851,131 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "files.transfer.finish",
+      "summary": "Remove the originals of entries that were copied to move them",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "kind": {
+                      "description": "file, dir or link",
+                      "enum": [
+                        "file",
+                        "dir",
+                        "link"
+                      ],
+                      "type": "string"
+                    },
+                    "made": {
+                      "description": "the copy of the folder is new and gets the rights of the original",
+                      "type": "boolean"
+                    },
+                    "path": {
+                      "description": "path of the original below the root",
+                      "type": "string"
+                    },
+                    "revision": {
+                      "description": "revision of the file as listed",
+                      "type": "string"
+                    },
+                    "target": {
+                      "description": "where the link points, as listed",
+                      "type": "string"
+                    },
+                    "to": {
+                      "description": "path of the copy below the folder",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "to",
+                    "kind"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "copied entries, what a folder holds before the folder"
+          },
+          "path": {
+            "description": "path below the root with / between names, empty for the root",
+            "type": "string"
+          },
+          "root": {
+            "description": "another absolute folder as the root, to leave that of the space on purpose",
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose folder is the root, not needed with root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "made": {
+                      "description": "the folder is new",
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "description": "why it failed",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "done, open if the content has to follow, exists or failed",
+                      "enum": [
+                        "done",
+                        "open",
+                        "exists",
+                        "failed"
+                      ],
+                      "type": "string"
+                    },
+                    "upload": {
+                      "description": "names the opened file on this connection",
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one for each entry, in the order asked for"
+          }
+        },
+        "required": [
+          "entries"
         ],
         "type": "object"
       }
