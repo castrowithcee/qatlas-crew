@@ -13,8 +13,8 @@ import (
 // about says what the entries of the bar and of the menu do, by their labels, and
 // names those in full whose label is too short to be found.
 var about = map[string]look.Action{
-	"Edit": {Desc: "In the editor of Crew"}, "New": {Label: "New file", Desc: "In the shown folder"},
-	"New file": {Desc: "In the shown folder"}, "New folder": {Key: "N", Desc: "In the shown folder"},
+	"Edit": {Desc: "In the editor of Crew"}, "New": {Label: "New file", Desc: "In the marked folder"},
+	"New file": {Desc: "In the marked folder"}, "New folder": {Key: "N", Desc: "In the marked folder"},
 	"Rename": {Key: "f2", Desc: "The marked entry"}, "Delete": {Key: "delete", Desc: "What is marked or selected"},
 	"Move": {Desc: "To another folder"}, "Move here": {Desc: "Into the shown folder"},
 	"Select": {Desc: "More than one entry"}, "Copy paths": {Desc: "Of the selected entries, one per line"},

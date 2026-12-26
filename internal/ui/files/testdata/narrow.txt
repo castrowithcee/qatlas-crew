@@ -2,11 +2,11 @@
  New • Find
  Select • More
 ────────────────────
-    NAME ▲
-    ───────────────
->   current -> docs▐
-  N docs/          ▐
-    logo.png       ▕
+      NAME ▲
+      ─────────────
+>       ..         ▐
+    ▸ 􎁅 current ->…▐
+  • ▸ 􎁅 docs/      ▕
   sort: name
   ▲ ascending
   [x] folders first

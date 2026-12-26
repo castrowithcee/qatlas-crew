@@ -5,6 +5,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
@@ -48,16 +49,36 @@ func (m *Model) noteIcons(msg tea.Msg) {
 
 // markIcons notes the icons among the cells of r, which were just drawn.
 func (m *Model) markIcons(c *canvas, r Rect, names ...tui.IconName) {
-	styles, known := m.iconStyles(), map[string]bool{}
+	icons := map[tui.IconName]uv.Style{}
 	for _, name := range names {
+		icons[name] = uv.Style{}
+	}
+	m.styleIcons(c, r, icons)
+}
+
+// styleIcons is markIcons for icons with a style of their own, which a fill of their row goes before.
+func (m *Model) styleIcons(c *canvas, r Rect, icons map[tui.IconName]uv.Style) {
+	styles, known := m.iconStyles(), map[string]uv.Style{}
+	for name, style := range icons {
 		if s := styles.Icon(name); s != "" {
-			known[s] = true
+			known[s] = style
 		}
 	}
 	for y := r.Y; y < r.Y+r.Height; y++ {
 		for x := r.X; x < r.X+r.Width; x++ {
-			if cell := c.CellAt(x, y); cell != nil && known[cell.Content] {
-				c.icons = append(c.icons, iconCell{x, y, cell.Content})
+			cell := c.CellAt(x, y)
+			if cell == nil {
+				continue
+			}
+			style, ok := known[cell.Content]
+			if !ok {
+				continue
+			}
+			c.icons = append(c.icons, iconCell{x, y, cell.Content})
+			if cell.Style.Bg == nil && cell.Style.Attrs&uv.AttrReverse == 0 && !style.IsZero() {
+				styled := *cell
+				styled.Style = style
+				c.SetCell(x, y, &styled)
 			}
 		}
 	}

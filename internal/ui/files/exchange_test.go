@@ -46,12 +46,12 @@ func TestUploadAndDownloadInFiles(t *testing.T) {
 
 	f.goTo("one")
 	f.gone("Send to")
+	f.click("docs/")
 	for _, want := range []string{"Upload: From this computer", "Upload folder: From this computer", "Download: To this computer"} {
 		if got := f.descriptions(); !slices.Contains(got, want) {
 			t.Errorf("no %q in %q", want, got)
 		}
 	}
-	f.click("docs/")
 	f.click("Upload")
 	f.arrives("one", "/srv/docs/new.txt", "from here") // into the marked folder
 	f.click("a.txt")
@@ -137,6 +137,7 @@ func TestNoDownloadOfNothing(t *testing.T) {
 	f.disks["one"].Add("/srv/empty", clienttest.Folder)
 	f.goTo("one")
 	f.open("empty/")
+	f.press(down) // the row that says that it is empty
 	if all := strings.Join(f.descriptions(), "\n"); strings.Contains(all, "Download") || !strings.Contains(all, "Upload") {
 		t.Errorf("without a marked entry\n%s", all)
 	}
@@ -153,6 +154,7 @@ func TestActionsWithoutAKeyAreInTheList(t *testing.T) {
 		asked = append(asked, folder)
 		return []string{home}, nil
 	}}
+	f.click("docs/")
 	f.press(tea.Key{Code: tea.KeySpace, Mod: tea.ModCtrl})
 	f.see("Send to")
 	f.press(esc)

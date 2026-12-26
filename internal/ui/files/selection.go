@@ -1,8 +1,8 @@
 package files
 
 import (
-	"slices"
-	"strconv"
+	"fmt"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -11,16 +11,17 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
-// batched is an entry of the folder that is to be moved or deleted.
+// batched is an entry that is to be moved or deleted. name is its path below the folder of the batch.
 type batched struct{ name, kind string }
 
-// batch is what an action on several entries is about: entries of the folder dir.
+// batch is what an action on several entries is about: entries of the folder dir or of open ones below it.
 type batch struct {
 	place   *place
 	root    string
 	dir     []string
 	entries []batched
 	unnamed int // selected entries whose names the server cannot take back
+	linked  int // selected entries that are only seen through a selected link
 }
 
 func (b batch) path(name string) string { return entryPath(b.dir, name) }
@@ -45,19 +46,48 @@ func (p *place) count() int {
 	return p.browser.SelectionCount()
 }
 
-// selected are the selected entries of the shown folder.
-func (p *place) selected() batch {
+// picked are the selected entries of all folders.
+func (p *place) picked() batch {
 	b := batch{place: p, root: p.root, dir: p.browser.Dir()}
 	for _, path := range p.browser.Selection() {
-		name := path[len(path)-1]
-		i := slices.IndexFunc(p.list.entries, func(x api.FileEntry) bool { return x.Name == name })
-		if i < 0 {
+		last := len(path) - 1
+		e, ok := p.listing(path[:last]).find(path[last])
+		if !ok {
 			b.unnamed++
 			continue
 		}
-		b.entries = append(b.entries, batched{name, p.list.entries[i].Kind})
+		b.entries = append(b.entries, batched{keyOf(path[len(b.dir):]), e.Kind})
 	}
 	return b
+}
+
+// selected are the selected entries without those that a selected folder holds, which go with it.
+func (p *place) selected() batch {
+	b := p.picked()
+	all := b.entries
+	b.entries = nil
+	for _, e := range all { // a folder comes right before what it holds
+		last := len(b.entries) - 1
+		switch {
+		case last < 0 || !below(e.name, b.entries[last].name):
+			b.entries = append(b.entries, e)
+		case b.entries[last].kind == api.FileKindLink:
+			b.linked++
+		}
+	}
+	return b
+}
+
+// leftOut says how many of what was selected an action does not take, if any.
+func (b batch) leftOut() string {
+	var out []string
+	if b.unnamed > 0 {
+		out = append(out, fmt.Sprintf("%d entries with names that cannot be used are left out.", b.unnamed))
+	}
+	if b.linked > 0 {
+		out = append(out, fmt.Sprintf("%d entries below a selected link are left out.", b.linked))
+	}
+	return strings.Join(out, " ")
 }
 
 func (p *place) unselect() {
@@ -80,17 +110,15 @@ func (a *Area) keepSelection(p *place, hidden bool) {
 }
 
 // ctrlClick selects or unselects the entry under the pointer and reports that it was one.
-func (a *Area) ctrlClick(p *place, g ui.Gesture, r tui.MouseResult) bool {
+func (a *Area) ctrlClick(p *place, g ui.Gesture) bool {
 	if g.Mods&api.ModCtrl == 0 || !p.browsing() || p.browser.Input() == tui.InputText {
 		return false
 	}
-	if _, onEntry := a.entryAt(g.LX, g.LY); !onEntry {
+	r, onEntry := a.entryAt(g.LX, g.LY)
+	if !onEntry {
 		return false
 	}
-	if e, ok := p.browser.Selected(); !ok || strconv.Quote(e.Name) != string(r.Item) {
-		r.Double = false
-		p.browser.Click(r)
-	}
+	p.browser.Click(r) // which only marks it
 	p.browser.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 	a.keepSelection(p, false)
 	return true
@@ -164,7 +192,7 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 }
 
 func (a *Area) copyPaths(p *place) {
-	if b := p.selected(); a.usable(b) {
+	if b := p.picked(); a.usable(b) {
 		a.host.CopyPaths(b.at())
 	}
 }

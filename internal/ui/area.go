@@ -321,6 +321,9 @@ func (m *Model) drawArea(c *canvas, l layout) (at *tea.Cursor) {
 		focused := m.areaHasKeys() && p.area == keyed
 		text, cursor := m.areas.list[p.area-1].View(p.at.Width, p.at.Height, focused)
 		drawStyled(c, p.at, text)
+		if icons, ok := m.areas.list[p.area-1].(IconArea); ok {
+			m.styleIcons(c, p.at, icons.Icons())
+		}
 		if cursor == nil || !focused || cursor.X < 0 || cursor.Y < 0 || cursor.X >= p.at.Width || cursor.Y >= p.at.Height {
 			continue
 		}

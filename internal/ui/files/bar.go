@@ -166,9 +166,9 @@ func (p *place) headButtons(exchanges []look.Action) []look.Action {
 // list of them, at any other time.
 func (p *place) choosing() bool { return p.browser != nil && p.browser.BarActions() == nil }
 
-// canGoUp reports that the list is at its root and there is a folder above.
+// canGoUp reports that there is a folder above the shown one.
 func (p *place) canGoUp() bool {
-	return p.browser != nil && len(p.browser.Dir()) == 0 && parentOf(p.root) != ""
+	return p.browser != nil && (len(p.browser.Dir()) > 0 || parentOf(p.root) != "")
 }
 
 // canGoTop reports that a folder below the root could not be read.
@@ -181,7 +181,7 @@ func (p *place) editableEntry() (tui.FileEntry, bool) {
 	}
 	e, ok := p.browser.Selected()
 	_, gone := p.browser.Vanished()
-	return e, ok && !gone && e.Kind == tui.FileRegular && !e.Unreadable && e.Size <= maxEdit && p.list.names[e.Name]
+	return e, ok && !gone && e.Kind == tui.FileRegular && !e.Unreadable && e.Size <= maxEdit
 }
 
 // editFile opens a file of the list and goes on into the editor once it is read.
@@ -203,7 +203,7 @@ func (a *Area) listBarKey(p *place, msg tea.KeyPressMsg) bool {
 	case key == barFindText:
 		a.findText(p)
 	case key == barParent && p.canGoUp():
-		a.leave(p, parentOf(p.root))
+		a.up(p)
 	case key == barTop && p.canGoTop():
 		p.browser = nil
 		a.open(p, nil)

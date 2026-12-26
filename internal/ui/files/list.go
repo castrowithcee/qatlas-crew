@@ -15,27 +15,29 @@ import (
 // started again.
 const restarts = 3
 
-// listing is the state of the list of a place.
+// listing is what was read of a folder, the shown one or an open one below it.
 type listing struct {
 	want     []string // the folder to open while there is no browser
+	dir      []string
 	load     tui.FileLoad
 	seq      uint64 // of the folder on the way, older answers are dropped
 	loading  bool
 	revision string
 	entries  []api.FileEntry
 	names    names
+	marks    marks
 	failed   string // why the folder cannot be read
+	reason   string // the same for the user
 }
 
 // fetch collects the parts of one folder.
 type fetch struct {
+	list    *listing
 	seq     uint64
-	dir     []string
 	known   string // the revision the list shows, "" for a folder opened anew
 	first   string // the revision of the first part
 	offset  int
 	entries []api.FileEntry
-	names   names
 	grow    bool // the parts are shown as they come
 	tries   int
 }
@@ -54,8 +56,8 @@ func (p *place) at(path string) api.FilesAt {
 	return api.FilesAt{Space: p.space, Root: p.outside, Path: path}
 }
 
-// newBrowser shows the folder root, with nothing in it yet.
-func (a *Area) newBrowser(root string) *tui.FileBrowser {
+// newBrowser shows the folder root, with nothing in it yet. Without tree it lists one folder at a time.
+func (a *Area) newBrowser(root string, tree *tui.FileTree) *tui.FileBrowser {
 	b, err := tui.NewFileBrowser(tui.FileBrowserSpec{
 		Select: true, // the boxes are hidden while nothing is being selected
 		Keys: tui.FileBrowserKeys{
@@ -63,13 +65,14 @@ func (a *Area) newBrowser(root string) *tui.FileBrowser {
 			Up: keyUp, Down: keyDown, PageUp: keyPageUp, PageDown: keyPageDown, First: keyFirst, Last: keyLast,
 			Left: keyLeft, Right: keyRight, Enter: keyEnter, Search: tui.ActionSearch, Back: tui.ActionBack,
 			Toggle: keyToggle, Sort: keySort, Reverse: keyReverse, DirsFirst: keyDirsFirst, Hidden: keyHidden,
-			Columns: keyColumns,
+			Columns: keyColumns, Reload: keyReload,
 		},
 		RootLabel: baseName(root),
 		Sort:      tui.FileSort{By: tui.FileSortName, DirsFirst: true},
 		Hidden:    tui.FileHiddenOff,
 		Columns:   &tui.FileColumns{Size: true, Modified: true, Owner: true},
 		Marks:     true,
+		Tree:      tree,
 	}, a.keys, a.text)
 	if err != nil {
 		panic("the file browser: " + err.Error())
@@ -133,27 +136,45 @@ func (a *Area) begin(p *place, dir []string) {
 	if p.selecting = false; p.browser != nil {
 		p.browser.ClearSelection()
 	}
-	p.list = listing{want: p.list.want, load: p.list.load, seq: p.list.seq + 1, loading: true}
-	p.marks = marks{}
-	a.get(p, &fetch{seq: p.list.seq, dir: dir, grow: true, names: names{}})
+	p.list = listing{want: p.list.want, dir: dir, load: p.list.load, seq: p.list.seq}
+	p.below = nil
+	p.reopenLater("")
+	a.start(p, &p.list)
 }
 
-// refresh asks whether the shown folder changed.
+// start reads a folder from its start.
+func (a *Area) start(p *place, l *listing) {
+	l.seq++
+	l.loading, l.names = true, names{}
+	a.get(p, &fetch{list: l, seq: l.seq, grow: true})
+}
+
+// refresh asks whether the shown folder and the open ones below it changed.
 func (a *Area) refresh(p *place) {
 	if p.list.loading {
 		return
 	}
-	f := &fetch{seq: p.list.seq, dir: p.dir(), known: p.list.revision, names: names{}}
-	a.get(p, f)
+	if p.unsure && !a.filtered(p) {
+		a.apply(p)
+	}
+	for _, l := range p.shows() {
+		if !l.loading {
+			a.again(p, l)
+		}
+	}
+}
+
+func (a *Area) again(p *place, l *listing) {
+	a.get(p, &fetch{list: l, seq: l.seq, known: l.revision})
 }
 
 func (a *Area) get(p *place, f *fetch) {
-	req := api.FilesList{FilesAt: p.at(strings.Join(f.dir, "/")), Offset: f.offset}
+	req := api.FilesList{FilesAt: p.at(strings.Join(f.list.dir, "/")), Offset: f.offset}
 	if f.offset == 0 {
 		req.Revision = f.known
 	}
 	ask(a, api.MethodFilesList, req, func(res api.FileList, err error) {
-		if f.seq != p.list.seq {
+		if !p.awaits(f) {
 			return
 		}
 		if err != nil {
@@ -166,19 +187,16 @@ func (a *Area) get(p *place, f *fetch) {
 
 // listed takes one part of a folder.
 func (a *Area) listed(p *place, f *fetch, res api.FileList) {
+	l := f.list
 	switch {
 	case p.browser == nil:
 		a.adopt(p, f, res.Root)
 	case res.Root != p.root:
-		// The space moved to another folder.
-		p.browser = nil
-		a.open(p, nil)
+		a.follow(p)
 		return
 	}
-	p.list.failed = ""
 	switch {
 	case res.Unchanged:
-		p.list.loading = false
 		return
 	case f.offset == 0:
 		f.first = res.Revision
@@ -186,9 +204,11 @@ func (a *Area) listed(p *place, f *fetch, res api.FileList) {
 		a.restart(p, f)
 		return
 	}
+	l.failed = ""
 	f.entries = append(f.entries, res.Entries...)
 	if f.grow {
-		_, _ = p.browser.AddEntries(p.list.load, f.names.convert(res.Entries, p.marks))
+		l.entries = f.entries
+		_, _ = p.browser.AddEntries(l.load, l.names.convert(res.Entries, l.marks))
 	}
 	if res.Next > 0 {
 		f.offset = res.Next
@@ -200,61 +220,53 @@ func (a *Area) listed(p *place, f *fetch, res api.FileList) {
 
 // adopt starts a list for another root.
 func (a *Area) adopt(p *place, f *fetch, root string) {
-	p.root, p.browser = root, a.newBrowser(root)
-	if res := p.browser.Load(f.dir); res.Load != nil {
+	p.root, p.browser = root, a.newBrowser(root, &tui.FileTree{Icon: iconOf})
+	if res := p.browser.Load(f.list.dir); res.Load != nil {
 		p.list.load = *res.Load
 	}
 	f.grow, f.known, p.list.revision = true, "", ""
 }
 
+// follow shows the folder a space moved to.
+func (a *Area) follow(p *place) {
+	p.browser, p.open = nil, nil
+	a.open(p, nil)
+}
+
 func (a *Area) restart(p *place, f *fetch) {
-	next := &fetch{seq: f.seq, dir: f.dir, grow: f.grow, names: names{}, tries: f.tries + 1}
+	l := f.list
+	l.seq++ // an answer still under way counts no more
 	if f.grow {
-		if res := p.browser.Load(f.dir); res.Load != nil {
-			p.list.load = *res.Load
-		}
+		l.entries = nil
+		a.replay(p, p.browser.Load(p.browser.Dir()))
 	}
-	a.get(p, next)
+	a.get(p, &fetch{list: l, seq: l.seq, grow: f.grow, tries: f.tries + 1})
 }
 
 // complete shows a folder whose parts have all come.
 func (a *Area) complete(p *place, f *fetch) {
-	p.list.loading, p.list.revision, p.list.entries, p.list.names = false, f.first, f.entries, f.names
+	l := f.list
+	l.loading, l.revision, l.entries = false, f.first, f.entries
 	if f.grow {
-		p.browser.EndEntries(p.list.load)
+		p.browser.EndEntries(l.load)
 	} else {
-		a.apply(p)
+		p.stale = true
 	}
-	if p.markName != "" {
-		p.mark(p.markName)
-		p.markName = ""
-	}
-	if p.openMarked {
-		p.openMarked = false
-		a.openSelected(p)
-	}
-	a.askMarks(p)
-}
-
-// apply shows the entries again, with the mark on the same entry.
-func (a *Area) apply(p *place) {
-	if p.browser == nil || p.list.loading {
-		return
-	}
-	if res := p.browser.Load(p.browser.Dir()); res.Load != nil {
-		p.list.names = names{}
-		_, _ = p.browser.SetEntries(*res.Load, p.list.names.convert(p.list.entries, p.marks))
-	}
+	p.prune(l)
+	a.askMark(p, l)
 }
 
 func (a *Area) listFailed(p *place, f *fetch, err error) {
 	var e *proto.Error
 	gone := errors.As(err, &e) && e.Code == api.CodeNotFound
-	if gone && p.outside == "" && len(f.dir) > 0 && p.browser != nil {
+	switch {
+	case f.list != &p.list:
+		a.branchFailed(p, f.list, err)
+	case gone && p.outside == "" && len(f.list.dir) > 0 && p.browser != nil:
 		a.probe(p, f, err)
-		return
+	default:
+		a.showFailed(p, f.list.dir, err)
 	}
-	a.showFailed(p, f.dir, err)
 }
 
 // probe tells a folder that is gone from a space that moved.
@@ -263,10 +275,9 @@ func (a *Area) probe(p *place, f *fetch, err error) {
 		switch {
 		case f.seq != p.list.seq:
 		case probeErr == nil && res.Root != p.root:
-			p.browser = nil
-			a.open(p, nil)
+			a.follow(p)
 		default:
-			a.showFailed(p, f.dir, err)
+			a.showFailed(p, f.list.dir, err)
 		}
 	})
 }
@@ -276,8 +287,9 @@ func (a *Area) showFailed(p *place, dir []string, err error) {
 	if p.list.failed == err.Error() {
 		return
 	}
-	p.list.failed = err.Error()
-	p.list.entries = nil
+	p.list.failed, p.list.reason = err.Error(), reason(err)
+	p.list.entries, p.below = nil, nil
+	p.reopenLater("")
 	p.selecting = false
 	if p.browser == nil {
 		return
@@ -300,7 +312,8 @@ func reason(err error) string {
 // leave shows another folder outside the space, "" for that of the space.
 func (a *Area) leave(p *place, root string) {
 	p.outside, p.root, p.browser, p.list, p.grep, p.file, p.note = root, "", nil, listing{seq: p.list.seq}, nil, nil, ""
-	p.selecting, p.pick = false, nil
+	p.selecting, p.pick, p.open = false, nil, nil
+	p.forget()
 	a.open(p, nil)
 }
 

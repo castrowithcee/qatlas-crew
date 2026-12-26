@@ -585,11 +585,17 @@ them can be dragged, and a click on a name in the top row closes that area. Wher
 show only their icons. An open file, an editor or a diff takes the whole column until you leave it. A narrow or low
 terminal shows one area.
 
-- The actions stand at the top right, the path at the left. Click a row to mark it, double-click it to open it. The path
-  leads back up. Below the list you switch hidden entries, sorting and columns. The letters before a name are those of
-  git: `M` changed, `N` new, `S` staged, `!` conflict, `·` ignored.
-- `Find` (`ctrl+f`) searches names below the folder, `Find text` (`f`, under `More`) the lines of the files. A match
-  opens the file at its line.
+- The list is a tree. A click on the arrow before a folder, a double-click, `→` or `Enter` opens the folder in place, and
+  `←`, another click on the arrow or a double-click closes it. In a folder `←` goes to the folder itself. Open folders
+  and the marked entry stay as they are while the list follows changes and while you are in another area.
+- `..` at the top shows the folder above, also that of the space, up to the root of the file system: double-click it or
+  press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
+  (`b`) returns. The path at the top left leads back up too.
+- The actions stand at the top right. Click a row to mark it, double-click a file to open it. Below the list you switch
+  hidden entries, sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged,
+  `!` conflict, `·` ignored. A folder with changes in it has a dot, `•`.
+- `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A match
+  opens the file at its line. `Filter` (`/`) looks only through the folders you have opened.
 - A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
   numbers. `Copy path` (`c`) and `Insert path` (`i`, into the focused pane) are at the top. [Drag to copy](#copying) from
   it or from the matches of `Find text`.
@@ -601,18 +607,20 @@ terminal shows one area.
 - Unsaved text is kept as a draft, also when you hide the files or detach, and offered again when you edit the file.
   Leaving the editor with changes asks first.
 - `New` (`n`, folder `N`), or `More` (`m`), a right-click or a long press on an entry, create a file or folder, edit,
-  move, rename (`f2`) or delete (`delete`). Deleting always asks.
-- `Select` (`x`), `space` or `ctrl`+click select several entries of the folder. Then `Move` (`ctrl+x`), `Copy`
-  (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. Opening another
-  folder, filtering or switching hidden entries also ends it.
+  move, rename (`f2`) or delete (`delete`). A new entry goes into the marked folder, or beside the marked file. Deleting
+  always asks.
+- `Select` (`x`), `space` or `ctrl`+click select several entries, also of several open folders. Then `Move` (`ctrl+x`),
+  `Copy` (`ctrl+c`), `Copy paths` and `Delete` (`delete`) work on all of them, and `Done` or `esc` ends it. What a
+  selected folder holds goes with it. Closing a folder with selected entries, going to another one with `..`, filtering
+  or switching hidden entries also ends it.
 - `Copy` (`ctrl+c`) takes the selected entries, or else the marked one, folders with all they hold, and `Paste here`
-  (`ctrl+v`) puts them into the marked folder, or into the shown one if no folder is marked. That works on the same and
+  (`ctrl+v`) puts them into the marked folder, or beside the marked file. That works on the same and
   on [another machine](#copying-files-between-machines). The paths are on your clipboard too, for use elsewhere.
-- In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or into
-  the shown one. `Download` puts the selected entries, or else the marked one, there. See
+- In a space on another machine, `Upload` brings files from the machine `qcrew` runs on into the marked folder, or beside
+  the marked file. `Download` puts the selected entries, or else the marked one, there. See
   [Upload and download](#upload-and-download).
-- Files and folders that you drag from your desktop onto the list are copied into the marked folder, or into the shown one
-  if no folder is marked, on this or another machine. `qcrew` cannot tell a drop from a paste, so it always asks first.
+- Files and folders that you drag from your desktop onto the list are copied into the marked folder, or beside the marked
+  file, on this or another machine. `qcrew` cannot tell a drop from a paste, so it always asks first.
   The files have to be on the machine `qcrew` runs on. If they are not, it says so: start `qcrew` on the computer you sit
   at and [add the other machine](#other-machines) there. Paths dropped on a text field stay text, and a terminal gets
   them as before.
@@ -623,7 +631,6 @@ terminal shows one area.
   complete and on the disk, and a folder stays as a whole if something in it cannot be copied. What changes meanwhile
   stays too, and `Try again` copies it anew. Rights that the other file system does not know are lost, and rights that
   follow from the folder, as on Windows, are those of the new one. On another machine nothing of it goes over the network.
-- `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
 - A file that belongs to someone else shows its owner in the list and in the editor.
 - `esc` steps back and at last gives the keyboard to the terminal.
@@ -1034,8 +1041,8 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
 
-`icons` chooses what stands before the areas and actions of the tab row, also on the settings page under
-Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows
+`icons` chooses what stands before the areas and actions of the tab row and the entries in `Files`, also on the settings
+page under Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows
 the glyphs of a [Nerd Font](https://www.nerdfonts.com) instead of the symbols, so choose it only if the terminal uses
 such a font. `symbols` never draws pictures.
 

@@ -3,8 +3,8 @@ package files
 import (
 	"encoding/json"
 	"fmt"
+	"path"
 	"slices"
-	"strconv"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -37,7 +37,7 @@ const (
 	opUploadFolder = "upload folder"
 )
 
-// target is what an action on the list is about: the folder shown and, if one
+// target is what an action on the list is about: a folder that shows and, if one
 // is marked, an entry of it.
 type target struct {
 	place *place
@@ -75,15 +75,26 @@ func (p *place) browsing() bool {
 
 // marked is the marked entry, as far as the server can take its name back.
 func (p *place) marked() target {
-	t := target{place: p, root: p.root, dir: p.browser.Dir()}
+	t := target{place: p, root: p.root, dir: p.browser.SelectedDir()}
 	e, ok := p.browser.Selected()
-	if _, gone := p.browser.Vanished(); !ok || gone {
+	if _, gone := p.browser.Vanished(); gone {
 		return t
 	}
-	if i := slices.IndexFunc(p.list.entries, func(x api.FileEntry) bool { return x.Name == e.Name }); i >= 0 {
-		t.name, t.kind = e.Name, p.list.entries[i].Kind
+	if !ok {
+		if folder := p.notedFolder(); folder != "" {
+			t.dir = partsOf(folder)
+		}
+		return t
+	}
+	if found, usable := p.listing(t.dir).find(e.Name); usable {
+		t.name, t.kind = e.Name, found.Kind
 	}
 	return t
+}
+
+// holds reports whether t is about the entry of a path or about something below it.
+func (t target) holds(path string) bool {
+	return t.name != "" && (path == t.path(t.name) || below(path, t.path(t.name)))
 }
 
 // choices are what can be done with the folder and the marked entry, or with the selected ones.
@@ -94,7 +105,7 @@ func (a *Area) choices(t target) []ui.Choice {
 		return a.selectionChoices(p)
 	}
 	if p.browsing() {
-		if e, ok := p.editableEntry(); ok && e.Name == t.name {
+		if _, ok := p.editableEntry(); ok && t.name != "" && p.markedPath() == t.path(t.name) {
 			choices = append(choices, ui.Choice{Label: "Edit", Msg: opMsg{t, opEdit}})
 		}
 		if t.name != "" {
@@ -154,12 +165,10 @@ func (a *Area) contextMenu(p *place, x, y int) {
 		a.host.OpenMenu(x, y, a.selectionChoices(p)) // it is about the selection, which the click keeps
 		return
 	}
-	if e, ok := p.browser.Selected(); onEntry && (!ok || string(r.Item) != strconv.Quote(e.Name)) {
-		p.browser.Click(r) // an entry that is not marked yet is only marked
-	}
-	t := p.marked()
-	if !onEntry {
-		t.name = ""
+	t := target{place: p, root: p.root, dir: p.browser.Dir()}
+	if onEntry || strings.HasPrefix(r.Item, noteRow) {
+		p.browser.Click(r) // which only marks it
+		t = p.marked()
 	}
 	a.host.OpenMenu(x, y, a.choices(t))
 }
@@ -167,8 +176,9 @@ func (a *Area) contextMenu(p *place, x, y int) {
 // entryAt reports whether a row of an entry is at x, y.
 func (a *Area) entryAt(x, y int) (tui.MouseResult, bool) {
 	r := tui.NewMouseMap(a.targets, true, nil).Hit(x, y)
-	// The rows of the list are named by the quoted name of their entry.
-	return r, strings.HasPrefix(string(r.Item), `"`)
+	r.Item = strings.TrimPrefix(r.Item, foldTarget)
+	// The rows of the list are named by the quoted names of the path of their entry.
+	return r, strings.HasPrefix(r.Item, `"`)
 }
 
 // LongPressAt implements ui.LongPresser.
@@ -203,32 +213,29 @@ func (a *Area) opKey(p *place, msg tea.KeyPressMsg) bool {
 // operate asks for what an action needs.
 func (a *Area) operate(msg opMsg) {
 	t := msg.t
-	named := func(title, label, text string) {
-		a.host.Ask(ui.Question{
-			Title: title, Text: text, Choices: []ui.Choice{{Label: label}, {Label: "Cancel"}},
-			Named: func(name string) tea.Msg { return namedMsg{t, msg.what, name} },
-		})
-	}
 	switch p := t.place; msg.what {
 	case opOpen:
-		a.key(look.Press("enter"))
+		if p.markedPath() == t.path(t.name) { // it may be gone by now
+			a.key(look.Press("enter"))
+		}
 	case opFilter:
 		p.browser.Act(tui.ActionSearch)
 	case opFindText:
 		a.findText(p)
 	case opParent:
-		a.leave(p, parentOf(p.root))
+		a.up(p)
 	case opTop:
 		p.browser = nil
 		a.open(p, nil)
 	case opEdit:
 		a.editFile(t.place, t.root, t.path(t.name))
-	case opNewFile:
-		named("New file", "Create", "")
-	case opNewFolder:
-		named("New folder", "Create", "")
+	case opNewFile, opNewFolder:
+		in, marked := t.into()
+		t.dir, t.name = partsOf(path.Join(in.Path, marked)), ""
+		title := map[string]string{opNewFile: "New file", opNewFolder: "New folder"}[msg.what]
+		a.askName(opMsg{t, msg.what}, title, "Create", "In "+whichFolder(keyOf(t.dir))+".")
 	case opRename:
-		named("Rename", "Rename", t.name)
+		a.askName(msg, "Rename", "Rename")
 	case opMove:
 		a.startPick(batch{place: p, root: t.root, dir: t.dir, entries: []batched{{t.name, t.kind}}})
 	case opCopy, opCopyPath, opPaste, opSend, opUpload, opUploadFolder, opDownload:
@@ -238,12 +245,20 @@ func (a *Area) operate(msg opMsg) {
 			a.countAndAsk(t)
 			return
 		}
-		lines := []string{"Delete " + t.name + "?"}
+		lines := []string{"Delete " + t.path(t.name) + "?"}
 		if t.kind == api.FileKindLink {
 			lines = append(lines, "Only the link is removed.")
 		}
 		a.confirmDelete(t, lines, false)
 	}
+}
+
+// askName asks for a name, starting with that of the entry msg is about.
+func (a *Area) askName(msg opMsg, title, label string, lines ...string) {
+	a.host.Ask(ui.Question{
+		Title: title, Text: msg.t.name, Lines: lines, Choices: []ui.Choice{{Label: label}, {Label: "Cancel"}},
+		Named: func(name string) tea.Msg { return namedMsg{msg.t, msg.what, name} },
+	})
 }
 
 func (a *Area) countAndAsk(t target) {
@@ -260,7 +275,7 @@ func (a *Area) countAndAsk(t target) {
 				line = fmt.Sprintf("It holds more than %d files and %d folders.", in.Files, in.Folders)
 			}
 		}
-		a.confirmDelete(t, []string{"Delete " + t.name + "?", line}, whole)
+		a.confirmDelete(t, []string{"Delete " + t.path(t.name) + "?", line}, whole)
 	})
 }
 
@@ -318,17 +333,22 @@ func (a *Area) named(msg namedMsg) {
 	if msg.what == opRename {
 		req := api.FilesRename{FilesAt: api.FilesAt{Root: t.root, Path: t.path(t.name)}, Name: name}
 		act(a, t, api.MethodFilesRename, req, func(api.FileRenamed) {
-			t.place.markName = name
 			a.moved(t.root, t.path(t.name), t.path(name))
+			a.expose(t.place, t.path(name))
 		})
 		return
 	}
 	req := api.FilesCreate{FilesAt: api.FilesAt{Root: t.root, Path: t.path(name)}, Folder: msg.what == opNewFolder}
-	act(a, t, api.MethodFilesCreate, req, func(api.FileCreated) { t.place.markName = name })
+	act(a, t, api.MethodFilesCreate, req, func(api.FileCreated) { a.expose(t.place, t.path(name)) })
 }
 
-// moved takes the buffers along to a new name, with their drafts.
+// moved takes the buffers along to a new name, with their drafts, and what is open in the tree.
 func (a *Area) moved(root, from, to string) {
+	for _, p := range a.places {
+		if p.root == root {
+			p.reopenAs(from, to)
+		}
+	}
 	for _, b := range a.under(root, from) {
 		old := b.at()
 		delete(a.buffers, bufferKey(b.root, b.path))
@@ -365,24 +385,19 @@ func (a *Area) delete(msg deleteMsg) {
 
 // markNeighbor moves the mark off the entry that is about to go.
 func (a *Area) markNeighbor(p *place, t target) {
-	if !p.browsing() || p.marked().name != t.name {
+	if !p.browsing() || !t.holds(p.markedPath()) {
 		return
 	}
-	p.browser.Update(tea.KeyPressMsg{Code: tea.KeyDown})
-	if p.marked().name == t.name {
-		p.browser.Update(tea.KeyPressMsg{Code: tea.KeyUp})
-	}
-}
-
-// mark puts the mark on the entry of a name, if the list shows one.
-func (p *place) mark(name string) {
-	p.browser.Update(tea.KeyPressMsg{Code: tea.KeyHome})
-	for range len(p.list.entries) {
-		if e, ok := p.browser.Selected(); ok && e.Name == name {
+	last := ""
+	for marked := p.markedRow(); marked != last; marked = p.markedRow() {
+		if path := p.markedPath(); path != "" && !t.holds(path) {
 			return
 		}
+		last = marked
 		p.browser.Update(tea.KeyPressMsg{Code: tea.KeyDown})
 	}
+	p.markRow(p.rowOf(t.path(t.name)))
+	p.browser.Update(tea.KeyPressMsg{Code: tea.KeyUp})
 }
 
 // isOp reports that msg asks for the action id. f2 and delete are what desktop apps use, the kit keeps f2 for

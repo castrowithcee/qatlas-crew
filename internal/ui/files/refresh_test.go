@@ -61,7 +61,7 @@ func TestGitIsAskedSeldomAndWhenTheRepositoryChanges(t *testing.T) {
 	sp, _ := f.client.Tab()
 	f.server.SetGit(sp.ID, api.Git{Branch: "topic"})
 	f.settle()
-	f.see("! notes.txt")
+	f.see("!   ▯ notes.txt")
 	if n := asked(); n != 1 {
 		t.Errorf("git was asked %d times after the event", n)
 	}
@@ -157,9 +157,16 @@ func TestWhatIsGoneHasAMessageAndAWayBack(t *testing.T) {
 	f.see("This file is gone.", "‹ Files")
 	d.set(func() { delete(d.folders, key(d.root, "docs")) })
 	f.click("‹ Files")
-	f.see("Could not read this folder")
+	f.see("Could not read this folder", "main.go")
 	f.refresh()
+	f.see("Could not read this folder", "main.go")
+
+	sp, _ := f.client.Tab()
+	f.press(esc)
+	f.area.ShowDir(sp.ID, []string{"docs"})
+	f.click("Files")
 	f.see("Could not read this folder")
+	f.gone("main.go")
 	f.more("Top folder")
 	f.see("main.go")
 }
@@ -175,5 +182,5 @@ func TestEveryPlaceKeepsItsFolder(t *testing.T) {
 	f.see("main.go")
 	f.client.Send(api.MethodSpaceSelect, api.Target{ID: first.ID})
 	f.settle()
-	f.see("guide.md", "demo / docs")
+	f.see("guide.md", "▾ ▱ docs/")
 }

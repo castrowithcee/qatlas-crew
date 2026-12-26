@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
+	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
@@ -14,6 +16,8 @@ import (
 // Host is what an area may use of the frame around it. The frame hands it to an
 // area that is Hosted. A choice comes back to Update as the message it names.
 type Host interface {
+	// WithIcons gives styles the icons as the terminal and the settings allow them, see IconArea.
+	WithIcons(styles tui.Styles) tui.Styles
 	// OpenMenu opens a menu at x, y of the area. Labels are fixed ASCII text.
 	OpenMenu(x, y int, choices []Choice)
 	// Ask opens a question.
@@ -73,6 +77,12 @@ type Host interface {
 	OpenSpace(dir string)
 	// FocusPane goes to a pane and gives it the keyboard.
 	FocusPane(pane state.ID)
+}
+
+// IconArea is an area that draws icons with the styles of Host.WithIcons.
+type IconArea interface {
+	// Icons are those it draws, each with its style where the row has no fill of its own.
+	Icons() map[tui.IconName]uv.Style
 }
 
 // DirShower is an area that can show a folder it is asked for.
@@ -146,6 +156,8 @@ type areaHost struct {
 }
 
 func (h areaHost) gone() bool { return h.set != h.m.areas.set }
+
+func (h areaHost) WithIcons(styles tui.Styles) tui.Styles { return styles.WithIcons(h.m.icons) }
 
 func (h areaHost) OpenMenu(x, y int, choices []Choice) {
 	if h.gone() {
