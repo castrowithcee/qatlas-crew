@@ -2,6 +2,7 @@ package files
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -243,16 +244,29 @@ func TestArrivalRightsAndTime(t *testing.T) {
 		t.Errorf("a second try: %v", err)
 	}
 	old, run, secret, fixed := mode("old"), mode("run"), mode("secret"), mode("fixed")
-	if runtime.GOOS != "windows" && (old != 0o640 || run&0o100 == 0 || secret != 0o600 || fixed&0o200 == 0) {
+	if runtime.GOOS != "windows" && (old != 0o640 || run&0o100 == 0 || secret != 0o600 || fixed&0o600 != 0o400) {
 		t.Errorf("modes %v %v %v %v", old, run, secret, fixed)
 	}
+}
+
+func TestFolderIsLockedAtTheEnd(t *testing.T) {
+	tr, dir := tree(t)
+	when := time.Unix(1_600_000_000, 0)
 	if _, err := tr.MakeFolder(Arrival{Path: "d", Mode: 0o500}); err != nil {
 		t.Fatal(err)
 	}
-	if err := tr.StampFolder(Arrival{Path: "d", Modified: when}); err != nil {
-		t.Fatal(err)
+	for _, want := range []fs.FileMode{0, 0o500} { // 0 is not known
+		if err := tr.StampFolder(Arrival{Path: "d", Mode: want, Modified: when}); err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Stat(filepath.Join(dir, "d"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm() & 0o700; !info.ModTime().Equal(when) || runtime.GOOS != "windows" && got != cmp.Or(want, 0o700) {
+			t.Errorf("the folder has %v, %v", got, info.ModTime())
+		}
 	}
-	mode("d")
 }
 
 // Whatever fails, the old entry stays and nothing half is left.

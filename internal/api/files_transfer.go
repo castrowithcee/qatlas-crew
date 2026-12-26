@@ -143,7 +143,7 @@ type TransferNew struct {
 	Replace bool `json:"replace,omitempty"`
 	// Again counts an entry as done that an earlier try has made.
 	Again bool `json:"again,omitempty"`
-	// Stamp sets the time of a folder that is there.
+	// Stamp sets the time of a folder that is there, and with Mode takes from its owner what that does not allow.
 	Stamp bool `json:"stamp,omitempty"`
 }
 
