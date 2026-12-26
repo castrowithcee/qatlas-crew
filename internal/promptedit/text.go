@@ -84,6 +84,44 @@ func between(r, next row, columns int) joint {
 	return space
 }
 
+// mayContinue reports whether a word can go on from r in the next row, also
+// where between takes a blank for more likely.
+func mayContinue(r, next row, columns int) bool {
+	switch between(r, next, columns) {
+	case lineBreak:
+		return false
+	case nothing:
+		return true
+	}
+	return r.codex && r.width+next.fragment > columns && (next.first == 2 || strings.ContainsAny(r.text[len(r.text)-1:], "?!}|"))
+}
+
+// Marks in a pattern, for what the screen does not tell between two rows. No
+// text has them, see Clean.
+const (
+	blankOrBreak = '\x00'
+	anyJoint     = '\x01' // also that a word continues
+)
+
+// pattern returns the text of the rows with a mark at every place that unwrap
+// has to guess.
+func pattern(rows []row, columns int) string {
+	var b strings.Builder
+	for i, r := range rows {
+		switch {
+		case i == 0:
+		case between(rows[i-1], r, columns) == lineBreak:
+			b.WriteByte('\n')
+		case mayContinue(rows[i-1], r, columns):
+			b.WriteByte(anyJoint)
+		default:
+			b.WriteByte(blankOrBreak)
+		}
+		b.WriteString(r.text)
+	}
+	return b.String()
+}
+
 // unwrap returns the text of the rows, and in how many places a line break of
 // the user could have been taken for one of the agent.
 func unwrap(rows []row, columns int) (text string, unsure int) {
@@ -109,20 +147,37 @@ func unwrap(rows []row, columns int) (text string, unsure int) {
 // characters without a width cannot be seen and are not compared. With
 // columns, a line may only go on in the next row where it had to.
 func shows(rows []row, text string, columns int) bool {
+	return follows(rows, text, func(r, next row, _ bool) bool {
+		return columns == 0 || between(r, next, columns) != lineBreak
+	})
+}
+
+// matches is shows for a pattern, and stricter: the text must have a blank
+// where the agent would not have divided a word.
+func matches(rows []row, pattern string, columns int) bool {
+	return follows(rows, pattern, func(r, next row, blank bool) bool {
+		return between(r, next, columns) != lineBreak && (blank || mayContinue(r, next, columns))
+	})
+}
+
+// follows compares rows with a text or pattern. goesOn tells whether a line
+// may go on in the next row, after a blank or without one.
+func follows(rows []row, text string, goesOn func(r, next row, blank bool) bool) bool {
 	rest := visible(text)
 	for i, r := range rows {
 		var ok bool
 		if rest, ok = consume(rest, visible(r.text)); !ok {
 			return false
 		}
+		blank := false
 		for len(rest) > 0 && (rest[0] == ' ' || rest[0] == '\t') {
-			rest = rest[1:]
+			rest, blank = rest[1:], true
 		}
 		switch {
 		case i == len(rows)-1:
-		case len(rest) > 0 && rest[0] == '\n':
+		case len(rest) > 0 && (rest[0] == '\n' || rest[0] == blankOrBreak || rest[0] == anyJoint):
 			rest = rest[1:]
-		case len(rest) == 0 || columns > 0 && between(r, rows[i+1], columns) == lineBreak:
+		case len(rest) == 0 || !goesOn(r, rows[i+1], blank):
 			return false
 		}
 	}
@@ -141,7 +196,9 @@ func consume(text, row []rune) ([]rune, bool) {
 			accents++
 		}
 		switch {
-		case text[0] == '\t':
+		case text[0] == blankOrBreak && row[0] != ' ':
+			return nil, false
+		case text[0] == '\t' || text[0] == blankOrBreak || text[0] == anyJoint:
 			for len(row) > 0 && row[0] == ' ' {
 				row = row[1:]
 			}
