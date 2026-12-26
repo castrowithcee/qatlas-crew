@@ -43,9 +43,11 @@ type job struct {
 	// The rest belongs to the goroutine that runs the job, unless noted. It lasts from one try to the next.
 	items  []item // nil until the names are settled
 	done   map[key]bool
-	made   []api.TransferNew // folders that still get their time
-	tried  bool              // entries may be there from an earlier try
-	source api.FilesAt       // as the first answer has settled it
+	moves  map[key]api.TransferMoved // of what is done, for a move
+	former map[key]string            // copies that a move may have to make again, see api.TransferOutcome
+	made   []api.TransferNew         // folders that still get their time
+	tried  bool                      // entries may be there from an earlier try
+	source api.FilesAt               // as the first answer has settled it
 	target api.FilesAt
 }
 
@@ -155,7 +157,10 @@ func (j *job) run(ctx context.Context) error {
 	}
 	j.change(func() { j.State = Copying })
 	defer func() { j.tried = true }()
-	return j.copy(ctx, e, entries)
+	if err := j.copy(ctx, e, entries); err != nil || !j.Order.Move {
+		return err
+	}
+	return j.finish(ctx, e.to, entries)
 }
 
 // check asks which names are taken. The names it returns have the Free ones for all.

@@ -10,6 +10,9 @@ import "maps"
 // files.transfer.check tells which names are taken. files.transfer.put makes folders, links and small files as a
 // whole and opens the larger ones, whose content then comes with files.transfer.part, in any order. A file gets its
 // name only with files.transfer.end, and is gone if the connection ends before.
+//
+// Entries also move to another file system of the same machine this way. Their content then stays there: the new
+// entries name a Source to read it from. files.transfer.finish removes the originals afterwards.
 const (
 	MethodTransferList  = "files.transfer.list"  // TransferList, TransferListed
 	MethodTransferRead  = "files.transfer.read"  // TransferRead, TransferContents
@@ -17,12 +20,16 @@ const (
 	MethodTransferPut   = "files.transfer.put"   // TransferPut, TransferOutcomes
 	MethodTransferPart  = "files.transfer.part"  // TransferPart, TransferOutcome
 	MethodTransferEnd   = "files.transfer.end"   // TransferEnd, TransferOutcome
+
+	MethodTransferFinish = "files.transfer.finish" // TransferFinish, TransferOutcomes
 )
 
 // The bounds of one request.
 const (
 	// MaxTransferPart is how much content it carries, over all its files.
 	MaxTransferPart = 256 << 10
+	// MaxTransferOwn is the size of a part that the machine reads from its own files.
+	MaxTransferOwn = 8 << 20
 	// MaxTransferEntries is how many entries it names.
 	MaxTransferEntries = 1000
 )
@@ -129,12 +136,23 @@ type TransferNew struct {
 	Data []byte `json:"data,omitempty"`
 	// Zeros says that all bytes of the file are zero, and are left out.
 	Zeros bool `json:"zeros,omitempty"`
+	// Source is a file of this machine with the content, instead of Data. One larger than MaxTransferPart is opened, and
+	// its parts name only their size.
+	Source *TransferSource `json:"source,omitempty"`
 	// Replace takes the place of a file or a link. Folders are joined, never replaced.
 	Replace bool `json:"replace,omitempty"`
 	// Again counts an entry as done that an earlier try has made.
 	Again bool `json:"again,omitempty"`
 	// Stamp sets the time of a folder that is there.
 	Stamp bool `json:"stamp,omitempty"`
+}
+
+// TransferSource is a file that was listed with Revision.
+type TransferSource struct {
+	Path     string `json:"path"` // below the root
+	Revision string `json:"revision"`
+	// Former is the TransferOutcome.Copy of an earlier try. That copy is replaced if nobody has changed it.
+	Former string `json:"former,omitempty"`
 }
 
 // TransferOutcomes says what became of each entry, in the order asked for.
@@ -147,6 +165,7 @@ type TransferOutcome struct {
 	Status string `json:"status"`
 	Upload uint64 `json:"upload,omitempty"` // with TransferOpen
 	Made   bool   `json:"made,omitempty"`   // the folder is new
+	Copy   string `json:"copy,omitempty"`   // tells a new file from all others
 	Reason string `json:"reason,omitempty"`
 }
 
@@ -158,6 +177,8 @@ type TransferPart struct {
 	Data   []byte `json:"data,omitempty"`
 	// Zeros is the size of a part whose bytes are all zero, instead of Data.
 	Zeros int64 `json:"zeros,omitempty"`
+	// Size is that of a part to read from the Source of the file, instead of Data.
+	Size int64 `json:"size,omitempty"`
 }
 
 // TransferEnd gives a file of which everything has arrived its name.
@@ -167,14 +188,34 @@ type TransferEnd struct {
 	Discard bool `json:"discard,omitempty"`
 }
 
+// TransferFinish removes the originals of entries that were copied into the folder of FilesAt, to end a move. What a
+// folder holds comes before the folder.
+type TransferFinish struct {
+	FilesAt
+	Entries []TransferMoved `json:"entries"`
+}
+
+// TransferMoved is an entry that was copied as it was listed. If it is no longer that, or its copy is not whole, it is
+// kept.
+type TransferMoved struct {
+	Path     string `json:"path"` // below the root
+	To       string `json:"to"`   // below the folder
+	Kind     string `json:"kind"`
+	Revision string `json:"revision,omitempty"`
+	Target   string `json:"target,omitempty"`
+	// Made says that the copy of a folder is new and gets the rights of the original.
+	Made bool `json:"made,omitempty"`
+}
+
 func init() {
 	kinds := []string{FileKindFile, FileKindDir, FileKindLink}
 	maps.Copy(values, map[string][]string{
 		"api.TransferEntry.kind":     fileKinds,
 		"api.TransferName.kind":      fileKinds,
 		"api.TransferNew.kind":       kinds,
+		"api.TransferMoved.kind":     kinds,
 		"api.TransferData.status":    {TransferDone, TransferChanged, TransferFailed},
-		"api.TransferOutcome.status": {TransferDone, TransferOpen, TransferExists, TransferFailed},
+		"api.TransferOutcome.status": {TransferDone, TransferOpen, TransferExists, TransferChanged, TransferFailed},
 	})
 	maps.Copy(fieldDocs, transferDocs)
 }
@@ -218,18 +259,31 @@ var transferDocs = map[string]string{
 	"api.TransferNew.target":       "where a link points",
 	"api.TransferNew.data":         "whole content of a file, base64, or none to send it in parts",
 	"api.TransferNew.zeros":        "all bytes of the file are zero and left out",
+	"api.TransferNew.source":       "file of this machine with the content, instead of data",
 	"api.TransferNew.replace":      "take the place of a file or a link, a folder is never replaced",
 	"api.TransferNew.again":        "count an entry as done that an earlier try has made",
 	"api.TransferNew.stamp":        "only set the last change of a folder that is there",
+	"api.TransferSource.path":      "path of the file below the root",
+	"api.TransferSource.revision":  "revision of the file as listed",
+	"api.TransferSource.former":    "copy of an earlier try, which is replaced if nobody has changed it",
 	"api.TransferOutcomes.entries": "one for each entry, in the order asked for",
-	"api.TransferOutcome.status":   "done, open if the content has to follow, exists or failed",
+	"api.TransferOutcome.status":   "done, open if the content has to follow, exists, changed if the original or its copy is no longer what was copied, or failed",
 	"api.TransferOutcome.upload":   "names the opened file on this connection",
 	"api.TransferOutcome.made":     "the folder is new",
+	"api.TransferOutcome.copy":     "tells a new file from all others, to name it as the former one of a source",
 	"api.TransferOutcome.reason":   "why it failed",
 	"api.TransferPart.upload":      "file as opened on this connection",
 	"api.TransferPart.offset":      "where the part starts",
 	"api.TransferPart.data":        "bytes of the part, base64, 256 KiB at most",
 	"api.TransferPart.zeros":       "size of a part whose bytes are all zero, instead of data",
+	"api.TransferPart.size":        "size of a part to read from the source of the file, instead of data, 8 MiB at most",
+	"api.TransferFinish.entries":   "copied entries, what a folder holds before the folder",
+	"api.TransferMoved.path":       "path of the original below the root",
+	"api.TransferMoved.to":         "path of the copy below the folder",
+	"api.TransferMoved.kind":       "file, dir or link",
+	"api.TransferMoved.revision":   "revision of the file as listed",
+	"api.TransferMoved.target":     "where the link points, as listed",
+	"api.TransferMoved.made":       "the copy of the folder is new and gets the rights of the original",
 	"api.TransferEnd.upload":       "file as opened on this connection",
 	"api.TransferEnd.discard":      "give the file up",
 }

@@ -30,6 +30,8 @@ type Target interface {
 	Put(context.Context, api.TransferPut) (api.TransferOutcomes, error)
 	Part(context.Context, api.TransferPart) (api.TransferOutcome, error)
 	End(context.Context, api.TransferEnd) (api.TransferOutcome, error)
+	// Finish removes the originals of what was copied within the machine.
+	Finish(context.Context, api.TransferFinish) (api.TransferOutcomes, error)
 }
 
 // Side is one end of a transfer. Its methods are called from several goroutines. An error means that the request as
@@ -179,4 +181,8 @@ func (s *server) Part(ctx context.Context, p api.TransferPart) (api.TransferOutc
 
 func (s *server) End(ctx context.Context, p api.TransferEnd) (api.TransferOutcome, error) {
 	return request[api.TransferOutcome](ctx, s, api.MethodTransferEnd, p)
+}
+
+func (s *server) Finish(ctx context.Context, p api.TransferFinish) (api.TransferOutcomes, error) {
+	return request[api.TransferOutcomes](ctx, s, api.MethodTransferFinish, p)
 }

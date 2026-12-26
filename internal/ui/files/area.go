@@ -125,7 +125,7 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case ui.ActionMsg:
 		a.do(msg.ID)
 	case ui.FilesArrived:
-		a.arrived()
+		a.arrived(msg)
 	default:
 		a.answered(msg)
 	}

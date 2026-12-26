@@ -3,9 +3,11 @@
 package files
 
 import (
+	"bytes"
 	"io/fs"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -127,6 +129,54 @@ func attribute(f *os.File, name string) ([]byte, error) {
 func keepMode(f *os.File, old fs.FileInfo) error {
 	return f.Chmod(old.Mode() & (fs.ModePerm | fs.ModeSetuid | fs.ModeSetgid | fs.ModeSticky))
 }
+
+// setMode gives f permissions.
+func setMode(f *os.File, mode fs.FileMode) error {
+	return f.Chmod(mode & (fs.ModePerm | fs.ModeSetuid | fs.ModeSetgid | fs.ModeSticky))
+}
+
+// newEntries is the attribute of a folder that holds the access list for what is made in it on Linux.
+const newEntries = "system.posix_acl_default"
+
+// handAttributes is keepAttributes for an entry that goes to another file system.
+func handAttributes(f, from *os.File) error {
+	if err := keepAttributes(f, from); err != nil {
+		return err
+	}
+	list, err := attribute(from, newEntries)
+	if err != nil || len(list) == 0 {
+		_ = unix.Fremovexattr(int(f.Fd()), newEntries) // the folder above may have given it one
+		return nil
+	}
+	if is, err := attribute(f, newEntries); err != nil || !bytes.Equal(is, list) {
+		return ErrRights
+	}
+	return nil
+}
+
+// apart reports that two folders are known to lie on different file systems. A move can find out that they do even if
+// this does not.
+func apart(a, b fs.FileInfo) bool {
+	x, ok := a.Sys().(*syscall.Stat_t)
+	y, also := b.Sys().(*syscall.Stat_t)
+	return ok && also && x.Dev != y.Dev
+}
+
+// fileID tells the file of f from all others of its file system.
+func fileID(f *os.File) string {
+	if info, err := f.Stat(); err == nil {
+		if st, ok := info.Sys().(*syscall.Stat_t); ok {
+			return strconv.FormatUint(st.Ino, 10)
+		}
+	}
+	return ""
+}
+
+// noSync is what file systems say that cannot write a folder to the disk by itself.
+var noSync = []error{syscall.EINVAL, syscall.ENOTSUP, syscall.ENOSYS}
+
+// otherDevice is what the system says about a rename to another file system.
+const otherDevice = syscall.EXDEV
 
 func isAbs(target string) bool { return path.IsAbs(target) }
 

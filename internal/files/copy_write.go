@@ -65,6 +65,8 @@ type Arrival struct {
 	Replace bool
 	// Again asks for ErrPresent if an earlier try has made the entry already.
 	Again bool
+	// Original is the file of this machine that is copied, if it is one.
+	Original *Original
 }
 
 // Sub opens the folder rel as a tree of its own, which nothing leaves.
@@ -232,6 +234,9 @@ type Incoming struct {
 	tmp  string
 	a    Arrival
 	old  fs.FileInfo // what it replaces, or nil
+	// keeps says that it gets the rights of the file it replaces. One that moves here brings its own.
+	keeps bool
+	id    string // see Name
 
 	use sync.RWMutex // held to read while a part is written
 	f   *os.File     // nil once it is over
@@ -254,19 +259,16 @@ func (t *Tree) Begin(a Arrival) (*Incoming, error) {
 	if err != nil {
 		return nil, copyError(err)
 	}
-	mode := a.Mode.Perm() | 0o600
 	if old != nil {
-		if a.Again && old.Mode().IsRegular() && old.Size() == a.Size && sameTime(old.ModTime(), a.Modified) {
-			return nil, ErrPresent
-		}
-		if err := t.replaceable(name, old, a.Replace); err != nil {
+		if err := t.replaceBy(name, old, a); err != nil {
 			return nil, err
 		}
-		if old.Mode().IsRegular() {
-			mode = 0o600 // until it gets the rights of the old one
-		}
 	}
-	in := &Incoming{t: t, name: name, tmp: partName(name), a: a, old: old}
+	in := &Incoming{t: t, name: name, tmp: partName(name), a: a, old: old, keeps: a.Original == nil && old != nil && old.Mode().IsRegular()}
+	mode := a.Mode.Perm() | 0o600
+	if in.keeps {
+		mode = 0o600 // until it gets the rights of the old one
+	}
 	if err := fault("create"); err != nil {
 		return nil, copyError(err)
 	}
@@ -280,9 +282,6 @@ func (t *Tree) Begin(a Arrival) (*Incoming, error) {
 	return in, nil
 }
 
-// sameTime allows for file systems that keep only every other second.
-func sameTime(a, b time.Time) bool { return a.Sub(b).Abs() < 2*time.Second }
-
 // prepare gives the file its size, so parts of zeros need not be written, and the owner and access list of what
 // it replaces.
 func (in *Incoming) prepare() error {
@@ -293,7 +292,7 @@ func (in *Incoming) prepare() error {
 			return err
 		}
 	}
-	if in.old == nil || !in.old.Mode().IsRegular() {
+	if !in.keeps {
 		return nil
 	}
 	if err := keepOwner(in.f, in.old); err != nil {
@@ -416,13 +415,12 @@ func (in *Incoming) finish() error {
 	if !in.complete() {
 		return cmp.Or(in.wrong, ErrIncomplete)
 	}
-	file := in.old != nil && in.old.Mode().IsRegular()
 	steps := []struct {
 		name string
 		do   func() error
 	}{
 		{"chmod", func() error {
-			if !file {
+			if !in.keeps {
 				return nil
 			}
 			return keepMode(in.f, in.old)
@@ -434,7 +432,10 @@ func (in *Incoming) finish() error {
 			}
 			return in.f.Sync()
 		}},
-		{"close", in.f.Close},
+		{"close", func() error {
+			in.id = in.identify()
+			return in.f.Close()
+		}},
 		{"time", func() error {
 			if !in.a.Modified.IsZero() {
 				_ = in.t.root.Chtimes(in.tmp, time.Time{}, in.a.Modified) // no reason to lose the content

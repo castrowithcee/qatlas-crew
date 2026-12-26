@@ -62,6 +62,9 @@ type Place struct {
 type Order struct {
 	From, To Place
 	Paths    []string
+	// Move removes the originals once their copies are complete. Both places have the same machine and root, on file
+	// systems of its own, and the machine copies by itself.
+	Move bool
 }
 
 // Taken is an entry whose name is taken at the target.
@@ -93,6 +96,8 @@ type Job struct {
 	Problems []Problem
 	Trouble  int
 	Err      error // why it Failed
+	// Moved are the paths of an Order that Move has brought to the target completely.
+	Moved []Moved
 }
 
 // Error is why a machine ended a job.
@@ -163,7 +168,7 @@ func (m *Manager) Jobs() []Job {
 	out := make([]Job, len(m.jobs))
 	for i, j := range m.jobs {
 		out[i] = j.Job
-		out[i].Problems = slices.Clone(j.Problems)
+		out[i].Problems, out[i].Moved = slices.Clone(j.Problems), slices.Clone(j.Moved)
 	}
 	return out
 }
@@ -174,7 +179,7 @@ func (m *Manager) Start(o Order) (id int) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.last++
-	j := &job{Job: Job{ID: m.last, Order: o}, m: m, done: map[key]bool{}, answer: make(chan Choice, 1)}
+	j := &job{Job: Job{ID: m.last, Order: o}, m: m, done: map[key]bool{}, moves: map[key]api.TransferMoved{}, former: map[key]string{}, answer: make(chan Choice, 1)}
 	m.jobs = append(m.jobs, j)
 	m.begin(j)
 	return j.ID
@@ -184,6 +189,7 @@ func (m *Manager) Start(o Order) (id int) {
 func (m *Manager) begin(j *job) {
 	j.State, j.Err, j.Taken = Preparing, nil, nil
 	j.Entries, j.EntriesDone, j.Bytes, j.BytesDone, j.Problems, j.Trouble = 0, 0, 0, 0, nil, 0
+	j.Moved = nil
 	select { // an answer to a try that was stopped
 	case <-j.answer:
 	default:

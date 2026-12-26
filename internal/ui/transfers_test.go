@@ -465,6 +465,37 @@ func TestTransfersOnScreen(t *testing.T) {
 	})
 }
 
+func TestMoveToAnotherFileSystem(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f, _ := among(t, "one")
+		f.goTo("one")
+		disk := f.disk("one")
+		disk.Add("/srv/a.txt", "a")
+		disk.Add("/srv/b.txt", "b")
+		disk.Add("/srv/mnt", clienttest.Folder)
+		disk.Refuse("/srv/b.txt", "it changed after it was copied")
+		area := f.areas[len(f.areas)-1]
+		area.take()
+		at := []api.FilesAt{{Root: "/srv", Path: "a.txt"}, {Root: "/srv", Path: "b.txt"}}
+		f.host(func(h areaHost) { h.MoveFiles(at, api.FilesAt{Root: "/srv", Path: "mnt"}) })
+		f.has("one", map[string]string{"/srv/mnt/a.txt": "a", "/srv/mnt/b.txt": "b", "/srv/a.txt": "", "/srv/b.txt": "b"})
+		if f.model.hint.text != "Not all could be moved, see Transfers" {
+			t.Errorf("hint %q", f.model.hint.text)
+		}
+		if got := area.take(); !slices.Equal(got, []string{"files arrived"}) {
+			t.Errorf("the area got %q", got)
+		}
+		f.send(does((*Model).showTransfers))
+		f.snapshot("transfers_move")
+		disk.Refuse("/srv/b.txt", "")
+		f.on("transfer:" + transferRetry)
+		f.settle()
+		if j := f.job(); j.State != transfer.Done || j.Trouble != 0 || disk.Has("/srv/b.txt") != "" {
+			t.Errorf("%+v", j)
+		}
+	})
+}
+
 // A session on another machine that stands alone has only its own files.
 func TestCopyingWithinOneMachine(t *testing.T) {
 	f := start(t, wide, 24, panes)

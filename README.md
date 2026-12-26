@@ -617,6 +617,11 @@ terminal shows one area.
   them as before.
 - To move, open the target folder in the list that appears and press `Move here` (`h`). `qcrew` asks before it replaces
   anything, and names every entry that could not be moved or deleted.
+  If the folder is on another file system, such as a second disk or a USB drive, the entries are copied there first, with
+  the progress under [`Transfers`](#copying-files-between-machines). Each original is removed only once its copy is
+  complete and on the disk, and a folder stays as a whole if something in it cannot be copied. What changes meanwhile
+  stays too, and `Try again` copies it anew. Rights that the other file system does not know are lost, and rights that
+  follow from the folder, as on Windows, are those of the new one. On another machine nothing of it goes over the network.
 - `Parent folder` (`u`) leaves the folder of the space, `Back to space` (`b`) returns.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
 - A file that belongs to someone else shows its owner in the list and in the editor.

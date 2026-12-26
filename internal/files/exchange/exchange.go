@@ -52,6 +52,7 @@ func Reason(err error) string {
 		files.ErrReadOnly, files.ErrRights, files.ErrHardLinked, files.ErrExists, files.ErrName, files.ErrOutside,
 		files.ErrRoot, files.ErrChanged, files.ErrSpecial, files.ErrOtherKind, files.ErrNoRoom, files.ErrLargeFile,
 		files.ErrIncomplete, files.ErrMeanwhile, files.ErrUnfit, files.ErrLeft, files.ErrAside,
+		files.ErrStale, files.ErrNoCopy, files.ErrNotEmpty,
 	} {
 		if errors.Is(err, known) {
 			return err.Error()
@@ -201,40 +202,61 @@ func (f *Files) Check(_ context.Context, p api.TransferCheck) (out api.TransferN
 	return out, nil
 }
 
-// Put makes folders, links and files. A larger file stays open for Part and End.
-func (f *Files) Put(ctx context.Context, p api.TransferPut) (out api.TransferOutcomes, err error) {
-	if len(p.Entries) > api.MaxTransferEntries {
-		return out, invalid("at most %d entries", api.MaxTransferEntries)
+func checkPut(entries []api.TransferNew) error {
+	if len(entries) > api.MaxTransferEntries {
+		return invalid("at most %d entries", api.MaxTransferEntries)
 	}
 	total := 0
-	for _, e := range p.Entries {
-		total += len(e.Data)
-		if e.Size < 0 || len(e.Data) > 0 && int64(len(e.Data)) != e.Size {
-			return out, invalid("the content of a file is not as long as its size")
+	for _, e := range entries {
+		switch {
+		case e.Size < 0 || len(e.Data) > 0 && int64(len(e.Data)) != e.Size:
+			return invalid("the content of a file is not as long as its size")
+		case e.Source != nil && (len(e.Data) > 0 || e.Zeros):
+			return invalid("a file has its content or a source")
+		case e.Source != nil && e.Size <= api.MaxTransferPart:
+			total += int(e.Size)
 		}
+		total += len(e.Data)
 	}
 	if total > api.MaxTransferPart {
-		return out, invalid("one request writes at most %d bytes", api.MaxTransferPart)
+		return invalid("one request writes at most %d bytes", api.MaxTransferPart)
+	}
+	return nil
+}
+
+// Put makes folders, links and files. A larger file stays open for Part and End.
+func (f *Files) Put(ctx context.Context, p api.TransferPut) (out api.TransferOutcomes, err error) {
+	if err := checkPut(p.Entries); err != nil {
+		return out, err
 	}
 	folder, _, err := f.folder(p.FilesAt)
 	if err != nil {
 		return out, err
 	}
 	defer func() { _ = folder.Close() }()
+	tree, _, err := f.Open(p.FilesAt)
+	if err != nil {
+		return out, err
+	}
+	defer func() { _ = tree.Close() }()
 	out.Entries = make([]api.TransferOutcome, len(p.Entries))
 	for i, e := range p.Entries {
 		if err := ctx.Err(); err != nil { // nobody waits for the rest
 			return out, err
 		}
-		out.Entries[i] = f.put(folder, e)
+		out.Entries[i] = f.put(tree, folder, e)
 	}
 	return out, nil
 }
 
-func (f *Files) put(folder *files.Tree, e api.TransferNew) api.TransferOutcome {
+// put makes the entry e in the folder. What it has as its source is below tree.
+func (f *Files) put(tree, folder *files.Tree, e api.TransferNew) api.TransferOutcome {
 	a := files.Arrival{Path: e.Path, Size: e.Size, Mode: fs.FileMode(e.Mode), Target: e.Target, Replace: e.Replace, Again: e.Again}
 	if e.Modified != 0 {
 		a.Modified = time.Unix(0, e.Modified)
+	}
+	if e.Source != nil {
+		a.Original = &files.Original{Tree: tree, Path: e.Source.Path, Revision: e.Source.Revision, Former: e.Source.Former}
 	}
 	switch {
 	case e.Kind == api.FileKindDir && e.Stamp:
@@ -248,17 +270,23 @@ func (f *Files) put(folder *files.Tree, e api.TransferNew) api.TransferOutcome {
 		return outcome(folder.MakeLink(a))
 	case e.Kind != api.FileKindFile:
 		return outcome(files.ErrSpecial)
+	case e.Source != nil && e.Size <= api.MaxTransferPart:
+		data, err := tree.ReadPart(e.Source.Path, e.Source.Revision, 0, int(e.Size))
+		if err != nil {
+			return outcome(err)
+		}
+		e.Data = data
 	case e.Size > 0 && len(e.Data) == 0 && !e.Zeros:
-		return f.begin(folder, a)
+		return f.begin(tree, folder, a, e.Source)
 	}
-	return outcome(makeFile(folder, a, e.Data))
+	return makeFile(folder, a, e.Data)
 }
 
 // makeFile makes a file whose content is there as a whole. Without data all its bytes are zero.
-func makeFile(folder *files.Tree, a files.Arrival, data []byte) error {
+func makeFile(folder *files.Tree, a files.Arrival, data []byte) api.TransferOutcome {
 	in, err := folder.Begin(a)
 	if err != nil {
-		return err
+		return notBegun(folder, a, err)
 	}
 	if len(data) > 0 {
 		err = in.Write(data, 0)
@@ -267,22 +295,41 @@ func makeFile(folder *files.Tree, a files.Arrival, data []byte) error {
 	}
 	if err != nil {
 		in.Discard()
-		return err
+		return outcome(err)
 	}
-	return in.Commit()
+	return committed(in)
 }
 
-func (f *Files) begin(folder *files.Tree, a files.Arrival) api.TransferOutcome {
-	tree, err := folder.Sub("")
-	if err != nil {
-		return outcome(err)
+// notBegun is the outcome of a file that cannot be made, or that is there already.
+func notBegun(folder *files.Tree, a files.Arrival, err error) api.TransferOutcome {
+	o := outcome(err)
+	if errors.Is(err, files.ErrPresent) {
+		o.Copy = folder.NameOf(a)
 	}
-	in, err := tree.Begin(a)
-	if err != nil {
-		_ = tree.Close()
-		return outcome(err)
+	return o
+}
+
+func committed(in *files.Incoming) api.TransferOutcome {
+	o := outcome(in.Commit())
+	if o.Status == api.TransferDone {
+		o.Copy = in.Name()
 	}
-	one := &upload{in: in, tree: tree}
+	return o
+}
+
+func (f *Files) begin(tree, folder *files.Tree, a files.Arrival, source *api.TransferSource) api.TransferOutcome {
+	one := &upload{source: source}
+	var err error
+	if one.tree, err = folder.Sub(""); err == nil && source != nil {
+		one.from, err = tree.Sub("")
+	}
+	if err == nil {
+		one.in, err = one.tree.Begin(a)
+	}
+	if err != nil {
+		one.close()
+		return notBegun(folder, a, err)
+	}
 	id, err := f.add(one)
 	if err != nil {
 		one.discard()
@@ -302,17 +349,23 @@ func outcome(err error) api.TransferOutcome {
 }
 
 // Part writes a part of a file that Put has left open.
-func (f *Files) Part(_ context.Context, p api.TransferPart) (api.TransferOutcome, error) {
+func (f *Files) Part(ctx context.Context, p api.TransferPart) (api.TransferOutcome, error) {
 	if len(p.Data) > api.MaxTransferPart || len(p.Data) > 0 && p.Zeros != 0 {
 		return api.TransferOutcome{}, invalid("a part has at most %d bytes, or only a number of zeros", api.MaxTransferPart)
+	}
+	if p.Size < 0 || p.Size > api.MaxTransferOwn || p.Size > 0 && (len(p.Data) > 0 || p.Zeros != 0) {
+		return api.TransferOutcome{}, invalid("a part of the source has at most %d bytes and no others", api.MaxTransferOwn)
 	}
 	one, err := f.find(p.Upload, false)
 	if err != nil {
 		return api.TransferOutcome{}, err
 	}
-	if p.Zeros != 0 {
+	switch {
+	case p.Size > 0:
+		err = one.carry(ctx, p.Offset, p.Size)
+	case p.Zeros != 0:
 		err = one.in.Zeros(p.Zeros, p.Offset)
-	} else {
+	default:
 		err = one.in.Write(p.Data, p.Offset)
 	}
 	if err != nil {
@@ -327,10 +380,10 @@ func (f *Files) End(_ context.Context, p api.TransferEnd) (api.TransferOutcome, 
 	if err != nil {
 		return api.TransferOutcome{}, err
 	}
-	defer func() { _ = one.tree.Close() }()
+	defer one.close()
 	if p.Discard {
 		one.in.Discard()
 		return outcome(nil), nil
 	}
-	return outcome(one.in.Commit()), nil
+	return committed(one.in), nil
 }
