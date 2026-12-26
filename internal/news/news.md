@@ -35,7 +35,7 @@ There are the new themes qatlas dark and qatlas light, diffs mark what changed w
 Pick a machine from your SSH config or enter it in a form, use another config file for it, and switch machines off and on in the settings.
 
 ### Updates without a detour
-When you open a session whose server is older, `qcrew` replaces the server by itself and the programs in it go on; coming from v0.2.0, let a running push or pull finish first.
+When you open a session on this machine whose server is older, `qcrew` replaces the server by itself and the programs in it go on; coming from v0.2.0, let a running push or pull finish first.
 
 ### Fixed
 - An agent that prints nothing after its start is found.
