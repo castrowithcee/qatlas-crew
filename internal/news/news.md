@@ -11,7 +11,7 @@ as one paragraph. Write for users, without internal numbers or names.
 Folders open in place and stay open, `..` leads up to the root of the file system, entries have icons, and a dot marks folders with changes in them.
 
 ### Check and repair your setup with Doctor
-`qcrew doctor`, or `Doctor` in the menu, says what is wrong with versions, settings, terminal, tools and machines, and repairs what is safe after one question.
+`qcrew doctor`, or `Doctor` in the menu, says what is wrong with versions, settings, terminal, tools and machines, and repairs what is safe once you agree.
 
 ### Move files to another disk
 `Move` in `Files` now also works for a second disk or a USB drive, shows its progress under `Transfers`, and removes an original only once its copy is complete.
