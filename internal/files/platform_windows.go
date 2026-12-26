@@ -83,7 +83,7 @@ func setMode(f *os.File, mode fs.FileMode) error {
 	if mode.IsDir() || mode.Perm()&0o222 != 0 {
 		return nil
 	}
-	return f.Chmod(0o444)
+	return os.Chmod(f.Name(), 0o444) // f may be open only to be read
 }
 
 // handAttributes is keepAttributes for an entry that goes to another drive. Rules that it had from its folder make way
