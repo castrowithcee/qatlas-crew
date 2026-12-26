@@ -94,6 +94,7 @@ type Model struct {
 	texts       textPaste
 
 	transfers transferState
+	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
 
 	syncing  bool       // the surfaces may be older than the state
@@ -204,6 +205,9 @@ func (m *Model) focusLost() {
 // size, and any message the frame does not know: of the editor of the prompt or
 // of an area.
 func (m *Model) other(msg tea.Msg) {
+	if _, ok := msg.(tea.KeyboardEnhancementsMsg); ok {
+		m.kbd.extended = true
+	}
 	if k, ok := msg.(consoleKey); ok {
 		m.consoleKey(k)
 	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) {

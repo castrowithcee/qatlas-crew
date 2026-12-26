@@ -194,7 +194,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `focus_pane_left` (`down`, `up`,
 `right`), `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
 `split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
-`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`, `transfers`.
+`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`, `transfers`, `doctor`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -231,8 +231,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   panes and everything else stay as they are.
 - Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
-- `Menu` below the tabs of the sidebar opens the settings, lists the keys, reads the settings again and detaches. It
-  shrinks to `≡` at the foot of the strip and, without a sidebar, in the top row.
+- `Menu` below the tabs of the sidebar opens the settings, lists the keys, reads the settings again,
+  [checks the setup](#if-something-is-wrong) and detaches. It shrinks to `≡` at the foot of the strip and, without a
+  sidebar, in the top row.
 - Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
   menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
   `qcrew` also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a
@@ -848,6 +849,10 @@ the ID of everything there is to mend, and `qcrew doctor ID` limits the run to i
 At a terminal it can then replace older servers, whose programs go on, update outdated integrations and set the rights
 in the data folder. It lists these repairs and asks once. Without a terminal it only reports. It repairs nothing on
 other machines. It ends with status 3 if an error remains.
+
+`Doctor` in the menu of the sidebar and among the actions does the same in a window, always for the machine that the
+interface runs on. It lists what `Fix` would do and changes nothing before you press it, then it checks again. `Copy
+report` copies all findings. If the server of the session you are in is replaced, the session opens again.
 
 ## Interface
 

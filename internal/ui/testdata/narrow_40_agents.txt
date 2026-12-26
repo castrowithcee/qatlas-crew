@@ -5,7 +5,7 @@
 | tabs in one ──────────────────────────▐|
 |  · 1                                  ▐|
 |  + new tab                            ▐|
-| menu ─────────────────────────────────▐|
+| menu ─────────────────────────────────▕|
 |  Files                                ▕|
 |  Edit prompt                          ▕|
 |  Actions                              ▕|
@@ -22,7 +22,7 @@
 |ggggggggggggccccccccccccccccccccccccccc.|
 |ddddddddddddddddddddddddddddddddddddddd.|
 |........................................|
-|gggggcccccccccccccccccccccccccccccccccc.|
+|gggggccccccccccccccccccccccccccccccccccc|
 |.......................................c|
 |.......................................c|
 |.......................................c|

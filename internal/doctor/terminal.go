@@ -19,6 +19,17 @@ type TerminalFacts struct {
 	ExtendedKeys *bool
 }
 
+// NewTerminalFacts is what follows from the answers of a terminal so far: images is nil without one, and keys says
+// that it has reported extended keys.
+func NewTerminalFacts(goos string, colors tui.ColorProfile, images *tea.ImageProtocol, keys bool) TerminalFacts {
+	f := TerminalFacts{Colors: colors, Images: images}
+	// A Windows console reports all keys by itself. Elsewhere silence only means no if the terminal answered at all.
+	if yes := keys || goos == "windows"; yes || images != nil {
+		f.ExtendedKeys = &yes
+	}
+	return f
+}
+
 func tmux(environ []string) func(context.Context, ...string) (string, error) {
 	return func(ctx context.Context, args ...string) (string, error) {
 		cmd := exec.CommandContext(ctx, "tmux", args...)

@@ -67,6 +67,9 @@ type Deps struct {
 	// SSH reaches a saved machine without asking for anything.
 	SSH func(remote.Machine) remote.SSH
 
+	// Started is told before each check that runs, step of all of them from 0. Nil is nobody.
+	Started func(title string, step, all int)
+
 	// SessionTimeout and MachineTimeout replace the default limits, zero keeps them.
 	SessionTimeout, MachineTimeout time.Duration
 }
@@ -110,7 +113,14 @@ func New(d Deps) (*kit.Registry, error) {
 	}
 	r := kit.New(kit.Options{})
 	var errs []error
-	for _, c := range d.checks() {
+	all := d.checks()
+	for i, c := range all {
+		if run := c.Run; d.Started != nil {
+			c.Run = func(ctx context.Context) ([]kit.Finding, error) {
+				d.Started(c.Title, i, len(all))
+				return run(ctx)
+			}
+		}
 		errs = append(errs, r.Register(c))
 	}
 	return r, errors.Join(errs...)

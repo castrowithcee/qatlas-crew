@@ -1,0 +1,50 @@
+| Doctor                 Copy report   × |
+| ────────────────────────────────────── |
+| 0 errors, 1 warning, 5 not checked.   ▐|
+|                                       ▐|
+| Fix does this:                        ▐|
+| · Replace the older server of session ▐|
+| api, its programs go on               ▐|
+|   qcrew session restart api           ▐|
+|                                       ▕|
+| Version                               ▕|
+| warning      session api              ▕|
+|   its server is v1.1.0, this program  ▕|
+|   is v1.2.0                           ▕|
+|   Run 'qcrew session restart api',    ▕|
+|   which keeps the programs.           ▕|
+| not checked  qcrew v1.2.0             ▕|
+|   PATH is empty                       ▕|
+|                                       ▕|
+|                                        |
+|                           Close   Fix  |
+
+|.aaaaaab...............ccccccccccccc....|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|...bbbbbbbbbbbbbbbbbbbbbbbbb............|
+|.......................................b|
+|.ddddddd...............................b|
+|.eeeeeeeeeeeee.........................b|
+|.......................................b|
+|.......................................b|
+|.......................................b|
+|.......................................b|
+|.bbbbbbbbbbbbb.........................b|
+|.......................................b|
+|.......................................b|
+|........................................|
+|..........................fffffff.ggggg.|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[2;7m"
+d "\x1b[1;34m"
+e "\x1b[1;33m"
+f "\x1b[2;7;4m"
+g "\x1b[1;7;34m"
+cursor none

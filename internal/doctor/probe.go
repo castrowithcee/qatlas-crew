@@ -29,9 +29,7 @@ func ProbeTerminal(in, out *os.File, environ []string) func(context.Context) (Te
 		if !ran || err != nil && !errors.Is(err, tea.ErrProgramKilled) {
 			return TerminalFacts{}, errors.New("the terminal cannot be asked")
 		}
-		facts := p.facts(runtime.GOOS)
-		facts.Colors = colors
-		return facts, nil
+		return NewTerminalFacts(runtime.GOOS, colors, p.images, p.keys), nil
 	}
 }
 
@@ -71,14 +69,4 @@ func (p probe) View() tea.View {
 	v := tea.NewView("")
 	v.KeyboardEnhancements = tea.KeyboardEnhancements{ReportEventTypes: true}
 	return v
-}
-
-func (p probe) facts(goos string) TerminalFacts {
-	f := TerminalFacts{Images: p.images}
-	// A Windows console reports all keys by itself. Elsewhere silence only means no if the terminal answered at all.
-	switch yes := p.keys || goos == "windows"; {
-	case yes || p.images != nil:
-		f.ExtendedKeys = &yes
-	}
-	return f
 }
