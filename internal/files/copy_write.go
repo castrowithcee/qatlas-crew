@@ -65,6 +65,8 @@ type Arrival struct {
 	Replace bool
 	// Again asks for ErrPresent if an earlier try has made the entry already.
 	Again bool
+	// Original is the file of this machine that is copied, if it is one.
+	Original *Original
 }
 
 // Sub opens the folder rel as a tree of its own, which nothing leaves.
@@ -256,11 +258,13 @@ func (t *Tree) Begin(a Arrival) (*Incoming, error) {
 	}
 	mode := a.Mode.Perm() | 0o600
 	if old != nil {
-		if a.Again && old.Mode().IsRegular() && old.Size() == a.Size && sameTime(old.ModTime(), a.Modified) {
+		if a.Again && t.present(name, old, a) {
 			return nil, ErrPresent
 		}
-		if err := t.replaceable(name, old, a.Replace); err != nil {
-			return nil, err
+		if a.Original == nil || !former(old, a.Original.Former) {
+			if err := t.replaceable(name, old, a.Replace); err != nil {
+				return nil, err
+			}
 		}
 		if old.Mode().IsRegular() {
 			mode = 0o600 // until it gets the rights of the old one
@@ -279,9 +283,6 @@ func (t *Tree) Begin(a Arrival) (*Incoming, error) {
 	}
 	return in, nil
 }
-
-// sameTime allows for file systems that keep only every other second.
-func sameTime(a, b time.Time) bool { return a.Sub(b).Abs() < 2*time.Second }
 
 // prepare gives the file its size, so parts of zeros need not be written, and the owner and access list of what
 // it replaces.

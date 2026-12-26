@@ -39,6 +39,8 @@ func (j *job) copy(ctx context.Context, e ends, all []*entry) error {
 	var folders, rest []*entry
 	for _, one := range all {
 		switch {
+		case one.Path == "" && one.Reason != "" && len(c.moves) > 0 && c.before(one):
+			// Its original has gone, but the answer was lost.
 		case one.Kind == api.FileKindDir:
 			folders = append(folders, one)
 		case one.Reason != "" || one.Kind == api.FileKindOther:
@@ -76,8 +78,12 @@ func (c *copying) arrival(e *entry) api.TransferNew {
 	}
 	n := api.TransferNew{Path: name, Kind: e.Kind, Size: e.Size, Modified: e.Modified, Mode: e.Mode, Target: e.Target,
 		Replace: it.replace && !e.twin, Again: c.tried}
-	if c.Order.Move && e.Kind == api.FileKindFile {
-		n.Source = &api.TransferSource{Path: path.Join(it.path, e.Path), Revision: e.Revision}
+	if c.Order.Move {
+		n.Again = c.tried && !e.twin // which would be taken for the other one
+		n.Mode &= 0o700              // until it is handed over
+		if e.Kind == api.FileKindFile {
+			n.Source = &api.TransferSource{Path: path.Join(it.path, e.Path), Revision: e.Revision, Former: c.former[e.key()]}
+		}
 	}
 	return n
 }

@@ -5,7 +5,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 	"time"
 )
@@ -23,6 +22,8 @@ func copied(t *testing.T) (tr, to *Tree, dir string, h Handed) {
 	t.Cleanup(func() { _ = to.Close() })
 	return tr, to, dir, Handed{Path: "d/f", To: "d/f", Kind: KindFile, Revision: walkAll(t, tr, 1, "d/f")[0].Revision}
 }
+
+func handOver(tr, to *Tree, h Handed) error { return tr.HandOver(to, []Handed{h})[0] }
 
 func TestMoveToAnotherFileSystem(t *testing.T) {
 	tr, dir := tree(t)
@@ -46,26 +47,35 @@ func TestMoveToAnotherFileSystem(t *testing.T) {
 
 func TestHandOver(t *testing.T) {
 	tr, to, dir, h := copied(t)
-	if runtime.GOOS != "windows" {
-		if err := os.Chmod(filepath.Join(dir, "d", "f"), 0o440); err != nil {
-			t.Fatal(err)
-		}
+	if err := os.Chmod(filepath.Join(dir, "d", "f"), 0o440); err != nil {
+		t.Fatal(err)
 	}
-	if err := tr.HandOver(to, Handed{Path: "d", To: "d", Kind: KindDir}); !errors.Is(err, ErrNotEmpty) {
+	broken := errors.New("broken off")
+	setFault(t, func(step string) error {
+		if step == "hand over" {
+			return broken
+		}
+		return nil
+	})
+	if err := handOver(tr, to, h); !errors.Is(err, broken) { // the copy is read-only already for the next try
+		t.Error(err)
+	}
+	setFault(t, func(string) error { return nil })
+	if err := handOver(tr, to, Handed{Path: "d", To: "d", Kind: KindDir}); !errors.Is(err, ErrNotEmpty) {
 		t.Errorf("a folder with an entry: %v", err)
 	}
 	for range 2 { // an answer may have been lost
-		if err := tr.HandOver(to, h); err != nil {
+		if err := handOver(tr, to, h); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := tr.HandOver(to, Handed{Path: "d", To: "d", Kind: KindDir, Made: true}); err != nil {
+	if err := handOver(tr, to, Handed{Path: "d", To: "d", Kind: KindDir, Made: true}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Lstat(filepath.Join(dir, "d")); !errors.Is(err, fs.ErrNotExist) || get(t, dir, "to/d/f") != "content" {
 		t.Error("not moved", err)
 	}
-	if info, err := os.Stat(filepath.Join(dir, "to", "d", "f")); err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0o440 {
+	if info, err := os.Stat(filepath.Join(dir, "to", "d", "f")); err != nil || info.Mode().Perm()&0o222 != 0 {
 		t.Error(info.Mode(), err)
 	}
 }
@@ -93,7 +103,7 @@ func TestHandOverKeepsTheOriginal(t *testing.T) {
 			if err := c.do(dir, &h); err != nil {
 				t.Fatal(err)
 			}
-			if err := tr.HandOver(to, h); !errors.Is(err, c.want) {
+			if err := handOver(tr, to, h); !errors.Is(err, c.want) {
 				t.Errorf("%v, want %v", err, c.want)
 			}
 			if get(t, dir, "d/f") != "content" {
@@ -109,7 +119,7 @@ func TestHandOverKeepsTheOriginal(t *testing.T) {
 			}
 			return nil
 		})
-		if err := tr.HandOver(to, h); err == nil || get(t, dir, "d/f") != "content" {
+		if err := handOver(tr, to, h); err == nil || get(t, dir, "d/f") != "content" {
 			t.Errorf("%s: %v", step, err)
 		}
 	}
@@ -117,10 +127,64 @@ func TestHandOverKeepsTheOriginal(t *testing.T) {
 
 func TestNarrowed(t *testing.T) {
 	for mode, want := range map[fs.FileMode]fs.FileMode{
-		0o640: 0o600, 0o664: 0o644, 0o755: 0o755, 0o770: 0o700, 0o600: 0o600, 0o755 | fs.ModeSetgid: 0o755,
+		0o640: 0o600, 0o664: 0o644, 0o755: 0o755, 0o770: 0o700, 0o604: 0o600, 0o751: 0o711, 0o755 | fs.ModeSetgid: 0o755,
 	} {
 		if got := narrowed(mode); got != want {
 			t.Errorf("%v: %v, want %v", mode, got, want)
+		}
+	}
+}
+
+// A second try takes only the same content for its own copy, and replaces an older one only if nobody has changed it.
+func TestCopyingAgainWithinTheMachine(t *testing.T) {
+	when := time.Unix(1_600_000_000, 0)
+	for name, c := range map[string]struct {
+		there  string
+		former bool
+		want   error
+	}{
+		"own copy":  {there: "content", want: ErrPresent},
+		"other one": {there: "CONTENT", want: ErrExists},
+		"older one": {there: "CONTENT", former: true},
+	} {
+		tr, to, dir, _ := copied(t)
+		put(t, dir, "to/d/f", c.there)
+		for _, f := range []string{"d/f", "to/d/f"} {
+			if err := os.Chtimes(filepath.Join(dir, filepath.FromSlash(f)), when, when); err != nil {
+				t.Fatal(err)
+			}
+		}
+		o := &Original{Tree: tr, Path: "d/f", Revision: walkAll(t, tr, 1, "d/f")[0].Revision}
+		if c.former {
+			o.Former = o.Revision
+		}
+		in, err := to.Begin(Arrival{Path: "d/f", Size: 7, Modified: when, Again: true, Original: o})
+		if c.want == nil && err == nil {
+			in.Discard()
+		} else if !errors.Is(err, c.want) {
+			t.Errorf("%s: %v, want %v", name, err, c.want)
+		}
+	}
+	tr, to, dir, _ := copied(t)
+	put(t, dir, "to/d/f", "edited by the user")
+	_, err := to.Begin(Arrival{Path: "d/f", Size: 7, Modified: when, Again: true,
+		Original: &Original{Tree: tr, Path: "d/f", Revision: "x", Former: walkAll(t, tr, 1, "d/f")[0].Revision}})
+	if !errors.Is(err, ErrExists) {
+		t.Errorf("an edited copy: %v", err)
+	}
+}
+
+// What holds the original is never joined with it.
+func TestMoveNeverReplacesWhatHoldsIt(t *testing.T) {
+	tr, dir := tree(t)
+	put(t, dir, "m/m/z", "z")
+	info, err := os.Lstat(filepath.Join(dir, "m", "m"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, replace := range []bool{false, true} {
+		if err := tr.place("m/m", "m", info, replace, true, nil); !errors.Is(err, ErrHolds) {
+			t.Error(err)
 		}
 	}
 }

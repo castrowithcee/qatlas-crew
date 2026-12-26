@@ -130,7 +130,7 @@ func (m *Model) hintEnded(j transfer.Job, here bool) {
 
 func (m *Model) hintUnmoved(j transfer.Job) {
 	if j.State == transfer.Stopped {
-		m.hintSay("Stopped, the originals stay")
+		m.hintSay("Stopped, what has not moved yet stays")
 		return
 	}
 	m.hintRefused("Not all could be moved, see Transfers")

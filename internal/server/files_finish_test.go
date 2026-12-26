@@ -39,7 +39,7 @@ func TestTransferWithinTheMachine(t *testing.T) {
 		t.Fatalf("%+v", out)
 	}
 	c.must(api.MethodTransferFinish, finish, &early)
-	if early.Entries[0].Status != api.TransferDone || early.Entries[1].Status != api.TransferFailed || early.Entries[2].Status != api.TransferFailed {
+	if early.Entries[0].Status != api.TransferDone || early.Entries[1].Status != api.TransferChanged || early.Entries[2].Status != api.TransferFailed {
 		t.Errorf("before the large file is there: %+v", early)
 	}
 	id := out.Entries[1].Upload

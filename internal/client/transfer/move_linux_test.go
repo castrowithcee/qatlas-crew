@@ -40,22 +40,22 @@ func apart(t *testing.T) (from, to string) {
 	if device(t, from) == device(t, "/dev/shm") {
 		t.Skip("only one file system")
 	}
-	to, err := os.MkdirTemp("/dev/shm", "qcrew-test-")
+	other, err := os.MkdirTemp("/dev/shm", "qcrew-test-")
 	if err != nil {
 		t.Skip(err)
 	}
-	t.Cleanup(func() { _ = os.RemoveAll(to) })
+	t.Cleanup(func() { _ = os.RemoveAll(other) })
 	tree, err := files.Open("/")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = tree.Close() }()
 	aged(t, filepath.Join(from, "x"), "")
-	out, err := tree.Move([]string{from[1:] + "/x"}, to[1:], false)
+	out, err := tree.Move([]string{from[1:] + "/x"}, other[1:], false)
 	if err != nil || !errors.Is(out[0].Err, files.ErrApart) {
 		t.Fatal(out, err)
 	}
-	return from[1:], to[1:]
+	return from[1:], other[1:]
 }
 
 var when = time.Unix(1_600_000_000, 0)

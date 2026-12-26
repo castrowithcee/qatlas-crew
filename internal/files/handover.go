@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path"
 )
 
 var (
@@ -24,50 +25,90 @@ type Handed struct {
 	Made bool
 }
 
-// HandOver ends the move of an entry to another file system: it removes the original, if that is still what was
-// copied and the copy in the folder is whole. Before that the copy gets the owner, the rights and the attributes of
-// the original as far as its file system has them, and is written to the disk. An original that is gone is no error.
-// What a folder holds has to be handed over before the folder.
-func (t *Tree) HandOver(folder *Tree, h Handed) error {
-	if h.Path == "" {
-		return ErrRoot
+// HandOver ends the move of entries to another file system: it removes each original that is still what was copied, if
+// the copy in the folder is whole. Before that the copy gets the owner, the rights and the attributes of the original as
+// far as its file system has them, and is written to the disk with the folders above it. An original that is gone is no
+// error. What a folder holds has to come before the folder. There is one error for each entry.
+func (t *Tree) HandOver(folder *Tree, all []Handed) []error {
+	out := make([]error, len(all))
+	synced := map[string]bool{}
+	for i, h := range all {
+		if out[i] = t.settle(folder, h); out[i] != nil {
+			continue
+		}
+		for dir := path.Dir(h.To); !synced[dir]; dir = path.Dir(dir) { // ends with "."
+			synced[dir] = true
+			folder.syncDir(dir)
+		}
 	}
-	name, err := Check(h.Path)
-	if err != nil {
+	for i, h := range all {
+		if out[i] == nil {
+			out[i] = t.release(folder, h)
+		}
+	}
+	return out
+}
+
+// settle checks the copy of h and makes it last.
+func (t *Tree) settle(folder *Tree, h Handed) error {
+	info, err := t.original(h)
+	if err != nil || info == nil {
 		return err
 	}
 	to, err := checkArrival(h.To)
 	if err != nil {
 		return err
 	}
-	writes.Lock()
-	defer writes.Unlock()
-	info, err := t.root.Lstat(name)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil
-	}
-	if err != nil {
-		return copyError(err)
-	}
-	if !t.is(name, info, h) {
-		return ErrStale
-	}
 	if err := folder.holds(to, info, h); err != nil {
 		return err
 	}
-	if h.Kind == KindFile || h.Kind == KindDir && h.Made {
-		if err := t.handRights(folder, name, to, info); err != nil {
-			return copyError(err)
+	if h.Kind != KindFile {
+		return nil
+	}
+	return copyError(t.handRights(folder, h.Path, to, info))
+}
+
+// original describes the original of h, nil if it is gone.
+func (t *Tree) original(h Handed) (fs.FileInfo, error) {
+	if h.Path == "" {
+		return nil, ErrRoot
+	}
+	name, err := Check(h.Path)
+	if err != nil {
+		return nil, err
+	}
+	info, err := t.root.Lstat(name)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, copyError(err)
+	}
+	if !t.is(name, info, h) {
+		return nil, ErrStale
+	}
+	return info, nil
+}
+
+// release removes the original of h, whose copy is settled.
+func (t *Tree) release(folder *Tree, h Handed) error {
+	if h.Kind == KindDir && h.Made { // now, as they may keep out what has to be done in it before
+		if info, err := t.original(h); err == nil && info != nil {
+			if err := t.handRights(folder, h.Path, h.To, info); err != nil {
+				return copyError(err)
+			}
 		}
 	}
 	if err := fault("hand over"); err != nil {
 		return err
 	}
-	// It may have changed while the copy was written to the disk.
-	if info, err = t.root.Lstat(name); err != nil || !t.is(name, info, h) {
-		return ErrStale
+	writes.Lock()
+	defer writes.Unlock()
+	info, err := t.original(h) // it may have changed while the copy was written to the disk
+	if err != nil || info == nil {
+		return err
 	}
-	return t.remove(name, info, false)
+	return t.remove(h.Path, info, false)
 }
 
 // holds checks that the entry to is a whole copy of h, whose original old describes.
@@ -105,38 +146,47 @@ func (t *Tree) is(name string, info fs.FileInfo, h Handed) bool {
 
 // handRights gives the copy to what the original name has besides its content, and writes a file to the disk.
 func (t *Tree) handRights(folder *Tree, name, to string, info fs.FileInfo) error {
-	how := os.O_WRONLY | openFlags
-	if info.IsDir() {
-		how = os.O_RDONLY | openFlags
+	read := os.O_RDONLY | openFlags
+	var f *os.File
+	err := fs.ErrPermission
+	if !info.IsDir() {
+		f, err = folder.root.OpenFile(to, os.O_WRONLY|openFlags, 0)
 	}
-	f, err := folder.root.OpenFile(to, how, 0)
+	// An earlier try may have got as far as to make the copy read-only, which comes after all else.
+	last := errors.Is(err, fs.ErrPermission)
+	if last {
+		f, err = folder.root.OpenFile(to, read, 0)
+	}
 	if err != nil {
 		return err
 	}
 	defer func() { _ = f.Close() }()
-	from, err := t.root.OpenFile(name, os.O_RDONLY|openFlags, 0)
+	from, err := t.root.OpenFile(name, read, 0)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = from.Close() }()
 	// Not every file system has all of this, and that is no reason to refuse the move.
-	mode := info.Mode() & (fs.ModePerm | fs.ModeSetuid | fs.ModeSetgid | fs.ModeSticky)
-	if owner, list := keepOwner(f, info), handAttributes(f, from); owner != nil || list != nil {
+	mode := info.Mode()
+	if keepOwner(f, info) != nil {
 		mode = narrowed(mode)
 	}
-	_ = setMode(f, mode)
-	if info.IsDir() {
-		return nil
+	if handAttributes(f, from) != nil {
+		mode &= fs.ModeDir | 0o700 // nobody knows whom the access list has kept out
 	}
 	if err := fault("hand over sync"); err != nil {
 		return err
 	}
-	return f.Sync()
+	if err := f.Sync(); err != nil && !last {
+		return err
+	}
+	_ = setMode(f, mode)
+	return nil
 }
 
-// narrowed is mode for a copy with another owner or group or without the access list, whose limits the rights of the
-// group are where there is one: that group gets only what everybody has.
+// narrowed is mode for a copy with another owner or group. Nobody knows who of the new group was in the old one, so the
+// group and all others get only what both had.
 func narrowed(mode fs.FileMode) fs.FileMode {
-	perm := mode.Perm()
-	return perm&^0o070 | perm&(perm&0o007<<3)
+	both := mode >> 3 & mode & 0o007
+	return mode&(fs.ModeDir|0o700) | both<<3 | both
 }

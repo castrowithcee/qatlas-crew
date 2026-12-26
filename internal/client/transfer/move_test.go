@@ -1,6 +1,7 @@
 package transfer
 
 import (
+	"errors"
 	"slices"
 	"testing"
 	"testing/synctest"
@@ -58,7 +59,7 @@ func TestMoveRemovesWhatIsCopied(t *testing.T) {
 		if want := []string{"f", "d/sub/b", "d/sub", "d/l", "d/a", "d"}; !slices.Equal(s.removed(), want) {
 			t.Errorf("removed %q", s.removed())
 		}
-		if want := []Moved{{"d", "into/d"}, {"f", "into/f 2"}}; !slices.Equal(j.Moved, want) || j.Trouble != 0 {
+		if want := []Moved{{"f", "into/f 2"}, {"d", "into/d"}}; !slices.Equal(j.Moved, want) || j.Trouble != 0 {
 			t.Errorf("%+v", j)
 		}
 		if b, d := s.gone[1], s.gone[5]; b.To != "d/sub/b" || b.Revision != "b" || !d.Made || s.gone[3].Target != "a" || s.gone[0].To != "f 2" {
@@ -93,6 +94,67 @@ func TestMoveKeepsWhatIsNotComplete(t *testing.T) {
 		}
 		if d := s.gone[4]; d.Path != "d" || !d.Made {
 			t.Errorf("a folder of the first try: %+v", d)
+		}
+	})
+}
+
+// What was changed after it was copied is copied again, and what is gone although nobody said so has arrived.
+func TestMoveAgain(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s, m := moving(), New()
+		defer m.Close()
+		s.stale = "d/a"
+		id := m.Start(move(s, "d", "f"))
+		if j := only(t, m, Done); j.Trouble != 1 || !slices.Equal(j.Moved, []Moved{{"f", "into/f"}}) {
+			t.Errorf("%+v", j)
+		}
+		s.stale, s.news, s.gone = "", nil, nil
+		list := s.list
+		s.list = func(p api.TransferList) (api.TransferListed, error) {
+			out, err := list(p)
+			out.Entries = slices.DeleteFunc(out.Entries, func(e api.TransferEntry) bool { return e.Path == "l" || e.Path == "sub/b" })
+			out.Entries[1].Revision = "a2"
+			return out, err
+		}
+		m.Retry(id)
+		j := only(t, m, Done)
+		if len(s.news) != 1 || s.news[0].Path != "d/a" || *s.news[0].Source != (api.TransferSource{Path: "d/a", Revision: "a2", Former: "a"}) {
+			t.Errorf("made %+v", s.news)
+		}
+		if !slices.Equal(j.Moved, []Moved{{"d", "into/d"}}) || j.Trouble != 0 {
+			t.Errorf("%+v", j)
+		}
+	})
+	synctest.Test(t, func(t *testing.T) {
+		s, m := moving(), New()
+		defer m.Close()
+		s.broken = errors.New("no answer")
+		id := m.Start(move(s, "f"))
+		only(t, m, Failed)
+		s.broken = nil
+		s.list = func(api.TransferList) (api.TransferListed, error) {
+			return api.TransferListed{Root: "/", Entries: []api.TransferEntry{{Kind: api.FileKindOther, Reason: "no such file"}}}, nil
+		}
+		m.Retry(id)
+		if j := only(t, m, Done); j.Trouble != 0 || len(j.Moved) != 1 {
+			t.Errorf("%+v", j)
+		}
+	})
+}
+
+// Until it is handed over nobody else can read a copy.
+func TestMovedCopiesArePrivateAtFirst(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s, m := moving(), New()
+		defer m.Close()
+		s.list = func(api.TransferList) (api.TransferListed, error) {
+			return api.TransferListed{Root: "/", Entries: []api.TransferEntry{{Kind: api.FileKindDir, Mode: 0o775},
+				{Path: "a", Kind: api.FileKindFile, Mode: 0o664, Size: 1}}}, nil
+		}
+		m.Start(move(s, "d"))
+		only(t, m, Done)
+		if len(s.news) != 2 || s.news[0].Mode != 0o700 || s.news[1].Mode != 0o600 {
+			t.Errorf("%+v", s.news)
 		}
 	})
 }

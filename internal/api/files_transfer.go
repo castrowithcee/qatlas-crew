@@ -151,6 +151,8 @@ type TransferNew struct {
 type TransferSource struct {
 	Path     string `json:"path"` // below the root
 	Revision string `json:"revision"`
+	// Former is the revision an earlier try has copied. That copy is replaced if nobody has changed it.
+	Former string `json:"former,omitempty"`
 }
 
 // TransferOutcomes says what became of each entry, in the order asked for.
@@ -212,7 +214,7 @@ func init() {
 		"api.TransferNew.kind":       kinds,
 		"api.TransferMoved.kind":     kinds,
 		"api.TransferData.status":    {TransferDone, TransferChanged, TransferFailed},
-		"api.TransferOutcome.status": {TransferDone, TransferOpen, TransferExists, TransferFailed},
+		"api.TransferOutcome.status": {TransferDone, TransferOpen, TransferExists, TransferChanged, TransferFailed},
 	})
 	maps.Copy(fieldDocs, transferDocs)
 }
@@ -262,8 +264,9 @@ var transferDocs = map[string]string{
 	"api.TransferNew.stamp":        "only set the last change of a folder that is there",
 	"api.TransferSource.path":      "path of the file below the root",
 	"api.TransferSource.revision":  "revision of the file as listed",
+	"api.TransferSource.former":    "revision that an earlier try has copied, whose copy is replaced if nobody has changed it",
 	"api.TransferOutcomes.entries": "one for each entry, in the order asked for",
-	"api.TransferOutcome.status":   "done, open if the content has to follow, exists or failed",
+	"api.TransferOutcome.status":   "done, open if the content has to follow, exists, changed if the original or its copy is no longer what was copied, or failed",
 	"api.TransferOutcome.upload":   "names the opened file on this connection",
 	"api.TransferOutcome.made":     "the folder is new",
 	"api.TransferOutcome.reason":   "why it failed",

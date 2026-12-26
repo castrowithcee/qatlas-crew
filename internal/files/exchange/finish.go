@@ -2,6 +2,7 @@ package exchange
 
 import (
 	"context"
+	"errors"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
@@ -22,13 +23,20 @@ func (f *Files) Finish(ctx context.Context, p api.TransferFinish) (out api.Trans
 		return out, err
 	}
 	defer func() { _ = tree.Close() }()
-	out.Entries = make([]api.TransferOutcome, len(p.Entries))
+	all := make([]files.Handed, len(p.Entries))
 	for i, e := range p.Entries {
-		if err := ctx.Err(); err != nil {
-			return out, err
+		all[i] = files.Handed{Path: e.Path, To: e.To, Kind: files.Kind(e.Kind), Revision: e.Revision, Target: e.Target,
+			Made: e.Made}
+	}
+	if err := ctx.Err(); err != nil {
+		return out, err
+	}
+	for _, err := range tree.HandOver(folder, all) {
+		o := outcome(err)
+		if errors.Is(err, files.ErrStale) || errors.Is(err, files.ErrNoCopy) {
+			o.Status = api.TransferChanged
 		}
-		out.Entries[i] = outcome(tree.HandOver(folder, files.Handed{Path: e.Path, To: e.To, Kind: files.Kind(e.Kind),
-			Revision: e.Revision, Target: e.Target, Made: e.Made}))
+		out.Entries = append(out.Entries, o)
 	}
 	return out, nil
 }

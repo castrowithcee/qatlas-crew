@@ -179,7 +179,7 @@ func (m *Manager) Start(o Order) (id int) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.last++
-	j := &job{Job: Job{ID: m.last, Order: o}, m: m, done: map[key]bool{}, moves: map[key]api.TransferMoved{}, answer: make(chan Choice, 1)}
+	j := &job{Job: Job{ID: m.last, Order: o}, m: m, done: map[key]bool{}, moves: map[key]api.TransferMoved{}, former: map[key]string{}, answer: make(chan Choice, 1)}
 	m.jobs = append(m.jobs, j)
 	m.begin(j)
 	return j.ID

@@ -255,6 +255,9 @@ func (f *Files) put(tree, folder *files.Tree, e api.TransferNew) api.TransferOut
 	if e.Modified != 0 {
 		a.Modified = time.Unix(0, e.Modified)
 	}
+	if e.Source != nil {
+		a.Original = &files.Original{Tree: tree, Path: e.Source.Path, Revision: e.Source.Revision, Former: e.Source.Former}
+	}
 	switch {
 	case e.Kind == api.FileKindDir && e.Stamp:
 		return outcome(folder.StampFolder(a))

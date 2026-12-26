@@ -34,8 +34,20 @@ func linkCount(f *os.File) (uint64, error) {
 
 // keepAttributes gives f the access list and the marks of from, such as hidden.
 func keepAttributes(f, from *os.File) error {
-	if err := handAttributes(f, from); err != nil {
+	info, err := from.Stat()
+	if err != nil {
 		return err
+	}
+	if data, ok := info.Sys().(*syscall.Win32FileAttributeData); ok {
+		name, err := windows.UTF16PtrFromString(f.Name())
+		if err != nil {
+			return err
+		}
+		const kept = windows.FILE_ATTRIBUTE_HIDDEN | windows.FILE_ATTRIBUTE_SYSTEM | windows.FILE_ATTRIBUTE_ARCHIVE |
+			windows.FILE_ATTRIBUTE_NOT_CONTENT_INDEXED
+		if marks := data.FileAttributes & kept; marks != 0 && windows.SetFileAttributes(name, marks) != nil {
+			return ErrRights
+		}
 	}
 	sd, err := windows.GetSecurityInfo(windows.Handle(from.Fd()), windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
 	if err != nil {
@@ -59,40 +71,29 @@ func keepAttributes(f, from *os.File) error {
 	return nil
 }
 
-// handAttributes gives f only the marks of from. As in Explorer, what goes to another drive gets the access list of the
-// folder there.
-func handAttributes(f, from *os.File) error {
-	info, err := from.Stat()
-	if err != nil {
-		return err
+// keepOwner and keepMode do nothing: whoever saves owns the new file, its rights are in the access list, and a
+// read-only one is never replaced.
+func keepOwner(*os.File, fs.FileInfo) error { return nil }
+
+func keepMode(*os.File, fs.FileInfo) error { return nil }
+
+// setMode marks f as read-only if nobody may write to it. The mark says nothing about a folder.
+func setMode(f *os.File, mode fs.FileMode) error {
+	if mode.IsDir() || mode.Perm()&0o222 != 0 {
+		return nil
 	}
-	if data, ok := info.Sys().(*syscall.Win32FileAttributeData); ok {
-		name, err := windows.UTF16PtrFromString(f.Name())
-		if err != nil {
-			return err
-		}
-		const kept = windows.FILE_ATTRIBUTE_HIDDEN | windows.FILE_ATTRIBUTE_SYSTEM | windows.FILE_ATTRIBUTE_ARCHIVE |
-			windows.FILE_ATTRIBUTE_NOT_CONTENT_INDEXED
-		if marks := data.FileAttributes & kept; marks != 0 && windows.SetFileAttributes(name, marks) != nil {
-			return ErrRights
-		}
-	}
-	return nil
+	return f.Chmod(0o444)
 }
 
-func setMode(*os.File, fs.FileMode) error { return nil }
+// handAttributes is keepAttributes for an entry that goes to another drive. Rules that it had from its folder make way
+// for those of the new one, as always here.
+func handAttributes(f, from *os.File) error { return keepAttributes(f, from) }
 
 // apart knows nothing here: a move finds out by itself.
 func apart(fs.FileInfo, fs.FileInfo) bool { return false }
 
 // otherDevice is what the system says about a rename to another drive.
 const otherDevice = windows.ERROR_NOT_SAME_DEVICE
-
-// keepOwner and keepMode do nothing: whoever saves owns the new file, its rights are in the access list, and a
-// read-only one is never replaced.
-func keepOwner(*os.File, fs.FileInfo) error { return nil }
-
-func keepMode(*os.File, fs.FileInfo) error { return nil }
 
 func isAbs(target string) bool {
 	return filepath.VolumeName(target) != "" || strings.HasPrefix(slashed(target), "/")

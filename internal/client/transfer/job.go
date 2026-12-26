@@ -44,6 +44,7 @@ type job struct {
 	items  []item // nil until the names are settled
 	done   map[key]bool
 	moves  map[key]api.TransferMoved // of what is done, for a move
+	former map[key]string            // revisions of copies that a move has to make again
 	made   []api.TransferNew         // folders that still get their time
 	tried  bool                      // entries may be there from an earlier try
 	source api.FilesAt               // as the first answer has settled it

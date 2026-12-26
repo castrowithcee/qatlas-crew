@@ -165,12 +165,12 @@ func (t *Tree) place(from, to string, info fs.FileInfo, replace, otherDisk bool,
 		return err
 	case slices.ContainsFunc(moved, func(m fs.FileInfo) bool { return os.SameFile(m, there) }):
 		return ErrTwice
+	case (replace || otherDisk) && t.within(path.Dir(from), there):
+		return ErrHolds
 	case otherDisk: // whoever copies it asks what to do about the name
 		return ErrApart
 	case !replace:
 		return ErrExists
-	case t.within(path.Dir(from), there):
-		return ErrHolds
 	}
 	return t.replaceEntry(from, to, info, there)
 }

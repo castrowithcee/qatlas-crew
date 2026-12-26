@@ -188,7 +188,7 @@ func transferStand(j transfer.Job) (text string, bad bool) {
 		return "Not finished: " + transferProblem(j.Err), true
 	case j.State == transfer.Stopped:
 		if j.Order.Move {
-			count += ", the originals stay"
+			count += ", what has not moved yet stays"
 		}
 		return "Stopped after " + count, false
 	case j.Trouble > 0:

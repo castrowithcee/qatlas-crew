@@ -6081,6 +6081,10 @@
                   "source": {
                     "description": "file of this machine with the content, instead of data",
                     "properties": {
+                      "former": {
+                        "description": "revision that an earlier try has copied, whose copy is replaced if nobody has changed it",
+                        "type": "string"
+                      },
                       "path": {
                         "description": "path of the file below the root",
                         "type": "string"
@@ -6157,11 +6161,12 @@
                     "type": "string"
                   },
                   "status": {
-                    "description": "done, open if the content has to follow, exists or failed",
+                    "description": "done, open if the content has to follow, exists, changed if the original or its copy is no longer what was copied, or failed",
                     "enum": [
                       "done",
                       "open",
                       "exists",
+                      "changed",
                       "failed"
                     ],
                     "type": "string"
@@ -6235,11 +6240,12 @@
           "type": "string"
         },
         "status": {
-          "description": "done, open if the content has to follow, exists or failed",
+          "description": "done, open if the content has to follow, exists, changed if the original or its copy is no longer what was copied, or failed",
           "enum": [
             "done",
             "open",
             "exists",
+            "changed",
             "failed"
           ],
           "type": "string"
@@ -6345,11 +6351,12 @@
                     "type": "string"
                   },
                   "status": {
-                    "description": "done, open if the content has to follow, exists or failed",
+                    "description": "done, open if the content has to follow, exists, changed if the original or its copy is no longer what was copied, or failed",
                     "enum": [
                       "done",
                       "open",
                       "exists",
+                      "changed",
                       "failed"
                     ],
                     "type": "string"
@@ -6411,11 +6418,12 @@
           "type": "string"
         },
         "status": {
-          "description": "done, open if the content has to follow, exists or failed",
+          "description": "done, open if the content has to follow, exists, changed if the original or its copy is no longer what was copied, or failed",
           "enum": [
             "done",
             "open",
             "exists",
+            "changed",
             "failed"
           ],
           "type": "string"
