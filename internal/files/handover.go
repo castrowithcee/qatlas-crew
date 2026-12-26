@@ -38,11 +38,12 @@ func (t *Tree) HandOver(folder *Tree, all []Handed) []error {
 	out := make([]error, len(all))
 	synced := map[string]error{}
 	for i, h := range all {
-		if out[i] = t.settle(folder, h); out[i] == nil {
-			out[i] = folder.keep(path.Dir(h.To), synced)
+		there, err := t.settle(folder, h)
+		if there && err == nil {
+			err = folder.keep(path.Dir(h.To), synced)
 		}
-		if errors.Is(out[i], errUnwritten) {
-			folder.drop(h)
+		if out[i] = err; errors.Is(err, errUnwritten) {
+			t.drop(folder, h)
 		}
 	}
 	for i, h := range all {
@@ -88,33 +89,36 @@ func (t *Tree) syncFolder(dir string) error {
 	return nil
 }
 
-// drop removes the copy of h that did not reach the disk, unless somebody has changed it. The system tells of such an
-// error only once, so another try would take the copy for a good one.
-func (t *Tree) drop(h Handed) {
+// drop removes the copy of h that did not reach the disk, unless somebody has changed it or it is the only one left. The
+// system tells of such an error only once, so another try would take the copy for a good one.
+func (t *Tree) drop(folder *Tree, h Handed) {
 	writes.Lock()
 	defer writes.Unlock()
-	if info, err := t.there(h.To); err == nil && info != nil && (h.Kind == KindLink || looksLike(info, h.Revision)) {
-		_ = t.root.Remove(h.To)
+	if info, err := t.original(h); err != nil || info == nil {
+		return
+	}
+	if info, err := folder.there(h.To); err == nil && info != nil && (h.Kind == KindLink || looksLike(info, h.Revision)) {
+		_ = folder.root.Remove(h.To)
 	}
 }
 
-// settle checks the copy of h and makes it last.
-func (t *Tree) settle(folder *Tree, h Handed) error {
+// settle checks the copy of h and makes it last. It reports false if there is no original any more.
+func (t *Tree) settle(folder *Tree, h Handed) (bool, error) {
 	to, err := checkArrival(h.To)
 	if err != nil {
-		return err
+		return false, err
 	}
 	info, err := t.original(h)
 	if err != nil || info == nil {
-		return err
+		return false, err
 	}
 	if err := folder.holds(to, info, h); err != nil {
-		return err
+		return true, err
 	}
 	if h.Kind != KindFile {
-		return nil
+		return true, nil
 	}
-	return t.handRights(folder, h.Path, to, info)
+	return true, t.handRights(folder, h.Path, to, info)
 }
 
 // original describes the original of h, nil if it is gone.

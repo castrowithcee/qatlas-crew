@@ -114,7 +114,30 @@ func TestHandOverKeepsTheOriginal(t *testing.T) {
 	}
 }
 
-func TestHandOverBrokenOff(t *testing.T) {
+func TestHandOverKeepsTheOnlyCopy(t *testing.T) {
+	for _, gone := range []string{"before", "meanwhile"} { // then the copy is the only one
+		tr, to, dir, h := copied(t)
+		original := filepath.Join(dir, "d", "f")
+		if gone == "before" {
+			if err := os.Remove(original); err != nil {
+				t.Fatal(err)
+			}
+		}
+		setFault(t, func(step string) error {
+			if step != "hand over folder" {
+				return nil
+			}
+			_ = os.Remove(original)
+			return errors.New("broken off")
+		})
+		_ = handOver(tr, to, h)
+		if get(t, dir, "to/d/f") != "content" {
+			t.Errorf("%s: nothing is left", gone)
+		}
+	}
+}
+
+func TestHandOverMakesACopyAnew(t *testing.T) {
 	for _, step := range []string{"hand over", "hand over sync", "hand over folder"} {
 		tr, to, dir, h := copied(t)
 		setFault(t, func(s string) error {
@@ -196,7 +219,7 @@ func TestCopyingAgainWithinTheMachine(t *testing.T) {
 	if info, err := os.Stat(filepath.Join(dir, "to", "f")); err != nil || runtime.GOOS != "windows" && info.Mode() != 0o600 {
 		t.Errorf("the rights of what it replaced: %v, %v", info.Mode(), err)
 	}
-	if _, err := try("", false); !errors.Is(err, ErrPresent) {
+	if _, err := try("", false); !errors.Is(err, ErrPresent) || to.NameOf(Arrival{Path: "f", Size: 7, Modified: when}) == "" {
 		t.Errorf("its own copy: %v", err)
 	}
 }

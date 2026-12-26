@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io/fs"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -63,12 +64,24 @@ func looksLike(info fs.FileInfo, revision string) bool {
 // Name tells the file from all others once it is committed, for Original.Former. It is "" if the system cannot.
 func (in *Incoming) Name() string { return in.id }
 
-func (in *Incoming) identify() string {
-	id := fileID(in.f)
-	if id == "" || in.a.Modified.IsZero() {
+func (in *Incoming) identify() string { return identify(in.f, in.a) }
+
+func identify(f *os.File, a Arrival) string {
+	id := fileID(f)
+	if id == "" || a.Modified.IsZero() {
 		return ""
 	}
-	return fmt.Sprintf("%s@%d-%d", id, in.a.Size, in.a.Modified.UnixNano())
+	return fmt.Sprintf("%s@%d-%d", id, a.Size, a.Modified.UnixNano())
+}
+
+// NameOf is Incoming.Name for a file of which Begin has said that it is there already.
+func (t *Tree) NameOf(a Arrival) string {
+	f, err := t.root.Open(a.Path)
+	if err != nil {
+		return ""
+	}
+	defer func() { _ = f.Close() }()
+	return identify(f, a)
 }
 
 // former reports whether the file name, which info describes, is still the one that Name has told of.

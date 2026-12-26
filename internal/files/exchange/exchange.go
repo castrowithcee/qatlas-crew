@@ -286,7 +286,7 @@ func (f *Files) put(tree, folder *files.Tree, e api.TransferNew) api.TransferOut
 func makeFile(folder *files.Tree, a files.Arrival, data []byte) api.TransferOutcome {
 	in, err := folder.Begin(a)
 	if err != nil {
-		return outcome(err)
+		return notBegun(folder, a, err)
 	}
 	if len(data) > 0 {
 		err = in.Write(data, 0)
@@ -298,6 +298,15 @@ func makeFile(folder *files.Tree, a files.Arrival, data []byte) api.TransferOutc
 		return outcome(err)
 	}
 	return committed(in)
+}
+
+// notBegun is the outcome of a file that cannot be made, or that is there already.
+func notBegun(folder *files.Tree, a files.Arrival, err error) api.TransferOutcome {
+	o := outcome(err)
+	if errors.Is(err, files.ErrPresent) {
+		o.Copy = folder.NameOf(a)
+	}
+	return o
 }
 
 func committed(in *files.Incoming) api.TransferOutcome {
@@ -319,7 +328,7 @@ func (f *Files) begin(tree, folder *files.Tree, a files.Arrival, source *api.Tra
 	}
 	if err != nil {
 		one.close()
-		return outcome(err)
+		return notBegun(folder, a, err)
 	}
 	id, err := f.add(one)
 	if err != nil {
