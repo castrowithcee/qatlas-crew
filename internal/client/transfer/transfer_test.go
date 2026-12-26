@@ -283,7 +283,7 @@ func TestProblemsAndRetry(t *testing.T) {
 		mend()
 		m.Retry(id)
 		check(1, 5, 1<<30+1, "d/.bad/f: again true, stamp false", "d/.bad: again true, stamp false",
-			"d/large: again true, stamp false", "d/pipe: special, left out true")
+			"d/large: again true, stamp false", "d/pipe: special, left out true", "d: again false, stamp true")
 		m.Remove(id)
 		if len(m.Jobs()) != 0 {
 			t.Error("the job is still there")
