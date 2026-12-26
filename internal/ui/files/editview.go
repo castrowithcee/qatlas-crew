@@ -39,8 +39,7 @@ func (a *Area) viewEdit(g *page, b *buffer, focused bool) {
 	}
 	b.editor.SetFocused(focused)
 	view, targets := b.editor.View(a.styles, g.width, g.room())
-	view, targets = look.Unkeyed(look.Restyle(view, targets), targets)
-	g.body(view, targets)
+	g.body(look.Restyle(view, targets), targets)
 }
 
 func (a *Area) editKey(b *buffer, msg tea.KeyPressMsg) {

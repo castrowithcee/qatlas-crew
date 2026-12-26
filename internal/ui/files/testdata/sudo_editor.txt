@@ -19,6 +19,6 @@
                          │
                          │
                          │
-                         │        undo      +7 ›              ● modified  line 1, column 2
+                         │  undo      search      +6 ›        ● modified  line 1, column 2
       « Hide sidebar                                             End sudo   Cancel   Save
 

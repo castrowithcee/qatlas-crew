@@ -129,8 +129,7 @@ func (a *Area) viewFile(g *page, d *document) {
 		if d.jump() {
 			out, targets = d.view.View(a.styles, g.width, g.room())
 		}
-		out, targets = look.Unkeyed(look.Restyle(out, targets), targets)
-		g.body(out, targets)
+		g.body(look.Restyle(out, targets), targets)
 	}
 }
 

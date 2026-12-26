@@ -202,7 +202,7 @@ func newPromptEditor(text string) (*tui.Editor, error) {
 	}
 	syntax := code.New()
 	e, err := tui.NewEditor(tui.EditorSpec{
-		Keys: ids, MaxBytes: maxPrompt, Wrap: true,
+		Keys: ids, MaxBytes: maxPrompt, Wrap: true, Lists: true,
 		Highlight: func(s string) [][]tui.TextSpan { return syntax.Highlight("prompt.md", s) },
 	}, keys, translator)
 	if err != nil {

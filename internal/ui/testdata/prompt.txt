@@ -18,7 +18,7 @@
 |                         ││Fix the **login** of `app`.                                                   │|
 |                         ││Grüße 👋                                                                      │|
 |                         ││                                                                              │|
-|                         ││  alt+z undo      alt+s search      ctrl+y redo      +5 ›     line 5, column 1│|
+|                         ││  undo      search      redo      wrap lines on      +4 ›     line 5, column 1│|
 |                         ││                                                    Copy all   Cancel   Apply │|
 |      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                          |
@@ -43,7 +43,7 @@
 |.........................cg.....................jjjjj....................................................g|
 |.........................cg....... ......................................................................g|
 |.........................cgk.............................................................................g|
-|.........................cgbbdddddbbbbbbb..bbdddddbbbbbbbbb..bbddddddbbbbbbb..bbbbbbbb...ccccccccccccccccg|
+|.........................cgbbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbbbbbbbbbbb..bbbbbbbb...ccccccccccccccccg|
 |.........................cg...................................................bbbbbbbbbb.bbbbbbbb.aaaaaaag|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
 |..........................................................................................................|

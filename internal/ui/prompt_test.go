@@ -98,6 +98,40 @@ func TestPromptReadAndWrite(t *testing.T) {
 	}
 }
 
+func TestPromptGoesOnWithLists(t *testing.T) {
+	f, _ := claude(t, wide, 24)
+	f.press("ctrl+e")
+	want := func(what, text string) {
+		t.Helper()
+		if got := f.promptText(); got != text {
+			t.Errorf("%s: %q, want %q", what, got, text)
+		}
+	}
+	write := func(text string) {
+		f.press("ctrl+a", "delete")
+		f.typeText(text)
+	}
+	write("- one")
+	f.press("enter")
+	f.typeText("two")
+	want("enter in a list", "- one\n- two")
+	f.press("tab")
+	want("tab", "- one\n\t- two")
+	f.press("shift+tab")
+	want("shift+tab", "- one\n- two")
+	f.press("enter", "enter")
+	want("enter on an empty item", "- one\n- two\n")
+
+	write("1. one")
+	f.press("enter")
+	f.typeText("two")
+	f.press("enter")
+	f.typeText("three")
+	want("enter in a numbered list", "1. one\n2. two\n3. three")
+	f.press("up", "tab")
+	want("tab in a numbered list", "1. one\n\t1. two\n2. three")
+}
+
 func TestPromptUnchanged(t *testing.T) {
 	f, id := claude(t, wide, 24)
 	f.server.Answer(api.MethodPromptWrite, func(json.RawMessage) (any, string) {

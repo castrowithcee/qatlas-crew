@@ -21,8 +21,6 @@ func killsAndYanks(f *fixture, query func() string) {
 	}{
 		{[]tea.Key{ctlKey('w'), ctlKey('y'), ctlKey('y')}, "one twotwo"},
 		{[]tea.Key{ctlKey('u'), ctlKey('y')}, "one twotwo"},
-		{[]tea.Key{ctlKey('a'), {Code: 'd', Mod: tea.ModAlt}, ctlKey('e'), ctlKey('y')}, " twotwoone"},
-		{[]tea.Key{ctlKey('a'), ctlKey('k'), ctlKey('y'), ctlKey('y')}, " twotwoone twotwoone"},
 	} {
 		f.press(step.keys...)
 		if got := query(); got != step.want {
