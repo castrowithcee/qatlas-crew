@@ -52,6 +52,8 @@ func TestMain(m *testing.M) {
 		os.Exit(RunHolder(args, os.Stderr))
 	case WatchdogCommand:
 		os.Exit(RunWatchdog())
+	case remote.LoginCommand:
+		os.Exit(remote.RunLogin(args, os.Stderr))
 	case "test-attach": // args[0] is where the process id goes
 		if err := os.WriteFile(args[0], []byte(strconv.Itoa(os.Getpid())), 0o600); err != nil {
 			exitWith(err)
