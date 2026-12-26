@@ -340,6 +340,9 @@ func (a *Area) editResult(b *buffer, r tui.EditorResult) {
 	if r.Copy {
 		a.host.Copy(r.Text)
 	}
+	if r.Paste {
+		a.host.Paste()
+	}
 }
 
 func (a *Area) changed(b *buffer) {

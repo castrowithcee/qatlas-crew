@@ -10,7 +10,10 @@ import (
 // key takes a key and reports that the area is done with the keyboard.
 func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	p := a.at
+	defer a.takeCopy()
 	switch {
+	case msg.Keystroke() == "ctrl+v" && a.at.field() != nil:
+		a.host.Paste()
 	case msg.String() == keyEndSudo && a.sudoOpen():
 		a.stopSudo()
 	case p == nil:
@@ -29,12 +32,46 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	return false
 }
 
+// field is the one-line field of the kit that is typed into: a filter or the search of an open file.
+func (p *place) field() kitField {
+	var f kitField
+	switch {
+	case p == nil || p.edit != nil:
+	case p.file != nil:
+		if p.file.view != nil {
+			f = p.file.view
+		}
+	case p.pick != nil:
+		f = p.pick.browser
+	case p.grep != nil:
+		f = p.grep.list
+	case p.browser != nil:
+		f = p.browser
+	}
+	if f == nil || f.Input() != tui.InputText {
+		return nil
+	}
+	return f
+}
+
+type kitField interface {
+	Input() tui.InputFocus
+	Paste(text string) bool
+}
+
+// takeCopy gives the clipboard what such a field has copied.
+func (a *Area) takeCopy() {
+	if text, ok := a.keys.TakeCopy(); ok {
+		a.host.Copy(text)
+	}
+}
+
 func (a *Area) fileKey(p *place, msg tea.KeyPressMsg) {
 	v := p.file.view
 	switch {
 	case v != nil && msg.Keystroke() == "ctrl+f" && v.Input() != tui.InputText:
 		v.Act(tui.ActionSearch)
-	case v != nil && p.file.yank.update(v, msg, func() bool { return v.Update(msg) }):
+	case v != nil && v.Update(msg):
 	case a.keys.Is(msg, tui.ActionEdit, tui.InputNavigation):
 		a.startEdit(p)
 	case a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
@@ -62,11 +99,7 @@ func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
 	case g.typing:
 		a.closeGrep(p)
 	default:
-		var open tui.ItemID
-		handled := g.yank.update(g.list, msg, func() (handled bool) {
-			open, handled = g.list.Update(msg)
-			return handled
-		})
+		open, handled := g.list.Update(msg)
 		switch {
 		case open != "":
 			a.openMatch(p, open)
@@ -162,46 +195,30 @@ func (a *Area) paste(text string) {
 	case p == nil:
 	case p.edit != nil:
 		a.editPaste(p.edit, text)
-	case p.file != nil:
-		if p.file.view != nil {
-			p.file.view.Paste(text)
+	case p.file == nil && p.grep != nil && p.grep.typing:
+		p.grep.input.Insert(text)
+	case p.field() != nil:
+		p.field().Paste(text)
+		if p.browser != nil {
+			if search, ok := p.browser.TakeSearch(); ok {
+				a.find(p, search)
+			}
 		}
-	case p.grep != nil:
-		if p.grep.typing {
-			p.grep.input.Insert(text)
-		} else {
-			p.grep.list.Paste(text)
-		}
-	case p.pick != nil:
-	case p.browser != nil:
+	case p.browsing() && !p.choosing():
 		a.pasteList(p, text)
 	}
 }
 
-// pasteList types a paste into the filter. Elsewhere in the list it does nothing, unless it stands for copied entries or
-// names files dropped on it.
+// pasteList takes a paste in the list, which does nothing unless it stands for copied entries or names files dropped
+// on it.
 func (a *Area) pasteList(p *place, text string) {
-	if p.browser.Input() != tui.InputText {
-		switch t := p.marked(); {
-		case !p.browsing() || p.choosing():
-		case a.host.AreCopied(text):
-			a.pasteEntries(t)
-		default:
-			in, marked := t.into()
-			a.host.DropFiles(in, marked, text)
-		}
+	t := p.marked()
+	if a.host.AreCopied(text) {
+		a.pasteEntries(t)
 		return
 	}
-	// The browser has no paste: type the text, and search once for all of it.
-	var last tui.FileResult
-	for _, r := range text {
-		if res, _ := p.browser.Update(tea.KeyPressMsg{Code: r, Text: string(r)}); res.Search != nil {
-			last = res
-		}
-	}
-	if last.Search != nil {
-		a.find(p, *last.Search)
-	}
+	in, marked := t.into()
+	a.host.DropFiles(in, marked, text)
 }
 
 // HoverAt implements ui.Hoverer.

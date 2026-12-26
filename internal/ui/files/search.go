@@ -29,7 +29,6 @@ type grep struct {
 	root    string
 	matches []api.FileMatch
 	list    *tui.List
-	yank    yank // of the filter of the list
 }
 
 // find asks for the names the browser wants.

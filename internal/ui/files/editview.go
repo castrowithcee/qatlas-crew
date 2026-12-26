@@ -53,10 +53,8 @@ func (a *Area) editKey(b *buffer, msg tea.KeyPressMsg) {
 	case msg.Code == 's' && msg.Mod == tea.ModCtrl:
 		a.save(b, false)
 	default:
-		res, handled, paste := look.EditorKey(b.editor, msg)
+		res, handled := b.editor.Update(msg)
 		switch {
-		case paste:
-			a.host.Paste()
 		case handled:
 			a.editResult(b, res)
 		case back:
