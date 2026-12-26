@@ -20,11 +20,15 @@ const barMoveHere = "h"
 type picker struct {
 	batch   batch
 	browser *tui.FileBrowser
+	finding bool // a search for folders is under way
 }
 
 func (pk *picker) footButtons() []look.Action {
 	if pk.browser.Input() == tui.InputText {
 		return confirm("Apply")
+	}
+	if pk.browser.Searching() {
+		return []look.Action{{Key: "esc", Label: "Back"}, {Key: "enter", Label: "Open", Active: true}}
 	}
 	return []look.Action{{Key: "esc", Label: "Cancel"}, {Key: barMoveHere, Label: "Move here", Active: true}}
 }
@@ -69,34 +73,123 @@ func (pk *picker) folders(dir []string, entries []api.FileEntry) (out []api.File
 	return out
 }
 
-func (a *Area) pickKey(p *place, msg tea.KeyPressMsg) {
-	pk := p.pick
-	typing := pk.browser.Input() == tui.InputText
-	switch {
-	case !typing && a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
-		p.pick = nil
-	case !typing && msg.String() == barMoveHere:
-		a.moveHere(p, pk)
-	case !typing && msg.Keystroke() == "space":
-		// Folders are not selected here.
-	default:
-		if res, _ := pk.browser.Update(msg); res.Load != nil {
-			a.pickList(pk, *res.Load, 0, nil)
+// pickFind asks for the folders below the shown one that the browser wants.
+func (a *Area) pickFind(pk *picker, s tui.FileSearch) {
+	pk.finding = true
+	p := pk.batch.place
+	at := api.FilesAt{Space: p.space, Root: pk.batch.root, Path: keyOf(s.Dir)}
+	ask(a, api.MethodFilesFind, api.FilesSearch{FilesAt: at, Query: s.Query}, func(res api.FileMatches, err error) {
+		if p.pick != pk {
+			return
+		}
+		var current bool
+		if err != nil {
+			current = pk.browser.SetSearchError(s, errors.New(reason(err)))
+		} else {
+			res.Matches = pk.targets(res.Matches)
+			current, _ = pk.browser.SetMatches(s, found(res))
+		}
+		pk.finding = pk.finding && !current
+	})
+}
+
+// targets are the matches that the entries can be moved into: folders, but none of the entries and nothing in them.
+func (pk *picker) targets(matches []api.FileMatch) (out []api.FileMatch) {
+	moved := pk.batch.paths()
+	for _, m := range matches {
+		if m.Kind == api.FileKindDir && !slices.ContainsFunc(moved, func(path string) bool { return m.Path == path || below(m.Path, path) }) {
+			out = append(out, m)
 		}
 	}
+	return out
+}
+
+// closePick ends the choice, and a search in it.
+func (a *Area) closePick(p *place) {
+	if p.pick.finding {
+		a.cancelSearch()
+	}
+	p.pick = nil
+}
+
+func (a *Area) pickKey(p *place, msg tea.KeyPressMsg) {
+	pk := p.pick
+	typing, searching := pk.browser.Input() == tui.InputText, pk.browser.Searching()
+	back := !typing && a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
+	switch {
+	case back && !searching:
+		a.closePick(p)
+	case !typing && !searching && msg.String() == barMoveHere:
+		a.moveHere(p, pk)
+	case !typing && (msg.Keystroke() == "space" || msg.String() == barMoveHere):
+		// Folders are not selected here, and while matches show it is not clear which folder is meant.
+	default:
+		var match []string
+		if a.keys.Is(msg, keyEnter, pk.browser.Input()) {
+			match = pk.match()
+		}
+		a.pickDo(pk, match, func() tui.FileResult {
+			res, _ := pk.browser.Update(msg)
+			if back {
+				pk.browser.Act(tui.ActionBack) // the text of the search goes too
+			}
+			return res
+		})
+	}
+}
+
+// match is the path of the marked match.
+func (pk *picker) match() []string { return (&place{browser: pk.browser}).match() }
+
+// pickDo lets the browser do something and does what it asks for then. match is the one that may be opened by that:
+// the browser would show the folder it lies in.
+func (a *Area) pickDo(pk *picker, match []string, do func() tui.FileResult) {
+	b := pk.browser
+	searched, dir := b.Searching(), b.Dir()
+	res := do()
+	if searched && !b.Searching() && pk.finding {
+		pk.finding = false
+		a.cancelSearch()
+	}
+	if match != nil && res.Load != nil && len(res.Load.Dir) >= len(dir) {
+		res = b.Load(match)
+	}
+	switch {
+	case res.Load != nil:
+		a.pickList(pk, *res.Load, 0, nil)
+	case res.Search != nil:
+		a.pickFind(pk, *res.Search)
+	}
+}
+
+func (a *Area) pickPaste(pk *picker, text string) {
+	a.pickDo(pk, nil, func() (res tui.FileResult) {
+		pk.browser.Paste(text)
+		if search, ok := pk.browser.TakeSearch(); ok {
+			res.Search = &search
+		}
+		return res
+	})
 }
 
 func (a *Area) pickClick(p *place, r tui.MouseResult) {
 	if strings.HasPrefix(r.Item, boxTarget) {
 		return
 	}
-	if res, _ := p.pick.browser.Click(r); res.Load != nil {
-		a.pickList(p.pick, *res.Load, 0, nil)
+	pk := p.pick
+	var match []string
+	if r.Double && pk.browser.Searching() {
+		(&place{browser: pk.browser}).markRow(r.Item) // so that it is the match opened
+		match = pk.match()
 	}
+	a.pickDo(pk, match, func() tui.FileResult {
+		res, _ := pk.browser.Click(r)
+		return res
+	})
 }
 
 func (a *Area) moveHere(p *place, pk *picker) {
-	p.pick = nil
+	a.closePick(p)
 	into := keyOf(pk.browser.Dir())
 	if !slices.ContainsFunc(pk.batch.paths(), func(path string) bool { return parentKey(path) != into }) {
 		a.tell(p, "They are in that folder already.")
