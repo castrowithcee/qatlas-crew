@@ -198,12 +198,16 @@ func (a *Area) paste(text string) {
 	case p.file == nil && p.grep != nil && p.grep.typing:
 		p.grep.input.Insert(text)
 	case p.field() != nil:
+		was := p.browser != nil && p.browser.Searching()
 		p.field().Paste(text)
-		if p.browser != nil {
-			if search, ok := p.browser.TakeSearch(); ok {
-				a.find(p, search)
-			}
+		if p.browser == nil {
+			return
 		}
+		var res tui.FileResult
+		if search, ok := p.browser.TakeSearch(); ok {
+			res.Search = &search
+		}
+		a.result(p, res, was, 0)
 	case p.browsing() && !p.choosing():
 		a.pasteList(p, text)
 	}
