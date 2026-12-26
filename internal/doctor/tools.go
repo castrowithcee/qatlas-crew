@@ -1,0 +1,66 @@
+package doctor
+
+import (
+	"context"
+	"errors"
+	"io/fs"
+	"os"
+
+	kit "github.com/castrowithcee/qatlas-kit/doctor"
+
+	"github.com/castrowithcee/qatlas-crew/internal/agent/integration"
+)
+
+func (d Deps) checkTool(name, next string) func() []kit.Finding {
+	return func() []kit.Finding {
+		found, searched := inPath(d.GOOS, d.Environ, name)
+		switch {
+		case !searched:
+			return unchecked(name, "PATH is empty")
+		case len(found) == 0:
+			return problem(kit.SeverityError, name, name+" is not in PATH", next)
+		}
+		return ok(name)
+	}
+}
+
+// exists says whether the folder of an agent is there, also one that cannot be looked at. Without it the agent
+// is not in use here, whatever a look at it reports.
+func exists(folder string) bool {
+	_, err := os.Stat(folder)
+	return folder != "" && !errors.Is(err, fs.ErrNotExist)
+}
+
+func (d Deps) checkIntegrations() []kit.Finding {
+	env := integration.FromEnviron(d.GOOS, d.Environ)
+	if env.Home == "" {
+		return unchecked("integrations", "the home folder is unknown")
+	}
+	var out []kit.Finding
+	for _, s := range integration.Statuses(env) {
+		f := kit.Finding{ID: "integrations." + s.ID, Subject: "integration for " + s.Name, Severity: kit.SeverityOK}
+		switch {
+		case s.State != integration.Installed && s.State != integration.Outdated && (s.Problem == "" || !exists(s.Dir)):
+			continue // not in use
+		case s.Problem != "":
+			// The problem can quote the settings file of the agent, so it stays out.
+			f.Severity, f.Reason = kit.SeverityUnchecked, "its files cannot be read, see 'qcrew integration list'"
+		case s.State == integration.Outdated:
+			install := "qcrew integration install " + s.ID
+			f.Severity, f.Cause = kit.SeverityWarning, "the installed integration is out of date"
+			f.NextStep = "Run '" + install + "'."
+			id := s.ID
+			f.Repair = &kit.Repair{
+				Summary: "Update the integration for " + s.Name, Display: []string{install},
+				Run: func(context.Context) error {
+					if _, err := integration.Install(env, id); err != nil {
+						return errors.New("the integration was not updated, run '" + install + "' to see why")
+					}
+					return nil
+				},
+			}
+		}
+		out = append(out, f)
+	}
+	return out
+}

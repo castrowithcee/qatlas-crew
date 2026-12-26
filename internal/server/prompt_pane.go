@@ -36,8 +36,8 @@ type claim struct {
 }
 
 type openedPrompt struct {
-	run  uint64 // see pane.agentRun
-	text string
+	run    uint64 // see pane.agentRun
+	prompt promptedit.Prompt
 }
 
 func (c *claim) valid() bool { return c != nil && !c.over && time.Now().Before(c.until) }
@@ -110,19 +110,19 @@ func (p *pane) rememberPrompt(c *claim, text string) {
 	c.last = text
 }
 
-func (t *promptPane) rememberOpened(text string) {
+func (t *promptPane) rememberOpened(now promptedit.Prompt) {
 	t.p.inMu.Lock()
 	defer t.p.inMu.Unlock()
-	t.claim.opened = openedPrompt{t.run, text}
+	t.claim.opened = openedPrompt{t.run, now}
 }
 
 // openedAs is the prompt handed out for editing with that revision, if the agent still runs and no other was handed
 // out since.
-func (t *promptPane) openedAs(rev string) (string, bool) {
+func (t *promptPane) openedAs(rev string) (promptedit.Prompt, bool) {
 	t.p.inMu.Lock()
 	defer t.p.inMu.Unlock()
 	o := t.claim.opened
-	return o.text, o.run == t.run && revision(o.text) == rev
+	return o.prompt, o.run == t.run && revision(o.prompt.Text) == rev
 }
 
 // present checks that an agent is there and gets the input.

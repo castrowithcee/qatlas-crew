@@ -121,7 +121,7 @@ func (c *client) promptOpen(p api.PromptOpen) (any, error) {
 			}
 			return t.read(t.p.lastPrompt(), func(now promptedit.Prompt) error {
 				out = api.PromptOpened{Text: now.Text, State: t.look(now) + revision(now.Text), Unsure: now.Unsure}
-				t.rememberOpened(now.Text)
+				t.rememberOpened(now)
 				return nil
 			})
 		})
@@ -155,19 +155,20 @@ func (c *client) promptWrite(p api.PromptWrite) (any, error) {
 }
 
 // replacePrompt writes text if the field still shows what was opened. The same prompt looks different once the pane has
-// another width, so there its text counts.
+// another width, so there it counts whether the text can be the same.
 func (c *client) replacePrompt(id state.ID, look, opened, text string) error {
 	text = promptedit.Clean(text)
 	if len(text) > maxPrompt {
 		return promptedit.Refusal("the text is too long for an input field")
 	}
 	return c.claimed(id, func(t *promptPane) error {
-		last, known := t.openedAs(opened)
+		old, known := t.openedAs(opened)
+		last := old.Text
 		if !known {
 			last = t.p.lastPrompt()
 		}
 		return t.read(last, func(now promptedit.Prompt) error {
-			if t.look(now) != look && !(known && now.Text == last) {
+			if t.look(now) != look && !(known && now.Same(old)) {
 				return promptedit.ErrChanged
 			}
 			if err := promptedit.Write(t, now, text); err != nil {

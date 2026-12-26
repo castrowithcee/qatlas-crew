@@ -26,6 +26,7 @@ Usage:
   qcrew update               install the newest release, the programs in running sessions go on
   qcrew version              print the version
   qcrew status               print the versions of this program and of the server of the session
+  qcrew doctor               check the setup and repair what is safe, after asking
   qcrew config COMMAND       check, reload or reset the settings file, or print the defaults
   qcrew --default-config     print a settings file with all defaults
   qcrew agent COMMAND        list, start, name, prompt and wait for agents, show their detection rules
