@@ -310,6 +310,19 @@ func TestPromptIsWrittenAtAnotherWidth(t *testing.T) {
 	}
 }
 
+// play lets the agent of program hold text in a field with that many columns.
+func (p *promptTest) play(program pty.Process, text string, columns int) {
+	p.Helper()
+	p.term.front(program)
+	p.term.with(func(a *fakeagent.Agent) {
+		a.Codex, a.Cols = program.Name == "codex", columns
+		a.Set(text)
+	})
+	p.waitAgent(program.Name)
+	p.c.waitScreen(p.pane, text[len(text)-3:])
+	p.c.waitScreen(p.pane, "\n"+strings.Repeat("─", columns)+" ")
+}
+
 // The screen does not tell a line break of the user at the edge from one of the agent, but at another width it does.
 func TestPromptWithLineBreaksIsWrittenAtAnotherWidth(t *testing.T) {
 	const (
@@ -341,14 +354,7 @@ func TestPromptWithLineBreaksIsWrittenAtAnotherWidth(t *testing.T) {
 			t.Run(program.Name+" "+name, func(t *testing.T) {
 				t.Parallel()
 				p := startPrompt(t)
-				p.term.front(program)
-				p.term.with(func(a *fakeagent.Agent) {
-					a.Codex, a.Cols = program.Name == "codex", tc.from
-					a.Set(tc.text)
-				})
-				p.waitAgent(program.Name)
-				p.c.waitScreen(p.pane, tc.text[len(tc.text)-3:])
-				p.c.waitScreen(p.pane, "\n"+strings.Repeat("─", tc.from)+" ")
+				p.play(program, tc.text, tc.from)
 				opened := p.open()
 				p.term.with(func(a *fakeagent.Agent) {
 					a.Cols = tc.to

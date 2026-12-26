@@ -198,7 +198,7 @@ func consume(text, row []rune) ([]rune, bool) {
 		switch {
 		case text[0] == blankOrBreak && row[0] != ' ':
 			return nil, false
-		case text[0] == '\t' || text[0] == blankOrBreak || text[0] == anyJoint:
+		case stretches(text[0]):
 			for len(row) > 0 && row[0] == ' ' {
 				row = row[1:]
 			}
@@ -213,6 +213,9 @@ func consume(text, row []rune) ([]rune, bool) {
 	}
 	return text, true
 }
+
+// stretches reports whether the screen may show any number of blanks for r.
+func stretches(r rune) bool { return r == '\t' || r == blankOrBreak || r == anyJoint }
 
 // visible drops characters without a width that terminals or agents may lose.
 func visible(s string) []rune {
