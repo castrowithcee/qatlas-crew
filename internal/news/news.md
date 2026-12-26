@@ -5,6 +5,34 @@ Under it, each piece of news is a "### Title" with one sentence below, and "### 
 as one paragraph. Write for users, without internal numbers or names.
 -->
 
+## v0.3.0-rc.2
+
+### Files as a tree that folds open
+Folders open in place and stay open, `..` leads up to the root of the file system, entries have icons, and a dot marks folders with changes in them.
+
+### Check and repair your setup with Doctor
+`qcrew doctor`, or `Doctor` in the menu, says what is wrong with versions, settings, terminal, tools and machines, and repairs what is safe after one question.
+
+### Move files to another disk
+`Move` in `Files` now also works for a second disk or a USB drive, shows its progress under `Transfers`, and removes an original only once its copy is complete.
+
+### Markdown lists that continue by themselves
+In the editor for prompts and in Markdown files `enter` starts the next item and goes on counting, and `tab` and `shift+tab` indent it.
+
+### The same keys in every filter and search
+Filters of lists and the fields to search and replace select, copy, paste and undo like all other text fields.
+
+### Fixed
+- On Windows no terminal windows flash up any more while `qcrew` is open.
+- On Windows the installer works while an older version is still running.
+- `Apply` writes a prompt with line breaks of its own back when the editor stands beside the agent.
+- A sign-in with a password holds behind a jump host too.
+- Copied files and folders stay read-only if the original is.
+- An unfinished file no longer stays on the other machine for long when the connection falls silent.
+- Entries behind a link that is selected too are no longer passed over.
+- The search with `*` for the folder to move entries to finds folders.
+- The list of actions no longer ends the program in `Files` on another machine.
+
 ## v0.3.0-rc.1
 
 ### Copy files between machines
