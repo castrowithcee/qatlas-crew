@@ -45,7 +45,8 @@ type job struct {
 	done   map[key]bool
 	moves  map[key]api.TransferMoved // of what is done, for a move
 	former map[key]string            // copies that a move may have to make again, see api.TransferOutcome
-	made   []api.TransferNew         // folders that still get their time
+	made   []folder                  // those that still get their time and rights
+	broken map[key]bool              // folders that lack something after this try, guarded by Manager.mu
 	tried  bool                      // entries may be there from an earlier try
 	source api.FilesAt               // as the first answer has settled it
 	target api.FilesAt
@@ -75,7 +76,20 @@ func (j *job) problem(e *entry, reason string) {
 		if j.Trouble++; len(j.Problems) < maxProblems {
 			j.Problems = append(j.Problems, p)
 		}
+		if !p.LeftOut {
+			j.lacks(e)
+		}
 	})
+}
+
+// lacks notes that the folders above e, or e itself, are not complete.
+func (j *job) lacks(e *entry) {
+	for at := e.Path; ; at = at[:max(strings.LastIndexByte(at, '/'), 0)] {
+		j.broken[key{e.Index, at}] = true
+		if at == "" {
+			return
+		}
+	}
 }
 
 // uncovered leaves out paths below other ones, which go with those.

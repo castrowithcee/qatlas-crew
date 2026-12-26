@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -145,6 +146,9 @@ func (t *Tree) describe(rel string) Walked {
 		return e
 	}
 	e.Modified, e.Mode = info.ModTime(), info.Mode().Perm()
+	if runtime.GOOS == "windows" && info.IsDir() { // the mark for read-only means something else there
+		e.Mode |= 0o222
+	}
 	switch mode := info.Mode(); {
 	case mode.IsDir():
 		e.Kind = KindDir
