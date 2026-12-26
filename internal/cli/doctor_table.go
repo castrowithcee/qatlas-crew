@@ -31,11 +31,6 @@ type doctorTable struct {
 	paths []string // never broken across lines, also with spaces
 }
 
-var doctorAreas = map[string]string{
-	doctor.AreaVersion: "Version", doctor.AreaSettings: "Settings", doctor.AreaTerminal: "Terminal",
-	doctor.AreaTools: "Tools", doctor.AreaMachines: "Other machines",
-}
-
 // stateWidth is the column of the state words, the longest is "not checked".
 const stateWidth = 13
 
@@ -79,21 +74,21 @@ func (t *doctorTable) run(cmd *cobra.Command, args []string) error {
 // anything ran.
 func (t *doctorTable) repair(ctx context.Context, cmd *cobra.Command, args []string, report kit.Report,
 	confirmed bool) (kit.Report, bool, error) {
-	repairs := slices.DeleteFunc(slices.Clone(report.Findings), func(f kit.Finding) bool {
-		return f.Repair == nil || f.Repair.NeedsRoot
-	})
+	repairs := doctor.Repairable(report)
 	if len(repairs) == 0 {
 		return report, false, nil
 	}
 	if ok, err := t.plan(cmd.ErrOrStderr(), repairs, confirmed); err != nil || !ok {
 		return report, false, err
 	}
-	failed := runRepairs(ctx, repairs)
+	failed := doctor.Repair(ctx, repairs)
 	after, err := t.report(ctx, args)
 	if err != nil {
 		return report, false, err
 	}
-	t.outcomes(cmd.ErrOrStderr(), repairs, failed, after)
+	for _, text := range doctor.Outcomes(repairs, failed, after) {
+		t.lines(cmd.ErrOrStderr(), "", "  ", printable(text), t.width())
+	}
 	fmt.Fprintln(cmd.OutOrStdout())
 	return after, true, nil
 }
@@ -159,78 +154,39 @@ func (t *doctorTable) plan(w io.Writer, repairs []kit.Finding, confirmed bool) (
 	return err == nil, err
 }
 
-// runRepairs runs each repair and returns why those failed that did, by finding ID.
-func runRepairs(ctx context.Context, repairs []kit.Finding) map[string]error {
-	failed := map[string]error{}
-	for _, f := range repairs {
-		func() {
-			defer func() {
-				if p := recover(); p != nil {
-					failed[f.ID] = fmt.Errorf("repair panicked: %v", p)
-				}
-			}()
-			if err := f.Repair.Run(ctx); err != nil {
-				failed[f.ID] = err
-			}
-		}()
-	}
-	return failed
-}
-
-func (t *doctorTable) outcomes(w io.Writer, repairs []kit.Finding, failed map[string]error, after kit.Report) {
-	for _, f := range repairs {
-		text := "Repaired: " + f.Repair.Summary
-		if err := failed[f.ID]; err != nil {
-			text = "Failed: " + f.Repair.Summary + ": " + err.Error()
-		} else if now, ok := after.Find(f.ID); ok && now.Severity != kit.SeverityOK {
-			text = "Ran, but still not ok: " + f.Repair.Summary
-		}
-		t.lines(w, "", "  ", printable(text), t.width())
-	}
-}
-
 // write draws the report, by area, and counts what is left to look at.
 func (t *doctorTable) write(w io.Writer, report kit.Report) {
 	width, area := t.width(), ""
-	count := map[kit.Severity]int{}
 	for _, f := range report.Findings {
 		if f.Area != area {
 			if area != "" {
 				fmt.Fprintln(w)
 			}
 			area = f.Area
-			fmt.Fprintln(w, doctorAreas[area])
+			fmt.Fprintln(w, doctor.AreaTitles[area])
 		}
-		count[f.Severity]++
 		t.finding(w, f, width)
 	}
-	fmt.Fprintf(w, "\n%s, %s, %d not checked.\n", counted(count[kit.SeverityError], "error"),
-		counted(count[kit.SeverityWarning], "warning"), count[kit.SeverityUnchecked])
+	fmt.Fprintf(w, "\n%s\n", doctor.Tally(report))
 }
 
 func (t *doctorTable) finding(w io.Writer, f kit.Finding, width int) {
-	state := string(f.Severity)
-	if f.Severity == kit.SeverityUnchecked {
-		state = "not checked"
-	}
 	subject := f.Subject
 	if f.Repair != nil || f.Severity == kit.SeverityError || f.Severity == kit.SeverityWarning {
 		subject += "  [" + f.ID + "]"
 	}
 	indent := strings.Repeat(" ", stateWidth+2)
-	t.lines(w, fmt.Sprintf("  %-*s", stateWidth, state), indent, printable(subject), width)
+	t.lines(w, fmt.Sprintf("  %-*s", stateWidth, doctor.StateWord(f.Severity)), indent, printable(subject), width)
 	for _, text := range []string{f.Cause, f.Reason} {
 		if text != "" {
 			t.lines(w, indent, indent, printable(text), width)
 		}
 	}
-	if commands, ok := strings.CutPrefix(f.NextStep, "Run: "); ok {
-		fmt.Fprintln(w, indent+"Run:")
-		for _, command := range strings.Split(commands, "; ") {
+	if next, commands := doctor.NextStep(f); next != "" {
+		t.lines(w, indent, indent, printable(next), width)
+		for _, command := range commands {
 			fmt.Fprintln(w, indent+"  "+printable(command))
 		}
-	} else if f.NextStep != "" {
-		t.lines(w, indent, indent, printable(f.NextStep), width)
 	}
 }
 
@@ -287,10 +243,3 @@ func onTerminal(stream any) bool {
 }
 
 func printable(s string) string { return notify.Clean(s, 4000) }
-
-func counted(n int, what string) string {
-	if n == 1 {
-		return "1 " + what
-	}
-	return fmt.Sprintf("%d %ss", n, what)
-}
