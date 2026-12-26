@@ -22,6 +22,8 @@ func demo() *disk {
 	d.folders[key(d.root, "docs")] = []api.FileEntry{file("guide.md")}
 	d.folders[key(d.root, "current")] = []api.FileEntry{file("guide.md")}
 	d.folders[key("/work", "")] = []api.FileEntry{dir("demo"), file("outside.txt")}
+	d.folders[key("/work", "demo")] = d.folders[key(d.root, "")]
+	d.folders[key("/work", "demo/docs")] = d.folders[key(d.root, "docs")]
 	d.files[key(d.root, "main.go")] = text("package main\n\nfunc main() {\n\tprintln(\"hi\")\n}\n")
 	d.files[key(d.root, "docs/guide.md")] = text("# Guide\n")
 	d.files[key(d.root, "logo.png")] = api.FileContent{Status: api.FileBinary, Size: 4}
@@ -85,7 +87,7 @@ func TestListFoldersHiddenAndMarks(t *testing.T) {
 	f := opened(t, 90, 20, demo())
 	f.see("docs/", "main.go", "current -> docs", "Find", "More")
 	f.gone(".env")
-	if got := f.screen(); !slices.ContainsFunc(got, func(l string) bool { return strings.Contains(l, "M main.go") }) {
+	if got := f.screen(); !slices.ContainsFunc(got, func(l string) bool { return strings.Contains(l, "M   ▯ main.go") }) {
 		t.Errorf("no mark of git\n%s", strings.Join(got, "\n"))
 	}
 	f.snapshot("list")
@@ -95,14 +97,11 @@ func TestListFoldersHiddenAndMarks(t *testing.T) {
 	f.gone(".env")
 
 	f.open("docs/")
-	f.see("guide.md", "demo / docs")
-	f.gone("Parent folder")
-	f.click("demo / docs") // the path leads back
-	f.see("main.go")
+	f.see("guide.md", "main.go", "▾ ▱ docs/")
+	f.open("docs/")
+	f.gone("guide.md")
 	f.open("current ->")
-	f.see("guide.md", "demo / current")
-	f.press(esc)
-	f.see("main.go")
+	f.see("guide.md", "▾ ▱ current")
 }
 
 func TestLeavingTheSpaceIsExplicit(t *testing.T) {
@@ -227,7 +226,7 @@ func TestMouseSortsScrollsAndWraps(t *testing.T) {
 	f.see("This file is gone.")
 	f.click("‹ Files")
 
-	f.open("M main.go")
+	f.open("▯ main.go")
 	f.gone("end")
 	f.click("wrap lines")
 	f.see("end")

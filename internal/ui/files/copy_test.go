@@ -234,6 +234,7 @@ func TestActionsAboutCopying(t *testing.T) {
 			}
 		}
 	}
+	f.click("docs/")
 	has("Send to ", "Copy ctrl+c", "Copy path ")
 	f.ctrlClick("docs/")
 	has("Send to ", "Copy ctrl+c", "Copy paths ", "Move ctrl+x")

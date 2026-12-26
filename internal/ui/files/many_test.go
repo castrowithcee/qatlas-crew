@@ -13,6 +13,9 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 )
 
+// movedTwice is why the server refuses the second of two entries with one name.
+const movedTwice = "another entry of that name has just been moved there"
+
 func (d *disk) moveMany(raw json.RawMessage) (any, string) {
 	d.apply()
 	if d.old {
@@ -22,6 +25,7 @@ func (d *disk) moveMany(raw json.RawMessage) (any, string) {
 	d.moves = append(d.moves, p)
 	root := d.rootOf(p.FilesAt)
 	out := api.FilesMoved{Root: root}
+	came := map[string]bool{}
 	for _, path := range p.Paths {
 		name := path[strings.LastIndexByte(path, '/')+1:]
 		to := strings.TrimPrefix(p.Into+"/"+name, "/")
@@ -30,9 +34,12 @@ func (d *disk) moveMany(raw json.RawMessage) (any, string) {
 		switch {
 		case d.stuck[path] != "":
 			e.Status, e.To, e.Reason = api.FileFailed, "", d.stuck[path]
+		case came[to]:
+			e.Status, e.To, e.Reason = api.FileFailed, "", movedTwice
 		case taken && !p.Replace:
 			e.Status, e.To = api.FileExists, ""
 		default:
+			came[to] = true
 			var moved api.FileEntry
 			d.entry(root, path, func(x *api.FileEntry) *api.FileEntry { moved = *x; return nil })
 			d.entry(root, to, func(*api.FileEntry) *api.FileEntry { return &moved })
@@ -114,14 +121,14 @@ func two(t *testing.T) (*fixture, *disk) {
 func TestSelectingByMouseAndKey(t *testing.T) {
 	d := demo()
 	f := opened(t, 100, 30, d)
-	f.gone("[ ] N", "[ ]   logo")
+	f.gone("[ ] •")
 	f.click("Select")
-	f.see("[ ] N docs/", "Done")
-	f.click("[ ] N docs/")
-	f.see("1 selected", "[x] N", "Move", "Copy paths", "Delete", "Done")
+	f.see("[ ] •", "Done")
+	f.click("[ ] •")
+	f.see("1 selected", "[x] •", "Move", "Copy paths", "Delete", "Done")
 	f.gone("New •", "Find •")
 	f.click("Done")
-	f.gone("1 selected", "[x] N", "[ ] N")
+	f.gone("1 selected", "[x] •", "[ ] •")
 
 	f.press(tea.Key{Code: tea.KeyEnd}, space)
 	f.see("1 selected", "[x]  ")
@@ -134,14 +141,14 @@ func TestSelectingByMouseAndKey(t *testing.T) {
 	f.ctrlClick(mainGo)
 	f.see("1 selected")
 	f.ctrlClick("notes.txt")
-	f.see("[ ] N", "Done") // still selecting
+	f.see("[ ] •", "Done") // still selecting
 	f.press(esc)
-	f.gone("[ ] N")
+	f.gone("[ ] •")
 
 	f.press(tea.Key{Code: 'x', Text: "x"})
-	f.see("[ ] N")
+	f.see("[ ] •")
 	f.press(tea.Key{Code: 'x', Text: "x"})
-	f.gone("[ ] N")
+	f.gone("[ ] •")
 }
 
 func TestASelectionIsOnlyOfWhatIsSeen(t *testing.T) {
@@ -155,10 +162,6 @@ func TestASelectionIsOnlyOfWhatIsSeen(t *testing.T) {
 	f.ctrlClick(mainGo)
 	f.click("hidden entries")
 	f.gone("selected")
-	f.ctrlClick(mainGo)
-	f.open("docs/")
-	f.gone("selected")
-	f.press(esc)
 	f.ctrlClick(mainGo)
 	f.ctrlClick("notes.txt")
 	f.onDisk(func(d *disk) { d.entry(d.root, mainGo, func(*api.FileEntry) *api.FileEntry { return nil }) })

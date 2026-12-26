@@ -57,6 +57,9 @@ func (n names) convert(in []api.FileEntry, m marks) []tui.FileEntry {
 			Name: shown, Size: e.Size, Owner: e.Owner, Hidden: e.Hidden, LinkTarget: e.Target, OpenLink: e.OpenDir && usable,
 			Mark: gitMarks[m.byName[e.Name]],
 		}
+		if m.byName[e.Name] != api.MarkIgnored && f.Mark.Sign != "" && (e.Kind == api.FileKindDir || e.OpenDir) {
+			f.Mark.Sign = "•" // of something in the folder
+		}
 		if m.ignored {
 			f.Mark = gitMarks[api.MarkIgnored]
 		}
@@ -76,18 +79,24 @@ func (n names) convert(in []api.FileEntry, m marks) []tui.FileEntry {
 	return out
 }
 
-// askMarks asks git about the shown folder.
+// askMarks asks git about the shown folder and the open ones below it.
 func (a *Area) askMarks(p *place) {
-	if p.browser == nil || p.list.loading || p.list.failed != "" {
+	for _, l := range p.shows() {
+		a.askMark(p, l)
+	}
+}
+
+func (a *Area) askMark(p *place, l *listing) {
+	if p.browser == nil || l.loading || l.failed != "" {
 		return
 	}
-	seq := p.list.seq
-	req := api.FilesMarks{FilesAt: p.at(strings.Join(p.browser.Dir(), "/")), Revision: p.marks.revision}
+	f := &fetch{list: l, seq: l.seq}
+	req := api.FilesMarks{FilesAt: p.at(keyOf(l.dir)), Revision: l.marks.revision}
 	ask(a, api.MethodFilesMarks, req, func(res api.FileMarks, err error) {
-		if err != nil || res.Unchanged || seq != p.list.seq || res.Root != p.root {
+		if err != nil || res.Unchanged || !p.awaits(f) || res.Root != p.root {
 			return
 		}
-		p.marks = marks{byName: res.Marks, ignored: res.Ignored, revision: res.Revision}
-		a.apply(p)
+		l.marks = marks{byName: res.Marks, ignored: res.Ignored, revision: res.Revision}
+		p.stale = true
 	})
 }

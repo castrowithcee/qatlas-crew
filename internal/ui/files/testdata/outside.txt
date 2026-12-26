@@ -3,16 +3,16 @@
  · demo                  │ Back to space • New • Find • Select • More
                          │────────────────────────────────────────────────────────────────
                          │Outside the space: /work
-                         │    NAME ▲       SIZE  MODIFIED  OWNER
-                         │    ──────────────────────────────────
-                         │>   demo/
-                         │    outside.txt  12 B
-                         │
-                         │
-                         │
-                         │
-                         │
-                         │
+                         │      NAME ▲               SIZE  MODIFIED  OWNER
+                         │      ──────────────────────────────────────────
+                         │        ..
+                         │>   ▾ ▱ demo/
+                         │      ▸ ▱ current -> docs
+                         │      ▸ ▱ docs/
+                         │        ▯ logo.png         12 B
+                         │        ▯ main.go          12 B
+                         │        ▯ notes.txt        12 B
+                         │      ▯ outside.txt        12 B
                          │
                          │
                          │  sort: name · ▲ ascending · [x] folders first

@@ -26,7 +26,7 @@ func (a *Area) entries(p *place, width, height int) (string, []tui.Target) {
 		drawn += boxWidth
 	}
 	// The controls of the selection take lines, which the list is given back.
-	view, targets := p.browser.View(a.styles, drawn, height+a.controlLines(p, drawn))
+	view, targets := p.browser.View(a.host.WithIcons(a.styles), drawn, height+a.controlLines(p, drawn))
 	lines := strings.Split(view, "\n")
 	first, targets := a.controls(lines, targets, width, height)
 	if len(lines) > height {
@@ -61,7 +61,7 @@ func (a *Area) controlLines(p *place, width int) int {
 // pathLine draws the path of the folder for the head from a browser of its own, so that the one on the screen is
 // not drawn a second time in another size, which would move its scroll position.
 func (a *Area) pathLine(p *place, width int) (string, []tui.Target) {
-	b := a.newBrowser(p.root)
+	b := a.newBrowser(p.root, nil)
 	b.Load(p.browser.Dir())
 	view, targets := b.View(a.styles, width, 1)
 	line, _, _ := strings.Cut(view, "\n")

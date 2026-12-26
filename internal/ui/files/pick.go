@@ -31,11 +31,10 @@ func (pk *picker) footButtons() []look.Action {
 
 // startPick asks where to move the entries of b.
 func (a *Area) startPick(b batch) {
-	if len(b.entries) == 0 {
-		a.tell(b.place, "These names cannot be used.")
+	if !a.usable(b) {
 		return
 	}
-	pk := &picker{batch: b, browser: a.newBrowser(b.root)}
+	pk := &picker{batch: b, browser: a.newBrowser(b.root, nil)}
 	b.place.pick = pk
 	if res := pk.browser.Load(b.dir); res.Load != nil {
 		a.pickList(pk, *res.Load, 0, nil)
@@ -61,10 +60,9 @@ func (a *Area) pickList(pk *picker, load tui.FileLoad, offset int, got []api.Fil
 
 // folders are those of dir that the entries can be moved into: none of them themselves.
 func (pk *picker) folders(dir []string, entries []api.FileEntry) (out []api.FileEntry) {
-	same := slices.Equal(dir, pk.batch.dir)
+	moved := pk.batch.paths()
 	for _, e := range entries {
-		moved := same && slices.ContainsFunc(pk.batch.entries, func(x batched) bool { return x.name == e.Name })
-		if e.Kind == api.FileKindDir && !moved {
+		if e.Kind == api.FileKindDir && !slices.Contains(moved, entryPath(dir, e.Name)) {
 			out = append(out, e)
 		}
 	}
@@ -99,8 +97,8 @@ func (a *Area) pickClick(p *place, r tui.MouseResult) {
 
 func (a *Area) moveHere(p *place, pk *picker) {
 	p.pick = nil
-	into := strings.Join(pk.browser.Dir(), "/")
-	if into == strings.Join(pk.batch.dir, "/") {
+	into := keyOf(pk.browser.Dir())
+	if !slices.ContainsFunc(pk.batch.paths(), func(path string) bool { return parentKey(path) != into }) {
 		a.tell(p, "They are in that folder already.")
 		return
 	}
