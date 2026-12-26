@@ -46,14 +46,12 @@ func TestMain(m *testing.M) {
 	}
 	takeVersion()
 	switch args := os.Args[2:]; os.Args[1] {
-	case session.ServerCommand, "session", "test-terminal", "test-qcrew", "test-machine", "test-remote":
+	case session.ServerCommand, "session", "test-terminal", "test-qcrew", "test-machine", "test-remote", remote.LoginCommand:
 		os.Exit(runRole(os.Args[1], args))
 	case session.HolderCommand:
 		os.Exit(RunHolder(args, os.Stderr))
 	case WatchdogCommand:
 		os.Exit(RunWatchdog())
-	case remote.LoginCommand:
-		os.Exit(remote.RunLogin(args, os.Stderr))
 	case "test-attach": // args[0] is where the process id goes
 		if err := os.WriteFile(args[0], []byte(strconv.Itoa(os.Getpid())), 0o600); err != nil {
 			exitWith(err)
@@ -92,6 +90,8 @@ func runRole(role string, args []string) int {
 		return RunRemote(args, os.Stdout, os.Stderr)
 	case remote.BridgeCommand:
 		return RunBridge(args, os.Stdin, os.Stdout, os.Stderr)
+	case remote.LoginCommand:
+		return remote.RunLogin(args, os.Stderr)
 	case "version":
 		fmt.Printf("qcrew %s (test)\n", buildinfo.Version)
 		return 0
