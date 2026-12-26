@@ -141,9 +141,9 @@ func (m *Model) areaCommands() (out []command) {
 			}})
 	}
 	for _, a := range lister.Actions() {
-		var msg tea.Msg = look.Press(a.Key)
-		if a.ID != "" {
-			msg = ActionMsg{a.ID}
+		var msg tea.Msg = ActionMsg{a.ID}
+		if a.ID == "" { // else it may have no key
+			msg = look.Press(a.Key)
 		}
 		add(a, func(m *Model) { m.toArea(msg) })
 	}

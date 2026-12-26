@@ -143,3 +143,26 @@ func TestNoDownloadOfNothing(t *testing.T) {
 	f.click("Upload")
 	f.see("Upload from this computer to one", "Into /srv/empty on one.")
 }
+
+// Upload and Download have no key, which must not keep the list of actions from opening.
+func TestActionsWithoutAKeyAreInTheList(t *testing.T) {
+	home := t.TempDir()
+	f := amongMachines(t, "one")
+	var asked []bool
+	f.side.Here = &ui.Here{Dialog: func(_ context.Context, _ string, folder bool, _ string) ([]string, error) {
+		asked = append(asked, folder)
+		return []string{home}, nil
+	}}
+	f.press(tea.Key{Code: tea.KeySpace, Mod: tea.ModCtrl})
+	f.see("Send to")
+	f.press(esc)
+	f.goTo("one")
+	f.click("docs/")
+	f.press(tea.Key{Code: tea.KeySpace, Mod: tea.ModCtrl})
+	f.see("Upload", "Download")
+	for _, r := range "download" {
+		f.press(tea.Key{Code: r, Text: string(r)})
+	}
+	f.press(enter)
+	f.until("the file dialog", func() bool { return len(asked) == 1 })
+}
