@@ -101,6 +101,7 @@ func start(ctx context.Context, j job, args ...string) (ended, error) {
 	if j.err == nil {
 		cmd.Stderr = &said
 	}
+	hide(cmd)
 	if j.detach {
 		detach(cmd)
 	}

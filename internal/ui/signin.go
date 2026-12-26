@@ -80,6 +80,9 @@ func (m *Model) askLogin(a loginAsk) {
 // openLogin opens the tab in the session of this machine, whichever shows.
 func (m *Model) openLogin(a loginAsk, newHost bool) {
 	command, env, err := a.host.Login(newHost)
+	if err == nil && a.host.Shares() {
+		command, err = remote.Held(command)
+	}
 	if err == nil && m.ownView().State != machines.Connected {
 		err = errors.New("this machine is not connected")
 	}

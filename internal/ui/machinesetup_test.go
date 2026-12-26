@@ -230,7 +230,11 @@ func TestAddMachineAndUseIt(t *testing.T) {
 		f.quiet()
 		f.presses("Open tab")
 		tab := f.login()
-		if !slices.Equal(tab.Command, []string{"ssh", "--", "ssh://dev@build", "exit"}) || !tab.Focus || tab.Name != "Sign in to build" {
+		want, err := remote.Held([]string{"ssh", "--", "ssh://dev@build", "exit"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(tab.Command, want) || !tab.Focus || tab.Name != "Sign in to build" {
 			t.Errorf("the tab is %+v", tab)
 		}
 		if f.model.pop != nil {

@@ -900,7 +900,8 @@ last picture stays and takes no input.
   fields, an IPv6 address as `user@address` without a port. If `qcrew` is missing or older there, a dialog names the
   version, the target and the place, and installs only if you agree, see above. `Set up qcrew` does the same for a saved
   machine whose `qcrew` does not fit.
-- **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. On Windows
+- **Signing in:** `ssh` asks for the password in a tab of its own on this machine, and `qcrew` never sees it. The
+  login stays after the tab has closed, also through `ProxyJump` or `ProxyCommand`. On Windows
   and with `ssh_options: false` a login cannot be shared, so there `ssh` has to log in without asking, for example with a
   key in an agent. For a new host key, `ssh` shows its fingerprint in the tab and asks you, on every system.
 - **Paths:** a path copied on one machine goes into a pane on another only after a question. For a path from elsewhere,

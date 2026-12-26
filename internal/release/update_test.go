@@ -34,11 +34,15 @@ const (
 	oldProgram = "the program before"
 )
 
+// standInVersion is the version that the test binary names as its own.
+const standInVersion = "v0.0.0-test.1"
+
 // TestMain lets the test binary be the program of a release.
 func TestMain(m *testing.M) {
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
 		case "version":
+			fmt.Println(program + " " + standInVersion + " (stand-in)")
 			os.Exit(0)
 		case TransitionCommand:
 			os.Exit(transitionStep(testRegister(os.Getenv(envStep)), os.Stderr))
