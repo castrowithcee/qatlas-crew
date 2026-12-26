@@ -115,3 +115,19 @@ func TestFindNameStartsAnewAndTakesAPaste(t *testing.T) {
 	f.see("*guide", "docs/guide.md")
 	f.gone("*old")
 }
+
+func TestLongSearchTextStaysInItsRow(t *testing.T) {
+	f := opened(t, 90, 20, demo())
+	f.more("Find text")
+	f.type_(strings.Repeat("abcdefghij", 15))
+	f.press(tea.Key{Code: tea.KeyHome})
+	for _, line := range f.screen() {
+		if strings.Contains(line, "Text: ") {
+			if !strings.Contains(line, "Text: abc") {
+				t.Errorf("row %q", line)
+			}
+			return
+		}
+	}
+	t.Error("no row of the search")
+}

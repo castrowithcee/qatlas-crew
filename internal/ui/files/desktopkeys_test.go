@@ -92,6 +92,108 @@ func TestDesktopKeysAndTheMouseInTheSearch(t *testing.T) {
 	want("a click", "one! two", "one")
 }
 
+// desktopKeysIn types into a field of the kit and presses the keys of desktop apps.
+func desktopKeysIn(f *fixture, query func() string) {
+	f.t.Helper()
+	host := &desk{Host: f.area.host, area: f.area}
+	f.area.host = host
+	want := func(what, text, copied string) {
+		f.t.Helper()
+		if got := query(); got != text || host.copied != copied {
+			f.t.Errorf("%s: text %q, want %q, copied %q, want %q", what, got, text, host.copied, copied)
+		}
+	}
+	f.type_("one two")
+	f.press(ctrl('c'))
+	want("copying nothing", "one two", "")
+	f.press(ctrl('a'), ctrl('c'))
+	want("copying", "one two", "one two")
+	f.press(ctrl('v'), ctrl('v'))
+	want("pasting over it and behind it", "one twoone two", "one two")
+	host.copied = ""
+	f.press(ctrl('a'), ctrl('x'))
+	want("cutting", "", "one twoone two")
+	f.press(ctrl('z'))
+	want("undoing", "one twoone two", "one twoone two")
+	f.press(ctrl('y'))
+	want("redoing", "", "one twoone two")
+	host.copied = "from elsewhere"
+	f.press(ctrl('v'))
+	want("pasting what another program copied", "from elsewhere", "from elsewhere")
+}
+
+func TestDesktopKeysInFieldsOfTheKit(t *testing.T) {
+	for name, field := range map[string]func(t *testing.T) (*fixture, func() string){
+		"filter of the files": func(t *testing.T) (*fixture, func() string) {
+			f := opened(t, 100, 24, demo())
+			f.type_("/")
+			return f, func() string { return f.fieldText("/") }
+		},
+		"filter of the folders to move to": func(t *testing.T) (*fixture, func() string) {
+			f := opened(t, 100, 24, demo())
+			f.click(mainGo)
+			f.press(tea.Key{Code: tea.KeySpace, Text: " "})
+			f.area.startPick(f.area.at.selected())
+			f.type_("/")
+			return f, func() string { return f.fieldText("/") }
+		},
+		"filter of the matches": func(t *testing.T) (*fixture, func() string) {
+			d := demo()
+			d.matches = api.FileMatches{Matches: []api.FileMatch{{Path: mainGo, Kind: api.FileKindFile, Line: 1, Text: "needle"}}}
+			f := opened(t, 100, 24, d)
+			f.more("Find text")
+			f.type_("needle")
+			f.press(enter)
+			f.type_("/")
+			return f, func() string { return f.area.at.grep.list.Query() }
+		},
+		"search in an open file": func(t *testing.T) (*fixture, func() string) {
+			d := demo()
+			d.files[key(d.root, mainGo)] = text("package main\n")
+			f := opened(t, 100, 24, d)
+			f.open(mainGo)
+			f.press(ctrl('f'))
+			return f, func() string { return f.area.at.file.view.Query() }
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f, query := field(t)
+			desktopKeysIn(f, query)
+		})
+	}
+}
+
+// fieldText reads a field off the screen, for parts of the kit that do not tell what it holds.
+func (f *fixture) fieldText(label string) string {
+	f.t.Helper()
+	for _, line := range f.screen() {
+		if _, text, ok := strings.Cut(line, "│"+label); ok {
+			text, _, _ = strings.Cut(text, "no matches")
+			return strings.TrimSpace(text)
+		}
+	}
+	f.t.Fatalf("no field %q\n%s", label, strings.Join(f.screen(), "\n"))
+	return ""
+}
+
+func TestDesktopKeysInSearchAndReplace(t *testing.T) {
+	for _, field := range []string{"search", "replace"} {
+		t.Run(field, func(t *testing.T) {
+			d := demo()
+			d.files[key(d.root, mainGo)] = text("one\n")
+			f := editing(t, 100, 24, d, mainGo)
+			f.press(ctrl('f'))
+			if field == "replace" {
+				f.press(tea.Key{Code: tea.KeyTab})
+			}
+			desktopKeysIn(f, func() string { return f.fieldText(field) })
+			if got := f.text(); got != "one\n" {
+				t.Errorf("the text became %q", got)
+			}
+		})
+	}
+}
+
 func TestTheSearchTakesNoMoreThanTheServer(t *testing.T) {
 	f := opened(t, 100, 24, demo())
 	f.more("Find text")

@@ -26,7 +26,6 @@ type document struct {
 	root, path string
 	revision   string
 	view       *tui.TextView // nil until a text has come
-	yank       yank          // of its search
 	message    string        // instead of the text
 	note       string        // above the text
 	edit       bool          // go on into the editor once the text is there

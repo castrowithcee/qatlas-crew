@@ -149,7 +149,8 @@ leaves.
 The lines you type into and the editors of files, prompts and commit messages have the keys of desktop apps: `ctrl+a`
 selects all, `ctrl+c` copies the selection and keeps it, `ctrl+x` cuts, `ctrl+v` pastes, `ctrl+z` undoes and `ctrl+y`
 redoes. Shift with the arrows, `home` or `end` selects, as does dragging, and a double click selects a word. Without a
-selection `ctrl+c` does nothing. In the editors `ctrl+f` searches.
+selection `ctrl+c` does nothing. In the editors `ctrl+f` searches. Filters of lists and the fields to search and replace
+have the same keys.
 
 In a line, `home` and `ctrl+e` go to the start and end, `alt+b` and `alt+f` a word back and forth, `ctrl+u` and `ctrl+k`
 delete up to the cursor and from it, `ctrl+w` the word before it and `alt+d` the word after it.
@@ -157,10 +158,6 @@ delete up to the cursor and from it, `ctrl+w` the word before it and `alt+d` the
 If your terminal does not paste on `ctrl+v` itself, `qcrew` reads the clipboard of the machine it is started on with
 `pbpaste`, `wl-paste`, `xclip` or `xsel`, on Windows directly. Where it cannot, as through SSH without a forwarded
 display, it pastes what was last copied in `qcrew`.
-
-Three kinds of lines have only the keys of a shell, where `ctrl+a` goes to the start: the filters of lists in Files, the
-search in an opened file, and search and replace in the editors. In that search and in the filter of found text `ctrl+y`
-puts back what was deleted last.
 
 ### Copy mode
 

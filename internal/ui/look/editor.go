@@ -2,9 +2,7 @@ package look
 
 import (
 	"fmt"
-	"slices"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 )
 
@@ -45,25 +43,4 @@ func EditorKeys() (*tui.Keymap, tui.EditorKeys) {
 		InSelection: tui.ActionEditorInSelection, Replace: tui.ActionEditorReplace,
 		ReplaceAll: tui.ActionEditorReplaceAll,
 	}
-}
-
-// EditorKey gives a key to an editor made with EditorKeys. The keys of desktop
-// apps that the table of the kit cannot hold come first. paste asks for the text
-// of the clipboard, which only the frame can read.
-func EditorKey(e *tui.Editor, msg tea.KeyPressMsg) (res tui.EditorResult, handled, paste bool) {
-	switch msg.Keystroke() {
-	case "ctrl+c":
-		res, _ = e.Act(tui.ActionEditorCopy)
-		return res, true, false
-	case "ctrl+a":
-		// In a field of the search it would select the text behind the field.
-		if slices.ContainsFunc(e.Hints(), func(h tui.Hint) bool { return h.Action == tui.ActionEditorSelectAll }) {
-			res, handled = e.Act(tui.ActionEditorSelectAll)
-			return res, handled, false
-		}
-	case "ctrl+v":
-		return res, true, true
-	}
-	res, handled = e.Update(msg)
-	return res, handled, false
 }

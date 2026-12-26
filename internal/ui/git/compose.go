@@ -211,10 +211,8 @@ func (c *changes) messageKey(m *message, msg tea.KeyPressMsg) {
 		c.drop(m)
 		return
 	}
-	res, handled, paste := look.EditorKey(m.editor, msg)
+	res, handled := m.editor.Update(msg)
 	switch {
-	case paste:
-		c.a.host.Paste()
 	case handled:
 		c.edited(res)
 	case s == "esc":
@@ -228,6 +226,9 @@ func (c *changes) edited(r tui.EditorResult) {
 	}
 	if r.Copy {
 		c.a.host.Copy(r.Text)
+	}
+	if r.Paste {
+		c.a.host.Paste()
 	}
 }
 

@@ -177,11 +177,7 @@ func (m *Model) promptKeyPress(k tea.Key) {
 		return
 	}
 	if w.editor != nil {
-		res, handled, paste := look.EditorKey(w.editor, tea.KeyPressMsg(k))
-		if paste {
-			m.pasteKey()
-		}
-		if handled {
+		if res, handled := w.editor.Update(tea.KeyPressMsg(k)); handled {
 			m.promptResult(res)
 			return
 		}
@@ -205,6 +201,9 @@ func (m *Model) promptResult(r tui.EditorResult) {
 	}
 	if r.Copy {
 		m.clip = r.Text
+	}
+	if r.Paste {
+		m.pasteKey()
 	}
 }
 
