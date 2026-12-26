@@ -223,6 +223,7 @@ jobs:
             prerelease=(--prerelease)
           fi
           gh release create "$VERSION" dist/* news/news.md \
+            --title "$VERSION" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --notes-file news/notes.md \
