@@ -37,6 +37,7 @@ func (t target) checkVersion(e Env) error {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, path, "--version")
 	cmd.WaitDelay = 100 * time.Millisecond
+	hide(cmd)
 	out, err := cmd.Output()
 	if err != nil {
 		return nil
