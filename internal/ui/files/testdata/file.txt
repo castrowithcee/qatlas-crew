@@ -12,5 +12,5 @@
                          │
                          │
                          │
-      « Hide sidebar          search        wrap lines off        on        lines 1-5 of 5
+      « Hide sidebar        search      wrap lines off                      lines 1-5 of 5
 

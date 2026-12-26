@@ -18,7 +18,7 @@
 |                         ││two                                                                           │|
 |                         ││                                                                              │|
 |                         ││                                                                              │|
-|                         ││  alt+z undo      alt+s search      +6 ›          ● modified  line 2, column 4│|
+|                         ││  undo      search      redo      +5 ›            ● modified  line 2, column 4│|
 |                         ││                                                    Copy all   Cancel   Paste │|
 |      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                          |
@@ -43,7 +43,7 @@
 |.........................cg...i..........................................................................g|
 |.........................cg..............................................................................g|
 |.........................cg..............................................................................g|
-|.........................cgbbdddddbbbbbbb..bbdddddbbbbbbbbb..bbbbbbbb........ccccccccccccccccccccccccccccg|
+|.........................cgbbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbb..........ccccccccccccccccccccccccccccg|
 |.........................cg...................................................bbbbbbbbbb.bbbbbbbb.aaaaaaag|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
 |..........................................................................................................|

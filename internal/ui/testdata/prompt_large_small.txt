@@ -14,7 +14,7 @@
 |  │                                                                                                    │  |
 |  │                                                                                                    │  |
 |  │                                                                                                    │  |
-|  │  alt+z undo      alt+s search      ctrl+y redo      +5 ›                           line 2, column 4│  |
+|  │  undo      search      redo      wrap lines on      line numbers off      +3 ›     line 2, column 4│  |
 |  │                                                                          Copy all   Cancel   Apply │  |
 |  └────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
 |                                                                                                          |
@@ -35,7 +35,7 @@
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
-|..ebbdddddbbbbbbb..bbdddddbbbbbbbbb..bbddddddbbbbbbb..bbbbbbbb.........................cccccccccccccccce..|
+|..ebbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbbb..bbbbbbbb...cccccccccccccccce..|
 |..e.........................................................................bbbbbbbbbb.bbbbbbbb.aaaaaaae..|
 |bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..|
 |..........................................................................................................|
