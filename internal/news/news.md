@@ -5,6 +5,60 @@ Under it, each piece of news is a "### Title" with one sentence below, and "### 
 as one paragraph. Write for users, without internal numbers or names.
 -->
 
+## v0.3.0
+
+### Copy files between machines
+Copy files and folders in `Files` on one connected machine and paste them on another, follow the progress under `Transfers`, and stop a transfer or try again what is missing.
+
+### Upload, download and drop files
+`Upload` and `Download` open the file dialog of your system or a window of `qcrew`, and files that you drag from your desktop onto `Files` are copied there after a question.
+
+### Files as a tree that folds open
+Folders open in place and stay open, `..` leads up to the root of the file system, entries have icons, and a dot marks folders with changes in them.
+
+### Move, copy or delete several files at once
+Select several entries in `Files` and move them, also to another disk or a USB drive, copy or delete them.
+
+### Edit files that need sudo
+On Linux and macOS `Files` opens and saves files that only `sudo` may read or write, once you have given your password.
+
+### Check and repair your setup with Doctor
+`qcrew doctor`, or `Doctor` in the menu, says what is wrong with versions, settings, terminal, tools and machines, and repairs what is safe once you agree.
+
+### One list of all actions
+`ctrl+space` or `ctrl+b` opens a list of everything you can do, to search by typing; the keys that followed `ctrl+b` before are gone, and you can set your own.
+
+### Actions with names and icons in sight
+`Files`, `Git` and `Overview` show their actions above the content, and what you can click lights up under the pointer.
+
+### Keys of desktop apps in every text field
+Text fields, filters and editors select, copy, paste and undo with the keys you know, and you can select text with the mouse in files, diffs and windows too.
+
+### More room for prompts, and lists that continue
+Edit a prompt below, beside or over the panes, where `enter` starts the next item of a Markdown list, as it does in Markdown files.
+
+### Two areas on top of each other
+Show two areas such as `Git` and `Files` at the same time.
+
+### New themes and clearer diffs
+There are the themes qatlas dark and qatlas light, diffs mark what changed within a line, and the history of Git colors its branches and tags.
+
+### Add machines from your SSH config
+Pick a machine from your SSH config or enter it in a form, use another config file for it, and switch machines off and on in the settings.
+
+### Older servers are replaced by themselves
+When you open a session on this machine whose server is older, `qcrew` replaces the server by itself and the programs in it go on; coming from v0.2.0, let a running push or pull finish first.
+
+### Fixed
+- On Windows no terminal windows flash up any more while `qcrew` is open.
+- On Windows the installer works while an older version is still running.
+- A sign-in with a password holds behind a jump host too.
+- An agent that prints nothing after its start is found.
+- An entry in `Files` opens only with a real double click.
+- Text read from a pane with colors keeps its gaps.
+- Answers of your terminal that arrive in parts no longer end up as typed text.
+- Counting the code lines of a repository no longer fails now and then.
+
 ## v0.3.0-rc.2
 
 ### Files as a tree that folds open
