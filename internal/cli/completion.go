@@ -106,7 +106,7 @@ func foreignFlags(root, cmd *cobra.Command, args []string) []string {
 		return []string{"machine", "session", "agent", "output"}
 	case top.Name() == "update":
 		return []string{"machine", "session"}
-	case top.Name() == "status", top.Name() == "api", top.Name() == "config" && path != "qcrew config reload":
+	case top.Name() == "status", top.Name() == "doctor", top.Name() == "api", top.Name() == "config" && path != "qcrew config reload":
 		return []string{"machine"}
 	}
 	return nil

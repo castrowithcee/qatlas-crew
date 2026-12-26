@@ -3,6 +3,8 @@ package doctor
 import (
 	"context"
 	"errors"
+	"io/fs"
+	"os"
 
 	kit "github.com/castrowithcee/qatlas-kit/doctor"
 
@@ -22,6 +24,13 @@ func (d Deps) checkTool(name, next string) func() []kit.Finding {
 	}
 }
 
+// exists says whether the folder of an agent is there, also one that cannot be looked at. Without it the agent
+// is not in use here, whatever a look at it reports.
+func exists(folder string) bool {
+	_, err := os.Stat(folder)
+	return folder != "" && !errors.Is(err, fs.ErrNotExist)
+}
+
 func (d Deps) checkIntegrations() []kit.Finding {
 	env := integration.FromEnviron(d.GOOS, d.Environ)
 	if env.Home == "" {
@@ -31,7 +40,7 @@ func (d Deps) checkIntegrations() []kit.Finding {
 	for _, s := range integration.Statuses(env) {
 		f := kit.Finding{ID: "integrations." + s.ID, Subject: "integration for " + s.Name, Severity: kit.SeverityOK}
 		switch {
-		case s.State != integration.Installed && s.State != integration.Outdated && s.Problem == "":
+		case s.State != integration.Installed && s.State != integration.Outdated && (s.Problem == "" || !exists(s.Dir)):
 			continue // not in use
 		case s.Problem != "":
 			// The problem can quote the settings file of the agent, so it stays out.

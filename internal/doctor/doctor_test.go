@@ -283,6 +283,26 @@ func TestIntegrations(t *testing.T) {
 	one(t, d, "integrations", kit.SeverityOK)
 }
 
+// An agent that is on the machine but has no settings folder is not in use. Broken settings in one are a finding.
+func TestUnusedIntegrations(t *testing.T) {
+	home := t.TempDir()
+	bin := filepath.Join(home, "bin")
+	if err := os.Mkdir(bin, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"claude", "codex", "claude.exe", "codex.exe"} {
+		write(t, filepath.Join(bin, name), "", 0o700)
+	}
+	d := testDeps(t)
+	d.Environ = []string{"HOME=" + home, "USERPROFILE=" + home, "PATH=" + bin}
+	one(t, d, "integrations", kit.SeverityOK)
+	if err := os.Mkdir(filepath.Join(home, ".claude"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	write(t, filepath.Join(home, ".claude", "settings.json"), "{", 0o600)
+	one(t, d, "integrations", kit.SeverityUnchecked)
+}
+
 func TestIntegrationRepairFails(t *testing.T) {
 	d, script := agentHome(t)
 	old, err := os.ReadFile(script)

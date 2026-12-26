@@ -39,7 +39,7 @@ const (
 )
 
 // ControlCommands are the first arguments that RunControl handles.
-var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status",
+var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status", "doctor",
 	"config", "skill", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
 
 const controlLong = `Control the spaces, tabs and panes of a running session.
@@ -106,7 +106,9 @@ func (c *control) tree() (*cobra.Command, error) {
 		return nil, err
 	}
 	c.program = p
-	c.addCommands(root)
+	if err := c.addCommands(root); err != nil {
+		return nil, err
+	}
 	c.addOutsideCommands(root)
 	root.SetOut(c.stdout) // the completion commands keep the writer they are made with
 	c.addCompletion(root)

@@ -83,7 +83,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 
 // addCommands builds the tree from the method table and the commands that only
 // show the state.
-func (c *control) addCommands(root *cobra.Command) {
+func (c *control) addCommands(root *cobra.Command) error {
 	parents := map[string]*cobra.Command{}
 	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "config"} {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
@@ -110,7 +110,12 @@ func (c *control) addCommands(root *cobra.Command) {
 	c.configCommands(parents["config"])
 	root.AddCommand(c.statusCommand())
 	parents["agent"].AddCommand(c.explainCommand())
-	root.AddCommand(c.apiCommand(), c.skillCommand())
+	doctorCmd, err := c.doctorCommand()
+	if err != nil {
+		return err
+	}
+	root.AddCommand(c.apiCommand(), c.skillCommand(), doctorCmd)
+	return nil
 }
 
 // parentOf returns the command that the one of words belongs to, and makes the

@@ -827,6 +827,24 @@ not allowed.
 Each session writes a log to `logs/NAME.log`, at most 1 MiB plus one older file. It holds events and crashes of the
 server, but no terminal contents, commands or environments.
 
+## If something is wrong
+
+```sh
+qcrew doctor                 # check everything, then ask once before repairing
+qcrew doctor --confirm       # repair without a question
+qcrew doctor --output json   # the findings for scripts
+```
+
+`qcrew doctor` checks the versions of `qcrew` and of the servers of your sessions, `config.yaml`, the rights and free
+space of the [data folder](#settings-and-data), what your terminal can do, `git`, `ssh`, the installed
+[integrations](#integrations) and the saved [machines](#other-machines). Each finding says what is wrong and what to do
+next, and what cannot be determined is shown as `not checked`, in the other formats as `unchecked`. The report names
+the ID of everything there is to mend, and `qcrew doctor ID` limits the run to it.
+
+At a terminal it can then replace older servers, whose programs go on, update outdated integrations and set the rights
+in the data folder. It lists these repairs and asks once. Without a terminal it only reports. It repairs nothing on
+other machines. It ends with status 3 if an error remains.
+
 ## Interface
 
 Programs can drive a session through the same protocol as the interface of `qcrew`. Its schema lists the methods with
