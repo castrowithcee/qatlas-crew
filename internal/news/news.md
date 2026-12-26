@@ -5,6 +5,45 @@ Under it, each piece of news is a "### Title" with one sentence below, and "### 
 as one paragraph. Write for users, without internal numbers or names.
 -->
 
+## v0.3.0-rc.1
+
+### Copy files between machines
+Copy files and folders in `Files` on one connected machine and paste them on another, follow the progress under `Transfers`, and stop a transfer or try again what is missing.
+
+### Upload, download and drop
+`Upload` and `Download` open the file dialog of your system or a window of `qcrew`, and files that you drag from your desktop onto `Files` are copied there after a question.
+
+### More in Files
+Select several entries to move, copy or delete them at once, and open and save files that need `sudo` on Linux and macOS.
+
+### One list of actions
+`ctrl+space` or `ctrl+b` opens a list of everything you can do, to search by typing; the keys that followed `ctrl+b` before are gone, and you can set your own.
+
+### Actions in sight
+`Files`, `Git` and `Overview` show their actions with names and icons above the content, and what you can click lights up under the pointer.
+
+### Keys of desktop apps
+Text fields and editors select, copy, paste and undo with the keys you know, and you can select text with the mouse in files, diffs and windows too.
+
+### Room for prompts and areas
+Edit a prompt below, beside or over the panes, and show two areas such as `Git` and `Files` on top of each other.
+
+### Colors
+There are the new themes qatlas dark and qatlas light, diffs mark what changed within a line, and the history of Git colors its branches and tags.
+
+### Adding machines
+Pick a machine from your SSH config or enter it in a form, use another config file for it, and switch machines off and on in the settings.
+
+### Updates without a detour
+When you open a session whose server is older, `qcrew` replaces the server by itself and the programs in it go on; coming from v0.2.0, let a running push or pull finish first.
+
+### Fixed
+- An agent that prints nothing after its start is found.
+- An entry in `Files` opens only with a real double click.
+- Text read from a pane with colors keeps its gaps.
+- Answers of your terminal that arrive in parts no longer end up as typed text.
+- Counting the code lines of a repository no longer fails now and then.
+
 ## v0.2.0
 
 ### Spaces on other machines
