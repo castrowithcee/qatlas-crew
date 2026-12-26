@@ -1,0 +1,156 @@
+// Package doctor checks the setup of qcrew and repairs what it safely can, on the registry, findings and repairs
+// of the kit. It draws nothing: the command and the user interface build the same registry with New.
+//
+// A check changes nothing and starts no server. All of them together end within 30 seconds, and what cannot be
+// determined is unchecked, not an error. No text quotes files, tools or other machines beyond versions and paths.
+package doctor
+
+import (
+	"context"
+	"errors"
+	"os"
+	"runtime"
+	"time"
+
+	kit "github.com/castrowithcee/qatlas-kit/doctor"
+
+	"github.com/castrowithcee/qatlas-crew/internal/buildinfo"
+	"github.com/castrowithcee/qatlas-crew/internal/notify"
+	"github.com/castrowithcee/qatlas-crew/internal/remote"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
+)
+
+// The areas of the checks.
+const (
+	AreaVersion  = "version"
+	AreaSettings = "settings"
+	AreaTerminal = "terminal"
+	AreaTools    = "tools"
+	AreaMachines = "machines"
+)
+
+// The default time limits of the parts that can hang. With the limits of the other checks they stay below 30 seconds.
+const (
+	sessionTimeout  = 6 * time.Second
+	terminalTimeout = 2 * time.Second
+	tmuxTimeout     = 500 * time.Millisecond
+	machineTimeout  = 12 * time.Second
+	// grace is what the kit allows beyond the own limit of a check, to end its processes.
+	grace = 2 * time.Second
+	// quickTimeout bounds a check that only reads local files.
+	quickTimeout = 500 * time.Millisecond
+	// maxText bounds a name or a path in a finding.
+	maxText = 300
+)
+
+// Deps is what the checks look at. Local fills it for this machine.
+type Deps struct {
+	Layout  store.Layout
+	GOOS    string
+	Environ []string // never part of a report
+	Version string   // of this program
+	// Program is the path of this program, "" if unknown.
+	Program string
+
+	// Sessions returns the sessions of this machine that have a server or programs, and starts nothing.
+	Sessions func(context.Context) ([]Server, error)
+	// Renew replaces an older server of the session by one of this program, its programs go on.
+	Renew func(name string) error
+	// Terminal tells what the terminal can do. Nil means there is none.
+	Terminal func(context.Context) (TerminalFacts, error)
+	// Tmux asks the tmux that Environ names.
+	Tmux func(ctx context.Context, args ...string) (string, error)
+	// FreeSpace returns the bytes this user can still write below the folder.
+	FreeSpace func(folder string) (uint64, error)
+	// Machines returns the saved machines and changes nothing.
+	Machines func() ([]remote.Machine, error)
+	// SSH reaches a saved machine without asking for anything.
+	SSH func(remote.Machine) remote.SSH
+
+	// SessionTimeout and MachineTimeout replace the default limits, zero keeps them.
+	SessionTimeout, MachineTimeout time.Duration
+}
+
+// Local returns the Deps of this machine and process. Terminal stays nil: whoever has a terminal sets it, with
+// ProbeTerminal or with what it already knows.
+func Local() (Deps, error) {
+	layout, err := store.Home()
+	if err != nil {
+		return Deps{}, err
+	}
+	program, err := os.Executable()
+	if err != nil {
+		program = ""
+	}
+	d := Deps{
+		Layout: layout, GOOS: runtime.GOOS, Environ: os.Environ(), Version: buildinfo.Version, Program: program,
+		FreeSpace: freeSpace,
+		Machines:  func() ([]remote.Machine, error) { return remote.Saved(layout) },
+		SSH: func(m remote.Machine) remote.SSH {
+			return remote.SSH{Target: m.Target, Config: m.SSHConfig, Layout: layout, ReadOnly: true}
+		},
+	}
+	d.Sessions = func(ctx context.Context) ([]Server, error) { return localSessions(ctx, layout) }
+	d.Renew = func(name string) error { return renew(layout, name) }
+	d.Tmux = tmux(d.Environ)
+	return d, nil
+}
+
+// New builds the registry of all checks. Its repairs only run when the caller has a yes.
+func New(d Deps) (*kit.Registry, error) {
+	if d.GOOS == "" || d.Sessions == nil || d.Renew == nil || d.Tmux == nil || d.FreeSpace == nil ||
+		d.Machines == nil || d.SSH == nil {
+		return nil, errors.New("doctor: incomplete dependencies, start from Local")
+	}
+	if d.SessionTimeout == 0 {
+		d.SessionTimeout = sessionTimeout
+	}
+	if d.MachineTimeout == 0 {
+		d.MachineTimeout = machineTimeout
+	}
+	r := kit.New(kit.Options{})
+	var errs []error
+	for _, c := range d.checks() {
+		errs = append(errs, r.Register(c))
+	}
+	return r, errors.Join(errs...)
+}
+
+func (d Deps) checks() []kit.Check {
+	quick := func(id, title, area string, run func() []kit.Finding) kit.Check {
+		return kit.Check{ID: id, Title: title, Area: area, Timeout: quickTimeout,
+			Run: func(context.Context) ([]kit.Finding, error) { return run(), nil }}
+	}
+	terminal := d.terminalChecks()
+	machines := kit.Check{ID: "machines", Title: "other machines", Area: AreaMachines, Requires: []string{"ssh"},
+		Timeout: d.MachineTimeout + grace, Run: d.checkMachines}
+	return append(append([]kit.Check{
+		quick("programs", "qcrew in PATH", AreaVersion, d.checkPrograms),
+		{ID: "server", Title: "servers of the sessions", Area: AreaVersion, Timeout: d.SessionTimeout + grace,
+			Run: d.checkServers},
+		quick("config", "config.yaml", AreaSettings, d.checkConfig),
+		quick("rights", "rights in the data folder", AreaSettings, d.checkRights),
+		quick("space", "free space", AreaSettings, d.checkSpace),
+	}, terminal...),
+		quick("git", "git", AreaTools, d.checkTool("git", "Install git and make sure it is in PATH.")),
+		quick("ssh", "ssh", AreaTools, d.checkTool("ssh", "Install the OpenSSH client and make sure it is in PATH.")),
+		kit.Check{ID: "integrations", Title: "integrations", Area: AreaTools, Timeout: 2 * time.Second,
+			Run: func(context.Context) ([]kit.Finding, error) { return d.checkIntegrations(), nil }},
+		machines,
+	)
+}
+
+func ok(subject string) []kit.Finding {
+	return []kit.Finding{{Severity: kit.SeverityOK, Subject: subject}}
+}
+
+func unchecked(subject, reason string) []kit.Finding {
+	return []kit.Finding{{Severity: kit.SeverityUnchecked, Subject: subject, Reason: reason}}
+}
+
+func problem(severity kit.Severity, subject, cause, next string) []kit.Finding {
+	return []kit.Finding{{Severity: severity, Subject: subject, Cause: cause, NextStep: next}}
+}
+
+// clean makes a name or path of a file or tool fit for a report.
+func clean(s string) string { return notify.Clean(s, maxText) }

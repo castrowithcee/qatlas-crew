@@ -41,8 +41,11 @@ type SSH struct {
 	Managed bool
 	// Apart uses no shared connection, for what would hold up everything else on it. Without a login that needs
 	// no person it fails with ErrAuthRequired, also where the shared one is open.
-	Apart   bool
-	Program string // "" for the ssh in PATH
+	Apart bool
+	// ReadOnly changes nothing on this machine, for looking at targets without Managed: ssh uses Crew's shared
+	// connection if one is open and never starts one, learns no host keys, and ends with what it has started.
+	ReadOnly bool
+	Program  string // "" for the ssh in PATH
 	// Timeout replaces queryTimeout and connectTimeout, for tests.
 	Timeout time.Duration
 }
@@ -83,6 +86,15 @@ func (s SSH) sharing() []string {
 	return []string{"-S", strings.ReplaceAll(path, "%", "%%"), "-o", "ControlMaster=auto", "-o", controlPersist}
 }
 
+// borrowed uses the shared connection that is open already, if any.
+func (s SSH) borrowed() []string {
+	path := s.controlPath()
+	if path == "" {
+		return []string{"-S", "none"}
+	}
+	return []string{"-S", strings.ReplaceAll(path, "%", "%%"), "-o", "ControlMaster=no"}
+}
+
 // arguments are those of ssh for command on the target. Only an interactive
 // call may ask for a password, and no call accepts an unknown host key.
 func (s SSH) arguments(interactive bool, command string) []string {
@@ -92,10 +104,15 @@ func (s SSH) arguments(interactive bool, command string) []string {
 	}
 	if s.Managed {
 		args = append(append(args, "-C"), s.sharing()...)
+	} else if s.ReadOnly {
+		args = append(args, s.borrowed()...)
 	} else if s.Apart {
 		args = append(args, s.sharing()...)
 	}
 	options := []string{knownHosts}
+	if s.ReadOnly {
+		options = append(options, "UpdateHostKeys=no")
+	}
 	switch {
 	case !interactive:
 		options = append(options, "BatchMode=yes", "NumberOfPasswordPrompts=0")

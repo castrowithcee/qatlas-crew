@@ -66,6 +66,9 @@ func (s SSH) start(command string) (*stream, error) {
 		return nil, err
 	}
 	background(cmd)
+	if s.ReadOnly {
+		killTree(cmd)
+	}
 	// Own pipes: Wait must not close them while they are read.
 	inR, inW, err := os.Pipe()
 	if err != nil {
@@ -92,7 +95,11 @@ func (s SSH) start(command string) (*stream, error) {
 	return t, nil
 }
 
-func (t *stream) kill() { _ = t.cmd.Process.Kill() }
+func (t *stream) kill() {
+	if t.cmd.Cancel == nil || t.cmd.Cancel() != nil {
+		_ = t.cmd.Process.Kill()
+	}
+}
 
 // skipPreamble reads up to and including the marker line.
 func (t *stream) skipPreamble() error {

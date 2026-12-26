@@ -12,3 +12,6 @@ import (
 func background(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.CREATE_NO_WINDOW}
 }
+
+// killTree has nothing to do: what ssh starts ends when its pipes close.
+func killTree(*exec.Cmd) {}
