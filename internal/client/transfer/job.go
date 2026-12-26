@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const (
@@ -41,7 +43,8 @@ type job struct {
 	answer chan Choice
 
 	// The rest belongs to the goroutine that runs the job, unless noted. It lasts from one try to the next.
-	items  []item // nil until the names are settled
+	below  []string // paths that others of the order may take along, nil once that is settled
+	items  []item   // nil until the names are settled
 	done   map[key]bool
 	moves  map[key]api.TransferMoved // of what is done, for a move
 	former map[key]string            // copies that a move may have to make again, see api.TransferOutcome
@@ -92,20 +95,95 @@ func (j *job) lacks(e *entry) {
 	}
 }
 
-// uncovered leaves out paths below other ones, which go with those.
-func uncovered(paths []string) []string {
+// uncovered sorts out the paths below other ones, which go with those unless a link lies between them.
+func uncovered(paths []string) (tops, below []string) {
 	all, taken := map[string]bool{}, map[string]bool{}
 	for _, p := range paths {
 		all[p] = true
 	}
-	return slices.DeleteFunc(slices.Clone(paths), func(p string) bool {
-		covered := taken[p]
+	for _, p := range paths {
+		if taken[p] {
+			continue
+		}
 		taken[p] = true
+		covered := false
 		for dir := path.Dir(p); !covered && dir != "." && dir != "/"; dir = path.Dir(dir) {
 			covered = all[dir]
 		}
-		return covered
+		if covered {
+			below = append(below, p)
+		} else {
+			tops = append(tops, p)
+		}
+	}
+	return tops, below
+}
+
+// separate adds those of below to the order that do not go with the path above them: something between the two is a
+// link or cannot be looked at.
+func (j *job) separate(ctx context.Context, from *link) error {
+	if len(j.below) == 0 {
+		return nil
+	}
+	chosen := map[string]bool{}
+	for _, p := range slices.Concat(j.Order.Paths, j.below) {
+		chosen[p] = true
+	}
+	between := map[string][]string{} // for each path the folders up to the next one chosen
+	asked := map[string]bool{}
+	for _, p := range j.below {
+		for dir := path.Dir(p); ; dir = path.Dir(dir) {
+			between[p] = append(between[p], dir)
+			asked[dir] = true
+			if chosen[dir] {
+				break
+			}
+		}
+	}
+	folders, err := j.realFolders(ctx, from, slices.Sorted(maps.Keys(asked)))
+	if err != nil {
+		return err
+	}
+	alone := slices.DeleteFunc(j.below, func(p string) bool {
+		return !slices.ContainsFunc(between[p], func(dir string) bool { return !folders[dir] })
 	})
+	j.below = nil
+	// A move removes the last original first, so what is behind a link comes after the link.
+	slices.SortStableFunc(alone, func(a, b string) int { return cmp.Compare(strings.Count(a, "/"), strings.Count(b, "/")) })
+	j.change(func() { j.Order.Paths = slices.Concat(j.Order.Paths, alone) })
+	return nil
+}
+
+// realFolders tells which of paths are folders at the source and not links to one.
+func (j *job) realFolders(ctx context.Context, from *link, paths []string) (map[string]bool, error) {
+	at := api.FilesAt{Space: j.Order.From.At.Space, Root: j.Order.From.At.Root}
+	in := map[string][]string{}
+	for _, p := range paths {
+		in[path.Dir(p)] = append(in[path.Dir(p)], path.Base(p))
+	}
+	out := map[string]bool{}
+	for dir, names := range in {
+		for part := range slices.Chunk(names, api.MaxTransferEntries) {
+			ask := api.TransferCheck{FilesAt: at, Names: part}
+			if dir != "." {
+				ask.Path = dir
+			}
+			got, err := from.Check(ctx, ask)
+			if _, only := refused(err); only || errors.Is(err, state.ErrInvalid) || errors.Is(err, state.ErrNotFound) {
+				continue // the list says why
+			}
+			if err == nil && len(got.Names) != len(part) {
+				err = errAnswer
+			}
+			if err != nil {
+				return nil, blame(j.Order.From, err)
+			}
+			for i, n := range got.Names {
+				out[path.Join(dir, part[i])] = n.Kind == api.FileKindDir
+			}
+		}
+	}
+	return out, nil
 }
 
 // ends are the two connections of a job.
@@ -143,6 +221,9 @@ func (j *job) run(ctx context.Context) error {
 	}
 	defer func() { leave() }()
 	if j.items == nil {
+		if err := j.separate(ctx, e.from); err != nil {
+			return err
+		}
 		names, taken, err := j.check(ctx, e.to)
 		if err != nil {
 			return err
