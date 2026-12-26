@@ -70,6 +70,54 @@ func checkRelease(t *testing.T, dir, version string) {
 		}
 		checkInstalled(t, m, version)
 	})
+	t.Run("install while an older version runs", func(t *testing.T) {
+		checkInstallsBesideRunning(t, newMachine(t, script, signed, version))
+	})
+}
+
+// checkInstallsBesideRunning installs over the previous version while the one before that still runs. Only
+// Windows keeps the file of a running program from being replaced.
+func checkInstallsBesideRunning(t *testing.T, m *machine) {
+	t.Helper()
+	if runtime.GOOS != "windows" {
+		t.Skip("a running program holds its file on Windows only")
+	}
+	if err := os.MkdirAll(filepath.Dir(m.program()), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(m.program(), testBinary(t), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	running := startHold(t, m.program())
+	old := m.program() + ".old"
+	if err := os.Rename(m.program(), old); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(old); err == nil {
+		t.Fatal("the running program does not hold its file")
+	}
+	if err := os.WriteFile(m.program(), []byte("previous"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	if out, err := m.install(t); err != nil {
+		t.Fatalf("installer failed: %v\n%s", err, out)
+	}
+	checkInstalled(t, m, m.version)
+	aside, err := filepath.Glob(old + "-*")
+	if err != nil || len(aside) != 1 {
+		t.Fatalf("the previous program is in %v, %v, want one file", aside, err)
+	}
+	if got, err := os.ReadFile(aside[0]); err != nil || string(got) != "previous" {
+		t.Errorf("the previous program = %q, %v", got, err)
+	}
+	if got := running.where(); got == "" {
+		t.Error("the running program ended")
+	}
+	_ = running.in.Close()
+	if err := running.cmd.Wait(); err != nil {
+		t.Errorf("the running program did not run on: %v", err)
+	}
 }
 
 func readAssets(t *testing.T, dir string) map[string][]byte {
