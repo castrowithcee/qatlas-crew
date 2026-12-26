@@ -140,6 +140,8 @@ var Methods = []Method{
 	{Name: MethodTransferCheck, Summary: "Find which names are taken in a folder", Args: TransferCheck{}, Result: TransferNames{}},
 	{Name: MethodTransferPut, Summary: "Make copied folders, links and files", Args: TransferPut{}, Result: TransferOutcomes{}},
 	{Name: MethodTransferPart, Summary: "Write a part of a copied file", Args: TransferPart{}, Result: TransferOutcome{}},
+	{Name: MethodTransferFinish, Summary: "Remove the originals of entries that were copied to move them", Args: TransferFinish{},
+		Result: TransferOutcomes{}},
 	{Name: MethodTransferEnd, Summary: "Give a copied file its name, or give it up", Args: TransferEnd{}, Result: TransferOutcome{}},
 	{Name: MethodDraftWrite, Summary: "Keep the unsaved text of a file", Args: DraftWrite{}, Result: DraftStored{}},
 	{Name: MethodDraftRead, Summary: "Read the unsaved text of a file", Args: FilesAt{}, Result: Draft{}},

@@ -187,6 +187,7 @@ func (a *Area) moveMany(b batch, into string, replace bool) {
 	callMany(a, b, api.MethodFilesMove, req, func(res api.FilesMoved) {
 		var failed, there []string
 		var again []batched
+		var apart []api.FilesAt // on another file system
 		for _, e := range res.Entries {
 			switch e.Status {
 			case api.FileMoved:
@@ -199,10 +200,13 @@ func (a *Area) moveMany(b batch, into string, replace bool) {
 					again = append(again, b.entries[i])
 					there = append(there, b.entries[i].name)
 				}
+			case api.FileApart:
+				apart = append(apart, api.FilesAt{Space: b.place.space, Root: res.Root, Path: e.Path})
 			default:
 				failed = append(failed, e.Path+": "+e.Reason)
 			}
 		}
+		a.host.MoveFiles(apart, api.FilesAt{Root: res.Root, Path: into})
 		switch {
 		case len(again) > 0 && a.shown:
 			a.askReplace(b, again, into, there, failed)

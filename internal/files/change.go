@@ -88,6 +88,8 @@ func changeError(err error) error {
 		return ErrExists
 	case errors.Is(err, fs.ErrPermission):
 		return ErrReadOnly
+	case errors.Is(err, otherDevice):
+		return ErrApart
 	}
 	return err
 }
@@ -210,12 +212,17 @@ func (t *Tree) Remove(rel string, all bool) error {
 	if err != nil {
 		return err
 	}
+	return t.remove(name, info, all)
+}
+
+// remove is Remove for the entry name, which info describes. The caller holds writes.
+func (t *Tree) remove(name string, info fs.FileInfo, all bool) error {
 	if info.IsDir() && all {
 		return changeError(t.root.RemoveAll(name))
 	}
-	err = t.root.Remove(name) // refuses a folder with entries
+	err := t.root.Remove(name) // refuses a folder with entries
 	if err != nil && info.IsDir() {
-		if in, cerr := t.Count(rel); cerr == nil && in.Files+in.Folders > 0 {
+		if in, cerr := t.Count(name); cerr == nil && in.Files+in.Folders > 0 {
 			return ErrNotEmpty
 		}
 	}

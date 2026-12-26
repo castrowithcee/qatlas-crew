@@ -149,7 +149,7 @@ func (w *transferWindow) lines(m *Model, width int) (out []transferLine) {
 func transferTitle(j transfer.Job) string {
 	from, to := j.Order.From, j.Order.To
 	if from.Machine == to.Machine {
-		return "Copy"
+		return transferVerb(j.Order)
 	}
 	return transferVerb(j.Order) + " from " + from.Name + " to " + to.Name
 }
@@ -176,6 +176,9 @@ func barSpans(j transfer.Job) []span {
 func transferStand(j transfer.Job) (text string, bad bool) {
 	count := fmt.Sprintf("%d of %s, %s of %s", j.EntriesDone, counted(j.Entries, "entry", "entries"), sizeText(j.BytesDone), sizeText(j.Bytes))
 	missing := counted(j.Trouble, "entry", "entries") + " not copied:"
+	if j.Order.Move {
+		missing = counted(j.Trouble, "entry", "entries") + " not moved. What is incomplete also stays at its old place:"
+	}
 	switch {
 	case j.State == transfer.Preparing:
 		return "Looking at what there is to copy", false
@@ -184,6 +187,9 @@ func transferStand(j transfer.Job) (text string, bad bool) {
 	case j.State == transfer.Failed:
 		return "Not finished: " + transferProblem(j.Err), true
 	case j.State == transfer.Stopped:
+		if j.Order.Move {
+			count += ", what has not moved yet stays"
+		}
 		return "Stopped after " + count, false
 	case j.Trouble > 0:
 		return count + ", " + missing, true

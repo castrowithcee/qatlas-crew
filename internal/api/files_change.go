@@ -104,6 +104,9 @@ const (
 	FileMoved  = "moved"
 	FileExists = "exists"
 	FileFailed = "failed"
+	// FileApart is for an entry on another file system than the folder. It has not moved: it has to be copied with the
+	// methods files.transfer.* and then handed over with files.transfer.finish.
+	FileApart = "apart"
 )
 
 // FilesMove moves entries into the folder Into. FilesAt.Path is not used.

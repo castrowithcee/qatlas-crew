@@ -78,6 +78,8 @@ func (f *Files) Serve(s *Server) {
 	s.Answer(api.MethodTransferList, serving(f, f.tree))
 	s.Answer(api.MethodTransferRead, serving(f, f.read))
 	s.Answer(api.MethodTransferCheck, serving(f, f.check))
+	s.Answer(api.MethodTransferFinish, serving(f, f.finish))
+	s.Answer(api.MethodFilesMove, serving(f, f.move))
 	s.Answer(api.MethodTransferPut, func(raw json.RawMessage) (any, string) {
 		f.mu.Lock()
 		hold := f.hold
@@ -183,8 +185,33 @@ func (f *Files) put(p api.TransferPut) any {
 			o = api.TransferOutcome{Status: api.TransferExists, Reason: "the name is taken"}
 		case e.Kind == api.FileKindDir:
 			f.all[one], o.Made = Folder, true
+		case e.Source != nil:
+			f.all[one] = f.all[path.Join(f.root(p.FilesAt), e.Source.Path)]
 		default:
 			f.all[one] = string(e.Data)
+		}
+		out.Entries = append(out.Entries, o)
+	}
+	return out
+}
+
+// move finds every folder on another file system.
+func (f *Files) move(p api.FilesMove) any {
+	out := api.FilesMoved{Root: f.root(p.FilesAt)}
+	for _, one := range p.Paths {
+		out.Entries = append(out.Entries, api.EntryMoved{Path: one, Status: api.FileApart, Reason: "another file system"})
+	}
+	return out
+}
+
+func (f *Files) finish(p api.TransferFinish) any {
+	out := api.TransferOutcomes{}
+	for _, e := range p.Entries {
+		one, o := path.Join(f.root(p.FilesAt), e.Path), api.TransferOutcome{Status: api.TransferDone}
+		if reason := f.refuse[one]; reason != "" {
+			o = api.TransferOutcome{Status: api.TransferFailed, Reason: reason}
+		} else {
+			delete(f.all, one)
 		}
 		out.Entries = append(out.Entries, o)
 	}

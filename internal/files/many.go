@@ -21,6 +21,9 @@ var (
 	ErrTwice = errors.New("another entry of that name has just been moved there")
 	// ErrLeft says that an entry was moved, but what it replaced is not gone completely.
 	ErrLeft = errors.New("moved, but the replaced entry could not be removed")
+	// ErrApart says that an entry lies on another file system than the folder, where it needs more than a new name:
+	// it has to be copied, see HandOver.
+	ErrApart = errors.New("the folder is on another file system")
 	// ErrAside says that a failed replacement could not give the old entry its name back.
 	ErrAside = errors.New("what was there is kept")
 )
@@ -136,33 +139,48 @@ func (t *Tree) moveInto(rel, folder string, dest fs.FileInfo, replace bool, move
 		return "", err
 	}
 	// The folder it is in already, under whatever name.
-	if parent, err := t.root.Stat(path.Dir(from)); err == nil && os.SameFile(parent, dest) {
+	parent, err := t.root.Stat(path.Dir(from))
+	if err == nil && os.SameFile(parent, dest) {
 		return from, nil
 	}
+	otherDisk := err == nil && apart(parent, dest)
 	if strings.HasPrefix(folder+"/", from+"/") || t.within(folder, info) {
 		return "", ErrInside
 	}
 	to := path.Join(folder, path.Base(from))
-	there, err := t.root.Lstat(to)
-	switch {
-	case errors.Is(err, fs.ErrNotExist):
-		err = t.move(from, to, info)
-	case err != nil:
-		return "", err
-	case slices.ContainsFunc(*moved, func(m fs.FileInfo) bool { return os.SameFile(m, there) }):
-		return "", ErrTwice
-	case !replace:
-		return "", ErrExists
-	case t.within(path.Dir(from), there):
-		return "", ErrHolds
-	default:
-		err = t.replaceEntry(from, to, info, there)
-	}
-	if err != nil && !errors.Is(err, ErrLeft) {
+	if err = t.place(from, to, info, replace, otherDisk, *moved); err != nil && !errors.Is(err, ErrLeft) {
 		return "", err
 	}
 	*moved = append(*moved, info)
 	return to, err
+}
+
+// place moves from, which info describes, to to, or says what has the name there.
+func (t *Tree) place(from, to string, info fs.FileInfo, replace, otherDisk bool, moved []fs.FileInfo) error {
+	there, err := t.root.Lstat(to)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return t.carry(from, to, info)
+	case err != nil:
+		return err
+	case slices.ContainsFunc(moved, func(m fs.FileInfo) bool { return os.SameFile(m, there) }):
+		return ErrTwice
+	case (replace || otherDisk) && t.within(path.Dir(from), there):
+		return ErrHolds
+	case otherDisk: // whoever copies it asks what to do about the name
+		return ErrApart
+	case !replace:
+		return ErrExists
+	}
+	return t.replaceEntry(from, to, info, there)
+}
+
+// carry is move for an entry that may lie on another file system.
+func (t *Tree) carry(from, to string, info fs.FileInfo) error {
+	if err := fault("move"); err != nil {
+		return changeError(err)
+	}
+	return t.move(from, to, info)
 }
 
 // within reports whether dir or a folder above it is the entry info describes.
@@ -184,7 +202,7 @@ func (t *Tree) replaceEntry(from, to string, info, old fs.FileInfo) error {
 	}
 	err := fault("replace")
 	if err == nil {
-		err = t.move(from, to, info)
+		err = t.carry(from, to, info)
 	}
 	if err != nil {
 		if back := t.move(aside, to, old); back != nil {

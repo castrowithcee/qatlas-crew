@@ -14,6 +14,7 @@ func init() {
 	methods[api.MethodTransferPut] = exchanged((*exchange.Files).Put)
 	methods[api.MethodTransferPart] = exchanged((*exchange.Files).Part)
 	methods[api.MethodTransferEnd] = exchanged((*exchange.Files).End)
+	methods[api.MethodTransferFinish] = exchanged((*exchange.Files).Finish)
 }
 
 // exchanged answers a request from the files of the connection, on a goroutine of its own.

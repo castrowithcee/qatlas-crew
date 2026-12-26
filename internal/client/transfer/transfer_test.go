@@ -25,6 +25,10 @@ type fakeSide struct {
 	taken  map[string]string // name to kind
 	news   []api.TransferNew
 	ended  []api.TransferEnd
+	gone   []api.TransferMoved
+	keep   map[string]string // why an original stays
+	stale  string            // an original that has changed
+	broken error             // of Finish
 	opened int
 	closed int
 }
@@ -95,6 +99,23 @@ func (f *fakeSide) End(_ context.Context, p api.TransferEnd) (api.TransferOutcom
 	defer f.mu.Unlock()
 	f.ended = append(f.ended, p)
 	return api.TransferOutcome{Status: api.TransferDone}, nil
+}
+
+func (f *fakeSide) Finish(_ context.Context, p api.TransferFinish) (out api.TransferOutcomes, err error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, e := range p.Entries {
+		o := api.TransferOutcome{Status: api.TransferDone}
+		if e.Path == f.stale {
+			o = api.TransferOutcome{Status: api.TransferChanged, Reason: "it changed"}
+		} else if why := f.keep[e.Path]; why != "" {
+			o = api.TransferOutcome{Status: api.TransferFailed, Reason: why}
+		} else {
+			f.gone = append(f.gone, e)
+		}
+		out.Entries = append(out.Entries, o)
+	}
+	return out, f.broken
 }
 
 func order(from, to *fakeSide, paths ...string) Order {
@@ -181,6 +202,21 @@ func TestSourceIsNotTrusted(t *testing.T) {
 		m.Answer(id, Replace)
 		only(t, m, Done)
 		if len(to.news) != 3 || !to.news[1].Replace || to.news[2].Replace {
+			t.Errorf("%+v", to.news)
+		}
+	})
+}
+
+// The target refuses a path that leads out of its item, so it has to see it as the source has named it.
+func TestPathsOfASourceAreNotTidied(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		m, to := New(), &fakeSide{}
+		defer m.Close()
+		m.Start(order(&fakeSide{list: func(api.TransferList) (api.TransferListed, error) {
+			return api.TransferListed{Root: "/", Entries: []api.TransferEntry{{Kind: api.FileKindDir}, {Path: "../x", Kind: api.FileKindFile}}}, nil
+		}}, to, "d"))
+		only(t, m, Done)
+		if len(to.news) != 2 || to.news[1].Path != "d/../x" {
 			t.Errorf("%+v", to.news)
 		}
 	})

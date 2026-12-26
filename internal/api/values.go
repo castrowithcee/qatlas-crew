@@ -71,7 +71,7 @@ var values = map[string][]string{
 	"api.FileMarks.marks":        {MarkIgnored, MarkStaged, MarkNew, MarkModified, MarkConflict},
 	"api.FileWritten.status":     {FileSaved, FileChanged},
 	"api.FileRemoved.status":     {FileGone, FileNotEmpty},
-	"api.EntryMoved.status":      {FileMoved, FileExists, FileFailed},
+	"api.EntryMoved.status":      {FileMoved, FileExists, FileFailed, FileApart},
 	"api.EntryRemoved.status":    {FileGone, FileNotEmpty, FileFailed},
 	"api.SudoStart.keep":         sudoKeeps,
 	"api.SudoState.keep":         sudoKeeps,
