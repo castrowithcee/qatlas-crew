@@ -289,3 +289,10 @@ func locked(l store.Layout, f func() error) error {
 		}
 	}
 }
+
+// Saved is Machines for a caller that must change nothing: it creates no folder and takes no lock. Every change
+// replaces the file at once, so it never reads half of one.
+func Saved(l store.Layout) ([]Machine, error) {
+	d, err := load(l)
+	return d.Machines, err
+}

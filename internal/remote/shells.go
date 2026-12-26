@@ -60,6 +60,9 @@ func (s SSH) isWindows() bool {
 
 // noteWindows may fail: the next command then tries both again.
 func (s SSH) noteWindows(yes bool) {
+	if s.ReadOnly {
+		return
+	}
 	if !yes {
 		_ = os.Remove(s.windowsNote())
 		return
