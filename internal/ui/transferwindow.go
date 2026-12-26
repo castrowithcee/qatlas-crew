@@ -125,7 +125,7 @@ func (w *transferWindow) lines(m *Model, width int) (out []transferLine) {
 			add(look.Current().Quiet, name)
 		}
 		add(look.Current().Quiet, "Into "+folderOf(j.Order.To.At))
-		out = append(out, transferLine{j.ID, barSpans(j), "\n"})
+		out = append(out, transferLine{j.ID, barSpans(transferPercent(j)), "\n"})
 		text, bad := transferStand(j)
 		style := uv.Style{}
 		if bad {
@@ -165,8 +165,7 @@ func transferEntries(j transfer.Job) (out []string) {
 	return out
 }
 
-func barSpans(j transfer.Job) []span {
-	percent := transferPercent(j)
+func barSpans(percent int) []span {
 	full := percent * transferBar / 100
 	return []span{{strings.Repeat("█", full), look.Current().Accent}, {strings.Repeat("░", transferBar-full), look.Current().Quiet},
 		{" " + strconv.Itoa(percent) + " %", uv.Style{}}}

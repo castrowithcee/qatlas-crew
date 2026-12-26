@@ -200,7 +200,11 @@ func (l windowLayout) draw(c *canvas) {
 		c.line(l.close.X, l.close.Y, l.close.Width, span{text: windowClose})
 	}
 	for i, r := range l.manageAt {
-		c.line(r.X, r.Y, r.Width, span{" " + l.manage[i].label + " ", t.Button})
+		style := t.Button
+		if l.manage[i].chosen {
+			style.Underline = uv.UnderlineSingle
+		}
+		c.line(r.X, r.Y, r.Width, span{" " + l.manage[i].label + " ", style})
 		if i > 0 && r.Width > 0 {
 			c.line(r.X-1, r.Y, 1, span{"•", t.ButtonKey})
 		}

@@ -273,6 +273,11 @@ var ways = map[string]way{
 			f.t.Error("no window")
 		}
 	},
+	"doctor": func(f *fixture, _ state.ID) {
+		withSetup(f)
+		f.line("do:doctor")
+		f.finds([]string{"0 errors, 0 warnings"})
+	},
 	"update": func(f *fixture, _ state.ID) {
 		updating(f, "v1.1.0")
 		f.line("do:update")

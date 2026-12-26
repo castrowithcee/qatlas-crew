@@ -20,6 +20,7 @@ type keyboard struct {
 	allKeys  bool                 // every key is to arrive as a sequence
 	releases bool                 // the terminal has reported a key being let go
 	held     []lease              // in the order of the presses
+	extended bool                 // the terminal has said that it tells keys apart that others do not
 	console  map[physical]hostKey // what keys mean whose release comes as a record
 }
 

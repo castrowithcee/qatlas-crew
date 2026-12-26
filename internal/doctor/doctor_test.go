@@ -235,19 +235,60 @@ func TestTerminal(t *testing.T) {
 func TestProbe(t *testing.T) {
 	var m tea.Model = probe{}
 	m, _ = m.Update(tea.ImageSupportMsg{Protocol: tea.ImageProtocolSixel})
-	silent := m.(probe).facts("linux")
+	facts := func(m tea.Model) TerminalFacts {
+		p := m.(probe)
+		return NewTerminalFacts("linux", tui.ProfileTrueColor, p.images, p.keys)
+	}
+	silent := facts(m)
 	if silent.Images == nil || silent.ExtendedKeys == nil || *silent.ExtendedKeys {
 		t.Errorf("no answer about keys: %+v", silent)
 	}
 	m, cmd := m.Update(tea.KeyboardEnhancementsMsg{})
-	if f := m.(probe).facts("linux"); f.ExtendedKeys == nil || !*f.ExtendedKeys || cmd == nil {
+	if f := facts(m); f.ExtendedKeys == nil || !*f.ExtendedKeys || cmd == nil {
 		t.Errorf("%+v", f)
 	}
-	if f := (probe{}).facts("linux"); f.ExtendedKeys != nil || f.Images != nil {
+	if f := facts(probe{}); f.ExtendedKeys != nil || f.Images != nil {
 		t.Errorf("a silent terminal says nothing: %+v", f)
 	}
 	if _, err := ProbeTerminal(nil, nil, nil)(context.Background()); err == nil {
 		t.Error("want an error without a terminal")
+	}
+}
+
+func TestStartedTellsEachCheckThatRuns(t *testing.T) {
+	d := testDeps(t)
+	var titles []string
+	d.Started = func(title string, step, all int) {
+		if step != len(titles) || all <= step {
+			t.Errorf("%s is step %d of %d after %d", title, step, all, len(titles))
+		}
+		titles = append(titles, title)
+	}
+	r, err := New(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	// The one that needs ssh, the last, does not run without it.
+	if len(titles) < 10 || titles[0] != "qcrew in PATH" {
+		t.Errorf("started %q", titles)
+	}
+}
+
+func TestServersAreRepairedLast(t *testing.T) {
+	fix := &kit.Repair{Run: func(context.Context) error { return nil }}
+	r := kit.Report{Findings: []kit.Finding{
+		{ID: "server.a", Check: "server", Repair: fix}, {ID: "git", Check: "git"}, {ID: "server.b", Check: "server", Repair: fix},
+		{ID: "rights", Check: "rights", Repair: fix}, {ID: "root", Check: "root", Repair: &kit.Repair{NeedsRoot: true}},
+	}}
+	var ids []string
+	for _, f := range Repairable(r) {
+		ids = append(ids, f.ID)
+	}
+	if got := strings.Join(ids, " "); got != "rights server.a server.b" {
+		t.Error(got)
 	}
 }
 

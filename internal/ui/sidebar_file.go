@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/doctor"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
@@ -25,6 +26,8 @@ type Sidebar struct {
 	Updates *Updates `json:"-"`
 	// Setup changes the saved machines, nil if they cannot be changed here.
 	Setup *Setup `json:"-"`
+	// Doctor is what the checks of the setup look at, without the terminal, nil if they cannot run here.
+	Doctor func() (doctor.Deps, error) `json:"-"`
 	// Extra opens another connection to the one machine of NewModel, for copying files, nil if there is no way. It asks
 	// for nothing. NewMachines has those of its Manager.
 	Extra func(context.Context) (*proto.Conn, error) `json:"-"`

@@ -11,7 +11,7 @@
 |     │    Focus the pane below            Move the keyboard down                                   ▐│     |
 |     │    Focus the pane above            Move the keyboard up                                     ▐│     |
 |     │    Focus the pane on the right     Move the keyboard right                                  ▐│     |
-|     │    Focus the next pane             Go round the panes of the tab                            ▐│     |
+|     │    Focus the next pane             Go round the panes of the tab                            ▕│     |
 |     │    Focus the previous pane         Go round the panes backwards                             ▕│     |
 |     │    Focus the last used pane        Back to the pane before                                  ▕│     |
 |     │    Swap with the pane on the left  The two panes change places                              ▕│     |
@@ -42,7 +42,7 @@
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|

@@ -244,6 +244,7 @@ func (m *Model) globalMenu(x, y int) {
 		entry{"Go to", (*Model).showGoTo},
 		entry{"Snippets", func(m *Model) { m.showSnippets(m.client.Focused()) }},
 		entry{"Reload config", (*Model).reloadConfig},
+		entry{doctorTitle, (*Model).showDoctor},
 	)
 	if !newer {
 		entries = append(entries, m.updateEntries()...)

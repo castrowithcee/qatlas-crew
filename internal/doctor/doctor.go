@@ -29,6 +29,9 @@ const (
 	AreaMachines = "machines"
 )
 
+// serverCheck is the ID of the check of the servers.
+const serverCheck = "server"
+
 // The default time limits of the parts that can hang. With the limits of the other checks they stay below 30 seconds.
 const (
 	sessionTimeout  = 6 * time.Second
@@ -66,6 +69,9 @@ type Deps struct {
 	Machines func() ([]remote.Machine, error)
 	// SSH reaches a saved machine without asking for anything.
 	SSH func(remote.Machine) remote.SSH
+
+	// Started is told before each check that runs, step of all of them from 0. Nil is nobody.
+	Started func(title string, step, all int)
 
 	// SessionTimeout and MachineTimeout replace the default limits, zero keeps them.
 	SessionTimeout, MachineTimeout time.Duration
@@ -110,7 +116,14 @@ func New(d Deps) (*kit.Registry, error) {
 	}
 	r := kit.New(kit.Options{})
 	var errs []error
-	for _, c := range d.checks() {
+	all := d.checks()
+	for i, c := range all {
+		if run := c.Run; d.Started != nil {
+			c.Run = func(ctx context.Context) ([]kit.Finding, error) {
+				d.Started(c.Title, i, len(all))
+				return run(ctx)
+			}
+		}
 		errs = append(errs, r.Register(c))
 	}
 	return r, errors.Join(errs...)
@@ -126,7 +139,7 @@ func (d Deps) checks() []kit.Check {
 		Timeout: d.MachineTimeout + grace, Run: d.checkMachines}
 	return append(append([]kit.Check{
 		quick("programs", "qcrew in PATH", AreaVersion, d.checkPrograms),
-		{ID: "server", Title: "servers of the sessions", Area: AreaVersion, Timeout: d.SessionTimeout + grace,
+		{ID: serverCheck, Title: "servers of the sessions", Area: AreaVersion, Timeout: d.SessionTimeout + grace,
 			Run: d.checkServers},
 		quick("config", "config.yaml", AreaSettings, d.checkConfig),
 		quick("rights", "rights in the data folder", AreaSettings, d.checkRights),
