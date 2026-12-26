@@ -49,22 +49,11 @@ func NextStep(f kit.Finding) (text string, commands []string) {
 	return f.NextStep, nil
 }
 
-// Repairable are the findings of r that Repair can work on. The servers come last, because replacing one can end
-// the window that asked for it.
+// Repairable are the findings of r that Repair can work on.
 func Repairable(r kit.Report) []kit.Finding {
-	out := slices.DeleteFunc(slices.Clone(r.Findings), func(f kit.Finding) bool {
+	return slices.DeleteFunc(slices.Clone(r.Findings), func(f kit.Finding) bool {
 		return f.Repair == nil || f.Repair.NeedsRoot
 	})
-	slices.SortStableFunc(out, func(a, b kit.Finding) int {
-		switch last := a.Check == serverCheck; {
-		case last == (b.Check == serverCheck):
-			return 0
-		case last:
-			return 1
-		}
-		return -1
-	})
-	return out
 }
 
 // Repair repairs each finding and returns why those failed that did, by finding ID. Only call it with a yes.

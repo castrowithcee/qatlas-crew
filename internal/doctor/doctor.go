@@ -29,9 +29,6 @@ const (
 	AreaMachines = "machines"
 )
 
-// serverCheck is the ID of the check of the servers.
-const serverCheck = "server"
-
 // The default time limits of the parts that can hang. With the limits of the other checks they stay below 30 seconds.
 const (
 	sessionTimeout  = 6 * time.Second
@@ -139,7 +136,7 @@ func (d Deps) checks() []kit.Check {
 		Timeout: d.MachineTimeout + grace, Run: d.checkMachines}
 	return append(append([]kit.Check{
 		quick("programs", "qcrew in PATH", AreaVersion, d.checkPrograms),
-		{ID: serverCheck, Title: "servers of the sessions", Area: AreaVersion, Timeout: d.SessionTimeout + grace,
+		{ID: "server", Title: "servers of the sessions", Area: AreaVersion, Timeout: d.SessionTimeout + grace,
 			Run: d.checkServers},
 		quick("config", "config.yaml", AreaSettings, d.checkConfig),
 		quick("rights", "rights in the data folder", AreaSettings, d.checkRights),

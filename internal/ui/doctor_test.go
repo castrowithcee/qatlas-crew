@@ -259,6 +259,22 @@ func TestDoctorClosedDuringTheRepair(t *testing.T) {
 	f.finds([]string{"Repaired: ", "ok: session api"})
 }
 
+func TestLeavingFinishesTheRepairs(t *testing.T) {
+	f := start(t, wide, 40, panes)
+	s := withSetup(f, "api", "web")
+	f.model.showDoctor()
+	f.send(wakeMsg{})
+	f.doctor().press(f.model, doctorFix)
+	takeSteps(f, "Replace the older server of session api, its programs go on")
+	s.during = func() { <-s.ctx.Done() } // the check after the repairs has no end of its own
+	var said strings.Builder
+	f.model.finishRepairs(&said)
+	if !slices.Equal(s.renewed, []string{"api", "web"}) || said.Len() == 0 || f.model.repairing != nil {
+		t.Errorf("repaired %q, said %q", s.renewed, said.String())
+	}
+	f.model.finishRepairs(nil) // nothing is left
+}
+
 func TestDoctorInTheNarrowView(t *testing.T) {
 	f := startNarrow(t, 40, 20, panes)
 	withSetup(f, "api")

@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"errors"
+	"io"
 	"maps"
 	"runtime"
 	"slices"
@@ -38,6 +39,7 @@ type doctorMsg struct {
 	from      <-chan doctorMsg
 	doing     string
 	step, all int
+	checking  bool // the repairs are over
 
 	last     bool
 	report   kit.Report
@@ -89,6 +91,9 @@ func (w *doctorWindow) start(m *Model, fixes []kit.Finding) {
 	steps := make(chan doctorMsg)
 	w.now = doctorMsg{of: w, from: steps}
 	work := doctorWork{deps: m.side.Doctor, facts: m.terminalFacts(), send: func(s doctorMsg) {
+		if ctx.Err() != nil {
+			return // a reader may still wait
+		}
 		s.of, s.from = w, steps
 		select {
 		case steps <- s:
@@ -102,6 +107,25 @@ func (w *doctorWindow) start(m *Model, fixes []kit.Finding) {
 	}()
 	m.later = append(m.later, w.now.next)
 	m.relayout()
+}
+
+// finishRepairs waits for the repairs that still run once the user interface has ended, for half of one could leave a
+// session without a server. Nobody sees the check after them, so it is cut short.
+func (m *Model) finishRepairs(say io.Writer) {
+	w := m.repairing
+	if w == nil {
+		return
+	}
+	if w.now.checking {
+		w.stop()
+	}
+	_, _ = io.WriteString(say, "Finishing the repairs of Doctor.\n")
+	for s := range w.now.from {
+		if s.checking {
+			w.stop()
+		}
+	}
+	m.repairing = nil
 }
 
 // terminalFacts is what the terminal has told since the start.
@@ -143,7 +167,9 @@ func (k doctorWork) check(ctx context.Context) (kit.Report, error) {
 		return kit.Report{}, err
 	}
 	d.Terminal = func(context.Context) (doctor.TerminalFacts, error) { return k.facts, nil }
-	d.Started = func(title string, step, all int) { k.send(doctorMsg{doing: "Checking " + title, step: step, all: all}) }
+	d.Started = func(title string, step, all int) {
+		k.send(doctorMsg{checking: true, doing: "Checking " + title, step: step, all: all})
+	}
 	checks, err := doctor.New(d)
 	if err != nil {
 		return kit.Report{}, err

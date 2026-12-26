@@ -277,21 +277,6 @@ func TestStartedTellsEachCheckThatRuns(t *testing.T) {
 	}
 }
 
-func TestServersAreRepairedLast(t *testing.T) {
-	fix := &kit.Repair{Run: func(context.Context) error { return nil }}
-	r := kit.Report{Findings: []kit.Finding{
-		{ID: "server.a", Check: "server", Repair: fix}, {ID: "git", Check: "git"}, {ID: "server.b", Check: "server", Repair: fix},
-		{ID: "rights", Check: "rights", Repair: fix}, {ID: "root", Check: "root", Repair: &kit.Repair{NeedsRoot: true}},
-	}}
-	var ids []string
-	for _, f := range Repairable(r) {
-		ids = append(ids, f.ID)
-	}
-	if got := strings.Join(ids, " "); got != "rights server.a server.b" {
-		t.Error(got)
-	}
-}
-
 // agentHome has Claude Code with its integration installed.
 func agentHome(t *testing.T) (Deps, string) {
 	t.Helper()

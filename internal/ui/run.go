@@ -98,6 +98,7 @@ func Run(m *Model) error {
 	})
 	_, _ = io.WriteString(os.Stdout, restoreTitle)
 	_, _ = io.WriteString(os.Stdout, appearance.Stop) // the terminal may be gone
+	m.finishRepairs(os.Stdout)
 	if err != nil {
 		m.keepPrompt()
 		return err
