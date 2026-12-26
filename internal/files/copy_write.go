@@ -57,8 +57,8 @@ type Arrival struct {
 	Path     string
 	Size     int64
 	Modified time.Time // zero if not known
-	// Mode has the permissions of a new entry, which the system narrows as for any new one. The user can always
-	// write to it. A replaced file keeps its own.
+	// Mode has the permissions of a new entry, which the system narrows as for any new one, zero if not known. Until
+	// a file is committed and a folder stamped, the user can write to it. A replaced file keeps its own.
 	Mode   fs.FileMode
 	Target string // of a link
 	// Replace takes the place of a file or a link. Folders are never replaced.
@@ -139,22 +139,6 @@ func (t *Tree) MakeFolder(a Arrival) (made bool, err error) {
 		return false, ErrOtherKind
 	}
 	return false, nil
-}
-
-// StampFolder sets the time of a folder, once everything is in it.
-func (t *Tree) StampFolder(a Arrival) error {
-	name, err := checkArrival(a.Path)
-	if err != nil {
-		return err
-	}
-	old, err := t.there(name)
-	if err != nil {
-		return copyError(err)
-	}
-	if old == nil || !old.IsDir() {
-		return ErrOtherKind
-	}
-	return copyError(t.root.Chtimes(name, time.Time{}, a.Modified))
 }
 
 // MakeLink makes the link of a. Where it leads does not matter, for nothing here follows it.
@@ -421,7 +405,7 @@ func (in *Incoming) finish() error {
 	}{
 		{"chmod", func() error {
 			if !in.keeps {
-				return nil
+				return in.protect()
 			}
 			return keepMode(in.f, in.old)
 		}},
@@ -436,12 +420,6 @@ func (in *Incoming) finish() error {
 			in.id = in.identify()
 			return in.f.Close()
 		}},
-		{"time", func() error {
-			if !in.a.Modified.IsZero() {
-				_ = in.t.root.Chtimes(in.tmp, time.Time{}, in.a.Modified) // no reason to lose the content
-			}
-			return nil
-		}},
 	}
 	for _, s := range steps {
 		if err := fault(s.name); err != nil {
@@ -453,7 +431,14 @@ func (in *Incoming) finish() error {
 	}
 	writes.Lock()
 	defer writes.Unlock()
-	return fileretry.Do(in.take, retry)
+	if err := fileretry.Do(in.take, retry); err != nil {
+		return err
+	}
+	// Only now: an old time on the temporary name would make it look like a leftover, see Sweep.
+	if !in.a.Modified.IsZero() {
+		_ = in.t.root.Chtimes(in.name, time.Time{}, in.a.Modified) // no reason to lose the content
+	}
+	return nil
 }
 
 // syncFrom is the size from which on a new file is written to the disk before it gets its name.

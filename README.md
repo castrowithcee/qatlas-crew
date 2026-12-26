@@ -941,7 +941,9 @@ neither has to be the one you sit at. On your own machine, `Send to` picks anoth
   is missing. You can go on working meanwhile, also on another machine.
 - What cannot be copied is named there one by one, and the rest goes on: files you may not read, or names that Windows
   does not allow. Links are copied as links. Sockets, pipes and devices are left out, and so are files that need `sudo`.
-- A file gets its name only once it is complete, so nothing half copied is left when you stop or a connection breaks off.
+- A file gets its name only once it is complete, and nothing half copied is left when you stop or a connection breaks
+  off. If the line only falls silent, the target gives the unfinished file up after five minutes. What a crash has left
+  there, a `.qcrew-copy-*.tmp` file, goes with a later copy of files into that folder, once it is a day old.
 - The files go through the `qcrew` you use, on a connection of their own that ends with the last transfer. Detaching,
   switching off a machine or closing the last space asks first while files are being copied.
 - Both machines need a version of `qcrew` that can copy files. If one is too old, `qcrew` names it.

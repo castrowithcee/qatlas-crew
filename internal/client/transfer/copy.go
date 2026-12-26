@@ -3,6 +3,7 @@ package transfer
 import (
 	"context"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -35,6 +36,7 @@ type copying struct {
 func (j *job) copy(ctx context.Context, e ends, all []*entry) error {
 	c := &copying{job: j, ends: e, pace: newPace(), lost: map[key]bool{}}
 	c.ctx, c.fail = context.WithCancelCause(ctx)
+	c.change(func() { c.broken = map[key]bool{} })
 	defer c.fail(nil)
 	var folders, rest []*entry
 	for _, one := range all {
@@ -160,9 +162,7 @@ func (c *copying) folders(all []*entry) {
 		}
 		for i, o := range c.put(news) {
 			e := batch[i]
-			if o.Made && e.Modified != 0 {
-				c.made = append(c.made, api.TransferNew{Path: news[i].Path, Kind: e.Kind, Modified: e.Modified, Stamp: true})
-			}
+			c.note(e, news[i].Path, o)
 			if o.Status != api.TransferDone {
 				c.lost[e.key()] = true
 			}
@@ -187,6 +187,15 @@ func (c *copying) folders(all []*entry) {
 	send()
 }
 
+// note keeps a new folder for stamp, also one whose making an earlier try was not told of.
+func (c *copying) note(e *entry, at string, o api.TransferOutcome) {
+	made := o.Made || o.Status == api.TransferDone && c.tried && !c.items[e.Index].replace &&
+		!slices.ContainsFunc(c.made, func(f folder) bool { return f.key == e.key() })
+	if made && e.Modified != 0 {
+		c.made = append(c.made, folder{e.key(), api.TransferNew{Path: at, Kind: e.Kind, Modified: e.Modified, Mode: e.Mode, Stamp: true}})
+	}
+}
+
 // orphan reports whether the folder of e could not be made.
 func (c *copying) orphan(e *entry) bool {
 	above, ok := e.above()
@@ -200,14 +209,34 @@ func (c *copying) orphan(e *entry) bool {
 	return true
 }
 
-// stamp gives the new folders their times, now that nothing more goes into them.
+// folder is a new folder and what it still gets.
+type folder struct {
+	key   key
+	stamp api.TransferNew
+}
+
+// stamp gives the new folders their times and rights, now that nothing more goes into them. One that lacks something
+// gets its rights with the try that completes it, as they may keep out what is missing.
 func (c *copying) stamp() {
-	for len(c.made) > 0 && c.ctx.Err() == nil {
-		n := min(len(c.made), api.MaxTransferEntries)
-		if c.put(c.made[:n]) != nil {
-			c.made = c.made[n:]
+	var later []folder
+	slices.Reverse(c.made) // what a folder holds comes before it
+	for part := range slices.Chunk(c.made, api.MaxTransferEntries) {
+		news := make([]api.TransferNew, len(part))
+		for i, f := range part {
+			news[i] = f.stamp
+			switch {
+			case c.Order.Move: // they come with the handing over
+				news[i].Mode = 0
+			case c.broken[f.key]:
+				news[i].Mode = 0
+				later = append(later, f)
+			}
+		}
+		if c.put(news) == nil {
+			return
 		}
 	}
+	c.made = later
 }
 
 // batch is a part of small files and links.
