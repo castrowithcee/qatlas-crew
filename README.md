@@ -372,6 +372,10 @@ colors. `Cancel` or `esc` drops the text and asks first if you have changed it. 
 [keys of desktop apps](#text-fields) and starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of
 actions over it, for a snippet.
 
+Behind an item of a Markdown list, `enter` starts the next one and goes on counting in a numbered list. On an empty item
+it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back. Markdown
+files that you edit in `Files` do the same.
+
 The buttons in the upper line of the window say where it is, and `qcrew` remembers the last one you clicked:
 
 - `Below`: a third of the height, under the last lines of the agent. The programs keep their size, only less of them

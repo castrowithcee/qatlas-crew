@@ -2,6 +2,8 @@ package files
 
 import (
 	"errors"
+	"path"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/i18n"
@@ -63,7 +65,7 @@ func (a *Area) newEditor(path, text string) (*tui.Editor, error) {
 	if err != nil {
 		return nil, err
 	}
-	spec := tui.EditorSpec{Keys: ids, MaxBytes: maxEdit, Numbers: true}
+	spec := tui.EditorSpec{Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(path)}
 	if len(text) <= maxColored {
 		syntax := a.syntax
 		spec.Highlight = func(s string) [][]tui.TextSpan { return syntax.Highlight(path, s) }
@@ -73,6 +75,11 @@ func (a *Area) newEditor(path, text string) (*tui.Editor, error) {
 		return nil, err
 	}
 	return e, e.Load(text)
+}
+
+func isMarkdown(name string) bool {
+	ext := strings.ToLower(path.Ext(name))
+	return ext == ".md" || ext == ".markdown"
 }
 
 // Attach implements ui.Hosted.

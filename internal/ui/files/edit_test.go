@@ -36,6 +36,19 @@ func TestEditAndSave(t *testing.T) {
 	f.see("‹ Files", "Edit", "//package main")
 }
 
+func TestListsGoOnInMarkdownOnly(t *testing.T) {
+	for name, want := range map[string]string{"notes.md": "- one\n- ", "notes.MARKDOWN": "- one\n- ", mainGo: "- one\n"} {
+		d := demo()
+		d.folders[key(d.root, "")] = []api.FileEntry{file(name)}
+		d.files[key(d.root, name)] = text("- one")
+		f := editing(t, 100, 24, d, name)
+		f.press(end, enter)
+		if got := f.text(); got != want {
+			t.Errorf("%s: %q, want %q", name, got, want)
+		}
+	}
+}
+
 func TestEditingKeepsBytes(t *testing.T) {
 	for name, content := range map[string]api.FileContent{
 		"crlf":  {Status: api.FileText, Text: "a\r\nb\tc\r\n\x01d", Encoding: "utf-8-bom", EOL: api.EOLCRLF},
