@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -160,6 +161,19 @@ func apart(a, b fs.FileInfo) bool {
 	y, also := b.Sys().(*syscall.Stat_t)
 	return ok && also && x.Dev != y.Dev
 }
+
+// fileID tells the file of f from all others of its file system.
+func fileID(f *os.File) string {
+	if info, err := f.Stat(); err == nil {
+		if st, ok := info.Sys().(*syscall.Stat_t); ok {
+			return strconv.FormatUint(st.Ino, 10)
+		}
+	}
+	return ""
+}
+
+// noSync is what file systems say that cannot write a folder to the disk by itself.
+var noSync = []error{syscall.EINVAL, syscall.ENOTSUP, syscall.ENOSYS}
 
 // otherDevice is what the system says about a rename to another file system.
 const otherDevice = syscall.EXDEV

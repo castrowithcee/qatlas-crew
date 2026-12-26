@@ -151,7 +151,7 @@ type TransferNew struct {
 type TransferSource struct {
 	Path     string `json:"path"` // below the root
 	Revision string `json:"revision"`
-	// Former is the revision an earlier try has copied. That copy is replaced if nobody has changed it.
+	// Former is the TransferOutcome.Copy of an earlier try. That copy is replaced if nobody has changed it.
 	Former string `json:"former,omitempty"`
 }
 
@@ -165,6 +165,7 @@ type TransferOutcome struct {
 	Status string `json:"status"`
 	Upload uint64 `json:"upload,omitempty"` // with TransferOpen
 	Made   bool   `json:"made,omitempty"`   // the folder is new
+	Copy   string `json:"copy,omitempty"`   // tells a new file from all others
 	Reason string `json:"reason,omitempty"`
 }
 
@@ -264,11 +265,12 @@ var transferDocs = map[string]string{
 	"api.TransferNew.stamp":        "only set the last change of a folder that is there",
 	"api.TransferSource.path":      "path of the file below the root",
 	"api.TransferSource.revision":  "revision of the file as listed",
-	"api.TransferSource.former":    "revision that an earlier try has copied, whose copy is replaced if nobody has changed it",
+	"api.TransferSource.former":    "copy of an earlier try, which is replaced if nobody has changed it",
 	"api.TransferOutcomes.entries": "one for each entry, in the order asked for",
 	"api.TransferOutcome.status":   "done, open if the content has to follow, exists, changed if the original or its copy is no longer what was copied, or failed",
 	"api.TransferOutcome.upload":   "names the opened file on this connection",
 	"api.TransferOutcome.made":     "the folder is new",
+	"api.TransferOutcome.copy":     "tells a new file from all others, to name it as the former one of a source",
 	"api.TransferOutcome.reason":   "why it failed",
 	"api.TransferPart.upload":      "file as opened on this connection",
 	"api.TransferPart.offset":      "where the part starts",

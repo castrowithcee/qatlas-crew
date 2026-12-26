@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
@@ -111,7 +112,10 @@ func TestHandOverKeepsTheOriginal(t *testing.T) {
 			}
 		})
 	}
-	for _, step := range []string{"hand over", "hand over sync"} {
+}
+
+func TestHandOverBrokenOff(t *testing.T) {
+	for _, step := range []string{"hand over", "hand over sync", "hand over folder"} {
 		tr, to, dir, h := copied(t)
 		setFault(t, func(s string) error {
 			if s == step {
@@ -122,6 +126,26 @@ func TestHandOverKeepsTheOriginal(t *testing.T) {
 		if err := handOver(tr, to, h); err == nil || get(t, dir, "d/f") != "content" {
 			t.Errorf("%s: %v", step, err)
 		}
+		// A copy that did not reach the disk is made anew.
+		if _, err := os.Lstat(filepath.Join(dir, "to", "d", "f")); (err == nil) != (step == "hand over") {
+			t.Errorf("%s: the copy: %v", step, err)
+		}
+	}
+	tr, to, dir, h := copied(t)
+	setFault(t, func(s string) error {
+		if s == "hand over" { // somebody removes the copy at the last moment
+			return os.Remove(filepath.Join(dir, "to", "d", "f"))
+		}
+		return nil
+	})
+	if err := handOver(tr, to, h); !errors.Is(err, ErrNoCopy) || get(t, dir, "d/f") != "content" {
+		t.Error(err)
+	}
+	if err := os.RemoveAll(filepath.Join(dir, "to", "d")); err != nil {
+		t.Fatal(err)
+	}
+	if err := handOver(tr, to, h); !errors.Is(err, ErrNoCopy) {
+		t.Errorf("without its folder: %v", err)
 	}
 }
 
@@ -135,42 +159,73 @@ func TestNarrowed(t *testing.T) {
 	}
 }
 
-// A second try takes only the same content for its own copy, and replaces an older one only if nobody has changed it.
+// A second try takes only the same content for its own copy, and replaces an older one only if it is still that.
 func TestCopyingAgainWithinTheMachine(t *testing.T) {
 	when := time.Unix(1_600_000_000, 0)
-	for name, c := range map[string]struct {
-		there  string
-		former bool
-		want   error
-	}{
-		"own copy":  {there: "content", want: ErrPresent},
-		"other one": {there: "CONTENT", want: ErrExists},
-		"older one": {there: "CONTENT", former: true},
-	} {
-		tr, to, dir, _ := copied(t)
-		put(t, dir, "to/d/f", c.there)
-		for _, f := range []string{"d/f", "to/d/f"} {
-			if err := os.Chtimes(filepath.Join(dir, filepath.FromSlash(f)), when, when); err != nil {
-				t.Fatal(err)
-			}
-		}
-		o := &Original{Tree: tr, Path: "d/f", Revision: walkAll(t, tr, 1, "d/f")[0].Revision}
-		if c.former {
-			o.Former = o.Revision
-		}
-		in, err := to.Begin(Arrival{Path: "d/f", Size: 7, Modified: when, Again: true, Original: o})
-		if c.want == nil && err == nil {
-			in.Discard()
-		} else if !errors.Is(err, c.want) {
-			t.Errorf("%s: %v, want %v", name, err, c.want)
+	tr, dir := tree(t)
+	put(t, dir, "f", "content")
+	put(t, dir, "to/f", "CONTENT")
+	for _, f := range []string{"f", "to/f"} {
+		if err := os.Chtimes(filepath.Join(dir, filepath.FromSlash(f)), when, when); err != nil {
+			t.Fatal(err)
 		}
 	}
-	tr, to, dir, _ := copied(t)
-	put(t, dir, "to/d/f", "edited by the user")
-	_, err := to.Begin(Arrival{Path: "d/f", Size: 7, Modified: when, Again: true,
-		Original: &Original{Tree: tr, Path: "d/f", Revision: "x", Former: walkAll(t, tr, 1, "d/f")[0].Revision}})
-	if !errors.Is(err, ErrExists) {
-		t.Errorf("an edited copy: %v", err)
+	to, err := tr.Sub("to")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = to.Close() }()
+	try := func(former string, replace bool) (string, error) {
+		t.Helper()
+		o := &Original{Tree: tr, Path: "f", Revision: walkAll(t, tr, 1, "f")[0].Revision, Former: former}
+		in, err := to.Begin(Arrival{Path: "f", Size: 7, Modified: when, Mode: 0o600, Again: true, Replace: replace, Original: o})
+		if err != nil {
+			return "", err
+		}
+		return in.Name(), errors.Join(in.Write([]byte(get(t, dir, "f")), 0), in.Commit())
+	}
+	if _, err := try("", false); !errors.Is(err, ErrExists) {
+		t.Errorf("another file of the same size and time: %v", err)
+	}
+	if err := os.Chmod(filepath.Join(dir, "to", "f"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = try("", true); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Stat(filepath.Join(dir, "to", "f")); err != nil || runtime.GOOS != "windows" && info.Mode() != 0o600 {
+		t.Errorf("the rights of what it replaced: %v, %v", info.Mode(), err)
+	}
+	if _, err := try("", false); !errors.Is(err, ErrPresent) {
+		t.Errorf("its own copy: %v", err)
+	}
+}
+
+func TestCopyingAnewWhatChanged(t *testing.T) {
+	when := time.Unix(1_600_000_000, 0)
+	tr, dir := tree(t)
+	put(t, dir, "f", "content")
+	o := &Original{Tree: tr, Path: "f", Revision: "x"}
+	a := Arrival{Path: "to", Size: 7, Modified: when, Mode: 0o600, Original: o}
+	in, err := tr.Begin(a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(in.Write([]byte("content"), 0), in.Commit()); err != nil {
+		t.Fatal(err)
+	}
+	a.Again, o.Former = true, in.Name()
+	if in, err = tr.Begin(a); err != nil {
+		t.Fatalf("its own copy %q is not replaced: %v", o.Former, err)
+	}
+	in.Discard()
+	put(t, dir, "other", "foreign")
+	if err := errors.Join(os.Chtimes(filepath.Join(dir, "other"), when, when),
+		os.Rename(filepath.Join(dir, "other"), filepath.Join(dir, "to"))); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tr.Begin(a); !errors.Is(err, ErrExists) {
+		t.Errorf("a foreign file of the same size and time: %v", err)
 	}
 }
 

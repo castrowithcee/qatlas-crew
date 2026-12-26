@@ -17,9 +17,17 @@ const (
 	origKept  = "copied, but the original stays: "
 )
 
-// handed is how e is handed over once it is copied.
+func (c *copying) formerOf(e *entry) string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.former[e.key()]
+}
+
+// handed is how e is handed over once it is copied. made says that the folder is a new one.
 func (c *copying) handed(e *entry, made bool) api.TransferMoved {
-	return api.TransferMoved{Path: path.Join(c.items[e.Index].path, e.Path), To: c.arrival(e).Path, Kind: e.Kind,
+	// An earlier try may have made it, although its answer was lost.
+	made = made || c.tried && !c.items[e.Index].replace && e.Kind == api.FileKindDir
+	return api.TransferMoved{Path: path.Join(c.items[e.Index].path, e.Path), To: c.at(e), Kind: e.Kind,
 		Revision: e.Revision, Target: e.Target, Made: made}
 }
 
@@ -86,14 +94,12 @@ func (f *finishing) remove(part []*entry) error {
 		if above, ok := e.above(); ok {
 			f.held[above] = true
 		}
-		if f.held[e.key()] { // what it holds says why
-			continue
-		}
-		f.problem(e, origKept+o.Reason)
 		if o.Status == api.TransferChanged { // another try copies it again
-			f.former[e.key()] = f.moves[e.key()].Revision
 			delete(f.done, e.key())
 			delete(f.moves, e.key())
+		}
+		if !f.held[e.key()] { // else what it holds says why
+			f.problem(e, origKept+o.Reason)
 		}
 	}
 	return nil

@@ -2,9 +2,12 @@ package files
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path"
+	"runtime"
+	"slices"
 )
 
 var (
@@ -12,6 +15,8 @@ var (
 	ErrStale = errors.New("it changed after it was copied")
 	// ErrNoCopy keeps an original whose copy is not there as a whole.
 	ErrNoCopy = errors.New("its copy is not complete")
+
+	errUnwritten = fmt.Errorf("%w: it could not be written to the disk", ErrNoCopy)
 )
 
 // Handed is an entry of a tree that was copied to another file system, with what it was then.
@@ -31,14 +36,13 @@ type Handed struct {
 // error. What a folder holds has to come before the folder. There is one error for each entry.
 func (t *Tree) HandOver(folder *Tree, all []Handed) []error {
 	out := make([]error, len(all))
-	synced := map[string]bool{}
+	synced := map[string]error{}
 	for i, h := range all {
-		if out[i] = t.settle(folder, h); out[i] != nil {
-			continue
+		if out[i] = t.settle(folder, h); out[i] == nil {
+			out[i] = folder.keep(path.Dir(h.To), synced)
 		}
-		for dir := path.Dir(h.To); !synced[dir]; dir = path.Dir(dir) { // ends with "."
-			synced[dir] = true
-			folder.syncDir(dir)
+		if errors.Is(out[i], errUnwritten) {
+			folder.drop(h)
 		}
 	}
 	for i, h := range all {
@@ -49,14 +53,59 @@ func (t *Tree) HandOver(folder *Tree, all []Handed) []error {
 	return out
 }
 
+// keep writes the folder dir and those above it to the disk, each once.
+func (t *Tree) keep(dir string, synced map[string]error) error {
+	for ; ; dir = path.Dir(dir) {
+		err, done := synced[dir]
+		if !done {
+			err = t.syncFolder(dir)
+			synced[dir] = err
+		}
+		if err != nil || dir == "." {
+			return err
+		}
+	}
+}
+
+func (t *Tree) syncFolder(dir string) error {
+	if err := fault("hand over folder"); err != nil {
+		return errUnwritten
+	}
+	f, err := t.root.Open(dir)
+	if errors.Is(err, fs.ErrPermission) || runtime.GOOS == "windows" { // where a folder cannot be written this way
+		if err == nil {
+			_ = f.Close()
+		}
+		return nil
+	}
+	if err != nil {
+		return copyError(err)
+	}
+	defer func() { _ = f.Close() }()
+	if err := f.Sync(); err != nil && !slices.ContainsFunc(noSync, func(e error) bool { return errors.Is(err, e) }) {
+		return errUnwritten
+	}
+	return nil
+}
+
+// drop removes the copy of h that did not reach the disk, unless somebody has changed it. The system tells of such an
+// error only once, so another try would take the copy for a good one.
+func (t *Tree) drop(h Handed) {
+	writes.Lock()
+	defer writes.Unlock()
+	if info, err := t.there(h.To); err == nil && info != nil && (h.Kind == KindLink || looksLike(info, h.Revision)) {
+		_ = t.root.Remove(h.To)
+	}
+}
+
 // settle checks the copy of h and makes it last.
 func (t *Tree) settle(folder *Tree, h Handed) error {
-	info, err := t.original(h)
-	if err != nil || info == nil {
-		return err
-	}
 	to, err := checkArrival(h.To)
 	if err != nil {
+		return err
+	}
+	info, err := t.original(h)
+	if err != nil || info == nil {
 		return err
 	}
 	if err := folder.holds(to, info, h); err != nil {
@@ -65,7 +114,7 @@ func (t *Tree) settle(folder *Tree, h Handed) error {
 	if h.Kind != KindFile {
 		return nil
 	}
-	return copyError(t.handRights(folder, h.Path, to, info))
+	return t.handRights(folder, h.Path, to, info)
 }
 
 // original describes the original of h, nil if it is gone.
@@ -95,7 +144,7 @@ func (t *Tree) release(folder *Tree, h Handed) error {
 	if h.Kind == KindDir && h.Made { // now, as they may keep out what has to be done in it before
 		if info, err := t.original(h); err == nil && info != nil {
 			if err := t.handRights(folder, h.Path, h.To, info); err != nil {
-				return copyError(err)
+				return err
 			}
 		}
 	}
@@ -108,13 +157,16 @@ func (t *Tree) release(folder *Tree, h Handed) error {
 	if err != nil || info == nil {
 		return err
 	}
+	if err := folder.holds(h.To, info, h); err != nil { // so may the copy
+		return err
+	}
 	return t.remove(h.Path, info, false)
 }
 
 // holds checks that the entry to is a whole copy of h, whose original old describes.
 func (t *Tree) holds(to string, old fs.FileInfo, h Handed) error {
 	there, err := t.there(to)
-	if err != nil {
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return copyError(err)
 	}
 	if there == nil || os.SameFile(old, there) || h.Kind == KindFile && there.Size() != old.Size() {
@@ -158,12 +210,12 @@ func (t *Tree) handRights(folder *Tree, name, to string, info fs.FileInfo) error
 		f, err = folder.root.OpenFile(to, read, 0)
 	}
 	if err != nil {
-		return err
+		return copyError(err)
 	}
 	defer func() { _ = f.Close() }()
 	from, err := t.root.OpenFile(name, read, 0)
 	if err != nil {
-		return err
+		return copyError(err)
 	}
 	defer func() { _ = from.Close() }()
 	// Not every file system has all of this, and that is no reason to refuse the move.
@@ -174,11 +226,12 @@ func (t *Tree) handRights(folder *Tree, name, to string, info fs.FileInfo) error
 	if handAttributes(f, from) != nil {
 		mode &= fs.ModeDir | 0o700 // nobody knows whom the access list has kept out
 	}
-	if err := fault("hand over sync"); err != nil {
-		return err
+	err = fault("hand over sync")
+	if err == nil && !(last && runtime.GOOS == "windows") { // which does not write what is open to be read
+		err = f.Sync()
 	}
-	if err := f.Sync(); err != nil && !last {
-		return err
+	if err != nil && !info.IsDir() {
+		return errUnwritten
 	}
 	_ = setMode(f, mode)
 	return nil

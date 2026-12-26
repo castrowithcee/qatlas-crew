@@ -207,6 +207,21 @@ func TestSourceIsNotTrusted(t *testing.T) {
 	})
 }
 
+// The target refuses a path that leads out of its item, so it has to see it as the source has named it.
+func TestPathsOfASourceAreNotTidied(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		m, to := New(), &fakeSide{}
+		defer m.Close()
+		m.Start(order(&fakeSide{list: func(api.TransferList) (api.TransferListed, error) {
+			return api.TransferListed{Root: "/", Entries: []api.TransferEntry{{Kind: api.FileKindDir}, {Path: "../x", Kind: api.FileKindFile}}}, nil
+		}}, to, "d"))
+		only(t, m, Done)
+		if len(to.news) != 2 || to.news[1].Path != "d/../x" {
+			t.Errorf("%+v", to.news)
+		}
+	})
+}
+
 // troubled is a folder of which a part fails at first.
 func troubled() (from, to *fakeSide, mend func()) {
 	full := true

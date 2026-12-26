@@ -30,7 +30,7 @@ func moving() *fakeSide {
 	}
 	s.read = func(api.TransferRead) (api.TransferContents, error) { panic("the content went through the client") }
 	s.put = func(e api.TransferNew) api.TransferOutcome {
-		return api.TransferOutcome{Status: api.TransferDone, Made: e.Kind == api.FileKindDir}
+		return api.TransferOutcome{Status: api.TransferDone, Made: e.Kind == api.FileKindDir, Copy: "copy of " + e.Path}
 	}
 	return s
 }
@@ -118,7 +118,7 @@ func TestMoveAgain(t *testing.T) {
 		}
 		m.Retry(id)
 		j := only(t, m, Done)
-		if len(s.news) != 1 || s.news[0].Path != "d/a" || *s.news[0].Source != (api.TransferSource{Path: "d/a", Revision: "a2", Former: "a"}) {
+		if len(s.news) != 1 || s.news[0].Path != "d/a" || *s.news[0].Source != (api.TransferSource{Path: "d/a", Revision: "a2", Former: "copy of d/a"}) {
 			t.Errorf("made %+v", s.news)
 		}
 		if !slices.Equal(j.Moved, []Moved{{"d", "into/d"}}) || j.Trouble != 0 {

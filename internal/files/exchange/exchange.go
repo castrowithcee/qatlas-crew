@@ -279,14 +279,14 @@ func (f *Files) put(tree, folder *files.Tree, e api.TransferNew) api.TransferOut
 	case e.Size > 0 && len(e.Data) == 0 && !e.Zeros:
 		return f.begin(tree, folder, a, e.Source)
 	}
-	return outcome(makeFile(folder, a, e.Data))
+	return makeFile(folder, a, e.Data)
 }
 
 // makeFile makes a file whose content is there as a whole. Without data all its bytes are zero.
-func makeFile(folder *files.Tree, a files.Arrival, data []byte) error {
+func makeFile(folder *files.Tree, a files.Arrival, data []byte) api.TransferOutcome {
 	in, err := folder.Begin(a)
 	if err != nil {
-		return err
+		return outcome(err)
 	}
 	if len(data) > 0 {
 		err = in.Write(data, 0)
@@ -295,9 +295,17 @@ func makeFile(folder *files.Tree, a files.Arrival, data []byte) error {
 	}
 	if err != nil {
 		in.Discard()
-		return err
+		return outcome(err)
 	}
-	return in.Commit()
+	return committed(in)
+}
+
+func committed(in *files.Incoming) api.TransferOutcome {
+	o := outcome(in.Commit())
+	if o.Status == api.TransferDone {
+		o.Copy = in.Name()
+	}
+	return o
 }
 
 func (f *Files) begin(tree, folder *files.Tree, a files.Arrival, source *api.TransferSource) api.TransferOutcome {
@@ -368,5 +376,5 @@ func (f *Files) End(_ context.Context, p api.TransferEnd) (api.TransferOutcome, 
 		one.in.Discard()
 		return outcome(nil), nil
 	}
-	return outcome(one.in.Commit()), nil
+	return committed(one.in), nil
 }

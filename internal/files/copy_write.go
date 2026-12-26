@@ -234,6 +234,9 @@ type Incoming struct {
 	tmp  string
 	a    Arrival
 	old  fs.FileInfo // what it replaces, or nil
+	// keeps says that it gets the rights of the file it replaces. One that moves here brings its own.
+	keeps bool
+	id    string // see Name
 
 	use sync.RWMutex // held to read while a part is written
 	f   *os.File     // nil once it is over
@@ -256,21 +259,16 @@ func (t *Tree) Begin(a Arrival) (*Incoming, error) {
 	if err != nil {
 		return nil, copyError(err)
 	}
-	mode := a.Mode.Perm() | 0o600
 	if old != nil {
-		if a.Again && t.present(name, old, a) {
-			return nil, ErrPresent
-		}
-		if a.Original == nil || !former(old, a.Original.Former) {
-			if err := t.replaceable(name, old, a.Replace); err != nil {
-				return nil, err
-			}
-		}
-		if old.Mode().IsRegular() {
-			mode = 0o600 // until it gets the rights of the old one
+		if err := t.replaceBy(name, old, a); err != nil {
+			return nil, err
 		}
 	}
-	in := &Incoming{t: t, name: name, tmp: partName(name), a: a, old: old}
+	in := &Incoming{t: t, name: name, tmp: partName(name), a: a, old: old, keeps: a.Original == nil && old != nil && old.Mode().IsRegular()}
+	mode := a.Mode.Perm() | 0o600
+	if in.keeps {
+		mode = 0o600 // until it gets the rights of the old one
+	}
 	if err := fault("create"); err != nil {
 		return nil, copyError(err)
 	}
@@ -294,7 +292,7 @@ func (in *Incoming) prepare() error {
 			return err
 		}
 	}
-	if in.old == nil || !in.old.Mode().IsRegular() {
+	if !in.keeps {
 		return nil
 	}
 	if err := keepOwner(in.f, in.old); err != nil {
@@ -417,13 +415,12 @@ func (in *Incoming) finish() error {
 	if !in.complete() {
 		return cmp.Or(in.wrong, ErrIncomplete)
 	}
-	file := in.old != nil && in.old.Mode().IsRegular()
 	steps := []struct {
 		name string
 		do   func() error
 	}{
 		{"chmod", func() error {
-			if !file {
+			if !in.keeps {
 				return nil
 			}
 			return keepMode(in.f, in.old)
@@ -435,7 +432,10 @@ func (in *Incoming) finish() error {
 			}
 			return in.f.Sync()
 		}},
-		{"close", in.f.Close},
+		{"close", func() error {
+			in.id = in.identify()
+			return in.f.Close()
+		}},
 		{"time", func() error {
 			if !in.a.Modified.IsZero() {
 				_ = in.t.root.Chtimes(in.tmp, time.Time{}, in.a.Modified) // no reason to lose the content

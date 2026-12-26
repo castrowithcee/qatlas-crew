@@ -6082,7 +6082,7 @@
                     "description": "file of this machine with the content, instead of data",
                     "properties": {
                       "former": {
-                        "description": "revision that an earlier try has copied, whose copy is replaced if nobody has changed it",
+                        "description": "copy of an earlier try, which is replaced if nobody has changed it",
                         "type": "string"
                       },
                       "path": {
@@ -6152,6 +6152,10 @@
             {
               "items": {
                 "properties": {
+                  "copy": {
+                    "description": "tells a new file from all others, to name it as the former one of a source",
+                    "type": "string"
+                  },
                   "made": {
                     "description": "the folder is new",
                     "type": "boolean"
@@ -6231,6 +6235,10 @@
     },
     "result": {
       "properties": {
+        "copy": {
+          "description": "tells a new file from all others, to name it as the former one of a source",
+          "type": "string"
+        },
         "made": {
           "description": "the folder is new",
           "type": "boolean"
@@ -6342,6 +6350,10 @@
             {
               "items": {
                 "properties": {
+                  "copy": {
+                    "description": "tells a new file from all others, to name it as the former one of a source",
+                    "type": "string"
+                  },
                   "made": {
                     "description": "the folder is new",
                     "type": "boolean"
@@ -6409,6 +6421,10 @@
     },
     "result": {
       "properties": {
+        "copy": {
+          "description": "tells a new file from all others, to name it as the former one of a source",
+          "type": "string"
+        },
         "made": {
           "description": "the folder is new",
           "type": "boolean"

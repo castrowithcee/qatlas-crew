@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -91,6 +92,17 @@ func handAttributes(f, from *os.File) error { return keepAttributes(f, from) }
 
 // apart knows nothing here: a move finds out by itself.
 func apart(fs.FileInfo, fs.FileInfo) bool { return false }
+
+// fileID tells the file of f from all others of its drive.
+func fileID(f *os.File) string {
+	var data syscall.ByHandleFileInformation
+	if syscall.GetFileInformationByHandle(syscall.Handle(f.Fd()), &data) != nil {
+		return ""
+	}
+	return strconv.FormatUint(uint64(data.FileIndexHigh)<<32|uint64(data.FileIndexLow), 10)
+}
+
+var noSync []error
 
 // otherDevice is what the system says about a rename to another drive.
 const otherDevice = windows.ERROR_NOT_SAME_DEVICE
