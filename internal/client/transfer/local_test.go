@@ -79,6 +79,46 @@ func TestLocalFiles(t *testing.T) {
 	}
 }
 
+// What is behind a link does not come along with it, so it is copied or moved by itself.
+func TestWhatIsBehindALink(t *testing.T) {
+	for _, move := range []bool{false, true} {
+		root := t.TempDir()
+		at := func(name string) string { return filepath.Join(root, filepath.FromSlash(name)) }
+		makeFiles(t, map[string]string{at("d/x"): "x", at("d/y/in"): "y", at("d/stays"): "stays", at("sub/z"): "z", at("to/l"): "old", at("e/deepest"): "e"})
+		for name, target := range map[string]string{"l": "d", "sub/deep": filepath.Join("..", "d"), "d/m": filepath.Join("..", "e")} {
+			if err := os.Symlink(target, at(name)); err != nil {
+				t.Skipf("no symbolic links here: %v", err)
+			}
+		}
+		m := New()
+		defer m.Close()
+		id := m.Start(Order{From: here(root, ""), To: here(root, "to"), Move: move,
+			Paths: []string{"l", "l/x", "sub", "sub/deep/y", "sub/deep/y/in", "sub/z", "l/none", "l/m/deepest", "l/m"}})
+		testutil.WaitFor(t, 30*time.Second, "the question", func() bool { return m.Jobs()[0].State == Asking })
+		m.Answer(id, Skip) // the link, not what is behind it
+		job := finish(t, m, id)
+		if want := []string{"sub", "x", "none", "m", "y", "deepest"}; job.State != Done || !reflect.DeepEqual(job.Names, want) {
+			t.Fatalf("move %v: %+v", move, job)
+		}
+		if job.Trouble != 1 || job.Problems[0].Path != "l/none" {
+			t.Errorf("move %v: %+v", move, job.Problems)
+		}
+		for name, want := range map[string]string{"to/x": "x", "to/y/in": "y", "to/sub/z": "z", "to/deepest": "e", "d/stays": "stays", "to/l": "old"} {
+			if got, err := os.ReadFile(at(name)); err != nil || string(got) != want {
+				t.Errorf("move %v: %s is %q, %v", move, name, got, err)
+			}
+		}
+		if info, err := os.Lstat(at("to/sub/deep")); err != nil || info.IsDir() {
+			t.Errorf("move %v: not a link: %v", move, err)
+		}
+		for _, name := range []string{"d/x", "d/y", "d/m", "e/deepest", "sub"} {
+			if _, err := os.Lstat(at(name)); (err != nil) != move {
+				t.Errorf("move %v: %s: %v", move, name, err)
+			}
+		}
+	}
+}
+
 func TestChoose(t *testing.T) {
 	root, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {

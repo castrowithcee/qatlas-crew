@@ -175,11 +175,12 @@ func (m *Manager) Jobs() []Job {
 
 // Start begins a job and returns its id.
 func (m *Manager) Start(o Order) (id int) {
-	o.Paths = uncovered(o.Paths)
+	var below []string
+	o.Paths, below = uncovered(o.Paths)
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.last++
-	j := &job{Job: Job{ID: m.last, Order: o}, m: m, done: map[key]bool{}, moves: map[key]api.TransferMoved{}, former: map[key]string{}, answer: make(chan Choice, 1)}
+	j := &job{Job: Job{ID: m.last, Order: o}, m: m, below: below, done: map[key]bool{}, moves: map[key]api.TransferMoved{}, former: map[key]string{}, answer: make(chan Choice, 1)}
 	m.jobs = append(m.jobs, j)
 	m.begin(j)
 	return j.ID
