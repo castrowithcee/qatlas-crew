@@ -154,6 +154,33 @@ func TestShows(t *testing.T) {
 	}
 }
 
+// A field read at one width is compared with one read at another.
+func TestMatches(t *testing.T) {
+	for _, tc := range []struct {
+		opened  []string
+		columns int
+		now     []string
+		at      int
+		want    bool
+	}{
+		{[]string{"eins zwei", "drei"}, 10, []string{"eins zwei", "drei"}, 20, true},
+		{[]string{"eins zwei", "drei"}, 10, []string{"eins zwei drei"}, 20, true},
+		{[]string{"eins zwei", "drei"}, 10, []string{"eins zwei  drei"}, 20, true}, // blanks at the edge are not to be seen
+		{[]string{"eins zwei", "drei"}, 10, []string{"eins zweidrei"}, 20, false},
+		{[]string{"eins zwei", "drei"}, 10, []string{"eins zwei", "", "drei"}, 20, false},
+		{[]string{"eins", "drei"}, 10, []string{"eins drei"}, 20, false},
+		{[]string{"aaaaaaaaaa", "bbb"}, 10, []string{"aaaaaaaaaabbb"}, 20, true},
+		{[]string{"aaaaaaaaaa", "bbb"}, 10, []string{"aaaaaaaaaa bbb"}, 20, true},
+		{[]string{"aaaaaaaaaa", "bbb"}, 10, []string{"aaaaaaaaaa", "bbb"}, 20, true},
+		{[]string{"einszwei"}, 10, []string{"eins", "zwei"}, 6, false}, // a word with room is not divided
+		{[]string{"eins zwei"}, 10, []string{"eins", "zwei"}, 6, true},
+	} {
+		if got := matches(rowsOf(t, tc.now...), pattern(rowsOf(t, tc.opened...), tc.columns), tc.at); got != tc.want {
+			t.Errorf("%q in %d columns, then %q in %d: %v", tc.opened, tc.columns, tc.now, tc.at, got)
+		}
+	}
+}
+
 func TestClean(t *testing.T) {
 	in := "a\x1b[201~b\tc\r\nd\re\x00\u009b201~\x7f\x15\r"
 	if got, want := Clean(in), "a[201~b\tc\nd\ne201~\n"; got != want {

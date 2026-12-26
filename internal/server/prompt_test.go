@@ -310,6 +310,75 @@ func TestPromptIsWrittenAtAnotherWidth(t *testing.T) {
 	}
 }
 
+// play lets the agent of program hold text in a field with that many columns.
+func (p *promptTest) play(program pty.Process, text string, columns int) {
+	p.Helper()
+	p.term.front(program)
+	p.term.with(func(a *fakeagent.Agent) {
+		a.Codex, a.Cols = program.Name == "codex", columns
+		a.Set(text)
+	})
+	p.waitAgent(program.Name)
+	p.c.waitScreen(p.pane, text[len(text)-3:])
+	p.c.waitScreen(p.pane, "\n"+strings.Repeat("─", columns)+" ")
+}
+
+// The screen does not tell a line break of the user at the edge from one of the agent, but at another width it does.
+func TestPromptWithLineBreaksIsWrittenAtAnotherWidth(t *testing.T) {
+	const (
+		wide     = "several words several words several words several words\nand another line" // breaks at the edge of 60 columns
+		narrow   = "several words severals\nwords and more of these words"                     // of 30 columns
+		sentence = "several words several words several words several words and another line"
+	)
+	long := strings.Repeat("x", 130)
+	for name, tc := range map[string]struct {
+		text, changed string // changed if the field holds that later
+		from, to      int
+	}{
+		"narrower":                {text: wide, from: 60, to: 40},
+		"wider":                   {text: narrow, from: 30, to: 60},
+		"without a break":         {text: sentence, from: 60, to: 30},
+		"without a break, wider":  {text: sentence, from: 30, to: 60},
+		"divided word":            {text: long, from: 60, to: 30},
+		"divided word, wider":     {text: long + "\nend", from: 30, to: 60},
+		"shell command":           {text: "!" + wide, from: 60, to: 30},
+		"changed word":            {text: wide, changed: strings.Replace(wide, "line", "lime", 1), from: 60, to: 30},
+		"changed word, wider":     {text: narrow, changed: strings.Replace(narrow, "more", "mode", 1), from: 30, to: 60},
+		"added word":              {text: wide, changed: wide + " x", from: 60, to: 30},
+		"added word at the break": {text: narrow, changed: strings.Replace(narrow, "\n", " x\n", 1), from: 30, to: 60},
+		"joined at the break":     {text: narrow, changed: strings.Replace(narrow, "\n", "", 1), from: 30, to: 60},
+		"divided where it wraps":  {text: "several words severalswords", changed: "several words severals words", from: 60, to: 30},
+		"break elsewhere":         {text: narrow, changed: "several words severals words\nand more of these words", from: 30, to: 60},
+	} {
+		for _, program := range []pty.Process{claudeProgram, codexProgram} {
+			t.Run(program.Name+" "+name, func(t *testing.T) {
+				t.Parallel()
+				p := startPrompt(t)
+				p.play(program, tc.text, tc.from)
+				opened := p.open()
+				p.term.with(func(a *fakeagent.Agent) {
+					a.Cols = tc.to
+					if tc.changed != "" {
+						a.Set(tc.changed)
+					}
+				})
+				held := p.term.text()
+				p.c.waitScreen(p.pane, "\n"+strings.Repeat("─", tc.to)+" ")
+				err := p.c.call(api.MethodPromptWrite, api.PromptWrite{Pane: p.pane, State: opened.State, Text: "new"}, nil)
+				if tc.changed == "" {
+					if err != nil || p.term.text() != "new" {
+						t.Errorf("error %v, the field holds %q", err, p.term.text())
+					}
+					return
+				}
+				if err == nil || !strings.Contains(err.Error(), "changed") || p.term.text() != held || len(p.kept()) != 1 {
+					t.Errorf("error %v, the field holds %q, kept %q", err, p.term.text(), p.kept())
+				}
+			})
+		}
+	}
+}
+
 func failures() map[string]failure {
 	return map[string]failure{
 		"field has changed": {code: api.CodePromptRefused, says: "changed", before: func(p *promptTest) {

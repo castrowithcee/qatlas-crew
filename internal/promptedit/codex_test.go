@@ -169,3 +169,37 @@ func TestCodexRecordedScreens(t *testing.T) {
 		})
 	}
 }
+
+// Codex may continue a row in the next one after some characters.
+func TestCodexMatchesAtAnotherWidth(t *testing.T) {
+	t.Parallel()
+	for text, changed := range map[string]string{
+		"is it so?maybe":        "is it so?maybes",
+		"some text日本":           "some text日",
+		"some well-known thing": "some wellknown thing",
+		"plain words here":      "plainwords here",
+	} {
+		read := func(text string, cols int) field {
+			p := newTestPane(t, &fakeagent.Agent{Codex: true, Cols: cols, Window: 9})
+			p.agent.Set("a few more words before " + text)
+			p.draw()
+			s, err := p.Screen()
+			if err != nil {
+				t.Fatal(err)
+			}
+			f, err := parse(s, Codex)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return f
+		}
+		for cols := 20; cols < 45; cols++ {
+			for to := 20; to < 45; to += 3 {
+				old, now, other := read(text, cols), read(text, to), read(changed, to)
+				if was := pattern(old.rows, old.columns); !matches(now.rows, was, now.columns) || matches(other.rows, was, other.columns) {
+					t.Errorf("%q in %d columns is %q, then %d", text, cols, was, to)
+				}
+			}
+		}
+	}
+}

@@ -78,8 +78,15 @@ type Prompt struct {
 	Unsure int
 	// Look changes whenever the field shows something else.
 	Look string
-	rows int
-	kind Kind
+	// pattern is Text with marks at the unsure places.
+	pattern string
+	field   field // all of it
+}
+
+// Same reports whether the field can still hold what it did when old was read,
+// also if it wraps elsewhere since.
+func (p Prompt) Same(old Prompt) bool {
+	return p.field.compare(old.pattern, func(text string) bool { return matches(p.field.rows, text, p.field.columns) })
 }
 
 // Read returns the complete prompt of an agent. It scrolls through a long one and returns
@@ -96,23 +103,24 @@ func Read(p Pane, kind Kind, last string) (Prompt, error) {
 	if f, _, err = readAll(p, f); err != nil {
 		return Prompt{}, err
 	}
-	out := Prompt{Look: f.look(), rows: len(f.rows), kind: kind}
+	out := Prompt{Look: f.look(), field: f}
 	if f.blank() {
 		if f.mark == shellMark {
-			out.Text = shellMark
+			out.Text, out.pattern = shellMark, shellMark
 		}
 		return out, nil
 	}
 	if last != "" && f.shows(last, f.columns) {
-		out.Text = last
+		out.Text, out.pattern = last, last
 		return out, nil
 	}
 	out.Text, out.Unsure = unwrap(f.rows, f.columns)
+	out.pattern = pattern(f.rows, f.columns)
 	if folded.MatchString(out.Text) {
 		return Prompt{}, ErrFolded
 	}
 	if f.mark == shellMark {
-		out.Text = shellMark + out.Text
+		out.Text, out.pattern = shellMark+out.Text, shellMark+out.pattern
 	}
 	return out, nil
 }
@@ -133,20 +141,25 @@ func Write(p Pane, now Prompt, text string) error {
 			return err
 		}
 	}
-	return confirm(p, now.kind, text)
+	return confirm(p, now.field.kind, text)
 }
 
 // shows is the function of that name for a complete field.
 func (f field) shows(text string, columns int) bool {
+	return f.compare(text, func(text string) bool { return shows(f.rows, text, columns) })
+}
+
+// compare calls fn with text as the rows have it, without the shell mark.
+func (f field) compare(text string, fn func(string) bool) bool {
 	if f.mark == shellMark {
 		rest, ok := strings.CutPrefix(text, shellMark)
 		if !ok {
 			return false
 		}
 		// The agent may leave out blanks after the mark.
-		return shows(f.rows, rest, columns) || shows(f.rows, strings.TrimLeft(rest, " "), columns)
+		return fn(rest) || fn(strings.TrimLeft(rest, " "))
 	}
-	return shows(f.rows, text, columns)
+	return fn(text)
 }
 
 func (f field) folded() bool {
@@ -321,11 +334,11 @@ func (s *scroller) reach(dir, hidden int) int {
 func clearField(p Pane, now Prompt) error {
 	// Also for a field that looks empty: it may hold blanks. The shell mark
 	// counts as a character.
-	n := now.rows + 2
+	n := len(now.field.rows) + 2
 	if err := p.Keys(strings.Repeat(keysClearBefore, n) + strings.Repeat(keysClearAfter, n)); err != nil {
 		return err
 	}
-	_, err := settled(p, now.kind, field.empty)
+	_, err := settled(p, now.field.kind, field.empty)
 	if errors.Is(err, ErrUnsettled) {
 		return ErrNotEmpty
 	}
