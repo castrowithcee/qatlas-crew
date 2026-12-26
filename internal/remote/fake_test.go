@@ -23,6 +23,9 @@ const (
 )
 
 func TestMain(m *testing.M) {
+	if len(os.Args) > 1 && os.Args[1] == LoginCommand {
+		os.Exit(RunLogin(os.Args[2:], os.Stderr))
+	}
 	if mode := os.Getenv(envFake); mode != "" {
 		os.Exit(fakeSSH(mode, os.Args[len(os.Args)-1]))
 	}
