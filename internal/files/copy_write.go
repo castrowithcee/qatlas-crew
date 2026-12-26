@@ -436,12 +436,6 @@ func (in *Incoming) finish() error {
 			in.id = in.identify()
 			return in.f.Close()
 		}},
-		{"time", func() error {
-			if !in.a.Modified.IsZero() {
-				_ = in.t.root.Chtimes(in.tmp, time.Time{}, in.a.Modified) // no reason to lose the content
-			}
-			return nil
-		}},
 	}
 	for _, s := range steps {
 		if err := fault(s.name); err != nil {
@@ -453,7 +447,14 @@ func (in *Incoming) finish() error {
 	}
 	writes.Lock()
 	defer writes.Unlock()
-	return fileretry.Do(in.take, retry)
+	if err := fileretry.Do(in.take, retry); err != nil {
+		return err
+	}
+	// Only now: an old time on the temporary name would make it look like a leftover, see Sweep.
+	if !in.a.Modified.IsZero() {
+		_ = in.t.root.Chtimes(in.name, time.Time{}, in.a.Modified) // no reason to lose the content
+	}
+	return nil
 }
 
 // syncFrom is the size from which on a new file is written to the disk before it gets its name.

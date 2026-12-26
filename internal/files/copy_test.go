@@ -258,7 +258,7 @@ func TestArrivalRightsAndTime(t *testing.T) {
 // Whatever fails, the old entry stays and nothing half is left.
 func TestArrivalBrokenOffAtEveryStep(t *testing.T) {
 	broken := &fs.PathError{Op: "write", Path: "x", Err: noRoom[0]}
-	for _, step := range []string{"create", "attributes", "write", "chmod", "sync", "close", "time", "rename"} {
+	for _, step := range []string{"create", "attributes", "write", "chmod", "sync", "close", "rename"} {
 		tr, dir := tree(t)
 		put(t, dir, "f", "old")
 		setFault(t, func(s string) error {
