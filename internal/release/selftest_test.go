@@ -13,12 +13,10 @@ import (
 	"github.com/castrowithcee/qatlas-kit/release/releasetest"
 )
 
-// TestCheckWithStandInRelease runs the release check against a release whose program is a shell script.
+// TestCheckWithStandInRelease runs the release check against a release whose program is a shell script, on
+// Windows this test binary.
 func TestCheckWithStandInRelease(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("the stand-in program is a shell script")
-	}
-	const version = "v0.0.0-test.1"
+	const version = standInVersion
 	params := installer.Params{Program: program, ReleasesURL: "https://releases.invalid/releases",
 		Namespace: namespace, SignatureAsset: signature, TrustedKeys: releaseKeys(t), Targets: targets}
 	assets := map[string][]byte{}
@@ -33,7 +31,14 @@ func TestCheckWithStandInRelease(t *testing.T) {
 	for _, target := range targets {
 		goos, goarch, _ := strings.Cut(target, "/")
 		name := releasebuild.ArchiveName(program, version, goos, goarch)
-		assets[name] = releasetest.Archive(t, name, releasetest.File{Name: "bin/" + program, Body: body})
+		file := releasetest.File{Name: "bin/" + program, Body: body}
+		if goos == "windows" {
+			file.Name += ".exe"
+			if target == runtime.GOOS+"/"+runtime.GOARCH {
+				file.Body = testBinary(t)
+			}
+		}
+		assets[name] = releasetest.Archive(t, name, file)
 	}
 	assets["checksums.txt"] = releasetest.Checksums(assets)
 
