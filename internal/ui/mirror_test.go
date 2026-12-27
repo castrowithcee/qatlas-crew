@@ -623,6 +623,65 @@ func TestMirrorOnTheScreen(t *testing.T) {
 	b.snapshot("mirror_drag")
 }
 
+// origins are the names of the spaces and worktrees with the line of a mirror in the list.
+func (f *fixture) origins() (out []string) {
+	f.t.Helper()
+	f.settle()
+	entries := f.model.spaceRows()
+	marked := f.model.mirrorOrigins(entries)
+	for _, e := range entries {
+		switch {
+		case !marked[e.key()]:
+		case e.group != nil:
+			out = append(out, e.group.Name)
+		default:
+			out = append(out, e.space.Name)
+		}
+	}
+	return out
+}
+
+func TestListMarksWhereAMirrorComesFrom(t *testing.T) {
+	b := newBeside(t)
+	b.model.side.Agents = false
+	if got := b.origins(); got != nil {
+		t.Errorf("without a mirror: %q", got)
+	}
+	b.openMirror()
+	b.snapshot("mirror_origin")
+	b.model.selectTab(b.own.ID)
+	if got := b.origins(); !slices.Equal(got, []string{"there"}) {
+		t.Errorf("beside the active tab: %q", got)
+	}
+	b.model.selectTab(b.agent.ID)
+	if got := b.origins(); got != nil {
+		t.Errorf("in the space of the agent: %q", got)
+	}
+	b.model.selectTab(b.mirrorTab)
+	b.settle()
+	b.model.do("close_tab")
+	if got := b.origins(); got != nil {
+		t.Errorf("closed: %q", got)
+	}
+}
+
+func TestListMarksTheWorktreeOfAMirror(t *testing.T) {
+	f := start(t, wide+40, 24, grouped)
+	app, docs := f.space("app"), f.space("docs")
+	i := slices.IndexFunc(app.Tabs, func(t *state.Tab) bool { return t.Group != "" })
+	pane := f.agent(app.Tabs[i], "claude", api.AgentWorking)
+	f.model.selectTab(docs.Tabs[0].ID)
+	f.settle()
+	besideEntry(pane).run(f.model)
+	if got := f.origins(); !slices.Equal(got, []string{"login"}) {
+		t.Errorf("marked %q", got)
+	}
+	f.model.sideClick(target{kind: onGroups, id: app.ID})
+	if got := f.origins(); !slices.Equal(got, []string{"app"}) {
+		t.Errorf("collapsed: marked %q", got)
+	}
+}
+
 func TestTitleOfAMirror(t *testing.T) {
 	b := newBeside(t).openMirror()
 	b.server.Change(func(s *state.Session) { _ = s.RenamePane(b.pane, "worker") })

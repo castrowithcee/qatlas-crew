@@ -49,6 +49,32 @@ func (m *Model) paneOf(t *state.Tab) state.Pane {
 	return t.Pane
 }
 
+// mirrorOrigins are the keys of the entries whose terminals the space in view shows in mirrors: the worktree group of
+// one if it is listed, else its space.
+func (m *Model) mirrorOrigins(entries []sideEntry) map[state.ID]bool {
+	sp := m.space()
+	if sp == nil {
+		return nil
+	}
+	out := map[state.ID]bool{}
+	for _, t := range sp.Tabs {
+		if t.Kind != state.KindMirror {
+			continue
+		}
+		home, own := m.client.Home(t.Of)
+		if own == nil || home.ID == sp.ID {
+			continue
+		}
+		key := m.foldID(home.ID)
+		if group := m.foldID(own.Group); own.Group != "" &&
+			slices.ContainsFunc(entries, func(e sideEntry) bool { return e.group != nil && e.key() == group }) {
+			key = group
+		}
+		out[key] = true
+	}
+	return out
+}
+
 // mirrorIcon is that of what runs in the terminal of a mirror.
 func (m *Model) mirrorIcon(t *state.Tab) string {
 	if m.client.Pane(t.Of).Agent != "" {
