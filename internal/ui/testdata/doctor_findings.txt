@@ -1,5 +1,5 @@
-|  Spaces 1    Age┌──────────────────────────────────────────────────────────────────────┐• ⤢ •    Actions |
-| New space • Menu│ Doctor                                               Copy report   × │────────────────┐|
+| Menu • New space┌──────────────────────────────────────────────────────────────────────┐• ⤢ •    Actions |
+|  Spaces 1    Age│ Doctor                                               Copy report   × │────────────────┐|
 | · one           │ ──────────────────────────────────────────────────────────────────── │                │|
 |                 │ 1 error, 2 warnings, 5 not checked.                                 ▐│                │|
 |                 │                                                                     ▐│                │|
@@ -39,8 +39,8 @@
 |      « Hide side│                                                         Close   Fix  │────────────────┘|
 |                 └──────────────────────────────────────────────────────────────────────┘                 |
 
-|aaaaaaaaaaaabbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdbbbdbbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbc.eeeeeef.............................................bbbbbbbbbbbbb....cfffffffffffffffff|
+|aaaaaabaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbaaabaaaaaaaaaaaa|
+|ddddddddddddaaaaac.eeeeeef.............................................aaaaaaaaaaaaa....cfffffffffffffffff|
 |ggghhhgggggggggggc.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.c................f|
 |.................c.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..................................c................f|
 |.................c......................................................................c................f|
@@ -77,13 +77,13 @@
 |.................c.....................................................................fc................f|
 |.................c.iiiiiiii............................................................fc................f|
 |.................c......................................................................c................f|
-|bbbbbbbbbbbbbbbbbc........................................................lllllll.aaaaa.cfffffffffffffffff|
+|aaaaaaaaaaaaaaaaac........................................................lllllll.ddddd.cfffffffffffffffff|
 |.................cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.................|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
+a "\x1b[2;7m"
+b "\x1b[1;2;7m"
 c "\x1b[34m"
-d "\x1b[1;2;7m"
+d "\x1b[1;7;34m"
 e "\x1b[1m"
 f "\x1b[90m"
 g "\x1b[7m"

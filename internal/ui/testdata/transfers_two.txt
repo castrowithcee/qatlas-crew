@@ -1,5 +1,5 @@
-|  Spaces 2    Agents 0   │  1   ×   +                                   ▱ Files   ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu        │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| Menu • New space        │  1   ×   +                                   ▱ Files   ◫ Split • ⤢ • ≡ Actions |
+|  Spaces 2    Agents 0   │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
 | ▾ this machine      ┌──────────────────────────────────────────────────────────────┐                    │|
 | · home              │ Transfers                                                  × │                    │|
 | ▾ one               │ ──────────────────────────────────────────────────────────── │                    │|
@@ -23,8 +23,8 @@
 |      « Hide sidebar      └──────────────────────────────────────────────┘───────────────────────────────┘|
 |                                                                                             2 copies 0 % |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.................................bbbbbbbbb.bbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbb.......ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccc|
+|aaaaaabaaaaaaaaaaa.......cdddddddd.aaa.................................aaaaaaaaa.aaaaaaaaabaaabaaaaaaaaaaa|
+|ddddddddddddaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeee.aaaaaaaaaaaaecccccccccccccccccccccccccccccccccccccccc|
 |.eeffffffffffff......eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....................c|
 |.c...................e.gggggggggc...................................................e....................c|
 |.eefff...............e.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.e....................c|
@@ -43,15 +43,15 @@
 |.....................e.ccccccccccccccccccccccccc....................................e....................c|
 |.....................e..............................................................e....................c|
 |.....................e..............................................................e....................c|
-|.....................e...............................................bbbbbb.aaaaaaa.e....................c|
+|.....................e...............................................aaaaaa.ddddddd.e....................c|
 |.....................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....................c|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjcccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaaaaaaaaaaajjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjcccccccccccccccccccccccccccccccc|
 |............................................................................................kkkkkkkkkkkkkk|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
+a "\x1b[2;7m"
+b "\x1b[1;2;7m"
 c "\x1b[90m"
-d "\x1b[1;2;7m"
+d "\x1b[1;7;34m"
 e "\x1b[34m"
 f "\x1b[1;90m"
 g "\x1b[1m"

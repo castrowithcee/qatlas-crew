@@ -1,5 +1,5 @@
-|  Spaces 2    Age┌──────────────────────────────────────────────────────────────────────┐ • ⤢ • ≡ Actions |
-| New space • Menu│ Download from one to web-1                                         × │────────────────┐|
+| Menu • New space┌──────────────────────────────────────────────────────────────────────┐ • ⤢ • ≡ Actions |
+|  Spaces 2    Age│ Download from one to web-1                                         × │────────────────┐|
 | ▾ this machine  │ ──────────────────────────────────────────────────────────────────── │                │|
 | · home          │  ~/                                                                  │                │|
 | ▾ one           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
@@ -23,8 +23,8 @@
 |      « Hide side│                                              Cancel   Download here  │────────────────┘|
 |                 └──────────────────────────────────────────────────────────────────────┘                 |
 
-|aaaaaaaaaaaabbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbc.eeeeeeeeeeeeeeeeeeeeeeeeeef..........................................cfffffffffffffffff|
+|aaaaaabaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccabaaabaaaaaaaaaaa|
+|ddddddddddddaaaaac.eeeeeeeeeeeeeeeeeeeeeeeeeef..........................................cfffffffffffffffff|
 |.ccgggggggggggg..c.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.c................f|
 |.f...............c......................................................................c................f|
 |.ccggg...........c.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.c................f|
@@ -45,13 +45,13 @@
 |.................c.ffffffffffffffffffffffffffffff.......................................c................f|
 |.................c.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.....c................f|
 |.................c.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff...........c................f|
-|bbbbbbbbbbbbbbbbbc.............................................bbbbbbbb.aaaaaaaaaaaaaaa.cfffffffffffffffff|
+|aaaaaaaaaaaaaaaaac.............................................aaaaaaaa.ddddddddddddddd.cfffffffffffffffff|
 |.................cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.................|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
+a "\x1b[2;7m"
+b "\x1b[1;2;7m"
 c "\x1b[34m"
-d "\x1b[1;2;7m"
+d "\x1b[1;7;34m"
 e "\x1b[1m"
 f "\x1b[90m"
 g "\x1b[1;90m"

@@ -1,5 +1,5 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| New │ Settings saved at once                                                                     × │     |
+| Menu┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+|  Spa│ Settings saved at once                                                                     × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Appearance       │ Theme                                                      auto       ▾ ▐│     |
 |     │  Sidebar          │ auto follows light and dark of the terminal                             ▐│     |
@@ -23,7 +23,7 @@
 |     │ narrow_width must be a whole number from 20 to 200                                           │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b.ffffffffffffffffffe.ddddd....................................................................b.....|
@@ -45,12 +45,12 @@
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b...................e.ddddd...................................................................eb.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee......................eb.....|
-|cccccb.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii...........................................b.....|
+|aaaaab.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii...........................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
-a "\x1b[1;7;34m"
+a "\x1b[2;7m"
 b "\x1b[34m"
-c "\x1b[2;7m"
+c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"

@@ -1,5 +1,5 @@
-|  Spaces 3    Agents 2   │  1   ×   +   ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
-| Menu                    │                                                      |
+| Menu • New space        │  1   ×   +   ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
+|  Spaces 3    Agents 2   │                                                      |
 |              by space ▾ │                                                      |
 | ● api · 1               │                                                      |
 |   claude                │                                                      |
@@ -23,8 +23,8 @@
 |      « Hide sidebar                                                            |
 |                                                                                |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcdddddddd.aaa.aaaaaaaaaaaaaaaeaaaaaaaaaeaaaeaaaaaaaaaaa|
-|aaaaaa...................c......................................................|
+|aaaaaabaaaaaaaaaaa.......cdddddddd.aaa.aaaaaaaaaaaaaaabaaaaaaaaabaaabaaaaaaaaaaa|
+|aaaaaaaaaaaaeeeeeeeeeeeeec......................................................|
 |..............cccccccccc.c......................................................|
 |fgfhhhfffffffffffffffffffc......................................................|
 |fffffffffffffffffffffffffc......................................................|
@@ -49,10 +49,10 @@
 |................................................................................|
 
 a "\x1b[2;7m"
-b "\x1b[1;7;4;34m"
+b "\x1b[1;2;7m"
 c "\x1b[90m"
 d "\x1b[1;7;34m"
-e "\x1b[1;2;7m"
+e "\x1b[1;7;4;34m"
 f "\x1b[7m"
 g "\x1b[7;33m"
 h "\x1b[1;7m"

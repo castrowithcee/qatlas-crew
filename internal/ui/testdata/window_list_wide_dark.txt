@@ -1,5 +1,5 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| New │ Snippets also in Qatlas Files                                        New • Edit • Delete   × │     |
+| Menu┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+|  Spa│ Snippets also in Qatlas Files                                        New • Edit • Delete   × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Search name, text or tag                                                                    │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
@@ -23,10 +23,10 @@
 |     │                                                                                Run   Insert  │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
-|cccccbdeeeeeeeefffffffffffffffffffffdddddddddddddddddddddddddddddddddddddddcccccgccccccgccccccccddddbddddd|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
+|cccccbdeeeeeeeefffffffffffffffffffffdddddddddddddddddddddddddddddddddddddddaaaaagaaaaaagaaaaaaaaddddbddddd|
 |hhhiibdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
-|dddddbdckkkkkkkkkkkkkkkkkkkkkkkkcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdbddddd|
+|dddddbdakkkkkkkkkkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadbddddd|
 |dddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddddd|
 |dddddbdiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhlllllhhhhhhhdbddddd|
 |dddddbdeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffmmdddddddddddbddddd|
@@ -45,12 +45,12 @@
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|cccccbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccccdaaaaaaaadbddddd|
-|cccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|aaaaabdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddaaaaadccccccccdbddddd|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 
-a "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
+a "\x1b[38;2;205;214;244;48;2;51;52;70m"
 b "\x1b[38;2;137;180;250;48;2;30;30;46m"
-c "\x1b[38;2;205;214;244;48;2;51;52;70m"
+c "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
 d "\x1b[38;2;205;214;244;48;2;30;30;46m"
 e "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
 f "\x1b[38;2;135;140;165;48;2;30;30;46m"

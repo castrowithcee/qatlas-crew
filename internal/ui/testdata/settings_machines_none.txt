@@ -1,5 +1,5 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| New │ Settings saved at once                                                                     × │────┐|
+| Menu┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+|  Spa│ Settings saved at once                                                                     × │────┐|
 | · ho│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
 |     │  Appearance       │ Work on another computer from this window. Its spaces stand in the       │    │|
 |     │  Sidebar          │ sidebar next to yours.                                                   │    │|
@@ -23,7 +23,7 @@
 |     │                                                                                              │────┘|
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddddddeeeeeeeeeeeeee.......................................................................beeeee|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......b....e|
@@ -45,12 +45,12 @@
 |.....b...................e..........................................................................b....e|
 |.....b...................e..........................................................................b....e|
 |.....b...................e..........................................................................b....e|
-|cccccb..............................................................................................beeeee|
+|aaaaab..............................................................................................beeeee|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
-a "\x1b[1;7;34m"
+a "\x1b[2;7m"
 b "\x1b[34m"
-c "\x1b[2;7m"
+c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"

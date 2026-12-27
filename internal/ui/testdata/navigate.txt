@@ -1,5 +1,5 @@
-|  Spaces 3    Agents 0   │  1   ×     2      +                                    ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu        │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| Menu • New space        │  1   ×     2      +                                    ◫ Split • ⤢ • ≡ Actions |
+|  Spaces 3    Agents 0   │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
 | · one                   ││                                      ││                                      │|
 | · web                   ││                                      ││                                      │|
 | · db                    ││                                      ││                                      │|
@@ -11,8 +11,8 @@
 |      « Hide sidebar       NAVIGATE  web ▾  ↑↓ enter, tab pane, esc × ───────────────────────────────────┘|
 |                                                                                                          |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbb.bbb..................................bbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbb.......ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccc|
+|aaaaaabaaaaaaaaaaa.......cdddddddd.aaaaaaaa.aaa..................................aaaaaaaaabaaabaaaaaaaaaaa|
+|ddddddddddddaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeee.aaaaaaaaaaaaecccccccccccccccccccccccccccccccccccccccc|
 |.c.fff...................ce......................................ec......................................c|
 |gggggggggggggggggggggggggce......................................ec......................................c|
 |.c.......................ce......................................ec......................................c|
@@ -21,13 +21,13 @@
 |.........................ce......................................ec......................................c|
 |.........................ce......................................ec......................................c|
 |.........................ce......................................ec......................................c|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccccccccccccccccccccccccccccc|
 |..........................................................................................................|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
+a "\x1b[2;7m"
+b "\x1b[1;2;7m"
 c "\x1b[90m"
-d "\x1b[1;2;7m"
+d "\x1b[1;7;34m"
 e "\x1b[34m"
 f "\x1b[1m"
 g "\x1b[7m"

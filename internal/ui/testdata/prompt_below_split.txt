@@ -1,5 +1,5 @@
-|  Spaces 1    Agents 1   │  1   ×   +                                                                         ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu        │┌ claude ───────────────────────────────────────  │  ─  □  × ┐┌────────────────────────────────────────────────────────────┐|
+| Menu • New space        │  1   ×   +                                                                         ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
+|  Spaces 1    Agents 1   │┌ claude ───────────────────────────────────────  │  ─  □  × ┐┌────────────────────────────────────────────────────────────┐|
 | · one                   ││row 12                                                     ▕││row 6                                                      ▕│|
 |                         ││row 13                                                     ▕││row 7                                                      ▕│|
 |                         ││row 14                                                     ▕││row 8                                                      ▕│|
@@ -39,8 +39,8 @@
 |      « Hide sidebar                      └──────────────────────────────────────────────────────────────────────────────────────────┘                |
 |                                                                                                                                                      |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................................bbbbbbbbbbbbbbbdbbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbb.......ce.ffffff.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|aaaaaabaaaaaaaaaaa.......cdddddddd.aaa.......................................................................aaaaaaaaaaaaaaabaaaaaaaaabaaabaaaaaaaaaaa|
+|ddddddddddddaaaaaaaaaaaaace.ffffff.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.aaaaaaaaaaaaecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
 |ggghhhgggggggggggggggggggce...........................................................iec...........................................................ic|
 |.........................ce...........................................................iec...........................................................ic|
 |.........................ce...........................................................iec...........................................................ic|
@@ -66,7 +66,7 @@
 |.........................ce...........................................................cec...........................................................cc|
 |.........................ce...........................................................cec...........................................................cc|
 |.........................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|.........................c................ejjjjjjjjjjjjjccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaabbbbbbbbbbbbbbbbbbe................|
+|.........................c................ejjjjjjjjjjjjjccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedddddddaaaaaaaaaaaaaaaaaae................|
 |.........................c................e..........................................................................................e................|
 |.........................c................e...k......................................................................................e................|
 |.........................c................e..........................................................................................e................|
@@ -75,15 +75,15 @@
 |.........................c................e..........................................................................................e................|
 |.........................c................e..........................................................................................e................|
 |.........................c................e..........................................................................................e................|
-|.........................c................ebbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbbbbbbbbbbb..bbbbbbbb...............cccccccccccccccce................|
-|.........................c................e...............................................................bbbbbbbbbb.bbbbbbbb.aaaaaaae................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbb................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee................|
+|.........................c................eaaaaaaaa..aaaaaaaaaa..aaaaaaaa..aaaaaaaaaaaaaaaaa..aaaaaaaa...............cccccccccccccccce................|
+|.........................c................e...............................................................aaaaaaaaaa.aaaaaaaa.ddddddde................|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee................|
 |......................................................................................................................................................|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
+a "\x1b[2;7m"
+b "\x1b[1;2;7m"
 c "\x1b[90m"
-d "\x1b[1;2;7m"
+d "\x1b[1;7;34m"
 e "\x1b[34m"
 f "\x1b[1;34m"
 g "\x1b[7m"
