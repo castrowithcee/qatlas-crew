@@ -50,10 +50,10 @@ func (a *Area) pageChoices() []ui.Choice {
 	var choices []ui.Choice
 	for _, b := range actions {
 		if b.id != actionCopy { // it is among those about the path
-			choices = append(choices, ui.Choice{Label: b.label, Msg: actionMsg{a.at.space, a.drawn, b.id}})
+			choices = append(choices, ui.Choice{Label: b.label, Msg: actionMsg{a.at.space, a.drawn, b.id}, Key: b.key})
 		}
 	}
-	return append(choices, a.pathChoices(target{repo: a.drawn})...)
+	return append(append(choices, ui.Choice{}), a.pathChoices(target{repo: a.drawn})...)
 }
 
 // pathChoices are those about the folder of a repository or working tree.
@@ -70,8 +70,9 @@ func (a *Area) repoMenu(x, y int, t target) { a.host.OpenMenu(x, y, a.repoChoice
 
 func (a *Area) repoChoices(t target) []ui.Choice {
 	return append([]ui.Choice{
-		{Label: "Details", Msg: actionMsg{a.at.space, t.repo, actionShow}},
+		{Label: "Details", Msg: actionMsg{a.at.space, t.repo, actionShow}, Key: "enter"},
 		{Label: "Open as space", Msg: actionMsg{a.at.space, t.repo, actionSpace}},
+		{},
 	}, a.pathChoices(t)...)
 }
 

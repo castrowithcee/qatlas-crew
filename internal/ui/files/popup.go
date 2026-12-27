@@ -3,6 +3,7 @@ package files
 import (
 	"cmp"
 	"slices"
+	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/tui"
 
@@ -13,8 +14,8 @@ import (
 // about says what the entries of the bar and of the menu do, by their labels, and
 // names those in full whose label is too short to be found.
 var about = map[string]look.Action{
-	"Edit": {Desc: "In the editor of Crew"}, "New": {Label: "New file", Desc: "In the marked folder"},
-	"New file": {Desc: "In the marked folder"}, "New folder": {Key: "N", Desc: "In the marked folder"},
+	"Edit": {Key: "e", Desc: "In the editor of Crew"}, "New": {Label: "New file", Desc: "In the marked folder"},
+	"New file": {Key: "n", Desc: "In the marked folder"}, "New folder": {Key: "N", Desc: "In the marked folder"},
 	"Rename": {Key: "f2", Desc: "The marked entry"}, "Delete": {Key: "delete", Desc: "What is marked or selected"},
 	"Move": {Desc: "To another folder"}, "Move here": {Desc: "Into the shown folder"},
 	"Select": {Desc: "More than one entry"}, "Copy paths": {Desc: "Of the selected entries, one per line"},
@@ -83,6 +84,19 @@ func (a *Area) MenuEntries() []ui.MenuEntry {
 		return nil
 	}
 	return ui.MenuEntries(a.choices(a.at.about()), a.describe)
+}
+
+// openMenu opens a menu of the list with the keys of what it offers.
+func (a *Area) openMenu(x, y int, choices []ui.Choice) {
+	bound := map[string]string{}
+	for _, x := range a.Actions() {
+		bound[x.Label] = x.Key
+	}
+	for i, c := range choices {
+		label := strings.TrimSuffix(c.Label, "...")
+		choices[i].Key = cmp.Or(c.Key, bound[label], about[label].Key)
+	}
+	a.host.OpenMenu(x, y, choices)
 }
 
 // Typing implements ui.ActionLister.

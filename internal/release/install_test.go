@@ -16,6 +16,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/release/releasebuild"
 	"github.com/castrowithcee/qatlas-kit/release/releasetest"
+
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
 var targets = []string{"linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64", "windows/amd64", "windows/arm64"}
@@ -90,8 +92,14 @@ func checkInstallsBesideRunning(t *testing.T, m *machine) {
 	}
 	running := startHold(t, m.program())
 	old := m.program() + ".old"
-	if err := os.Rename(m.program(), old); err != nil {
-		t.Fatal(err)
+	// Windows lets a running program be renamed, but not while another process, such as a virus scanner, holds the
+	// new file.
+	var renameErr error
+	if !testutil.Wait(deadline, func() bool {
+		renameErr = os.Rename(m.program(), old)
+		return renameErr == nil
+	}) {
+		t.Fatalf("the running program could not be renamed within %s: %v", deadline, renameErr)
 	}
 	if err := os.Remove(old); err == nil {
 		t.Fatal("the running program does not hold its file")

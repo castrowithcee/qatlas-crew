@@ -418,6 +418,9 @@ func (a *Area) menu(v view, x, y int) {
 
 func (a *Area) openMenu(choices []ui.Choice, x, y int) {
 	if len(choices) > 0 {
+		for i := range choices {
+			choices[i].Key = menuKey(choices[i].Msg)
+		}
 		a.host.OpenMenu(x, y, choices)
 	}
 }

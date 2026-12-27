@@ -1,5 +1,5 @@
- ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +   ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
- + New space   ≡ Menu    │‹ Changes  demo  main
+ ≡ Menu   + New space    │  1   ×   +   ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │‹ Changes  demo  main
  · demo                  │ + Stage   ✓ Commit   ⋯ More
    main                  │──────────────────────────────────────────────────────
                          │docs/guide.md

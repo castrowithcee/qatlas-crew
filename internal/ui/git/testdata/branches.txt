@@ -1,5 +1,5 @@
- ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +                                           ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
- + New space   ≡ Menu    │‹ Changes  demo  Branches  main
+ ≡ Menu   + New space    │  1   ×   +                                           ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │‹ Changes  demo  Branches  main
  · demo                  │ ◷ Show history   + New branch   ↻ Fetch   ⇣ Pull ↓1   ⇡ Push ↑2
    main                  │──────────────────────────────────────────────────────────────────────────────────────────────
                          │main and origin/main: 2 ahead, 1 behind.

@@ -209,10 +209,14 @@ func (s *stashes) choices() (choices []ui.Choice) {
 	if s.sel < len(s.all.Stashes) {
 		add("Apply and keep", actionApply)
 		add("Pop", actionPop)
-		add("Drop...", actionDrop)
 	}
+	choices = append(choices, ui.Choice{})
 	add("Stash changes...", actionStash)
 	add("Stash changes and new files...", actionStashNew)
+	if s.sel < len(s.all.Stashes) {
+		choices = append(choices, ui.Choice{})
+		add("Drop...", actionDrop)
+	}
 	return choices
 }
 

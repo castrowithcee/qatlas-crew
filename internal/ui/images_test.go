@@ -154,7 +154,7 @@ func TestImagesLieUnderEverythingElse(t *testing.T) {
 		t.Fatalf("only %d cells", n)
 	}
 
-	f.model.openMenu(pane.X+5, 5, nil, []entry{{"one", func(*Model) {}}, {"two", func(*Model) {}}})
+	f.model.openMenu(pane.X+5, 5, nil, []entry{{label: "one", run: func(*Model) {}}, {label: "two", run: func(*Model) {}}})
 	box := f.model.pop.(*contextMenu).menu.Box(f.model.width, f.model.height)
 	f.clear("the menu", Rect(box))
 	if n := len(f.images()); n < 2 {
@@ -191,7 +191,7 @@ func TestAsManyImagesAsFitLieUnderAMenu(t *testing.T) {
 		t.Fatal("no image")
 	}
 	pane := f.model.layout().panes
-	f.model.openMenu(pane.X+5, 5, nil, []entry{{"one", func(*Model) {}}, {"two", func(*Model) {}}})
+	f.model.openMenu(pane.X+5, 5, nil, []entry{{label: "one", run: func(*Model) {}}, {label: "two", run: func(*Model) {}}})
 	f.clear("the menu", Rect(f.model.pop.(*contextMenu).menu.Box(f.model.width, f.model.height)))
 }
 

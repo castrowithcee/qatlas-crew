@@ -28,13 +28,13 @@ func (m *Model) pathEntries(at api.PathAt) []entry {
 	if into == "" {
 		into = "shell"
 	}
-	return append(out, entry{"Insert path into " + clean(into, false), func(m *Model) {
+	return append(out, entry{label: "Insert path into " + clean(into, false), run: func(m *Model) {
 		m.withPath(at, func(m *Model, path string) { m.insertPath(id, path) })
-	}})
+	}, as: "Insert path"})
 }
 
 func (m *Model) copyPathEntry(at api.PathAt) entry {
-	return entry{"Copy path", func(m *Model) { m.withPath(at, (*Model).copyPath) }}
+	return entry{label: "Copy path", run: func(m *Model) { m.withPath(at, (*Model).copyPath) }}
 }
 
 // hostOf is the machine of what at names, empty for the local one.

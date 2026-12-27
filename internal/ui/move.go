@@ -20,14 +20,14 @@ func (m *Model) moveMenu(id state.ID, x, y int) {
 				continue
 			}
 			tab := t.ID
-			entries = append(entries, entry{clean(sp.Name+" · "+TabName(sp, t), false), func(m *Model) {
+			entries = append(entries, entry{label: clean(sp.Name+" · "+TabName(sp, t), false), run: func(m *Model) {
 				m.sideMenu(id, tab, x, y)
 			}})
 		}
 		entries = append(entries,
-			entry{clean(sp.Name, false) + " · new tab", movePane(api.PaneMove{Pane: id, Space: sp.ID})})
+			entry{label: clean(sp.Name, false) + " · new tab", run: movePane(api.PaneMove{Pane: id, Space: sp.ID})})
 	}
-	entries = append(entries, entry{"New space", movePane(api.PaneMove{Pane: id, NewSpace: true})})
+	entries = append(entries, entry{label: "New space", run: movePane(api.PaneMove{Pane: id, NewSpace: true})})
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, entries)
 }
 
@@ -38,7 +38,7 @@ func (m *Model) sideMenu(id, tab state.ID, x, y int) {
 		{"Right", api.Right}, {"Down", api.Down}, {"Left", api.Left}, {"Up", api.Up},
 	} {
 		entries = append(entries,
-			entry{side.label, movePane(api.PaneMove{Pane: id, Tab: tab, Direction: side.direction})})
+			entry{label: side.label, run: movePane(api.PaneMove{Pane: id, Tab: tab, Direction: side.direction}), as: "Move"})
 	}
 	m.openMenu(x, y, func(m *Model) bool {
 		_, from := m.paneByID(id)

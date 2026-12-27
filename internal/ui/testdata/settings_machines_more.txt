@@ -15,12 +15,12 @@
 |     │  Notifications    │ no route                                                                 │    │|
 |     │  Updates          │ ──────────────────────────────────────────────────────────────────────── │    │|
 |     │  Input methods    │ ● three  connected, 1 space                               ● on   ⋯ More  │    │|
-|     │                   │ three                                                           ┌───────────┐ │|
-|     │                   │ ────────────────────────────────────────────────────────────────│ Reconnect │ │|
-|     │                   │ Pick one from your ssh config or enter it once. qcrew asks befor│ Rename    │ │|
-|     │                   │ installs itself there.                                          │ Remove    │ │|
-|     │                   │  + Add machine                                                  └───────────┘ │|
-|     │                                                                                              │────┘|
+|     │                   │ three                                                           ┌─────────────┐|
+|     │                   │ ────────────────────────────────────────────────────────────────│ ↻ Reconnect │|
+|     │                   │ Pick one from your ssh config or enter it once. qcrew asks befor│ ✎ Rename    │|
+|     │                   │ installs itself there.                                          ├─────────────┤|
+|     │                   │  + Add machine                                                  │ ⌫ Remove    │|
+|     │                                                                                     └─────────────┘|
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
@@ -40,12 +40,12 @@
 |.....b...................e.eeeeeeee.................................................................b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
 |.....b...................e.jjdddddeeeeeeeeeeeeeeeeeeee..............................jjjjjj.kkkkkkkk.b....e|
-|.....b...................e.eeeee...........................................................bbbbbbbbbbbbb.e|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebgggggggggggb.e|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb...........b.e|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeee..........................................b...........b.e|
-|.....b...................e.aaaaaaaaaaaaaaa.................................................bbbbbbbbbbbbb.e|
-|aaaaab..............................................................................................beeeee|
+|.....b...................e.eeeee...........................................................bbbbbbbbbbbbbbb|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebgggggggggggggb|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb.............b|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeee..........................................bbbbbbbbbbbbbbb|
+|.....b...................e.aaaaaaaaaaaaaaa.................................................b.............b|
+|aaaaab.....................................................................................bbbbbbbbbbbbbbb|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[2;7m"

@@ -26,7 +26,8 @@ func TestWithoutCopyOnSelectCtrlCCopies(t *testing.T) {
 	f.server.Selected("see https")
 	dragged := func() {
 		f.send(press(1, 1), move(5, 1), release(5, 1))
-		f.want(begin(ids[0], 0, 0), extend(ids[0], 4, 0), extend(ids[0], 4, 0))
+		f.want(begin(ids[0], 0, 0), extend(ids[0], 4, 0), extend(ids[0], 4, 0),
+			target2(api.MethodPaneSelection, ids[0]))
 	}
 	dragged()
 	f.wantCopies()

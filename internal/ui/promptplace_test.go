@@ -230,14 +230,13 @@ func TestSelectingAboveThePromptWindow(t *testing.T) {
 	}
 	x, y := at.inner.X, at.inner.Y
 	f.drag(x, y, [2]int{x + 3, y + 1})
-	f.want(begin(id, 0, at.skip), extend(id, 3, at.skip+1), extend(id, 3, at.skip+1), target2(api.MethodPaneSelection, id),
-		target2(api.MethodPaneSelectClear, id))
+	f.want(begin(id, 0, at.skip), extend(id, 3, at.skip+1), extend(id, 3, at.skip+1), target2(api.MethodPaneSelection, id))
 
 	other := f.tile(f.paneIDs()[1]).inner
 	f.tap(other.X+1, other.Y+1) // the keyboard stays with the window
 	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseRight, X: x, Y: y})
 	f.typeText("x")
-	f.want()
+	f.want(target2(api.MethodPaneSelectClear, id))
 	if f.model.pop != nil || f.promptText() != "one\ntwox" {
 		t.Errorf("text %q, menu %v", f.promptText(), f.model.pop)
 	}
