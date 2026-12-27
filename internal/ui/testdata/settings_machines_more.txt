@@ -1,5 +1,5 @@
-| ❖ Sp┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| + Ne│ Settings saved at once                                                                     × │────┐|
+| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ❖ Sp│ Settings saved at once                                                                     × │────┐|
 | ▾ th│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
 | · ho│  Appearance       │ Work on another computer from this window. Its spaces stand in the       │    │|
 | ▾ on│  Sidebar          │ sidebar next to yours.                                                   │    │|
@@ -23,7 +23,7 @@
 |     │                                                                                              │────┘|
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddddddeeeeeeeeeeeeee.......................................................................beeeee|
 |.bbffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
 |ggghhb...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......b....e|
@@ -31,11 +31,11 @@
 |.e...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....e|
 |.bbffb...................e.eeeeeeeeeeeeeeeeeeee.....................................................b....e|
 |.e...b...................e..........................................................................b....e|
-|.bbffb...................e.iidddeeeeeeeeeeeeeeeeeeeeee..................aaaaaaaaaaa.jjjjjj.cccccccc.b....e|
+|.bbffb...................e.iidddeeeeeeeeeeeeeeeeeeeeee..................ccccccccccc.jjjjjj.aaaaaaaa.b....e|
 |.e...b.gggggggggggggggggge.eee......................................................................b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeee.............................................b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
-|.....b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................jjjjjj.cccccccc.b....e|
+|.....b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................jjjjjj.aaaaaaaa.b....e|
 |.....b...................e.eee......................................................................b....e|
 |.....b...................e.eeeeeeee.................................................................b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
@@ -44,13 +44,13 @@
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebgggggggggggb.e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb...........b.e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeee..........................................b...........b.e|
-|.....b...................e.ccccccccccccccc.................................................bbbbbbbbbbbbb.e|
-|cccccb..............................................................................................beeeee|
+|.....b...................e.aaaaaaaaaaaaaaa.................................................bbbbbbbbbbbbb.e|
+|aaaaab..............................................................................................beeeee|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
-a "\x1b[1;7;34m"
+a "\x1b[2;7m"
 b "\x1b[34m"
-c "\x1b[2;7m"
+c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[1;90m"

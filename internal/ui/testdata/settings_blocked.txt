@@ -1,5 +1,5 @@
-| ❖ Sp┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| + Ne│ Settings saved at once                                                                     × │     |
+| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ❖ Sp│ Settings saved at once                                                                     × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Appearance       │ config.yaml:1: unknown format "9", this version reads format 1. The file │     |
 |     │  Sidebar          │ was not changed. Update qcrew or set "format: 1". Defaults are in use.   │     |
@@ -23,7 +23,7 @@
 |     │                                                                                              │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b.ffffffffffffffffffe..........................................................................b.....|
@@ -45,12 +45,12 @@
 |.....b...................e..........................................................................b.....|
 |.....b...................e..........................................................................b.....|
 |.....b...................e..........................................................................b.....|
-|cccccb..............................................................................................b.....|
+|aaaaab..............................................................................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
-a "\x1b[1;7;34m"
+a "\x1b[2;7m"
 b "\x1b[34m"
-c "\x1b[2;7m"
+c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"

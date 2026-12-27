@@ -25,8 +25,8 @@ func (f *fixture) shows(want bool, parts ...string) {
 	}
 }
 
-// Each tab holds one list at full height. New is only there for spaces, and no
-// agent is told by a word for its status.
+// Each tab holds one list at full height, and no agent is told by a word for its
+// status.
 func TestSidebarTabs(t *testing.T) {
 	f := start(t, 100, 20, spacesNamed("api", "web"))
 	pane := f.agent(f.space("web").Tabs[0], "codex", api.AgentBlocked)
@@ -34,9 +34,9 @@ func TestSidebarTabs(t *testing.T) {
 	f.mustHave(false, "sort", "split", "agent:"+string(pane))
 	f.on("agentstab")
 	f.mustHave(true, "sort", "agent:"+string(pane))
-	f.mustHave(false, "newspace", "space:"+string(f.space("web").ID))
-	f.shows(true, "web · 1", "codex", "by space ▾", "Menu")
-	f.shows(false, "New space", "blocked")
+	f.mustHave(false, "space:"+string(f.space("web").ID))
+	f.shows(true, "web · 1", "codex", "by space ▾", "Menu", "New space")
+	f.shows(false, "blocked")
 	f.on("sort")
 	f.shows(true, "by urgency ▾")
 }

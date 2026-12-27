@@ -1,5 +1,5 @@
-| ❖ Spaces 1  ⚇ Agents 1  │  1   ×   +                                                                         ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
-| +┌ Edit prompt claude ──────────────────────────────────────────────────────────────────────────────────────────────────────────────── ▄  ▐  □  × ┐  |
+| ≡ Menu   + New space    │  1   ×   +                                                                         ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
+| ❖┌ Edit prompt claude ──────────────────────────────────────────────────────────────────────────────────────────────────────────────── ▄  ▐  □  × ┐  |
 | ·│one                                                                                                                                             │  |
 |  │two                                                                                                                                             │  |
 |  │                                                                                                                                                │  |
@@ -39,8 +39,8 @@
 |  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
 |                                                                                                                                                      |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................................bbbbbbbbbbbbbbb.bbbbbbbbb.bbb.bbbbbbbbbbb|
-|bbdeeeeeeeeeeeeecccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbaaabbbd..|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.......................................................................aaaaaaaaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccdeeeeeeeeeeeeebbbbbbbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddaaaaaacccaaad..|
 |ffd................................................................................................................................................d..|
 |..d...g............................................................................................................................................d..|
 |..d................................................................................................................................................d..|
@@ -75,14 +75,14 @@
 |..d................................................................................................................................................d..|
 |..d................................................................................................................................................d..|
 |..d................................................................................................................................................d..|
-|..dbbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbbb..bbbbbbbbbb..bbbbbbbbbbb..bbbbbbbbbbbbbb................ccccccccccccccccd..|
-|..d............................................................................................................bbbbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaad..|
-|bbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..|
+|..daaaaaaaa..aaaaaaaaaa..aaaaaaaa..aaaaaaaaaaaaaaaaa..aaaaaaaaaaaaaaaaaaaa..aaaaaaaaaa..aaaaaaaaaaa..aaaaaaaaaaaaaa................bbbbbbbbbbbbbbbbd..|
+|..d............................................................................................................aaaaaaaaaaaa.aaaaaaaa.aaaaaaa.ccccccd..|
+|aadddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..|
 |......................................................................................................................................................|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
-c "\x1b[90m"
+a "\x1b[2;7m"
+b "\x1b[90m"
+c "\x1b[1;7;34m"
 d "\x1b[34m"
 e "\x1b[1m"
 f "\x1b[7m"
