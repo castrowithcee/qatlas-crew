@@ -12,7 +12,6 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/browser"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
@@ -119,7 +118,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 		areas:   areaState{list: areas},
 		side:    sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
-		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
+		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: openAddress, copy: clipboard.Write,
 		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
 		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }}, transfers: newTransferState(),
 	}
