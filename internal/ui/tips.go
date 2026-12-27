@@ -203,6 +203,8 @@ func (m *Model) statusTip(action string) string {
 		return "Open Git for this folder"
 	case statusFolder:
 		return "Show the repositories of this folder"
+	case statusPrompt:
+		return Tip("", frameTips[onEditPrompt].sentence, m.promptKey(), 0)
 	case statusUpdate:
 		return Tip("", "Get the newest version", m.boundKey("update", 0), 0)
 	case statusTransfers:

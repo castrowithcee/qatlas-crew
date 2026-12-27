@@ -13,7 +13,7 @@
 |                         │                   │                   |
 |                         │                   │                   |
 |      « Hide sidebar                         │                   |
-|                                                                 |
+|                                                   ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaa.....bddddddaaaaaaaaa.aaa|
 |ccccccccccccaaaaaaaaaaaaab...................b...................|

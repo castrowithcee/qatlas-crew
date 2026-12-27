@@ -16,6 +16,8 @@ import (
 )
 
 const (
+	// defaultPromptKey is the value of prompt_key if none is set. Agents open an editor with it themselves.
+	defaultPromptKey = "ctrl+g"
 	// defaultImagePasteKey is the value of image_paste_key if none is set.
 	defaultImagePasteKey = "ctrl+v"
 	// DefaultPrefix opens the list of actions if no prefix is set.
@@ -114,10 +116,9 @@ func (c chord) symbolWithShift() bool {
 
 // setKey takes a key that has a setting of its own.
 func (c *Config) setKey(name string, v *yaml.Node) string {
-	to, such, fix := &c.PromptKey, "ctrl+e", "or delete the line for no key."
+	to, such := &c.PromptKey, defaultPromptKey
 	if name == "image_paste_key" {
 		to, such = &c.ImagePasteKey, defaultImagePasteKey
-		fix = fmt.Sprintf(`set "" for no key or delete the line to use %q.`, such)
 	}
 	var s string
 	if err := v.Decode(&s); err == nil {
@@ -126,8 +127,8 @@ func (c *Config) setKey(name string, v *yaml.Node) string {
 			return ""
 		}
 	}
-	return fmt.Sprintf("%s must be a key with ctrl or alt, or f1 to f12, such as %q, and not the prefix. Fix the value, %s",
-		name, such, fix)
+	return fmt.Sprintf("%s must be a key with ctrl or alt, or f1 to f12, such as %q, and not the prefix. Fix the value, "+
+		`set "" for no key or delete the line to use %q.`, name, such, such)
 }
 
 // promptKeyName returns a key as the client names it, such as "ctrl+shift+e".
@@ -142,6 +143,14 @@ func promptKeyName(s string) (name string, ok bool) {
 		return "", false
 	}
 	return c.name(), true
+}
+
+// promptKey is the key of the prompt set on line, 0 for the default, which gives way to image_paste_key.
+func (c *Config) promptKey(line int) string {
+	if line == 0 && c.PromptKey == c.ImagePasteKey {
+		return ""
+	}
+	return c.PromptKey
 }
 
 func functionKey(key string) bool {

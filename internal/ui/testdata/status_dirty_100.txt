@@ -1,13 +1,13 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫        ⊞ Overview   ⎇ Git   ✎ Edit prompt   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                  ⊞ Overview   ⎇ Git   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │                                                                          |
 | · one                   │                                                                          |
 |                         │                                                                          |
 |                         │                                                                          |
 |                         │                                                                          |
 |      « Hide sidebar                                                                                |
-| ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull  ~/repos/shop-api                                 |
+| ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull  ~/repos/shop-api                   ✎ Edit prompt |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaa......aaaaaaaaaaaa.aaaaaaa.aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa................aaaaaaaaaaaa.aaaaaaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab..........................................................................|
 |dddeeedddddddddddddddddddb..........................................................................|
 |.........................b..........................................................................|
