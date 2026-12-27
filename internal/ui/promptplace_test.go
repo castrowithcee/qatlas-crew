@@ -81,6 +81,8 @@ func TestPromptLayoutScreens(t *testing.T) {
 			}
 			f.press("ctrl+e")
 			f.snapshot("prompt_below_" + name)
+			f.moveWindow(config.PromptFree)
+			f.snapshot("prompt_free_" + name)
 			f.moveWindow(config.PromptLarge)
 			f.snapshot("prompt_large_" + name)
 			f.moveWindow(config.PromptBeside)
@@ -144,7 +146,7 @@ func TestMovingThePromptWindowKeepsTextAndCursor(t *testing.T) {
 			t.Errorf("%s\n%s", what, f.screen())
 		}
 	}
-	for _, as := range []string{config.PromptBeside, config.PromptLarge, config.PromptBelow} {
+	for _, as := range []string{config.PromptBeside, config.PromptFree, config.PromptLarge, config.PromptBelow} {
 		f.moveWindow(as)
 		keeps(as)
 	}

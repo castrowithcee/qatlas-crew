@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"slices"
 	"strconv"
 	"strings"
 
@@ -11,6 +10,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -26,7 +26,8 @@ const (
 type promptPage struct {
 	box, inner Rect
 	lines      []string
-	layouts    []string // the buttons in the upper line, the last one ending before the close sign
+	head       string // the buttons in the upper line, at headAt
+	headAt     Rect
 	targets    []tui.Target
 }
 
@@ -35,15 +36,17 @@ func (m *Model) promptPage(place promptPlace) promptPage {
 	if out.framed() {
 		out.inner = Rect{out.box.X + 1, out.box.Y + 1, out.box.Width - 2, out.box.Height - 2}
 	}
-	out.head(m.iconStyles(), place)
 	w, styles, in := place.w, look.Styles(), out.inner
+	bars, barTargets := out.actions(m.promptActions(w, place), m.iconStyles().Icon(look.ActionIcon("Copy all")))
+	out.targets = append(out.targets, tui.OffsetTargets(barTargets, in.X, in.Y)...)
 	foot, feet := m.promptFoot(w, in)
 	room := in.Height - len(foot)
 	out.targets = append(out.targets, tui.OffsetTargets(feet, in.X, in.Y+room)...)
-	out.lines = m.promptNotes(w, max(in.Width, 1))
-	if left := room - len(out.lines); left > 0 && w.editor != nil && !w.leaving {
+	out.lines = append(bars, m.promptNotes(w, max(in.Width, 1))...)
+	// A blank row stays between the text and the answers, on which a click does nothing.
+	if left := room - len(out.lines) - 1; left > 0 && w.editor != nil && !w.leaving {
 		w.editor.SetFocused(m.prompt() == w)
-		view, targets := w.editor.View(styles, in.Width, left)
+		view, targets := editorView(w.editor, styles, in.Width, left)
 		out.targets = append(out.targets, tui.OffsetTargets(targets, in.X, in.Y+len(out.lines))...)
 		out.lines = append(out.lines, strings.Split(look.Restyle(view, targets), "\n")...)
 	}
@@ -53,25 +56,6 @@ func (m *Model) promptPage(place promptPlace) promptPage {
 }
 
 func (p *promptPage) framed() bool { return p.box.Width >= 3 && p.box.Height >= 3 }
-
-// head puts the buttons that move the window into its upper line.
-func (p *promptPage) head(styles tui.Styles, place promptPlace) {
-	if len(place.fits) < 2 {
-		return
-	}
-	x := p.box.X + p.box.Width - closeCells - 1
-	for _, c := range slices.Backward(promptLayouts()) {
-		if !slices.Contains(place.fits, c.value.(string)) {
-			continue
-		}
-		label := strings.ToUpper(c.label[:1]) + c.label[1:]
-		b := look.Button{ID: promptMove + c.value.(string), Label: look.Labeled(styles, label), Accent: c.value == place.as}
-		lines, targets := look.Buttons(look.Styles(), p.box.Width, []look.Button{b})
-		x -= targets[0].Rect.Width
-		p.layouts = append(p.layouts, lines...)
-		p.targets = append(p.targets, tui.OffsetTargets(targets, x, p.box.Y)...)
-	}
-}
 
 // promptNotes is what the window says above the text.
 func (m *Model) promptNotes(w *promptWindow, width int) []string {
@@ -107,9 +91,6 @@ func (m *Model) promptNotes(w *promptWindow, width int) []string {
 // promptFoot are the buttons at the lower right.
 func (m *Model) promptFoot(w *promptWindow, in Rect) (lines []string, targets []tui.Target) {
 	var buttons []look.Button
-	if w.editor != nil {
-		buttons = append(buttons, look.Button{ID: promptCopy, Label: look.Labeled(m.iconStyles(), "Copy all")})
-	}
 	if !w.writing {
 		buttons = append(buttons, look.Button{ID: promptCancel, Label: "Cancel"})
 	}
@@ -134,10 +115,13 @@ func (m *Model) promptFoot(w *promptWindow, in Rect) (lines []string, targets []
 	return lines, targets
 }
 
-func (m *Model) drawPrompts(c *canvas) {
+// drawPrompts draws the windows and returns where they are.
+func (m *Model) drawPrompts(c *canvas) (boxes []Rect) {
 	for _, place := range m.promptPlaces() {
 		m.drawPrompt(c, place)
+		boxes = append(boxes, place.box)
 	}
+	return boxes
 }
 
 func (m *Model) drawPrompt(c *canvas, place promptPlace) {
@@ -151,18 +135,7 @@ func (m *Model) drawPrompt(c *canvas, place promptPlace) {
 			style = look.Current().Focus
 		}
 		drawBox(c, p.box, style)
-		end := p.box.X + p.box.Width - closeCells - 1
-		c.line(end, p.box.Y, closeCells, span{" × ", look.Current().Button})
-		for i, button := range p.layouts {
-			r := p.targets[i].Rect
-			drawStyled(c, Rect{r.X, r.Y, r.Width, 1}, button)
-			end = r.X
-		}
-		title := []span{{" Edit prompt ", uv.Style{Attrs: uv.AttrBold}}}
-		if agent := clean(m.client.Pane(w.pane).Agent, false); agent != "" {
-			title = append(title, span{agent + " ", look.Current().Quiet})
-		}
-		c.line(p.box.X+1, p.box.Y, end-p.box.X-1, title...)
+		m.drawPromptFrame(c, place, p)
 	}
 	if p.inner.Width <= 0 || p.inner.Height <= 0 {
 		return
@@ -170,6 +143,28 @@ func (m *Model) drawPrompt(c *canvas, place promptPlace) {
 	lines := p.lines[:min(len(p.lines), p.inner.Height)]
 	drawStyled(c, p.inner, strings.Join(lines, "\n"))
 	m.markIcons(c, p.box, look.IconNames()...)
+}
+
+// drawPromptFrame fills the frame: the title, the buttons, the close sign and the corner of a free window.
+func (m *Model) drawPromptFrame(c *canvas, place promptPlace, p promptPage) {
+	w := place.w
+	end := p.box.X + p.box.Width - closeCells - 1
+	c.line(end, p.box.Y, closeCells, span{" × ", look.Current().Button})
+	if p.head != "" {
+		drawStyled(c, p.headAt, p.head)
+		end = p.headAt.X
+	}
+	title := []span{{" Edit prompt ", uv.Style{Attrs: uv.AttrBold}}}
+	if w.modified() {
+		title = append(title, span{"✎ ", look.Current().Accent})
+	}
+	if agent := clean(m.client.Pane(w.pane).Agent, false); agent != "" {
+		title = append(title, span{agent + " ", look.Current().Quiet})
+	}
+	c.line(p.box.X+1, p.box.Y, end-p.box.X-1, title...)
+	if place.as == config.PromptFree {
+		c.line(p.box.X+p.box.Width-1, p.box.Y+p.box.Height-1, 1, span{"◢", look.Current().Accent})
+	}
 }
 
 // appliesPrompt reports the keys that do what "Apply" does.
@@ -269,6 +264,7 @@ func (m *Model) promptGesture(w *promptWindow, g Gesture) {
 	targets := m.promptPage(place).targets
 	m.dirty = true
 	switch {
+	case m.dragPrompt(place, targets, g):
 	case g.Kind == WheelStep:
 		if w.editor != nil && !g.Sideways {
 			w.editor.Wheel(g.Steps)
@@ -282,7 +278,7 @@ func (m *Model) promptGesture(w *promptWindow, g Gesture) {
 }
 
 // promptClick takes a click: the close sign and the buttons first, then the
-// text, then the status row of the editor.
+// text, then the search of the editor.
 func (m *Model) promptClick(place promptPlace, g Gesture) {
 	p, w := m.promptPage(place), place.w
 	if end := p.box.X + p.box.Width - 1; g.Y == p.box.Y && g.X >= end-closeCells && g.X < end {
@@ -302,6 +298,12 @@ func (m *Model) promptClick(place promptPlace, g Gesture) {
 			m.cancelPrompt(w)
 		case promptCopy:
 			m.clip, _ = w.editor.Snapshot()
+		case promptUndo:
+			m.actPrompt(w, tui.ActionEditorUndo)
+		case promptRedo:
+			m.actPrompt(w, tui.ActionEditorRedo)
+		case promptSearch:
+			m.actPrompt(w, tui.ActionEditorFind)
 		default:
 			m.choosePromptLayout(w, strings.TrimPrefix(id, promptMove))
 		}
@@ -315,6 +317,12 @@ func (m *Model) promptClick(place promptPlace, g Gesture) {
 		return
 	}
 	res, _ := w.editor.Click(r)
+	m.promptResult(w, res)
+}
+
+// actPrompt does what a button of the editor stands for.
+func (m *Model) actPrompt(w *promptWindow, id tui.ActionID) {
+	res, _ := w.editor.Act(id)
 	m.promptResult(w, res)
 }
 

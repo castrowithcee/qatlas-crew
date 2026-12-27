@@ -81,6 +81,9 @@ type Model struct {
 	unwanted   string   // the notice the user has closed
 	problems   []string // of the settings files, until closed
 
+	// promptSizes is what the user dragged the windows of agents to.
+	promptSizes map[promptSizeKey]*promptSize
+
 	clip     string    // text for the clipboard of the user's terminal
 	hint     copyHint  // says that it was copied
 	copySaid string    // instead of that, "" for the usual words
@@ -451,7 +454,7 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	field := m.drawRows(c, l)
 	if !m.covered() {
-		m.drawPrompts(c)
+		cursor = uncovered(cursor, m.drawPrompts(c)...) // one may lie free over the terminal
 	}
 	if at := m.drawArea(c, l); at != nil && !m.away() {
 		cursor = at

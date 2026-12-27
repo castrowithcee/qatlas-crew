@@ -55,6 +55,7 @@ type promptWindow struct {
 	idle    bool    // the agent has the keyboard, not the window
 	as      string  // the layout the user wants for it
 	view    paneView
+	size    *promptSize
 	asked   *client.Client // whose answer it waits for, nil for none
 	told    insetTold
 

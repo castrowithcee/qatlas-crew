@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │  1   ×   +   ◫ Split                             ✎ Edit prompt   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 1  │┌ Edit prompt claude ────────────────────────────────────────────── ▄  ▐  □  × ┐|
+| ❖ Spaces 1  ⚇ Agents 1  │┌ Edit prompt claude ─────────────── ↶   ↷   ⌕   ❐ Copy all   ▄   ▐   ❏   □  × ┐|
 | · one                   ││one                                                                           │|
 |                         ││two                                                                           │|
 |                         ││                                                                              │|
@@ -14,13 +14,13 @@
 |                         ││                                                                              │|
 |                         ││                                                                              │|
 |                         ││                                                                              │|
-|                         ││  undo      search      redo      wrap lines on      +4 ›     line 2, column 4│|
-|                         ││                                           ❐ Copy all   Cancel   Apply   Send │|
+|                         ││                                                                              │|
+|                         ││                                                        Cancel   Apply   Send │|
 |      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabdeeeeeeeeeeeeebbbbbbbddddddddddddddddddddddddddddddddddddddddddddddaaaaaacccaaad|
+|ccccccccccccaaaaaaaaaaaaabdeeeeeeeeeeeeebbbbbbbdddddddddddddddaaa.aaa.aaa.aaaaaaaaaaaa.aaa.aaa.aaa.cccaaad|
 |fffgggfffffffffffffffffffbd..............................................................................d|
 |.........................bd...h..........................................................................d|
 |.........................bd..............................................................................d|
@@ -35,8 +35,8 @@
 |.........................bd..............................................................................d|
 |.........................bd..............................................................................d|
 |.........................bd..............................................................................d|
-|.........................bdaaaaaaaa..aaaaaaaaaa..aaaaaaaa..aaaaaaaaaaaaaaaaa..aaaaaaaa...bbbbbbbbbbbbbbbbd|
-|.........................bd..........................................aaaaaaaaaaaa.aaaaaaaa.aaaaaaa.ccccccd|
+|.........................bd..............................................................................d|
+|.........................bd.......................................................aaaaaaaa.aaaaaaa.ccccccd|
 |aaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |..........................................................................................................|
 
