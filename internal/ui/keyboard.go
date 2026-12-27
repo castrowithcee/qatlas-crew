@@ -81,7 +81,7 @@ func (m *Model) keyTarget() state.ID {
 		return ""
 	case m.float != nil:
 		return m.float.pane
-	case m.prompt != nil, m.picker != nil, m.rename != nil, m.mode.kind != noMode, m.areaHasKeys():
+	case m.prompt() != nil, m.picker != nil, m.rename != nil, m.mode.kind != noMode, m.areaHasKeys():
 		return ""
 	}
 	return m.client.Focused()
@@ -176,6 +176,9 @@ func (m *Model) giveKey(id state.ID, k hostKey, release bool) {
 		return
 	}
 	if !release {
+		if !loneModifier(k.Code) {
+			m.noteTyped(id)
+		}
 		// Composed text has no release, and a terminal that never reported one
 		// may not report any. The key of a console record always has one.
 		final := k.Code == tea.KeyExtended || !m.kbd.releases && !loneModifier(k.Code) && k.record == nil

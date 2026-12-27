@@ -65,7 +65,7 @@ func (f *snippetForm) applyVars(s *snippets.Snippet) {
 	if vars == nil {
 		vars = map[string]snippets.Variable{}
 	}
-	names := placeholderNames(f.body())
+	names := placeholderNames(f.asked())
 	for name, v := range f.vars {
 		switch {
 		case v.asked && !slices.Contains(names, name):
@@ -86,6 +86,10 @@ func (f *snippetForm) applyVars(s *snippets.Snippet) {
 
 func (f *snippetForm) save(m *Model) {
 	f.commitTags(true)
+	if f.kind == kindScript {
+		f.saveScript(m)
+		return
+	}
 	s := f.base
 	f.apply(&s)
 	if s.Name == "" || strings.TrimSpace(s.Command) == "" {

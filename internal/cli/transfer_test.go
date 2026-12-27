@@ -41,7 +41,7 @@ type station struct {
 
 var stations atomic.Int32
 
-func newStation(t *testing.T, delay time.Duration) *station {
+func newStation(t *testing.T, delay time.Duration, change ...func(*server.Options)) *station {
 	t.Helper()
 	s := &station{t: t, name: fmt.Sprintf("m%d", stations.Add(1)), delay: delay}
 	if s.addr = fmt.Sprintf("qcrew-transfer-test-%d-%s", os.Getpid(), s.name); runtime.GOOS != "windows" {
@@ -56,7 +56,11 @@ func newStation(t *testing.T, delay time.Duration) *station {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := server.New(server.Options{Starter: echoes{}, Version: "test", Environ: []string{"HOME=" + t.TempDir()}})
+	o := server.Options{Starter: echoes{}, Version: "test", Environ: []string{"HOME=" + t.TempDir()}}
+	for _, fn := range change {
+		fn(&o)
+	}
+	srv := server.New(o)
 	ended := make(chan error, 1)
 	go func() { ended <- srv.Serve(l) }()
 	t.Cleanup(func() {

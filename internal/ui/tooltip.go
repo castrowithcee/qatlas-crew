@@ -60,7 +60,7 @@ func (m *Model) tipTarget(x, y int) (tui.Target, bool) {
 	case onAreaBody:
 		return m.areaTip(t.area, s.Rect, x, y)
 	case onPrompt:
-		return m.promptTip(x, y)
+		return promptTip(t.prompt, x, y)
 	}
 	text := m.surfaceTip(s.ID, t, s.Rect)
 	return tui.Target{Rect: tui.Rect(s.Rect), Zone: tui.ZoneRows, Item: s.ID, Tip: text}, text != ""

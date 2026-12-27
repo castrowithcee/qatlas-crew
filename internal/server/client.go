@@ -39,8 +39,9 @@ type client struct {
 	copying  state.ID // the pane in copy mode, only the goroutine that reads requests uses it
 	// dragging is the pane last dragged in, for the same goroutine.
 	dragging state.ID
-	upload   *imageUpload   // for the same goroutine, nil without one
-	env      *api.ClientEnv // last told, for the same goroutine
+	upload   *imageUpload    // for the same goroutine, nil without one
+	script   *api.ScriptKeep // what has arrived of one, for the same goroutine, nil without one
+	env      *api.ClientEnv  // last told, for the same goroutine
 
 	sendMu sync.Mutex // held for each round of screens and each chunk of pixels
 	book   *book      // guarded by sendMu, which comes before Server.mu
@@ -65,6 +66,7 @@ type client struct {
 	paneGitDue bool                // paneGit is not yet sent
 	asked      *asked              // a notification without an answer
 	warned     bool                // knows of the handover
+	insets     map[state.ID]int    // columns of panes that are kept free for it
 }
 
 // newClient is called with s.mu held.
@@ -130,7 +132,7 @@ func (c *client) handshake() error {
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
-			proto.CapTransfer},
+			proto.CapTransfer, proto.CapPaneInset, proto.CapScripts},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn

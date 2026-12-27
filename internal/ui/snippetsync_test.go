@@ -10,6 +10,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-kit/snippets"
 	"github.com/castrowithcee/qatlas-kit/snippets/snippetsource"
 	"github.com/castrowithcee/qatlas-kit/snippets/snippetsync"
 
@@ -68,6 +69,46 @@ func TestSnippetArrivesOnTheOtherDeviceAtItsStart(t *testing.T) {
 	if screen := two.openedList(); !strings.Contains(screen, "echo greet") {
 		t.Fatalf("it did not arrive:\n%s", screen)
 	}
+}
+
+func TestSavingAndDeletingAreTransferred(t *testing.T) {
+	bare := remoteRepo(t)
+	for _, kind := range []string{snippets.KindCommand, kindScript} {
+		t.Run(kind, func(t *testing.T) {
+			f, _ := syncDevice(t, bare)
+			f.waits()
+			there := func() bool {
+				other, _ := syncDevice(t, bare)
+				return strings.Contains(other.openedList(), "greet")
+			}
+			f.newOf(kind)
+			f.formTo(partName)
+			f.put("greet")
+			if kind == kindScript {
+				f.formTo(partFile)
+				f.put("greet.sh")
+			}
+			f.formTo(partText)
+			f.put("echo hello")
+			f.save()
+			if !there() {
+				t.Fatal("what was saved did not arrive")
+			}
+			b := f.model.readSnippets(f.client.Focused())
+			f.model.askDeleteSnippet(b, b.all[0])
+			f.press("enter")
+			if there() {
+				t.Error("what was deleted is still there")
+			}
+		})
+	}
+}
+
+// newOf opens the form for a new snippet of a kind.
+func (f *fixture) newOf(kind string) {
+	f.model.editSnippet(f.model.readSnippets(f.client.Focused()), nil)
+	f.model.View()
+	f.pressPart("kind:" + kind)
 }
 
 func TestNoSourceStartsNothing(t *testing.T) {

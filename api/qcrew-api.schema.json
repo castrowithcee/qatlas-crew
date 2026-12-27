@@ -55,8 +55,16 @@
         "summary": "the server tells a client before another one takes over"
       },
       {
+        "name": "pane.inset",
+        "summary": "a client can keep columns at the right of a pane free"
+      },
+      {
         "name": "files.transfer",
         "summary": "the server copies files and folders to and from other machines"
+      },
+      {
+        "name": "script.keep",
+        "summary": "the server keeps scripts of another machine as files that its panes can run"
       }
     ]
   },
@@ -359,6 +367,7 @@
             "pane.ratio",
             "pane.even",
             "pane.zoom",
+            "pane.inset",
             "pane.neighbor",
             "pane.edges",
             "pane.processes",
@@ -368,6 +377,8 @@
             "pane.key",
             "pane.paste",
             "pane.paste_image",
+            "script.folder",
+            "script.keep",
             "path.of",
             "pane.mouse",
             "pane.scroll",
@@ -8629,6 +8640,29 @@
       }
     },
     {
+      "name": "pane.inset",
+      "summary": "Keep columns at the right of a pane free for the client",
+      "view": "own",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "cols": {
+            "description": "columns at its right that the program does not get, 0 for none",
+            "type": "integer"
+          },
+          "pane": {
+            "description": "pane with the free columns",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane",
+          "cols"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "pane.neighbor",
       "summary": "Name the pane next to another one",
       "command": "qcrew pane neighbor",
@@ -9352,6 +9386,73 @@
           "offset",
           "data"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "script.folder",
+      "summary": "Say where scripts of other machines are kept",
+      "view": "own",
+      "protocol_only": true,
+      "result": {
+        "properties": {
+          "path": {
+            "description": "folder of the copied scripts on the machine of the server",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "script.keep",
+      "summary": "Send a part of a script, the last one keeps it as a file that a pane can run",
+      "view": "own",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "bytes of the part, base64"
+          },
+          "name": {
+            "description": "name of the file, whose ending is kept; what no file name may hold is replaced",
+            "type": "string"
+          },
+          "offset": {
+            "description": "where the part starts, 0 for a new script",
+            "type": "integer"
+          },
+          "size": {
+            "description": "size of the whole script in bytes, at most 1 MiB",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "size",
+          "offset",
+          "data"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "path": {
+            "description": "file of the script, only in the answer to the last part",
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     },

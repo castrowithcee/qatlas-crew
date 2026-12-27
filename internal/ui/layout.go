@@ -12,13 +12,11 @@ type layout struct {
 	side    Rect // spaces and agents
 	row     Rect // the tabs and the areas
 	panes   Rect // where the panes show
-	room    Rect // the server lays the panes out in it, which is panes but for the window of a prompt
 	divider Rect // between the panes and an area beside them
 	area    Rect // equal to panes if the area covers them
 	parts   []areaPart
 	split   Rect // between two areas stacked in area
 	status  Rect // the status line, under the whole width
-	prompt  promptPlace
 }
 
 // arrange splits a terminal. side is the width of the sidebar, beside that of
@@ -67,7 +65,6 @@ func (m *Model) layout() layout {
 		l = wideArrange(m.width, m.height, m.full, m.sideWidth(), m.shownArea() != nil, m.besideWidth(), m.side.statusLine())
 	}
 	m.stackAreas(&l)
-	m.placePrompt(&l)
 	return l
 }
 
@@ -101,17 +98,18 @@ func (m *Model) relayout() {
 	m.checkArea()
 	m.areas.placed = m.visibleAreas()
 	m.checkPopup()
-	m.checkPrompt()
+	m.checkPrompts()
 	m.checkMode()
 	m.checkFloat()
 	look.Narrow = m.narrow()
 	l := m.layout()
-	room := roomOf(l.room)
+	room := roomOf(l.panes)
 	room.Cell = m.cell.size
 	if m.width > 0 && room != m.room {
 		m.room = room
 		m.sendRoom()
 	}
+	m.tellInsets()
 	m.followSide(l)
 	m.placeSurfaces()
 }

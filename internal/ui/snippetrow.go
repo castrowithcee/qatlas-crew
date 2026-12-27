@@ -16,6 +16,7 @@ const (
 	snippetNameWidth = 22
 	snippetTagWidth  = 18
 	noRun            = "⚠ no run  "
+	noScript         = "⚠ script not found  "
 )
 
 // listIcons are all icons in the rows of a list.
@@ -47,7 +48,7 @@ func (e snippetEntry) summary() (first, further string) {
 
 // snippetRow is one line of icon, name, text and tags, in the narrow view a line
 // of icon, name and tags and one of the text.
-func (m *Model) snippetRow(e snippetEntry, width int) []listRow {
+func (m *Model) snippetRow(b snippetBook, e snippetEntry, width int) []listRow {
 	id, bold := e.key(), uv.Style{Attrs: uv.AttrBold}
 	icons := m.iconWidth()
 	icon := span{" " + m.pad(m.iconStyles().Icon(e.icon()), icons), look.Current().Quiet}
@@ -59,24 +60,28 @@ func (m *Model) snippetRow(e snippetEntry, width int) []listRow {
 		tags, links := m.tagSpans(e.Tags, used, width-used)
 		return []listRow{
 			{id: id, spans: append([]span{icon, {head, bold}, {text: "  "}}, tags...), links: links},
-			{id: id, tail: true, spans: append([]span{{text: strings.Repeat(" ", at+2)}}, m.summarySpans(e, width-at-2)...)},
+			{id: id, tail: true, spans: append([]span{{text: strings.Repeat(" ", at+2)}}, m.summarySpans(b, e, width-at-2)...)},
 		}
 	}
 	text := width - at - snippetNameWidth - snippetTagWidth - 4
 	tags, links := m.tagSpans(e.Tags, width-snippetTagWidth, snippetTagWidth)
 	spans := []span{icon, {m.pad(name(snippetNameWidth), snippetNameWidth), bold}, {text: "  "}}
-	spans = append(append(spans, m.summarySpans(e, text)...), span{text: "  "})
+	spans = append(append(spans, m.summarySpans(b, e, text)...), span{text: "  "})
 	return []listRow{{id: id, spans: append(spans, tags...), links: links}}
 }
 
 // summarySpans fill width cells with the text of a snippet and why it cannot be
 // used.
-func (m *Model) summarySpans(e snippetEntry, width int) []span {
+func (m *Model) summarySpans(b snippetBook, e snippetEntry, width int) []span {
 	first, further := e.summary()
 	mark := ""
-	if e.problem() != "" {
-		mark = m.method.Truncate(noRun, max(width, 0), "")
+	switch {
+	case len(b.lost(e)) > 0:
+		mark = noScript
+	case b.problem(e) != "":
+		mark = noRun
 	}
+	mark = m.method.Truncate(mark, max(width, 0), "")
 	if further != "" {
 		further = " " + further
 	}

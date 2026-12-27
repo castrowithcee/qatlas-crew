@@ -357,10 +357,10 @@ run before you attach, prints it too. Change the value there, or put a line such
 
 ### Snippets
 
-`Snippets` shows the commands and prompts in `~/.qatlas/snippets/`, a folder that other Qatlas tools share, on the
-machine you sit at. Your own are in `mine/`, one file for each. Other sources on the list of that folder, such as those
-of a team, show beside them. Snippets from the older single file `~/.qatlas/snippets.yaml` are copied into `mine/` by
-themselves, also those an older program adds there later, and that file stays as it is. Changes made in the folder do
+`Snippets` shows the commands, prompts and scripts in `~/.qatlas/snippets/`, a folder that other Qatlas tools share, on
+the machine you sit at. Your own are in `mine/`, one file for each. Other sources on the list of that folder, such as
+those of a team, show beside them. Snippets from the older single file `~/.qatlas/snippets.yaml` are copied into `mine/`
+by themselves, also those an older program adds there later, and that file stays as it is. Changes made in the folder do
 not go back into it.
 
 `Settings`, `Snippets` manages where the snippets come from, on the machine you sit at, also while a window shows
@@ -402,7 +402,23 @@ The list of actions also shows each snippet by these rules and inserts it.
   `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
 - In a command the values are quoted for the shell in front. `cmd.exe` cannot take a value apart from the command, so
   such snippets are refused there, and `fish` refuses a value with a backslash. Snippets with `{}`, which stands for
-  chosen files, and scripts cannot be used here.
+  chosen files, cannot be used here.
+- Every file in `scripts/` of a source, such as `mine/scripts/backup/db.sh`, is listed as a script, also without
+  metadata. `Insert` and `Run` put in its call with the path of the file and its quoted arguments. The first line with
+  `#!`, or else the ending, names the program that runs it.
+- `{{script:backup/db.sh}}` in a command or text stands for the path of that script of the same source. If the script is
+  missing, the list says `script not found`, and inserting the snippet opens its window, which offers the scripts there
+  are. In a source you cannot write to, it only says that a script is missing.
+- In a terminal on [another machine](#other-machines), `qcrew` first copies the script to
+  `~/.qatlas/crew/cache/scripts/` there, where only you can read it, and puts in the call with that path. Only the
+  scripts of the snippet you put in are copied, not other files they use. With `Run`, a script of others is copied only
+  after you agreed to it. Once a script has changed, the next `Insert` or `Run` copies it again, and the copy of one that
+  is running stays as it is. Copies that you have not put into a terminal for a week are removed. If the copying fails,
+  or you type in the terminal or go elsewhere meanwhile, nothing is put in and `qcrew` says why. An older `qcrew` there
+  has to be updated first.
+- While `ssh` runs in the terminal, no script is put in, as `qcrew` does not know the machine behind it.
+- The question before the first `Run` of a snippet of others also shows the whole text of each script it runs, and comes
+  again once a script has changed.
 - A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
   `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. `Edit` on a snippet
@@ -415,7 +431,13 @@ selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
-- `Name`, then `Kind`: `Command`, which a shell reads, or `Text`, such as a prompt.
+- `Name`, then `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a
+  command or text later, nor the other way round.
+- For a script, `File in your scripts folder`, such as `backup/db.sh`, its text, and `Arguments`, such as
+  `{{database}} {{days}}`, whose names get rows like those of a command. A new file name in `qcrew` also changes the
+  references to the script in the snippets of its source. A file renamed outside of it has to be chosen again. An
+  existing script cannot be moved to another source. A file that is not UTF-8 text or is larger than 128 KiB cannot be
+  edited here.
 - The command or text. It grows to eight lines and then scrolls, `Large editor` makes window and field bigger, and
   `enter` starts a new line.
 - Each `{{name}}` in it gets a row while you type, with a comment or example, a default and choices split by commas.
@@ -433,9 +455,12 @@ it holds a password or token, `Save` warns once and then offers `Save anyway`.
 
 `Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the top row, in the
 menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a window with a full editor and Markdown
-colors. `Cancel` or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor has the
-[keys of desktop apps](#text-fields) and starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of
-actions over it, for a snippet.
+colors in the room of the agent's terminal. The window stays with its agent while you go to other tabs, spaces,
+machines and `Files`, and every agent can have one of its own. A click into the agent gives it the keyboard, and a
+click into the editor takes it back. `✎` in the sidebar marks an agent and its space or worktree while a prompt there
+has changes. `Cancel` or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor
+has the [keys of desktop apps](#text-fields) and starts at the end of the text. `ctrl+space` and `ctrl+b` open the list
+of actions over it, for a snippet.
 
 Behind an item of a Markdown list, `enter` starts the next one and goes on counting in a numbered list. On an empty item
 it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back. Markdown
@@ -443,13 +468,14 @@ files that you edit in `Files` do the same.
 
 The buttons in the upper line of the window say where it is, and `qcrew` remembers the last one you clicked:
 
-- `Below`: a third of the height, under the last lines of the agent. The programs keep their size, only less of them
+- `Below`: a third of the height, under the last lines of the agent. The program keeps its size, only less of it
   shows.
-- `Beside`: the right half. The panes become narrower while it is open.
-- `Large`: nearly the whole screen.
+- `Beside`: the right half of the agent's terminal, which becomes narrower while the window is open.
+- `Large`: the whole terminal of the agent.
 
-With `Below` and `Beside` the wheel over a pane scrolls its output, and you can select text there, while what you type
-goes to the editor. A small terminal leaves out what has no room, and the narrow view always fills the screen.
+With `Below` and `Beside` the wheel over the terminal scrolls its output while you go on writing, and you can select text
+there. A small terminal leaves out what has no room. Where it is too small for any of them, and in the narrow view, the
+window fills the screen while you use it.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
@@ -472,8 +498,14 @@ window says so and offers no `Send` any more: answer the question and send the f
 - A `$name` or `@file` in a long prompt can open a list in Codex that is not drawn. While Codex works, the window then
   does not open, as closing a list that is not there would interrupt it.
 - If writing fails, the window stays and names the file that keeps your text. If pasting fails, the window stays and
-  holds it. A window with changes that is open when the client ends saves them to a file and names it then. These
-  files are in `state/sessions/NAME/prompts/`.
+  holds it.
+- Closing a pane, tab, worktree or space with a changed prompt asks first, whatever `confirm_close` says. So does
+  switching a machine off.
+- When a pane closes, by you, its program or another client, every changed text is saved to a file. A dialog names the
+  files, and `Copy text` copies the texts. If only the agent ends, the window stays.
+- The windows stay while a machine is not reached or the server here is replaced. When the client ends, it saves every
+  changed text and names all the files. With `--remote`, where a lost connection ends the client, `qcrew` does not
+  open a new server by itself after saving texts. These files are in `state/sessions/NAME/prompts/`.
 
 `prompt_key` in `config.yaml` or on the settings page gives it a key, such as `ctrl+e`, which then also applies the text.
 In a pane without an agent that key goes to the program. `prompt_layout` says where the window opens.

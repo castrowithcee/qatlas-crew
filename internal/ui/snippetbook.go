@@ -30,7 +30,7 @@ const (
 type snippetEntry struct {
 	source string
 	snippets.Stored
-	// listed is what the list knows about it. A script has no more in Stored than what a row shows.
+	// listed is what the list knows about it. A script has no command in Stored.
 	listed snippetlist.Entry
 }
 
@@ -39,6 +39,7 @@ func newSnippetEntry(e snippetlist.Entry) snippetEntry {
 	if e.Script != nil {
 		out.ID, out.Revision = e.ID, e.Script.Revision
 		out.Name, out.Tags, out.OS = e.Name, e.Tags, e.OS
+		out.Variables, out.Replaces = e.Script.Variables, e.Script.Replaces
 	} else {
 		out.Stored = *e.Snippet
 	}

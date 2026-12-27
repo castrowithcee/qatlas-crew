@@ -52,7 +52,7 @@ func (m *Model) inform(title string, lines ...string) {
 // free reports that nothing else has the keyboard alone, so a late answer may
 // open something.
 func (m *Model) free() bool {
-	return m.pop == nil && m.prompt == nil && m.picker == nil && m.float == nil && m.rename == nil
+	return m.pop == nil && m.picker == nil && m.float == nil && m.rename == nil
 }
 
 func (m *Model) groupByID(id state.ID) (*state.Space, *state.Group) {

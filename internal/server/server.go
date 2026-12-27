@@ -212,12 +212,13 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.dropScrollbacks()
 	s.adoptEarlier()
 	saving, keeping := s.startSaving(), s.startContents()
+	// Before any client, so that the log names the server a client has spoken to.
+	s.log.Info("serving", "version", s.opts.Version)
 	accepting := make(chan struct{})
 	go func() {
 		defer close(accepting)
 		s.accept(l)
 	}()
-	s.log.Info("serving", "version", s.opts.Version)
 	s.paneWork.Add(1)
 	go s.watchGit()
 	if s.opts.RuleClient != nil {
@@ -394,7 +395,7 @@ func (s *Server) sync(launch launch) {
 			}
 			for _, f := range t.Frames(framing) {
 				s.panes[f.Pane].noBar.Store(!bars)
-				s.panes[f.Pane].setSize(f.Inner.W, f.Inner.H, t.Cell())
+				s.panes[f.Pane].setSize(f.Inner.W-s.inset(f.Pane), f.Inner.H, t.Cell())
 			}
 		}
 	}
@@ -406,6 +407,7 @@ func (s *Server) sync(launch launch) {
 			delete(s.panes, id)
 			for c := range s.clients {
 				delete(c.seen, id)
+				delete(c.insets, id)
 			}
 			p.close()
 		}

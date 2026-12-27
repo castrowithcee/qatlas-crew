@@ -49,9 +49,15 @@ const (
 	// CapHandover lets the server tell a client that another server is about to
 	// take over the session, see the package comment.
 	CapHandover = "server.handover"
+	// CapPaneInset lets a client keep columns at the right of a pane free, for
+	// what it shows there.
+	CapPaneInset = "pane.inset"
 	// CapTransfer means that the server copies files and folders to and from
 	// other machines, see the methods "files.transfer".
 	CapTransfer = "files.transfer"
+	// CapScripts means that the server keeps a script of a client on another
+	// machine as a file, see the methods "script" of package api.
+	CapScripts = "script.keep"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

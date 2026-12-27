@@ -64,7 +64,7 @@ func (f *snippetForm) loadVars() {
 
 // syncVars gives every {{name}} of the text its fields.
 func (f *snippetForm) syncVars() {
-	for _, name := range placeholderNames(f.body()) {
+	for _, name := range placeholderNames(f.asked()) {
 		if f.vars[name] == nil {
 			f.vars[name] = newSnippetVar(snippets.Variable{})
 		}

@@ -15,7 +15,7 @@ func (m *Model) overBars() []Bar {
 	var over any = m.pop
 	switch {
 	case m.pop != nil:
-	case m.prompt == nil && m.float == nil && m.picker != nil:
+	case m.float == nil && m.picker != nil:
 		over = m.picker
 	}
 	if b, ok := over.(barred); ok {
