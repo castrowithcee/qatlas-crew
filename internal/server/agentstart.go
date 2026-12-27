@@ -74,8 +74,9 @@ func (c *client) agentStart(p api.AgentStart) (any, error) {
 	if _, err := shellCommand(l.argv, "sh", runtime.GOOS); err != nil { // before anything happens
 		return nil, err
 	}
-	if l.pane = c.s.pane(p.Pane); l.pane == nil {
-		return nil, fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(p.Pane), 64))
+	var err error
+	if l.pane, err = c.s.livePane(p.Pane); err != nil {
+		return nil, err
 	}
 	return c.promptLater(func() (any, error) {
 		l.pane.noteEnd()

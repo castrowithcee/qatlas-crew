@@ -71,24 +71,20 @@ func (c *client) fileRoot(at api.FilesAt) (string, error) {
 	}
 	c.s.mu.Lock()
 	sp, group, err := c.s.session.FindPlace(at.Space)
-	var p *pane
-	folder := ""
+	var found folder
 	if err == nil && sp.Host == "" {
 		if group != nil {
-			folder = group.Path
+			found.dir = group.Path
 		} else {
-			p = c.s.panes[sp.HomeTab().Pane.ID]
+			found = c.s.folderOf(sp.HomeTab())
 		}
 	}
 	c.s.mu.Unlock()
 	if err != nil {
 		return "", err
 	}
-	if p != nil {
-		folder = p.directory()
-	}
-	if validDir(folder) {
-		return filepath.Clean(folder), nil
+	if dir := found.read(); validDir(dir) {
+		return filepath.Clean(dir), nil
 	}
 	return "", invalid("the folder of the space is not known")
 }

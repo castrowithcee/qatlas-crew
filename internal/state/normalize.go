@@ -5,15 +5,15 @@ package state
 // a size owner in the foreground that still looks at its space. It is the safety net
 // behind the explicit choices of the operations.
 func (s *Session) normalize() {
-	panes := map[ID]bool{}
+	keys := map[ID]bool{}
 	for _, sp := range s.Spaces {
 		for _, t := range sp.Tabs {
-			panes[t.Pane.ID] = true
+			keys[t.Key()] = true
 		}
 	}
-	s.Recent = keepPanes(s.Recent, panes)
+	s.Recent = keepKeys(s.Recent, keys)
 	for _, c := range s.clients {
-		c.recent = keepPanes(c.recent, panes)
+		c.recent = keepKeys(c.recent, keys)
 		s.fixPlace(c)
 		s.remember(c)
 	}

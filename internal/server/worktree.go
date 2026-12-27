@@ -67,7 +67,7 @@ func (c *client) treeLater(at api.GitAt, dir string, fn func(context.Context, re
 	})
 }
 
-// openGroup is a worktree group of the session with its first pane, empty where it has no tab.
+// openGroup is a worktree group of the session with its first pane, empty where it has no terminal.
 type openGroup struct {
 	space, group, tab, pane state.ID
 	path                    string
@@ -80,7 +80,7 @@ func (s *Server) openGroups() (all []openGroup) {
 	for _, sp := range s.session.Spaces {
 		for _, g := range sp.Groups {
 			o := openGroup{space: sp.ID, group: g.ID, path: g.Path}
-			if i := slices.IndexFunc(sp.Tabs, func(t *state.Tab) bool { return t.Group == g.ID }); i >= 0 {
+			if i := slices.IndexFunc(sp.Tabs, func(t *state.Tab) bool { return t.Group == g.ID && t.Kind == state.KindTerminal }); i >= 0 {
 				o.tab, o.pane = sp.Tabs[i].ID, sp.Tabs[i].Pane.ID
 			}
 			all = append(all, o)
@@ -334,20 +334,21 @@ func (c *client) showMain(main, label string, focus bool, out *api.WorktreeOpene
 			return err
 		}
 	}
+	var key state.ID
 	c.s.mu.Lock()
 	sp, err := c.s.session.FindSpace(space)
 	if err == nil {
 		tab := sp.HomeTab()
-		out.Space, out.Tab, out.Pane = space, tab.ID, tab.Pane.ID
+		out.Space, out.Tab, out.Pane, key = space, tab.ID, tab.Pane.ID, tab.Key()
 	}
 	c.s.mu.Unlock()
 	if err != nil {
 		return err
 	}
-	return c.focusPane(out.Pane, focus)
+	return c.focusPane(key, focus)
 }
 
-// focusPane shows the pane to the caller if focus asks for it.
+// focusPane shows the pane, or a tab without one by its Key, to the caller if focus asks for it.
 func (c *client) focusPane(pane state.ID, focus bool) error {
 	if !focus {
 		return nil

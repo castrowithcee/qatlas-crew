@@ -45,7 +45,8 @@ var ControlCommands = []string{"agent", "space", "stack", "tab", "pane", "worktr
 const controlLong = `Control the spaces, stacks, tabs and panes of a running session.
 
 A space is divided into stacks side by side. Each shows one of its tabs, and a tab has one pane, the
-terminal. Splitting a pane opens a stack beside its own.
+terminal. Splitting a pane opens a stack beside its own. 'qcrew tab open' makes a tab that shows the overview,
+files or git of a space instead. It has no pane, and commands for panes refuse it.
 
 The session is the one of --session, else of QCREW_SESSION, else "default". A command never starts one.
 With --machine it is one on that saved machine, by default the session saved with it. Paths are then
@@ -240,6 +241,11 @@ func (l *link) target(kind api.Kind, in string) (state.ID, error) {
 	}
 	if in != "" {
 		id, err := v.model.Resolve(in)
+		if kind == api.KindPane && err == nil {
+			if _, _, err := v.model.FindPane(id); errors.Is(err, state.ErrInvalid) {
+				return "", err // a tab without a terminal
+			}
+		}
 		if err != nil || !v.has(kind, id) {
 			return "", fmt.Errorf("no %s %q in session %q", kind, visible(in, ""), l.session)
 		}

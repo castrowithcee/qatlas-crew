@@ -40,3 +40,43 @@ func TestStackCommands(t *testing.T) {
 	}
 	qcrew(t, 0, "stop")
 }
+
+func TestTabsWithoutATerminal(t *testing.T) {
+	l := newHome(t)
+	t.Setenv(envSession, "")
+	t.Setenv(envPane, "")
+	startSession(t, l, "default")
+	dir := t.TempDir()
+	ctl(t, "", 0, "space", "create", "--name", "one", "--dir", dir)
+	rows := func(args ...string) (rows []map[string]any) {
+		t.Helper()
+		out, _ := ctl(t, "", 0, append(args, "--output", "json")...)
+		if err := json.Unmarshal([]byte(out), &rows); err != nil {
+			t.Fatalf("%v: %s", err, out)
+		}
+		return rows
+	}
+	ctl(t, "", 0, "tab", "open", "w1", "files")
+	if out, _ := ctl(t, "", 0, "tab", "open", "files", "--output", "json"); !strings.Contains(out, `"already_open":true`) {
+		t.Errorf("opened again: %s", out)
+	}
+	tabs := rows("tab", "list")
+	if len(tabs) != 2 || tabs[1]["kind"] != "files" || tabs[1]["dir"] != dir || tabs[1]["name"] != "files" || tabs[1]["panes"] != 0.0 {
+		t.Errorf("tabs %v", tabs)
+	}
+	if panes, spaces := rows("pane", "list"), rows("space", "list"); len(panes) != 1 || spaces[0]["panes"] != 1.0 {
+		t.Errorf("panes %v, spaces %v", panes, spaces)
+	}
+	for _, name := range []string{"w1:p2", "w1:t2", tabs[1]["id"].(string)} {
+		for _, args := range [][]string{{"pane", "send", name, "x"}, {"pane", "get", name}, {"pane", "close", name}} {
+			if _, msg := ctl(t, "", 1, args...); !strings.Contains(msg, "shows files and has no terminal") {
+				t.Errorf("%v: %s", args, msg)
+			}
+		}
+	}
+	if _, msg := ctl(t, "", 1, "tab", "open", "w1", "terminal"); !strings.Contains(msg, "overview, files, git") {
+		t.Errorf("another kind: %s", msg)
+	}
+	ctl(t, "", 0, "tab", "close", "w1:t2")
+	qcrew(t, 0, "stop")
+}

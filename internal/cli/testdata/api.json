@@ -226,7 +226,7 @@
               "type": "object"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, or the tab in view if that has no terminal",
               "type": "string"
             }
           },
@@ -460,6 +460,10 @@
                               "description": "width in character cells",
                               "type": "integer"
                             },
+                            "dir": {
+                              "description": "folder that a tab without a terminal shows",
+                              "type": "string"
+                            },
                             "group": {
                               "description": "group of the tab",
                               "type": "string"
@@ -468,15 +472,24 @@
                               "description": "tab",
                               "type": "string"
                             },
+                            "kind": {
+                              "description": "what the tab shows in place of a terminal, unset for one",
+                              "enum": [
+                                "overview",
+                                "files",
+                                "git"
+                              ],
+                              "type": "string"
+                            },
                             "name": {
-                              "description": "name of the tab, empty for its position in the space",
+                              "description": "name of the tab, empty for its position in the space or what it shows",
                               "type": "string"
                             },
                             "root": {
                               "description": "what the tab shows",
                               "properties": {
                                 "pane": {
-                                  "description": "pane of the tab",
+                                  "description": "pane of the tab, with the ID of the tab if that has no terminal",
                                   "properties": {
                                     "agent_name": {
                                       "description": "name of the agent, empty for none",
@@ -565,7 +578,7 @@
               "type": "string"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, unset for a tab without a terminal",
               "type": "string"
             },
             "shown": {
@@ -585,6 +598,10 @@
             },
             "tab": {
               "description": "tab in view",
+              "type": "string"
+            },
+            "terminal": {
+              "description": "pane used last in the space, if the tab in view has none",
               "type": "string"
             }
           },
@@ -878,7 +895,7 @@
               "type": "object"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, or the tab in view if that has no terminal",
               "type": "string"
             }
           },
@@ -1112,6 +1129,10 @@
                               "description": "width in character cells",
                               "type": "integer"
                             },
+                            "dir": {
+                              "description": "folder that a tab without a terminal shows",
+                              "type": "string"
+                            },
                             "group": {
                               "description": "group of the tab",
                               "type": "string"
@@ -1120,15 +1141,24 @@
                               "description": "tab",
                               "type": "string"
                             },
+                            "kind": {
+                              "description": "what the tab shows in place of a terminal, unset for one",
+                              "enum": [
+                                "overview",
+                                "files",
+                                "git"
+                              ],
+                              "type": "string"
+                            },
                             "name": {
-                              "description": "name of the tab, empty for its position in the space",
+                              "description": "name of the tab, empty for its position in the space or what it shows",
                               "type": "string"
                             },
                             "root": {
                               "description": "what the tab shows",
                               "properties": {
                                 "pane": {
-                                  "description": "pane of the tab",
+                                  "description": "pane of the tab, with the ID of the tab if that has no terminal",
                                   "properties": {
                                     "agent_name": {
                                       "description": "name of the agent, empty for none",
@@ -1217,7 +1247,7 @@
               "type": "string"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, unset for a tab without a terminal",
               "type": "string"
             },
             "shown": {
@@ -1237,6 +1267,10 @@
             },
             "tab": {
               "description": "tab in view",
+              "type": "string"
+            },
+            "terminal": {
+              "description": "pane used last in the space, if the tab in view has none",
               "type": "string"
             }
           },
@@ -1482,7 +1516,7 @@
               "type": "object"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, or the tab in view if that has no terminal",
               "type": "string"
             }
           },
@@ -1716,6 +1750,10 @@
                               "description": "width in character cells",
                               "type": "integer"
                             },
+                            "dir": {
+                              "description": "folder that a tab without a terminal shows",
+                              "type": "string"
+                            },
                             "group": {
                               "description": "group of the tab",
                               "type": "string"
@@ -1724,15 +1762,24 @@
                               "description": "tab",
                               "type": "string"
                             },
+                            "kind": {
+                              "description": "what the tab shows in place of a terminal, unset for one",
+                              "enum": [
+                                "overview",
+                                "files",
+                                "git"
+                              ],
+                              "type": "string"
+                            },
                             "name": {
-                              "description": "name of the tab, empty for its position in the space",
+                              "description": "name of the tab, empty for its position in the space or what it shows",
                               "type": "string"
                             },
                             "root": {
                               "description": "what the tab shows",
                               "properties": {
                                 "pane": {
-                                  "description": "pane of the tab",
+                                  "description": "pane of the tab, with the ID of the tab if that has no terminal",
                                   "properties": {
                                     "agent_name": {
                                       "description": "name of the agent, empty for none",
@@ -1821,7 +1868,7 @@
               "type": "string"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, unset for a tab without a terminal",
               "type": "string"
             },
             "shown": {
@@ -1841,6 +1888,10 @@
             },
             "tab": {
               "description": "tab in view",
+              "type": "string"
+            },
+            "terminal": {
+              "description": "pane used last in the space, if the tab in view has none",
               "type": "string"
             }
           },
@@ -3828,7 +3879,7 @@
           "type": "array"
         },
         "pane": {
-          "description": "pane of that tab",
+          "description": "pane of that tab, empty if the space has no terminal",
           "type": "string"
         },
         "path": {
@@ -3924,7 +3975,7 @@
           "type": "array"
         },
         "pane": {
-          "description": "pane of that tab",
+          "description": "pane of that tab, empty if the space has no terminal",
           "type": "string"
         },
         "path": {
@@ -6939,6 +6990,70 @@
     }
   },
   {
+    "name": "tab.open",
+    "summary": "Open the overview, files or git of a space in a tab, or find the open one",
+    "command": "qcrew tab open",
+    "args": {
+      "properties": {
+        "focus": {
+          "description": "show the tab in the view",
+          "type": "boolean"
+        },
+        "group": {
+          "description": "worktree group of the space whose folder it shows instead",
+          "type": "string"
+        },
+        "kind": {
+          "description": "what it shows: overview, files or git",
+          "enum": [
+            "overview",
+            "files",
+            "git"
+          ],
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder it shows",
+          "type": "string"
+        },
+        "stack": {
+          "description": "stack that gets the tab if it is new",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "already_open": {
+          "description": "the tab was there before",
+          "type": "boolean"
+        },
+        "space": {
+          "description": "space of the tab",
+          "type": "string"
+        },
+        "stack": {
+          "description": "stack of the tab",
+          "type": "string"
+        },
+        "tab": {
+          "description": "the tab",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "stack",
+        "tab"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "tab.close",
     "summary": "Close a tab and end its programs",
     "command": "qcrew tab close",
@@ -7900,7 +8015,7 @@
     "result": {
       "properties": {
         "pane": {
-          "description": "the pane of the active tab on that side, empty at an edge",
+          "description": "the pane of the active tab on that side, that tab itself if it has no terminal, empty at an edge",
           "type": "string"
         }
       },
@@ -8139,6 +8254,15 @@
                     },
                     "type": "array"
                   },
+                  "kind": {
+                    "description": "what the tab shows in place of a terminal: overview, files or git",
+                    "enum": [
+                      "overview",
+                      "files",
+                      "git"
+                    ],
+                    "type": "string"
+                  },
                   "name": {
                     "description": "name of the tab",
                     "type": "string"
@@ -8288,6 +8412,15 @@
                         },
                         "type": "array"
                       },
+                      "kind": {
+                        "description": "what the tab shows in place of a terminal: overview, files or git",
+                        "enum": [
+                          "overview",
+                          "files",
+                          "git"
+                        ],
+                        "type": "string"
+                      },
                       "name": {
                         "description": "name of the tab",
                         "type": "string"
@@ -8406,7 +8539,7 @@
               "type": "null"
             }
           ],
-          "description": "their panes, in the same order"
+          "description": "their panes, in the same order, empty without a terminal"
         },
         "space": {
           "description": "space of the new tabs",
@@ -8424,7 +8557,7 @@
               "type": "null"
             }
           ],
-          "description": "the new tabs"
+          "description": "the new tabs, or the one with files, git or an overview that was there"
         }
       },
       "required": [
@@ -11504,7 +11637,7 @@
                   "type": "object"
                 },
                 "pane": {
-                  "description": "focused pane",
+                  "description": "focused pane, or the tab in view if that has no terminal",
                   "type": "string"
                 }
               },
@@ -11573,7 +11706,7 @@
                   "type": "string"
                 },
                 "pane": {
-                  "description": "focused pane",
+                  "description": "focused pane, unset for a tab without a terminal",
                   "type": "string"
                 },
                 "shown": {
@@ -11593,6 +11726,10 @@
                 },
                 "tab": {
                   "description": "tab in view",
+                  "type": "string"
+                },
+                "terminal": {
+                  "description": "pane used last in the space, if the tab in view has none",
                   "type": "string"
                 }
               },

@@ -19,7 +19,7 @@ type client struct {
 	oneTab     bool      // see SetOneTab
 	stack      map[ID]ID // space -> active stack
 	active     map[ID]ID // stack -> active tab
-	recent     []ID      // panes, newest first
+	recent     []ID      // see Session.Recent
 	behind     bool      // in the background, see Behind
 	placed     bool      // has been in the foreground
 }
@@ -33,7 +33,8 @@ func (c *client) show(sp *Space, t *Tab) {
 }
 
 // ClientView is what a client currently looks at. Tab is the active one of the
-// active stack, ShownTabs lists those of the other stacks too.
+// active stack, ShownTabs lists those of the other stacks too. Pane is empty for a
+// tab without a terminal.
 type ClientView struct {
 	ID         ClientID
 	Space      ID
@@ -251,17 +252,22 @@ func (s *Session) SelectSpace(id ClientID, space ID) error {
 	return nil
 }
 
-// FocusPane shows the tab of a pane to a client.
+// FocusPane shows the tab of a pane to a client, or one without a terminal, by its
+// Key.
 func (s *Session) FocusPane(id ClientID, pane ID) error {
 	c, err := s.client(id)
 	if err != nil {
 		return err
 	}
-	sp, t, err := s.FindPane(pane)
+	sp, t, err := s.FindKey(pane)
 	if err != nil {
 		return err
 	}
 	c.show(sp, t)
+	if t.Kind != KindTerminal {
+		s.view(c, EvClientView)
+		return nil
+	}
 	s.view(c, EvClientFocus)
 	return nil
 }
@@ -275,6 +281,14 @@ func (s *Session) view(c *client, kind string) {
 
 func (s *Session) emitView(c *client, kind string) {
 	s.emit(Event{Kind: kind, Space: c.space, Stack: c.stack[c.space], Tab: c.tab(), Pane: s.focused(c), Client: c.id})
+}
+
+// key is that of the tab c is at, "" without one.
+func (s *Session) key(c *client) ID {
+	if _, t, err := s.FindTab(c.tab()); err == nil {
+		return t.Key()
+	}
+	return ""
 }
 
 // focused is the pane of the tab c is at, "" without one.

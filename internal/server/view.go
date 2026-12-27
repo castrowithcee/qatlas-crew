@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -22,7 +23,11 @@ func init() {
 	methods[api.MethodPaneLink] = handle((*client).linkAt)
 }
 
-func notFound(id state.ID) error {
+// noPane says why there is no pane with the ID. The caller holds s.mu.
+func (s *Server) noPane(id state.ID) error {
+	if _, _, err := s.session.FindPane(id); id == "" || errors.Is(err, state.ErrInvalid) {
+		return err // the tab has no terminal
+	}
 	return fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(id), 64))
 }
 

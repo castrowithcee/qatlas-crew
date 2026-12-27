@@ -1,6 +1,7 @@
 package client
 
 import (
+	"cmp"
 	"encoding/json"
 	"maps"
 
@@ -49,8 +50,13 @@ func (c *Client) Shown() []state.ID {
 // Framing is how the pane of every tab is framed.
 func (c *Client) Framing() state.Framing { return c.framing }
 
-// Focused returns the focused pane, empty if there is none.
+// Focused returns the focused pane, empty if there is none, as in a tab without a
+// terminal.
 func (c *Client) Focused() state.ID { return c.view.Pane }
+
+// Terminal returns the focused pane, or in a tab without a terminal the one used
+// last in the space, empty if it has none.
+func (c *Client) Terminal() state.ID { return cmp.Or(c.view.Pane, c.view.Terminal) }
 
 // Pane returns what the server knows about a pane. Its texts come from
 // programs and are untrusted.
@@ -274,7 +280,11 @@ func (c *Client) moveView(e api.Event, seq uint64) {
 
 // knows reports whether everything in a view is where the last state says.
 func (c *Client) knows(v api.View) bool {
-	sp, _, err := c.session.FindPane(v.Pane)
+	find, at := c.session.FindPane, v.Pane
+	if at == "" { // a tab without a terminal
+		find, at = c.session.FindTab, v.Tab
+	}
+	sp, _, err := find(at)
 	if err != nil {
 		return false
 	}

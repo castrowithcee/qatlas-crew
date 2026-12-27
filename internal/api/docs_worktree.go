@@ -41,7 +41,7 @@ var worktreeDocs = map[string]string{
 	"api.WorktreeOpened.space":        "space of the group",
 	"api.WorktreeOpened.group":        "group of the worktree",
 	"api.WorktreeOpened.tab":          "tab of the group",
-	"api.WorktreeOpened.pane":         "pane of that tab",
+	"api.WorktreeOpened.pane":         "pane of that tab, empty if the space has no terminal",
 	"api.WorktreeOpened.already_open": "the worktree had its group or is the folder of the space",
 	"api.WorktreeOpened.output":       "what git said, untrusted",
 	"api.WorktreeOpened.hint":         "next step",

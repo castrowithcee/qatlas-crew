@@ -173,8 +173,8 @@ func (s *Session) SelectLastStack(id ClientID) error {
 	if err != nil {
 		return err
 	}
-	for _, pane := range c.recent {
-		if _, t, err := s.FindPane(pane); err == nil && t.Stack != c.stack[c.space] {
+	for _, key := range c.recent {
+		if _, t, err := s.FindKey(key); err == nil && t.Stack != c.stack[c.space] {
 			return s.SelectStack(id, t.Stack)
 		}
 	}
@@ -257,7 +257,7 @@ func (s *Session) MoveTabTo(id, stack ID, index int) error {
 	if err != nil {
 		return err
 	}
-	if err := checkLeave(src, dst); err != nil {
+	if err := checkLeave(src, dst, t); err != nil {
 		return err
 	}
 	s.moveTabTo(src, dst, t, stack, index)
@@ -291,7 +291,7 @@ func (s *Session) MoveTabBeside(id, stack ID, d Direction, ratio float64) error 
 	if err != nil {
 		return err
 	}
-	if err := checkLeave(src, dst); err != nil {
+	if err := checkLeave(src, dst, t); err != nil {
 		return err
 	}
 	if t.Stack == stack && len(src.StackTabs(stack)) == 1 {
@@ -365,8 +365,8 @@ func (s *Session) dropEmpty(sp *Space, stack ID) {
 	for _, c := range s.clients {
 		if c.stack[sp.ID] == stack {
 			c.stack[sp.ID] = next
-			for _, pane := range slices.Backward(c.recent) {
-				if in, t, err := s.FindPane(pane); err == nil && in == sp {
+			for _, key := range slices.Backward(c.recent) {
+				if in, t, err := s.FindKey(key); err == nil && in == sp {
 					c.stack[sp.ID] = t.Stack
 				}
 			}

@@ -3,8 +3,10 @@ package server
 import (
 	"bytes"
 	"encoding/json"
+	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // decodeLayoutApply reads the arguments of layout.apply, which are refused as a
@@ -89,14 +91,25 @@ func checkLayoutStack(n *api.LayoutStack, depth int, stacks, tabs *int) error {
 	}
 	*tabs += len(n.Tabs)
 	for _, t := range n.Tabs {
-		if err := checkName(t.Name); err != nil {
-			return err
-		}
-		if err := checkLayoutPane(t.PaneName, api.Launch{Command: t.Command, Dir: t.Dir, Env: t.Env}); err != nil {
+		if err := checkLayoutTab(t); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func checkLayoutTab(t api.LayoutTerminal) error {
+	switch {
+	case t.Kind == state.KindTerminal:
+	case !slices.Contains(api.Allowed(t, "kind"), string(t.Kind)):
+		return invalid("unknown kind of tab %q", truncate(string(t.Kind), 16))
+	case t.PaneName != "" || len(t.Command) > 0 || len(t.Env) > 0:
+		return invalid("a tab with %s has no terminal", t.Kind)
+	}
+	if err := checkName(t.Name); err != nil {
+		return err
+	}
+	return checkLayoutPane(t.PaneName, api.Launch{Command: t.Command, Dir: t.Dir, Env: t.Env})
 }
 
 func checkLayoutSplit(direction string, ratio float64, whole bool) error {

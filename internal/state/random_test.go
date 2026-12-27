@@ -30,7 +30,9 @@ func (f *fuzzer) all() (spaces, tabs, panes, groups []ID) {
 		}
 		for _, t := range sp.Tabs {
 			tabs = append(tabs, t.ID)
-			panes = append(panes, t.Pane.ID)
+			if t.Kind == KindTerminal {
+				panes = append(panes, t.Pane.ID)
+			}
 		}
 	}
 	return
@@ -57,7 +59,7 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _, _ = f.s.NewTab(f.pick(x.sp), "", "") },
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
 	func(f *fuzzer, x *opCtx) { f.moveTab(f.pick(x.tb), f.pick(x.sp), f.rnd.IntN(5)-1) },
-	split, split, split, split, tabFrom, tabFrom,
+	split, split, split, split, tabFrom, tabFrom, tabOf, tabOf, tabOf,
 	splitStack, splitStack, splitStack, moveToStack, moveToStack, moveBeside, moveBeside,
 	func(f *fuzzer, x *opCtx) { _, _ = f.s.NewTabIn(f.pick(x.st), "", "") },
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
@@ -112,6 +114,22 @@ func tabFrom(f *fuzzer, x *opCtx) {
 	}
 	if v, _ := f.s.View(x.c); v.Tab != from {
 		f.t.Fatalf("%s is at %s, not back at %s", x.c, v.Tab, from)
+	}
+}
+
+// tabOf opens a tab without a terminal, also in a worktree group, and shows some of them.
+func tabOf(f *fuzzer, x *opCtx) {
+	kind := []Kind{KindOverview, KindFiles, KindGit}[f.rnd.IntN(3)]
+	group := []ID{"", f.pick(x.gr)}[f.rnd.IntN(2)]
+	id, err := f.s.NewTabOf(kind, "/work", f.pick(x.sp), []ID{"", f.pick(x.st)}[f.rnd.IntN(2)], "", group)
+	if err != nil || f.rnd.IntN(2) == 0 {
+		return
+	}
+	if err := f.s.FocusPane(x.c, id); err != nil {
+		return // no such client
+	}
+	if v, _ := f.s.View(x.c); v.Tab != id || v.Pane != "" {
+		f.t.Fatalf("%s is at %+v, not at %s", x.c, v, id)
 	}
 }
 
@@ -300,12 +318,12 @@ func (f *fuzzer) checkContents(seed uint64, step int) {
 	}
 }
 
-// checkRecent requires that only panes that exist are remembered, each once.
+// checkRecent requires that only tabs that exist are remembered, each once.
 func (f *fuzzer) checkRecent(seed uint64, step int) {
 	seen := map[ID]bool{}
 	for _, id := range f.s.Recent {
-		if _, _, err := f.s.FindPane(id); err != nil || seen[id] {
-			f.t.Fatalf("seed %d step %d: bad recent pane %s", seed, step, id)
+		if _, _, err := f.s.FindKey(id); err != nil || seen[id] {
+			f.t.Fatalf("seed %d step %d: bad recent tab %s", seed, step, id)
 		}
 		seen[id] = true
 	}

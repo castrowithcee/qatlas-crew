@@ -51,11 +51,13 @@ func validateSpace(sp *Space, use func(ID)) (errs []error) {
 		}
 		errs = append(errs, validateTab(t, use)...)
 	}
-	return errs
+	return append(errs, validateKinds(sp)...)
 }
 
 func validateTab(t *Tab, use func(ID)) (errs []error) {
-	use(t.Pane.ID)
+	if t.Kind == KindTerminal {
+		use(t.Pane.ID)
+	}
 	if t.Cols < 1 || t.Rows < 1 {
 		errs = append(errs, fmt.Errorf("tab %s has size %dx%d", t.ID, t.Cols, t.Rows))
 	}

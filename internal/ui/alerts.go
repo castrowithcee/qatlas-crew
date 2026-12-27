@@ -202,10 +202,11 @@ func (m *Model) openKey(key string) {
 	m.showMachine(machine, destination{pane: state.ID(pane)})
 }
 
+// findPane returns nil for "", which is the pane of a tab without a terminal.
 func findPane(c *client.Client, id state.ID) (*state.Space, *state.Tab) {
 	for _, sp := range c.Spaces() {
 		for _, t := range sp.Tabs {
-			if t.Pane.ID == id {
+			if t.Pane.ID == id && id != "" {
 				return sp, t
 			}
 		}

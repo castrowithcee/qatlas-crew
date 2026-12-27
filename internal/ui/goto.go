@@ -108,6 +108,9 @@ func (m *Model) gotoSpaceRows(v *machineView, sp *state.Space, words []string, s
 	spaceHit := holdsAll(clean(head, false), words)
 	var panes []listRow
 	for _, t := range sp.Tabs {
+		if t.Kind != state.KindTerminal {
+			continue
+		}
 		info := v.c.Pane(t.Pane.ID)
 		if status != "" && info.AgentStatus != status {
 			continue

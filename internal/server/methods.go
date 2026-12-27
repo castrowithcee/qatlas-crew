@@ -319,22 +319,22 @@ var directions = map[string]state.Direction{
 	api.Left: state.Left, api.Right: state.Right, api.Up: state.Up, api.Down: state.Down,
 }
 
-// inherit starts the program in the directory of another pane unless it is
-// given one.
+// inherit starts the program in the folder of another tab, by its Key, unless it
+// is given one.
 func (c *client) inherit(l api.Launch, from state.ID) launch {
 	out := launch{Launch: l}
-	if p := c.s.pane(from); l.Dir == "" && p != nil {
-		out.Dir, out.inheritedDir = p.directory(), true
+	if at := c.s.folderAt(from); l.Dir == "" && at.known() {
+		out.Dir, out.inheritedDir = at.read(), true
 	}
 	return out
 }
 
-// focused returns the pane the client has focused, empty if there is none.
+// focused returns the tab the client looks at, empty if there is none.
 func (c *client) focused() state.ID {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
 	v, _ := c.s.session.View(c.id)
-	return v.Pane
+	return v.Tab
 }
 
 func (c *client) paneSplit(p api.PaneSplit) (any, error) {
@@ -349,25 +349,26 @@ func (c *client) paneSplit(p api.PaneSplit) (any, error) {
 	})
 }
 
-// splitLaunch is how the program of a pane next to another one starts.
-func (c *client) splitLaunch(l api.Launch, pane state.ID) launch {
-	from := c.inherit(l, pane)
+// splitLaunch is how the program of a pane next to another tab starts, which is named
+// by its Key.
+func (c *client) splitLaunch(l api.Launch, key state.ID) launch {
+	from := c.inherit(l, key)
 	if l.Dir == "" && c.s.terminalSettings().NewCwd != config.CwdFollow {
 		from.Dir, from.inheritedDir = c.s.newDir(""), true
 	}
 	// In a worktree the new pane starts where the split one is, unless that is outside of it.
-	if dir := c.groupDir("", pane); dir != "" && l.Dir == "" && !within(dir, from.Dir) {
+	if dir := c.groupDir("", key); dir != "" && l.Dir == "" && !within(dir, from.Dir) {
 		from.Dir, from.inheritedDir = dir, true
 	}
 	return from
 }
 
-// groupDir is the folder of the worktree of the group, or of the group of the tab that holds the pane, "" without one.
-func (c *client) groupDir(group, pane state.ID) string {
+// groupDir is the folder of the worktree of the group, or of the group of the tab with the Key, "" without one.
+func (c *client) groupDir(group, key state.ID) string {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
-	if pane != "" {
-		if _, t, err := c.s.session.FindPane(pane); err == nil {
+	if key != "" {
+		if _, t, err := c.s.session.FindKey(key); err == nil {
 			group = t.Group
 		}
 	}
@@ -381,6 +382,16 @@ func (s *Server) pane(id state.ID) *pane {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.panes[id]
+}
+
+// livePane is pane with the reason if there is none.
+func (s *Server) livePane(id state.ID) (*pane, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if p := s.panes[id]; p != nil {
+		return p, nil
+	}
+	return nil, s.noPane(id)
 }
 
 // acting finds the pane a client acts on. Acting makes the client the one that
@@ -434,7 +445,7 @@ func (c *client) screenResync(p api.Target) (any, error) {
 		return nil, errNotAttached
 	}
 	if c.s.panes[p.ID] == nil && (c.popup == nil || c.popup.id != p.ID) {
-		return nil, fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(p.ID), 64))
+		return nil, c.s.noPane(p.ID)
 	}
 	c.resync[p.ID] = true
 	poke(c.wake)

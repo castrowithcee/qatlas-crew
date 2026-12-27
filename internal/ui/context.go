@@ -89,14 +89,7 @@ func (m *Model) spaceByID(id state.ID) *state.Space {
 
 // paneByID returns the tab that holds a pane and that tab's space.
 func (m *Model) paneByID(id state.ID) (*state.Space, *state.Tab) {
-	for _, sp := range m.client.Spaces() {
-		for _, t := range sp.Tabs {
-			if t.Pane.ID == id {
-				return sp, t
-			}
-		}
-	}
-	return nil, nil
+	return findPane(m.client.Client, id)
 }
 
 // spaceMenu opens the menu of a space or of a worktree group.

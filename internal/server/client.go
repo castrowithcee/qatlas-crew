@@ -132,7 +132,7 @@ func (c *client) handshake() error {
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
-			proto.CapTransfer, proto.CapPaneInset, proto.CapScripts},
+			proto.CapTransfer, proto.CapPaneInset, proto.CapScripts, proto.CapTabKinds},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn
@@ -297,6 +297,9 @@ func (s *Server) fetch(c *client, b *book) news {
 func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
 	out := api.Event{Space: e.Space, Tab: e.Tab, Stack: e.Stack, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code,
 		View: s.movedView(c, e)}
+	if movesView(e) {
+		out.Pane = c.wirePane(e.Tab, e.Pane)
+	}
 	if p := s.panes[e.Pane]; p != nil && e.Kind == state.EvPaneUpdated {
 		info := s.paneFor(c, p)
 		out.Info = &info

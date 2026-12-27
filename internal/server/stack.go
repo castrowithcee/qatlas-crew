@@ -61,9 +61,9 @@ func (c *client) stackSpace(stack, space state.ID) (state.ID, error) {
 	return sp.ID, nil
 }
 
-// stackSource is the pane a new stack beside stack starts from, and the worktree
-// group of its tab. Both are empty if there is no such stack.
-func (c *client) stackSource(stack state.ID) (pane, group state.ID) {
+// stackSource is the Key of the tab a new stack beside stack starts from, and its
+// worktree group. Both are empty if there is no such stack.
+func (c *client) stackSource(stack state.ID) (key, group state.ID) {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
 	s := c.s.session
@@ -79,7 +79,7 @@ func (c *client) stackSource(stack state.ID) (pane, group state.ID) {
 			t = other
 		}
 	}
-	return t.Pane.ID, t.Group
+	return t.Key(), t.Group
 }
 
 func checkShare(ratio float64) error {
@@ -100,8 +100,8 @@ func (c *client) stackSplit(p api.StackSplit) (any, error) {
 	if err := checkName(p.Name); err != nil {
 		return nil, err
 	}
-	pane, group := c.stackSource(p.Stack)
-	res, err := c.create(c.splitLaunch(p.Launch, pane), p.Focus, func(s *state.Session) (*state.Tab, error) {
+	from, group := c.stackSource(p.Stack)
+	res, err := c.create(c.splitLaunch(p.Launch, from), p.Focus, func(s *state.Session) (*state.Tab, error) {
 		id, err := s.SplitStack(p.Stack, d, p.Ratio, p.Name, group)
 		if err != nil {
 			return nil, err

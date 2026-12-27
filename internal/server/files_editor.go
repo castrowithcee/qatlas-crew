@@ -61,7 +61,7 @@ func (c *client) editedFile(at api.FilesAt) (string, error) {
 	return filepath.Join(root, filepath.FromSlash(name)), nil
 }
 
-// tabInSpace opens a tab from that of the focused pane of the space or group, else from its first one.
+// tabInSpace opens a tab from the one in view of the space or group, else from its first one.
 func (c *client) tabInSpace(space state.ID) func(*state.Session) (*state.Tab, error) {
 	focused := c.focused()
 	return func(s *state.Session) (*state.Tab, error) {
@@ -78,7 +78,7 @@ func (c *client) tabInSpace(space state.ID) func(*state.Session) (*state.Tab, er
 		}
 		from := tabs[0]
 		for _, t := range tabs {
-			if t.Pane.ID == focused {
+			if t.ID == focused {
 				from = t
 			}
 		}
