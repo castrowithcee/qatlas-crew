@@ -66,11 +66,13 @@ type Pane struct {
 	Over      *Cover `json:"over,omitempty"` // set while the pane lies over its tab
 }
 
-// Node is a pane (Pane set) or a split of two children. Ratio is the share of
-// First along Axis. Dragged says that somebody chose the sizes of the row of
+// Node is a leaf or a split of two children. A leaf is a pane in the tree of a
+// tab (Pane set) and a stack in that of a space (Stack set). Ratio is the share
+// of First along Axis. Dragged says that somebody chose the sizes of the row of
 // the split, which otherwise stays even.
 type Node struct {
 	Pane    *Pane   `json:"pane,omitempty"`
+	Stack   ID      `json:"stack,omitempty"`
 	Axis    Axis    `json:"axis,omitempty"`
 	Ratio   float64 `json:"ratio,omitempty"`
 	Dragged bool    `json:"dragged,omitempty"`
@@ -78,7 +80,15 @@ type Node struct {
 	Second  *Node   `json:"second,omitempty"`
 }
 
-func (n *Node) leaf() bool { return n.Pane != nil }
+func (n *Node) leaf() bool { return n.Pane != nil || n.Stack != "" }
+
+// id is that of the pane or stack of a leaf.
+func (n *Node) id() ID {
+	if n.Pane != nil {
+		return n.Pane.ID
+	}
+	return n.Stack
+}
 
 func (n *Node) leaves() []*Pane {
 	if n.leaf() {
@@ -87,18 +97,18 @@ func (n *Node) leaves() []*Pane {
 	return append(n.First.leaves(), n.Second.leaves()...)
 }
 
-func (n *Node) firstLeaf() *Pane {
+func (n *Node) firstLeaf() ID {
 	for !n.leaf() {
 		n = n.First
 	}
-	return n.Pane
+	return n.id()
 }
 
-// findLeaf returns the node holding pane id and that node's parent (nil for
-// the root).
+// findLeaf returns the leaf with the given ID and its parent (nil for the
+// root).
 func findLeaf(n, parent *Node, id ID) (leaf, par *Node) {
 	if n.leaf() {
-		if n.Pane.ID == id {
+		if n.id() == id {
 			return n, parent
 		}
 		return nil, nil
@@ -109,23 +119,39 @@ func findLeaf(n, parent *Node, id ID) (leaf, par *Node) {
 	return findLeaf(n.Second, n, id)
 }
 
-// splitLeaf turns leaf into a split that holds its old pane and p. ratio is
-// the share of the new pane, 0 for none in particular. The caller settles the
-// tree.
-func splitLeaf(leaf *Node, p *Pane, d Direction, ratio float64) {
+// splitLeaf turns leaf, a leaf below n, into a split that holds what it held
+// and the new leaf nw. ratio is the share of the new one, 0 for none in
+// particular.
+func (n *Node) splitLeaf(leaf, nw *Node, d Direction, ratio float64) {
 	leaf.Dragged = ratio != 0
 	if ratio == 0 {
 		ratio = 0.5
 	}
 	ratio = clampRatio(ratio)
-	old := &Node{Pane: leaf.Pane}
-	nw := &Node{Pane: p}
-	leaf.Pane, leaf.Axis = nil, d.axis()
+	old := &Node{Pane: leaf.Pane, Stack: leaf.Stack}
+	leaf.Pane, leaf.Stack, leaf.Axis = nil, "", d.axis()
 	if d.after() {
 		leaf.First, leaf.Second, leaf.Ratio = old, nw, 1-ratio
 	} else {
 		leaf.First, leaf.Second, leaf.Ratio = nw, old, ratio
 	}
+	n.settle()
+}
+
+// dropLeaf takes leaf out of the tree n, where parent is the split it is in.
+// The rest of parent takes its place.
+func (n *Node) dropLeaf(leaf, parent *Node) {
+	n.giveAway(leaf, parent)
+	*parent = *parent.other(leaf)
+	n.settle()
+}
+
+// other is the part of a split that is not the given one.
+func (n *Node) other(part *Node) *Node {
+	if n.First == part {
+		return n.Second
+	}
+	return n.First
 }
 
 // splitRect divides r so the two parts cover it exactly. Each part gets at
@@ -144,10 +170,11 @@ func splitRect(r Rect, axis Axis, ratio float64) (Rect, Rect) {
 	return Rect{r.X, r.Y, r.W, first}, Rect{r.X, r.Y + first, r.W, total - first}
 }
 
+// tiles are the areas of the leaves, for a tree of stacks with their IDs as Pane.
 func (n *Node) tiles(r Rect, out []Tile) []Tile {
 	n.walk(r, func(node *Node, at Rect, _ int) {
 		if node.leaf() {
-			out = append(out, Tile{node.Pane.ID, at})
+			out = append(out, Tile{node.id(), at})
 		}
 	})
 	return out
@@ -162,7 +189,7 @@ func (n *Node) borders(r Rect, out []Border) []Border {
 		if node.Axis == Column {
 			at.Side = Down
 		}
-		// The pane whose nearest split with a border on that side is node.
+		// The leaf whose nearest split with a border on that side is node.
 		near := node.First
 		for !near.leaf() {
 			if near.Axis == node.Axis {
@@ -171,7 +198,9 @@ func (n *Node) borders(r Rect, out []Border) []Border {
 				near = near.First
 			}
 		}
-		at.Pane = near.Pane.ID
+		if at.Stack = near.Stack; near.Pane != nil {
+			at.Pane = near.Pane.ID
+		}
 		out = append(out, at)
 	})
 	return out

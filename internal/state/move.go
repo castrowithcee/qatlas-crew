@@ -99,26 +99,22 @@ func (s *Session) place(sp *Space, from *Tab, p *Pane, m Move) (*Space, *Tab) {
 		if side == 0 {
 			side = Right
 		}
-		splitLeaf(leaf, p, side, ratio)
-		to.Root.settle()
+		to.Root.splitLeaf(leaf, &Node{Pane: p}, side, ratio)
 		s.emit(Event{Kind: EvLayoutChanged, Space: at.ID, Tab: to.ID})
 		return at, to
 	}
-	at, name, group := sp, m.Name, from.Group
+	at, stack, name, group := sp, from.Stack, m.Name, from.Group
 	if m.NewSpace {
-		at = &Space{ID: s.newID(prefixSpace), Name: defaultName(m.Name, len(s.Spaces)+1),
-			AutoName: m.Name == "", Host: sp.Host}
-		s.Spaces = append(s.Spaces, at)
-		s.emit(Event{Kind: EvSpaceCreated, Space: at.ID})
-		name, group = m.TabName, ""
+		at = s.putSpace(m.Name, m.Name == "", sp.Host)
+		// The size of the space it leaves, so that the program is not resized twice.
+		at.Cols, at.Rows, at.cell = sp.Cols, sp.Rows, sp.cell
+		stack, name, group = at.Root.Stack, m.TabName, ""
 	} else if m.Space != sp.ID {
 		at, _ = s.FindSpace(m.Space)
-		group = ""
+		stack, group = s.stackFor(at), ""
 	}
-	to := s.putTab(at, name, group)
+	to := s.putTab(at, stack, name, group)
 	to.Root = &Node{Pane: p}
-	// The size of the tab it leaves, so that the program is not resized twice.
-	to.Cols, to.Rows, to.cell = from.Cols, from.Rows, from.cell
 	return at, to
 }
 
@@ -131,5 +127,5 @@ func (s *Session) targetPane(t *Tab, m Move) ID {
 			return c.focus[t.ID]
 		}
 	}
-	return t.Root.firstLeaf().ID
+	return t.Root.firstLeaf()
 }

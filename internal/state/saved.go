@@ -5,8 +5,13 @@ import (
 	"fmt"
 )
 
-// maxSavedCells bounds the size of a loaded tab, which validation allocates.
+// maxSavedCells bounds the size of a loaded space or tab, which validation
+// allocates.
 const maxSavedCells = 1 << 20
+
+func hugeSize(cols, rows int) bool {
+	return cols > maxSavedCells || rows > maxSavedCells || int64(cols)*int64(rows) > maxSavedCells
+}
 
 // Saved is what outlives a restart of the server: the persistent part of a
 // session and what is needed to start its panes again.
@@ -71,6 +76,7 @@ func (v *Saved) Check() error {
 	}
 	s.dropBadAgentNames() // nothing else is lost with one
 	for _, sp := range s.Spaces {
+		s.fit(sp, "") // nor with a wrong size
 		for _, t := range sp.Tabs {
 			t.Root.keepSaved(Rect{0, 0, t.Cols, t.Rows})
 		}
@@ -86,7 +92,10 @@ func checkIDs(s *Session, panes map[ID]SavedPane) error {
 		if sp == nil {
 			return fmt.Errorf("%w: missing space", ErrInvalid)
 		}
-		ids = append(ids, sp.ID)
+		if hugeSize(sp.Cols, sp.Rows) || checkNode(sp.Root, true) != nil {
+			return fmt.Errorf("%w: broken stacks in space %q", ErrInvalid, sp.ID)
+		}
+		ids = append(append(ids, sp.ID), sp.stackIDs()...)
 		for _, g := range sp.Groups {
 			if g == nil {
 				return fmt.Errorf("%w: missing group", ErrInvalid)
@@ -94,8 +103,7 @@ func checkIDs(s *Session, panes map[ID]SavedPane) error {
 			ids = append(ids, g.ID)
 		}
 		for _, t := range sp.Tabs {
-			if t == nil || t.Cols > maxSavedCells || t.Rows > maxSavedCells ||
-				int64(t.Cols)*int64(t.Rows) > maxSavedCells || checkNode(t.Root) != nil {
+			if t == nil || hugeSize(t.Cols, t.Rows) || checkNode(t.Root, false) != nil {
 				return fmt.Errorf("%w: broken tab in space %q", ErrInvalid, sp.ID)
 			}
 			ids = append(append(ids, t.ID), t.PaneIDs()...)

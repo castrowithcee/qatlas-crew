@@ -39,6 +39,15 @@ type Space struct {
 	Tabs     []*Tab   `json:"tabs"`
 	Groups   []*Group `json:"groups,omitempty"`
 	Pinned   bool     `json:"pinned,omitempty"`
+	// Root divides the space into stacks, the leaves of the tree. Each shows one
+	// of its tabs, which are those of Tabs that name it, in the same order. Cols
+	// and Rows are the size of the client that acted last in the space.
+	Root *Node `json:"root,omitempty"`
+	Cols int   `json:"cols"`
+	Rows int   `json:"rows"`
+
+	cell      Cell // of the size owner, zero if unknown
+	sizeOwner ClientID
 }
 
 // Group collects the tabs of one worktree under a space.
@@ -50,18 +59,18 @@ type Group struct {
 }
 
 // Tab is a split tree of panes. An empty Name stands for the position in the
-// space. Cols and Rows are the size of the client that acted last on it.
+// space. Cols and Rows are the size of its stack, whether it shows or not.
 type Tab struct {
 	ID     ID     `json:"id"`
 	Name   string `json:"name"`
 	Group  ID     `json:"group,omitempty"`
+	Stack  ID     `json:"stack,omitempty"`
 	Root   *Node  `json:"root"`
 	Zoomed ID     `json:"zoomed,omitempty"`
 	Cols   int    `json:"cols"`
 	Rows   int    `json:"rows"`
 
-	cell      Cell // of the size owner, zero if unknown
-	sizeOwner ClientID
+	cell Cell
 }
 
 // Cell returns the size in pixels of a cell of the tab, zero if unknown.
@@ -103,13 +112,14 @@ func (t *Tab) Layout() []Tile {
 }
 
 // Border is where two parts of a split meet. SetBorder moves it when given
-// Pane and Side. Area is the room of the whole split, and Pos the first column
+// Pane and Side, and one between stacks SetStackBorder when given Stack and Side. Area is the room of the whole split, and Pos the first column
 // or row of the second part.
 type Border struct {
-	Pane ID
-	Side Direction
-	Area Rect
-	Pos  int
+	Pane  ID
+	Stack ID
+	Side  Direction
+	Area  Rect
+	Pos   int
 }
 
 // Borders lists the borders that show in the tab, none while a pane is zoomed.
