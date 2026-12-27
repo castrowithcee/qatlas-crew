@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×  +  ◫ Split                 │  2   ×  +  ◫ Split    ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split                 │ ❯ 2  ×  +  ◫ Split    ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │lef The saved session could not be read. An older state was restored. A × |
 | · one                   │pan copy is in /home/someone/.qatlas/crew/state/main/unreadable.          |
 |                         │                                    │                                     |
@@ -6,7 +6,7 @@
 |                         │                                    │                                     |
 |                         │                                    │                                     |
 |                         │                                    │                                     |
-|                         │                                    │  3   ×  +  ◫ Split ─────────────────|
+|                         │                                    │ ❯ 3  ×  +  ◫ Split ─────────────────|
 |                         │                                    │                                     |
 |                         │                                    │                                     |
 |                         │                                    │                                     |

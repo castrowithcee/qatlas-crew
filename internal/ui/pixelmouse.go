@@ -61,9 +61,6 @@ func (m *Model) wantsPixels() bool {
 	if m.float != nil && wants(m.floatTile().screen) {
 		return true
 	}
-	if m.covered() {
-		return false
-	}
 	for _, t := range m.tiles(m.layout()) {
 		if wants(t.screen) {
 			return true

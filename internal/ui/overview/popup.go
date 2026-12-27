@@ -62,7 +62,7 @@ func (a *Area) MenuEntries() []ui.MenuEntry {
 }
 
 // Typing implements ui.ActionLister.
-func (a *Area) Typing() bool { return a.at != nil && a.at.typing && !a.paged }
+func (a *Area) Typing() bool { return a.at.typing && !a.paged }
 
 // iconStyles draw the icons of the actions.
 func (a *Area) iconStyles() tui.Styles {

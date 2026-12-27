@@ -112,7 +112,6 @@ func (m *Model) sideClick(t target) {
 		m.side.save()
 		m.relayout()
 	case onAgent:
-		m.toTerminal()
 		m.openAgent(t.machine, t.id)
 	}
 }
@@ -321,9 +320,8 @@ func moveSpace(c *client.Client, id, before state.ID) {
 }
 
 // openEntry shows a space or one of its groups on the tab looked at there
-// last. An area that hides the panes stays, for it shows spaces too.
+// last.
 func (m *Model) openEntry(id state.ID) {
-	m.areas.focused, m.dirty = false, true
 	entries := m.spaceEntries()
 	i := slices.IndexFunc(entries, func(e sideEntry) bool { return e.view.ID == m.machine.now.ID && e.id() == id })
 	if i < 0 || id == m.currentEntry() {

@@ -1,4 +1,4 @@
-// Package git is the area that shows the repositories of a space: what has
+// Package git is what a tab with the repositories of a space shows: what has
 // changed, the history and the branches. It runs no git itself, the server
 // answers for its own machine. All names and contents are untrusted.
 package git
@@ -25,8 +25,6 @@ const (
 	refreshEvery = 1500 * time.Millisecond
 	// reposEvery is how many refreshes pass before the repositories are asked for again.
 	reposEvery = 8
-	// probeEvery is how long the repositories of a space that shows none are not asked for again.
-	probeEvery = 30 * time.Second
 )
 
 // view is one of the things the area shows of a repository.
@@ -58,7 +56,7 @@ type view interface {
 	typing() bool
 }
 
-// Area shows the repositories of a space.
+// Area shows the repositories in the folder of its tab.
 type Area struct {
 	ui.Selection // of text in the diff and in the commit shown
 	over         selSource
@@ -71,12 +69,11 @@ type Area struct {
 	now    func() time.Time
 	zone   *time.Location // of the dates shown
 
-	places map[state.ID]*place
-	at     *place // of the space on the screen, nil before the first AreaShown
-	shown  bool
-	beat   int // which chain of refreshes counts
-	beats  int
-	cmds   []tea.Cmd // wait to start
+	at    *place
+	shown bool
+	beat  int // which chain of refreshes counts
+	beats int
+	cmds  []tea.Cmd // wait to start
 
 	targets []tui.Target // of the last drawing
 	drawn   int          // its width
@@ -84,13 +81,11 @@ type Area struct {
 	grip    ui.BarGrip
 }
 
-// place is what the area keeps for one space.
+// place is what the area shows.
 type place struct {
-	space  state.ID
-	found  bool      // there were repositories when last asked
-	probed time.Time // when the repositories were last asked for
-	root   string    // the folder of the space
-	repos  []string  // as git.repos names them
+	tab    state.ID // whose folder the server knows
+	root   string   // that folder
+	repos  []string // as git.repos names them
 	repo   string
 	known  bool // the repositories have come
 	asked  bool // and are asked for right now
@@ -105,55 +100,15 @@ type place struct {
 
 type tickMsg struct{ beat int }
 
-type repoMsg struct {
-	place *place
-	repo  string
-}
+type repoMsg struct{ repo string }
 
 // New returns the area of the repositories.
 func New(c *client.Client) *Area {
-	return &Area{client: c, styles: look.Styles(), syntax: code.New(), after: tea.Tick, now: time.Now, zone: time.Local, places: map[state.ID]*place{}}
+	return &Area{client: c, styles: look.Styles(), syntax: code.New(), after: tea.Tick, now: time.Now, zone: time.Local, at: &place{}}
 }
 
 // Reconnect implements ui.Reconnector.
 func (a *Area) Reconnect(c *client.Client) { a.client = c }
-
-// Title implements ui.Area.
-func (a *Area) Title() string { return "Git" }
-
-// Available implements ui.Area. A folder in no repository can still hold some:
-// they are asked for in the background and the answer is kept.
-func (a *Area) Available(space *state.Space) bool {
-	if space == nil {
-		return false
-	}
-	if _, ok := a.client.Git(space.ID); ok || isGroup(space) {
-		return true
-	}
-	p := a.placeOf(space.ID)
-	if !p.asked && a.now().Sub(p.probed) >= probeEvery {
-		a.loadRepos(p)
-	}
-	return p.found
-}
-
-// isGroup reports that space stands for a worktree group, which is always a
-// repository, though the client hears nothing about it.
-func isGroup(space *state.Space) bool {
-	return slices.ContainsFunc(space.Groups, func(g *state.Group) bool { return g.ID == space.ID })
-}
-
-// HasRepos implements ui.RepoArea.
-func (a *Area) HasRepos(space *state.Space) bool { return a.Available(space) }
-
-func (a *Area) placeOf(space state.ID) *place {
-	p := a.places[space]
-	if p == nil {
-		p = &place{space: space}
-		a.places[space] = p
-	}
-	return p
-}
 
 // Attach implements ui.Hosted.
 func (a *Area) Attach(h ui.Host) { a.host = h }
@@ -162,7 +117,7 @@ func (a *Area) Attach(h ui.Host) { a.host = h }
 func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	switch msg := msg.(type) {
 	case ui.AreaShown:
-		a.show(msg.Space)
+		a.show(msg.Tab)
 	case ui.AreaHidden:
 		a.ClearSelection()
 		a.shown = false
@@ -210,7 +165,7 @@ func (a *Area) LongPressAt(x, y int) bool {
 }
 
 func (a *Area) current() view {
-	if a.at == nil || len(a.at.views) == 0 {
+	if len(a.at.views) == 0 {
 		return nil
 	}
 	return a.at.views[a.at.view]
@@ -218,12 +173,12 @@ func (a *Area) current() view {
 
 // live reports that an answer for v is still wanted.
 func (a *Area) live(p *place, v view) bool {
-	return a.shown && a.at == p && slices.Contains(p.views, v)
+	return a.shown && slices.Contains(p.views, v)
 }
 
-func (a *Area) show(space state.ID) {
-	p := a.placeOf(space)
-	a.at, a.shown = p, true
+func (a *Area) show(tab state.ID) {
+	p := a.at
+	p.tab, a.shown = tab, true
 	a.beat++
 	a.schedule()
 	a.loadRepos(p)
@@ -246,7 +201,7 @@ func (a *Area) refreshShown() {
 }
 
 // ShowRepo implements ui.RepoShower.
-func (a *Area) ShowRepo(space state.ID, repo string) { a.placeOf(space).wanted = &repo }
+func (a *Area) ShowRepo(repo string) { a.at.wanted = &repo }
 
 // takeWanted opens the repository ShowRepo asked for, once it is known.
 func (a *Area) takeWanted(p *place) bool {
@@ -270,7 +225,7 @@ func (a *Area) schedule() {
 }
 
 func (a *Area) tick(msg tickMsg) {
-	if !a.shown || msg.beat != a.beat || a.at == nil {
+	if !a.shown || msg.beat != a.beat {
 		return
 	}
 	a.beats++
@@ -298,14 +253,11 @@ func (a *Area) loadRepos(p *place) {
 	if p.asked {
 		return
 	}
-	p.asked, p.probed = true, a.now()
-	ask(a, api.MethodGitRepos, api.GitReposList{Space: p.space}, func(res api.GitRepos, err error) {
+	p.asked = true
+	ask(a, api.MethodGitRepos, api.GitReposList{Space: p.tab}, func(res api.GitRepos, err error) {
 		p.asked = false
-		if err == nil {
-			p.found = len(res.Repos) > 0
-		}
 		switch {
-		case !a.shown || a.at != p:
+		case !a.shown:
 		case err != nil:
 			p.err = reason(err)
 		default:
@@ -342,7 +294,7 @@ func (a *Area) open(p *place, repo string) {
 }
 
 func (a *Area) pick(msg repoMsg) {
-	if msg.place == a.at && slices.Contains(a.at.repos, msg.repo) && msg.repo != a.at.repo {
+	if slices.Contains(a.at.repos, msg.repo) && msg.repo != a.at.repo {
 		a.open(a.at, msg.repo)
 	}
 }
@@ -376,7 +328,7 @@ func (a *Area) turn(i int) {
 }
 
 func (a *Area) gesture(g ui.Gesture) {
-	if a.at == nil || a.grip.Own(a.bars, g, g.LX, g.LY) {
+	if a.grip.Own(a.bars, g, g.LX, g.LY) {
 		return
 	}
 	if a.barClick(g) {
@@ -433,7 +385,7 @@ func (a *Area) repoMenu(x, y int) {
 		if repo == p.repo {
 			label += " (shown)"
 		}
-		choices[i] = ui.Choice{Label: ascii(label), Msg: repoMsg{p, repo}}
+		choices[i] = ui.Choice{Label: ascii(label), Msg: repoMsg{repo}}
 	}
 	a.host.OpenMenu(x, y, choices)
 }

@@ -1,24 +1,24 @@
-| ≡ Menu   + New space    │  1   ×     2        3        4      +   ◫        ▱   ⎇   ❯   ⊟   ⤢   ↯ Actions |
-| ❖ Spaces 2  ⚇ Agents 0  │                                               │                                |
-| · app                  ▾│                                               │32x14 focused true              |
-|   ├─ · login            │                                               │bold evil                       |
-|   └─ · search           ┌──────────────────────────────────────────────────────┐                         |
-| · docs                  │ Close space?                                       × │                         |
-|                         │ ──────────────────────────────────────────────────── │                         |
-|                         │ All programs in "app" will end.                      │                         |
+| ≡ Menu   + New space    │ ‹    ❯ 3      ❯ 4     ▱ Files ×   ›   +   ◫          ⊞   ▱   ⎇   ⤢   ↯ Actions |
+| ❖ Spaces 2  ⚇ Agents 0  │                                                                                |
+| · app                  ▾│80x14 focused true                                                              |
+|   1 repos               │bold evil                                                                       |
+|   ├─ · login            ┌──────────────────────────────────────────────────────┐                         |
+|   └─ · search           │ Close space?                                       × │                         |
+| · docs                  │ ──────────────────────────────────────────────────── │                         |
+|   1 repos               │ All programs in "app" will end.                      │                         |
 |                         │                                                      │                         |
 |                         │                                      Cancel   Close  │                         |
 |                         └──────────────────────────────────────────────────────┘                         |
-|                         │                                               │                                |
-|                         │                                               │                                |
-|                         │                                               │                                |
-|      « Hide sidebar                                                     │                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|      « Hide sidebar                                                                                      |
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa....bbbbbbbb.aaaaaaaa.aaaaaaaa.aaaaaaaa.aaa.aaa......bbb.aaa.aaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa....aaa.aaaaaaaa.aaaaaaaa.bbbbbbbbbbb.aaa.aaa.aaa........aaa.bbb.aaa.aaa.aaaaaaaaaaa|
 |bbbbbbbbbbbbaaaaaaaaaaaaa.................................................................................|
 |cccbbbccccccccccccccccccc.................................................................................|
-|..........................................................................dddd............................|
+|ccccccccccccccccccccccccc.dddd............................................................................|
 |..........................................................................................................|
 |...........................dddddddddddd...................................................................|
 |..........................................................................................................|

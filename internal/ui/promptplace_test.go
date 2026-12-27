@@ -342,15 +342,16 @@ func TestImagesAboveThePromptWindow(t *testing.T) {
 	f.clear("the window", f.placed().box)
 }
 
-// An area over the panes would hide what the user wants to read.
+// The terminal of the prompt shows in place of an area.
 func TestPromptShowsThePanes(t *testing.T) {
 	f, _, _ := withAreas(t, wide, 24)
 	id := f.paneIDs()[0]
 	f.describe(id)
-	f.on("area:1")
+	f.on("area:files")
+	f.settle()
 	f.model.openPrompt(id, nil)
 	f.settle()
-	if f.model.covered() || f.model.prompt() == nil {
+	if f.model.prompt() == nil {
 		t.Errorf("screen\n%s", f.screen())
 	}
 }

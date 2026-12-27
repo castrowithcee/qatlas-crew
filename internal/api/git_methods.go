@@ -14,7 +14,7 @@ const (
 	MethodGitBranches   = "git.branches"    // GitBranchesRead, GitBranches
 )
 
-// GitReposList asks for the repositories in the folder of a space.
+// GitReposList asks for the repositories in the folder of a space, or of what else FilesAt.Space may name.
 type GitReposList struct {
 	Space state.ID `json:"space"`
 }
@@ -26,7 +26,7 @@ type GitRepos struct {
 	Truncated bool     `json:"truncated,omitempty"`
 }
 
-// GitAt names one of the repositories of GitRepos.
+// GitAt names one of the repositories of GitRepos, for the same Space.
 type GitAt struct {
 	Space state.ID `json:"space"`
 	Repo  string   `json:"repo,omitempty"`

@@ -124,9 +124,9 @@ type Model struct {
 	view   tea.View
 }
 
-func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, areas []Area) *Model {
+func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, areas AreaMaker) *Model {
 	m := &Model{
-		areas:   areaState{list: areas},
+		areas:   areaState{make: areas},
 		side:    sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
 		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, rows: map[state.ID]rowScroll{}, dirty: true, after: tea.Tick, open: openAddress, copy: clipboard.Write,
@@ -140,7 +140,6 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 	m.findHome()
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
-	m.attach()
 	m.watchAlerts() // what is so now is no news
 	m.checkConfig()
 	return m
@@ -212,6 +211,7 @@ func (m *Model) other(msg tea.Msg) {
 
 func (m *Model) finish() tea.Cmd {
 	m.dropSecret()
+	m.settleLeft()
 	m.tryLeave()
 	if m.done {
 		m.letGo("")
@@ -227,10 +227,6 @@ func (m *Model) finish() tea.Cmd {
 	m.followSources()
 	m.followSnippetList()
 	m.followKeyboard()
-	if !slices.Equal(m.visibleAreas(), m.areas.placed) {
-		m.relayout() // an area took the whole column or gave it back
-	}
-	m.noteHidden()
 	m.switchPixels()
 	m.noteTitle()
 	m.observeCursor()
@@ -294,8 +290,10 @@ func (m *Model) sync() {
 	m.watchAlerts()
 	m.relayout()
 	m.askHover()
-	for _, i := range m.visibleAreas() {
-		m.deliver(i, AreaSynced{})
+	for _, a := range slices.Clone(m.areas.tabs) {
+		if a.told {
+			m.deliver(a, AreaSynced{})
+		}
 	}
 }
 
@@ -453,18 +451,15 @@ func (m *Model) View() tea.View {
 func (m *Model) draw(c *canvas) *tea.Cursor {
 	l := m.layout()
 	var cursor *tea.Cursor
-	if !m.covered() {
-		tiles := m.drawPanes(c, l)
-		m.placeImages(c, tiles)
-		if !m.areaHasKeys() && !m.away() && m.prompt() == nil { // the editor draws its own
-			cursor = m.cursor(tiles)
-		}
+	tiles := m.drawPanes(c, l)
+	m.placeImages(c, tiles)
+	if !m.away() && m.prompt() == nil { // the editor draws its own
+		cursor = m.cursor(tiles)
 	}
+	at := m.drawAreas(c, l)
 	field := m.drawRows(c, l)
-	if !m.covered() {
-		cursor = uncovered(cursor, m.drawPrompts(c)...) // one may lie free over the terminal
-	}
-	if at := m.drawArea(c, l); at != nil && !m.away() {
+	cursor = uncovered(cursor, m.drawPrompts(c)...) // one may lie free over the terminal
+	if at != nil && !m.away() {
 		cursor = at
 	}
 	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.here()), l.foot}

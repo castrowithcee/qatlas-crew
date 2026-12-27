@@ -43,9 +43,9 @@ const (
 	MarkConflict = "conflict"
 )
 
-// FilesAt names a folder or a file below a root. The root is the folder of the space, unless Root names another
-// one: that is the only way out of the folder of the space. Path is relative to the root, with "/" between the
-// names, and empty for the root itself.
+// FilesAt names a folder or a file below a root. The root is the folder of the space, or of a worktree group or tab
+// without a terminal if Space names that, unless Root names another one: that is the only way out of that folder.
+// Path is relative to the root, with "/" between the names, and empty for the root itself.
 type FilesAt struct {
 	Space state.ID `json:"space,omitempty"`
 	Root  string   `json:"root,omitempty"`

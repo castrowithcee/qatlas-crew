@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/files"
 	"github.com/castrowithcee/qatlas-crew/internal/files/exchange"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const (
@@ -60,8 +61,8 @@ func (c *client) fileLater(ctx context.Context, cancel context.CancelFunc, fn fu
 	}), nil
 }
 
-// fileRoot returns the folder the request starts in: the one it names, else that of the space, as git reads it, or of
-// the worktree of the group it names.
+// fileRoot returns the folder the request starts in: the one it names, else that of the space, as git reads it, of the
+// worktree of the group it names, or the one a tab without a terminal shows.
 func (c *client) fileRoot(at api.FilesAt) (string, error) {
 	if at.Root != "" {
 		if !validDir(at.Root) {
@@ -70,15 +71,7 @@ func (c *client) fileRoot(at api.FilesAt) (string, error) {
 		return filepath.Clean(at.Root), nil
 	}
 	c.s.mu.Lock()
-	sp, group, err := c.s.session.FindPlace(at.Space)
-	var found folder
-	if err == nil && sp.Host == "" {
-		if group != nil {
-			found.dir = group.Path
-		} else {
-			found = c.s.folderOf(sp.HomeTab())
-		}
-	}
+	found, err := c.s.placeFolder(at.Space)
 	c.s.mu.Unlock()
 	if err != nil {
 		return "", err
@@ -87,6 +80,22 @@ func (c *client) fileRoot(at api.FilesAt) (string, error) {
 		return filepath.Clean(dir), nil
 	}
 	return "", invalid("the folder of the space is not known")
+}
+
+// placeFolder is the folder of a space, worktree group or tab without a terminal, unknown for one on another machine.
+// The caller holds s.mu.
+func (s *Server) placeFolder(id state.ID) (folder, error) {
+	if sp, t, err := s.session.FindTab(id); err == nil && t.Kind != state.KindTerminal && sp.Host == "" {
+		return folder{dir: t.Dir}, nil
+	}
+	sp, group, err := s.session.FindPlace(id)
+	switch {
+	case err != nil || sp.Host != "":
+		return folder{}, err
+	case group != nil:
+		return folder{dir: group.Path}, nil
+	}
+	return s.folderOf(sp.HomeTab()), nil
 }
 
 // openFiles opens the root of a request.

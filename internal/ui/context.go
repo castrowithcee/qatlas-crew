@@ -61,7 +61,7 @@ func longPressable(k targetKind) bool {
 func (m *Model) waitsLong(s Surface, ev Event) bool {
 	t := m.targets[s.ID]
 	if t.kind == onAreaBody {
-		a, ok := m.areas.list[t.area-1].(LongPresser)
+		a, ok := m.areaIn(t.id).(LongPresser)
 		return ok && a.LongPressAt(ev.X-s.Rect.X, ev.Y-s.Rect.Y)
 	}
 	if t.kind == onSpacesTab || t.kind == onAgentsTab || t.kind == onListHead {
@@ -128,12 +128,11 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 	space, group, stack := sp.ID, t.Group, t.Stack
 	entries := []entry{
 		{label: "New tab", run: func(m *Model) {
-			m.toTerminal()
 			m.newTabIn(space, group, stack)
 		}, key: m.boundKey("new_tab", 0)},
 		sep,
 		{label: "Rename", run: func(m *Model) { m.editTabName(id) }, key: m.boundKey("rename_tab", 0)},
-		m.copyPathEntry(api.PathAt{Pane: t.Pane.ID}),
+		m.copyPathEntry(pathOfTab(t)),
 		sep,
 	}
 	if len(sp.StackTabs(stack)) > 1 && !m.narrow() {
@@ -148,9 +147,16 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(id); return t == nil }, entries)
 }
 
+// pathOfTab is the folder of a tab: where its program is, or the one it shows.
+func pathOfTab(t *state.Tab) api.PathAt {
+	if t.Kind != state.KindTerminal {
+		return api.PathAt{FilesAt: api.FilesAt{Space: t.ID}}
+	}
+	return api.PathAt{Pane: t.Pane.ID}
+}
+
 // editTabName starts to rename a tab, which is edited in its row.
 func (m *Model) editTabName(id state.ID) {
-	m.toTerminal()
 	m.selectTab(id)
 	m.client.Ordered(func() { m.startRename(id) })
 }
@@ -163,7 +169,6 @@ func (m *Model) agentMenu(id state.ID, x, y int) {
 	}
 	tab := t.ID
 	entries := []entry{{label: "Go to agent", run: func(m *Model) {
-		m.toTerminal()
 		m.focusPane(id)
 	}}}
 	entries = append(entries, m.pathEntries(api.PathAt{Pane: id})...)
@@ -221,7 +226,6 @@ func (m *Model) arrangeEntries(sp *state.Space, id state.ID, tab *state.Tab, x, 
 func (m *Model) splitEntries(stack state.ID) []entry {
 	split := func(label, direction, action string) entry {
 		return entry{label: label, run: func(m *Model) {
-			m.toTerminal()
 			m.splitStack(stack, direction)
 		}, key: m.boundKey(action, 0)}
 	}
@@ -256,7 +260,7 @@ func (m *Model) globalMenu(x, y int) {
 		entry{label: "Actions", run: (*Model).showActions, key: m.actionsKeys()[0]},
 		entry{label: "Keys", run: (*Model).showKeys, key: m.boundKey("help", 0), as: "All keys"},
 		entry{label: "Go to", run: (*Model).showGoTo, key: m.boundKey("goto", 0), as: "Go to a space or pane"},
-		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(m.client.Focused()) }, key: m.boundKey("snippets", 0)},
+		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(m.client.Terminal()) }, key: m.boundKey("snippets", 0)},
 		entry{label: "Reload config", run: (*Model).reloadConfig, key: m.boundKey("reload_config", 0),
 			as: "Read the settings file again"},
 		sep,

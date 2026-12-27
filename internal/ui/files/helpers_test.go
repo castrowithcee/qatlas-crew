@@ -197,9 +197,24 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 		t.Fatal(err)
 	}
 	t.Cleanup(c.Close)
-	area := New(c)
-	f := &fixture{t: t, server: server, client: c, area: area, disk: d, side: side}
-	f.model = ui.NewModel(c, room, side, paced{area, f})
+	f := &fixture{t: t, server: server, client: c, disk: d, side: side}
+	f.area = f.newArea()
+	made := false
+	f.model = ui.NewModel(c, room, side, func(*client.Client, *state.Tab) ui.Area {
+		if made { // the one of a further tab takes its place
+			f.area = f.newArea()
+		}
+		made = true
+		return paced{f.area, f}
+	})
+	f.send(tea.WindowSizeMsg{Width: width, Height: height})
+	f.settle()
+	server.Requests()
+	return f
+}
+
+func (f *fixture) newArea() *Area {
+	area := New(f.client)
 	// Tests send the refreshes and the pauses themselves.
 	area.after = func(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
 		if msg, ok := fn(time.Time{}).(draftMsg); ok {
@@ -207,10 +222,13 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 		}
 		return nil
 	}
-	f.send(tea.WindowSizeMsg{Width: width, Height: height})
-	f.settle()
-	server.Requests()
-	return f
+	return area
+}
+
+// leave shows the terminal in place of the files.
+func (f *fixture) leave() {
+	f.t.Helper()
+	f.click("❯ 1")
 }
 
 // send passes messages to the model and runs what the area asks to be run.
@@ -307,6 +325,10 @@ func (f *fixture) click(label string) {
 			f.settle()
 			return
 		}
+	}
+	if icon := map[string]string{"Git": "⎇", "Files": "▱"}[label]; icon != "" { // a row without room for the names
+		f.click(icon)
+		return
 	}
 	f.t.Fatalf("no %q to click\n%s", label, strings.Join(f.screen(), "\n"))
 }

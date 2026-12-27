@@ -7,6 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -97,21 +98,7 @@ func (m *Model) tools() []tool {
 	if m.promptButton() && !m.hasStatusLine() {
 		add("prompt", "Edit prompt", styles.Icon(look.IconPrompt), onEditPrompt, 200)
 	}
-	if m.shownArea() != nil {
-		label := "With terminal"
-		if m.besideWidth() > 0 {
-			label = "Full width"
-		}
-		add("beside", label, styles.Icon(look.IconTerminal), onBeside, 20)
-	}
-	if m.shownArea() != nil && m.roomForTwo() && (m.paired() || m.partner() != 0) {
-		label := "Two areas"
-		if m.paired() {
-			label = "One area"
-		}
-		add("stack", label, styles.Icon(look.IconStack), onStack, 25)
-	}
-	if sp := m.space(); sp != nil && sp.Zoomed && !m.covered() { // the way out of a zoom by mouse
+	if sp := m.space(); sp != nil && sp.Zoomed { // the way out of a zoom by mouse
 		out = append(out, tool{Action: look.Action{ID: "unzoom", Label: "Unzoom", Icon: styles.Icon(look.IconZoom)},
 			target: target{kind: onButton, action: actZoom}})
 	}
@@ -128,12 +115,13 @@ func (m *Model) tools() []tool {
 }
 
 func (m *Model) areaTools() (out []tool) {
-	picked, styles := m.pickedAreas(), m.iconStyles()
-	for _, i := range m.available() {
-		title := m.method.Truncate(clean(m.areas.list[i-1].Title(), false), maxTabName, "…")
-		t := tool{Action: look.Action{ID: "area:" + strconv.Itoa(i), Label: title, Icon: styles.Icon(look.ActionIcon(title)),
-			Active: slices.Contains(picked, i)}, target: target{kind: onArea, area: i}, drop: 100 + i}
-		if _, repos := m.areas.list[i-1].(RepoShower); repos {
+	_, tab := m.client.Tab()
+	styles := m.iconStyles()
+	for i, kind := range m.offered() {
+		title := kindTitle(kind)
+		t := tool{Action: look.Action{ID: "area:" + string(kind), Label: title, Icon: styles.Icon(look.ActionIcon(title)),
+			Active: tab.Kind == kind}, target: target{kind: onArea, action: string(kind)}, drop: 101 + i}
+		if kind == state.KindGit {
 			if n := m.openChanges(); n > 0 {
 				t.count = strconv.Itoa(n)
 				t.Label += " " + t.count
@@ -144,7 +132,7 @@ func (m *Model) areaTools() (out []tool) {
 	return out
 }
 
-// openChanges counts the changed files of the space the areas show, 0 if the
+// openChanges counts the changed files of the space or worktree in view, 0 if the
 // server says nothing about it.
 func (m *Model) openChanges() int {
 	sp := m.areaSpace()

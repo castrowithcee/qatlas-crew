@@ -143,6 +143,8 @@ func (b *keymapBuilder) split(node *yaml.Node) (prefix *userBinding, users []use
 		switch _, known := actionByName(k.Value); {
 		case k.Value == "prefix":
 			prefix = &u
+		case gone[k.Value] != "":
+			b.fail(k.Line, fmt.Sprintf("%s does nothing any more: %s. Delete the line.", k.Value, gone[k.Value]))
 		case !known:
 			b.fail(k.Line, fmt.Sprintf("unknown action %q in keys. Delete the line or check the spelling.", k.Value))
 		case u.wrongFormat:

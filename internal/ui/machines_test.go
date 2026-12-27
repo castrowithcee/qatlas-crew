@@ -37,7 +37,8 @@ type fleet struct {
 	servers map[string]*clienttest.Server // the newest by target, "" for this machine
 	refuse  map[string]error              // instead of a server
 	block   map[string]bool               // connections that never end
-	areas   []*testKeeper                 // of the newest client
+	areas   []*testKeeper                 // in the order their tabs were shown
+	files   bool                          // every session has a tab with files from the start
 	disks   map[string]*clienttest.Files  // by target
 	lacks   map[string][]string           // capabilities a server does not have
 	extras  []*proto.Conn                 // the connections for copying files
@@ -56,7 +57,7 @@ type testKeeper struct {
 	client *client.Client
 }
 
-func (k *testKeeper) Unsaved(state.ID) Work      { return k.work }
+func (k *testKeeper) Unsaved() Work              { return k.work }
 func (k *testKeeper) Store() tea.Cmd             { return nil }
 func (k *testKeeper) Reconnect(c *client.Client) { k.client = c }
 
@@ -74,7 +75,13 @@ func (f *fleet) serve(target string) *proto.Conn {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	s, conn := clienttest.Start(f.t, twoPanes(name), f.lacks[target]...)
+	setup, files := twoPanes(name), f.files
+	s, conn := clienttest.Start(f.t, func(s *state.Session) {
+		setup(s)
+		if files {
+			_, _ = s.NewTabOf(state.KindFiles, "/srv", spaceID, "", "", "")
+		}
+	}, f.lacks[target]...)
 	f.disk(target).Serve(s)
 	f.servers[target] = s
 	return conn
@@ -101,7 +108,13 @@ func (f *fleet) serveExtra(_ context.Context, m remote.Machine, _ bool) (*proto.
 
 func newFleet(t *testing.T, targets ...string) *fleet {
 	t.Helper()
-	f := &fleet{fixture: &fixture{t: t, clock: &clock{}}, servers: map[string]*clienttest.Server{}, refuse: map[string]error{}, block: map[string]bool{},
+	return fleetWith(t, false, targets...)
+}
+
+// fleetWith is newFleet, with files as in fleet.
+func fleetWith(t *testing.T, files bool, targets ...string) *fleet {
+	t.Helper()
+	f := &fleet{files: files, fixture: &fixture{t: t, clock: &clock{}}, servers: map[string]*clienttest.Server{}, refuse: map[string]error{}, block: map[string]bool{},
 		disks: map[string]*clienttest.Files{}, lacks: map[string][]string{}}
 	f.layout = store.Layout{Root: filepath.Join(t.TempDir(), "crew")}
 	for _, target := range targets {
@@ -132,10 +145,13 @@ func newFleet(t *testing.T, targets ...string) *fleet {
 			return f.serve(m.Target), nil
 		}})
 	t.Cleanup(f.all.Close)
-	f.model = NewMachines(f.all, room, side, func(c *client.Client) []Area {
-		k := &testKeeper{testArea: testArea{title: "Files", available: true}, client: c}
+	f.model = NewMachines(f.all, room, side, func(c *client.Client, t *state.Tab) Area {
+		if t.Kind != state.KindFiles {
+			return nil
+		}
+		k := &testKeeper{testArea: testArea{title: "Files"}, client: c}
 		f.areas = append(f.areas, k)
-		return []Area{k}
+		return k
 	})
 	t.Cleanup(f.model.transfers.all.Close)
 	f.model.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
@@ -145,6 +161,14 @@ func newFleet(t *testing.T, targets ...string) *fleet {
 	f.settle()
 	f.quiet()
 	return f
+}
+
+// opened shows the files of the machine in view and returns their area.
+func (f *fleet) opened() *testKeeper {
+	f.t.Helper()
+	f.on("area:files")
+	f.settle()
+	return f.areas[len(f.areas)-1]
 }
 
 func (f *fleet) blocked(target string) bool {
@@ -459,8 +483,7 @@ func TestLostMachineKeepsItsPicture(t *testing.T) {
 		f := newFleet(t, "one")
 		f.goTo("one")
 		f.show("one", "last picture")
-		area := f.areas[len(f.areas)-1]
-		x, y := f.find("area:1")
+		x, y := f.find("area:files")
 		pane, row := f.find("pane:" + secondPane)
 
 		f.refuse["one"] = errors.New("no \x1b[31mroute")
@@ -476,7 +499,7 @@ func TestLostMachineKeepsItsPicture(t *testing.T) {
 		f.tap(x, y)
 		f.tap(pane, row)
 		f.settle()
-		if f.model.pop != nil || f.model.areas.open != 0 {
+		if f.model.pop != nil || f.model.areaHasKeys() {
 			t.Error("the machine that is gone took input")
 		}
 		f.send(keys("ctrl+b", "?")...)
@@ -492,9 +515,6 @@ func TestLostMachineKeepsItsPicture(t *testing.T) {
 		f.sees("No connection", false)
 		f.show("one", "new picture")
 		f.sees("new picture", true)
-		if len(f.areas) != 2 || area.client != f.model.client.Client {
-			t.Error("the area did not get the new connection")
-		}
 		f.wants("one") // nothing of what was typed meanwhile
 		f.send(keys("x")...)
 		f.wants("one", f.x())
@@ -552,7 +572,7 @@ func TestAHangingMachineDoesNotHoldUpTheScreen(t *testing.T) {
 func TestUnsavedWorkBeforeASwitch(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f := newFleet(t, "one")
-		area := f.areas[0]
+		area := f.opened()
 		switches := does(func(m *Model) { m.showMachine(f.id("one"), destination{}) })
 		here := func(want bool) {
 			t.Helper()
@@ -585,7 +605,7 @@ func TestMachineGoesAwayForGood(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f := newFleet(t, "one")
 		f.goTo("one")
-		f.areas[len(f.areas)-1].work = WorkAtRisk
+		f.opened().work = WorkAtRisk
 		if _, err := remote.SetEnabled(f.layout, "one", false); err != nil {
 			t.Fatal(err)
 		}
@@ -744,20 +764,23 @@ func TestProblemsOfAnotherMachine(t *testing.T) {
 func TestAreaMessagesStayWithTheirMachine(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f := newFleet(t, "one")
-		set := f.model.areas.set
-		bring := func(set int) {
+		f.opened()
+		of := f.model.activeArea()
+		f.areas[0].text = ""
+		bring := func() {
 			load := func() tea.Msg { return loadedMsg{"Files loaded"} }
-			for _, cmd := range ofSet(set, tea.Batch(load, load))().(tea.BatchMsg) {
+			for _, cmd := range of.brings(tea.Batch(load, load))().(tea.BatchMsg) {
 				f.send(cmd())
 			}
 		}
-		bring(set)
+		bring()
 		if f.areas[0].text == "" {
 			t.Error("the area did not get its message")
 		}
-		host := areaHost{f.model, 1, set}
+		host := areaHost{f.model, of}
 		f.goTo("one")
-		bring(set)
+		f.opened().text = ""
+		bring()
 		host.Ask(Question{Title: "Late?"})
 		host.Copy("late")
 		if f.areas[1].text != "" || f.model.pop != nil || f.model.clip != "" {

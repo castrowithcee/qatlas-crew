@@ -1,11 +1,11 @@
-|  1   ×  +  ◫ Split          │  2   ×  +  ◫     ≡   Actions |
+| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫     ≡   Actions |
 |                             │                              |
 |                             │                              |
 |                             │                              |
 |                             │                              |
 |                             │                              |
 |                             │                              |
-|                             │  3   ×  +  ◫ Split ──────────|
+|                             │ ❯ 3  ×  +  ◫ Split ──────────|
 |                             │This program could not start: |
 |                             │the saved folder /mnt/drive[2J|
 |                             │is not available              |

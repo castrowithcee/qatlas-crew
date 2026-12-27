@@ -1,4 +1,4 @@
-|  1   ×  +  ◫      │ 2 ×  +  ◫  Actions |
+| ❯ 1  ×  +  ◫      │ 2 ×  +  ◫  Actions |
 | The saved session could not be read. × |
 | An older state was restored. A copy    |
 | is in                                  |
@@ -6,7 +6,7 @@
 | n/unreadable.                          |
 |                   │                    |
 |                   │                    |
-|                   │  3   ×  +  ◫ ──────|
+|                   │ ❯ 3  ×  +  ◫ ──────|
 |                   │                    |
 |                   │                    |
 |                   │                    |

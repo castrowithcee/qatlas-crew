@@ -36,18 +36,15 @@ type floating struct {
 
 func commandLabel(c config.CustomCommand) string { return cmp.Or(c.Description, c.Command) }
 
-// runCommand runs own command number n in the folder of the focused pane.
+// runCommand runs own command number n in the folder of the pane used last.
 func (m *Model) runCommand(n int) {
 	list := m.keymap().Commands
 	if n < 1 || n > len(list) {
 		return
 	}
 	c := list[n-1]
-	req := api.CommandRun{Pane: m.client.Focused(), Type: c.Type, Command: c.Command, Label: commandLabel(c)}
-	switch c.Type {
-	case config.CommandPane:
-		m.toTerminal()
-	case config.CommandPopup:
+	req := api.CommandRun{Pane: m.client.Terminal(), Type: c.Type, Command: c.Command, Label: commandLabel(c)}
+	if c.Type == config.CommandPopup {
 		m.openFloat(c, req)
 		return
 	}

@@ -45,10 +45,7 @@ func inGroups(name string) func(*state.Session) {
 func startGroups(t *testing.T, width, height int, name string) *fixture {
 	t.Helper()
 	f := start(t, width, height, inGroups(name))
-	f.model.areas.list = []Area{
-		&testArea{title: "Overview", available: true}, &testArea{title: "Files", available: true},
-		&testArea{title: "Git", available: true},
-	}
+	f.offer(&testArea{title: "Overview"}, &testArea{title: "Files"}, &testArea{title: "Git"})
 	f.write()
 	f.server.Requests()
 	return f
@@ -78,9 +75,9 @@ func TestGroupsOnTheScreen(t *testing.T) {
 				for _, id := range f.stacks() { // what always stays in reach
 					f.mustHave(true, "new:"+string(id), "splitpane:"+string(id), "tab:"+string(f.client.ActiveTab(id)))
 				}
-				f.mustHave(true, "area:1", "area:2", "actions")
+				f.mustHave(true, "area:overview", "area:files", "actions")
 				if width > 80 {
-					f.mustHave(true, "area:3", "full")
+					f.mustHave(true, "area:git", "full")
 				}
 			})
 		}
@@ -163,36 +160,29 @@ func TestClickMakesAGroupActive(t *testing.T) {
 func TestToolbarIsAboutTheActiveGroup(t *testing.T) {
 	f := startGroups(t, 200, 30, "4")
 	ids := f.stacks()
-	x, y := f.find("area:2")
+	x, y := f.find("area:git")
 	if g := f.model.layout().group(ids[2]); !g.row.contains(x, y) || !g.last || g.active {
-		t.Fatalf("Files is at %d,%d, the row at %+v", x, y, g.row)
+		t.Fatalf("Git is at %d,%d, the row at %+v", x, y, g.row)
 	}
-	for range 2 {
-		f.on("area:2")
-		f.want()
-		if f.client.Stack() != ids[0] {
-			t.Fatalf("%s is active", f.client.Stack())
+	tabs := len(f.model.space().Tabs)
+	open := fmt.Sprintf(`tab.open {"kind":"git","space":%q,"stack":%q,"focus":true}`, f.model.space().ID, ids[0])
+	for range 2 { // the second click finds it
+		f.on("area:git")
+		f.want(open)
+		if sp, tab := f.client.Tab(); tab.Kind != state.KindGit || tab.Stack != ids[0] || len(sp.Tabs) != tabs+1 {
+			t.Fatalf("shown is %+v of %d tabs", tab, len(sp.Tabs))
 		}
 	}
-	if f.model.shownArea() != nil {
-		t.Error("the second click leaves the area open")
-	}
-
-	// An area over all groups leaves the rows at the top, and a tab there leads back.
-	f.on("area:2")
-	f.snapshot("groups_area")
-	f.mustHave(true, "row:"+string(ids[0]), "row:"+string(ids[2]))
-	f.mustHave(false, "row:"+string(ids[1]), "row:"+string(ids[3]))
-	f.on("tab:" + string(f.client.ActiveTab(ids[2])))
-	f.want(fmt.Sprintf(`stack.focus {"id":%q}`, ids[2]))
-	if f.model.shownArea() != nil {
-		t.Error("the area still covers the tab")
-	}
-	f.on("area:2")
-	f.on("beside")
-	f.settle()
 	f.write()
-	f.snapshot("groups_area_beside")
+	f.snapshot("groups_area")
+
+	// From another group the click goes to where the tab is.
+	f.on("tab:" + string(f.client.ActiveTab(ids[2])))
+	f.on("area:git")
+	f.settle()
+	if sp, tab := f.client.Tab(); tab.Stack != ids[0] || len(sp.Tabs) != tabs+1 {
+		t.Errorf("shown is %+v of %d tabs", tab, len(sp.Tabs))
+	}
 }
 
 func TestDragLinesBetweenGroups(t *testing.T) {

@@ -54,14 +54,17 @@ func (m *Model) renamePane(id state.ID) {
 
 // askClose asks before closing id. space is the one that closes with it, "" if none does.
 func (m *Model) askClose(title, detail, method string, id, space state.ID, lost func(*Model) bool) {
-	lines := []string{detail}
+	lines, forgo := []string{detail}, func() {}
 	if space != "" {
-		lines = append(lines, m.keepNote(space)...)
+		lines, forgo = append(lines, m.keepNote(space)...), m.forgoes(space)
 	}
 	lines = append(lines, m.promptNote(id)...)
 	m.show(&dialog{
 		title: title, lines: lines, buttons: []string{"Close", "Cancel"}, lost: lost,
-		accept: func(m *Model) { m.client.Act(method, api.Target{ID: id}) },
+		accept: func(m *Model) {
+			forgo()
+			m.client.Act(method, api.Target{ID: id})
+		},
 	})
 }
 
@@ -87,7 +90,7 @@ func (m *Model) closesUnasked(space state.ID) bool {
 	if space == "" {
 		return true
 	}
-	if m.unsavedWith(space) == WorkAtRisk || m.stopsWith(space) {
+	if m.unsaved(space) == WorkAtRisk || m.stopsWith(space) {
 		return false
 	}
 	m.keepNote(space)

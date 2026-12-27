@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split                   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                   ⤢   ↯ Actions |
 | Spaces                  │                                                      |
 | · space-13             ▕│                                                      |
 | · space-14             ▕│                                                      |

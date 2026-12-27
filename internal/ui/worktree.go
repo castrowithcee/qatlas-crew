@@ -7,19 +7,11 @@ package ui
 import (
 	"encoding/json"
 	"errors"
-	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
-
-// RepoArea is an area that knows whether a space holds repositories, also
-// below a folder that is none itself.
-type RepoArea interface {
-	Area
-	HasRepos(space *state.Space) bool
-}
 
 // request sends a request and decodes its answer, which a later Sync brings.
 func request[T any](m *Model, method string, params any, done func(T, error)) {
@@ -66,15 +58,13 @@ func (m *Model) groupByID(id state.ID) (*state.Space, *state.Group) {
 	return nil, nil
 }
 
-// hasRepo reports whether the worktree entries make sense for a space.
+// hasRepo reports whether the folder of a space is in a repository or holds some.
 func (m *Model) hasRepo(sp *state.Space) bool {
 	if _, ok := m.client.Git(sp.ID); ok || len(sp.Groups) > 0 {
 		return true
 	}
-	return slices.ContainsFunc(m.areas.list, func(a Area) bool {
-		r, ok := a.(RepoArea)
-		return ok && r.HasRepos(sp)
-	})
+	sum, _ := m.client.Folder(sp.ID)
+	return sum.Repos > 0
 }
 
 func (m *Model) worktreeEntries(sp *state.Space) []entry {

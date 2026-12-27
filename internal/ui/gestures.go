@@ -38,15 +38,11 @@ const (
 	onPrev
 	onNext
 	onArea
-	onBeside
-	onStack
 	onSplitButton
 	onEditPrompt
 	onFull
-	onDivider
 	onAreaBody
-	onAreaSplit // between two stacked areas
-	onUnfull    // the way out of full screen
+	onUnfull // the way out of full screen
 	onNotice
 	onToast
 	onEdge // of the sidebar, up to onAgentBar
@@ -100,7 +96,6 @@ type target struct {
 	// machine is the one of a row or heading in the sidebar.
 	machine string
 	row     int // of the picker
-	area    int
 	prompt  *promptWindow
 	tip     string // of the tooltip, where the kind alone does not tell it
 }
@@ -148,14 +143,10 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	if !m.mouseSettings().Capture {
 		add = withoutControls(add)
 	}
-	if !m.covered() {
-		m.placePanes(l, add)
-	}
-	m.placeRows(l, add)
-	if !m.covered() {
-		m.placePrompts(add) // over the rows of the groups below
-	}
+	m.placePanes(l, add)
 	m.placeAreas(l, add)
+	m.placeRows(l, add)
+	m.placePrompts(add) // over the rows of the groups below
 	if r, _ := m.noticeBox(l.panes); r.Height > 0 {
 		add(Surface{ID: "notice", Rect: r}, target{kind: onNotice})
 	}
@@ -302,11 +293,8 @@ func (m *Model) focusAt(ev Event) {
 func (m *Model) focusTarget(t target, ev Event) {
 	switch {
 	case t.kind == onAreaBody && ev.Kind == Press:
-		m.areas.focused, m.areas.key, m.dirty = true, t.area, true
+		m.selectTab(t.id)
 	case t.kind == onFrame || t.kind == onScreen || t.kind == onBar:
-		if m.areas.focused {
-			m.areas.focused, m.dirty = false, true
-		}
 		m.focusPane(t.tile.id)
 		if w := t.tile.prompt; w != nil && ev.Kind == Press && t.kind != onBar { // scrolling is no reason to stop writing
 			w.idle, m.dirty = true, true
@@ -314,7 +302,6 @@ func (m *Model) focusTarget(t target, ev Event) {
 	case t.kind == onPrompt:
 		m.focusPrompt(t.prompt, ev.Kind == Press)
 	case t.stack != "" && t.stack != m.client.Stack() && ev.Kind == Press:
-		m.areas.focused, m.dirty = false, true
 		m.client.Act(api.MethodStackFocus, api.Target{ID: t.stack})
 	}
 }
@@ -335,11 +322,9 @@ func (m *Model) gesture(g Gesture) {
 	switch t.kind {
 	case onTab:
 		m.tabGesture(t, g)
-	case onRename, onClose, onNewTab, onPrev, onNext, onArea, onBeside, onStack, onSplitButton, onEditPrompt, onFull:
+	case onRename, onClose, onNewTab, onPrev, onNext, onArea, onSplitButton, onEditPrompt, onFull:
 		m.barGesture(t, g)
-	case onDivider:
-		m.dragDivider(g)
-	case onAreaBody, onAreaSplit:
+	case onAreaBody:
 		m.areaGesture(t, g)
 	case onUnfull, onNotice, onToast, onButton, onRetry, onMode, onStatus:
 		if clicked(g) {

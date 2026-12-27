@@ -1,4 +1,4 @@
-// Package files is the area that shows the files of a space: a list of the
+// Package files is what a tab with the files of a space shows: a list of the
 // folder, one file at a time and a search. It reads nothing itself, the server
 // answers for its own machine. All names and contents are untrusted.
 package files
@@ -25,7 +25,7 @@ const (
 	marksEvery = 5
 )
 
-// Area shows the files of the folder of a space.
+// Area shows the files of the folder of its tab.
 type Area struct {
 	client *client.Client
 	styles tui.Styles
@@ -34,13 +34,12 @@ type Area struct {
 	syntax *code.Highlighter
 	after  func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
 
-	places map[state.ID]*place
-	at     *place // of the space on the screen, nil before the first AreaShown
-	shown  bool
-	beat   int // which chain of refreshes counts
-	beats  int
-	git    api.Git
-	sudo   sudoState
+	at    *place
+	shown bool
+	beat  int // which chain of refreshes counts
+	beats int
+	git   api.Git
+	sudo  sudoState
 	// SudoKeep is how long sudo stays open, one of the values of api.SudoStart.Keep, nil for five minutes.
 	SudoKeep func() string
 	now      func() time.Time
@@ -59,11 +58,12 @@ type Area struct {
 	pick          picked // the text selected with the mouse
 }
 
-// place is what the area keeps for one space.
+// place is what the area shows.
 type place struct {
-	space   state.ID
-	outside string // the folder outside the space the user went to, "" to follow the space
-	root    string // the folder the list came from
+	space   state.ID // or the worktree group
+	tab     state.ID // whose folder the server knows
+	outside string   // the folder outside the space the user went to, "" to follow the space
+	root    string   // the folder the list came from
 	browser *tui.FileBrowser
 	list    listing
 	// below are the folders below the shown one that were read in the tree, by their paths. open are those that are
@@ -92,7 +92,7 @@ func New(c *client.Client) *Area {
 	keys := keymap()
 	return &Area{
 		client: c, styles: look.Styles(), keys: keys, text: texts(keys), syntax: code.New(), after: tea.Tick, now: time.Now,
-		places: map[state.ID]*place{}, busy: map[string]func(json.RawMessage, error){}, buffers: map[string]*buffer{},
+		at: &place{}, busy: map[string]func(json.RawMessage, error){}, buffers: map[string]*buffer{},
 	}
 }
 
@@ -102,17 +102,11 @@ func (a *Area) Reconnect(c *client.Client) {
 	a.sudo = sudoState{epoch: a.sudo.epoch + 1}
 }
 
-// Title implements ui.Area.
-func (a *Area) Title() string { return "Files" }
-
-// Available implements ui.Area.
-func (a *Area) Available(space *state.Space) bool { return space != nil }
-
 // Update implements ui.Area.
 func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	switch msg := msg.(type) {
 	case ui.AreaShown:
-		a.show(msg.Space)
+		a.show(msg)
 	case ui.AreaHidden:
 		a.shown = false
 		a.beat++
@@ -193,16 +187,12 @@ func (a *Area) colored(msg tea.Msg) {
 	}
 }
 
-func (a *Area) show(space state.ID) {
+func (a *Area) show(msg ui.AreaShown) {
 	a.storeDrafts()
-	p := a.places[space]
-	if p == nil {
-		p = &place{space: space}
-		a.places[space] = p
-	}
-	a.at, a.shown = p, true
+	p := a.at
+	p.space, p.tab, a.shown = msg.Place, msg.Tab, true
 	a.readSudo()
-	a.git, _ = a.client.Git(space)
+	a.git, _ = a.client.Git(p.space)
 	a.beat++
 	a.schedule()
 	a.takeWanted(p)
@@ -227,14 +217,7 @@ func (a *Area) show(space state.ID) {
 }
 
 // ShowDir implements ui.DirShower.
-func (a *Area) ShowDir(space state.ID, dir []string) {
-	p := a.places[space]
-	if p == nil {
-		p = &place{space: space}
-		a.places[space] = p
-	}
-	p.wanted = &dir
-}
+func (a *Area) ShowDir(dir []string) { a.at.wanted = &dir }
 
 // takeWanted starts over in the folder ShowDir asked for. A file being edited stays, so that nothing of it is lost.
 func (a *Area) takeWanted(p *place) {
@@ -257,7 +240,7 @@ func (a *Area) schedule() {
 // tick asks again for what is on the screen.
 func (a *Area) tick(msg tickMsg) {
 	p := a.at
-	if !a.shown || msg.beat != a.beat || p == nil {
+	if !a.shown || msg.beat != a.beat {
 		return
 	}
 	a.beats++
@@ -278,7 +261,7 @@ func (a *Area) tick(msg tickMsg) {
 
 // synced asks git again once the server says the repository changed.
 func (a *Area) synced() {
-	if !a.shown || a.at == nil {
+	if !a.shown {
 		return
 	}
 	a.settle(a.at)

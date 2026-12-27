@@ -6,6 +6,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -58,7 +59,7 @@ func (m *Model) tipTarget(x, y int) (tui.Target, bool) {
 	}
 	switch t.kind {
 	case onAreaBody:
-		return m.areaTip(t.area, s.Rect, x, y)
+		return m.areaTip(t.id, s.Rect, x, y)
 	case onPrompt:
 		return promptTip(t.prompt, x, y)
 	}
@@ -66,8 +67,8 @@ func (m *Model) tipTarget(x, y int) (tui.Target, bool) {
 	return tui.Target{Rect: tui.Rect(s.Rect), Zone: tui.ZoneRows, Item: s.ID, Tip: text}, text != ""
 }
 
-func (m *Model) areaTip(i int, area Rect, x, y int) (tui.Target, bool) {
-	a, ok := m.areas.list[i-1].(Tipper)
+func (m *Model) areaTip(tab state.ID, area Rect, x, y int) (tui.Target, bool) {
+	a, ok := m.areaIn(tab).(Tipper)
 	if !ok {
 		return tui.Target{}, false
 	}

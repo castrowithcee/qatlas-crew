@@ -4,8 +4,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // textReadLimit is how long input waits for a clipboard that does not answer.
@@ -26,12 +24,6 @@ type textRead struct {
 	to   any
 }
 
-// areaIn is an area with the space it shows, which can change on its own.
-type areaIn struct {
-	area  Area
-	space state.ID
-}
-
 // typesInto is what has the keyboard besides the panes, nil if nothing has.
 func (m *Model) typesInto() any {
 	switch {
@@ -44,7 +36,7 @@ func (m *Model) typesInto() any {
 	case m.mode.kind != noMode:
 		return m.mode.kind
 	case m.areaHasKeys():
-		return areaIn{m.shownArea(), m.areaSpace().ID}
+		return m.activeArea()
 	}
 	if w := m.prompt(); w != nil {
 		return w

@@ -193,10 +193,9 @@ func TestActionsMeanThePaneTheyOpenedOver(t *testing.T) {
 func TestActionsOfAnArea(t *testing.T) {
 	f := start(t, wide, 24, onePane)
 	f.readKeys(factoryBindings)
-	area := &listingArea{testArea: testArea{title: "Files", available: true}}
-	f.model.areas.list = []Area{area}
-	f.send(wakeMsg{})
-	f.model.openArea(1)
+	area := &listingArea{testArea: testArea{title: "Files"}}
+	f.offer(area)
+	f.on("area:files")
 	f.settle()
 	area.take()
 
@@ -205,7 +204,7 @@ func TestActionsOfAnArea(t *testing.T) {
 	f.took(&area.testArea, "key :")
 	area.typing = false
 	f.press(":")
-	if ids := f.commandIDs(); !slices.Equal(ids[:3], []string{"area:Turn the view", "area:Rename", "open:1"}) {
+	if ids := f.commandIDs(); !slices.Equal(ids[:3], []string{"area:Turn the view", "area:Rename", "open:files"}) {
 		t.Errorf("starts with %q", ids[:3])
 	}
 	f.press("enter")
@@ -217,8 +216,11 @@ func TestActionsOfAnArea(t *testing.T) {
 
 	// What was marked elsewhere meanwhile is not what the list was about.
 	f.press(":")
-	f.model.areas.told[1] = "other"
-	f.model.carryOut(f.goList().scope, func() (command, bool) { return f.goList().scope.actions[0], true })
+	scope := f.goList().scope
+	f.press("esc")
+	f.on("tab:" + string(f.model.space().Tabs[0].ID))
+	f.settle()
+	f.model.carryOut(scope, func() (command, bool) { return scope.actions[0], true })
 	f.took(&area.testArea)
 }
 

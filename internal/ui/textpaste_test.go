@@ -103,15 +103,15 @@ func TestPasteOfAClosedWindow(t *testing.T) {
 	}
 }
 
-// An area gets the paste through its host, unless its space changed meanwhile.
+// An area gets the paste through its host, unless another tab shows meanwhile.
 func TestPasteIntoAnArea(t *testing.T) {
 	f := start(t, 60, 8, spacesNamed("api", "web"))
-	files := &testArea{title: "Files", available: true}
-	f.model.areas.list = []Area{files}
-	f.send(wakeMsg{})
-	f.on("area:1")
+	files := &testArea{title: "Files"}
+	f.offer(files)
+	f.on("area:files")
 	f.model.texts.read = func() string { return "pasted" }
-	host := areaHost{f.model, 1, f.model.areas.set}
+	f.settle()
+	host := areaHost{f.model, f.model.activeArea()}
 	files.take()
 
 	host.Paste()

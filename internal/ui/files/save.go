@@ -201,7 +201,7 @@ func (a *Area) conflictChoice(b *buffer, label, what string) ui.Choice {
 
 // askConflict asks if the editor is on the screen, else the banner tells.
 func (a *Area) askConflict(b *buffer) {
-	if !a.shown || a.at == nil || a.at.edit != b || b.disk == nil && !b.gone {
+	if !a.shown || a.at.edit != b || b.disk == nil && !b.gone {
 		return
 	}
 	q := ui.Question{Title: "File changed", Lines: []string{b.path + " changed on disk. It was not saved."}}

@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                             ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                             ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │row 10                                                                         ▕|
 | · ✎ one                 │row 11                                                                         ▕|
 |                         │row 12                                                                         ▕|

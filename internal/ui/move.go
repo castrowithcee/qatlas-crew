@@ -20,7 +20,6 @@ func (m *Model) moveMenu(id state.ID, x, y int) {
 func movePane(p api.PaneMove) func(*Model) {
 	p.Focus = true
 	return func(m *Model) {
-		m.toTerminal()
 		m.client.Act(api.MethodPaneMove, p)
 	}
 }

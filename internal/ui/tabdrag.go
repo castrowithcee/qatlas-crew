@@ -164,7 +164,7 @@ func (m *Model) rowSlot(x, y int) (state.ID, *tabDrop) {
 
 // zonesAt are the tiles of the group whose room x, y is in, for a tab dragged there.
 func (m *Model) zonesAt(tab state.ID, x, y int) (group, []dropZone) {
-	if m.covered() || m.aim == nil || !m.aim.left {
+	if m.aim == nil || !m.aim.left {
 		return group{}, nil
 	}
 	for _, g := range m.layout().groups {
@@ -238,7 +238,6 @@ func (m *Model) dropTab(id state.ID, x, y int) {
 
 // moveInto puts a tab into another group, before the tab of index there, and shows it.
 func (m *Model) moveInto(tab, stack state.ID, index int) {
-	m.toTerminal()
 	m.client.Act(api.MethodStackMoveTab, api.StackMoveTab{Tab: tab, Stack: stack, Index: index})
 	m.client.Ordered(func() { m.selectTab(tab) })
 }

@@ -5,7 +5,7 @@
 | ● all  ○ waiting  ○ done  ○ working    |
 | ○ idle                                 |
 |  one                                   |
-|     · 1  shell                         |
+|     · ❯ 1  shell                       |
 |                                        |
 |                                        |
 |                                        |
@@ -30,7 +30,7 @@
 |ahhhhhaacccccccccaaccccccaacccccccccaaaa|
 |accccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |abbbbccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aiiiiiiiiijjjjjiiiiiiiiiiiiiiiiiiiiiiiia|
+|aiiiiiiiiiiijjjjjiiiiiiiiiiiiiiiiiiiiiia|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|

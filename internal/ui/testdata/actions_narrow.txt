@@ -4,7 +4,7 @@
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
 |  This pane                            ▐|
 |  ◫ Split right                        ▐|
-|      A new terminal in a group to the…▕|
+|      A new terminal in a group to the…▐|
 |  ◫ Split left                         ▕|
 |      A new terminal in a group to the…▕|
 |  ⊟ Split up                           ▕|
@@ -29,7 +29,7 @@
 |.cccccccccccccccccccccccccccccccccccccc.|
 |.dddddddddd.............................|
 |.eeefffffffffffffffffffffffffffffffffeg.|
-|.ggggggggggggggggggggggggggggggggggggggb|
+|.gggggggggggggggggggggggggggggggggggggg.|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|

@@ -9,6 +9,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // mousing is a narrow view whose programs all take the mouse.
@@ -120,11 +121,11 @@ func TestTheButtonFollowsTheHeight(t *testing.T) {
 
 func TestTerminalLeadsBackFromAnArea(t *testing.T) {
 	f := mousing(t, 40, 12)
-	f.model.areas.list = []Area{&testArea{title: "Files", available: true}}
-	f.line("area:1")
+	f.offer(&testArea{title: "Files"})
+	f.line("area:files")
 	f.on("back")
 	f.settle()
-	if f.model.shownArea() != nil {
+	if f.shownKind() != state.KindTerminal {
 		t.Error("still in the area")
 	}
 }
@@ -133,7 +134,7 @@ func TestNarrowLow(t *testing.T) {
 	f := startNarrow(t, 40, 7, panes)
 	f.server.SetGit(f.model.space().ID, api.Git{Branch: "feature/a-rather-long-branch-name", Files: 3})
 	f.agent(f.model.space().Tabs[0], "claude", api.AgentBlocked)
-	f.model.areas.list = []Area{&testArea{title: "Files", available: true}}
+	f.offer(&testArea{title: "Files"})
 	f.settle()
 	f.snapshot("narrow_low_terminal")
 	f.on("switch")

@@ -5,11 +5,11 @@ import "maps"
 func init() { maps.Copy(fieldDocs, repoDocs) }
 
 var repoDocs = map[string]string{
-	"api.GitReposList.space": "space whose folder is searched",
+	"api.GitReposList.space": "space whose folder is searched, or a worktree group or a tab without a terminal",
 	"api.GitRepos.root":      "the folder of the space",
 	"api.GitRepos.repos":     "paths of the repositories from the root, empty for the root itself, ../ for the one the root is a folder in, untrusted",
 	"api.GitRepos.truncated": "there are more repositories than listed",
-	"api.GitAt.space":        "space of the repository",
+	"api.GitAt.space":        "space of the repository, or a worktree group or a tab without a terminal",
 	"api.GitAt.repo":         "repository as git.repos lists it, empty for the folder of the space",
 
 	"api.GitStatusRead.revision": "revision last seen, to learn only that nothing changed",

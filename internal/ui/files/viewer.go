@@ -73,7 +73,7 @@ func (a *Area) read(p *place) {
 }
 
 func (a *Area) took(d *document, res api.FileContent, err error) {
-	if codeOf(err) == api.CodeNoRights && !d.asked && a.at != nil && a.at.file == d {
+	if codeOf(err) == api.CodeNoRights && !d.asked && a.at.file == d {
 		d.asked = true
 		d.message = "Could not read the file: " + reason(err)
 		a.openWithSudo(a.at, d)
@@ -137,7 +137,7 @@ func (a *Area) setText(d *document, text string, spans [][]tui.TextSpan) {
 	if d.view == nil {
 		d.view = a.newView()
 		d.view.SetText(text, spans)
-		if d.edit && a.at != nil && a.at.file == d {
+		if d.edit && a.at.file == d {
 			d.edit = false
 			a.startEdit(a.at)
 		}

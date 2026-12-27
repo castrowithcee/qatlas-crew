@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  1   ×   +   ◫    ⊞ Overview   ⎇   ❯   ⤢   ↯ Actions
+ ≡ Menu   + New space    │ ‹   ⊞ Ove… ×   ›   +   ◫   ⊞   ▱   ⎇   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │  demo  /work/demo
  · demo                  │ ⎇ Git   ▱ Files   ❖ Open as space   ❐ Copy path
    main                  │──────────────────────────────────────────────────────

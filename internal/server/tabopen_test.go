@@ -76,6 +76,32 @@ func TestOpenTabShowsTheOneThatIsThere(t *testing.T) {
 	}
 }
 
+// Requests that name the tab are about the folder it shows, wherever the terminal of the space goes.
+func TestRequestsAboutTheFolderOfATab(t *testing.T) {
+	c, at, dir := gitSpace(t)
+	files := c.open(api.TabOpen{Kind: state.KindFiles, Space: at.Space})
+	other := t.TempDir()
+	first := c.state().Spaces[0].Tabs[0].Pane.ID
+	c.must(api.MethodTabCreate, api.TabCreate{Space: at.Space, Launch: api.Launch{Dir: other}}, nil)
+	c.must(api.MethodPaneClose, api.Target{ID: first}, nil)
+	var list api.FileList
+	c.must(api.MethodFilesList, api.FilesList{FilesAt: api.FilesAt{Space: at.Space}}, &list)
+	if list.Root != other {
+		t.Fatalf("the space is in %q, want %q", list.Root, other)
+	}
+	c.must(api.MethodFilesList, api.FilesList{FilesAt: api.FilesAt{Space: files.Tab}}, &list)
+	var repos api.GitRepos
+	c.must(api.MethodGitRepos, api.GitReposList{Space: files.Tab}, &repos)
+	var path api.FullPath
+	c.must(api.MethodPathOf, api.PathAt{FilesAt: api.FilesAt{Space: files.Tab, Path: "a"}}, &path)
+	if list.Root != dir || repos.Root != dir || path.Path != filepath.Join(dir, "a") {
+		t.Errorf("files of %q, repositories of %q, path %q, want %q", list.Root, repos.Root, path.Path, dir)
+	}
+	var status api.GitStatus
+	c.must(api.MethodGitStatus, api.GitStatusRead{GitAt: api.GitAt{Space: files.Tab, Repo: at.Repo}}, &status)
+	c.wantCode(api.CodeNotFound, api.MethodFilesList, api.FilesList{FilesAt: api.FilesAt{Space: "tb_none"}})
+}
+
 func TestOpenTabFindsTheOneOfAnotherStack(t *testing.T) {
 	fake := newFake()
 	s := startServer(t, fake)

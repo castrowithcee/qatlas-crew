@@ -91,7 +91,7 @@ func TestDeleteNamesWhatIsLost(t *testing.T) {
 	f.send(ui.AreaHidden{})
 	f.settle()
 	f.area.at.edit = nil
-	f.click("Files")
+	f.leave()
 	f.click("Files")
 	f.rightClick("main.go")
 	f.click("Delete")

@@ -1,11 +1,11 @@
-|  1   ×  +  ◫ Split          │  2   ×  +  ◫     ≡   Actions |
+| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫     ≡   Actions |
 |left                         │upper right                   |
 |pane                         │                              |
 |                             │                              |
 |                             │                              |
 |                             │                              |
 |                             │                              |
-|                             │  3   ×  +  ◫ Split ──────────|
+|                             │ ❯ 3  ×  +  ◫ Split ──────────|
 |                             │This program could not start: |
 |                             │exec: "nope":[2J not found    |
 |                             │in PATH                       |

@@ -1,10 +1,10 @@
-| ≡ Menu ↑   + New space  │  1   ×  +  ◫ Split                    │  2   ×  +  ◫ Split       ⤢   ↯ Actions |
+| ≡ Menu ↑   + New space  │ ❯ 1  ×  +  ◫ Split                    │ ❯ 2  ×  +  ◫ Split       ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                       │                                        |
 | · one                   │                                       │                                        |
 |                         │                                       │                                        |
 |                         │                                       │                                        |
 |                         │                                       │                                        |
-|                         │                                       │  3   ×  +  ◫ Split ────────────────────|
+|                         │                                       │ ❯ 3  ×  +  ◫ Split ────────────────────|
 |                         │                                       │                                        |
 |                         │                                       │                                        |
 |                         │                                       │                                        |

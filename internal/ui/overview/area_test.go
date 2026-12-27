@@ -126,16 +126,21 @@ func start(t testing.TB, width, height int, d *fake) *fixture {
 	}
 	t.Cleanup(c.Close)
 	repos := uigit.New(c)
-	area := New(c, repos, side)
+	area := New(c, side)
 	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	area.now = func() time.Time { return now }
 	f := &fixture{t: t, server: server, client: c, area: area}
-	f.model = ui.NewModel(c, room, side, area, repos)
+	f.model = ui.NewModel(c, room, side, func(_ *client.Client, t *state.Tab) ui.Area {
+		if t.Kind == state.KindGit {
+			return repos
+		}
+		return area
+	})
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
 	f.sync()
 	sp, _ := c.Tab()
 	server.SetGit(sp.ID, api.Git{Branch: "main"})
-	f.wait("the repository", func() bool { return repos.Available(sp) })
+	f.wait("the repository", func() bool { _, ok := c.Git(sp.ID); return ok })
 	return f
 }
 
@@ -319,10 +324,7 @@ func TestNothingNewIsReadAfterLeaving(t *testing.T) {
 	f.server.Requests()
 	f.click("Overview")
 	f.wait("the first requests", func() bool { return f.area.running == parallel })
-	f.send(tea.KeyPressMsg{Code: tea.KeyEscape})
-	if f.area.shown {
-		t.Fatal("the overview is still on the screen")
-	}
+	f.area.Update(ui.AreaHidden{})
 	release()
 	f.sync()
 	f.send(tickMsg{f.area.beat})

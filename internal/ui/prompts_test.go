@@ -159,13 +159,14 @@ func TestTheRestWorksBesideAPrompt(t *testing.T) {
 			t.Errorf("%s: the text is %q", what, text)
 		}
 	}
-	f.on("area:1")
+	f.on("area:files")
+	f.settle()
 	files.take()
 	f.typeText("x")
 	if len(files.take()) == 0 || f.model.prompt() != nil {
 		t.Error("the area does not get what is typed")
 	}
-	f.on("area:1")
+	f.press("esc") // back to the terminal
 	still("an area")
 	if f.model.prompt() != w {
 		t.Fatalf("the window is not back\n%s", f.screen())

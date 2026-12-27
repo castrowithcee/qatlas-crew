@@ -8,9 +8,6 @@ import (
 
 // HoverAt implements ui.Hoverer, in the order click reads them.
 func (a *Area) HoverAt(x, y int) (ui.Rect, bool) {
-	if a.at == nil {
-		return ui.Rect{}, false
-	}
 	if r, ok := ui.HoverTarget(a.keys, nil, x, y); ok {
 		return r, true
 	}

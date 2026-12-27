@@ -9,8 +9,8 @@ licensed under the Apache License 2.0. See THIRD_PARTY_NOTICES.md of qcrew. -->
 # qcrew
 
 qcrew keeps terminals in spaces, tabs and panes, recognizes the coding agents in the panes, and is controlled with the
-command `qcrew`. A tab holds one pane, its terminal. A space is divided into groups side by side, each with tabs of its
-own, and the commands call a group a `stack`.
+command `qcrew`. A tab holds one pane, its terminal, or shows the files, git or overview of a space and then has no
+pane. A space is divided into groups side by side, each with tabs of its own, and the commands call a group a `stack`.
 
 Check first that you run in a pane of qcrew:
 

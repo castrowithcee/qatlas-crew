@@ -1,11 +1,12 @@
-| my we     build    ]0;evillogs   +   ◫     ⤢   ≡   Actions |
+| ‹   my we     ❯ build   ›   +   ◫          ⤢   ≡   Actions |
 |                                                            |
 |                                                            |
 
-|aaaaaaaaa.bbbbbbbb.bbbbbbbbbbbbb.bbb.bbb...bbb.bbb.bbbbbbbbb|
+|aaa.bbbbbbbbb.ccccccccc.ccc.ccc.ccc........ccc.ccc.ccccccccc|
 |............................................................|
 |............................................................|
 
-a "\x1b[1;7;4;34m"
-b "\x1b[2;7m"
-cursor 4,0 shape 0 blink true
+a "\x1b[1;2;7;4m"
+b "\x1b[1;7;34m"
+c "\x1b[2;7m"
+cursor 8,0 shape 0 blink true

@@ -92,7 +92,6 @@ func (m *Model) openLogin(a loginAsk, newHost bool) {
 	}
 	m.onMachine(machines.Own, destination{}, func(m *Model) {
 		m.closePopup() // the settings, if it was started there
-		m.toTerminal()
 		space, group := m.currentGroup()
 		c, shown := m.client.Client, false
 		c.ActFor(api.MethodTabCreate, api.TabCreate{

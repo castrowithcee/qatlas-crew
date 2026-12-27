@@ -1,4 +1,4 @@
-// Package overview is the area that shows how all repositories of a space stand, and the agents running in it. It
+// Package overview is what a tab with the overview of a space shows: how all its repositories stand, and the agents running in it. It
 // runs no git itself, the server answers for its own machine. All names and contents are untrusted.
 package overview
 
@@ -25,18 +25,16 @@ const (
 	parallel = 4
 )
 
-// Area shows the repositories of a space.
+// Area shows the repositories in the folder of its tab.
 type Area struct {
 	client *client.Client
-	repos  ui.RepoArea // says whether a space has repositories at all
 	host   ui.Host
 	prefs  Prefs
 	styles tui.Styles
 	after  func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
 	now    func() time.Time
 
-	places  map[state.ID]*place
-	at      *place // of the space on the screen, nil before the first AreaShown
+	at      *place
 	shown   bool
 	beat    int // which chain of refreshes counts
 	running int // requests of repositories that are open
@@ -84,9 +82,10 @@ type target struct {
 	pane       state.ID
 }
 
-// place is what the area keeps for one space.
+// place is what the area shows.
 type place struct {
-	space   state.ID
+	space   state.ID // or the worktree group
+	tab     state.ID // whose folder the server knows
 	root    string
 	repos   []string
 	known   bool // the repositories have come
@@ -121,22 +120,13 @@ type row struct {
 
 type tickMsg struct{ beat int }
 
-// New returns the area. repos tells it for which spaces it has something to show.
-func New(c *client.Client, repos ui.RepoArea, prefs Prefs) *Area {
-	return &Area{client: c, repos: repos, prefs: prefs, styles: look.Styles(), after: tea.Tick, now: time.Now, places: map[state.ID]*place{}}
+// New returns the area.
+func New(c *client.Client, prefs Prefs) *Area {
+	return &Area{client: c, prefs: prefs, styles: look.Styles(), after: tea.Tick, now: time.Now, at: &place{rows: map[string]*row{}}}
 }
 
 // Reconnect implements ui.Reconnector.
 func (a *Area) Reconnect(c *client.Client) { a.client = c }
-
-// Title implements ui.Area.
-func (a *Area) Title() string { return "Overview" }
-
-// Available implements ui.Area.
-func (a *Area) Available(space *state.Space) bool { return space != nil && a.repos.HasRepos(space) }
-
-// SumsRepos implements ui.FolderSummer.
-func (a *Area) SumsRepos() {}
 
 // Attach implements ui.Hosted.
 func (a *Area) Attach(h ui.Host) { a.host = h }
@@ -145,13 +135,11 @@ func (a *Area) Attach(h ui.Host) { a.host = h }
 func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	switch msg := msg.(type) {
 	case ui.AreaShown:
-		a.show(msg.Space)
+		a.show(msg)
 	case ui.AreaHidden:
 		a.shown = false
 		a.beat++
-		if a.at != nil {
-			a.at.typing = false
-		}
+		a.at.typing = false
 	case tickMsg:
 		if a.shown && msg.beat == a.beat {
 			a.schedule()
@@ -162,12 +150,10 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 	case tea.PasteMsg:
 		a.paste(msg.Content)
 	case ui.ActionMsg:
-		if a.at != nil {
-			a.at.typing = false
-			a.press(msg.ID)
-		}
+		a.at.typing = false
+		a.press(msg.ID)
 	case actionMsg:
-		a.act(msg.space, msg.repo, msg.do)
+		a.act(msg.repo, msg.do)
 	case ui.Gesture:
 		a.gesture(msg)
 	}
@@ -185,13 +171,9 @@ func (a *Area) paste(text string) {
 	}
 }
 
-func (a *Area) show(space state.ID) {
-	p := a.places[space]
-	if p == nil {
-		p = &place{space: space, rows: map[string]*row{}}
-		a.places[space] = p
-	}
-	a.at, a.shown = p, true
+func (a *Area) show(msg ui.AreaShown) {
+	p := a.at
+	p.space, p.tab, a.shown = msg.Place, msg.Tab, true
 	a.beat++
 	a.schedule()
 	a.retry(p)
@@ -233,7 +215,7 @@ func (a *Area) load(p *place) {
 		return
 	}
 	p.listing = true
-	ask(a, api.MethodGitRepos, api.GitReposList{Space: p.space}, func(res api.GitRepos, err error) {
+	ask(a, api.MethodGitRepos, api.GitReposList{Space: p.tab}, func(res api.GitRepos, err error) {
 		p.listing = false
 		if err != nil {
 			p.err = look.Reason(err)
@@ -278,7 +260,7 @@ func (a *Area) pump() {
 func (a *Area) read(p *place, repo string, r *row) {
 	r.asking = true
 	a.running++
-	ask(a, api.MethodOverviewRepo, api.GitAt{Space: p.space, Repo: repo}, func(res api.OverviewRepo, err error) {
+	ask(a, api.MethodOverviewRepo, api.GitAt{Space: p.tab, Repo: repo}, func(res api.OverviewRepo, err error) {
 		r.asking = false
 		a.running--
 		if err != nil {
@@ -313,7 +295,7 @@ func (a *Area) count() {
 			continue
 		}
 		a.counting = true
-		ask(a, api.MethodOverviewCode, api.GitAt{Space: p.space, Repo: repo}, func(res api.OverviewCode, err error) {
+		ask(a, api.MethodOverviewCode, api.GitAt{Space: p.tab, Repo: repo}, func(res api.OverviewCode, err error) {
 			a.counting = false
 			r.codeFor, r.codeErr = head, err != nil
 			if r.code = &res; err != nil {

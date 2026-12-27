@@ -2129,7 +2129,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -2250,7 +2250,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         },
         "sudo": {
@@ -2346,7 +2346,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -2451,7 +2451,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -2552,7 +2552,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -2608,7 +2608,7 @@
     "args": {
       "properties": {
         "space": {
-          "description": "space whose folder is searched",
+          "description": "space whose folder is searched, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -2659,7 +2659,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -2869,7 +2869,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -2931,7 +2931,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3059,7 +3059,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         },
         "staged": {
@@ -3204,7 +3204,7 @@
           "type": "integer"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3301,7 +3301,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3453,7 +3453,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3583,7 +3583,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3681,7 +3681,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3773,7 +3773,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3843,7 +3843,7 @@
           "type": "boolean"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3940,7 +3940,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4019,7 +4019,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4194,7 +4194,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4413,7 +4413,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4446,7 +4446,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4503,7 +4503,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         },
         "staged": {
@@ -4542,7 +4542,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4564,7 +4564,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4612,7 +4612,7 @@
           "type": "boolean"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         },
         "staged": {
@@ -4674,7 +4674,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4730,7 +4730,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4782,7 +4782,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4856,7 +4856,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         },
         "untracked": {
@@ -4919,7 +4919,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4980,7 +4980,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -5041,7 +5041,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -5090,7 +5090,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -5126,7 +5126,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -5163,7 +5163,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -5292,7 +5292,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         },
         "sudo": {
@@ -5508,7 +5508,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5549,7 +5549,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5590,7 +5590,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5641,7 +5641,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5705,7 +5705,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5802,7 +5802,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5894,7 +5894,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6034,7 +6034,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6120,7 +6120,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6279,7 +6279,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6477,7 +6477,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6630,7 +6630,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         },
         "text": {
@@ -6672,7 +6672,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6734,7 +6734,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6771,7 +6771,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -8910,7 +8910,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },

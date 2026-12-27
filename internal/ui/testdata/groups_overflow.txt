@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │ ‹    1   ×   build      4      ›   +   ◫     │ ‹    2   ×   ›   +   ◫          ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ‹   ❯ 1  ×   ❯ build    ❯ 4     ›   +   ◫    │ ‹   ❯ 2  ×   ›   +   ◫          ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                              │                                               |
 | · one                   │                                              │                                               |
 |                         │                                              │                                               |
@@ -19,7 +19,7 @@
 |      « Hide sidebar                                                    │                                               |
 |                                                                                                                        |
 
-|aaaaaaaa.aaaaaaaaaaaaa...baaa.cccccccc.aaaaaaaa.aaaaaaaa.aaa.aaa.aaa....baaa.dddddddd.aaa.aaa.aaa........aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...baaa.cccccccc.aaaaaaaaa.aaaaaaaa.aaa.aaa.aaa...baaa.dddddddd.aaa.aaa.aaa........aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab..............................................b...............................................|
 |dddeeedddddddddddddddddddb..............................................b...............................................|
 |.........................b..............................................b...............................................|

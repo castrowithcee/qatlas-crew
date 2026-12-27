@@ -168,7 +168,6 @@ func (m *Model) withScripts(u snippetUse, line string, then func(snippetUse, str
 		return
 	}
 	if u.prompt == nil {
-		m.toTerminal()
 		m.focusPane(u.pane)
 	}
 	m.hintSay("Taking the script to " + w.host)
@@ -217,7 +216,7 @@ func (m *Model) strayed(w *scriptWait) string {
 		return "you typed in the terminal meanwhile"
 	case now != u.program:
 		return "another program runs in the terminal now"
-	case m.client.Focused() != u.pane || m.areaHasKeys():
+	case m.client.Focused() != u.pane:
 		return "you went to another place meanwhile"
 	}
 	return ""

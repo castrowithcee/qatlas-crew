@@ -85,11 +85,11 @@ func TestHoverAndActiveStateColorTheIcon(t *testing.T) {
 	f, _, _ = withAreas(t, wide, 8)
 	f.send(tea.ImageSupportMsg{Protocol: tea.ImageProtocolKitty, CellWidth: 10, CellHeight: 20})
 	f.settle()
-	x, _ = f.find("area:2")
+	x, _ = f.find("area:git")
 	idle := f.icons()[x+1]
-	f.on("area:2")
+	f.on("area:git")
 	f.settle()
-	x, _ = f.find("area:2")
+	x, _ = f.find("area:git")
 	if active := f.icons()[x+1]; idle == nil || active == nil || active == idle {
 		t.Errorf("the picture of the active area keeps its color: %p, %p", idle, active)
 	}

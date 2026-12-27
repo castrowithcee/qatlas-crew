@@ -30,7 +30,7 @@ func (m *Model) mouseMode() tea.MouseMode {
 	switch {
 	case m.float != nil:
 		s = m.floatTile().screen
-	case !m.covered():
+	default:
 		s = m.client.Screen(m.client.Focused())
 	}
 	if s != nil && s.Mouse != proto.MouseOff {

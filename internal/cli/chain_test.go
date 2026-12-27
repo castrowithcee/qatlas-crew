@@ -40,7 +40,7 @@ func TestAttachSplitDetachAttach(t *testing.T) {
 	first.send(shellMark(1))
 	first.wait("the first shell", func(s string) bool { return mark(1).MatchString(s) })
 	first.send("\x02sr\r")
-	first.waitText("│  2 ") // the row of the second group
+	first.waitText("│ ❯ 2 ") // the row of the second group
 	first.send(shellMark(2))
 	first.wait("the second shell", func(s string) bool { return mark(2).MatchString(s) })
 	server := serverPID(t, l, "default")

@@ -63,7 +63,7 @@ type command struct {
 type commandScope struct {
 	on      viewed
 	pane    state.ID
-	area    int       // the open area with the keyboard, 0 for a pane
+	area    *areaTab  // that has the keyboard, nil for a pane
 	actions []command // of that area
 	book    snippetBook
 }
@@ -74,13 +74,12 @@ const (
 )
 
 func (m *Model) commandScope() commandScope {
-	s := commandScope{on: m.client, pane: m.client.Focused()}
-	if m.areaHasKeys() {
-		s.area = m.keyed()
-		s.actions = m.areaCommands()
+	s := commandScope{on: m.client, pane: m.client.Focused(), area: m.activeArea()}
+	if s.area != nil {
+		s.actions = m.areaCommands(s.area)
 	}
-	if s.pane != "" {
-		s.book = m.readSnippets(s.pane)
+	if pane := m.client.Terminal(); pane != "" {
+		s.book = m.readSnippets(pane)
 	}
 	return s
 }
@@ -94,7 +93,7 @@ func (m *Model) commands(s commandScope) []command {
 	var pane, crew []command
 	for _, a := range config.Actions {
 		list := m.actionCommands(s, a)
-		if a.Group == config.Panes && s.area == 0 {
+		if a.Group == config.Panes && s.area == nil {
 			for i := range list {
 				list[i].group = paneGroup
 			}
@@ -110,7 +109,7 @@ func (m *Model) commands(s commandScope) []command {
 
 // editable reports that the prompt of the pane can be edited, and nobody is at it.
 func (m *Model) editable(s commandScope) bool {
-	return s.area == 0 && s.pane != "" && m.prompt() == nil && editsPrompt(m.client.Pane(s.pane).Agent)
+	return s.area == nil && s.pane != "" && m.prompt() == nil && editsPrompt(m.client.Pane(s.pane).Agent)
 }
 
 func (m *Model) promptCommand(s commandScope) command {
@@ -118,12 +117,10 @@ func (m *Model) promptCommand(s commandScope) command {
 		icon: look.ActionIcon("Edit prompt"), group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
 }
 
-// areaCommands are what the open area names now: its actions, then the entries
+// areaCommands are what the area with the keyboard names now: its actions, then the entries
 // of the menu about what is marked in it.
-func (m *Model) areaCommands() (out []command) {
-	set, open := m.areas.set, m.keyed()
-	space := m.areas.told[open]
-	lister, ok := m.areas.list[open-1].(ActionLister)
+func (m *Model) areaCommands(area *areaTab) (out []command) {
+	lister, ok := area.Area.(ActionLister)
 	if !ok {
 		return nil
 	}
@@ -135,9 +132,9 @@ func (m *Model) areaCommands() (out []command) {
 		if !a.Answer {
 			icon = look.ActionIcon(a.Label)
 		}
-		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: lister.Title(),
+		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: kindTitle(area.kind),
 			icon: icon, run: func(m *Model) {
-				if m.areas.set == set && m.keyed() == open && m.areas.told[open] == space {
+				if m.activeArea() == area {
 					run(m)
 				}
 			}})
@@ -149,7 +146,7 @@ func (m *Model) areaCommands() (out []command) {
 		}
 		add(a, func(m *Model) { m.toArea(msg) })
 	}
-	host := areaHost{m, open, set}
+	host := areaHost{m, area}
 	for _, e := range lister.MenuEntries() {
 		add(e.Action, host.sending(e.Msg))
 	}
@@ -157,10 +154,10 @@ func (m *Model) areaCommands() (out []command) {
 }
 
 func (m *Model) openAreaCommands() (out []command) {
-	for _, i := range m.available() {
-		title := clean(m.areas.list[i-1].Title(), false)
-		out = append(out, command{id: "open:" + strconv.Itoa(i), name: title, desc: "Open the area", group: crewGroup, icon: look.ActionIcon(title),
-			run: func(m *Model) { m.openArea(i) }})
+	for _, kind := range m.offered() {
+		title := kindTitle(kind)
+		out = append(out, command{id: "open:" + string(kind), name: title, desc: areaTips[title], group: crewGroup, icon: look.ActionIcon(title),
+			run: func(m *Model) { m.openArea(kind) }})
 	}
 	return out
 }
@@ -234,7 +231,7 @@ func (m *Model) runAction(s commandScope, t config.Target) {
 		m.client.Act(api.MethodPaneFocus, api.Target{ID: s.pane})
 	}
 	m.client.Ordered(func() {
-		if m.client.Focused() != s.pane && !config.IsGlobal(t.Action) {
+		if (m.client.Focused() != s.pane || m.activeArea() != s.area) && !config.IsGlobal(t.Action) {
 			m.hintRefused("Not done: the pane has changed")
 			return
 		}

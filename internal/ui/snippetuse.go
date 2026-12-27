@@ -211,7 +211,6 @@ func (m *Model) pasteSnippet(u snippetUse, line string) {
 		return
 	}
 	pane := u.pane
-	m.toTerminal()
 	m.focusPane(pane)
 	req := api.PanePaste{Pane: pane, Text: line, NeedBracketed: m.client.Can(proto.CapPasteGuard)}
 	m.client.Call(api.MethodPanePaste, req, func(_ json.RawMessage, err error) {

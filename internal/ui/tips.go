@@ -41,7 +41,8 @@ var buttonTips = map[string]string{
 	"Download here": "Download into the shown folder",
 	"Detach":        "Leave this window, the programs go on", "Switch": "Go to the other machine", "OK": "Do it",
 	"Stash": "Put the changes aside", "Restore": "Go on with the text that was not saved", "Rename": "Give it this name",
-	"Overwrite": "Replace the file with your text", "Load file": "Replace your text with the file",
+	"Open again": "Bring the tab back with your changes",
+	"Overwrite":  "Replace the file with your text", "Load file": "Replace your text with the file",
 	"Compare": "Show your text beside the file", "Create again": "Write the file anew with your text",
 	"Edit here": "Use the editor of Crew", "Drop": "Throw the stash away", "Amend": "Change the last commit",
 	setUpLabel: "Copy qcrew to this machine",
@@ -128,11 +129,8 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 	case onButton:
 		return m.actionTip(t.action)
 	case onArea:
-		if t.area > 0 && t.area <= len(m.areas.list) {
-			title := clean(m.areas.list[t.area-1].Title(), false)
-			return Tip(title, cmp.Or(areaTips[title], "Show "+title), "", r.Width)
-		}
-		return ""
+		title := kindTitle(state.Kind(t.action))
+		return Tip(title, areaTips[title], "", r.Width)
 	case onTab, onSpace, onAgent:
 		return m.fullName(t, r)
 	case onStatus:
@@ -149,10 +147,10 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 var frameTips = map[targetKind]struct{ sentence, action string }{
 	onRetry: {"Start the program again", ""}, onClose: {"Close this tab", "close_tab"},
 	onNewTab: {"New tab, a terminal", actNewTab}, onPrev: {"Show the tabs before", ""},
-	onNext: {"Show the tabs after", ""}, onBeside: {"Show the terminal next to it, or hide it", "toggle_area_beside"},
-	onStack: {"Two areas above each other, or only one", ""}, onSplitButton: {"A new terminal left, right, above or below", ""},
-	onEditPrompt: {"Write the input of this agent in an editor of its own", ""},
-	onFull:       {"Only the terminals, and back", "fullscreen"}, onUnfull: {"Leave full screen", "fullscreen"},
+	onNext:        {"Show the tabs after", ""},
+	onSplitButton: {"A new terminal left, right, above or below", ""},
+	onEditPrompt:  {"Write the input of this agent in an editor of its own", ""},
+	onFull:        {"Only the terminals, and back", "fullscreen"}, onUnfull: {"Leave full screen", "fullscreen"},
 	onNotice: {"Close this notice", ""}, onToast: {"Go to the pane of the notification", "open_notification_target"},
 	onSideToggle: {"Show or hide the sidebar", "toggle_sidebar"},
 	onNewSpace:   {"Open a folder on this or another machine", "new_workspace"},
@@ -224,7 +222,7 @@ func (m *Model) fullName(t target, r Rect) string {
 		if tab == nil {
 			return ""
 		}
-		name, beside = TabName(sp, tab), tabExtra
+		name, beside = TabName(sp, tab), tabExtra+m.method.StringWidth(m.tabIcon(tab))
 	case onSpace:
 		name, beside = m.spaceName(t)
 	case onAgent:

@@ -7,7 +7,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
@@ -137,11 +136,8 @@ func (b *buffer) work() ui.Work {
 }
 
 // Unsaved implements ui.Keeper.
-func (a *Area) Unsaved(space state.ID) (worst ui.Work) {
+func (a *Area) Unsaved() (worst ui.Work) {
 	for _, b := range a.buffers {
-		if space != "" && (a.places[space] == nil || a.places[space].edit != b) {
-			continue
-		}
 		worst = max(worst, b.work())
 	}
 	return worst

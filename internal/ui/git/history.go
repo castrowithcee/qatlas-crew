@@ -73,7 +73,7 @@ func (h *history) open(from, label, path string) {
 
 func (h *history) name() string { return "History" }
 
-func (h *history) gitAt() api.GitAt { return api.GitAt{Space: h.at.space, Repo: h.repo} }
+func (h *history) gitAt() api.GitAt { return api.GitAt{Space: h.at.tab, Repo: h.repo} }
 
 func (h *history) refresh() {
 	if h.commit != nil {

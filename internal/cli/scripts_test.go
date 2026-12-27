@@ -34,7 +34,7 @@ func deskAt(t *testing.T, s *station, cache, snippets string) *desk {
 	}
 	t.Cleanup(c.Close)
 	d := &desk{t: t, c: c, mine: filepath.Join(snippets, "mine"), cache: cache}
-	d.m = ui.NewModel(c, size, &ui.Sidebar{Narrow: func() int { return 0 }, Host: "other", SnippetsDir: snippets})
+	d.m = ui.NewModel(c, size, &ui.Sidebar{Narrow: func() int { return 0 }, Host: "other", SnippetsDir: snippets}, nil)
 	d.do(tea.WindowSizeMsg{Width: 240, Height: 55})
 	d.until("a pane", func() bool { return c.Focused() != "" && c.Screen(c.Focused()) != nil })
 	return d

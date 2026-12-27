@@ -1,4 +1,4 @@
-| ≡ Menu   + New space              │  1   ×     2        3        4      +   ◫        ⤢   ↯ Actions |
+| ≡ Menu   + New space              │ ❯ 1  ×    ❯ 2      ❯ 3      ❯ 4     +   ◫        ⤢   ↯ Actions |
 |   ❖ Spaces 2        ⚇ Agents 0    │                                                                |
 | · app                            ▾│                                                                |
 |   feature/a-rather-long-… 14 ↑2 ↓1│                                                                |
