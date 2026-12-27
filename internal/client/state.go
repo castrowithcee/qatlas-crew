@@ -51,7 +51,7 @@ func (c *Client) Shown() []state.ID {
 func (c *Client) Framing() state.Framing { return c.framing }
 
 // Focused returns the focused pane, empty if there is none, as in a tab without a
-// terminal.
+// terminal. That of a mirror is in another space, see Home.
 func (c *Client) Focused() state.ID { return c.view.Pane }
 
 // Terminal returns the focused pane, or in a tab without a terminal the one used
@@ -63,8 +63,11 @@ func (c *Client) Terminal() state.ID { return cmp.Or(c.view.Pane, c.view.Termina
 func (c *Client) Pane(id state.ID) api.Pane { return c.panes[id] }
 
 // AgentStatus returns the most urgent status of the agents in a space or tab,
-// empty without any.
+// empty without any. A mirror has that of its pane, which counts only for the space of that.
 func (c *Client) AgentStatus(id state.ID) string {
+	if _, t, err := c.session.FindTab(id); err == nil && t.Kind == state.KindMirror {
+		return c.panes[t.Of].AgentStatus
+	}
 	if pane := c.splits[id]; pane != "" {
 		return c.panes[pane].AgentStatus
 	}
@@ -280,11 +283,12 @@ func (c *Client) moveView(e api.Event, seq uint64) {
 
 // knows reports whether everything in a view is where the last state says.
 func (c *Client) knows(v api.View) bool {
-	find, at := c.session.FindPane, v.Pane
-	if at == "" { // a tab without a terminal
-		find, at = c.session.FindTab, v.Tab
+	if v.Pane != "" {
+		if _, _, err := c.session.FindPane(v.Pane); err != nil {
+			return false
+		}
 	}
-	sp, _, err := find(at)
+	sp, _, err := c.session.FindTab(v.Tab)
 	if err != nil {
 		return false
 	}

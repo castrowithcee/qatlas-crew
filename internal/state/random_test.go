@@ -60,6 +60,7 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
 	func(f *fuzzer, x *opCtx) { f.moveTab(f.pick(x.tb), f.pick(x.sp), f.rnd.IntN(5)-1) },
 	split, split, split, split, tabFrom, tabFrom, tabOf, tabOf, tabOf,
+	mirror, mirror, mirror, mirror, touchPane, restart,
 	splitStack, splitStack, splitStack, moveToStack, moveToStack, moveBeside, moveBeside,
 	func(f *fuzzer, x *opCtx) { _, _ = f.s.NewTabIn(f.pick(x.st), "", "") },
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
@@ -136,6 +137,72 @@ func tabOf(f *fuzzer, x *opCtx) {
 	}
 }
 
+// mirror shows the terminal of a pane in a space, in any stack or beside one, and uses or closes some of them.
+func mirror(f *fuzzer, x *opCtx) {
+	space, pane, stack := f.pick(x.sp), f.pick(x.pn), []ID{"", f.pick(x.st)}[f.rnd.IntN(2)]
+	id, err := f.s.NewTabOf(Content{Kind: KindMirror, Of: pane}, space, stack, "", "")
+	if err != nil {
+		return
+	}
+	if _, t, _ := f.s.FindTab(id); f.rnd.IntN(2) == 0 {
+		if err := f.s.MoveTabBeside(id, t.Stack, x.dir, f.ratio()); err != nil {
+			f.t.Fatal(err)
+		}
+	}
+	if f.rnd.IntN(3) == 0 || f.s.SelectTab(x.c, id) != nil {
+		return
+	}
+	if v, _ := f.s.View(x.c); v.Space != space || v.Tab != id || v.Pane != pane {
+		f.t.Fatalf("%s is at %+v, not at %s of %s in %s", x.c, v, id, pane, space)
+	}
+	f.sizedAt(x.c, pane, id)
+	if f.rnd.IntN(2) == 0 {
+		if err := f.s.CloseTab(id); err != nil {
+			f.t.Fatal(err)
+		}
+		if _, _, err := f.s.FindPane(pane); err != nil {
+			f.t.Fatalf("closing a mirror: %v", err)
+		}
+	}
+}
+
+// touchPane uses a pane where a client has it, which decides its size.
+func touchPane(f *fuzzer, x *opCtx) {
+	pane := f.pick(x.pn)
+	if f.s.TouchPane(x.c, pane) != nil {
+		return
+	}
+	if shown, _ := f.s.ShownTabs(x.c); len(shown) > 0 {
+		if _, t, err := f.s.TabFor(x.c, pane); err == nil && slices.Contains(shown, t.ID) {
+			f.sizedAt(x.c, pane, t.ID)
+		}
+	}
+}
+
+func (f *fuzzer) sizedAt(c ClientID, pane, tab ID) {
+	if _, own, err := f.s.FindPane(pane); err != nil || !f.s.clients[c].behind && f.s.SizeTab(own).ID != tab {
+		f.t.Fatalf("%s used %s in %s, but its size is that of %q: %v", c, pane, tab, own.Pane.Place, err)
+	}
+}
+
+// restart goes on with what is saved, without clients.
+func restart(f *fuzzer, _ *opCtx) {
+	if f.rnd.IntN(20) > 0 {
+		return
+	}
+	data, err := json.Marshal(Capture(f.s, nil))
+	mustOK(f.t, err)
+	var saved Saved
+	mustOK(f.t, json.Unmarshal(data, &saved))
+	mustOK(f.t, saved.Check())
+	again, err := json.Marshal(Capture(saved.Session, nil))
+	mustOK(f.t, err)
+	if string(again) != string(data) {
+		f.t.Fatalf("restored %s, want %s", again, data)
+	}
+	f.s = saved.Session
+}
+
 func split(f *fuzzer, x *opCtx) {
 	if len(x.pn) < 14 {
 		_, _ = f.s.SplitPane(f.pick(x.pn), x.dir, []float64{0, 0, f.rnd.Float64()}[f.rnd.IntN(3)])
@@ -210,7 +277,11 @@ func (f *fuzzer) step() {
 	ops[f.rnd.IntN(len(ops))](f, x)
 	// Nobody else is taken from the tab they look at while it exists.
 	for c, tab := range before {
-		if v, _ := f.s.View(c); v.Tab != tab {
+		v, err := f.s.View(c)
+		if err != nil {
+			continue // after a restart
+		}
+		if v.Tab != tab {
 			if _, _, err := f.s.FindTab(tab); err == nil {
 				f.t.Fatalf("client %s went from tab %s to %s", c, tab, v.Tab)
 			}
@@ -229,12 +300,12 @@ func (f *fuzzer) keepsTab(tab ID, move func() error, placed func(*Space, *Tab) b
 	if err != nil {
 		return
 	}
-	pane := t.Pane
+	pane := t.Pane.ID
 	if move() != nil {
 		return
 	}
 	sp, t, err := f.s.FindTab(tab)
-	if err != nil || !placed(sp, t) || t.Pane != pane {
+	if err != nil || !placed(sp, t) || t.Pane.ID != pane {
 		f.t.Fatalf("move changed tab %s or its panes: %v", tab, err)
 	}
 }
@@ -259,6 +330,7 @@ func TestRandomOperations(t *testing.T) {
 			f.checkRows(seed, i)
 			f.checkShown(seed, i)
 			f.checkContents(seed, i)
+			f.checkSizes(seed, i)
 		}
 		// IDs are never reused, even after objects closed.
 		before := len(f.ids)
@@ -316,6 +388,28 @@ func (f *fuzzer) checkContents(seed uint64, step int) {
 		for _, st := range sp.Stacks() {
 			if r, in := st.Rect, st.Content; r.H > 0 && (in.Y < r.Y || in.Y+in.H != r.Y+r.H) || in.W < 1 || in.H < 1 {
 				f.t.Fatalf("seed %d step %d: contents at %+v of a stack at %+v", seed, step, in, r)
+			}
+		}
+	}
+}
+
+// checkSizes requires that a terminal has its size from a place in sight if there is one.
+func (f *fuzzer) checkSizes(seed uint64, step int) {
+	seen := map[ID]bool{}
+	for _, c := range clients {
+		if tabs, err := f.s.ShownTabs(c); err == nil && !f.s.clients[c].behind {
+			for _, tab := range tabs {
+				seen[tab] = true
+			}
+		}
+	}
+	for _, sp := range f.s.Spaces {
+		for _, t := range sp.Tabs {
+			if t.Terminal() == "" || !seen[t.ID] {
+				continue
+			}
+			if _, own, _ := f.s.FindPane(t.Terminal()); !seen[f.s.SizeTab(own).ID] {
+				f.t.Fatalf("seed %d step %d: %s is in sight in %s, but has its size from %q", seed, step, own.Pane.ID, t.ID, own.Pane.Place)
 			}
 		}
 	}

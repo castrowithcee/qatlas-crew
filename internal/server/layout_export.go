@@ -20,9 +20,14 @@ func (c *client) layoutExport(p api.Target) (any, error) {
 	if sp, err := c.s.session.FindSpace(p.ID); err == nil {
 		out.Name, out.Root = sp.Name, c.s.describe(sp, sp.Root)
 	} else if _, t, err := c.s.session.FindTab(p.ID); err == nil {
-		out.Root = &api.LayoutStack{Tabs: []api.LayoutTerminal{c.s.describeTab(t)}}
+		if !elsewhere(t) {
+			out.Root = &api.LayoutStack{Tabs: []api.LayoutTerminal{c.s.describeTab(t)}}
+		}
 	} else {
 		return nil, fmt.Errorf("%w: space or tab %q", state.ErrNotFound, truncate(string(p.ID), 64))
+	}
+	if out.Root == nil {
+		return nil, invalid("a layout leaves out what belongs to another space, and there is nothing else")
 	}
 	if err := checkLayout(out); err != nil {
 		return nil, err
@@ -30,8 +35,11 @@ func (c *client) layoutExport(p api.Target) (any, error) {
 	return out, nil
 }
 
-// describe turns the stacks of a space below n into their layout. The caller holds
-// s.mu.
+// elsewhere reports a tab about another space: a mirror, or one for the folder of an agent there.
+func elsewhere(t *state.Tab) bool { return t.Kind == state.KindMirror || t.Away }
+
+// describe turns the stacks of a space below n into their layout, nil if all their tabs
+// are about elsewhere. The caller holds s.mu.
 func (s *Server) describe(sp *state.Space, n *state.Node) *api.LayoutStack {
 	out := &api.LayoutStack{}
 	if n.Stack == "" {
@@ -40,10 +48,21 @@ func (s *Server) describe(sp *state.Space, n *state.Node) *api.LayoutStack {
 			out.Direction = api.Down
 		}
 		out.First, out.Second = s.describe(sp, n.First), s.describe(sp, n.Second)
+		switch {
+		case out.First == nil:
+			return out.Second
+		case out.Second == nil:
+			return out.First
+		}
 		return out
 	}
 	for _, t := range sp.StackTabs(n.Stack) {
-		out.Tabs = append(out.Tabs, s.describeTab(t))
+		if !elsewhere(t) {
+			out.Tabs = append(out.Tabs, s.describeTab(t))
+		}
+	}
+	if len(out.Tabs) == 0 {
+		return nil
 	}
 	return out
 }

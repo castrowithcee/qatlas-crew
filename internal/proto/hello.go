@@ -64,6 +64,10 @@ const (
 	// CapTabKinds means that there are tabs without a terminal, and that the client
 	// draws them itself. For any other client they are panes that did not start.
 	CapTabKinds = "tab.kinds"
+	// CapTabMirrors means that a tab can show the terminal of a tab in another space,
+	// and that the client draws the pane it names there. For a client that only knows
+	// CapTabKinds it is a tab of an unknown kind, and the view has no pane there.
+	CapTabMirrors = "tab.mirrors"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

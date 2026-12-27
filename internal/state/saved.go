@@ -75,6 +75,7 @@ func (v *Saved) Check() error {
 		return err
 	}
 	s.dropBadAgentNames() // nothing else is lost with one
+	s.dropLostMirrors()   // nor with what a mirror showed
 	for _, sp := range s.Spaces {
 		s.fit(sp, "") // nor with a wrong size
 	}

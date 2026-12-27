@@ -1,9 +1,10 @@
 package state
 
 // normalize repairs what an operation may have left behind for clients: a
-// valid space, one active stack in every space, one active tab in every stack, and
-// a size owner in the foreground that still looks at its space. It is the safety net
-// behind the explicit choices of the operations.
+// valid space, one active stack in every space, one active tab in every stack, a size
+// owner in the foreground that still looks at its space, and a place in sight for the
+// size of a terminal. It is the safety net behind the explicit choices of the
+// operations.
 func (s *Session) normalize() {
 	keys := map[ID]bool{}
 	for _, sp := range s.Spaces {
@@ -22,6 +23,7 @@ func (s *Session) normalize() {
 			sp.sizeOwner = ""
 		}
 	}
+	s.settlePlaces()
 }
 
 func (s *Session) fixPlace(c *client) {

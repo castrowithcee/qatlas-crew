@@ -395,10 +395,11 @@ func (s *Server) sync(launch launch) {
 				s.panes[id].env = s.paneEnv(sp.ID, t.ID, id)
 				fresh = append(fresh, s.panes[id])
 			}
-			room := framing.Inner(state.Rect{W: t.Cols, H: t.Rows})
+			at := s.session.SizeTab(t)
+			room := framing.Inner(state.Rect{W: at.Cols, H: at.Rows})
 			s.panes[id].noBar.Store(!bars)
-			cols, rows := s.inset(id)
-			s.panes[id].setSize(room.W-cols, room.H-rows, t.Cell())
+			cols, rows := s.inset(id, at.ID)
+			s.panes[id].setSize(room.W-cols, room.H-rows, at.Cell())
 		}
 	}
 	focused := s.focused()

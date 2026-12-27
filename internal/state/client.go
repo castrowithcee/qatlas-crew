@@ -33,8 +33,8 @@ func (c *client) show(sp *Space, t *Tab) {
 }
 
 // ClientView is what a client currently looks at. Tab is the active one of the
-// active stack, ShownTabs lists those of the other stacks too. Pane is empty for a
-// tab without a terminal.
+// active stack, ShownTabs lists those of the other stacks too. Pane is that of
+// Tab.Terminal, so for a mirror it is in another space.
 type ClientView struct {
 	ID         ClientID
 	Space      ID
@@ -62,6 +62,7 @@ func (s *Session) Attach(id ClientID, cols, rows int) error {
 		return err
 	}
 	s.act(s.clients[id])
+	s.sizeHere(s.clients[id])
 	return nil
 }
 
@@ -169,6 +170,7 @@ func (s *Session) SetOneTab(id ClientID, on bool) error {
 	}
 	if !c.behind { // it has other tabs in sight, whether or not a size changed
 		s.emitView(c, EvClientView)
+		s.settlePlaces()
 	}
 	return nil
 }
@@ -190,16 +192,28 @@ func (s *Session) forgetCells() {
 }
 
 // Touch marks a client as the one acting in its space, for example when it
-// types. The space takes that client's size.
+// types. The space takes that client's size, and the terminal of the tab it is at the
+// room it has there.
 func (s *Session) Touch(id ClientID) error {
 	c, err := s.client(id)
 	if err != nil {
 		return err
 	}
-	s.lastActive = id
+	s.touch(c)
+	s.sizeHere(c)
+	return nil
+}
+
+func (s *Session) touch(c *client) {
+	s.lastActive = c.id
 	s.remember(c)
 	s.act(c)
-	return nil
+}
+
+func (s *Session) sizeHere(c *client) {
+	if _, t, err := s.FindTab(c.tab()); err == nil {
+		s.sizeAt(c, t)
+	}
 }
 
 // act makes c the size owner of its space, unless it is in the background.
@@ -219,6 +233,9 @@ func (s *Session) act(c *client) {
 			s.emit(Event{Kind: EvStacksChanged, Space: sp.ID, Client: c.id})
 		}
 		s.fit(sp, c.id)
+		if other {
+			s.settlePlaces() // other tabs are in sight
+		}
 	}
 }
 
@@ -276,6 +293,7 @@ func (s *Session) view(c *client, kind string) {
 	s.lastActive = c.id
 	s.normalize()
 	s.act(c)
+	s.sizeHere(c)
 	s.emitView(c, kind)
 }
 
@@ -291,10 +309,10 @@ func (s *Session) key(c *client) ID {
 	return ""
 }
 
-// focused is the pane of the tab c is at, "" without one.
+// focused is the pane whose terminal the tab c is at shows, "" without one.
 func (s *Session) focused(c *client) ID {
 	if _, t, err := s.FindTab(c.tab()); err == nil {
-		return t.Pane.ID
+		return t.Terminal()
 	}
 	return ""
 }

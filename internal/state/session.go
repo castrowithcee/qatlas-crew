@@ -66,12 +66,14 @@ type Group struct {
 // Tab holds one pane, or what its Kind says. An empty Name stands for the position in
 // the space. Cols and Rows are the size of the contents of its stack, whether it shows or
 // not. Back is the tab it was opened from, see NewTabFrom. It may be gone. Dir is unset
-// for a terminal, whose folder is that of its program.
+// for a terminal, whose folder is that of its program. Of is the pane of a mirror.
 type Tab struct {
 	ID    ID     `json:"id"`
 	Kind  Kind   `json:"kind,omitempty"`
 	Dir   string `json:"dir,omitempty"`
 	Path  string `json:"path,omitempty"`
+	Of    ID     `json:"of,omitempty"`
+	Away  bool   `json:"away,omitempty"`
 	Name  string `json:"name"`
 	Group ID     `json:"group,omitempty"`
 	Stack ID     `json:"stack,omitempty"`
@@ -89,6 +91,9 @@ type Pane struct {
 	Name string `json:"name,omitempty"`
 	// AgentName names the agent in the pane, see NameAgent.
 	AgentName string `json:"agent_name,omitempty"`
+	// Place is the mirror whose room decides the size of the terminal, unset for the
+	// tab of the pane, see SizeTab.
+	Place ID `json:"place,omitempty"`
 }
 
 // TabJSON is a Tab as clients and the saved session have it. A client from the time
@@ -184,13 +189,16 @@ func (s *Session) FindPlace(id ID) (*Space, *Group, error) {
 }
 
 // HomeTab is the tab that stands for the folder of the space: the first one outside every group, else the first one. A
-// terminal comes before the others outside the groups, and a file, whose folder may be another one, last.
+// terminal comes before the others outside the groups. A file and what is Away, whose folder may be another one, come
+// after those, and a mirror last.
 func (sp *Space) HomeTab() *Tab {
 	rank := func(t *Tab) int {
 		switch {
+		case t.Kind == KindMirror:
+			return 4
 		case t.Group != "":
 			return 3
-		case t.Kind == KindFile:
+		case t.Kind == KindFile || t.Away:
 			return 2
 		case t.Kind != KindTerminal:
 			return 1

@@ -67,7 +67,7 @@ type client struct {
 	asked      *asked              // a notification without an answer
 	warned     bool                // knows of the handover
 
-	insets map[state.ID]api.PaneInset // what is kept free for it in panes
+	insets map[state.ID]paneInset // what is kept free for it in panes
 }
 
 // newClient is called with s.mu held.
@@ -133,7 +133,7 @@ func (c *client) handshake() error {
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
-			proto.CapTransfer, proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds},
+			proto.CapTransfer, proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn
@@ -299,7 +299,7 @@ func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
 	out := api.Event{Space: e.Space, Tab: e.Tab, Stack: e.Stack, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code,
 		View: s.movedView(c, e)}
 	if movesView(e) {
-		out.Pane = c.wirePane(e.Tab, e.Pane)
+		out.Pane = s.wirePane(c, e.Tab, e.Pane)
 	}
 	if p := s.panes[e.Pane]; p != nil && e.Kind == state.EvPaneUpdated {
 		info := s.paneFor(c, p)

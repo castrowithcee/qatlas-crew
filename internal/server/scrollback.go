@@ -45,7 +45,7 @@ func (c *client) editScrollback(p api.PaneScrollback) (any, error) {
 	l := c.inherit(api.Launch{Command: append(command, file)}, p.Pane)
 	l.scratch = file
 	res, err := c.create(l, p.Focus, func(s *state.Session) (*state.Tab, error) {
-		_, t, err := s.FindPane(p.Pane)
+		_, t, err := s.TabFor(c.id, p.Pane)
 		if err != nil {
 			return nil, err
 		}

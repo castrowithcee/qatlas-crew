@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -395,7 +394,7 @@ func (s *Server) livePane(id state.ID) (*pane, error) {
 }
 
 // acting finds the pane a client acts on. Acting makes the client the one that
-// decides the size of the space it looks at.
+// decides the size of the space it looks at, and the pane has its size from there.
 func (c *client) acting(id state.ID) (*pane, error) {
 	var target *pane
 	script := false
@@ -408,16 +407,12 @@ func (c *client) acting(id state.ID) (*pane, error) {
 			target, c.s.active = c.popup, c
 			return nil
 		}
-		_, t, err := c.s.session.FindPane(id)
-		if err != nil {
+		if _, _, err := c.s.session.FindPane(id); err != nil {
 			return err
 		}
 		target = c.s.panes[id]
-		if v, err := c.s.session.View(c.id); err == nil {
+		if c.s.session.TouchPane(c.id, id) == nil { // it has a view
 			c.s.active = c
-			if v.Space != "" && slices.Contains(c.s.shownTabs(c.id), t.ID) {
-				return c.s.session.Touch(c.id)
-			}
 		}
 		return nil
 	})
