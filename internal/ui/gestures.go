@@ -363,7 +363,7 @@ func (m *Model) pushed(t target) {
 	case onStatus:
 		m.client.Ordered(func() { m.statusClick(t.action) })
 	case onRetry:
-		m.client.Act(api.MethodPaneFocus, api.Target{ID: t.id})
+		m.focusPane(t.id)
 		m.client.Send(api.MethodPaneRetry, api.Target{ID: t.id})
 	default:
 		m.do(t.action)

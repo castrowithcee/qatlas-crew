@@ -135,6 +135,27 @@ func TestNothingAboutTheVisibleTab(t *testing.T) {
 	}
 }
 
+// TestNothingAboutTheVisibleMirror of an agent whose own tab is in another space.
+func TestNothingAboutTheVisibleMirror(t *testing.T) {
+	f, hidden := telling(t, &config.Notify{Delivery: config.DeliveryCrew, DelaySeconds: 1}, &teller{})
+	var other state.ID
+	f.server.Change(func(s *state.Session) { other = s.NewSpace("other", "") })
+	f.settle()
+	f.model.openEntry(other)
+	f.settle()
+	f.model.agentMenu(hidden, 1, 1)
+	f.choose("Open beside")
+	f.settle()
+	if f.client.Focused() != hidden {
+		t.Fatal("no mirror")
+	}
+	f.reports(hidden, api.AgentBlocked)
+	f.later(time.Second)
+	if got := f.toast(); got != "" {
+		t.Errorf("shows %q", got)
+	}
+}
+
 func TestMissingToolsAreSaidOnce(t *testing.T) {
 	set := &config.Notify{Delivery: config.DeliverySystem, Sound: true, DelaySeconds: 1}
 	sys := &teller{out: notify.Outcome{Missing: true, NoPlayer: true}}

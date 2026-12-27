@@ -162,8 +162,8 @@ func (m *Model) tell(one machines.Machine, c notify.Change) {
 	_, current := m.client.Tab()
 	a, pane := m.side.Alerts, one.Client.Pane(state.ID(c.Pane))
 	set := a.Settings()
-	effects := notify.Decide(one.ID == m.machine.now.ID && current != nil && current.ID == tab.ID, m.alerts.unfocused)
-	where, key := place(sp, tab), c.Pane
+	effects := notify.Decide(one.ID == m.machine.now.ID && current != nil && current.Terminal() == tab.Pane.ID, m.alerts.unfocused)
+	where, key := place(one.Client, sp, tab), c.Pane
 	if one.ID != machines.Own {
 		where, key = one.Name+" · "+where, one.ID+keySign+key
 	}
@@ -215,11 +215,11 @@ func findPane(c *client.Client, id state.ID) (*state.Space, *state.Tab) {
 }
 
 // place names the space of a pane, and its tab if the space has several.
-func place(sp *state.Space, t *state.Tab) string {
+func place(c *client.Client, sp *state.Space, t *state.Tab) string {
 	if len(sp.Tabs) < 2 {
 		return sp.Name
 	}
-	return sp.Name + " · " + TabName(sp, t)
+	return sp.Name + " · " + TabName(c, sp, t)
 }
 
 // soundFile is the own sound file for k, empty for that of the system.

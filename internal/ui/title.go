@@ -78,11 +78,11 @@ func (m *Model) titleValue(placeholder string) string {
 	case config.TitleWorkspace:
 		return sp.Name
 	case config.TitleTab:
-		return TabName(sp, tab)
+		return TabName(m.client.Client, sp, tab)
 	case config.TitlePane:
-		return tab.Pane.Name
+		return m.paneOf(tab).Name
 	case config.TitleTerminal:
-		return withoutActivity(m.client.Pane(tab.Pane.ID).Title)
+		return withoutActivity(m.client.Pane(tab.Terminal()).Title)
 	}
 	return ""
 }

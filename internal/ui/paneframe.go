@@ -101,7 +101,7 @@ func (m *Model) paneSettings() config.PaneSettings {
 // paneTitle names the pane of a tab: the title a script reported, else the name a person gave it, else its agent with
 // the folder unless that is turned off, else the title of its program.
 func (m *Model) paneTitle(tab *state.Tab) string {
-	info := m.client.Pane(tab.Pane.ID)
+	info := m.client.Pane(tab.Terminal())
 	title := info.Title
 	if info.Agent != "" && m.paneSettings().AgentLabels {
 		title = info.Agent
@@ -112,8 +112,8 @@ func (m *Model) paneTitle(tab *state.Tab) string {
 			title += " · " + m.tilde(info.Dir)
 		}
 	}
-	if tab.Pane.Name != "" {
-		title = tab.Pane.Name
+	if name := m.paneOf(tab).Name; name != "" {
+		title = name
 	}
 	if r := info.Reported; r != nil && r.Title != "" {
 		title = r.Title

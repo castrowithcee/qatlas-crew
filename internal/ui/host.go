@@ -276,8 +276,18 @@ func (h areaHost) open(p api.TabOpen, ask func(Area)) {
 	if h.gone() {
 		return
 	}
-	p.Space, p.Group = h.of.space, h.of.group
-	h.m.openTab(p, func(a *areaTab) {
+	sp, t := tabIn(h.m.client.Client, h.of.tab)
+	if t == nil {
+		return
+	}
+	var from state.ID
+	if o := h.m.otherTab(sp, t); o != nil {
+		from = o.ID
+	}
+	h.m.openTab(h.m.areaFrom(p, sp, t), func(a *areaTab) {
+		if a.Kind == state.KindFile {
+			a.from = from
+		}
 		ask(a.Area)
 		a.told = false // so that AreaShown comes again
 	})
@@ -297,7 +307,7 @@ func (h areaHost) FocusPane(pane state.ID) {
 		return
 	}
 	h.ToTerminal()
-	h.m.client.Act(api.MethodPaneFocus, api.Target{ID: pane})
+	h.m.focusPane(pane)
 }
 
 // unsaved is the work of an area that is not saved.

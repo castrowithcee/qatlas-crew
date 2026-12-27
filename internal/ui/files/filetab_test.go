@@ -24,7 +24,7 @@ func (f *fixture) tabs() (out []string) {
 	sp, _ := f.client.Tab()
 	for _, t := range sp.Tabs {
 		if t.Kind == state.KindFile {
-			out = append(out, ui.TabName(sp, t))
+			out = append(out, ui.TabName(f.client, sp, t))
 		}
 	}
 	return out

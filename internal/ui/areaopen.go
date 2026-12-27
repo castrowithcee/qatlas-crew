@@ -28,6 +28,8 @@ func kindTitle(kind state.Kind) string {
 		return "Terminal"
 	case state.KindFile:
 		return "File"
+	case state.KindMirror:
+		return "Mirror"
 	}
 	return clean(string(kind), false)
 }
@@ -36,8 +38,11 @@ func kindTitle(kind state.Kind) string {
 // unsaved changes.
 func (m *Model) tabIcon(t *state.Tab) (out string) {
 	name := look.ActionIcon(kindTitle(t.Kind))
-	if t.Kind == state.KindFile {
+	switch t.Kind {
+	case state.KindFile:
 		name = look.FileIcon(fileName(t))
+	case state.KindMirror:
+		name = look.ActionIcon(m.mirrorIcon(t))
 	}
 	if icon := m.iconStyles().Icon(name); icon != "" {
 		out = icon + " "
@@ -48,27 +53,24 @@ func (m *Model) tabIcon(t *state.Tab) (out string) {
 	return out
 }
 
-// offered are the kinds to open for the space or worktree group of the active tab. Only a folder with repositories has
-// something for the overview and git.
+// offered are the kinds to open for the folder of the active tab.
 func (m *Model) offered() (out []state.Kind) {
-	sp, tab := m.client.Tab()
-	if sp == nil || m.areas.make == nil {
+	if m.space() == nil || m.areas.make == nil {
 		return nil
 	}
-	repos := m.hasRepo(m.areaSpace())
 	for _, k := range areaKinds {
-		if k.kind == state.KindFiles || repos || sp.Showing(k.kind, tab.Group) != nil {
+		if m.showsKind(k.kind) {
 			out = append(out, k.kind)
 		}
 	}
 	return out
 }
 
-// openArea shows the tab of the kind for the space or worktree group of the active tab. A new one goes into the active
-// group.
+// openArea shows the tab of the kind for the folder of the active tab: that of its space or worktree group, or see
+// otherTab. A new one goes into the active group.
 func (m *Model) openArea(kind state.Kind) {
 	if sp, tab := m.client.Tab(); sp != nil {
-		m.openTab(api.TabOpen{Kind: kind, Space: sp.ID, Group: tab.Group}, nil)
+		m.openTab(m.areaFrom(api.TabOpen{Kind: kind}, sp, tab), nil)
 	}
 }
 
@@ -82,7 +84,7 @@ func (m *Model) openTab(p api.TabOpen, then func(*areaTab)) {
 			" runs an older version of qcrew, which has no tabs for this. Update qcrew there, then restart the session.")
 		return
 	}
-	if sp := m.space(); sp != nil && sp.ID == p.Space {
+	if sp := m.space(); sp != nil && sp.ID == p.Space && p.Stack == "" {
 		p.Stack = m.client.Stack()
 	}
 	var tab state.ID
@@ -164,8 +166,8 @@ func (m *Model) askLeft(a *areaTab) {
 // reopen brings back the tab of an area that is left, in a new space for its folder if that has closed too.
 func (m *Model) reopen(a *areaTab) {
 	a.asked = false // in case it does not work
-	again := func(space, group state.ID) {
-		p := api.TabOpen{Kind: a.Kind, Space: space, Group: group}
+	again := func(space, group, of state.ID) {
+		p := api.TabOpen{Kind: a.Kind, Space: space, Group: group, Of: of}
 		if a.Kind == state.KindFile {
 			p.Dir, p.Path = a.Dir, a.Path
 		}
@@ -183,15 +185,20 @@ func (m *Model) reopen(a *areaTab) {
 	}
 	sp := m.spaceByID(a.space)
 	_, g := m.groupByID(a.group)
-	if sp != nil && (a.group == "" || g != nil) {
-		again(a.space, a.group)
+	if sp != nil && a.Away {
+		if o := m.tabForDir(sp, a.Dir); o != nil {
+			again(a.space, "", o.ID)
+			return
+		}
+	} else if sp != nil && (a.group == "" || g != nil) {
+		again(a.space, a.group, "")
 		return
 	}
 	m.client.Act(api.MethodSpaceCreate,
 		api.SpaceCreate{Name: client.SpaceName(a.Dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: a.Dir}})
 	m.client.Ordered(func() {
 		if now := m.space(); now != nil && now.ID != a.space {
-			again(now.ID, "")
+			again(now.ID, "", "")
 		}
 	})
 }

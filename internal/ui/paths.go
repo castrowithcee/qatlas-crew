@@ -19,7 +19,7 @@ type frameChoice func(*Model)
 // terminal used last is on the same machine, to insert it there.
 func (m *Model) pathEntries(at api.PathAt) []entry {
 	out := []entry{m.copyPathEntry(at)}
-	id := m.client.Terminal()
+	id := m.terminal()
 	sp, _ := m.client.Tab()
 	if id == "" || sp == nil || sp.Host != m.hostOf(at) {
 		return out

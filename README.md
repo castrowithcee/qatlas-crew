@@ -257,6 +257,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - A space shows its branch, the number of changed files and the commits to push `↑` and pull `↓`. A folder that holds
   several repositories shows their number and the changed files in all of them.
 - Click a space to show it, drag it to reorder, and click `▾` to fold its worktrees. Click an agent to go to its pane.
+  Drag an agent of another space over a group to [show it there as well](#panes), with the same places as for a tab,
+  see below. `Open beside` in the menu of an agent or a space puts it to the right of the active group.
   The wheel scrolls the list, `by space ▾` or `by urgency ▾` sorts the agents. The keys for spaces and agents choose
   their tab.
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
@@ -332,6 +334,14 @@ one direction form a row, side by side or one above the other. They are all the 
 one. A split in the other direction counts as one group of the row. Once you have moved a line of a row, by mouse or
 keys, your sizes stay: a split halves only its neighbor, and a closed group leaves its room to a neighbor. Double-click
 a line of the row or pick `Even out the row` to make them equal again.
+
+An agent of another space can show beside your own terminals: drag it from the sidebar, or pick `Open beside` in its
+menu, or in the menu of a space for the terminal used last there. It gets a tab with the name of its space and its
+status, and works there like any terminal. It stays in its space, and the sidebar lists it once. While its tab is
+active, the status line, `Overview`, `Files` and `Git` are about the folder of the agent. Closing the tab, in whatever
+way, ends nothing, and `Go to agent` in its menu leads to the space of the agent. The tab goes when the program ends.
+A program has one size, that of the place where you used it last; elsewhere it is cut off or leaves room free. Agents
+of [another machine](#other-machines) cannot show beside.
 
 `Zoom the group`, also `Zoom` in the menu of a terminal, shows the active group alone; `Unzoom` in the top row or the
 same action brings the others back. Focus keys work meanwhile and show the other group alone.

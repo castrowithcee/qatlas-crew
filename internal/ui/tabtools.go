@@ -132,16 +132,9 @@ func (m *Model) areaTools() (out []tool) {
 	return out
 }
 
-// openChanges counts the changed files of the space or worktree in view, 0 if the
-// server says nothing about it.
+// openChanges counts the changed files of the folder in view, 0 if the server says
+// nothing about it.
 func (m *Model) openChanges() int {
-	sp := m.areaSpace()
-	if sp == nil {
-		return 0
-	}
-	if info, ok := m.client.Git(sp.ID); ok {
-		return info.Files
-	}
-	sum, _ := m.client.Folder(sp.ID)
-	return sum.Files
+	_, files := m.gitHead()
+	return files
 }

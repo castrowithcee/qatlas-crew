@@ -75,7 +75,7 @@ var actionIcons = map[string]tui.IconName{
 	"Show or hide the sidebar": icons.LayoutSidebar, "Read the settings file again": IconRefresh,
 	"Update qcrew": icons.Sparkles, "What's new": icons.Sparkles, "Detach, programs go on": IconDetach,
 	// menus
-	"Close pane": icons.Cross, "Close tab": icons.Cross, "Close space": icons.Cross, "Go to agent": icons.Location,
+	"Close pane": icons.Cross, "Close tab": icons.Cross, "Close space": icons.Cross, "Go to agent": icons.Location, "Open beside": IconBeside,
 	"Rename pane": icons.Edit, "Rename tab": icons.Edit, "Rename space": icons.Edit, "Clear pane name": IconClear,
 	"Pin to top": icons.Pin, "Unpin": icons.Pin, "New space here": icons.Plus, "Open entry": icons.ExternalLink,
 	"Reconnect": IconRefresh, "Machines": icons.Server, "Sidebar settings": icons.Settings,

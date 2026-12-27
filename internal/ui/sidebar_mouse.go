@@ -82,6 +82,8 @@ func (m *Model) sideGesture(t target, g Gesture) {
 		m.dragSideBar(t.kind, g)
 	case onSpace:
 		m.spaceGesture(t, g)
+	case onAgent:
+		m.agentGesture(t, g)
 	case onHost:
 		if clicked(g) {
 			m.client.Ordered(func() { m.openHost(t.machine) })
@@ -111,8 +113,6 @@ func (m *Model) sideClick(t target) {
 		m.side.toggleGroups(scopedID(t.machine, t.id))
 		m.side.save()
 		m.relayout()
-	case onAgent:
-		m.openAgent(t.machine, t.id)
 	}
 }
 

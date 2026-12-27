@@ -74,7 +74,7 @@ func makeActions() map[string]func(*Model) {
 		"goto":      (*Model).showGoTo,
 		"transfers": (*Model).showTransfers,
 		"doctor":    (*Model).showDoctor,
-		"snippets":  func(m *Model) { m.showSnippets(m.client.Terminal()) },
+		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
 
 		actSaveSnippet: func(m *Model) { m.saveSelection(m.client.Focused()) },
 	}
@@ -112,7 +112,7 @@ func (m *Model) perform(t config.Target) {
 
 // inTerminal runs fn once the terminal used last in the space has the keyboard.
 func (m *Model) inTerminal(fn func(*Model)) {
-	if m.client.Terminal() == "" {
+	if m.terminal() == "" {
 		m.hintRefused("There is no terminal in this space")
 		return
 	}
@@ -124,12 +124,6 @@ func (m *Model) inTerminal(fn func(*Model)) {
 	})
 }
 
-func (m *Model) focusPane(id state.ID) {
-	if id != m.client.Focused() {
-		m.client.Act(api.MethodPaneFocus, api.Target{ID: id})
-	}
-}
-
 // focusKey goes to the tab with the state.Tab.Key and reports whether there is one.
 func (m *Model) focusKey(key state.ID) bool {
 	for _, sp := range m.client.Spaces() {
@@ -137,7 +131,7 @@ func (m *Model) focusKey(key state.ID) bool {
 			switch {
 			case key == "" || t.Key() != key:
 			case t.Kind == state.KindTerminal:
-				m.focusPane(key)
+				m.goToPane(key)
 				return true
 			default:
 				m.selectTab(key)
@@ -153,7 +147,7 @@ func (m *Model) clearPane(id state.ID) {
 }
 
 func (m *Model) closePane() {
-	if m.areaHasKeys() {
+	if _, tab := m.client.Tab(); tab.Kind != state.KindTerminal { // the pane of a mirror is not of this tab
 		m.closeTab()
 		return
 	}

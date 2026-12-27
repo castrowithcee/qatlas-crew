@@ -258,6 +258,35 @@ func TestOverview(t *testing.T) {
 	}
 }
 
+// TestOverviewOfAnotherFolder lists the agents that work there, in whatever space.
+func TestOverviewOfAnotherFolder(t *testing.T) {
+	f := start(t, 140, 24, demo())
+	agent(f)
+	f.server.Change(func(s *state.Session) { s.NewSpace("there", "") })
+	f.sync()
+	own, there := f.client.Spaces()[0], f.client.Spaces()[1].Tabs[0].Pane.ID
+	f.server.Describe(api.Pane{ID: there, Status: api.StatusRunning, Agent: "codex", AgentStatus: api.AgentIdle, Dir: "/there/cmd"})
+	f.sync()
+	where := func(tab state.ID) string {
+		got := f.area.agentsOf(&place{space: own.ID, tab: tab})
+		if len(got) != 1 {
+			t.Fatalf("agents %+v", got)
+		}
+		return got[0].info.Agent + " " + got[0].where
+	}
+	if got := where(own.Tabs[0].ID); got != "claude tab 1" {
+		t.Errorf("in the space %q", got)
+	}
+	var tab state.ID
+	f.server.Change(func(s *state.Session) {
+		tab, _ = s.NewTabOf(state.Content{Kind: state.KindOverview, Dir: "/there", Away: true}, own.ID, "", "", "")
+	})
+	f.sync()
+	if got := where(tab); got != "codex there" {
+		t.Errorf("in the folder %q", got)
+	}
+}
+
 func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f := start(t, 50, 24, demo())
 	f.click("Switch")

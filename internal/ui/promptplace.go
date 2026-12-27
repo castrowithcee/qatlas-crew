@@ -7,7 +7,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const (
@@ -100,7 +99,7 @@ func (m *Model) placeOf(w *promptWindow) (promptPlace, bool) {
 // focus has the room of all groups alone where its own terminal is too small.
 func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
 	for _, g := range l.groups {
-		if g.tab == nil || g.tab.Kind != state.KindTerminal {
+		if g.tab == nil || g.tab.Terminal() == "" {
 			continue
 		}
 		t := m.tileOf(g)

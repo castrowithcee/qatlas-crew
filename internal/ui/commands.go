@@ -43,7 +43,7 @@ func (m *Model) runCommand(n int) {
 		return
 	}
 	c := list[n-1]
-	req := api.CommandRun{Pane: m.client.Terminal(), Type: c.Type, Command: c.Command, Label: commandLabel(c)}
+	req := api.CommandRun{Pane: m.terminal(), Type: c.Type, Command: c.Command, Label: commandLabel(c)}
 	if c.Type == config.CommandPopup {
 		m.openFloat(c, req)
 		return

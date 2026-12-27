@@ -111,5 +111,5 @@ func TestNoInsertForAnotherMachine(t *testing.T) {
 	})
 	far := f.space("far").ID
 	f.rightClick("space:" + string(far))
-	f.wantEntries("Copy path", "Pin to top", "Rename", "Close")
+	f.wantEntries("Copy path", "Pin to top", "Rename", "Open beside", "Close")
 }
