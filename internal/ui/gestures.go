@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"strconv"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -28,7 +27,7 @@ const (
 	onFrame  targetKind = iota // of a pane, the focus is all it takes
 	onScreen                   // of a pane
 	onBar                      // the scrollbar of a pane
-	onBorder                   // between panes or groups
+	onBorder                   // between groups
 	onButton
 	onRetry
 	onRow // of the tabs of a group, where nothing is
@@ -182,14 +181,6 @@ func (m *Model) placeTab(l layout, g group, add func(Surface, target)) {
 	for _, t := range tiles {
 		if t.sides != 0 {
 			add(Surface{ID: "frame:" + string(t.id), Rect: t.outer}, target{kind: onFrame, tile: t})
-		}
-	}
-	if g.tab != nil {
-		for i, b := range g.tab.Borders() {
-			if r, ok := borderRect(g.at, b, m.client.Framing()); ok {
-				add(Surface{ID: "border:" + string(g.tab.ID) + ":" + strconv.Itoa(i), Rect: r},
-					target{kind: onBorder, border: b, room: within(g.at, b.Area)})
-			}
 		}
 	}
 	for _, t := range tiles {

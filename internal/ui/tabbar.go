@@ -179,9 +179,9 @@ func (m *Model) tabNeed(g group, gap int) (need, least int) {
 	need = m.tabWidths(sp, g, gap).total + gap
 	least = tabExtra + closeWidth + 1 + gap + 2*(arrowWidth(gap)+gap) + gap
 	if m.mouseSettings().Capture {
-		long, short := m.splitLabels()
-		need += newWidth + gap + m.method.StringWidth(long)
-		least = min(least+newWidth+gap+m.method.StringWidth(short), need-m.method.StringWidth(long)+m.method.StringWidth(short))
+		_, short := m.splitLabels() // "Split" gives up its name before the toolbar does
+		need += newWidth + gap + m.method.StringWidth(short)
+		least = min(least+newWidth+gap+m.method.StringWidth(short), need)
 	}
 	return need, min(least, need)
 }

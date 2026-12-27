@@ -16,18 +16,14 @@ func (m *Model) borderGesture(t target, g Gesture) {
 	if b.Side == state.Down {
 		side = api.Down
 	}
-	if b.Stack != "" {
-		m.client.Act(api.MethodStackEven, api.StackEven{Stack: b.Stack, Side: side})
-		return
-	}
-	m.client.Act(api.MethodPaneEven, api.PaneEven{Pane: b.Pane, Side: side})
+	m.client.Act(api.MethodStackEven, api.StackEven{Stack: b.Stack, Side: side})
 }
 
-// borderRatio is an api.PaneRatio, or with stack an api.StackRatio.
+// borderRatio is an api.StackRatio still to be sent.
 type borderRatio struct {
-	pane, stack state.ID
-	side        string
-	ratio       float64
+	stack state.ID
+	side  string
+	ratio float64
 }
 
 // dragBorder moves the border of a split, which has area on the screen.
@@ -45,7 +41,7 @@ func (m *Model) dragBorder(b state.Border, area Rect, g Gesture) {
 		return
 	}
 	ratio := float64(at-m.drag.grab-from) / float64(max(room, 1))
-	next := borderRatio{b.Pane, b.Stack, side, min(max(ratio, 0), 1)}
+	next := borderRatio{b.Stack, side, min(max(ratio, 0), 1)}
 	if next != m.drag.last {
 		m.drag.last, m.drag.ratio = next, &next
 	}
@@ -68,9 +64,5 @@ func (m *Model) sendRatio() {
 		return
 	}
 	m.drag.ratio, m.drag.sentAt = nil, m.now()
-	if r.stack != "" {
-		m.client.SendLatest("ratio", api.MethodStackResize, api.StackRatio{Stack: r.stack, Side: r.side, Ratio: r.ratio})
-		return
-	}
-	m.client.SendLatest("ratio", api.MethodPaneRatio, api.PaneRatio{Pane: r.pane, Side: r.side, Ratio: r.ratio})
+	m.client.SendLatest("ratio", api.MethodStackResize, api.StackRatio{Stack: r.stack, Side: r.side, Ratio: r.ratio})
 }

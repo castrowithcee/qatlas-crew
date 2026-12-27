@@ -17,7 +17,7 @@
 |  Settings                              |
 |  + new space                           |
 |  Pane…                                 |
-|  Move and resize…                      |
+|  Group…                                |
 |  Tab…                                  |
 |  Space…                                |
 |  Go to                                 |

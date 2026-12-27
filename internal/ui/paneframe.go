@@ -204,24 +204,3 @@ func (m *Model) paneTitle(tab *state.Tab, id state.ID) string {
 	}
 	return clean(title, false)
 }
-
-// borderRect is where the border of a split is dragged: the two lines that meet there, the one line they
-// share or the blank column between panes. ok is false if nothing shows there.
-func borderRect(area Rect, b state.Border, f state.Framing) (Rect, bool) {
-	off := f.Borders == state.FrameOff
-	if off && f.NoGaps {
-		return Rect{}, false
-	}
-	from, size := b.Pos-1, 2
-	switch {
-	case off:
-		size = 1
-	case f.NoGaps:
-		from, size = b.Pos, 1
-	}
-	r := within(area, b.Area)
-	if b.Side == state.Right {
-		return Rect{area.X + from, r.Y, size, r.Height}, true
-	}
-	return Rect{r.X, area.Y + from, r.Width, size}, true
-}

@@ -111,6 +111,10 @@ func (m *Model) tools() []tool {
 		}
 		add("stack", label, styles.Icon(look.IconStack), onStack, 25)
 	}
+	if sp := m.space(); sp != nil && sp.Zoomed && !m.covered() { // the way out of a zoom by mouse
+		out = append(out, tool{Action: look.Action{ID: "unzoom", Label: "Unzoom", Icon: styles.Icon(look.IconZoom)},
+			target: target{kind: onButton, action: actZoom}})
+	}
 	add("full", "", cmp.Or(styles.Icon(look.IconZoom), "⤢"), onFull, 150)
 	label := m.actionsLabel()
 	if m.sideWidth() == 0 && m.mouseSettings().Capture { // no sidebar to hold the menu

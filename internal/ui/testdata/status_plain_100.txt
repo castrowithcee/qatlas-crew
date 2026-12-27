@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split              ⊞ Overview   ⎇ Git   ✎   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫        ⊞ Overview   ⎇ Git   ✎ Edit prompt   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │                                                                          |
 | · one                   │                                                                          |
 |                         │                                                                          |
@@ -7,7 +7,7 @@
 |      « Hide sidebar                                                                                |
 | ~/repos/shop-api                                                                                   |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa............aaaaaaaaaaaa.aaaaaaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaa......aaaaaaaaaaaa.aaaaaaa.aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab..........................................................................|
 |dddeeedddddddddddddddddddb..........................................................................|
 |.........................b..........................................................................|

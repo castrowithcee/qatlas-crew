@@ -69,21 +69,6 @@ func TestPanesWithoutScrollbars(t *testing.T) {
 	f.snapshot("panes_no_scrollbars")
 }
 
-func TestBorderDragPlaces(t *testing.T) {
-	area := Rect{2, 1, 20, 10}
-	b := state.Border{Side: state.Right, Area: state.Rect{W: 20, H: 10}, Pos: 10}
-	for framing, want := range map[state.Framing]Rect{
-		{}:                                      {11, 1, 2, 10},
-		{NoGaps: true}:                          {12, 1, 1, 10},
-		{Borders: state.FrameOff}:               {11, 1, 1, 10},
-		{Borders: state.FrameOff, NoGaps: true}: {},
-	} {
-		if got, ok := borderRect(area, b, framing); got != want || ok != (want.Width > 0) {
-			t.Errorf("%+v: %v", framing, got)
-		}
-	}
-}
-
 func TestAgentLabelsOnBorders(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
 	f.server.Change(func(s *state.Session) {

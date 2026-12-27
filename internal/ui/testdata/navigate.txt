@@ -8,7 +8,7 @@
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
-|      « Hide sidebar       NAVIGATE  web ▾  ↑↓ enter, tab pane, esc × ───────────────────────────────────┘|
+|      « Hide sidebar       NAVIGATE  web ▾  ↑↓ enter, tab group, esc × ──────────────────────────────────┘|
 |                                                                                                          |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa.aaaaaaaaa..................................aaa.aaaaaaaaaaa|
@@ -21,7 +21,7 @@
 |.........................bd......................................db......................................b|
 |.........................bd......................................db......................................b|
 |.........................bd......................................db......................................b|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaagggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |..........................................................................................................|
 
 a "\x1b[2;7m"

@@ -90,7 +90,12 @@ func TestSplitTab(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	f.send(keys("ctrl+b", "right", "ctrl+b", "z")...)
+	f.on("pane:" + string(ids[1]))
+	f.server.Change(func(s *state.Session) { // as "qcrew pane zoom" does it
+		if err := s.ToggleZoom(ids[1]); err != nil {
+			t.Error(err)
+		}
+	})
 	f.settle()
 	f.show(ids[1], cursorAt(1, 1), "upper right, zoomed")
 	f.snapshot("zoom")

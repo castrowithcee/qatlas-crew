@@ -11,6 +11,8 @@ import (
 // Actions that other parts of the frame ask for. config.Actions lists all.
 const (
 	actSplitRight = "split_vertical"
+	actSplitLeft  = "split_left"
+	actSplitUp    = "split_up"
 	actSplitDown  = "split_horizontal"
 	actClosePane  = "close_pane"
 	actZoom       = "zoom"
@@ -47,12 +49,13 @@ func makeActions() map[string]func(*Model) {
 		"swap_pane_up": swapTowards(api.Up), "swap_pane_right": swapTowards(api.Right),
 		"resize_pane_left": resizeTowards(api.Left), "resize_pane_down": resizeTowards(api.Down),
 		"resize_pane_up": resizeTowards(api.Up), "resize_pane_right": resizeTowards(api.Right),
-		"cycle_pane_next": stepPane(1), "cycle_pane_previous": stepPane(-1),
+		"cycle_pane_next": stepGroup(1), "cycle_pane_previous": stepGroup(-1),
 		"last_pane":  (*Model).lastPane,
 		actClosePane: (*Model).closePane, actZoom: (*Model).zoom,
 		actSplitRight: splitTowards(api.Right), actSplitDown: splitTowards(api.Down),
+		actSplitLeft: splitTowards(api.Left), actSplitUp: splitTowards(api.Up),
 		"resize_mode": (*Model).startResize, "copy_mode": (*Model).startCopy,
-		"even_panes":      (*Model).evenPanes,
+		"even_panes":      (*Model).evenGroups,
 		"edit_scrollback": (*Model).editScrollback,
 		"clear_pane":      func(m *Model) { m.clearPane(m.client.Focused()) },
 		actNewTab:         (*Model).newTab, "close_tab": (*Model).closeTab,
@@ -113,49 +116,9 @@ func (m *Model) perform(t config.Target) {
 	})
 }
 
-func focusTowards(direction string) func(*Model) {
-	return func(m *Model) {
-		m.client.Act(api.MethodPaneFocusDirection, api.PaneDirection{Pane: m.client.Focused(), Direction: direction})
-	}
-}
-
-func swapTowards(direction string) func(*Model) {
-	return func(m *Model) {
-		m.client.Act(api.MethodPaneSwap, api.PaneSwap{Pane: m.client.Focused(), Direction: direction})
-	}
-}
-
-func splitTowards(direction string) func(*Model) {
-	return func(m *Model) {
-		m.client.Act(api.MethodPaneSplit, api.PaneSplit{Pane: m.client.Focused(), Direction: direction, Focus: true})
-	}
-}
-
 func (m *Model) focusPane(id state.ID) {
 	if id != m.client.Focused() && m.prompt == nil { // the window of a prompt keeps the keyboard
 		m.client.Act(api.MethodPaneFocus, api.Target{ID: id})
-	}
-}
-
-func stepPane(by int) func(*Model) {
-	return func(m *Model) {
-		_, tab := m.client.Tab()
-		ids := tab.PaneIDs()
-		m.focusPane(ids[(slices.Index(ids, m.client.Focused())+by+len(ids))%len(ids)])
-	}
-}
-
-func (m *Model) lastPane() { m.client.Act(api.MethodPaneFocusLast, nil) }
-
-func (m *Model) zoom() {
-	if _, tab := m.client.Tab(); len(tab.PaneIDs()) > 1 {
-		m.client.Act(api.MethodPaneZoom, api.Target{ID: m.client.Focused()})
-	}
-}
-
-func (m *Model) evenPanes() {
-	if _, tab := m.client.Tab(); len(tab.PaneIDs()) > 1 {
-		m.client.Act(api.MethodPaneEven, api.PaneEven{Pane: m.client.Focused()})
 	}
 }
 
@@ -190,13 +153,14 @@ func (m *Model) switchTab(n int) {
 	}
 }
 
-// shiftTab moves the shown tab one place.
+// shiftTab moves the shown tab one place in its group.
 func shiftTab(by int) func(*Model) {
 	return func(m *Model) {
 		sp, tab := m.client.Tab()
-		to := min(max(slices.Index(sp.Tabs, tab)+by, 0), len(sp.Tabs)-1)
-		if to != slices.Index(sp.Tabs, tab) {
-			m.client.Act(api.MethodTabMove, api.TabMove{ID: tab.ID, Space: sp.ID, Index: to})
+		tabs := sp.StackTabs(tab.Stack)
+		from := slices.Index(tabs, tab)
+		if to := from + by; to >= 0 && to < len(tabs) {
+			m.moveTab(tab.ID, to+max(by, 0))
 		}
 	}
 }

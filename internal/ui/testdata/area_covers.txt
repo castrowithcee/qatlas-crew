@@ -1,4 +1,4 @@
-|  1   ×   +   ◫ Split     ▱ Files   ⎇   ❯   ⤢   ≡   Actions |
+|  1   ×   +   ◫       ▱ Files   ⎇ Git   ❯   ⤢   ≡   Actions |
 |Files loaded                                                |
 |60x6 focused true                                           |
 |bold evil                                                   |
@@ -7,7 +7,7 @@
 |                                                            |
 |                                                            |
 
-|aaaaaaaa.bbb.bbbbbbbbb...ccccccccc.bbb.bbb.bbb.bbb.bbbbbbbbb|
+|aaaaaaaa.bbb.bbb.....ccccccccc.bbbbbbb.bbb.bbb.bbb.bbbbbbbbb|
 |............................................................|
 |............................................................|
 |dddd........................................................|

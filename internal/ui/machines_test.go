@@ -319,6 +319,15 @@ func TestSwitchToAPane(t *testing.T) {
 	})
 }
 
+// splitOwn puts a group beside the one of the own machine and returns that one.
+func splitOwn(f *fleet) state.ID {
+	f.servers[""].Change(func(s *state.Session) {
+		_, _ = s.SplitStack(s.Spaces[0].Stacks()[0].ID, state.Right, 0, "", "")
+	})
+	f.settle()
+	return f.model.space().Stacks()[0].ID
+}
+
 func TestNothingBegunReachesAnotherMachine(t *testing.T) {
 	press := func(x, y int) tea.Msg { return tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y} }
 	move := func(x, y int) tea.Msg { return tea.MouseMotionMsg{Button: tea.MouseLeft, X: x, Y: y} }
@@ -336,8 +345,7 @@ func TestNothingBegunReachesAnotherMachine(t *testing.T) {
 			}
 		}, nil},
 		"border": {func(f *fleet) {
-			_, tab := f.model.client.Tab()
-			x, y := f.find("border:" + string(tab.ID) + ":0")
+			x, y := f.find("line:" + string(splitOwn(f)))
 			f.send(press(x, y+2), move(x+3, y+2))
 		}, []tea.Msg{move(70, 5), letGo(72, 5)}},
 		"selection":   {func(f *fleet) { x, y := f.find("pane:" + firstPane); f.send(press(x+1, y+1), move(x+4, y+1)) }, []tea.Msg{move(50, 5), letGo(50, 6)}},

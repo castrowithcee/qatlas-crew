@@ -57,7 +57,10 @@ func TestClickFocuses(t *testing.T) {
 }
 
 func TestFrameButtons(t *testing.T) {
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, func(s *state.Session) {
+		panes(s)
+		_, _ = s.SplitStack(s.Spaces[0].Stacks()[0].ID, state.Down, 0, "", "")
+	})
 	ids := f.paneIDs()
 	at := func(action string) (x, y int) {
 		for _, tile := range f.model.tiles(f.model.layout()) {
@@ -71,9 +74,9 @@ func TestFrameButtons(t *testing.T) {
 		return 0, 0
 	}
 	f.click(at(actZoom))
-	f.want(fmt.Sprintf(`pane.zoom {"id":%q}`, ids[0]))
+	f.want(zoomed(f))
 	f.click(at(actZoom))
-	f.want(fmt.Sprintf(`pane.zoom {"id":%q}`, ids[0]))
+	f.want(zoomed(f))
 	f.click(at(actClosePane))
 	f.want(fmt.Sprintf(`pane.close {"id":%q}`, ids[0]))
 	x, y := at(actClosePane)
@@ -81,36 +84,31 @@ func TestFrameButtons(t *testing.T) {
 	f.want()
 }
 
+// A drag of the line between groups tells the server at most once per interval, the end at once.
 func TestDragBorder(t *testing.T) {
-	f := start(t, wide, 25, panes)
-	ids := f.paneIDs()
-	ratio := func(id state.ID, side, r string) string {
-		return fmt.Sprintf(`pane.ratio {"pane":%q,"side":%q,"ratio":%s}`, id, side, r)
+	f := startGroups(t, 120, 25, "2")
+	left := f.stacks()[0]
+	x, y := f.find("line:" + string(left))
+	asked := func(want int) {
+		t.Helper()
+		got := f.requests()
+		if len(got) != want || want > 0 && !strings.HasPrefix(got[0], api.MethodStackResize+" ") {
+			t.Errorf("asked for %v, want %d", got, want)
+		}
 	}
-	f.send(press(39, 5), move(41, 5)) // the left of its two columns
-	f.want(ratio(ids[0], "right", "0.525"))
-	f.send(move(44, 5), move(46, 5), move(47, 5))
-	f.want() // too soon
+	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y + 3},
+		tea.MouseMotionMsg{Button: tea.MouseLeft, X: x + 2, Y: y + 3})
+	asked(1)
+	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: x + 4, Y: y + 3})
+	asked(0) // too soon
 	f.clock.advance(ratioInterval)
 	f.send(ratioMsg{})
-	f.want(ratio(ids[0], "right", "0.6")) // the last one
-	f.send(move(50, 5), release(51, 5))
-	f.want(ratio(ids[0], "right", "0.65")) // the end counts at once
+	asked(1) // the last one
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x + 6, Y: y + 3})
+	asked(1) // the end counts at once
 	f.clock.advance(ratioInterval)
 	f.send(ratioMsg{})
-	f.want()
-
-	f.send(press(70, 12), move(70, 0))
-	f.want(ratio(ids[1], "down", "0")) // stays within the tab
-	f.send(release(70, 0))
-	f.want()
-}
-
-func TestDoubleClickBorderEvensRow(t *testing.T) {
-	f := start(t, wide, 25, panes)
-	f.click(39, 5)
-	f.click(39, 5)
-	f.want(fmt.Sprintf(`pane.even {"pane":%q,"side":"right"}`, f.paneIDs()[0]))
+	asked(0)
 }
 
 func TestScrollbarGestures(t *testing.T) {
@@ -192,5 +190,6 @@ func TestClickAfterSplitMeansTheNewLayout(t *testing.T) {
 	first := f.client.Focused()
 	f.send(keys("ctrl+b", "v")...)
 	f.click(5, 5)
-	f.want(fmt.Sprintf(`pane.split {"pane":%q,"direction":"right","focus":true}`, first), fmt.Sprintf(`pane.focus {"id":%q}`, first))
+	f.want(fmt.Sprintf(`stack.split {"stack":%q,"direction":"right","focus":true}`, f.model.space().Stacks()[0].ID),
+		fmt.Sprintf(`pane.focus {"id":%q}`, first))
 }

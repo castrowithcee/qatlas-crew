@@ -56,10 +56,10 @@ func (m *Model) navigateKeys() []keyHelp {
 	for _, row := range []struct{ action, text, fixed string }{
 		{"navigate_workspace_up", "Mark the space above", ""},
 		{"navigate_workspace_down", "Mark the space below", ""},
-		{"navigate_pane_left", "Pane on the left", "←"},
-		{"navigate_pane_down", "Pane below", ""},
-		{"navigate_pane_up", "Pane above", ""},
-		{"navigate_pane_right", "Pane on the right", "→"},
+		{"navigate_pane_left", "Group on the left", "←"},
+		{"navigate_pane_down", "Group below", ""},
+		{"navigate_pane_up", "Group above", ""},
+		{"navigate_pane_right", "Group on the right", "→"},
 	} {
 		names := keyNames(keys, row.action)
 		if row.fixed != "" {
@@ -69,7 +69,7 @@ func (m *Model) navigateKeys() []keyHelp {
 	}
 	add("Open the marked space", "enter")
 	add("Open a space by number", "1 to 9")
-	add("Next and previous pane", "tab, shift+tab")
+	add("Next and previous group", "tab, shift+tab")
 	_, prefixed := keys.Prefixed("space")
 	if _, bound := keys.InNavigate("space"); !bound && !prefixed && m.grouped() {
 		add("Open and close a machine", "space")
