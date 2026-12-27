@@ -214,6 +214,7 @@ func (m *Model) askDeleteSnippet(b snippetBook, e snippetEntry) {
 	m.show(&dialog{title: "Delete snippet?", under: under, buttons: []string{"Delete", "Cancel"}, lines: lines,
 		accept: func(m *Model) {
 			err := b.sources[e.source].Remove(e.ID, e.Revision)
+			m.syncSnippetsSoon()
 			m.listSnippets(m.readSnippets(b.pane), "")
 			switch {
 			case errors.Is(err, snippets.ErrChanged):

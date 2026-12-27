@@ -98,7 +98,7 @@ func (m *Model) tagSpans(tags []string, x, width int) (spans []span, links []row
 		}
 		w := m.method.StringWidth(text)
 		spans = append(spans, span{text, look.Current().Accent}, span{text: "  "})
-		links = append(links, rowLink{x, w, tag})
+		links = append(links, rowLink{x: x, width: w, name: tag})
 		x, width = x+w+2, width-w-2
 	}
 	return spans, links

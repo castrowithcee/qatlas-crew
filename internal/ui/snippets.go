@@ -21,6 +21,7 @@ type snippetWindow struct {
 	tag     string   // that all must have, "" for any
 	anyOS   bool     // also those for another system
 	away    bool     // there are some for another system
+	seen    string   // the state of the folder that the book shows
 }
 
 // showSnippets opens the collection, to put a snippet into the pane.
@@ -33,6 +34,8 @@ func (m *Model) listSnippets(book snippetBook, key string) {
 		note: "also in Qatlas Files", hint: "Search name, text or tag", pickOnly: true}}
 	w.rows, w.more = w.list, w.narrowing
 	w.link = func(m *Model, tag string) { w.narrow(m, func() { w.tag = tag }) }
+	w.offer = func(m *Model, link string) { m.takeOffer(w, link) }
+	m.snippetList = w
 	w.chooseSource(m)
 	w.reveal(key)
 	w.addButtons(m)
@@ -198,7 +201,11 @@ func (w *snippetWindow) list(m *Model, words []string, only, width int) []listRo
 			out = append(out, m.snippetRow(newSnippetEntry(e), width)...)
 		}
 	}
-	return append(out, m.moreRows(b, v.Rest, width)...)
+	out = append(out, m.moreRows(b, v.Rest, width)...)
+	if len(words) == 0 && b.offer && !m.side.SnippetOfferClosed {
+		out = append(out, m.offerRows(width)...)
+	}
+	return out
 }
 
 // ofSource are the entries of a source, in their order.

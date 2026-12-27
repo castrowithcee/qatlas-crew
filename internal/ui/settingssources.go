@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"strconv"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -82,6 +83,20 @@ func (p *settingsPage) sourcesGesture(m *Model, g Gesture) {
 		}
 	}
 	m.relayout()
+}
+
+// placeSourceTips lays a surface over each button of the panel, for its tooltip.
+func (p *settingsPage) placeSourceTips(m *Model, r Rect, add func(Surface, target)) {
+	if !m.sources.open {
+		return
+	}
+	_, targets := m.sources.panel.View(m.iconStyles(), r.Width, r.Height)
+	for i, t := range tui.OffsetTargets(targets, r.X, r.Y) {
+		if tip := sourceTip(t.Item); tip != "" {
+			add(Surface{ID: "sources:" + strconv.Itoa(i), Rect: Rect{t.Rect.X, t.Rect.Y, t.Rect.Width, t.Rect.Height}},
+				target{kind: onItem, action: "sources", tip: tip})
+		}
+	}
 }
 
 func (p *settingsPage) drawSources(m *Model, c *canvas, r Rect) {

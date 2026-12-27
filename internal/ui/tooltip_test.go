@@ -155,7 +155,7 @@ func noButton(id string, t target) bool {
 		return id == "away"
 	case onItem: // rows of lists and menus, fields, links: a button of a window carries its tip
 		return slices.Contains([]string{"row", "choice", "shut", "section", actField, actLink, partPreview}, t.action) ||
-			strings.HasPrefix(id, "tree:") || strings.HasPrefix(id, "transferline:") ||
+			id == "sources" || strings.HasPrefix(id, "tree:") || strings.HasPrefix(id, "transferline:") ||
 			strings.HasPrefix(id, "item:") || strings.HasPrefix(id, "form:") || strings.HasPrefix(id, "fill:")
 	}
 	return false

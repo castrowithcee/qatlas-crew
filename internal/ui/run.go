@@ -56,6 +56,7 @@ func Run(m *Model) error {
 	defer m.transfers.all.Close() // no connection of a transfer outlives the user interface
 	defer m.previews.all.Close()  // no preview
 	defer m.hereNow.close()       // and no dialog of the system
+	defer m.stopSnippetSync()     // and no transfer of snippets
 	side := m.side
 	m.colors.profile = tui.DetectColorProfile(os.Stdout, os.Environ())
 	m.colors.terminal.Palette = asksPalette()

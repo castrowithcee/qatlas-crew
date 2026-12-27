@@ -28,6 +28,8 @@ type snippetSources struct {
 	panel *snippetmanage.Panel
 	err   error // why there is no panel
 	open  bool  // the panel shows in the settings
+	stale bool  // a transfer changed what the panel shows
+	sync  snippetTransfer
 }
 
 // snippetManager returns the manager of the snippet folder. It reads nothing.
@@ -78,12 +80,17 @@ func (m *Model) followSources() {
 			s.panel, s.err = m.newSourcePanel()
 		}
 		if s.panel != nil {
-			s.open, page.inSources = true, false
+			s.open, page.inSources, s.stale = true, false, false
 			s.panel.SetFocused(false)
 			m.later = append(m.later, s.panel.Start())
 			m.relayout()
 		}
 	case s.open:
+		// The panel reads again only from its start, which would drop what is done in it.
+		if s.stale && !page.inSources {
+			s.stale = false
+			m.later = append(m.later, s.panel.Start())
+		}
 		if cmd := s.panel.TakeCmd(); cmd != nil {
 			m.later = append(m.later, cmd)
 		}

@@ -365,13 +365,15 @@ not go back into it.
 
 `Settings`, `Snippets` manages where the snippets come from, on the machine you sit at, also while a window shows
 another one. `Connect repository` takes a private repository, empty or with snippets from another of your devices, and
-`Sync now` transfers both ways. `Disconnect` keeps the snippets. Below are further sources, each with a switch, and
-`Add repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offered there and off until you turn it
-on. A source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice,
-`Give access` offers a token, which stays on this device and works for every repository on that host it may open, or a
-deploy key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and
-your snippets stay usable without a network. Crew does not yet transfer in the background. Use `Sync now`. In the
-settings, `up` or `down` move into these sources, `up` from the first button leaves them again.
+`Sync now` transfers both ways. `Disconnect` keeps the snippets. Below are further sources, each with a switch, and `Add
+repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offered there and off until you turn it on. A
+source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice, `Give
+access` offers a token, which stays on this device and works for every repository on that host it may open, or a deploy
+key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and your
+snippets stay usable without a network. Crew gets what is new when it starts, sends what you save, change or delete, and
+looks again now and then, less often after a failure. Only connected sources that are on take part, and `Sync now` does
+it at once. While `qatlas` is off, the list of snippets offers it, until you click `×`. In the settings, `up` or `down`
+move into these sources, `up` from the first button leaves them again.
 
 Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view. Your
 own snippets come first, the last used on top and then by name, followed by a section for each other source in the same

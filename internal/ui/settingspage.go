@@ -297,6 +297,7 @@ func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 	l.place(m, add)
 	if l.panel.Height > 0 {
 		add(Surface{ID: "sources", Rect: l.panel}, target{kind: onItem, action: "sources"})
+		p.placeSourceTips(m, l.panel, add)
 	}
 	if l.selector.Height > 0 {
 		add(Surface{ID: "settingspick", Rect: l.selector}, target{kind: onItem, action: "pick", tip: "Choose a section of the settings"})

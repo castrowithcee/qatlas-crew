@@ -100,6 +100,9 @@ type Model struct {
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
 
+	// snippetList is the list of snippets that was opened last, watched the one that follows the folder.
+	snippetList, watched *snippetWindow
+
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays
 	handing  handing
@@ -141,7 +144,8 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport)
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport,
+		m.startSnippetSync())
 }
 
 // Update implements tea.Model.
@@ -217,6 +221,7 @@ func (m *Model) finish() tea.Cmd {
 	m.showAddress()
 	m.followSetup()
 	m.followSources()
+	m.followSnippetList()
 	m.followKeyboard()
 	if !slices.Equal(m.visibleAreas(), m.areas.placed) {
 		m.relayout() // an area took the whole column or gave it back
