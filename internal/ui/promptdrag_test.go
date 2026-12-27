@@ -16,7 +16,7 @@ func (f *fixture) press1(x, y int) {
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
 }
 
-func (f *fixture) move(x, y int) {
+func (f *fixture) dragTo(x, y int) {
 	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: x, Y: y})
 }
 
@@ -114,8 +114,8 @@ func TestDraggingThePromptBesideResizesOnRelease(t *testing.T) {
 	f.server.Requests()
 	box := f.placed().box
 	f.press1(box.X, box.Y+5)
-	f.move(box.X-4, box.Y+5)
-	f.move(box.X-10, box.Y+5)
+	f.dragTo(box.X-4, box.Y+5)
+	f.dragTo(box.X-10, box.Y+5)
 	f.settle()
 	f.want()
 	f.letGo(box.X-10, box.Y+5)
@@ -235,7 +235,7 @@ func TestDragOfAPromptWindowThatGoesAway(t *testing.T) {
 	f.moveWindow(config.PromptBeside)
 	box := f.placed().box
 	f.press1(box.X, box.Y+5)
-	f.move(box.X-10, box.Y+5)
+	f.dragTo(box.X-10, box.Y+5)
 	f.model.removePrompt(f.model.prompt())
 	f.model.relayout()
 	f.settle()

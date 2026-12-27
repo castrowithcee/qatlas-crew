@@ -18,6 +18,7 @@ var buttonTips = map[string]string{
 	"Close": "Close this window", "Connect": "Save the machine and connect to it",
 	"Copy": "Copy the files here", "Copy address": "Copy the address of the preview",
 	"Copy all": "Copy the whole text", "Copy line": "Copy the line that leads to the preview",
+	"Undo": "Take back the last change", "Redo": "Do the change again", "Search": "Find in the text",
 	"Copy text":   "Copy the texts of the prompts",
 	"Copy report": "Copy what the checks found", "Create": "Create it", "Delete": "Delete it for good",
 	"Discard": "Throw your changes away", "Edit": "Change the marked snippet", "Fix": "Repair what the checks found",
@@ -262,6 +263,12 @@ func promptTip(w *promptWindow, x, y int) (tui.Target, bool) {
 	}
 	var label, key string
 	switch id {
+	case promptUndo:
+		label, key = "Undo", "ctrl+z"
+	case promptRedo:
+		label, key = "Redo", "ctrl+y"
+	case promptSearch:
+		label, key = "Search", "ctrl+f"
 	case promptCopy:
 		label = "Copy all"
 	case promptCancel:
