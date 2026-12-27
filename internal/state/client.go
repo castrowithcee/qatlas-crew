@@ -13,21 +13,32 @@ const maxCell = 512
 
 type client struct {
 	id         ClientID
-	tab        ID
+	space      ID
 	cols, rows int
 	cell       Cell
 	focus      map[ID]ID // tab -> focused pane
-	active     map[ID]ID // space -> last viewed tab
+	stack      map[ID]ID // space -> active stack
+	active     map[ID]ID // stack -> active tab
 	recent     []ID      // panes, newest first
 	behind     bool      // in the background, see Behind
 	placed     bool      // has been in the foreground
 	under      map[ID]ID // pane over its tab -> pane focused before it
 }
 
-// ClientView is what a client currently looks at.
+// tab is the active one of the active stack of the space c looks at.
+func (c *client) tab() ID { return c.active[c.stack[c.space]] }
+
+// show takes c to a tab.
+func (c *client) show(sp *Space, t *Tab) {
+	c.space, c.stack[sp.ID], c.active[t.Stack] = sp.ID, t.Stack, t.ID
+}
+
+// ClientView is what a client currently looks at. Tab is the active one of the
+// active stack, ShownTabs lists those of the other stacks too.
 type ClientView struct {
 	ID         ClientID
 	Space      ID
+	Stack      ID
 	Tab        ID
 	Pane       ID
 	Cols, Rows int
@@ -42,7 +53,7 @@ func (s *Session) client(id ClientID) (*client, error) {
 }
 
 // Attach registers a client in the foreground with its screen size, or updates
-// a known one. The tab it looks at takes that size.
+// a known one. The space it looks at takes that size.
 func (s *Session) Attach(id ClientID, cols, rows int) error {
 	if err := s.Join(id, cols, rows); err != nil {
 		return err
@@ -66,7 +77,7 @@ func (s *Session) Join(id ClientID, cols, rows int) error {
 	if _, ok := s.clients[id]; ok {
 		return s.SetSize(id, cols, rows)
 	}
-	s.clients[id] = &client{id: id, focus: map[ID]ID{}, active: map[ID]ID{}, behind: true,
+	s.clients[id] = &client{id: id, focus: map[ID]ID{}, stack: map[ID]ID{}, active: map[ID]ID{}, behind: true,
 		cols: max(cols, 1), rows: max(rows, 1)}
 	s.normalize()
 	s.emit(Event{Kind: EvClientJoined, Client: id})
@@ -74,7 +85,7 @@ func (s *Session) Join(id ClientID, cols, rows int) error {
 }
 
 // Behind puts a client into the background: it keeps its place, but decides no
-// size. Every tab keeps the one it has until another client acts on it.
+// size. Every space keeps the one it has until another client acts in it.
 func (s *Session) Behind(id ClientID) error {
 	c, err := s.client(id)
 	if err != nil {
@@ -86,7 +97,7 @@ func (s *Session) Behind(id ClientID) error {
 }
 
 // Front brings a client to the foreground, to the place it had there last. The
-// first time it starts where the client that acted last was. The tab takes its
+// first time it starts where the client that acted last was. The space takes its
 // size only with Touch.
 func (s *Session) Front(id ClientID) error {
 	c, err := s.client(id)
@@ -116,21 +127,21 @@ func (s *Session) Detach(id ClientID) error {
 	return nil
 }
 
-// SetSize records a new screen size of a client. The tab it looks at follows
-// only if this client acted on it last or nobody did yet.
+// SetSize records a new screen size of a client. The space it looks at follows
+// only if this client acted in it last or nobody did yet.
 func (s *Session) SetSize(id ClientID, cols, rows int) error {
 	c, err := s.client(id)
 	if err != nil {
 		return err
 	}
 	c.cols, c.rows = max(cols, 1), max(rows, 1)
-	if _, t, err := s.FindTab(c.tab); err == nil && (t.sizeOwner == id || t.sizeOwner == "") {
+	if sp, err := s.FindSpace(c.space); err == nil && (sp.sizeOwner == id || sp.sizeOwner == "") {
 		s.act(c)
 	}
 	return nil
 }
 
-// SetCell records the cell size of a client's terminal, which counts for a tab
+// SetCell records the cell size of a client's terminal, which counts for a space
 // as the size does. A client cannot be trusted with it: a size that is none
 // means unknown, a huge one is cut down.
 func (s *Session) SetCell(id ClientID, cell Cell) error {
@@ -156,17 +167,13 @@ func (s *Session) CellOf(id ClientID) Cell {
 // forgetCells drops the cell sizes once no terminal is left that has them.
 func (s *Session) forgetCells() {
 	for _, sp := range s.Spaces {
-		for _, t := range sp.Tabs {
-			if t.cell != (Cell{}) {
-				t.cell = Cell{}
-				s.emit(Event{Kind: EvTabResized, Space: sp.ID, Tab: t.ID})
-			}
-		}
+		sp.cell = Cell{}
+		s.fit(sp, "")
 	}
 }
 
-// Touch marks a client as the one acting on its tab, for example when it
-// types. The tab takes that client's size.
+// Touch marks a client as the one acting in its space, for example when it
+// types. The space takes that client's size.
 func (s *Session) Touch(id ClientID) error {
 	c, err := s.client(id)
 	if err != nil {
@@ -178,34 +185,33 @@ func (s *Session) Touch(id ClientID) error {
 	return nil
 }
 
-// act makes c the size owner of its tab, unless it is in the background.
+// act makes c the size owner of its space, unless it is in the background.
 func (s *Session) act(c *client) {
 	if c.behind {
 		return
 	}
-	sp, t, err := s.FindTab(c.tab)
+	sp, err := s.FindSpace(c.space)
 	if err != nil {
 		return
 	}
-	t.sizeOwner = c.id
-	if t.Cols != c.cols || t.Rows != c.rows || t.cell != c.cell {
-		t.Cols, t.Rows, t.cell = c.cols, c.rows, c.cell
-		s.emit(Event{Kind: EvTabResized, Space: sp.ID, Tab: t.ID, Client: c.id})
+	sp.sizeOwner = c.id
+	if sp.Cols != c.cols || sp.Rows != c.rows || sp.cell != c.cell {
+		sp.Cols, sp.Rows, sp.cell = c.cols, c.rows, c.cell
+		s.fit(sp, c.id)
 	}
 }
 
-// SelectTab shows a tab to a client.
+// SelectTab shows a tab to a client, which makes its stack the active one.
 func (s *Session) SelectTab(id ClientID, tab ID) error {
 	c, err := s.client(id)
 	if err != nil {
 		return err
 	}
-	sp, _, err := s.FindTab(tab)
+	sp, t, err := s.FindTab(tab)
 	if err != nil {
 		return err
 	}
-	c.tab = tab
-	c.active[sp.ID] = tab
+	c.show(sp, t)
 	s.view(c, EvClientView)
 	return nil
 }
@@ -220,7 +226,9 @@ func (s *Session) SelectSpace(id ClientID, space ID) error {
 	if err != nil {
 		return err
 	}
-	return s.SelectTab(id, c.lastTab(sp))
+	c.space = sp.ID
+	s.view(c, EvClientView)
+	return nil
 }
 
 // FocusPane focuses a pane for a client and shows its tab. A zoom moves to the
@@ -234,8 +242,7 @@ func (s *Session) FocusPane(id ClientID, pane ID) error {
 	if err != nil {
 		return err
 	}
-	c.tab = t.ID
-	c.active[sp.ID] = t.ID
+	c.show(sp, t)
 	c.focus[t.ID] = pane
 	if t.Zoomed != "" && t.Zoomed != pane {
 		t.Zoomed = pane
@@ -249,8 +256,8 @@ func (s *Session) view(c *client, kind string) {
 	s.lastActive = c.id
 	s.normalize()
 	s.act(c)
-	sp, t, _ := s.FindTab(c.tab)
-	s.emit(Event{Kind: kind, Space: sp.ID, Tab: t.ID, Pane: c.focus[t.ID], Client: c.id})
+	tab := c.tab()
+	s.emit(Event{Kind: kind, Space: c.space, Stack: c.stack[c.space], Tab: tab, Pane: c.focus[tab], Client: c.id})
 }
 
 // View returns what a client looks at. Pane is its focused pane in that tab.
@@ -259,11 +266,8 @@ func (s *Session) View(id ClientID) (ClientView, error) {
 	if err != nil {
 		return ClientView{}, err
 	}
-	v := ClientView{ID: id, Tab: c.tab, Pane: c.focus[c.tab], Cols: c.cols, Rows: c.rows}
-	if sp, _, err := s.FindTab(c.tab); err == nil {
-		v.Space = sp.ID
-	}
-	return v, nil
+	return ClientView{ID: id, Space: c.space, Stack: c.stack[c.space], Tab: c.tab(), Pane: c.focus[c.tab()],
+		Cols: c.cols, Rows: c.rows}, nil
 }
 
 // FocusedPane returns the pane a client has focused in a tab, whether or not

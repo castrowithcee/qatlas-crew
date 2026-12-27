@@ -24,11 +24,9 @@ func (s *Session) AdoptPane(id ID, name string) error {
 		}
 	}
 	if sp == nil {
-		sp = &Space{ID: s.newID(prefixSpace), Name: name}
-		s.Spaces = append(s.Spaces, sp)
-		s.emit(Event{Kind: EvSpaceCreated, Space: sp.ID})
+		sp = s.putSpace(name, false, "")
 	}
-	s.addTabWith(sp, "", "", id)
+	s.addTabWith(sp, s.stackFor(sp), "", "", id)
 	s.normalize()
 	return nil
 }

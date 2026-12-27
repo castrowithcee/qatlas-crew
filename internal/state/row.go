@@ -203,7 +203,7 @@ func (n *Node) rect(r Rect, of *Node) (found Rect) {
 	return found
 }
 
-// move takes the border of split, a part of a tab of size r, to ratio of the
+// move takes the border of split, a part of the tree n in r, to ratio of the
 // room of split. Only the two areas at the border change, and each keeps at
 // least MinRatio of their common room.
 func (n *Node) move(r Rect, split *Node, ratio float64) {
@@ -267,16 +267,16 @@ func (n *Node) roundedShares(axis Axis, r Rect, total int, out []float64) []floa
 	return n.Second.roundedShares(axis, b, total, n.First.roundedShares(axis, a, total, out))
 }
 
-// splitOf returns the split that has the border on side d of pane, nil for
-// none. With d 0 it is the one the pane is a part of.
-func (n *Node) splitOf(pane ID, d Direction) *Node {
+// splitOf returns the split that has the border on side d of a leaf, nil for
+// none. With d 0 it is the one the leaf is a part of.
+func (n *Node) splitOf(leaf ID, d Direction) *Node {
 	if d == 0 {
-		_, parent := findLeaf(n, nil, pane)
+		_, parent := findLeaf(n, nil, leaf)
 		return parent
 	}
 	var split *Node
 	for !n.leaf() {
-		inFirst, _ := findLeaf(n.First, n, pane)
+		inFirst, _ := findLeaf(n.First, n, leaf)
 		if n.Axis == d.axis() && (inFirst != nil) == d.after() {
 			split = n
 		}
@@ -287,6 +287,13 @@ func (n *Node) splitOf(pane ID, d Direction) *Node {
 		}
 	}
 	return split
+}
+
+// evenOut gives the areas of the row of split the same size.
+func (n *Node) evenOut(split *Node) {
+	top := n.rowOf(split)
+	top.setDragged(split.Axis, false)
+	top.even(split.Axis)
 }
 
 // EvenRow gives all areas of a row the same size again, and the row no longer
@@ -304,9 +311,7 @@ func (s *Session) EvenRow(pane ID, d Direction) error {
 	if split == nil {
 		return noBorder(pane)
 	}
-	top := t.Root.rowOf(split)
-	top.setDragged(split.Axis, false)
-	top.even(split.Axis)
+	t.Root.evenOut(split)
 	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
 	return nil
 }

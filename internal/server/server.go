@@ -363,8 +363,8 @@ func movesView(e state.Event) bool {
 func (s *Server) sync(launch launch) {
 	watchers := map[state.ID][]chan struct{}{}
 	for c := range s.clients {
-		// A tab whose last acting client has gone takes the size of one that
-		// still looks at it, for example after another tab was closed.
+		// A space whose last acting client has gone takes the size of one that
+		// still looks at it, for example after another space was closed.
 		if v, err := s.session.View(c.id); err == nil {
 			_ = s.session.SetSize(c.id, v.Cols, v.Rows)
 		}

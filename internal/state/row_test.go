@@ -31,7 +31,7 @@ func rowTab(t *testing.T, d Direction, n int) (*Session, *Tab, []ID) {
 	sp, err := s.FindSpace(s.NewSpace("", ""))
 	mustOK(t, err)
 	tab := sp.Tabs[0]
-	tab.Cols, tab.Rows = 120, 120
+	resizeSpace(s, 120, 120)
 	ids := tab.PaneIDs()
 	for len(ids) < n {
 		id, err := s.SplitPane(ids[len(ids)-1], d, 0)
@@ -113,7 +113,7 @@ func TestExplicitRatioCountsAsDragged(t *testing.T) {
 
 func TestSavedUnevenRowStays(t *testing.T) {
 	s, tab, _ := rowTab(t, Right, 3)
-	tab.Cols = 7
+	resizeSpace(s, 7, 120)
 	// As two halvings saved it, without a mark.
 	tab.Root.Ratio, tab.Root.Second.Ratio = 0.5, 0.5
 	saved := Capture(s, nil)
