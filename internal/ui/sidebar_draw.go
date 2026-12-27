@@ -242,13 +242,13 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 			return
 		}
 		m.drawSpace(c, r, e, current)
-		if origins[e.key()] {
+		switch {
+		case marked:
+			c.shade(r)
+		case origins[e.key()]:
 			for y := range r.Height {
 				c.line(r.X, r.Y+y, 1, span{"▎", look.Current().Accent})
 			}
-		}
-		if marked {
-			c.shade(r)
 		}
 	})
 	if bar, at := list.bar(); list.scrolls() {
