@@ -444,6 +444,7 @@ func (m *Model) stopLost() {
 			}
 		}
 	}
+	m.stopLostPreview()
 }
 
 // stopsWith reports that closing a space ends the user interface and so what is being copied.

@@ -93,8 +93,8 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	}
 	check := readSettings(s, side, stdout)
 	side.ConfigFile = s.ConfigFile()
-	// Without a home folder the window says that there is no file.
-	side.SnippetsFile, _ = store.SnippetsFile()
+	// Without a home folder the window says that there is no folder.
+	side.SnippetsDir, _ = store.SnippetsDir()
 	layout, err := store.Home()
 	if err != nil {
 		return "", err

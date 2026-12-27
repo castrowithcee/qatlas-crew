@@ -275,7 +275,7 @@ func (m *Model) promptGesture(w *promptWindow, g Gesture) {
 	case clicked(g):
 		m.promptClick(place, g)
 	case w.editor != nil && g.Button == Left:
-		w.drag(targets, g)
+		dragEditor(w.editor, targets, g)
 	}
 }
 
@@ -316,9 +316,9 @@ func (m *Model) promptClick(place promptPlace, g Gesture) {
 	m.promptResult(w, res)
 }
 
-// drag selects text.
-func (w *promptWindow) drag(targets []tui.Target, g Gesture) {
-	e, mouse := w.editor, tui.NewMouseMap(targets, true, nil)
+// dragEditor selects text in an editor that was drawn with targets.
+func dragEditor(e *tui.Editor, targets []tui.Target, g Gesture) {
+	mouse := tui.NewMouseMap(targets, true, nil)
 	move := tea.MouseMotionMsg(mouseAt(g, g.X, g.Y))
 	switch g.Kind {
 	case DragStart:

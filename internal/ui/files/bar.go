@@ -44,7 +44,7 @@ func (a *Area) headButtons() []look.Action {
 	case p.edit != nil:
 		return nil // the editor has its buttons below
 	case p.file != nil:
-		return a.sudoButtons(p.file.headButtons())
+		return a.sudoButtons(a.fileButtons(p.file))
 	case p.pick != nil:
 		return nil // it has its buttons below
 	case p.grep != nil:

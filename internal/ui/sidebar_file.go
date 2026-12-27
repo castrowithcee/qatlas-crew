@@ -41,8 +41,9 @@ type Sidebar struct {
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`
-	// SnippetsFile is the collection of snippets, "" if there is none.
-	SnippetsFile string `json:"-"`
+	// SnippetsDir is the folder of the sources of snippets, "" if there is
+	// none. The single file beside it is taken over into the own source.
+	SnippetsDir string `json:"-"`
 	// SnippetRun says whether a snippet may be run at once, nil for yes.
 	SnippetRun func() bool `json:"-"`
 	// StatusLine says whether the wide view has a status line, nil for yes.
@@ -70,6 +71,8 @@ type Sidebar struct {
 	ImagePasteKey func() string `json:"-"`
 	// SudoKeep is the sudo_keep setting, nil for its default.
 	SudoKeep func() string `json:"-"`
+	// PreviewPort is the preview_port setting, nil for its default.
+	PreviewPort func() int `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.

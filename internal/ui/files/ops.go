@@ -111,6 +111,7 @@ func (a *Area) choices(t target) []ui.Choice {
 		if t.name != "" {
 			choices = append(choices, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}})
 		}
+		choices = append(choices, a.previewChoices(t)...)
 		choices = append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
 			ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}})
 		choices = append(choices, a.copyChoices(t)...)
@@ -250,6 +251,8 @@ func (a *Area) operate(msg opMsg) {
 			lines = append(lines, "Only the link is removed.")
 		}
 		a.confirmDelete(t, lines, false)
+	default:
+		a.previewOp(msg)
 	}
 }
 

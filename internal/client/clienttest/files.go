@@ -160,7 +160,9 @@ func (f *Files) tree(p api.TransferList) any {
 func (f *Files) read(p api.TransferRead) any {
 	out := api.TransferContents{}
 	for _, w := range p.Parts {
-		out.Parts = append(out.Parts, api.TransferData{Status: api.TransferDone, Data: []byte(f.all[path.Join(f.root(p.FilesAt), w.Path)])})
+		all := f.all[path.Join(f.root(p.FilesAt), w.Path)]
+		all = all[min(int(w.Offset), len(all)):]
+		out.Parts = append(out.Parts, api.TransferData{Status: api.TransferDone, Data: []byte(all[:min(w.Size, len(all))])})
 	}
 	return out
 }

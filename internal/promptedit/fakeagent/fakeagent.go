@@ -128,6 +128,7 @@ var keys = map[string]func(*Agent){
 	"\x1b[3~": func(a *Agent) { a.remove(a.at, min(a.at+1, len(a.text))) },
 	"\x1b[A":  func(a *Agent) { a.vertical(-1) },
 	"\x1b[B":  func(a *Agent) { a.vertical(1) },
+	"\x1b[C":  func(a *Agent) { a.at = min(a.at+1, len(a.text)) },
 	"\x1b": func(a *Agent) {
 		switch at := a.listed(); {
 		case a.Codex && at >= 0:
