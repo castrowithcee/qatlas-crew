@@ -69,6 +69,7 @@ func startOn(t *testing.T, os string, width, height int, side *Sidebar, setup fu
 	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side), clock: &clock{t: time.Unix(1000, 0)}}
 	f.readKeys(ownBindings)
 	f.model.now = f.clock.now
+	f.model.tip.Delay, f.model.tip.Stay = time.Nanosecond, time.Nanosecond // a test that moves the pointer does not wait
 	// Tests send the messages of waits themselves.
 	f.model.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	f.model.copy = func(text string) { f.local = append(f.local, text) }
@@ -194,6 +195,11 @@ func (f *fixture) snapshot(name string) {
 // compare is snapshot of the screen as it is.
 func (f *fixture) compare(name string) {
 	f.t.Helper()
+	if !f.model.narrow() {
+		for _, problem := range f.untipped() {
+			f.t.Error(problem)
+		}
+	}
 	v := f.model.View()
 	screen := uv.NewScreenBuffer(f.model.width, f.model.height)
 	screen.Method = f.model.method

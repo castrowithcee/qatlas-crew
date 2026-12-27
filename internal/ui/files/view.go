@@ -56,7 +56,7 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 		a.viewList(g, p)
 	}
 	lines, targets := look.Dock(g.lines, g.targets, height, foot, footTargets)
-	a.targets = targets
+	a.targets, a.drawn = targets, a.buttons()
 	return strings.Join(lines, "\n"), cursor
 }
 

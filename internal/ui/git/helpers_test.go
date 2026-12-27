@@ -22,6 +22,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look/looktest"
 )
 
 const deadline = 30 * time.Second
@@ -390,7 +391,11 @@ func (f *fixture) settle() {
 }
 
 func (f *fixture) screen() []string {
-	return strings.Split(ansi.Strip(f.model.View().Content), "\n")
+	out := strings.Split(ansi.Strip(f.model.View().Content), "\n")
+	for _, problem := range looktest.Untipped(f.area.targets, f.area.TipAt) {
+		f.t.Error(problem) // every button on the screen explains itself
+	}
+	return out
 }
 
 func (f *fixture) shows(want string) bool {

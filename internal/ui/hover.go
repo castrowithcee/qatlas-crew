@@ -20,13 +20,19 @@ func HoverTarget(targets []tui.Target, bars []Bar, x, y int) (Rect, bool) {
 	if i := barAt(bars, x, y); i >= 0 {
 		return Rect{bars[i].X, bars[i].Y, 1, bars[i].Height}, true
 	}
+	t, ok := TargetAt(targets, x, y)
+	return Rect(t.Rect), ok
+}
+
+// TargetAt is the topmost of targets that a click at x, y acts on.
+func TargetAt(targets []tui.Target, x, y int) (tui.Target, bool) {
 	for i := len(targets) - 1; i >= 0; i-- {
 		t := targets[i]
-		if r := Rect(t.Rect); (t.Item != "" || t.Action != "") && r.contains(x, y) {
-			return r, true
+		if (t.Item != "" || t.Action != "") && Rect(t.Rect).contains(x, y) {
+			return t, true
 		}
 	}
-	return Rect{}, false
+	return tui.Target{}, false
 }
 
 // pointer is where the mouse is with no button dragging.
