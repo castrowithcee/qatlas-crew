@@ -39,7 +39,7 @@ func (m *Model) prompt() *promptWindow {
 		return nil
 	}
 	for _, p := range m.promptPlaces() {
-		if p.w.pane == m.client.Focused() && (p.covers || !p.w.idle) {
+		if p.w.pane == m.client.Focused() && (p.covers || !p.w.idle && !m.asksOver(p.w)) {
 			return p.w
 		}
 	}
@@ -67,14 +67,14 @@ func (m *Model) addPrompt(id state.ID) *promptWindow {
 func (m *Model) removePrompt(w *promptWindow) {
 	if i := slices.Index(m.prompts, w); i >= 0 {
 		m.prompts = slices.Delete(m.prompts, i, i+1)
-		m.tellInset(w, 0)
+		m.tellInset(w, 0, 0)
 		m.dirty = true
 	}
 }
 
 // callPrompt sends a request of a window. Its answer counts whatever shows by then, as long as the window is open.
 func (m *Model) callPrompt(w *promptWindow, method string, params any, done func(json.RawMessage, error)) {
-	w.asked = m.client.Client
+	w.asked = m.machineOf(w)
 	w.asked.Call(method, params, func(res json.RawMessage, err error) {
 		w.asked = nil
 		if slices.Contains(m.prompts, w) {
@@ -131,8 +131,11 @@ func (m *Model) checkPrompts() {
 	m.keepEnded(ended)
 	for _, p := range m.promptPlaces() {
 		if p.w.refused != nil && m.free() {
-			m.removePrompt(p.w)
-			m.pop = p.w.refused
+			if m.pop = p.w.refused; p.w.late {
+				p.w.refused = nil
+			} else {
+				m.removePrompt(p.w)
+			}
 		}
 	}
 }
@@ -261,28 +264,29 @@ func writeDraft(dir, text string) (string, error) {
 	return filepath.Abs(f.Name())
 }
 
-// insetTold is what a server knows about the columns a window takes from its pane.
+// insetTold is what a server knows about the room a window takes from its pane.
 type insetTold struct {
-	by   *client.Client
-	cols int
+	by         *client.Client
+	cols, rows int
 }
 
-// tellInsets has the programs of panes with a window beside them become narrower, but not while the prompt is read,
-// which depends on where it wraps, nor while the window is dragged. A pane that does not show keeps its size.
+// tellInsets has the programs of panes with a window beside them or a line that stays become smaller, but not while the
+// prompt is read, which depends on where it wraps, nor while the window is dragged. A pane that does not show keeps its
+// size.
 func (m *Model) tellInsets() {
 	for _, p := range m.promptPlaces() {
 		if p.w.editor != nil && m.drag.prompt.w != p.w {
-			m.tellInset(p.w, p.inset)
+			m.tellInset(p.w, p.inset, p.rows)
 		}
 	}
 }
 
-func (m *Model) tellInset(w *promptWindow, cols int) {
+func (m *Model) tellInset(w *promptWindow, cols, rows int) {
 	c := m.promptClient(w)
-	now := insetTold{c, cols}
-	if c == nil || w.gone || w.told == now || cols == 0 && (w.told.by != c || w.told.cols == 0) {
+	now := insetTold{c, cols, rows}
+	if c == nil || w.gone || w.told == now || now == (insetTold{by: c}) && w.told.by != c {
 		return
 	}
 	w.told = now
-	c.SendLatest("inset:"+string(w.pane), api.MethodPaneInset, api.PaneInset{Pane: w.pane, Cols: cols})
+	c.SendLatest("inset:"+string(w.pane), api.MethodPaneInset, api.PaneInset{Pane: w.pane, Cols: cols, Rows: rows})
 }

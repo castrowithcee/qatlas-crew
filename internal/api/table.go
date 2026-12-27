@@ -243,7 +243,7 @@ var Methods = []Method{
 	{Name: MethodPaneZoom, Summary: "Show the stack of a pane alone in its space, or all of them again", Args: PaneZoom{},
 		Command: &Command{Path: "pane zoom", Target: KindPane, IDField: "id",
 			Example: "qcrew pane zoom w1:p2 --mode on"}},
-	{Name: MethodPaneInset, Summary: "Keep columns at the right of a pane free for the client", Args: PaneInset{}, View: OwnView},
+	{Name: MethodPaneInset, Summary: "Keep columns or rows at the edge of a pane free for the client", Args: PaneInset{}, View: OwnView},
 	{Name: MethodPaneNeighbor, Summary: "Name the pane in the stack beside that of another one", Args: PaneDirection{}, Result: Neighbor{},
 		Command: &Command{Path: "pane neighbor", Target: KindPane, IDField: "pane", Required: []string{"direction"},
 			Example: "qcrew pane neighbor w1:p1 --direction right"}},

@@ -497,6 +497,26 @@ over the terminal scrolls its output while you go on writing, and you can select
 small terminal leaves out what has no room. Where it is too small for the windows, and in the narrow view, there are
 only `Line` and `Large`, and `Large` fills the screen while you use it.
 
+`Always open` on the settings page, `prompt_always_open` in `config.yaml`, keeps the line under every agent for good. It
+is off at first.
+
+- The line has the keyboard when you go to an agent, is empty again after sending and has no `Close`. It goes when its
+  agent ends. A text you have begun stays, then and when you switch the setting off, and the line is one like any
+  other.
+- Agents show their lists for `/` and `@` in their own input only, not in the line.
+- `esc` and `ctrl+c` without a selection always go to the agent, so you can interrupt it. While the line is empty it
+  also gets `enter`, `tab`, the arrows, the page keys and every other key that writes, pastes or deletes nothing.
+- An agent that asks something gets the keyboard, and the line takes it back after the answer. A click into the agent
+  or `Type in the agent` in the list of actions gives it the keyboard too, until you press `ctrl+g`, use `Edit prompt`
+  or come back from another agent.
+- In the line, `ctrl+g` and `Edit prompt` change to the larger layout you chose last, `Below` at first, and back with
+  your text. Closing or sending there leads back to the line as well.
+- The line reads the input of the agent only when you send or apply. If it holds a text you have not seen, that comes
+  in front of yours and nothing is written yet: check it and send again. If it cannot be read, `qcrew` asks before it
+  pastes your text behind it. Other agents than Claude Code and Codex get your text at their cursor.
+- The program has three rows less, also for other clients of the session, and keeps that size while the line grows. A
+  terminal with less than eight rows gets no line.
+
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
 without removing what the field holds. If the program does not take pasted text as one block, text of more than one line
@@ -1300,11 +1320,11 @@ the next step. The server reads the file when it starts, after a change on the s
 in the menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
 `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
-`redraw_on_focus_gained`, `tooltips`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
-`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`, `image_paste_key`, `keys`,
-`commands`, `ssh_options`, `host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix`
-are read by the client, from the file on the machine you sit at, when it attaches, after a change on its settings page
-and with `Reload config`.
+`redraw_on_focus_gained`, `tooltips`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
+`preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`,
+`prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
+`reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
+the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 The command line works with the same file:
 
@@ -1357,6 +1377,7 @@ reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a progr
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ctrl+g        # opens the prompt editor: with ctrl or alt, or f1 to f12; "" for none
 prompt_layout: line       # where the prompt of an agent is edited: line, below, beside, free or large; the last choice there
+prompt_always_open: false # a line to write in under every agent, all the time
 image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
 copy_on_select: true      # false: the selection stays and ctrl+c copies it

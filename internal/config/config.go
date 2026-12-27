@@ -37,6 +37,8 @@ type Config struct {
 	PromptKey string `yaml:"prompt_key"`
 	// PromptLayout says where that window opens: PromptLine, PromptBelow, PromptBeside, PromptFree or PromptLarge.
 	PromptLayout string `yaml:"prompt_layout"`
+	// PromptAlwaysOpen keeps a line to write in under every agent.
+	PromptAlwaysOpen bool `yaml:"prompt_always_open"`
 	// ImagePasteKey pastes an image of the clipboard into a session on another machine, "" for no key.
 	ImagePasteKey string `yaml:"image_paste_key"`
 	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
@@ -290,6 +292,7 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		"ssh_options":            &c.SSHOptions,
 		"status_line":            &c.StatusLine,
 		"snippet_run":            &c.SnippetRun,
+		"prompt_always_open":     &c.PromptAlwaysOpen,
 		"redraw_on_focus_gained": &c.RedrawOnFocus,
 		"tooltips":               &c.Tooltips,
 	}

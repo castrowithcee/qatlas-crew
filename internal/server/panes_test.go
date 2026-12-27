@@ -102,3 +102,36 @@ func TestPaneInsetMakesItsProgramNarrower(t *testing.T) {
 	c.must(api.MethodPaneInset, api.PaneInset{Pane: made.Pane}, nil)
 	term.waitSize(t, 48, 30)
 }
+
+func TestPaneInsetTakesRows(t *testing.T) {
+	fake := newFake()
+	s := startServer(t, fake)
+	c, _ := s.attach(100, 30)
+	pane := c.space(api.Launch{}).Pane
+	term := fake.next(t)
+	term.waitSize(t, 99, 30)
+	c.must(api.MethodPaneInset, api.PaneInset{Pane: pane, Rows: 3}, nil)
+	term.waitSize(t, 99, 27)
+	c.wantCode(api.CodeInvalid, api.MethodPaneInset, api.PaneInset{Pane: pane, Rows: -1})
+
+	// Of two clients in the foreground the larger inset counts, columns and rows for themselves.
+	guest, _ := s.attach(100, 30)
+	guest.must(api.MethodPaneInset, api.PaneInset{Pane: pane, Cols: 20, Rows: 1}, nil)
+	term.waitSize(t, 79, 27)
+	c.must(api.MethodClientBackground, api.ClientBackground{Background: true}, nil)
+	term.waitSize(t, 79, 29)
+	c.must(api.MethodClientBackground, api.ClientBackground{}, nil)
+	term.waitSize(t, 79, 27)
+	_ = guest.conn.Close()
+	term.waitSize(t, 99, 27)
+	c.must(api.MethodPaneInset, api.PaneInset{Pane: pane}, nil)
+	term.waitSize(t, 99, 30)
+
+	// Without the client the program has its rows again.
+	c.must(api.MethodPaneInset, api.PaneInset{Pane: pane, Rows: 3}, nil)
+	term.waitSize(t, 99, 27)
+	stays, _ := s.attach(100, 30)
+	_ = c.conn.Close()
+	term.waitSize(t, 99, 30)
+	_ = stays
+}

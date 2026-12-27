@@ -90,6 +90,9 @@ func (m *Model) commands(s commandScope) []command {
 	out := slices.Clone(s.actions)
 	if m.editable(s) {
 		out = []command{m.promptCommand(s)}
+		if w := m.prompt(); w != nil {
+			out = append(out, handCommand(w))
+		}
 	}
 	var pane, crew []command
 	for _, a := range config.Actions {
@@ -108,14 +111,22 @@ func (m *Model) commands(s commandScope) []command {
 	return append(out, crew...)
 }
 
-// editable reports that the prompt of the pane can be edited, and nobody is at it.
+// editable reports that the prompt of the pane can be edited, and nobody is at it but in a line that stays.
 func (m *Model) editable(s commandScope) bool {
-	return s.area == 0 && s.pane != "" && m.prompt() == nil && editsPrompt(m.client.Pane(s.pane).Agent)
+	w := m.prompt()
+	return s.area == 0 && s.pane != "" && (w == nil || w.stays) && editsPrompt(m.client.Pane(s.pane).Agent)
 }
 
 func (m *Model) promptCommand(s commandScope) command {
 	return command{id: "prompt", name: "Edit prompt", desc: "In the editor of Crew", key: m.promptKey(),
 		icon: look.ActionIcon("Edit prompt"), group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
+}
+
+// handCommand gives the keyboard from a line that stays to its agent.
+func handCommand(w *promptWindow) command {
+	const name = "Type in the agent"
+	return command{id: "prompt_agent", name: name, desc: "It gets every key, until you edit the prompt",
+		icon: look.ActionIcon(name), group: paneGroup, run: func(m *Model) { m.handToAgent(w) }}
 }
 
 // areaCommands are what the open area names now: its actions, then the entries

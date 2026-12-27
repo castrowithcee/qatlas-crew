@@ -52,6 +52,9 @@ const (
 	// CapPaneInset lets a client keep columns at the right of a pane free, for
 	// what it shows there.
 	CapPaneInset = "pane.inset"
+	// CapPaneInsetRows lets a client keep rows at the bottom of a pane free too.
+	// An older peer ignores them.
+	CapPaneInsetRows = "pane.inset-rows"
 	// CapTransfer means that the server copies files and folders to and from
 	// other machines, see the methods "files.transfer".
 	CapTransfer = "files.transfer"

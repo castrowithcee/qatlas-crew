@@ -19,6 +19,8 @@ const (
 	promptLineMost = 8  // the rows the text grows to before it scrolls
 	promptLineCols = 24 // the least width of the line, for its buttons and some text
 	promptLineRoom = 4  // the least height of its terminal: the two rules, the text and a row of output
+
+	promptLineLeast = 3 // the height of the empty line: the two rules and the text
 )
 
 // lineButtons are the buttons at the end of the line, as one row. The narrow view has no room for a list of layouts.
@@ -39,7 +41,9 @@ func (m *Model) lineButtons(w *promptWindow) (row string, targets []tui.Target) 
 	if !w.placed {
 		add(promptSend, "Send")
 	}
-	add(promptCancel, "Close")
+	if !w.stays {
+		add(promptCancel, "Close")
+	}
 	lines, targets := look.Buttons(look.Styles(), 1<<16, buttons)
 	return lines[0], targets
 }
@@ -57,7 +61,7 @@ func (m *Model) placeLine(p *promptPlace, t *tile) {
 	notes, cols := m.lineSize(p.w, r.Width)
 	rows := len(notes)
 	if e := p.w.editor; e != nil && !p.w.leaving {
-		rows += lineRows(e, cols, min(max(most-rows, 1), promptLineMost))
+		rows += p.w.lineRows(cols, min(max(most-rows, 1), promptLineMost))
 	}
 	height := min(max(rows, 1), most) + 2
 	p.box = Rect{r.X, r.Y + r.Height - height, r.Width, height}
@@ -67,10 +71,38 @@ func (m *Model) placeLine(p *promptPlace, t *tile) {
 
 // lineRows is the least height at which the editor shows its text without a scroll bar, at most most. An open search
 // takes all of them. The kit does not say how many rows a wrapped text has.
-func lineRows(e *tui.Editor, cols, most int) int {
-	if searching(e) {
+func (w *promptWindow) lineRows(cols, most int) int {
+	if searching(w.editor) {
 		return most
 	}
+	if w.blank() {
+		return 1
+	}
+	if now := (lineFit{w.edits, cols, most, w.fit.rows}); w.fit != now {
+		now.rows = fitLine(w.editor, cols, most)
+		w.fit = now
+	}
+	return w.fit.rows
+}
+
+// blank reports that there is no text. Snapshot ends the step that undo takes back, so nothing that runs for every key
+// may ask for it while the user types.
+func (w *promptWindow) blank() bool {
+	if line, column := w.editor.Position(); line != 1 || column != 1 {
+		return false
+	}
+	text, _ := w.editor.Snapshot()
+	return text == ""
+}
+
+// lineFit is the outcome of fitLine, which draws the text up to eight times and is needed many times for each key.
+type lineFit struct {
+	edits      int
+	cols, most int
+	rows       int
+}
+
+func fitLine(e *tui.Editor, cols, most int) int {
 	for rows := most; rows > 0; rows-- {
 		_, targets := editorView(e, look.Styles(), cols, rows)
 		if slices.ContainsFunc(targets, func(t tui.Target) bool { return t.Rect.Width == 1 && t.Rect.X == cols-1 }) {
@@ -124,8 +156,11 @@ func (m *Model) drawLine(c *canvas, place promptPlace, p promptPage) {
 	if w.editor == nil || w.writing || len(notes) >= p.inner.Height {
 		return
 	}
-	if text, _ := w.editor.Snapshot(); text == "" {
+	if w.blank() {
 		hint := "Write to " + clean(m.client.Pane(w.pane).Agent, false)
+		if w.lasting() && w.insert {
+			hint += ". Send also sends what its own field holds"
+		}
 		c.line(box.X+2, p.inner.Y+len(notes), max(cols-2, 0), span{hint, look.Current().Quiet})
 	}
 }

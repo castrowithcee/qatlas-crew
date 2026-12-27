@@ -43,8 +43,8 @@ const (
 	// MethodPaneEven gives all stacks of a row the same size.
 	MethodPaneEven = "pane.even" // PaneEven, -
 	MethodPaneZoom = "pane.zoom" // PaneZoom, -
-	// MethodPaneInset keeps columns at the right of a pane free, for as long as
-	// the client is in the foreground.
+	// MethodPaneInset keeps columns at the right and rows at the bottom of a pane
+	// free, for as long as the client is in the foreground.
 	MethodPaneInset = "pane.inset" // PaneInset, -
 	MethodPaneRetry = "pane.retry" // Target, -
 	// MethodPaneClear empties screen and scrollback but the line of the cursor,
@@ -346,11 +346,13 @@ type PaneRatio struct {
 	Ratio float64  `json:"ratio"` // 0 to 1, kept within the layout's limits
 }
 
-// PaneInset takes columns from the program of a pane, for what the client shows
-// beside it. The layout stays, and of several clients the largest inset counts.
+// PaneInset takes columns and rows from the program of a pane, for what the
+// client shows there. The layout stays, and of several clients the largest inset
+// counts. Rows needs proto.CapPaneInsetRows.
 type PaneInset struct {
 	Pane state.ID `json:"pane"`
 	Cols int      `json:"cols"` // 0 for none
+	Rows int      `json:"rows,omitempty"`
 }
 
 // PaneSwap exchanges the stack of a pane with another one of its space, named

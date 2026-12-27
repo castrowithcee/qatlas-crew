@@ -61,6 +61,7 @@ type Model struct {
 	picker     *picker         // nil unless the user picks a folder
 	prompts    []*promptWindow // of all machines, in the order they were opened
 	promptAs   promptChoice
+	standing   standingPrompts
 	rename     *renaming              // the tab name being edited, nil if none
 	tabDrop    *tabDrop               // where a dragged tab would go, nil if nowhere
 	rows       map[state.ID]rowScroll // by group
@@ -343,8 +344,7 @@ func (m *Model) keyPress(k hostKey) {
 // keyboard. repeats says that the program did not get its press.
 func (m *Model) focusedKey(k hostKey, name string, repeats bool) {
 	if w := m.prompt(); w != nil {
-		m.swallowed[k.Code] = true
-		m.promptKeyPress(w, k.Key)
+		m.promptKeyOf(w, k, name)
 		return
 	}
 	switch {

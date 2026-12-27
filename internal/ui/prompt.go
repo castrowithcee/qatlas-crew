@@ -30,6 +30,8 @@ type Prompts struct {
 	Keys func() *config.Keymap // of the settings
 	// Layout is the prompt_layout setting, nil for the default.
 	Layout func() string
+	// Always is the prompt_always_open setting, nil for off.
+	Always func() bool
 	Dir    string // where text that was not written is kept when the client ends
 
 	// Kept are the files of all such texts, and Lost is why others have none.
@@ -59,13 +61,35 @@ type promptWindow struct {
 	asked   *client.Client // whose answer it waits for, nil for none
 	told    insetTold
 
+	// of a line that stays under its agent, see followAlways
+	stays  bool
+	late   bool          // the field is read when the text is written, not before
+	took   string        // what the field held when it was last read, which the user has seen
+	joined bool          // took was put in front of the text
+	mine   bool          // the user took the keyboard back from an agent that asks
+	behind []typedBehind // what was typed while the text is written
+
 	// of the last drawing, for what is under the pointer
+	fit       lineFit
+	edits     int // counts the changes of the text
 	inLine    bool
 	targets   []tui.Target
 	closeSign Rect
 }
 
-func (w *promptWindow) modified() bool { return w.editor != nil && w.editor.Modified() }
+func (w *promptWindow) modified() bool {
+	if w.editor == nil || !w.editor.Modified() && !w.joined {
+		return false
+	}
+	if !w.late || w.as != config.PromptLine {
+		return true
+	}
+	if w.blank() || w.took == "" {
+		return !w.blank()
+	}
+	text, _ := w.editor.Snapshot()
+	return text != w.took
+}
 
 func (m *Model) promptKey() string {
 	if p := m.side.Prompts; p != nil && p.Key != nil {
@@ -113,14 +137,14 @@ func (m *Model) promptEntries(id state.ID) []entry {
 // openPrompt reads the prompt of a pane, or goes to the window that is open for it. key is what asked for it, nil for
 // a menu.
 func (m *Model) openPrompt(id state.ID, key *hostKey) {
+	had := m.prompt()
 	m.commitRename()
 	m.clearSelection()
 	m.leaveMode()
 	m.toTerminal() // the output is there to be read meanwhile
 	m.focusPane(id)
 	if w := m.promptOf(id); w != nil {
-		w.idle = false
-		m.relayout()
+		m.goToPrompt(w, had == w)
 		return
 	}
 	w := m.addPrompt(id)
@@ -134,7 +158,7 @@ func (m *Model) openPrompt(id state.ID, key *hostKey) {
 			err = json.Unmarshal(res, &out)
 		}
 		if err == nil {
-			w.insert = out.Insert
+			w.insert, w.took = out.Insert, out.Text
 			w.editor, err = newPromptEditor(out.Text)
 		}
 		if err != nil {
@@ -239,20 +263,29 @@ func (m *Model) writePrompt(w *promptWindow, send bool) {
 	}
 	w.writing, w.note = true, ""
 	w.editor.SetReadOnly(true)
+	if w.late {
+		m.readFirst(w, text, send)
+	} else {
+		m.putPrompt(w, text, send)
+	}
+	m.relayout()
+}
+
+func (m *Model) putPrompt(w *promptWindow, text string, send bool) {
 	method, req, failed := w.request(text, send)
 	m.callPrompt(w, method, req, func(_ json.RawMessage, err error) {
 		w.writing = false
 		w.editor.SetReadOnly(false)
 		switch {
 		case err == nil:
-			m.removePrompt(w)
+			m.closePrompt(w)
 		case send:
-			w.failedSend(err)
+			m.failedSend(w, err)
 		default:
 			w.note = failed + reason(err)
 		}
+		m.catchUp(w, err == nil)
 	})
-	m.relayout()
 }
 
 // request is what writes the text, and how a failure to do so begins.
@@ -269,7 +302,7 @@ func (w *promptWindow) request(text string, send bool) (method string, req any, 
 
 // failedSend notes why the text was not sent. Once it may be in the field, it
 // is not put there again, else the agent would get it twice.
-func (w *promptWindow) failedSend(err error) {
+func (m *Model) failedSend(w *promptWindow, err error) {
 	var e *proto.Error
 	switch {
 	case !errors.As(err, &e):
@@ -279,6 +312,15 @@ func (w *promptWindow) failedSend(err error) {
 	default:
 		w.placed, w.note = e.Code == api.CodePromptUnsent, "Not sent: "+e.Message
 	}
+	if !w.stays || !w.placed {
+		return
+	}
+	// The line reads the field before it writes there again, so nothing is put there twice.
+	if note := w.note; e != nil {
+		m.closePrompt(w) // the text is in the field
+		w.note = note
+	}
+	w.placed = false
 }
 
 // cancelPrompt closes the window, asking first if that would lose text. While
@@ -289,14 +331,14 @@ func (m *Model) cancelPrompt(w *promptWindow) {
 	case w.editor == nil && w.refused == nil:
 		w.leaving, m.dirty = true, true
 	case !w.modified():
-		m.removePrompt(w)
+		m.closePrompt(w)
 		m.relayout()
 	default:
 		m.show(&dialog{
 			title: "Discard changes?", lines: []string{"Your changes to the prompt will be lost."},
 			buttons: []string{"Keep editing", "Discard"},
 			picks: []func(*Model){nil, func(m *Model) {
-				m.removePrompt(w)
+				m.closePrompt(w)
 				m.relayout()
 			}},
 		})
