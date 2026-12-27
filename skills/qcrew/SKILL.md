@@ -9,7 +9,8 @@ licensed under the Apache License 2.0. See THIRD_PARTY_NOTICES.md of qcrew. -->
 # qcrew
 
 qcrew keeps terminals in spaces, tabs and panes, recognizes the coding agents in the panes, and is controlled with the
-command `qcrew`.
+command `qcrew`. A tab holds one pane, its terminal. A space is divided into groups side by side, each with tabs of its
+own, and the commands call a group a `stack`.
 
 Check first that you run in a pane of qcrew:
 
@@ -61,7 +62,9 @@ ask for the focus:
 qcrew pane split --direction right --dir "$PWD" --output json
 ```
 
-The answer has the ID of the new pane as `pane`. Use it for everything that follows:
+The split opens a new group beside yours, with the new pane in a tab of its own. Each split takes room from the others,
+`qcrew stack list` shows the groups of your space. The answer has the ID of the new pane as `pane`. Use it for
+everything that follows:
 
 ```sh
 qcrew pane send PANE 'make test' --enter
