@@ -245,7 +245,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 			m.pressMark(ev)
 			m.clearTexts()
 		}
-		if !m.askLink(ev) {
+		if !m.askLink(ev) && !m.dragWheel(ev) {
 			m.route(ev)
 		}
 		if ev.Kind == Release {
@@ -323,7 +323,7 @@ func (m *Model) gesture(g Gesture) {
 	t, ok := m.targets[g.Surface]
 	if !ok {
 		if g.Kind == DragCancel { // what was dragged is gone
-			m.side.dragged, m.side.slot, m.tabDrop, m.dirty = "", nil, nil, true
+			m.side.dragged, m.side.slot, m.aim, m.tabDrop, m.dirty = "", nil, nil, nil, true
 			m.dropDrag() // its pane is out of view
 			m.drag.prompt = promptDrag{}
 		}

@@ -111,14 +111,11 @@ func (m *Model) tabGesture(t target, g Gesture) {
 	case g.Kind == DoubleClick && g.Button == Left:
 		m.client.Ordered(func() { m.startRename(id) })
 	case g.Button == Left && (g.Kind == DragStart || g.Kind == DragMove):
-		m.tabDrop, m.dirty = m.tabSlot(t.stack, g.X, g.Y), true
+		m.dragTab(id, g.X, g.Y)
 	case g.Kind == DragCancel:
-		m.tabDrop, m.dirty = nil, true
+		m.endTabDrag()
 	case g.Kind == DragEnd:
-		m.tabDrop, m.dirty = nil, true
-		if drop := m.tabSlot(t.stack, g.X, g.Y); drop != nil {
-			m.moveTab(id, drop.index)
-		}
+		m.dropTab(id, g.X, g.Y)
 	}
 }
 

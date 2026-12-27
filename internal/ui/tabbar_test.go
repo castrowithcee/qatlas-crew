@@ -145,11 +145,11 @@ func TestTabDropMark(t *testing.T) {
 	if d := f.model.tabDrop; d == nil || d.index != 0 || d.x != first {
 		t.Fatalf("mark %+v", d)
 	}
-	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: first + 1, Y: y + 2})
+	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: 0, Y: y + 2}) // on the sidebar
 	if f.model.tabDrop != nil {
 		t.Error("a mark outside the row")
 	}
-	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: first + 1, Y: y + 2})
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 0, Y: y + 2})
 	f.want()
 }
 
