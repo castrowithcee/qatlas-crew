@@ -108,7 +108,7 @@ programs keep running, and `qcrew` shows them again as you left them.
   there too.
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
 
-With the mouse, the top row holds `Split` and `Actions`, and the sidebar has `New space` and `Menu` below its tabs. What
+With the mouse, the top row holds `Split` and `Actions`, and the sidebar has `Menu` and `New space` above its tabs. What
 can be clicked lights up under the pointer.
 
 `Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab
@@ -231,8 +231,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
   panes and everything else stay as they are.
 - Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
-- `Menu` below the tabs of the sidebar opens the settings, lists the keys, reads the settings again,
-  [checks the setup](#if-something-is-wrong) and detaches. It shrinks to `≡` at the foot of the strip and, without a
+- `Menu` at the top of the sidebar opens the settings, lists the keys, reads the settings again,
+  [checks the setup](#if-something-is-wrong) and detaches. It shrinks to `≡` at the top of the strip and, without a
   sidebar, in the top row.
 - Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
   menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
@@ -253,7 +253,7 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
   use `qcrew space pin`, `unpin` and `move`.
-- `New space` below the `Spaces` tab opens a space: pick its folder in the list, or type to filter. `esc` or a click
+- `New space` beside `Menu` opens a space: pick its folder in the list, or type to filter. `esc` or a click
   beside the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named
   after the folder; with `prompt_new_workspace_name: true` it asks for the name first.
 - Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
@@ -1107,8 +1107,8 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
 
-`icons` chooses what stands before the areas and actions of the tab row and the entries in `Files`, also on the settings
-page under Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows
+`icons` chooses how the icons of the buttons, of the list of actions and of the entries in `Files` show, also on the
+settings page under Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows
 the glyphs of a [Nerd Font](https://www.nerdfonts.com) instead of the symbols, so choose it only if the terminal uses
 such a font. `symbols` never draws pictures.
 

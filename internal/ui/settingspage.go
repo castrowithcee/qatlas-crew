@@ -329,7 +329,7 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 
 func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 	l := p.layout(m)
-	l.windowLayout.draw(c)
+	l.windowLayout.draw(m, c)
 	if m.narrow() {
 		p.drawSelector(m, c, l)
 	} else {
@@ -377,5 +377,6 @@ func (p *settingsPage) drawBody(m *Model, c *canvas, l settingsLayout) *tea.Curs
 			c.line(l.body.X, l.body.Y+y, width, line.spans...)
 		}
 	}
+	m.markIcons(c, l.body, look.IconNames()...)
 	return cursor
 }

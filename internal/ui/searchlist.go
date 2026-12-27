@@ -424,7 +424,7 @@ func (s *searchList) bars(m *Model) []Bar {
 
 func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 	l := s.layout(m)
-	l.draw(c)
+	l.draw(m, c)
 	s.drawRows(m, c, l)
 	if s.tabs != nil {
 		s.tabs.draw(c, l.tabs)
@@ -455,7 +455,7 @@ func (s *searchList) drawRows(m *Model, c *canvas, l searchListLayout) {
 		}
 		c.line(l.body.X, l.body.Y+y, width, spans...)
 	}
-	m.markIcons(c, Rect{l.body.X, l.body.Y, width, l.body.Height}, toolIcons...)
+	m.markIcons(c, Rect{l.body.X, l.body.Y, width, l.body.Height}, look.IconNames()...)
 	if len(l.rows) == 0 && l.body.Height > 0 {
 		c.line(l.body.X, l.body.Y, l.body.Width, span{" Nothing matches.", look.Current().Quiet})
 	}

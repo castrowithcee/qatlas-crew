@@ -1,5 +1,5 @@
-|  Spaces 1    Agents 0   │  1   ×   +                                             ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu        │                                                                                |
+| ≡ Menu   + New space    │  1   ×   +                                             ◫ Split   ⤢   ↯ Actions |
+| ❖ Spaces 1  ⚇ Agents 0  │                                                                                |
 | · one     ┌──────────────────────────────────────────────────────────────────────────────────┐           |
 |           │ release install                                                                × │           |
 |           │ ──────────────────────────────────────────────────────────────────────────────── │           |
@@ -29,45 +29,44 @@
 |      « Hide sidebar                                                                                      |
 |                                                                                                          |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...........................................bbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbb.......c................................................................................|
-|eeefffeeeeegggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg...........|
-|...........g.hhhhhhhhhhhhhhhc.................................................................g...........|
-|...........g.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.g...........|
-|...........g.................................iiiiiiiiii..jjjjjjjjjjj..........................g...........|
-|...........g..............jjjjjjjjjjj.......iiiiiiiiiiiiii...........iiiiiiii.................g...........|
-|...........g..................................................................................g...........|
-|...........g.iiiiiiicccccccccccccccccccccccc..................................................g...........|
-|...........g..................................................................................g...........|
-|...........g.ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg..g...........|
-|...........g.ffffffffffff.bbbbbbbbbbbbb.bbbbbbbbbbbbb.........................................g...........|
-|...........g..................................................................................g...........|
-|...........g.iiiiiiicccccccccccccccccccccccccccccccccc........................................g...........|
-|...........g..................................................................................g...........|
-|...........g.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..g...........|
-|...........g.iiicccccccccccccccccccccccc......................................................g...........|
-|...........g..................................................................................g...........|
-|...........g.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..g...........|
-|...........g.iiiiiii..........................................................................g...........|
-|...........g..................................................................................g...........|
-|...........g.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..g...........|
-|...........g.ffffffffff.bbbbbbbb..............................................................g...........|
-|...........g..................................................................................g...........|
-|...........g..................................................................................g...........|
-|...........g.cccccccccccccccccccccccccc...............................bbbbbbbb.bbbbb.aaaaaaaa.g...........|
-|...........gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg...........|
-|.........................c................................................................................|
-|bbbbbbbbbbbbbbbbbbbbbbbbbb................................................................................|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa...........................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaab................................................................................|
+|dddeeedddddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff...........|
+|...........f.gggggggggggggggb.................................................................f...........|
+|...........f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.f...........|
+|...........f.................................hhhhhhhhhh..iiiiiiiiiii..........................f...........|
+|...........f..............iiiiiiiiiii.......hhhhhhhhhhhhhh...........hhhhhhhh.................f...........|
+|...........f..................................................................................f...........|
+|...........f.hhhhhhhbbbbbbbbbbbbbbbbbbbbbbbb..................................................f...........|
+|...........f..................................................................................f...........|
+|...........f.fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff..f...........|
+|...........f.eeeeeeeeeeee.aaaaaaaaaaaaa.aaaaaaaaaaaaa.........................................f...........|
+|...........f..................................................................................f...........|
+|...........f.hhhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........................................f...........|
+|...........f..................................................................................f...........|
+|...........f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..f...........|
+|...........f.hhhbbbbbbbbbbbbbbbbbbbbbbbb......................................................f...........|
+|...........f..................................................................................f...........|
+|...........f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..f...........|
+|...........f.hhhhhhh..........................................................................f...........|
+|...........f..................................................................................f...........|
+|...........f.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..f...........|
+|...........f.eeeeeeeeee.aaaaaaaa..............................................................f...........|
+|...........f..................................................................................f...........|
+|...........f..................................................................................f...........|
+|...........f.bbbbbbbbbbbbbbbbbbbbbbbbbb...............................aaaaaaaa.aaaaa.cccccccc.f...........|
+|...........ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff...........|
+|.........................b................................................................................|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa................................................................................|
 |..........................................................................................................|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
-c "\x1b[90m"
-d "\x1b[1;2;7m"
-e "\x1b[7m"
-f "\x1b[1;7m"
-g "\x1b[34m"
-h "\x1b[1m"
-i "\x1b[1;34m"
-j "\x1b[33m"
+a "\x1b[2;7m"
+b "\x1b[90m"
+c "\x1b[1;7;34m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[34m"
+g "\x1b[1m"
+h "\x1b[1;34m"
+i "\x1b[33m"
 cursor 22,9 shape 0 blink true

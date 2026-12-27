@@ -364,7 +364,7 @@ func (f *createForm) place(m *Model, add func(Surface, target)) {
 
 func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
-	l.windowLayout.draw(c)
+	l.windowLayout.draw(m, c)
 	choice := func(row int, text string, on bool) {
 		style := look.Current().Button
 		if on {

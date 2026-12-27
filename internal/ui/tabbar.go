@@ -245,7 +245,7 @@ func (m *Model) drawBar(c *canvas, l layout) (x int, editing bool) {
 		if it.tools != "" {
 			at := Rect{l.row.X + it.x, l.row.Y, l.row.Width - it.x, 1}
 			drawStyled(c, at, it.tools)
-			m.markIcons(c, at, toolIcons...)
+			m.markIcons(c, at, look.IconNames()...)
 		}
 		if it.count != "" {
 			c.tint(l.row.X+it.x+it.w-1-len(it.count), l.row.Y, len(it.count), look.Current().Working)

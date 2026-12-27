@@ -1,6 +1,6 @@
-/ filter by name, folder, bran…   Cards • Refresh
-● all 3  ○ changed 1
-○ to push 1  ○ to pull 1
+/ filter by name, folder, branch, language
+● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
+ ⊞ Cards   ↻ Refresh
 ──────────────────────────────────────────────────
   Name▾                          Changes   Remote
   demo 3 ─────────────────────────────────────────

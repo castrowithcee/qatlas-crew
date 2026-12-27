@@ -380,7 +380,7 @@ func (f *machineForm) place(m *Model, add func(Surface, target)) {
 
 func (f *machineForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
-	l.windowLayout.draw(c)
+	l.windowLayout.draw(m, c)
 	f.tabs.draw(c, l.tabs)
 	var cursor *tea.Cursor
 	for i, r := range l.fields {

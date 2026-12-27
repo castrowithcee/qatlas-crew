@@ -1,15 +1,15 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| New │ Settings saved at once                                                                     × │────┐|
+| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ❖ Sp│ Settings saved at once                                                                     × │────┐|
 | ▾ th│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
 | · ho│  Appearance       │ Work on another computer from this window. Its spaces stand in the       │    │|
 | ▾ tw│  Sidebar          │ sidebar next to yours.                                                   │    │|
 | · on│  Tabs             │ Programs you start there run there and go on when you close qcrew or     │    │|
 |     │  Panes            │ lose the connection.                                                     │    │|
 |     │  Mouse            │                                                                          │    │|
-|     │  Terminal         │ ○ one  switched off, not in the sidebar                    ○ off   More  │    │|
+|     │  Terminal         │ ○ one  switched off, not in the sidebar                  ○ off   ⋯ More  │    │|
 |     │  Machines         │ one                                                                      │    │|
 |     │  Integrations     │ ──────────────────────────────────────────────────────────────────────── │    │|
-|     │  Prompt editor    │ ● two  connected, 1 space                                   ● on   More  │    │|
+|     │  Prompt editor    │ ● two  connected, 1 space                                 ● on   ⋯ More  │    │|
 |     │  Snippets         │ two                                                                      │    │|
 |     │  Files            │ ──────────────────────────────────────────────────────────────────────── │    │|
 |     │  Notifications    │ Pick one from your ssh config or enter it once. qcrew asks before it     │    │|
@@ -23,7 +23,7 @@
 |     │                                                                                              │────┘|
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddddddeeeeeeeeeeeeee.......................................................................beeeee|
 |.bbffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
 |ggghhb...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......b....e|
@@ -31,26 +31,26 @@
 |.e...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeee.....................................................b....e|
 |.....b...................e..........................................................................b....e|
-|.....b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...................iiiiiii.cccccc.b....e|
+|.....b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.................iiiiiii.aaaaaaaa.b....e|
 |.....b.gggggggggggggggggge.eee......................................................................b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
-|.....b...................e.jjdddeeeeeeeeeeeeeeeeeeee..................................jjjjjj.cccccc.b....e|
+|.....b...................e.jjdddeeeeeeeeeeeeeeeeeeee................................jjjjjj.aaaaaaaa.b....e|
 |.....b...................e.eee......................................................................b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeee...................................................b....e|
-|.....b...................e.ccccccccccccccc..........................................................b....e|
+|.....b...................e.aaaaaaaaaaaaaaa..........................................................b....e|
 |.....b...................e..........................................................................b....e|
 |.....b...................e..........................................................................b....e|
 |.....b...................e..........................................................................b....e|
 |.....b...................e..........................................................................b....e|
 |.....b...................e..........................................................................b....e|
-|cccccb..............................................................................................beeeee|
+|aaaaab..............................................................................................beeeee|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
-a "\x1b[1;7;34m"
+a "\x1b[2;7m"
 b "\x1b[34m"
-c "\x1b[2;7m"
+c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[1;90m"

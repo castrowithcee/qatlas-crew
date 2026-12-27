@@ -1,5 +1,5 @@
-|  Spaces 1 ┌──────────────────────────────────────────────────────────────────────────────────┐ ≡ Actions |
-| New space │ Edit snippet                                                                   × │           |
+| ≡ Menu   +┌──────────────────────────────────────────────────────────────────────────────────┐ ↯ Actions |
+| ❖ Spaces 1│ Edit snippet                                                                   × │           |
 | · one     │ ──────────────────────────────────────────────────────────────────────────────── │           |
 |           │ Name                                                                           ┃ │           |
 |           │  copy files                                                                    ┃ │           |
@@ -23,14 +23,14 @@
 |      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
 |           └──────────────────────────────────────────────────────────────────────────────────┘           |
 
-|aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccc|
+|aaaaaaaa.aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
 |cccccccccccb.dddddddddddde....................................................................b...........|
 |fffgggfffffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...........|
 |...........b.eeee...........................................................................e.b...........|
 |...........b................................................................................e.b...........|
 |...........b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe.b...........|
 |...........b.eeee...........................................................................e.b...........|
-|...........b.ggggggggggg.cccccccc...........................................................e.b...........|
+|...........b.ggggggggggg.aaaaaaaa...........................................................e.b...........|
 |...........b................................................................................e.b...........|
 |...........b.eeeeeee............................................................hhhhhhhhhhhhe.b...........|
 |...........b................................................................................e.b...........|
@@ -45,12 +45,12 @@
 |...........b..................................................................................b...........|
 |...........b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................................b...........|
 |...........b..................................................................................b...........|
-|cccccccccccb.eeeeeeeeeeee.....................................................cccccccc.aaaaaa.b...........|
+|aaaaaaaaaaab.eeeeeeeeeeee.....................................................aaaaaaaa.cccccc.b...........|
 |...........bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...........|
 
-a "\x1b[1;7;34m"
+a "\x1b[2;7m"
 b "\x1b[34m"
-c "\x1b[2;7m"
+c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"

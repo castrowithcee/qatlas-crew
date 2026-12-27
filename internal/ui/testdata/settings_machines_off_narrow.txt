@@ -11,12 +11,12 @@
 |                                        |
 | ● onehalf  connected, 1 space          |
 | one                                    |
-|  ● on   More                           |
+|  ● on   ⋯ More                         |
 | ────────────────────────────────────── |
 | ○ two                                  |
 | switched off, not in the sidebar       |
 | two                                    |
-|  ○ off   More                          |
+|  ○ off   ⋯ More                        |
 | ────────────────────────────────────── |
 | Pick one from your ssh config or enter |
 | it once. qcrew asks before it installs |
@@ -52,12 +52,12 @@
 |........................................|
 |.ddaaaaaaabbbbbbbbbbbbbbbbbbbb..........|
 |.bbb....................................|
-|.eeeeee.cccccc..........................|
+|.eeeeee.cccccccc........................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbaaa..................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......|
 |.bbb....................................|
-|.bbbbbbb.cccccc.........................|
+|.bbbbbbb.cccccccc.......................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|

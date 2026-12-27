@@ -267,7 +267,7 @@ const filterSign = "/ "
 // header is the filter and the quick selections beside the actions, with the cursor of the filter.
 func (a *Area) header(p *place, width int, counts [4]int, focused bool) ([]string, *tea.Cursor) {
 	var cursor *tea.Cursor
-	head, keys := look.Head(a.styles, width, a.listActions(p), func(room int) (lines []string) {
+	head, keys := look.Head(a.iconStyles(), width, a.listActions(p), func(room int) (lines []string) {
 		lines, cursor = a.filterRows(p, room, counts, focused)
 		return lines
 	})
