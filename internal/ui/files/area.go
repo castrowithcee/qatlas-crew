@@ -51,8 +51,9 @@ type Area struct {
 	buffers map[string]*buffer // files being edited, by root and path
 
 	width, height int
-	targets       []tui.Target // of the last drawing
-	bars          []ui.Bar     // those of the last drawing that the area draws
+	targets       []tui.Target  // of the last drawing
+	drawn         []look.Action // the buttons of the last drawing
+	bars          []ui.Bar      // those of the last drawing that the area draws
 	grip          ui.BarGrip
 	searchRow     int    // of the field of the text search
 	pick          picked // the text selected with the mouse

@@ -68,6 +68,7 @@ var settingsSections = []settingsSection{
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
 		settingRow{"status_line", "Status line", "Branch, changes and push state of the folder you work in", onOff},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
+		settingRow{"tooltips", "Tooltips", "What a button does, when the pointer rests on it", onOff},
 		settingRow{"redraw_on_focus_gained", "Redraw on focus", "When the terminal gets the focus back", onOff},
 		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
 		settingRow{"icons", "Icons", "auto: pictures where the terminal draws them, else symbols. Nerd Font needs that font",

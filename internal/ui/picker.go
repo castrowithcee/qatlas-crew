@@ -321,7 +321,7 @@ func (m *Model) placePicker(add func(Surface, target)) {
 	}
 	add(Surface{ID: "pickclose", Rect: l.close}, target{kind: onAway})
 	for i, b := range l.buttons {
-		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.target)
+		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.tipped())
 	}
 }
 
