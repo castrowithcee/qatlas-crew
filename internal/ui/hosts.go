@@ -104,7 +104,7 @@ func (m *Model) hostMenu(id string, x, y int) {
 	}
 	var entries []entry
 	if v.State == machines.Connected {
-		entries = append(entries, entry{"New space here", func(m *Model) {
+		entries = append(entries, entry{label: "New space here", run: func(m *Model) {
 			if now, ok := m.viewOf(id); ok && now.State == machines.Connected {
 				m.onMachine(id, destination{}, (*Model).newSpace)
 			}
@@ -114,15 +114,17 @@ func (m *Model) hostMenu(id string, x, y int) {
 		entries = append(entries, m.wayBack(v))
 	}
 	if id != machines.Own {
-		entries = append(entries,
-			entry{"Rename", func(m *Model) { m.renameMachine(id, nil) }},
-			entry{"Remove", func(m *Model) { m.askRemoveMachine(id, nil) }})
+		entries = append(entries, sep, entry{label: "Rename", run: func(m *Model) { m.renameMachine(id, nil) }})
 	}
 	fold := "Collapse"
 	if m.hostFolded(id) {
 		fold = "Expand"
 	}
-	entries = append(entries, entry{fold, func(m *Model) { m.foldHost(id) }}, entry{"Machines", (*Model).openMachines})
+	entries = append(entries, entry{label: fold, run: func(m *Model) { m.foldHost(id) }},
+		entry{label: "Machines", run: (*Model).openMachines})
+	if id != machines.Own {
+		entries = append(entries, sep, entry{label: "Remove", run: func(m *Model) { m.askRemoveMachine(id, nil) }})
+	}
 	m.openMenu(x, y, func(m *Model) bool { _, ok := m.viewOf(id); return !ok }, entries)
 }
 
@@ -132,9 +134,9 @@ func (m *Model) wayBack(v *machineView) entry {
 	switch {
 	case id == machines.Own: // there is nothing to set up
 	case v.State == machines.LoginNeeded:
-		return entry{"Sign in", func(m *Model) { m.signIn(id, nil, false) }}
+		return entry{label: "Sign in", run: func(m *Model) { m.signIn(id, nil, false) }}
 	case v.State == machines.Outdated:
-		return entry{setUpLabel, func(m *Model) { m.repairMachine(id, nil) }}
+		return entry{label: setUpLabel, run: func(m *Model) { m.repairMachine(id, nil) }, as: "Install"}
 	}
-	return entry{"Reconnect", func(m *Model) { m.tryAgain(id) }}
+	return entry{label: "Reconnect", run: func(m *Model) { m.tryAgain(id) }}
 }

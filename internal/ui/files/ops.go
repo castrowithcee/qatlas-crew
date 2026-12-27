@@ -99,32 +99,45 @@ func (t target) holds(path string) bool {
 
 // choices are what can be done with the folder and the marked entry, or with the selected ones.
 func (a *Area) choices(t target) []ui.Choice {
-	var choices []ui.Choice
 	p := t.place
 	if p.browsing() && p.count() > 0 {
 		return a.selectionChoices(p)
 	}
+	var paths []ui.Choice
+	if t.name != "" {
+		paths = a.host.PathChoices(t.at())
+		paths[0].Msg = opMsg{t, opCopyPath} // so that the entry can be pasted too
+	}
+	groups := [][]ui.Choice{append(a.entryChoices(t), p.viewChoices(t)...), nil, paths, nil}
+	if t.name != "" {
+		groups[1] = []ui.Choice{{Label: "Move", Msg: opMsg{t, opMove}}, {Label: "Rename", Msg: opMsg{t, opRename}}}
+		groups[3] = []ui.Choice{{Label: "Delete", Msg: opMsg{t, opDelete}}}
+	}
 	if p.browsing() {
-		if _, ok := p.editableEntry(); ok && t.name != "" && p.markedPath() == t.path(t.name) {
-			choices = append(choices, ui.Choice{Label: "Edit", Msg: opMsg{t, opEdit}})
-		}
-		if t.name != "" {
-			choices = append(choices, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}})
-		}
-		choices = append(choices, a.previewChoices(t)...)
-		choices = append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
-			ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}})
-		choices = append(choices, a.copyChoices(t)...)
+		groups[1] = append(groups[1], a.copyChoices(t)...)
+	}
+	var out []ui.Choice
+	for _, group := range groups {
+		out = append(append(out, group...), ui.Choice{})
+	}
+	return out
+}
+
+// entryChoices open what is marked and make what is new.
+func (a *Area) entryChoices(t target) (choices []ui.Choice) {
+	p := t.place
+	if !p.browsing() {
+		return nil
+	}
+	if _, ok := p.editableEntry(); ok && t.name != "" && p.markedPath() == t.path(t.name) {
+		choices = append(choices, ui.Choice{Label: "Edit", Msg: opMsg{t, opEdit}})
 	}
 	if t.name != "" {
-		paths := a.host.PathChoices(t.at())
-		paths[0].Msg = opMsg{t, opCopyPath} // so that the entry can be pasted too
-		choices = append(choices, paths...)
-		choices = append(choices, ui.Choice{Label: "Move", Msg: opMsg{t, opMove}},
-			ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
-			ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
+		choices = append(choices, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}, As: "Open entry"})
 	}
-	return append(choices, p.viewChoices(t)...)
+	choices = append(choices, a.previewChoices(t)...)
+	return append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
+		ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}})
 }
 
 // viewChoices are the entries of the menu that are about the list, not an entry.
@@ -153,7 +166,7 @@ func (p *place) about() target {
 
 // more opens the menu of the list, for the marked entry if there is one.
 func (a *Area) more(p *place, x, y int) {
-	a.host.OpenMenu(x, y, a.choices(p.about()))
+	a.openMenu(x, y, a.choices(p.about()))
 }
 
 // contextMenu marks the entry under the pointer and opens the menu for it.
@@ -163,7 +176,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 	}
 	r, onEntry := a.entryAt(x, y)
 	if p.count() > 0 {
-		a.host.OpenMenu(x, y, a.selectionChoices(p)) // it is about the selection, which the click keeps
+		a.openMenu(x, y, a.selectionChoices(p)) // it is about the selection, which the click keeps
 		return
 	}
 	t := target{place: p, root: p.root, dir: p.browser.Dir()}
@@ -171,7 +184,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 		p.browser.Click(r) // which only marks it
 		t = p.marked()
 	}
-	a.host.OpenMenu(x, y, a.choices(t))
+	a.openMenu(x, y, a.choices(t))
 }
 
 // entryAt reports whether a row of an entry is at x, y.
