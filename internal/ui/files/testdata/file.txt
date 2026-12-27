@@ -1,5 +1,5 @@
- ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
- + New space   ≡ Menu    │‹ Files  main.go
+ ≡ Menu   + New space    │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │‹ Files  main.go
  · demo                  │ ✎ Edit   ❐ Copy path   ↦ Insert path
                          │────────────────────────────────────────────────────────────────
                          │  1 package main

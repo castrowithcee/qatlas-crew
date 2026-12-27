@@ -1,5 +1,5 @@
- ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +                     ▱ Files   ❯ With terminal   ⤢   ↯ Actions
- + New space   ≡ Menu    │2 selected
+ ≡ Menu   + New space    │  1   ×   +                     ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │2 selected
  · demo                  │ ➜ Move   ❐ Copy paths   ⌫ Delete   ✓ Done
                          │──────────────────────────────────────────────────────────────────────────
                          │          NAME ▲             SIZE  MODIFIED  OWNER
