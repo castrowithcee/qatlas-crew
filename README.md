@@ -387,9 +387,12 @@ it holds a password or token, `Save` warns once and then offers `Save anyway`.
 
 `Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the top row, in the
 menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a window with a full editor and Markdown
-colors. `Cancel` or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor has the
-[keys of desktop apps](#text-fields) and starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of
-actions over it, for a snippet.
+colors in the room of the agent's terminal. The window stays with its agent while you go to other tabs, spaces,
+machines and `Files`, and every agent can have one of its own. A click into the agent gives it the keyboard, and a
+click into the editor takes it back. `✎` in the sidebar marks an agent and its space or worktree while a prompt there
+has changes. `Cancel` or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor
+has the [keys of desktop apps](#text-fields) and starts at the end of the text. `ctrl+space` and `ctrl+b` open the list
+of actions over it, for a snippet.
 
 Behind an item of a Markdown list, `enter` starts the next one and goes on counting in a numbered list. On an empty item
 it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back. Markdown
@@ -397,13 +400,14 @@ files that you edit in `Files` do the same.
 
 The buttons in the upper line of the window say where it is, and `qcrew` remembers the last one you clicked:
 
-- `Below`: a third of the height, under the last lines of the agent. The programs keep their size, only less of them
+- `Below`: a third of the height, under the last lines of the agent. The program keeps its size, only less of it
   shows.
-- `Beside`: the right half. The panes become narrower while it is open.
-- `Large`: nearly the whole screen.
+- `Beside`: the right half of the agent's terminal, which becomes narrower while the window is open.
+- `Large`: the whole terminal of the agent.
 
-With `Below` and `Beside` the wheel over a pane scrolls its output, and you can select text there, while what you type
-goes to the editor. A small terminal leaves out what has no room, and the narrow view always fills the screen.
+With `Below` and `Beside` the wheel over the terminal scrolls its output while you go on writing, and you can select text
+there. A small terminal leaves out what has no room. Where it is too small for any of them, and in the narrow view, the
+window fills the screen while you use it.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
@@ -426,8 +430,14 @@ window says so and offers no `Send` any more: answer the question and send the f
 - A `$name` or `@file` in a long prompt can open a list in Codex that is not drawn. While Codex works, the window then
   does not open, as closing a list that is not there would interrupt it.
 - If writing fails, the window stays and names the file that keeps your text. If pasting fails, the window stays and
-  holds it. A window with changes that is open when the client ends saves them to a file and names it then. These
-  files are in `state/sessions/NAME/prompts/`.
+  holds it.
+- Closing a pane, tab, worktree or space with a changed prompt asks first, whatever `confirm_close` says. So does
+  switching a machine off.
+- When a pane closes, by you, its program or another client, every changed text is saved to a file. A dialog names the
+  files, and `Copy text` copies the texts. If only the agent ends, the window stays.
+- The windows stay while a machine is not reached or the server here is replaced. When the client ends, it saves every
+  changed text and names all the files. With `--remote`, where a lost connection ends the client, `qcrew` does not
+  open a new server by itself after saving texts. These files are in `state/sessions/NAME/prompts/`.
 
 `prompt_key` in `config.yaml` or on the settings page gives it a key, such as `ctrl+e`, which then also applies the text.
 In a pane without an agent that key goes to the program. `prompt_layout` says where the window opens.

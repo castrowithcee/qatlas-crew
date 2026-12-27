@@ -47,7 +47,7 @@ type promptWindow struct {
 	writing bool
 	leaving bool    // cancelled while the prompt is read, which holds up the pane
 	refused *dialog // why the prompt was not read, until the user sees it
-	gone    bool    // the pane has closed
+	gone    bool    // the pane has closed, the window does not show any more
 	note    string  // why the last write failed, or what else went wrong
 	kept    bool    // the text was given to a file of the client
 	insert  bool    // the field is not read, the text is pasted into it
@@ -222,7 +222,7 @@ func newPromptEditor(text string) (*tui.Editor, error) {
 // writePrompt puts the text into the input field, or pastes it there, and with
 // send sends it off. The window stays until the server says that it is done.
 func (m *Model) writePrompt(w *promptWindow, send bool) {
-	if w.editor == nil || w.writing || w.gone || w.placed || m.away() {
+	if w.editor == nil || w.writing || w.placed || m.away() {
 		return
 	}
 	text, _ := w.editor.Snapshot()
@@ -281,7 +281,7 @@ func (w *promptWindow) failedSend(err error) {
 func (m *Model) cancelPrompt(w *promptWindow) {
 	switch {
 	case w.writing:
-	case w.editor == nil && !w.gone && w.refused == nil:
+	case w.editor == nil && w.refused == nil:
 		w.leaving, m.dirty = true, true
 	case !w.modified():
 		m.removePrompt(w)
@@ -296,10 +296,4 @@ func (m *Model) cancelPrompt(w *promptWindow) {
 			}},
 		})
 	}
-}
-
-// lost keeps changed text on the screen without its pane.
-func (w *promptWindow) lost() {
-	w.gone = true // the note of a failed write names a file and stays
-	w.note = strings.TrimSpace(w.note + " The pane has closed. Your text is still here: copy it, then cancel.")
 }

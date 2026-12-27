@@ -136,7 +136,7 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 		err = farewell(s, err, stdout)
 	}
 	sayKept(side.Prompts, stdout)
-	return version, err
+	return version, heldBack(err, f, side.Prompts, stdout)
 }
 
 // here is this machine as far as the user interface takes files from it. The user sits at another one if they came
@@ -224,6 +224,16 @@ func sayKept(p *ui.Prompts, stdout io.Writer) {
 	if p.Lost != nil {
 		fmt.Fprintf(stdout, "Your unsaved prompt text could not be kept: %v\n", p.Lost)
 	}
+}
+
+// heldBack keeps a session elsewhere from opening by itself on another server while that would hide where texts were
+// kept. The one here only gets there without any open prompt.
+func heldBack(err error, f *far, p *ui.Prompts, stdout io.Writer) error {
+	if f == nil || !errors.Is(err, ui.ErrHandover) || len(p.Kept) == 0 && p.Lost == nil {
+		return err
+	}
+	fmt.Fprintln(stdout, "Another server has taken over the session. Run qcrew again to open it.")
+	return nil
 }
 
 // farewell says why the session is no longer on the screen.

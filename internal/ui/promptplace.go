@@ -86,14 +86,9 @@ func (m *Model) placeOf(w *promptWindow) (promptPlace, bool) {
 	return promptPlace{}, false
 }
 
-// fitPrompts makes room for the windows in area and returns the terminals that still show. Text whose pane has closed
-// has the area alone, and so has the window with the focus where its own terminal is too small.
+// fitPrompts makes room for the windows in area and returns the terminals that still show. The window with the focus
+// has the area alone where its own terminal is too small.
 func (m *Model) fitPrompts(area Rect) (tiles []tile, places []promptPlace) {
-	for _, w := range m.prompts {
-		if w.gone && w.home == homeOf(m.machine.now) {
-			return nil, []promptPlace{{w: w, box: area, covers: true}}
-		}
-	}
 	for _, t := range m.frames(area) {
 		w := m.promptOf(t.id)
 		if w == nil {

@@ -258,14 +258,16 @@ func (m *Model) drawSpace(c *canvas, r Rect, e sideEntry, current bool) {
 		if e.last {
 			branch = "  └─ "
 		}
-		c.line(r.X+1, r.Y, r.Width-2, span{branch, look.Current().Quiet}, dot(e.status), span{text: " "}, span{clean(e.group.Name, false), name})
+		c.line(r.X+1, r.Y, r.Width-2, span{branch, look.Current().Quiet}, dot(e.status), span{text: " "},
+			m.draftSign(e.view.c, e.group.ID), span{clean(e.group.Name, false), name})
 		return
 	}
 	room := r.Width - 2
 	if e.space.Pinned {
 		room = drawPin(c, r, len(e.space.Groups) > 0)
 	}
-	c.line(r.X+1, r.Y, room, dot(e.status), span{text: " "}, span{clean(e.space.Name, false), name})
+	c.line(r.X+1, r.Y, room, dot(e.status), span{text: " "}, m.draftSign(e.view.c, e.space.ID),
+		span{clean(e.space.Name, false), name})
 	if len(e.space.Groups) > 0 && !m.narrow() { // the switcher cannot fold
 		fold := "▾"
 		if m.collapsedOn(e.view.ID, e.space) {
@@ -326,7 +328,9 @@ func (m *Model) drawAgents(c *canvas, p sideParts) {
 // machine, or the host of its space if there is only one machine.
 func (m *Model) drawAgent(c *canvas, r Rect, e agentEntry, current bool) {
 	name := uv.Style{Attrs: uv.AttrBold}
-	c.line(r.X+1, r.Y, r.Width-1, append([]span{dot(e.info.AgentStatus), {text: " "}}, m.agentPlace(e, r.Width-3, name)...)...)
+	sign := m.draftSign(e.view.c, e.info.ID)
+	place := m.agentPlace(e, r.Width-3-m.method.StringWidth(sign.text), name)
+	c.line(r.X+1, r.Y, r.Width-1, append([]span{dot(e.info.AgentStatus), {text: " "}, sign}, place...)...)
 	if r.Height > 1 {
 		second := clean(e.info.Agent, false)
 		if r := e.info.Reported; r != nil && r.DisplayAgent != "" {

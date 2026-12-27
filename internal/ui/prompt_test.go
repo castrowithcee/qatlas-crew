@@ -239,16 +239,24 @@ func TestPromptCancel(t *testing.T) {
 func TestPromptPaneGone(t *testing.T) {
 	f, id := claude(t, wide, 24)
 	f.server.Change(func(s *state.Session) { s.NewSpace("other", "") })
+	f.model.side.Prompts.Dir = t.TempDir()
 	f.press("ctrl+e")
 	f.typeText("x")
+	text := f.promptText()
 	f.server.Change(func(s *state.Session) { _ = s.ClosePane(id) })
 	f.settle()
-	if f.model.prompt() == nil || !strings.Contains(f.screen(), "The pane has closed") {
-		t.Fatalf("screen\n%s", f.screen())
+	kept := f.model.side.Prompts.Kept
+	if f.title() != "Pane closed" || len(f.model.prompts) != 0 || len(kept) != 1 || !strings.Contains(f.lines(), "is kept in") {
+		t.Fatalf("kept %q\n%s", kept, f.screen())
 	}
-	f.server.Requests()
-	f.press("ctrl+e")
-	f.want()
+	if got, err := os.ReadFile(kept[0]); err != nil || string(got) != text {
+		t.Errorf("%q, %v", got, err)
+	}
+	f.on("choice:1")
+	f.settle()
+	if !slices.Contains(f.local, text) || f.model.pop != nil {
+		t.Errorf("copied %q", f.local)
+	}
 }
 
 func TestPromptKeptWhenTheConnectionBreaks(t *testing.T) {
@@ -354,7 +362,7 @@ func TestPromptFailsAfterThePaneHasClosed(t *testing.T) {
 	f.server.Change(func(s *state.Session) { _ = s.ClosePane(id) })
 	f.settle()
 	f.settle()
-	if w := f.model.prompt(); w == nil || !w.gone || !strings.Contains(w.note, "/tmp/x.v1.md") {
+	if f.title() != "Pane closed" || !strings.Contains(f.lines(), "/tmp/x.v1.md") {
 		t.Fatalf("screen\n%s", f.screen())
 	}
 }

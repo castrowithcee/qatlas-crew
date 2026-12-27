@@ -144,7 +144,13 @@ func (m *Model) lostWith(id string) (out []string) {
 	if m.transfers.uses(id) {
 		out = append(out, transfersStop)
 	}
-	return out
+	prompts := 0
+	for _, w := range m.prompts {
+		if w.home.id == id && w.modified() {
+			prompts++
+		}
+	}
+	return append(out, unsentNote(prompts)...)
 }
 
 // savedMachine finds a saved machine, on or off.

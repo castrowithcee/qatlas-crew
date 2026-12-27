@@ -6,12 +6,15 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // home is a machine as the windows of prompts know it. One that was changed under its ID is another one.
@@ -36,7 +39,7 @@ func (m *Model) prompt() *promptWindow {
 		return nil
 	}
 	for _, p := range m.promptPlaces() {
-		if p.w.gone || p.w.pane == m.client.Focused() && (p.covers || !p.w.idle) {
+		if p.w.pane == m.client.Focused() && (p.covers || !p.w.idle) {
 			return p.w
 		}
 	}
@@ -109,25 +112,100 @@ func (m *Model) strayPrompts() []string {
 	return m.keepPrompts(stray)
 }
 
-// checkPrompts follows the panes of the windows. Changed text stays on the screen when its pane has closed.
+// checkPrompts follows the panes of the windows. A window closes with its pane, and changed text goes to a file.
 func (m *Model) checkPrompts() {
+	var ended []*promptWindow
 	for _, w := range slices.Clone(m.prompts) {
 		c := m.promptClient(w)
 		if c == nil || w.writing || w.gone || hasPane(c, w.pane) {
 			continue
 		}
-		if !w.modified() {
+		w.gone = true
+		if w.modified() {
+			ended = append(ended, w)
+		} else {
 			m.removePrompt(w)
-			continue
 		}
-		w.lost()
 	}
+	m.keepEnded(ended)
 	for _, p := range m.promptPlaces() {
 		if p.w.refused != nil && m.free() {
 			m.removePrompt(p.w)
 			m.pop = p.w.refused
 		}
 	}
+}
+
+// keepEnded saves the texts of windows whose panes have closed and says where they are, over whatever shows. A text
+// that cannot be saved stays with its window, out of sight, and is tried again when the client ends.
+func (m *Model) keepEnded(of []*promptWindow) {
+	if len(of) == 0 {
+		return
+	}
+	var lines, texts []string
+	failed := false
+	for _, w := range of {
+		text, _ := w.editor.Snapshot()
+		texts = append(texts, text)
+		if w.note != "" {
+			lines = append(lines, w.note) // a failed write may name a file of the server
+		}
+		lines = append(lines, m.keepPrompts([]*promptWindow{w})...)
+		if w.kept {
+			m.removePrompt(w)
+		} else {
+			failed = true
+		}
+	}
+	copyAll := func(m *Model) { m.clip = strings.Join(texts, "\n\n") }
+	d := &dialog{title: "Pane closed", buttons: []string{"Close", "Copy text"}, picks: []func(*Model){nil, copyAll}, under: m.pop}
+	if failed { // the dialog is the only way to the text
+		lines = append(lines, "Copy the text before you close this.")
+		d.buttons, d.picks = []string{"Copy text", "Close"}, []func(*Model){copyAll, nil}
+	}
+	d.lines = textLines(lines...)
+	m.pop = d
+}
+
+// promptsWithin counts the changed windows of the panes of c that are id or close with it: a pane, tab, worktree
+// group or space.
+func (m *Model) promptsWithin(c *client.Client, id state.ID) (n int) {
+	for _, w := range m.prompts {
+		if !w.modified() || w.gone || m.promptClient(w) != c {
+			continue
+		}
+		for _, sp := range c.Spaces() {
+			for _, t := range sp.Tabs {
+				if t.Pane(w.pane) != nil && (id == w.pane || id == t.ID || id == t.Group || id == sp.ID) {
+					n++
+				}
+			}
+		}
+	}
+	return n
+}
+
+// promptNote is what a closing question adds about the prompts that close with id.
+func (m *Model) promptNote(id state.ID) []string {
+	return unsentNote(m.promptsWithin(m.client.Client, id))
+}
+
+func unsentNote(n int) []string {
+	switch n {
+	case 0:
+		return nil
+	case 1:
+		return []string{"An unsent prompt will be kept in a file."}
+	}
+	return []string{strconv.Itoa(n) + " unsent prompts will be kept in files."}
+}
+
+// draftSign marks the row of an agent, space or worktree group with a changed prompt.
+func (m *Model) draftSign(c *client.Client, id state.ID) span {
+	if m.promptsWithin(c, id) == 0 {
+		return span{}
+	}
+	return span{"✎ ", look.Current().Accent}
 }
 
 func hasPane(c *client.Client, id state.ID) bool {
@@ -148,7 +226,6 @@ func (m *Model) keepPrompts(of []*promptWindow) (said []string) {
 		if p == nil || !w.modified() || w.kept {
 			continue
 		}
-		w.kept = true
 		text, _ := w.editor.Snapshot()
 		file, err := writeDraft(p.Dir, text)
 		if err != nil {
@@ -156,6 +233,7 @@ func (m *Model) keepPrompts(of []*promptWindow) (said []string) {
 			said = append(said, "Your prompt text could not be kept: "+err.Error())
 			continue
 		}
+		w.kept = true
 		p.Kept = append(p.Kept, file)
 		said = append(said, "Your prompt text is kept in "+file)
 	}

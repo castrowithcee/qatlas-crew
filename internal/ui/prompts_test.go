@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -82,6 +83,8 @@ func TestPromptsInTwoSpaces(t *testing.T) {
 	f.press("ctrl+e")
 	f.typeText("?")
 	f.goToSpace("api")
+	// The row of the other space says that a prompt is started there.
+	before = strings.Replace(before, "· web  ", "· ✎ web", 1)
 	if got := f.screen(); got != before {
 		t.Errorf("after coming back\n%s\nbefore\n%s", got, before)
 	}
@@ -337,26 +340,169 @@ func TestAllChangedPromptsAreKeptAtTheEnd(t *testing.T) {
 	}
 }
 
-func TestPromptPaneClosesWhileElsewhere(t *testing.T) {
+// Panes that close by themselves, or by another client, leave their texts in files and nothing in the way.
+func TestPromptPanesCloseWhileElsewhere(t *testing.T) {
 	f := agents(t, wide, 24, func(s *state.Session) {
 		sp, _ := s.FindSpace(s.NewSpace("api", ""))
 		_, _ = s.SplitPane(sp.Tabs[0].PaneIDs()[0], state.Right, 0)
 		s.NewSpace("web", "")
 	})
+	prompts := f.model.side.Prompts
+	prompts.Dir = t.TempDir()
+	ids := f.space("api").Tabs[0].PaneIDs()
 	f.goToSpace("api")
-	f.press("ctrl+e")
-	f.typeText("!")
-	changed := f.model.prompt()
-	other := f.paneIDs()[0]
-	if other == changed.pane {
-		other = f.paneIDs()[1]
+	for i, id := range ids {
+		f.model.openPrompt(id, nil)
+		f.settle()
+		f.typeText(strconv.Itoa(i))
 	}
-	f.model.openPrompt(other, nil)
-	f.settle()
-	f.goToSpace("web")
+	other := f.goToSpace("web")
 	f.server.Change(func(s *state.Session) { _ = s.CloseTab(f.space("api").Tabs[0].ID) })
 	f.settle()
-	if len(f.model.prompts) != 1 || f.model.prompt() != changed || !strings.Contains(f.screen(), "The pane has closed") {
+	if f.title() != "Pane closed" || len(prompts.Kept) != 2 || len(f.model.prompts) != 0 {
+		t.Fatalf("kept %q\n%s", prompts.Kept, f.screen())
+	}
+	all := strings.ReplaceAll(f.lines(), "\n", "")
+	for i, file := range prompts.Kept {
+		if !strings.Contains(all, file) {
+			t.Errorf("%s is not named in %q", file, all)
+		}
+		if text, err := os.ReadFile(file); err != nil || string(text) != "one\ntwo"+strconv.Itoa(i) {
+			t.Errorf("%q, %v", text, err)
+		}
+	}
+	f.press("esc")
+	f.server.Requests()
+	f.typeText("x")
+	if got := f.requests(); !slices.Contains(got, typed(other, "x")) {
+		t.Errorf("the program got %q", got)
+	}
+}
+
+// Without a file the text stays reachable and is tried again at the end.
+func TestPromptThatCannotBeKept(t *testing.T) {
+	f := agents(t, wide, 24, spacesNamed("api", "web"))
+	id := f.goToSpace("api")
+	f.press("ctrl+e")
+	f.typeText("!")
+	f.goToSpace("web")
+	f.server.Change(func(s *state.Session) { _ = s.ClosePane(id) })
+	f.settle()
+	f.press("enter")
+	if !slices.Contains(f.local, "one\ntwo!") || len(f.model.prompts) != 1 || f.model.prompts[0].kept {
+		t.Errorf("copied %q", f.local)
+	}
+}
+
+func TestPromptStaysWhenItsAgentEnds(t *testing.T) {
+	f := agents(t, wide, 24, onePane)
+	id := f.paneIDs()[0]
+	f.press("ctrl+e")
+	f.typeText("!")
+	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning})
+	f.server.Answer(api.MethodPromptWrite, func(json.RawMessage) (any, string) { return "no agent", api.CodeNoAgent })
+	f.settle()
+	f.press("ctrl+s")
+	if w := f.model.prompt(); w == nil || w.note != "Not written: no agent" || f.promptText() != "one\ntwo!" {
+		t.Errorf("screen\n%s", f.screen())
+	}
+}
+
+// Every way to close what has a changed prompt asks once, whatever the setting says.
+func TestClosingAPromptAsks(t *testing.T) {
+	ways := map[string]func(*fixture, state.ID, state.ID){
+		"tab":    func(f *fixture, tab, _ state.ID) { f.model.closeTabID(tab) },
+		"click":  func(f *fixture, tab, _ state.ID) { f.on("close:" + string(tab)) },
+		"pane":   func(f *fixture, _, pane state.ID) { f.model.closePaneID(pane) },
+		"action": func(f *fixture, _, _ state.ID) { f.model.closeTab() },
+		"menu": func(f *fixture, tab, _ state.ID) {
+			f.rightClick("tab:" + string(tab))
+			f.choose("Close")
+		},
+		"space": func(f *fixture, _, _ state.ID) { f.model.askCloseSpace(f.space("api").ID) },
+	}
+	for _, when := range []string{config.ConfirmNever, config.ConfirmRunning} {
+		for name, close := range ways {
+			t.Run(when+" "+name, func(t *testing.T) {
+				f := startClose(t, when, api.CloseCheck{}, "")
+				id := f.client.Focused()
+				f.describe(id)
+				f.settle()
+				_, tab := f.model.paneByID(id)
+				sp := f.client.Spaces()[0]
+				f.server.Change(func(s *state.Session) { _ = s.RenameSpace(sp.ID, "api") })
+				f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {
+					return api.PromptOpened{State: "s"}, ""
+				})
+				f.press("ctrl+e")
+				f.typeText("!")
+				f.server.Requests()
+				close(f, tab.ID, id)
+				f.settle()
+				d, asked := f.model.pop.(*dialog)
+				if !asked || !slices.Contains(d.lines, "An unsent prompt will be kept in a file.") {
+					t.Fatalf("screen\n%s", f.screen())
+				}
+				f.press("esc")
+				for _, sent := range f.requests() {
+					if strings.Contains(sent, ".close {") {
+						t.Errorf("closed without consent: %q", sent)
+					}
+				}
+				if f.model.pop != nil || len(f.model.prompts) != 1 {
+					t.Error("a second question, or the text is gone")
+				}
+			})
+		}
+	}
+}
+
+func TestClosingAGroupOrAMachineNamesPrompts(t *testing.T) {
+	f := agents(t, wide, 24, grouped)
+	group := f.client.Spaces()[0].Groups[0].ID
+	var id state.ID
+	for _, tab := range f.client.Spaces()[0].Tabs {
+		if tab.Group == group {
+			id = tab.PaneIDs()[0]
+		}
+	}
+	w := f.model.addPrompt(id)
+	w.editor = plainEditor(t)
+	f.model.promptPaste(w, "x")
+	f.model.askCloseGroup(group)
+	f.settle()
+	if !strings.Contains(f.lines(), "An unsent prompt will be kept in a file.") {
+		t.Errorf("%s", f.lines())
+	}
+	f.model.pop = nil
+	f.model.askRemove(api.GitAt{}, group, api.WorktreeCheck{}, "")
+	f.settle()
+	if d, ok := f.model.pop.(*dialog); !ok || d.buttons[0] != "Cancel" ||
+		!slices.Contains(d.lines, "An unsent prompt will be kept in a file.") {
+		t.Errorf("removing its worktree: %s", f.screen())
+	}
+	if got := f.model.lostWith(w.home.id); !slices.Contains(got, "An unsent prompt will be kept in a file.") {
+		t.Errorf("switching its machine off says %q", got)
+	}
+}
+
+func TestPromptSignInTheSidebar(t *testing.T) {
+	f := agents(t, wide, 24, spacesNamed("api", "web"))
+	f.goToSpace("api")
+	f.press("ctrl+e")
+	f.goToSpace("web")
+	if strings.Contains(f.screen(), "✎ api") {
+		t.Error("an unchanged prompt is marked")
+	}
+	f.goToSpace("api")
+	f.typeText("!")
+	f.goToSpace("web")
+	if !strings.Contains(f.screen(), "✎ api") {
+		t.Errorf("screen\n%s", f.screen())
+	}
+	f.on("agentstab")
+	f.settle()
+	if !strings.Contains(f.screen(), "✎ api") {
 		t.Errorf("screen\n%s", f.screen())
 	}
 }
@@ -452,6 +598,34 @@ func TestPromptIsKeptWhenItsMachineGoes(t *testing.T) {
 			})
 		})
 	}
+}
+
+// The connection to a machine breaks with a changed prompt there and one here, and the client ends.
+func TestPromptsOfABrokenConnectionAreKept(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		f := newFleet(t, "one")
+		f.writes("here")
+		f.goTo("one")
+		f.writes("there")
+		f.refuse["one"] = errors.New("no way")
+		f.servers["one"].Close()
+		f.settle()
+		if len(f.model.prompts) != 2 {
+			t.Fatalf("%d windows are open", len(f.model.prompts))
+		}
+		f.model.quit(nil)
+		var got []string
+		for _, file := range f.model.side.Prompts.Kept {
+			text, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got = append(got, string(text))
+		}
+		if !slices.Equal(got, []string{"here", "there"}) {
+			t.Errorf("kept %q", got)
+		}
+	})
 }
 
 // Another client with a larger terminal can have the say in the size of the tab.

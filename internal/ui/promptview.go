@@ -112,7 +112,7 @@ func (w *promptWindow) foot(in Rect) (lines []string, targets []tui.Target) {
 	if !w.writing {
 		buttons = append(buttons, look.Button{ID: promptCancel, Label: "Cancel"})
 	}
-	if w.editor != nil && !w.writing && !w.gone && !w.placed {
+	if w.editor != nil && !w.writing && !w.placed {
 		label := "Apply"
 		if w.insert {
 			label = "Paste"
@@ -254,7 +254,7 @@ func (m *Model) focusPrompt(w *promptWindow, typed bool) {
 	if typed {
 		w.idle = false
 	}
-	if !w.gone && !m.away() {
+	if !m.away() {
 		m.focusPane(w.pane)
 	}
 }
