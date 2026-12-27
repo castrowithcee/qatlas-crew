@@ -394,7 +394,7 @@ func (s *Server) sync(launch launch) {
 			}
 			for _, f := range t.Frames(framing) {
 				s.panes[f.Pane].noBar.Store(!bars)
-				s.panes[f.Pane].setSize(f.Inner.W, f.Inner.H, t.Cell())
+				s.panes[f.Pane].setSize(f.Inner.W-s.inset(f.Pane), f.Inner.H, t.Cell())
 			}
 		}
 	}
@@ -406,6 +406,7 @@ func (s *Server) sync(launch launch) {
 			delete(s.panes, id)
 			for c := range s.clients {
 				delete(c.seen, id)
+				delete(c.insets, id)
 			}
 			p.close()
 		}

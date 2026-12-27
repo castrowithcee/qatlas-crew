@@ -55,6 +55,10 @@
         "summary": "the server tells a client before another one takes over"
       },
       {
+        "name": "pane.inset",
+        "summary": "a client can keep columns at the right of a pane free"
+      },
+      {
         "name": "files.transfer",
         "summary": "the server copies files and folders to and from other machines"
       }
@@ -344,6 +348,7 @@
             "pane.focus_last",
             "pane.ratio",
             "pane.zoom",
+            "pane.inset",
             "pane.neighbor",
             "pane.edges",
             "pane.processes",
@@ -7931,6 +7936,29 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "pane.inset",
+      "summary": "Keep columns at the right of a pane free for the client",
+      "view": "own",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "cols": {
+            "description": "columns at its right that the program does not get, 0 for none",
+            "type": "integer"
+          },
+          "pane": {
+            "description": "pane with the free columns",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane",
+          "cols"
         ],
         "type": "object"
       }
