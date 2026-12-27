@@ -1,6 +1,7 @@
 // Selecting with the mouse follows herdr (src/client/shell/mouse.rs), Copyright
 // herdr contributors, licensed under the Apache License 2.0. See
-// THIRD_PARTY_NOTICES.md.
+// THIRD_PARTY_NOTICES.md. Unlike there, what is selected in a pane stays marked
+// after it was copied, so that its menu can still use it.
 
 package ui
 
@@ -20,8 +21,8 @@ const (
 	// autoscrollInterval is how often a selection held at an edge takes in one
 	// more row.
 	autoscrollInterval = 30 * time.Millisecond
-	// wordHighlight is how long a double-clicked word stays marked after it was
-	// copied.
+	// wordHighlight is how long a double-clicked word stays marked in a window or
+	// an area after it was copied.
 	wordHighlight = 500 * time.Millisecond
 )
 
@@ -29,16 +30,16 @@ type (
 	// timerMsg is the end of a wait the model asked for.
 	timerMsg      interface{ fire(*Model) }
 	autoscrollMsg struct{}
-	unmarkMsg     struct{ n int }
 )
 
 // marking is the selection the user made with the mouse.
 type marking struct {
 	pane     state.ID // empty if there is none
 	dragging bool
-	x, y     int // the pointer in cells of the pane, which may be outside it
+	pressed  bool // the left button went down on its pane, for a click or for the menu
+	x, y     int  // the pointer in cells of the pane, which may be outside it
 	ticking  bool
-	n        int // counts selections, so that a late wait leaves a newer one alone
+	text     *string // what was selected on release, nil until it is known
 }
 
 func (autoscrollMsg) fire(m *Model) {
@@ -50,18 +51,55 @@ func (autoscrollMsg) fire(m *Model) {
 	m.scrollSelection(t, sign(by))
 }
 
-func (u unmarkMsg) fire(m *Model) {
-	if u.n == m.mark.n {
-		m.clearSelection()
-	}
-}
-
 func (m *Model) clearSelection() {
 	if id := m.mark.pane; id != "" {
 		m.client.Flush("select")
 		m.client.Send(api.MethodPaneSelectClear, api.Target{ID: id})
 	}
-	m.mark = marking{n: m.mark.n + 1, ticking: m.mark.ticking}
+	m.mark = marking{ticking: m.mark.ticking}
+}
+
+// pressMark drops the selection when the left button goes down on another pane.
+// Elsewhere the press may lead to what uses the selection, such as the menu
+// after a long one, so there it waits for the button.
+func (m *Model) pressMark(ev Event) {
+	if m.mark.pane == "" {
+		return
+	}
+	s, _ := m.router.at(ev.X, ev.Y)
+	t := m.targets[s.ID]
+	// With ctrl the button may be held back for a link.
+	if other := t.tile.id != "" && t.tile.id != m.mark.pane; m.pop == nil && (other || ev.Mods&api.ModCtrl != 0) {
+		m.clearSelection()
+		return
+	}
+	m.mark.pressed = true
+}
+
+// releaseMark ends what pressMark has left open.
+func (m *Model) releaseMark() {
+	if m.mark.pressed {
+		m.mark.pressed = false
+		m.dropUnused()
+	}
+}
+
+// dropUnused drops the selection unless something that may use it is open now.
+func (m *Model) dropUnused() {
+	m.client.Ordered(func() {
+		if m.pop == nil {
+			m.clearSelection()
+		}
+	})
+}
+
+// keepsMark reports a key that may lead to what uses the selection.
+func (m *Model) keepsMark(name string) bool {
+	if m.mark.pane == "" || m.mark.dragging {
+		return false
+	}
+	t, ok := m.keymap().Direct(name)
+	return m.pop != nil || m.opensActions(name) || ok && t.Action == actSaveSnippet && !m.areaHasKeys()
 }
 
 func (m *Model) dropDrag() {
@@ -111,12 +149,7 @@ func (m *Model) selecting(t tile, g Gesture) {
 		m.clearSelection()
 		m.mark.pane = t.id
 		m.selectWord(cell(t, g.LX, g.LY))
-		if !m.mouseSettings().CopyOnSelect {
-			return
-		}
-		m.copySelection(t.id)
-		n := m.mark.n
-		m.later = append(m.later, m.after(wordHighlight, func(time.Time) tea.Msg { return unmarkMsg{n} }))
+		m.release(t)
 	case DragStart:
 		m.clearSelection()
 		m.mark.pane, m.mark.dragging = t.id, true
@@ -140,15 +173,19 @@ func (m *Model) selecting(t tile, g Gesture) {
 	}
 }
 
-// release ends a drag that selects: it copies, or keeps the selection for ctrl+c.
+// release ends selecting: it copies, or leaves that to ctrl+c. The selection stays.
 func (m *Model) release(t tile) {
-	if !m.mouseSettings().CopyOnSelect {
-		m.client.Flush("select")
-		m.mark.dragging = false
-		return
-	}
-	m.copySelection(t.id)
-	m.clearSelection()
+	m.mark.dragging = false
+	m.marks++
+	n, copies := m.marks, m.mouseSettings().CopyOnSelect
+	m.selectedText(m.client.Call, t.id, func(text string) {
+		if copies && text != "" {
+			m.clip = text
+		}
+		if n == m.marks && m.mark.pane == t.id {
+			m.mark.text = &text // the program may draw something else there
+		}
+	})
 }
 
 // selectWord starts a selection by words, which outlives changes of its text.
@@ -218,12 +255,21 @@ func (m *Model) edge() (tile, int) {
 }
 
 func (m *Model) copySelection(id state.ID) {
+	m.selectedText(m.client.Call, id, func(text string) {
+		if text != "" {
+			m.clip = text
+		}
+	})
+}
+
+// selectedText gives then what is selected in a pane, unless reading it fails.
+func (m *Model) selectedText(call func(string, any, func(json.RawMessage, error)), id state.ID, then func(string)) {
 	m.client.Flush("select")
-	m.client.Call(api.MethodPaneSelection, api.Target{ID: id}, func(res json.RawMessage, err error) {
+	call(api.MethodPaneSelection, api.Target{ID: id}, func(res json.RawMessage, err error) {
 		m.refused(client.Complaint(err))
 		var out api.SelectionText
-		if err == nil && json.Unmarshal(res, &out) == nil && out.Text != "" {
-			m.clip = out.Text
+		if err == nil && json.Unmarshal(res, &out) == nil {
+			then(out.Text)
 		}
 	})
 }

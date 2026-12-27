@@ -73,6 +73,7 @@ type Model struct {
 	grip     BarGrip    // of the bars over everything and of the prompt window
 	float    *floating  // the popup of an own command, nil if none
 	mark     marking
+	marks    int        // counts selections, so that a late answer leaves a newer one alone
 	link     *linkPress // a Ctrl+click the server has not answered yet
 	hover    linkHover  // the link under the pointer while Ctrl is held
 	pointer  pointer    // where the mouse is
@@ -335,7 +336,11 @@ func (m *Model) keyPress(k hostKey) {
 		m.swallowed[k.Code] = true
 		return
 	}
-	m.clearSelection()
+	if m.keepsMark(name) {
+		defer m.dropUnused()
+	} else {
+		m.clearSelection()
+	}
 	m.clearTexts()
 	if m.peek {
 		m.peek, m.dirty = false, true
@@ -395,7 +400,9 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 }
 
 func (m *Model) paste(text string) {
-	m.clearSelection()
+	if m.pop == nil { // else it goes there
+		m.clearSelection()
+	}
 	if !m.askForeign(text) {
 		m.pasteHere(text)
 	}

@@ -1,24 +1,24 @@
 |  Spaces 1    Agents 0   │  1   ×   +                                             ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu        │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
-| · one                   ││                                      ││          ┌───────────────────────────┐|
-|                         ││                                      ││          │ Copy path                 │|
+| New space • Menu        │┌─────────────────────────  │  ─  □  × ┐┌──────────┌───────────────────────────┐|
+| · one                   ││                                      ││          │ Copy path                 │|
 |                         ││                                      ││          │ Rename pane               │|
 |                         ││                                      ││          │ Swap with focused pane    │|
 |                         ││                                      ││          │ Move to…                  │|
-|                         ││                                      │└──────────│ Last pane                 │|
-|                         ││                                      │┌──────────│ Split right               │|
-|                         ││                                      ││          │ Split down                │|
+|                         ││                                      ││          │ Last pane                 │|
+|                         ││                                      │└──────────│ Split right               │|
+|                         ││                                      │┌──────────│ Split down                │|
 |                         ││                                      ││          │ Zoom                      │|
 |                         ││                                      ││          │ Clear screen              │|
+|                         ││                                      ││          │ Save as snippet           │|
 |                         ││                                      ││          │ Snippets                  │|
 |                         ││                                      ││          │ Send right-clicks to pane │|
 |      « Hide sidebar      └──────────────────────────────────────┘└──────────│ Close pane                │|
 |                                                                             └───────────────────────────┘|
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...........................................bbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbb.......ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccc|
-|fffgggfffffffffffffffffffce......................................ec..........eeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|.........................ce......................................ec..........efffffffffffffffffffffffffffe|
+|bbbbbbbbbbbdbbbbbb.......ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbeccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|fffgggfffffffffffffffffffce......................................ec..........efffffffffffffffffffffffffffe|
+|.........................ce......................................ec..........e...........................e|
 |.........................ce......................................ec..........e...........................e|
 |.........................ce......................................ec..........e...........................e|
 |.........................ce......................................ec..........e...........................e|
