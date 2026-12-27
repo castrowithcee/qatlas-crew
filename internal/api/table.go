@@ -18,6 +18,7 @@ type Kind string
 // The kinds of IDs.
 const (
 	KindSpace Kind = "space"
+	KindStack Kind = "stack"
 	KindTab   Kind = "tab"
 	KindPane  Kind = "pane"
 	KindAgent Kind = "agent" // a target that the server resolves
@@ -164,7 +165,8 @@ var Methods = []Method{
 		Command: &Command{Path: "space unpin", Target: KindSpace, IDField: "id", Example: "qcrew space unpin w2"}},
 	{Name: MethodTabCreate, Summary: "Create a tab with one pane, outside a pane without SPACE in the space used last", Args: TabCreate{}, Result: Created{},
 		Command: &Command{Path: "tab create", Target: KindSpace, IDField: "space", Elsewhere: true,
-			Example: "qcrew tab create w1 --name logs"}},
+			Example: "qcrew tab create w1 --name logs",
+			IDFlags: map[string]Kind{"stack": KindStack}}},
 	{Name: MethodTabClose, Summary: "Close a tab and end its programs", Args: Target{},
 		Command: &Command{Path: "tab close", Target: KindTab, IDField: "id", Explicit: true,
 			Example: "qcrew tab close w1:t2"}},
@@ -176,6 +178,28 @@ var Methods = []Method{
 	{Name: MethodTabMove, Summary: "Move a tab to a position, in its space or another one", Args: TabMove{},
 		Command: &Command{Path: "tab move", Target: KindTab, IDField: "id", Args: []string{"index"},
 			IDFlags: map[string]Kind{"space": KindSpace}, Example: "qcrew tab move w1:t2 1 --space w2"}},
+	{Name: MethodStackList, Summary: "List the stacks of a space with their places and tabs, without SPACE that used last",
+		Args: StackList{}, Result: Stacks{}, View: AnyView,
+		Command: &Command{Path: "stack list", Target: KindSpace, IDField: "space", Elsewhere: true,
+			Example: "qcrew stack list w1"}},
+	{Name: MethodStackSplit, Summary: "Split a stack and start a new tab in the new one", Args: StackSplit{},
+		Result: StackCreated{}, Command: &Command{Path: "stack split", Target: KindStack, IDField: "stack",
+			Required: []string{"direction"}, Example: "qcrew stack split w1:s1 --direction right -- htop"}},
+	{Name: MethodStackFocus, Summary: "Make a stack the active one of the view", Args: Target{}, View: AnyView,
+		Command: &Command{Path: "stack focus", Target: KindStack, IDField: "id", Example: "qcrew stack focus w1:s2"}},
+	{Name: MethodStackMoveTab, Summary: "Move a tab to a position in a stack", Args: StackMoveTab{},
+		Command: &Command{Path: "stack move-tab", Target: KindTab, IDField: "tab", Args: []string{"index"},
+			IDFlags: map[string]Kind{"stack": KindStack}, Required: []string{"stack"},
+			Example: "qcrew stack move-tab w1:t2 1 --stack w1:s2"}},
+	{Name: MethodStackSplitTab, Summary: "Move a tab into a new stack beside another one", Args: StackSplitTab{},
+		Result: StackCreated{}, Command: &Command{Path: "stack split-tab", Target: KindTab, IDField: "tab",
+			IDFlags: map[string]Kind{"stack": KindStack}, Required: []string{"stack", "direction"},
+			Example: "qcrew stack split-tab w1:t2 --stack w1:s1 --direction down"}},
+	{Name: MethodStackResize, Summary: "Move the border on one side of a stack", Args: StackRatio{},
+		Command: &Command{Path: "stack resize", Target: KindStack, IDField: "stack", Required: []string{"side", "ratio"},
+			Example: "qcrew stack resize w1:s1 --side right --ratio 0.7"}},
+	{Name: MethodStackEven, Summary: "Give all stacks of a row the same size", Args: StackEven{},
+		Command: &Command{Path: "stack even", Target: KindStack, IDField: "stack", Example: "qcrew stack even w1:s1"}},
 	{Name: MethodPaneSplit, Summary: "Add a pane next to another one", Args: PaneSplit{}, Result: Created{},
 		Command: &Command{Path: "pane split", Target: KindPane, IDField: "pane", Required: []string{"direction"},
 			Example: "qcrew pane split w1:p1 --direction down -- htop"}},

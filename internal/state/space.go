@@ -26,12 +26,19 @@ func (s *Session) NewAutoSpace(name, host string) ID {
 }
 
 func (s *Session) newSpace(name string, auto bool, host string) ID {
-	sp := &Space{ID: s.newID(prefixSpace), Name: defaultName(name, len(s.Spaces)+1), AutoName: auto, Host: host}
-	s.Spaces = append(s.Spaces, sp)
-	s.emit(Event{Kind: EvSpaceCreated, Space: sp.ID})
-	s.addTab(sp, "", "")
+	sp := s.putSpace(name, auto, host)
+	s.addTab(sp, sp.Root.Stack, "", "")
 	s.normalize()
 	return sp.ID
+}
+
+// putSpace adds a space with one stack whose first tab the caller adds.
+func (s *Session) putSpace(name string, auto bool, host string) *Space {
+	sp := &Space{ID: s.newID(prefixSpace), Name: defaultName(name, len(s.Spaces)+1), AutoName: auto, Host: host,
+		Root: &Node{Stack: s.newID(prefixStack)}, Cols: DefaultCols, Rows: DefaultRows}
+	s.Spaces = append(s.Spaces, sp)
+	s.emit(Event{Kind: EvSpaceCreated, Space: sp.ID})
+	return sp
 }
 
 // RenameSpace changes the name of a space. An empty name makes it automatic
@@ -129,8 +136,8 @@ func (s *Session) CloseSpace(id ID) error {
 func (s *Session) dropSpace(sp *Space) {
 	i := slices.Index(s.Spaces, sp)
 	for _, c := range s.clients {
-		if len(s.Spaces) > 1 && slices.ContainsFunc(sp.Tabs, func(t *Tab) bool { return t.ID == c.tab }) {
-			c.tab = c.lastTab(s.Spaces[max(i-1, 0)+b2i(i == 0)])
+		if len(s.Spaces) > 1 && c.space == sp.ID {
+			c.space = s.Spaces[max(i-1, 0)+b2i(i == 0)].ID
 		}
 	}
 	s.Spaces = slices.Delete(s.Spaces, i, i+1)
@@ -144,13 +151,13 @@ func b2i(b bool) int {
 	return 0
 }
 
-func (s *Session) addTab(sp *Space, name string, group ID) *Tab {
-	return s.addTabWith(sp, name, group, "")
+func (s *Session) addTab(sp *Space, stack ID, name string, group ID) *Tab {
+	return s.addTabWith(sp, stack, name, group, "")
 }
 
 // addTabWith is addTab for a pane that has an ID already.
-func (s *Session) addTabWith(sp *Space, name string, group, pane ID) *Tab {
-	t := s.putTab(sp, name, group)
+func (s *Session) addTabWith(sp *Space, stack ID, name string, group, pane ID) *Tab {
+	t := s.putTab(sp, stack, name, group)
 	if pane == "" {
 		pane = s.newID(prefixPane)
 	}
@@ -161,30 +168,39 @@ func (s *Session) addTabWith(sp *Space, name string, group, pane ID) *Tab {
 }
 
 // putTab adds a tab whose root the caller sets.
-func (s *Session) putTab(sp *Space, name string, group ID) *Tab {
-	t := &Tab{
-		ID:    s.newID(prefixTab),
-		Name:  name,
-		Group: group,
-		Cols:  DefaultCols,
-		Rows:  DefaultRows,
+func (s *Session) putTab(sp *Space, stack ID, name string, group ID) *Tab {
+	t := &Tab{ID: s.newID(prefixTab), Name: name, Group: group, Stack: stack}
+	for _, st := range sp.Stacks() {
+		if st.ID == stack {
+			t.resize(st.Rect, sp.cell)
+		}
 	}
 	sp.Tabs = append(sp.Tabs, t)
-	s.emit(Event{Kind: EvTabCreated, Space: sp.ID, Tab: t.ID, Group: group})
+	s.emit(Event{Kind: EvTabCreated, Space: sp.ID, Tab: t.ID, Group: group, Stack: stack})
 	return t
 }
 
 // NewTab adds a tab with one pane at the end of a space, optionally in a
-// worktree group of that space.
+// worktree group of that space. It goes into the stack that is active for the
+// client that acted last.
 func (s *Session) NewTab(space ID, name string, group ID) (ID, error) {
 	sp, err := s.FindSpace(space)
+	if err != nil {
+		return "", err
+	}
+	return s.NewTabIn(s.stackFor(sp), name, group)
+}
+
+// NewTabIn is NewTab for a given stack.
+func (s *Session) NewTabIn(stack ID, name string, group ID) (ID, error) {
+	sp, err := s.FindStack(stack)
 	if err != nil {
 		return "", err
 	}
 	if err := checkGroup(sp, group); err != nil {
 		return "", err
 	}
-	t := s.addTab(sp, name, group)
+	t := s.addTab(sp, stack, name, group)
 	s.normalize()
 	return t.ID, nil
 }
@@ -210,7 +226,8 @@ func (s *Session) RenameTab(id ID, name string) error {
 	return nil
 }
 
-// CloseTab removes a tab. Closing the last tab of a space closes the space.
+// CloseTab removes a tab. Closing the last tab of a stack removes the stack, and
+// closing that of a space closes the space.
 func (s *Session) CloseTab(id ID) error {
 	sp, t, err := s.FindTab(id)
 	if err != nil {
@@ -226,15 +243,15 @@ func (s *Session) CloseTab(id ID) error {
 
 // dropTab removes a tab that is not the only one of its space, without normalize.
 func (s *Session) dropTab(sp *Space, t *Tab) {
-	i := slices.Index(sp.Tabs, t)
-	s.redirect(t.ID, sp.Tabs[max(i-1, 0)+b2i(i == 0)].ID)
-	sp.Tabs = slices.Delete(sp.Tabs, i, i+1)
-	s.emit(Event{Kind: EvTabClosed, Space: sp.ID, Tab: t.ID})
+	s.takeTab(sp, t)
+	s.emit(Event{Kind: EvTabClosed, Space: sp.ID, Tab: t.ID, Stack: t.Stack})
+	s.dropEmpty(sp, t.Stack)
 }
 
-// MoveTab puts a tab at index in a space, which may be another one. The tab
-// and its panes keep their IDs. The last tab of a space cannot leave it, and
-// a tab leaving its space drops its worktree group.
+// MoveTab puts a tab at index in a space, which may be another one, where it
+// goes into the stack NewTab would take. The tab and its panes keep their IDs.
+// The last tab of a space cannot leave it, and a tab leaving its space drops its
+// worktree group.
 func (s *Session) MoveTab(id, space ID, index int) error {
 	src, t, err := s.FindTab(id)
 	if err != nil {
@@ -244,18 +261,21 @@ func (s *Session) MoveTab(id, space ID, index int) error {
 	if err != nil {
 		return err
 	}
+	if src == dst {
+		s.moveTab(src, dst, t, t.Stack, index)
+		return nil
+	}
+	if err := checkLeave(src, dst); err != nil {
+		return err
+	}
+	s.moveTab(src, dst, t, s.stackFor(dst), index)
+	return nil
+}
+
+func checkLeave(src, dst *Space) error {
 	if src != dst && len(src.Tabs) == 1 {
 		return fmt.Errorf("%w: last tab of a space cannot move", ErrInvalid)
 	}
-	if src == dst {
-		src.Tabs = move(src.Tabs, slices.Index(src.Tabs, t), index)
-	} else {
-		src.Tabs = slices.Delete(src.Tabs, slices.Index(src.Tabs, t), slices.Index(src.Tabs, t)+1)
-		dst.Tabs = slices.Insert(dst.Tabs, max(0, min(index, len(dst.Tabs))), t)
-		t.Group = ""
-	}
-	s.emit(Event{Kind: EvTabMoved, Space: dst.ID, Tab: id})
-	s.normalize()
 	return nil
 }
 

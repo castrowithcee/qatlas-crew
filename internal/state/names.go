@@ -52,20 +52,22 @@ func (s *Session) FollowName(id ID, name string) error {
 // maxTabNumber bounds the names of saved tabs that count as numbers once made up.
 const maxTabNumber = 999
 
-// UnmarshalJSON tells automatic names from given ones in a state saved before
-// that was noted: a space named like its folder follows it, and a tab named
-// by a number has no name.
+// UnmarshalJSON brings a state of an earlier version up to date. It tells
+// automatic names from given ones if that was not noted yet: a space named like
+// its folder follows it, and a tab named by a number has no name. And it puts the
+// tabs of a space without stacks into one.
 func (v *Saved) UnmarshalJSON(b []byte) error {
 	type plain Saved
-	if err := json.Unmarshal(b, (*plain)(v)); err != nil || v.Names || v.Session == nil {
+	if err := json.Unmarshal(b, (*plain)(v)); err != nil || v.Session == nil {
 		return err
 	}
 	for _, sp := range v.Session.Spaces {
-		if sp != nil {
+		if sp != nil && !v.Names {
 			v.markNames(sp)
 		}
 	}
 	v.Names = true
+	v.Session.addStacks()
 	return nil
 }
 
@@ -83,11 +85,9 @@ func (v *Saved) markNames(sp *Space) {
 			home = t
 		}
 	}
-	if home == nil || checkNode(home.Root) != nil {
+	if home == nil || checkNode(home.Root, false) != nil {
 		return
 	}
-	if first := home.Root.firstLeaf(); first != nil {
-		name := FolderName(v.Panes[first.ID].Dir)
-		sp.AutoName = name != "" && name == sp.Name
-	}
+	name := FolderName(v.Panes[home.Root.firstLeaf()].Dir)
+	sp.AutoName = name != "" && name == sp.Name
 }

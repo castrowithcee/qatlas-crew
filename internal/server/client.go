@@ -293,7 +293,7 @@ func (s *Server) fetch(c *client, b *book) news {
 
 // eventMessage is called with s.mu held.
 func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
-	out := api.Event{Space: e.Space, Tab: e.Tab, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
+	out := api.Event{Space: e.Space, Tab: e.Tab, Stack: e.Stack, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
 	if p := s.panes[e.Pane]; p != nil && e.Kind == state.EvPaneUpdated {
 		info := s.paneFor(c, p)
 		out.Info = &info
