@@ -107,8 +107,9 @@ func (c *client) build(b *layoutBuild, p api.LayoutApply) error {
 // tab adds one tab of a layout to sp. A new space comes with a first tab, which
 // is used instead.
 func (b *layoutBuild) tab(sp *state.Space, old *state.Tab, first bool, lt api.LayoutTab) error {
-	name, group := lt.Name, state.ID("")
+	name, group, stack := lt.Name, state.ID(""), state.ID("")
 	if old != nil {
+		stack = old.Stack
 		group = old.Group
 		if name == "" {
 			name = old.Name
@@ -121,6 +122,8 @@ func (b *layoutBuild) tab(sp *state.Space, old *state.Tab, first bool, lt api.La
 		if name != "" {
 			err = b.s.RenameTab(id, name)
 		}
+	} else if stack != "" {
+		id, err = b.s.NewTabIn(stack, name, group)
 	} else {
 		id, err = b.s.NewTab(sp.ID, name, group)
 	}

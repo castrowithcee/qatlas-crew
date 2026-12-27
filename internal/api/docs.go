@@ -19,6 +19,7 @@ var fieldDocs = map[string]string{
 	"api.TabCreate.space": "space that gets the tab",
 	"api.TabCreate.name":  "name of the tab",
 	"api.TabCreate.focus": "show the new pane in the view",
+	"api.TabCreate.stack": "stack that gets the tab",
 
 	"api.PaneSplit.pane":      "pane to split",
 	"api.PaneSplit.direction": "side of the new pane: left, right, up or down",
@@ -77,6 +78,8 @@ var fieldDocs = map[string]string{
 	"api.View.space":  "space in view",
 	"api.View.tab":    "tab in view",
 	"api.View.pane":   "focused pane",
+	"api.View.stack":  "active stack of the space",
+	"api.View.shown":  "active tab of every stack of the space",
 
 	"api.Pane.id":           "pane",
 	"api.Pane.status":       "starting, running or failed",
@@ -132,6 +135,9 @@ var fieldDocs = map[string]string{
 	"state.Space.tabs":   "tabs in their order",
 	"state.Space.groups": "tab groups",
 	"state.Space.pinned": "listed above the spaces that are not pinned",
+	"state.Space.root":   "layout of the stacks, each of which shows one of its tabs",
+	"state.Space.cols":   "width in character cells",
+	"state.Space.rows":   "height in character cells",
 
 	"state.Group.id":     "group",
 	"state.Group.name":   "name of the group",
@@ -141,12 +147,14 @@ var fieldDocs = map[string]string{
 	"state.Tab.id":     "tab",
 	"state.Tab.name":   "name of the tab, empty for its position in the space",
 	"state.Tab.group":  "group of the tab",
+	"state.Tab.stack":  "stack of the tab",
 	"state.Tab.root":   "layout of the panes",
 	"state.Tab.zoomed": "pane that fills the tab",
 	"state.Tab.cols":   "width in character cells",
 	"state.Tab.rows":   "height in character cells",
 
-	"state.Node.pane":    "pane of a leaf",
+	"state.Node.pane":    "pane of a leaf in the layout of a tab",
+	"state.Node.stack":   "stack of a leaf in the layout of a space",
 	"state.Node.axis":    "how a split divides: side by side or stacked",
 	"state.Node.ratio":   "share of the first part",
 	"state.Node.dragged": "somebody chose the sizes of the row, which otherwise stays even",

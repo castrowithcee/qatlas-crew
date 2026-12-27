@@ -46,8 +46,8 @@ type fleet struct {
 
 // The ids on every machine.
 const (
-	spaceID, tabID        = "sp_2", "tb_3"
-	firstPane, secondPane = "pn_4", "pn_5"
+	spaceID, tabID        = "sp_2", "tb_4"
+	firstPane, secondPane = "pn_5", "pn_6"
 )
 
 // testKeeper is an area with unsaved work.

@@ -105,18 +105,18 @@ func (c *client) toFront() error {
 	return nil
 }
 
-// yields reports whether the tab keeps its size when the client comes to it:
-// nobody is at the client's terminal, and somebody at another one is at the tab.
+// yields reports whether the space keeps its size when the client comes to it:
+// nobody is at the client's terminal, and somebody at another one is at the space.
 func (c *client) yields() bool {
 	if !c.blurred {
 		return false
 	}
-	tab := func(id state.ClientID) state.ID {
+	space := func(id state.ClientID) state.ID {
 		v, _ := c.s.session.View(id)
-		return v.Tab
+		return v.Space
 	}
 	for o := range c.s.clients {
-		if o != c && o.inFront() && !o.blurred && tab(o.id) == tab(c.id) {
+		if o != c && o.inFront() && !o.blurred && space(o.id) == space(c.id) {
 			return true
 		}
 	}

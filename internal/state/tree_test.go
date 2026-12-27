@@ -26,6 +26,13 @@ func newTab(t *testing.T) (*Session, *Tab, ID) {
 	return s, tab, tab.PaneIDs()[0]
 }
 
+// resizeSpace is what a client of that size does by acting in the first space.
+func resizeSpace(s *Session, cols, rows int) {
+	sp := s.Spaces[0]
+	sp.Cols, sp.Rows = cols, rows
+	s.fit(sp, "")
+}
+
 func TestSplitPlacesNewPane(t *testing.T) {
 	s, tab, p1 := newTab(t)
 	p2, err := s.SplitPane(p1, Right, 0)
@@ -60,8 +67,8 @@ func neighbor1(t *testing.T, s *Session, p ID, d Direction) ID {
 }
 
 func TestNeighborInGrid(t *testing.T) {
-	s, tab, tl := newTab(t)
-	tab.Cols, tab.Rows = 80, 24
+	s, _, tl := newTab(t)
+	resizeSpace(s, 80, 24)
 	tr, _ := s.SplitPane(tl, Right, 0)
 	bl, _ := s.SplitPane(tl, Down, 0)
 	br, _ := s.SplitPane(tr, Down, 0)
@@ -126,8 +133,8 @@ func TestRatioSwapZoom(t *testing.T) {
 }
 
 func TestTinyTabStillTiles(t *testing.T) {
-	s, tab, p := newTab(t)
-	tab.Cols, tab.Rows = 3, 2
+	s, _, p := newTab(t)
+	resizeSpace(s, 3, 2)
 	for range 6 {
 		p, _ = s.SplitPane(p, Right, 0)
 	}

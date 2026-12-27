@@ -129,6 +129,8 @@ type TabCreate struct {
 	Focus bool     `json:"focus,omitempty"` // as in SpaceCreate
 	// Group puts the tab into a worktree group of the space, and it starts in the folder of that worktree.
 	Group state.ID `json:"group,omitempty"`
+	// Stack puts the tab into this stack of the space, without one into the active one.
+	Stack state.ID `json:"stack,omitempty"`
 	Launch
 }
 
@@ -200,6 +202,10 @@ type View struct {
 	Space  state.ID       `json:"space,omitempty"`
 	Tab    state.ID       `json:"tab,omitempty"`
 	Pane   state.ID       `json:"pane,omitempty"` // focused
+	// Stack is the active stack, Tab is the active one of it. Shown lists the
+	// active tabs of all stacks of the space, which are all in sight.
+	Stack state.ID   `json:"stack,omitempty"`
+	Shown []state.ID `json:"shown,omitempty"`
 }
 
 // Status of the program in a pane. A pane closes when its program ends.
@@ -267,6 +273,7 @@ type Pane struct {
 type Event struct {
 	Space  state.ID       `json:"space,omitempty"`
 	Tab    state.ID       `json:"tab,omitempty"`
+	Stack  state.ID       `json:"stack,omitempty"`
 	Pane   state.ID       `json:"pane,omitempty"`
 	Group  state.ID       `json:"group,omitempty"`
 	Client state.ClientID `json:"client,omitempty"`

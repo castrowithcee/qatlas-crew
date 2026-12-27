@@ -95,11 +95,12 @@ func onlyPlace(saved, data []byte) bool {
 		json.Unmarshal(data, &now) == nil && bytes.Equal(content(before), content(now))
 }
 
-// content is v without what follows the clients: the panes they used, tab sizes
+// content is v without what follows the clients: the panes they used, sizes
 // and which pane a zoom is on.
 func content(v state.Saved) []byte {
 	v.Session.Recent = nil
 	for _, sp := range v.Session.Spaces {
+		sp.Cols, sp.Rows = 0, 0
 		for _, t := range sp.Tabs {
 			t.Cols, t.Rows = 0, 0
 			if t.Zoomed != "" {
