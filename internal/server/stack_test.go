@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
 func (c *testClient) stacks(space state.ID) []api.StackInfo {
@@ -224,11 +225,9 @@ func handOverStacks(t *testing.T, old bool) {
 	case !old && (len(got) != 2 || got[0].ID != before[0].ID || got[1].ID != before[1].ID):
 		t.Errorf("stacks %+v, want %+v", got, before)
 	}
-	for _, p := range c.state().Panes {
-		if p.Status != api.StatusRunning {
-			t.Errorf("pane %+v", p)
-		}
-	}
+	testutil.WaitFor(t, deadline, "both programs", func() bool {
+		return !slices.ContainsFunc(c.state().Panes, func(p api.Pane) bool { return p.Status != api.StatusRunning })
+	})
 	c.typeText(right.Pane, "hello")
 	select {
 	case <-fake.started:
