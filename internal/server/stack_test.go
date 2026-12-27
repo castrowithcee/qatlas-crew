@@ -235,3 +235,91 @@ func handOverStacks(t *testing.T, old bool) {
 	default:
 	}
 }
+
+func TestStackBelowTheTopLeavesARowForItsTabs(t *testing.T) {
+	fake := newFake()
+	s := startServer(t, fake)
+	c, _ := s.attach(100, 40)
+	home := c.space(api.Launch{})
+	top := fake.next(t)
+	c.must(api.MethodStackSplit, api.StackSplit{Stack: c.stacks(home.Space)[0].ID, Direction: api.Down}, nil)
+	below := fake.next(t)
+	top.waitSize(t, 99, 20)
+	below.waitSize(t, 99, 19)
+}
+
+func TestStackZoomSwapAndFocusLast(t *testing.T) {
+	fake := newFake()
+	s := startServer(t, fake)
+	c, _ := s.attach(100, 40)
+	home := c.space(api.Launch{})
+	first := fake.next(t)
+	left := c.stacks(home.Space)[0].ID
+	var right api.StackCreated
+	c.must(api.MethodStackSplit, api.StackSplit{Stack: left, Direction: api.Right, Focus: true}, &right)
+	second := fake.next(t)
+
+	c.must(api.MethodStackZoom, api.StackZoom{Space: home.Space}, nil)
+	first.waitSize(t, 99, 40)
+	second.waitSize(t, 99, 40)
+	if v := c.state().View; !slices.Equal(v.Shown, []state.ID{right.Tab}) || !slices.Equal(v.Active, []state.ID{home.Tab, right.Tab}) {
+		t.Errorf("zoomed view %+v", v)
+	}
+	first.print(t, "out of sight")
+	c.must(api.MethodStackFocusLast, nil, nil)
+	c.waitScreen(home.Pane, "out of sight")
+	e := c.waitEvent(state.EvClientView, func(e api.Event) bool { return e.Stack == left && e.View != nil })
+	if !slices.Equal(e.View.Shown, []state.ID{home.Tab}) || e.View.Stack != left {
+		t.Errorf("view in the event %+v", e.View)
+	}
+	c.must(api.MethodStackZoom, api.StackZoom{Space: home.Space, Mode: api.ZoomOff}, nil)
+	first.waitSize(t, 49, 40)
+	c.must(api.MethodStackSwap, api.StackSwap{Stack: left, With: right.Stack}, nil)
+	if got := c.stacks(home.Space); got[0].ID != right.Stack || got[1].ID != left || !got[1].Active {
+		t.Errorf("after the swap %+v", got)
+	}
+
+	c.wantCode(api.CodeInvalid, api.MethodStackZoom, api.StackZoom{Space: home.Space, Mode: "half"})
+	c.wantCode(api.CodeNotFound, api.MethodStackZoom, api.StackZoom{Space: left})
+	c.wantCode(api.CodeNotFound, api.MethodStackSwap, api.StackSwap{Stack: home.Tab, With: left})
+	c.wantCode(api.CodeInvalid, api.MethodStackSwap, api.StackSwap{Stack: left, With: home.Tab})
+}
+
+// A phone and a wide terminal at the same space: the programs have the size of
+// the one that acts, and each gets the screens it shows.
+func TestNarrowClientShowsOneTab(t *testing.T) {
+	fake := newFake()
+	s := startServer(t, fake)
+	wide, _ := s.attach(100, 40)
+	home := wide.space(api.Launch{})
+	first := fake.next(t)
+	var right api.StackCreated
+	wide.must(api.MethodStackSplit, api.StackSplit{Stack: wide.stacks(home.Space)[0].ID, Direction: api.Right}, &right)
+	second := fake.next(t)
+	second.waitSize(t, 49, 40)
+
+	phone := s.connect(proto.CapScreenDelta, proto.CapBackground)
+	var st api.State
+	phone.must(api.MethodClientAttach, api.ClientAttach{Size: api.Size{Cols: 40, Rows: 50, OneTab: true}}, &st)
+	first.waitSize(t, 39, 50)
+	second.waitSize(t, 39, 50)
+	if !st.Spaces[0].OneTab || !slices.Equal(st.View.Shown, []state.ID{home.Tab}) || len(st.View.Active) != 2 {
+		t.Errorf("the phone looks at %+v", st.View)
+	}
+	wide.waitEvent(state.EvStacksChanged, func(e api.Event) bool { return e.Client == phone.state().View.Client })
+
+	wide.typeText(home.Pane, "x")
+	first.waitSize(t, 49, 40)
+	second.waitSize(t, 49, 40)
+	second.print(t, "right side")
+	wide.waitScreen(right.Pane, "right side")
+	first.print(t, "left side")
+	phone.waitScreen(home.Pane, "left side")
+	if phone.screen(right.Pane) != "" {
+		t.Error("the phone got a tab it does not show")
+	}
+	// Turned to its side it shows both, still in the size of the other one.
+	phone.must(api.MethodClientResize, api.Size{Cols: 90, Rows: 20}, nil)
+	phone.waitScreen(right.Pane, "right side")
+	second.waitSize(t, 49, 40)
+}

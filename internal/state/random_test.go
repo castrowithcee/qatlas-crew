@@ -65,6 +65,10 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _ = f.s.SelectStack(x.c, f.pick(x.st)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.SetStackBorder(f.pick(x.st), x.dir, f.rnd.Float64()*1.4-0.2) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.EvenStacks(f.pick(x.st), Direction(f.rnd.IntN(5))) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SwapStacks(f.pick(x.st), f.pick(x.st)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SelectLastStack(x.c) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.ZoomStacks(f.pick(x.sp), f.rnd.IntN(3) > 0) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SetOneTab(x.c, f.rnd.IntN(2) == 0) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.SetCell(x.c, Cell{Width: f.rnd.IntN(3), Height: 2}) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
@@ -218,6 +222,8 @@ func TestRandomOperations(t *testing.T) {
 			f.record()
 			f.checkRecent(seed, i)
 			f.checkRows(seed, i)
+			f.checkShown(seed, i)
+			f.checkContents(seed, i)
 		}
 		// IDs are never reused, even after objects closed.
 		before := len(f.ids)
@@ -248,6 +254,37 @@ func (f *fuzzer) checkRows(seed uint64, step int) {
 		check(sp.Root)
 		for _, t := range sp.Tabs {
 			check(t.Root)
+		}
+	}
+}
+
+// checkShown requires that a client has its tab in sight, and in a space that is
+// Alone only that one, in all of the room.
+func (f *fuzzer) checkShown(seed uint64, step int) {
+	for _, c := range clients {
+		v, err := f.s.View(c)
+		if err != nil || v.Space == "" {
+			continue
+		}
+		sp, _ := f.s.FindSpace(v.Space)
+		tabs, _ := f.s.ShownTabs(c)
+		if sp.Alone() && (len(tabs) != 1 || tabs[0] != v.Tab || sp.tab(v.Tab).Cols != sp.Cols || sp.tab(v.Tab).Rows != sp.Rows) {
+			f.t.Fatalf("seed %d step %d: %s sees %v at %s alone in %dx%d", seed, step, c, tabs, v.Tab, sp.Cols, sp.Rows)
+		}
+		if !slices.Contains(tabs, v.Tab) {
+			f.t.Fatalf("seed %d step %d: %s has %s out of sight", seed, step, c, v.Tab)
+		}
+	}
+}
+
+// checkContents requires that the contents of a stack are within it and never
+// without a cell.
+func (f *fuzzer) checkContents(seed uint64, step int) {
+	for _, sp := range f.s.Spaces {
+		for _, st := range sp.Stacks() {
+			if r, in := st.Rect, st.Content; r.H > 0 && (in.Y < r.Y || in.Y+in.H != r.Y+r.H) || in.W < 1 || in.H < 1 {
+				f.t.Fatalf("seed %d step %d: contents at %+v of a stack at %+v", seed, step, in, r)
+			}
 		}
 	}
 }

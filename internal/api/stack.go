@@ -13,6 +13,13 @@ const (
 	// MethodStackSplit adds a stack beside another one, with one new tab and pane.
 	MethodStackSplit = "stack.split" // StackSplit, StackCreated
 	MethodStackFocus = "stack.focus" // Target, -
+	// MethodStackFocusLast goes to the stack used before the active one, in
+	// whatever space that is.
+	MethodStackFocusLast = "stack.focus_last" // -, -
+	// MethodStackSwap exchanges the places of two stacks of a space.
+	MethodStackSwap = "stack.swap" // StackSwap, -
+	// MethodStackZoom shows each client its active stack of a space alone.
+	MethodStackZoom = "stack.zoom" // StackZoom, -
 	// MethodStackMoveTab puts a tab at an index among those of a stack.
 	MethodStackMoveTab = "stack.move_tab" // StackMoveTab, -
 	// MethodStackSplitTab moves a tab into a new stack beside another one.
@@ -34,7 +41,9 @@ type Stacks struct {
 	Stacks []StackInfo `json:"stacks"`
 }
 
-// StackInfo is one stack. Its place is in cells of the space. Active and Tab are
+// StackInfo is one stack. Its place is in cells of the space, all of it while
+// one stack shows alone. A stack that is not at the top has its tabs in its first
+// row, for one at the top that row is above the space. Active and Tab are
 // those of the caller's view, without one of the client that acted last, and
 // unset without any.
 type StackInfo struct {
@@ -58,6 +67,19 @@ type StackSplit struct {
 	Name      string   `json:"name,omitempty"`
 	Focus     bool     `json:"focus,omitempty"` // as in SpaceCreate
 	Launch
+}
+
+// StackSwap names two stacks of a space.
+type StackSwap struct {
+	Stack state.ID `json:"stack"`
+	With  state.ID `json:"with"`
+}
+
+// StackZoom is a switch of the space, which all clients share. Splitting a stack
+// ends it. With one stack nothing happens.
+type StackZoom struct {
+	Space state.ID `json:"space"`
+	Mode  string   `json:"mode,omitempty"` // as in PaneZoom
 }
 
 // StackMoveTab moves a tab into a stack, also of another space.
@@ -102,6 +124,7 @@ func init() {
 		"api.StackRatio.side", "api.StackEven.side"} {
 		values[key] = sides
 	}
+	values["api.StackZoom.mode"] = values["api.PaneZoom.mode"]
 }
 
 var stackDocs = map[string]string{
@@ -114,7 +137,7 @@ var stackDocs = map[string]string{
 	"api.StackInfo.x":      "column of its left edge in the space",
 	"api.StackInfo.y":      "row of its upper edge in the space",
 	"api.StackInfo.cols":   "width in character cells",
-	"api.StackInfo.rows":   "height in character cells",
+	"api.StackInfo.rows":   "height in character cells, with the row of its tabs unless it is at the top",
 	"api.StackInfo.active": "it is the active stack of the view",
 	"api.StackInfo.tab":    "its active tab in the view",
 	"api.StackInfo.tabs":   "its tabs in their order",
@@ -124,6 +147,11 @@ var stackDocs = map[string]string{
 	"api.StackSplit.ratio":     "share of the split stack for the new one; 0 evens out the row, or halves the stack in a dragged row",
 	"api.StackSplit.name":      "name of the new tab",
 	"api.StackSplit.focus":     "show the new pane in the view",
+
+	"api.StackSwap.stack": "stack to swap",
+	"api.StackSwap.with":  "stack to swap with",
+	"api.StackZoom.space": "space whose active stack shows alone",
+	"api.StackZoom.mode":  "toggle (default), on or off",
 
 	"api.StackMoveTab.tab":   "tab to move",
 	"api.StackMoveTab.stack": "stack it goes to",
