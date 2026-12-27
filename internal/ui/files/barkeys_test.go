@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"unicode/utf8"
+	"unicode"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
@@ -42,10 +42,14 @@ func (f *fixture) entry(key string) {
 // areaAt is where the area starts on the screen.
 func (f *fixture) areaAt() (x, y int) {
 	out, _ := f.area.View(f.area.width, f.area.height, true)
-	first := strings.TrimRight(ansi.Strip(strings.Split(out, "\n")[0]), " ")
+	first := []rune(strings.TrimRight(ansi.Strip(strings.Split(out, "\n")[0]), " "))
 	for y, line := range f.screen() {
-		if at := strings.Index(line, first); at >= 0 {
-			return utf8.RuneCountInString(line[:at]), y
+		on := []rune(line)
+		for x := 0; x+len(first) <= len(on); x++ {
+			// The icons are placed later, so that any glyph stands for their placeholder.
+			if slices.EqualFunc(first, on[x:x+len(first)], func(a, b rune) bool { return a == b || unicode.Is(unicode.Co, a) }) {
+				return x, y
+			}
 		}
 	}
 	f.t.Fatalf("the area is not on the screen")

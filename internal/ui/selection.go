@@ -176,13 +176,13 @@ func (m *Model) selecting(t tile, g Gesture) {
 // release ends selecting: it copies, or leaves that to ctrl+c. The selection stays.
 func (m *Model) release(t tile) {
 	m.mark.dragging = false
-	m.marks++
-	n, copies := m.marks, m.mouseSettings().CopyOnSelect
+	m.selections++
+	n, copies := m.selections, m.mouseSettings().CopyOnSelect
 	m.selectedText(m.client.Call, t.id, func(text string) {
 		if copies && text != "" {
 			m.clip = text
 		}
-		if n == m.marks && m.mark.pane == t.id {
+		if n == m.selections && m.mark.pane == t.id {
 			m.mark.text = &text // the program may draw something else there
 		}
 	})

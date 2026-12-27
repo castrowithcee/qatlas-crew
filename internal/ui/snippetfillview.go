@@ -184,7 +184,7 @@ func (s *snippetFill) place(m *Model, add func(Surface, target)) {
 
 func (s *snippetFill) draw(m *Model, c *canvas) *tea.Cursor {
 	l := s.layout(m)
-	l.windowLayout.draw(c)
+	l.windowLayout.draw(m, c)
 	fill := uv.Style{Bg: look.Current().Field.Bg}
 	p := l.preview
 	for y := range p.Height {

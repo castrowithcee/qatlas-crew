@@ -6,6 +6,9 @@ import (
 	"image/color"
 	"image/png"
 	"math"
+	"slices"
+	"strconv"
+	"strings"
 )
 
 // The own pictures are lines on a grid of 16 units, as the kit's outlines: pictureSize pixels, strokes of 1.4 units.
@@ -48,6 +51,64 @@ func branchShape() shape {
 func boxShape(a, b point) shape {
 	lt, rt, rb, lb := point{1.5, 2.5}, point{14.5, 2.5}, point{14.5, 13.5}, point{1.5, 13.5}
 	return shape{lines: [][2]point{{lt, rt}, {rt, rb}, {rb, lb}, {lb, lt}, {a, b}}}
+}
+
+// strokes are polylines, each written as points "x,y" with a blank between.
+func strokes(paths ...string) shape {
+	var s shape
+	for _, path := range paths {
+		var last point
+		for i, pair := range strings.Fields(path) {
+			x, y, _ := strings.Cut(pair, ",")
+			next := point{number(x), number(y)}
+			if i > 0 {
+				s.lines = append(s.lines, [2]point{last, next})
+			}
+			last = next
+		}
+	}
+	return s
+}
+
+func number(text string) float64 {
+	n, _ := strconv.ParseFloat(text, 64) // the paths are built in
+	return n
+}
+
+// windowShape is the outline of a window with strokes in it.
+func windowShape(paths ...string) shape {
+	return strokes(append([]string{"1.5,2.5 14.5,2.5 14.5,13.5 1.5,13.5 1.5,2.5"}, paths...)...)
+}
+
+// arc adds the part of a circle around c from one angle to another, in degrees, clockwise on the screen.
+func (s shape) arc(c point, radius, from, to float64) shape {
+	at := func(deg float64) point {
+		return point{c.x + radius*math.Cos(deg*math.Pi/180), c.y + radius*math.Sin(deg*math.Pi/180)}
+	}
+	const steps = 24
+	for i := range steps {
+		s.lines = append(s.lines, [2]point{at(from + (to-from)*float64(i)/steps), at(from + (to-from)*float64(i+1)/steps)})
+	}
+	return s
+}
+
+func undoShape() shape {
+	return strokes("5.5,3 2.5,6 5.5,9", "2.5,6 9.5,6", "9.5,13.5 6,13.5").arc(point{9.5, 9.75}, 3.75, -90, 90)
+}
+
+func refreshShape() shape {
+	return strokes("13,2 13,5 10,5").arc(point{8, 8}, 5, 0, 314)
+}
+
+// mirrored turns s from left to right.
+func (s shape) mirrored() shape {
+	out := shape{lines: slices.Clone(s.lines)}
+	for i := range out.lines {
+		for j := range out.lines[i] {
+			out.lines[i][j].x = 16 - out.lines[i][j].x
+		}
+	}
+	return out
 }
 
 // distance is that of p to the nearest stroke.

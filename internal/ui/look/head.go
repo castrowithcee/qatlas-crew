@@ -17,7 +17,7 @@ const (
 // Head is the head of a screen: what left draws in the width it gets, the actions at the right of its first line, or
 // below it where that is too narrow, and a rule. The targets are those of the actions.
 func Head(styles tui.Styles, width int, actions []Action, left func(room int) []string) ([]string, []tui.Target) {
-	bar, targets := Toolbar(width, actions)
+	bar, targets := Toolbar(width, Iconed(styles, actions))
 	room, x := width, 0
 	if len(bar) == 1 {
 		if w := lipgloss.Width(bar[0]); width-w-HeadGap >= leastHead {

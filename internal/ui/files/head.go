@@ -15,7 +15,7 @@ const leastRuled = 8
 // headed draws the head of a screen: left is its first line, whose targets stay where they are.
 func (a *Area) headed(g *page, left func(room int) (string, []tui.Target)) {
 	var targets []tui.Target
-	lines, actions := look.Head(a.styles, g.width, a.headButtons(), func(room int) []string {
+	lines, actions := look.Head(a.iconStyles(), g.width, a.headButtons(), func(room int) []string {
 		line, at := left(room)
 		targets = at
 		return []string{line}
@@ -27,6 +27,14 @@ func (a *Area) headed(g *page, left func(room int) (string, []tui.Target)) {
 	if line := a.sudoLine(); line != "" {
 		g.text(a.styles, tui.StyleWarn, line)
 	}
+}
+
+// iconStyles draw the icons of the actions.
+func (a *Area) iconStyles() tui.Styles {
+	if a.host == nil {
+		return a.styles
+	}
+	return a.host.WithIcons(a.styles)
 }
 
 // back is the way back at the left of a head.

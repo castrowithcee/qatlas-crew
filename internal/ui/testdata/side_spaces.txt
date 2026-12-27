@@ -1,5 +1,5 @@
-|  Spaces 3    Agents 2   │  1   ×   +   ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu        │                                                      |
+| ❖ Spaces 3  ⚇ Agents 2  │  1   ×   +   ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
+| + New space   ≡ Menu    │                                                      |
 | ● api                   │                                                      |
 |   main ↑2 ↓1            │                                                      |
 | ● web                   │                                                      |
@@ -23,12 +23,12 @@
 |      « Hide sidebar                                                            |
 |                                                                                |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.bbbbbbbbbbbbbbbdbbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbb.......c......................................................|
-|efegggeeeeeeeeeeeeeeeeeeec......................................................|
-|eeehhhhiiijjjeeeeeeeeeeeec......................................................|
-|.k.......................c......................................................|
-|...llllllllllllllllllkkkkc......................................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.bbbbbbbbbbbbbbb.bbbbbbbbb.bbb.bbbbbbbbbbb|
+|bbbbbbbbbbbbb.bbbbbbbb...c......................................................|
+|dedfffdddddddddddddddddddc......................................................|
+|dddgggghhhiiiddddddddddddc......................................................|
+|.j.......................c......................................................|
+|...kkkkkkkkkkkkkkkkkkjjjjc......................................................|
 |.c.......................c......................................................|
 |.........................c......................................................|
 |.........................c......................................................|
@@ -51,13 +51,12 @@
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[1;2;7m"
-e "\x1b[7m"
-f "\x1b[7;33m"
-g "\x1b[1;7m"
-h "\x1b[7;34m"
-i "\x1b[7;32m"
-j "\x1b[7;31m"
-k "\x1b[31m"
-l "\x1b[34m"
+d "\x1b[7m"
+e "\x1b[7;33m"
+f "\x1b[1;7m"
+g "\x1b[7;34m"
+h "\x1b[7;32m"
+i "\x1b[7;31m"
+j "\x1b[31m"
+k "\x1b[34m"
 cursor none

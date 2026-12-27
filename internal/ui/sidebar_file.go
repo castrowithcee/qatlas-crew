@@ -6,6 +6,8 @@ import (
 	"os"
 	"slices"
 
+	"github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/doctor"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -18,7 +20,8 @@ const sidebarFormat = 1
 // Sidebar is what a client remembers about its sidebar and its other views. The
 // zero value has the default looks and is not saved.
 type Sidebar struct {
-	file string
+	file   string
+	styles func() tui.Styles // those of the model, with its icons
 
 	// Alerts is not saved; it travels with what else the client is started with.
 	Alerts  *Alerts  `json:"-"`

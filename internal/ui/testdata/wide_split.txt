@@ -1,4 +1,4 @@
-|  1   ×  +      ≡ • Actions |
+|  1   ×  +      ≡   Actions |
 |┌────────────┐┌────────────┐|
 |│漢字|かな|  ││            │|
 |│é|ñ|        ││            │|
@@ -10,21 +10,20 @@
 |└────────────┘└────────────┘|
 |                            |
 
-|aaaaaaaabbb....bbbcbbbbbbbbb|
-|ddddddddddddddeeeeeeeeeeeeee|
-|d. . .. . ...de............e|
-|d............de............e|
-|d. .. .......de............e|
-|d. . . . . ..deeeeeeeeeeeeee|
-|d............deeeeeeeeeeeeee|
-|d............de............e|
-|d............de............e|
-|ddddddddddddddeeeeeeeeeeeeee|
+|aaaaaaaabbb....bbb.bbbbbbbbb|
+|ccccccccccccccdddddddddddddd|
+|c. . .. . ...cd............d|
+|c............cd............d|
+|c. .. .......cd............d|
+|c. . . . . ..cdddddddddddddd|
+|c............cdddddddddddddd|
+|c............cd............d|
+|c............cd............d|
+|ccccccccccccccdddddddddddddd|
 |............................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[1;2;7m"
-d "\x1b[34m"
-e "\x1b[90m"
+c "\x1b[34m"
+d "\x1b[90m"
 cursor none
