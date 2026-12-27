@@ -1,14 +1,14 @@
 |┌──────────────────┐|
-|│ Copy path        ▐|
-|│ Rename pane      ▕|
-|│ Swap with focused▕|
-|│ Move to…         ▕|
+|│ ❐ Copy path      ▐|
+|│ § Snippets       ▕|
+|├──────────────────▕|
+|│ ✎ Rename pane    ▕|
 |└──────────────────┘|
 
 |aaaaaaaaaaaaaaaaaaaa|
 |abbbbbbbbbbbbbbbbbb.|
 |a..................c|
-|a..................c|
+|aaaaaaaaaaaaaaaaaaac|
 |a..................c|
 |aaaaaaaaaaaaaaaaaaaa|
 

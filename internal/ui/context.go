@@ -112,16 +112,18 @@ func (m *Model) spaceMenu(id state.ID, x, y int) {
 	}
 	entries := append(m.pathEntries(api.PathAt{FilesAt: api.FilesAt{Space: id}}),
 		m.pinEntry(sp),
-		entry{"Rename", func(m *Model) { m.renameSpace(id) }},
-		entry{closing, func(m *Model) { m.askCloseSpace(id) }})
+		entry{label: "Rename", run: func(m *Model) { m.renameSpace(id) }, key: m.boundKey("rename_workspace", 0)},
+		sep)
 	entries = append(entries, m.worktreeEntries(sp)...)
 	if len(sp.Groups) > 0 && !m.flat() && !m.narrow() {
 		fold := "Collapse"
 		if m.collapsed(sp) {
 			fold = "Expand"
 		}
-		entries = append(entries, entry{fold, func(m *Model) { m.sideClick(target{kind: onGroups, id: id}) }})
+		entries = append(entries, entry{label: fold, run: func(m *Model) { m.sideClick(target{kind: onGroups, id: id}) }})
 	}
+	entries = append(entries, sep, entry{label: closing, run: func(m *Model) { m.askCloseSpace(id) },
+		key: m.boundKey("close_workspace", 0), as: "Close the space"})
 	m.openMenu(x, y, func(m *Model) bool { return m.spaceByID(id) == nil }, entries)
 }
 
@@ -132,13 +134,15 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 	}
 	space, group := sp.ID, t.Group
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(id); return t == nil }, []entry{
-		{"New tab", func(m *Model) {
+		{label: "New tab", run: func(m *Model) {
 			m.toTerminal()
 			m.newTabIn(space, group)
-		}},
-		{"Rename", func(m *Model) { m.editTabName(id) }},
+		}, key: m.boundKey("new_tab", 0)},
+		sep,
+		{label: "Rename", run: func(m *Model) { m.editTabName(id) }, key: m.boundKey("rename_tab", 0)},
 		m.copyPathEntry(api.PathAt{Pane: t.PaneIDs()[0]}),
-		{"Close", func(m *Model) { m.closeTabID(id) }},
+		sep,
+		{label: "Close", run: func(m *Model) { m.closeTabID(id) }, key: m.boundKey("close_tab", 0), as: "Close the tab"},
 	})
 }
 
@@ -156,12 +160,12 @@ func (m *Model) agentMenu(id state.ID, x, y int) {
 		return
 	}
 	tab := t.ID
-	entries := []entry{{"Go to agent", func(m *Model) {
+	entries := []entry{{label: "Go to agent", run: func(m *Model) {
 		m.toTerminal()
 		m.focusPane(id)
 	}}}
 	entries = append(entries, m.pathEntries(api.PathAt{Pane: id})...)
-	entries = append(entries, entry{"Rename tab", func(m *Model) { m.editTabName(tab) }})
+	entries = append(entries, entry{label: "Rename tab", run: func(m *Model) { m.editTabName(tab) }, key: m.boundKey("rename_tab", 0)})
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, entries)
 }
 
@@ -170,54 +174,64 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 	if tab == nil {
 		return
 	}
-	entries := append(m.promptEntries(id), m.copyPathEntry(api.PathAt{Pane: id}))
-	entries = append(entries, entry{"Rename pane", func(m *Model) { m.renamePane(id) }})
+	entries := append(m.promptEntries(id), m.copyPathEntry(api.PathAt{Pane: id}),
+		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(id) }, key: m.boundKey("snippets", 0)},
+		sep,
+		entry{label: "Rename pane", run: func(m *Model) { m.renamePane(id) }, key: m.boundKey("rename_pane", 0)})
 	if tab.Pane(id).Name != "" {
-		entries = append(entries, entry{"Clear pane name", func(m *Model) {
+		entries = append(entries, entry{label: "Clear pane name", run: func(m *Model) {
 			m.client.Act(api.MethodPaneRename, api.Rename{ID: id})
 		}})
 	}
-	if focused := m.client.Focused(); focused != id && tab.Pane(focused) != nil {
-		entries = append(entries, entry{"Swap with focused pane", func(m *Model) {
-			m.client.Act(api.MethodPaneSwap, api.PaneSwap{Pane: m.client.Focused(), With: id})
-		}})
-	}
-	if tab.Zoomed == "" {
-		entries = append(entries, entry{"Move to…", func(m *Model) { m.moveMenu(id, x, y) }})
-	}
-	entries = append(entries, entry{"Last pane", func(m *Model) { m.do("last_pane") }})
-	entries = append(entries, splitEntries(id)...)
-	if len(tab.PaneIDs()) > 1 {
-		entries = append(entries, entry{"Zoom", func(m *Model) {
-			m.client.Act(api.MethodPaneZoom, api.Target{ID: id})
-		}})
-	}
-	entries = append(entries, entry{"Clear screen", func(m *Model) { m.clearPane(id) }})
-	entries = append(entries, entry{"Snippets", func(m *Model) { m.showSnippets(id) }})
+	entries = append(entries, sep)
+	entries = append(entries, m.splitEntries(id)...)
+	entries = append(entries, sep)
+	entries = append(entries, m.arrangeEntries(id, tab, x, y)...)
 	pass := "Send right-clicks to pane"
 	if m.client.Pane(id).PassRight {
 		pass = "Use qcrew right-click menu"
 	}
-	entries = append(entries,
-		entry{pass, func(m *Model) { m.togglePassRight(id) }},
-		entry{"Close pane", func(m *Model) { m.closePaneID(id) }})
+	entries = append(entries, sep,
+		entry{label: "Clear screen", run: func(m *Model) { m.clearPane(id) }, key: m.boundKey("clear_pane", 0)},
+		entry{label: pass, run: func(m *Model) { m.togglePassRight(id) }},
+		sep,
+		entry{label: "Close pane", run: func(m *Model) { m.closePaneID(id) }, key: m.boundKey(actClosePane, 0)})
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, entries)
 }
 
-func splitEntries(id state.ID) []entry {
-	split := func(label, direction string) entry {
-		return entry{label, func(m *Model) {
+// arrangeEntries are those of a pane menu that change where panes are and which has the keyboard.
+func (m *Model) arrangeEntries(id state.ID, tab *state.Tab, x, y int) []entry {
+	var entries []entry
+	if len(tab.PaneIDs()) > 1 {
+		entries = append(entries, entry{label: "Zoom", run: func(m *Model) {
+			m.client.Act(api.MethodPaneZoom, api.Target{ID: id})
+		}, key: m.boundKey(actZoom, 0)})
+	}
+	if tab.Zoomed == "" {
+		entries = append(entries, entry{label: "Move to…", run: func(m *Model) { m.moveMenu(id, x, y) }})
+	}
+	if focused := m.client.Focused(); focused != id && tab.Pane(focused) != nil {
+		entries = append(entries, entry{label: "Swap with focused pane", run: func(m *Model) {
+			m.client.Act(api.MethodPaneSwap, api.PaneSwap{Pane: m.client.Focused(), With: id})
+		}})
+	}
+	return append(entries, entry{label: "Last pane", run: func(m *Model) { m.do("last_pane") }, key: m.boundKey("last_pane", 0)})
+}
+
+func (m *Model) splitEntries(id state.ID) []entry {
+	split := func(label, direction, action string) entry {
+		return entry{label: label, run: func(m *Model) {
 			m.toTerminal()
 			m.client.Act(api.MethodPaneSplit, api.PaneSplit{Pane: id, Direction: direction, Focus: true})
-		}}
+		}, key: m.boundKey(action, 0)}
 	}
-	return []entry{split("Split right", api.Right), split("Split down", api.Down)}
+	return []entry{split("Split right", api.Right, actSplitRight), split("Split down", api.Down, actSplitDown)}
 }
 
 // splitMenu is the menu of the button that splits the focused pane.
 func (m *Model) splitMenu(x, y int) {
 	id := m.client.Focused()
-	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, splitEntries(id))
+	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, m.splitEntries(id))
 }
 
 // togglePassRight lets the program of a pane have the right button, or takes
@@ -238,16 +252,19 @@ func (m *Model) globalMenu(x, y int) {
 	}
 	entries = append(entries, m.promptEntries(m.client.Focused())...)
 	entries = append(entries,
-		entry{"Settings", (*Model).openSettings},
-		entry{"Actions", (*Model).showActions},
-		entry{"Keys", (*Model).showKeys},
-		entry{"Go to", (*Model).showGoTo},
-		entry{"Snippets", func(m *Model) { m.showSnippets(m.client.Focused()) }},
-		entry{"Reload config", (*Model).reloadConfig},
-		entry{doctorTitle, (*Model).showDoctor},
+		entry{label: "Settings", run: (*Model).openSettings, key: m.boundKey("settings", 0)},
+		entry{label: "Actions", run: (*Model).showActions, key: m.actionsKeys()[0]},
+		entry{label: "Keys", run: (*Model).showKeys, key: m.boundKey("help", 0), as: "All keys"},
+		entry{label: "Go to", run: (*Model).showGoTo, key: m.boundKey("goto", 0), as: "Go to a space or pane"},
+		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(m.client.Focused()) }, key: m.boundKey("snippets", 0)},
+		entry{label: "Reload config", run: (*Model).reloadConfig, key: m.boundKey("reload_config", 0),
+			as: "Read the settings file again"},
+		sep,
+		entry{label: doctorTitle, run: (*Model).showDoctor, key: m.boundKey("doctor", 0)},
 	)
 	if !newer {
 		entries = append(entries, m.updateEntries()...)
 	}
-	m.openMenu(x, y, nil, append(entries, entry{"Detach", (*Model).detach}))
+	m.openMenu(x, y, nil, append(entries, entry{label: "Detach", run: (*Model).detach, key: m.boundKey(actDetach, 0),
+		as: "Detach, programs go on"}))
 }

@@ -284,9 +284,6 @@ func (c *changes) changeChoices(choice func(label, do string) ui.Choice) (out []
 		out = append(out, choice(lines, actionLines), choice(verb+" hunk", actionHunk))
 	}
 	out = append(out, choice(verb+" file", actionStage))
-	if canDiscard(e) {
-		out = append(out, choice("Discard changes...", actionDiscard))
-	}
 	return append(out, choice("Stage all", actionStageAll), choice("Unstage all", actionNoneAll),
 		choice("Commit...", actionWrite), choice("Amend last commit...", actionAmend))
 }
@@ -296,7 +293,15 @@ func (c *changes) choices() []ui.Choice {
 	if !c.has {
 		return nil
 	}
-	return c.entryChoices()
+	return c.withDiscard(c.entryChoices())
+}
+
+// withDiscard adds what throws changes away, on its own at the end.
+func (c *changes) withDiscard(choices []ui.Choice) []ui.Choice {
+	if e, ok := c.current(); ok && canDiscard(e) {
+		choices = append(choices, ui.Choice{}, ui.Choice{Label: "Discard changes...", Msg: action{c, actionDiscard, c.sel.path}})
+	}
+	return choices
 }
 
 // more are all of that menu and what the actions above have no room for.
@@ -310,6 +315,7 @@ func (c *changes) more() (choices []ui.Choice) {
 	} else {
 		choice("Amend last commit...", actionAmend)
 	}
+	choices = append(choices, ui.Choice{})
 	if c.status.Upstream != "" {
 		choice("Pull", actionPull)
 	}
@@ -319,7 +325,7 @@ func (c *changes) more() (choices []ui.Choice) {
 		choice("History", buttonHistory)
 		choice("Stashes", buttonStashes)
 	}
-	return choices
+	return c.withDiscard(choices)
 }
 
 func (c *changes) entryChoices() []ui.Choice {
@@ -330,14 +336,16 @@ func (c *changes) entryChoices() []ui.Choice {
 	if !c.inDiff {
 		choices = append(choices, choice("Show diff", actionShow))
 	}
-	choices = append(choices, c.changeChoices(choice)...)
 	choices = append(choices, c.diffChoices(choice)...)
+	choices = append(choices, ui.Choice{})
+	choices = append(choices, c.changeChoices(choice)...)
+	choices = append(choices, ui.Choice{})
 	if e := c.entries[c.selected()]; e.group != groupUntracked {
 		choices = append(choices, ui.Choice{Label: "History of this file", Msg: historyMsg{place: c.at, path: c.sel.path}})
 	}
 	choices = append(choices, choice("Copy path", actionCopy))
 	if !c.layout.wide && c.opened {
-		choices = append(choices, choice("Back", buttonBack))
+		choices = append(choices, ui.Choice{Label: "Back", Msg: action{c, buttonBack, c.sel.path}, As: "Back to the list"})
 	}
 	return choices
 }

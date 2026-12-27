@@ -296,6 +296,7 @@ func (h *history) choices() []ui.Choice {
 		choices = append(choices, choice("Show commit", actionCommit),
 			ui.Choice{Label: "Copy hash", Msg: action{h, actionCopyHash, l.all[l.sel].ID}})
 	}
+	choices = append(choices, ui.Choice{})
 	if l.path != "" {
 		choices = append(choices, choice("All files", buttonAllFiles))
 	}

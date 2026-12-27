@@ -4,15 +4,21 @@
 package menu
 
 import (
+	"slices"
+
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
 
 // Menu is a list of choices. X, Y is where it opened and At the selected one.
-// Labels are drawn as they are: they must hold no control characters. Method is
-// how the screen measures them.
+// Labels, Icons and Keys are drawn as they are: they must hold no control
+// characters. Method is how the screen measures them. Icons, Keys and Cuts may
+// be shorter than Labels.
 type Menu struct {
 	Labels []string
+	Icons  []string // before the label, "" for none
+	Keys   []string // at the right edge, "" for none
+	Cuts   []bool   // a line stands above that choice
 	Method ansi.Method
 	X, Y   int
 	At     int
@@ -22,13 +28,54 @@ type Menu struct {
 // Rect is a block of screen cells.
 type Rect struct{ X, Y, Width, Height int }
 
+// columns are the widths of a row: the icon with its blank, the label and the
+// longest key.
+type columns struct{ icon, label, key int }
+
+func at(list []string, i int) string {
+	if i < len(list) {
+		return list[i]
+	}
+	return ""
+}
+
+// layout measures the menu on a screen of the given width. The keys go first
+// where there is no room for them.
+func (m *Menu) layout(width int) (c columns, w int) {
+	for i, l := range m.Labels {
+		c.label = max(c.label, m.Method.StringWidth(l))
+		if icon := at(m.Icons, i); icon != "" {
+			c.icon = max(c.icon, m.Method.StringWidth(icon)+1)
+		}
+		c.key = max(c.key, m.Method.StringWidth(at(m.Keys, i)))
+	}
+	w = c.icon + c.label + 4
+	if c.key > 0 && w+c.key+2 <= width {
+		return c, w + c.key + 2
+	}
+	c.key = 0
+	return c, max(min(w, width), 0)
+}
+
+// lines are the rows of the menu from top to bottom: a choice, or -1 for a line.
+func (m *Menu) lines() []int {
+	out := make([]int, 0, len(m.Labels))
+	for i := range m.Labels {
+		if i > 0 && i < len(m.Cuts) && m.Cuts[i] {
+			out = append(out, -1)
+		}
+		out = append(out, i)
+	}
+	return out
+}
+
+// Len is the number of rows, lines included.
+func (m *Menu) Len() int { return len(m.lines()) }
+
 // Box is where the menu shows on a screen of the given size.
 func (m *Menu) Box(width, height int) Rect {
-	w := 0
-	for _, l := range m.Labels {
-		w = max(w, m.Method.StringWidth(l))
-	}
-	w, h := max(min(w+4, width), 0), max(min(len(m.Labels)+2, height), 0)
+	_, w := m.layout(width)
+	h := max(min(m.Len()+2, height), 0)
 	return Rect{max(min(m.X, width-w), 0), max(min(m.Y, height-h), 0), w, h}
 }
 
@@ -42,24 +89,39 @@ func inner(box Rect) Rect {
 
 // Rows calls fn for every choice that shows, with where it is.
 func (m *Menu) Rows(width, height int, fn func(i int, r Rect)) {
+	m.shown(width, height, func(i int, r Rect) {
+		if i >= 0 {
+			fn(i, r)
+		}
+	})
+}
+
+// shown calls fn for every row that shows, a line as -1.
+func (m *Menu) shown(width, height int, fn func(i int, r Rect)) {
 	r := inner(m.Box(width, height))
 	if r.Height <= 0 || r.Width <= 0 {
 		return
 	}
-	m.first = max(min(m.first, m.At, len(m.Labels)-r.Height), m.At-r.Height+1, 0)
-	for i := m.first; i < min(len(m.Labels), m.first+r.Height); i++ {
-		fn(i, Rect{r.X, r.Y + i - m.first, r.Width, 1})
+	lines := m.lines()
+	sel := max(slices.Index(lines, m.At), 0)
+	m.first = max(min(m.first, sel, len(lines)-r.Height), sel-r.Height+1, 0)
+	for y := m.first; y < min(len(lines), m.first+r.Height); y++ {
+		fn(lines[y], Rect{r.X, r.Y + y - m.first, r.Width, 1})
 	}
 }
 
-// First is the first choice that showed.
+// First is the first row that showed.
 func (m *Menu) First() int { return m.first }
 
-// Scroll shows the rows choices from first on and keeps the selected one among
-// them.
+// Scroll shows the rows from first on and keeps the selected choice among them.
 func (m *Menu) Scroll(first, rows int) {
 	m.first = first
-	m.At = max(min(m.At, first+rows-1), first)
+	lines := m.lines()
+	shown := slices.DeleteFunc(slices.Clone(lines[max(min(first, len(lines)), 0):max(min(first+rows, len(lines)), 0)]),
+		func(i int) bool { return i < 0 })
+	if len(shown) > 0 {
+		m.At = max(min(m.At, shown[len(shown)-1]), shown[0])
+	}
 }
 
 // Move selects the choice so many rows further, without going round.
@@ -68,8 +130,12 @@ func (m *Menu) Move(by int) { m.At = max(min(m.At+by, len(m.Labels)-1), 0) }
 // Cells is what a menu is drawn on.
 type Cells interface{ SetCell(x, y int, c *uv.Cell) }
 
+// Styles are those of the frame with its lines, of the selected choice, of the
+// keys and of the key of the selected choice.
+type Styles struct{ Frame, Selected, Key, SelectedKey uv.Style }
+
 // Draw draws the menu over what is on the screen.
-func (m *Menu) Draw(s Cells, width, height int, frame, selected uv.Style) {
+func (m *Menu) Draw(s Cells, width, height int, look Styles) {
 	box := m.Box(width, height)
 	set := func(x, y int, text string, style uv.Style) {
 		s.SetCell(x, y, &uv.Cell{Content: text, Width: 1, Style: style})
@@ -79,39 +145,63 @@ func (m *Menu) Draw(s Cells, width, height int, frame, selected uv.Style) {
 			set(x, y, " ", uv.Style{})
 		}
 	}
-	if inner(box) != box {
-		right, bottom := box.X+box.Width-1, box.Y+box.Height-1
-		for x := box.X + 1; x < right; x++ {
-			set(x, box.Y, "─", frame)
-			set(x, bottom, "─", frame)
-		}
-		for y := box.Y + 1; y < bottom; y++ {
-			set(box.X, y, "│", frame)
-			set(right, y, "│", frame)
-		}
-		set(box.X, box.Y, "┌", frame)
-		set(right, box.Y, "┐", frame)
-		set(box.X, bottom, "└", frame)
-		set(right, bottom, "┘", frame)
+	framed := inner(box) != box
+	if framed {
+		m.frame(set, box, look.Frame)
 	}
-	m.Rows(width, height, func(i int, r Rect) {
-		style := uv.Style{}
+	c, _ := m.layout(width)
+	m.shown(width, height, func(i int, r Rect) {
+		if i < 0 {
+			for x := range r.Width {
+				set(r.X+x, r.Y, "─", look.Frame)
+			}
+			if framed {
+				set(box.X, r.Y, "├", look.Frame)
+				set(box.X+box.Width-1, r.Y, "┤", look.Frame)
+			}
+			return
+		}
+		style, key := uv.Style{}, look.Key
 		if i == m.At {
-			style = selected
+			style, key = look.Selected, look.SelectedKey
 		}
 		for x := range r.Width {
 			set(r.X+x, r.Y, " ", style)
 		}
-		rest := m.Labels[i]
-		for x := 1; rest != ""; {
-			text, w := ansi.FirstGraphemeCluster(rest, m.Method)
-			if text == "" || x+w > r.Width {
-				break
-			}
-			if w > 0 {
-				s.SetCell(r.X+x, r.Y, &uv.Cell{Content: text, Width: w, Style: style})
-			}
-			x, rest = x+w, rest[len(text):]
+		m.text(s, r, 1, at(m.Icons, i), style)
+		m.text(s, r, 1+c.icon, m.Labels[i], style)
+		if k := at(m.Keys, i); c.key > 0 && k != "" {
+			m.text(s, r, r.Width-1-m.Method.StringWidth(k), k, key)
 		}
 	})
+}
+
+func (m *Menu) frame(set func(x, y int, text string, style uv.Style), box Rect, frame uv.Style) {
+	right, bottom := box.X+box.Width-1, box.Y+box.Height-1
+	for x := box.X + 1; x < right; x++ {
+		set(x, box.Y, "─", frame)
+		set(x, bottom, "─", frame)
+	}
+	for y := box.Y + 1; y < bottom; y++ {
+		set(box.X, y, "│", frame)
+		set(right, y, "│", frame)
+	}
+	set(box.X, box.Y, "┌", frame)
+	set(right, box.Y, "┐", frame)
+	set(box.X, bottom, "└", frame)
+	set(right, bottom, "┘", frame)
+}
+
+// text writes into the row r from its column x on, as far as it has room.
+func (m *Menu) text(s Cells, r Rect, x int, rest string, style uv.Style) {
+	for rest != "" {
+		text, w := ansi.FirstGraphemeCluster(rest, m.Method)
+		if text == "" || x+w > r.Width {
+			return
+		}
+		if w > 0 {
+			s.SetCell(r.X+x, r.Y, &uv.Cell{Content: text, Width: w, Style: style})
+		}
+		x, rest = x+w, rest[len(text):]
+	}
 }
