@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -41,12 +42,22 @@ func TestStackCommands(t *testing.T) {
 	qcrew(t, 0, "stop")
 }
 
+// realDir is a new folder by the name the system gives it, which is another one on macOS.
+func realDir(t *testing.T) string {
+	t.Helper()
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
 func TestTabsWithoutATerminal(t *testing.T) {
 	l := newHome(t)
 	t.Setenv(envSession, "")
 	t.Setenv(envPane, "")
 	startSession(t, l, "default")
-	dir := t.TempDir()
+	dir := realDir(t)
 	ctl(t, "", 0, "space", "create", "--name", "one", "--dir", dir)
 	rows := func(args ...string) (rows []map[string]any) {
 		t.Helper()
@@ -86,7 +97,7 @@ func TestFileInATab(t *testing.T) {
 	t.Setenv(envSession, "")
 	t.Setenv(envPane, "")
 	startSession(t, l, "default")
-	dir := t.TempDir()
+	dir := realDir(t)
 	ctl(t, "", 0, "space", "create", "--name", "one", "--dir", dir)
 	ctl(t, "", 0, "tab", "open", "w1", "file", "--path", "cmd/main.go")
 	out, _ := ctl(t, "", 0, "tab", "list", "--output", "json")
