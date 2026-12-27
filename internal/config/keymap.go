@@ -81,14 +81,15 @@ type keymapBuilder struct {
 }
 
 // buildKeymap makes the keymap of the "keys" and "commands" nodes. promptKey is prompt_key,
-// set on promptLine. It returns the keymap and the prompt key, "" if it cannot be used.
+// set on promptLine, 0 for the default, which gives way to what the user binds. It returns the keymap and the prompt
+// key, "" if it cannot be used.
 func buildKeymap(node, commands *yaml.Node, promptKey string, promptLine int, fail func(int, string)) (*Keymap, string) {
 	b := &keymapBuilder{out: &Keymap{prefixed: map[string]Target{}, direct: map[string]Target{},
 		navigate: map[string]Target{}},
 		lines: map[string]int{}, fail: fail}
 	prefix, users := b.split(node)
 	b.out.Prefixes = b.prefixes(prefix)
-	if b.out.IsPrefix(promptKey) {
+	if b.out.IsPrefix(promptKey) && promptLine > 0 {
 		fail(promptLine, fmt.Sprintf("prompt_key %q is the prefix. Choose another key.", promptKey))
 		promptKey = ""
 	} else if promptKey != "" {
@@ -99,6 +100,9 @@ func buildKeymap(node, commands *yaml.Node, promptKey string, promptLine int, fa
 		done[u.action] = b.user(u)
 	}
 	b.commands(commands)
+	if _, bound := b.out.direct[promptKey]; promptLine == 0 && (bound || b.out.IsPrefix(promptKey)) {
+		promptKey = ""
+	}
 	for _, a := range Actions {
 		if !done[a.Name] {
 			b.defaults(a)

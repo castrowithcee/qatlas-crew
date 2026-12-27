@@ -174,11 +174,13 @@ have set another prefix; PageUp always does.
 
 ### Your own keys
 
-No action has a key until you give it one with `keys` in `config.yaml`. A key acts at once and needs `ctrl` or `alt`, or
-is `f1` to `f12`. With `prefix+` any key will do: it acts as the first one in the list of actions, so press the prefix,
-`ctrl+b` or `ctrl+space`, and then that key. Once something is typed there, all keys are text. An action takes one key or
-a list, and `1..9` stands for the number keys. A symbol is written as the character it types. `prefix` sets another key
-than `ctrl+b`; `ctrl+space` opens the list all the same, unless you give it to an action.
+No action has a key until you give it one with `keys` in `config.yaml`. Only `ctrl+g` opens [the prompt
+editor](#editing-the-prompt-of-an-agent) from the start, in a pane with an agent; `prompt_key` changes it, and an action
+you give `ctrl+g` to takes it over. A key acts at once and needs `ctrl` or `alt`, or is `f1` to `f12`. With `prefix+`
+any key will do: it acts as the first one in the list of actions, so press the prefix, `ctrl+b` or `ctrl+space`, and
+then that key. Once something is typed there, all keys are text. An action takes one key or a list, and `1..9` stands
+for the number keys. A symbol is written as the character it types. `prefix` sets another key than `ctrl+b`;
+`ctrl+space` opens the list all the same, unless you give it to an action.
 
 ```yaml
 keys:
@@ -279,9 +281,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets the
   least width of a tab. The menu of a tab always has `Close`, and `Move right`, `left`, `up` and `down` put it into a
   new group beside its own, if that has other tabs.
-- At the right of the top row are `Overview`, `Files` and `Git`, then `Edit prompt` for a pane with an agent and
-  `Actions`. They are about the active group, whichever group they stand over. Where the row is narrow, names give way
-  to the signs before them, and then buttons go; `Actions` stays.
+- At the right of the top row are `Overview`, `Files`, `Git` and `Actions`. They are about the active group, whichever
+  group they stand over. Where the row is narrow, names give way to the signs before them, and then buttons go;
+  `Actions` stays.
 - `Split` in the row of a group puts a new terminal to its right, left, above or below. The menu of a terminal
   offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
@@ -290,7 +292,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its right end is the version, or `Update VERSION → VERSION` to install a newer one.
+  repositories. At its right end are `Edit prompt` for a pane with an agent and the version, or
+  `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the version give way.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has buttons to zoom its group and
@@ -461,14 +464,14 @@ it holds a password or token, `Save` warns once and then offers `Save anyway`.
 
 ### Editing the prompt of an agent
 
-`Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the top row, in the
-menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a window with a full editor and Markdown
-colors in the room of the agent's terminal. The window stays with its agent while you go to other tabs, spaces,
-machines and `Files`, and every agent can have one of its own. A click into the agent gives it the keyboard, and a
-click into the editor takes it back. `✎` in the sidebar marks an agent and its space or worktree while a prompt there
-has changes. `Cancel` or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor
-has the [keys of desktop apps](#text-fields) and starts at the end of the text. `ctrl+space` and `ctrl+b` open the list
-of actions over it, for a snippet.
+`Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the status line, or
+in the top row without one, in the menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a window
+with a full editor and Markdown colors in the room of the agent's terminal. The window stays with its agent while you go
+to other tabs, spaces, machines and `Files`, and every agent can have one of its own. A click into the agent gives it
+the keyboard, and a click into the editor takes it back. `✎` in the sidebar marks an agent and its space or worktree
+while a prompt there has changes. `Cancel` or `esc` drops the text and asks first if you have changed it. `Copy all`
+copies it. The editor has the [keys of desktop apps](#text-fields) and starts at the end of the text. `ctrl+space` and
+`ctrl+b` open the list of actions over it, for a snippet.
 
 Behind an item of a Markdown list, `enter` starts the next one and goes on counting in a numbered list. On an empty item
 it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back. Markdown
@@ -521,8 +524,9 @@ window says so and offers no `Send` any more: answer the question and send the f
   changed text and names all the files. With `--remote`, where a lost connection ends the client, `qcrew` does not
   open a new server by itself after saving texts. These files are in `state/sessions/NAME/prompts/`.
 
-`prompt_key` in `config.yaml` or on the settings page gives it a key, such as `ctrl+e`, which then also applies the text.
-In a pane without an agent that key goes to the program. `prompt_layout` says where the window opens.
+`ctrl+g` opens it too, the key with which Claude Code, Codex and Gemini CLI open an editor themselves, and then also
+applies the text. In a pane without an agent it goes to the program. `prompt_key` in `config.yaml` or on the settings
+page sets another key, `""` none. `prompt_layout` says where the window opens.
 
 ### Integrations
 
@@ -1340,7 +1344,7 @@ preview_port: 0           # port for previews in the browser; 0 takes a free one
 host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
-prompt_key: ""            # opens the prompt editor: with ctrl or alt, or f1 to f12, such as ctrl+e; "" for none
+prompt_key: ctrl+g        # opens the prompt editor: with ctrl or alt, or f1 to f12; "" for none
 prompt_layout: below      # where the prompt of an agent is edited: below, beside, free or large; the last choice there
 image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it

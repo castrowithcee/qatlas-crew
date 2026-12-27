@@ -86,15 +86,15 @@ func (m *Model) actionsLabel() string {
 	return look.Labeled(m.iconStyles(), "Actions")
 }
 
-// tools are the areas and the actions behind them. Where the row has no room, "Edit prompt" goes first, then the sign
-// for full screen, then the areas from the last on, then the other signs.
+// tools are the areas and the actions behind them. "Edit prompt" is one only without a status line. Where the row has no
+// room, it goes first, then the sign for full screen, then the areas from the last on, then the other signs.
 func (m *Model) tools() []tool {
 	out := m.areaTools()
 	styles := m.iconStyles()
 	add := func(id, label, icon string, kind targetKind, drop int) {
 		out = append(out, tool{Action: look.Action{ID: id, Label: label, Icon: icon}, target: target{kind: kind}, drop: drop})
 	}
-	if !m.covered() && m.offersPrompt() {
+	if m.promptButton() && !m.hasStatusLine() {
 		add("prompt", "Edit prompt", styles.Icon(look.IconPrompt), onEditPrompt, 200)
 	}
 	if m.shownArea() != nil {

@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split   ✎ Edit prompt   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                   ⤢   ↯ Actions |
 | Spaces                  │                                                      |
 | · space-13             ▕│                                                      |
 | · space-14             ▕│                                                      |
@@ -18,9 +18,9 @@
 | ○ space-20 · 1         ▕│                                                      |
 |   claude               ▕│                                                      |
 |      « Hide sidebar                                                            |
-|                                                                                |
+|                                                                  ✎ Edit prompt |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................aaa.aaaaaaaaaaa|
 |ddddddd..................b......................................................|
 |.b......................eb......................................................|
 |.b......................eb......................................................|
