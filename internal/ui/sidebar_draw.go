@@ -5,6 +5,7 @@
 package ui
 
 import (
+	"cmp"
 	"image/color"
 	"strconv"
 	"strings"
@@ -59,12 +60,13 @@ func (m *Model) drawSide(c *canvas, l layout) {
 		c.rule(Rect{p.spaces.X, s.row, p.spaces.Width, 1}, look.Current().Focus)
 	}
 	m.drawSideButtons(c, p)
+	m.markIcons(c, l.side, look.IconNames()...)
 }
 
 // drawSideHeads draws the tabs or the headings of the lists and the sort button.
 func (m *Model) drawSideHeads(c *canvas, p sideParts) {
 	spacesTab, agentsTab := m.sideTabs(p)
-	spaces, agents := m.tabLabels()
+	spaces, agents := m.tabLabels(p.tabs.Width)
 	m.drawSideTab(c, spacesTab, spaces, !m.side.Agents)
 	m.drawSideTab(c, agentsTab, agents, m.side.Agents)
 	if p.spacesHead.Height > 0 {
@@ -102,7 +104,7 @@ func (m *Model) drawSideButtons(c *canvas, p sideParts) {
 	newer := m.side.newVersion() != ""
 	switch {
 	case p.strip && p.menu.Height > 0:
-		label, style := "≡", look.Current().Button
+		label, style := cmp.Or(m.iconStyles().Icon(look.IconMenu), "≡"), look.Current().Button
 		if newer {
 			label, style.Attrs = "↑", style.Attrs|uv.AttrBold
 		}
@@ -147,10 +149,11 @@ func (c *canvas) tint(x, y, w int, fg color.Color) {
 }
 
 func (m *Model) sortLabel() string {
+	by := "by space ▾"
 	if m.side.Urgent {
-		return "by urgency ▾"
+		by = "by urgency ▾"
 	}
-	return "by space ▾"
+	return strings.TrimSpace(m.iconStyles().Icon(look.ActionIcon("Sort")) + " " + by)
 }
 
 // sortButton is at the right of its row, a column away from the edge.

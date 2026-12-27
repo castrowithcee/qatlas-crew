@@ -1,13 +1,12 @@
-|  Spaces 1    Agents 0   │ ‹     13       14       15      16  ×   ›   +      ▱ Files • ⎇ Git   ◫ Split • ⤢ • ≡ Actions |
+| ❖ Spaces 1  ⚇ Agents 0  │ ‹     13       14       15      16  ×   ›   +      ▱ Files   ⎇ Git   ◫ Split   ⤢   ↯ Actions |
 |      « Hide sidebar                                                                                                    |
 |                                                                                                                        |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcbbb.bbbbbbbb.bbbbbbbb.bbbbbbbb.aaaaaaaa.bbb.bbb....bbbbbbbbbdbbbbbbb.bbbbbbbbbdbbbdbbbbbbbbbbb|
+|aaaaaaaaaaaabbbbbbbbbbbbbcbbb.bbbbbbbb.bbbbbbbb.bbbbbbbb.aaaaaaaa.bbb.bbb....bbbbbbbbb.bbbbbbb.bbbbbbbbb.bbb.bbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbb..............................................................................................|
 |........................................................................................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[1;2;7m"
 cursor none

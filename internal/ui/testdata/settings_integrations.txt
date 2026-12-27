@@ -1,16 +1,16 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| New │ Settings saved at once                                                                     × │     |
+| ❖ Sp┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| + Ne│ Settings saved at once                                                                     × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Appearance       │ With an integration an agent reports its session, so that Crew knows     │     |
 |     │  Sidebar          │ which conversation runs in which pane.                                   │     |
 |     │  Tabs             │                                                                          │     |
-|     │  Panes            │ Claude Code  older version                              Update   Remove  │     |
+|     │  Panes            │ Claude Code  older version                          ↻ Update   ⌫ Remove  │     |
 |     │  Mouse            │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Terminal         │ Codex  not installed                                            Install  │     |
+|     │  Terminal         │ Codex  not installed                                          ⇩ Install  │     |
 |     │  Machines         │ ──────────────────────────────────────────────────────────────────────── │     |
 |     │  Integrations     │ OpenCode  not found                                                      │     |
 |     │  Prompt editor    │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Snippets         │ Cursor  installed                                                Remove  │     |
+|     │  Snippets         │ Cursor  installed                                              ⌫ Remove  │     |
 |     │  Files            │ ──────────────────────────────────────────────────────────────────────── │     |
 |     │  Notifications    │                                                                          │     |
 |     │  Updates          │                                                                          │     |
@@ -29,13 +29,13 @@
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...................................b.....|
 |.....b...................e..........................................................................b.....|
-|.....b...................e.dddddddddddeeeeeeeeeeeeeee.............................hhhhhhhh.cccccccc.b.....|
+|.....b...................e.dddddddddddeeeeeeeeeeeeeee.........................hhhhhhhhhh.cccccccccc.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.dddddeeeeeeeeeeeeeee...........................................ccccccccc.b.....|
+|.....b...................e.dddddeeeeeeeeeeeeeee.........................................ccccccccccc.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b.iiiiiiiiiiiiiiiiiie.ddddddddeeeeeeeeeee......................................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e.ddddddeeeeeeeeeee...............................................cccccccc.b.....|
+|.....b...................e.ddddddeeeeeeeeeee.............................................cccccccccc.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b...................e..........................................................................b.....|
 |.....b...................e..........................................................................b.....|

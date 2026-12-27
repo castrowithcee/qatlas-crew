@@ -1,5 +1,5 @@
-  Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │‹ Files  secret.conf                    Copy path • Insert path
+ ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ + New space   ≡ Menu    │‹ Files  secret.conf                ❐ Copy path   ↦ Insert path
  · demo                  │────────────────────────────────────────────────────────────────
                          │Could not read the file: refused
                          │

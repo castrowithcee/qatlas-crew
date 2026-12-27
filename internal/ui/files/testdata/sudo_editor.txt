@@ -1,5 +1,5 @@
-  Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │secret.conf
+ ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ + New space   ≡ Menu    │secret.conf
  · demo                  │────────────────────────────────────────────────────────────────
                          │Sudo is open for 5 more minutes.
                          │Belongs to root.

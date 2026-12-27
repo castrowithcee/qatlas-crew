@@ -84,7 +84,8 @@ func (a *Area) footButtons() []look.Action {
 }
 
 func confirm(label string) []look.Action {
-	return []look.Action{{Key: "esc", Label: "Cancel"}, {Key: "enter", Label: label, Active: true}}
+	return []look.Action{{Key: "esc", Label: "Cancel", Answer: true},
+		{Key: "enter", Label: label, Active: true, Answer: true}}
 }
 
 func (b *buffer) footButtons() []look.Action {

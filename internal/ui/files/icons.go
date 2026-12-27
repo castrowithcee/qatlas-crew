@@ -43,8 +43,11 @@ func iconOf(e tui.FileEntry, _ bool) tui.IconName {
 // Icons implements ui.IconArea.
 func (a *Area) Icons() map[tui.IconName]uv.Style {
 	theme := look.Current()
-	return map[tui.IconName]uv.Style{
-		look.IconFolder: theme.Accent, look.IconFile: theme.Quiet, look.IconCode: theme.Quiet, look.IconText: theme.Quiet,
-		look.IconSettings: theme.Quiet,
+	out := map[tui.IconName]uv.Style{}
+	for _, name := range look.IconNames() {
+		out[name] = uv.Style{} // they take the style of their button
 	}
+	out[look.IconFolder], out[look.IconFile], out[look.IconCode] = theme.Accent, theme.Quiet, theme.Quiet
+	out[look.IconText], out[look.IconSettings] = theme.Quiet, theme.Quiet
+	return out
 }

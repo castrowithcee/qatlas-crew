@@ -355,7 +355,7 @@ func (m *Model) pickerPress(action string, g Gesture) {
 // drawPicker draws the picker over everything else and returns its cursor.
 func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 	p, l := m.picker, m.pickerLayout()
-	l.draw(c)
+	l.draw(m, c)
 	if r := l.machine; r.Width > 0 && r.Height > 0 {
 		label := p.label()
 		c.line(r.X-len(label), r.Y, len(label), span{label, look.Current().Quiet})
