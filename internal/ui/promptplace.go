@@ -7,7 +7,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const (
@@ -70,18 +69,18 @@ func (m *Model) choosePromptLayout(as string) {
 }
 
 // placePrompt makes room for the window in a layout. Below, the panes only show less of their screens: a new size would
-// have the agent draw everything again.
+// have the agent draw everything again. There it takes room from the active group alone.
 func (m *Model) placePrompt(l *layout) {
 	l.room = l.panes
 	if m.prompt == nil {
 		return
 	}
-	p, all := &l.prompt, l.panes
+	p, all, own, g := &l.prompt, l.panes, l.here(), l.active()
 	if m.narrow() || m.width < leastPromptScreen || m.height < leastPromptHeight {
 		p.box = Rect{0, 0, m.width, m.height}
 		return
 	}
-	if all.Width >= promptCols && all.Height >= promptRows+promptOutput {
+	if own.Width >= promptCols && own.Height >= promptRows+promptOutput {
 		p.fits = append(p.fits, config.PromptBelow)
 	}
 	if all.Width >= 2*promptCols {
@@ -97,29 +96,25 @@ func (m *Model) placePrompt(l *layout) {
 	}
 	switch p.as {
 	case config.PromptBelow:
-		w, h := min(all.Width, promptMostCols), max(all.Height/3, promptRows)
-		p.box = Rect{all.X + (all.Width-w)/2, all.Y + all.Height - h, w, h}
-		l.panes.Height -= h
+		w, h := min(own.Width, promptMostCols), max(own.Height/3, promptRows)
+		p.box = Rect{own.X + (own.Width-w)/2, own.Y + own.Height - h, w, h}
+		if own.Y+own.Height == all.Y+all.Height { // messages stay above it
+			l.panes.Height = p.box.Y - all.Y
+		}
+		if g != nil {
+			g.shorten(h)
+		}
 	case config.PromptBeside:
 		w := all.Width / 2
 		p.box = Rect{all.X + all.Width - w, all.Y, w, all.Height}
 		if m.prompt.editor != nil { // while the prompt is read, its wrapping must stay
 			l.panes.Width -= w
 			l.room = l.panes
+			m.placeGroups(l)
 		}
 	default:
 		p.box = Rect{2, 1, m.width - 4, m.height - 2}
 	}
-}
-
-// shown is the tab as the panes show it: above the window of a prompt it has fewer rows than its programs know.
-func (l layout) shown(tab *state.Tab) *state.Tab {
-	if tab == nil || l.panes.Height == l.room.Height {
-		return tab
-	}
-	out := *tab
-	out.Rows = min(out.Rows, l.panes.Height)
-	return &out
 }
 
 // paneView is what the window of a prompt keeps of a pane above it.
@@ -212,7 +207,7 @@ func (m *Model) wheelOutput(t tile, g Gesture) bool {
 // placePromptWindow adds the surfaces of the window and of the output beside it. All else waits until it is closed.
 func (m *Model) placePromptWindow(l layout, add func(Surface, target)) {
 	if l.prompt.as != "" && l.prompt.as != config.PromptLarge && !m.covered() && !m.away() {
-		m.placePanes(l.panes, func(s Surface, t target) {
+		m.placePanes(l, func(s Surface, t target) {
 			if t.kind == onScreen || t.kind == onBar {
 				add(s, t)
 			}

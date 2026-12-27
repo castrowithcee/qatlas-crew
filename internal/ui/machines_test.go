@@ -335,7 +335,11 @@ func TestNothingBegunReachesAnotherMachine(t *testing.T) {
 				f.t.Fatal("no question")
 			}
 		}, nil},
-		"border":      {func(f *fleet) { x, y := f.find("border:0"); f.send(press(x, y+2), move(x+3, y+2)) }, []tea.Msg{move(70, 5), letGo(72, 5)}},
+		"border": {func(f *fleet) {
+			_, tab := f.model.client.Tab()
+			x, y := f.find("border:" + string(tab.ID) + ":0")
+			f.send(press(x, y+2), move(x+3, y+2))
+		}, []tea.Msg{move(70, 5), letGo(72, 5)}},
 		"selection":   {func(f *fleet) { x, y := f.find("pane:" + firstPane); f.send(press(x+1, y+1), move(x+4, y+1)) }, []tea.Msg{move(50, 5), letGo(50, 6)}},
 		"tab":         {func(f *fleet) { x, y := f.find("tab:" + tabID); f.send(press(x+1, y), move(x+5, y)) }, []tea.Msg{letGo(45, 0)}},
 		"space":       {func(f *fleet) { x, y := f.find("space:" + spaceID); f.send(press(x+1, y), move(x+1, y+2)) }, []tea.Msg{letGo(3, 4)}},

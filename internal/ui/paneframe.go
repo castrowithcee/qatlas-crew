@@ -121,10 +121,9 @@ func touches(p point, t tile, gaps bool) bool {
 	return own || !gaps && (inRows && p.x == right || inCols && p.y == bottom)
 }
 
-// drawBorders draws the lines of all panes and names them in their upper one.
-func (m *Model) drawBorders(c *canvas, tiles []tile) {
-	_, tab := m.client.Tab()
-	tab = m.layout().shown(tab)
+// drawBorders draws the lines of the panes of a group and names them in their
+// upper one.
+func (m *Model) drawBorders(c *canvas, g group, tiles []tile) {
 	cells := borderCells{}
 	var focused *tile
 	for i, t := range tiles {
@@ -138,7 +137,7 @@ func (m *Model) drawBorders(c *canvas, tiles []tile) {
 	}
 	framing := m.client.Framing()
 	if framing.NoGaps {
-		m.joinSplits(cells, tab)
+		joinSplits(cells, g)
 	}
 	for p, cell := range cells {
 		style := look.Current().Frame
@@ -157,13 +156,13 @@ func (m *Model) drawBorders(c *canvas, tiles []tile) {
 		if t.focused {
 			style = look.Current().Focus
 		}
-		drawHeader(c, t, m.paneTitle(tab, t.id), style)
+		drawHeader(c, t, m.paneTitle(g.tab, t.id), style)
 	}
 }
 
-func (m *Model) joinSplits(cells borderCells, tab *state.Tab) {
-	area := m.layout().panes
-	for _, b := range tab.Borders() {
+func joinSplits(cells borderCells, g group) {
+	area := g.at
+	for _, b := range g.tab.Borders() {
 		r := within(area, b.Area)
 		if b.Side == state.Right {
 			x := area.X + b.Pos

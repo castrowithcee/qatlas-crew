@@ -74,7 +74,7 @@ func TestPixelMouseFollowsThePane(t *testing.T) {
 	}
 	f.send(tea.ModeReportMsg{Mode: ansi.ModeMouseExtSgrPixel, Value: ansi.ModeSet})
 	f.server.Requests()
-	tile := f.model.tiles(f.model.layout().panes)[0]
+	tile := f.model.tiles(f.model.layout())[0]
 	x, y := (tile.inner.X+2)*10+3, (tile.inner.Y+1)*20+5
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
 	f.settle()

@@ -60,7 +60,7 @@ func TestFrameButtons(t *testing.T) {
 	f := start(t, wide, 25, panes)
 	ids := f.paneIDs()
 	at := func(action string) (x, y int) {
-		for _, tile := range f.model.tiles(f.model.layout().panes) {
+		for _, tile := range f.model.tiles(f.model.layout()) {
 			for _, s := range tile.buttons() {
 				if s.ID == "button:"+action {
 					return s.Rect.X - left, s.Rect.Y - 1
@@ -76,12 +76,6 @@ func TestFrameButtons(t *testing.T) {
 	f.want(fmt.Sprintf(`pane.zoom {"id":%q}`, ids[0]))
 	f.click(at(actClosePane))
 	f.want(fmt.Sprintf(`pane.close {"id":%q}`, ids[0]))
-	f.click(at(actSplitRight))
-	f.want(fmt.Sprintf(`pane.split {"pane":%q,"direction":"right","focus":true}`, f.paneIDs()[0]))
-	f.click(at(actSplitDown))
-	if got := f.requests(); len(got) != 1 || !strings.Contains(got[0], `"direction":"down"`) {
-		t.Errorf("got %v", got)
-	}
 	x, y := at(actClosePane)
 	f.send(press(x, y), move(x-20, y+5), release(x-20, y+5)) // changed one's mind
 	f.want()

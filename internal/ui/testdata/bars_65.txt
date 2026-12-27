@@ -1,11 +1,11 @@
-| ≡ Menu   + New space    │ ‹   1 ×   › ⊞   ▱   ⎇   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │‹  1  ×  › +  ◫  ⊞   ▱   ⎇   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                       |
 | · one                   │                                       |
 |                         │                                       |
 |      « Hide sidebar                                             |
 |                                                           1.0.0 |
 
-|aaaaaaaa.aaaaaaaaaaaaa...baaa.ccccc.aaaaa.aaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...baaccccccaaaaaaaaaaa.aaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab.......................................|
 |dddeeedddddddddddddddddddb.......................................|
 |.........................b.......................................|

@@ -27,7 +27,7 @@ func panes(s *state.Session) {
 // scrollbar.
 func (f *fixture) show(id state.ID, change func(*proto.Screen), lines ...string) {
 	f.t.Helper()
-	for _, t := range f.model.tiles(f.model.layout().panes) {
+	for _, t := range f.model.tiles(f.model.layout()) {
 		if t.id == id {
 			s := clienttest.Screen(t.inner.Width-1, t.inner.Height, lines...)
 			if change != nil {

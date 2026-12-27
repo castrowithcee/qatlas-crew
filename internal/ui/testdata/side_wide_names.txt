@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │ ‹    1   ×   ›   +       ◫   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │‹   1   ×  › +  ◫             ⤢   ↯ Actions |
 | ❖ Spaces 3  ⚇ Agents 2  │                                            |
 | · 漢字漢字漢字漢字漢字…▾│                                            |
 |   機能/とて… ↑1234 ↓5678│                                            |
@@ -19,7 +19,7 @@
 |      « Hide sidebar                                                  |
 |                                                                      |
 
-|aaaaaaaa.aaaaaaaaaaaaa...baaa.cccccccc.aaa.aaa.....aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...baaccccccccaaaaaaaa...........aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab............................................|
 |ddde e e e e e e e e e efb............................................|
 |dddf f ff f fgggggghhhhhhb............................................|

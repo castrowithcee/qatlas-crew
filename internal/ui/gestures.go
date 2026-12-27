@@ -28,10 +28,11 @@ const (
 	onFrame  targetKind = iota // of a pane, the focus is all it takes
 	onScreen                   // of a pane
 	onBar                      // the scrollbar of a pane
-	onBorder                   // between panes
+	onBorder                   // between panes or groups
 	onButton
 	onRetry
-	onTab // of the tab row, up to onFull
+	onRow // of the tabs of a group, where nothing is
+	onTab // of that row, up to onFull
 	onClose
 	onRename
 	onNewTab
@@ -93,6 +94,8 @@ type target struct {
 	kind   targetKind
 	tile   tile
 	border state.Border
+	room   Rect     // what the split of the border divides
+	stack  state.ID // the group whose row this is part of, "" for the toolbar
 	action string
 	id     state.ID // of a tab, space, group or pane
 	// machine is the one of a row or heading in the sidebar.
@@ -105,9 +108,9 @@ type target struct {
 // was taken.
 type drag struct {
 	grab    int
-	x, y    int            // where the mouse of a program last was on its pane
-	ratio   *api.PaneRatio // not sent yet
-	last    api.PaneRatio
+	x, y    int          // where the mouse of a program last was on its pane
+	ratio   *borderRatio // not sent yet
+	last    borderRatio
 	sentAt  time.Time
 	ticking bool
 }
@@ -146,11 +149,9 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 		add = withoutControls(add)
 	}
 	if !m.covered() {
-		m.placePanes(l.panes, add)
+		m.placePanes(l, add)
 	}
-	for _, it := range m.bar(l.row.Width) {
-		add(Surface{ID: it.id, Rect: Rect{l.row.X + it.x, l.row.Y, it.w, 1}}, it.target)
-	}
+	m.placeRows(l, add)
 	m.placeAreas(l, add)
 	if r, _ := m.noticeBox(l.panes); r.Height > 0 {
 		add(Surface{ID: "notice", Rect: r}, target{kind: onNotice})
@@ -169,17 +170,25 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	m.placeStatus(l.status, add)
 }
 
-func (m *Model) placePanes(area Rect, add func(Surface, target)) {
-	tiles := m.tiles(area)
+func (m *Model) placePanes(l layout, add func(Surface, target)) {
+	for _, g := range l.groups {
+		m.placeTab(l, g, add)
+	}
+}
+
+// placeTab makes the panes of a group react to the mouse.
+func (m *Model) placeTab(l layout, g group, add func(Surface, target)) {
+	tiles := m.groupTiles(l, g)
 	for _, t := range tiles {
 		if t.sides != 0 {
 			add(Surface{ID: "frame:" + string(t.id), Rect: t.outer}, target{kind: onFrame, tile: t})
 		}
 	}
-	if _, tab := m.client.Tab(); tab != nil {
-		for i, b := range tab.Borders() {
-			if r, ok := borderRect(area, b, m.client.Framing()); ok {
-				add(Surface{ID: "border:" + strconv.Itoa(i), Rect: r}, target{kind: onBorder, border: b})
+	if g.tab != nil {
+		for i, b := range g.tab.Borders() {
+			if r, ok := borderRect(g.at, b, m.client.Framing()); ok {
+				add(Surface{ID: "border:" + string(g.tab.ID) + ":" + strconv.Itoa(i), Rect: r},
+					target{kind: onBorder, border: b, room: within(g.at, b.Area)})
 			}
 		}
 	}
@@ -272,7 +281,7 @@ func (m *Model) route(ev Event) {
 	}
 }
 
-// focusAt gives the keyboard to the pane or area under the pointer. A press
+// focusAt gives the keyboard to the pane, group or area under the pointer. A press
 // elsewhere also ends the editing of a name and hides the way out of full
 // screen.
 func (m *Model) focusAt(ev Event) {
@@ -289,8 +298,13 @@ func (m *Model) focusAt(ev Event) {
 			m.peek, m.dirty = false, true
 		}
 	}
+	if ok {
+		m.focusTarget(t, ev)
+	}
+}
+
+func (m *Model) focusTarget(t target, ev Event) {
 	switch {
-	case !ok:
 	case t.kind == onAreaBody && ev.Kind == Press:
 		m.areas.focused, m.areas.key, m.dirty = true, t.area, true
 	case t.kind == onFrame || t.kind == onScreen || t.kind == onBar:
@@ -298,6 +312,9 @@ func (m *Model) focusAt(ev Event) {
 			m.areas.focused, m.dirty = false, true
 		}
 		m.focusPane(t.tile.id)
+	case t.stack != "" && t.stack != m.client.Stack() && ev.Kind == Press:
+		m.areas.focused, m.dirty = false, true
+		m.client.Act(api.MethodStackFocus, api.Target{ID: t.stack})
 	}
 }
 
@@ -315,7 +332,7 @@ func (m *Model) gesture(g Gesture) {
 	}
 	switch t.kind {
 	case onTab:
-		m.tabGesture(t.id, g)
+		m.tabGesture(t, g)
 	case onRename, onClose, onNewTab, onPrev, onNext, onArea, onBeside, onStack, onSplitButton, onEditPrompt, onFull:
 		m.barGesture(t, g)
 	case onDivider:
@@ -327,7 +344,7 @@ func (m *Model) gesture(g Gesture) {
 			m.pushed(t)
 		}
 	case onBorder:
-		m.borderGesture(t.border, g)
+		m.borderGesture(t, g)
 	case onBar, onScreen:
 		m.paneGesture(t, g)
 	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey:

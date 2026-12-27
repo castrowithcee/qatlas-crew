@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×     2      +                                    ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×     2      +   ◫ Split                                    ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │                                                                                |
 | · work                  │                                                                                |
 |                         │                                                                                |
@@ -13,7 +13,7 @@
 |      « Hide sidebar                                  └─────────────────────┘      work · 2               |
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa..................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa.aaaaaaaaa..................................aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab................................................................................|
 |dddeeeeddddddddddddddddddb................................................................................|
 |.........................b................................................................................|

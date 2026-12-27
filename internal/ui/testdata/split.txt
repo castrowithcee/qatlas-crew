@@ -1,5 +1,5 @@
-|  1   ×   +                       ◫ Split   ⤢   ≡   Actions |
-|┌ vim main.go ──  │  ─  □  × ┐┌────────────────────────────┐|
+|  1   ×   +   ◫ Split                       ⤢   ≡   Actions |
+|┌ vim main.go ────────  □  × ┐┌────────────────────────────┐|
 |│left                        ││upper right                 │|
 |│pane                        ││                            │|
 |│                            ││                            │|
@@ -12,8 +12,8 @@
 |└────────────────────────────┘└────────────────────────────┘|
 |                                                            |
 
-|aaaaaaaa.bbb.....................bbbbbbbbb.bbb.bbb.bbbbbbbbb|
-|c.ddddddddddd.cc.bbbbbbbbbbbbceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|aaaaaaaa.bbb.bbbbbbbbb.....................bbb.bbb.bbbbbbbbb|
+|c.ddddddddddd.cccccccc.bbbbbbceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |c............................ce............................e|
 |c............................ce............................e|
 |c............................ce............................e|

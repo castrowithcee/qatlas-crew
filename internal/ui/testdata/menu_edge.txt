@@ -1,5 +1,5 @@
-| ≡ Menu   + New space    │  1   ×   +                                             ◫ Split   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                             ⤢   ↯ Actions |
+| ❖ Spaces 1  ⚇ Agents 0  │┌───────────────────────────────  □  × ┐┌──────────────────────────────────────┐|
 | · one                   ││                                      ││          ┌───────────────────────────┐|
 |                         ││                                      ││          │ Copy path                 │|
 |                         ││                                      ││          │ Rename pane               │|
@@ -15,8 +15,8 @@
 |      « Hide sidebar      └──────────────────────────────────────┘└──────────│ Close pane                │|
 |                                                                             └───────────────────────────┘|
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa...........................................aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddd.aaaaaaaaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................................aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddddddddd.aaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |eeefffeeeeeeeeeeeeeeeeeeebd......................................db..........ddddddddddddddddddddddddddddd|
 |.........................bd......................................db..........deeeeeeeeeeeeeeeeeeeeeeeeeeed|
 |.........................bd......................................db..........d...........................d|

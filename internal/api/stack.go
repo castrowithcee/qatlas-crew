@@ -43,7 +43,8 @@ type Stacks struct {
 
 // StackInfo is one stack. Its place is in cells of the space, all of it while
 // one stack shows alone. A stack that is not at the top has its tabs in its first
-// row, for one at the top that row is above the space. Active and Tab are
+// row, for one at the top that row is above the space. One with another on its
+// right leaves the last column to the line between them. Active and Tab are
 // those of the caller's view, without one of the client that acted last, and
 // unset without any.
 type StackInfo struct {

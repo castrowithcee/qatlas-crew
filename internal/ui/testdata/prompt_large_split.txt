@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +                                                                         ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                                                         ✎ Edit prompt   ⤢   ↯ Actions |
 | ❖┌ Edit prompt claude ──────────────────────────────────────────────────────────────────────────────────────────────────────────────── ▄  ▐  □  × ┐─┐|
 | ·│one                                                                                                                                             │ │|
 |  │two                                                                                                                                             │ │|
@@ -39,7 +39,7 @@
 |  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘─┘|
 |                                                                                                                                                      |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.......................................................................aaaaaaaaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.......................................................................aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
 |ccdeeeeeeeeeeeeebbbbbbbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddaaaaaacccaaadbb|
 |ffd................................................................................................................................................d.b|
 |..d...g............................................................................................................................................d.b|

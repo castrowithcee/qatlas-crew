@@ -44,10 +44,10 @@ func TestStacksShowSeveralTabs(t *testing.T) {
 	if got := c.screen(hidden.Pane); got != "" {
 		t.Errorf("a covered tab was sent: %q", got)
 	}
-	// Half of the space, less the column of the scrollbar.
-	for _, term := range []*fakeTerm{first, covered, second} {
-		term.waitSize(t, 49, 40)
-	}
+	// Half of the space, less the columns of the scrollbar and of the line between them.
+	first.waitSize(t, 48, 40)
+	covered.waitSize(t, 48, 40)
+	second.waitSize(t, 49, 40)
 	st := c.state()
 	if st.View == nil || st.View.Stack != left || !slices.Equal(st.View.Shown, []state.ID{home.Tab, right.Tab}) {
 		t.Errorf("view %+v", st.View)
@@ -64,9 +64,9 @@ func TestStacksShowSeveralTabs(t *testing.T) {
 	other.waitScreen(right.Pane, "right side")
 	other.waitScreen(home.Pane, "left side")
 	other.typeText(right.Pane, "x")
-	for _, term := range []*fakeTerm{first, covered, second} {
-		term.waitSize(t, 29, 20)
-	}
+	first.waitSize(t, 28, 20)
+	covered.waitSize(t, 28, 20)
+	second.waitSize(t, 29, 20)
 	// The covered tab comes into sight in place of the other one.
 	other.must(api.MethodTabSelect, api.Target{ID: hidden.Tab}, nil)
 	other.waitScreen(hidden.Pane, "in the covered tab")
@@ -273,7 +273,7 @@ func TestStackZoomSwapAndFocusLast(t *testing.T) {
 		t.Errorf("view in the event %+v", e.View)
 	}
 	c.must(api.MethodStackZoom, api.StackZoom{Space: home.Space, Mode: api.ZoomOff}, nil)
-	first.waitSize(t, 49, 40)
+	first.waitSize(t, 48, 40)
 	c.must(api.MethodStackSwap, api.StackSwap{Stack: left, With: right.Stack}, nil)
 	if got := c.stacks(home.Space); got[0].ID != right.Stack || got[1].ID != left || !got[1].Active {
 		t.Errorf("after the swap %+v", got)
@@ -309,7 +309,7 @@ func TestNarrowClientShowsOneTab(t *testing.T) {
 	wide.waitEvent(state.EvStacksChanged, func(e api.Event) bool { return e.Client == phone.state().View.Client })
 
 	wide.typeText(home.Pane, "x")
-	first.waitSize(t, 49, 40)
+	first.waitSize(t, 48, 40)
 	second.waitSize(t, 49, 40)
 	second.print(t, "right side")
 	wide.waitScreen(right.Pane, "right side")

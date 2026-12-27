@@ -130,11 +130,11 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 	if t == nil {
 		return
 	}
-	space, group := sp.ID, t.Group
+	space, group, stack := sp.ID, t.Group, t.Stack
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(id); return t == nil }, []entry{
 		{"New tab", func(m *Model) {
 			m.toTerminal()
-			m.newTabIn(space, group)
+			m.newTabIn(space, group, stack)
 		}},
 		{"Rename", func(m *Model) { m.editTabName(id) }},
 		m.copyPathEntry(api.PathAt{Pane: t.PaneIDs()[0]}),
@@ -214,10 +214,16 @@ func splitEntries(id state.ID) []entry {
 	return []entry{split("Split right", api.Right), split("Split down", api.Down)}
 }
 
-// splitMenu is the menu of the button that splits the focused pane.
-func (m *Model) splitMenu(x, y int) {
-	id := m.client.Focused()
-	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, splitEntries(id))
+// splitMenu is the menu of the button that puts a new terminal beside a group.
+func (m *Model) splitMenu(stack state.ID, x, y int) {
+	split := func(label, direction string) entry {
+		return entry{label, func(m *Model) {
+			m.toTerminal()
+			m.client.Act(api.MethodStackSplit, api.StackSplit{Stack: stack, Direction: direction, Focus: true})
+		}}
+	}
+	m.openMenu(x, y, func(m *Model) bool { return !m.hasStack(stack) }, []entry{split("Split right", api.Right),
+		split("Split left", api.Left), split("Split up", api.Up), split("Split down", api.Down)})
 }
 
 // togglePassRight lets the program of a pane have the right button, or takes

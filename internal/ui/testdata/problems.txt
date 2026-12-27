@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +                                       ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                       ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │    2 errors in the settings                                            × |
 | · one                   │    config.yaml:2: scrollback_lines must be a whole number from 100 to    |
 |                         │    1000000. Fix the value or delete the line to use 10000.               |
@@ -19,7 +19,7 @@
 |      « Hide sidebar                                                                                |
 |                                                                                                    |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.....................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.....................................aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab...ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |eeefffeeeeeeeeeeeeeeeeeeeb...ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |.........................b...ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|

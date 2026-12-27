@@ -1,5 +1,5 @@
-| ≡ Menu   + New space    │  1   ×   +                                                                         ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 1  │┌ claude ────────  │  ─  □  × ┐┌─────────────────────────────┐┌ Edit prompt claude ──────────────────────────── ▄  ▐  □  × ┐|
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                                                         ✎ Edit prompt   ⤢   ↯ Actions |
+| ❖ Spaces 1  ⚇ Agents 1  │┌ claude ──────────────  □  × ┐┌─────────────────────────────┐┌ Edit prompt claude ──────────────────────────── ▄  ▐  □  × ┐|
 | · one                   ││row 0                        ││row 0                        ││one                                                         │|
 |                         ││row 1                        ││row 1                        ││two                                                         │|
 |                         ││row 2                        ││row 2                        ││                                                            │|
@@ -39,8 +39,8 @@
 |      « Hide sidebar      └─────────────────────────────┘└─────────────────────────────┘└────────────────────────────────────────────────────────────┘|
 |                                                                                                                                                      |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.......................................................................aaaaaaaaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabd.eeeeee.dddddddd.aaaaaaaaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdfffffffffffffbbbbbbbddddddddddddddddddddddddddddaaacccaaaaaad|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.......................................................................aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabd.eeeeee.dddddddddddddd.aaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdfffffffffffffbbbbbbbddddddddddddddddddddddddddddaaacccaaaaaad|
 |ggghhhgggggggggggggggggggbd.............................db.............................bd............................................................d|
 |.........................bd.............................db.............................bd...i........................................................d|
 |.........................bd.............................db.............................bd............................................................d|

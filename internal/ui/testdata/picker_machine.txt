@@ -1,5 +1,5 @@
-| ≡ Menu   + New space    │  1   ×   +                                   ▱ Files   ◫ Split   ⤢   ↯ Actions |
-| ❖ Spaces 3  ⚇ Agents 0  │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                   ▱ Files   ⤢   ↯ Actions |
+| ❖ Spaces 3  ⚇ Agents 0  │┌───────────────────────────────  □  × ┐┌──────────────────────────────────────┐|
 | ▾ this machine        ┌──────────────────────────────────────────────────────────┐                      │|
 | · home                │ New space                                              × │                      │|
 | ▾ one                 │ ──────────────────────────────────────────────────────── │                      │|
@@ -23,8 +23,8 @@
 |      « Hide sidebar      └──────────────────────────────────────┘└──────────────────────────────────────┘|
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.................................aaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddd.aaaaaaaaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddddddddd.aaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |.ddeeeeeeeeeeee........dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd......................b|
 |fffggggffffffffffffffffd.hhhhhhhhhb...............................................d......................b|
 |.ddeee.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.d......................b|

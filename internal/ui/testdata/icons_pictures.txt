@@ -1,4 +1,4 @@
-|    Menu      New space  │  1   ×   +                         Files      Git      Split           Actions |
+|    Menu      New space  │  1   ×   +      Split                         Files      Git           Actions |
 |   Spaces 1     Agents 0 │                                                                                |
 | · one                   │                                                                                |
 |                         │                                                                                |
@@ -11,7 +11,7 @@
 |      « Hide sidebar                                                                                      |
 |                                                                                                          |
 
-|aaaaaaaaa.aaaaaaaaaaaaaa.bcccccccc.aaa....................aaaaaaaaaa.aaaaaaaa.aaaaaaaaaa.aaaa.aaaaaaaaaaaa|
+|aaaaaaaaa.aaaaaaaaaaaaaa.bcccccccc.aaa.aaaaaaaaaa....................aaaaaaaaaa.aaaaaaaa.aaaa.aaaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab................................................................................|
 |dddeeedddddddddddddddddddb................................................................................|
 |.........................b................................................................................|

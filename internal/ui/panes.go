@@ -31,9 +31,7 @@ type button struct {
 	action string
 }
 
-var frameButtons = []button{
-	{"│", actSplitRight}, {"─", actSplitDown}, {"□", actZoom}, {"×", actClosePane},
-}
+var frameButtons = []button{{"□", actZoom}, {"×", actClosePane}}
 
 const (
 	buttonWidth = 3
@@ -43,21 +41,27 @@ const (
 
 func within(area Rect, r state.Rect) Rect { return Rect{area.X + r.X, area.Y + r.Y, r.W, r.H} }
 
-// tiles places the panes of the active tab in area. The tab may have the size
-// of another client, so they need not fit.
-func (m *Model) tiles(area Rect) []tile {
-	l := m.layout()
-	_, tab := m.client.Tab()
-	if tab = l.shown(tab); tab == nil {
+// tiles are the panes of all groups on the screen.
+func (m *Model) tiles(l layout) (out []tile) {
+	for _, g := range l.groups {
+		out = append(out, m.groupTiles(l, g)...)
+	}
+	return out
+}
+
+// groupTiles places the panes of the tab of a group. It may have the size of
+// another client, so they need not fit.
+func (m *Model) groupTiles(l layout, g group) []tile {
+	if g.tab == nil {
 		return nil
 	}
 	var out []tile
-	for _, at := range tab.Frames(m.client.Framing()) {
+	for _, at := range g.tab.Frames(m.client.Framing()) {
 		t := tile{
-			id: at.Pane, outer: within(area, at.Rect), inner: within(area, at.Inner), sides: at.Sides,
+			id: at.Pane, outer: within(g.at, at.Rect), inner: within(g.at, at.Inner), sides: at.Sides,
 			focused: at.Pane == m.client.Focused(), screen: m.client.Screen(at.Pane),
 		}
-		if t.screen != nil && l.prompt.as == config.PromptBelow {
+		if t.screen != nil && l.prompt.as == config.PromptBelow && g.active {
 			m.lift(&t)
 		}
 		if s := t.screen; s != nil && int(s.Cols) < t.inner.Width && newScrollbar(t, t.inner.Height).hidden > 0 {
@@ -68,9 +72,14 @@ func (m *Model) tiles(area Rect) []tile {
 	return out
 }
 
-func (m *Model) drawPanes(c *canvas, tiles []tile) {
-	m.drawBorders(c, tiles)
-	for _, t := range tiles {
+// drawPanes draws the panes of all groups and returns them.
+func (m *Model) drawPanes(c *canvas, l layout) (out []tile) {
+	for _, g := range l.groups {
+		tiles := m.groupTiles(l, g)
+		m.drawBorders(c, g, tiles)
+		out = append(out, tiles...)
+	}
+	for _, t := range out {
 		info := m.client.Pane(t.id)
 		switch {
 		case info.Status == api.StatusFailed:
@@ -80,6 +89,7 @@ func (m *Model) drawPanes(c *canvas, tiles []tile) {
 			m.underlineLink(c, t)
 		}
 	}
+	return out
 }
 
 // retryWidth is that of the button that starts a failed program again.

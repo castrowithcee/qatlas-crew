@@ -222,8 +222,8 @@ func TestMoveTabBetweenStacks(t *testing.T) {
 	mustOK(t, s.MoveTabBeside(tabs[0], target, Down, 0.25))
 	valid(t, s)
 	wantStacks(t, sp, Rect{0, 0, 60, 30}, Rect{0, 30, 60, 10}, Rect{60, 0, 60, 40})
-	if tab := sp.tab(tabs[0]); tab.Cols != 60 || tab.Rows != 9 {
-		t.Errorf("the tab below is %dx%d, want one row for the tabs", tab.Cols, tab.Rows)
+	if tab := sp.tab(tabs[0]); tab.Cols != 59 || tab.Rows != 9 {
+		t.Errorf("the tab below is %dx%d, want one row for the tabs and a column for the line", tab.Cols, tab.Rows)
 	}
 	wantShown(t, s, "c", tabs[0], tabs[1], tabs[0], tabs[2])
 	if _, tab, err := s.FindPane(pane); err != nil || tab.ID != tabs[0] {
@@ -269,7 +269,8 @@ func TestHiddenTabsHaveTheSizeOfTheirStack(t *testing.T) {
 		t.Helper()
 		valid(t, s)
 		for _, id := range append(slices.Clone(tabs), hidden) {
-			if tab := sp.tab(id); tab.Cols != cols || tab.Rows != rows || tab.Cell() != cell {
+			tab := sp.tab(id)
+			if cols := cols - lineBeside(sp, tab.Stack); tab.Cols != cols || tab.Rows != rows || tab.Cell() != cell {
 				t.Errorf("%s: tab %s is %dx%d, want %dx%d", what, id, tab.Cols, tab.Rows, cols, rows)
 			}
 		}
@@ -367,10 +368,21 @@ func TestStackBelowTheTopHasARowForItsTabs(t *testing.T) {
 	valid(t, s)
 }
 
+// lineBeside is the column a stack leaves for the line to one on its right.
+func lineBeside(sp *Space, stack ID) int {
+	for _, st := range sp.Stacks() {
+		if st.ID == stack && st.Rect.X+st.Rect.W < sp.Cols {
+			return 1
+		}
+	}
+	return 0
+}
+
+// wantTabSizes takes the width with that column.
 func wantTabSizes(t *testing.T, sp *Space, cols, rows int) {
 	t.Helper()
 	for _, tab := range sp.Tabs {
-		if tab.Cols != cols || tab.Rows != rows {
+		if cols := cols - lineBeside(sp, tab.Stack); tab.Cols != cols || tab.Rows != rows {
 			t.Errorf("tab %s is %dx%d, want %dx%d", tab.ID, tab.Cols, tab.Rows, cols, rows)
 		}
 	}

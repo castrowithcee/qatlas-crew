@@ -17,7 +17,7 @@ var actionIcons = map[string]tui.IconName{
 	"Overview": IconOverview, "Files": IconFiles, "Git": IconGit, "Edit prompt": IconPrompt, "Split": IconSplit,
 	"With terminal": IconTerminal, "Full width": IconTerminal, "Area beside the panes": IconTerminal,
 	"Two areas": IconStack, "One area": IconStack, "Full screen": IconZoom, "Actions": IconActions,
-	"Split right": IconSplit, "Split down": IconStack,
+	"Split right": IconSplit, "Split left": IconSplit, "Split up": IconStack, "Split down": IconStack,
 	// the sidebar
 	"Menu": IconMenu, "New space": icons.Plus, "Spaces": icons.Stack, "Agents": IconAgent,
 	"Sort": icons.SortDescending, "Settings": icons.Settings, "New tab": icons.Plus, "New worktree": IconGit,

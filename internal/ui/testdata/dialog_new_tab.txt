@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   build    ]0;evillogs   +                      ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   build    ]0;evillogs   +   ◫ Split                      ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                                |
 | · one                   ┌──────────────────────────────────────────────────────┐                         |
 |                         │ New tab                                            × │                         |
@@ -11,7 +11,7 @@
 |      « Hide sidebar                                                                                      |
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaaaaaaaaaaaa.aaa....................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaaaaaaaaaaaa.aaa.aaaaaaaaa....................aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab................................................................................|
 |dddeeedddddddddddddddddddffffffffffffffffffffffffffffffffffffffffffffffffffffffff.........................|
 |.........................f.gggggggb.............................................f.........................|

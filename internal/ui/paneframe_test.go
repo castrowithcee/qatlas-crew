@@ -25,7 +25,7 @@ func framedBy(t *testing.T, framing state.Framing) *fixture {
 // fill shows in each pane text that reaches its right edge.
 func (f *fixture) fill(column int) {
 	f.t.Helper()
-	for _, t := range f.model.tiles(f.model.layout().panes) {
+	for _, t := range f.model.tiles(f.model.layout()) {
 		line := strings.Repeat("x", t.inner.Width-column)
 		s := clienttest.Screen(t.inner.Width-column, t.inner.Height, line)
 		s.Scroll.Total = 200
@@ -33,7 +33,7 @@ func (f *fixture) fill(column int) {
 	}
 	testutil.WaitFor(f.t, deadline, "the screens", func() bool {
 		f.settle()
-		for _, t := range f.model.tiles(f.model.layout().panes) {
+		for _, t := range f.model.tiles(f.model.layout()) {
 			if t.screen == nil || int(t.screen.Cols) != t.inner.Width-column {
 				return false
 			}
@@ -61,7 +61,7 @@ func TestPaneFramings(t *testing.T) {
 func TestPanesWithoutScrollbars(t *testing.T) {
 	f := framedBy(t, state.Framing{})
 	f.fill(0)
-	for _, tile := range f.model.tiles(f.model.layout().panes) {
+	for _, tile := range f.model.tiles(f.model.layout()) {
 		if tile.bar.Width != 0 {
 			t.Errorf("%s has a scrollbar", tile.id)
 		}

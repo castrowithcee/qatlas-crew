@@ -6,7 +6,8 @@ import (
 )
 
 // Stack is an area of a space that shows one of its tabs. Both places are in
-// the space. The row above Content has its tabs, see belowTabs.
+// the space. The row above Content has its tabs, see belowTabs. The column right
+// of it is for the line to a stack beside it.
 type Stack struct {
 	ID      ID
 	Rect    Rect
@@ -32,6 +33,9 @@ func (sp *Space) Stacks() []Stack {
 			t.Rect = sp.full()
 		}
 		out[i] = Stack{ID: t.Pane, Rect: t.Rect, Content: t.Rect.belowTabs()}
+		if t.Rect.X+t.Rect.W < sp.Cols {
+			out[i].Content.W = max(t.Rect.W-1, 1)
+		}
 	}
 	return out
 }

@@ -1,5 +1,5 @@
-| ≡ Menu   + New space    │  1   ×   +                                                                         ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 1  │┌ claude ───────────────────────────────────────  │  ─  □  × ┐┌────────────────────────────────────────────────────────────┐|
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                                                         ✎ Edit prompt   ⤢   ↯ Actions |
+| ❖ Spaces 1  ⚇ Agents 1  │┌ claude ─────────────────────────────────────────────  □  × ┐┌────────────────────────────────────────────────────────────┐|
 | · one                   ││row 12                                                     ▕││row 6                                                      ▕│|
 |                         ││row 13                                                     ▕││row 7                                                      ▕│|
 |                         ││row 14                                                     ▕││row 8                                                      ▕│|
@@ -39,8 +39,8 @@
 |      « Hide sidebar                      └──────────────────────────────────────────────────────────────────────────────────────────┘                |
 |                                                                                                                                                      |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.......................................................................aaaaaaaaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabd.eeeeee.ddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.......................................................................aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabd.eeeeee.ddddddddddddddddddddddddddddddddddddddddddddd.aaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |fffgggfffffffffffffffffffbd...........................................................hdb...........................................................hb|
 |.........................bd...........................................................hdb...........................................................hb|
 |.........................bd...........................................................hdb...........................................................hb|

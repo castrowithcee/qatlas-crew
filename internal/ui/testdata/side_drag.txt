@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +                                       ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                       ⤢   ↯ Actions |
 | ❖ Spaces 4  ⚇ Agents 0  │                                                                          |
 | · a                     │                                                                          |
 |─────────────────────────│                                                                          |
@@ -29,7 +29,7 @@
 |      « Hide sidebar                                                                                |
 |                                                                                                    |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.....................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.....................................aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab..........................................................................|
 |dddedddddddddddddddddddddb..........................................................................|
 |fffffffffffffffffffffffffb..........................................................................|

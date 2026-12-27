@@ -81,9 +81,18 @@ func (f *fixture) tap(x, y int) {
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
 }
 
+// ownSurface is the ID of a button that each group has in its row, of the active one unless id names it.
+func (f *fixture) ownSurface(id string) string {
+	if slices.Contains([]string{"prev", "next", "new", "splitpane"}, id) {
+		return id + ":" + string(f.client.Stack())
+	}
+	return id
+}
+
 // find returns a column of a surface of the screen.
 func (f *fixture) find(id string) (x, y int) {
 	f.t.Helper()
+	id = f.ownSurface(id)
 	for _, s := range f.model.router.surfaces {
 		if s.ID == id {
 			return s.Rect.X, s.Rect.Y

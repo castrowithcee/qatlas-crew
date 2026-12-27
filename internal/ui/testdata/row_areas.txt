@@ -1,4 +1,4 @@
-|  1   ×   +     ▱ Files   ⎇ Git   ◫ Split   ⤢   ≡   Actions |
+|  1   ×   +   ◫ Split     ▱ Files   ⎇ Git   ⤢   ≡   Actions |
 |                                                            |
 |                                                            |
 |                                                            |
@@ -7,7 +7,7 @@
 |                                                            |
 |                                                            |
 
-|aaaaaaaa.bbb...bbbbbbbbb.bbbbbbb.bbbbbbbbb.bbb.bbb.bbbbbbbbb|
+|aaaaaaaa.bbb.bbbbbbbbb...bbbbbbbbb.bbbbbbb.bbb.bbb.bbbbbbbbb|
 |............................................................|
 |............................................................|
 |............................................................|
