@@ -12,15 +12,15 @@
 | folder you work in                    ▐|
 |  ● on                                 ▐|
 | ──────────────────────────────────────▐|
-| Widest narrow view                    ▐|
-| Columns. This terminal is 40 columns  ▐|
+| Widest narrow view                    ▕|
+| Columns. This terminal is 40 columns  ▕|
 | wide                                  ▕|
 |  50                                   ▕|
 | ──────────────────────────────────────▕|
-| Redraw on focus                       ▕|
-| When the terminal gets the focus back ▕|
+| Tooltips                              ▕|
+| What a button does, when the pointer  ▕|
+| rests on it                           ▕|
 |  ● on                                 ▕|
-| ──────────────────────────────────────▕|
 |                                        |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
@@ -37,15 +37,15 @@
 |.bbbbbbbbbbbbbbbbbb.....................|
 |.eeeeee.................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.aaaaaaaaaaaaaaaaaa.....................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
+|.aaaaaaaaaaaaaaaaaa....................b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..b|
 |.bbbb..................................b|
 |.......................................b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|.aaaaaaaaaaaaaaa.......................b|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b|
+|.aaaaaaaa..............................b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..b|
+|.bbbbbbbbbbb...........................b|
 |.eeeeee................................b|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |........................................|
 
 a "\x1b[1m"

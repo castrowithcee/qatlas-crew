@@ -10,6 +10,7 @@ import (
 // listChip is one of them.
 type listChip struct {
 	label string
+	tip   string
 	on    bool
 	end   bool // at the right end of its row
 	// clears says that backspace in the empty search does what a click does.
@@ -20,11 +21,14 @@ type listChip struct {
 func (s *searchList) chips() (out []listChip) {
 	for i, name := range s.filters {
 		on := i == s.only
-		label := "○ " + name
+		label, tip := "○ "+name, "Show only "+name
+		if i == 0 {
+			tip = "Show everything"
+		}
 		if on {
 			label = "● " + name
 		}
-		out = append(out, listChip{label: label, on: on, press: func(m *Model) { s.filter(m, i) }})
+		out = append(out, listChip{label: label, tip: tip, on: on, press: func(m *Model) { s.filter(m, i) }})
 	}
 	if s.more != nil {
 		out = append(out, s.more()...)
