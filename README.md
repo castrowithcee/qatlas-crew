@@ -414,9 +414,14 @@ goes to the editor. A small terminal leaves out what has no room, and the narrow
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
-without sending it and without removing what the field holds. If the program does not take pasted text as one block, text
-of more than one line is not pasted; copy it instead. `ctrl+s` and `ctrl+enter` do the same as the button. Many
-terminals report `ctrl+enter` as `enter`, which only starts a new line.
+without removing what the field holds. If the program does not take pasted text as one block, text of more than one line
+is not pasted; copy it instead. `ctrl+s` does the same as `Apply` or `Paste`.
+
+`Send` or `ctrl+enter` does that too and then presses `enter`, so the agent gets the prompt. Where the window pastes,
+whatever the field already holds is sent along. Many terminals report `ctrl+enter` as `enter`, which only starts a new
+line; use the button there. Empty text is not sent. While the agent asks something, such as for a permission, nothing is
+pasted or sent, and the text stays in the window. If the question only comes up after the text has reached the field, the
+window says so and offers no `Send` any more: answer the question and send the field off in the agent.
 
 - A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
   new text and paste it, as it does whenever reading fails.

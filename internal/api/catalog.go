@@ -82,6 +82,7 @@ var Errors = []Entry{
 	{CodePromptStalled, "the agent did not react to the prompt"},
 	{CodeNoAgent, "the pane has no agent whose prompt can be edited"},
 	{CodePromptRefused, "the prompt was not read or written, the message says why"},
+	{CodePromptUnsent, "the text is in the input field of the agent but was not sent off"},
 	{CodePaneBusy, "a prompt is read or written, the input was dropped"},
 	{CodeNoRights, "the user of the server may not read or save the file, sudo may help"},
 	{CodeSudoWrong, "sudo took none of the passwords"},

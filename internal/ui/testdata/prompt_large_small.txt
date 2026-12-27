@@ -15,7 +15,7 @@
 |  │                                                                                                    │  |
 |  │                                                                                                    │  |
 |  │  undo      search      redo      wrap lines on      line numbers off      +3 ›     line 2, column 4│  |
-|  │                                                                          Copy all   Cancel   Apply │  |
+|  │                                                                   Copy all   Cancel   Apply   Send │  |
 |  └────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
 |                                                                                                          |
 
@@ -36,7 +36,7 @@
 |..e....................................................................................................e..|
 |..e....................................................................................................e..|
 |..ebbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbbb..bbbbbbbb...cccccccccccccccce..|
-|..e.........................................................................bbbbbbbbbb.bbbbbbbb.aaaaaaae..|
+|..e..................................................................bbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaae..|
 |bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..|
 |..........................................................................................................|
 
