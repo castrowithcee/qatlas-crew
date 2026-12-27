@@ -1,5 +1,5 @@
-| ≡ Menu   + New space    │  1   ×     2      +                                    ◫ Split   ⤢   ↯ Actions |
-| ❖ Spaces 3  ⚇ Agents 0  │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| ≡ Menu   + New space    │  1   ×     2      +   ◫ Split                                    ⤢   ↯ Actions |
+| ❖ Spaces 3  ⚇ Agents 0  │┌───────────────────────────────  □  × ┐┌──────────────────────────────────────┐|
 | · one                   ││                                      ││                                      │|
 | · web                   ││                                      ││                                      │|
 | · db                    ││                                      ││                                      │|
@@ -8,11 +8,11 @@
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
-|      « Hide sidebar       NAVIGATE  web ▾  ↑↓ enter, tab pane, esc × ───────────────────────────────────┘|
+|      « Hide sidebar       NAVIGATE  web ▾  ↑↓ enter, tab group, esc × ──────────────────────────────────┘|
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa..................................aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddd.aaaaaaaaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa.aaaaaaaaa..................................aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddddddddd.aaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |.b.eee...................bd......................................db......................................b|
 |fffffffffffffffffffffffffbd......................................db......................................b|
 |.b.......................bd......................................db......................................b|
@@ -21,7 +21,7 @@
 |.........................bd......................................db......................................b|
 |.........................bd......................................db......................................b|
 |.........................bd......................................db......................................b|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaagggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |..........................................................................................................|
 
 a "\x1b[2;7m"

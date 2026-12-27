@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +                                             ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                             ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                                |
 | · one                   │                                                                                |
 |                         │                                                                                |
@@ -22,7 +22,7 @@
 |     │  Send one of these to the program               Discard, drop a stash              d delete ▕│     |
 |     │                               press it twice    Commit, amend                           c C ▕│     |
 |     │  Split right                        ctrl+a v    Next and previous change                n p ▕│     |
-|     │  Zoom the pane                                  Side by side                              v ▕│     |
+|     │  Zoom the group                                 Side by side                              v ▕│     |
 |     │              ctrl+alt+z or ctrl+a y, shift+y    Move a diff sideways                    ← → ▕│     |
 |     │  Tab by number                alt+1 to alt+9    Back, in a diff or history        backspace ▕│     |
 |     │  All keys                           ctrl+a ?    Switch, new branch, fetch             s n f ▕│     |
@@ -39,7 +39,7 @@
 |      « Hide sidebar                                                                                      |
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa...........................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................................aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab................................................................................|
 |dddeeedddddddddddddddddddb................................................................................|
 |.........................b................................................................................|

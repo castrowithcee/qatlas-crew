@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │   1        2       3   ×     4      +            ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │   1        2       3   ×     4      +   ◫ Split            ⤢   ↯ Actions |
 | ❖ Spaces 2  ⚇ Agents 3  │                                                                          |
 | ● app                  ▸│                                                                          |
 |   └─ ● login            │                                                                          |
@@ -29,7 +29,7 @@
 |      « Hide sidebar                                                                                |
 |                                                                                                    |
 
-|aaaaaaaa.aaaaaaaaaaaaa...baaaaaaaa.aaaaaaaa.cccccccc.aaaaaaaa.aaa..........aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...baaaaaaaa.aaaaaaaa.cccccccc.aaaaaaaa.aaa.aaaaaaaaa..........aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab..........................................................................|
 |.d......................eb..........................................................................|
 |ffffffgfhhhhhffffffffffffb..........................................................................|

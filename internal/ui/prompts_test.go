@@ -308,7 +308,7 @@ func TestCopyModeShowsTheTerminalBelowALargePrompt(t *testing.T) {
 	f.moveWindow(config.PromptLarge)
 	f.model.startCopy()
 	f.settle()
-	if len(f.model.promptPlaces()) != 0 || len(f.model.tiles(f.model.layout().panes)) != 1 {
+	if len(f.model.promptPlaces()) != 0 || len(f.model.tiles(f.model.layout())) != 1 {
 		t.Error("the terminal does not show")
 	}
 	f.press("q")

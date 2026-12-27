@@ -1,5 +1,5 @@
-|  1   ×   +                       ◫ Split   ⤢   ≡   Actions |
-|┌ 長い title … ─  │  ─  □  × ┐┌ ]0;evil長い title 長い ti… ┐|
+|  1   ×   +   ◫ Split                       ⤢   ≡   Actions |
+|┌ 長い title 長い ti…   □  × ┐┌ ]0;evil長い title 長い ti… ┐|
 |│                            ││                            │|
 |│                            ││                            │|
 |│                            │└────────────────────────────┘|
@@ -8,8 +8,8 @@
 |└────────────────────────────┘└────────────────────────────┘|
 |                                                            |
 
-|aaaaaaaa.bbb.....................bbbbbbbbb.bbb.bbb.bbbbbbbbb|
-|c.d d dddddddd.c.bbbbbbbbbbbbce.eeeeeeee e eeeeeeee e eeee.e|
+|aaaaaaaa.bbb.bbbbbbbbb.....................bbb.bbb.bbbbbbbbb|
+|c.d d dddddddd d dddd..bbbbbbce.eeeeeeee e eeeeeeee e eeee.e|
 |c............................ce............................e|
 |c............................ce............................e|
 |c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|

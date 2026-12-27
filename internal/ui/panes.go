@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 
 	uv "github.com/charmbracelet/ultraviolet"
@@ -31,9 +32,7 @@ type button struct {
 	action string
 }
 
-var frameButtons = []button{
-	{"│", actSplitRight}, {"─", actSplitDown}, {"□", actZoom}, {"×", actClosePane},
-}
+var frameButtons = []button{{"□", actZoom}, {"×", actClosePane}}
 
 const (
 	buttonWidth = 3
@@ -43,9 +42,9 @@ const (
 
 func within(area Rect, r state.Rect) Rect { return Rect{area.X + r.X, area.Y + r.Y, r.W, r.H} }
 
-// tiles are the panes of the active tab in area, with room for the windows of their prompts.
-func (m *Model) tiles(area Rect) []tile {
-	out, _ := m.fitPrompts(area)
+// tiles are the panes of all groups on the screen, with room for the windows of their prompts.
+func (m *Model) tiles(l layout) []tile {
+	out, _ := m.fitPrompts(l)
 	for i := range out {
 		t := &out[i]
 		if s := t.screen; s != nil && int(s.Cols) < t.inner.Width && newScrollbar(*t, t.inner.Height).hidden > 0 {
@@ -55,26 +54,31 @@ func (m *Model) tiles(area Rect) []tile {
 	return out
 }
 
-// frames places the panes of the active tab in area. The tab may have the size
-// of another client, so they need not fit.
-func (m *Model) frames(area Rect) []tile {
-	_, tab := m.client.Tab()
-	if tab == nil {
+// frames places the panes of the tab of a group. It may have the size of
+// another client, so they need not fit.
+func (m *Model) frames(g group) []tile {
+	if g.tab == nil {
 		return nil
 	}
 	var out []tile
-	for _, at := range tab.Frames(m.client.Framing()) {
+	for _, at := range g.tab.Frames(m.client.Framing()) {
 		out = append(out, tile{
-			id: at.Pane, outer: within(area, at.Rect), inner: within(area, at.Inner), sides: at.Sides,
+			id: at.Pane, outer: within(g.at, at.Rect), inner: within(g.at, at.Inner), sides: at.Sides,
 			focused: at.Pane == m.client.Focused(), screen: m.client.Screen(at.Pane),
 		})
 	}
 	return out
 }
 
-func (m *Model) drawPanes(c *canvas, tiles []tile) {
-	m.drawBorders(c, tiles)
-	for _, t := range tiles {
+// drawPanes draws the panes of all groups and returns them.
+func (m *Model) drawPanes(c *canvas, l layout) (out []tile) {
+	out = m.tiles(l)
+	for _, g := range l.groups {
+		if g.tab != nil {
+			m.drawBorders(c, g, slices.DeleteFunc(slices.Clone(out), func(t tile) bool { return g.tab.Pane(t.id) == nil }))
+		}
+	}
+	for _, t := range out {
 		info := m.client.Pane(t.id)
 		switch {
 		case info.Status == api.StatusFailed:
@@ -84,6 +88,7 @@ func (m *Model) drawPanes(c *canvas, tiles []tile) {
 			m.underlineLink(c, t)
 		}
 	}
+	return out
 }
 
 // retryWidth is that of the button that starts a failed program again.

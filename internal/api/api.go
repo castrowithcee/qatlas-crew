@@ -76,6 +76,10 @@ type Size struct {
 	Rows int `json:"rows"`
 	// Cell is the size of a cell in pixels, zero if the client does not know it.
 	Cell state.Cell `json:"cell,omitempty,omitzero"`
+	// OneTab says that the client shows only the active tab of the active stack,
+	// as where there is no room for more. While its size counts, that is the size
+	// of every tab.
+	OneTab bool `json:"one_tab,omitempty"`
 }
 
 // ClientAttach is the room of a client and, from one with a person at it,
@@ -202,10 +206,12 @@ type View struct {
 	Space  state.ID       `json:"space,omitempty"`
 	Tab    state.ID       `json:"tab,omitempty"`
 	Pane   state.ID       `json:"pane,omitempty"` // focused
-	// Stack is the active stack, Tab is the active one of it. Shown lists the
-	// active tabs of all stacks of the space, which are all in sight.
-	Stack state.ID   `json:"stack,omitempty"`
-	Shown []state.ID `json:"shown,omitempty"`
+	// Stack is the active stack, Tab is the active one of it. Active lists the
+	// active tabs of all stacks of the space in their order. Shown lists those in
+	// sight: all, or only Tab while one stack shows alone.
+	Stack  state.ID   `json:"stack,omitempty"`
+	Active []state.ID `json:"active,omitempty"`
+	Shown  []state.ID `json:"shown,omitempty"`
 }
 
 // Status of the program in a pane. A pane closes when its program ends.
@@ -285,6 +291,9 @@ type Event struct {
 	Text string `json:"text,omitempty"`
 	// Tokens are the named values of Space for space.metadata.
 	Tokens map[string]string `json:"tokens,omitempty"`
+	// View is that of the receiver as it is now, for client.view and client.focus
+	// about itself.
+	View *View `json:"view,omitempty"`
 	// Info is the pane as it is now for pane.updated, unset if it is gone.
 	Info *Pane `json:"info,omitempty"`
 	// SpaceAgents and TabAgents are the most urgent status of the agents in

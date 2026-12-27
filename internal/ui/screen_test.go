@@ -27,7 +27,7 @@ func panes(s *state.Session) {
 // scrollbar.
 func (f *fixture) show(id state.ID, change func(*proto.Screen), lines ...string) {
 	f.t.Helper()
-	for _, t := range f.model.tiles(f.model.layout().panes) {
+	for _, t := range f.model.tiles(f.model.layout()) {
 		if t.id == id {
 			s := clienttest.Screen(t.inner.Width-1, t.inner.Height, lines...)
 			if change != nil {
@@ -90,7 +90,12 @@ func TestSplitTab(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	f.send(keys("ctrl+b", "right", "ctrl+b", "z")...)
+	f.on("pane:" + string(ids[1]))
+	f.server.Change(func(s *state.Session) { // as "qcrew pane zoom" does it
+		if err := s.ToggleZoom(ids[1]); err != nil {
+			t.Error(err)
+		}
+	})
 	f.settle()
 	f.show(ids[1], cursorAt(1, 1), "upper right, zoomed")
 	f.snapshot("zoom")

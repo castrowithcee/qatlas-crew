@@ -1,5 +1,5 @@
-|  1   ×   +                       ◫ Split   ⤢   ≡   Actions |
-|┌───────────────  │  ─  □  × ┐┌────────────────────────────┐|
+|  1   ×   +   ◫ Split                       ⤢   ≡   Actions |
+|┌─────────────────────  □  × ┐┌────────────────────────────┐|
 |│                            ││                            │|
 |│                            ││                            │|
 |│                            ││                            │|
@@ -12,8 +12,8 @@
 |└────────────────────────────┘└────────────────────────────┘|
 |                                                            |
 
-|aaaaaaaa.bbb.....................bbbbbbbbb.bbb.bbb.bbbbbbbbb|
-|cccccccccccccccc.bbbbbbbbbbbbcdddddddddddddddddddddddddddddd|
+|aaaaaaaa.bbb.bbbbbbbbb.....................bbb.bbb.bbbbbbbbb|
+|cccccccccccccccccccccc.bbbbbbcdddddddddddddddddddddddddddddd|
 |c............................cd............................d|
 |c............................cd............................d|
 |c............................cd............................d|

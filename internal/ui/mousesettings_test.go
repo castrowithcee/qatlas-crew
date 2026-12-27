@@ -59,8 +59,8 @@ func TestWithoutMouseCapture(t *testing.T) {
 	if strings.Contains(f.model.View().Content, newSpaceLabel) {
 		t.Error("the button for a new space shows")
 	}
-	for _, it := range f.model.bar(f.model.layout().row.Width) {
-		if it.id == "new" || it.id == "menu" {
+	for _, it := range f.model.bar(f.model.layout().groups[0]) {
+		if it.target.kind == onNewTab || it.target.kind == onSplitButton || it.id == "menu" {
 			t.Errorf("the tab row has %s", it.id)
 		}
 	}

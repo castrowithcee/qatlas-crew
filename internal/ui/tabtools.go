@@ -10,10 +10,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// wantedTabRoom is what the toolbar gives up names for, where tabs need it: the arrows of an overflowing row, the
-// button for a new tab and a tab of the least width.
-const wantedTabRoom = 20
-
 // tool is an action of the toolbar of the tab row. Its ID is that of its surface.
 type tool struct {
 	look.Action
@@ -23,48 +19,58 @@ type tool struct {
 }
 
 // toolItems lays out the toolbar at the right end of a tab row of width cells, x counted from its own start, and
-// returns the cells it takes. It leaves the tabs their least room, as far as "Actions" allows, and gives up names, but
-// no action, to leave them what they ask for.
-func (m *Model) toolItems(width, gap int) ([]barItem, int) {
+// returns the cells it takes. need is what the tabs ask for, for which names go, the last one first, and least what they
+// get in any case.
+func (m *Model) toolItems(width, gap, need, least int) ([]barItem, int) {
+	tools := m.fittingTools(min(max(width-least, m.method.StringWidth(m.actionsLabel())+2), width), gap)
+	actions := toolActions(tools)
+	lines, targets := look.Toolbar(max(width-need, min(look.LeastWidth(actions), width)), actions)
+	var out []barItem
+	for i, at := range targets {
+		if at.Rect.Y > 0 { // the row is too narrow for what never goes
+			break
+		}
+		t := tools[i]
+		it := barItem{id: t.ID, target: t.target, x: at.Rect.X, w: at.Rect.Width}
+		if t.count != "" && it.w == m.method.StringWidth(t.Icon+" "+t.Label)+2 {
+			it.count = t.count
+		}
+		out = append(out, it)
+	}
+	if len(out) == 0 {
+		return nil, 0
+	}
+	out[0].tools = lines[0]
+	return out, lipgloss.Width(lines[0])
+}
+
+// fittingTools are the tools that room has a place for, if only for their signs. An area does not go before "Actions"
+// is down to its sign too.
+func (m *Model) fittingTools(room, gap int) []tool {
 	tools := m.tools()
 	if gap > 0 {
 		if i := slices.IndexFunc(tools, func(t tool) bool { return t.target.kind != onArea }); i > 0 {
 			tools[i].Gap = true
 		}
 	}
-	least := m.method.StringWidth(m.actionsLabel()) + 2
-	room := min(max(width-minTabRoom, least), width)
-	for {
-		lines, targets := look.Toolbar(room, toolActions(tools))
+	icon := m.iconStyles().Icon(look.IconActions)
+	for look.LeastWidth(toolActions(tools)) > room {
 		worst := 0
 		for i, t := range tools {
 			if t.drop > tools[worst].drop {
 				worst = i
 			}
 		}
-		if len(lines) > 1 && tools[worst].drop > 0 {
+		switch last := &tools[len(tools)-1]; {
+		case tools[worst].drop == 0:
+			return tools
+		case tools[worst].target.kind == onArea && last.Icon == "" && icon != "":
+			last.Icon, last.Label = icon, "Actions"
+		default:
 			tools = slices.Delete(tools, worst, worst+1)
-			continue
 		}
-		if less := width - m.tabRoom(gap); less < room {
-			if short, at := look.Toolbar(less, toolActions(tools)); len(short) == 1 && less >= least {
-				lines, targets = short, at
-			}
-		}
-		out := make([]barItem, len(targets))
-		for i, at := range targets {
-			t := tools[i]
-			out[i] = barItem{id: t.ID, target: t.target, x: at.Rect.X, w: at.Rect.Width}
-			if t.count != "" && out[i].w == m.method.StringWidth(t.Icon+" "+t.Label)+2 {
-				out[i].count = t.count
-			}
-		}
-		if len(out) == 0 {
-			return nil, 0
-		}
-		out[0].tools = lines[0]
-		return out, lipgloss.Width(lines[0])
 	}
+	return tools
 }
 
 func toolActions(tools []tool) []look.Action {
@@ -75,13 +81,13 @@ func toolActions(tools []tool) []look.Action {
 	return out
 }
 
-// actionsLabel names the button for all actions. Its icon is part of the name, so that it never gives way.
+// actionsLabel names the button for all actions. Its icon is part of the name, so that this gives way last.
 func (m *Model) actionsLabel() string {
 	return look.Labeled(m.iconStyles(), "Actions")
 }
 
-// tools are the areas and the actions behind them. Where the row has no room, "Edit prompt" goes first, then
-// "Split", then the areas from the last on, then the other signs.
+// tools are the areas and the actions behind them. Where the row has no room, "Edit prompt" goes first, then the sign
+// for full screen, then the areas from the last on, then the other signs.
 func (m *Model) tools() []tool {
 	out := m.areaTools()
 	styles := m.iconStyles()
@@ -90,9 +96,6 @@ func (m *Model) tools() []tool {
 	}
 	if !m.covered() && m.offersPrompt() {
 		add("prompt", "Edit prompt", styles.Icon(look.IconPrompt), onEditPrompt, 200)
-	}
-	if !m.covered() {
-		add("splitpane", "Split", styles.Icon(look.IconSplit), onSplitButton, 190)
 	}
 	if m.shownArea() != nil {
 		label := "With terminal"
@@ -108,7 +111,11 @@ func (m *Model) tools() []tool {
 		}
 		add("stack", label, styles.Icon(look.IconStack), onStack, 25)
 	}
-	add("full", "", cmp.Or(styles.Icon(look.IconZoom), "⤢"), onFull, 30)
+	if sp := m.space(); sp != nil && sp.Zoomed && !m.covered() { // the way out of a zoom by mouse
+		out = append(out, tool{Action: look.Action{ID: "unzoom", Label: "Unzoom", Icon: styles.Icon(look.IconZoom)},
+			target: target{kind: onButton, action: actZoom}})
+	}
+	add("full", "", cmp.Or(styles.Icon(look.IconZoom), "⤢"), onFull, 150)
 	label := m.actionsLabel()
 	if m.sideWidth() == 0 && m.mouseSettings().Capture { // no sidebar to hold the menu
 		add("menu", "", cmp.Or(styles.Icon(look.IconMenu), "≡"), onMenu, 10)
@@ -118,17 +125,6 @@ func (m *Model) tools() []tool {
 	out = append(out, tool{Action: look.Action{ID: "actions", Label: label},
 		target: target{kind: onStatus, action: statusKeys}})
 	return out
-}
-
-// tabRoom is the room the tabs of the space ask for, at least minTabRoom and at most wantedTabRoom.
-func (m *Model) tabRoom(gap int) int {
-	need := newWidth
-	if sp, current := m.client.Tab(); sp != nil {
-		for _, t := range sp.Tabs {
-			need += m.tabWidth(sp, t, t == current) + gap
-		}
-	}
-	return min(max(need, minTabRoom), wantedTabRoom)
 }
 
 func (m *Model) areaTools() (out []tool) {

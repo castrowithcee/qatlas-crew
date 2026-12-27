@@ -11,7 +11,7 @@
 |  Settings                             ▕|
 |  + new space                          ▕|
 |  Pane…                                ▕|
-|  Move and resize…                     ▕|
+|  Group…                               ▕|
 | × Close   one · 1                      |
 | 1 waiting · 0 working                  |
 

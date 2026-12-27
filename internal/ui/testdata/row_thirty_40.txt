@@ -1,8 +1,8 @@
-| ‹   … ×   ›    ▱   ⎇   ⤢   ≡   Actions |
+|‹  … ×  › +  ◫  ▱   ⎇   ⤢   ≡   Actions |
 |                                        |
 |                                        |
 
-|aaa.bbbbb.aaa.aaaa.aaa.aaa.aaa.aaaaaaaaa|
+|aabbbbbaaaaaaaaaaa.aaa.aaa.aaa.aaaaaaaaa|
 |........................................|
 |........................................|
 

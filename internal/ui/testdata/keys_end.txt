@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +                                             ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                             ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                                |
 | · one                   │                                                                                |
 |                         │                                                                                |
@@ -17,13 +17,13 @@
 |     │  Edit                                      e    ─────────────────────────────────────────── ▕│     |
 |     │  Rename                                 f2 r    Mark the space above                     up ▕│     |
 |     │  Delete                             delete d    Mark the space below                   down ▕│     |
-|     │  Select several, start or end it     space x    Pane on the left                       a, ← ▕│     |
-|     │  Move the selected entries            ctrl+x    Pane below                                j ▕│     |
-|     │  Copy, paste on any machine    ctrl+c ctrl+v    Pane above                                k ▕│     |
-|     │  Move to the shown folder                  h    Pane on the right                      l, → ▕│     |
+|     │  Select several, start or end it     space x    Group on the left                      a, ← ▕│     |
+|     │  Move the selected entries            ctrl+x    Group below                               j ▕│     |
+|     │  Copy, paste on any machine    ctrl+c ctrl+v    Group above                               k ▕│     |
+|     │  Move to the shown folder                  h    Group on the right                     l, → ▕│     |
 |     │  Filter, find text in all files          / f    Open the marked space                 enter ▕│     |
 |     │  Copy, insert the path of a file         c i    Open a space by number               1 to 9 ▕│     |
-|     │  Next and previous match in a file       ] [    Next and previous pane       tab, shift+tab ▕│     |
+|     │  Next and previous match in a file       ] [    Next and previous group      tab, shift+tab ▕│     |
 |     │  Wrap lines, line numbers                w #    Leave                                   esc ▕│     |
 |     │  Parent, top folder, back to the space                                                      ▕│     |
 |     │                                        u t b                                                ▐│     |
@@ -39,7 +39,7 @@
 |      « Hide sidebar                                                                                      |
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa...........................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................................aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab................................................................................|
 |dddeeedddddddddddddddddddb................................................................................|
 |.........................b................................................................................|

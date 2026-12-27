@@ -10,10 +10,10 @@
 |  Send one of these to the program              press it twice ▕|
 |  Split right                                         ctrl+b v ▕|
 |  Split down                                          ctrl+b - ▕|
-|  Focus the pane on the left                    ctrl+b h, left ▕|
-|  Focus the pane below                          ctrl+b j, down ▕|
-|  Focus the pane above                            ctrl+b k, up ▕|
-|  Focus the pane on the right                  ctrl+b l, right ▕|
+|  Focus the group on the left                   ctrl+b h, left ▕|
+|  Focus the group below                         ctrl+b j, down ▕|
+|  Focus the group above                           ctrl+b k, up ▕|
+|  Focus the group on the right                 ctrl+b l, right ▕|
 
 |.aaaab..........................................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|

@@ -23,7 +23,7 @@
 |      « Hide side└──────────────────────────────────────────────────────────────────────┘────────────────┘|
 |                                                                                                    1.1.0 |
 
-|aaaaaaaa.aaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaab.ddddddddddeeeeee.....................................................beeeeeeeeeeeeeeeee|
 |fffgggfffffffffffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b................e|
 |.................b.hhhhhhhhhhhhh........................................................b................e|

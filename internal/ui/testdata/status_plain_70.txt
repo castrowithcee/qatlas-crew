@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +   ⊞   ⎇   ✎   ◫   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×  +  ◫     ⊞   ⎇   ✎   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │                                            |
 | · one                   │                                            |
 |                         │                                            |
@@ -7,7 +7,7 @@
 |      « Hide sidebar                                                  |
 | ~/repos/shop-api                                                     |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaa.aaa.aaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaa...aaa.aaa.aaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab............................................|
 |dddeeedddddddddddddddddddb............................................|
 |.........................b............................................|

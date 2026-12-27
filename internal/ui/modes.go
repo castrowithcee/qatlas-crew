@@ -113,7 +113,7 @@ func (m *Model) modeLabel() string {
 		if m.grouped() {
 			folds = "space folds, "
 		}
-		return " NAVIGATE  " + m.previewName() + " ▾  ↑↓ enter, " + folds + "tab pane, esc × "
+		return " NAVIGATE  " + m.previewName() + " ▾  ↑↓ enter, " + folds + "tab group, esc × "
 	case m.mode.kind != copyModeOn:
 		return ""
 	case m.mode.search != nil:
@@ -137,7 +137,7 @@ func (k keyMode) counter() string {
 }
 
 // modeBox returns where the badge of the mode shows, at the lower left of the
-// panes, and its text.
+// active group, and its text.
 func (m *Model) modeBox(area Rect) (Rect, string) {
 	text := m.modeLabel()
 	if text == "" || m.narrow() || area.Width < 1 || area.Height < 1 {
@@ -164,7 +164,7 @@ func (m *Model) drawMode(c *canvas, area Rect) Rect {
 
 // placeMode makes the badge of the mode and what is in it react to the mouse.
 func (m *Model) placeMode(l layout, add func(Surface, target)) {
-	if r, _ := m.modeBox(l.panes); r.Height > 0 {
+	if r, _ := m.modeBox(l.here()); r.Height > 0 {
 		add(Surface{ID: "mode", Rect: r}, target{kind: onMode})
 		if m.mode.kind == navigateOn && r.Width > closeCells { // before its ×, the list to click
 			list := Rect{r.X, r.Y, r.Width - closeCells, 1}

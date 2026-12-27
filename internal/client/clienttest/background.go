@@ -19,7 +19,7 @@ func capabilities(lacks []string) []string {
 // attach is called with mu held.
 func (s *Server) attach(p params) error {
 	s.attached = true
-	return errors.Join(s.session.Join(me, p.Cols, p.Rows), s.place(p.Background == true))
+	return errors.Join(s.session.Join(me, p.Cols, p.Rows), s.session.SetOneTab(me, p.OneTab), s.place(p.Background == true))
 }
 
 // place is called with mu held.

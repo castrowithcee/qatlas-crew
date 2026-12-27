@@ -1,26 +1,26 @@
 |┌──────────────────────────────────────┐|
 |│ Keys                               × │|
 |│ ──────────────────────────────────── │|
-|│  pane                                │|
+|│  group                               │|
 |│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │|
-|│  In a terminal                      ▐│|
-|│  ────────────────────────────────── ▐│|
-|│  Zoom the pane                      ▐│|
-|│     ctrl+alt+z or ctrl+a y, shift+y ▐│|
-|│                                     ▐│|
-|│  Mouse                              ▐│|
-|│  ────────────────────────────────── ▐│|
-|│  Open a web link in a pane          ▐│|
-|│                          ctrl+click ▐│|
-|│                                     ▐│|
-|│  Navigate mode                      ▐│|
-|│  ────────────────────────────────── ▐│|
-|│  Pane on the left              a, ← ▐│|
-|│  Pane below                       j ▐│|
-|│  Pane above                       k ▐│|
-|│  Pane on the right             l, → ▐│|
-|│  Next and previous pane             ▐│|
-|│                      tab, shift+tab ▕│|
+|│  In a terminal                       │|
+|│  ──────────────────────────────────  │|
+|│  Zoom the group                      │|
+|│     ctrl+alt+z or ctrl+a y, shift+y  │|
+|│                                      │|
+|│  Navigate mode                       │|
+|│  ──────────────────────────────────  │|
+|│  Group on the left             a, ←  │|
+|│  Group below                      j  │|
+|│  Group above                      k  │|
+|│  Group on the right            l, →  │|
+|│  Next and previous group             │|
+|│                      tab, shift+tab  │|
+|│                                      │|
+|│                                      │|
+|│                                      │|
+|│                                      │|
+|│                                      │|
 |└──────────────────────────────────────┘|
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
@@ -33,11 +33,6 @@
 |a......................................a|
 |a..dddddddddddddddddddddddddddddddddd..a|
 |a......................................a|
-|a..bbbbb...............................a|
-|a..cccccccccccccccccccccccccccccccccc..a|
-|a......................................a|
-|a..dddddddddddddddddddddddddddddddddd..a|
-|a......................................a|
 |a..bbbbbbbbbbbbb.......................a|
 |a..cccccccccccccccccccccccccccccccccc..a|
 |a................................dddd..a|
@@ -45,11 +40,16 @@
 |a...................................d..a|
 |a................................dddd..a|
 |a......................................a|
-|a..dddddddddddddddddddddddddddddddddd.ca|
+|a..dddddddddddddddddddddddddddddddddd..a|
+|a......................................a|
+|a......................................a|
+|a......................................a|
+|a......................................a|
+|a......................................a|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"
 b "\x1b[1m"
 c "\x1b[90m"
 d "\x1b[1;34m"
-cursor 7,3 shape 0 blink true
+cursor 8,3 shape 0 blink true

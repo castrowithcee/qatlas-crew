@@ -63,6 +63,18 @@ func Toolbar(width int, actions []Action) (lines []string, targets []tui.Target)
 	return append(lines, line.String()), targets
 }
 
+// LeastWidth is the least width in which one line has all actions.
+func LeastWidth(actions []Action) (width int) {
+	theme := Current()
+	for i, a := range actions {
+		if i > 0 {
+			width += theme.parting(a)
+		}
+		width += lipgloss.Width(" " + cmp.Or(a.Icon, a.Label) + " ")
+	}
+	return width
+}
+
 // chosen is the active action of a toolbar: its name in the accent, or on the accent fill where that would not tell
 // it from the others.
 func (t Theme) chosen() uv.Style {

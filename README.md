@@ -6,7 +6,7 @@ Windows.
 ## Status
 
 Early development. Sessions run in the background on all three systems, and `qcrew` shows them with spaces, tabs and
-split panes.
+groups of tabs side by side.
 
 ## Installation
 
@@ -95,7 +95,8 @@ qcrew                 # open the session "default" and start it if it does not r
 ```
 
 Press `ctrl+space` for the list of everything you can do, and type what you want: `split` finds `Split right`, and so do
-its first letters `sr`. `enter` or a click does it, `esc` closes the list. Work in both panes, then pick `Detach`: the
+its first letters `sr`. `enter` or a click does it, `esc` closes the list. A split opens a new terminal in a group of
+its own, with its own row of tabs. Work in both, then pick `Detach`: the
 programs keep running, and `qcrew` shows them again as you left them.
 
 - The list starts with what is about the pane or area in front, `Edit prompt` in a pane with an agent, then comes the
@@ -108,11 +109,11 @@ programs keep running, and `qcrew` shows them again as you left them.
   there too.
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
 
-With the mouse, the top row holds `Split` and `Actions`, and the sidebar has `Menu` and `New space` above its tabs. What
-can be clicked lights up under the pointer.
+With the mouse, the row of each group holds `+` and `Split`, the top row also `Actions`, and the sidebar has `Menu` and
+`New space` above its tabs. What can be clicked lights up under the pointer.
 
 `Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab
-until you leave it. In `Resize the pane`, `h` `j` `k` `l` or the arrows move a border, and `esc` or `×` leaves.
+until you leave it. In `Resize the group`, `h` `j` `k` `l` or the arrows move a border, and `esc` or `×` leaves.
 
 `Go to a space or pane` lists every space with its panes. Type to search by space, branch, folder, tab or
 agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
@@ -134,8 +135,8 @@ view the rows below the terminal, names the space it is on.
 | `up`, `down` | move to the space or worktree above, below, without showing it yet |
 | `enter` | show it and leave |
 | `1` to `9` | show the space or worktree of that row in the list and leave |
-| `h` `j` `k` `l`, `left`, `right` | focus the pane on that side, the mode goes on |
-| `tab`, `shift+tab` | focus the next pane, the previous one, and leave |
+| `h` `j` `k` `l`, `left`, `right` | focus the group on that side, the mode goes on |
+| `tab`, `shift+tab` | focus the next group, the previous one, and leave |
 | `space` | with [other machines](#other-machines): collapse or expand the machine of that space |
 | any other [key of yours](#your-own-keys) after the prefix | do that and leave |
 | `ctrl+space`, `ctrl+b` | the list of actions; `esc` leads back, an action leaves |
@@ -191,10 +192,10 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`,
-`right`), `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
-`split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
-`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`, `transfers`, `doctor`.
+`rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
+`last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
+`split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
+on), `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`, `transfers`, `doctor`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -270,17 +271,19 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `Show as tabs` to go back; the settings file keeps it as `sidebar_content`. Drag the line between the lists, or
   double-click it for the default. A very low terminal has tabs anyway.
 - `sidebar_when_hidden: gone` hides the sidebar completely and puts `» Sidebar` at the left of the top row.
-- The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
-  rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
-  one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.
+- Each group has its own row of tabs, and a click in a group makes it the active one. Click a tab to show it, drag it to
+  reorder, with a mark at the new place, double-click it to rename it, click `×` on the current one to close it and `+`
+  for a new one. The wheel over the tabs goes to the next one. Where the tabs do not fit, `‹` and `›` move the row and
+  leave the shown tab as it is.
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
-  `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
-  the least width of a tab. The menu of a tab always has `Close`.
-- At the right of the top row are `Overview`, `Files` and `Git`, then `Edit prompt` for a pane with an agent,
-  `Split` and `Actions`. Where the row is narrow, names give way to the signs before them, and then buttons go;
-  `Actions` stays.
-- `Split`, shown while a terminal is, splits the focused pane to the right or downwards. The menu of the pane splits
-  too.
+  `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets the
+  least width of a tab. The menu of a tab always has `Close`, and `Move right`, `left`, `up` and `down` put it into a
+  new group beside its own, if that has other tabs.
+- At the right of the top row are `Overview`, `Files` and `Git`, then `Edit prompt` for a pane with an agent and
+  `Actions`. They are about the active group, whichever group they stand over. Where the row is narrow, names give way
+  to the signs before them, and then buttons go; `Actions` stays.
+- `Split` in the row of a group puts a new terminal to its right, left, above or below. The menu of a terminal
+  offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
@@ -290,13 +293,13 @@ command has no terminal to type into, and what it leaves running ends with it, a
   repositories. At its right end is the version, or `Update VERSION → VERSION` to install a newer one.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
-- Click a pane to focus it. The upper border of the focused pane, if there is one, has buttons to split, zoom and close
-  it.
-- `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
-  A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
-  use `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
-- Drag a border to resize: only the two panes at it change. Double-click it to give all panes of its row the same
-  size again, see [Panes](#panes). The wheel and the scrollbar move through the output of a pane.
+- Click a pane to focus it. The upper border of the focused pane, if there is one, has buttons to zoom its group and
+  close it.
+- `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
+  space it leaves empty goes away. `Last group` goes back to the group used before, in any space. Scripts use
+  `qcrew pane move`.
+- Drag the line between groups to resize them: only the two at it change. Double-click it to give all groups of its
+  row the same size again, see [Panes](#panes). The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
   Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
   programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
@@ -312,11 +315,17 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 ### Panes
 
-Panes that follow each other in one direction form a row, side by side or one above the other. They are all the same
-size, also after you split or close one. A split in the other direction counts as one pane of the row. Once you have
-moved a border of a row, by mouse or keys, or given a size with `--ratio` or a layout, your sizes stay: a split halves
-only its neighbor, and a closed pane leaves its room to a neighbor. Double-click a border of the row, `Even out the
-row` in the list of actions or `qcrew pane even` makes them equal again.
+A space is divided into groups, and each tab shows one terminal. Groups that follow each other in one direction form a
+row, side by side or one above the other. They are all the same size, also after you split or close one. A split in the
+other direction counts as one group of the row. Once you have moved a line of a row, by mouse or keys, your sizes stay:
+a split halves only its neighbor, and a closed group leaves its room to a neighbor. Double-click a line of the row or
+pick `Even out the row` to make them equal again.
+
+`Zoom the group`, also `Zoom` in the menu of a terminal, shows the active group alone; `Unzoom` in the top row or the
+same action brings the others back. Focus keys work meanwhile and show the other group alone.
+
+A tab from an earlier version may still hold several panes; click one to focus it. `qcrew pane` commands and layouts
+still work with them.
 
 The settings page has these under `Panes`. The panes are framed, and their programs sized, by the settings on the
 machine of the session, so every client looking at a tab sees the same. A change holds for running programs at once.
@@ -332,8 +341,7 @@ machine of the session, so every client looking at a tab sees the same. A change
   by the client.
 
 A pane without an upper border has no title and no buttons; split, zoom and close it from its menu, by right-click or
-long-press. If you sent right-clicks to that pane, hold a modifier key to open the menu. With both `pane_borders: off`
-and `pane_gaps: false` there is no border to drag; `Resize the pane` in the list of actions still moves it.
+long-press. If you sent right-clicks to that pane, hold a modifier key to open the menu.
 
 ### Narrow view
 
@@ -343,9 +351,9 @@ top row, and a large button fills the two rows at the bottom, so that it stays a
 - The button shows the space and tab, the number of agents that wait for you and that work, the branch and the number of
   changed files. Tap anywhere on it for the switcher, and again (`× Close`) to leave it. Taps there never reach a
   program.
-- The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of the space, the areas, `Edit prompt`,
-  `Settings`, `+ new space` and menus with every other action. Swipe to scroll, tap to go there, long-press a space, an
-  agent or a tab for its menu.
+- Only the active tab shows. The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of all
+  groups, the areas, `Edit prompt`, `Settings`, `+ new space` and menus with every other action. Swipe to scroll, tap to
+  go there, long-press a space, an agent or a tab for its menu.
 - An open area fills the screen. `‹ Terminal`, above the button, leads back.
 - In copy and resize mode the two bottom rows hold the buttons to move, select, copy and leave instead. Long-press a
   pane for its menu.

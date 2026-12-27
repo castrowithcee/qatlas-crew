@@ -79,11 +79,18 @@ func crowded(s *state.Session) {
 	s.NewSpace("two", "")
 }
 
-// tapped starts the narrow view over crowded with the upper right pane focused
-// and an agent in the left one.
+// tapped starts the narrow view over crowded with the upper right pane focused,
+// an agent in the left one and a group on every side of theirs.
 func tapped(t *testing.T) (*fixture, state.ID) {
 	t.Helper()
 	f := startNarrow(t, 40, 30, crowded)
+	f.server.Change(func(s *state.Session) {
+		middle := s.Spaces[0].Stacks()[0].ID
+		for _, d := range []state.Direction{state.Right, state.Left, state.Up, state.Down} {
+			_, _ = s.SplitStack(middle, d, 0, "", "")
+		}
+	})
+	f.settle()
 	ids := f.paneIDs()
 	agent := f.agent(f.model.space().Tabs[0], "claude", api.AgentBlocked)
 	f.on("pane:" + string(ids[1]))
@@ -120,8 +127,8 @@ func paneEntry(menu, label string, pieces ...string) way {
 	}
 }
 
-func moving(label, method, direction string) way {
-	return paneEntry("Move and resize", label, method, `"direction":"`+direction+`"`)
+func moving(label, method string) way {
+	return paneEntry("Group", label, method+" ")
 }
 
 func dialogEntry(menu, label, title string) way {
@@ -155,26 +162,23 @@ func agentWay(label string) way {
 
 // ways reaches every action by tapping only: clicks, long presses and wheel.
 var ways = map[string]way{
-	"split_vertical":      paneEntry("Pane", "Split right", api.MethodPaneSplit, `"direction":"right"`),
-	"split_horizontal":    paneEntry("Pane", "Split down", api.MethodPaneSplit, `"direction":"down"`),
-	"focus_pane_left":     moving("Focus left", api.MethodPaneFocusDirection, api.Left),
-	"focus_pane_down":     moving("Focus down", api.MethodPaneFocusDirection, api.Down),
-	"focus_pane_up":       moving("Focus up", api.MethodPaneFocusDirection, api.Up),
-	"focus_pane_right":    moving("Focus right", api.MethodPaneFocusDirection, api.Right),
-	"cycle_pane_next":     paneEntry("Move and resize", "Next pane", api.MethodPaneFocus+" "),
-	"cycle_pane_previous": paneEntry("Move and resize", "Previous pane", api.MethodPaneFocus+" "),
-	"last_pane":           paneEntry("Move and resize", "Last pane", api.MethodPaneFocusLast),
-	"swap_pane_left":      moving("Swap left", api.MethodPaneSwap, api.Left),
-	"swap_pane_down":      moving("Swap down", api.MethodPaneSwap, api.Down),
-	"swap_pane_up":        moving("Swap up", api.MethodPaneSwap, api.Up),
-	"swap_pane_right":     moving("Swap right", api.MethodPaneSwap, api.Right),
-	"resize_pane_left":    paneEntry("Move and resize", "Resize left", api.MethodPaneRatio),
-	"resize_pane_down":    paneEntry("Move and resize", "Resize down", api.MethodPaneRatio),
-	"resize_pane_up":      paneEntry("Move and resize", "Resize up", api.MethodPaneRatio),
-	"resize_pane_right":   paneEntry("Move and resize", "Resize right", api.MethodPaneRatio),
-	"zoom":                paneEntry("Pane", "Zoom", api.MethodPaneZoom),
-	"even_panes":          paneEntry("Move and resize", "Even out the row", api.MethodPaneEven),
-	"resize_mode":         modeWay("Pane", "Resize mode", resizeModeOn, api.MethodPaneRatio, "right", "esc"),
+	"split_vertical":      paneEntry("Pane", "Split right", api.MethodStackSplit, `"direction":"right"`),
+	"split_horizontal":    paneEntry("Pane", "Split down", api.MethodStackSplit, `"direction":"down"`),
+	"split_left":          paneEntry("Pane", "Split left", api.MethodStackSplit, `"direction":"left"`),
+	"split_up":            paneEntry("Pane", "Split up", api.MethodStackSplit, `"direction":"up"`),
+	"focus_pane_left":     moving("Focus left", api.MethodStackFocus),
+	"focus_pane_down":     moving("Focus down", api.MethodStackFocus),
+	"focus_pane_up":       moving("Focus up", api.MethodStackFocus),
+	"focus_pane_right":    moving("Focus right", api.MethodStackFocus),
+	"cycle_pane_next":     paneEntry("Group", "Next group", api.MethodStackFocus+" "),
+	"cycle_pane_previous": paneEntry("Group", "Previous group", api.MethodStackFocus+" "),
+	"last_pane":           paneEntry("Group", "Last group", api.MethodStackFocusLast),
+	"swap_pane_left":      moving("Swap left", api.MethodStackSwap),
+	"swap_pane_down":      moving("Swap down", api.MethodStackSwap),
+	"swap_pane_up":        moving("Swap up", api.MethodStackSwap),
+	"swap_pane_right":     moving("Swap right", api.MethodStackSwap),
+	"zoom":                paneEntry("Pane", "Zoom", api.MethodStackZoom),
+	"even_panes":          paneEntry("Group", "Even out the row", api.MethodStackEven),
 	"copy_mode": modeWay("Pane", "Copy mode", copyModeOn, api.MethodPaneCopyMode,
 		"down", "up", "left", "right", "pgup", "pgdown", "home", "end", "v", "V", "y"),
 	"edit_scrollback": paneEntry("Pane", "Output in editor", api.MethodPaneEditScrollback),
@@ -295,11 +299,15 @@ var ways = map[string]way{
 	},
 }
 
+const oneGroup = "one group shows alone, so there is no border to move"
+
 // senseless are the actions the narrow view has nothing for.
 var senseless = map[string]string{
 	"toggle_sidebar":     "there is no sidebar",
 	"toggle_area_beside": "there is no room beside the panes",
 	"cycle_area":         "the switcher lists the areas by name",
+	"resize_mode":        oneGroup, "resize_pane_left": oneGroup, "resize_pane_down": oneGroup,
+	"resize_pane_up": oneGroup, "resize_pane_right": oneGroup,
 }
 
 func TestEveryActionByTapping(t *testing.T) {

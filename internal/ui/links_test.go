@@ -46,7 +46,7 @@ func (f *fixture) underlined() []string {
 	f.settle()
 	c := newCanvas(f.model.width, f.model.height, f.model.method)
 	f.model.draw(c)
-	t := f.model.tiles(f.model.layout().panes)[0]
+	t := f.model.tiles(f.model.layout())[0]
 	var out []string
 	for y := range t.inner.Height {
 		for x := range t.inner.Width {
@@ -59,7 +59,7 @@ func (f *fixture) underlined() []string {
 }
 
 func (f *fixture) point(col, row int, mod tea.KeyMod) {
-	t := f.model.tiles(f.model.layout().panes)[0]
+	t := f.model.tiles(f.model.layout())[0]
 	f.send(tea.MouseMotionMsg{X: t.inner.X + col, Y: t.inner.Y + row, Mod: mod})
 }
 

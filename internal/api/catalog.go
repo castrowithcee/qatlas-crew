@@ -30,7 +30,7 @@ var Events = []Entry{
 	{state.EvTabZoomed, "a pane was zoomed to the whole tab, or back"},
 	{state.EvStackCreated, "a stack was split off another one"},
 	{state.EvStackClosed, "a stack without tabs is gone"},
-	{state.EvStacksChanged, "the stacks of a space have other places or sizes"},
+	{state.EvStacksChanged, "the stacks of a space have other places or sizes, or one shows alone, or no longer"},
 	{state.EvGroupCreated, "a worktree group was added"},
 	{state.EvGroupRenamed, "a worktree group has a new name"},
 	{state.EvGroupRemoved, "a worktree group is gone"},

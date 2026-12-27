@@ -19,19 +19,18 @@ type narrowMenu struct {
 // action that has no way.
 var narrowMenus = []narrowMenu{
 	{"Pane", []narrowAction{
-		{actSplitRight, "Split right"}, {actSplitDown, "Split down"}, {actZoom, "Zoom"}, narrowLine,
+		{actSplitRight, "Split right"}, {actSplitLeft, "Split left"}, {actSplitUp, "Split up"},
+		{actSplitDown, "Split down"}, {actZoom, "Zoom"}, narrowLine,
 		{"copy_mode", "Copy mode"}, {"edit_scrollback", "Output in editor"},
 		{"clear_pane", "Clear screen"}, {actSaveSnippet, "Save as snippet"}, narrowLine,
-		{"rename_pane", "Rename pane"}, {"resize_mode", "Resize mode"}, narrowLine, {actClosePane, "Close pane"},
+		{"rename_pane", "Rename pane"}, narrowLine, {actClosePane, "Close pane"},
 	}},
-	{"Move and resize", []narrowAction{
-		{"cycle_pane_next", "Next pane"}, {"cycle_pane_previous", "Previous pane"}, {"last_pane", "Last pane"}, narrowLine,
+	{"Group", []narrowAction{
+		{"cycle_pane_next", "Next group"}, {"cycle_pane_previous", "Previous group"}, {"last_pane", "Last group"}, narrowLine,
 		{"focus_pane_left", "Focus left"}, {"focus_pane_down", "Focus down"},
 		{"focus_pane_up", "Focus up"}, {"focus_pane_right", "Focus right"}, narrowLine,
 		{"swap_pane_left", "Swap left"}, {"swap_pane_down", "Swap down"},
 		{"swap_pane_up", "Swap up"}, {"swap_pane_right", "Swap right"}, narrowLine,
-		{"resize_pane_left", "Resize left"}, {"resize_pane_down", "Resize down"},
-		{"resize_pane_up", "Resize up"}, {"resize_pane_right", "Resize right"},
 		{"even_panes", "Even out the row"},
 	}},
 	{"Tab", []narrowAction{

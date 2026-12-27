@@ -27,11 +27,11 @@ func (m *Model) resizeKey(name string) {
 	}
 }
 
-// resizeTowards moves a border of the focused pane to that side: the one on its
+// resizeTowards moves a border of the active group to that side: the one on its
 // right or lower edge, else the other one.
 func resizeTowards(direction string) func(*Model) {
 	return func(m *Model) {
-		_, tab := m.client.Tab()
+		sp, _ := m.client.Tab()
 		side, by := api.Right, resizeStep
 		if direction == api.Up || direction == api.Down {
 			side = api.Down
@@ -39,7 +39,7 @@ func resizeTowards(direction string) func(*Model) {
 		if direction == api.Left || direction == api.Up {
 			by = -by
 		}
-		b, ok := borderOf(tab, m.client.Focused(), side)
+		b, ok := borderOf(sp, m.client.Stack(), side)
 		if !ok {
 			return
 		}
@@ -48,20 +48,21 @@ func resizeTowards(direction string) func(*Model) {
 			room = b.Area.H
 		}
 		ratio := float64(b.Pos-origin(b))/float64(max(room, 1)) + by
-		ratio = min(max(ratio, 0), 1) // the server keeps both panes visible
-		m.client.Act(api.MethodPaneRatio, api.PaneRatio{Pane: b.Pane, Side: side, Ratio: ratio})
+		ratio = min(max(ratio, 0), 1) // the server keeps both groups visible
+		m.client.Act(api.MethodStackResize, api.StackRatio{Stack: b.Stack, Side: side, Ratio: ratio})
 	}
 }
 
-// borderOf finds the border of a pane that runs across side, the far one first.
-func borderOf(tab *state.Tab, pane state.ID, side string) (found state.Border, ok bool) {
+// borderOf finds the border of a group that runs across side, the far one first.
+// There is none while a group shows alone.
+func borderOf(sp *state.Space, stack state.ID, side string) (found state.Border, ok bool) {
 	var at state.Rect
-	for _, p := range tab.Layout() {
-		if p.Pane == pane {
-			at = p.Rect
+	for _, st := range sp.Stacks() {
+		if st.ID == stack {
+			at = st.Rect
 		}
 	}
-	for _, b := range tab.Borders() {
+	for _, b := range sp.Borders() {
 		near, far := at.X, at.X+at.W
 		within := at.Y >= b.Area.Y && at.Y+at.H <= b.Area.Y+b.Area.H
 		if side == api.Down {

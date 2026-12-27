@@ -96,7 +96,7 @@ func (m *Model) searchField(l layout) Rect {
 	if m.narrow() {
 		return Rect{l.foot.X + 2, l.foot.Y, max(l.foot.Width-2, 0), min(l.foot.Height, 1)}
 	}
-	r, _ := m.modeBox(l.panes)
+	r, _ := m.modeBox(l.here())
 	return Rect{r.X + 2, r.Y, max(r.Width-searchFrame, 0), r.Height}
 }
 

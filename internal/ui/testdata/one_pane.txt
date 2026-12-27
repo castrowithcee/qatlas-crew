@@ -1,4 +1,4 @@
-|  1   ×   +   ⤢   ≡   Actions |
+|  1   ×  +  ◫     ≡   Actions |
 |styled text                   |
 |                              |
 |$ ls                          |
@@ -6,7 +6,7 @@
 |$                             |
 |                              |
 
-|aaaaaaaa.bbb.bbb.bbb.bbbbbbbbb|
+|aaaaaaaabbbbbb...bbb.bbbbbbbbb|
 |cdef..........................|
 |..............................|
 |..............................|

@@ -1,4 +1,4 @@
-| ≡ Menu          │  1   ×     2        3        4      +                    ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu          │  1   ×     2        3        4      +   ◫ Split                    ⤢   ↯ Actions |
 | + New space     │                                                                                  |
 |Spaces 2Agents 0 │                                                                                  |
 | · app          ▾│                                                                                  |
@@ -19,7 +19,7 @@
 |  « Hide sidebar                                                                                    |
 |                                                                                                    |
 
-|aaaaaaaa.........bcccccccc.aaaaaaaa.aaaaaaaa.aaaaaaaa.aaa..................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.........bcccccccc.aaaaaaaa.aaaaaaaa.aaaaaaaa.aaa.aaaaaaaaa..................aaa.aaaaaaaaaaa|
 |aaaaaaaaaaaaa....b..................................................................................|
 |ccccccccaaaaaaaaab..................................................................................|
 |dddeeeddddddddddfb..................................................................................|

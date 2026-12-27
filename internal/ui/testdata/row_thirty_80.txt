@@ -1,8 +1,8 @@
-| ≡ Menu   + New space    │ ‹    16  ×   ›   +   ▱ Files   ⎇   ◫   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ‹    16  ×   ›   +   ◫         ▱   ⎇   ⤢   ↯ Actions |
 |      « Hide sidebar                                                            |
 |                                                                                |
 
-|aaaaaaaa.aaaaaaaaaaaaa...baaa.cccccccc.aaa.aaa.aaaaaaaaa.aaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...baaa.cccccccc.aaa.aaa.aaa.......aaa.aaa.aaa.aaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaa......................................................|
 |................................................................................|
 
