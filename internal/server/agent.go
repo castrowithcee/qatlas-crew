@@ -258,10 +258,8 @@ func (s *Server) paneFor(c *client, p *pane) api.Pane {
 // without any. The caller holds s.mu.
 func (s *Server) agentStatus(c *client, tabs ...*state.Tab) (most string) {
 	for _, t := range tabs {
-		for _, id := range t.PaneIDs() {
-			if p := s.panes[id]; p != nil {
-				most = api.MoreUrgent(most, s.paneFor(c, p).AgentStatus)
-			}
+		if p := s.panes[t.Pane.ID]; p != nil {
+			most = api.MoreUrgent(most, s.paneFor(c, p).AgentStatus)
 		}
 	}
 	return most

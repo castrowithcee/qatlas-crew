@@ -1,59 +1,59 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                   ▱ Files   ⤢   ↯ Actions |
-| ❖ Spaces 2  ⚇ Ag┌──────────────────────────────────────────────────────────────────────┐────────────────┐|
-| ▾ this machine  │ Add machine                                                        × │                │|
-| · home          │ ──────────────────────────────────────────────────────────────────── │                │|
-| ▾ one           │  From your ssh config    Enter by hand                               │                │|
-| · on one        │                                                                      │                │|
-|                 │  Find a host                                                         │                │|
-|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
-|                 │  web-server                                             ~/.ssh/work  │                │|
-|                 │  db                                                     ~/.ssh/work  │                │|
-|                 │  build                                                ~/.ssh/config  │                │|
-|                 │  one                                                  already added  │                │|
-|                 │                                                                      │                │|
-|                 │                                                                      │                │|
-|                 │                                                                      │                │|
-|                 │                                                                      │                │|
-|                 │                                                                      │                │|
-|                 │                                                                      │                │|
-|                 │ User, port, key and agent come from your ssh config, now and after   │                │|
-|                 │ every change to it.                                                  │                │|
-|                 │ ~/.ssh/config                                                        │                │|
-|                 │                                                          Other file  │                │|
-|      « Hide side└──────────────────────────────────────────────────────────────────────┘────────────────┘|
+| ≡ Menu   + New space    │  1   ×  +  ◫ Split                    │  2   ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
+| ❖ Spaces 2  ⚇ Ag┌──────────────────────────────────────────────────────────────────────┐                 |
+| ▾ this machine  │ Add machine                                                        × │                 |
+| · home          │ ──────────────────────────────────────────────────────────────────── │                 |
+| ▾ one           │  From your ssh config    Enter by hand                               │                 |
+| · on one        │                                                                      │                 |
+|                 │  Find a host                                                         │                 |
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
+|                 │  web-server                                             ~/.ssh/work  │                 |
+|                 │  db                                                     ~/.ssh/work  │                 |
+|                 │  build                                                ~/.ssh/config  │                 |
+|                 │  one                                                  already added  │                 |
+|                 │                                                                      │                 |
+|                 │                                                                      │                 |
+|                 │                                                                      │                 |
+|                 │                                                                      │                 |
+|                 │                                                                      │                 |
+|                 │                                                                      │                 |
+|                 │ User, port, key and agent come from your ssh config, now and after   │                 |
+|                 │ every change to it.                                                  │                 |
+|                 │ ~/.ssh/config                                                        │                 |
+|                 │                                                          Other file  │                 |
+|      « Hide side└──────────────────────────────────────────────────────────────────────┘                 |
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................................aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbb|
-|.ddeeeeeeeeeeee..d.fffffffffffb.........................................................d................b|
-|ggghhhhggggggggggd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.d................b|
-|.ddeee...........d.cccccccccccccccccccccc..aaaaaaaaaaaaaaa..............................d................b|
-|.b...............d......................................................................d................b|
-|.................d..bbbbbbbbbbb.........................................................d................b|
-|.................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.d................b|
-|.................d.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.d................b|
-|.................d.........................................................bbbbbbbbbbb..d................b|
-|.................d.......................................................bbbbbbbbbbbbb..d................b|
-|.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..d................b|
-|.................d......................................................................d................b|
-|.................d......................................................................d................b|
-|.................d......................................................................d................b|
-|.................d......................................................................d................b|
-|.................d......................................................................d................b|
-|.................d......................................................................d................b|
-|.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...d................b|
-|.................d.bbbbbbbbbbbbbbbbbbb..................................................d................b|
-|.................d.bbbbbbbbbbbbb........................................................d................b|
-|.................d.........................................................aaaaaaaaaaaa.d................b|
-|aaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.................|
+|.eeffffffffffff..e.gggggggggggb.........................................................e.................|
+|dddhhhhdddddddddde.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
+|.eefff...........e.cccccccccccccccccccccc..aaaaaaaaaaaaaaa..............................e.................|
+|.b...............e......................................................................e.................|
+|.................e..bbbbbbbbbbb.........................................................e.................|
+|.................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.e.................|
+|.................e.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.e.................|
+|.................e.........................................................bbbbbbbbbbb..e.................|
+|.................e.......................................................bbbbbbbbbbbbb..e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..e.................|
+|.................e......................................................................e.................|
+|.................e......................................................................e.................|
+|.................e......................................................................e.................|
+|.................e......................................................................e.................|
+|.................e......................................................................e.................|
+|.................e......................................................................e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...e.................|
+|.................e.bbbbbbbbbbbbbbbbbbb..................................................e.................|
+|.................e.bbbbbbbbbbbbb........................................................e.................|
+|.................e.........................................................aaaaaaaaaaaa.e.................|
+|aaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.................|
 |..........................................................................................................|
 
 a "\x1b[2;7m"
 b "\x1b[90m"
 c "\x1b[1;7;34m"
-d "\x1b[34m"
-e "\x1b[1;90m"
-f "\x1b[1m"
-g "\x1b[7m"
+d "\x1b[7m"
+e "\x1b[34m"
+f "\x1b[1;90m"
+g "\x1b[1m"
 h "\x1b[1;7m"
 cursor 20,6 shape 0 blink true

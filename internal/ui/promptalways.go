@@ -42,14 +42,16 @@ func (m *Model) followAlways() {
 // standLines gives the agents on the screen the lines they do not have yet.
 func (m *Model) standLines() {
 	for _, g := range m.layout().groups {
-		for _, t := range m.frames(g) {
-			w := m.promptOf(t.id)
-			if w == nil && editsPrompt(m.client.Pane(t.id).Agent) {
-				w = m.addLine(t.id)
-			}
-			if w != nil && w.stays && !standsIn(t, g.at) {
-				m.tellInset(w, 0, 0)
-			}
+		if g.tab == nil {
+			continue
+		}
+		t := m.tileOf(g)
+		w := m.promptOf(t.id)
+		if w == nil && editsPrompt(m.client.Pane(t.id).Agent) {
+			w = m.addLine(t.id)
+		}
+		if w != nil && w.stays && !standsIn(t, g.at) {
+			m.tellInset(w, 0, 0)
 		}
 	}
 }

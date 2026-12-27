@@ -132,7 +132,7 @@ func (s *Server) gitTargets() (spaces map[state.ID]string, panes map[*client]pan
 	s.mu.Lock()
 	watched = s.attachedClients()
 	for _, sp := range s.session.Spaces {
-		if p := s.panes[sp.HomeTab().PaneIDs()[0]]; watched && p != nil && sp.Host == "" {
+		if p := s.panes[sp.HomeTab().Pane.ID]; watched && p != nil && sp.Host == "" {
 			first[sp.ID] = p
 		}
 	}

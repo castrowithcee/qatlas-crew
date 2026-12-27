@@ -46,7 +46,7 @@ func (c *Client) Shown() []state.ID {
 	return c.view.Shown
 }
 
-// Framing is how the panes of every tab are framed.
+// Framing is how the pane of every tab is framed.
 func (c *Client) Framing() state.Framing { return c.framing }
 
 // Focused returns the focused pane, empty if there is none.
@@ -58,7 +58,12 @@ func (c *Client) Pane(id state.ID) api.Pane { return c.panes[id] }
 
 // AgentStatus returns the most urgent status of the agents in a space or tab,
 // empty without any.
-func (c *Client) AgentStatus(id state.ID) string { return c.agents[id] }
+func (c *Client) AgentStatus(id state.ID) string {
+	if pane := c.splits[id]; pane != "" {
+		return c.panes[pane].AgentStatus
+	}
+	return c.agents[id]
+}
 
 // Git returns how the repository of a space stands. ok is false without one.
 // The names are untrusted.
@@ -163,9 +168,10 @@ func (c *Client) setState(raw json.RawMessage) error {
 		c.want = c.lastEvent // the answer crossed an event
 	}
 	c.session.Spaces, c.notice, c.windowTitle, c.framing = st.Spaces, st.Notice, st.WindowTitle, st.Framing
+	c.noteSplits()
 	c.view = api.View{}
 	if st.View != nil {
-		c.view = *st.View
+		c.view = c.place(*st.View)
 	}
 	// A server without stacks gives the tab in view the size of the space.
 	c.session.Recent, c.session.NextID = []state.ID{c.view.Pane}, 0
@@ -263,7 +269,7 @@ func (c *Client) moveView(e api.Event, seq uint64) {
 		c.want = seq
 		return
 	}
-	c.view = v
+	c.view = c.place(v)
 }
 
 // knows reports whether everything in a view is where the last state says.

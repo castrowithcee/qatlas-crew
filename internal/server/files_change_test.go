@@ -11,6 +11,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
+	"github.com/castrowithcee/qatlas-crew/internal/pty"
+	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
 func TestFilesSaveByTwoClients(t *testing.T) {
@@ -157,6 +159,35 @@ func TestFilesInTheExternalEditor(t *testing.T) {
 	if want := []string{self, "--wait", filepath.Join(dir, "-rf; x")}; !slices.Equal(command, want) {
 		t.Errorf("command %q, want %q", command, want)
 	}
+}
+
+// The editor has a tab in the stack it was called from, and gives way to the tab
+// that was in sight there.
+func TestFileEditorHasATabOfItsOwn(t *testing.T) {
+	useEditor(t)
+	dir, config := t.TempDir(), filepath.Join(t.TempDir(), "config.yaml")
+	put(t, filepath.Join(dir, "a.txt"), "")
+	put(t, config, "format: 1\nfile_editor: external\n")
+	addr := testAddr(t)
+	l, err := proto.Listen(addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fake := newFake()
+	c, _ := serveOn(t, fake, addr, l, nil, func(o *Options) { o.ConfigFile = config }).attach(80, 24)
+	home := c.space(api.Launch{Dir: dir})
+	fake.next(t)
+	c.must(api.MethodTabCreate, api.TabCreate{Space: home.Space}, nil) // next to the editor
+	fake.next(t)
+	var got api.FileEditing
+	c.must(api.MethodFilesEdit, api.FilesEdit{FilesAt: api.FilesAt{Space: home.Space, Path: "a.txt"}, Focus: true}, &got)
+	st := c.state()
+	if tabs := st.Spaces[0].Tabs; len(tabs) != 3 || tabs[2].ID != got.Tab || tabs[2].Stack != tabs[0].Stack || st.View.Tab != got.Tab {
+		t.Errorf("the editor is in %+v of %s", got, encode(tabs))
+	}
+	fake.next(t).exit(pty.Result{})
+	testutil.WaitFor(t, deadline, "the editor to go", func() bool { return len(c.state().Panes) == 2 })
+	at(t, c.state(), home.Pane)
 }
 
 func TestEditorKeepsOnlyTheUsersOptions(t *testing.T) {

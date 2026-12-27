@@ -87,7 +87,7 @@ func TestPopup(t *testing.T) {
 	c.sends(term, "a", api.MethodPaneInput, api.PaneInput{Pane: out.Pane, Data: []byte("a")})
 	var st api.State
 	c.must(api.MethodStateGet, nil, &st)
-	if len(st.Spaces[0].Tabs[0].PaneIDs()) != 1 || st.View.Pane != pane || len(st.Panes) != 2 {
+	if len(st.Spaces[0].Tabs) != 1 || st.View.Pane != pane || len(st.Panes) != 2 {
 		t.Errorf("the popup changed the layout: %+v", st.View)
 	}
 	c.wantCode(api.CodeInvalid, api.MethodCommandRun,

@@ -91,7 +91,7 @@ func (m *Model) spaceByID(id state.ID) *state.Space {
 func (m *Model) paneByID(id state.ID) (*state.Space, *state.Tab) {
 	for _, sp := range m.client.Spaces() {
 		for _, t := range sp.Tabs {
-			if t.Pane(id) != nil {
+			if t.Pane.ID == id {
 				return sp, t
 			}
 		}
@@ -140,7 +140,7 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 		}, key: m.boundKey("new_tab", 0)},
 		sep,
 		{label: "Rename", run: func(m *Model) { m.editTabName(id) }, key: m.boundKey("rename_tab", 0)},
-		m.copyPathEntry(api.PathAt{Pane: t.PaneIDs()[0]}),
+		m.copyPathEntry(api.PathAt{Pane: t.Pane.ID}),
 		sep,
 	}
 	if len(sp.StackTabs(stack)) > 1 && !m.narrow() {
@@ -188,7 +188,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(id) }, key: m.boundKey("snippets", 0)},
 		sep,
 		entry{label: "Rename pane", run: func(m *Model) { m.renamePane(id) }, key: m.boundKey("rename_pane", 0)})
-	if tab.Pane(id).Name != "" {
+	if tab.Pane.Name != "" {
 		entries = append(entries, entry{label: "Clear pane name", run: func(m *Model) {
 			m.client.Act(api.MethodPaneRename, api.Rename{ID: id})
 		}})
@@ -219,10 +219,9 @@ func (m *Model) arrangeEntries(sp *state.Space, id state.ID, tab *state.Tab, x, 
 			m.client.Ordered(m.zoom)
 		}, key: m.boundKey(actZoom, 0)})
 	}
-	if tab.Zoomed == "" {
-		entries = append(entries, entry{label: "Move to…", run: func(m *Model) { m.moveMenu(id, x, y) }})
-	}
-	return append(entries, entry{label: "Last group", run: func(m *Model) { m.do("last_pane") }, key: m.boundKey("last_pane", 0)})
+	return append(entries,
+		entry{label: "Move to…", run: func(m *Model) { m.moveMenu(id, x, y) }},
+		entry{label: "Last group", run: func(m *Model) { m.do("last_pane") }, key: m.boundKey("last_pane", 0)})
 }
 
 // splitEntries put a new terminal beside a group, in the menu of its button and in that of a terminal.

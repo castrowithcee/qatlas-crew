@@ -161,13 +161,12 @@ func (s *Session) addTabWith(sp *Space, stack ID, name string, group, pane ID) *
 	if pane == "" {
 		pane = s.newID(prefixPane)
 	}
-	p := &Pane{ID: pane}
-	t.Root = &Node{Pane: p}
-	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: p.ID})
+	t.Pane.ID = pane
+	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: pane})
 	return t
 }
 
-// putTab adds a tab whose root the caller sets.
+// putTab adds a tab whose pane the caller sets.
 func (s *Session) putTab(sp *Space, stack ID, name string, group ID) *Tab {
 	t := &Tab{ID: s.newID(prefixTab), Name: name, Group: group, Stack: stack}
 	for _, st := range sp.Stacks() {
@@ -203,6 +202,19 @@ func (s *Session) NewTabIn(stack ID, name string, group ID) (ID, error) {
 	t := s.addTab(sp, stack, name, group)
 	s.normalize()
 	return t.ID, nil
+}
+
+// NewTabFrom adds a tab with one pane to the stack and worktree group of another
+// tab, which shows again when the new one closes.
+func (s *Session) NewTabFrom(from ID) (ID, error) {
+	sp, t, err := s.FindTab(from)
+	if err != nil {
+		return "", err
+	}
+	made := s.addTab(sp, t.Stack, "", t.Group)
+	made.Back = from
+	s.normalize()
+	return made.ID, nil
 }
 
 func checkGroup(sp *Space, group ID) error {
@@ -244,6 +256,11 @@ func (s *Session) CloseTab(id ID) error {
 // dropTab removes a tab that is not the only one of its space, without normalize.
 func (s *Session) dropTab(sp *Space, t *Tab) {
 	s.takeTab(sp, t)
+	for _, o := range sp.Tabs {
+		if o.Back == t.ID {
+			o.Back = t.Back
+		}
+	}
 	s.emit(Event{Kind: EvTabClosed, Space: sp.ID, Tab: t.ID, Stack: t.Stack})
 	s.dropEmpty(sp, t.Stack)
 }

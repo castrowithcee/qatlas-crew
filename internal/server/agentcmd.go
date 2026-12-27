@@ -58,28 +58,26 @@ func (s *Server) agents(c *client) []foundAgent {
 	var out []foundAgent
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				p := s.panes[id]
-				if p == nil {
-					continue
-				}
-				info := s.paneFor(c, p)
-				if info.Agent == "" {
-					continue
-				}
-				name := t.Pane(id).AgentName
-				p.infoMu.Lock()
-				runs := p.agentRuns
-				if !p.named() {
-					name = ""
-				}
-				p.infoMu.Unlock()
-				out = append(out, foundAgent{pane: p, runs: runs, info: api.AgentInfo{
-					Pane: id, Short: s.session.Short(id), Name: t.Pane(id).Name, AgentName: name, Agent: info.Agent,
-					Status: info.AgentStatus, Space: sp.ID, Tab: t.ID, Focused: id == focused,
-					Dir: info.Dir, Title: info.Title,
-				}})
+			p := s.panes[t.Pane.ID]
+			if p == nil {
+				continue
 			}
+			info := s.paneFor(c, p)
+			if info.Agent == "" {
+				continue
+			}
+			name := t.Pane.AgentName
+			p.infoMu.Lock()
+			runs := p.agentRuns
+			if !p.named() {
+				name = ""
+			}
+			p.infoMu.Unlock()
+			out = append(out, foundAgent{pane: p, runs: runs, info: api.AgentInfo{
+				Pane: p.id, Short: s.session.Short(p.id), Name: t.Pane.Name, AgentName: name, Agent: info.Agent,
+				Status: info.AgentStatus, Space: sp.ID, Tab: t.ID, Focused: p.id == focused,
+				Dir: info.Dir, Title: info.Title,
+			}})
 		}
 	}
 	return out

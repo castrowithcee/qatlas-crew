@@ -20,32 +20,63 @@ func TestEdgesAndNeighbor(t *testing.T) {
 	if err != nil || l || !r || !u || !d {
 		t.Errorf("edges of the right pane: %v %v %v %v, %v", l, r, u, d, err)
 	}
-	if id, ok, err := s.Neighbor(left, Right); err != nil || !ok || id != right {
+	if id, ok, err := s.Neighbor("", left, Right); err != nil || !ok || id != right {
 		t.Errorf("neighbor = %q %v %v, want %q", id, ok, err, right)
 	}
 }
 
-func TestSetZoom(t *testing.T) {
+func TestZoomTakesOneClientToThePane(t *testing.T) {
 	s, tab, left, right := twoPanes(t)
-	steps := []struct {
-		pane ID
-		on   bool
-		want ID
-		emit bool
-	}{
-		{left, true, left, true},
-		{left, true, left, false},
-		{right, true, right, true},
-		{left, false, "", true}, // off ends the zoom of the tab
-		{left, false, "", false},
+	sp := s.Spaces[0]
+	for _, c := range []ClientID{"c", "d"} {
+		mustOK(t, s.Attach(c, 80, 24))
+		mustOK(t, s.FocusPane(c, left))
 	}
-	for i, step := range steps {
-		before := s.EventSeq
-		if err := s.SetZoom(step.pane, step.on); err != nil {
-			t.Fatal(err)
-		}
-		if tab.Zoomed != step.want || (s.EventSeq != before) != step.emit {
-			t.Errorf("step %d: zoomed %q, events %d", i, tab.Zoomed, s.EventSeq-before)
+	mustOK(t, s.SetZoom("c", right, true))
+	valid(t, s)
+	at(t, s, "c", right)
+	at(t, s, "d", left)
+	if !sp.Zoomed || tab.Cols != 80 {
+		t.Errorf("space %+v", sp)
+	}
+	mustOK(t, s.ToggleZoom("c", left)) // goes on to the other pane
+	at(t, s, "c", left)
+	if !sp.Zoomed {
+		t.Error("the zoom has ended")
+	}
+	mustOK(t, s.ToggleZoom("c", left))
+	if sp.Zoomed {
+		t.Error("the zoom goes on")
+	}
+	seq := s.EventSeq
+	mustOK(t, s.SetZoom("c", right, false))
+	if s.EventSeq != seq {
+		t.Error("ending no zoom reports a change")
+	}
+	at(t, s, "c", left)
+}
+
+func TestNeighborIsTheActiveTabThere(t *testing.T) {
+	s, _, left, right := twoPanes(t)
+	_, beside, _ := s.FindPane(right)
+	behind, err := s.NewTabIn(beside.Stack, "", "")
+	mustOK(t, err)
+	_, second, _ := s.FindTab(behind)
+	next := func(c ClientID, want ID) {
+		t.Helper()
+		if id, ok, err := s.Neighbor(c, left, Right); err != nil || !ok || id != want {
+			t.Errorf("neighbor for %q = %q %v %v, want %q", c, id, ok, err, want)
 		}
 	}
+	next("", right)
+	mustOK(t, s.Attach("c", 80, 24))
+	mustOK(t, s.SelectTab("c", behind))
+	mustOK(t, s.Attach("d", 80, 24))
+	mustOK(t, s.SelectTab("d", beside.ID))
+	next("c", second.Pane.ID)
+	next("d", right)
+	next("", right) // d acted last
+	mustOK(t, s.Detach("d"))
+	mustOK(t, s.Detach("c"))
+	next("", right)
 }

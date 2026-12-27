@@ -14,9 +14,7 @@ func (s *Server) visible(c *client) []state.ID {
 	var ids []state.ID
 	for _, tab := range s.shownTabs(c.id) {
 		if _, t, err := s.session.FindTab(tab); err == nil {
-			for _, tile := range t.Layout() {
-				ids = append(ids, tile.Pane)
-			}
+			ids = append(ids, t.Pane.ID)
 		}
 	}
 	return ids

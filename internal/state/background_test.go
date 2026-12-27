@@ -4,13 +4,13 @@ import "testing"
 
 func TestBackgroundDecidesNoSize(t *testing.T) {
 	s, _, a, b, _, other := place(t)
-	_, tab, err := s.FindPane(a)
+	sp, tab, err := s.FindPane(a)
 	mustOK(t, err)
 	size := func(what string, cols, rows int) {
 		t.Helper()
 		mustOK(t, s.Validate())
-		if tab.Cols != cols || tab.Rows != rows {
-			t.Errorf("%s: %dx%d, want %dx%d", what, tab.Cols, tab.Rows, cols, rows)
+		if sp.Cols != cols || sp.Rows != rows {
+			t.Errorf("%s: %dx%d, want %dx%d", what, sp.Cols, sp.Rows, cols, rows)
 		}
 	}
 	mustOK(t, s.Join("early", 200, 60))

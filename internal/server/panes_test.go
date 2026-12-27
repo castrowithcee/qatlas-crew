@@ -50,23 +50,24 @@ func TestPaneSettingsResizeRunningPrograms(t *testing.T) {
 	term.waitSize(t, 97, 28)
 	var second api.Created
 	c.must(api.MethodPaneSplit, api.PaneSplit{Pane: made.Pane, Direction: api.Right}, &second)
-	term.waitSize(t, 47, 28)
+	term.waitSize(t, 46, 28)
 	other := fake.next(t)
 	other.waitSize(t, 47, 28)
-	reload("pane_gaps: false\n", state.Framing{NoGaps: true})
-	term.waitSize(t, 48, 28)
-	other.waitSize(t, 47, 28)
-	reload("pane_outer_borders: false\n", state.Framing{NoOuter: true})
-	term.waitSize(t, 48, 30)
-	reload("pane_borders: off\n", state.Framing{Borders: state.FrameOff})
+	reload("pane_borders: off\n", state.Framing{})
 	term.waitSize(t, 48, 30)
 	other.waitSize(t, 49, 30)
-
-	problems := reload("pane_gaps: 3\n", state.Framing{})
-	if len(problems) != 1 || !strings.HasPrefix(problems[0], "config.yaml:2: pane_gaps") {
+	// What files still have from the time of tabs with several panes says nothing any more.
+	old := "pane_borders: always\npane_outer_borders: false\npane_gaps: false\n"
+	if problems := reload(old, state.Framing{Borders: state.FrameAlways}); len(problems) != 0 {
 		t.Errorf("problems %v", problems)
 	}
-	term.waitSize(t, 47, 28)
+	term.waitSize(t, 46, 28)
+
+	problems := reload("pane_borders: 3\n", state.Framing{})
+	if len(problems) != 1 || !strings.HasPrefix(problems[0], "config.yaml:2: pane_borders") {
+		t.Errorf("problems %v", problems)
+	}
+	term.waitSize(t, 48, 30)
 }
 
 func TestPaneInsetMakesItsProgramNarrower(t *testing.T) {
@@ -78,28 +79,28 @@ func TestPaneInsetMakesItsProgramNarrower(t *testing.T) {
 	term.waitSize(t, 99, 30)
 	var second api.Created
 	c.must(api.MethodPaneSplit, api.PaneSplit{Pane: made.Pane, Direction: api.Right}, &second)
-	term.waitSize(t, 47, 28)
+	term.waitSize(t, 48, 30)
 	other := fake.next(t)
-	other.waitSize(t, 47, 28)
+	other.waitSize(t, 49, 30)
 
 	c.must(api.MethodPaneInset, api.PaneInset{Pane: made.Pane, Cols: 20}, nil)
-	term.waitSize(t, 27, 28)
-	other.waitSize(t, 47, 28)
+	term.waitSize(t, 28, 30)
+	other.waitSize(t, 49, 30)
 	c.wantCode(api.CodeInvalid, api.MethodPaneInset, api.PaneInset{Pane: made.Pane, Cols: -1})
 	c.wantCode(api.CodeNotFound, api.MethodPaneInset, api.PaneInset{Pane: "p_none", Cols: 1})
 
 	// Of two clients the one that needs more gets it, for as long as it is there.
 	guest, _ := s.attach(100, 30)
 	guest.must(api.MethodPaneInset, api.PaneInset{Pane: made.Pane, Cols: 30}, nil)
-	term.waitSize(t, 17, 28)
+	term.waitSize(t, 18, 30)
 	guest.must(api.MethodClientBackground, api.ClientBackground{Background: true}, nil)
-	term.waitSize(t, 27, 28)
+	term.waitSize(t, 28, 30)
 	guest.must(api.MethodClientBackground, api.ClientBackground{}, nil)
-	term.waitSize(t, 17, 28)
+	term.waitSize(t, 18, 30)
 	_ = guest.conn.Close()
-	term.waitSize(t, 27, 28)
+	term.waitSize(t, 28, 30)
 	c.must(api.MethodPaneInset, api.PaneInset{Pane: made.Pane}, nil)
-	term.waitSize(t, 47, 28)
+	term.waitSize(t, 48, 30)
 }
 
 func TestPaneInsetTakesRows(t *testing.T) {

@@ -23,7 +23,8 @@ func (c *client) paneNeighbor(p api.PaneDirection) (any, error) {
 	}
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
-	id, _, err := c.s.session.Neighbor(p.Pane, d)
+	viewer, _ := c.viewer() // "" without one
+	id, _, err := c.s.session.Neighbor(viewer, p.Pane, d)
 	return api.Neighbor{Pane: id}, err
 }
 

@@ -6,6 +6,7 @@
 | · on one                              ▐|
 | tabs in home ─────────────────────────▐|
 |  · 1                                  ▐|
+|  · 2                                  ▐|
 |  + new tab                            ▐|
 | menu ─────────────────────────────────▐|
 |  Files                                ▐|
@@ -13,13 +14,12 @@
 |  Settings                             ▐|
 |  + new space                          ▐|
 |  Pane…                                ▐|
-|  Group…                               ▐|
+|  Group…                               ▕|
 |  Tab…                                 ▕|
 |  Space…                               ▕|
 |  Go to                                ▕|
 |  Snippets                             ▕|
 |  Previous agent                       ▕|
-|  Next agent                           ▕|
 | × Close   home · 1                     |
 | 0 waiting · 0 working                  |
 
@@ -31,9 +31,9 @@
 |.c......................................|
 |eeeeeeeeeeeeecccccccccccccccccccccccccc.|
 |fffffffffffffffffffffffffffffffffffffff.|
+|..c.....................................|
 |........................................|
 |eeeeecccccccccccccccccccccccccccccccccc.|
-|........................................|
 |........................................|
 |........................................|
 |........................................|

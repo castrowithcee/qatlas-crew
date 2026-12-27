@@ -236,37 +236,6 @@ func (n *Node) firstArea(axis Axis) *Node {
 	return n
 }
 
-// keepSaved marks the uneven rows of a session saved before rows were marked as
-// dragged, and gives their areas the cells that each split rounded on its own
-// gave them, so that nothing moves.
-func (n *Node) keepSaved(r Rect) {
-	if n.leaf() {
-		return
-	}
-	axis := n.Axis
-	_, total := along(r, axis)
-	if !n.dragged(axis) && !n.isEven(axis) {
-		if shares := n.roundedShares(axis, r, total, nil); !slices.Contains(shares, 0) {
-			n.assign(axis, shares)
-		}
-		n.setDragged(axis, true)
-	}
-	areas := n.areas(axis, 1, nil)
-	at := cuts(total, areas)
-	for i, a := range areas {
-		a.node.keepSaved(slice(r, axis, at[i], at[i+1]))
-	}
-}
-
-func (n *Node) roundedShares(axis Axis, r Rect, total int, out []float64) []float64 {
-	if !n.inRow(axis) {
-		_, length := along(r, axis)
-		return append(out, float64(length)/float64(max(total, 1)))
-	}
-	a, b := splitRect(r, axis, n.Ratio)
-	return n.Second.roundedShares(axis, b, total, n.First.roundedShares(axis, a, total, out))
-}
-
 // splitOf returns the split that has the border on side d of a leaf, nil for
 // none. With d 0 it is the one the leaf is a part of.
 func (n *Node) splitOf(leaf ID, d Direction) *Node {
@@ -294,24 +263,4 @@ func (n *Node) evenOut(split *Node) {
 	top := n.rowOf(split)
 	top.setDragged(split.Axis, false)
 	top.even(split.Axis)
-}
-
-// EvenRow gives all areas of a row the same size again, and the row no longer
-// counts as dragged: the row of the border on side d of a pane, or with d 0 the
-// row the pane is in.
-func (s *Session) EvenRow(pane ID, d Direction) error {
-	if d != 0 && !d.valid() {
-		return invalidDirection(d)
-	}
-	sp, t, err := s.FindPane(pane)
-	if err != nil {
-		return err
-	}
-	split := t.Root.splitOf(pane, d)
-	if split == nil {
-		return noBorder(pane)
-	}
-	t.Root.evenOut(split)
-	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
-	return nil
 }

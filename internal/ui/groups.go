@@ -1,3 +1,7 @@
+// The lines between groups, their junctions and where a border is dragged follow render_pane_borders of herdr
+// (src/ui/panes.rs) and split_hit_rect (src/server/client_shell.rs), Copyright herdr contributors, licensed
+// under the Apache License 2.0. See THIRD_PARTY_NOTICES.md.
+
 package ui
 
 import (
@@ -12,7 +16,7 @@ import (
 // drawing, the mouse and the focus read it from the layout.
 type group struct {
 	id     state.ID
-	tab    *state.Tab // the active one, as its panes show it
+	tab    *state.Tab // the active one
 	active bool
 	row    Rect // of its tabs, empty if it has none in view
 	at     Rect // the room for the tab
@@ -209,6 +213,29 @@ func (m *Model) drawRows(c *canvas, l layout) (field *tea.Cursor) {
 	m.drawTabDrop(c)
 	return field
 }
+
+// borderCell are the directions in which the line of a cell runs.
+type borderCell uint8
+
+const (
+	lineUp borderCell = 1 << iota
+	lineDown
+	lineLeft
+	lineRight
+)
+
+var lineSymbols = [16]string{
+	lineUp: "│", lineDown: "│", lineUp | lineDown: "│",
+	lineLeft: "─", lineRight: "─", lineLeft | lineRight: "─",
+	lineDown | lineRight: "┌", lineDown | lineLeft: "┐", lineUp | lineRight: "└", lineUp | lineLeft: "┘",
+	lineUp | lineDown | lineRight: "├", lineUp | lineDown | lineLeft: "┤",
+	lineDown | lineLeft | lineRight: "┬", lineUp | lineLeft | lineRight: "┴",
+	lineUp | lineDown | lineLeft | lineRight: "┼",
+}
+
+type point struct{ x, y int }
+
+type borderCells map[point]borderCell
 
 // divide adds the line at, one column wide, and joins it with those that run into it.
 func (cells borderCells) divide(at Rect) {

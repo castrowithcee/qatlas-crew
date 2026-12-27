@@ -115,7 +115,7 @@ func TestStackMethodsAndRefusals(t *testing.T) {
 	}
 
 	var made api.LayoutApplied
-	c.must(api.MethodLayoutApply, api.LayoutApply{Tab: added.Tab, Layout: api.Layout{Format: api.LayoutFormat,
+	c.must(api.MethodLayoutApply, api.LayoutApply{Tab: added.Tab, Layout: api.Layout{Format: api.LayoutFormatPanes,
 		Tabs: []api.LayoutTab{{}}}}, &made)
 	fake.next(t)
 	if got := c.stacks(home.Space); len(got) != 2 || !slices.Equal(got[1].Tabs, made.Tabs) {

@@ -4,14 +4,14 @@
 |   claude                                          ▐|
 | tabs in one ──────────────────────────────────────▐|
 |  · 1                                              ▐|
-|  + new tab                                        ▐|
+|  · 2                                              ▐|
+|  · 3                                              ▕|
+|  + new tab                                        ▕|
 | menu ─────────────────────────────────────────────▕|
 |  Files                                            ▕|
 |  Edit prompt                                      ▕|
 |  Actions                                          ▕|
 |  Settings                                         ▕|
-|  + new space                                      ▕|
-|  Pane…                                            ▕|
 | × Close   one · 1                                  |
 | 1 waiting · 0 working                              |
 
@@ -21,10 +21,10 @@
 |ddddddddddddddddddddddddddddddddddddddddddddddddddd.|
 |ggggggggggggccccccccccccccccccccccccccccccccccccccc.|
 |ddddddddddddddddddddddddddddddddddddddddddddddddddd.|
-|....................................................|
+|..c.................................................|
+|..c................................................c|
+|...................................................c|
 |gggggccccccccccccccccccccccccccccccccccccccccccccccc|
-|...................................................c|
-|...................................................c|
 |...................................................c|
 |...................................................c|
 |...................................................c|

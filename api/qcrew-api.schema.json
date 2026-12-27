@@ -1,6 +1,6 @@
 {
   "title": "Qatlas Crew API",
-  "schema_version": 1,
+  "schema_version": 2,
   "protocol": {
     "version": 1,
     "min_version": 1,
@@ -162,7 +162,6 @@
             "tab.moved",
             "tab.closed",
             "tab.resized",
-            "tab.zoomed",
             "stack.created",
             "stack.closed",
             "stacks.changed",
@@ -177,7 +176,6 @@
             "pane.moved",
             "pane.cleared",
             "pane.exited",
-            "layout.changed",
             "client.attached",
             "client.detached",
             "client.view",
@@ -666,19 +664,11 @@
             "type": "object"
           },
           "framing": {
-            "description": "how the server frames panes, unset for a border around each pane of a split",
+            "description": "how the server frames panes, unset for no borders",
             "properties": {
               "borders": {
-                "description": "always to frame a lone pane too, off for no borders",
+                "description": "always for a border around each pane",
                 "type": "string"
-              },
-              "no_gaps": {
-                "description": "neighbors share one line instead of having one each",
-                "type": "boolean"
-              },
-              "no_outer": {
-                "description": "no borders along the outside of the terminals",
-                "type": "boolean"
               }
             },
             "type": "object"
@@ -1019,41 +1009,6 @@
                           "description": "left or upper part",
                           "type": "object"
                         },
-                        "pane": {
-                          "description": "pane of a leaf in the layout of a tab",
-                          "properties": {
-                            "agent_name": {
-                              "description": "name of the agent, empty for none",
-                              "type": "string"
-                            },
-                            "id": {
-                              "description": "pane",
-                              "type": "string"
-                            },
-                            "name": {
-                              "description": "name of the pane",
-                              "type": "string"
-                            },
-                            "over": {
-                              "description": "set while the pane lies over its tab: what comes back when it closes",
-                              "properties": {
-                                "focus": {
-                                  "description": "pane that had the focus",
-                                  "type": "string"
-                                },
-                                "zoomed": {
-                                  "description": "pane that filled the tab",
-                                  "type": "string"
-                                }
-                              },
-                              "type": "object"
-                            }
-                          },
-                          "required": [
-                            "id"
-                          ],
-                          "type": "object"
-                        },
                         "ratio": {
                           "description": "share of the first part",
                           "type": "number"
@@ -1063,7 +1018,7 @@
                           "type": "object"
                         },
                         "stack": {
-                          "description": "stack of a leaf in the layout of a space",
+                          "description": "stack of a leaf",
                           "type": "string"
                         }
                       },
@@ -1078,6 +1033,10 @@
                         {
                           "items": {
                             "properties": {
+                              "back": {
+                                "description": "tab it was opened from, which shows again when it closes",
+                                "type": "string"
+                              },
                               "cols": {
                                 "description": "width in character cells",
                                 "type": "integer"
@@ -1095,77 +1054,34 @@
                                 "type": "string"
                               },
                               "root": {
-                                "anyOf": [
-                                  {
+                                "description": "what the tab shows",
+                                "properties": {
+                                  "pane": {
+                                    "description": "pane of the tab",
                                     "properties": {
-                                      "axis": {
-                                        "description": "how a split divides: side by side or stacked",
-                                        "minimum": 0,
-                                        "type": "integer"
+                                      "agent_name": {
+                                        "description": "name of the agent, empty for none",
+                                        "type": "string"
                                       },
-                                      "dragged": {
-                                        "description": "somebody chose the sizes of the row, which otherwise stays even",
-                                        "type": "boolean"
+                                      "id": {
+                                        "description": "pane",
+                                        "type": "string"
                                       },
-                                      "first": {
-                                        "description": "left or upper part",
-                                        "type": "object"
-                                      },
-                                      "pane": {
-                                        "description": "pane of a leaf in the layout of a tab",
-                                        "properties": {
-                                          "agent_name": {
-                                            "description": "name of the agent, empty for none",
-                                            "type": "string"
-                                          },
-                                          "id": {
-                                            "description": "pane",
-                                            "type": "string"
-                                          },
-                                          "name": {
-                                            "description": "name of the pane",
-                                            "type": "string"
-                                          },
-                                          "over": {
-                                            "description": "set while the pane lies over its tab: what comes back when it closes",
-                                            "properties": {
-                                              "focus": {
-                                                "description": "pane that had the focus",
-                                                "type": "string"
-                                              },
-                                              "zoomed": {
-                                                "description": "pane that filled the tab",
-                                                "type": "string"
-                                              }
-                                            },
-                                            "type": "object"
-                                          }
-                                        },
-                                        "required": [
-                                          "id"
-                                        ],
-                                        "type": "object"
-                                      },
-                                      "ratio": {
-                                        "description": "share of the first part",
-                                        "type": "number"
-                                      },
-                                      "second": {
-                                        "description": "right or lower part",
-                                        "type": "object"
-                                      },
-                                      "stack": {
-                                        "description": "stack of a leaf in the layout of a space",
+                                      "name": {
+                                        "description": "name of the pane",
                                         "type": "string"
                                       }
                                     },
+                                    "required": [
+                                      "id"
+                                    ],
                                     "type": "object"
-                                  },
-                                  {
-                                    "type": "null"
                                   }
+                                },
+                                "required": [
+                                  "pane"
                                 ],
-                                "description": "layout of the panes"
+                                "type": "object"
                               },
                               "rows": {
                                 "description": "height in character cells",
@@ -1174,18 +1090,14 @@
                               "stack": {
                                 "description": "stack of the tab",
                                 "type": "string"
-                              },
-                              "zoomed": {
-                                "description": "pane that fills the tab",
-                                "type": "string"
                               }
                             },
                             "required": [
                               "id",
                               "name",
-                              "root",
                               "cols",
-                              "rows"
+                              "rows",
+                              "root"
                             ],
                             "type": "object"
                           },
@@ -1405,19 +1317,11 @@
             "type": "object"
           },
           "framing": {
-            "description": "how the server frames panes, unset for a border around each pane of a split",
+            "description": "how the server frames panes, unset for no borders",
             "properties": {
               "borders": {
-                "description": "always to frame a lone pane too, off for no borders",
+                "description": "always for a border around each pane",
                 "type": "string"
-              },
-              "no_gaps": {
-                "description": "neighbors share one line instead of having one each",
-                "type": "boolean"
-              },
-              "no_outer": {
-                "description": "no borders along the outside of the terminals",
-                "type": "boolean"
               }
             },
             "type": "object"
@@ -1758,41 +1662,6 @@
                           "description": "left or upper part",
                           "type": "object"
                         },
-                        "pane": {
-                          "description": "pane of a leaf in the layout of a tab",
-                          "properties": {
-                            "agent_name": {
-                              "description": "name of the agent, empty for none",
-                              "type": "string"
-                            },
-                            "id": {
-                              "description": "pane",
-                              "type": "string"
-                            },
-                            "name": {
-                              "description": "name of the pane",
-                              "type": "string"
-                            },
-                            "over": {
-                              "description": "set while the pane lies over its tab: what comes back when it closes",
-                              "properties": {
-                                "focus": {
-                                  "description": "pane that had the focus",
-                                  "type": "string"
-                                },
-                                "zoomed": {
-                                  "description": "pane that filled the tab",
-                                  "type": "string"
-                                }
-                              },
-                              "type": "object"
-                            }
-                          },
-                          "required": [
-                            "id"
-                          ],
-                          "type": "object"
-                        },
                         "ratio": {
                           "description": "share of the first part",
                           "type": "number"
@@ -1802,7 +1671,7 @@
                           "type": "object"
                         },
                         "stack": {
-                          "description": "stack of a leaf in the layout of a space",
+                          "description": "stack of a leaf",
                           "type": "string"
                         }
                       },
@@ -1817,6 +1686,10 @@
                         {
                           "items": {
                             "properties": {
+                              "back": {
+                                "description": "tab it was opened from, which shows again when it closes",
+                                "type": "string"
+                              },
                               "cols": {
                                 "description": "width in character cells",
                                 "type": "integer"
@@ -1834,77 +1707,34 @@
                                 "type": "string"
                               },
                               "root": {
-                                "anyOf": [
-                                  {
+                                "description": "what the tab shows",
+                                "properties": {
+                                  "pane": {
+                                    "description": "pane of the tab",
                                     "properties": {
-                                      "axis": {
-                                        "description": "how a split divides: side by side or stacked",
-                                        "minimum": 0,
-                                        "type": "integer"
+                                      "agent_name": {
+                                        "description": "name of the agent, empty for none",
+                                        "type": "string"
                                       },
-                                      "dragged": {
-                                        "description": "somebody chose the sizes of the row, which otherwise stays even",
-                                        "type": "boolean"
+                                      "id": {
+                                        "description": "pane",
+                                        "type": "string"
                                       },
-                                      "first": {
-                                        "description": "left or upper part",
-                                        "type": "object"
-                                      },
-                                      "pane": {
-                                        "description": "pane of a leaf in the layout of a tab",
-                                        "properties": {
-                                          "agent_name": {
-                                            "description": "name of the agent, empty for none",
-                                            "type": "string"
-                                          },
-                                          "id": {
-                                            "description": "pane",
-                                            "type": "string"
-                                          },
-                                          "name": {
-                                            "description": "name of the pane",
-                                            "type": "string"
-                                          },
-                                          "over": {
-                                            "description": "set while the pane lies over its tab: what comes back when it closes",
-                                            "properties": {
-                                              "focus": {
-                                                "description": "pane that had the focus",
-                                                "type": "string"
-                                              },
-                                              "zoomed": {
-                                                "description": "pane that filled the tab",
-                                                "type": "string"
-                                              }
-                                            },
-                                            "type": "object"
-                                          }
-                                        },
-                                        "required": [
-                                          "id"
-                                        ],
-                                        "type": "object"
-                                      },
-                                      "ratio": {
-                                        "description": "share of the first part",
-                                        "type": "number"
-                                      },
-                                      "second": {
-                                        "description": "right or lower part",
-                                        "type": "object"
-                                      },
-                                      "stack": {
-                                        "description": "stack of a leaf in the layout of a space",
+                                      "name": {
+                                        "description": "name of the pane",
                                         "type": "string"
                                       }
                                     },
+                                    "required": [
+                                      "id"
+                                    ],
                                     "type": "object"
-                                  },
-                                  {
-                                    "type": "null"
                                   }
+                                },
+                                "required": [
+                                  "pane"
                                 ],
-                                "description": "layout of the panes"
+                                "type": "object"
                               },
                               "rows": {
                                 "description": "height in character cells",
@@ -1913,18 +1743,14 @@
                               "stack": {
                                 "description": "stack of the tab",
                                 "type": "string"
-                              },
-                              "zoomed": {
-                                "description": "pane that fills the tab",
-                                "type": "string"
                               }
                             },
                             "required": [
                               "id",
                               "name",
-                              "root",
                               "cols",
-                              "rows"
+                              "rows",
+                              "root"
                             ],
                             "type": "object"
                           },
@@ -2096,19 +1922,11 @@
             "type": "object"
           },
           "framing": {
-            "description": "how the server frames panes, unset for a border around each pane of a split",
+            "description": "how the server frames panes, unset for no borders",
             "properties": {
               "borders": {
-                "description": "always to frame a lone pane too, off for no borders",
+                "description": "always for a border around each pane",
                 "type": "string"
-              },
-              "no_gaps": {
-                "description": "neighbors share one line instead of having one each",
-                "type": "boolean"
-              },
-              "no_outer": {
-                "description": "no borders along the outside of the terminals",
-                "type": "boolean"
               }
             },
             "type": "object"
@@ -2449,41 +2267,6 @@
                           "description": "left or upper part",
                           "type": "object"
                         },
-                        "pane": {
-                          "description": "pane of a leaf in the layout of a tab",
-                          "properties": {
-                            "agent_name": {
-                              "description": "name of the agent, empty for none",
-                              "type": "string"
-                            },
-                            "id": {
-                              "description": "pane",
-                              "type": "string"
-                            },
-                            "name": {
-                              "description": "name of the pane",
-                              "type": "string"
-                            },
-                            "over": {
-                              "description": "set while the pane lies over its tab: what comes back when it closes",
-                              "properties": {
-                                "focus": {
-                                  "description": "pane that had the focus",
-                                  "type": "string"
-                                },
-                                "zoomed": {
-                                  "description": "pane that filled the tab",
-                                  "type": "string"
-                                }
-                              },
-                              "type": "object"
-                            }
-                          },
-                          "required": [
-                            "id"
-                          ],
-                          "type": "object"
-                        },
                         "ratio": {
                           "description": "share of the first part",
                           "type": "number"
@@ -2493,7 +2276,7 @@
                           "type": "object"
                         },
                         "stack": {
-                          "description": "stack of a leaf in the layout of a space",
+                          "description": "stack of a leaf",
                           "type": "string"
                         }
                       },
@@ -2508,6 +2291,10 @@
                         {
                           "items": {
                             "properties": {
+                              "back": {
+                                "description": "tab it was opened from, which shows again when it closes",
+                                "type": "string"
+                              },
                               "cols": {
                                 "description": "width in character cells",
                                 "type": "integer"
@@ -2525,77 +2312,34 @@
                                 "type": "string"
                               },
                               "root": {
-                                "anyOf": [
-                                  {
+                                "description": "what the tab shows",
+                                "properties": {
+                                  "pane": {
+                                    "description": "pane of the tab",
                                     "properties": {
-                                      "axis": {
-                                        "description": "how a split divides: side by side or stacked",
-                                        "minimum": 0,
-                                        "type": "integer"
+                                      "agent_name": {
+                                        "description": "name of the agent, empty for none",
+                                        "type": "string"
                                       },
-                                      "dragged": {
-                                        "description": "somebody chose the sizes of the row, which otherwise stays even",
-                                        "type": "boolean"
+                                      "id": {
+                                        "description": "pane",
+                                        "type": "string"
                                       },
-                                      "first": {
-                                        "description": "left or upper part",
-                                        "type": "object"
-                                      },
-                                      "pane": {
-                                        "description": "pane of a leaf in the layout of a tab",
-                                        "properties": {
-                                          "agent_name": {
-                                            "description": "name of the agent, empty for none",
-                                            "type": "string"
-                                          },
-                                          "id": {
-                                            "description": "pane",
-                                            "type": "string"
-                                          },
-                                          "name": {
-                                            "description": "name of the pane",
-                                            "type": "string"
-                                          },
-                                          "over": {
-                                            "description": "set while the pane lies over its tab: what comes back when it closes",
-                                            "properties": {
-                                              "focus": {
-                                                "description": "pane that had the focus",
-                                                "type": "string"
-                                              },
-                                              "zoomed": {
-                                                "description": "pane that filled the tab",
-                                                "type": "string"
-                                              }
-                                            },
-                                            "type": "object"
-                                          }
-                                        },
-                                        "required": [
-                                          "id"
-                                        ],
-                                        "type": "object"
-                                      },
-                                      "ratio": {
-                                        "description": "share of the first part",
-                                        "type": "number"
-                                      },
-                                      "second": {
-                                        "description": "right or lower part",
-                                        "type": "object"
-                                      },
-                                      "stack": {
-                                        "description": "stack of a leaf in the layout of a space",
+                                      "name": {
+                                        "description": "name of the pane",
                                         "type": "string"
                                       }
                                     },
+                                    "required": [
+                                      "id"
+                                    ],
                                     "type": "object"
-                                  },
-                                  {
-                                    "type": "null"
                                   }
+                                },
+                                "required": [
+                                  "pane"
                                 ],
-                                "description": "layout of the panes"
+                                "type": "object"
                               },
                               "rows": {
                                 "description": "height in character cells",
@@ -2604,18 +2348,14 @@
                               "stack": {
                                 "description": "stack of the tab",
                                 "type": "string"
-                              },
-                              "zoomed": {
-                                "description": "pane that fills the tab",
-                                "type": "string"
                               }
                             },
                             "required": [
                               "id",
                               "name",
-                              "root",
                               "cols",
-                              "rows"
+                              "rows",
+                              "root"
                             ],
                             "type": "object"
                           },
@@ -2771,7 +2511,7 @@
     },
     {
       "name": "space.create",
-      "summary": "Create a space with one tab and pane",
+      "summary": "Create a space with one tab",
       "command": "qcrew space create",
       "args": {
         "properties": {
@@ -7606,12 +7346,12 @@
     },
     {
       "name": "files.edit",
-      "summary": "Edit a file in $EDITOR in a pane, if the settings ask for it",
+      "summary": "Edit a file in $EDITOR in a tab, if the settings ask for it",
       "protocol_only": true,
       "args": {
         "properties": {
           "focus": {
-            "description": "show the pane of the editor in the view",
+            "description": "show the tab of the editor in the view",
             "type": "boolean"
           },
           "path": {
@@ -7773,7 +7513,7 @@
     },
     {
       "name": "tab.create",
-      "summary": "Create a tab with one pane, outside a pane without SPACE in the space used last",
+      "summary": "Create a tab, outside a pane without SPACE in the space used last",
       "command": "qcrew tab create",
       "args": {
         "properties": {
@@ -8327,7 +8067,7 @@
     },
     {
       "name": "pane.split",
-      "summary": "Add a pane next to another one",
+      "summary": "Open a pane in a new stack beside that of another one",
       "command": "qcrew pane split",
       "args": {
         "properties": {
@@ -8343,7 +8083,7 @@
             "type": "string"
           },
           "direction": {
-            "description": "side of the new pane: left, right, up or down",
+            "description": "side of the new stack: left, right, up or down",
             "enum": [
               "left",
               "right",
@@ -8364,11 +8104,11 @@
             "type": "boolean"
           },
           "pane": {
-            "description": "pane to split",
+            "description": "pane whose stack is split",
             "type": "string"
           },
           "ratio": {
-            "description": "share of the split pane for the new one; 0 evens out the row, or halves the pane in a dragged row",
+            "description": "share of the split stack for the new one; 0 evens out the row, or halves the stack in a dragged row",
             "type": "number"
           }
         },
@@ -8436,7 +8176,7 @@
     },
     {
       "name": "pane.close",
-      "summary": "Close a pane and end its program",
+      "summary": "Close a pane with its tab and end its program",
       "command": "qcrew pane close",
       "args": {
         "properties": {
@@ -8488,7 +8228,7 @@
     },
     {
       "name": "pane.focus_direction",
-      "summary": "Focus the pane next to another one",
+      "summary": "Focus the pane in the stack beside that of another one",
       "view": "any",
       "command": "qcrew pane focus",
       "args": {
@@ -8551,12 +8291,12 @@
     },
     {
       "name": "pane.swap",
-      "summary": "Swap a pane with another one of its tab",
+      "summary": "Swap the stack of a pane with that of another one",
       "command": "qcrew pane swap",
       "args": {
         "properties": {
           "direction": {
-            "description": "swap with the neighbor on this side",
+            "description": "swap with the stack on this side",
             "enum": [
               "left",
               "right",
@@ -8566,11 +8306,11 @@
             "type": "string"
           },
           "pane": {
-            "description": "pane to swap",
+            "description": "pane whose stack is swapped",
             "type": "string"
           },
           "with": {
-            "description": "pane of the same tab to swap with",
+            "description": "pane in another stack of the space to swap with",
             "type": "string"
           }
         },
@@ -8582,12 +8322,12 @@
     },
     {
       "name": "pane.move",
-      "summary": "Move a pane to another tab, a new tab or a new space",
+      "summary": "Move a pane with its tab to the stack of another tab, beside that, to a space or to a new one",
       "command": "qcrew pane move",
       "args": {
         "properties": {
           "direction": {
-            "description": "side of that pane: left, right, up or down, right if not given",
+            "description": "side of the stack of the tab for a new one: left, right, up or down, right if only a ratio is given",
             "enum": [
               "left",
               "right",
@@ -8601,7 +8341,7 @@
             "type": "boolean"
           },
           "name": {
-            "description": "name of the new tab or space",
+            "description": "name of the tab in the space, or of the new space",
             "type": "string"
           },
           "new_space": {
@@ -8613,15 +8353,15 @@
             "type": "string"
           },
           "ratio": {
-            "description": "share of the split pane for the moved one, 0 to 1; 0 as in pane.split",
+            "description": "share of the split stack for the new one, 0 to 1; 0 as in pane.split",
             "type": "number"
           },
           "space": {
-            "description": "space that gets a new tab for it",
+            "description": "space it goes to, also its own to leave a stack for itself",
             "type": "string"
           },
           "tab": {
-            "description": "tab it goes into",
+            "description": "tab it goes behind, or with a direction or ratio into a new stack beside",
             "type": "string"
           },
           "tab_name": {
@@ -8629,7 +8369,7 @@
             "type": "string"
           },
           "target": {
-            "description": "pane of the tab to split, else the focused one",
+            "description": "pane of the tab, may be left out",
             "type": "string"
           }
         },
@@ -8669,12 +8409,12 @@
     },
     {
       "name": "pane.ratio",
-      "summary": "Move the border on one side of a pane",
+      "summary": "Move the border on one side of the stack of a pane",
       "command": "qcrew pane resize",
       "args": {
         "properties": {
           "pane": {
-            "description": "pane whose border moves",
+            "description": "pane whose stack gets another border",
             "type": "string"
           },
           "ratio": {
@@ -8702,16 +8442,16 @@
     },
     {
       "name": "pane.even",
-      "summary": "Give all panes of a row the same size",
+      "summary": "Give all stacks in the row of a pane the same size",
       "command": "qcrew pane even",
       "args": {
         "properties": {
           "pane": {
-            "description": "pane whose row is evened out",
+            "description": "pane whose stack is in the row",
             "type": "string"
           },
           "side": {
-            "description": "side of a border of that row: left, right, up or down; default the row the pane is in",
+            "description": "side of a border of that row: left, right, up or down; default the row the stack is in",
             "enum": [
               "left",
               "right",
@@ -8729,12 +8469,12 @@
     },
     {
       "name": "pane.zoom",
-      "summary": "Zoom a pane to the whole tab, or back",
+      "summary": "Show the stack of a pane alone in its space, or all of them again",
       "command": "qcrew pane zoom",
       "args": {
         "properties": {
           "id": {
-            "description": "pane to zoom",
+            "description": "pane whose stack shows alone",
             "type": "string"
           },
           "mode": {
@@ -8782,7 +8522,7 @@
     },
     {
       "name": "pane.neighbor",
-      "summary": "Name the pane next to another one",
+      "summary": "Name the pane in the stack beside that of another one",
       "command": "qcrew pane neighbor",
       "args": {
         "properties": {
@@ -8810,7 +8550,7 @@
       "result": {
         "properties": {
           "pane": {
-            "description": "the pane on that side, empty at an edge",
+            "description": "the pane of the active tab on that side, empty at an edge",
             "type": "string"
           }
         },
@@ -8822,7 +8562,7 @@
     },
     {
       "name": "pane.edges",
-      "summary": "Tell on which sides a pane reaches the edge of its tab",
+      "summary": "Tell on which sides the stack of a pane reaches the edge of the space",
       "command": "qcrew pane edges",
       "args": {
         "properties": {
@@ -8839,19 +8579,19 @@
       "result": {
         "properties": {
           "down": {
-            "description": "the pane reaches the lower edge",
+            "description": "the stack reaches the lower edge",
             "type": "boolean"
           },
           "left": {
-            "description": "the pane reaches the left edge of its tab",
+            "description": "the stack of the pane reaches the left edge of its space",
             "type": "boolean"
           },
           "right": {
-            "description": "the pane reaches the right edge",
+            "description": "the stack reaches the right edge",
             "type": "boolean"
           },
           "up": {
-            "description": "the pane reaches the upper edge",
+            "description": "the stack reaches the upper edge",
             "type": "boolean"
           }
         },
@@ -8984,7 +8724,7 @@
     },
     {
       "name": "layout.export",
-      "summary": "Describe the arrangement of a tab or of all tabs of a space",
+      "summary": "Describe a tab, or all stacks of a space with their tabs",
       "command": "qcrew layout export",
       "args": {
         "properties": {
@@ -9001,24 +8741,229 @@
       "result": {
         "properties": {
           "format": {
-            "description": "number of the format, 1",
+            "description": "number of the format: 2, or 1 with tabs that are split into panes, which is only read",
             "type": "integer"
           },
           "name": {
             "description": "name of the space, used for a new one",
             "type": "string"
           },
-          "tabs": {
-            "anyOf": [
-              {
+          "root": {
+            "description": "the stacks with their tabs, in format 2",
+            "properties": {
+              "direction": {
+                "description": "right or down for a split, missing for a stack",
+                "type": "string"
+              },
+              "first": {
+                "description": "left or upper part of a split",
+                "type": "object"
+              },
+              "ratio": {
+                "description": "share of the first part of a split, between 0 and 1",
+                "type": "number"
+              },
+              "second": {
+                "description": "right or lower part",
+                "type": "object"
+              },
+              "tabs": {
+                "description": "the tabs of a stack in their order",
                 "items": {
                   "properties": {
+                    "command": {
+                      "description": "program of the pane with its arguments, the default shell if missing",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "dir": {
+                      "description": "absolute directory of the pane on the server's machine",
+                      "type": "string"
+                    },
+                    "env": {
+                      "description": "KEY=value variables on top of the default environment",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "name": {
                       "description": "name of the tab",
                       "type": "string"
                     },
+                    "pane_name": {
+                      "description": "name of its pane",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "tabs": {
+            "description": "the tabs in their order, only in format 1",
+            "items": {
+              "properties": {
+                "name": {
+                  "description": "name of the tab, which goes to its first pane",
+                  "type": "string"
+                },
+                "root": {
+                  "description": "the panes of the tab, each becomes a tab in a stack",
+                  "properties": {
+                    "command": {
+                      "description": "program of the pane with its arguments, the default shell if missing",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "dir": {
+                      "description": "absolute directory of the pane on the server's machine",
+                      "type": "string"
+                    },
+                    "direction": {
+                      "description": "right or down for a split, missing for a pane",
+                      "enum": [
+                        "right",
+                        "down"
+                      ],
+                      "type": "string"
+                    },
+                    "env": {
+                      "description": "KEY=value variables on top of the default environment",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "first": {
+                      "description": "left or upper part of a split",
+                      "type": "object"
+                    },
+                    "name": {
+                      "description": "name of the pane",
+                      "type": "string"
+                    },
+                    "ratio": {
+                      "description": "share of the first part of a split, between 0 and 1",
+                      "type": "number"
+                    },
+                    "second": {
+                      "description": "right or lower part",
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "required": [
+                "root"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "layout.apply",
+      "summary": "Build the stacks and tabs of a layout",
+      "command": "qcrew layout apply",
+      "args": {
+        "properties": {
+          "focus": {
+            "description": "show the first new tab",
+            "type": "boolean"
+          },
+          "layout": {
+            "description": "the layout to build",
+            "properties": {
+              "format": {
+                "description": "number of the format: 2, or 1 with tabs that are split into panes, which is only read",
+                "type": "integer"
+              },
+              "name": {
+                "description": "name of the space, used for a new one",
+                "type": "string"
+              },
+              "root": {
+                "description": "the stacks with their tabs, in format 2",
+                "properties": {
+                  "direction": {
+                    "description": "right or down for a split, missing for a stack",
+                    "type": "string"
+                  },
+                  "first": {
+                    "description": "left or upper part of a split",
+                    "type": "object"
+                  },
+                  "ratio": {
+                    "description": "share of the first part of a split, between 0 and 1",
+                    "type": "number"
+                  },
+                  "second": {
+                    "description": "right or lower part",
+                    "type": "object"
+                  },
+                  "tabs": {
+                    "description": "the tabs of a stack in their order",
+                    "items": {
+                      "properties": {
+                        "command": {
+                          "description": "program of the pane with its arguments, the default shell if missing",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "dir": {
+                          "description": "absolute directory of the pane on the server's machine",
+                          "type": "string"
+                        },
+                        "env": {
+                          "description": "KEY=value variables on top of the default environment",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "name": {
+                          "description": "name of the tab",
+                          "type": "string"
+                        },
+                        "pane_name": {
+                          "description": "name of its pane",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "tabs": {
+                "description": "the tabs in their order, only in format 1",
+                "items": {
+                  "properties": {
+                    "name": {
+                      "description": "name of the tab, which goes to its first pane",
+                      "type": "string"
+                    },
                     "root": {
-                      "description": "the split tree of the tab",
+                      "description": "the panes of the tab, each becomes a tab in a stack",
                       "properties": {
                         "command": {
                           "description": "program of the pane with its arguments, the default shell if missing",
@@ -9072,130 +9017,23 @@
                   "type": "object"
                 },
                 "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "the tabs in their order"
-          }
-        },
-        "required": [
-          "format",
-          "tabs"
-        ],
-        "type": "object"
-      }
-    },
-    {
-      "name": "layout.apply",
-      "summary": "Build the tabs of a layout",
-      "command": "qcrew layout apply",
-      "args": {
-        "properties": {
-          "focus": {
-            "description": "show the first new tab",
-            "type": "boolean"
-          },
-          "layout": {
-            "description": "the layout to build",
-            "properties": {
-              "format": {
-                "description": "number of the format, 1",
-                "type": "integer"
-              },
-              "name": {
-                "description": "name of the space, used for a new one",
-                "type": "string"
-              },
-              "tabs": {
-                "anyOf": [
-                  {
-                    "items": {
-                      "properties": {
-                        "name": {
-                          "description": "name of the tab",
-                          "type": "string"
-                        },
-                        "root": {
-                          "description": "the split tree of the tab",
-                          "properties": {
-                            "command": {
-                              "description": "program of the pane with its arguments, the default shell if missing",
-                              "items": {
-                                "type": "string"
-                              },
-                              "type": "array"
-                            },
-                            "dir": {
-                              "description": "absolute directory of the pane on the server's machine",
-                              "type": "string"
-                            },
-                            "direction": {
-                              "description": "right or down for a split, missing for a pane",
-                              "enum": [
-                                "right",
-                                "down"
-                              ],
-                              "type": "string"
-                            },
-                            "env": {
-                              "description": "KEY=value variables on top of the default environment",
-                              "items": {
-                                "type": "string"
-                              },
-                              "type": "array"
-                            },
-                            "first": {
-                              "description": "left or upper part of a split",
-                              "type": "object"
-                            },
-                            "name": {
-                              "description": "name of the pane",
-                              "type": "string"
-                            },
-                            "ratio": {
-                              "description": "share of the first part of a split, between 0 and 1",
-                              "type": "number"
-                            },
-                            "second": {
-                              "description": "right or lower part",
-                              "type": "object"
-                            }
-                          },
-                          "type": "object"
-                        }
-                      },
-                      "required": [
-                        "root"
-                      ],
-                      "type": "object"
-                    },
-                    "type": "array"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "the tabs in their order"
               }
             },
             "required": [
-              "format",
-              "tabs"
+              "format"
             ],
             "type": "object"
           },
           "new_space": {
-            "description": "create a space that holds the tabs",
+            "description": "create a space for the layout",
             "type": "boolean"
           },
           "space": {
-            "description": "add the tabs to this space",
+            "description": "add the tabs to this space, those of the first stack to its active one",
             "type": "string"
           },
           "tab": {
-            "description": "replace this tab and end its programs, the layout holds one tab",
+            "description": "replace this tab and end its program",
             "type": "string"
           }
         },
@@ -9218,7 +9056,7 @@
                 "type": "null"
               }
             ],
-            "description": "the new panes"
+            "description": "their panes, in the same order"
           },
           "space": {
             "description": "space of the new tabs",
@@ -10009,7 +9847,7 @@
     },
     {
       "name": "pane.edit_scrollback",
-      "summary": "Open the output of a pane in the editor",
+      "summary": "Open the output of a pane in the editor, in a tab of its own",
       "protocol_only": true,
       "args": {
         "properties": {
@@ -13067,10 +12905,6 @@
       "summary": "a tab has a new size"
     },
     {
-      "name": "tab.zoomed",
-      "summary": "a pane was zoomed to the whole tab, or back"
-    },
-    {
       "name": "stack.created",
       "summary": "a stack was split off another one"
     },
@@ -13104,7 +12938,7 @@
     },
     {
       "name": "pane.closed",
-      "summary": "a pane is gone"
+      "summary": "a pane was closed and goes with its tab"
     },
     {
       "name": "pane.renamed",
@@ -13116,7 +12950,7 @@
     },
     {
       "name": "pane.moved",
-      "summary": "a pane moved, space and tab are where it is now"
+      "summary": "a pane moved with its tab, space and stack are where it is now"
     },
     {
       "name": "pane.cleared",
@@ -13125,10 +12959,6 @@
     {
       "name": "pane.exited",
       "summary": "the program of a pane ended"
-    },
-    {
-      "name": "layout.changed",
-      "summary": "the splits of a tab changed"
     },
     {
       "name": "client.attached",

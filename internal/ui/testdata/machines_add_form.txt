@@ -1,60 +1,60 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                   ▱ Files   ⤢   ↯ Actions |
-| ❖ Spaces 2  ⚇ Ag┌──────────────────────────────────────────────────────────────────────┐────────────────┐|
-| ▾ this machine  │ Add machine                                                        × │                │|
-| · home          │ ──────────────────────────────────────────────────────────────────── │                │|
-| ▾ one           │  From your ssh config    Enter by hand                               │                │|
-| · on one        │                                                                      │                │|
-|                 │ Address or IP  is not a host name or IP                              │                │|
-|                 │  -oProxyCommand=x                                                    │                │|
-|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
-|                 │ User, empty for the one ssh takes                                    │                │|
-|                 │                                                                      │                │|
-|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
-|                 │ Port, empty for the one ssh takes  must be a number from 1 to 65535  │                │|
-|                 │  70000                                                               │                │|
-|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
-|                 │ Name in the sidebar, empty for the address                           │                │|
-|                 │                                                                      │                │|
-|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
-|                 │ Kept by qcrew, your ssh config stays as it is. ssh still picks the   │                │|
-|                 │ key.                                                                 │                │|
-|                 │                                                                      │                │|
-|                 │                                                    Cancel   Connect  │                │|
-|      « Hide side└──────────────────────────────────────────────────────────────────────┘────────────────┘|
+| ≡ Menu   + New space    │  1   ×  +  ◫ Split                    │  2   ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
+| ❖ Spaces 2  ⚇ Ag┌──────────────────────────────────────────────────────────────────────┐                 |
+| ▾ this machine  │ Add machine                                                        × │                 |
+| · home          │ ──────────────────────────────────────────────────────────────────── │                 |
+| ▾ one           │  From your ssh config    Enter by hand                               │                 |
+| · on one        │                                                                      │                 |
+|                 │ Address or IP  is not a host name or IP                              │                 |
+|                 │  -oProxyCommand=x                                                    │                 |
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
+|                 │ User, empty for the one ssh takes                                    │                 |
+|                 │                                                                      │                 |
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
+|                 │ Port, empty for the one ssh takes  must be a number from 1 to 65535  │                 |
+|                 │  70000                                                               │                 |
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
+|                 │ Name in the sidebar, empty for the address                           │                 |
+|                 │                                                                      │                 |
+|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
+|                 │ Kept by qcrew, your ssh config stays as it is. ssh still picks the   │                 |
+|                 │ key.                                                                 │                 |
+|                 │                                                                      │                 |
+|                 │                                                    Cancel   Connect  │                 |
+|      « Hide side└──────────────────────────────────────────────────────────────────────┘                 |
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................................aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbb|
-|.ddeeeeeeeeeeee..d.fffffffffffb.........................................................d................b|
-|ggghhhhggggggggggd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.d................b|
-|.ddeee...........d.aaaaaaaaaaaaaaaaaaaaaa..ccccccccccccccc..............................d................b|
-|.b...............d......................................................................d................b|
-|.................d.bbbbbbbbbbbbbiiiiiiiiiiiiiiiiiiiiiiiiii..............................d................b|
-|.................d......................................................................d................b|
-|.................d.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.d................b|
-|.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................d................b|
-|.................d......................................................................d................b|
-|.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.d................b|
-|.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii..d................b|
-|.................d......................................................................d................b|
-|.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.d................b|
-|.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...........................d................b|
-|.................d......................................................................d................b|
-|.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.d................b|
-|.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...d................b|
-|.................d.bbbb.................................................................d................b|
-|.................d......................................................................d................b|
-|.................d...................................................aaaaaaaa.jjjjjjjjj.d................b|
-|aaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.................|
+|.eeffffffffffff..e.gggggggggggb.........................................................e.................|
+|dddhhhhdddddddddde.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
+|.eefff...........e.aaaaaaaaaaaaaaaaaaaaaa..ccccccccccccccc..............................e.................|
+|.b...............e......................................................................e.................|
+|.................e.bbbbbbbbbbbbbiiiiiiiiiiiiiiiiiiiiiiiiii..............................e.................|
+|.................e......................................................................e.................|
+|.................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................e.................|
+|.................e......................................................................e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii..e.................|
+|.................e......................................................................e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...........................e.................|
+|.................e......................................................................e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.................|
+|.................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...e.................|
+|.................e.bbbb.................................................................e.................|
+|.................e......................................................................e.................|
+|.................e...................................................aaaaaaaa.jjjjjjjjj.e.................|
+|aaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.................|
 |..........................................................................................................|
 
 a "\x1b[2;7m"
 b "\x1b[90m"
 c "\x1b[1;7;34m"
-d "\x1b[34m"
-e "\x1b[1;90m"
-f "\x1b[1m"
-g "\x1b[7m"
+d "\x1b[7m"
+e "\x1b[34m"
+f "\x1b[1;90m"
+g "\x1b[1m"
 h "\x1b[1;7m"
 i "\x1b[31m"
 j "\x1b[1;7;4;34m"

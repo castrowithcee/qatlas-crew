@@ -37,10 +37,10 @@ func TestSameButtonNumbers(t *testing.T) {
 	}
 }
 
-// The screen of these tests: pane 1 has columns 0 to 39, panes 2 and 3 have 40
-// to 79, one above the other with the border at row 12.
+// The screen of these tests: pane 1 has columns 0 to 38 and those of panes 2 and 3,
+// one above the other, start at 40, with the frames in them.
 func TestClickFocuses(t *testing.T) {
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, panes).framed()
 	ids := f.paneIDs()
 	focus := func(id state.ID) string { return fmt.Sprintf(`pane.focus {"id":%q}`, id) }
 	f.click(50, 5)
@@ -57,10 +57,7 @@ func TestClickFocuses(t *testing.T) {
 }
 
 func TestFrameButtons(t *testing.T) {
-	f := start(t, wide, 25, func(s *state.Session) {
-		panes(s)
-		_, _ = s.SplitStack(s.Spaces[0].Stacks()[0].ID, state.Down, 0, "", "")
-	})
+	f := start(t, wide, 25, panes).framed()
 	ids := f.paneIDs()
 	at := func(action string) (x, y int) {
 		for _, tile := range f.model.tiles(f.model.layout()) {
@@ -112,11 +109,11 @@ func TestDragBorder(t *testing.T) {
 }
 
 func TestScrollbarGestures(t *testing.T) {
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, panes).framed()
 	id := f.paneIDs()[0]
 	scrollTo := func(offset int) string { return fmt.Sprintf(`pane.scroll_to {"pane":%q,"offset":%d}`, id, offset) }
 	f.show(id, func(s *proto.Screen) { s.Scroll = proto.Scroll{Total: 220} }) // 21 rows, the thumb has 2
-	const bar = 38
+	const bar = 37
 	f.click(bar, 1)
 	f.want(scrollTo(199))
 	f.click(bar, 21) // on the thumb
@@ -176,7 +173,7 @@ func TestMouseGoesToTheProgram(t *testing.T) {
 }
 
 func TestWheelFocuses(t *testing.T) {
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, panes).framed()
 	id := f.paneIDs()[1]
 	f.server.Show(id, clienttest.Screen(37, 10))
 	f.settle()

@@ -183,7 +183,7 @@ func New(o Options) *Server {
 		counting:   make(chan struct{}, 1),
 	}
 	if o.StateDir != "" {
-		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}
+		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Older: []int{1}, Now: o.Now}
 	}
 	s.openSettings()
 	s.openSSHAgent()
@@ -385,19 +385,17 @@ func (s *Server) sync(launch launch) {
 	var fresh []*pane
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				live[id] = true
-				if s.panes[id] == nil {
-					s.panes[id] = newPane(s, id, launch.of(id))
-					s.panes[id].env = s.paneEnv(sp.ID, t.ID, id)
-					fresh = append(fresh, s.panes[id])
-				}
+			id := t.Pane.ID
+			live[id] = true
+			if s.panes[id] == nil {
+				s.panes[id] = newPane(s, id, launch.of(id))
+				s.panes[id].env = s.paneEnv(sp.ID, t.ID, id)
+				fresh = append(fresh, s.panes[id])
 			}
-			for _, f := range t.Frames(framing) {
-				s.panes[f.Pane].noBar.Store(!bars)
-				cols, rows := s.inset(f.Pane)
-				s.panes[f.Pane].setSize(f.Inner.W-cols, f.Inner.H-rows, t.Cell())
-			}
+			room := framing.Inner(state.Rect{W: t.Cols, H: t.Rows})
+			s.panes[id].noBar.Store(!bars)
+			cols, rows := s.inset(id)
+			s.panes[id].setSize(room.W-cols, room.H-rows, t.Cell())
 		}
 	}
 	focused := s.focused()
@@ -446,9 +444,7 @@ func (s *Server) snapshot(c *client) api.State {
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				st.Panes = append(st.Panes, s.paneFor(c, s.panes[id]))
-			}
+			st.Panes = append(st.Panes, s.paneFor(c, s.panes[t.Pane.ID]))
 			if status := s.agentStatus(c, t); status != "" {
 				st.AgentStatus[t.ID] = status
 			}

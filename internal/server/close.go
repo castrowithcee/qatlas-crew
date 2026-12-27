@@ -16,45 +16,35 @@ func init() {
 
 // closeCheck answers later: looking at programs can take a while.
 func (c *client) closeCheck(p api.Target) (any, error) {
-	ids, panes, err := c.s.panesOf(p.ID)
+	pane, err := c.s.paneOf(p.ID)
 	if err != nil {
 		return nil, err
 	}
 	return deferred(func() (any, error) {
-		var out api.CloseCheck
-		for i := range ids {
-			name, known := "", false
-			if panes[i] != nil {
-				name, known = c.s.runningIn(panes[i])
-			}
-			switch {
-			case !known:
-				out.Unknown = true
-			case name != "":
-				out.Programs = append(out.Programs, name)
-			}
+		name, known := "", false
+		if pane != nil {
+			name, known = c.s.runningIn(pane)
+		}
+		out := api.CloseCheck{Unknown: !known}
+		if known && name != "" {
+			out.Programs = []string{name}
 		}
 		return out, nil
 	}), nil
 }
 
-// panesOf returns the panes of a tab, or the one pane id names.
-func (s *Server) panesOf(id state.ID) (ids []state.ID, panes []*pane, err error) {
+// paneOf returns the pane that is or is in what id names, a tab or a pane.
+func (s *Server) paneOf(id state.ID) (*pane, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if _, tab, err := s.session.FindTab(id); err == nil {
-		ids = tab.PaneIDs()
-	} else if slices.ContainsFunc(s.session.Spaces, func(sp *state.Space) bool {
-		return slices.ContainsFunc(sp.Tabs, func(t *state.Tab) bool { return t.Pane(id) != nil })
-	}) {
-		ids = []state.ID{id}
-	} else {
-		return nil, nil, state.ErrNotFound
+	_, tab, err := s.session.FindTab(id)
+	if err != nil {
+		_, tab, err = s.session.FindPane(id)
 	}
-	for _, id := range ids {
-		panes = append(panes, s.panes[id])
+	if err != nil {
+		return nil, state.ErrNotFound
 	}
-	return ids, panes, nil
+	return s.panes[tab.Pane.ID], nil
 }
 
 // runningIn names what closing the pane would end, "" for nothing. known is

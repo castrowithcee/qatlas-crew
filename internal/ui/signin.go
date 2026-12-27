@@ -180,7 +180,7 @@ func (m *Model) followLogins() {
 			return false
 		}
 		return !slices.ContainsFunc(own.c.Spaces(), func(sp *state.Space) bool {
-			return slices.ContainsFunc(sp.Tabs, func(t *state.Tab) bool { return t.Pane(l.pane) != nil })
+			return slices.ContainsFunc(sp.Tabs, func(t *state.Tab) bool { return t.Pane.ID == l.pane })
 		})
 	})
 	if i >= 0 {

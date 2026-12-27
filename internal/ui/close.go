@@ -41,7 +41,7 @@ func (m *Model) closePaneID(id state.ID) {
 	}
 	c := closing{what: "pane", method: api.MethodPaneClose, id: id,
 		lost: func(m *Model) bool { _, t := m.paneByID(id); return t == nil }}
-	if len(sp.Tabs) == 1 && len(tab.PaneIDs()) == 1 {
+	if len(sp.Tabs) == 1 {
 		c.space, c.last = sp.ID, lastDetail(sp, c.what)
 	}
 	m.closeAsking(c)

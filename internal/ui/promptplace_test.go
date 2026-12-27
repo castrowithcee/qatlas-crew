@@ -229,7 +229,7 @@ func TestPromptApplyKeys(t *testing.T) {
 }
 
 func TestSelectingAboveThePromptWindow(t *testing.T) {
-	f, id := writing(t, wide, 24, 0, panes)
+	f, id := writing(t, wide, 24, 0, onePane)
 	f.press("ctrl+e")
 	f.server.Requests()
 	at := f.tile(id)

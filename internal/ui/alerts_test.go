@@ -50,7 +50,7 @@ func telling(t *testing.T, set *config.Notify, sys *teller) (*fixture, state.ID)
 			t.Fatal(err)
 		}
 		_, second, _ := s.FindTab(tab)
-		hidden = second.PaneIDs()[0]
+		hidden = second.Pane.ID
 	})
 	f.model.side.Alerts = &Alerts{
 		Settings: func() config.Notify { return *set }, System: sys,

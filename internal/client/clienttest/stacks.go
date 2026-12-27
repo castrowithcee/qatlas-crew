@@ -36,7 +36,7 @@ func (s *Server) stack(method string, p params) error {
 		if err != nil {
 			return err
 		}
-		return s.session.FocusPane(me, t.PaneIDs()[0])
+		return s.session.FocusPane(me, t.Pane.ID)
 	case api.MethodStackFocus:
 		return s.session.SelectStack(me, p.ID)
 	case api.MethodStackFocusLast:

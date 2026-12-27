@@ -103,9 +103,7 @@ func (m *Model) watchAlerts() {
 		status := map[string]string{}
 		for _, sp := range one.Client.Spaces() {
 			for _, t := range sp.Tabs {
-				for _, id := range t.PaneIDs() {
-					status[string(id)] = one.Client.Pane(id).AgentStatus
-				}
+				status[string(t.Pane.ID)] = one.Client.Pane(t.Pane.ID).AgentStatus
 			}
 		}
 		q := m.alerts.queues[one.ID]
@@ -207,10 +205,8 @@ func (m *Model) openKey(key string) {
 func findPane(c *client.Client, id state.ID) (*state.Space, *state.Tab) {
 	for _, sp := range c.Spaces() {
 		for _, t := range sp.Tabs {
-			for _, p := range t.PaneIDs() {
-				if p == id {
-					return sp, t
-				}
+			if t.Pane.ID == id {
+				return sp, t
 			}
 		}
 	}

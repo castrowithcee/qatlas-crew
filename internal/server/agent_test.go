@@ -141,7 +141,7 @@ func TestReportsAreNotTrusted(t *testing.T) {
 	// name another pane.
 	term.print(t, "\x1b]7501;state=blocked:app=secret-app:kind=question:msg=c2VjcmV0LW1zZw==\x1b\\")
 	c.waitStatus(first.Pane, agent.OtherAgent, api.AgentBlocked)
-	c.wantState("the pane next to it", second, " blocked blocked")
+	c.wantState("the pane next to it", second, "  blocked")
 	term.print(t, "\x1b]7501;state=nonsense\x1b\\\x1b]7501;state=idle:app=")
 	for range 100 {
 		term.print(t, strings.Repeat("x", 1000))

@@ -44,7 +44,7 @@ func (s *Session) NameAgent(pane ID, name string) error {
 			return fmt.Errorf("%w: pane %q has the agent name", ErrInvalid, other)
 		}
 	}
-	p := t.Pane(pane)
+	p := &t.Pane
 	if p.AgentName == name {
 		return nil
 	}
@@ -66,10 +66,8 @@ func (s *Session) AgentPane(name string) ID {
 func (s *Session) namedAgents() (out []*Pane) {
 	for _, sp := range s.Spaces {
 		for _, t := range sp.Tabs {
-			for _, p := range t.Root.leaves() {
-				if p.AgentName != "" {
-					out = append(out, p)
-				}
+			if t.Pane.AgentName != "" {
+				out = append(out, &t.Pane)
 			}
 		}
 	}

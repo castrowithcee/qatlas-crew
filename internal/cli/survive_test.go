@@ -262,6 +262,49 @@ func TestRestartKeepsPrograms(t *testing.T) {
 	}
 }
 
+// Both programs of a tab that an earlier version split go on in the next server,
+// each in a tab of its own.
+func TestRestartSeparatesSplitTabs(t *testing.T) {
+	l := newHome(t)
+	k := startTicker(t, l)
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := &ticker{t: t, l: l, path: filepath.Join(shortDir(t), "tick")}
+	var made api.Created
+	if err := call(connect(t, l, session.Default), api.MethodPaneSplit, api.PaneSplit{Pane: k.pane, Direction: api.Right,
+		Launch: api.Launch{Command: []string{exe, "test-tick", other.path}}}, &made); err != nil {
+		t.Fatal(err)
+	}
+	other.pane = made.Pane
+	other.await("a first line", func() bool { return len(other.ticks()) > 0 })
+	kill(t, serverPID(t, l, session.Default))
+	s, err := session.Open(l, session.Default)
+	if err != nil {
+		t.Fatal(err)
+	}
+	split := fmt.Sprintf(`{"format":1,"data":{"names":true,"session":{"id":"se_1","next_id":99,"recent":[%q,%q],"spaces":[{"id":"sp_2",
+		"name":"old","tabs":[{"id":"tb_3","name":"both","cols":80,"rows":24,"root":{"axis":1,"ratio":0.5,
+		"first":{"pane":{"id":%q}},"second":{"pane":{"id":%q,"name":"right"}}}}]}]}}}`, other.pane, k.pane, k.pane, other.pane)
+	if err := os.WriteFile(filepath.Join(s.StateDir(), "state.json"), []byte(split), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	startSession(t, l, session.Default)
+	var st api.State
+	if err := call(connect(t, l, session.Default), api.MethodStateGet, nil, &st); err != nil {
+		t.Fatal(err)
+	}
+	tabs := st.Spaces[0].Tabs
+	if len(st.Spaces) != 1 || len(tabs) != 2 || tabs[0].Name != "both" || tabs[0].Pane.ID != k.pane ||
+		tabs[1].Name != "right" || tabs[1].Pane.ID != other.pane {
+		t.Errorf("tabs %+v", tabs)
+	}
+	k.checkContinued(k.count())
+	other.checkContinued(other.count())
+	k.stop(other.pid)
+}
+
 // After an update the new program replaces the servers. If its server does not
 // start, the programs still go on, and a later restart brings them back.
 func TestRestartRunning(t *testing.T) {

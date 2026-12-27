@@ -91,8 +91,9 @@ func TestScrollbackInTheEditor(t *testing.T) {
 				t.Errorf("%q %v", b, err)
 			}
 			checkPrivate(t, command[1])
-			if now := s.place(c, pane); now.zoomed != made.Pane || now.focus != made.Pane {
-				t.Errorf("the editor does not fill the tab: %+v", now)
+			if now := s.place(c, pane); now.zoomed != zoomed || now.focus != made.Pane || now.tabs != before.tabs+1 ||
+				len(now.active) != 2 || now.active[0] == before.active[0] || now.active[1] != before.active[1] {
+				t.Errorf("the editor has no tab in the stack: %+v", now)
 			}
 			editor.exit(pty.Result{})
 			waitGone(t, command[1])

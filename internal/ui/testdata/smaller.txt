@@ -1,21 +1,21 @@
-| 1 ×  +  ◫  Actions |
-|┌────────┐┌────────┐|
-|│abc     ││        │|
-|│        │└────────┘|
-|│        │┌────────┐|
-|└────────┘└────────┘|
+| 1  +  ◫ │  Actions |
+|abc      │          |
+|         │          |
+|         │          |
+|         │ 3  +  ◫ ─|
+|         │          |
 |                    |
 
-|aaaaabbbbbbbbbbbbbbb|
-|ccccccccccdddddddddd|
-|c........cd........d|
-|c........cdddddddddd|
-|c........cdddddddddd|
-|ccccccccccdddddddddd|
+|aaabbbbbbcdbbbbbbbbb|
+|.........c..........|
+|.........c..........|
+|.........c..........|
+|.........cdddbbbbbbc|
+|.........c..........|
 |....................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[34m"
-d "\x1b[90m"
+c "\x1b[90m"
+d "\x1b[7m"
 cursor none

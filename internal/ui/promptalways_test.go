@@ -30,9 +30,7 @@ func alwaysOpen(t *testing.T, width, height int, setup func(*state.Session), lac
 	f.model.side.Prompts.Always = func() bool { return f.always }
 	for _, sp := range f.client.Spaces() {
 		for _, tab := range sp.Tabs {
-			for _, id := range tab.PaneIDs() {
-				f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: promptAgent})
-			}
+			f.server.Describe(api.Pane{ID: tab.Pane.ID, Status: api.StatusRunning, Agent: promptAgent})
 		}
 	}
 	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {

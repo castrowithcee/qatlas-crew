@@ -52,12 +52,9 @@ func (s *Server) framing() (state.Framing, bool) {
 	if s.settings != nil {
 		p = s.settings.Config().Panes
 	}
-	f := state.Framing{NoOuter: !p.OuterBorders, NoGaps: !p.Gaps}
-	switch p.Borders {
-	case config.BordersAlways:
+	var f state.Framing
+	if p.Borders == config.BordersAlways {
 		f.Borders = state.FrameAlways
-	case config.BordersOff:
-		f.Borders = state.FrameOff
 	}
 	return f, p.Scrollbars
 }

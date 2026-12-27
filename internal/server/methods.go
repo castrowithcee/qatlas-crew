@@ -220,7 +220,7 @@ func (c *client) resize(p api.Size) (any, error) {
 
 // create runs fn, which adds a pane and returns its ID or that of the space or
 // tab it is in, and shows it to the client if asked.
-func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Tab, state.ID, error)) (any, error) {
+func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Tab, error)) (any, error) {
 	if err := checkLaunch(l.Launch); err != nil {
 		return nil, err
 	}
@@ -236,7 +236,7 @@ func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Ta
 			}
 			viewer = v
 		}
-		t, id, err := fn(c.s.session)
+		t, err := fn(c.s.session)
 		if err != nil {
 			return err
 		}
@@ -244,9 +244,9 @@ func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Ta
 		if err != nil {
 			return err
 		}
-		out = api.Created{Space: sp.ID, Tab: t.ID, Pane: id}
+		out = api.Created{Space: sp.ID, Tab: t.ID, Pane: t.Pane.ID}
 		if focus {
-			return c.s.session.FocusPane(viewer, id)
+			return c.s.session.FocusPane(viewer, t.Pane.ID)
 		}
 		return nil
 	})
@@ -267,16 +267,16 @@ func (c *client) spaceCreate(p api.SpaceCreate) (any, error) {
 	if auto {
 		name = startName(from.Dir)
 	}
-	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, error) {
 		newSpace := s.NewSpace
 		if auto {
 			newSpace = s.NewAutoSpace
 		}
 		sp, err := s.FindSpace(newSpace(name, ""))
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
-		return sp.Tabs[0], sp.Tabs[0].PaneIDs()[0], nil
+		return sp.Tabs[0], nil
 	})
 }
 
@@ -298,20 +298,20 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 		from = launch{Launch: from.Launch, inheritedDir: true}
 		from.Dir = dir
 	}
-	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, error) {
 		newTab := func() (state.ID, error) { return s.NewTab(space, p.Name, p.Group) }
 		if p.Stack != "" {
 			newTab = func() (state.ID, error) { return s.NewTabIn(p.Stack, p.Name, p.Group) }
 		}
 		id, err := newTab()
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		_, t, err := s.FindTab(id)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
-		return t, t.PaneIDs()[0], nil
+		return t, nil
 	})
 }
 
@@ -339,13 +339,13 @@ func (c *client) focused() state.ID {
 
 func (c *client) paneSplit(p api.PaneSplit) (any, error) {
 	from := c.splitLaunch(p.Launch, p.Pane)
-	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, error) {
 		id, err := s.SplitPane(p.Pane, directions[p.Direction], p.Ratio)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		_, t, err := s.FindPane(id)
-		return t, id, err
+		return t, err
 	})
 }
 

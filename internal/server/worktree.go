@@ -81,7 +81,7 @@ func (s *Server) openGroups() (all []openGroup) {
 		for _, g := range sp.Groups {
 			o := openGroup{space: sp.ID, group: g.ID, path: g.Path}
 			if i := slices.IndexFunc(sp.Tabs, func(t *state.Tab) bool { return t.Group == g.ID }); i >= 0 {
-				o.tab, o.pane = sp.Tabs[i].ID, sp.Tabs[i].PaneIDs()[0]
+				o.tab, o.pane = sp.Tabs[i].ID, sp.Tabs[i].Pane.ID
 			}
 			all = append(all, o)
 		}
@@ -338,7 +338,7 @@ func (c *client) showMain(main, label string, focus bool, out *api.WorktreeOpene
 	sp, err := c.s.session.FindSpace(space)
 	if err == nil {
 		tab := sp.HomeTab()
-		out.Space, out.Tab, out.Pane = space, tab.ID, tab.PaneIDs()[0]
+		out.Space, out.Tab, out.Pane = space, tab.ID, tab.Pane.ID
 	}
 	c.s.mu.Unlock()
 	if err != nil {
@@ -366,16 +366,16 @@ func (c *client) focusPane(pane state.ID, focus bool) error {
 func (c *client) addSpace(dir, name string) (state.ID, error) {
 	l := launch{Launch: api.Launch{Dir: dir}, inheritedDir: true}
 	title := startName(dir)
-	res, err := c.create(l, false, func(s *state.Session) (*state.Tab, state.ID, error) {
+	res, err := c.create(l, false, func(s *state.Session) (*state.Tab, error) {
 		newSpace, name := s.NewSpace, name
 		if name == "" {
 			newSpace, name = s.NewAutoSpace, title
 		}
 		sp, err := s.FindSpace(newSpace(name, ""))
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
-		return sp.Tabs[0], sp.Tabs[0].PaneIDs()[0], nil
+		return sp.Tabs[0], nil
 	})
 	if err != nil {
 		return "", err
@@ -396,23 +396,23 @@ func (c *client) addGroup(space, group state.ID, w git.Worktree, name string,
 		name = worktreePrefix
 	}
 	l := launch{Launch: api.Launch{Dir: w.Path}, inheritedDir: true}
-	res, err := c.create(l, focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	res, err := c.create(l, focus, func(s *state.Session) (*state.Tab, error) {
 		if group == "" {
 			id, err := s.AddGroup(space, name, w.Path, w.Branch)
 			if err != nil {
-				return nil, "", err
+				return nil, err
 			}
 			group = id
 		}
 		id, err := s.NewTab(space, "", group)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		_, t, err := s.FindTab(id)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
-		return t, t.PaneIDs()[0], nil
+		return t, nil
 	})
 	if err != nil {
 		return "", "", "", "", err

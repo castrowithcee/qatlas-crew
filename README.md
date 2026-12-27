@@ -112,8 +112,9 @@ programs keep running, and `qcrew` shows them again as you left them.
 With the mouse, the row of each group holds `+` and `Split`, the top row also `Actions`, and the sidebar has `Menu` and
 `New space` above its tabs. What can be clicked lights up under the pointer.
 
-`Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab
-until you leave it. In `Resize the group`, `h` `j` `k` `l` or the arrows move a border, and `esc` or `×` leaves.
+`Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), in a tab of its own
+in the same group. When you leave it, the tab before is shown again. In `Resize the group`, `h` `j` `k` `l` or the arrows
+move a border, and `esc` or `×` leaves.
 
 `Go to a space or pane` lists every space with its panes. Type to search by space, branch, folder, tab or
 agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
@@ -210,9 +211,9 @@ A wrong, unknown or doubled entry is reported with its line, and all others appl
 
 `commands` in `config.yaml` gives a key to a line of shell text. `key` and `command` are needed, the key follows the
 rules above. `type` is `shell` (the default, runs in the background and only reports a failure), `pane` (a new pane
-beside the focused one) or `popup` (a window over the panes). A popup takes all keys and the mouse, closes when its
-program ends or with `×`, and takes `width` and `height` as cells or as a share such as `"80%"`, half the screen if not
-set. It also stands in the list of actions, under its `description` or else the command.
+in a group beside that of the focused one) or `popup` (a window over the panes). A popup takes all keys and the mouse,
+closes when its program ends or with `×`, and takes `width` and `height` as cells or as a share such as `"80%"`, half
+the screen if not set. It also stands in the list of actions, under its `description` or else the command.
 
 ```yaml
 commands:
@@ -296,8 +297,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the version give way.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
-- Click a pane to focus it. The upper border of the focused pane, if there is one, has buttons to zoom its group and
-  close it.
+- Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
+  with more than one group, one to zoom its group.
 - `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
   space it leaves empty goes away. `Last group` goes back to the group used before, in any space. Scripts use
   `qcrew pane move`.
@@ -318,26 +319,19 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 ### Panes
 
-A space is divided into groups, and each tab shows one terminal. Groups that follow each other in one direction form a
-row, side by side or one above the other. They are all the same size, also after you split or close one. A split in the
-other direction counts as one group of the row. Once you have moved a line of a row, by mouse or keys, your sizes stay:
-a split halves only its neighbor, and a closed group leaves its room to a neighbor. Double-click a line of the row or
-pick `Even out the row` to make them equal again.
+A space is divided into groups, each with its own tabs, and each tab shows one terminal. The commands call a group a
+`stack`. Groups that follow each other in one direction form a row, side by side or one above the other. They are all
+the same size, also after you split or close one. A split in the other direction counts as one group of the row. Once
+you have moved a line of a row, by mouse or keys, your sizes stay: a split halves only its neighbor, and a closed group
+leaves its room to a neighbor. Double-click a line of the row or pick `Even out the row` to make them equal again.
 
 `Zoom the group`, also `Zoom` in the menu of a terminal, shows the active group alone; `Unzoom` in the top row or the
 same action brings the others back. Focus keys work meanwhile and show the other group alone.
 
-A tab from an earlier version may still hold several panes; click one to focus it. `qcrew pane` commands and layouts
-still work with them.
-
 The settings page has these under `Panes`. The panes are framed, and their programs sized, by the settings on the
 machine of the session, so every client looking at a tab sees the same. A change holds for running programs at once.
 
-- `pane_borders`: `auto`, the default, frames the panes of a split, `always` also a lone pane, and `off` none.
-- `pane_outer_borders: false` draws no borders along the outside of the terminals, only between panes. A zoomed pane
-  then has none.
-- `pane_gaps: false` lets neighbors share one line. By default each pane has its own border; with `pane_borders: off`
-  a blank column or row then separates them.
+- `pane_borders`: `off`, the default, draws no frames, `always` frames every pane.
 - `pane_scrollbars: false` shows no scrollbar and gives programs its column.
 - The upper border of a pane with an agent names the agent and its folder, unless the pane has a name of its own.
   `show_agent_labels_on_pane_borders: false` shows the title of the program there, as for other panes. This one is read
@@ -923,6 +917,8 @@ qcrew session delete work   # remove the files of a stopped session
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
   `attach` brings it back.
+- **Split tabs:** a session saved with several panes in one tab gets a tab for each of them in the same group, and
+  their programs go on.
 - **Older server:** opening a session on this machine replaces its server if that is of an older release than `qcrew`,
   without a question, and says so for a moment. Every program in a pane goes on. A newer server always stays, and so does
   one whose version cannot be compared, such as a development build. The switch waits up to ten seconds for a git action
@@ -972,22 +968,29 @@ and so does opening a session on another machine through SSH. `allow_nested: tru
 [settings](#settings-and-data) lifts this.
 
 Scripts drive a running session with `qcrew space`, `tab`, `pane`, `terminal` and `events`; `qcrew help` lists them.
-`qcrew pane neighbor`, `edges` and `processes` tell what is beside a pane, where it reaches the edge of its tab and
-which programs run in it. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
+`qcrew pane split` opens a pane in a new group beside that of another one and answers with its ID. `pane focus
+--direction`, `swap`, `resize`, `even` and `zoom` act on the group of a pane, and `pane move --tab` puts the tab of a
+pane behind another one, with `--direction` into a new group beside it, or with `--space` into another space; the tab
+keeps its ID and name. `qcrew stack` works on the groups themselves. `qcrew pane neighbor`, `edges` and `processes` tell
+which pane is in the group beside, on which sides the group reaches the edge of the space and which programs run in a
+pane. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
 `qcrew space get`, `tab get`, `pane get` and `pane current` show one of what the `list` commands show, and
 `qcrew space move-block w3 w4 --before w1` moves several spaces together. `qcrew pane input --right-click pane` hands the
 right button to the program of a pane, like the entry in its menu.
 `qcrew pane clear-agent-authority` and `release-agent` forget what an integration reported about an agent.
-`qcrew layout export w1 > layout.json` saves the tabs, splits, names, directories and start commands of a space or
-tab, and `qcrew layout apply --new-space --file layout.json` builds them again. Without `--new-space` the tabs are added
-to a space, and `--tab` replaces one tab and ends its programs. A pane without a command starts the default shell.
+`qcrew layout export w1 > layout.json` saves the groups, tabs, names, directories and start commands of a space or one
+tab, and `qcrew layout apply --new-space --file layout.json` builds them again. Without `--new-space` the tabs of the
+first group join the active group of a space and the others get groups beside it, and `--tab` replaces one tab and ends
+its program. A pane without a command starts the default shell. A layout of format 1, whose tabs are split into panes,
+can still be applied: each of these panes gets a group.
 
 Scripts can say things about a pane or a space of their own, for instance
 `qcrew pane report-metadata --source ci --title "deploy" --token build=passed --ttl-ms 60000`. A reported title shows on
-the frame of the pane and `--display-agent` replaces the name of the agent there and in the sidebar; state labels and tokens show in
-`get`, `list` and the events, as do those of `qcrew space report-metadata`. Values are cut to 80 characters without control
-characters, and a report with `--seq` is dropped if it is not newer than the last one of its source.
+the frame of the pane, with `pane_borders: always`, and `--display-agent` replaces the name of the agent there and in the
+sidebar; state labels and tokens show in `get`, `list` and the events, as do those of `qcrew space report-metadata`.
+Values are cut to 80 characters without control characters, and a report with `--seq` is dropped if it is not newer than
+the last one of its source.
 
 `qcrew terminal attach w1:p2` shows the terminal of one pane in your own and types into it. The pane has the size of your
 terminal until you detach with `ctrl+b q`; `ctrl+b ctrl+b` types `ctrl+b`, and `--takeover` replaces another client that
@@ -1337,7 +1340,7 @@ format: 1
 theme: auto               # colors of the user interface, see above
 window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" for none
 scrollback_lines: 10000   # 100 to 1000000
-file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
+file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a tab of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
 confirm_close: running    # ask before closing a tab or pane: running, always or never; never also for spaces
 prompt_new_workspace_name: false   # true: a new space asks for its name
@@ -1353,9 +1356,7 @@ sidebar_start_collapsed: false   # true: hidden until you show it
 status_indicators: dots   # dots or symbols
 redraw_on_focus_gained: true   # draw everything again when the terminal gets the focus back
 tooltips: true            # explain a button when the pointer rests on it
-pane_borders: auto        # auto, always or off
-pane_outer_borders: true  # false: no borders along the outside of the terminals
-pane_gaps: true           # false: neighbors share one line
+pane_borders: off         # always or off
 pane_scrollbars: true     # false: programs get the column of the scrollbar too
 show_agent_labels_on_pane_borders: true   # false: the title of the program
 terminal_images: true     # whether programs in new panes may show images

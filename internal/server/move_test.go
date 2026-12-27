@@ -1,6 +1,7 @@
 package server
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -23,9 +24,8 @@ func TestMovePaneKeepsTheProgramRunning(t *testing.T) {
 	c.must(api.MethodTabCreate, api.TabCreate{Space: home.Space}, &tab)
 	fake.next(t)
 
-	// Half of a tab, less the frame and the column of the scrollbar.
-	term.waitSize(t, 47, 38)
-	sizes := term.resizes()
+	term.waitSize(t, 49, 40)
+	sizes, moves := term.resizes(), 0
 	check := func(made api.Created, cols, rows uint16, changes int) {
 		t.Helper()
 		if made.Pane != split.Pane {
@@ -36,8 +36,13 @@ func TestMovePaneKeepsTheProgramRunning(t *testing.T) {
 		if got := term.resizes(); got != sizes {
 			t.Errorf("%d changes of size, want %d", got, sizes)
 		}
-		c.typeText(split.Pane, string(made.Tab)+";")
-		term.waitInput(t, string(made.Tab)+";")
+		if made.Tab != split.Tab {
+			t.Errorf("the tab is %s now, was %s", made.Tab, split.Tab)
+		}
+		word := string(made.Space) + strings.Repeat("+", moves) + ";"
+		moves++
+		c.typeText(split.Pane, word)
+		term.waitInput(t, word)
 		var st api.State
 		c.must(api.MethodStateGet, nil, &st)
 		at(t, st, split.Pane)
@@ -48,21 +53,19 @@ func TestMovePaneKeepsTheProgramRunning(t *testing.T) {
 	}
 	var made api.Created
 	c.must(api.MethodPaneMove, api.PaneMove{Pane: split.Pane, Tab: tab.Tab, Focus: true}, &made)
-	check(made, 47, 38, 0)
+	check(made, 49, 40, 0)
 	c.must(api.MethodPaneMove, api.PaneMove{Pane: split.Pane, Space: home.Space, Focus: true}, &made)
-	check(made, 99, 40, 1)
+	check(made, 49, 40, 0)
 	c.must(api.MethodPaneMove, api.PaneMove{Pane: split.Pane, NewSpace: true, Focus: true}, &made)
-	check(made, 99, 40, 0)
+	check(made, 99, 40, 1)
 	select {
 	case <-fake.started:
 		t.Error("a program was started anew")
 	default:
 	}
 	s.stop()
-	s = startSaved(t, newFake(), dir, time.Hour)
-	_, st := s.attach(100, 40)
-	if len(st.Spaces) != 2 || st.Spaces[1].ID != made.Space || st.Spaces[1].Tabs[0].PaneIDs()[0] != split.Pane {
-		t.Errorf("restored %d spaces", len(st.Spaces))
+	if raw := savedState(dir); strings.Count(raw, `{"id":"sp_`) != 2 || !strings.Contains(raw, `{"id":"`+string(made.Space)+`"`) {
+		t.Errorf("saved %s", raw)
 	}
 }
 

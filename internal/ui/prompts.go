@@ -180,7 +180,7 @@ func (m *Model) promptsWithin(c *client.Client, id state.ID) (n int) {
 		}
 		for _, sp := range c.Spaces() {
 			for _, t := range sp.Tabs {
-				if t.Pane(w.pane) != nil && (id == w.pane || id == t.ID || id == t.Group || id == sp.ID) {
+				if t.Pane.ID == w.pane && (id == w.pane || id == t.ID || id == t.Group || id == sp.ID) {
 					n++
 				}
 			}
@@ -214,7 +214,7 @@ func (m *Model) draftSign(c *client.Client, id state.ID) span {
 
 func hasPane(c *client.Client, id state.ID) bool {
 	return slices.ContainsFunc(c.Spaces(), func(sp *state.Space) bool {
-		return slices.ContainsFunc(sp.Tabs, func(t *state.Tab) bool { return t.Pane(id) != nil })
+		return slices.ContainsFunc(sp.Tabs, func(t *state.Tab) bool { return t.Pane.ID == id })
 	})
 }
 

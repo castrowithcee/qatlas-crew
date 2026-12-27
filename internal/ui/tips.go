@@ -225,9 +225,6 @@ func (m *Model) fullName(t target, r Rect) string {
 			return ""
 		}
 		name, beside = TabName(sp, tab), tabExtra
-		if tab.Zoomed != "" {
-			beside += 2 // its sign
-		}
 	case onSpace:
 		name, beside = m.spaceName(t)
 	case onAgent:

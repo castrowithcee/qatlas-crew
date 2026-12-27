@@ -59,6 +59,7 @@ type Client struct {
 	notices []api.Notification // to show, not yet taken
 
 	session state.Session
+	splits  map[state.ID]state.ID // see noteSplits
 	panes   map[state.ID]api.Pane
 	agents  map[state.ID]string // of spaces and tabs
 	git     map[state.ID]api.Git
