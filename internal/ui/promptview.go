@@ -32,6 +32,9 @@ type promptPage struct {
 }
 
 func (m *Model) promptPage(place promptPlace) promptPage {
+	if place.as == config.PromptLine {
+		return m.linePage(place)
+	}
 	out := promptPage{box: place.box, inner: place.box}
 	if out.framed() {
 		out.inner = Rect{out.box.X + 1, out.box.Y + 1, out.box.Width - 2, out.box.Height - 2}
@@ -126,7 +129,11 @@ func (m *Model) drawPrompts(c *canvas) (boxes []Rect) {
 
 func (m *Model) drawPrompt(c *canvas, place promptPlace) {
 	p, w := m.promptPage(place), place.w
-	w.targets = p.targets
+	w.targets, w.inLine = p.targets, place.as == config.PromptLine
+	if w.inLine {
+		m.drawLine(c, place, p)
+		return
+	}
 	w.closeSign = Rect{p.box.X + p.box.Width - 4, p.box.Y, 3, 1}
 	c.ClearArea(uv.Rect(p.box.X, p.box.Y, p.box.Width, p.box.Height))
 	if p.framed() {
@@ -181,6 +188,9 @@ func sendsPrompt(k tea.Key) bool {
 
 func (m *Model) promptKeyPress(w *promptWindow, k tea.Key) {
 	m.dirty = true
+	if m.lineKey(w, &k) {
+		return
+	}
 	if applies := m.appliesPrompt(k); applies || sendsPrompt(k) {
 		if !k.IsRepeat {
 			m.writePrompt(w, !applies)
@@ -218,6 +228,9 @@ func (m *Model) promptResult(w *promptWindow, r tui.EditorResult) {
 	}
 	if r.Paste {
 		m.pasteKey()
+	}
+	if w.as == config.PromptLine {
+		m.relayout() // the line may have grown or shrunk
 	}
 }
 
@@ -281,7 +294,7 @@ func (m *Model) promptGesture(w *promptWindow, g Gesture) {
 // text, then the search of the editor.
 func (m *Model) promptClick(place promptPlace, g Gesture) {
 	p, w := m.promptPage(place), place.w
-	if end := p.box.X + p.box.Width - 1; g.Y == p.box.Y && g.X >= end-closeCells && g.X < end {
+	if end := p.box.X + p.box.Width - 1; place.as != config.PromptLine && g.Y == p.box.Y && g.X >= end-closeCells && g.X < end {
 		m.cancelPrompt(w)
 		return
 	}
@@ -289,24 +302,7 @@ func (m *Model) promptClick(place promptPlace, g Gesture) {
 	click := tea.MouseClickMsg(mouseAt(g, g.X, g.Y))
 	r := mouse.Handle(click)
 	if id, ok := look.Clicked(r); ok {
-		switch id {
-		case promptApply:
-			m.writePrompt(w, false)
-		case promptSend:
-			m.writePrompt(w, true)
-		case promptCancel:
-			m.cancelPrompt(w)
-		case promptCopy:
-			m.clip, _ = w.editor.Snapshot()
-		case promptUndo:
-			m.actPrompt(w, tui.ActionEditorUndo)
-		case promptRedo:
-			m.actPrompt(w, tui.ActionEditorRedo)
-		case promptSearch:
-			m.actPrompt(w, tui.ActionEditorFind)
-		default:
-			m.choosePromptLayout(w, strings.TrimPrefix(id, promptMove))
-		}
+		m.pressPromptButton(place, id, g)
 		return
 	}
 	if w.editor == nil {
@@ -318,6 +314,31 @@ func (m *Model) promptClick(place promptPlace, g Gesture) {
 	}
 	res, _ := w.editor.Click(r)
 	m.promptResult(w, res)
+}
+
+// pressPromptButton does what the button of that ID says.
+func (m *Model) pressPromptButton(place promptPlace, id string, g Gesture) {
+	w := place.w
+	switch id {
+	case promptApply:
+		m.writePrompt(w, false)
+	case promptSend:
+		m.writePrompt(w, true)
+	case promptCancel:
+		m.cancelPrompt(w)
+	case promptCopy:
+		m.clip, _ = w.editor.Snapshot()
+	case promptUndo:
+		m.actPrompt(w, tui.ActionEditorUndo)
+	case promptRedo:
+		m.actPrompt(w, tui.ActionEditorRedo)
+	case promptSearch:
+		m.actPrompt(w, tui.ActionEditorFind)
+	case promptLayoutList:
+		m.layoutMenu(place, g.X, g.Y)
+	default:
+		m.choosePromptLayout(w, strings.TrimPrefix(id, promptMove))
+	}
 }
 
 // actPrompt does what a button of the editor stands for.

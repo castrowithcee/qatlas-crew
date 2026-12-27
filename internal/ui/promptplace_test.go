@@ -19,6 +19,7 @@ import (
 func writing(t *testing.T, width, height, above int, setup func(*state.Session)) (*fixture, state.ID) {
 	t.Helper()
 	f := start(t, width, height, setup)
+	f.opensAs(config.PromptBelow)
 	id := f.paneIDs()[0]
 	f.describe(id)
 	f.writeRows(id, above)
@@ -184,7 +185,7 @@ func TestPromptBelowShortOutput(t *testing.T) {
 }
 
 func TestPromptLayoutIsRemembered(t *testing.T) {
-	f, path := startSettings(t, wide, 24, "format: 1\n")
+	f, path := startSettings(t, wide, 24, "format: 1\nprompt_layout: below\n")
 	f.describe(f.paneIDs()[0])
 	f.settle()
 	layout := func(want string) {
@@ -324,6 +325,7 @@ func TestWheelAboveThePromptWindow(t *testing.T) {
 
 func TestImagesAboveThePromptWindow(t *testing.T) {
 	f := startImages(t, tea.ImageProtocolKitty, onePane)
+	f.opensAs(config.PromptBelow)
 	id := f.client.Focused()
 	f.describe(id)
 	f.writeRows(id, 0)

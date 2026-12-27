@@ -33,7 +33,7 @@ type promptPlace struct {
 type promptChoice struct{ over, as string }
 
 func promptLayouts() []settingChoice {
-	return []settingChoice{{"below", config.PromptBelow}, {"beside", config.PromptBeside}, {"free", config.PromptFree},
+	return []settingChoice{{"line", config.PromptLine}, {"below", config.PromptBelow}, {"beside", config.PromptBeside}, {"free", config.PromptFree},
 		{"large", config.PromptLarge}}
 }
 
@@ -41,7 +41,7 @@ func (m *Model) savedPromptLayout() string {
 	if p := m.side.Prompts; p != nil && p.Layout != nil {
 		return p.Layout()
 	}
-	return config.PromptBelow
+	return config.PromptLine
 }
 
 // promptLayout is the layout the user wants.
@@ -123,35 +123,26 @@ func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
 func (m *Model) placePrompt(w *promptWindow, t *tile, area Rect) promptPlace {
 	r := t.outer
 	r.Width, r.Height = max(min(r.Width, area.X+area.Width-r.X), 0), max(min(r.Height, area.Y+area.Height-r.Y), 0)
+	line := r.Width >= promptLineCols && r.Height >= promptLineRoom
 	if m.narrow() || r.Width < promptCols || r.Height < promptRows {
-		return promptPlace{w: w, box: r, room: r, covers: true}
+		return m.placeSmall(w, t, r, line)
 	}
-	p := promptPlace{w: w, room: r, as: w.as}
-	if r.Height >= promptRows+promptOutput {
-		p.fits = append(p.fits, config.PromptBelow)
-	}
-	if r.Width >= 2*promptCols && m.client.Can(proto.CapPaneInset) {
-		p.fits = append(p.fits, config.PromptBeside)
-	}
-	if r.Width > promptCols || r.Height > promptRows {
-		p.fits = append(p.fits, config.PromptFree)
-	}
-	p.fits = append(p.fits, config.PromptLarge)
+	p := promptPlace{w: w, room: r, as: w.as, fits: m.layoutsFor(r, line)}
 	if !slices.Contains(p.fits, p.as) {
 		p.as = config.PromptLarge
-		if p.fits[0] == config.PromptBelow {
+		if slices.Contains(p.fits, config.PromptBelow) {
 			p.as = config.PromptBelow
 		}
 	}
 	t.prompt = w
 	switch p.as {
+	case config.PromptLine:
+		m.placeLine(&p, t)
 	case config.PromptBelow:
 		width := min(r.Width, promptMostCols)
 		height := min(max(cmp.Or(w.size.below, r.Height/3), promptRows, m.promptNeeds(w, width)), r.Height-promptOutput)
 		p.box = Rect{r.X + (r.Width-width)/2, r.Y + r.Height - height, width, height}
-		cut := t.outer.Y + t.outer.Height - p.box.Y
-		t.outer.Height, t.inner.Height = t.outer.Height-cut, max(t.inner.Height-cut, 0)
-		lift(t)
+		cutBelow(t, p.box.Y)
 	case config.PromptBeside:
 		width := min(max(cmp.Or(w.size.beside, r.Width/2), promptCols), r.Width-promptCols)
 		p.box = Rect{r.X + r.Width - width, r.Y, width, r.Height}
@@ -163,6 +154,45 @@ func (m *Model) placePrompt(w *promptWindow, t *tile, area Rect) promptPlace {
 		p.box, p.covers = r, true
 	}
 	return p
+}
+
+// placeSmall places a window where only the line, if that, has room beside the whole screen.
+func (m *Model) placeSmall(w *promptWindow, t *tile, r Rect, line bool) promptPlace {
+	p := promptPlace{w: w, box: r, room: r, covers: true}
+	if !line {
+		return p
+	}
+	p.fits = []string{config.PromptLine, config.PromptLarge}
+	if w.as == config.PromptLine {
+		p.as, p.covers = w.as, false
+		m.placeLine(&p, t)
+	}
+	return p
+}
+
+// layoutsFor are the layouts there is room for in the terminal at r.
+func (m *Model) layoutsFor(r Rect, line bool) (fits []string) {
+	if line {
+		fits = append(fits, config.PromptLine)
+	}
+	if r.Height >= promptRows+promptOutput {
+		fits = append(fits, config.PromptBelow)
+	}
+	if r.Width >= 2*promptCols && m.client.Can(proto.CapPaneInset) {
+		fits = append(fits, config.PromptBeside)
+	}
+	if r.Width > promptCols || r.Height > promptRows {
+		fits = append(fits, config.PromptFree)
+	}
+	fits = append(fits, config.PromptLarge)
+	return fits
+}
+
+// cutBelow takes the rows from y on from what shows of a pane. Its program keeps its size.
+func cutBelow(t *tile, y int) {
+	cut := t.outer.Y + t.outer.Height - y
+	t.outer.Height, t.inner.Height = t.outer.Height-cut, max(t.inner.Height-cut, 0)
+	lift(t)
 }
 
 // freeBox is a free window in r of at least rows rows: where the user put it, else in the middle, always all of it

@@ -24,6 +24,7 @@ import (
 func agents(t *testing.T, width, height int, setup func(*state.Session)) *fixture {
 	t.Helper()
 	f := start(t, width, height, setup)
+	f.opensAs(config.PromptBelow)
 	for _, sp := range f.client.Spaces() {
 		for _, tab := range sp.Tabs {
 			f.describe(tab.Pane.ID)
@@ -270,7 +271,7 @@ func TestPromptOfASmallTerminal(t *testing.T) {
 	ids := f.paneIDs()
 	f.on("pane:" + string(ids[0]))
 	f.press("ctrl+e")
-	if p := f.placed(); p.box != f.model.layout().panes || len(p.fits) != 0 {
+	if p := f.placed(); p.box != f.model.layout().panes || !slices.Equal(p.fits, []string{config.PromptLine, config.PromptLarge}) {
 		t.Errorf("it is at %+v", p)
 	}
 	f.model.focusPane(ids[1])
@@ -283,6 +284,7 @@ func TestPromptOfASmallTerminal(t *testing.T) {
 
 func TestPromptInTheNarrowView(t *testing.T) {
 	f := startSide(t, 50, 30, &Sidebar{}, spacesNamed("api", "web"))
+	f.opensAs(config.PromptLarge)
 	f.describe(f.client.Focused())
 	f.settle()
 	f.press("ctrl+e")
