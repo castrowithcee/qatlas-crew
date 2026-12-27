@@ -1,5 +1,5 @@
-// Package overview is what a tab with the overview of a space shows: how all its repositories stand, and the agents running in it. It
-// runs no git itself, the server answers for its own machine. All names and contents are untrusted.
+// Package overview is what a tab with the overview of a space shows: how all its repositories stand, and the agents
+// running in it. It runs no git itself, the server answers for its own machine. All names and contents are untrusted.
 package overview
 
 import (

@@ -200,6 +200,7 @@ func (f *fixture) click(label string) {
 func (f *fixture) open() {
 	f.t.Helper()
 	f.click("Overview")
+	f.wait("the tab", func() bool { return f.area.shown }) // before it asks for anything
 	f.sync()
 }
 
@@ -260,8 +261,7 @@ func TestOverview(t *testing.T) {
 func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f := start(t, 50, 24, demo())
 	f.click("Switch")
-	f.click("Overview")
-	f.sync()
+	f.open()
 	f.snapshot("narrow")
 	f.click("code")
 	f.sync()
@@ -454,8 +454,7 @@ func TestPageActions(t *testing.T) {
 	f.click("claude working")
 	f.sync()
 	f.sent(api.MethodPaneFocus)
-	f.click("Overview")
-	f.sync()
+	f.open()
 	f.click("Open as space")
 	f.sync()
 	f.sent(api.MethodSpaceCreate)
