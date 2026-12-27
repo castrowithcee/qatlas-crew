@@ -29,6 +29,7 @@ type host struct {
 	slow   time.Duration
 	empty  bool     // the session has no space
 	lacks  []string // capabilities
+	os     string   // that the server names, empty for an older one
 	tries  []time.Time
 	starts []bool
 	server *clienttest.Server // the newest one
@@ -60,7 +61,7 @@ func (h *host) serve(t *testing.T, name string) *proto.Conn {
 	if h.empty {
 		setup = nil
 	}
-	s, conn := clienttest.Start(t, setup, h.lacks...)
+	s, conn := clienttest.StartOn(t, h.os, setup, h.lacks...)
 	h.server = s
 	return conn
 }

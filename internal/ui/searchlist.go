@@ -26,6 +26,13 @@ type listRow struct {
 	more  bool // goes on the text of the row above, which was wrapped
 	split int  // where the second of two columns starts, 0 for one column
 	spans []span
+	links []rowLink
+}
+
+// rowLink is a part of a row that does something else than the row.
+type rowLink struct {
+	x, width int
+	name     string
 }
 
 // listButton is an action of a searchList. Its key does it too.
@@ -34,7 +41,9 @@ type listButton struct {
 	label  string // "" for one that only its key does
 	main   bool   // the one a click on a row does
 	manage bool   // it changes the list, so it stands in the head
-	run    func(m *Model, s *searchList, id string)
+	// with says whether it is there for the chosen row, nil for always.
+	with func(id string) bool
+	run  func(m *Model, s *searchList, id string)
 }
 
 // searchList is a window with a search line above a list. It keeps its size
@@ -52,6 +61,12 @@ type searchList struct {
 	// and the number of the filter.
 	rows    func(m *Model, words []string, only, width int) []listRow
 	filters []string // the first one shows everything
+	// filtered hears of the filter that the user chose.
+	filtered func(m *Model, only int)
+	// more are chips after the filters.
+	more func() []listChip
+	// link does what a link of a row stands for.
+	link    func(m *Model, name string)
 	buttons []listButton
 	// complete takes tab, where the input can be completed.
 	complete func(m *Model)
@@ -81,7 +96,8 @@ type listPlace struct{ row, height int }
 type searchListLayout struct {
 	windowLayout
 	input, body Rect
-	chips       []Rect
+	chips       []listChip
+	chipsAt     []Rect
 	tabs        []Rect
 	below       []string
 	belowSeps   []string
@@ -100,28 +116,6 @@ func holdsAll(text string, words []string) bool {
 	return true
 }
 
-// flow sets things of these widths one after the other in rows of width w, and
-// returns how many rows they take.
-func flow(widths []int, x, y, w, gap int) (out []Rect, rows int) {
-	used := 0
-	for _, width := range widths {
-		width = min(width, max(w, 0))
-		if rows == 0 || used+width > w {
-			used, rows = 0, rows+1
-		}
-		out = append(out, Rect{x + used, y + rows - 1, width, 1})
-		used += width + gap
-	}
-	return out, rows
-}
-
-func (s *searchList) chip(i int) string {
-	if i == s.only {
-		return "● " + s.filters[i]
-	}
-	return "○ " + s.filters[i]
-}
-
 func (s *searchList) window() popupWindow {
 	w := popupWindow{title: s.title, aside: s.note, width: cmp.Or(s.width, searchWidth),
 		height: cmp.Or(s.height, searchHeight), fills: true}
@@ -129,7 +123,7 @@ func (s *searchList) window() popupWindow {
 		wb := windowButton{label: b.label, surface: "choice:" + strconv.Itoa(i),
 			target: target{kind: onItem, action: "button", row: i}, main: b.main}
 		switch {
-		case b.label == "":
+		case b.label == "" || b.with != nil && !b.with(s.chosen):
 		case b.manage:
 			w.manage = append(w.manage, wb)
 		default:
@@ -156,24 +150,26 @@ func (s *searchList) frame(m *Model) searchListLayout {
 		l.belowAt = in.Y + in.Height + 1
 	}
 	l.input = Rect{in.X, in.Y, in.Width, min(fieldRows, in.Height)}
-	var widths []int
-	for i := range s.filters {
-		widths = append(widths, m.method.StringWidth(s.chip(i)))
-	}
-	chips, n := flow(widths, in.X, in.Y+l.input.Height, in.Width, 2)
-	l.chips = chips
-	used := min(l.input.Height+n, in.Height)
+	used := min(l.input.Height+s.placeChips(m, &l), in.Height)
 	// The scrollbar is beside the content.
 	l.body = Rect{in.X, in.Y + used, in.Width + 1, in.Height - used}
 	return l
 }
 
+// words are those of the search, in lower case.
+func (s *searchList) words() []string { return strings.Fields(strings.ToLower(s.input.String())) }
+
 func (s *searchList) layout(m *Model) searchListLayout {
 	l := s.frame(m)
 	// The column of the bar stays free, so that the text never moves.
-	words := strings.Fields(strings.ToLower(s.input.String()))
-	l.rows = s.rows(m, words, s.only, max(l.body.Width-1, 1))
+	l.rows = s.rows(m, s.words(), s.only, max(l.body.Width-1, 1))
+	before := s.chosen
 	s.follow(l.rows, l.body.Height)
+	if s.chosen != before { // it may have other buttons, all in the head
+		rows := l.rows
+		l = s.frame(m)
+		l.rows = rows
+	}
 	s.first = max(min(s.first, len(l.rows)-l.body.Height), 0)
 	return l
 }
@@ -194,6 +190,9 @@ func (s *searchList) follow(rows []listRow, height int) {
 		end := now.row
 		if end+1 < len(rows) && rows[end+1].tail {
 			end++
+		}
+		if !slices.ContainsFunc(rows[end+1:], func(r listRow) bool { return r.id != "" }) {
+			end = max(end, min(len(rows)-1, now.row+height-2)) // no key goes on to the lines below the last one
 		}
 		s.first = max(min(s.first, now.row-1), end-height+1, 0)
 	}
@@ -263,15 +262,6 @@ func (s *searchList) scrollTo(m *Model, top int) {
 	m.relayout()
 }
 
-// filter shows what filter i lets through.
-func (s *searchList) filter(m *Model, i int) {
-	if n := len(s.filters); n > 0 {
-		s.only = (i + n) % n
-		s.restart()
-		m.relayout()
-	}
-}
-
 // restart goes to the first match after a change of what is shown.
 func (s *searchList) restart() {
 	s.first, s.chosen, s.shown = 0, "", listPlace{}
@@ -332,8 +322,7 @@ func (s *searchList) key(m *Model, k tea.Key) {
 		s.move(m, page)
 	case k.String() == "shift+tab":
 		s.filter(m, s.only-1)
-	case k.Code == tea.KeyBackspace && s.input.String() == "" && s.only != 0:
-		s.filter(m, 0)
+	case k.Code == tea.KeyBackspace && s.input.String() == "" && s.clearChip(m):
 	default:
 		s.search(m, func() { s.input.edit(m, k) })
 	}
@@ -363,13 +352,18 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 				id += ":more"
 			}
 			add(Surface{ID: "row:" + id, Rect: at}, target{kind: onItem, action: "row", id: state.ID(l.rows[i].id)})
+			for _, link := range l.rows[i].links {
+				add(Surface{ID: "link:" + id + ":" + link.name, Rect: Rect{at.X + link.x, at.Y, link.width, 1}},
+					target{kind: onItem, action: "link", id: state.ID(link.name),
+						tip: "Show only what has the tag " + clean(link.name, false)})
+			}
 		}
 	}
 	if s.tabs != nil {
 		s.tabs.place(l.tabs, add)
 	}
-	for i, r := range l.chips {
-		add(Surface{ID: "chip:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "filter", row: i})
+	for i, r := range l.chipsAt {
+		add(Surface{ID: "chip:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "filter", row: i, tip: l.chips[i].tip})
 	}
 }
 
@@ -411,7 +405,11 @@ func (s *searchList) click(m *Model, t target, g Gesture) {
 	case "tab":
 		s.tabs.pick(m, t.row)
 	case "filter":
-		s.filter(m, t.row)
+		if chips := s.chips(); t.row < len(chips) {
+			chips[t.row].press(m)
+		}
+	case "link":
+		s.link(m, string(t.id))
 	case "button":
 		s.press(m, s.buttons[t.row])
 	}
@@ -434,13 +432,7 @@ func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 			c.line(l.content.X, y, l.content.Width, span{line, look.Current().Quiet})
 		}
 	}
-	for i, r := range l.chips {
-		style := look.Current().Quiet
-		if i == s.only {
-			style = look.Current().Accent
-		}
-		c.line(r.X, r.Y, r.Width, span{s.chip(i), style})
-	}
+	l.drawChips(c)
 	markText(c, s.Marked())
 	return m.drawField(c, l.input, &s.input, s.hint, true)
 }
@@ -455,7 +447,7 @@ func (s *searchList) drawRows(m *Model, c *canvas, l searchListLayout) {
 		}
 		c.line(l.body.X, l.body.Y+y, width, spans...)
 	}
-	m.markIcons(c, Rect{l.body.X, l.body.Y, width, l.body.Height}, look.IconNames()...)
+	m.markIcons(c, Rect{l.body.X, l.body.Y, width, l.body.Height}, listIcons...)
 	if len(l.rows) == 0 && l.body.Height > 0 {
 		c.line(l.body.X, l.body.Y, l.body.Width, span{" Nothing matches.", look.Current().Quiet})
 	}

@@ -6,7 +6,6 @@ package clienttest
 import (
 	"encoding/json"
 	"errors"
-	"net"
 	"strings"
 	"sync"
 	"testing"
@@ -66,44 +65,6 @@ func (s *Server) Problems(problems ...string) {
 // Answer makes the result of a request from its arguments, or a refusal with a
 // code. A string as result of a refusal is its message.
 type Answer func(params json.RawMessage) (result any, code string)
-
-// Start returns a server and the client's end of the connection to it. setup
-// prepares the session, nil leaves it empty. An older server lacks capabilities.
-func Start(t testing.TB, setup func(*state.Session), lacks ...string) (*Server, *proto.Conn) {
-	t.Helper()
-	near, far := net.Pipe()
-	s := &Server{t: t, line: &line{Conn: near}, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{},
-		agents: map[state.ID]string{}, git: map[state.ID]api.Git{},
-		folders: map[state.ID]api.GitFolder{}}
-	if setup != nil {
-		setup(s.session)
-	}
-	hello := proto.Hello{
-		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: capabilities(lacks), Program: "test",
-	}
-	ready := make(chan error, 1)
-	go func() {
-		var err error
-		s.conn, err = proto.ServerHandshake(s.line, hello)
-		ready <- err
-	}()
-	conn, err := proto.ClientHandshake(&clientEnd{far, s.line}, hello)
-	if err = errors.Join(err, <-ready); err != nil {
-		t.Fatal(err)
-	}
-	ended := make(chan struct{})
-	go func() {
-		defer close(ended)
-		s.serve()
-	}()
-	t.Cleanup(func() {
-		_ = conn.Close()
-		_ = s.conn.Close()
-		<-ended
-	})
-	return s, conn
-}
 
 // Close ends the connection like a server that stops.
 func (s *Server) Close() { _ = s.conn.Close() }

@@ -60,6 +60,8 @@ type Sidebar struct {
 	Panes func() config.PaneSettings `json:"-"`
 	// RedrawOnFocus says whether the screen is drawn again when the focus comes back, nil for yes.
 	RedrawOnFocus func() bool `json:"-"`
+	// Tooltips says whether buttons explain themselves under a resting pointer, nil for yes.
+	Tooltips func() bool `json:"-"`
 	// Mouse are the settings of the mouse, nil for their defaults.
 	Mouse func() config.Mouse `json:"-"`
 	// Theme returns the theme setting, nil for the default.
@@ -92,6 +94,8 @@ type Sidebar struct {
 	Collapsed []state.ID `json:"collapsed,omitempty"`
 	// Cards shows the repositories of a space as cards, not as a table.
 	Cards bool `json:"cards,omitempty"`
+	// SnippetSource is the source the list of snippets shows alone, "" for all.
+	SnippetSource string `json:"snippet_source,omitempty"`
 }
 
 // LoadSidebar reads what was saved in file. Changes are saved there again. The
@@ -136,6 +140,8 @@ func (s *Sidebar) settings() config.SidebarSettings {
 func (s *Sidebar) snippetRun() bool { return s.SnippetRun == nil || s.SnippetRun() }
 
 func (s *Sidebar) redrawOnFocus() bool { return s.RedrawOnFocus == nil || s.RedrawOnFocus() }
+
+func (s *Sidebar) tooltips() bool { return s.Tooltips == nil || s.Tooltips() }
 
 func (s *Sidebar) statusLine() bool { return s.StatusLine == nil || s.StatusLine() }
 
