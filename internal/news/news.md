@@ -5,6 +5,49 @@ Under it, each piece of news is a "### Title" with one sentence below, and "### 
 as one paragraph. Write for users, without internal numbers or names.
 -->
 
+## v0.4.0-rc.1
+
+### Groups with their own tabs
+Split a space to the right, left, up or down into groups that each have their own row of tabs, and drag tabs from one group to another.
+
+### Overview, Files, Git and single files as tabs
+`Overview`, `Files`, `Git` and every file you open are tabs now, which you can put beside a terminal and which come back with the session.
+
+### One terminal in each tab
+A tab shows exactly one terminal; terminals that shared a tab before get a tab each in the same group, and their programs go on.
+
+### Agents of other spaces beside your terminals
+Drag an agent from the sidebar or pick `Open beside` to work with it here, while it stays in its own space.
+
+### A line that grows as you write to an agent
+`Edit prompt` or `ctrl+g` opens a line under the agent that grows with your text and sends it with `enter`; every agent keeps its own, and other layouts can be moved and resized.
+
+### A line under every agent for good
+Turn on `Always open` in the settings to have the line under every agent; what you type there never answers a question of the agent.
+
+### Snippets in a folder, with scripts
+Snippets are single files in `~/.qatlas/snippets/` now, may have several lines, comments, defaults and choices, and can be scripts that also run on your other machines; those you have are taken over.
+
+### Snippets on all your devices
+Connect a private repository in the settings to keep your snippets the same everywhere, and turn on further sources such as those of a team.
+
+### All values of a snippet on one page
+Fill in all values at once and see above them the line that goes into the terminal.
+
+### Save what you see as a snippet
+Select text in a terminal and pick `Save as snippet` in its menu; the selection now stays after copying until you click or press a key.
+
+### Preview files in your browser
+Show HTML, SVG and PDF files and pictures in your browser, also from another machine, and see changes at once.
+
+### Icons, tooltips and tidier menus
+Every action has an icon, buttons explain themselves when the pointer rests on them, and menus show keys and groups.
+
+### Fixed
+- `Menu` and `New space` stay at the top of the sidebar.
+- Splits are even until you move a line yourself.
+- `events.wait` accepts every event the catalog names.
+
 ## v0.3.0
 
 ### Copy files between machines
