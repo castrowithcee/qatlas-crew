@@ -30,6 +30,8 @@ type snippetBook struct {
 	pane     state.ID
 	shell    string // which the commands must be written for
 	sources  map[string]*snippets.Source
+	readonly map[string]bool   // sources nothing is written to
+	names    map[string]string // what a source is called, by the key of sources
 	all      []snippetEntry
 	problems []string // what was left out, and why
 	err      error    // why the own source cannot be used at all
@@ -83,6 +85,41 @@ func (m *Model) readSnippets(pane state.ID) snippetBook {
 
 // writable reports whether the own source may be changed.
 func (b snippetBook) writable() bool { return b.sources[ownSource] != nil }
+
+// canWrite reports whether the snippets of a source may be changed.
+func (b snippetBook) canWrite(source string) bool {
+	return b.sources[source] != nil && !b.readonly[source]
+}
+
+// targets are the sources a snippet can be saved in, the own one first.
+func (b snippetBook) targets() []string {
+	var out []string
+	for name := range b.sources {
+		if b.canWrite(name) {
+			out = append(out, name)
+		}
+	}
+	slices.SortFunc(out, func(a, c string) int {
+		if (a == ownSource) != (c == ownSource) {
+			if a == ownSource {
+				return -1
+			}
+			return 1
+		}
+		return strings.Compare(a, c)
+	})
+	return out
+}
+
+func (b snippetBook) label(source string) string {
+	if name := b.names[source]; name != "" {
+		return name
+	}
+	if source == ownSource {
+		return "Mine"
+	}
+	return source
+}
 
 // offered are the snippets for the shell of the pane. A text fits every shell.
 func (b snippetBook) offered() []snippetEntry {

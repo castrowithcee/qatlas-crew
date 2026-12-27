@@ -367,6 +367,22 @@ type to search by name, text or tag. The list of actions also finds each snippet
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. A file that cannot
   be read is left out, the others stay, and the window says why. A folder of a newer format is never written.
 
+The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
+
+- `Name`, then `Kind`: `Command`, which a shell reads, or `Text`, such as a prompt.
+- The command or text. It grows to eight lines and then scrolls, `Large editor` makes window and field bigger, and
+  `enter` starts a new line.
+- Each `{{name}}` in it gets a row while you type, with a comment or example, a default and choices split by commas.
+  What you wrote there stays until you save, even while the name is missing from the text.
+- `Tags`: `enter` or a comma makes a chip, `×` or `backspace` in the empty field removes it, and the tags you already
+  use are offered below. What is still typed counts when you save.
+- `Offered on`: Linux, macOS and Windows. With none chosen it is offered on all of them.
+- `Written for`, for commands: `sh, bash, zsh` or PowerShell. A new snippet starts with the shell of the terminal in
+  front.
+
+`ctrl+s` or `Save` saves, `esc` or `Cancel` closes and asks first if you have changed something. If the text looks like
+it holds a password or token, `Save` warns once and then offers `Save anyway`.
+
 ### Editing the prompt of an agent
 
 `Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the top row, in the

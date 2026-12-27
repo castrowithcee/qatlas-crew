@@ -2,144 +2,126 @@ package ui
 
 import (
 	"errors"
-	"strconv"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-kit/i18n"
 	"github.com/castrowithcee/qatlas-kit/snippets"
+	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-const snippetFormWidth = 72
-
-// The parts of the form, as the rows of its surfaces. The first are its fields.
 const (
-	snippetName = iota
-	snippetText
-	snippetTags
-	snippetFields
-	snippetSave   = snippetFields
-	snippetCancel = snippetFields + 1
-)
+	snippetFormWidth  = 84
+	snippetLargeWidth = 120
+	snippetRowsMost   = 8 // of the text before it scrolls
 
-var snippetLabels = [snippetFields]string{"Name", "Text or command", "Tags, split by commas"}
+	// The buttons in the foot, as the rows of their surfaces.
+	snippetSave   = -1
+	snippetCancel = -2
+
+	// Parts of the form that can have the keyboard. Buttons are named by what they do.
+	partName   = "name"
+	partText   = "text"
+	partTag    = "tag"
+	partSave   = "save"
+	partCancel = "cancel"
+)
 
 // snippetForm makes a new snippet or changes one.
 type snippetForm struct {
-	book   snippetBook
-	old    *snippetEntry    // nil for a new one
-	base   snippets.Snippet // holds what the form does not ask for
-	fields [snippetFields]renaming
-	start  [snippetFields]string // as they were opened
-	focus  int
+	book    snippetBook
+	old     *snippetEntry    // nil for a new one
+	base    snippets.Snippet // holds what the form does not ask for
+	replace string           // the source of the original, for a version of one's own
+
+	name, tag renaming
+	text      *tui.Editor
+	kind      string
+	shell     string
+	os        []string
+	tags      []string
+	vars      map[string]*snippetVar
+	in        string // the source it is saved in
+	start     snippetValues
+
+	focus  string
+	big    bool
+	top    int  // the first row of the content that shows
+	follow bool // the content scrolls to the part with the keyboard
 	note   string
+	warned bool // the text looks like a secret, and saving once more keeps it
 }
 
-func (m *Model) editSnippet(b snippetBook, old *snippetEntry) {
-	f := &snippetForm{book: b, old: old}
-	if old == nil && b.shell == snippets.ShellPowerShell {
-		f.base.Shell = b.shell
+// snippetValues are what the form showed when it opened.
+type snippetValues struct {
+	name, text, kind, shell, in string
+	tags, os                    []string
+}
+
+func newSnippetEditor(text string) (*tui.Editor, error) {
+	keys, ids := look.EditorKeys()
+	// The field of a form has neither search nor saving of its own.
+	ids.Find, ids.Back, ids.Save = "", "", ""
+	translator, err := tui.NewTranslator(i18n.English, i18n.Catalogs[tui.TextID]{}, keys)
+	if err != nil {
+		return nil, err
 	}
-	// The text may have several lines, which its field keeps.
-	f.fields[snippetText].Breaks = true
+	e, err := tui.NewEditor(tui.EditorSpec{Keys: ids, MaxBytes: maxPrompt, Wrap: true}, keys, translator)
+	if err != nil {
+		return nil, err
+	}
+	if err := e.Load(text); err != nil {
+		return nil, err
+	}
+	e.Update(tea.KeyPressMsg{Code: tea.KeyEnd, Mod: tea.ModCtrl}) // to go on writing
+	return e, nil
+}
+
+// editSnippet opens the form with old, nil for a new snippet. Editing one of a
+// source that is not written to makes a version of one's own.
+func (m *Model) editSnippet(b snippetBook, old *snippetEntry) {
+	f := &snippetForm{book: b, old: old, focus: partName, in: ownSource, kind: snippets.KindCommand, shell: b.shell}
 	if old != nil {
-		f.base = old.Snippet
-		for i, text := range []string{old.Name, old.Command, strings.Join(old.Tags, ", ")} {
-			if i == snippetText {
-				f.fields[i].Insert(strings.TrimRight(text, "\n"))
-			} else {
-				f.fields[i] = field(text)
-			}
-			f.start[i] = f.fields[i].String()
+		f.base, f.in = old.Snippet, old.source
+		f.kind, f.shell = old.KindOf(), old.ShellOf()
+		if !b.canWrite(old.source) {
+			f.replace, f.old, f.in = old.source, nil, ownSource
+			f.base.Replaces = old.source + "/" + old.ID
 		}
 	}
+	f.name = field(f.base.Name)
+	text := strings.TrimRight(f.base.Command, "\n")
+	editor, err := newSnippetEditor(text)
+	if err != nil {
+		m.inform("Not possible", "The snippet cannot be edited: "+err.Error())
+		return
+	}
+	f.text = editor
+	f.os, f.tags = slices.Clone(f.base.OS), slices.Clone(f.base.Tags)
+	f.loadVars()
+	f.start = f.values()
 	m.show(f)
 }
 
-// apply takes over the fields that were changed, so that what a field cannot
-// show stays in the file as it is.
-func (f *snippetForm) apply(s *snippets.Snippet) {
-	changed := func(i int) (string, bool) {
-		text := f.fields[i].String()
-		return text, f.old == nil || text != f.start[i]
-	}
-	if v, ok := changed(snippetName); ok {
-		s.Name = strings.TrimSpace(v)
-	}
-	if v, ok := changed(snippetText); ok {
-		s.Command = strings.TrimRight(v, "\n")
-	}
-	if v, ok := changed(snippetTags); ok {
-		s.Tags = nil
-		for _, tag := range strings.Split(v, ",") {
-			if tag = strings.TrimSpace(tag); tag != "" {
-				s.Tags = append(s.Tags, tag)
-			}
-		}
-	}
+func (f *snippetForm) body() string {
+	text, _ := f.text.Snapshot()
+	return strings.TrimRight(text, "\n")
 }
 
-func (f *snippetForm) save(m *Model) {
-	s := f.base
-	f.apply(&s)
-	if s.Name == "" || strings.TrimSpace(s.Command) == "" {
-		f.say(m, "A snippet needs a name and a text.")
-		return
-	}
-	switch _, err := s.Needs(); {
-	case errors.Is(err, snippets.ErrQuoted):
-		f.say(m, "A {{name}} must not stand in quotes, its value is quoted by itself.")
-		return
-	case err != nil:
-		f.say(m, "Not saved: "+err.Error())
-		return
-	}
-	saved, err := f.write(s)
-	switch {
-	case errors.Is(err, snippets.ErrChanged):
-		f.reread(m)
-	case err != nil:
-		f.say(m, "Not saved: "+err.Error())
-	default:
-		m.listSnippets(m.readSnippets(f.book.pane), saved.key())
-	}
+func (f *snippetForm) values() snippetValues {
+	return snippetValues{f.name.String(), f.body(), f.kind, f.shell, f.in, slices.Clone(f.tags), slices.Clone(f.os)}
 }
 
-// write adds s to the own source or puts it in place of the one that is edited.
-func (f *snippetForm) write(s snippets.Snippet) (snippetEntry, error) {
-	name := ownSource
-	if f.old != nil {
-		name = f.old.source
-	}
-	var stored snippets.Stored
-	var err error
-	if f.old == nil {
-		stored, err = f.book.sources[name].Add(s)
-	} else {
-		stored, err = f.book.sources[name].Change(f.old.ID, f.old.Revision, s)
-	}
-	return snippetEntry{name, stored}, err
-}
-
-// reread waits for another save after the file has changed meanwhile.
-func (f *snippetForm) reread(m *Model) {
-	now := m.readSnippets(f.book.pane)
-	switch {
-	case !now.writable():
-		m.listSnippets(now, "")
-	default:
-		f.book = now
-		e, ok := now.find(f.old.key())
-		if !ok {
-			f.old = nil
-			f.say(m, "The snippet was removed meanwhile. Save again to add it.")
-			return
-		}
-		f.old, f.base = &e, e.Snippet
-		f.say(m, "The file changed meanwhile and nothing was written. Save again to write your change.")
-	}
+// modified reports that closing would lose something.
+func (f *snippetForm) modified() bool {
+	now := f.values()
+	return now.name != f.start.name || now.text != f.start.text || now.kind != f.start.kind || now.shell != f.start.shell ||
+		now.in != f.start.in || !slices.Equal(now.tags, f.start.tags) || !slices.Equal(now.os, f.start.os) ||
+		strings.TrimSpace(f.tag.String()) != "" || f.varsModified()
 }
 
 func (f *snippetForm) say(m *Model, note string) {
@@ -147,7 +129,20 @@ func (f *snippetForm) say(m *Model, note string) {
 	m.relayout()
 }
 
+// cancel closes the form, asking first if that would lose something.
 func (f *snippetForm) cancel(m *Model) {
+	if !f.modified() {
+		f.leave(m)
+		return
+	}
+	m.show(&dialog{
+		title: "Discard changes?", lines: []string{"Your changes to the snippet will be lost."},
+		buttons: []string{"Keep editing", "Discard"}, picks: []func(*Model){nil, f.leave}, under: f,
+	})
+}
+
+// leave goes back to the list.
+func (f *snippetForm) leave(m *Model) {
 	key := ""
 	if f.old != nil {
 		key = f.old.key()
@@ -156,6 +151,10 @@ func (f *snippetForm) cancel(m *Model) {
 }
 
 func (m *Model) askDeleteSnippet(b snippetBook, e snippetEntry) {
+	if !b.canWrite(e.source) {
+		m.inform("Nothing deleted", "You cannot write to "+clean(b.label(e.source), false)+".")
+		return
+	}
 	under := m.pop
 	m.show(&dialog{title: "Delete snippet?", under: under, buttons: []string{"Delete", "Cancel"},
 		lines: []string{clean(e.Name, false), "Its file in the shared folder is deleted."},
@@ -172,115 +171,3 @@ func (m *Model) askDeleteSnippet(b snippetBook, e snippetEntry) {
 }
 
 func (f *snippetForm) gone(*Model) bool { return false }
-
-func (f *snippetForm) key(m *Model, k tea.Key) {
-	switch {
-	case k.Code == tea.KeyEscape:
-		f.cancel(m)
-	case k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter:
-		f.save(m)
-	case k.Code == tea.KeyTab:
-		by := 1
-		if k.Mod&tea.ModShift != 0 {
-			by = snippetFields - 1
-		}
-		f.focus = (f.focus + by) % snippetFields
-		m.relayout()
-	default:
-		f.fields[f.focus].edit(m, k)
-		f.say(m, "")
-	}
-}
-
-func (f *snippetForm) paste(m *Model, text string) {
-	f.fields[f.focus].Insert(text)
-	f.say(m, "")
-}
-
-func (f *snippetForm) gesture(m *Model, t target, g Gesture) {
-	switch {
-	case t.kind == onItem && t.row < snippetFields:
-		if m.fieldGesture(&f.fields[t.row], g) {
-			f.focus = t.row
-			m.relayout()
-		}
-	case g.Kind != Click:
-	case t.kind == onOutside:
-		f.cancel(m)
-	case g.Button != Left || t.kind != onItem:
-	case t.row == snippetSave:
-		f.save(m)
-	case t.row == snippetCancel:
-		f.cancel(m)
-	}
-}
-
-type snippetFormLayout struct {
-	windowLayout
-	notes  []string
-	fields [snippetFields]Rect // each below its label
-	note   Rect
-}
-
-func (f *snippetForm) window() popupWindow {
-	title := "Edit snippet"
-	if f.old == nil {
-		title = "New snippet"
-	}
-	return popupWindow{title: title, width: snippetFormWidth, buttons: []windowButton{
-		formButton("Save", snippetSave, true), formButton("Cancel", snippetCancel, false),
-	}}
-}
-
-func (f *snippetForm) layout(m *Model) snippetFormLayout {
-	w := f.window()
-	var l snippetFormLayout
-	if f.note != "" {
-		l.notes = wrapped(m, clean(f.note, false), w.room(m))
-	}
-	w.rows = snippetFields*(1+fieldRows) + len(l.notes)
-	l.windowLayout = w.layout(m)
-	in := l.content
-	field := fieldHeight(in.Height, w.rows)
-	line := func(y, height int) Rect {
-		return Rect{in.X, in.Y + y, in.Width, max(min(height, in.Height-y), 0)}
-	}
-	for i := range snippetFields {
-		l.fields[i] = line(i*(1+field)+1, field)
-	}
-	l.note = line(snippetFields*(1+field), len(l.notes))
-	return l
-}
-
-func (f *snippetForm) place(m *Model, add func(Surface, target)) {
-	l := f.layout(m)
-	l.windowLayout.place(m, add)
-	for row, r := range l.fields {
-		if r.Width > 0 && r.Height > 0 {
-			add(Surface{ID: "form:" + strconv.Itoa(row), Rect: r}, target{kind: onItem, row: row})
-		}
-	}
-}
-
-func (f *snippetForm) draw(m *Model, c *canvas) *tea.Cursor {
-	l := f.layout(m)
-	l.windowLayout.draw(c)
-	var cursor *tea.Cursor
-	for i, r := range l.fields {
-		if r.Height == 0 {
-			continue
-		}
-		label := snippetLabels[i]
-		if i == snippetText {
-			label += "  {{name}} asks for a value"
-		}
-		c.line(r.X, r.Y-1, r.Width, span{label, look.Current().Quiet})
-		if at := m.drawField(c, r, &f.fields[i], "", i == f.focus); at != nil {
-			cursor = at
-		}
-	}
-	for i := range l.note.Height {
-		c.line(l.note.X, l.note.Y+i, l.note.Width, span{text: l.notes[i]})
-	}
-	return cursor
-}
