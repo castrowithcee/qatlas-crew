@@ -135,6 +135,8 @@ func (f *fixture) run(cmd tea.Cmd) {
 		}
 	default:
 		switch fmt.Sprintf("%T", m) {
+		case "snippetmanage.loadedMsg", "snippetmanage.doneMsg":
+			f.send(m)
 		case "tea.setClipboardMsg":
 			f.copies = append(f.copies, fmt.Sprint(m))
 		case "tui.editorColored":

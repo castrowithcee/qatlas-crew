@@ -93,6 +93,7 @@ type Model struct {
 	image       imagePaste
 	texts       textPaste
 
+	sources   snippetSources
 	transfers transferState
 	previews  previewState
 	repairing *doctorWindow // while it repairs, also when it does not show
@@ -213,7 +214,7 @@ func (m *Model) other(msg tea.Msg) {
 	}
 	if k, ok := msg.(consoleKey); ok {
 		m.consoleKey(k)
-	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) {
+	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) && !m.sourceMessage(msg) {
 		m.broadcast(msg)
 	}
 }
@@ -232,6 +233,7 @@ func (m *Model) finish() tea.Cmd {
 	m.askTaken()
 	m.showAddress()
 	m.followSetup()
+	m.followSources()
 	m.followKeyboard()
 	if !slices.Equal(m.visibleAreas(), m.areas.placed) {
 		m.relayout() // an area took the whole column or gave it back
