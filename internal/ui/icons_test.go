@@ -8,6 +8,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -31,11 +32,11 @@ func (f *fixture) barRow() string {
 
 func TestEveryNamedIconHasASymbol(t *testing.T) {
 	set := look.NewIcons([]string{})
-	if err := set.Check(toolIcons...); err != nil {
+	if err := set.Check(listIcons...); err != nil {
 		t.Fatal(err)
 	}
 	styles := look.Current().Kit.WithIcons(set)
-	for _, name := range toolIcons {
+	for _, name := range listIcons {
 		view, images := set.Place(styles, styles.Icon(name), 2, 1)
 		if len(images) != 0 || strings.TrimSpace(view) == "" {
 			t.Errorf("%s: %q and %d images, want a symbol", name, view, len(images))
@@ -45,7 +46,7 @@ func TestEveryNamedIconHasASymbol(t *testing.T) {
 
 func TestIconsShowAsTheTerminalAndTheSettingAllow(t *testing.T) {
 	f, path := startSettings(t, wide, 24, "format: 1\n")
-	if row := f.barRow(); !strings.Contains(row, "◫ Split") || !strings.Contains(row, "≡ Actions") || len(f.icons()) != 0 {
+	if row := f.barRow(); !strings.Contains(row, "◫ Split") || !strings.Contains(row, "↯ Actions") || len(f.icons()) != 0 {
 		t.Errorf("symbols: %q, %d pictures", row, len(f.icons()))
 	}
 	f.send(tea.ImageSupportMsg{Protocol: tea.ImageProtocolKitty, CellWidth: 10, CellHeight: 20})
@@ -84,11 +85,11 @@ func TestHoverAndActiveStateColorTheIcon(t *testing.T) {
 	f, _, _ = withAreas(t, wide, 8)
 	f.send(tea.ImageSupportMsg{Protocol: tea.ImageProtocolKitty, CellWidth: 10, CellHeight: 20})
 	f.settle()
-	x, _ = f.find("area:2")
+	x, _ = f.find("area:git")
 	idle := f.icons()[x+1]
-	f.on("area:2")
+	f.on("area:git")
 	f.settle()
-	x, _ = f.find("area:2")
+	x, _ = f.find("area:git")
 	if active := f.icons()[x+1]; idle == nil || active == nil || active == idle {
 		t.Errorf("the picture of the active area keeps its color: %p, %p", idle, active)
 	}
@@ -103,7 +104,11 @@ func TestActionsCarryTheirIcon(t *testing.T) {
 			t.Errorf("%q is missing:\n%s", want, f.text())
 		}
 	}
+	f.press("esc")
 	f.send(tea.ImageSupportMsg{Protocol: tea.ImageProtocolKitty, CellWidth: 10, CellHeight: 20})
+	f.settle()
+	before := len(f.model.View().Images)
+	f.press("ctrl+space")
 	f.settle()
 	below := 0
 	for _, im := range f.model.View().Images {
@@ -116,9 +121,36 @@ func TestActionsCarryTheirIcon(t *testing.T) {
 	}
 	f.press("esc")
 	f.settle()
-	for _, im := range f.model.View().Images {
-		if im.Y > 0 {
-			t.Error("a picture outlives the list")
+	if left := len(f.model.View().Images); left != before {
+		t.Errorf("%d pictures after the list, %d before it", left, before)
+	}
+}
+
+func TestBarsInEveryFormOfTheIcons(t *testing.T) {
+	for name, setting := range map[string]string{"symbols": "symbols", "nerdfont": "nerdfont", "pictures": "auto"} {
+		t.Run(name, func(t *testing.T) {
+			f, _, _ := withAreas(t, wide, 12)
+			protocol := tea.ImageProtocolHalfBlocks // no pictures, unless the case is about them
+			if name == "pictures" {
+				protocol = tea.ImageProtocolKitty
+			}
+			f.send(tea.ImageSupportMsg{Protocol: protocol, CellWidth: 10, CellHeight: 20})
+			f.model.side.Icons = func() string { return setting }
+			f.model.chooseIcons()
+			f.model.relayout()
+			f.settle()
+			if pictures := len(f.model.View().Images); (pictures > 0) != (name == "pictures") {
+				t.Errorf("%d pictures", pictures)
+			}
+			f.snapshot("icons_" + name)
+		})
+	}
+}
+
+func TestEveryListedActionHasAnIcon(t *testing.T) {
+	for _, a := range config.Actions {
+		if look.ActionIcon(a.Help) == "" {
+			t.Errorf("%q has no icon", a.Help)
 		}
 	}
 }

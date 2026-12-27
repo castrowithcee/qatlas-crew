@@ -1,5 +1,5 @@
-  Spaces 1    Agents 0   │  1   ×   +                     ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │main.go
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ ● main.go ×   +   ◫ Split   ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │main.go
  · demo                  │──────────────────────────────────────────────────────────────────────────
                          │Changed on disk.
                          │Not saved.

@@ -1,7 +1,7 @@
-|┌ claude ──────────┐┌──────────────────┐|
-|│left              ││upper right       │|
-|│pane              ││                  │|
-|│                  ││                  │|
+|left                                    |
+|pane                                    |
+|                                        |
+|                                        |
 |┌──────────────────────────────────────┐|
 |│ Close space?                       × │|
 |│ ──────────────────────────────────── │|
@@ -9,33 +9,32 @@
 |│                                      │|
 |│                      Cancel   Close  │|
 |└──────────────────────────────────────┘|
-|│                  ││                  │|
-|│                  ││                  │|
-|└──────────────────┘└──────────────────┘|
-| ≡ Switch   one · 1                     |
+|                                        |
+|                                        |
+|                                        |
+| ≡ Switch   one · ❯ 1                   |
 | 1 waiting · 0 working                  |
 
-|a.bbbbbb.aaaaaaaaaaacccccccccccccccccccc|
-|a..................ac..................c|
-|a..................ac..................c|
-|a..................ac..................c|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|a.ddddddddddddc........................a|
+|a.bbbbbbbbbbbbc........................a|
 |a.cccccccccccccccccccccccccccccccccccc.a|
 |a......................................a|
 |a......................................a|
-|a.....................eeeeeeee.fffffff.a|
+|a.....................dddddddd.eeeeeee.a|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|a..................ac..................c|
-|a..................ac..................c|
-|aaaaaaaaaaaaaaaaaaaacccccccccccccccccccc|
-|ffffffffffffffffffffffffffffffffffffffff|
-|ffffffffffffffffffffffffffffffffffffffff|
+|........................................|
+|........................................|
+|........................................|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 
 a "\x1b[34m"
-b "\x1b[1;34m"
+b "\x1b[1m"
 c "\x1b[90m"
-d "\x1b[1m"
-e "\x1b[2;7m"
-f "\x1b[1;7;34m"
+d "\x1b[2;7m"
+e "\x1b[1;7;34m"
 cursor none

@@ -1,5 +1,5 @@
-|  Spa┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-| New │ Settings saved at once                                                                     × │     |
+| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ❖ Sp│ Settings saved at once                                                                     × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Appearance       │ Theme                                                    qatlas light ▾  │     |
 |     │  Sidebar          │ auto follows light and dark of the terminal      ┌─────────────────────┐ │     |
@@ -10,20 +10,20 @@
 |     │  Machines         │ Widest narrow view                               │   catppuccin mocha ▐│ │     |
 |     │  Integrations     │ Columns. This terminal is 106 columns wide       │   catppuccin latte ▐│ │     |
 |     │  Prompt editor    │ ─────────────────────────────────────────────────│   nord             ▐│ │     |
-|     │  Snippets         │ Redraw on focus                                  │   atom one dark    ▕│ │     |
-|     │  Files            │ When the terminal gets the focus back            │   atom one light   ▕│ │     |
+|     │  Snippets         │ Tooltips                                         │   atom one dark    ▕│ │     |
+|     │  Files            │ What a button does, when the pointer rests on it │   atom one light   ▕│ │     |
 |     │  Notifications    │ ─────────────────────────────────────────────────│   rose pine        ▕│ │     |
-|     │  Updates          │ Window title                                    {│   rose pine dawn   ▕│ │     |
-|     │  Input methods    │ Empty leaves the title of the terminal alone     │   selenized dark   ▕│ │     |
+|     │  Updates          │ Redraw on focus                                  │   rose pine dawn   ▕│ │     |
+|     │  Input methods    │ When the terminal gets the focus back            │   selenized dark   ▕│ │     |
 |     │                   │ ─────────────────────────────────────────────────│   selenized light  ▕│ │     |
-|     │                   │ Icons                                            └─────────────────────┘ │     |
-|     │                   │ auto: pictures where the terminal draws them, else                       │     |
-|     │                   │ symbols. Nerd Font needs that font                                       │     |
+|     │                   │ Window title                                    {└─────────────────────┘ │     |
+|     │                   │ Empty leaves the title of the terminal alone                             │     |
 |     │                   │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │                   │ Icons                                                      auto       ▾  │     |
 |     │                                                                                              │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
-|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddddddeeeeeeeeeeeeee.......................................................................b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b.ffffffffffffffffffe.ddddd...................................................hhhhhhhhhhhhhhhh.b.....|
@@ -35,22 +35,22 @@
 |.....b...................e.dddddddddddddddddd...............................b.....................b.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......b.....................b.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb.....................b.b.....|
+|.....b...................e.dddddddd.........................................b....................eb.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....................eb.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb....................eb.b.....|
 |.....b...................e.ddddddddddddddd..................................b....................eb.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee............b....................eb.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb....................eb.b.....|
-|.....b...................e.dddddddddddd.....................................b....................eb.b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....................eb.b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb....................eb.b.....|
-|.....b...................e.ddddd............................................bbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................................b.....|
+|.....b...................e.dddddddddddd.....................................bbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.............................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|cccccb..............................................................................................b.....|
+|.....b...................e.ddddd....................................................................b.....|
+|aaaaab..............................................................................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
-a "\x1b[1;7;34m"
+a "\x1b[2;7m"
 b "\x1b[34m"
-c "\x1b[2;7m"
+c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"

@@ -20,6 +20,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	uigit "github.com/castrowithcee/qatlas-crew/internal/ui/git"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look/looktest"
 )
 
 const deadline = 30 * time.Second
@@ -125,16 +126,21 @@ func start(t testing.TB, width, height int, d *fake) *fixture {
 	}
 	t.Cleanup(c.Close)
 	repos := uigit.New(c)
-	area := New(c, repos, side)
+	area := New(c, side)
 	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	area.now = func() time.Time { return now }
 	f := &fixture{t: t, server: server, client: c, area: area}
-	f.model = ui.NewModel(c, room, side, area, repos)
+	f.model = ui.NewModel(c, room, side, func(_ *client.Client, t *state.Tab) ui.Area {
+		if t.Kind == state.KindGit {
+			return repos
+		}
+		return area
+	})
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
 	f.sync()
 	sp, _ := c.Tab()
 	server.SetGit(sp.ID, api.Git{Branch: "main"})
-	f.wait("the repository", func() bool { return repos.Available(sp) })
+	f.wait("the repository", func() bool { _, ok := c.Git(sp.ID); return ok })
 	return f
 }
 
@@ -165,7 +171,14 @@ func (f *fixture) wait(what string, cond func() bool) {
 	})
 }
 
-func (f *fixture) screen() []string { return strings.Split(ansi.Strip(f.model.View().Content), "\n") }
+// screen is what shows. Every button on it must explain itself.
+func (f *fixture) screen() []string {
+	out := strings.Split(ansi.Strip(f.model.View().Content), "\n")
+	for _, problem := range looktest.Untipped(f.area.keys, f.area.TipAt) {
+		f.t.Error(problem)
+	}
+	return out
+}
 
 func (f *fixture) shows(want string) bool {
 	return slices.ContainsFunc(f.screen(), func(l string) bool { return strings.Contains(l, want) })
@@ -187,6 +200,7 @@ func (f *fixture) click(label string) {
 func (f *fixture) open() {
 	f.t.Helper()
 	f.click("Overview")
+	f.wait("the tab", func() bool { return f.area.shown }) // before it asks for anything
 	f.sync()
 }
 
@@ -229,7 +243,7 @@ func (f *fixture) snapshot(name string) {
 
 func agent(f *fixture) {
 	sp, tab := f.client.Tab()
-	f.server.Describe(api.Pane{ID: tab.PaneIDs()[0], Status: api.StatusRunning, Agent: "claude", AgentStatus: api.AgentWorking})
+	f.server.Describe(api.Pane{ID: tab.Pane.ID, Status: api.StatusRunning, Agent: "claude", AgentStatus: api.AgentWorking})
 	f.server.SetAgents(sp.ID, api.AgentWorking)
 	f.sync()
 }
@@ -244,11 +258,39 @@ func TestOverview(t *testing.T) {
 	}
 }
 
+// TestOverviewOfAnotherFolder lists the agents that work there, in whatever space.
+func TestOverviewOfAnotherFolder(t *testing.T) {
+	f := start(t, 140, 24, demo())
+	agent(f)
+	f.server.Change(func(s *state.Session) { s.NewSpace("there", "") })
+	f.sync()
+	own, there := f.client.Spaces()[0], f.client.Spaces()[1].Tabs[0].Pane.ID
+	f.server.Describe(api.Pane{ID: there, Status: api.StatusRunning, Agent: "codex", AgentStatus: api.AgentIdle, Dir: "/there/cmd"})
+	f.sync()
+	where := func(tab state.ID) string {
+		got := f.area.agentsOf(&place{space: own.ID, tab: tab})
+		if len(got) != 1 {
+			t.Fatalf("agents %+v", got)
+		}
+		return got[0].info.Agent + " " + got[0].where
+	}
+	if got := where(own.Tabs[0].ID); got != "claude tab 1" {
+		t.Errorf("in the space %q", got)
+	}
+	var tab state.ID
+	f.server.Change(func(s *state.Session) {
+		tab, _ = s.NewTabOf(state.Content{Kind: state.KindOverview, Dir: "/there", Away: true}, own.ID, "", "", "")
+	})
+	f.sync()
+	if got := where(tab); got != "codex there" {
+		t.Errorf("in the folder %q", got)
+	}
+}
+
 func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f := start(t, 50, 24, demo())
 	f.click("Switch")
-	f.click("Overview")
-	f.sync()
+	f.open()
 	f.snapshot("narrow")
 	f.click("code")
 	f.sync()
@@ -311,10 +353,7 @@ func TestNothingNewIsReadAfterLeaving(t *testing.T) {
 	f.server.Requests()
 	f.click("Overview")
 	f.wait("the first requests", func() bool { return f.area.running == parallel })
-	f.send(tea.KeyPressMsg{Code: tea.KeyEscape})
-	if f.area.shown {
-		t.Fatal("the overview is still on the screen")
-	}
+	f.area.Update(ui.AreaHidden{})
 	release()
 	f.sync()
 	f.send(tickMsg{f.area.beat})
@@ -444,8 +483,7 @@ func TestPageActions(t *testing.T) {
 	f.click("claude working")
 	f.sync()
 	f.sent(api.MethodPaneFocus)
-	f.click("Overview")
-	f.sync()
+	f.open()
 	f.click("Open as space")
 	f.sync()
 	f.sent(api.MethodSpaceCreate)

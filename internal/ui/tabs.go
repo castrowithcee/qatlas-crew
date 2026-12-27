@@ -49,10 +49,14 @@ func (m *Model) tab(id state.ID) (*state.Space, *state.Tab) {
 
 func (m *Model) startRename(id state.ID) {
 	sp, t := m.tab(id)
-	if t == nil {
+	switch {
+	case t == nil:
+		return
+	case t.Kind == state.KindMirror:
+		m.hintRefused("This tab has the name of the space of its agent")
 		return
 	}
-	m.full, m.rename = false, &renaming{tab: id, Line: line.New(TabName(sp, t))}
+	m.full, m.rename = false, &renaming{tab: id, Line: line.New(TabName(m.client.Client, sp, t))}
 	m.relayout()
 }
 
@@ -65,15 +69,15 @@ func (m *Model) commitRename() {
 	}
 	m.rename = nil
 	sp, t := m.tab(r.tab)
-	if name := strings.TrimSpace(r.String()); t != nil && renamesTab(sp, t, name) {
+	if name := strings.TrimSpace(r.String()); t != nil && m.renamesTab(sp, t, name) {
 		m.client.Act(api.MethodTabRename, api.Rename{ID: r.tab, Name: name})
 	}
 	m.relayout()
 }
 
 // renamesTab reports whether name, as typed, is news for the tab.
-func renamesTab(sp *state.Space, t *state.Tab, name string) bool {
-	return name != TabName(sp, t) && (name != "" || t.Name != "")
+func (m *Model) renamesTab(sp *state.Space, t *state.Tab, name string) bool {
+	return name != TabName(m.client.Client, sp, t) && (name != "" || t.Name != "")
 }
 
 func (m *Model) editRename(k tea.Key) {
@@ -96,13 +100,13 @@ func (m *Model) checkRename() {
 }
 
 // tabGesture handles a tab in the row.
-func (m *Model) tabGesture(id state.ID, g Gesture) {
+func (m *Model) tabGesture(t target, g Gesture) {
+	id := t.id
 	switch {
 	case g.Kind == WheelStep:
-		m.barGesture(target{kind: onTab}, g)
+		m.barGesture(t, g)
 	case g.Kind == Click && g.Button == Left:
 		m.client.Ordered(func() {
-			m.toTerminal()
 			if _, t := m.tab(id); t != nil {
 				m.selectTab(id)
 			}
@@ -110,14 +114,11 @@ func (m *Model) tabGesture(id state.ID, g Gesture) {
 	case g.Kind == DoubleClick && g.Button == Left:
 		m.client.Ordered(func() { m.startRename(id) })
 	case g.Button == Left && (g.Kind == DragStart || g.Kind == DragMove):
-		m.tabDrop, m.dirty = m.tabSlot(g.X, g.Y), true
+		m.dragTab(id, g.X, g.Y)
 	case g.Kind == DragCancel:
-		m.tabDrop, m.dirty = nil, true
+		m.endTabDrag()
 	case g.Kind == DragEnd:
-		m.tabDrop, m.dirty = nil, true
-		if drop := m.tabSlot(g.X, g.Y); drop != nil {
-			m.moveTab(id, drop.index)
-		}
+		m.dropTab(id, g.X, g.Y)
 	}
 }
 
@@ -126,12 +127,8 @@ func (m *Model) barGesture(t target, g Gesture) {
 	switch {
 	case t.kind == onRename:
 		m.renameGesture(g)
-	case g.Kind == WheelStep && !g.Sideways && !slices.Contains([]targetKind{onArea, onBeside, onStack, onSplitButton, onEditPrompt, onFull}, t.kind):
-		action := actNextTab
-		if g.Steps < 0 {
-			action = actPrevTab
-		}
-		m.do(action)
+	case g.Kind == WheelStep && !g.Sideways && t.stack != "" && !m.away():
+		m.client.Ordered(func() { m.stepTabIn(t.stack, g.Steps) })
 	case clicked(g):
 		m.client.Ordered(func() { m.barClick(t, g.X, g.Y) })
 	}
@@ -141,22 +138,19 @@ func (m *Model) barGesture(t target, g Gesture) {
 func (m *Model) barClick(t target, x, y int) {
 	switch t.kind {
 	case onClose:
-		m.toTerminal()
 		m.closeTabID(t.id)
 	case onNewTab:
-		m.do(actNewTab)
+		if sp, tab := m.tab(m.client.ActiveTab(t.stack)); tab != nil {
+			m.newTabIn(sp.ID, tab.Group, t.stack)
+		}
 	case onPrev:
-		m.scrollTabs(-1)
+		m.scrollTabs(t.stack, -1)
 	case onNext:
-		m.scrollTabs(1)
+		m.scrollTabs(t.stack, 1)
 	case onArea:
-		m.pickArea(t.area)
-	case onBeside:
-		m.toggleBeside()
-	case onStack:
-		m.toggleStack()
+		m.openArea(state.Kind(t.action))
 	case onSplitButton:
-		m.splitMenu(x, y)
+		m.splitMenu(t.stack, x, y)
 	case onEditPrompt:
 		m.openPrompt(m.client.Focused(), nil)
 	case onFull:
@@ -166,9 +160,22 @@ func (m *Model) barClick(t target, x, y int) {
 
 // scrollTabs moves an overflowing row by one tab. The shown tab stays the one
 // it is.
-func (m *Model) scrollTabs(by int) {
-	m.tabFirst = max(m.tabFirst+by, 0)
+func (m *Model) scrollTabs(stack state.ID, by int) {
+	at := m.rows[stack]
+	at.first = max(at.first+by, 0)
+	m.rows[stack] = at
 	m.relayout()
+}
+
+// stepTabIn goes to the next tab of a group, or with a negative by to the one
+// before.
+func (m *Model) stepTabIn(stack state.ID, by int) {
+	sp, tab := m.tab(m.client.ActiveTab(stack))
+	if tab == nil {
+		return
+	}
+	tabs := sp.StackTabs(stack)
+	m.selectTab(tabs[(slices.Index(tabs, tab)+sign(by)+len(tabs))%len(tabs)].ID)
 }
 
 func (m *Model) toggleFull() {

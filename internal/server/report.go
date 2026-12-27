@@ -1,7 +1,6 @@
 package server
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/agent"
@@ -17,9 +16,9 @@ func (c *client) paneReportAgent(p api.PaneReportAgent) (any, error) {
 	if err := r.Check(); err != nil {
 		return nil, invalid("%v", err)
 	}
-	target := c.s.pane(p.Pane)
-	if target == nil {
-		return nil, fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(p.Pane), 64))
+	target, err := c.s.livePane(p.Pane)
+	if err != nil {
+		return nil, err
 	}
 	target.reportAgent(r)
 	return nil, nil
@@ -65,9 +64,9 @@ func (c *client) paneReleaseAgent(p api.PaneReleaseAgent) (any, error) {
 }
 
 func (c *client) releaseAgent(id state.ID, source, name string, seq uint64) error {
-	target := c.s.pane(id)
-	if target == nil {
-		return fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(id), 64))
+	target, err := c.s.livePane(id)
+	if err != nil {
+		return err
 	}
 	target.withAgent(func(t *agent.Tracker) { t.Release(time.Now(), source, name, seq) })
 	return nil

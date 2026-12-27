@@ -1,18 +1,18 @@
-|      Spaces 1            Agents 1      |
+|     􎀚 Spaces 1          􎂱 Agents 1     |
 |────────────────────────────────────────|
 | · one                                 ▐|
 | tabs in one ──────────────────────────▐|
-|  · 1                                  ▐|
-|  + new tab                            ▐|
-| menu ─────────────────────────────────▐|
+|  · ❯ 1                                ▐|
+|  · ❯ 2                                ▐|
+|  · ❯ 3                                ▐|
+|  + new tab                            ▕|
+| menu ─────────────────────────────────▕|
 |  Files                                ▕|
 |  Edit prompt                          ▕|
 |  Actions                              ▕|
 |  Settings                             ▕|
 |  + new space                          ▕|
-|  Pane…                                ▕|
-|  Move and resize…                     ▕|
-| × Close   one · 1                      |
+| × Close   one · ❯ 1                    |
 | 1 waiting · 0 working                  |
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
@@ -20,10 +20,10 @@
 |dddeeeddddddddddddddddddddddddddddddddd.|
 |ffffffffffffccccccccccccccccccccccccccc.|
 |ddddddddddddddddddddddddddddddddddddddd.|
-|........................................|
-|fffffcccccccccccccccccccccccccccccccccc.|
+|..c.....................................|
+|..c.....................................|
 |.......................................c|
-|.......................................c|
+|fffffccccccccccccccccccccccccccccccccccc|
 |.......................................c|
 |.......................................c|
 |.......................................c|

@@ -1,0 +1,80 @@
+// Package looktest checks the toolbars and buttons that the tests of a package draw.
+package looktest
+
+import (
+	"flag"
+	"fmt"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+)
+
+// Main runs the tests of m and fails if a toolbar drawn by them has an action without an icon, or two actions with
+// the same one, or a window has a button without a tooltip.
+func Main(m *testing.M) {
+	var lock sync.Mutex
+	found, bars := map[string]bool{}, 0
+	look.Observe = func(actions []look.Action) {
+		lock.Lock()
+		defer lock.Unlock()
+		bars++
+		seen := map[string]string{}
+		for _, a := range actions {
+			name := string(look.ActionIcon(a.Label))
+			if name == "" && a.Label == "" {
+				name = a.Icon
+			}
+			switch other, twice := seen[name]; {
+			case name == "":
+				found[fmt.Sprintf("action %q has no icon", a.Label)] = true
+			case twice:
+				found[fmt.Sprintf("%q and %q have the same icon in one bar", other, a.Label)] = true
+			default:
+				seen[name] = a.Label
+			}
+		}
+	}
+	look.Untold = func(label string) {
+		lock.Lock()
+		defer lock.Unlock()
+		if label == "Go" { // only tests ask with it
+			return
+		}
+		found[fmt.Sprintf("button %q of a window has no tooltip: add it to buttonTips", label)] = true
+	}
+	code := m.Run()
+	for problem := range found {
+		fmt.Fprintln(os.Stderr, problem)
+		code = 1
+	}
+	if bars == 0 && flag.Lookup("test.run").Value.String() == "" { // chosen tests may draw none
+		fmt.Fprintln(os.Stderr, "no toolbar was drawn")
+		code = 1
+	}
+	os.Exit(code)
+}
+
+// Untipped lists the buttons among targets, those of look, that tip leaves without a tooltip. Other targets are
+// rows and text.
+func Untipped(targets []tui.Target, tip func(x, y int) (tui.Target, bool)) (out []string) {
+	for _, t := range targets {
+		hit := tui.MouseResult{Item: t.Item}
+		id, ok := look.ActionClicked(hit)
+		if !ok {
+			id, ok = look.Clicked(hit)
+		}
+		if !ok || t.Rect.Width == 0 {
+			continue
+		}
+		if at, _ := tip(t.Rect.X, t.Rect.Y); at.Tip == "" {
+			out = append(out, fmt.Sprintf("button %q at %d,%d has no tooltip: give its action a description",
+				strings.TrimSpace(id), t.Rect.X, t.Rect.Y))
+		}
+	}
+	return out
+}

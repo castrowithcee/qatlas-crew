@@ -24,6 +24,7 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 	}
 	side.Prompts.Key = func() string { return settings.Config().PromptKey }
 	side.Prompts.Layout = func() string { return settings.Config().PromptLayout }
+	side.Prompts.Always = func() bool { return settings.Config().PromptAlwaysOpen }
 	side.Prompts.Keys = func() *config.Keymap { return settings.Config().Keymap() }
 	side.Alerts = &ui.Alerts{
 		Settings: func() config.Notify { return settings.Config().Notify },
@@ -41,9 +42,11 @@ func readSettings(s *session.Session, side *ui.Sidebar, stdout io.Writer) func()
 	side.SnippetRun = func() bool { return settings.Config().SnippetRun }
 	side.Panes = func() config.PaneSettings { return settings.Config().Panes }
 	side.RedrawOnFocus = func() bool { return settings.Config().RedrawOnFocus }
+	side.Tooltips = func() bool { return settings.Config().Tooltips }
 	side.Mouse = func() config.Mouse { return settings.Config().Mouse }
 	side.Cursor = func() config.CursorSettings { return settings.Config().Cursor }
 	side.SudoKeep = func() string { return settings.Config().Sudo.Keep }
+	side.PreviewPort = func() int { return settings.Config().Preview.Port }
 	side.Theme = func() string { return settings.Config().Theme }
 	side.Icons = func() string { return settings.Config().Icons }
 	side.WindowTitle = func() string { return settings.Config().WindowTitle }

@@ -272,9 +272,12 @@ func sameText(copied, pasted string) bool {
 
 // meansFiles reports that a paste of text is about the copied entries, not about their paths.
 func (m *Model) meansFiles(text string) bool {
-	_, area := m.typesInto().(areaIn)
-	l, ok := m.shownArea().(ActionLister)
-	return area && ok && !l.Typing() && m.transfers.areCopied(text)
+	a, ok := m.typesInto().(*areaTab)
+	if !ok || a == nil {
+		return false
+	}
+	l, ok := a.Area.(ActionLister)
+	return ok && !l.Typing() && m.transfers.areCopied(text)
 }
 
 // pasteFiles copies the remembered entries into the folder marked of in, or into in itself if that is "". Pasting on
@@ -444,6 +447,7 @@ func (m *Model) stopLost() {
 			}
 		}
 	}
+	m.stopLostPreview()
 }
 
 // stopsWith reports that closing a space ends the user interface and so what is being copied.

@@ -38,8 +38,11 @@ func (m *Model) textSelecter() TextSelecter {
 		s, _ := m.pop.(TextSelecter)
 		return s
 	}
-	s, _ := m.shownArea().(TextSelecter)
-	return s
+	if a := m.activeArea(); a != nil {
+		s, _ := a.Area.(TextSelecter)
+		return s
+	}
+	return nil
 }
 
 // scrollText starts the wait for the next row of a drag held at an edge, nil if there is none to start.
@@ -54,8 +57,8 @@ func (m *Model) scrollText() []tea.Cmd {
 // clearTexts drops the selections of the window and the areas.
 func (m *Model) clearTexts() {
 	all := []any{m.pop}
-	for _, a := range m.areas.list {
-		all = append(all, a)
+	for _, a := range m.areas.tabs {
+		all = append(all, a.Area)
 	}
 	for _, of := range all {
 		if s, ok := of.(TextSelecter); ok {
@@ -87,7 +90,7 @@ func (m *Model) copyOnRelease(of any, g Gesture) {
 // whether there was one. It stays.
 func (m *Model) copyKeptText(k tea.Key) bool {
 	if !copyKey(k) || m.pop == nil && (!m.areaHasKeys() || slices.Contains([]bool{m.float != nil,
-		m.prompt != nil, m.picker != nil, m.rename != nil, m.mode.kind != noMode}, true)) {
+		m.picker != nil, m.rename != nil, m.mode.kind != noMode}, true)) {
 		return false
 	}
 	s := m.textSelecter()

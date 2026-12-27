@@ -1,6 +1,6 @@
-  Spaces 1    Agents 0   │  1   ×   +   ⎇ Git   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │demo  main
- · demo                  │ Stage • Commit • More
+ ≡ Menu   + New space    │  ❯ 1     ⎇ Git ×   +   ◫   ⊞   ▱   ⎇   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │demo  main
+ · demo                  │ + Stage   ✓ Commit   ⋯ More
    main                  │──────────────────────────────────────────────────────
                          │Conflicts
                          │  ! bad.go

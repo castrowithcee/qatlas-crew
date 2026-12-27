@@ -50,7 +50,7 @@ func TestAttachCreatesTheFirstSpace(t *testing.T) {
 	s, c := attach(t, nil)
 	settle(t, c)
 	sp, tab := c.Tab()
-	if tab == nil || c.Focused() != tab.PaneIDs()[0] || len(c.Spaces()) != 1 || c.Spaces()[0] != sp {
+	if tab == nil || c.Focused() != tab.Pane.ID || len(c.Spaces()) != 1 || c.Spaces()[0] != sp {
 		t.Fatalf("no space to look at: %v", c.Spaces())
 	}
 	got := s.Requests()
@@ -167,8 +167,7 @@ func TestStateFollowsOtherClients(t *testing.T) {
 		if err := c.Sync(); err != nil {
 			t.Fatal(err)
 		}
-		_, tab := c.Tab()
-		return c.Spaces()[0].Name == "new name" && len(tab.PaneIDs()) == 2
+		return c.Spaces()[0].Name == "new name" && len(c.Spaces()[0].Stacks()) == 2
 	})
 	s.Describe(api.Pane{ID: pane, Status: api.StatusRunning, Title: "vim"})
 	testutil.WaitFor(t, deadline, "the title", func() bool { return c.Sync() == nil && c.Pane(pane).Title == "vim" })

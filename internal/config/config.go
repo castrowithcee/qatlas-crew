@@ -33,10 +33,12 @@ type Config struct {
 	SSHOptions bool `yaml:"ssh_options"`
 	// FileEditor says who edits files: EditorBuiltin or EditorExternal.
 	FileEditor string `yaml:"file_editor"`
-	// PromptKey opens the prompt of an agent in a window, "" for no key, which is the default.
+	// PromptKey opens the prompt of an agent in a window, "" for no key.
 	PromptKey string `yaml:"prompt_key"`
-	// PromptLayout says where that window opens: PromptBelow, PromptBeside or PromptLarge.
+	// PromptLayout says where that window opens: PromptLine, PromptBelow, PromptBeside, PromptFree or PromptLarge.
 	PromptLayout string `yaml:"prompt_layout"`
+	// PromptAlwaysOpen keeps a line to write in under every agent.
+	PromptAlwaysOpen bool `yaml:"prompt_always_open"`
 	// ImagePasteKey pastes an image of the clipboard into a session on another machine, "" for no key.
 	ImagePasteKey string `yaml:"image_paste_key"`
 	// WorktreeDirectory is the folder new worktrees are suggested in, one folder per repository. It is absolute or
@@ -69,6 +71,8 @@ type Config struct {
 	// RedrawOnFocus draws the whole screen again when the terminal gets the focus back, as
 	// ui.redraw_on_focus_gained of herdr does.
 	RedrawOnFocus bool `yaml:"redraw_on_focus_gained"`
+	// Tooltips explains a button under a resting mouse pointer.
+	Tooltips bool `yaml:"tooltips"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
 	// Icons is the form of the icons: IconsAuto, IconsNerdFont or IconsSymbols.
@@ -83,6 +87,8 @@ type Config struct {
 	Cursor CursorSettings `yaml:",inline"`
 	// Sudo says how sudo is used for files of root.
 	Sudo SudoSettings `yaml:",inline"`
+	// Preview says how files are shown in the browser.
+	Preview PreviewSettings `yaml:",inline"`
 }
 
 // Keymap returns the keys in effect.
@@ -101,8 +107,10 @@ const (
 
 // The values of prompt_layout.
 const (
+	PromptLine   = "line"   // one row under the pane, which grows with the text
 	PromptBelow  = "below"  // under the panes, whose programs keep their size
 	PromptBeside = "beside" // on the right half, next to narrower panes
+	PromptFree   = "free"   // a window over the pane, which the user moves and resizes
 	PromptLarge  = "large"  // over nearly the whole screen
 )
 
@@ -124,10 +132,10 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptLayout: PromptBelow, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
+		PromptLayout: PromptLine, PromptKey: defaultPromptKey, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
-		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Sudo: DefaultSudo(),
+		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Tooltips: true, Sudo: DefaultSudo(),
 	}
 }
 
@@ -219,7 +227,7 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 	}
 	probs = append(probs, cfg.Sidebar.checkBounds(root, fail)...)
 	var km *Keymap
-	km, cfg.PromptKey = buildKeymap(bindings[0], bindings[1], cfg.PromptKey, promptLine, func(line int, msg string) {
+	km, cfg.PromptKey = buildKeymap(bindings[0], bindings[1], cfg.promptKey(promptLine), promptLine, func(line int, msg string) {
 		probs = append(probs, fail(line, msg))
 	})
 	if bindings != [2]*yaml.Node{} {
@@ -231,7 +239,7 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 func knownEditor(name string) bool { return name == EditorBuiltin || name == EditorExternal }
 
 func knownPromptLayout(s string) bool {
-	return s == PromptBelow || s == PromptBeside || s == PromptLarge
+	return s == PromptLine || s == PromptBelow || s == PromptBeside || s == PromptFree || s == PromptLarge
 }
 
 const unknownSetting = "unknown"
@@ -284,7 +292,9 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		"ssh_options":            &c.SSHOptions,
 		"status_line":            &c.StatusLine,
 		"snippet_run":            &c.SnippetRun,
+		"prompt_always_open":     &c.PromptAlwaysOpen,
 		"redraw_on_focus_gained": &c.RedrawOnFocus,
+		"tooltips":               &c.Tooltips,
 	}
 	if to, ok := switches[name]; ok {
 		return setSwitch(name, v, to)
@@ -303,10 +313,10 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	case "prompt_key", "image_paste_key":
 		return c.setKey(name, v)
 	case "prompt_layout":
-		return setOneOf(name, v, &c.PromptLayout, knownPromptLayout, `"below", "beside" or "large"`)
+		return setOneOf(name, v, &c.PromptLayout, knownPromptLayout, `"below", "beside", "free" or "large"`)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
-		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set} {
+		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set, c.Preview.set} {
 		if msg := set(name, v); msg != unknownSetting {
 			return msg
 		}
@@ -385,7 +395,7 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if err := errors.Join(c.Tabs.validate(), c.Terminal.validate(), c.Sidebar.validate(), c.Panes.validate(),
 			c.Mouse.validate(), c.Cursor.validate(), c.Notify.validate(),
-			c.Resume.validate(), c.Sudo.validate()); err != nil {
+			c.Resume.validate(), c.Sudo.validate(), c.Preview.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {

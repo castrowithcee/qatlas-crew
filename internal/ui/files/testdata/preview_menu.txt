@@ -1,0 +1,24 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │  demo
+ · demo                  │ ┌──────────────────────────────────┐
+                         │─│ ✎ Edit                         e │───────────────────────────
+                         │ │ ↗ Open                     enter │ED  OWNER
+                         │ │ ◍ Preview in browser             │─────────
+                         │ │ ⛨ Safe preview                   │
+                         │ │ + New file                     n │
+                         │ │ + New folder                   N │
+                         │ │ ▽ Filter                       / │
+                         │>│ ⌕ Find text                    f │
+                         │ │ ⇡ Parent folder                u │
+                         │ ├──────────────────────────────────┤
+                         │ │ ➜ Move                           │
+                         │ │ ✎ Rename                      f2 │
+                         │ │ ❐ Copy                    ctrl+c │
+                         │ ├──────────────────────────────────┤
+                         │ │ ❐ Copy path                      │
+                         │ │ ↦ Insert path into shell         │
+                         │ ├──────────────────────────────────┤
+                         │ │ ⌫ Delete                  delete │
+                         │ └──────────────────────────────────┘ers first
+      « Hide sidebar        [ ] hidden entries · columns
+

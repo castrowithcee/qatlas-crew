@@ -5,12 +5,13 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 )
 
 // textOf is what the screen shows in the surface.
 func (f *fixture) textOf(id string) string {
-	screen := f.frame()
+	screen, id := f.frame(), f.ownSurface(id)
 	for _, s := range f.model.router.surfaces {
 		if s.ID != id {
 			continue
@@ -29,13 +30,14 @@ func (f *fixture) textOf(id string) string {
 // buttons in a dark and a light theme and without colors.
 func TestBarButtonsInEveryTheme(t *testing.T) {
 	want := map[string]string{
-		"area:1": " ▱ Files ", "splitpane": " ◫ Split ", "full": " ⤢ ", "actions": " ≡ Actions ",
-		"newspace": " New space ", "menu": " Menu ↑ ", "status:update": " Update 1.0.0 → 1.1.0 ",
+		"area:files": " ▱ Files ", "splitpane": " ◫ Split ", "full": " ⤢ ", "actions": " ↯ Actions ",
+		"newspace": " + New space ", "menu": " ≡ Menu ↑ ", "status:update": " Update 1.0.0 → 1.1.0 ",
 	}
 	for _, c := range hoverThemes {
 		t.Run(c.name, func(t *testing.T) {
 			f := hoverScreen(t, c.theme, c.profile, c.ground)
 			f.model.side.Updates = &Updates{Running: "v1.0.0", newer: "v1.1.0"}
+			f.send(tea.WindowSizeMsg{Width: wide + 20, Height: 16})
 			f.stand(statusStands["dirty"])
 			screen := f.frame()
 			for id, text := range want {
@@ -50,7 +52,7 @@ func TestBarButtonsInEveryTheme(t *testing.T) {
 			if got := f.textOf("status:repo"); !strings.HasPrefix(got, "⎇ main") || !strings.HasSuffix(got, "shop-api") {
 				t.Errorf("the stand is a target of %q", got)
 			}
-			f.everySurface("bars") // each lights as a whole, the dots and blanks between them never
+			f.everySurface("bars") // each lights as a whole, the blanks between them never
 		})
 	}
 }
@@ -60,12 +62,8 @@ func TestBarsInLittleWidth(t *testing.T) {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {
 			f := start(t, width, 6, threeTabs)
 			f.model.side.Updates = &Updates{Running: "1.0.0"}
-			f.model.areas.list = []Area{
-				&testArea{title: "Overview", available: true}, &testArea{title: "Files", available: true},
-				&testArea{title: "Git", available: true},
-			}
-			f.send(wakeMsg{})
-			if got := f.textOf("actions"); got != " ≡ Actions " {
+			f.offer(&testArea{title: "Overview"}, &testArea{title: "Files"}, &testArea{title: "Git"})
+			if got := f.textOf("actions"); got != " ↯ Actions " {
 				t.Errorf("got %q", got)
 			}
 			if !strings.Contains(f.statusRow(), " 1.0.0") {
@@ -96,7 +94,7 @@ func TestSidebarToolbarWraps(t *testing.T) {
 	f.model.side.Width = sideLeast
 	f.model.relayout()
 	f.settle()
-	for id, want := range map[string]string{"newspace": " New space ", "menu": " Menu "} {
+	for id, want := range map[string]string{"newspace": " + New space ", "menu": " ≡ Menu "} {
 		if got := f.textOf(id); got != want {
 			t.Errorf("%s reads %q, want %q", id, got, want)
 		}

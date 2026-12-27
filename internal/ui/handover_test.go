@@ -41,7 +41,7 @@ func TestHandoverEndsTheInterface(t *testing.T) {
 	for _, targets := range [][]string{nil, {"one"}} {
 		inBubble(t, func(t *testing.T) {
 			f := newFleet(t, targets...)
-			f.areas[0].work = WorkPending
+			f.opened().work = WorkPending
 			f.servers[""].HandOver()
 			f.settle()
 			if f.model.done {
@@ -59,10 +59,11 @@ func TestHandoverEndsTheInterface(t *testing.T) {
 // Work that is nowhere but here keeps the interface, which goes on with the next server.
 func TestHandoverKeepsUnsavedText(t *testing.T) {
 	tests := map[string]func(*fleet){
-		"work at risk": func(f *fleet) { f.areas[0].work = WorkAtRisk },
-		"never stored": func(f *fleet) { f.areas[0].work = WorkPending },
+		"work at risk": func(f *fleet) { f.opened().work = WorkAtRisk },
+		"never stored": func(f *fleet) { f.opened().work = WorkPending },
 		"prompt": func(f *fleet) {
-			f.model.prompt = &promptWindow{pane: firstPane, insert: true, editor: plainEditor(f.t)}
+			w := f.model.addPrompt(firstPane)
+			w.insert, w.editor = true, plainEditor(f.t)
 			f.model.relayout()
 			f.send(keys("h", "i")...)
 		},
@@ -70,7 +71,7 @@ func TestHandoverKeepsUnsavedText(t *testing.T) {
 	for name, begin := range tests {
 		t.Run(name, func(t *testing.T) {
 			inBubble(t, func(t *testing.T) {
-				f := newFleet(t)
+				f := fleetWith(t, true)
 				begin(f)
 				f.refuse[""] = errors.New("not yet")
 				f.left()
@@ -83,11 +84,11 @@ func TestHandoverKeepsUnsavedText(t *testing.T) {
 				}
 				delete(f.refuse, "")
 				f.pass(5 * time.Second)
-				if f.model.done || f.model.away() || len(f.areas) != 1 || f.areas[0].client != f.model.client.Client {
+				if f.model.done || f.model.away() || len(f.areas) == 1 && f.areas[0].client != f.model.client.Client || len(f.areas) > 1 {
 					t.Fatal("the interface does not go on with the next server")
 				}
 				if name == "prompt" {
-					if w := f.model.prompt; w == nil || !w.modified() {
+					if w := f.model.prompt(); w == nil || !w.modified() {
 						t.Error("the prompt is gone")
 					}
 				}

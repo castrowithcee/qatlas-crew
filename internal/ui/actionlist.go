@@ -8,7 +8,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
-	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -38,9 +37,11 @@ type MenuEntry struct {
 
 // MenuEntries describes the choices of a menu with describe.
 func MenuEntries(choices []Choice, describe func(look.Action) look.Action) []MenuEntry {
-	out := make([]MenuEntry, len(choices))
-	for i, c := range choices {
-		out[i] = MenuEntry{describe(look.Action{Label: strings.TrimSuffix(c.Label, "...")}), c.Msg}
+	var out []MenuEntry
+	for _, c := range choices {
+		if c.Label != "" {
+			out = append(out, MenuEntry{describe(look.Action{Label: strings.TrimSuffix(c.Label, "...")}), c.Msg})
+		}
 	}
 	return out
 }
@@ -52,19 +53,17 @@ type command struct {
 	find                bool   // listed only once something is typed
 	navigate            bool   // a key of navigate mode
 	icon                tui.IconName
+	found               bool // the search of the snippets has found it
+	others              bool // from others, listed after all else
 	run                 func(*Model)
-}
-
-// actionIcons stand before the actions that have one in the tab row too.
-var actionIcons = map[string]tui.IconName{
-	"split_vertical": look.IconSplit, "split_horizontal": look.IconStack, "toggle_area_beside": look.IconTerminal,
 }
 
 // commandScope is what was shown when the list opened: what is picked acts on that.
 type commandScope struct {
 	on      viewed
 	pane    state.ID
-	area    int       // the open area with the keyboard, 0 for a pane
+	mirror  state.ID  // the tab it was seen in, if that is a mirror
+	area    *areaTab  // that has the keyboard, nil for a pane
 	actions []command // of that area
 	book    snippetBook
 }
@@ -75,29 +74,29 @@ const (
 )
 
 func (m *Model) commandScope() commandScope {
-	s := commandScope{on: m.client, pane: m.client.Focused()}
-	if m.prompt != nil {
-		s.pane = m.prompt.pane
-	} else if m.areaHasKeys() {
-		s.area = m.keyed()
-		s.actions = m.areaCommands()
+	s := commandScope{on: m.client, pane: m.client.Focused(), mirror: m.mirror(), area: m.activeArea()}
+	if s.area != nil {
+		s.actions = m.areaCommands(s.area)
 	}
-	if s.pane != "" {
-		s.book = m.readSnippets(s.pane)
+	if pane := m.terminal(); pane != "" {
+		s.book = m.readSnippets(pane)
 	}
 	return s
 }
 
-// commands lists what can be done, what is about the shown pane or area first.
+// commands lists what can be done but for the snippets, what is about the shown pane or area first.
 func (m *Model) commands(s commandScope) []command {
 	out := slices.Clone(s.actions)
 	if m.editable(s) {
 		out = []command{m.promptCommand(s)}
+		if w := m.prompt(); w != nil {
+			out = append(out, handCommand(w))
+		}
 	}
 	var pane, crew []command
 	for _, a := range config.Actions {
 		list := m.actionCommands(s, a)
-		if a.Group == config.Panes && s.area == 0 {
+		if a.Group == config.Panes && s.area == nil {
 			for i := range list {
 				list[i].group = paneGroup
 			}
@@ -107,25 +106,32 @@ func (m *Model) commands(s commandScope) []command {
 		}
 	}
 	out = append(append(append(out, pane...), m.ownCommands(s)...), m.openAreaCommands()...)
-	return append(append(out, crew...), snippetCommands(s.book)...)
+	out = append(out, m.previewCommands(s)...)
+	return append(out, crew...)
 }
 
-// editable reports that the prompt of the pane can be edited, and is not yet.
+// editable reports that the prompt of the pane can be edited, and nobody is at it but in a line that stays.
 func (m *Model) editable(s commandScope) bool {
-	return s.area == 0 && s.pane != "" && m.prompt == nil && editsPrompt(m.client.Pane(s.pane).Agent)
+	w := m.prompt()
+	return s.area == nil && s.pane != "" && (w == nil || w.stays) && editsPrompt(m.client.Pane(s.pane).Agent)
 }
 
 func (m *Model) promptCommand(s commandScope) command {
 	return command{id: "prompt", name: "Edit prompt", desc: "In the editor of Crew", key: m.promptKey(),
-		icon: look.IconPrompt, group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
+		icon: look.ActionIcon("Edit prompt"), group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
 }
 
-// areaCommands are what the open area names now: its actions, then the entries
+// handCommand gives the keyboard from a line that stays to its agent.
+func handCommand(w *promptWindow) command {
+	const name = "Type in the agent"
+	return command{id: "prompt_agent", name: name, desc: "It gets every key, until you edit the prompt",
+		icon: look.ActionIcon(name), group: paneGroup, run: func(m *Model) { m.handToAgent(w) }}
+}
+
+// areaCommands are what the area with the keyboard names now: its actions, then the entries
 // of the menu about what is marked in it.
-func (m *Model) areaCommands() (out []command) {
-	set, open := m.areas.set, m.keyed()
-	space := m.areas.told[open]
-	lister, ok := m.areas.list[open-1].(ActionLister)
+func (m *Model) areaCommands(area *areaTab) (out []command) {
+	lister, ok := area.Area.(ActionLister)
 	if !ok {
 		return nil
 	}
@@ -133,9 +139,13 @@ func (m *Model) areaCommands() (out []command) {
 		if slices.ContainsFunc(out, func(c command) bool { return c.name == a.Label }) {
 			return
 		}
-		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: lister.Title(),
-			run: func(m *Model) {
-				if m.areas.set == set && m.keyed() == open && m.areas.told[open] == space {
+		var icon tui.IconName
+		if !a.Answer {
+			icon = look.ActionIcon(a.Label)
+		}
+		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: kindTitle(area.Kind),
+			icon: icon, run: func(m *Model) {
+				if m.activeArea() == area {
 					run(m)
 				}
 			}})
@@ -147,7 +157,7 @@ func (m *Model) areaCommands() (out []command) {
 		}
 		add(a, func(m *Model) { m.toArea(msg) })
 	}
-	host := areaHost{m, open, set}
+	host := areaHost{m, area}
 	for _, e := range lister.MenuEntries() {
 		add(e.Action, host.sending(e.Msg))
 	}
@@ -155,10 +165,10 @@ func (m *Model) areaCommands() (out []command) {
 }
 
 func (m *Model) openAreaCommands() (out []command) {
-	for _, i := range m.available() {
-		title := clean(m.areas.list[i-1].Title(), false)
-		out = append(out, command{id: "open:" + strconv.Itoa(i), name: title, desc: "Open the area", group: crewGroup, icon: areaIcons[title],
-			run: func(m *Model) { m.openArea(i) }})
+	for _, kind := range m.offered() {
+		title := kindTitle(kind)
+		out = append(out, command{id: "open:" + string(kind), name: title, desc: areaTips[title], group: crewGroup, icon: look.ActionIcon(title),
+			run: func(m *Model) { m.openArea(kind) }})
 	}
 	return out
 }
@@ -182,7 +192,7 @@ func (m *Model) ownCommands(s commandScope) (out []command) {
 // number could stand for.
 func (m *Model) actionCommands(s commandScope, a config.Action) []command {
 	one := command{id: "do:" + a.Name, name: a.Help, desc: a.Desc, key: m.boundKey(a.Name, 0), group: crewGroup,
-		icon: actionIcons[a.Name],
+		icon: look.ActionIcon(a.Help),
 		run:  func(m *Model) { m.runAction(s, config.Target{Action: a.Name}) }}
 	switch {
 	case a.Navigate:
@@ -207,7 +217,7 @@ func (m *Model) numbered(action string) (out []string) {
 	case "switch_tab":
 		if sp, _ := m.client.Tab(); sp != nil {
 			for _, t := range sp.Tabs {
-				out = append(out, "Tab "+clean(TabName(sp, t), false))
+				out = append(out, "Tab "+clean(TabName(m.client.Client, sp, t), false))
 			}
 		}
 	case "switch_workspace":
@@ -228,11 +238,16 @@ func (m *Model) numbered(action string) (out []string) {
 // runAction does an action on the pane the list was opened over. If that has
 // gone it does none that is about spaces, tabs or panes.
 func (m *Model) runAction(s commandScope, t config.Target) {
-	if _, tab := m.paneByID(s.pane); tab != nil && s.pane != m.client.Focused() && !m.away() {
-		m.client.Act(api.MethodPaneFocus, api.Target{ID: s.pane})
+	_, tab := m.paneByID(s.pane)
+	switch _, seen := m.tab(s.mirror); {
+	case m.away():
+	case seen != nil:
+		m.selectTab(s.mirror)
+	case tab != nil && s.mirror == "": // without its mirror the pane is not what the user meant
+		m.goToPane(s.pane)
 	}
 	m.client.Ordered(func() {
-		if m.client.Focused() != s.pane && !config.IsGlobal(t.Action) {
+		if (m.client.Focused() != s.pane || m.mirror() != s.mirror || m.activeArea() != s.area) && !config.IsGlobal(t.Action) {
 			m.hintRefused("Not done: the pane has changed")
 			return
 		}

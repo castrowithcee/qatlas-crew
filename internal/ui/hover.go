@@ -5,6 +5,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -20,13 +21,19 @@ func HoverTarget(targets []tui.Target, bars []Bar, x, y int) (Rect, bool) {
 	if i := barAt(bars, x, y); i >= 0 {
 		return Rect{bars[i].X, bars[i].Y, 1, bars[i].Height}, true
 	}
+	t, ok := TargetAt(targets, x, y)
+	return Rect(t.Rect), ok
+}
+
+// TargetAt is the topmost of targets that a click at x, y acts on.
+func TargetAt(targets []tui.Target, x, y int) (tui.Target, bool) {
 	for i := len(targets) - 1; i >= 0; i-- {
 		t := targets[i]
-		if r := Rect(t.Rect); (t.Item != "" || t.Action != "") && r.contains(x, y) {
-			return r, true
+		if (t.Item != "" || t.Action != "") && Rect(t.Rect).contains(x, y) {
+			return t, true
 		}
 	}
-	return Rect{}, false
+	return tui.Target{}, false
 }
 
 // pointer is where the mouse is with no button dragging.
@@ -63,9 +70,9 @@ func (m *Model) hotNow() hot {
 	var at Rect
 	switch t.kind {
 	case onAreaBody:
-		at, ok = m.areaHot(t.area, s.Rect, p.x, p.y)
+		at, ok = m.areaHot(t.id, s.Rect, p.x, p.y)
 	case onPrompt:
-		at, ok = m.promptHot(p.x, p.y)
+		at, ok = promptHot(t.prompt, p.x, p.y)
 	default:
 		at, ok = s.Rect, m.clickable(s.ID, t)
 	}
@@ -79,7 +86,7 @@ func (m *Model) hotNow() hot {
 // only dragged are not.
 func (m *Model) clickable(id string, t target) bool {
 	switch t.kind {
-	case onFrame, onScreen, onBorder, onDivider, onAreaSplit, onSpaces, onAgents, onListHead, onFloat, onFloatAway:
+	case onRow, onFrame, onScreen, onBorder, onSpaces, onAgents, onListHead, onFloat, onFloatAway:
 		return false
 	case onPopup:
 		return strings.HasPrefix(id, "scroll:")
@@ -96,8 +103,8 @@ func (m *Model) clickable(id string, t target) bool {
 	return true
 }
 
-func (m *Model) areaHot(i int, area Rect, x, y int) (Rect, bool) {
-	a, ok := m.areas.list[i-1].(Hoverer)
+func (m *Model) areaHot(tab state.ID, area Rect, x, y int) (Rect, bool) {
+	a, ok := m.areaIn(tab).(Hoverer)
 	if !ok {
 		return Rect{}, false
 	}
@@ -107,14 +114,11 @@ func (m *Model) areaHot(i int, area Rect, x, y int) (Rect, bool) {
 }
 
 // promptHot is the close sign or the button of the prompt window at x, y.
-func (m *Model) promptHot(x, y int) (Rect, bool) {
-	if m.prompt == nil {
-		return Rect{}, false
-	}
-	if r := m.prompt.closeSign; r.contains(x, y) {
+func promptHot(w *promptWindow, x, y int) (Rect, bool) {
+	if r := w.closeSign; r.contains(x, y) {
 		return r, true
 	}
-	return HoverTarget(m.prompt.targets, nil, x, y)
+	return HoverTarget(w.targets, nil, x, y)
 }
 
 // drawHover shows what is under the pointer, where nothing lies over it.

@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -67,12 +68,21 @@ type Host interface {
 	UploadFiles(in api.FilesAt, marked string, folder bool)
 	// DownloadFiles asks for a folder of that machine and copies the entries of one root there. The area then gets sent.
 	DownloadFiles(at []api.FilesAt, sent tea.Msg)
-	// ToTerminal gives the keyboard back to the panes, closing an area that hides them.
+	// Preview shows a file in the browser of the user, or with safe without its scripts and the Internet. One preview
+	// runs at a time. Previewing reports that one does, or starts, and StopPreview ends it.
+	Preview(at api.FilesAt, safe bool)
+	Previewing() bool
+	StopPreview()
+	// ToTerminal gives the keyboard to the terminal used last.
 	ToTerminal()
-	// OpenRepo opens the area that shows repositories with one of them, named as git.repos does.
-	OpenRepo(space state.ID, repo string)
-	// OpenFiles opens the area that shows files with a folder of the space, named by its parts.
-	OpenFiles(space state.ID, dir []string)
+	// OpenRepo opens the tab with the repositories of the same space with one of them, named as git.repos does.
+	OpenRepo(repo string)
+	// OpenFile opens a file, named by Root and Path, in a tab of its own.
+	OpenFile(at api.FilesAt, spot FileSpot)
+	// EditedElsewhere goes to another tab where the file of this one is being edited, and reports whether there is one.
+	EditedElsewhere() bool
+	// OpenFiles opens the tab with the files of the same space with a folder in it, named by its parts.
+	OpenFiles(dir []string)
 	// OpenSpace makes a space for a folder of the server and shows it.
 	OpenSpace(dir string)
 	// FocusPane goes to a pane and gives it the keyboard.
@@ -88,25 +98,22 @@ type IconArea interface {
 // DirShower is an area that can show a folder it is asked for.
 type DirShower interface {
 	Area
-	ShowDir(space state.ID, dir []string)
+	ShowDir(dir []string)
 }
 
 // RepoShower is an area that can show a repository it is asked for.
 type RepoShower interface {
 	Area
-	ShowRepo(space state.ID, repo string)
-}
-
-// FolderSummer is an area that sums up the repositories of a folder.
-type FolderSummer interface {
-	Area
-	SumsRepos()
+	ShowRepo(repo string)
 }
 
 // Choice is an entry of a menu or a button of a question. Without Msg it only closes.
+// A Choice without Label is a line between two groups of a menu.
 type Choice struct {
 	Label string
 	Msg   tea.Msg
+	Key   string // shown at its right in a menu
+	As    string // the label of its action in the table of icons, if not Label
 }
 
 // Question is a dialog. Enter is its first choice, escape none of them.
@@ -139,8 +146,7 @@ const (
 
 // Keeper is an area with work that must not be lost.
 type Keeper interface {
-	// Unsaved is the work of a space, "" for all of them.
-	Unsaved(space state.ID) Work
+	Unsaved() Work
 	// Store sends what is not kept yet.
 	Store() tea.Cmd
 }
@@ -150,12 +156,12 @@ type Keeper interface {
 type Reconnector interface{ Reconnect(c *client.Client) }
 
 type areaHost struct {
-	m   *Model
-	i   int // 1 based
-	set int // an area of another machine reaches the frame no more
+	m  *Model
+	of *areaTab
 }
 
-func (h areaHost) gone() bool { return h.set != h.m.areas.set }
+// gone reports that the tab has closed or is one of another machine. Such an area reaches the frame no more.
+func (h areaHost) gone() bool { return !slices.Contains(h.m.areas.tabs, h.of) }
 
 func (h areaHost) WithIcons(styles tui.Styles) tui.Styles { return styles.WithIcons(h.m.icons) }
 
@@ -163,17 +169,16 @@ func (h areaHost) OpenMenu(x, y int, choices []Choice) {
 	if h.gone() {
 		return
 	}
-	l := h.m.layout()
-	at := l.area
-	for _, p := range l.parts {
-		if p.area == h.i {
-			at = p.at
+	var at Rect
+	for _, g := range h.m.layout().groups {
+		if g.tab != nil && g.tab.ID == h.of.tab {
+			at = g.at
 		}
 	}
 	entries := make([]entry, len(choices))
 	for i, c := range choices {
 		msg := c.Msg
-		entries[i] = entry{c.Label, h.sending(msg)}
+		entries[i] = entry{label: c.Label, run: h.sending(msg), key: c.Key, as: c.As}
 	}
 	h.m.openMenu(at.X+x, at.Y+y, nil, entries)
 }
@@ -183,7 +188,7 @@ func (h areaHost) sending(msg tea.Msg) func(*Model) {
 		if f, ok := msg.(frameChoice); ok {
 			f(m)
 		} else if msg != nil {
-			m.deliver(h.i, msg)
+			m.deliver(h.of, msg)
 		}
 	}
 }
@@ -233,7 +238,7 @@ func (h areaHost) CopyPath(path string) {
 func (h areaHost) PathChoices(at api.FilesAt) []Choice {
 	var out []Choice
 	for _, e := range h.m.pathEntries(api.PathAt{FilesAt: at}) {
-		out = append(out, Choice{e.label, frameChoice(e.run)})
+		out = append(out, Choice{Label: e.label, Msg: frameChoice(e.run), Key: e.key, As: e.as})
 	}
 	return out
 }
@@ -245,37 +250,47 @@ func (h areaHost) Run(c Choice) {
 }
 
 func (h areaHost) ToTerminal() {
-	if !h.gone() && h.m.areaHasKeys() && h.i == h.m.keyed() {
+	if !h.gone() && h.of == h.m.activeArea() {
 		h.m.toTerminal()
 	}
 }
 
-func (h areaHost) OpenRepo(space state.ID, repo string) {
-	if h.gone() {
-		return
-	}
-	sp := h.m.areaSpace()
-	for i, a := range h.m.areas.list {
-		if r, ok := a.(RepoShower); ok && sp != nil && sp.ID == space && a.Available(sp) {
-			r.ShowRepo(space, repo)
-			h.m.openArea(i + 1)
-			return
+func (h areaHost) OpenRepo(repo string) {
+	h.open(api.TabOpen{Kind: state.KindGit}, func(a Area) {
+		if r, ok := a.(RepoShower); ok {
+			r.ShowRepo(repo)
 		}
-	}
+	})
 }
 
-func (h areaHost) OpenFiles(space state.ID, dir []string) {
+func (h areaHost) OpenFiles(dir []string) {
+	h.open(api.TabOpen{Kind: state.KindFiles}, func(a Area) {
+		if d, ok := a.(DirShower); ok {
+			d.ShowDir(dir)
+		}
+	})
+}
+
+// open shows the tab of p for the same space or group and has ask say what to show there.
+func (h areaHost) open(p api.TabOpen, ask func(Area)) {
 	if h.gone() {
 		return
 	}
-	sp := h.m.areaSpace()
-	for i, a := range h.m.areas.list {
-		if d, ok := a.(DirShower); ok && sp != nil && sp.ID == space && a.Available(sp) {
-			d.ShowDir(space, dir)
-			h.m.openArea(i + 1)
-			return
-		}
+	sp, t := tabIn(h.m.client.Client, h.of.tab)
+	if t == nil {
+		return
 	}
+	var from state.ID
+	if o := h.m.otherTab(sp, t); o != nil {
+		from = o.ID
+	}
+	h.m.openTab(h.m.areaFrom(p, sp, t), func(a *areaTab) {
+		if a.Kind == state.KindFile {
+			a.from = from
+		}
+		ask(a.Area)
+		a.told = false // so that AreaShown comes again
+	})
 }
 
 func (h areaHost) OpenSpace(dir string) {
@@ -292,35 +307,47 @@ func (h areaHost) FocusPane(pane state.ID) {
 		return
 	}
 	h.ToTerminal()
-	h.m.client.Act(api.MethodPaneFocus, api.Target{ID: pane})
+	h.m.focusPane(pane)
 }
 
-// attach hands every area that wants it its way to the frame.
-func (m *Model) attach() {
-	for i, a := range m.areas.list {
-		if h, ok := a.(Hosted); ok {
-			h.Attach(areaHost{m, i + 1, m.areas.set})
+// unsaved is the work of an area that is not saved.
+func (a *areaTab) unsaved() Work {
+	if k, ok := a.Area.(Keeper); ok {
+		return k.Unsaved()
+	}
+	return WorkNone
+}
+
+// unsaved is the worst work of a space, worktree group or tab, "" for all there is.
+func (m *Model) unsaved(id state.ID) (worst Work) {
+	for _, a := range m.areas.tabs {
+		if a.within(id) {
+			worst = max(worst, a.unsaved())
 		}
 	}
-}
-
-// unsaved is the worst work of a space, "" for all of them.
-func (m *Model) unsaved(space state.ID) (worst Work) {
-	for _, a := range m.areas.list {
-		if k, ok := a.(Keeper); ok {
-			worst = max(worst, k.Unsaved(space))
+	if id == "" {
+		for _, a := range m.areas.left {
+			worst = max(worst, a.unsaved())
 		}
 	}
 	return worst
 }
 
+func (a *areaTab) within(id state.ID) bool {
+	return id == "" || id == a.space || id == a.group || id == a.tab
+}
+
 // store asks every area to keep its work.
 func (m *Model) store() {
-	for _, a := range m.areas.list {
-		if k, ok := a.(Keeper); ok {
-			if cmd := k.Store(); cmd != nil {
-				m.later = append(m.later, ofSet(m.areas.set, cmd))
-			}
+	for _, a := range slices.Concat(m.areas.tabs, m.areas.left) {
+		m.storeArea(a)
+	}
+}
+
+func (m *Model) storeArea(a *areaTab) {
+	if k, ok := a.Area.(Keeper); ok {
+		if cmd := k.Store(); cmd != nil {
+			m.later = append(m.later, a.brings(cmd))
 		}
 	}
 }
@@ -395,26 +422,39 @@ func (m *Model) askLose() {
 	})
 }
 
-// unsavedWith is the unsaved work that closing a space may touch: with worktree groups that of all spaces.
-func (m *Model) unsavedWith(space state.ID) Work {
-	if sp := m.spaceByID(space); sp != nil && len(sp.Groups) > 0 {
-		space = ""
-	}
-	return m.unsaved(space)
-}
-
-// keepNote are the lines a closing question adds about unsaved work and what is being copied.
+// keepNote are the lines a closing question adds about unsaved work of a space or worktree group and what is being
+// copied.
 func (m *Model) keepNote(space state.ID) (out []string) {
 	if m.stopsWith(space) {
 		out = append(out, transfersStop)
 	}
-	work := m.unsavedWith(space)
+	return append(out, m.workNote(space)...)
+}
+
+// workNote is what keepNote says about unsaved work, also of a tab alone.
+func (m *Model) workNote(id state.ID) []string {
+	work := m.unsaved(id)
 	if work == WorkNone {
-		return out
+		return nil
 	}
 	m.store()
 	if work == WorkAtRisk {
-		return append(out, "Unsaved changes will be lost.")
+		return []string{"Unsaved changes will be lost."}
 	}
-	return append(out, "Unsaved changes in Files are kept as a draft.")
+	return []string{"Unsaved changes are kept as a draft."}
+}
+
+// forgoes returns what the answer to a question with workNote has to do: the user agrees to lose what is at risk now.
+func (m *Model) forgoes(id state.ID) func() {
+	var lost []*areaTab
+	for _, a := range m.areas.tabs {
+		if a.within(id) && a.unsaved() == WorkAtRisk {
+			lost = append(lost, a)
+		}
+	}
+	return func() {
+		for _, a := range lost {
+			a.forgone = true
+		}
+	}
 }

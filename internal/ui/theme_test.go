@@ -62,11 +62,11 @@ func TestThemeScreens(t *testing.T) {
 	} {
 		f := startSide(t, wide, 16, &Sidebar{Theme: func() string { return c.theme }}, grouped)
 		t.Cleanup(func() { look.Use(look.Resolve("terminal", tui.ProfileANSI16, appearance.State{})) })
-		f.model.areas.list = []Area{&testArea{title: "Files", available: true}, &testArea{title: "Git", available: true}}
+		f.offer(&testArea{title: "Files"}, &testArea{title: "Git"})
 		f.model.colors.profile = c.profile
 		f.send(tea.BackgroundColorMsg{Color: c.ground}, wakeMsg{})
-		f.on("area:1")
-		f.send(keys("ctrl+b", "d")...)
+		f.on("area:files")
+		f.settle()
 		f.send(keys("ctrl+b", "shift+d", "tab")...)
 		f.snapshot(c.snapshot)
 	}

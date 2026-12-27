@@ -1,12 +1,11 @@
-| ‹    1   ×   build    ›   +      ◫ Split • ⤢ • ≡ • Actions |
+| ❯ 1  ×   ❯ build   ❯ ]0;evillogs   +   ◫   ⤢   ≡   Actions |
 |                                                            |
 |                                                            |
 
-|aaa.bbbbbbbb.aaaaaaaa.aaa.aaa....aaaaaaaaacaaacaaacaaaaaaaaa|
+|aaaaaaaa.bbbbbbbbb.bbbbbbbbbbbbbbb.bbb.bbb.bbb.bbb.bbbbbbbbb|
 |............................................................|
 |............................................................|
 
-a "\x1b[2;7m"
-b "\x1b[1;7;34m"
-c "\x1b[1;2;7m"
+a "\x1b[1;7;34m"
+b "\x1b[2;7m"
 cursor none

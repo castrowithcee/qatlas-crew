@@ -10,7 +10,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const typed, mistyped = "hunter-moon", "hunter-sun"
@@ -228,14 +230,20 @@ func TestSudoEndsInTimeAndOnDemand(t *testing.T) {
 		t.Errorf("read without sudo: %v", got)
 	}
 
-	f.click("‹ Files")
-	f.open("secret.conf")
+	f.click("Use sudo")
+	f.enterSecret(typed)
+	f.see("Sudo is open", "listen 8080")
+	f.sudo.open = false // the server ended it on its own
+	f.refresh()
+	f.see("Use sudo", "listen 8080")
+	f.click("Use sudo")
 	f.enterSecret(typed)
 	f.press(ctrl('l'))
 	f.gone("Sudo is open")
-	f.click("‹ Files")
-	f.open("secret.conf")
+	f.press(tea.Key{Code: 'u', Text: "u"})
 	f.enterSecret(typed)
+	f.listed() // which can end it too
+	f.see("Sudo is open")
 	f.click("End sudo")
 	f.gone("Sudo is open")
 	if got := len(f.sent(api.MethodSudoStop)); got != 2 {
@@ -284,7 +292,16 @@ func TestNewConnectionForgetsSudo(t *testing.T) {
 	f := sudoOpened(t, api.SudoFiveMinutes, false)
 	f.open("secret.conf")
 	f.enterSecret(typed)
-	f.area.Reconnect(f.client)
-	f.send(tea.WindowSizeMsg{Width: 90, Height: 24})
-	f.gone("Sudo is open")
+	f.see("Sudo is open")
+	_, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") })
+	next, err := client.Attach(conn, api.Size{Cols: 80, Rows: 24}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(next.Close)
+	file := f.file()
+	file.Reconnect(next)
+	if out, _ := file.View(90, 24, true); strings.Contains(out, "Sudo is open") || !strings.Contains(out, "listen") {
+		t.Errorf("shows\n%s", out)
+	}
 }

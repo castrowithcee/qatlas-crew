@@ -6,7 +6,7 @@ Windows.
 ## Status
 
 Early development. Sessions run in the background on all three systems, and `qcrew` shows them with spaces, tabs and
-split panes.
+groups of tabs side by side.
 
 ## Installation
 
@@ -95,10 +95,11 @@ qcrew                 # open the session "default" and start it if it does not r
 ```
 
 Press `ctrl+space` for the list of everything you can do, and type what you want: `split` finds `Split right`, and so do
-its first letters `sr`. `enter` or a click does it, `esc` closes the list. Work in both panes, then pick `Detach`: the
-programs keep running, and `qcrew` shows them again as you left them.
+its first letters `sr`. `enter` or a click does it, `esc` closes the list. A split opens a new terminal in a group of
+its own, with its own row of tabs. `Files`, `Git` and `Overview` open as tabs too. Then pick `Detach`: the
+programs keep running, and `qcrew` shows them and your tabs again as you left them.
 
-- The list starts with what is about the pane or area in front, `Edit prompt` in a pane with an agent, then comes the
+- The list starts with what is about the active tab, `Edit prompt` in a pane with an agent, then comes the
   rest, each with its description and the key you gave it. Once you type, it also finds spaces, tabs, agents and
   [snippets](#snippets).
 - `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
@@ -108,11 +109,12 @@ programs keep running, and `qcrew` shows them again as you left them.
   there too.
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
 
-With the mouse, the top row holds `Split` and `Actions`, and the sidebar has `New space` and `Menu` below its tabs. What
-can be clicked lights up under the pointer.
+With the mouse, the row of each group holds `+` and `Split`, the top row also `Actions`, and the sidebar has `Menu` and
+`New space` above its tabs. What can be clicked lights up under the pointer.
 
-`Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab
-until you leave it. In `Resize the pane`, `h` `j` `k` `l` or the arrows move a border, and `esc` or `×` leaves.
+`Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), in a tab of its own
+in the same group. When you leave it, the tab before is shown again. In `Resize the group`, `h` `j` `k` `l` or the arrows
+move a border, and `esc` or `×` leaves.
 
 `Go to a space or pane` lists every space with its panes. Type to search by space, branch, folder, tab or
 agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
@@ -134,8 +136,8 @@ view the rows below the terminal, names the space it is on.
 | `up`, `down` | move to the space or worktree above, below, without showing it yet |
 | `enter` | show it and leave |
 | `1` to `9` | show the space or worktree of that row in the list and leave |
-| `h` `j` `k` `l`, `left`, `right` | focus the pane on that side, the mode goes on |
-| `tab`, `shift+tab` | focus the next pane, the previous one, and leave |
+| `h` `j` `k` `l`, `left`, `right` | focus the group on that side, the mode goes on |
+| `tab`, `shift+tab` | focus the next group, the previous one, and leave |
 | `space` | with [other machines](#other-machines): collapse or expand the machine of that space |
 | any other [key of yours](#your-own-keys) after the prefix | do that and leave |
 | `ctrl+space`, `ctrl+b` | the list of actions; `esc` leads back, an action leaves |
@@ -173,11 +175,13 @@ have set another prefix; PageUp always does.
 
 ### Your own keys
 
-No action has a key until you give it one with `keys` in `config.yaml`. A key acts at once and needs `ctrl` or `alt`, or
-is `f1` to `f12`. With `prefix+` any key will do: it acts as the first one in the list of actions, so press the prefix,
-`ctrl+b` or `ctrl+space`, and then that key. Once something is typed there, all keys are text. An action takes one key or
-a list, and `1..9` stands for the number keys. A symbol is written as the character it types. `prefix` sets another key
-than `ctrl+b`; `ctrl+space` opens the list all the same, unless you give it to an action.
+No action has a key until you give it one with `keys` in `config.yaml`. Only `ctrl+g` opens [the prompt
+editor](#editing-the-prompt-of-an-agent) from the start, in a pane with an agent; `prompt_key` changes it, and an action
+you give `ctrl+g` to takes it over. A key acts at once and needs `ctrl` or `alt`, or is `f1` to `f12`. With `prefix+`
+any key will do: it acts as the first one in the list of actions, so press the prefix, `ctrl+b` or `ctrl+space`, and
+then that key. Once something is typed there, all keys are text. An action takes one key or a list, and `1..9` stands
+for the number keys. A symbol is written as the character it types. `prefix` sets another key than `ctrl+b`;
+`ctrl+space` opens the list all the same, unless you give it to an action.
 
 ```yaml
 keys:
@@ -191,10 +195,10 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `focus_pane_left` (`down`, `up`,
-`right`), `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
-`split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
-`toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`, `transfers`, `doctor`.
+`rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
+`last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
+`split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
+on), `toggle_sidebar`, `fullscreen`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -207,9 +211,9 @@ A wrong, unknown or doubled entry is reported with its line, and all others appl
 
 `commands` in `config.yaml` gives a key to a line of shell text. `key` and `command` are needed, the key follows the
 rules above. `type` is `shell` (the default, runs in the background and only reports a failure), `pane` (a new pane
-beside the focused one) or `popup` (a window over the panes). A popup takes all keys and the mouse, closes when its
-program ends or with `×`, and takes `width` and `height` as cells or as a share such as `"80%"`, half the screen if not
-set. It also stands in the list of actions, under its `description` or else the command.
+in a group beside that of the focused one) or `popup` (a window over the panes). A popup takes all keys and the mouse,
+closes when its program ends or with `×`, and takes `width` and `height` as cells or as a share such as `"80%"`, half
+the screen if not set. It also stands in the list of actions, under its `description` or else the command.
 
 ```yaml
 commands:
@@ -229,15 +233,20 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 - What can be clicked lights up under the pointer, lighter in a dark theme and darker in a light one. Programs in
   panes and everything else stay as they are.
+- A button explains itself in a tooltip when the pointer rests on it, with its key in brackets, and a name cut short
+  shows in full. A click, a key or the wheel closes it. Terminals and the narrow view have none. `tooltips: false`
+  turns them off, also under `Appearance` in the settings.
 - Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
-- `Menu` below the tabs of the sidebar opens the settings, lists the keys, reads the settings again,
-  [checks the setup](#if-something-is-wrong) and detaches. It shrinks to `≡` at the foot of the strip and, without a
+- `Menu` at the top of the sidebar opens the settings, lists the keys, reads the settings again,
+  [checks the setup](#if-something-is-wrong) and detaches. It shrinks to `≡` at the top of the strip and, without a
   sidebar, in the top row.
-- Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
-  menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
-  `qcrew` also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a
-  question, unless unsaved changes in Files would be lost. Commands and scripts never ask.
+- Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a menu
+  or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and `qcrew`
+  also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a question,
+  unless unsaved changes would be lost. Commands and scripts never ask. `Overview`, `Files`, `Git` and files end no
+  program and ask only about unsaved changes. If something else closes such a tab, `qcrew` offers to open it again with
+  changes that are kept nowhere else.
 - The sidebar has two tabs with their number of entries: `Spaces` and the `Agents` that run in them. Each list has
   the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
   not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the
@@ -248,12 +257,14 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - A space shows its branch, the number of changed files and the commits to push `↑` and pull `↓`. A folder that holds
   several repositories shows their number and the changed files in all of them.
 - Click a space to show it, drag it to reorder, and click `▾` to fold its worktrees. Click an agent to go to its pane.
+  Drag an agent of another space over a group to [show it there as well](#panes), with the same places as for a tab,
+  see below. `Open beside` in the menu of an agent or a space puts it to the right of the active group.
   The wheel scrolls the list, `by space ▾` or `by urgency ▾` sorts the agents. The keys for spaces and agents choose
   their tab.
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
   use `qcrew space pin`, `unpin` and `move`.
-- `New space` below the `Spaces` tab opens a space: pick its folder in the list, or type to filter. `esc` or a click
+- `New space` beside `Menu` opens a space: pick its folder in the list, or type to filter. `esc` or a click
   beside the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named
   after the folder; with `prompt_new_workspace_name: true` it asks for the name first.
 - Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
@@ -267,32 +278,41 @@ command has no terminal to type into, and what it leaves running ends with it, a
   `Show as tabs` to go back; the settings file keeps it as `sidebar_content`. Drag the line between the lists, or
   double-click it for the default. A very low terminal has tabs anyway.
 - `sidebar_when_hidden: gone` hides the sidebar completely and puts `» Sidebar` at the left of the top row.
-- The top row holds the tabs. Click one to show it, drag it to reorder, with a mark at the new place, double-click it to
-  rename it, click `×` on the current one to close it and `+` for a new one. The wheel over the tabs goes to the next
-  one. Where the tabs do not fit, `‹` and `›` move the row and leave the shown tab as it is.
+- Each group has its own row of tabs, and a click in a group makes it the active one. Click a tab to show it, drag it to
+  reorder, with a mark at the new place, double-click it to rename it, click `×` on the current one to close it and `+`
+  for a new one. The wheel over the tabs goes to the next one. Where the tabs do not fit, `‹` and `›` move the row and
+  leave the shown tab as it is.
+- Drag a tab over a group to see where it can go. Let go on `←`, `→`, `↑` or `↓` for a new group on that side, on
+  `Add as tab` to put it into the group, or in a row of tabs for that place in the row. The room the tab would get is
+  filled. Places that would change nothing do not show. `esc` or letting go anywhere else leaves everything as it was.
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
-  `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets
-  the least width of a tab. The menu of a tab always has `Close`.
-- At the right of the top row are `Overview`, `Files` and `Git`, then `Edit prompt` for a pane with an agent,
-  `Split` and `Actions`. Where the row is narrow, names give way to the signs before them, and then buttons go;
-  `Actions` stays.
-- `Split`, shown while a terminal is, splits the focused pane to the right or downwards. The menu of the pane splits
-  too.
+  `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets the
+  least width of a tab. The menu of a tab always has `Close`, and `Move right`, `left`, `up` and `down` put it into a
+  new group beside its own, if that has other tabs.
+- At the right of the top row are `Overview`, `Files`, `Git` and `Actions`. The first three open a tab in the active
+  group, whichever group they stand over, one of each for a space and for each worktree. A further click goes to the
+  open one. The tab moves, splits and closes like any other, comes back with the session and shows by its icon what it
+  is. `Overview` and `Git` need a repository in the folder. Where the row is narrow, names give way to the signs before
+  them, and then buttons go; `Actions` stays.
+- `Split` in the row of a group puts a new terminal to its right, left, above or below. The menu of a terminal
+  offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
 - `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
   the pointer to the top row and click `⤢` there.
-- The status line under the window says how the folder of the focused pane stands: branch, changed files and lines,
+- The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its right end is the version, or `Update VERSION → VERSION` to install a newer one.
+  repositories. At its right end are `Edit prompt` for a pane with an agent and the version, or
+  `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the version give way.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
-- Click a pane to focus it. The upper border of the focused pane, if there is one, has buttons to split, zoom and close
-  it.
-- `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
-  A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
-  use `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
-- Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
+- Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
+  with more than one group, one to zoom its group.
+- `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or
+  space it leaves empty goes away. `Last group` goes back to the group used before, in any space. Scripts use
+  `qcrew pane move`.
+- Drag the line between groups to resize them: only the two at it change. Double-click it to give all groups of its
+  row the same size again, see [Panes](#panes). The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
   Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
   programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
@@ -301,29 +321,42 @@ command has no terminal to type into, and what it leaves running ends with it, a
   with a modifier key held. `right_click_passthrough_modifier`, such as `alt` or `ctrl+alt`, names keys that send
   one right click to the program without them; `shift` cannot be used, and the default is none.
 - `mouse_scroll_lines` is how many lines a step of the wheel moves the output of a pane, 3 by default.
-- `mouse_capture: false` leaves the mouse to your terminal, except while the focused program asks for it. Menus,
-  the sidebar, the tab row, borders, the status line, Ctrl+click and the areas then do not react, and the buttons for
-  a new tab, a new space and the menu are gone. Panes, messages and the narrow view still react while a program has
-  the mouse.
+- `mouse_capture: false` leaves the mouse to your terminal, except while the focused program asks for it. Menus, the
+  sidebar, the tab row, borders, the status line, Ctrl+click and the tabs with files, git and the overview then do not
+  react, and the buttons for a new tab, a new space and the menu are gone. Panes, messages and the narrow view still
+  react while a program has the mouse.
 
 ### Panes
+
+A space is divided into groups, each with its own tabs, and each tab shows one thing: a terminal, [Files](#files), one
+file, [Git](#git) or the [Overview](#overview). The commands call a group a `stack`. Groups that follow each other in
+one direction form a row, side by side or one above the other. They are all the same size, also after you split or close
+one. A split in the other direction counts as one group of the row. Once you have moved a line of a row, by mouse or
+keys, your sizes stay: a split halves only its neighbor, and a closed group leaves its room to a neighbor. Double-click
+a line of the row or pick `Even out the row` to make them equal again.
+
+An agent of another space can show beside your own terminals: drag it from the sidebar, or pick `Open beside` in its
+menu, or in the menu of a space for the terminal used last there. It gets a tab with the name of its space and its
+status, and works there like any terminal. It stays in its space, and the sidebar lists it once. While its tab is
+active, the status line, `Overview`, `Files` and `Git` are about the folder of the agent. Closing the tab, in whatever
+way, ends nothing, and `Go to agent` in its menu leads to the space of the agent. The tab goes when the program ends.
+A program has one size, that of the place where you used it last; elsewhere it is cut off or leaves room free. Agents
+of [another machine](#other-machines) cannot show beside.
+
+`Zoom the group`, also `Zoom` in the menu of a terminal, shows the active group alone; `Unzoom` in the top row or the
+same action brings the others back. Focus keys work meanwhile and show the other group alone.
 
 The settings page has these under `Panes`. The panes are framed, and their programs sized, by the settings on the
 machine of the session, so every client looking at a tab sees the same. A change holds for running programs at once.
 
-- `pane_borders`: `auto`, the default, frames the panes of a split, `always` also a lone pane, and `off` none.
-- `pane_outer_borders: false` draws no borders along the outside of the terminals, only between panes. A zoomed pane
-  then has none.
-- `pane_gaps: false` lets neighbors share one line. By default each pane has its own border; with `pane_borders: off`
-  a blank column or row then separates them.
+- `pane_borders`: `off`, the default, draws no frames, `always` frames every pane.
 - `pane_scrollbars: false` shows no scrollbar and gives programs its column.
 - The upper border of a pane with an agent names the agent and its folder, unless the pane has a name of its own.
   `show_agent_labels_on_pane_borders: false` shows the title of the program there, as for other panes. This one is read
   by the client.
 
 A pane without an upper border has no title and no buttons; split, zoom and close it from its menu, by right-click or
-long-press. If you sent right-clicks to that pane, hold a modifier key to open the menu. With both `pane_borders: off`
-and `pane_gaps: false` there is no border to drag; `Resize the pane` in the list of actions still moves it.
+long-press. If you sent right-clicks to that pane, hold a modifier key to open the menu.
 
 ### Narrow view
 
@@ -333,10 +366,13 @@ top row, and a large button fills the two rows at the bottom, so that it stays a
 - The button shows the space and tab, the number of agents that wait for you and that work, the branch and the number of
   changed files. Tap anywhere on it for the switcher, and again (`× Close`) to leave it. Taps there never reach a
   program.
-- The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of the space, the areas, `Edit prompt`,
-  `Settings`, `+ new space` and menus with every other action. Swipe to scroll, tap to go there, long-press a space, an
-  agent or a tab for its menu.
-- An open area fills the screen. `‹ Terminal`, above the button, leads back.
+- `Edit prompt` opens a line above that button. Its `Large` button gives the editor the whole screen, and `Line` there
+  brings the line back.
+- Only the active tab shows. The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of all groups,
+  `Overview`, `Files`, `Git`, `Edit prompt`, `Settings`, `+ new space` and menus with every other action. Swipe to
+  scroll, tap to go there, long-press a space, an agent or a tab for its menu.
+- `Overview`, `Files`, `Git` and an open file fill the screen. `‹ Terminal`, above the button, leads back, from a file
+  `‹ Files` to the list.
 - In copy and resize mode the two bottom rows hold the buttons to move, select, copy and leave instead. Long-press a
   pane for its menu.
 - On very narrow terminals long names are cut with `…`.
@@ -347,48 +383,170 @@ run before you attach, prints it too. Change the value there, or put a line such
 
 ### Snippets
 
-`Snippets` shows the commands and prompts you keep in `~/.qatlas/snippets.yaml`, on the machine you sit at. Qatlas Files
-uses the same file. Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the
-narrow view, and type to search by name, text or tag. The list of actions also finds each snippet by itself and inserts it.
+`Snippets` shows the commands, prompts and scripts in `~/.qatlas/snippets/`, a folder that other Qatlas tools share, on
+the machine you sit at. Your own are in `mine/`, one file for each. Other sources on the list of that folder, such as
+those of a team, show beside them. Snippets from the older single file `~/.qatlas/snippets.yaml` are copied into `mine/`
+by themselves, also those an older program adds there later, and that file stays as it is. Changes made in the folder do
+not go back into it.
 
+`Settings`, `Snippets` manages where the snippets come from, on the machine you sit at, also while a window shows
+another one. `Connect repository` takes a private repository, empty or with snippets from another of your devices, and
+`Sync now` transfers both ways. `Disconnect` keeps the snippets. Below are further sources, each with a switch, and `Add
+repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offered there and off until you turn it on. A
+source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice, `Give
+access` offers a token, which stays on this device and works for every repository on that host it may open, or a deploy
+key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and your
+snippets stay usable without a network. Crew gets what is new when it starts, sends what you save, change or delete, and
+looks again now and then, less often after a failure. Only connected sources that are on take part, and `Sync now` does
+it at once. While `qatlas` is off, the list of snippets offers it, until you click `×`. In the settings, `up` or `down`
+move into these sources, `up` from the first button leaves them again.
+
+Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view. Your
+own snippets come first, the last used on top and then by name, followed by a section for each other source in the same
+way. Without a search a source that is not yours shows only the snippets you have used, and a line says how many more a
+search finds. A search finds what you type as one piece of text in the name, the text or a tag, whatever the capitals.
+The list of actions also shows each snippet by these rules and inserts it.
+
+- With several sources, `All`, `Mine` and one button per source filter the list, and `qcrew` remembers your choice. A
+  click on a tag shows the snippets with that tag, until you click its `×`. `backspace` in an empty search drops a
+  filter too.
+- Snippets for another system than that of the terminal, which is that of the server, are left out. A button such as
+  `Linux ×` says so: click it to show all, and `○ Linux only` to filter again. Nothing is left out while `ssh` runs in
+  the terminal or if the server does not name its system. `powershell` snippets are listed in PowerShell, other commands
+  elsewhere.
 - `Insert` or `enter` puts the snippet into the pane that was focused when the window opened, and sends nothing.
   `Run` or `ctrl+enter` also presses enter there. While you [edit a prompt](#editing-the-prompt-of-an-agent), the list of
-  actions puts it into that text at the cursor. A snippet with `confirm: true` asks first. A terminal that cannot
-  tell `ctrl+enter` from `enter` inserts, so click `Run` there. `snippet_run: false` removes `Run` and its key.
-- Each `{{name}}` asks for a value, which is put in quoted for the shell in front: `powershell` snippets are listed
-  in PowerShell, all others elsewhere. `cmd.exe` cannot
-  take a value apart from the command, so such snippets are refused there. Snippets with `{}`, which stands for chosen files, cannot be used here.
-- Text with line breaks goes in only if the program takes bracketed pastes.
-- `New`, `Edit` and `Delete` change the file and keep your comments and other keys. A damaged file or one of a newer
-  format is never written, and the window says why.
+  actions puts it into that text at the cursor. A terminal that cannot tell `ctrl+enter` from `enter` inserts, so click
+  `Run` there. `snippet_run: false` removes `Run` and its key.
+- A snippet of a source that is not yours asks before its first `Run`, and again once it has changed. The question names
+  the source and shows the whole line, with the stored text too where values were filled in. If it does not fit, it
+  scrolls, and `Run` goes on to its end before it runs. Your own snippet with `confirm: true` asks every time.
+- Each `{{name}}` asks for a value. A snippet with names opens one page with all of them, with the line it makes above:
+  values stand out in it, an empty one still shows as `{{name}}`, and a long line scrolls with the wheel or `pageup` and
+  `pagedown`. Each name has its comment, a field that starts with its default, and its choices to click, and any other
+  value can be typed. `enter` goes to the next field and from the last one does what you opened the page with, `Insert` or
+  `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
+- In a command the values are quoted for the shell in front. `cmd.exe` cannot take a value apart from the command, so
+  such snippets are refused there, and `fish` refuses a value with a backslash. Snippets with `{}`, which stands for
+  chosen files, cannot be used here.
+- Every file in `scripts/` of a source, such as `mine/scripts/backup/db.sh`, is listed as a script, also without
+  metadata. `Insert` and `Run` put in its call with the path of the file and its quoted arguments. The first line with
+  `#!`, or else the ending, names the program that runs it.
+- `{{script:backup/db.sh}}` in a command or text stands for the path of that script of the same source. If the script is
+  missing, the list says `script not found`, and inserting the snippet opens its window, which offers the scripts there
+  are. In a source you cannot write to, it only says that a script is missing.
+- In a terminal on [another machine](#other-machines), `qcrew` first copies the script to
+  `~/.qatlas/crew/cache/scripts/` there, where only you can read it, and puts in the call with that path. Only the
+  scripts of the snippet you put in are copied, not other files they use. With `Run`, a script of others is copied only
+  after you agreed to it. Once a script has changed, the next `Insert` or `Run` copies it again, and the copy of one that
+  is running stays as it is. Copies that you have not put into a terminal for a week are removed. If the copying fails,
+  or you type in the terminal or go elsewhere meanwhile, nothing is put in and `qcrew` says why. An older `qcrew` there
+  has to be updated first.
+- While `ssh` runs in the terminal, no script is put in, as `qcrew` does not know the machine behind it.
+- The question before the first `Run` of a snippet of others also shows the whole text of each script it runs, and comes
+  again once a script has changed.
+- A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
+  `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
+- `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. `Edit` on a snippet
+  of a source you cannot write to saves a version of your own, which stands in for the original. `Delete` is offered
+  only where you can write, and deleting your version brings the original back. A file that cannot be read is left out,
+  the others stay, and the window says why. A folder of a newer format is never written.
+
+`Save as snippet` in the menu of a pane, or in the list of actions, opens the window of `New` with the text you have
+selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Without a selection it is empty.
+
+The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
+
+- `Name`, then `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a
+  command or text later, nor the other way round.
+- For a script, `File in your scripts folder`, such as `backup/db.sh`, its text, and `Arguments`, such as
+  `{{database}} {{days}}`, whose names get rows like those of a command. A new file name in `qcrew` also changes the
+  references to the script in the snippets of its source. A file renamed outside of it has to be chosen again. An
+  existing script cannot be moved to another source. A file that is not UTF-8 text or is larger than 128 KiB cannot be
+  edited here.
+- The command or text. It grows to eight lines and then scrolls, `Large editor` makes window and field bigger, and
+  `enter` starts a new line.
+- Each `{{name}}` in it gets a row while you type, with a comment or example, a default and choices split by commas.
+  What you wrote there stays until you save, even while the name is missing from the text.
+- `Tags`: `enter` or a comma makes a chip, `×` or `backspace` in the empty field removes it, and the tags you already
+  use are offered below. What is still typed counts when you save.
+- `Offered on`: Linux, macOS and Windows. With none chosen it is offered on all of them.
+- `Written for`, for commands: `sh, bash, zsh` or PowerShell. A new snippet starts with the shell of the terminal in
+  front.
+
+`ctrl+s` or `Save` saves, `esc` or `Cancel` closes and asks first if you have changed something. If the text looks like
+it holds a password or token, `Save` warns once and then offers `Save anyway`.
 
 ### Editing the prompt of an agent
 
-`Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the top row, in the
-menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a window with a full editor and Markdown
-colors. `Cancel` or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor has the
-[keys of desktop apps](#text-fields) and starts at the end of the text. `ctrl+space` and `ctrl+b` open the list of
-actions over it, for a snippet.
+`Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the status line, or
+in the top row without one, in the menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a line
+with a full editor and Markdown colors at the bottom of the agent's terminal, or a larger window in its room. The editor
+stays with its agent while you go to other tabs, spaces, machines and `Files`, and every agent can have one of its own.
+A click into the agent gives it the keyboard, and a click into the editor takes it back. `✎` in the sidebar marks an
+agent and its space or worktree while a prompt there has changes. `Cancel` or `esc` drops the text and asks first if you
+have changed it. `Copy all` copies it. The editor has the [keys of desktop apps](#text-fields) and starts at the end of
+the text. `ctrl+space` and `ctrl+b` open the list of actions over it, for a snippet.
 
 Behind an item of a Markdown list, `enter` starts the next one and goes on counting in a numbered list. On an empty item
-it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back. Markdown
-files that you edit in `Files` do the same.
+it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back.
+Markdown files that you edit in `Files` do the same.
 
-The buttons in the upper line of the window say where it is, and `qcrew` remembers the last one you clicked:
+At first the editor is a line. It is one row high, grows with the wrapped text up to eight rows and then scrolls; the
+program keeps its size, only less of it shows. In the line `enter` sends, `ctrl+j` starts a new line and `ctrl+s`
+applies without sending. Pasted text is only inserted and never sent, also with line breaks. Behind the last row are the
+buttons `Layout`, `Send` and `Close`, the last like `esc`.
 
-- `Below`: a third of the height, under the last lines of the agent. The programs keep their size, only less of them
-  shows.
-- `Beside`: the right half. The panes become narrower while it is open.
-- `Large`: nearly the whole screen.
+In the larger layouts `enter` starts a new line. The actions of the editor are at the top of the window: undo, redo,
+search and `Copy all`, then the layouts. `Cancel`, `Apply` or `Paste` and `Send` are at the lower right, with a blank
+row between them and the text. Undo, redo, search and the layouts show only their icon. `qcrew` remembers the last
+layout you clicked, and the text and the cursor stay while you change it:
 
-With `Below` and `Beside` the wheel over a pane scrolls its output, and you can select text there, while what you type
-goes to the editor. A small terminal leaves out what has no room, and the narrow view always fills the screen.
+- `Line`: the line described above.
+- `Below`: under the last lines of the agent, a third of the height at first. Drag its upper line to make it higher or
+  lower. The program keeps its size, only less of it shows.
+- `Beside`: the right half of the agent's terminal at first, which becomes narrower while the window is open. Drag its
+  left edge to change the width; the program takes its new width when you let go.
+- `Free`: a window over the agent's terminal. Drag its upper line to move it and its lower right corner to resize it.
+  It never leaves the terminal, and the program keeps its size.
+- `Large`: the whole terminal of the agent.
+
+`qcrew` keeps the dragged sizes and places for each agent until you quit it. With `Below`, `Beside` and `Free` the wheel
+over the terminal scrolls its output while you go on writing, and you can select text there; the line does so too. A
+small terminal leaves out what has no room. Where it is too small for the windows, and in the narrow view, there are
+only `Line` and `Large`, and `Large` fills the screen while you use it.
+
+`Always open` on the settings page, `prompt_always_open` in `config.yaml`, keeps the line under every agent for good. It
+is off at first.
+
+- The line has the keyboard when you go to an agent, is empty again after sending and has no `Close`. It goes when its
+  agent ends. A text you have begun stays, then and when you switch the setting off, and the line is one like any
+  other.
+- Agents show their lists for `/` and `@` in their own input only, not in the line.
+- `esc` and `ctrl+c` without a selection always go to the agent, so you can interrupt it. While the line is empty it
+  also gets `enter`, `tab`, the arrows, the page keys and every other key that writes, pastes or deletes nothing.
+- An agent that asks something gets the keyboard, and the line takes it back after the answer. A click into the agent
+  or `Type in the agent` in the list of actions gives it the keyboard too, until you press `ctrl+g`, use `Edit prompt`
+  or come back from another agent.
+- In the line, `ctrl+g` and `Edit prompt` change to the larger layout you chose last, `Below` at first, and back with
+  your text. Closing or sending there leads back to the line as well.
+- The line reads the input of the agent only when you send or apply. If it holds a text you have not seen, that comes
+  in front of yours and nothing is written yet: check it and send again. If it cannot be read, `qcrew` asks before it
+  pastes your text behind it. Other agents than Claude Code and Codex get your text at their cursor.
+- The program has three rows less, also for other clients of the session, and keeps that size while the line grows. A
+  terminal with less than eight rows gets no line.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
-without sending it and without removing what the field holds. If the program does not take pasted text as one block, text
-of more than one line is not pasted; copy it instead. `ctrl+s` and `ctrl+enter` do the same as the button. Many
-terminals report `ctrl+enter` as `enter`, which only starts a new line.
+without removing what the field holds. If the program does not take pasted text as one block, text of more than one line
+is not pasted; copy it instead. `ctrl+s` does the same as `Apply` or `Paste`.
+
+`Send`, `ctrl+enter` or `enter` in the line does that too and then presses `enter`, so the agent gets the prompt. Where
+the window pastes, whatever the field already holds is sent along. Many terminals report `ctrl+enter` as `enter`, which
+only starts a new line in a larger layout; use the button there. Empty text is not sent. While the agent asks something,
+such as for a permission, nothing is pasted or sent, and the text stays in the window. If the question only comes up
+after the text has reached the field, the window says so and offers no `Send` any more: answer the question and send the
+field off in the agent.
 
 - A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
   new text and paste it, as it does whenever reading fails.
@@ -400,11 +558,18 @@ terminals report `ctrl+enter` as `enter`, which only starts a new line.
 - A `$name` or `@file` in a long prompt can open a list in Codex that is not drawn. While Codex works, the window then
   does not open, as closing a list that is not there would interrupt it.
 - If writing fails, the window stays and names the file that keeps your text. If pasting fails, the window stays and
-  holds it. A window with changes that is open when the client ends saves them to a file and names it then. These
-  files are in `state/sessions/NAME/prompts/`.
+  holds it.
+- Closing a pane, tab, worktree or space with a changed prompt asks first, whatever `confirm_close` says. So does
+  switching a machine off.
+- When a pane closes, by you, its program or another client, every changed text is saved to a file. A dialog names the
+  files, and `Copy text` copies the texts. If only the agent ends, the window stays.
+- The windows stay while a machine is not reached or the server here is replaced. When the client ends, it saves every
+  changed text and names all the files. With `--remote`, where a lost connection ends the client, `qcrew` does not
+  open a new server by itself after saving texts. These files are in `state/sessions/NAME/prompts/`.
 
-`prompt_key` in `config.yaml` or on the settings page gives it a key, such as `ctrl+e`, which then also applies the text.
-In a pane without an agent that key goes to the program. `prompt_layout` says where the window opens.
+`ctrl+g` opens it too, the key with which Claude Code, Codex and Gemini CLI open an editor themselves, and then also
+applies the text. In a pane without an agent it goes to the program. `prompt_key` in `config.yaml` or on the settings
+page sets another key, `""` none. `prompt_layout` says how the editor opens; without it, as a line.
 
 ### Integrations
 
@@ -535,7 +700,7 @@ shows as a group below its space.
 - The menu of a space with a repository has `New worktree...` and `Open worktree...`. The menu of a
   group has `Open`, `Close` (the folder stays) and `Delete worktree checkout...`. The list of actions has them too.
 - A new worktree takes a new branch or a free one. Its folder follows the branch name until you change it.
-- New tabs and panes in a group start in the worktree, and `Files` and `Git` show it.
+- New tabs and panes in a group start in the worktree, and `Files` and `Git` opened there show it.
 - Deleting always asks first and names what is lost and what still runs. The branch is kept.
 
 The command line does the same, in a running session:
@@ -553,14 +718,11 @@ and creates a missing one at `--base`, without `--branch` under a new name. `rem
 branch. Where changes would be lost or an agent or program still runs there, it names them, removes nothing and needs
 `--force`. Ignored files are deleted with the folder either way. `--output json` prints JSON, and a failure exits with 1.
 
-The area `Files` has a bar at the bottom with what can be done now, each entry with its key. Click it or press the
-key.
-
 ### Overview
 
-`Overview` at the right of the top row shows the repositories in the folder of the space and the one around it, and the
-agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values come from the local
-repositories and are read only while the overview shows.
+`Overview` at the right of the top row opens a tab with the repositories in the folder of the space and the one around
+it, and the agents running in the space. A click on an agent goes to its pane. Nothing is fetched, the values come from
+the local repositories and are read only while the overview shows.
 
 - Several repositories show as a list by folder, each group under its name and size, with linked worktrees below their
   repository. The actions above switch between `Cards` and `Table` (`v`), which is remembered, and `Refresh` (`r`) reads
@@ -580,33 +742,38 @@ contents, which are not fetched.
 
 ### Files
 
-`Files` at the right of the top row shows the folder of the space, the one its first pane is in. `With terminal`
-shows the panes beside it. `Two areas` then puts a second area on the screen: `Git` above `Files`, the border between
-them can be dragged, and a click on a name in the top row closes that area. Where the row is short of room, these buttons
-show only their icons. An open file, an editor or a diff takes the whole column until you leave it. A narrow or low
-terminal shows one area.
+`Files` at the right of the top row opens a tab with the folder of the space, the one its first terminal is in then, or
+of the worktree. It stays with that folder wherever the terminal goes. To see it beside a terminal, drag the tab to the
+edge of a group or pick `Move right` in its menu.
 
-- The list is a tree. A click on the arrow before a folder, a double-click, `→` or `Enter` opens the folder in place, and
-  `←`, another click on the arrow or a double-click closes it. In a folder `←` goes to the folder itself. Open folders
-  and the marked entry stay as they are while the list follows changes and while you are in another area.
+- The list is a tree. A click on the arrow before a folder, a double-click, `→` or `Enter` opens the folder in place,
+  and `←`, another click on the arrow or a double-click closes it. In a folder `←` goes to the folder itself. Open
+  folders and the marked entry stay as they are while the list follows changes and while you are in another tab.
 - `..` at the top shows the folder above, also that of the space, up to the root of the file system: double-click it or
   press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
   (`b`) returns. The path at the top left leads back up too.
-- The actions stand at the top right. Click a row to mark it, double-click a file to open it. Below the list you switch
-  hidden entries, sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged,
-  `!` conflict, `·` ignored. A folder with changes in it has a dot, `•`.
-- `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A match
-  opens the file at its line. `Filter` (`/`) looks only through the folders you have opened.
+- The actions stand at the top right. Click a row to mark it, double-click a file or press `Enter` to open it in a tab
+  of its own. Below the list you switch hidden entries, sorting and columns. The letters before a name are those of git:
+  `M` changed, `N` new, `S` staged, `!` conflict, `·` ignored. A folder with changes in it has a dot, `•`.
+- `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
+  match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
+  have opened.
+- You can have many files open, each once per space or worktree: opening it again goes to its tab. Drag the tab beside an
+  agent or another file. Files of the same name show their folder too, the tooltip of a tab the whole path. `●` marks
+  unsaved changes. The tabs come back with the session, and one whose file is gone says so.
 - A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
-  numbers. `Copy path` (`c`) and `Insert path` (`i`, into the focused pane) are at the top. [Drag to copy](#copying) from
-  it or from the matches of `Find text`.
-- `Edit` (`e`), in the list or in the open file, changes a text file in an editor with undo, search and replace and
-  syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character set. Click to place the
-  cursor and drag to select, or use the [keys of desktop apps](#text-fields).
+  numbers. `Copy path` (`c`) and `Insert path` (`i`, into the terminal used last in the space) are at the top, the first
+  also in the menu of the tab. [Drag to copy](#copying) from it or from the matches of `Find text`.
+- `Edit` (`e`), in the list or in the open file, opens the same tab and changes a text file in an editor with undo,
+  search and replace and syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character
+  set. Click to place the cursor and drag to select, or use the [keys of desktop apps](#text-fields).
 - If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two (`ctrl+t`), overwrite
   (`ctrl+o`), load the file (`ctrl+r`), or keep editing.
-- Unsaved text is kept as a draft, also when you hide the files or detach, and offered again when you edit the file.
-  Leaving the editor with changes asks first.
+- Unsaved text is kept as a draft, also when you leave or close the tab or detach, and offered again when you edit the
+  file, whose tab says that there is one. Leaving the editor or closing the tab with changes asks first. A file has one
+  editor at a time: `Edit` in another tab of the same file goes to it.
+- If you rename, move or delete a file that is open, its tab stays with the old name and says that the file is no longer
+  there. Unsaved text is kept, `Create again` (`ctrl+n`) writes it under that name.
 - `New` (`n`, folder `N`), or `More` (`m`), a right-click or a long press on an entry, create a file or folder, edit,
   move, rename (`f2`) or delete (`delete`). A new entry goes into the marked folder, or beside the marked file. Deleting
   always asks.
@@ -632,9 +799,29 @@ terminal shows one area.
   complete and on the disk, and a folder stays as a whole if something in it cannot be copied. What changes meanwhile
   stays too, and `Try again` copies it anew. Rights that the other file system does not know are lost, and rights that
   follow from the folder, as on Windows, are those of the new one. On another machine nothing of it goes over the network.
-- List and file follow changes on their own. An open file stays when the pane changes its folder.
+- `Preview in browser`, in the menu of a file and over the open one, shows an HTML, SVG or PDF file or a picture
+  [in your browser](#preview-in-the-browser), `Safe preview` in the menu does so without scripts and Internet.
+- List and files follow changes on their own.
 - A file that belongs to someone else shows its owner in the list and in the editor.
-- `esc` steps back and at last gives the keyboard to the terminal.
+- `esc` steps back and at last goes to the terminal used last.
+
+#### Preview in the browser
+
+The page shows with its styles, pictures and scripts, also from another machine, and loads again when one of its files
+changes. The git repository around the file is served, or else the folder of the file, so links with `../` work. Hidden
+files and those below hidden folders are never served; a file in a hidden folder shows with its own folder only.
+
+- `Preview in browser` lets a page run its scripts and reach the Internet. Such a page can read every file that is
+  served and send it elsewhere, so use it for your own pages. `Safe preview` stops both, for pages you do not trust.
+- If `qcrew` runs on the machine you sit at, the browser opens and no port has to be forwarded, whatever machine the file
+  is on. Where no browser can be reached, as through SSH, a window shows the address and the line `LocalForward` for
+  `~/.ssh/config` on your computer. An address works once, `Copy address` gives a new one each time.
+- Each window of `qcrew` has one preview. Another folder or the other view replaces it. It ends with `Stop preview`, which
+  is also in the list of actions, and when you detach. If the connection to the machine of the file breaks off, the page
+  stays as it is.
+- `preview_port` (settings, `Files`) is the port on the machine `qcrew` runs on. `0`, the default, takes a free one, or
+  8765 where no browser can be reached. A port that is taken is reported, and no other one is used.
+- Files that your rights are not enough for are not shown. A preview never uses `sudo`.
 
 #### Files that need sudo
 
@@ -644,7 +831,9 @@ SFTP service of the system, never `qcrew` or an editor, so `$EDITOR` is never st
 The password is not stored or logged.
 
 - `sudo_keep` (settings, `Files`) says how long it stays open: `once`, `5m` (default), `15m` or `connection`. While it
-  is open, `Files` says so, and `End sudo` (`ctrl+l`) ends it at once. It also ends when you disconnect.
+  is open, `Files` and the open files say so, and `End sudo` (`ctrl+l`) ends it at once. It also ends when you
+  disconnect. The tab of such a file then keeps what it shows, or after a restart asks nothing by itself: `Use sudo`
+  (`u`) reads the file again.
 - It holds only for the window you typed the password in. Commands, scripts and agents never get it.
 - Text that only `sudo` can read is never kept as a draft, so unsaved changes of it are lost when `qcrew` closes.
 - Saving keeps owner, group and rights. It is refused if access control lists or extended attributes would be lost,
@@ -653,7 +842,8 @@ The password is not stored or logged.
 
 ### Git
 
-`Git` at the right of the top row shows the repositories in the folder of the space and the one around it. The head
+`Git` at the right of the top row opens a tab with the repositories in the folder of the space and the one around it.
+Diffs and files show in the same tab. The head
 names the repository, its branch and where it stands against the upstream; a click on the name, or `r`, picks another
 one. Above are the actions of the view, in a narrow terminal the rare ones under `More`. `‹ Changes` or `esc` leads back
 from the other views, which are also on the keys `1` to `4`. `m`, a right click or a long press opens the menu of a row.
@@ -693,8 +883,11 @@ diff and the heads of its hunks are never copied, and a line that only wraps is 
 Double-click a word to copy it, except where a double-click does something else, as on a match or on a line that can
 be staged. In a pane, hold the second click and drag to take whole words.
 
-With `copy_on_select: false` the selection stays instead, and `ctrl+c` (or `cmd+c`) copies it. Any other key drops
-it, and in a pane it reaches the program.
+In a pane the text stays marked after it was copied, until you click elsewhere or press a key, which reaches the
+program. Its menu can [save it as a snippet](#snippets).
+
+With `copy_on_select: false` letting go copies nothing, and `ctrl+c` (or `cmd+c`) copies the selection. Any other key
+drops it, and in a pane it reaches the program.
 
 Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.
@@ -748,6 +941,8 @@ qcrew session delete work   # remove the files of a stopped session
 - **Crash and update:** a second small process holds the programs, so they go on when the server crashes or is replaced
   by `qcrew update` or `qcrew session restart`. After a crash the session is listed as interrupted, and the next
   `attach` brings it back.
+- **Split tabs:** a session saved with several panes in one tab gets a tab for each of them in the same group, and
+  their programs go on.
 - **Older server:** opening a session on this machine replaces its server if that is of an older release than `qcrew`,
   without a question, and says so for a moment. Every program in a pane goes on. A newer server always stays, and so does
   one whose version cannot be compared, such as a development build. The switch waits up to ten seconds for a git action
@@ -797,22 +992,29 @@ and so does opening a session on another machine through SSH. `allow_nested: tru
 [settings](#settings-and-data) lifts this.
 
 Scripts drive a running session with `qcrew space`, `tab`, `pane`, `terminal` and `events`; `qcrew help` lists them.
-`qcrew pane neighbor`, `edges` and `processes` tell what is beside a pane, where it reaches the edge of its tab and
-which programs run in it. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
+`qcrew pane split` opens a pane in a new group beside that of another one and answers with its ID. `pane focus
+--direction`, `swap`, `resize`, `even` and `zoom` act on the group of a pane, and `pane move --tab` puts the tab of a
+pane behind another one, with `--direction` into a new group beside it, or with `--space` into another space; the tab
+keeps its ID and name. `qcrew stack` works on the groups themselves. `qcrew pane neighbor`, `edges` and `processes` tell
+which pane is in the group beside, on which sides the group reaches the edge of the space and which programs run in a
+pane. `pane zoom --mode on` or `off` sets the zoom, and `pane read --colors` keeps colors and styles.
 `qcrew events wait --event pane.exited --pane w1:p2` waits for one event, and with `--agent-status` for an agent.
 `qcrew space get`, `tab get`, `pane get` and `pane current` show one of what the `list` commands show, and
 `qcrew space move-block w3 w4 --before w1` moves several spaces together. `qcrew pane input --right-click pane` hands the
 right button to the program of a pane, like the entry in its menu.
 `qcrew pane clear-agent-authority` and `release-agent` forget what an integration reported about an agent.
-`qcrew layout export w1 > layout.json` saves the tabs, splits, names, directories and start commands of a space or
-tab, and `qcrew layout apply --new-space --file layout.json` builds them again. Without `--new-space` the tabs are added
-to a space, and `--tab` replaces one tab and ends its programs. A pane without a command starts the default shell.
+`qcrew layout export w1 > layout.json` saves the groups, tabs, names, directories and start commands of a space or one
+tab, and `qcrew layout apply --new-space --file layout.json` builds them again. Without `--new-space` the tabs of the
+first group join the active group of a space and the others get groups beside it, and `--tab` replaces one tab and ends
+its program. A pane without a command starts the default shell. A layout of format 1, whose tabs are split into panes,
+can still be applied: each of these panes gets a group.
 
 Scripts can say things about a pane or a space of their own, for instance
 `qcrew pane report-metadata --source ci --title "deploy" --token build=passed --ttl-ms 60000`. A reported title shows on
-the frame of the pane and `--display-agent` replaces the name of the agent there and in the sidebar; state labels and tokens show in
-`get`, `list` and the events, as do those of `qcrew space report-metadata`. Values are cut to 80 characters without control
-characters, and a report with `--seq` is dropped if it is not newer than the last one of its source.
+the frame of the pane, with `pane_borders: always`, and `--display-agent` replaces the name of the agent there and in the
+sidebar; state labels and tokens show in `get`, `list` and the events, as do those of `qcrew space report-metadata`.
+Values are cut to 80 characters without control characters, and a report with `--seq` is dropped if it is not newer than
+the last one of its source.
 
 `qcrew terminal attach w1:p2` shows the terminal of one pane in your own and types into it. The pane has the size of your
 terminal until you detach with `ctrl+b q`; `ctrl+b ctrl+b` types `ctrl+b`, and `--takeover` replaces another client that
@@ -992,6 +1194,9 @@ server there, so they also work with `--remote`.
   `commands`, `prompt_key` and `image_paste_key` from the target.
 - **Images:** `ctrl+v` sends the image on your clipboard to the target, and so does dropping an image file on the
   terminal. The program in the pane gets the path of the copy there. See below.
+- **Previews:** a page of another machine opens in the browser of the machine `qcrew` runs on, without a port forward.
+  Only if you started `qcrew` on a server through SSH, the port has to be forwarded, see
+  [Preview in the browser](#preview-in-the-browser).
 - **Commands:** `--machine NAME` sends any command that controls a session to a saved machine, such as
   `qcrew pane read w1:p1 --machine build`. The session is the one saved with the machine unless `--session` names
   another, and it has to run. Paths have to be absolute, on that machine. Such a command never asks for a password.
@@ -1048,8 +1253,8 @@ Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.y
 `state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
 
-`icons` chooses what stands before the areas and actions of the tab row and the entries in `Files`, also on the settings
-page under Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows
+`icons` chooses how the icons of the buttons, of the list of actions and of the entries in `Files` show, also on the
+settings page under Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows
 the glyphs of a [Nerd Font](https://www.nerdfonts.com) instead of the symbols, so choose it only if the terminal uses
 such a font. `symbols` never draws pictures.
 
@@ -1141,11 +1346,11 @@ the next step. The server reads the file when it starts, after a change on the s
 in the menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
 `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
-`redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
-`show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`, `image_paste_key`, `keys`,
-`commands`, `ssh_options`, `host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix`
-are read by the client, from the file on the machine you sit at, when it attaches, after a change on its settings page
-and with `Reload config`.
+`redraw_on_focus_gained`, `tooltips`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
+`preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`,
+`prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
+`reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
+the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
 
 The command line works with the same file:
 
@@ -1161,7 +1366,7 @@ format: 1
 theme: auto               # colors of the user interface, see above
 window_title: "{hostname}: {workspace}"   # title of the terminal's window, "" for none
 scrollback_lines: 10000   # 100 to 1000000
-file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a pane of its own
+file_editor: builtin      # builtin, or external for $VISUAL or $EDITOR in a tab of its own
 worktree_directory: ~/.qatlas/crew/worktrees/   # new worktrees, one folder per repository; absolute or ~/
 confirm_close: running    # ask before closing a tab or pane: running, always or never; never also for spaces
 prompt_new_workspace_name: false   # true: a new space asks for its name
@@ -1176,9 +1381,8 @@ sidebar_max_width: 36
 sidebar_start_collapsed: false   # true: hidden until you show it
 status_indicators: dots   # dots or symbols
 redraw_on_focus_gained: true   # draw everything again when the terminal gets the focus back
-pane_borders: auto        # auto, always or off
-pane_outer_borders: true  # false: no borders along the outside of the terminals
-pane_gaps: true           # false: neighbors share one line
+tooltips: true            # explain a button when the pointer rests on it
+pane_borders: off         # always or off
 pane_scrollbars: true     # false: programs get the column of the scrollbar too
 show_agent_labels_on_pane_borders: true   # false: the title of the program
 terminal_images: true     # whether programs in new panes may show images
@@ -1193,11 +1397,13 @@ narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 snippet_run: true         # whether a snippet can be run at once, not only inserted
 sudo_keep: 5m             # how long sudo stays open in Files: once, 5m, 15m or connection
+preview_port: 0           # port for previews in the browser; 0 takes a free one, or 8765 where no browser can be reached
 host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
-prompt_key: ""            # opens the prompt editor: with ctrl or alt, or f1 to f12, such as ctrl+e; "" for none
-prompt_layout: below      # where the prompt of an agent is edited: below, beside or large; the last choice there
+prompt_key: ctrl+g        # opens the prompt editor: with ctrl or alt, or f1 to f12; "" for none
+prompt_layout: line       # where the prompt of an agent is edited: line, below, beside, free or large; the last choice there
+prompt_always_open: false # a line to write in under every agent, all the time
 image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
 copy_on_select: true      # false: the selection stays and ctrl+c copies it

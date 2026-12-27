@@ -179,6 +179,9 @@ func (c *client) attach(p api.ClientAttach) (any, error) {
 		if err := c.s.session.SetCell(c.id, p.Cell); err != nil {
 			return err
 		}
+		if err := c.s.session.SetOneTab(c.id, p.OneTab); err != nil {
+			return err
+		}
 		if !c.attached {
 			c.attached = true
 			c.s.inherit(c)
@@ -207,13 +210,16 @@ func (c *client) resize(p api.Size) (any, error) {
 		if err := c.s.session.SetSize(c.id, p.Cols, p.Rows); err != nil {
 			return err
 		}
-		return c.s.session.SetCell(c.id, p.Cell)
+		if err := c.s.session.SetCell(c.id, p.Cell); err != nil {
+			return err
+		}
+		return c.s.session.SetOneTab(c.id, p.OneTab)
 	})
 }
 
 // create runs fn, which adds a pane and returns its ID or that of the space or
 // tab it is in, and shows it to the client if asked.
-func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Tab, state.ID, error)) (any, error) {
+func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Tab, error)) (any, error) {
 	if err := checkLaunch(l.Launch); err != nil {
 		return nil, err
 	}
@@ -229,7 +235,7 @@ func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Ta
 			}
 			viewer = v
 		}
-		t, id, err := fn(c.s.session)
+		t, err := fn(c.s.session)
 		if err != nil {
 			return err
 		}
@@ -237,9 +243,9 @@ func (c *client) create(l launch, focus bool, fn func(*state.Session) (*state.Ta
 		if err != nil {
 			return err
 		}
-		out = api.Created{Space: sp.ID, Tab: t.ID, Pane: id}
+		out = api.Created{Space: sp.ID, Tab: t.ID, Pane: t.Pane.ID}
 		if focus {
-			return c.s.session.FocusPane(viewer, id)
+			return c.s.session.FocusPane(viewer, t.Pane.ID)
 		}
 		return nil
 	})
@@ -260,16 +266,16 @@ func (c *client) spaceCreate(p api.SpaceCreate) (any, error) {
 	if auto {
 		name = startName(from.Dir)
 	}
-	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, error) {
 		newSpace := s.NewSpace
 		if auto {
 			newSpace = s.NewAutoSpace
 		}
 		sp, err := s.FindSpace(newSpace(name, ""))
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
-		return sp.Tabs[0], sp.Tabs[0].PaneIDs()[0], nil
+		return sp.Tabs[0], nil
 	})
 }
 
@@ -278,7 +284,12 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 		return nil, err
 	}
 	space := p.Space
-	if space == "" {
+	if p.Stack != "" {
+		var err error
+		if space, err = c.stackSpace(p.Stack, p.Space); err != nil {
+			return nil, err
+		}
+	} else if space == "" {
 		space = c.lastSpace()
 	}
 	from := c.place(p.Launch, space)
@@ -286,16 +297,20 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 		from = launch{Launch: from.Launch, inheritedDir: true}
 		from.Dir = dir
 	}
-	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
-		id, err := s.NewTab(space, p.Name, p.Group)
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, error) {
+		newTab := func() (state.ID, error) { return s.NewTab(space, p.Name, p.Group) }
+		if p.Stack != "" {
+			newTab = func() (state.ID, error) { return s.NewTabIn(p.Stack, p.Name, p.Group) }
+		}
+		id, err := newTab()
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		_, t, err := s.FindTab(id)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
-		return t, t.PaneIDs()[0], nil
+		return t, nil
 	})
 }
 
@@ -303,49 +318,56 @@ var directions = map[string]state.Direction{
 	api.Left: state.Left, api.Right: state.Right, api.Up: state.Up, api.Down: state.Down,
 }
 
-// inherit starts the program in the directory of another pane unless it is
-// given one.
+// inherit starts the program in the folder of another tab, by its Key, unless it
+// is given one.
 func (c *client) inherit(l api.Launch, from state.ID) launch {
 	out := launch{Launch: l}
-	if p := c.s.pane(from); l.Dir == "" && p != nil {
-		out.Dir, out.inheritedDir = p.directory(), true
+	if at := c.s.folderAt(from); l.Dir == "" && at.known() {
+		out.Dir, out.inheritedDir = at.read(), true
 	}
 	return out
 }
 
-// focused returns the pane the client has focused, empty if there is none.
+// focused returns the tab the client looks at, empty if there is none.
 func (c *client) focused() state.ID {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
 	v, _ := c.s.session.View(c.id)
-	return v.Pane
+	return v.Tab
 }
 
 func (c *client) paneSplit(p api.PaneSplit) (any, error) {
-	from := c.inherit(p.Launch, p.Pane)
-	if p.Dir == "" && c.s.terminalSettings().NewCwd != config.CwdFollow {
-		from.Dir, from.inheritedDir = c.s.newDir(""), true
-	}
-	// In a worktree the new pane starts where the split one is, unless that is outside of it.
-	if dir := c.groupDir("", p.Pane); dir != "" && p.Dir == "" && !within(dir, from.Dir) {
-		from.Dir, from.inheritedDir = dir, true
-	}
-	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	from := c.splitLaunch(p.Launch, p.Pane)
+	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, error) {
 		id, err := s.SplitPane(p.Pane, directions[p.Direction], p.Ratio)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		_, t, err := s.FindPane(id)
-		return t, id, err
+		return t, err
 	})
 }
 
-// groupDir is the folder of the worktree of the group, or of the group of the tab that holds the pane, "" without one.
-func (c *client) groupDir(group, pane state.ID) string {
+// splitLaunch is how the program of a pane next to another tab starts, which is named
+// by its Key.
+func (c *client) splitLaunch(l api.Launch, key state.ID) launch {
+	from := c.inherit(l, key)
+	if l.Dir == "" && c.s.terminalSettings().NewCwd != config.CwdFollow {
+		from.Dir, from.inheritedDir = c.s.newDir(""), true
+	}
+	// In a worktree the new pane starts where the split one is, unless that is outside of it.
+	if dir := c.groupDir("", key); dir != "" && l.Dir == "" && !within(dir, from.Dir) {
+		from.Dir, from.inheritedDir = dir, true
+	}
+	return from
+}
+
+// groupDir is the folder of the worktree of the group, or of the group of the tab with the Key, "" without one.
+func (c *client) groupDir(group, key state.ID) string {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
-	if pane != "" {
-		if _, t, err := c.s.session.FindPane(pane); err == nil {
+	if key != "" {
+		if _, t, err := c.s.session.FindKey(key); err == nil {
 			group = t.Group
 		}
 	}
@@ -361,8 +383,18 @@ func (s *Server) pane(id state.ID) *pane {
 	return s.panes[id]
 }
 
+// livePane is pane with the reason if there is none.
+func (s *Server) livePane(id state.ID) (*pane, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if p := s.panes[id]; p != nil {
+		return p, nil
+	}
+	return nil, s.noPane(id)
+}
+
 // acting finds the pane a client acts on. Acting makes the client the one that
-// decides the size of the tab it looks at.
+// decides the size of the space it looks at, and the pane has its size from there.
 func (c *client) acting(id state.ID) (*pane, error) {
 	var target *pane
 	script := false
@@ -375,16 +407,12 @@ func (c *client) acting(id state.ID) (*pane, error) {
 			target, c.s.active = c.popup, c
 			return nil
 		}
-		_, t, err := c.s.session.FindPane(id)
-		if err != nil {
+		if _, _, err := c.s.session.FindPane(id); err != nil {
 			return err
 		}
 		target = c.s.panes[id]
-		if v, err := c.s.session.View(c.id); err == nil {
+		if c.s.session.TouchPane(c.id, id) == nil { // it has a view
 			c.s.active = c
-			if v.Tab == t.ID {
-				return c.s.session.Touch(c.id)
-			}
 		}
 		return nil
 	})
@@ -412,7 +440,7 @@ func (c *client) screenResync(p api.Target) (any, error) {
 		return nil, errNotAttached
 	}
 	if c.s.panes[p.ID] == nil && (c.popup == nil || c.popup.id != p.ID) {
-		return nil, fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(p.ID), 64))
+		return nil, c.s.noPane(p.ID)
 	}
 	c.resync[p.ID] = true
 	poke(c.wake)

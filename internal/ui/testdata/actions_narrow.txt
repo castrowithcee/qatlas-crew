@@ -4,24 +4,24 @@
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
 |  This pane                            ▐|
 |  ◫ Split right                        ▐|
-|      A new pane beside this one       ▐|
+|      A new terminal in a group to the…▐|
+|  ◫ Split left                         ▕|
+|      A new terminal in a group to the…▕|
+|  ⊟ Split up                           ▕|
+|      A new terminal in a group above  ▕|
 |  ⊟ Split down                         ▕|
-|      A new pane below this one        ▕|
-|    Focus the pane on the left         ▕|
+|      A new terminal in a group below  ▕|
+|  ⌖ Focus the group on the left        ▕|
 |      Move the keyboard left           ▕|
-|    Focus the pane below               ▕|
+|  ⌖ Focus the group below              ▕|
 |      Move the keyboard down           ▕|
-|    Focus the pane above               ▕|
+|  ⌖ Focus the group above              ▕|
 |      Move the keyboard up             ▕|
-|    Focus the pane on the right        ▕|
+|  ⌖ Focus the group on the right       ▕|
 |      Move the keyboard right          ▕|
-|    Focus the next pane                ▕|
-|      Go round the panes of the tab    ▕|
-|    Focus the previous pane            ▕|
-|      Go round the panes backwards     ▕|
-|    Focus the last used pane           ▕|
-|      Back to the pane before          ▕|
-|    Swap with the pane on the left     ▕|
+|  ⌖ Focus the next group               ▕|
+|      Go round the groups              ▕|
+|  ⌖ Focus the previous group           ▕|
 
 |.aaaaaaab...............................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
@@ -31,7 +31,11 @@
 |.eeefffffffffffffffffffffffffffffffffeg.|
 |.gggggggggggggggggggggggggggggggggggggg.|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..b|
+|.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..b|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbb...........b|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
@@ -41,11 +45,7 @@
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbb..........b|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....b|
-|.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....b|
-|.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbb..........b|
+|.bbbbbbbbbbbbbbbbbbbbbbbb..............b|
 |.hhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.b|
 
 a "\x1b[1m"

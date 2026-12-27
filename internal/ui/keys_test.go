@@ -1,9 +1,11 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -26,27 +28,27 @@ func dialogTitled(title string) keyCase {
 }
 
 var prefixCases = map[string]keyCase{
-	"h": asks(`pane.focus_direction {"pane":"$1","direction":"left"}`),
-	"j": asks(`pane.focus_direction {"pane":"$1","direction":"down"}`),
-	"k": asks(`pane.focus_direction {"pane":"$1","direction":"up"}`),
-	"l": asks(`pane.focus_direction {"pane":"$1","direction":"right"}`),
+	"h": asks(`stack.focus {"id":"$left"}`),
+	"j": asks(`stack.focus {"id":"$down"}`),
+	"k": asks(`stack.focus {"id":"$up"}`),
+	"l": asks(`stack.focus {"id":"$right"}`),
 
-	"left":  asks(`pane.focus_direction {"pane":"$1","direction":"left"}`),
-	"down":  asks(`pane.focus_direction {"pane":"$1","direction":"down"}`),
-	"up":    asks(`pane.focus_direction {"pane":"$1","direction":"up"}`),
-	"right": asks(`pane.focus_direction {"pane":"$1","direction":"right"}`),
+	"left":  asks(`stack.focus {"id":"$left"}`),
+	"down":  asks(`stack.focus {"id":"$down"}`),
+	"up":    asks(`stack.focus {"id":"$up"}`),
+	"right": asks(`stack.focus {"id":"$right"}`),
 
-	"shift+h": asks(`pane.swap {"pane":"$1","direction":"left"}`),
-	"shift+j": asks(`pane.swap {"pane":"$1","direction":"down"}`),
-	"shift+k": asks(`pane.swap {"pane":"$1","direction":"up"}`),
-	"shift+l": asks(`pane.swap {"pane":"$1","direction":"right"}`),
+	"shift+h": asks(`stack.swap {"stack":"$stack","with":"$left"}`),
+	"shift+j": asks(`stack.swap {"stack":"$stack","with":"$down"}`),
+	"shift+k": asks(`stack.swap {"stack":"$stack","with":"$up"}`),
+	"shift+l": asks(`stack.swap {"stack":"$stack","with":"$right"}`),
 
-	"tab":       asks(`pane.focus {"id":"$2"}`),
-	"shift+tab": asks(`pane.focus {"id":"$3"}`),
-	"v":         asks(`pane.split {"pane":"$1","direction":"right","focus":true}`),
-	"-":         asks(`pane.split {"pane":"$1","direction":"down","focus":true}`),
+	"tab":       asks(`stack.focus {"id":"$next"}`),
+	"shift+tab": asks(`stack.focus {"id":"$prev"}`),
+	"v":         asks(`stack.split {"stack":"$stack","direction":"right","focus":true}`),
+	"-":         asks(`stack.split {"stack":"$stack","direction":"down","focus":true}`),
 	"x":         asks(`pane.close {"id":"$1"}`),
-	"z":         asks(`pane.zoom {"id":"$1"}`),
+	"z":         asks(`stack.zoom {"space":"$space"}`),
 	"c":         dialogTitled("New tab"),
 	"n":         asks(`tab.select {"id":"$tab2"}`),
 	"p":         asks(`tab.select {"id":"$tab2"}`),
@@ -61,7 +63,7 @@ var prefixCases = map[string]keyCase{
 	"r":         shows(func(f *fixture) bool { return f.model.mode.kind == resizeModeOn }),
 	"w":         shows(func(f *fixture) bool { return f.model.mode.kind == navigateOn }),
 	"o": {want: `pane.focus {"id":"$2"}`, before: func(f *fixture) {
-		f.model.alerts.toasts.Add(f.model.now(), notify.Toast{Pane: string(f.paneIDs()[1]), Title: "done"})
+		f.model.alerts.toasts.Add(f.model.now(), notify.Toast{Pane: string(f.model.space().Tabs[1].Pane.ID), Title: "done"})
 	}},
 	"q":       shows(func(f *fixture) bool { return f.model.done }),
 	"shift+w": dialogTitled("Rename space"),
@@ -72,18 +74,46 @@ var prefixCases = map[string]keyCase{
 	"g":       dialogTitled("Go to"),
 	"&":       dialogTitled("Snippets"),
 	"shift+t": shows(func(f *fixture) bool { return f.model.rename != nil }),
-	// There is no area here, area_test has them.
-	"a": shows(func(f *fixture) bool { return f.model.shownArea() == nil }),
-	"d": shows(func(f *fixture) bool { return f.model.shownArea() == nil }),
+	"a": {want: `tab.open {"kind":"files","space":"$space","stack":"$stack","focus":true}`, before: func(f *fixture) {
+		f.model.areas.make = func(*client.Client, *state.Tab) Area { return &testArea{title: "Files"} }
+	}},
 	// Tab 1 is open.
 	"1": shows(func(f *fixture) bool { _, tab := f.client.Tab(); return tab.ID == f.client.Spaces()[0].Tabs[0].ID }),
 	"2": asks(`tab.select {"id":"$tab2"}`),
 	"3": {}, "4": {}, "5": {}, "6": {}, "7": {}, "8": {}, "9": {},
 }
 
+// twoTabs makes a group with two tabs.
 func twoTabs(s *state.Session) {
-	panes(s)
+	onePane(s)
 	_, _ = s.NewTab(s.Spaces[0].ID, "", "")
+}
+
+// inGroupsAround puts a group on every side of the one in view if want is about
+// groups, and names them in it.
+func (f *fixture) inGroupsAround(want string) string {
+	if !strings.HasPrefix(want, "stack.") {
+		return want
+	}
+	f.server.Change(func(s *state.Session) {
+		middle := s.Spaces[0].Stacks()[0].ID
+		for _, d := range []state.Direction{state.Right, state.Left, state.Up, state.Down} {
+			_, _ = s.SplitStack(middle, d, 0, "", "")
+		}
+	})
+	f.settle()
+	sp, middle := f.model.space(), f.client.Stack()
+	all := sp.Stacks()
+	i := slices.IndexFunc(all, func(st state.Stack) bool { return st.ID == middle })
+	names := []string{"$stack", string(middle), "$space", string(sp.ID),
+		"$next", string(all[(i+1)%len(all)].ID), "$prev", string(all[(i+len(all)-1)%len(all)].ID)}
+	for name, d := range map[string]state.Direction{
+		"$left": state.Left, "$right": state.Right, "$up": state.Up, "$down": state.Down,
+	} {
+		id, _ := sp.Neighbor(middle, d)
+		names = append(names, name, string(id))
+	}
+	return strings.NewReplacer(names...).Replace(want)
 }
 
 // Every action of the frame that a user can have on a key after the prefix is
@@ -100,10 +130,12 @@ func TestKeysAfterThePrefix(t *testing.T) {
 				t.Fatalf("no case, or no prefix: %+v", b)
 			}
 			f := start(t, wide, 25, twoTabs)
-			ids, sp := f.paneIDs(), f.client.Spaces()[0]
+			c.want = f.inGroupsAround(c.want)
+			sp := f.client.Spaces()[0]
 			want := strings.NewReplacer(
-				"$1", string(ids[0]), "$2", string(ids[1]), "$3", string(ids[2]), "$space", string(sp.ID),
+				"$1", string(sp.Tabs[0].Pane.ID), "$2", string(sp.Tabs[1].Pane.ID), "$space", string(sp.ID),
 				"$tab1", string(sp.Tabs[0].ID), "$tab2", string(sp.Tabs[1].ID),
+				"$stack", string(f.client.Stack()),
 			).Replace(c.want)
 			if c.before != nil {
 				c.before(f)

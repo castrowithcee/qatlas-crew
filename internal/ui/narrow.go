@@ -25,6 +25,7 @@ const (
 	newLabel    = "↑ Switch" // while there is a newer version
 	closeLabel  = "× Close"
 	backLabel   = " ‹ Terminal"
+	filesLabel  = " ‹ Files"
 	// minBranch is the least the name of a branch is cut to on the button
 	// before its words get short.
 	minBranch = 4
@@ -42,20 +43,32 @@ func (s *Sidebar) narrowLimit() int {
 func (m *Model) narrow() bool { return m.width > 0 && m.width <= m.side.narrowLimit() }
 
 // narrowArrange is arrange for the narrow view: nothing above the terminal and
-// the button below it. An open area covers the panes and has a row above the
-// button that leads back.
-func narrowArrange(width, height int, full, open bool) layout {
+// the button below it. With back a row above that leads back; the panes keep their size.
+func narrowArrange(width, height int, full, back bool) layout {
 	if full {
 		return layout{panes: Rect{0, 0, width, height}}
 	}
 	foot := min(narrowFoot, height)
 	l := layout{foot: Rect{0, height - foot, width, foot}, panes: Rect{0, 0, width, height - foot}}
-	if open {
-		back := min(1, height-foot)
-		l.foot = Rect{0, height - foot - back, width, foot + back}
-		l.area = Rect{0, 0, width, l.foot.Y}
+	if back {
+		row := min(1, height-foot)
+		l.foot = Rect{0, height - foot - row, width, foot + row}
 	}
 	return l
+}
+
+// clearFoot ends a tab without a terminal above the row that leads back, which only that has.
+func (l *layout) clearFoot() {
+	for i := range l.groups {
+		if g := &l.groups[i]; l.foot.Height > 0 && g.tab != nil && g.tab.Terminal() == "" {
+			g.at.Height = min(g.at.Height, l.foot.Y-g.at.Y)
+		}
+	}
+}
+
+// leadsBack reports that the narrow view has a way back from what shows, see leaveTab.
+func (m *Model) leadsBack() bool {
+	return m.areaHasKeys() && (m.terminal() != "" || m.backToFiles())
 }
 
 // buttonRect is where the large button is, the lowest rows of foot.
@@ -86,13 +99,13 @@ func (m *Model) renameTabDialog(input *renaming) {
 	if t == nil {
 		return
 	}
-	before := TabName(sp, t)
+	before := TabName(m.client.Client, sp, t)
 	m.pop = &dialog{
 		title: "Rename tab", input: input, buttons: []string{"Save", "Cancel"},
 		lost: func(m *Model) bool { _, t := m.tab(id); return t == nil },
 		accept: func(m *Model) {
 			sp, t := m.tab(id)
-			if name := strings.TrimSpace(input.String()); t != nil && name != before && renamesTab(sp, t, name) {
+			if name := strings.TrimSpace(input.String()); t != nil && name != before && m.renamesTab(sp, t, name) {
 				m.client.Act(api.MethodTabRename, api.Rename{ID: id, Name: name})
 			}
 		},
@@ -137,11 +150,15 @@ func (m *Model) footButtons(l layout) []footButton {
 	switch {
 	case f.Height == 0:
 		return nil
-	case m.shownArea() != nil:
+	case m.areaHasKeys() && m.mode.kind == noMode:
 		b := buttonRect(f)
 		out := []footButton{{"switch", "", b, target{kind: onSwitch}}}
 		if b.Y > f.Y {
-			out = append(out, footButton{"back", backLabel, Rect{f.X, f.Y, f.Width, b.Y - f.Y}, target{kind: onBack}})
+			label := backLabel
+			if m.backToFiles() {
+				label = filesLabel
+			}
+			out = append(out, footButton{"back", label, Rect{f.X, f.Y, f.Width, b.Y - f.Y}, target{kind: onBack}})
 		}
 		return out
 	case m.mode.kind != noMode:
@@ -189,7 +206,7 @@ func (m *Model) footGesture(t target, g Gesture) {
 		case onSwitch:
 			m.openSwitcher()
 		case onBack:
-			m.toTerminal()
+			m.leaveTab()
 		case onModeKey:
 			m.modeTap(t.action)
 		}
@@ -235,7 +252,7 @@ func (m *Model) drawFoot(c *canvas, l layout) {
 		c.text(f.X, f.Y+y, f.Width, strings.Repeat(" ", f.Width), uv.Style{})
 	}
 	switch {
-	case m.shownArea() != nil:
+	case m.areaHasKeys() && m.mode.kind == noMode:
 		m.drawButton(c, buttonRect(f), m.switchText())
 	case m.mode.kind != noMode:
 		m.drawModeNote(c, f)
@@ -279,6 +296,7 @@ func (m *Model) drawButton(c *canvas, r Rect, label string) {
 		text := m.pad(m.method.Truncate(lines[y], r.Width, "…"), r.Width)
 		c.line(r.X, r.Y+y, r.Width, span{text, look.Current().ButtonAccent})
 	}
+	m.markIcons(c, r, look.IconNames()...)
 }
 
 // whereText names the space, its worktree and the tab.
@@ -293,7 +311,7 @@ func (m *Model) whereText() string {
 			text += " · " + clean(g.Name, false)
 		}
 	}
-	return text + " · " + m.tabLabel(sp, tab)
+	return text + " · " + m.tabIcon(tab) + m.tabLabel(sp, tab)
 }
 
 // standText counts the agents that wait and work and says how git stands. The
@@ -324,17 +342,14 @@ func (m *Model) standText(width int) string {
 	return text + " · " + m.method.Truncate(head, max(room, 1), "…") + changes
 }
 
-// gitHead is the branch of the space the areas show, or the number of
-// repositories in its folder, and the number of changed files.
+// gitHead is the branch of the folder in view, or the number of repositories in it,
+// and the number of changed files.
 func (m *Model) gitHead() (head string, files int) {
-	sp := m.areaSpace()
-	if sp == nil {
-		return "", 0
-	}
-	if info, ok := m.client.Git(sp.ID); ok {
-		return clean(info.Branch, false), info.Files
-	}
-	if sum, ok := m.client.Folder(sp.ID); ok {
+	git, sum := m.stand()
+	switch {
+	case git != nil:
+		return clean(git.Branch, false), git.Files
+	case sum != nil:
 		return strconv.Itoa(sum.Repos) + " repos", sum.Files
 	}
 	return "", 0

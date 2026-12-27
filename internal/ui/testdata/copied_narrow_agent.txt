@@ -10,7 +10,7 @@
 |        └─────────────────────┘         |
 |                 claude needs attention |
 |                 work · 2               |
-| ≡ Switch   work · 1                    |
+| ≡ Switch   work · ❯ 1                  |
 | 1 waiting · 0 working                  |
 
 |........................................|

@@ -11,85 +11,32 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
-func framedBy(t *testing.T, framing state.Framing) *fixture {
-	t.Helper()
-	f := start(t, wide, 25, panes)
-	f.server.Frame(framing)
-	testutil.WaitFor(t, deadline, "the framing", func() bool {
-		f.settle()
-		return f.client.Framing() == framing
-	})
+func (f *fixture) framed() *fixture {
+	f.t.Helper()
+	f.server.Frame(state.Framing{Borders: state.FrameAlways})
+	testutil.WaitFor(f.t, deadline, "the framing", func() bool { f.settle(); return f.client.Framing().Framed() })
 	return f
 }
 
-// fill shows in each pane text that reaches its right edge.
-func (f *fixture) fill(column int) {
-	f.t.Helper()
-	for _, t := range f.model.tiles(f.model.layout().panes) {
-		line := strings.Repeat("x", t.inner.Width-column)
-		s := clienttest.Screen(t.inner.Width-column, t.inner.Height, line)
-		s.Scroll.Total = 200
-		f.server.Show(t.id, s)
-	}
-	testutil.WaitFor(f.t, deadline, "the screens", func() bool {
-		f.settle()
-		for _, t := range f.model.tiles(f.model.layout().panes) {
-			if t.screen == nil || int(t.screen.Cols) != t.inner.Width-column {
-				return false
-			}
-		}
-		return true
-	})
-}
-
-func TestPaneFramings(t *testing.T) {
-	for name, framing := range map[string]state.Framing{
-		"panes_shared_lines": {NoGaps: true},
-		"panes_no_outer":     {NoOuter: true},
-		"panes_inner_lines":  {NoOuter: true, NoGaps: true},
-		"panes_no_borders":   {Borders: state.FrameOff},
-		"panes_no_lines":     {Borders: state.FrameOff, NoGaps: true},
-	} {
-		t.Run(name, func(t *testing.T) {
-			f := framedBy(t, framing)
-			f.fill(1)
-			f.snapshot(name)
-		})
-	}
-}
-
 func TestPanesWithoutScrollbars(t *testing.T) {
-	f := framedBy(t, state.Framing{})
-	f.fill(0)
-	for _, tile := range f.model.tiles(f.model.layout().panes) {
-		if tile.bar.Width != 0 {
+	f := start(t, wide, 25, panes).framed()
+	for _, tile := range f.model.tiles(f.model.layout()) { // text up to the right edge
+		s := clienttest.Screen(tile.inner.Width, tile.inner.Height, strings.Repeat("x", tile.inner.Width))
+		s.Scroll.Total = 200
+		f.server.Show(tile.id, s)
+	}
+	f.settle()
+	for _, tile := range f.model.tiles(f.model.layout()) {
+		if tile.screen == nil || tile.bar.Width != 0 {
 			t.Errorf("%s has a scrollbar", tile.id)
 		}
 	}
 	f.snapshot("panes_no_scrollbars")
 }
 
-func TestBorderDragPlaces(t *testing.T) {
-	area := Rect{2, 1, 20, 10}
-	b := state.Border{Side: state.Right, Area: state.Rect{W: 20, H: 10}, Pos: 10}
-	for framing, want := range map[state.Framing]Rect{
-		{}:                                      {11, 1, 2, 10},
-		{NoGaps: true}:                          {12, 1, 1, 10},
-		{Borders: state.FrameOff}:               {11, 1, 1, 10},
-		{Borders: state.FrameOff, NoGaps: true}: {},
-	} {
-		if got, ok := borderRect(area, b, framing); got != want || ok != (want.Width > 0) {
-			t.Errorf("%+v: %v", framing, got)
-		}
-	}
-}
-
 func TestAgentLabelsOnBorders(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
-	f.server.Change(func(s *state.Session) {
-		_, _ = s.SplitPane(s.Spaces[0].Tabs[0].PaneIDs()[0], state.Right, 0)
-	})
-	f.settle()
+	f.framed()
 	id := f.paneIDs()[0]
 	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: "claude", Title: "the task", Dir: "/w/site"})
 	f.settle()

@@ -113,3 +113,35 @@ func TestPauseHoldsInOrder(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestKeepScript(t *testing.T) {
+	s, c := attach(t, oneSpace)
+	var got []api.ScriptKeep
+	s.Answer(api.MethodScriptKeep, func(raw json.RawMessage) (any, string) {
+		var p api.ScriptKeep
+		if err := json.Unmarshal(raw, &p); err != nil {
+			t.Error(err)
+		}
+		got = append(got, p)
+		if p.Offset+len(p.Data) < p.Size {
+			return api.ScriptKept{}, ""
+		}
+		return api.ScriptKept{Path: "/there/" + p.Name}, ""
+	})
+	var paths []string
+	done := func(path string, err error) {
+		if err != nil {
+			t.Error(err)
+		}
+		paths = append(paths, path)
+	}
+	c.KeepScript("large.sh", make([]byte, 2*uploadPart+1), done)
+	c.KeepScript("empty.sh", nil, done)
+	testutil.WaitFor(t, deadline, "both scripts", func() bool { return c.Sync() == nil && len(paths) == 2 })
+	if !slices.Equal(paths, []string{"/there/large.sh", "/there/empty.sh"}) {
+		t.Errorf("they lie in %q", paths)
+	}
+	if len(got) != 4 || len(got[2].Data) != 1 || got[3].Name != "empty.sh" || got[3].Size != 0 {
+		t.Errorf("sent %d parts", len(got))
+	}
+}

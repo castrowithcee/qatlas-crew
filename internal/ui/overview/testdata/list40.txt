@@ -1,7 +1,7 @@
 / filter by name, folder, branch, langu…
 ● all 15  ○ changed 5  ○ to push 3
 ○ to pull 2
- Cards • Refresh
+ ⊞ Cards   ↻ Refresh
 ────────────────────────────────────────
   Name▾                Changes   Remote
   Agents 1 ─────────────────────────────
@@ -30,5 +30,5 @@
   timer                clean     =
   漢字-repo            clean     =
  ‹ Terminal
- ≡ Switch   demo · 1
+ ≡ Switch   demo · ⊞ Overview
  0 waiting · 1 working · main

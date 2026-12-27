@@ -1,0 +1,24 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ ● main.go ×   +   ◫ Split         │ ▯ guide.md ×   +   ◫ Split      ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │main.go                                                 │docs/guide.md
+ · demo                  │────────────────────────────────────────────────────────│─────────────────────────────────────────────────────────
+                         │1 one package main                                      │Saved.
+                         │2                                                       │1 two # Guide
+                         │3 func main() {                                         │2
+                         │4     println("hi")                                     │
+                         │5 }                                                     │
+                         │6                                                       │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │                                                        │
+                         │  undo      +7 ›            ● modified  line 1, column 5│  undo      search      +6 ›             line 1, column 5
+      « Hide sidebar                                                Cancel   Save │                                           Cancel   Save
+

@@ -53,6 +53,8 @@ func (f *fixture) title() string {
 		return d.title
 	case *searchList:
 		return d.title
+	case *snippetFill:
+		return d.use.sn.Name
 	}
 	return ""
 }
@@ -66,7 +68,7 @@ func TestSpaceMenu(t *testing.T) {
 	f := start(t, wide, 24, spacesNamed("api", "web"))
 	web := f.space("web").ID
 	f.rightClick("space:" + string(web))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Open beside", "Close")
 	f.choose("Rename")
 	f.typeText("2")
 	f.press("enter")
@@ -90,13 +92,13 @@ func TestSpaceMenuWithWorktrees(t *testing.T) {
 	f := start(t, wide, 24, grouped)
 	app := f.space("app").ID
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close group", "New worktree...", "Open worktree...", "Collapse")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New worktree...", "Open worktree...", "Collapse", "Close group")
 	f.choose("Collapse")
 	if !f.model.collapsed(f.space("app")) {
 		t.Error("not collapsed")
 	}
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close group", "New worktree...", "Open worktree...", "Expand")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New worktree...", "Open worktree...", "Expand", "Close group")
 	f.choose("Expand")
 	f.settle()
 	f.rightClick("space:" + string(f.space("app").Groups[0].ID))
@@ -107,7 +109,7 @@ func TestTabMenu(t *testing.T) {
 	f := start(t, wide, 24, threeTabs)
 	sp, ids := f.client.Spaces()[0], f.tabIDs()
 	f.rightClick("tab:" + string(ids[1]))
-	f.wantEntries("New tab", "Rename", "Copy path", "Close")
+	f.wantEntries("New tab", "Rename", "Copy path", "Move right", "Move left", "Move up", "Move down", "Close")
 	f.choose("New tab")
 	f.press("enter")
 	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, sp.ID))
@@ -149,14 +151,10 @@ func TestPaneMenu(t *testing.T) {
 	f := start(t, wide, 24, panes)
 	ids := f.paneIDs()
 	f.rightClick("pane:" + string(ids[1]))
-	f.wantEntries("Copy path", "Rename pane", "Swap with focused pane", "Move to…", "Last pane",
-		"Split right", "Split down", "Zoom", "Clear screen",
-		"Snippets", "Send right-clicks to pane", "Close pane")
+	f.wantEntries("Copy path", "Save as snippet", "Snippets", "Rename pane", "Split right", "Split left",
+		"Split up", "Split down", "Zoom", "Move to…", "Last group", "Clear screen", "Send right-clicks to pane", "Close pane")
 	for label, want := range map[string]string{
-		"Split right":  `pane.split {"pane":%q,"direction":"right","focus":true}`,
-		"Split down":   `pane.split {"pane":%q,"direction":"down","focus":true}`,
 		"Close pane":   `pane.close {"id":%q}`,
-		"Zoom":         `pane.zoom {"id":%q}`,
 		"Clear screen": `pane.clear {"id":%q}`,
 	} {
 		f := start(t, wide, 24, panes)
@@ -165,14 +163,6 @@ func TestPaneMenu(t *testing.T) {
 		f.choose(label)
 		f.want(fmt.Sprintf(want, id))
 	}
-}
-
-func TestPaneMenuSwaps(t *testing.T) {
-	f := start(t, wide, 24, panes)
-	ids := f.paneIDs()
-	f.rightClick("pane:" + string(ids[1]))
-	f.choose("Swap with focused pane")
-	f.want(fmt.Sprintf(`pane.swap {"pane":%q,"with":%q}`, ids[0], ids[1]))
 }
 
 func TestPaneMenuMoves(t *testing.T) {
@@ -185,13 +175,8 @@ func TestPaneMenuMoves(t *testing.T) {
 	open := func() {
 		f.rightClick("pane:" + string(ids[1]))
 		f.choose("Move to…")
-		f.wantEntries("one · new tab", "two · 1", "two · new tab", "New space")
+		f.wantEntries("one · new tab", "two · new tab", "New space")
 	}
-	open()
-	f.choose("two · 1")
-	f.wantEntries("Right", "Down", "Left", "Up")
-	f.choose("Down")
-	f.want(fmt.Sprintf(`pane.move {"pane":%q,"tab":%q,"direction":"down","focus":true}`, ids[1], two.Tabs[0].ID))
 	open()
 	f.choose("two · new tab")
 	f.want(fmt.Sprintf(`pane.move {"pane":%q,"space":%q,"focus":true}`, ids[1], two.ID))
@@ -199,12 +184,12 @@ func TestPaneMenuMoves(t *testing.T) {
 	f.choose("New space")
 	f.want(fmt.Sprintf(`pane.move {"pane":%q,"new_space":true,"focus":true}`, ids[1]))
 	f.rightClick("pane:" + string(ids[1]))
-	f.choose("Last pane")
-	f.want("pane.focus_last")
+	f.choose("Last group")
+	f.want("stack.focus_last")
 }
 
 func TestPaneName(t *testing.T) {
-	f := start(t, wide, 24, panes)
+	f := start(t, wide, 24, panes).framed()
 	id := f.paneIDs()[0]
 	f.rightClick("pane:" + string(id))
 	f.choose("Rename pane")
@@ -251,8 +236,9 @@ func TestLongPressMenus(t *testing.T) {
 	}
 	pane := f.paneIDs()[0]
 	hold("pane:" + string(pane))
-	f.wantEntries("Copy path", "Rename pane", "Move to…", "Last pane", "Split right", "Split down",
-		"Clear screen", "Snippets", "Send right-clicks to pane", "Close pane")
+	f.wantEntries("Copy path", "Save as snippet", "Snippets", "Rename pane", "Split right", "Split left", "Split up", "Split down",
+		"Move to…", "Last group",
+		"Clear screen", "Send right-clicks to pane", "Close pane")
 	f.press("esc")
 	hold("space:" + string(f.space("api").ID))
 	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
@@ -345,7 +331,7 @@ func TestMenuTakesTheKeysAndCloses(t *testing.T) {
 	f.want() // nothing under the menu got the click
 
 	f.rightClick(tab)
-	f.send(keys("down", "down", "down")...)
+	f.send(keys("down", "down", "down", "down", "down", "down", "down")...)
 	f.press("enter")
 	if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "tab.close") {
 		t.Errorf("enter asks for %q", got)

@@ -1,5 +1,5 @@
-  Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │‹ Files  Find text                                   New search
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │‹ Files  Find text                                 ⌕ New search
  · demo                  │────────────────────────────────────────────────────────────────
                          │Text: needle
                          │  ⚠ Stopped after 10 seconds, more may exist.

@@ -51,22 +51,6 @@ func TestStageByButtonKeyAndMenu(t *testing.T) {
 	f.sent(`"path":"docs/guide.md"`)
 }
 
-func TestAnOpenedDiffNeedsTheColumn(t *testing.T) {
-	f := opened(t, 80, 24, staged())
-	sp, _ := f.client.Tab()
-	if f.area.NeedsColumn(sp.ID) {
-		t.Error("the list needs the column")
-	}
-	f.press(enter)
-	if !f.area.NeedsColumn(sp.ID) {
-		t.Error("an opened diff leaves room for another area")
-	}
-	f.press(esc)
-	if f.area.NeedsColumn(sp.ID) {
-		t.Error("the diff is closed and the column still needed")
-	}
-}
-
 func TestStageMarkedLines(t *testing.T) {
 	f := opened(t, 120, 24, staged())
 	f.click("M docs/guide.md")
@@ -111,7 +95,7 @@ func TestCommitMessageStaysUntilItIsCommitted(t *testing.T) {
 	f.send(tea.PasteMsg{Content: "Fix it\n\nBecause."})
 	f.settle()
 	f.see("Commit message", "Fix it", "Because.")
-	if f.area.Unsaved("") != ui.WorkAtRisk {
+	if f.area.Unsaved() != ui.WorkAtRisk {
 		t.Error("the typed message is not reported as unsaved")
 	}
 	f.press(ctrlS)
@@ -125,7 +109,7 @@ func TestCommitMessageStaysUntilItIsCommitted(t *testing.T) {
 	d.committed = api.GitCommitted{Status: api.CommitDone, Summary: "[main 1] Fix it"}
 	f.entry(buttonSubmit)
 	f.see("Committed: [main 1] Fix it")
-	if f.area.Unsaved("") != ui.WorkNone {
+	if f.area.Unsaved() != ui.WorkNone {
 		t.Error("a committed message is still unsaved")
 	}
 }

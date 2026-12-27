@@ -68,6 +68,7 @@ var settingsSections = []settingsSection{
 		settingRow{"theme", "Theme", "auto follows light and dark of the terminal", themeChoices()},
 		settingRow{"status_line", "Status line", "Branch, changes and push state of the folder you work in", onOff},
 		settingRow{"narrow_width", "Widest narrow view", "Columns. This terminal is {columns} columns wide", nil},
+		settingRow{"tooltips", "Tooltips", "What a button does, when the pointer rests on it", onOff},
 		settingRow{"redraw_on_focus_gained", "Redraw on focus", "When the terminal gets the focus back", onOff},
 		settingRow{"window_title", "Window title", "Empty leaves the title of the terminal alone", nil},
 		settingRow{"icons", "Icons", "auto: pictures where the terminal draws them, else symbols. Nerd Font needs that font",
@@ -97,10 +98,8 @@ var settingsSections = []settingsSection{
 		settingRow{"tab_min_width", "Least width", "Columns", []settingChoice{{"4", 4}, {"8", 8}, {"12", 12}}},
 	)},
 	{name: "Panes", items: settingRows(
-		settingRow{"pane_borders", "Borders", "auto: around split panes. always: also a lone pane",
-			[]settingChoice{{"auto", config.BordersAuto}, {"always", config.BordersAlways}, {"off", config.BordersOff}}},
-		settingRow{"pane_outer_borders", "Outer borders", "Along the outside of the terminals", onOff},
-		settingRow{"pane_gaps", "Gaps", "off: neighbors share one line", onOff},
+		settingRow{"pane_borders", "Borders", "always: around every pane, with its name",
+			[]settingChoice{{"off", config.BordersOff}, {"always", config.BordersAlways}}},
 		settingRow{"pane_scrollbars", "Scrollbars", "off: programs get their column too", onOff},
 		settingRow{"show_agent_labels_on_pane_borders", "Agent name on borders", "With its folder, unless the pane has a name. off: the title of the program", onOff},
 	)},
@@ -132,9 +131,10 @@ var settingsSections = []settingsSection{
 	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations},
 	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
-		settingRow{"prompt_layout", "Opens", "Where you last put the editor. The narrow view fills the screen", promptLayouts()},
+		settingRow{"prompt_layout", "Opens", "Where you last put the editor. The narrow view has the line or the whole screen", promptLayouts()},
+		settingRow{"prompt_always_open", "Always open", "A line under every agent. It does not show the agent's / and @ lists", onOff},
 	)},
-	{name: "Snippets", items: settingRows(
+	{name: sectionSnippets, items: settingRows(
 		settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff},
 	)},
 	{name: "Files", items: settingRows(
@@ -144,6 +144,7 @@ var settingsSections = []settingsSection{
 		settingRow{"sudo_keep", "Sudo stays open", "After you gave the password for a file that needs sudo",
 			[]settingChoice{{"each time", config.SudoOnce}, {"5 minutes", config.SudoFiveMinutes},
 				{"15 minutes", config.SudoFifteenMinutes}, {"until disconnect", config.SudoConnection}}},
+		settingRow{"preview_port", "Port for previews", "On this machine. 0: a free one, or 8765 where no browser can be reached", nil},
 	)},
 	{name: "Notifications", items: settingRows(
 		settingRow{"notify_delivery", "Tell about waiting agents", "", []settingChoice{{"off", config.DeliveryOff},

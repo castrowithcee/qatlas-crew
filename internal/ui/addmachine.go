@@ -57,7 +57,7 @@ func (t *windowTabs) layout(m *Model, in Rect) ([]Rect, Rect) {
 
 func (t *windowTabs) place(at []Rect, add func(Surface, target)) {
 	for i, r := range at {
-		add(Surface{ID: "tab:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "tab", row: i})
+		add(Surface{ID: "tab:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "tab", row: i, tip: tabLabels[i]})
 	}
 }
 
@@ -380,7 +380,7 @@ func (f *machineForm) place(m *Model, add func(Surface, target)) {
 
 func (f *machineForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
-	l.windowLayout.draw(c)
+	l.windowLayout.draw(m, c)
 	f.tabs.draw(c, l.tabs)
 	var cursor *tea.Cursor
 	for i, r := range l.fields {

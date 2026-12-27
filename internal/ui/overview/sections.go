@@ -2,6 +2,7 @@ package overview
 
 import (
 	"strconv"
+	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/charmbracelet/x/ansi"
@@ -201,26 +202,46 @@ func (a *Area) treeSection(repo string, d *api.OverviewRepo, width int) []cell {
 
 // paneAgent is one that runs in a pane of the space, or of the worktree group that stands for it.
 type paneAgent struct {
-	pane state.ID
-	info api.Pane
-	tab  string
+	pane  state.ID
+	info  api.Pane
+	where string
 }
 
+// agentsOf are the agents of the space, or for a folder that is not its own those that run in it, of all spaces.
 func (a *Area) agentsOf(p *place) []paneAgent {
 	var out []paneAgent
+	dir := a.awayDir(p)
 	for _, sp := range a.client.Spaces() {
 		for _, t := range sp.Tabs {
-			if sp.ID != p.space && t.Group != p.space {
-				continue
-			}
-			for _, id := range t.PaneIDs() {
-				if info := a.client.Pane(id); info.Agent != "" {
-					out = append(out, paneAgent{id, info, ui.TabName(sp, t)})
-				}
+			info := a.client.Pane(t.Pane.ID)
+			switch {
+			case info.Agent == "":
+			case dir != "" && within(info.Dir, dir):
+				out = append(out, paneAgent{t.Pane.ID, info, sp.Name})
+			case dir == "" && (sp.ID == p.space || t.Group == p.space):
+				out = append(out, paneAgent{t.Pane.ID, info, "tab " + ui.TabName(a.client, sp, t)})
 			}
 		}
 	}
 	return out
+}
+
+// awayDir is the folder of the overview if that is not the one of its space, else "".
+func (a *Area) awayDir(p *place) string {
+	for _, sp := range a.client.Spaces() {
+		for _, t := range sp.Tabs {
+			if t.ID == p.tab && t.Away {
+				return t.Dir
+			}
+		}
+	}
+	return ""
+}
+
+// within reports that path is the folder dir or below it, on a machine with either separator.
+func within(path, dir string) bool {
+	rest, ok := strings.CutPrefix(path, strings.TrimRight(dir, `/\`))
+	return ok && (rest == "" || rest[0] == '/' || rest[0] == '\\')
 }
 
 // agentRows are a line for each agent of the space.
@@ -231,7 +252,7 @@ func (a *Area) agentRows(p *place, width int) []cell {
 		a.items = append(a.items, target{pane: g.pane})
 		lines = append(lines, a.styled(width, len(a.items)-1, look.Colored(color, dot)+" "+
 			a.styles.Render(tui.StyleTitle, tui.Escape(g.info.Agent))+" "+
-			a.styles.Render(tui.StyleHint, tui.Escape(g.info.AgentStatus)+" · tab "+tui.Escape(g.tab))))
+			a.styles.Render(tui.StyleHint, tui.Escape(g.info.AgentStatus)+" · "+tui.Escape(g.where))))
 	}
 	return lines
 }

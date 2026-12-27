@@ -15,7 +15,7 @@ func (m *Model) overBars() []Bar {
 	var over any = m.pop
 	switch {
 	case m.pop != nil:
-	case m.prompt == nil && m.float == nil && m.picker != nil:
+	case m.float == nil && m.picker != nil:
 		over = m.picker
 	}
 	if b, ok := over.(barred); ok {
@@ -120,7 +120,7 @@ func (c *contextMenu) bars(m *Model) []Bar {
 		return nil
 	}
 	rows := box.Height - 2
-	bar := look.Scrollbar{Total: len(c.menu.Labels), Height: rows, Top: c.menu.First()}
+	bar := look.Scrollbar{Total: c.menu.Len(), Height: rows, Top: c.menu.First()}
 	return []Bar{{X: box.X + box.Width - 1, Y: box.Y + 1, Scrollbar: bar, Move: func(top int) {
 		c.menu.Scroll(top, rows)
 		m.relayout()

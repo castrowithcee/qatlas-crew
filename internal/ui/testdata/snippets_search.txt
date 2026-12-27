@@ -1,0 +1,62 @@
+| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ❖ Sp│ Snippets also in Qatlas Files                                  + New   ✎ Edit   ⌫ Delete   × │     |
+| · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
+|     │  t                                                                                           │     |
+|     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │ ● All  ○ Mine  ○ Qatlas  ○ Team                                                    Windows × │     |
+|     │  ❯ restart                 systemctl restart {{service}}                  ops  web           │     |
+|     │  Qatlas                                                                                      │     |
+|     │  ❯ tidy                    git fetch --prune +2                           git                │     |
+|     │  ▯ largest.sh              largest.sh                                                        │     |
+|     │  ❯ undo last commit        git reset --soft HEAD~1                        git                │     |
+|     │  Team                                                                                        │     |
+|     │  ▯ disk of staging         Look at the disk of staging.                                      │     |
+|     │  ▯ release checklist       Go through the list.                           release            │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                Run   Insert  │     |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+
+|aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
+|cccccb.ddddddddeeeeeeeeeeeeeeeeeeeee.................................aaaaaaa.aaaaaaaa.aaaaaaaaaa....b.....|
+|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|.....b..............................................................................................b.....|
+|.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.....b.hhhhh..eeeeee..eeeeeeee..eeeeee....................................................hhhhhhhhh.b.....|
+|.....b.fffggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffcccffcccffffffffff.b.....|
+|.....b.iiiiiii......................................................................................b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeehhh...........................hhh................b.....|
+|.....b.jjjkkkkkkkkkkkkkkkkkkkkkkkkjjjjjjjjjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeee........................hhh................b.....|
+|.....b.iiiii........................................................................................b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeeeeeeee......................................b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeee...........................hhhhhhh............b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|aaaaab...............................................................................aaaaa.cccccccc.b.....|
+|.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+
+a "\x1b[2;7m"
+b "\x1b[34m"
+c "\x1b[1;7;34m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[7m"
+g "\x1b[1;7m"
+h "\x1b[1;34m"
+i "\x1b[1;90m"
+j "\x1b[1;4;90m"
+k "\x1b[1;4m"
+cursor 9,3 shape 0 blink true

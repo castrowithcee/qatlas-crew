@@ -159,7 +159,6 @@ func (a *Area) choose(i, scroll int) {
 
 func (a *Area) gesture(g ui.Gesture) {
 	switch {
-	case a.at == nil:
 	case g.Kind == ui.WheelStep:
 		*a.top() += g.Steps * tui.WheelTextLines
 	case a.inFilter(g):
@@ -239,7 +238,7 @@ func (a *Area) open(i int) {
 	case a.items[i].pane != "":
 		a.host.FocusPane(a.items[i].pane)
 	case a.paged:
-		a.host.OpenRepo(a.at.space, a.items[i].repo)
+		a.host.OpenRepo(a.items[i].repo)
 	default:
 		a.details(a.at, a.items[i].repo)
 	}
@@ -266,7 +265,7 @@ func (a *Area) context(x, y int) {
 
 // LongPressAt implements ui.LongPresser.
 func (a *Area) LongPressAt(x, y int) bool {
-	if a.at == nil || a.onBar(x, y) {
+	if a.onBar(x, y) {
 		return false
 	}
 	if a.paged {

@@ -73,7 +73,7 @@ func TestOnlyADoubleClickOpens(t *testing.T) {
 				f.click(row)
 				f.click(row)
 				f.see(tt.rows...)
-				if f.area.at.file != nil || len(f.area.at.browser.Dir()) > 0 {
+				if f.file() != nil || len(f.area.at.browser.Dir()) > 0 {
 					t.Fatalf("two slow clicks opened\n%s", strings.Join(f.screen(), "\n"))
 				}
 				f.open(row)
@@ -119,7 +119,7 @@ func TestLeavingTheSpaceIsExplicit(t *testing.T) {
 	f.snapshot("outside")
 	f.open("outside.txt")
 	f.see("outside")
-	f.click("‹ Files")
+	f.listed()
 	f.click("Back to space")
 	f.see("main.go")
 	f.gone("Outside the space")
@@ -134,22 +134,22 @@ func TestLeavingTheSpaceIsExplicit(t *testing.T) {
 func TestOpenFiles(t *testing.T) {
 	f := opened(t, 90, 16, demo())
 	f.open("main.go")
-	f.see("package main", "func main() {", "‹ Files")
+	f.see("package main", "func main() {")
 	if !strings.Contains(f.model.View().Content, "\x1b[") {
 		t.Error("no colors")
 	}
-	out, _ := f.area.at.file.view.View(f.area.styles, 80, 10)
+	out, _ := f.file().doc.view.View(f.file().styles, 80, 10)
 	line, _, _ := strings.Cut(out, "\n")
 	if !strings.Contains(line, "\x1b[3") {
 		t.Errorf("no syntax color in %q", line)
 	}
 	f.snapshot("file")
-	f.press(esc)
+	f.listed()
 	f.see("Find")
 
 	f.open("logo.png")
 	f.see("Binary file.")
-	f.click("‹ Files")
+	f.listed()
 	f.open("notes.txt")
 	f.see("Too large to show: 5120 KiB.")
 }
@@ -164,9 +164,9 @@ func TestSearchInAFile(t *testing.T) {
 	f.see("needle", "match 1/1")
 	f.press(esc) // ends the search
 	f.gone("match 1/1")
-	f.see("‹ Files")
-	f.press(esc)
-	f.see("Find")
+	if f.file() == nil {
+		t.Error("the file does not show")
+	}
 }
 
 func TestLargeFolderStaysUsable(t *testing.T) {
@@ -224,7 +224,7 @@ func TestMouseSortsScrollsAndWraps(t *testing.T) {
 	f.see("sort: size")
 	f.open("also ->") // a link to a file opens
 	f.see("This file is gone.")
-	f.click("‹ Files")
+	f.listed()
 
 	f.open("▯ main.go")
 	f.gone("end")
@@ -234,29 +234,27 @@ func TestMouseSortsScrollsAndWraps(t *testing.T) {
 		f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: 50, Y: 5})
 		f.settle()
 	}
-	before := f.area.topLine(f.area.at.file.view)
+	before := f.file().topLine(f.file().doc.view)
 	wheel()
 	wheel()
-	if got := f.area.topLine(f.area.at.file.view); got <= before {
+	if got := f.file().topLine(f.file().doc.view); got <= before {
 		t.Errorf("the wheel stayed at line %d", got+1)
 	}
 }
 
 func TestColorsAreFoundOutsideTheUpdate(t *testing.T) {
-	area := New(nil)
-	d := &document{root: "/r", path: "a.go"}
-	area.took(d, api.FileContent{Revision: "1", Status: api.FileText, Text: "package a\n"}, nil)
-	if d.view != nil || len(area.cmds) != 1 {
-		t.Fatalf("colors were found at once: %d commands", len(area.cmds))
+	small := NewFile(nil, "/r", "a.go")
+	small.took(small.doc, api.FileContent{Revision: "1", Status: api.FileText, Text: "package a\n"}, nil)
+	if small.doc.view != nil || len(small.cmds) != 1 {
+		t.Fatalf("colors were found at once: %d commands", len(small.cmds))
 	}
-	area.highlighted(area.cmds[0]().(highlightedMsg))
-	if d.view == nil || d.view.Len() != 1 {
+	small.highlighted(small.cmds[0]().(highlightedMsg))
+	if small.doc.view == nil || small.doc.view.Len() != 1 {
 		t.Fatal("no text")
 	}
-	area.cmds = nil
-	big := &document{root: "/r", path: "b.go"}
-	area.took(big, api.FileContent{Revision: "1", Status: api.FileText, Text: strings.Repeat("x", maxColored+1)}, nil)
-	if big.view == nil || len(area.cmds) != 0 {
+	big := NewFile(nil, "/r", "b.go")
+	big.took(big.doc, api.FileContent{Revision: "1", Status: api.FileText, Text: strings.Repeat("x", maxColored+1)}, nil)
+	if big.doc.view == nil || len(big.cmds) != 0 {
 		t.Error("a large text waits for colors")
 	}
 }
@@ -281,8 +279,7 @@ func TestFoldersAboveARoot(t *testing.T) {
 func TestShowDirStartsInTheFolder(t *testing.T) {
 	f := opened(t, 90, 20, demo())
 	f.press(esc)
-	sp, _ := f.client.Tab()
-	f.area.ShowDir(sp.ID, []string{"docs"})
+	f.area.ShowDir([]string{"docs"})
 	f.click("Files")
 	f.see("guide.md", "demo / docs")
 }

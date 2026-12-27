@@ -92,7 +92,6 @@ func (m *Model) openLogin(a loginAsk, newHost bool) {
 	}
 	m.onMachine(machines.Own, destination{}, func(m *Model) {
 		m.closePopup() // the settings, if it was started there
-		m.toTerminal()
 		space, group := m.currentGroup()
 		c, shown := m.client.Client, false
 		c.ActFor(api.MethodTabCreate, api.TabCreate{
@@ -180,7 +179,7 @@ func (m *Model) followLogins() {
 			return false
 		}
 		return !slices.ContainsFunc(own.c.Spaces(), func(sp *state.Space) bool {
-			return slices.ContainsFunc(sp.Tabs, func(t *state.Tab) bool { return t.Pane(l.pane) != nil })
+			return slices.ContainsFunc(sp.Tabs, func(t *state.Tab) bool { return t.Pane.ID == l.pane })
 		})
 	})
 	if i >= 0 {

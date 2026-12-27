@@ -28,7 +28,7 @@ type compare struct {
 }
 
 // newCompare compares the file as it is now with the text of the editor.
-func (a *Area) newCompare(b *buffer) *compare {
+func (f *File) newCompare(b *buffer) *compare {
 	if b.disk.Status != api.FileText {
 		return &compare{message: "The file on disk is binary or too large to compare."}
 	}
@@ -83,10 +83,10 @@ func (l diffLine) shown() string {
 
 var signs = map[byte]tui.TextStyle{'-': tui.StyleFail, '+': tui.StyleOK, ' ': tui.StyleText, '~': tui.StyleHint}
 
-func (a *Area) viewCompare(g *page, c *compare) {
-	g.text(a.styles, tui.StyleHint, "- on disk  + yours")
+func (f *File) viewCompare(g *page, c *compare) {
+	g.text(f.styles, tui.StyleHint, "- on disk  + yours")
 	if c.message != "" {
-		g.text(a.styles, tui.StyleHint, c.message)
+		g.text(f.styles, tui.StyleHint, c.message)
 		return
 	}
 	c.page = g.room()
@@ -95,16 +95,16 @@ func (a *Area) viewCompare(g *page, c *compare) {
 	width := g.width
 	if bar.Shown() {
 		width--
-		a.bars = append(a.bars, ui.Bar{X: width, Y: len(g.lines), Scrollbar: bar, Move: func(top int) { c.first = top }})
+		f.bars = append(f.bars, ui.Bar{X: width, Y: len(g.lines), Scrollbar: bar, Move: func(top int) { c.first = top }})
 	}
 	for y, l := range c.lines[c.first:min(c.first+c.page, len(c.lines))] {
 		text := l.shown()
 		if c.shift > 0 && len(text) > 2 {
 			text = text[:2] + ansi.TruncateLeft(text[2:], c.shift, "")
 		}
-		line := a.styles.Render(signs[l.sign], a.styles.Truncate(text, width))
+		line := f.styles.Render(signs[l.sign], f.styles.Truncate(text, width))
 		if bar.Shown() {
-			line = tui.Pad(line, width) + bar.Cell(a.styles, y)
+			line = tui.Pad(line, width) + bar.Cell(f.styles, y)
 		}
 		g.lines = append(g.lines, line)
 	}
@@ -114,7 +114,7 @@ func (c *compare) scroll(by int) { c.first = max(c.first+by, 0) } // the drawing
 
 func (c *compare) sideways(by int) { c.shift = max(c.shift+by*shiftBy, 0) }
 
-func (a *Area) compareKey(b *buffer, msg tea.KeyPressMsg, back bool) {
+func (f *File) compareKey(b *buffer, msg tea.KeyPressMsg, back bool) {
 	c := b.compare
 	page := max(c.page-1, 1)
 	switch {

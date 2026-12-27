@@ -18,6 +18,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/remote/setup"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/files"
@@ -93,8 +94,8 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 	}
 	check := readSettings(s, side, stdout)
 	side.ConfigFile = s.ConfigFile()
-	// Without a home folder the window says that there is no file.
-	side.SnippetsFile, _ = store.SnippetsFile()
+	// Without a home folder the window says that there is no folder.
+	side.SnippetsDir, _ = store.SnippetsDir()
 	layout, err := store.Home()
 	if err != nil {
 		return "", err
@@ -136,7 +137,7 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 		err = farewell(s, err, stdout)
 	}
 	sayKept(side.Prompts, stdout)
-	return version, err
+	return version, heldBack(err, f, side.Prompts, stdout)
 }
 
 // here is this machine as far as the user interface takes files from it. The user sits at another one if they came
@@ -161,15 +162,27 @@ func here() *ui.Here {
 // whether the server here has ended. Beside the session here it shows all saved
 // machines, that of --remote stands alone.
 func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *ui.Model, leave func() bool) {
-	areas := func(c *client.Client) []ui.Area {
-		repos := git.New(c)
-		list := files.New(c)
-		list.SudoKeep = side.SudoKeep
-		return []ui.Area{overview.New(c, repos, side), list, repos}
+	side.SnippetSync = true
+	areas := func(c *client.Client, t *state.Tab) ui.Area {
+		switch t.Kind {
+		case state.KindOverview:
+			return overview.New(c, side)
+		case state.KindFiles:
+			list := files.New(c)
+			list.SudoKeep = side.SudoKeep
+			return list
+		case state.KindFile:
+			file := files.NewFile(c, t.Dir, t.Path)
+			file.SudoKeep = side.SudoKeep
+			return file
+		case state.KindGit:
+			return git.New(c)
+		}
+		return nil
 	}
 	if f != nil {
 		side.Extra = f.extra
-		return ui.NewModel(c, o.Size, side, areas(c)...), func() bool { c.Close(); return false }
+		return ui.NewModel(c, o.Size, side, areas), func() bool { c.Close(); return false }
 	}
 	all := manager.New(o)
 	return ui.NewMachines(all, o.Size, side, areas), func() bool {
@@ -203,7 +216,8 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 // clientCapabilities are what this client understands, of a server here and elsewhere.
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
 	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
-	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer}
+	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapPaneInset,
+	proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {
@@ -216,14 +230,24 @@ func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*prot
 	return f.connect(stdout)
 }
 
-// sayKept says where the text of a prompt is that was still open at the end.
+// sayKept says where the texts of prompts are that were still open at the end.
 func sayKept(p *ui.Prompts, stdout io.Writer) {
-	switch {
-	case p.Kept != "":
-		fmt.Fprintf(stdout, "Your unsaved prompt text is kept in %s\n", p.Kept)
-	case p.Lost != nil:
+	for _, file := range p.Kept {
+		fmt.Fprintf(stdout, "Your unsaved prompt text is kept in %s\n", file)
+	}
+	if p.Lost != nil {
 		fmt.Fprintf(stdout, "Your unsaved prompt text could not be kept: %v\n", p.Lost)
 	}
+}
+
+// heldBack keeps a session elsewhere from opening by itself on another server while that would hide where texts were
+// kept. The one here only gets there without any open prompt.
+func heldBack(err error, f *far, p *ui.Prompts, stdout io.Writer) error {
+	if f == nil || !errors.Is(err, ui.ErrHandover) || len(p.Kept) == 0 && p.Lost == nil {
+		return err
+	}
+	fmt.Fprintln(stdout, "Another server has taken over the session. Run qcrew again to open it.")
+	return nil
 }
 
 // farewell says why the session is no longer on the screen.

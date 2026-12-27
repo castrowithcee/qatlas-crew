@@ -75,14 +75,14 @@ func TestDrawnCursorIgnoresAHiddenCursor(t *testing.T) {
 
 func TestHiddenCursorStaysWhereTheProgramHasIt(t *testing.T) {
 	f := cursorFixture(t, config.DefaultCursor(), proto.Cursor{X: 2, Y: 1, Shape: proto.CursorDefault})
-	tile := f.model.tiles(f.model.layout().panes)[0]
+	tile := f.model.tiles(f.model.layout())[0]
 	f.wantPlace(hostPlace{x: tile.inner.X + 2, y: tile.inner.Y + 1})
 }
 
 func TestRevealHiddenCursor(t *testing.T) {
 	f := cursorFixture(t, config.CursorSettings{Host: config.CursorNative, RevealHidden: true},
 		proto.Cursor{X: 2, Y: 1, Shape: proto.CursorDefault})
-	tile := f.model.tiles(f.model.layout().panes)[0]
+	tile := f.model.tiles(f.model.layout())[0]
 	f.wantPlace(hostPlace{x: tile.inner.X + 2, y: tile.inner.Y + 1, visible: true, style: 2})
 }
 

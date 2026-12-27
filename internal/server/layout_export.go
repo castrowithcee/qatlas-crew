@@ -17,16 +17,17 @@ func (c *client) layoutExport(p api.Target) (any, error) {
 	c.s.mu.Lock()
 	defer c.s.mu.Unlock()
 	out := api.Layout{Format: api.LayoutFormat}
-	var tabs []*state.Tab
 	if sp, err := c.s.session.FindSpace(p.ID); err == nil {
-		out.Name, tabs = sp.Name, sp.Tabs
+		out.Name, out.Root = sp.Name, c.s.describe(sp, sp.Root)
 	} else if _, t, err := c.s.session.FindTab(p.ID); err == nil {
-		tabs = []*state.Tab{t}
+		if !elsewhere(t) {
+			out.Root = &api.LayoutStack{Tabs: []api.LayoutTerminal{c.s.describeTab(t)}}
+		}
 	} else {
 		return nil, fmt.Errorf("%w: space or tab %q", state.ErrNotFound, truncate(string(p.ID), 64))
 	}
-	for _, t := range tabs {
-		out.Tabs = append(out.Tabs, api.LayoutTab{Name: t.Name, Root: *c.s.describe(t.Root)})
+	if out.Root == nil {
+		return nil, invalid("a layout leaves out what belongs to another space, and there is nothing else")
 	}
 	if err := checkLayout(out); err != nil {
 		return nil, err
@@ -34,20 +35,46 @@ func (c *client) layoutExport(p api.Target) (any, error) {
 	return out, nil
 }
 
-// describe turns a split tree into its layout. The command is the one the pane
-// was started with, never what runs in it now. The caller holds s.mu.
-func (s *Server) describe(n *state.Node) *api.LayoutNode {
-	if n.Pane == nil {
-		direction := api.Right
+// elsewhere reports a tab about another space: a mirror, or one for the folder of an agent there.
+func elsewhere(t *state.Tab) bool { return t.Kind == state.KindMirror || t.Away }
+
+// describe turns the stacks of a space below n into their layout, nil if all their tabs
+// are about elsewhere. The caller holds s.mu.
+func (s *Server) describe(sp *state.Space, n *state.Node) *api.LayoutStack {
+	out := &api.LayoutStack{}
+	if n.Stack == "" {
+		out.Direction, out.Ratio = api.Right, n.Ratio
 		if n.Axis == state.Column {
-			direction = api.Down
+			out.Direction = api.Down
 		}
-		// A split made from the other side may miss a limit by a rounding error.
-		ratio := min(max(n.Ratio, state.MinRatio), state.MaxRatio)
-		return &api.LayoutNode{Direction: direction, Ratio: ratio, First: s.describe(n.First), Second: s.describe(n.Second)}
+		out.First, out.Second = s.describe(sp, n.First), s.describe(sp, n.Second)
+		switch {
+		case out.First == nil:
+			return out.Second
+		case out.Second == nil:
+			return out.First
+		}
+		return out
 	}
-	out := &api.LayoutNode{Name: n.Pane.Name}
-	if p := s.panes[n.Pane.ID]; p != nil {
+	for _, t := range sp.StackTabs(n.Stack) {
+		if !elsewhere(t) {
+			out.Tabs = append(out.Tabs, s.describeTab(t))
+		}
+	}
+	if len(out.Tabs) == 0 {
+		return nil
+	}
+	return out
+}
+
+// describeTab names the command the pane was started with, never what runs in it
+// now. The caller holds s.mu.
+func (s *Server) describeTab(t *state.Tab) api.LayoutTerminal {
+	if t.Kind != state.KindTerminal {
+		return api.LayoutTerminal{Kind: t.Kind, Name: t.Name, Dir: t.Dir, Path: t.Path}
+	}
+	out := api.LayoutTerminal{Name: t.Name, PaneName: t.Pane.Name}
+	if p := s.panes[t.Pane.ID]; p != nil {
 		out.Command = p.launch.Command
 		if dir := p.lastDir(); validDir(dir) {
 			out.Dir = dir

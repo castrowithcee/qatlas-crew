@@ -1,7 +1,6 @@
 package files
 
 import (
-	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -194,16 +193,9 @@ func (a *Area) do(id string) bool {
 	return true
 }
 
-// arrived reads the folder again that a transfer may have changed, and takes along what was open of moved files.
+// arrived reads the folder again that a transfer may have changed.
 func (a *Area) arrived(msg ui.FilesArrived) {
 	for _, m := range msg.Moved {
-		there := a.under(msg.Root, m.To)
-		if slices.ContainsFunc(there, (*buffer).dirty) {
-			continue // the user already works on the file there
-		}
-		for _, b := range there {
-			a.discard(b)
-		}
 		a.moved(msg.Root, m.From, m.To)
 	}
 	if a.shown && a.at.browsing() {

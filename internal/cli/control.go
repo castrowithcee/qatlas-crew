@@ -39,10 +39,15 @@ const (
 )
 
 // ControlCommands are the first arguments that RunControl handles.
-var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status", "doctor",
-	"config", "skill", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
+var ControlCommands = []string{"agent", "space", "stack", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status",
+	"doctor", "config", "skill", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
 
-const controlLong = `Control the spaces, tabs and panes of a running session.
+const controlLong = `Control the spaces, stacks, tabs and panes of a running session.
+
+A space is divided into stacks side by side. Each shows one of its tabs, and a tab has one pane, the
+terminal. Splitting a pane opens a stack beside its own. 'qcrew tab open' makes a tab that shows the overview,
+files or git of a space or a file instead. It has no pane, and commands for panes refuse it. A tab of
+kind mirror shows the terminal of a pane in another space, which stays there and ends only there.
 
 The session is the one of --session, else of QCREW_SESSION, else "default". A command never starts one.
 With --machine it is one on that saved machine, by default the session saved with it. Paths are then
@@ -209,6 +214,8 @@ func (v view) has(kind api.Kind, id state.ID) bool {
 	switch kind {
 	case api.KindSpace:
 		_, err = v.model.FindSpace(id)
+	case api.KindStack:
+		_, err = v.model.FindStack(id)
 	case api.KindTab:
 		_, _, err = v.model.FindTab(id)
 	default:
@@ -227,7 +234,7 @@ func (l *link) ownPane() state.ID {
 }
 
 // target returns the ID that in means, which is a short form or an ID. Without
-// in it is the pane the command runs in, or its tab or space.
+// in it is the pane the command runs in, or its tab, stack or space.
 func (l *link) target(kind api.Kind, in string) (state.ID, error) {
 	v, err := l.state()
 	if err != nil {
@@ -235,6 +242,11 @@ func (l *link) target(kind api.Kind, in string) (state.ID, error) {
 	}
 	if in != "" {
 		id, err := v.model.Resolve(in)
+		if kind == api.KindPane && err == nil {
+			if _, _, err := v.model.FindPane(id); errors.Is(err, state.ErrInvalid) {
+				return "", err // a tab without a terminal
+			}
+		}
 		if err != nil || !v.has(kind, id) {
 			return "", fmt.Errorf("no %s %q in session %q", kind, visible(in, ""), l.session)
 		}
@@ -253,6 +265,8 @@ func (l *link) target(kind api.Kind, in string) (state.ID, error) {
 		return sp.ID, nil
 	case kind == api.KindTab:
 		return t.ID, nil
+	case kind == api.KindStack:
+		return t.Stack, nil
 	}
 	return pane, nil
 }

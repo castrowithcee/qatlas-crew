@@ -88,7 +88,7 @@ func (m *Model) pickMachine(x, y int) {
 	p := m.picker
 	var entries []entry
 	for _, v := range m.pickable() {
-		entries = append(entries, entry{machineName(v.Machine), func(m *Model) { m.pickOn(v) }})
+		entries = append(entries, entry{label: machineName(v.Machine), run: func(m *Model) { m.pickOn(v) }})
 	}
 	m.openMenu(x, y, func(m *Model) bool { return m.picker != p }, entries)
 }
@@ -237,7 +237,6 @@ func (m *Model) pick(i int) {
 	}
 	m.closePicker()
 	m.onMachine(on, destination{}, func(m *Model) {
-		m.toTerminal()
 		m.newSpaceIn(path)
 	})
 }
@@ -321,7 +320,7 @@ func (m *Model) placePicker(add func(Surface, target)) {
 	}
 	add(Surface{ID: "pickclose", Rect: l.close}, target{kind: onAway})
 	for i, b := range l.buttons {
-		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.target)
+		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.tipped())
 	}
 }
 
@@ -355,7 +354,7 @@ func (m *Model) pickerPress(action string, g Gesture) {
 // drawPicker draws the picker over everything else and returns its cursor.
 func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 	p, l := m.picker, m.pickerLayout()
-	l.draw(c)
+	l.draw(m, c)
 	if r := l.machine; r.Width > 0 && r.Height > 0 {
 		label := p.label()
 		c.line(r.X-len(label), r.Y, len(label), span{label, look.Current().Quiet})

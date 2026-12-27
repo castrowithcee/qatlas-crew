@@ -102,17 +102,17 @@ func TestCloseCheckOfATab(t *testing.T) {
 	first.front(pty.Process{Name: "sh", Args: []string{"-sh"}, Own: true})
 	second.front(pty.Process{Name: "htop\x1b", Args: []string{"htop"}})
 	testutil.WaitFor(t, deadline, "the program", func() bool {
-		out := c.closeCheck(made.Tab)
+		out := c.closeCheck(split.Tab)
 		return !out.Unknown && slices.Equal(out.Programs, []string{"htop"})
 	})
 	first.mu.Lock()
 	first.others = []pty.Process{{Name: "gitstatusd-linux-x86_64", Args: []string{"gitstatusd-linux-x86_64", "-G"}}}
 	first.mu.Unlock()
-	if out := c.closeCheck(made.Pane); out.Unknown || len(out.Programs) != 0 {
+	if out := c.closeCheck(made.Tab); out.Unknown || len(out.Programs) != 0 {
 		t.Errorf("a helper of the prompt counts: %+v", out)
 	}
 	second.front() // the program in front cannot be read
-	if out := c.closeCheck(made.Tab); !out.Unknown || len(out.Programs) != 0 {
+	if out := c.closeCheck(split.Tab); !out.Unknown || len(out.Programs) != 0 {
 		t.Errorf("check: %+v", out)
 	}
 	c.wantCode(api.CodeNotFound, api.MethodCloseCheck, api.Target{ID: "no such"})

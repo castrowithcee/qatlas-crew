@@ -162,7 +162,7 @@ func TestDownloadAndShowInFolder(t *testing.T) {
 		}
 		f.disk("one").Add("/srv/a.txt", "new")
 		f.disk("one").Add("/srv/b.txt", "b")
-		f.areas[len(f.areas)-1].take()
+		f.opened().take()
 		a.gives(into)
 		f.downloads("a.txt", "b.txt")
 		a.was("Download from one to this computer|folder")
@@ -231,7 +231,7 @@ func TestOneDialogAtATime(t *testing.T) {
 				return nil, ctx.Err()
 			}
 		}
-		up := does(func(m *Model) { areaHost{m, 1, m.areas.set}.UploadFiles(api.FilesAt{Root: "/srv"}, "", false) })
+		up := does(func(m *Model) { anArea(m).UploadFiles(api.FilesAt{Root: "/srv"}, "", false) })
 		_, answer := f.model.Update(up)
 		f.send(up)
 		if f.model.hint.text != "The file dialog is open already" {

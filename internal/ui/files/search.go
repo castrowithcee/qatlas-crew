@@ -84,7 +84,7 @@ func (a *Area) newGrep(dir []string) *grep {
 
 // inSearch lets the left button put the cursor into the text to search for and select there, and reports whether it did.
 func (a *Area) inSearch(p *place, g ui.Gesture) bool {
-	if _, y := g.Origin(); p.edit != nil || p.file != nil || p.grep == nil || y != a.searchRow {
+	if _, y := g.Origin(); p.grep == nil || y != a.searchRow {
 		return false
 	}
 	if !ui.LineGesture(&p.grep.input, g, len(textLabel), look.FieldWidth) {
@@ -146,11 +146,17 @@ func (a *Area) endNote(res api.FileMatches) string {
 	return a.text.Lookup(tui.TextFileSearchStopped)
 }
 
+// hasText implements textArea.
+func (a *Area) hasText() bool { return a.at.grep != nil && a.at.grep.query != "" }
+
+// scrollRow implements textArea.
+func (a *Area) scrollRow(step int) { a.at.grep.list.Wheel(step) }
+
 // openMatch opens the file of a match at its line.
 func (a *Area) openMatch(p *place, id tui.ItemID) {
 	i, err := strconv.Atoi(string(id))
 	if g := p.grep; err == nil && i >= 0 && i < len(g.matches) {
 		m := g.matches[i]
-		a.openFile(p, g.root, m.Path, m.Line, g.query)
+		a.openFile(g.root, m.Path, ui.FileSpot{Line: m.Line, Query: g.query})
 	}
 }

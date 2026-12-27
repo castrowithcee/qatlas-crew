@@ -11,6 +11,8 @@ import (
 // Actions that other parts of the frame ask for. config.Actions lists all.
 const (
 	actSplitRight = "split_vertical"
+	actSplitLeft  = "split_left"
+	actSplitUp    = "split_up"
 	actSplitDown  = "split_horizontal"
 	actClosePane  = "close_pane"
 	actZoom       = "zoom"
@@ -19,15 +21,13 @@ const (
 	actPrevTab    = "previous_tab"
 	actDetach     = "detach"
 	actNewSpace   = "new_workspace"
+
+	actSaveSnippet = "save_snippet"
 )
 
-// keepsArea are the actions that are not about the terminals: an open area
-// stays as it is.
-var keepsArea = map[string]bool{"fullscreen": true, "cycle_area": true, "toggle_area_beside": true,
-	"toggle_sidebar": true, actNewSpace: true, "rename_workspace": true, "close_workspace": true,
-	"workspace_picker": true, "previous_workspace": true, "next_workspace": true, "switch_workspace": true,
-	"reload_config": true, "help": true, "new_worktree": true, "open_worktree": true,
-	"remove_worktree": true, "settings": true, "goto": true, "snippets": true, "transfers": true, "doctor": true, "update": true, actDetach: true}
+// onTerminal are the actions on what a terminal shows. From a tab without one they go to the terminal used last.
+var onTerminal = map[string]bool{"copy_mode": true, "edit_scrollback": true, "clear_pane": true, "rename_pane": true,
+	actSaveSnippet: true}
 
 var (
 	actions map[string]func(*Model)
@@ -45,19 +45,20 @@ func makeActions() map[string]func(*Model) {
 		"swap_pane_up": swapTowards(api.Up), "swap_pane_right": swapTowards(api.Right),
 		"resize_pane_left": resizeTowards(api.Left), "resize_pane_down": resizeTowards(api.Down),
 		"resize_pane_up": resizeTowards(api.Up), "resize_pane_right": resizeTowards(api.Right),
-		"cycle_pane_next": stepPane(1), "cycle_pane_previous": stepPane(-1),
+		"cycle_pane_next": stepGroup(1), "cycle_pane_previous": stepGroup(-1),
 		"last_pane":  (*Model).lastPane,
 		actClosePane: (*Model).closePane, actZoom: (*Model).zoom,
 		actSplitRight: splitTowards(api.Right), actSplitDown: splitTowards(api.Down),
+		actSplitLeft: splitTowards(api.Left), actSplitUp: splitTowards(api.Up),
 		"resize_mode": (*Model).startResize, "copy_mode": (*Model).startCopy,
+		"even_panes":      (*Model).evenGroups,
 		"edit_scrollback": (*Model).editScrollback,
 		"clear_pane":      func(m *Model) { m.clearPane(m.client.Focused()) },
 		actNewTab:         (*Model).newTab, "close_tab": (*Model).closeTab,
 		actNextTab: stepTab(1), actPrevTab: stepTab(-1),
 		"move_tab_previous": shiftTab(-1), "move_tab_next": shiftTab(1),
 		"rename_tab": (*Model).renameCurrent, "fullscreen": (*Model).toggleFull,
-		"cycle_area": (*Model).cycleArea, "toggle_area_beside": (*Model).toggleBeside,
-		"toggle_sidebar": (*Model).toggleSide, actNewSpace: (*Model).newSpace,
+		"cycle_area": (*Model).cycleArea, "toggle_sidebar": (*Model).toggleSide, actNewSpace: (*Model).newSpace,
 		"workspace_picker": (*Model).startNavigate, "previous_workspace": stepSpace(-1), "next_workspace": stepSpace(1),
 		"previous_agent": stepAgent(-1), "next_agent": stepAgent(1),
 		"open_notification_target": (*Model).openToast,
@@ -73,7 +74,9 @@ func makeActions() map[string]func(*Model) {
 		"goto":      (*Model).showGoTo,
 		"transfers": (*Model).showTransfers,
 		"doctor":    (*Model).showDoctor,
-		"snippets":  func(m *Model) { m.showSnippets(m.client.Focused()) },
+		"snippets":  func(m *Model) { m.showSnippets(m.terminal()) },
+
+		actSaveSnippet: func(m *Model) { m.saveSelection(m.client.Focused()) },
 	}
 }
 
@@ -96,10 +99,9 @@ func (m *Model) perform(t config.Target) {
 		if _, tab := m.client.Tab(); tab != nil && t.Action == config.CommandAction {
 			m.runCommand(t.Index)
 		} else if tab != nil || t.Action == actDetach || m.away() {
-			if !keepsArea[t.Action] {
-				m.toTerminal()
-			}
-			if fn := indexed[t.Action]; fn != nil {
+			if onTerminal[t.Action] && m.areaHasKeys() {
+				m.inTerminal(actions[t.Action])
+			} else if fn := indexed[t.Action]; fn != nil {
 				fn(m, t.Index)
 			} else if fn := actions[t.Action]; fn != nil {
 				fn(m)
@@ -108,51 +110,49 @@ func (m *Model) perform(t config.Target) {
 	})
 }
 
-func focusTowards(direction string) func(*Model) {
-	return func(m *Model) {
-		m.client.Act(api.MethodPaneFocusDirection, api.PaneDirection{Pane: m.client.Focused(), Direction: direction})
+// inTerminal runs fn once the terminal used last in the space has the keyboard.
+func (m *Model) inTerminal(fn func(*Model)) {
+	if m.terminal() == "" {
+		m.hintRefused("There is no terminal in this space")
+		return
 	}
+	m.toTerminal()
+	m.client.Ordered(func() {
+		if m.client.Focused() != "" {
+			fn(m)
+		}
+	})
 }
 
-func swapTowards(direction string) func(*Model) {
-	return func(m *Model) {
-		m.client.Act(api.MethodPaneSwap, api.PaneSwap{Pane: m.client.Focused(), Direction: direction})
+// focusKey goes to the tab with the state.Tab.Key and reports whether there is one.
+func (m *Model) focusKey(key state.ID) bool {
+	for _, sp := range m.client.Spaces() {
+		for _, t := range sp.Tabs {
+			switch {
+			case key == "" || t.Key() != key:
+			case t.Kind == state.KindTerminal:
+				m.goToPane(key)
+				return true
+			default:
+				m.selectTab(key)
+				return true
+			}
+		}
 	}
-}
-
-func splitTowards(direction string) func(*Model) {
-	return func(m *Model) {
-		m.client.Act(api.MethodPaneSplit, api.PaneSplit{Pane: m.client.Focused(), Direction: direction, Focus: true})
-	}
-}
-
-func (m *Model) focusPane(id state.ID) {
-	if id != m.client.Focused() && m.prompt == nil { // the window of a prompt keeps the keyboard
-		m.client.Act(api.MethodPaneFocus, api.Target{ID: id})
-	}
-}
-
-func stepPane(by int) func(*Model) {
-	return func(m *Model) {
-		_, tab := m.client.Tab()
-		ids := tab.PaneIDs()
-		m.focusPane(ids[(slices.Index(ids, m.client.Focused())+by+len(ids))%len(ids)])
-	}
-}
-
-func (m *Model) lastPane() { m.client.Act(api.MethodPaneFocusLast, nil) }
-
-func (m *Model) zoom() {
-	if _, tab := m.client.Tab(); len(tab.PaneIDs()) > 1 {
-		m.client.Act(api.MethodPaneZoom, api.Target{ID: m.client.Focused()})
-	}
+	return false
 }
 
 func (m *Model) clearPane(id state.ID) {
 	m.client.Act(api.MethodPaneClear, api.Target{ID: id})
 }
 
-func (m *Model) closePane() { m.closePaneID(m.client.Focused()) }
+func (m *Model) closePane() {
+	if _, tab := m.client.Tab(); tab.Kind != state.KindTerminal { // the pane of a mirror is not of this tab
+		m.closeTab()
+		return
+	}
+	m.closePaneID(m.client.Focused())
+}
 
 func (m *Model) closeTab() {
 	_, tab := m.client.Tab()
@@ -168,7 +168,7 @@ func stepTab(by int) func(*Model) {
 }
 
 func (m *Model) selectTab(id state.ID) {
-	if _, tab := m.client.Tab(); tab.ID != id {
+	if _, tab := m.client.Tab(); tab == nil || tab.ID != id {
 		m.client.Act(api.MethodTabSelect, api.Target{ID: id})
 	}
 }
@@ -179,13 +179,14 @@ func (m *Model) switchTab(n int) {
 	}
 }
 
-// shiftTab moves the shown tab one place.
+// shiftTab moves the shown tab one place in its group.
 func shiftTab(by int) func(*Model) {
 	return func(m *Model) {
 		sp, tab := m.client.Tab()
-		to := min(max(slices.Index(sp.Tabs, tab)+by, 0), len(sp.Tabs)-1)
-		if to != slices.Index(sp.Tabs, tab) {
-			m.client.Act(api.MethodTabMove, api.TabMove{ID: tab.ID, Space: sp.ID, Index: to})
+		tabs := sp.StackTabs(tab.Stack)
+		from := slices.Index(tabs, tab)
+		if to := from + by; to >= 0 && to < len(tabs) {
+			m.moveTab(tab.ID, to+max(by, 0))
 		}
 	}
 }

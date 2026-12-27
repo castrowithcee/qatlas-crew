@@ -38,15 +38,18 @@ const (
 	// envInstalled names a file with the version of the program, as if it was installed.
 	envInstalled = "QCREW_TEST_INSTALLED"
 	envOpened    = "QCREW_TEST_OPENED" // a file that gets the version of each "session" command
+	// envAgentTracker makes the program play an agent if it is called claude.
+	envAgentTracker = "QCREW_TEST_AGENT_TRACKER"
 )
 
 func TestMain(m *testing.M) {
 	if len(os.Args) < 2 {
+		playNamedAgent()
 		os.Exit(m.Run())
 	}
 	takeVersion()
 	switch args := os.Args[2:]; os.Args[1] {
-	case session.ServerCommand, "session", "test-terminal", "test-qcrew", "test-machine", "test-remote", remote.LoginCommand:
+	case session.ServerCommand, "session", "test-terminal", "test-control", "test-qcrew", "test-machine", "test-remote", remote.LoginCommand:
 		os.Exit(runRole(os.Args[1], args))
 	case session.HolderCommand:
 		os.Exit(RunHolder(args, os.Stderr))
@@ -78,12 +81,22 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+// playNamedAgent ends the process as an agent if a test started it by the name
+// of one, without arguments.
+func playNamedAgent() {
+	if t := os.Getenv(envAgentTracker); t != "" && filepath.Base(os.Args[0]) == "claude" {
+		exitWith(playAgent(t))
+	}
+}
+
 // runRole runs qcrew as the tests start it, also for those of other machines.
 func runRole(role string, args []string) int {
 	if role == "test-qcrew" { // qcrew on the other machine of the fake ssh
 		role, args = args[0], args[1:]
 	}
 	switch role {
+	case "test-control": // qcrew as a shell calls it
+		return RunControl(args, os.Stdin, os.Stdout, os.Stderr)
 	case "test-machine":
 		return RunMachine(args, os.Stdin, os.Stdout, os.Stderr)
 	case "test-remote":

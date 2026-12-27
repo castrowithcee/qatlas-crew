@@ -4,6 +4,8 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // Field is a member of a struct as JSON sees it.
@@ -19,6 +21,9 @@ type Field struct {
 // Fields returns the members of the struct type t, with those of embedded
 // structs in their place.
 func Fields(t reflect.Type) []Field {
+	if t == reflect.TypeFor[state.Tab]() { // it writes itself as another type
+		t = reflect.TypeFor[state.TabJSON]()
+	}
 	var out []Field
 	for i := range t.NumField() {
 		f := t.Field(i)

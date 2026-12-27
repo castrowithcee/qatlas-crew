@@ -1,58 +1,61 @@
+| New snippet                          × |
+| ────────────────────────────────────── |
+| Name                                 ┃ |
+|                                      ┃ |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ |
+| Kind                                 ┃ |
+|  ● Command   ○ Text   ○ Script       ┃ |
+|                                      ┃ |
+| Command                  Large editor┃ |
+|                                      ┃ |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ |
+| {{name}} asks for a value when you u…┃ |
+|                                      ┃ |
+| Tags                                 ┃ |
+|  Type a tag, enter adds it           ┃ |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ |
+| + ops                                ┃ |
+|                                      ┃ |
+| Offered on, all of them while none i…┃ |
+|  ○ Linux   ○ macOS   ○ Windows       ┃ |
+|                                      ┃ |
+| Written for                            |
 |                                        |
-|                                        |
-|                                        |
-|                                        |
-|┌──────────────────────────────────────┐|
-|│ New snippet                        × │|
-|│ ──────────────────────────────────── │|
-|│ Name                                 │|
-|│                                      │|
-|│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │|
-|│ Text or command  {{name}} asks for … │|
-|│                                      │|
-|│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │|
-|│ Tags, split by commas                │|
-|│                                      │|
-|│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │|
-|│                                      │|
-|│                       Cancel   Save  │|
-|└──────────────────────────────────────┘|
-|                                        |
-|                                        |
-|                                        |
-| ≡ Switch   one · 1                     |
-| 0 waiting · 0 working                  |
+|                         Cancel   Save  |
 
+|abbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|adddddddddddddddddddddddddddddddddddddda|
+|accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeca|
+|afffffffffffffffffffffffffffffffffffffca|
+|accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|agggggggggggaeeeeeeeeaeeeeeeeeeeaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|acccccccaaaaaaaaaaaaaaaaaahhhhhhhhhhhhca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|acccccccccccccccccccccccccccccccccccccca|
+|acccccccccccccccccccccccccccccccccccccca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aeiiiiiiiiiiiiiiiiiiiiiiiiieeeeeeeeeeeca|
+|acccccccccccccccccccccccccccccccccccccca|
+|acccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|acccccccccccccccccccccccccccccccccccccca|
+|aeeeeeeeeeaeeeeeeeeeaeeeeeeeeeeeaaaaaaca|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
+|acccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bacccccccccccdaaaaaaaaaaaaaaaaaaaaaaaaab|
-|baeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeab|
-|baddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
-|baffffffffffffffffffffffffffffffffffffab|
-|babbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbab|
-|baddddddddddddddddddddddddddddddddddddab|
-|baffffffffffffffffffffffffffffffffffffab|
-|baddddddddddddddddddddddddddddddddddddab|
-|badddddddddddddddddddddaaaaaaaaaaaaaaaab|
-|baffffffffffffffffffffffffffffffffffffab|
-|baddddddddddddddddddddddddddddddddddddab|
-|baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
-|baaaaaaaaaaaaaaaaaaaaaaffffffffaggggggab|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|gggggggggggggggggggggggggggggggggggggggg|
-|gggggggggggggggggggggggggggggggggggggggg|
+|aaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeajjjjjja|
 
 a "\x1b[38;2;76;79;105;48;2;239;241;245m"
-b "\x1b[38;2;30;102;245;48;2;239;241;245m"
-c "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
-d "\x1b[38;2;128;131;150;48;2;239;241;245m"
-e "\x1b[38;2;193;196;206;48;2;239;241;245m"
-f "\x1b[38;2;76;79;105;48;2;219;222;228m"
-g "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
-cursor 3,8 shape 0 blink true
+b "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
+c "\x1b[38;2;128;131;150;48;2;239;241;245m"
+d "\x1b[38;2;193;196;206;48;2;239;241;245m"
+e "\x1b[38;2;76;79;105;48;2;219;222;228m"
+f "\x1b[38;2;30;102;245;48;2;239;241;245m"
+g "\x1b[1;38;2;76;79;105;48;2;206;209;217m"
+h "\x1b[1;38;2;30;102;245;48;2;239;241;245m"
+i "\x1b[38;2;128;131;150;48;2;219;222;228m"
+j "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
+cursor 2,3 shape 0 blink true

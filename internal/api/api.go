@@ -76,6 +76,10 @@ type Size struct {
 	Rows int `json:"rows"`
 	// Cell is the size of a cell in pixels, zero if the client does not know it.
 	Cell state.Cell `json:"cell,omitempty,omitzero"`
+	// OneTab says that the client shows only the active tab of the active stack,
+	// as where there is no room for more. While its size counts, that is the size
+	// of every tab.
+	OneTab bool `json:"one_tab,omitempty"`
 }
 
 // ClientAttach is the room of a client and, from one with a person at it,
@@ -129,6 +133,8 @@ type TabCreate struct {
 	Focus bool     `json:"focus,omitempty"` // as in SpaceCreate
 	// Group puts the tab into a worktree group of the space, and it starts in the folder of that worktree.
 	Group state.ID `json:"group,omitempty"`
+	// Stack puts the tab into this stack of the space, without one into the active one.
+	Stack state.ID `json:"stack,omitempty"`
 	Launch
 }
 
@@ -140,12 +146,13 @@ const (
 	Down  = "down"
 )
 
-// PaneSplit adds a pane next to another one. Without a directory new_cwd says
+// PaneSplit adds a stack beside that of a pane, with one new tab and pane in the
+// same worktree group. Without a directory new_cwd says
 // where it starts: by default in that of the other one.
 type PaneSplit struct {
 	Pane      state.ID `json:"pane"`
-	Direction string   `json:"direction"`       // side of the new pane
-	Ratio     float64  `json:"ratio,omitempty"` // share of the new pane, 0 for half
+	Direction string   `json:"direction"`       // side of the new stack
+	Ratio     float64  `json:"ratio,omitempty"` // share of the new stack, 0 for half
 	Focus     bool     `json:"focus,omitempty"` // as in SpaceCreate
 	Launch
 }
@@ -199,7 +206,15 @@ type View struct {
 	Client state.ClientID `json:"client"`
 	Space  state.ID       `json:"space,omitempty"`
 	Tab    state.ID       `json:"tab,omitempty"`
-	Pane   state.ID       `json:"pane,omitempty"` // focused
+	Pane   state.ID       `json:"pane,omitempty"` // focused, see state.Tab.Terminal: that of a mirror is in another space
+	// Terminal is set in place of Pane: the pane used last in the space, if it has any.
+	Terminal state.ID `json:"terminal,omitempty"`
+	// Stack is the active stack, Tab is the active one of it. Active lists the
+	// active tabs of all stacks of the space in their order. Shown lists those in
+	// sight: all, or only Tab while one stack shows alone.
+	Stack  state.ID   `json:"stack,omitempty"`
+	Active []state.ID `json:"active,omitempty"`
+	Shown  []state.ID `json:"shown,omitempty"`
 }
 
 // Status of the program in a pane. A pane closes when its program ends.
@@ -267,6 +282,7 @@ type Pane struct {
 type Event struct {
 	Space  state.ID       `json:"space,omitempty"`
 	Tab    state.ID       `json:"tab,omitempty"`
+	Stack  state.ID       `json:"stack,omitempty"`
 	Pane   state.ID       `json:"pane,omitempty"`
 	Group  state.ID       `json:"group,omitempty"`
 	Client state.ClientID `json:"client,omitempty"`
@@ -278,6 +294,9 @@ type Event struct {
 	Text string `json:"text,omitempty"`
 	// Tokens are the named values of Space for space.metadata.
 	Tokens map[string]string `json:"tokens,omitempty"`
+	// View is that of the receiver as it is now, for client.view and client.focus
+	// about itself.
+	View *View `json:"view,omitempty"`
 	// Info is the pane as it is now for pane.updated, unset if it is gone.
 	Info *Pane `json:"info,omitempty"`
 	// SpaceAgents and TabAgents are the most urgent status of the agents in

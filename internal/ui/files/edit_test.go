@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const mainGo = "main.go"
@@ -17,10 +18,6 @@ func TestEditAndSave(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
 	f.see("Cancel   Save", "package main")
-	sp, _ := f.client.Tab()
-	if !f.area.NeedsColumn(sp.ID) {
-		t.Error("an editor leaves room for another area")
-	}
 	f.requests()
 	f.press(save)
 	if got := f.requests(); slices.Contains(got, api.MethodFilesWrite) {
@@ -33,7 +30,7 @@ func TestEditAndSave(t *testing.T) {
 		t.Fatalf("written %+v", w)
 	}
 	f.press(esc)
-	f.see("‹ Files", "Edit", "//package main")
+	f.see("Edit", "//package main")
 }
 
 func TestListsGoOnInMarkdownOnly(t *testing.T) {
@@ -160,7 +157,7 @@ func TestClosingWithChangesAsks(t *testing.T) {
 	f.see("mine package main")
 	f.click("Cancel")
 	f.click(" Discard ")
-	f.see("‹ Files", "Edit")
+	f.see("Copy path", "Edit")
 	f.gone("mine")
 	if len(d.drafts) != 0 || len(d.written) != 0 {
 		t.Errorf("drafts %v, written %v", d.drafts, d.written)
@@ -170,7 +167,7 @@ func TestClosingWithChangesAsks(t *testing.T) {
 	f.type_("kept ")
 	f.press(esc)
 	f.press(enter) // the first choice saves
-	f.see("‹ Files", "Edit", "kept package main")
+	f.see("Edit", "kept package main")
 	if len(d.written) != 1 || len(d.drafts) != 0 {
 		t.Errorf("written %v, drafts %v", d.written, d.drafts)
 	}
@@ -189,11 +186,11 @@ func TestDraftsAreKeptAndOffered(t *testing.T) {
 		t.Fatalf("draft %+v", w)
 	}
 	f.type_("d")
-	f.click("Files") // hiding stores at once
+	f.leave() // hiding stores at once
 	if w := d.drafts[key(d.root, mainGo)]; !strings.HasPrefix(w.Text, "abcdpackage") {
 		t.Fatalf("draft %+v", w)
 	}
-	f.click("Files")
+	f.click("● main.go")
 	f.see("abcdpackage main") // the editing stays
 
 	// Another client of the same server finds the draft.
@@ -224,11 +221,11 @@ func TestOneDraftRequestAtATime(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
 	f.type_("a")
-	b := f.area.at.edit
+	b := f.editor()
 	f.requests()
-	f.area.syncDraft(b)
-	f.area.changed(b)
-	f.area.syncDraft(b)
+	f.file().syncDraft(b)
+	f.file().changed(b)
+	f.file().syncDraft(b)
 	if !b.draft.sending || b.draft.stored == b.changes {
 		t.Fatal("no request under way")
 	}
@@ -246,11 +243,11 @@ func TestSavingAndDiscardingLeaveNoDraft(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
 	f.type_("a")
-	b := f.area.at.edit
+	b := f.editor()
 	f.requests()
 	// The save waits for the draft under way, so it cannot bring it back.
-	f.area.syncDraft(b)
-	f.area.save(b, false)
+	f.file().syncDraft(b)
+	f.file().save(b, false)
 	f.settle()
 	got := f.requests()
 	at, to := slices.Index(got, api.MethodDraftWrite), slices.Index(got, api.MethodFilesWrite)
@@ -258,9 +255,9 @@ func TestSavingAndDiscardingLeaveNoDraft(t *testing.T) {
 		t.Errorf("requests %q, drafts %v", got, d.drafts)
 	}
 	f.type_("b")
-	b = f.area.at.edit
-	f.area.syncDraft(b)
-	f.area.discard(b)
+	b = f.editor()
+	f.file().syncDraft(b)
+	f.file().discard(b)
 	f.pause()
 	if len(d.drafts) != 0 {
 		t.Errorf("drafts %v", d.drafts)
@@ -272,6 +269,32 @@ func TestWithoutDraftsTheEditorSaysSo(t *testing.T) {
 	d.noDrafts = true
 	f := editing(t, 100, 24, d, mainGo)
 	f.see("Drafts are not kept here.")
+}
+
+// Another client or a command closes the tab while the last change is not sent yet.
+func TestTabClosedElsewhereKeepsTheDraftOrAsks(t *testing.T) {
+	closed := func(d *disk) *fixture {
+		f := editing(t, 100, 24, d, mainGo)
+		f.type_("a")
+		_, tab := f.client.Tab()
+		f.server.Change(func(s *state.Session) { _ = s.CloseTab(tab.ID) })
+		f.settle()
+		return f
+	}
+	d := demo()
+	f := closed(d)
+	if w := d.drafts[key(d.root, mainGo)]; !strings.HasPrefix(w.Text, "apackage") {
+		t.Errorf("draft %+v", w)
+	}
+	f.gone("was closed")
+
+	lost := demo()
+	lost.noDrafts = true
+	g := closed(lost)
+	g.see("main.go was closed", "nowhere else")
+	g.press(enter)
+	g.settle()
+	g.see("apackage main")
 }
 
 func TestDetachKeepsTheDraftOrAsks(t *testing.T) {
@@ -315,7 +338,7 @@ func TestClosingTheSpaceNamesUnsavedChanges(t *testing.T) {
 	f.press(ctrl('b'))
 	f.type_("close the space")
 	f.press(enter)
-	f.see("Close space?", "Unsaved changes in Files are kept as a draft.")
+	f.see("Close space?", "Unsaved changes are kept as a draft.")
 	if len(d.drafts) != 1 {
 		t.Errorf("drafts %v", d.drafts)
 	}
@@ -327,11 +350,11 @@ func TestTheExternalEditor(t *testing.T) {
 	f := opened(t, 100, 24, d)
 	f.open(mainGo)
 	f.click("Edit")
-	if f.area.at.edit != nil {
+	if f.editor() != nil {
 		t.Fatal("the own editor opened")
 	}
 	f.onDisk(func(d *disk) { d.editing.Reason = "neither VISUAL nor EDITOR is set" })
-	f.click("Files")
+	f.click("▯ main.go")
 	f.click("Edit")
 	f.see("External editor", "neither VISUAL nor EDITOR is set", "Edit here")
 	f.click(" Edit here ")
@@ -395,24 +418,20 @@ func TestEditingStaysWithItsSpace(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
 	f.type_("mine ")
-	first := f.area.at.space
+	first := f.area
 	f.client.Act(api.MethodSpaceCreate, api.SpaceCreate{Name: "other", Focus: true})
 	f.settle()
-	f.wake()
-	if f.area.at.space == first {
-		f.click("Files")
-	}
-	f.settle()
+	f.click("Files")
+	f.see("main.go")
 	f.gone("mine package")
+	if f.area == first || first.shown {
+		t.Error("the files of both spaces are the same")
+	}
 	if len(d.drafts) != 1 {
 		t.Errorf("drafts %v", d.drafts)
 	}
-	f.client.Act(api.MethodSpaceSelect, api.Target{ID: first})
+	f.client.Act(api.MethodSpaceSelect, api.Target{ID: first.at.space})
 	f.settle()
-	f.wake()
-	if !f.shows("mine package main") {
-		f.click("Files")
-	}
 	f.see("mine package main")
 }
 
@@ -426,9 +445,9 @@ func TestEditingStartsWhereTheFileWasRead(t *testing.T) {
 	f := opened(t, 100, 24, d)
 	f.open(mainGo)
 	f.press(tea.Key{Code: tea.KeyPgDown}, tea.Key{Code: tea.KeyPgDown}, tea.Key{Code: tea.KeyPgDown})
-	first := f.area.topLine(f.area.at.file.view) + 1
+	first := f.file().topLine(f.file().doc.view) + 1
 	f.click("Edit")
-	if line, _ := f.area.at.edit.editor.Position(); first < 20 || line != first {
+	if line, _ := f.editor().editor.Position(); first < 20 || line != first {
 		t.Errorf("line %d instead of %d", line, first)
 	}
 }

@@ -78,7 +78,7 @@ func (c *changes) name() string { return "Changes" }
 
 func (c *changes) typing() bool { return c.writing != nil || c.editing }
 
-func (c *changes) gitAt() api.GitAt { return api.GitAt{Space: c.at.space, Repo: c.repo} }
+func (c *changes) gitAt() api.GitAt { return api.GitAt{Space: c.at.tab, Repo: c.repo} }
 
 func (c *changes) refresh() {
 	c.catchUp()

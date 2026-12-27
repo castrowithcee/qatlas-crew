@@ -25,6 +25,7 @@ func (c *Client) Call(method string, params any, done func(json.RawMessage, erro
 		done(nil, ErrClosed)
 		return
 	}
+	method, params = c.forServer(method, params)
 	m := &proto.Message{Method: method}
 	if params != nil {
 		b, err := json.Marshal(params)
@@ -217,3 +218,12 @@ func (c *Client) resync(id state.ID) {
 
 // Can reports whether the server has a capability.
 func (c *Client) Can(capability string) bool { return c.conn != nil && c.conn.Agreed().Has(capability) }
+
+// ServerOS is the operating system of the server's machine as in runtime.GOOS,
+// empty if an older server does not say.
+func (c *Client) ServerOS() string {
+	if c.conn == nil {
+		return ""
+	}
+	return c.conn.Agreed().PeerOS
+}

@@ -1,0 +1,16 @@
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ main.go   ▯ orders.html ×   +   ◫     ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │docs/orders.html
+ · demo                  │ ✎ Edit   ◍ Preview in browser   ■ Stop preview   ❐ Copy path   ↦ Insert path
+                         │────────────────────────────────────────────────────────────────────────────────────
+                         │  1 <h1>Orders</h1>
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+                         │
+      « Hide sidebar        search      wrap lines off      line numbers on                     lines 1-1 of 1
+

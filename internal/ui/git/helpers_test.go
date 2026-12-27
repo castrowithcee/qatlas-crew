@@ -22,6 +22,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look/looktest"
 )
 
 const deadline = 30 * time.Second
@@ -308,7 +309,7 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	f := &fixture{t: t, server: server, client: c, area: area, disk: d, clock: d.now, side: side}
 	area.now, area.zone = func() time.Time { return f.clock }, time.UTC
-	f.model = ui.NewModel(c, room, side, area)
+	f.model = ui.NewModel(c, room, side, func(*client.Client, *state.Tab) ui.Area { return area })
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
 	f.settle()
 	sp, _ := c.Tab()
@@ -354,12 +355,8 @@ func (f *fixture) run(cmd tea.Cmd) {
 
 // idle reports that no request of the area is open.
 func (f *fixture) idle() bool {
-	for _, p := range f.area.places {
-		if p.asked || slices.ContainsFunc(p.views, busy) {
-			return false
-		}
-	}
-	return true
+	p := f.area.at
+	return !p.asked && !slices.ContainsFunc(p.views, busy)
 }
 
 func busy(v view) bool {
@@ -390,7 +387,11 @@ func (f *fixture) settle() {
 }
 
 func (f *fixture) screen() []string {
-	return strings.Split(ansi.Strip(f.model.View().Content), "\n")
+	out := strings.Split(ansi.Strip(f.model.View().Content), "\n")
+	for _, problem := range looktest.Untipped(f.area.targets, f.area.TipAt) {
+		f.t.Error(problem) // every button on the screen explains itself
+	}
+	return out
 }
 
 func (f *fixture) shows(want string) bool {
@@ -422,6 +423,9 @@ func (f *fixture) find(label string) (x, y int) {
 		if at := strings.Index(line, label); at >= 0 {
 			return utf8.RuneCountInString(line[:at]), y
 		}
+	}
+	if icon := map[string]string{"Git": "⎇", "Files": "▱"}[label]; icon != "" { // a row without room for the names
+		return f.find(icon)
 	}
 	f.t.Fatalf("no %q to click\n%s", label, strings.Join(f.screen(), "\n"))
 	return 0, 0

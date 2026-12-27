@@ -8,6 +8,7 @@
 {
   "data": {
     "space": "sp#1",
+    "stack": "st_3",
     "tab": "tb#2"
   },
   "event": "tab.created",

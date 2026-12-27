@@ -188,28 +188,12 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 		}
 		out = append(out, choice("Download", doDownload))
 	}
-	return append(out, choice("Copy paths", doCopyPaths), choice("Delete", barDeleteMany), choice("Done", barDone))
+	return append(out, choice("Copy paths", doCopyPaths), ui.Choice{}, choice("Done", barDone),
+		ui.Choice{}, choice("Delete", barDeleteMany))
 }
 
 func (a *Area) copyPaths(p *place) {
 	if b := p.picked(); a.usable(b) {
 		a.host.CopyPaths(b.at())
-	}
-}
-
-// filePath copies the path of the open file, or inserts it into the focused pane.
-func (a *Area) filePath(p *place, insert bool) {
-	d := p.file
-	if d.root == "" {
-		return
-	}
-	at := api.FilesAt{Space: p.space, Root: d.root, Path: d.path}
-	if !insert {
-		a.host.CopyPaths([]api.FilesAt{at})
-		return
-	}
-	// The second choice is to insert, which is only there for a pane of the same machine.
-	if choices := a.host.PathChoices(at); len(choices) > 1 {
-		a.host.Run(choices[1])
 	}
 }

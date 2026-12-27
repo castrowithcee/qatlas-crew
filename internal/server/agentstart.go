@@ -74,8 +74,9 @@ func (c *client) agentStart(p api.AgentStart) (any, error) {
 	if _, err := shellCommand(l.argv, "sh", runtime.GOOS); err != nil { // before anything happens
 		return nil, err
 	}
-	if l.pane = c.s.pane(p.Pane); l.pane == nil {
-		return nil, fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(p.Pane), 64))
+	var err error
+	if l.pane, err = c.s.livePane(p.Pane); err != nil {
+		return nil, err
 	}
 	return c.promptLater(func() (any, error) {
 		l.pane.noteEnd()
@@ -110,7 +111,7 @@ func (l *agentLaunch) reserve() error {
 		if err != nil {
 			return err
 		}
-		if t.Pane(l.pane.id).AgentName != "" {
+		if t.Pane.AgentName != "" {
 			return errNoShell // its agent is there
 		}
 		if err := l.s.nameAgent(l.pane.id, l.name); err != nil {

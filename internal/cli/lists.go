@@ -54,12 +54,8 @@ func (c *control) list(space, tab string, rows func(view, state.ID, state.ID) ou
 func spaceRows(v view, _, _ state.ID) output.Collection {
 	out := output.Collection{Columns: []string{"short", "id", "name", "tabs", "panes", "agents"}}
 	for _, sp := range v.Spaces {
-		panes := 0
-		for _, t := range sp.Tabs {
-			panes += len(t.PaneIDs())
-		}
 		row := output.Row{"short": v.model.Short(sp.ID), "id": string(sp.ID),
-			"name": sp.Name, "tabs": len(sp.Tabs), "panes": panes, "agents": v.AgentStatus[sp.ID]}
+			"name": sp.Name, "tabs": len(sp.Tabs), "panes": paneCount(sp.Tabs...), "agents": v.AgentStatus[sp.ID]}
 		addReported(&out, row, "tokens", pairsText(v.SpaceTokens[sp.ID]))
 		out.Rows = append(out.Rows, row)
 	}
@@ -73,11 +69,25 @@ func tabRows(v view, space, _ state.ID) output.Collection {
 			continue
 		}
 		for _, t := range sp.Tabs {
-			out.Rows = append(out.Rows, output.Row{"short": v.model.Short(t.ID), "id": string(t.ID),
-				"space": string(sp.ID), "name": sp.TabName(t), "panes": len(t.PaneIDs()), "agents": v.AgentStatus[t.ID]})
+			row := output.Row{"short": v.model.Short(t.ID), "id": string(t.ID),
+				"space": string(sp.ID), "name": v.model.TabName(sp, t), "panes": paneCount(t), "agents": v.AgentStatus[t.ID]}
+			addReported(&out, row, "kind", string(t.Kind))
+			addReported(&out, row, "dir", t.Dir)
+			addReported(&out, row, "path", t.Path)
+			addReported(&out, row, "of", string(t.Of))
+			out.Rows = append(out.Rows, row)
 		}
 	}
 	return out
+}
+
+func paneCount(tabs ...*state.Tab) (n int) {
+	for _, t := range tabs {
+		if t.Kind == state.KindTerminal {
+			n++
+		}
+	}
+	return n
 }
 
 func paneRows(v view, space, tab state.ID) output.Collection {
@@ -89,22 +99,20 @@ func paneRows(v view, space, tab state.ID) output.Collection {
 	}
 	for _, sp := range v.Spaces {
 		for _, t := range sp.Tabs {
-			if (space != "" && sp.ID != space) || (tab != "" && t.ID != tab) {
+			if t.Kind != state.KindTerminal || (space != "" && sp.ID != space) || (tab != "" && t.ID != tab) {
 				continue
 			}
-			for _, id := range t.PaneIDs() {
-				p := info[id]
-				row := output.Row{"short": v.model.Short(id), "id": string(id), "tab": string(t.ID),
-					"name": t.Pane(id).Name, "status": p.Status, "agent": p.Agent, "agent_status": p.AgentStatus,
-					"dir": p.Dir, "title": p.Title, "error": p.Error}
-				if r := p.Reported; r != nil {
-					addReported(&out, row, "reported_title", r.Title)
-					addReported(&out, row, "display_agent", r.DisplayAgent)
-					addReported(&out, row, "state_labels", pairsText(r.StateLabels))
-					addReported(&out, row, "tokens", pairsText(r.Tokens))
-				}
-				out.Rows = append(out.Rows, row)
+			p := info[t.Pane.ID]
+			row := output.Row{"short": v.model.Short(t.Pane.ID), "id": string(t.Pane.ID), "tab": string(t.ID),
+				"name": t.Pane.Name, "status": p.Status, "agent": p.Agent, "agent_status": p.AgentStatus,
+				"dir": p.Dir, "title": p.Title, "error": p.Error}
+			if r := p.Reported; r != nil {
+				addReported(&out, row, "reported_title", r.Title)
+				addReported(&out, row, "display_agent", r.DisplayAgent)
+				addReported(&out, row, "state_labels", pairsText(r.StateLabels))
+				addReported(&out, row, "tokens", pairsText(r.Tokens))
 			}
+			out.Rows = append(out.Rows, row)
 		}
 	}
 	return out

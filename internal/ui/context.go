@@ -18,7 +18,7 @@ func asksForMenu(g Gesture) bool {
 
 // contextGesture opens the menu of what was clicked, if it has one.
 func (m *Model) contextGesture(t target, g Gesture) bool {
-	if !asksForMenu(g) || m.prompt != nil || !m.mouseSettings().Capture { // menus are a control of qcrew
+	if !asksForMenu(g) || !m.mouseSettings().Capture { // menus are a control of qcrew
 		return false
 	}
 	var open func()
@@ -61,7 +61,7 @@ func longPressable(k targetKind) bool {
 func (m *Model) waitsLong(s Surface, ev Event) bool {
 	t := m.targets[s.ID]
 	if t.kind == onAreaBody {
-		a, ok := m.areas.list[t.area-1].(LongPresser)
+		a, ok := m.areaIn(t.id).(LongPresser)
 		return ok && a.LongPressAt(ev.X-s.Rect.X, ev.Y-s.Rect.Y)
 	}
 	if t.kind == onSpacesTab || t.kind == onAgentsTab || t.kind == onListHead {
@@ -89,14 +89,7 @@ func (m *Model) spaceByID(id state.ID) *state.Space {
 
 // paneByID returns the tab that holds a pane and that tab's space.
 func (m *Model) paneByID(id state.ID) (*state.Space, *state.Tab) {
-	for _, sp := range m.client.Spaces() {
-		for _, t := range sp.Tabs {
-			if t.Pane(id) != nil {
-				return sp, t
-			}
-		}
-	}
-	return nil, nil
+	return findPane(m.client.Client, id)
 }
 
 // spaceMenu opens the menu of a space or of a worktree group.
@@ -112,16 +105,21 @@ func (m *Model) spaceMenu(id state.ID, x, y int) {
 	}
 	entries := append(m.pathEntries(api.PathAt{FilesAt: api.FilesAt{Space: id}}),
 		m.pinEntry(sp),
-		entry{"Rename", func(m *Model) { m.renameSpace(id) }},
-		entry{closing, func(m *Model) { m.askCloseSpace(id) }})
+		entry{label: "Rename", run: func(m *Model) { m.renameSpace(id) }, key: m.boundKey("rename_workspace", 0)},
+		sep)
+	if m.goesBeside(m.machine.now.ID, sp) {
+		entries = append(entries, besideEntry(id))
+	}
 	entries = append(entries, m.worktreeEntries(sp)...)
 	if len(sp.Groups) > 0 && !m.flat() && !m.narrow() {
 		fold := "Collapse"
 		if m.collapsed(sp) {
 			fold = "Expand"
 		}
-		entries = append(entries, entry{fold, func(m *Model) { m.sideClick(target{kind: onGroups, id: id}) }})
+		entries = append(entries, entry{label: fold, run: func(m *Model) { m.sideClick(target{kind: onGroups, id: id}) }})
 	}
+	entries = append(entries, sep, entry{label: closing, run: func(m *Model) { m.askCloseSpace(id) },
+		key: m.boundKey("close_workspace", 0), as: "Close the space"})
 	m.openMenu(x, y, func(m *Model) bool { return m.spaceByID(id) == nil }, entries)
 }
 
@@ -130,94 +128,129 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 	if t == nil {
 		return
 	}
-	space, group := sp.ID, t.Group
-	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(id); return t == nil }, []entry{
-		{"New tab", func(m *Model) {
-			m.toTerminal()
-			m.newTabIn(space, group)
-		}},
-		{"Rename", func(m *Model) { m.editTabName(id) }},
-		m.copyPathEntry(api.PathAt{Pane: t.PaneIDs()[0]}),
-		{"Close", func(m *Model) { m.closeTabID(id) }},
-	})
+	space, group, stack := sp.ID, t.Group, t.Stack
+	entries := []entry{
+		{label: "New tab", run: func(m *Model) {
+			m.newTabIn(space, group, stack)
+		}, key: m.boundKey("new_tab", 0)},
+		sep,
+	}
+	if of := t.Of; of != "" { // it is called after a space
+		entries = append(entries, entry{label: "Go to agent", run: func(m *Model) { m.goToPane(of) }})
+	} else {
+		entries = append(entries,
+			entry{label: "Rename", run: func(m *Model) { m.editTabName(id) }, key: m.boundKey("rename_tab", 0)})
+	}
+	entries = append(entries, m.copyPathEntry(pathOfTab(t)), sep)
+	if len(sp.StackTabs(stack)) > 1 && !m.narrow() {
+		move := func(label, direction string) entry {
+			return entry{label: label, run: func(m *Model) { m.moveBeside(id, stack, direction) }}
+		}
+		entries = append(entries, move("Move right", api.Right), move("Move left", api.Left),
+			move("Move up", api.Up), move("Move down", api.Down), sep)
+	}
+	entries = append(entries,
+		entry{label: "Close", run: func(m *Model) { m.closeTabID(id) }, key: m.boundKey("close_tab", 0), as: "Close the tab"})
+	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(id); return t == nil }, entries)
+}
+
+// pathOfTab is the folder of a tab, where its program is or the one it shows, or its file.
+func pathOfTab(t *state.Tab) api.PathAt {
+	if pane := t.Terminal(); pane != "" {
+		return api.PathAt{Pane: pane}
+	}
+	return api.PathAt{FilesAt: api.FilesAt{Space: t.ID, Path: t.Path}}
 }
 
 // editTabName starts to rename a tab, which is edited in its row.
 func (m *Model) editTabName(id state.ID) {
-	m.toTerminal()
 	m.selectTab(id)
 	m.client.Ordered(func() { m.startRename(id) })
 }
 
 // agentMenu opens the menu of an agent in the list of agents.
 func (m *Model) agentMenu(id state.ID, x, y int) {
-	_, t := m.paneByID(id)
+	sp, t := m.paneByID(id)
 	if t == nil {
 		return
 	}
 	tab := t.ID
-	entries := []entry{{"Go to agent", func(m *Model) {
-		m.toTerminal()
-		m.focusPane(id)
-	}}}
+	entries := []entry{{label: "Go to agent", run: func(m *Model) { m.goToPane(id) }}}
+	if m.goesBeside(m.machine.now.ID, sp) {
+		entries = append(entries, besideEntry(id))
+	}
 	entries = append(entries, m.pathEntries(api.PathAt{Pane: id})...)
-	entries = append(entries, entry{"Rename tab", func(m *Model) { m.editTabName(tab) }})
+	entries = append(entries, entry{label: "Rename tab", run: func(m *Model) { m.editTabName(tab) }, key: m.boundKey("rename_tab", 0)})
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, entries)
 }
 
 func (m *Model) paneMenu(id state.ID, x, y int) {
-	_, tab := m.paneByID(id)
-	if tab == nil {
+	sp := m.space()
+	if sp == nil || sp.ShowingPane(id) == nil {
 		return
 	}
-	entries := append(m.promptEntries(id), m.copyPathEntry(api.PathAt{Pane: id}))
-	entries = append(entries, entry{"Rename pane", func(m *Model) { m.renamePane(id) }})
-	if tab.Pane(id).Name != "" {
-		entries = append(entries, entry{"Clear pane name", func(m *Model) {
+	tab := sp.ShowingPane(id)
+	entries := append(m.promptEntries(id), m.copyPathEntry(api.PathAt{Pane: id}),
+		entry{label: "Save as snippet", run: func(m *Model) { m.saveSelection(id) }, key: m.boundKey(actSaveSnippet, 0)},
+		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(id) }, key: m.boundKey("snippets", 0)},
+		sep,
+		entry{label: "Rename pane", run: func(m *Model) { m.renamePane(id) }, key: m.boundKey("rename_pane", 0)})
+	if m.paneOf(tab).Name != "" {
+		entries = append(entries, entry{label: "Clear pane name", run: func(m *Model) {
 			m.client.Act(api.MethodPaneRename, api.Rename{ID: id})
 		}})
 	}
-	if focused := m.client.Focused(); focused != id && tab.Pane(focused) != nil {
-		entries = append(entries, entry{"Swap with focused pane", func(m *Model) {
-			m.client.Act(api.MethodPaneSwap, api.PaneSwap{Pane: m.client.Focused(), With: id})
-		}})
+	entries = append(entries, sep)
+	entries = append(entries, m.splitEntries(tab.Stack)...)
+	entries = append(entries, sep)
+	entries = append(entries, m.arrangeEntries(sp, id, tab, x, y)...)
+	closes := func(m *Model) { m.closePaneID(id) }
+	if tab.Kind == state.KindMirror {
+		closes = func(m *Model) { m.closeTabID(tab.ID) }
 	}
-	if tab.Zoomed == "" {
-		entries = append(entries, entry{"Move to…", func(m *Model) { m.moveMenu(id, x, y) }})
-	}
-	entries = append(entries, entry{"Last pane", func(m *Model) { m.do("last_pane") }})
-	entries = append(entries, splitEntries(id)...)
-	if len(tab.PaneIDs()) > 1 {
-		entries = append(entries, entry{"Zoom", func(m *Model) {
-			m.client.Act(api.MethodPaneZoom, api.Target{ID: id})
-		}})
-	}
-	entries = append(entries, entry{"Clear screen", func(m *Model) { m.clearPane(id) }})
-	entries = append(entries, entry{"Snippets", func(m *Model) { m.showSnippets(id) }})
 	pass := "Send right-clicks to pane"
 	if m.client.Pane(id).PassRight {
 		pass = "Use qcrew right-click menu"
 	}
-	entries = append(entries,
-		entry{pass, func(m *Model) { m.togglePassRight(id) }},
-		entry{"Close pane", func(m *Model) { m.closePaneID(id) }})
-	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, entries)
+	entries = append(entries, sep,
+		entry{label: "Clear screen", run: func(m *Model) { m.clearPane(id) }, key: m.boundKey("clear_pane", 0)},
+		entry{label: pass, run: func(m *Model) { m.togglePassRight(id) }},
+		sep,
+		entry{label: "Close pane", run: closes, key: m.boundKey(actClosePane, 0)})
+	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(tab.ID); return t == nil }, entries)
 }
 
-func splitEntries(id state.ID) []entry {
-	split := func(label, direction string) entry {
-		return entry{label, func(m *Model) {
-			m.toTerminal()
-			m.client.Act(api.MethodPaneSplit, api.PaneSplit{Pane: id, Direction: direction, Focus: true})
-		}}
+// arrangeEntries are those of a pane menu that change which group shows and has the keyboard, and where the pane is.
+func (m *Model) arrangeEntries(sp *state.Space, id state.ID, tab *state.Tab, x, y int) []entry {
+	var entries []entry
+	if len(sp.Stacks()) > 1 && !m.narrow() {
+		stack := tab.Stack
+		entries = append(entries, entry{label: "Zoom", run: func(m *Model) {
+			m.focusStack(stack)
+			m.client.Ordered(m.zoom)
+		}, key: m.boundKey(actZoom, 0)})
 	}
-	return []entry{split("Split right", api.Right), split("Split down", api.Down)}
+	if tab.Kind != state.KindMirror { // the pane stays in its space
+		entries = append(entries, entry{label: "Move to…", run: func(m *Model) { m.moveMenu(id, x, y) }})
+	}
+	return append(entries,
+		entry{label: "Last group", run: func(m *Model) { m.do("last_pane") }, key: m.boundKey("last_pane", 0)})
 }
 
-// splitMenu is the menu of the button that splits the focused pane.
-func (m *Model) splitMenu(x, y int) {
-	id := m.client.Focused()
-	m.openMenu(x, y, func(m *Model) bool { _, t := m.paneByID(id); return t == nil }, splitEntries(id))
+// splitEntries put a new terminal beside a group, in the menu of its button and in that of a terminal.
+func (m *Model) splitEntries(stack state.ID) []entry {
+	split := func(label, direction, action string) entry {
+		return entry{label: label, run: func(m *Model) {
+			m.splitStack(stack, direction)
+		}, key: m.boundKey(action, 0)}
+	}
+	return []entry{split("Split right", api.Right, actSplitRight), split("Split left", api.Left, actSplitLeft),
+		split("Split up", api.Up, actSplitUp), split("Split down", api.Down, actSplitDown)}
+}
+
+// splitMenu is the menu of the button that puts a new terminal beside a group.
+func (m *Model) splitMenu(stack state.ID, x, y int) {
+	m.openMenu(x, y, func(m *Model) bool { return !m.hasStack(stack) }, m.splitEntries(stack))
 }
 
 // togglePassRight lets the program of a pane have the right button, or takes
@@ -238,16 +271,19 @@ func (m *Model) globalMenu(x, y int) {
 	}
 	entries = append(entries, m.promptEntries(m.client.Focused())...)
 	entries = append(entries,
-		entry{"Settings", (*Model).openSettings},
-		entry{"Actions", (*Model).showActions},
-		entry{"Keys", (*Model).showKeys},
-		entry{"Go to", (*Model).showGoTo},
-		entry{"Snippets", func(m *Model) { m.showSnippets(m.client.Focused()) }},
-		entry{"Reload config", (*Model).reloadConfig},
-		entry{doctorTitle, (*Model).showDoctor},
+		entry{label: "Settings", run: (*Model).openSettings, key: m.boundKey("settings", 0)},
+		entry{label: "Actions", run: (*Model).showActions, key: m.actionsKeys()[0]},
+		entry{label: "Keys", run: (*Model).showKeys, key: m.boundKey("help", 0), as: "All keys"},
+		entry{label: "Go to", run: (*Model).showGoTo, key: m.boundKey("goto", 0), as: "Go to a space or pane"},
+		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(m.terminal()) }, key: m.boundKey("snippets", 0)},
+		entry{label: "Reload config", run: (*Model).reloadConfig, key: m.boundKey("reload_config", 0),
+			as: "Read the settings file again"},
+		sep,
+		entry{label: doctorTitle, run: (*Model).showDoctor, key: m.boundKey("doctor", 0)},
 	)
 	if !newer {
 		entries = append(entries, m.updateEntries()...)
 	}
-	m.openMenu(x, y, nil, append(entries, entry{"Detach", (*Model).detach}))
+	m.openMenu(x, y, nil, append(entries, entry{label: "Detach", run: (*Model).detach, key: m.boundKey(actDetach, 0),
+		as: "Detach, programs go on"}))
 }

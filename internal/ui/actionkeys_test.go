@@ -17,14 +17,14 @@ func ctrlKey(id state.ID, r rune) string {
 	return fmt.Sprintf(`pane.key {"pane":%q,"key":{"rune":%d,"mods":2,"from_bytes":true}}`, id, r)
 }
 
-// Without settings nothing but the two keys of the list is taken from a program,
-// not even from that of an agent.
+// Without settings nothing but the two keys of the list is taken from a program, from that of an agent also the key of
+// its prompt.
 func TestFactoryKeysLeaveTheRestToTheProgram(t *testing.T) {
 	f, id := claude(t, wide, 24)
 	f.readKeys(factoryBindings)
 	var msgs []tea.Msg
 	for r := 'a'; r <= 'z'; r++ {
-		if r != 'b' {
+		if r != 'b' && r != 'g' {
 			msgs = append(msgs, tea.KeyPressMsg{Code: r, Mod: tea.ModCtrl})
 		}
 		msgs = append(msgs, alt(r), altCtrl(r), tea.KeyPressMsg{Code: r, Text: string(r)})
@@ -72,16 +72,21 @@ commands:
 // of actions, whatever that key does in the list.
 func TestOldSettingsKeepTheirKeys(t *testing.T) {
 	setup := func() (*fixture, *strings.Replacer) {
-		f := start(t, wide, 30, twoTabs)
+		f := start(t, wide, 30, func(s *state.Session) {
+			twoTabs(s)
+			_, _ = s.SplitStack(s.Spaces[0].Stacks()[0].ID, state.Down, 0, "", "")
+		})
 		f.server.Describe(api.Pane{ID: f.paneIDs()[0], Status: api.StatusRunning, Agent: promptAgent})
 		f.settle()
 		f.readKeys(oldSettings)
 		f.requests()
 		ids := f.paneIDs()
-		return f, strings.NewReplacer("$1", string(ids[0]), "$2", string(ids[1]),
+		sp := f.model.space()
+		return f, strings.NewReplacer("$1", string(ids[0]), "$s1", string(sp.Stacks()[0].ID),
+			"$s2", string(sp.Stacks()[1].ID), "$space", string(sp.ID),
 			"$tab2", string(f.client.Spaces()[0].Tabs[1].ID))
 	}
-	split := `pane.split {"pane":"$1","direction":"right","focus":true}`
+	split := `stack.split {"stack":"$s1","direction":"right","focus":true}`
 	for name, c := range map[string]struct {
 		keys []tea.Msg
 		want string
@@ -89,9 +94,9 @@ func TestOldSettingsKeepTheirKeys(t *testing.T) {
 		"letter":              {keys("ctrl+a", "s"), split},
 		"enter":               {keys("ctrl+a", "enter"), split},
 		"after ctrl+space":    {keys("ctrl+space", "enter"), split},
-		"arrow":               {keys("ctrl+a", "down"), `pane.focus_direction {"pane":"$1","direction":"down"}`},
-		"tab":                 {keys("ctrl+a", "tab"), `pane.focus {"id":"$2"}`},
-		"backspace":           {keys("ctrl+a", "backspace"), `pane.zoom {"id":"$1"}`},
+		"arrow":               {keys("ctrl+a", "down"), `stack.focus {"id":"$s2"}`},
+		"tab":                 {keys("ctrl+a", "tab"), `stack.focus {"id":"$s2"}`},
+		"backspace":           {keys("ctrl+a", "backspace"), `stack.zoom {"space":"$space"}`},
 		"number":              {keys("ctrl+a", "2"), `tab.select {"id":"$tab2"}`},
 		"command":             {keys("ctrl+a", "i"), `command.run {"pane":"$1","type":"shell","command":"run it","label":"run it"}`},
 		"direct":              {[]tea.Msg{alt('x')}, `pane.close {"id":"$1"}`},
@@ -116,6 +121,9 @@ func TestOldSettingsKeepTheirKeys(t *testing.T) {
 	f.press("ctrl+a", "t")
 	f.asks("New tab")
 }
+
+// zoomed is the request of a zoom of the space in view.
+func zoomed(f *fixture) string { return fmt.Sprintf(`stack.zoom {"space":%q}`, f.model.space().ID) }
 
 // Behind the first key the list has its own keys, and in a text all are typed.
 func TestOnlyTheFirstKeyIsOneAfterThePrefix(t *testing.T) {
@@ -193,12 +201,12 @@ func TestNulTwiceReachesTheProgram(t *testing.T) {
 }
 
 func TestOwnBindingOfCtrlSpace(t *testing.T) {
-	f := start(t, wide, 24, panes)
+	f := start(t, wide, 24, inGroups("2_below"))
 	f.readKeys("format: 1\nkeys:\n  zoom: ctrl+space\n")
 	f.press("ctrl+space")
-	f.want(target2(api.MethodPaneZoom, f.paneIDs()[0]))
+	f.want(zoomed(f))
 	f.press("ctrl+b", "ctrl+space")
-	f.want(target2(api.MethodPaneZoom, f.paneIDs()[0]))
+	f.want(zoomed(f))
 }
 
 // The list opens over a mode, and only what is picked ends it, as a key after
@@ -207,7 +215,7 @@ func TestActionsInTheModes(t *testing.T) {
 	enter := map[modeKind]string{copyModeOn: "[", resizeModeOn: "r", navigateOn: "w"}
 	for mode, key := range enter {
 		for _, open := range []string{"ctrl+b", "ctrl+space"} {
-			f := start(t, wide, 40, panes)
+			f := start(t, wide, 40, inGroups("2_below"))
 			f.press("ctrl+b", key)
 			f.requests()
 			f.press(open)
@@ -220,7 +228,7 @@ func TestActionsInTheModes(t *testing.T) {
 				t.Errorf("mode %d: esc leaves %T and mode %d", mode, f.model.pop, f.model.mode.kind)
 			}
 			f.press(open, "z") // zooming keeps the focus
-			f.want(target2(api.MethodPaneZoom, f.paneIDs()[0]))
+			f.want(zoomed(f))
 			if on := f.model.mode.kind == mode; on != (mode != navigateOn) {
 				t.Errorf("mode %d goes on after an action: %t", mode, on)
 			}

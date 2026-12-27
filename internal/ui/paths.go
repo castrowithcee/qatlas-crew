@@ -16,10 +16,10 @@ const badPathText = "Path has control characters"
 type frameChoice func(*Model)
 
 // pathEntries are the menu entries about the path at: to copy it and, if the
-// focused pane is on the same machine, to insert it there.
+// terminal used last is on the same machine, to insert it there.
 func (m *Model) pathEntries(at api.PathAt) []entry {
 	out := []entry{m.copyPathEntry(at)}
-	id := m.client.Focused()
+	id := m.terminal()
 	sp, _ := m.client.Tab()
 	if id == "" || sp == nil || sp.Host != m.hostOf(at) {
 		return out
@@ -28,13 +28,13 @@ func (m *Model) pathEntries(at api.PathAt) []entry {
 	if into == "" {
 		into = "shell"
 	}
-	return append(out, entry{"Insert path into " + clean(into, false), func(m *Model) {
+	return append(out, entry{label: "Insert path into " + clean(into, false), run: func(m *Model) {
 		m.withPath(at, func(m *Model, path string) { m.insertPath(id, path) })
-	}})
+	}, as: "Insert path"})
 }
 
 func (m *Model) copyPathEntry(at api.PathAt) entry {
-	return entry{"Copy path", func(m *Model) { m.withPath(at, (*Model).copyPath) }}
+	return entry{label: "Copy path", run: func(m *Model) { m.withPath(at, (*Model).copyPath) }}
 }
 
 // hostOf is the machine of what at names, empty for the local one.
@@ -43,7 +43,9 @@ func (m *Model) hostOf(at api.PathAt) string {
 	if at.Pane != "" {
 		sp, _ = m.paneByID(at.Pane)
 	} else if sp == nil {
-		sp, _ = m.groupByID(at.Space)
+		if sp, _ = m.groupByID(at.Space); sp == nil {
+			sp, _ = tabIn(m.client.Client, at.Space)
+		}
 	}
 	if sp == nil {
 		return ""
@@ -97,7 +99,6 @@ func (m *Model) insertPath(id state.ID, path string) {
 		m.hintRefused(badPathText)
 		return
 	}
-	m.toTerminal()
 	m.focusPane(id)
 	m.client.Call(api.MethodPanePaste, api.PanePaste{Pane: id, Text: path, Path: true}, func(_ json.RawMessage, err error) {
 		if err != nil {

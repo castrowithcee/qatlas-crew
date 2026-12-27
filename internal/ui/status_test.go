@@ -29,7 +29,8 @@ var statusStands = map[string]api.PaneGit{
 
 func (f *fixture) stand(at api.PaneGit) {
 	f.t.Helper()
-	at.Pane, at.Dir = f.client.Focused(), "/home/ann/repos/shop\x1b-api"
+	_, tab := f.client.Tab()
+	at.Pane, at.Dir = tab.Key(), "/home/ann/repos/shop\x1b-api"
 	f.server.SetPaneGit(at)
 	f.settle()
 }
@@ -44,10 +45,9 @@ func startStatus(t *testing.T, width int) (*fixture, *reposArea, *summaryArea) {
 	t.Helper()
 	f := start(t, width, 8, onePane)
 	f.model.home = "/home/ann"
-	git := &reposArea{testArea{title: "Git", available: true}}
-	sum := &summaryArea{testArea{title: "Overview", available: true}}
-	f.model.areas.list = []Area{sum, git}
-	f.send(wakeMsg{})
+	git := &reposArea{testArea{title: "Git"}}
+	sum := &summaryArea{testArea{title: "Overview"}}
+	f.offer(sum, git)
 	return f, git, sum
 }
 
@@ -61,6 +61,25 @@ func TestStatusLineScreens(t *testing.T) {
 				f.snapshot("status_" + name + "_" + strconv.Itoa(width))
 			})
 		}
+	}
+}
+
+// The folder and the version give way to "Edit prompt", which a pane without an agent does not have.
+func TestStatusLinePromptButton(t *testing.T) {
+	for _, width := range []int{70, 80, 120} {
+		f, _, _ := startStatus(t, width)
+		f.model.side.Updates = &Updates{Running: "1.0.0"}
+		f.stand(statusStands["dirty"])
+		f.mustHave(false, "status:prompt")
+		f.agent(f.client.Spaces()[0].Tabs[0], "claude", api.AgentIdle)
+		if got := f.textOf("status:prompt"); got != " ✎ Edit prompt " {
+			t.Errorf("%d: got %q", width, got)
+		}
+		f.mustHave(false, "prompt")
+		if row := f.statusRow(); strings.Contains(row, "1.0.0") == (width == 70) || !strings.Contains(row, "to pull") {
+			t.Errorf("%d: got %q", width, row)
+		}
+		f.snapshot("status_prompt_" + strconv.Itoa(width))
 	}
 }
 
@@ -93,15 +112,16 @@ func TestStatusLineClicks(t *testing.T) {
 	f, git, sum := startStatus(t, 100)
 	f.stand(statusStands["dirty"])
 	f.on("status:repo")
-	if f.model.shownArea() != Area(git) {
+	f.settle()
+	if a := f.model.activeArea(); a == nil || a.Area != Area(git) {
 		t.Error("Git is not open")
 	}
 	f.stand(statusStands["repos"])
 	f.on("status:folder")
-	if f.model.shownArea() != Area(sum) {
+	f.settle()
+	if a := f.model.activeArea(); a == nil || a.Area != Area(sum) {
 		t.Error("the overview is not open")
 	}
-	f.model.closeArea()
 	f.on("actions")
 	if list, ok := f.model.pop.(*searchList); !ok || list.title != actionsTitle {
 		t.Errorf("open is %T", f.model.pop)

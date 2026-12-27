@@ -28,7 +28,7 @@ func going(t *testing.T, width, height int) (*fixture, []state.ID) {
 	var ids []state.ID
 	for _, sp := range f.client.Spaces() {
 		for _, tab := range sp.Tabs {
-			ids = append(ids, tab.PaneIDs()...)
+			ids = append(ids, tab.Pane.ID)
 		}
 	}
 	dirs := []string{"/work/api", "/work/api/server", "/work/web", "/var/log", "/work/trees/rounding"}

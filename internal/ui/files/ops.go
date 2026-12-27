@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
-	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -70,7 +69,7 @@ type deleteMsg struct {
 
 // browsing reports that the list shows the entries of a folder, to act on.
 func (p *place) browsing() bool {
-	return p != nil && p.file == nil && p.grep == nil && p.pick == nil && p.browser != nil && !p.searching() && p.list.failed == ""
+	return p.grep == nil && p.pick == nil && p.browser != nil && !p.searching() && p.list.failed == ""
 }
 
 // marked is the marked entry, as far as the server can take its name back.
@@ -99,31 +98,45 @@ func (t target) holds(path string) bool {
 
 // choices are what can be done with the folder and the marked entry, or with the selected ones.
 func (a *Area) choices(t target) []ui.Choice {
-	var choices []ui.Choice
 	p := t.place
 	if p.browsing() && p.count() > 0 {
 		return a.selectionChoices(p)
 	}
+	var paths []ui.Choice
+	if t.name != "" {
+		paths = a.host.PathChoices(t.at())
+		paths[0].Msg = opMsg{t, opCopyPath} // so that the entry can be pasted too
+	}
+	groups := [][]ui.Choice{append(a.entryChoices(t), p.viewChoices(t)...), nil, paths, nil}
+	if t.name != "" {
+		groups[1] = []ui.Choice{{Label: "Move", Msg: opMsg{t, opMove}}, {Label: "Rename", Msg: opMsg{t, opRename}}}
+		groups[3] = []ui.Choice{{Label: "Delete", Msg: opMsg{t, opDelete}}}
+	}
 	if p.browsing() {
-		if _, ok := p.editableEntry(); ok && t.name != "" && p.markedPath() == t.path(t.name) {
-			choices = append(choices, ui.Choice{Label: "Edit", Msg: opMsg{t, opEdit}})
-		}
-		if t.name != "" {
-			choices = append(choices, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}})
-		}
-		choices = append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
-			ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}})
-		choices = append(choices, a.copyChoices(t)...)
+		groups[1] = append(groups[1], a.copyChoices(t)...)
+	}
+	var out []ui.Choice
+	for _, group := range groups {
+		out = append(append(out, group...), ui.Choice{})
+	}
+	return out
+}
+
+// entryChoices open what is marked and make what is new.
+func (a *Area) entryChoices(t target) (choices []ui.Choice) {
+	p := t.place
+	if !p.browsing() {
+		return nil
+	}
+	if _, ok := p.editableEntry(); ok && t.name != "" && p.markedPath() == t.path(t.name) {
+		choices = append(choices, ui.Choice{Label: "Edit", Msg: opMsg{t, opEdit}})
 	}
 	if t.name != "" {
-		paths := a.host.PathChoices(t.at())
-		paths[0].Msg = opMsg{t, opCopyPath} // so that the entry can be pasted too
-		choices = append(choices, paths...)
-		choices = append(choices, ui.Choice{Label: "Move", Msg: opMsg{t, opMove}},
-			ui.Choice{Label: "Rename", Msg: opMsg{t, opRename}},
-			ui.Choice{Label: "Delete", Msg: opMsg{t, opDelete}})
+		choices = append(choices, ui.Choice{Label: "Open", Msg: opMsg{t, opOpen}, As: "Open entry"})
 	}
-	return append(choices, p.viewChoices(t)...)
+	choices = append(choices, a.previewChoices(t)...)
+	return append(choices, ui.Choice{Label: "New file", Msg: opMsg{t, opNewFile}},
+		ui.Choice{Label: "New folder", Msg: opMsg{t, opNewFolder}})
 }
 
 // viewChoices are the entries of the menu that are about the list, not an entry.
@@ -152,7 +165,7 @@ func (p *place) about() target {
 
 // more opens the menu of the list, for the marked entry if there is one.
 func (a *Area) more(p *place, x, y int) {
-	a.host.OpenMenu(x, y, a.choices(p.about()))
+	a.openMenu(x, y, a.choices(p.about()))
 }
 
 // contextMenu marks the entry under the pointer and opens the menu for it.
@@ -162,7 +175,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 	}
 	r, onEntry := a.entryAt(x, y)
 	if p.count() > 0 {
-		a.host.OpenMenu(x, y, a.selectionChoices(p)) // it is about the selection, which the click keeps
+		a.openMenu(x, y, a.selectionChoices(p)) // it is about the selection, which the click keeps
 		return
 	}
 	t := target{place: p, root: p.root, dir: p.browser.Dir()}
@@ -170,7 +183,7 @@ func (a *Area) contextMenu(p *place, x, y int) {
 		p.browser.Click(r) // which only marks it
 		t = p.marked()
 	}
-	a.host.OpenMenu(x, y, a.choices(t))
+	a.openMenu(x, y, a.choices(t))
 }
 
 // entryAt reports whether a row of an entry is at x, y.
@@ -228,7 +241,7 @@ func (a *Area) operate(msg opMsg) {
 		p.browser = nil
 		a.open(p, nil)
 	case opEdit:
-		a.editFile(t.place, t.root, t.path(t.name))
+		a.openFile(t.root, t.path(t.name), ui.FileSpot{Edit: true})
 	case opNewFile, opNewFolder:
 		in, marked := t.into()
 		t.dir, t.name = partsOf(path.Join(in.Path, marked)), ""
@@ -250,6 +263,8 @@ func (a *Area) operate(msg opMsg) {
 			lines = append(lines, "Only the link is removed.")
 		}
 		a.confirmDelete(t, lines, false)
+	default:
+		a.previewOp(msg)
 	}
 }
 
@@ -283,22 +298,9 @@ func (a *Area) confirmDelete(t target, lines []string, whole bool) {
 	if !a.shown {
 		return
 	}
-	if slices.ContainsFunc(a.under(t.root, t.path(t.name)), (*buffer).dirty) {
-		lines = append(lines, "Unsaved changes are lost with it.")
-	}
 	a.host.Ask(ui.Question{Title: "Delete?", Lines: lines, Choices: []ui.Choice{
 		{Label: "Delete", Msg: deleteMsg{t, whole}}, {Label: "Cancel"},
 	}})
-}
-
-// under are the buffers of the file path or of the files below the folder.
-func (a *Area) under(root, path string) (out []*buffer) {
-	for _, b := range a.buffers {
-		if b.root == root && (b.path == path || strings.HasPrefix(b.path, path+"/")) {
-			out = append(out, b)
-		}
-	}
-	return out
 }
 
 // tell shows a short line above the list.
@@ -342,27 +344,10 @@ func (a *Area) named(msg namedMsg) {
 	act(a, t, api.MethodFilesCreate, req, func(api.FileCreated) { a.expose(t.place, t.path(name)) })
 }
 
-// moved takes the buffers along to a new name, with their drafts, and what is open in the tree.
+// moved keeps open in the tree what has another place now.
 func (a *Area) moved(root, from, to string) {
-	for _, p := range a.places {
-		if p.root == root {
-			p.reopenAs(from, to)
-		}
-	}
-	for _, b := range a.under(root, from) {
-		old := b.at()
-		delete(a.buffers, bufferKey(b.root, b.path))
-		b.path = to + strings.TrimPrefix(b.path, from)
-		a.buffers[bufferKey(b.root, b.path)] = b
-		for _, p := range a.places {
-			if p.edit == b && p.file != nil {
-				p.file.path = b.path
-			}
-		}
-		b.draft.kept, b.draft.stored, b.draft.tried = false, -1, -1
-		b.changes++ // an answer about the old name no longer counts
-		a.client.Send(api.MethodDraftDrop, old)
-		a.syncDraft(b)
+	if p := a.at; p.root == root {
+		p.reopenAs(from, to)
 	}
 }
 
@@ -374,12 +359,7 @@ func (a *Area) delete(msg deleteMsg) {
 	act(a, t, api.MethodFilesRemove, api.FilesRemove{FilesAt: at, All: msg.whole}, func(res api.FileRemoved) {
 		if res.Status == api.FileNotEmpty {
 			a.countAndAsk(t) // it was filled meanwhile
-			return
 		}
-		for _, b := range a.under(t.root, at.Path) {
-			a.discard(b)
-		}
-		a.client.Send(api.MethodDraftDrop, at)
 	})
 }
 

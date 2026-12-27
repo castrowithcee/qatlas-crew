@@ -31,10 +31,11 @@ Usage:
   qcrew --default-config     print a settings file with all defaults
   qcrew agent COMMAND        list, start, name, prompt and wait for agents, show their detection rules
   qcrew space COMMAND        list, create, focus, rename, move or close spaces
-  qcrew tab COMMAND          list, create, focus, rename, move or close tabs
+  qcrew stack COMMAND        list, split, focus, resize or fill the stacks of tabs of a space
+  qcrew tab COMMAND          list, create, open, focus, rename, move or close tabs
   qcrew pane COMMAND         work with panes, send them keys and wait for output
   qcrew terminal COMMAND     attach to, watch or control the terminal of a pane, set the window title
-  qcrew layout COMMAND       save the tabs and panes of a space and build them again
+  qcrew layout COMMAND       save the stacks and tabs of a space and build them again
   qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
   qcrew notification show    show a notification to the person at the session
   qcrew integration COMMAND  list, install or remove the integrations of Claude Code and Codex

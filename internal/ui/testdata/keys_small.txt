@@ -20,7 +20,7 @@
 |│  Send one of these to the program   ▕│|
 |│                      press it twice ▕│|
 |│  Split right               ctrl+a v ▕│|
-|│  Zoom the pane                      ▕│|
+|│  Zoom the group                     ▕│|
 |└──────────────────────────────────────┘|
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|

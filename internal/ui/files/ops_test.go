@@ -5,8 +5,6 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-
-	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
 func (f *fixture) rightClick(label string) {
@@ -82,27 +80,6 @@ func TestDeleteNamesWhatIsLost(t *testing.T) {
 	f.click("Delete")
 	f.see("Only the link is removed.")
 	f.press(esc)
-
-	f.open("main.go")
-	f.click("Edit")
-	f.type_("x")
-	b := f.area.at.edit
-	f.area.at.edit, f.area.at.file = nil, nil
-	f.send(ui.AreaHidden{})
-	f.settle()
-	f.area.at.edit = nil
-	f.click("Files")
-	f.click("Files")
-	f.rightClick("main.go")
-	f.click("Delete")
-	f.see("Unsaved changes are lost with it.")
-	f.press(enter)
-	if _, ok := d.files[key(d.root, "main.go")]; ok || f.area.buffers[bufferKey(b.root, b.path)] != nil {
-		t.Error("not deleted")
-	}
-	if len(d.drafts) != 0 {
-		t.Errorf("drafts %v", d.drafts)
-	}
 }
 
 func TestLongPressOpensTheMenu(t *testing.T) {

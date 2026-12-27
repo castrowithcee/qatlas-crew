@@ -87,13 +87,14 @@ func (c *client) place(l api.Launch, space state.ID) launch {
 	if space == "" {
 		space = c.s.session.LastSpace(viewer)
 	}
-	from := c.s.session.LastPane(viewer, space)
-	c.s.mu.Unlock()
-	var followed string
-	if p := c.s.pane(from); p != nil {
-		followed = p.directory()
+	var from folder
+	if _, t, err := c.s.session.FindPane(c.s.session.LastPane(viewer, space)); err == nil {
+		from = c.s.folderOf(t)
+	} else if sp, err := c.s.session.FindSpace(space); err == nil {
+		from = c.s.folderOf(sp.HomeTab())
 	}
-	out.Dir, out.inheritedDir = c.s.newDir(followed), true
+	c.s.mu.Unlock()
+	out.Dir, out.inheritedDir = c.s.newDir(from.read()), true
 	return out
 }
 

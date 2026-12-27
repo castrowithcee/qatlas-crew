@@ -49,9 +49,25 @@ const (
 	// CapHandover lets the server tell a client that another server is about to
 	// take over the session, see the package comment.
 	CapHandover = "server.handover"
+	// CapPaneInset lets a client keep columns at the right of a pane free, for
+	// what it shows there.
+	CapPaneInset = "pane.inset"
+	// CapPaneInsetRows lets a client keep rows at the bottom of a pane free too.
+	// An older peer ignores them.
+	CapPaneInsetRows = "pane.inset-rows"
 	// CapTransfer means that the server copies files and folders to and from
 	// other machines, see the methods "files.transfer".
 	CapTransfer = "files.transfer"
+	// CapScripts means that the server keeps a script of a client on another
+	// machine as a file, see the methods "script" of package api.
+	CapScripts = "script.keep"
+	// CapTabKinds means that there are tabs without a terminal, and that the client
+	// draws them itself. For any other client they are panes that did not start.
+	CapTabKinds = "tab.kinds"
+	// CapTabMirrors means that a tab can show the terminal of a tab in another space,
+	// and that the client draws the pane it names there. For a client that only knows
+	// CapTabKinds it is a tab of an unknown kind, and the view has no pane there.
+	CapTabMirrors = "tab.mirrors"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.
@@ -62,6 +78,7 @@ const (
 	maxCaps     = 64
 	maxCapName  = 64
 	maxProgram  = 128
+	maxOS       = 32
 	kindHello   = "hello"
 	kindWelcome = "welcome"
 )
@@ -77,6 +94,9 @@ type Hello struct {
 	MinVersion   int      `json:"min_version"`
 	Capabilities []string `json:"capabilities"`
 	Program      string   `json:"program"` // program version of the sender
+	// OS is the operating system of the server's machine, a value of
+	// runtime.GOOS. A client and an older server leave it out.
+	OS string `json:"os,omitempty"`
 }
 
 func (h *Hello) validate(kind string) error {
@@ -86,7 +106,7 @@ func (h *Hello) validate(kind string) error {
 		return bad("has the wrong kind")
 	case h.MinVersion < 1 || h.Version < h.MinVersion:
 		return bad("has an invalid version range")
-	case len(h.Capabilities) > maxCaps || len(h.Program) > maxProgram:
+	case len(h.Capabilities) > maxCaps || len(h.Program) > maxProgram || len(h.OS) > maxOS:
 		return bad("is too long")
 	}
 	for _, c := range h.Capabilities {
@@ -102,6 +122,7 @@ type Agreed struct {
 	Version      int
 	Capabilities []string // sorted, only those both sides have
 	Peer         string   // program version of the other side
+	PeerOS       string   // operating system of the server, empty if unknown
 }
 
 // Has reports whether a capability was agreed.
@@ -119,7 +140,7 @@ func agree(local, remote *Hello) (Agreed, error) {
 		}
 	}
 	slices.Sort(common)
-	return Agreed{Version: v, Capabilities: common, Peer: remote.Program}, nil
+	return Agreed{Version: v, Capabilities: common, Peer: remote.Program, PeerOS: remote.OS}, nil
 }
 
 func writeJSON(w io.Writer, v any) error {
@@ -161,7 +182,8 @@ func ServerHandshake(rw io.ReadWriteCloser, local Hello) (*Conn, error) {
 	if err == nil {
 		var a Agreed
 		if a, err = agree(&local, remote); err == nil {
-			welcome := Hello{kindWelcome, a.Version, a.Version, a.Capabilities, local.Program}
+			welcome := Hello{Kind: kindWelcome, Version: a.Version, MinVersion: a.Version,
+				Capabilities: a.Capabilities, Program: local.Program, OS: local.OS}
 			if err = writeJSON(rw, welcome); err != nil {
 				return nil, err
 			}
@@ -196,5 +218,5 @@ func ClientHandshake(rw io.ReadWriteCloser, local Hello) (*Conn, error) {
 			return nil, fmt.Errorf("%w: server enabled unknown capability %q", ErrBadMessage, c)
 		}
 	}
-	return NewConn(rw, Agreed{Version: w.Version, Capabilities: w.Capabilities, Peer: w.Program}), nil
+	return NewConn(rw, Agreed{Version: w.Version, Capabilities: w.Capabilities, Peer: w.Program, PeerOS: w.OS}), nil
 }

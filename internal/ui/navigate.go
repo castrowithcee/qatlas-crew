@@ -19,9 +19,6 @@ import (
 func (m *Model) startNavigate() {
 	m.leaveMode()
 	m.showList(false)
-	if m.covered() {
-		m.toTerminal()
-	}
 	m.mode = keyMode{kind: navigateOn, pane: m.client.Focused(), preview: m.foldID(m.currentEntry())}
 	m.relayout()
 }

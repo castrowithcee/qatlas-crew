@@ -6,6 +6,8 @@ import (
 	"os"
 	"slices"
 
+	"github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/doctor"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
@@ -18,7 +20,8 @@ const sidebarFormat = 1
 // Sidebar is what a client remembers about its sidebar and its other views. The
 // zero value has the default looks and is not saved.
 type Sidebar struct {
-	file string
+	file   string
+	styles func() tui.Styles // those of the model, with its icons
 
 	// Alerts is not saved; it travels with what else the client is started with.
 	Alerts  *Alerts  `json:"-"`
@@ -41,8 +44,11 @@ type Sidebar struct {
 	// Narrow is the widest terminal that gets the narrow view, nil for the
 	// default.
 	Narrow func() int `json:"-"`
-	// SnippetsFile is the collection of snippets, "" if there is none.
-	SnippetsFile string `json:"-"`
+	// SnippetsDir is the folder of the sources of snippets, "" if there is
+	// none. The single file beside it is taken over into the own source.
+	SnippetsDir string `json:"-"`
+	// SnippetSync says that the sources of snippets are transferred in the background.
+	SnippetSync bool `json:"-"`
 	// SnippetRun says whether a snippet may be run at once, nil for yes.
 	SnippetRun func() bool `json:"-"`
 	// StatusLine says whether the wide view has a status line, nil for yes.
@@ -56,6 +62,8 @@ type Sidebar struct {
 	Panes func() config.PaneSettings `json:"-"`
 	// RedrawOnFocus says whether the screen is drawn again when the focus comes back, nil for yes.
 	RedrawOnFocus func() bool `json:"-"`
+	// Tooltips says whether buttons explain themselves under a resting pointer, nil for yes.
+	Tooltips func() bool `json:"-"`
 	// Mouse are the settings of the mouse, nil for their defaults.
 	Mouse func() config.Mouse `json:"-"`
 	// Theme returns the theme setting, nil for the default.
@@ -70,6 +78,8 @@ type Sidebar struct {
 	ImagePasteKey func() string `json:"-"`
 	// SudoKeep is the sudo_keep setting, nil for its default.
 	SudoKeep func() string `json:"-"`
+	// PreviewPort is the preview_port setting, nil for its default.
+	PreviewPort func() int `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.
@@ -86,6 +96,10 @@ type Sidebar struct {
 	Collapsed []state.ID `json:"collapsed,omitempty"`
 	// Cards shows the repositories of a space as cards, not as a table.
 	Cards bool `json:"cards,omitempty"`
+	// SnippetSource is the source the list of snippets shows alone, "" for all.
+	SnippetSource string `json:"snippet_source,omitempty"`
+	// SnippetOfferClosed says that the list no longer offers the snippets of Qatlas.
+	SnippetOfferClosed bool `json:"snippet_offer_closed,omitempty"`
 }
 
 // LoadSidebar reads what was saved in file. Changes are saved there again. The
@@ -130,6 +144,8 @@ func (s *Sidebar) settings() config.SidebarSettings {
 func (s *Sidebar) snippetRun() bool { return s.SnippetRun == nil || s.SnippetRun() }
 
 func (s *Sidebar) redrawOnFocus() bool { return s.RedrawOnFocus == nil || s.RedrawOnFocus() }
+
+func (s *Sidebar) tooltips() bool { return s.Tooltips == nil || s.Tooltips() }
 
 func (s *Sidebar) statusLine() bool { return s.StatusLine == nil || s.StatusLine() }
 

@@ -3,6 +3,7 @@ package ui
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -61,7 +62,7 @@ func TestCopyModeTakesThePrefix(t *testing.T) {
 	f.press("ctrl+b", "[")
 	f.requests()
 	f.press("ctrl+b", "v") // a split
-	if got := f.requests(); len(got) == 0 || !strings.Contains(strings.Join(got, " "), "pane.split") {
+	if got := f.requests(); len(got) == 0 || !strings.Contains(strings.Join(got, " "), "stack.split") {
 		t.Errorf("prefix in copy mode: %v", got)
 	}
 	f.press("ctrl+b", "[")
@@ -162,15 +163,28 @@ func TestModesAreLeftWithTheMouse(t *testing.T) {
 }
 
 func TestResizeMode(t *testing.T) {
-	f := start(t, wide, 25, panes)
-	ids := f.paneIDs()
+	f := start(t, wide, 25, inGroups("2"))
+	left := f.stacks()[0]
+	width := func() int { f.settle(); return f.model.space().Stacks()[0].Rect.W }
+	asked := func(want int) {
+		t.Helper()
+		start := fmt.Sprintf(`stack.resize {"stack":%q,"side":"right","ratio":`, left)
+		got := f.requests()
+		if len(got) != want || slices.ContainsFunc(got, func(r string) bool { return !strings.HasPrefix(r, start) }) {
+			t.Errorf("asked for %q", got)
+		}
+	}
+	even := width()
 	f.press("ctrl+b", "r", "l")
-	f.want(fmt.Sprintf(`pane.ratio {"pane":%q,"side":"right","ratio":0.55}`, ids[0]))
+	asked(1)
+	wider := width()
 	f.press("h", "h")
-	f.want(fmt.Sprintf(`pane.ratio {"pane":%q,"side":"right","ratio":0.5}`, ids[0]),
-		fmt.Sprintf(`pane.ratio {"pane":%q,"side":"right","ratio":0.45}`, ids[0]))
+	asked(2)
+	if narrower := width(); wider <= even || narrower >= even {
+		t.Errorf("widths %d, %d, %d", even, wider, narrower)
+	}
 	f.press("j", "x", "enter") // no border below, and other keys do nothing
-	f.want()
+	asked(0)
 	if f.model.mode.kind != noMode {
 		t.Error("enter does not leave")
 	}
@@ -182,10 +196,13 @@ func ownKeys(t *testing.T, f *fixture, text string) {
 }
 
 func TestOwnKeysAndReload(t *testing.T) {
-	f := start(t, wide, 25, twoTabs)
-	id, sp := f.client.Focused(), f.client.Spaces()[0]
+	f := start(t, wide, 25, func(s *state.Session) {
+		twoTabs(s)
+		_, _ = s.SplitStack(s.Spaces[0].Stacks()[0].ID, state.Down, 0, "", "")
+	})
+	sp := f.client.Spaces()[0]
 	ownKeys(t, f, "  prefix: ctrl+a\n  zoom: [ctrl+alt+z, prefix+y]\n  switch_tab: alt+1..9\n")
-	zoom := fmt.Sprintf(`pane.zoom {"id":%q}`, id)
+	zoom := zoomed(f)
 	f.press("ctrl+a", "y")
 	f.want(zoom)
 	f.send(altCtrl('z'))
@@ -201,7 +218,7 @@ func TestOwnKeysAndReload(t *testing.T) {
 	ownKeys(t, f, "  new_tab: prefix+t\n")
 	f.press("ctrl+b", "t")
 	f.press("enter")
-	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true}`, sp.ID))
+	f.want(fmt.Sprintf(`tab.create {"space":%q,"focus":true,"stack":%q}`, sp.ID, f.client.Stack()))
 }
 
 func TestActionsWithoutDefault(t *testing.T) {

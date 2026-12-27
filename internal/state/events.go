@@ -16,19 +16,20 @@ const (
 	EvTabMoved      = "tab.moved"
 	EvTabClosed     = "tab.closed"
 	EvTabResized    = "tab.resized"
-	EvTabZoomed     = "tab.zoomed"
+	EvStackCreated  = "stack.created" // beside another one
+	EvStackClosed   = "stack.closed"  // while the space stays
+	EvStacksChanged = "stacks.changed"
 	EvGroupCreated  = "group.created"
 	EvGroupRenamed  = "group.renamed"
 	EvGroupRemoved  = "group.removed"
 	EvTabGrouped    = "tab.grouped"
 	EvPaneCreated   = "pane.created"
-	EvPaneClosed    = "pane.closed"
+	EvPaneClosed    = "pane.closed" // before its tab, not if that is closed itself
 	EvPaneRenamed   = "pane.renamed"
 	EvPaneUpdated   = "pane.updated"
-	EvPaneMoved     = "pane.moved" // Space and Tab are where it is now
+	EvPaneMoved     = "pane.moved" // with its tab, Space is where it is now
 	EvPaneExited    = "pane.exited"
 	EvPaneCleared   = "pane.cleared" // screen and scrollback, copy mode is over
-	EvLayoutChanged = "layout.changed"
 	EvClientJoined  = "client.attached"
 	EvClientLeft    = "client.detached"
 	EvClientView    = "client.view"
@@ -48,6 +49,7 @@ type Event struct {
 	Tab    ID
 	Pane   ID
 	Group  ID
+	Stack  ID // where Tab is, or the stack itself
 	Client ClientID
 	Code   int // exit status, EvPaneExited only
 }

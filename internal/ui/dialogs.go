@@ -43,7 +43,7 @@ func (m *Model) renamePane(id state.ID) {
 	if tab == nil {
 		return
 	}
-	before := tab.Pane(id).Name
+	before := tab.Pane.Name
 	m.askName("Rename pane", before, func(m *Model) bool { _, t := m.paneByID(id); return t == nil },
 		func(m *Model, name string) {
 			if name != before {
@@ -54,13 +54,17 @@ func (m *Model) renamePane(id state.ID) {
 
 // askClose asks before closing id. space is the one that closes with it, "" if none does.
 func (m *Model) askClose(title, detail, method string, id, space state.ID, lost func(*Model) bool) {
-	lines := []string{detail}
+	lines, forgo := []string{detail}, func() {}
 	if space != "" {
-		lines = append(lines, m.keepNote(space)...)
+		lines, forgo = append(lines, m.keepNote(space)...), m.forgoes(space)
 	}
+	lines = append(lines, m.promptNote(id)...)
 	m.show(&dialog{
 		title: title, lines: lines, buttons: []string{"Close", "Cancel"}, lost: lost,
-		accept: func(m *Model) { m.client.Act(method, api.Target{ID: id}) },
+		accept: func(m *Model) {
+			forgo()
+			m.client.Act(method, api.Target{ID: id})
+		},
 	})
 }
 
@@ -68,7 +72,7 @@ func (m *Model) askCloseSpace(id state.ID) {
 	sp := m.spaceByID(id)
 	switch {
 	case sp == nil:
-	case m.closesUnasked(id):
+	case m.closesUnasked(id) && m.promptNote(id) == nil:
 		m.client.Act(api.MethodSpaceClose, api.Target{ID: id})
 	default:
 		m.askClose("Close space?", `All programs in "`+clean(sp.Name, false)+`" will end.`,
@@ -86,7 +90,7 @@ func (m *Model) closesUnasked(space state.ID) bool {
 	if space == "" {
 		return true
 	}
-	if m.unsavedWith(space) == WorkAtRisk || m.stopsWith(space) {
+	if m.unsaved(space) == WorkAtRisk || m.stopsWith(space) {
 		return false
 	}
 	m.keepNote(space)

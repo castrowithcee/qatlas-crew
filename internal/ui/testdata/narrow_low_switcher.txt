@@ -1,9 +1,9 @@
-|      Spaces 1            Agents 1      |
+|     􎀚 Spaces 1          􎂱 Agents 1     |
 |────────────────────────────────────────|
 | · one                                 ▐|
 |   feature/a-rather-long-branch-name 3 ▕|
 | tabs in one ──────────────────────────▕|
-| × Close   one · 1                      |
+| × Close   one · ❯ 1                    |
 | 1 waiting · 0 working · feature/a-ra… 3|
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|

@@ -1,7 +1,8 @@
-  Spaces 1    Agents 0   │  1   ×   +          ⊞ Overview • ⎇ Git   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │  demo  /work/demo                Git • Files • Open as space • Copy path
- · demo                  │──────────────────────────────────────────────────────────────────────────
-   main                  │  State
+ ≡ Menu   + New space    │  ❯ 1     ⊞ Overview ×   +   ◫   ⊞ Overview   ▱ Files   ⎇   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │  demo  /work/demo
+ · demo                  │ ⎇ Git   ▱ Files   ❖ Open as space   ❐ Copy path
+   main                  │──────────────────────────────────────────────────────────────────────────
+                         │  State
                          │  ────────────────────────────────────────────────────────────────────────
                          │  Branch       main
                          │  Changes      none
@@ -22,7 +23,6 @@
                          │  Agents here
                          │  ────────────────────────────────────────────────────────────────────────
                          │  No agents running.
-                         │
                          │
                          │
                          │

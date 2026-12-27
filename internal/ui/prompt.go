@@ -3,10 +3,7 @@ package ui
 import (
 	"encoding/json"
 	"errors"
-	"os"
-	"path/filepath"
 	"strings"
-	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/highlight/code"
@@ -14,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -32,37 +30,66 @@ type Prompts struct {
 	Keys func() *config.Keymap // of the settings
 	// Layout is the prompt_layout setting, nil for the default.
 	Layout func() string
+	// Always is the prompt_always_open setting, nil for off.
+	Always func() bool
 	Dir    string // where text that was not written is kept when the client ends
 
-	// Kept and Lost are set by Run if it ended with such text.
-	Kept string
+	// Kept are the files of all such texts, and Lost is why others have none.
+	Kept []string
 	Lost error
 }
 
-// promptWindow is the window that edits the prompt of a pane.
+// promptWindow is the window that edits the prompt of a pane. It stays with the pane while the user works elsewhere.
 type promptWindow struct {
+	home    home
 	pane    state.ID
 	editor  *tui.Editor // nil while the prompt is read
 	state   string      // for writing
 	unsure  int
 	writing bool
-	leaving bool   // cancelled while the prompt is read, which holds up the pane
-	gone    bool   // the pane has closed
-	note    string // why the last write failed, or what else went wrong
-	kept    bool   // the text is in a file of the client
-	insert  bool   // the field is not read, the text is pasted into it
-	views   map[state.ID]paneView
+	leaving bool    // cancelled while the prompt is read, which holds up the pane
+	refused *dialog // why the prompt was not read, until the user sees it
+	gone    bool    // the pane has closed, the window does not show any more
+	note    string  // why the last write failed, or what else went wrong
+	kept    bool    // the text was given to a file of the client
+	insert  bool    // the field is not read, the text is pasted into it
+	placed  bool    // a send has left the text in the field, or may have sent it
+	idle    bool    // the agent has the keyboard, not the window
+	as      string  // the layout the user wants for it
+	view    paneView
+	size    *promptSize
+	asked   *client.Client // whose answer it waits for, nil for none
+	told    insetTold
+
+	// of a line that stays under its agent, see followAlways
+	stays  bool
+	late   bool          // the field is read when the text is written, not before
+	took   string        // what the field held when it was last read, which the user has seen
+	joined bool          // took was put in front of the text
+	mine   bool          // the user took the keyboard back from an agent that asks
+	behind []typedBehind // what was typed while the text is written
 
 	// of the last drawing, for what is under the pointer
+	fit       lineFit
+	edits     int // counts the changes of the text
+	inLine    bool
 	targets   []tui.Target
 	closeSign Rect
 }
 
-func newPromptWindow(id state.ID) *promptWindow {
-	return &promptWindow{pane: id, views: map[state.ID]paneView{}}
+func (w *promptWindow) modified() bool {
+	if w.editor == nil || !w.editor.Modified() && !w.joined {
+		return false
+	}
+	if !w.late || w.as != config.PromptLine {
+		return true
+	}
+	if w.blank() || w.took == "" {
+		return !w.blank()
+	}
+	text, _ := w.editor.Snapshot()
+	return text != w.took
 }
-
-func (w *promptWindow) modified() bool { return w.editor != nil && w.editor.Modified() }
 
 func (m *Model) promptKey() string {
 	if p := m.side.Prompts; p != nil && p.Key != nil {
@@ -84,6 +111,9 @@ func (m *Model) offersPrompt() bool {
 	return !m.away() && !m.areaHasKeys() && editsPrompt(m.client.Pane(m.client.Focused()).Agent)
 }
 
+// promptButton reports that the frame has the button "Edit prompt".
+func (m *Model) promptButton() bool { return m.offersPrompt() }
+
 // editOrType opens the prompt of the focused pane, or passes the key on to a
 // pane without an agent.
 func (m *Model) editOrType(k hostKey) {
@@ -101,26 +131,25 @@ func (m *Model) promptEntries(id state.ID) []entry {
 	if id == "" || !editsPrompt(m.client.Pane(id).Agent) {
 		return nil
 	}
-	return []entry{{"Edit prompt", func(m *Model) { m.openPrompt(id, nil) }}}
+	return []entry{{label: "Edit prompt", run: func(m *Model) { m.openPrompt(id, nil) }, key: m.promptKey()}}
 }
 
-// openPrompt reads the prompt of a pane. key is what asked for it, nil for a
-// menu.
+// openPrompt reads the prompt of a pane, or goes to the window that is open for it. key is what asked for it, nil for
+// a menu.
 func (m *Model) openPrompt(id state.ID, key *hostKey) {
+	had := m.prompt()
 	m.commitRename()
 	m.clearSelection()
-	if m.covered() {
-		m.closeArea() // the output is there to be read meanwhile
+	m.leaveMode()
+	m.focusPane(id)
+	if w := m.promptOf(id); w != nil {
+		m.goToPrompt(w, had == w)
+		return
 	}
-	w := newPromptWindow(id)
-	m.prompt = w
-	m.client.Call(api.MethodPromptOpen, api.PromptOpen{Pane: id}, func(res json.RawMessage, err error) {
-		if m.prompt != w {
-			return
-		}
+	w := m.addPrompt(id)
+	m.callPrompt(w, api.MethodPromptOpen, api.PromptOpen{Pane: id}, func(res json.RawMessage, err error) {
 		if w.leaving {
-			m.prompt = nil
-			m.relayout()
+			m.removePrompt(w)
 			return
 		}
 		var out api.PromptOpened
@@ -128,33 +157,33 @@ func (m *Model) openPrompt(id state.ID, key *hostKey) {
 			err = json.Unmarshal(res, &out)
 		}
 		if err == nil {
-			w.insert = out.Insert
+			w.insert, w.took = out.Insert, out.Text
 			w.editor, err = newPromptEditor(out.Text)
 		}
 		if err != nil {
-			m.failedPrompt(id, key, err)
+			m.failedPrompt(w, key, err)
 			return
 		}
 		w.state, w.unsure = out.State, out.Unsure
-		m.relayout()
 	})
 	m.relayout()
 }
 
-func (m *Model) failedPrompt(id state.ID, key *hostKey, err error) {
-	m.prompt = nil
+func (m *Model) failedPrompt(w *promptWindow, key *hostKey, err error) {
 	var e *proto.Error
 	if errors.As(err, &e) && e.Code == api.CodeNoAgent && key != nil {
-		delete(m.swallowed, key.Code) // its release is the program's again
-		m.giveKey(id, *key, false)
-		m.relayout()
+		if m.prompt() == w {
+			delete(m.swallowed, key.Code) // its release is the program's again
+			m.giveKey(w.pane, *key, false)
+		}
+		m.removePrompt(w)
 		return
 	}
 	why := reason(err)
 	if errors.Is(err, tui.ErrEditorTooLarge) {
 		why = "the text is too long to edit"
 	}
-	m.show(m.refusedPrompt(id, e, clean(why, false)))
+	w.refused = m.refusedPrompt(w.pane, e, clean(why, false))
 }
 
 // refusedPrompt says why the field was not read and, while the pane has an
@@ -180,8 +209,11 @@ func (m *Model) insertPrompt(id state.ID) {
 		m.hintRefused("Not possible: " + err.Error())
 		return
 	}
-	m.prompt = newPromptWindow(id)
-	m.prompt.insert, m.prompt.editor = true, editor
+	m.focusPane(id)
+	if m.promptOf(id) == nil {
+		w := m.addPrompt(id)
+		w.insert, w.editor = true, editor
+	}
 	m.relayout()
 }
 
@@ -215,108 +247,99 @@ func newPromptEditor(text string) (*tui.Editor, error) {
 	return e, nil
 }
 
-// writePrompt puts the text into the input field, or pastes it there. The
-// window stays until the server says that it is done.
-func (m *Model) writePrompt() {
-	w := m.prompt
-	if w.editor == nil || w.writing || w.gone {
+// writePrompt puts the text into the input field, or pastes it there, and with
+// send sends it off. The window stays until the server says that it is done.
+func (m *Model) writePrompt(w *promptWindow, send bool) {
+	if w.editor == nil || w.writing || w.placed || m.away() {
 		return
 	}
 	text, _ := w.editor.Snapshot()
+	m.dirty = true
+	if send && strings.TrimSpace(text) == "" {
+		w.note = "There is nothing to send."
+		m.relayout()
+		return
+	}
 	w.writing, w.note = true, ""
 	w.editor.SetReadOnly(true)
-	m.dirty = true
-	method, failed := api.MethodPromptWrite, "Not written: "
-	var req any = api.PromptWrite{Pane: w.pane, State: w.state, Text: text}
-	if w.insert {
-		method, failed = api.MethodPromptInsert, "Not pasted: "
-		req = api.PromptInsert{Pane: w.pane, Text: text}
+	if w.late {
+		m.readFirst(w, text, send)
+	} else {
+		m.putPrompt(w, text, send)
 	}
-	m.client.Call(method, req, func(_ json.RawMessage, err error) {
-		if m.prompt != w {
-			return
-		}
+	m.relayout()
+}
+
+func (m *Model) putPrompt(w *promptWindow, text string, send bool) {
+	method, req, failed := w.request(text, send)
+	m.callPrompt(w, method, req, func(_ json.RawMessage, err error) {
 		w.writing = false
 		w.editor.SetReadOnly(false)
-		if err == nil {
-			m.prompt = nil
-		} else {
+		switch {
+		case err == nil:
+			m.closePrompt(w)
+		case send:
+			m.failedSend(w, err)
+		default:
 			w.note = failed + reason(err)
 		}
-		m.relayout()
+		m.catchUp(w, err == nil)
 	})
+}
+
+// request is what writes the text, and how a failure to do so begins.
+func (w *promptWindow) request(text string, send bool) (method string, req any, failed string) {
+	switch {
+	case send:
+		// PromptSend without a state pastes at the cursor.
+		return api.MethodPromptSend, api.PromptSend{Pane: w.pane, State: w.state, Text: text}, "Not sent: "
+	case w.insert:
+		return api.MethodPromptInsert, api.PromptInsert{Pane: w.pane, Text: text}, "Not pasted: "
+	}
+	return api.MethodPromptWrite, api.PromptWrite{Pane: w.pane, State: w.state, Text: text}, "Not written: "
+}
+
+// failedSend notes why the text was not sent. Once it may be in the field, it
+// is not put there again, else the agent would get it twice.
+func (m *Model) failedSend(w *promptWindow, err error) {
+	var e *proto.Error
+	switch {
+	case !errors.As(err, &e):
+		w.placed, w.note = true, "It is not known whether the text was sent: "+err.Error()
+	case e.Code == api.CodeUnknownMethod:
+		w.note = "Not sent: the server there is too old, update it"
+	default:
+		w.placed, w.note = e.Code == api.CodePromptUnsent, "Not sent: "+e.Message
+	}
+	if !w.stays || !w.placed {
+		return
+	}
+	// The line reads the field before it writes there again, so nothing is put there twice.
+	if note := w.note; e != nil {
+		m.closePrompt(w) // the text is in the field
+		w.note = note
+	}
+	w.placed = false
 }
 
 // cancelPrompt closes the window, asking first if that would lose text. While
 // the prompt is read the pane takes no input, so the window stays until then.
-func (m *Model) cancelPrompt() {
-	w := m.prompt
+func (m *Model) cancelPrompt(w *promptWindow) {
 	switch {
 	case w.writing:
-	case w.editor == nil && !w.gone:
+	case w.editor == nil && w.refused == nil:
 		w.leaving, m.dirty = true, true
 	case !w.modified():
-		m.prompt = nil
+		m.closePrompt(w)
 		m.relayout()
 	default:
 		m.show(&dialog{
 			title: "Discard changes?", lines: []string{"Your changes to the prompt will be lost."},
 			buttons: []string{"Keep editing", "Discard"},
 			picks: []func(*Model){nil, func(m *Model) {
-				if m.prompt == w {
-					m.prompt = nil
-					m.relayout()
-				}
+				m.closePrompt(w)
+				m.relayout()
 			}},
 		})
 	}
-}
-
-// checkPrompt follows the pane of the window. Changed text stays on the screen
-// when its pane has closed.
-func (m *Model) checkPrompt() {
-	w := m.prompt
-	if w == nil || w.writing || w.gone {
-		return
-	}
-	if _, tab := m.paneByID(w.pane); tab != nil {
-		return
-	}
-	if !w.modified() {
-		m.prompt = nil
-		return
-	}
-	w.gone = true // the note of a failed write names a file and stays
-	w.note = strings.TrimSpace(w.note + " The pane has closed. Your text is still here: copy it, then cancel.")
-}
-
-// keepPrompt saves changed text when the client ends.
-func (m *Model) keepPrompt() {
-	w, p := m.prompt, m.side.Prompts
-	if w == nil || !w.modified() || w.kept || p == nil {
-		return
-	}
-	text, _ := w.editor.Snapshot()
-	p.Kept, p.Lost = writeDraft(p.Dir, text)
-	w.kept = p.Lost == nil
-}
-
-// writeDraft stores text in a new file only the user can read.
-func writeDraft(dir, text string) (string, error) {
-	if dir == "" {
-		return "", errors.New("there is no folder to keep it in")
-	}
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return "", err
-	}
-	f, err := os.CreateTemp(dir, time.Now().Format("2006-01-02-150405")+"-client-*.v1.md")
-	if err != nil {
-		return "", err
-	}
-	_, err = f.WriteString(text)
-	if err = errors.Join(err, f.Sync(), f.Close()); err != nil {
-		_ = os.Remove(f.Name())
-		return "", err
-	}
-	return filepath.Abs(f.Name())
 }

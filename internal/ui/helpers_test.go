@@ -53,16 +53,23 @@ func start(t *testing.T, width, height int, setup func(*state.Session)) *fixture
 
 func startSide(t *testing.T, width, height int, side *Sidebar, setup func(*state.Session), lacks ...string) *fixture {
 	t.Helper()
-	server, conn := clienttest.Start(t, setup, lacks...)
+	return startOn(t, "", width, height, side, setup, lacks...)
+}
+
+// startOn is startSide with a server that names its operating system.
+func startOn(t *testing.T, os string, width, height int, side *Sidebar, setup func(*state.Session), lacks ...string) *fixture {
+	t.Helper()
+	server, conn := clienttest.StartOn(t, os, setup, lacks...)
 	room := PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(c.Close)
-	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side), clock: &clock{t: time.Unix(1000, 0)}}
+	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side, nil), clock: &clock{t: time.Unix(1000, 0)}}
 	f.readKeys(ownBindings)
 	f.model.now = f.clock.now
+	f.model.tip.Delay, f.model.tip.Stay = time.Nanosecond, time.Nanosecond // a test that moves the pointer does not wait
 	// Tests send the messages of waits themselves.
 	f.model.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	f.model.copy = func(text string) { f.local = append(f.local, text) }
@@ -121,7 +128,7 @@ func (f *fixture) run(cmd tea.Cmd) {
 		} else {
 			f.raws = append(f.raws, fmt.Sprint(m.Msg))
 		}
-	case told, ownTold, sounded, updateSeen, updateLooked, imageRead, textRead, chosenMsg, shownMsg, droppedFiles, doctorMsg:
+	case told, ownTold, sounded, updateSeen, updateLooked, imageRead, textRead, chosenMsg, shownMsg, droppedFiles, doctorMsg, previewMsg, syncedMsg, lookedMsg, offeredMsg:
 		f.send(m)
 	case tea.BatchMsg:
 		for _, c := range m {
@@ -129,6 +136,8 @@ func (f *fixture) run(cmd tea.Cmd) {
 		}
 	default:
 		switch fmt.Sprintf("%T", m) {
+		case "snippetmanage.loadedMsg", "snippetmanage.doneMsg":
+			f.send(m)
 		case "tea.setClipboardMsg":
 			f.copies = append(f.copies, fmt.Sprint(m))
 		case "tui.editorColored":
@@ -172,9 +181,16 @@ func (f *fixture) want(want ...string) {
 	}
 }
 
-func (f *fixture) paneIDs() []state.ID {
-	_, tab := f.client.Tab()
-	return tab.PaneIDs()
+// paneIDs lists the pane of each group of the space in view.
+func (f *fixture) paneIDs() []state.ID { return groupPanes(f.client) }
+
+func groupPanes(c *client.Client) (ids []state.ID) {
+	sp, _ := c.Tab()
+	for _, st := range sp.Stacks() {
+		i := slices.IndexFunc(sp.Tabs, func(t *state.Tab) bool { return t.ID == c.ActiveTab(st.ID) })
+		ids = append(ids, sp.Tabs[i].Pane.ID)
+	}
+	return ids
 }
 
 // snapshot compares the screen with a file: its text and, below, a letter for
@@ -188,6 +204,11 @@ func (f *fixture) snapshot(name string) {
 // compare is snapshot of the screen as it is.
 func (f *fixture) compare(name string) {
 	f.t.Helper()
+	if !f.model.narrow() {
+		for _, problem := range f.untipped() {
+			f.t.Error(problem)
+		}
+	}
 	v := f.model.View()
 	screen := uv.NewScreenBuffer(f.model.width, f.model.height)
 	screen.Method = f.model.method

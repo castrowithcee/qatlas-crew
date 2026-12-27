@@ -6,7 +6,7 @@ package clienttest
 import (
 	"encoding/json"
 	"errors"
-	"net"
+	"strings"
 	"sync"
 	"testing"
 
@@ -65,44 +65,6 @@ func (s *Server) Problems(problems ...string) {
 // Answer makes the result of a request from its arguments, or a refusal with a
 // code. A string as result of a refusal is its message.
 type Answer func(params json.RawMessage) (result any, code string)
-
-// Start returns a server and the client's end of the connection to it. setup
-// prepares the session, nil leaves it empty. An older server lacks capabilities.
-func Start(t testing.TB, setup func(*state.Session), lacks ...string) (*Server, *proto.Conn) {
-	t.Helper()
-	near, far := net.Pipe()
-	s := &Server{t: t, line: &line{Conn: near}, session: state.New(), info: map[state.ID]api.Pane{}, refuse: map[string]string{},
-		agents: map[state.ID]string{}, git: map[state.ID]api.Git{},
-		folders: map[state.ID]api.GitFolder{}}
-	if setup != nil {
-		setup(s.session)
-	}
-	hello := proto.Hello{
-		Version: proto.Version, MinVersion: proto.MinVersion,
-		Capabilities: capabilities(lacks), Program: "test",
-	}
-	ready := make(chan error, 1)
-	go func() {
-		var err error
-		s.conn, err = proto.ServerHandshake(s.line, hello)
-		ready <- err
-	}()
-	conn, err := proto.ClientHandshake(&clientEnd{far, s.line}, hello)
-	if err = errors.Join(err, <-ready); err != nil {
-		t.Fatal(err)
-	}
-	ended := make(chan struct{})
-	go func() {
-		defer close(ended)
-		s.serve()
-	}()
-	t.Cleanup(func() {
-		_ = conn.Close()
-		_ = s.conn.Close()
-		<-ended
-	})
-	return s, conn
-}
 
 // Close ends the connection like a server that stops.
 func (s *Server) Close() { _ = s.conn.Close() }
@@ -253,7 +215,7 @@ func (s *Server) news() []*proto.Message {
 	}
 	var out []*proto.Message
 	for _, e := range events {
-		p := api.Event{Space: e.Space, Tab: e.Tab, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
+		p := api.Event{Space: e.Space, Tab: e.Tab, Stack: e.Stack, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
 		if e.Kind == state.EvPaneUpdated {
 			info := s.describe(e.Pane)
 			p.Info, p.SpaceAgents, p.TabAgents = &info, s.agents[e.Space], s.agents[e.Tab]
@@ -266,6 +228,9 @@ func (s *Server) news() []*proto.Message {
 		}
 		if e.Kind == state.EvNotice {
 			p.Text = s.notice
+		}
+		if (e.Kind == state.EvClientView || e.Kind == state.EvClientFocus) && e.Client == me {
+			p.View = s.view()
 		}
 		out = append(out, &proto.Message{Kind: proto.KindEvent, Method: e.Kind, Seq: e.Seq, Params: s.encode(p)})
 	}
@@ -344,8 +309,13 @@ func (s *Server) result(method string) any {
 		return api.Link{URL: s.link}
 	case api.MethodDirList:
 		return s.dirs
+	case api.MethodStackList:
+		return s.stacks()
 	case api.MethodTabCreate:
 		return api.Created{Pane: s.session.LastPane(me, s.session.LastSpace(me))}
+	case api.MethodTabOpen:
+		v, _ := s.session.View(me)
+		return api.TabOpened{Space: v.Space, Stack: v.Stack, Tab: v.Tab}
 	case api.MethodConfigReload, api.MethodConfigCheck:
 		return api.ConfigReloaded{Problems: s.problems}
 	}
@@ -359,41 +329,51 @@ func (s *Server) snapshot() api.State {
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				st.Panes = append(st.Panes, s.describe(id))
+			if t.Kind == state.KindTerminal {
+				st.Panes = append(st.Panes, s.describe(t.Pane.ID))
 			}
 		}
 	}
 	if s.popup != "" {
 		st.Panes = append(st.Panes, s.describe(s.popup))
 	}
-	if v, err := s.session.View(me); err == nil && !s.background {
-		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
-	}
+	st.View = s.view()
 	return st
-}
-
-var sides = map[string]state.Direction{
-	api.Left: state.Left, api.Right: state.Right, api.Up: state.Up, api.Down: state.Down,
 }
 
 // params holds the arguments of all methods that change the layout.
 type params struct {
-	ID        state.ID `json:"id"`
-	Space     state.ID `json:"space"`
-	Pane      state.ID `json:"pane"`
-	Direction string   `json:"direction"`
-	Side      string   `json:"side"`
-	Ratio     float64  `json:"ratio"`
-	Name      string   `json:"name"`
-	Index     int      `json:"index"`
-	Cols      int      `json:"cols"`
-	Rows      int      `json:"rows"`
-	Group     state.ID `json:"group"`
-	Right     string   `json:"right_click"`
-	AutoName  bool     `json:"auto_name"`
+	ID        state.ID   `json:"id"`
+	Kind      state.Kind `json:"kind"`
+	Space     state.ID   `json:"space"`
+	Stack     state.ID   `json:"stack"`
+	Tab       state.ID   `json:"tab"`
+	Pane      state.ID   `json:"pane"`
+	Direction string     `json:"direction"`
+	Side      string     `json:"side"`
+	Ratio     float64    `json:"ratio"`
+	Name      string     `json:"name"`
+	Dir       string     `json:"dir"`
+	Path      any        `json:"path"` // a flag in pane.paste
+	With      state.ID   `json:"with"`
+	Mode      string     `json:"mode"`
+	OneTab    bool       `json:"one_tab"`
+	Index     *int       `json:"index"`
+	Of        state.ID   `json:"of"`
+	Cols      int        `json:"cols"`
+	Rows      int        `json:"rows"`
+	Group     state.ID   `json:"group"`
+	Right     string     `json:"right_click"`
+	AutoName  bool       `json:"auto_name"`
 
 	Background any `json:"background"` // a color in client.theme
+}
+
+func (p params) index() int {
+	if p.Index == nil {
+		return 0
+	}
+	return *p.Index
 }
 
 func (s *Server) handleName(method string, p params) error {
@@ -437,19 +417,24 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	case api.MethodClientBackground:
 		return s.place(p.Background == true)
 	case api.MethodClientResize:
-		return s.session.SetSize(me, p.Cols, p.Rows)
+		return errors.Join(s.session.SetSize(me, p.Cols, p.Rows), s.session.SetOneTab(me, p.OneTab))
 	case api.MethodSpaceCreate:
 		sp, err := s.session.FindSpace(s.newSpace(p))
-		return focus(sp.Tabs[0].PaneIDs()[0], err)
+		return focus(sp.Tabs[0].Pane.ID, err)
 	case api.MethodTabCreate:
-		id, err := s.session.NewTab(p.Space, "", p.Group)
+		id, err := s.newTab(p)
 		_, tab, findErr := s.session.FindTab(id)
 		if err = errors.Join(err, findErr); err != nil {
 			return err
 		}
-		return focus(tab.PaneIDs()[0], nil)
+		return focus(tab.Pane.ID, nil)
+	case api.MethodTabOpen:
+		return s.openTab(p)
 	case api.MethodPaneSplit:
 		return focus(s.session.SplitPane(p.Pane, sides[p.Direction], p.Ratio))
+	}
+	if strings.HasPrefix(method, "stack.") {
+		return s.stack(method, p)
 	}
 	return s.change(method, p)
 }
@@ -459,13 +444,13 @@ func (s *Server) change(method string, p params) error {
 	case api.MethodSpaceSelect:
 		return s.session.SelectSpace(me, p.ID)
 	case api.MethodSpaceMove:
-		return s.session.MoveSpace(p.ID, p.Index)
+		return s.session.MoveSpace(p.ID, p.index())
 	case api.MethodTabClose:
 		return s.session.CloseTab(p.ID)
 	case api.MethodTabRename:
 		return s.session.RenameTab(p.ID, p.Name)
 	case api.MethodTabMove:
-		return s.session.MoveTab(p.ID, p.Space, p.Index)
+		return s.session.MoveTab(p.ID, p.Space, p.index())
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
 	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose,
@@ -474,11 +459,11 @@ func (s *Server) change(method string, p params) error {
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)
 	case api.MethodPaneZoom:
-		return s.session.ToggleZoom(p.ID)
-	case api.MethodPaneRatio:
-		return s.session.SetBorder(p.Pane, sides[p.Side], p.Ratio)
+		return s.session.ToggleZoom(me, p.ID)
+	case api.MethodPaneRatio, api.MethodPaneEven:
+		return s.border(method, p)
 	case api.MethodPaneFocusDirection, api.MethodPaneSwap:
-		to, ok, err := s.session.Neighbor(p.Pane, sides[p.Direction])
+		to, ok, err := s.session.Neighbor(me, p.Pane, sides[p.Direction])
 		if err != nil || !ok {
 			return err
 		}

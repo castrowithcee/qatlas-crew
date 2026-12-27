@@ -165,7 +165,6 @@ func (f *createForm) created(m *Model, res api.WorktreeOpened, err error) {
 	case note == nil:
 		if m.pop == f {
 			m.closePopup()
-			m.toTerminal()
 		}
 	case m.pop == f:
 		f.note = note
@@ -364,7 +363,7 @@ func (f *createForm) place(m *Model, add func(Surface, target)) {
 
 func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
-	l.windowLayout.draw(c)
+	l.windowLayout.draw(m, c)
 	choice := func(row int, text string, on bool) {
 		style := look.Current().Button
 		if on {

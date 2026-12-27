@@ -102,7 +102,7 @@ func TestImagesShowWhereTheTerminalDrawsThem(t *testing.T) {
 func TestImagesFollowTheirPane(t *testing.T) {
 	f := startImages(t, tea.ImageProtocolKitty, onePane)
 	id := f.client.Focused()
-	pane := f.model.tiles(f.model.layout().panes)[0].inner
+	pane := f.model.tiles(f.model.layout())[0].inner
 	behind := placed(2, 10, 3)
 	behind.Behind = true
 	f.place(id, placed(1, 2, 3), behind)
@@ -128,7 +128,7 @@ func TestImagesFollowTheirPane(t *testing.T) {
 
 func TestImagesStayInTheirPane(t *testing.T) {
 	f := startImages(t, tea.ImageProtocolKitty, panes)
-	first := f.model.tiles(f.model.layout().panes)[0]
+	first := f.model.tiles(f.model.layout())[0]
 	large := placed(1, -3, -3)
 	large.Cols, large.Rows, large.Width, large.Height = 200, 60, 2000, 1200
 	f.place(first.id, large)
@@ -154,7 +154,7 @@ func TestImagesLieUnderEverythingElse(t *testing.T) {
 		t.Fatalf("only %d cells", n)
 	}
 
-	f.model.openMenu(pane.X+5, 5, nil, []entry{{"one", func(*Model) {}}, {"two", func(*Model) {}}})
+	f.model.openMenu(pane.X+5, 5, nil, []entry{{label: "one", run: func(*Model) {}}, {label: "two", run: func(*Model) {}}})
 	box := f.model.pop.(*contextMenu).menu.Box(f.model.width, f.model.height)
 	f.clear("the menu", Rect(box))
 	if n := len(f.images()); n < 2 {
@@ -191,7 +191,7 @@ func TestAsManyImagesAsFitLieUnderAMenu(t *testing.T) {
 		t.Fatal("no image")
 	}
 	pane := f.model.layout().panes
-	f.model.openMenu(pane.X+5, 5, nil, []entry{{"one", func(*Model) {}}, {"two", func(*Model) {}}})
+	f.model.openMenu(pane.X+5, 5, nil, []entry{{label: "one", run: func(*Model) {}}, {label: "two", run: func(*Model) {}}})
 	f.clear("the menu", Rect(f.model.pop.(*contextMenu).menu.Box(f.model.width, f.model.height)))
 }
 

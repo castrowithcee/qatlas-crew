@@ -37,10 +37,10 @@ func TestSameButtonNumbers(t *testing.T) {
 	}
 }
 
-// The screen of these tests: pane 1 has columns 0 to 39, panes 2 and 3 have 40
-// to 79, one above the other with the border at row 12.
+// The screen of these tests: pane 1 has columns 0 to 38 and those of panes 2 and 3,
+// one above the other, start at 40, with the frames in them.
 func TestClickFocuses(t *testing.T) {
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, panes).framed()
 	ids := f.paneIDs()
 	focus := func(id state.ID) string { return fmt.Sprintf(`pane.focus {"id":%q}`, id) }
 	f.click(50, 5)
@@ -57,10 +57,10 @@ func TestClickFocuses(t *testing.T) {
 }
 
 func TestFrameButtons(t *testing.T) {
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, panes).framed()
 	ids := f.paneIDs()
 	at := func(action string) (x, y int) {
-		for _, tile := range f.model.tiles(f.model.layout().panes) {
+		for _, tile := range f.model.tiles(f.model.layout()) {
 			for _, s := range tile.buttons() {
 				if s.ID == "button:"+action {
 					return s.Rect.X - left, s.Rect.Y - 1
@@ -71,53 +71,49 @@ func TestFrameButtons(t *testing.T) {
 		return 0, 0
 	}
 	f.click(at(actZoom))
-	f.want(fmt.Sprintf(`pane.zoom {"id":%q}`, ids[0]))
+	f.want(zoomed(f))
 	f.click(at(actZoom))
-	f.want(fmt.Sprintf(`pane.zoom {"id":%q}`, ids[0]))
+	f.want(zoomed(f))
 	f.click(at(actClosePane))
 	f.want(fmt.Sprintf(`pane.close {"id":%q}`, ids[0]))
-	f.click(at(actSplitRight))
-	f.want(fmt.Sprintf(`pane.split {"pane":%q,"direction":"right","focus":true}`, f.paneIDs()[0]))
-	f.click(at(actSplitDown))
-	if got := f.requests(); len(got) != 1 || !strings.Contains(got[0], `"direction":"down"`) {
-		t.Errorf("got %v", got)
-	}
 	x, y := at(actClosePane)
 	f.send(press(x, y), move(x-20, y+5), release(x-20, y+5)) // changed one's mind
 	f.want()
 }
 
+// A drag of the line between groups tells the server at most once per interval, the end at once.
 func TestDragBorder(t *testing.T) {
-	f := start(t, wide, 25, panes)
-	ids := f.paneIDs()
-	ratio := func(id state.ID, side, r string) string {
-		return fmt.Sprintf(`pane.ratio {"pane":%q,"side":%q,"ratio":%s}`, id, side, r)
+	f := startGroups(t, 120, 25, "2")
+	left := f.stacks()[0]
+	x, y := f.find("line:" + string(left))
+	asked := func(want int) {
+		t.Helper()
+		got := f.requests()
+		if len(got) != want || want > 0 && !strings.HasPrefix(got[0], api.MethodStackResize+" ") {
+			t.Errorf("asked for %v, want %d", got, want)
+		}
 	}
-	f.send(press(39, 5), move(41, 5)) // the left of its two columns
-	f.want(ratio(ids[0], "right", "0.525"))
-	f.send(move(44, 5), move(46, 5), move(47, 5))
-	f.want() // too soon
+	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y + 3},
+		tea.MouseMotionMsg{Button: tea.MouseLeft, X: x + 2, Y: y + 3})
+	asked(1)
+	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: x + 4, Y: y + 3})
+	asked(0) // too soon
 	f.clock.advance(ratioInterval)
 	f.send(ratioMsg{})
-	f.want(ratio(ids[0], "right", "0.6")) // the last one
-	f.send(move(50, 5), release(51, 5))
-	f.want(ratio(ids[0], "right", "0.65")) // the end counts at once
+	asked(1) // the last one
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x + 6, Y: y + 3})
+	asked(1) // the end counts at once
 	f.clock.advance(ratioInterval)
 	f.send(ratioMsg{})
-	f.want()
-
-	f.send(press(70, 12), move(70, 0))
-	f.want(ratio(ids[1], "down", "0.1")) // stays within the limits
-	f.send(release(70, 0))
-	f.want()
+	asked(0)
 }
 
 func TestScrollbarGestures(t *testing.T) {
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, panes).framed()
 	id := f.paneIDs()[0]
 	scrollTo := func(offset int) string { return fmt.Sprintf(`pane.scroll_to {"pane":%q,"offset":%d}`, id, offset) }
 	f.show(id, func(s *proto.Screen) { s.Scroll = proto.Scroll{Total: 220} }) // 21 rows, the thumb has 2
-	const bar = 38
+	const bar = 37
 	f.click(bar, 1)
 	f.want(scrollTo(199))
 	f.click(bar, 21) // on the thumb
@@ -177,7 +173,7 @@ func TestMouseGoesToTheProgram(t *testing.T) {
 }
 
 func TestWheelFocuses(t *testing.T) {
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, panes).framed()
 	id := f.paneIDs()[1]
 	f.server.Show(id, clienttest.Screen(37, 10))
 	f.settle()
@@ -191,5 +187,6 @@ func TestClickAfterSplitMeansTheNewLayout(t *testing.T) {
 	first := f.client.Focused()
 	f.send(keys("ctrl+b", "v")...)
 	f.click(5, 5)
-	f.want(fmt.Sprintf(`pane.split {"pane":%q,"direction":"right","focus":true}`, first), fmt.Sprintf(`pane.focus {"id":%q}`, first))
+	f.want(fmt.Sprintf(`stack.split {"stack":%q,"direction":"right","focus":true}`, f.model.space().Stacks()[0].ID),
+		fmt.Sprintf(`pane.focus {"id":%q}`, first))
 }

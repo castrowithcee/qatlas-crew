@@ -64,7 +64,7 @@ func machineItems(m *Model, p *settingsPage) []settingsItem {
 		out = append(out, m.machineItem(one))
 	}
 	return append(out, settingsItem{hint: addNote,
-		controls: []settingsControl{{label: "+ Add machine", run: func(m *Model, p *settingsPage) { m.addMachine(p) }}}})
+		controls: []settingsControl{{label: "Add machine", run: func(m *Model, p *settingsPage) { m.addMachine(p) }}}})
 }
 
 // machineItem is a saved machine, which has no view while it is switched off.
@@ -104,11 +104,12 @@ func (m *Model) machineItem(one remote.Machine) settingsItem {
 func (m *Model) machineMenu(id string, p *settingsPage) {
 	var entries []entry
 	if _, on := m.viewOf(id); on {
-		entries = append(entries, entry{"Reconnect", func(m *Model) { m.tryAgain(id) }})
+		entries = append(entries, entry{label: "Reconnect", run: func(m *Model) { m.tryAgain(id) }})
 	}
 	entries = append(entries,
-		entry{"Rename", func(m *Model) { m.renameMachine(id, p) }},
-		entry{"Remove", func(m *Model) { m.askRemoveMachine(id, p) }})
+		entry{label: "Rename", run: func(m *Model) { m.renameMachine(id, p) }},
+		sep,
+		entry{label: "Remove", run: func(m *Model) { m.askRemoveMachine(id, p) }})
 	m.openMenuOver(p, p.pressed.X, p.pressed.Y+1, machineGone(id), entries)
 }
 
@@ -144,7 +145,13 @@ func (m *Model) lostWith(id string) (out []string) {
 	if m.transfers.uses(id) {
 		out = append(out, transfersStop)
 	}
-	return out
+	prompts := 0
+	for _, w := range m.prompts {
+		if w.home.id == id && w.modified() {
+			prompts++
+		}
+	}
+	return append(out, unsentNote(prompts)...)
 }
 
 // savedMachine finds a saved machine, on or off.

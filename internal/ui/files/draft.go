@@ -7,7 +7,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
@@ -36,52 +35,52 @@ type draftMsg struct {
 }
 
 // scheduleDraft sends the draft after a pause in the typing.
-func (a *Area) scheduleDraft(b *buffer) {
+func (f *File) scheduleDraft(b *buffer) {
 	if !b.draft.timing {
-		a.wait(b, 0)
+		f.wait(b, 0)
 	}
 }
 
-func (a *Area) wait(b *buffer, pauses int) {
+func (f *File) wait(b *buffer, pauses int) {
 	msg := draftMsg{b, b.changes, pauses}
 	b.draft.timing = true
-	if cmd := a.after(draftAfter, func(time.Time) tea.Msg { return msg }); cmd != nil {
-		a.cmds = append(a.cmds, cmd)
+	if cmd := f.after(draftAfter, func(time.Time) tea.Msg { return msg }); cmd != nil {
+		f.cmds = append(f.cmds, cmd)
 	}
 }
 
-func (a *Area) draftDue(msg draftMsg) {
+func (f *File) draftDue(msg draftMsg) {
 	b := msg.b
 	b.draft.timing = false
 	if b.changes != msg.seen && msg.pauses < draftMost {
-		a.wait(b, msg.pauses+1)
+		f.wait(b, msg.pauses+1)
 		return
 	}
-	a.syncDraft(b)
+	f.syncDraft(b)
 }
 
 // syncDraft brings the draft of the server in line with the buffer, one request
 // at a time. While saving, it waits for the answer.
-func (a *Area) syncDraft(b *buffer) {
+func (f *File) syncDraft(b *buffer) {
 	switch {
 	case b.draft.sending || b.saving:
 	case !b.dirty():
 		if b.draft.kept {
-			a.dropDraft(b)
+			f.dropDraft(b)
 		} else if b.closed {
-			a.remove(b)
+			f.remove(b)
 		}
 	case !b.draft.off && b.draft.stored != b.changes && b.draft.tried != b.changes:
-		a.writeDraft(b)
+		f.writeDraft(b)
 	}
 }
 
-func (a *Area) writeDraft(b *buffer) {
+func (f *File) writeDraft(b *buffer) {
 	text, _ := b.editor.Snapshot()
 	n := b.changes
 	b.draft.sending, b.draft.tried = true, n
-	req := api.DraftWrite{FilesAt: b.at(), Text: text, Revision: b.base, Encoding: b.encoding, EOL: b.eol}
-	a.client.Call(api.MethodDraftWrite, req, func(res json.RawMessage, err error) {
+	req := api.DraftWrite{FilesAt: f.at(), Text: text, Revision: b.base, Encoding: b.encoding, EOL: b.eol}
+	f.client.Call(api.MethodDraftWrite, req, func(res json.RawMessage, err error) {
 		b.draft.sending = false
 		var out api.DraftStored
 		if err == nil {
@@ -97,30 +96,30 @@ func (a *Area) writeDraft(b *buffer) {
 		default:
 			b.draft.refused, b.draft.kept, b.draft.stored = false, true, n
 		}
-		a.draftDone(b)
+		f.draftDone(b)
 	})
 }
 
-func (a *Area) dropDraft(b *buffer) {
+func (f *File) dropDraft(b *buffer) {
 	b.draft.sending = true
-	a.client.Call(api.MethodDraftDrop, b.at(), func(_ json.RawMessage, err error) {
+	f.client.Call(api.MethodDraftDrop, f.at(), func(_ json.RawMessage, err error) {
 		b.draft.sending = false
 		b.draft.kept, b.draft.stored, b.draft.tried = false, -1, -1
 		if err != nil && b.closed {
 			b.draft.off = true
 		}
-		a.draftDone(b)
+		f.draftDone(b)
 	})
 }
 
 // draftDone goes on with what waited for a request of the draft.
-func (a *Area) draftDone(b *buffer) {
+func (f *File) draftDone(b *buffer) {
 	if b.saveWaits {
 		b.saveWaits = false
-		a.write(b, b.saveOver)
+		f.write(b, b.saveOver)
 		return
 	}
-	a.syncDraft(b)
+	f.syncDraft(b)
 }
 
 // work says how safe the changes of a buffer are.
@@ -137,26 +136,36 @@ func (b *buffer) work() ui.Work {
 }
 
 // Unsaved implements ui.Keeper.
-func (a *Area) Unsaved(space state.ID) (worst ui.Work) {
-	for _, b := range a.buffers {
-		if space != "" && (a.places[space] == nil || a.places[space].edit != b) {
-			continue
-		}
-		worst = max(worst, b.work())
+func (f *File) Unsaved() ui.Work {
+	switch {
+	case f.Editing():
+		return f.buf.work()
+	case f.kept:
+		return ui.WorkStored
 	}
-	return worst
+	return ui.WorkNone
 }
 
 // Store implements ui.Keeper.
-func (a *Area) Store() tea.Cmd {
-	a.storeDrafts()
-	return a.flush()
+func (f *File) Store() tea.Cmd {
+	f.storeDraft()
+	return f.flush()
 }
 
-// storeDrafts sends what the server does not have, also what it refused.
-func (a *Area) storeDrafts() {
-	for _, b := range a.buffers {
-		b.draft.tried = -1
-		a.syncDraft(b)
+// storeDraft sends what the server does not have, also what it refused.
+func (f *File) storeDraft() {
+	if f.buf != nil {
+		f.buf.draft.tried = -1
+		f.syncDraft(f.buf)
 	}
+}
+
+// lookForDraft finds out whether changes are kept that are in no editor, such as after a restart.
+func (f *File) lookForDraft() {
+	if f.looked = true; f.Editing() {
+		return
+	}
+	direct(f, api.MethodDraftRead, f.at(), func(draft api.Draft, err error) {
+		f.kept = err == nil && draft.Found && !f.Editing()
+	})
 }

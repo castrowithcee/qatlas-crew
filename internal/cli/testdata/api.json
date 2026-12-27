@@ -83,19 +83,11 @@
           "type": "object"
         },
         "framing": {
-          "description": "how the server frames panes, unset for a border around each pane of a split",
+          "description": "how the server frames panes, unset for no borders",
           "properties": {
             "borders": {
-              "description": "always to frame a lone pane too, off for no borders",
+              "description": "always for a border around each pane",
               "type": "string"
-            },
-            "no_gaps": {
-              "description": "neighbors share one line instead of having one each",
-              "type": "boolean"
-            },
-            "no_outer": {
-              "description": "no borders along the outside of the terminals",
-              "type": "boolean"
             }
           },
           "type": "object"
@@ -234,7 +226,7 @@
               "type": "object"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, or the tab in view if that has no terminal",
               "type": "string"
             }
           },
@@ -367,6 +359,10 @@
                     "description": "nobody gave the name, it follows the folder",
                     "type": "boolean"
                   },
+                  "cols": {
+                    "description": "width in character cells",
+                    "type": "integer"
+                  },
                   "groups": {
                     "description": "tab groups",
                     "items": {
@@ -408,18 +404,69 @@
                     "description": "name of the space",
                     "type": "string"
                   },
+                  "one_tab": {
+                    "description": "the client whose size it has shows one tab at a time, so every tab has all of it",
+                    "type": "boolean"
+                  },
                   "pinned": {
                     "description": "listed above the spaces that are not pinned",
                     "type": "boolean"
+                  },
+                  "root": {
+                    "description": "layout of the stacks, each of which shows one of its tabs",
+                    "properties": {
+                      "axis": {
+                        "description": "how a split divides: side by side or stacked",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "dragged": {
+                        "description": "somebody chose the sizes of the row, which otherwise stays even",
+                        "type": "boolean"
+                      },
+                      "first": {
+                        "description": "left or upper part",
+                        "type": "object"
+                      },
+                      "ratio": {
+                        "description": "share of the first part",
+                        "type": "number"
+                      },
+                      "second": {
+                        "description": "right or lower part",
+                        "type": "object"
+                      },
+                      "stack": {
+                        "description": "stack of a leaf",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "rows": {
+                    "description": "height in character cells",
+                    "type": "integer"
                   },
                   "tabs": {
                     "anyOf": [
                       {
                         "items": {
                           "properties": {
+                            "away": {
+                              "description": "dir is another folder than that of the space",
+                              "type": "boolean"
+                            },
+                            "back": {
+                              "description": "tab it was opened from, which shows again when it closes",
+                              "type": "string"
+                            },
                             "cols": {
                               "description": "width in character cells",
                               "type": "integer"
+                            },
+                            "dir": {
+                              "description": "folder that a tab without a terminal shows",
+                              "type": "string"
                             },
                             "group": {
                               "description": "group of the tab",
@@ -429,90 +476,78 @@
                               "description": "tab",
                               "type": "string"
                             },
+                            "kind": {
+                              "description": "what the tab shows in place of a terminal, unset for one",
+                              "enum": [
+                                "overview",
+                                "files",
+                                "git",
+                                "file",
+                                "mirror"
+                              ],
+                              "type": "string"
+                            },
                             "name": {
-                              "description": "name of the tab, empty for its position in the space",
+                              "description": "name of the tab, empty for its position in the space or what it shows",
+                              "type": "string"
+                            },
+                            "of": {
+                              "description": "pane of another space whose terminal a mirror shows",
+                              "type": "string"
+                            },
+                            "path": {
+                              "description": "file below dir that the tab shows",
                               "type": "string"
                             },
                             "root": {
-                              "anyOf": [
-                                {
+                              "description": "what the tab shows",
+                              "properties": {
+                                "pane": {
+                                  "description": "pane of the tab, with the ID of the tab if that has no terminal",
                                   "properties": {
-                                    "axis": {
-                                      "description": "how a split divides: side by side or stacked",
-                                      "minimum": 0,
-                                      "type": "integer"
+                                    "agent_name": {
+                                      "description": "name of the agent, empty for none",
+                                      "type": "string"
                                     },
-                                    "first": {
-                                      "description": "left or upper part",
-                                      "type": "object"
+                                    "id": {
+                                      "description": "pane",
+                                      "type": "string"
                                     },
-                                    "pane": {
-                                      "description": "pane of a leaf",
-                                      "properties": {
-                                        "agent_name": {
-                                          "description": "name of the agent, empty for none",
-                                          "type": "string"
-                                        },
-                                        "id": {
-                                          "description": "pane",
-                                          "type": "string"
-                                        },
-                                        "name": {
-                                          "description": "name of the pane",
-                                          "type": "string"
-                                        },
-                                        "over": {
-                                          "description": "set while the pane lies over its tab: what comes back when it closes",
-                                          "properties": {
-                                            "focus": {
-                                              "description": "pane that had the focus",
-                                              "type": "string"
-                                            },
-                                            "zoomed": {
-                                              "description": "pane that filled the tab",
-                                              "type": "string"
-                                            }
-                                          },
-                                          "type": "object"
-                                        }
-                                      },
-                                      "required": [
-                                        "id"
-                                      ],
-                                      "type": "object"
+                                    "name": {
+                                      "description": "name of the pane",
+                                      "type": "string"
                                     },
-                                    "ratio": {
-                                      "description": "share of the first part",
-                                      "type": "number"
-                                    },
-                                    "second": {
-                                      "description": "right or lower part",
-                                      "type": "object"
+                                    "place": {
+                                      "description": "mirror whose room decides the size of the terminal, unset for the tab of the pane",
+                                      "type": "string"
                                     }
                                   },
+                                  "required": [
+                                    "id"
+                                  ],
                                   "type": "object"
-                                },
-                                {
-                                  "type": "null"
                                 }
+                              },
+                              "required": [
+                                "pane"
                               ],
-                              "description": "layout of the panes"
+                              "type": "object"
                             },
                             "rows": {
                               "description": "height in character cells",
                               "type": "integer"
                             },
-                            "zoomed": {
-                              "description": "pane that fills the tab",
+                            "stack": {
+                              "description": "stack of the tab",
                               "type": "string"
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "root",
                             "cols",
-                            "rows"
+                            "rows",
+                            "root"
                           ],
                           "type": "object"
                         },
@@ -523,12 +558,18 @@
                       }
                     ],
                     "description": "tabs in their order"
+                  },
+                  "zoomed": {
+                    "description": "each client sees only its active stack, which fills the space",
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
                   "name",
-                  "tabs"
+                  "tabs",
+                  "cols",
+                  "rows"
                 ],
                 "type": "object"
               },
@@ -543,20 +584,42 @@
         "view": {
           "description": "what the calling client looks at, only in the foreground",
           "properties": {
+            "active": {
+              "description": "active tab of every stack of the space",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "client": {
               "description": "the calling client",
               "type": "string"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
               "type": "string"
+            },
+            "shown": {
+              "description": "those of them in sight, only the tab in view while one stack shows alone",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "space": {
               "description": "space in view",
               "type": "string"
             },
+            "stack": {
+              "description": "active stack of the space",
+              "type": "string"
+            },
             "tab": {
               "description": "tab in view",
+              "type": "string"
+            },
+            "terminal": {
+              "description": "pane used last in the space, if the tab in view has none",
               "type": "string"
             }
           },
@@ -627,6 +690,10 @@
             }
           },
           "type": "object"
+        },
+        "one_tab": {
+          "description": "the client shows only the active tab of the active stack",
+          "type": "boolean"
         },
         "rows": {
           "description": "height in character cells",
@@ -703,19 +770,11 @@
           "type": "object"
         },
         "framing": {
-          "description": "how the server frames panes, unset for a border around each pane of a split",
+          "description": "how the server frames panes, unset for no borders",
           "properties": {
             "borders": {
-              "description": "always to frame a lone pane too, off for no borders",
+              "description": "always for a border around each pane",
               "type": "string"
-            },
-            "no_gaps": {
-              "description": "neighbors share one line instead of having one each",
-              "type": "boolean"
-            },
-            "no_outer": {
-              "description": "no borders along the outside of the terminals",
-              "type": "boolean"
             }
           },
           "type": "object"
@@ -854,7 +913,7 @@
               "type": "object"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, or the tab in view if that has no terminal",
               "type": "string"
             }
           },
@@ -987,6 +1046,10 @@
                     "description": "nobody gave the name, it follows the folder",
                     "type": "boolean"
                   },
+                  "cols": {
+                    "description": "width in character cells",
+                    "type": "integer"
+                  },
                   "groups": {
                     "description": "tab groups",
                     "items": {
@@ -1028,18 +1091,69 @@
                     "description": "name of the space",
                     "type": "string"
                   },
+                  "one_tab": {
+                    "description": "the client whose size it has shows one tab at a time, so every tab has all of it",
+                    "type": "boolean"
+                  },
                   "pinned": {
                     "description": "listed above the spaces that are not pinned",
                     "type": "boolean"
+                  },
+                  "root": {
+                    "description": "layout of the stacks, each of which shows one of its tabs",
+                    "properties": {
+                      "axis": {
+                        "description": "how a split divides: side by side or stacked",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "dragged": {
+                        "description": "somebody chose the sizes of the row, which otherwise stays even",
+                        "type": "boolean"
+                      },
+                      "first": {
+                        "description": "left or upper part",
+                        "type": "object"
+                      },
+                      "ratio": {
+                        "description": "share of the first part",
+                        "type": "number"
+                      },
+                      "second": {
+                        "description": "right or lower part",
+                        "type": "object"
+                      },
+                      "stack": {
+                        "description": "stack of a leaf",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "rows": {
+                    "description": "height in character cells",
+                    "type": "integer"
                   },
                   "tabs": {
                     "anyOf": [
                       {
                         "items": {
                           "properties": {
+                            "away": {
+                              "description": "dir is another folder than that of the space",
+                              "type": "boolean"
+                            },
+                            "back": {
+                              "description": "tab it was opened from, which shows again when it closes",
+                              "type": "string"
+                            },
                             "cols": {
                               "description": "width in character cells",
                               "type": "integer"
+                            },
+                            "dir": {
+                              "description": "folder that a tab without a terminal shows",
+                              "type": "string"
                             },
                             "group": {
                               "description": "group of the tab",
@@ -1049,90 +1163,78 @@
                               "description": "tab",
                               "type": "string"
                             },
+                            "kind": {
+                              "description": "what the tab shows in place of a terminal, unset for one",
+                              "enum": [
+                                "overview",
+                                "files",
+                                "git",
+                                "file",
+                                "mirror"
+                              ],
+                              "type": "string"
+                            },
                             "name": {
-                              "description": "name of the tab, empty for its position in the space",
+                              "description": "name of the tab, empty for its position in the space or what it shows",
+                              "type": "string"
+                            },
+                            "of": {
+                              "description": "pane of another space whose terminal a mirror shows",
+                              "type": "string"
+                            },
+                            "path": {
+                              "description": "file below dir that the tab shows",
                               "type": "string"
                             },
                             "root": {
-                              "anyOf": [
-                                {
+                              "description": "what the tab shows",
+                              "properties": {
+                                "pane": {
+                                  "description": "pane of the tab, with the ID of the tab if that has no terminal",
                                   "properties": {
-                                    "axis": {
-                                      "description": "how a split divides: side by side or stacked",
-                                      "minimum": 0,
-                                      "type": "integer"
+                                    "agent_name": {
+                                      "description": "name of the agent, empty for none",
+                                      "type": "string"
                                     },
-                                    "first": {
-                                      "description": "left or upper part",
-                                      "type": "object"
+                                    "id": {
+                                      "description": "pane",
+                                      "type": "string"
                                     },
-                                    "pane": {
-                                      "description": "pane of a leaf",
-                                      "properties": {
-                                        "agent_name": {
-                                          "description": "name of the agent, empty for none",
-                                          "type": "string"
-                                        },
-                                        "id": {
-                                          "description": "pane",
-                                          "type": "string"
-                                        },
-                                        "name": {
-                                          "description": "name of the pane",
-                                          "type": "string"
-                                        },
-                                        "over": {
-                                          "description": "set while the pane lies over its tab: what comes back when it closes",
-                                          "properties": {
-                                            "focus": {
-                                              "description": "pane that had the focus",
-                                              "type": "string"
-                                            },
-                                            "zoomed": {
-                                              "description": "pane that filled the tab",
-                                              "type": "string"
-                                            }
-                                          },
-                                          "type": "object"
-                                        }
-                                      },
-                                      "required": [
-                                        "id"
-                                      ],
-                                      "type": "object"
+                                    "name": {
+                                      "description": "name of the pane",
+                                      "type": "string"
                                     },
-                                    "ratio": {
-                                      "description": "share of the first part",
-                                      "type": "number"
-                                    },
-                                    "second": {
-                                      "description": "right or lower part",
-                                      "type": "object"
+                                    "place": {
+                                      "description": "mirror whose room decides the size of the terminal, unset for the tab of the pane",
+                                      "type": "string"
                                     }
                                   },
+                                  "required": [
+                                    "id"
+                                  ],
                                   "type": "object"
-                                },
-                                {
-                                  "type": "null"
                                 }
+                              },
+                              "required": [
+                                "pane"
                               ],
-                              "description": "layout of the panes"
+                              "type": "object"
                             },
                             "rows": {
                               "description": "height in character cells",
                               "type": "integer"
                             },
-                            "zoomed": {
-                              "description": "pane that fills the tab",
+                            "stack": {
+                              "description": "stack of the tab",
                               "type": "string"
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "root",
                             "cols",
-                            "rows"
+                            "rows",
+                            "root"
                           ],
                           "type": "object"
                         },
@@ -1143,12 +1245,18 @@
                       }
                     ],
                     "description": "tabs in their order"
+                  },
+                  "zoomed": {
+                    "description": "each client sees only its active stack, which fills the space",
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
                   "name",
-                  "tabs"
+                  "tabs",
+                  "cols",
+                  "rows"
                 ],
                 "type": "object"
               },
@@ -1163,20 +1271,42 @@
         "view": {
           "description": "what the calling client looks at, only in the foreground",
           "properties": {
+            "active": {
+              "description": "active tab of every stack of the space",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "client": {
               "description": "the calling client",
               "type": "string"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
               "type": "string"
+            },
+            "shown": {
+              "description": "those of them in sight, only the tab in view while one stack shows alone",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "space": {
               "description": "space in view",
               "type": "string"
             },
+            "stack": {
+              "description": "active stack of the space",
+              "type": "string"
+            },
             "tab": {
               "description": "tab in view",
+              "type": "string"
+            },
+            "terminal": {
+              "description": "pane used last in the space, if the tab in view has none",
               "type": "string"
             }
           },
@@ -1279,19 +1409,11 @@
           "type": "object"
         },
         "framing": {
-          "description": "how the server frames panes, unset for a border around each pane of a split",
+          "description": "how the server frames panes, unset for no borders",
           "properties": {
             "borders": {
-              "description": "always to frame a lone pane too, off for no borders",
+              "description": "always for a border around each pane",
               "type": "string"
-            },
-            "no_gaps": {
-              "description": "neighbors share one line instead of having one each",
-              "type": "boolean"
-            },
-            "no_outer": {
-              "description": "no borders along the outside of the terminals",
-              "type": "boolean"
             }
           },
           "type": "object"
@@ -1430,7 +1552,7 @@
               "type": "object"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, or the tab in view if that has no terminal",
               "type": "string"
             }
           },
@@ -1563,6 +1685,10 @@
                     "description": "nobody gave the name, it follows the folder",
                     "type": "boolean"
                   },
+                  "cols": {
+                    "description": "width in character cells",
+                    "type": "integer"
+                  },
                   "groups": {
                     "description": "tab groups",
                     "items": {
@@ -1604,18 +1730,69 @@
                     "description": "name of the space",
                     "type": "string"
                   },
+                  "one_tab": {
+                    "description": "the client whose size it has shows one tab at a time, so every tab has all of it",
+                    "type": "boolean"
+                  },
                   "pinned": {
                     "description": "listed above the spaces that are not pinned",
                     "type": "boolean"
+                  },
+                  "root": {
+                    "description": "layout of the stacks, each of which shows one of its tabs",
+                    "properties": {
+                      "axis": {
+                        "description": "how a split divides: side by side or stacked",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "dragged": {
+                        "description": "somebody chose the sizes of the row, which otherwise stays even",
+                        "type": "boolean"
+                      },
+                      "first": {
+                        "description": "left or upper part",
+                        "type": "object"
+                      },
+                      "ratio": {
+                        "description": "share of the first part",
+                        "type": "number"
+                      },
+                      "second": {
+                        "description": "right or lower part",
+                        "type": "object"
+                      },
+                      "stack": {
+                        "description": "stack of a leaf",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "rows": {
+                    "description": "height in character cells",
+                    "type": "integer"
                   },
                   "tabs": {
                     "anyOf": [
                       {
                         "items": {
                           "properties": {
+                            "away": {
+                              "description": "dir is another folder than that of the space",
+                              "type": "boolean"
+                            },
+                            "back": {
+                              "description": "tab it was opened from, which shows again when it closes",
+                              "type": "string"
+                            },
                             "cols": {
                               "description": "width in character cells",
                               "type": "integer"
+                            },
+                            "dir": {
+                              "description": "folder that a tab without a terminal shows",
+                              "type": "string"
                             },
                             "group": {
                               "description": "group of the tab",
@@ -1625,90 +1802,78 @@
                               "description": "tab",
                               "type": "string"
                             },
+                            "kind": {
+                              "description": "what the tab shows in place of a terminal, unset for one",
+                              "enum": [
+                                "overview",
+                                "files",
+                                "git",
+                                "file",
+                                "mirror"
+                              ],
+                              "type": "string"
+                            },
                             "name": {
-                              "description": "name of the tab, empty for its position in the space",
+                              "description": "name of the tab, empty for its position in the space or what it shows",
+                              "type": "string"
+                            },
+                            "of": {
+                              "description": "pane of another space whose terminal a mirror shows",
+                              "type": "string"
+                            },
+                            "path": {
+                              "description": "file below dir that the tab shows",
                               "type": "string"
                             },
                             "root": {
-                              "anyOf": [
-                                {
+                              "description": "what the tab shows",
+                              "properties": {
+                                "pane": {
+                                  "description": "pane of the tab, with the ID of the tab if that has no terminal",
                                   "properties": {
-                                    "axis": {
-                                      "description": "how a split divides: side by side or stacked",
-                                      "minimum": 0,
-                                      "type": "integer"
+                                    "agent_name": {
+                                      "description": "name of the agent, empty for none",
+                                      "type": "string"
                                     },
-                                    "first": {
-                                      "description": "left or upper part",
-                                      "type": "object"
+                                    "id": {
+                                      "description": "pane",
+                                      "type": "string"
                                     },
-                                    "pane": {
-                                      "description": "pane of a leaf",
-                                      "properties": {
-                                        "agent_name": {
-                                          "description": "name of the agent, empty for none",
-                                          "type": "string"
-                                        },
-                                        "id": {
-                                          "description": "pane",
-                                          "type": "string"
-                                        },
-                                        "name": {
-                                          "description": "name of the pane",
-                                          "type": "string"
-                                        },
-                                        "over": {
-                                          "description": "set while the pane lies over its tab: what comes back when it closes",
-                                          "properties": {
-                                            "focus": {
-                                              "description": "pane that had the focus",
-                                              "type": "string"
-                                            },
-                                            "zoomed": {
-                                              "description": "pane that filled the tab",
-                                              "type": "string"
-                                            }
-                                          },
-                                          "type": "object"
-                                        }
-                                      },
-                                      "required": [
-                                        "id"
-                                      ],
-                                      "type": "object"
+                                    "name": {
+                                      "description": "name of the pane",
+                                      "type": "string"
                                     },
-                                    "ratio": {
-                                      "description": "share of the first part",
-                                      "type": "number"
-                                    },
-                                    "second": {
-                                      "description": "right or lower part",
-                                      "type": "object"
+                                    "place": {
+                                      "description": "mirror whose room decides the size of the terminal, unset for the tab of the pane",
+                                      "type": "string"
                                     }
                                   },
+                                  "required": [
+                                    "id"
+                                  ],
                                   "type": "object"
-                                },
-                                {
-                                  "type": "null"
                                 }
+                              },
+                              "required": [
+                                "pane"
                               ],
-                              "description": "layout of the panes"
+                              "type": "object"
                             },
                             "rows": {
                               "description": "height in character cells",
                               "type": "integer"
                             },
-                            "zoomed": {
-                              "description": "pane that fills the tab",
+                            "stack": {
+                              "description": "stack of the tab",
                               "type": "string"
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "root",
                             "cols",
-                            "rows"
+                            "rows",
+                            "root"
                           ],
                           "type": "object"
                         },
@@ -1719,12 +1884,18 @@
                       }
                     ],
                     "description": "tabs in their order"
+                  },
+                  "zoomed": {
+                    "description": "each client sees only its active stack, which fills the space",
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
                   "name",
-                  "tabs"
+                  "tabs",
+                  "cols",
+                  "rows"
                 ],
                 "type": "object"
               },
@@ -1739,20 +1910,42 @@
         "view": {
           "description": "what the calling client looks at, only in the foreground",
           "properties": {
+            "active": {
+              "description": "active tab of every stack of the space",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "client": {
               "description": "the calling client",
               "type": "string"
             },
             "pane": {
-              "description": "focused pane",
+              "description": "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
               "type": "string"
+            },
+            "shown": {
+              "description": "those of them in sight, only the tab in view while one stack shows alone",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "space": {
               "description": "space in view",
               "type": "string"
             },
+            "stack": {
+              "description": "active stack of the space",
+              "type": "string"
+            },
             "tab": {
               "description": "tab in view",
+              "type": "string"
+            },
+            "terminal": {
+              "description": "pane used last in the space, if the tab in view has none",
               "type": "string"
             }
           },
@@ -1803,6 +1996,10 @@
           "description": "width in character cells",
           "type": "integer"
         },
+        "one_tab": {
+          "description": "the client shows only the active tab of the active stack",
+          "type": "boolean"
+        },
         "rows": {
           "description": "height in character cells",
           "type": "integer"
@@ -1834,7 +2031,7 @@
   },
   {
     "name": "space.create",
-    "summary": "Create a space with one tab and pane",
+    "summary": "Create a space with one tab",
     "command": "qcrew space create",
     "args": {
       "properties": {
@@ -1986,7 +2183,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -2107,7 +2304,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         },
         "sudo": {
@@ -2203,7 +2400,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -2308,7 +2505,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -2409,7 +2606,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -2465,7 +2662,7 @@
     "args": {
       "properties": {
         "space": {
-          "description": "space whose folder is searched",
+          "description": "space whose folder is searched, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -2516,7 +2713,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -2726,7 +2923,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -2788,7 +2985,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -2916,7 +3113,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         },
         "staged": {
@@ -3061,7 +3258,7 @@
           "type": "integer"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3158,7 +3355,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3310,7 +3507,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3440,7 +3637,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3538,7 +3735,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3630,7 +3827,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3700,7 +3897,7 @@
           "type": "boolean"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3736,7 +3933,7 @@
           "type": "array"
         },
         "pane": {
-          "description": "pane of that tab",
+          "description": "pane of that tab, empty if the space has no terminal",
           "type": "string"
         },
         "path": {
@@ -3797,7 +3994,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -3832,7 +4029,7 @@
           "type": "array"
         },
         "pane": {
-          "description": "pane of that tab",
+          "description": "pane of that tab, empty if the space has no terminal",
           "type": "string"
         },
         "path": {
@@ -3876,7 +4073,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4051,7 +4248,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4270,7 +4467,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4303,7 +4500,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4360,7 +4557,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         },
         "staged": {
@@ -4399,7 +4596,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4421,7 +4618,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4469,7 +4666,7 @@
           "type": "boolean"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         },
         "staged": {
@@ -4531,7 +4728,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4587,7 +4784,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4639,7 +4836,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4713,7 +4910,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         },
         "untracked": {
@@ -4776,7 +4973,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4837,7 +5034,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4898,7 +5095,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4947,7 +5144,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -4983,7 +5180,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -5020,7 +5217,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space of the repository",
+          "description": "space of the repository, or a worktree group or a tab without a terminal",
           "type": "string"
         }
       },
@@ -5149,7 +5346,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         },
         "sudo": {
@@ -5365,7 +5562,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5406,7 +5603,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5447,7 +5644,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5498,7 +5695,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5562,7 +5759,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5659,7 +5856,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5751,7 +5948,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5891,7 +6088,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -5977,7 +6174,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6136,7 +6333,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6334,7 +6531,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6487,7 +6684,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         },
         "text": {
@@ -6529,7 +6726,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6591,7 +6788,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6612,11 +6809,11 @@
   },
   {
     "name": "files.edit",
-    "summary": "Edit a file in $EDITOR in a pane, if the settings ask for it",
+    "summary": "Edit a file in $EDITOR in a tab, if the settings ask for it",
     "args": {
       "properties": {
         "focus": {
-          "description": "show the pane of the editor in the view",
+          "description": "show the tab of the editor in the view",
           "type": "boolean"
         },
         "path": {
@@ -6628,7 +6825,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -6778,7 +6975,7 @@
   },
   {
     "name": "tab.create",
-    "summary": "Create a tab with one pane, outside a pane without SPACE in the space used last",
+    "summary": "Create a tab, outside a pane without SPACE in the space used last",
     "command": "qcrew tab create",
     "args": {
       "properties": {
@@ -6815,6 +7012,10 @@
         "space": {
           "description": "space that gets the tab",
           "type": "string"
+        },
+        "stack": {
+          "description": "stack that gets the tab",
+          "type": "string"
         }
       },
       "type": "object"
@@ -6838,6 +7039,102 @@
         "space",
         "tab",
         "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "tab.open",
+    "summary": "Open the overview, files or git of a space, a file or a mirror of a terminal in a tab, or find the open one",
+    "command": "qcrew tab open",
+    "args": {
+      "properties": {
+        "dir": {
+          "description": "folder of the file, if not that of the space",
+          "type": "string"
+        },
+        "focus": {
+          "description": "show the tab in the view",
+          "type": "boolean"
+        },
+        "group": {
+          "description": "worktree group of the space whose folder it shows instead",
+          "type": "string"
+        },
+        "index": {
+          "description": "position of a new tab in the stack, from 0, in place of the end",
+          "type": "integer"
+        },
+        "kind": {
+          "description": "what it shows: overview, files, git, file or mirror, the terminal of another space",
+          "enum": [
+            "overview",
+            "files",
+            "git",
+            "file",
+            "mirror"
+          ],
+          "type": "string"
+        },
+        "of": {
+          "description": "pane of another space to mirror, or whose folder to show in place of that of the space",
+          "type": "string"
+        },
+        "path": {
+          "description": "the file to show, below the folder",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "share of the split stack for the new one, 0 for the default",
+          "type": "number"
+        },
+        "side": {
+          "description": "side of the stack for a new stack with a new tab: left, right, up or down",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose folder it shows",
+          "type": "string"
+        },
+        "stack": {
+          "description": "stack that gets the tab if it is new",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "already_open": {
+          "description": "the tab was there before",
+          "type": "boolean"
+        },
+        "space": {
+          "description": "space of the tab",
+          "type": "string"
+        },
+        "stack": {
+          "description": "stack of the tab",
+          "type": "string"
+        },
+        "tab": {
+          "description": "the tab",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "stack",
+        "tab"
       ],
       "type": "object"
     }
@@ -6927,8 +7224,408 @@
     }
   },
   {
+    "name": "stack.list",
+    "summary": "List the stacks of a space with their places and tabs, without SPACE that used last",
+    "view": "any",
+    "command": "qcrew stack list",
+    "args": {
+      "properties": {
+        "space": {
+          "description": "space whose stacks are listed",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "space": {
+          "description": "the space",
+          "type": "string"
+        },
+        "stacks": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "active": {
+                    "description": "it is the active stack of the view",
+                    "type": "boolean"
+                  },
+                  "cols": {
+                    "description": "width in character cells",
+                    "type": "integer"
+                  },
+                  "id": {
+                    "description": "the stack",
+                    "type": "string"
+                  },
+                  "rows": {
+                    "description": "height in character cells, with the row of its tabs unless it is at the top",
+                    "type": "integer"
+                  },
+                  "tab": {
+                    "description": "its active tab in the view",
+                    "type": "string"
+                  },
+                  "tabs": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "its tabs in their order"
+                  },
+                  "x": {
+                    "description": "column of its left edge in the space",
+                    "type": "integer"
+                  },
+                  "y": {
+                    "description": "row of its upper edge in the space",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "x",
+                  "y",
+                  "cols",
+                  "rows",
+                  "tabs"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "its stacks, from left to right and top to bottom"
+        }
+      },
+      "required": [
+        "space",
+        "stacks"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "stack.split",
+    "summary": "Split a stack and start a new tab in the new one",
+    "command": "qcrew stack split",
+    "args": {
+      "properties": {
+        "command": {
+          "description": "program and arguments, the default shell if empty",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dir": {
+          "description": "absolute working directory, without it as the setting new_cwd says",
+          "type": "string"
+        },
+        "direction": {
+          "description": "side of the new stack: left, right, up or down",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "env": {
+          "description": "KEY=value entry added to the environment",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "focus": {
+          "description": "show the new pane in the view",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "name of the new tab",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "share of the split stack for the new one; 0 evens out the row, or halves the stack in a dragged row",
+          "type": "number"
+        },
+        "stack": {
+          "description": "stack to split",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stack",
+        "direction"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "the new pane",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the new stack",
+          "type": "string"
+        },
+        "stack": {
+          "description": "the new stack",
+          "type": "string"
+        },
+        "tab": {
+          "description": "its tab",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "stack",
+        "tab"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "stack.focus",
+    "summary": "Make a stack the active one of the view",
+    "view": "any",
+    "command": "qcrew stack focus",
+    "args": {
+      "properties": {
+        "id": {
+          "description": "space, tab or pane to act on",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "stack.focus_last",
+    "summary": "Go to the stack used before the active one",
+    "view": "any",
+    "command": "qcrew stack focus-last"
+  },
+  {
+    "name": "stack.swap",
+    "summary": "Swap a stack with another one of its space",
+    "command": "qcrew stack swap",
+    "args": {
+      "properties": {
+        "stack": {
+          "description": "stack to swap",
+          "type": "string"
+        },
+        "with": {
+          "description": "stack to swap with",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stack",
+        "with"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "stack.zoom",
+    "summary": "Show the active stack of a space alone, or all of them again",
+    "command": "qcrew stack zoom",
+    "args": {
+      "properties": {
+        "mode": {
+          "description": "toggle (default), on or off",
+          "enum": [
+            "toggle",
+            "on",
+            "off"
+          ],
+          "type": "string"
+        },
+        "space": {
+          "description": "space whose active stack shows alone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "stack.move_tab",
+    "summary": "Move a tab to a position in a stack",
+    "command": "qcrew stack move-tab",
+    "args": {
+      "properties": {
+        "index": {
+          "description": "position in the stack, from 0",
+          "type": "integer"
+        },
+        "stack": {
+          "description": "stack it goes to",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab to move",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tab",
+        "stack",
+        "index"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "stack.split_tab",
+    "summary": "Move a tab into a new stack beside another one",
+    "command": "qcrew stack split-tab",
+    "args": {
+      "properties": {
+        "direction": {
+          "description": "side of the new stack: left, right, up or down",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "ratio": {
+          "description": "share of the split stack for the new one, 0 for the default",
+          "type": "number"
+        },
+        "stack": {
+          "description": "stack to split",
+          "type": "string"
+        },
+        "tab": {
+          "description": "tab to move",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tab",
+        "stack",
+        "direction"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "pane": {
+          "description": "the new pane",
+          "type": "string"
+        },
+        "space": {
+          "description": "space of the new stack",
+          "type": "string"
+        },
+        "stack": {
+          "description": "the new stack",
+          "type": "string"
+        },
+        "tab": {
+          "description": "its tab",
+          "type": "string"
+        }
+      },
+      "required": [
+        "space",
+        "stack",
+        "tab"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "stack.resize",
+    "summary": "Move the border on one side of a stack",
+    "command": "qcrew stack resize",
+    "args": {
+      "properties": {
+        "ratio": {
+          "description": "share of the left or upper part, 0 to 1",
+          "type": "number"
+        },
+        "side": {
+          "description": "side of the border: left, right, up or down",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "stack": {
+          "description": "stack whose border moves",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stack",
+        "side",
+        "ratio"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "stack.even",
+    "summary": "Give all stacks of a row the same size",
+    "command": "qcrew stack even",
+    "args": {
+      "properties": {
+        "side": {
+          "description": "side of a border of that row: left, right, up or down; default the row the stack is in",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
+          "type": "string"
+        },
+        "stack": {
+          "description": "stack whose row is evened out",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stack"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.split",
-    "summary": "Add a pane next to another one",
+    "summary": "Open a pane in a new stack beside that of another one",
     "command": "qcrew pane split",
     "args": {
       "properties": {
@@ -6944,7 +7641,7 @@
           "type": "string"
         },
         "direction": {
-          "description": "side of the new pane: left, right, up or down",
+          "description": "side of the new stack: left, right, up or down",
           "enum": [
             "left",
             "right",
@@ -6965,11 +7662,11 @@
           "type": "boolean"
         },
         "pane": {
-          "description": "pane to split",
+          "description": "pane whose stack is split",
           "type": "string"
         },
         "ratio": {
-          "description": "share of the new pane, 0 for half",
+          "description": "share of the split stack for the new one; 0 evens out the row, or halves the stack in a dragged row",
           "type": "number"
         }
       },
@@ -7036,7 +7733,7 @@
   },
   {
     "name": "pane.close",
-    "summary": "Close a pane and end its program",
+    "summary": "Close a pane with its tab and end its program",
     "command": "qcrew pane close",
     "args": {
       "properties": {
@@ -7088,7 +7785,7 @@
   },
   {
     "name": "pane.focus_direction",
-    "summary": "Focus the pane next to another one",
+    "summary": "Focus the pane in the stack beside that of another one",
     "view": "any",
     "command": "qcrew pane focus",
     "args": {
@@ -7151,12 +7848,12 @@
   },
   {
     "name": "pane.swap",
-    "summary": "Swap a pane with another one of its tab",
+    "summary": "Swap the stack of a pane with that of another one",
     "command": "qcrew pane swap",
     "args": {
       "properties": {
         "direction": {
-          "description": "swap with the neighbor on this side",
+          "description": "swap with the stack on this side",
           "enum": [
             "left",
             "right",
@@ -7166,11 +7863,11 @@
           "type": "string"
         },
         "pane": {
-          "description": "pane to swap",
+          "description": "pane whose stack is swapped",
           "type": "string"
         },
         "with": {
-          "description": "pane of the same tab to swap with",
+          "description": "pane in another stack of the space to swap with",
           "type": "string"
         }
       },
@@ -7182,12 +7879,12 @@
   },
   {
     "name": "pane.move",
-    "summary": "Move a pane to another tab, a new tab or a new space",
+    "summary": "Move a pane with its tab to the stack of another tab, beside that, to a space or to a new one",
     "command": "qcrew pane move",
     "args": {
       "properties": {
         "direction": {
-          "description": "side of that pane: left, right, up or down, right if not given",
+          "description": "side of the stack of the tab for a new one: left, right, up or down, right if only a ratio is given",
           "enum": [
             "left",
             "right",
@@ -7201,7 +7898,7 @@
           "type": "boolean"
         },
         "name": {
-          "description": "name of the new tab or space",
+          "description": "name of the tab in the space, or of the new space",
           "type": "string"
         },
         "new_space": {
@@ -7213,15 +7910,15 @@
           "type": "string"
         },
         "ratio": {
-          "description": "share of the moved pane, 0 to 1",
+          "description": "share of the split stack for the new one, 0 to 1; 0 as in pane.split",
           "type": "number"
         },
         "space": {
-          "description": "space that gets a new tab for it",
+          "description": "space it goes to, also its own to leave a stack for itself",
           "type": "string"
         },
         "tab": {
-          "description": "tab it goes into",
+          "description": "tab it goes behind, or with a direction or ratio into a new stack beside",
           "type": "string"
         },
         "tab_name": {
@@ -7229,7 +7926,7 @@
           "type": "string"
         },
         "target": {
-          "description": "pane of the tab to split, else the focused one",
+          "description": "pane of the tab, may be left out",
           "type": "string"
         }
       },
@@ -7268,12 +7965,12 @@
   },
   {
     "name": "pane.ratio",
-    "summary": "Move the border on one side of a pane",
+    "summary": "Move the border on one side of the stack of a pane",
     "command": "qcrew pane resize",
     "args": {
       "properties": {
         "pane": {
-          "description": "pane whose border moves",
+          "description": "pane whose stack gets another border",
           "type": "string"
         },
         "ratio": {
@@ -7300,13 +7997,40 @@
     }
   },
   {
+    "name": "pane.even",
+    "summary": "Give all stacks in the row of a pane the same size",
+    "command": "qcrew pane even",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane whose stack is in the row",
+          "type": "string"
+        },
+        "side": {
+          "description": "side of a border of that row: left, right, up or down; default the row the stack is in",
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.zoom",
-    "summary": "Zoom a pane to the whole tab, or back",
+    "summary": "Show the stack of a pane alone in its space, or all of them again",
     "command": "qcrew pane zoom",
     "args": {
       "properties": {
         "id": {
-          "description": "pane to zoom",
+          "description": "pane whose stack shows alone",
           "type": "string"
         },
         "mode": {
@@ -7326,8 +8050,34 @@
     }
   },
   {
+    "name": "pane.inset",
+    "summary": "Keep columns or rows at the edge of a pane free for the client",
+    "view": "own",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "columns at its right that the program does not get, 0 for none",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane with the free space",
+          "type": "string"
+        },
+        "rows": {
+          "description": "rows at its bottom that the program does not get, 0 for none",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pane",
+        "cols"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.neighbor",
-    "summary": "Name the pane next to another one",
+    "summary": "Name the pane in the stack beside that of another one",
     "command": "qcrew pane neighbor",
     "args": {
       "properties": {
@@ -7355,7 +8105,7 @@
     "result": {
       "properties": {
         "pane": {
-          "description": "the pane on that side, empty at an edge",
+          "description": "the pane of the active tab on that side, that tab itself if it has no terminal, empty at an edge",
           "type": "string"
         }
       },
@@ -7367,7 +8117,7 @@
   },
   {
     "name": "pane.edges",
-    "summary": "Tell on which sides a pane reaches the edge of its tab",
+    "summary": "Tell on which sides the stack of a pane reaches the edge of the space",
     "command": "qcrew pane edges",
     "args": {
       "properties": {
@@ -7384,19 +8134,19 @@
     "result": {
       "properties": {
         "down": {
-          "description": "the pane reaches the lower edge",
+          "description": "the stack reaches the lower edge",
           "type": "boolean"
         },
         "left": {
-          "description": "the pane reaches the left edge of its tab",
+          "description": "the stack of the pane reaches the left edge of its space",
           "type": "boolean"
         },
         "right": {
-          "description": "the pane reaches the right edge",
+          "description": "the stack reaches the right edge",
           "type": "boolean"
         },
         "up": {
-          "description": "the pane reaches the upper edge",
+          "description": "the stack reaches the upper edge",
           "type": "boolean"
         }
       },
@@ -7529,7 +8279,7 @@
   },
   {
     "name": "layout.export",
-    "summary": "Describe the arrangement of a tab or of all tabs of a space",
+    "summary": "Describe a tab, or all stacks of a space with their tabs",
     "command": "qcrew layout export",
     "args": {
       "properties": {
@@ -7546,24 +8296,257 @@
     "result": {
       "properties": {
         "format": {
-          "description": "number of the format, 1",
+          "description": "number of the format: 2, or 1 with tabs that are split into panes, which is only read",
           "type": "integer"
         },
         "name": {
           "description": "name of the space, used for a new one",
           "type": "string"
         },
-        "tabs": {
-          "anyOf": [
-            {
+        "root": {
+          "description": "the stacks with their tabs, in format 2",
+          "properties": {
+            "direction": {
+              "description": "right or down for a split, missing for a stack",
+              "type": "string"
+            },
+            "first": {
+              "description": "left or upper part of a split",
+              "type": "object"
+            },
+            "ratio": {
+              "description": "share of the first part of a split, between 0 and 1",
+              "type": "number"
+            },
+            "second": {
+              "description": "right or lower part",
+              "type": "object"
+            },
+            "tabs": {
+              "description": "the tabs of a stack in their order",
               "items": {
                 "properties": {
+                  "command": {
+                    "description": "program of the pane with its arguments, the default shell if missing",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "dir": {
+                    "description": "absolute directory of the pane on the server's machine",
+                    "type": "string"
+                  },
+                  "env": {
+                    "description": "KEY=value variables on top of the default environment",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "kind": {
+                    "description": "what the tab shows in place of a terminal: overview, files, git or file",
+                    "enum": [
+                      "overview",
+                      "files",
+                      "git",
+                      "file"
+                    ],
+                    "type": "string"
+                  },
                   "name": {
                     "description": "name of the tab",
                     "type": "string"
                   },
+                  "pane_name": {
+                    "description": "name of its pane",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "file below dir that a tab of kind file shows",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "tabs": {
+          "description": "the tabs in their order, only in format 1",
+          "items": {
+            "properties": {
+              "name": {
+                "description": "name of the tab, which goes to its first pane",
+                "type": "string"
+              },
+              "root": {
+                "description": "the panes of the tab, each becomes a tab in a stack",
+                "properties": {
+                  "command": {
+                    "description": "program of the pane with its arguments, the default shell if missing",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "dir": {
+                    "description": "absolute directory of the pane on the server's machine",
+                    "type": "string"
+                  },
+                  "direction": {
+                    "description": "right or down for a split, missing for a pane",
+                    "enum": [
+                      "right",
+                      "down"
+                    ],
+                    "type": "string"
+                  },
+                  "env": {
+                    "description": "KEY=value variables on top of the default environment",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "first": {
+                    "description": "left or upper part of a split",
+                    "type": "object"
+                  },
+                  "name": {
+                    "description": "name of the pane",
+                    "type": "string"
+                  },
+                  "ratio": {
+                    "description": "share of the first part of a split, between 0 and 1",
+                    "type": "number"
+                  },
+                  "second": {
+                    "description": "right or lower part",
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "root"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "format"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "layout.apply",
+    "summary": "Build the stacks and tabs of a layout",
+    "command": "qcrew layout apply",
+    "args": {
+      "properties": {
+        "focus": {
+          "description": "show the first new tab",
+          "type": "boolean"
+        },
+        "layout": {
+          "description": "the layout to build",
+          "properties": {
+            "format": {
+              "description": "number of the format: 2, or 1 with tabs that are split into panes, which is only read",
+              "type": "integer"
+            },
+            "name": {
+              "description": "name of the space, used for a new one",
+              "type": "string"
+            },
+            "root": {
+              "description": "the stacks with their tabs, in format 2",
+              "properties": {
+                "direction": {
+                  "description": "right or down for a split, missing for a stack",
+                  "type": "string"
+                },
+                "first": {
+                  "description": "left or upper part of a split",
+                  "type": "object"
+                },
+                "ratio": {
+                  "description": "share of the first part of a split, between 0 and 1",
+                  "type": "number"
+                },
+                "second": {
+                  "description": "right or lower part",
+                  "type": "object"
+                },
+                "tabs": {
+                  "description": "the tabs of a stack in their order",
+                  "items": {
+                    "properties": {
+                      "command": {
+                        "description": "program of the pane with its arguments, the default shell if missing",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "dir": {
+                        "description": "absolute directory of the pane on the server's machine",
+                        "type": "string"
+                      },
+                      "env": {
+                        "description": "KEY=value variables on top of the default environment",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "kind": {
+                        "description": "what the tab shows in place of a terminal: overview, files, git or file",
+                        "enum": [
+                          "overview",
+                          "files",
+                          "git",
+                          "file"
+                        ],
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "name of the tab",
+                        "type": "string"
+                      },
+                      "pane_name": {
+                        "description": "name of its pane",
+                        "type": "string"
+                      },
+                      "path": {
+                        "description": "file below dir that a tab of kind file shows",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "tabs": {
+              "description": "the tabs in their order, only in format 1",
+              "items": {
+                "properties": {
+                  "name": {
+                    "description": "name of the tab, which goes to its first pane",
+                    "type": "string"
+                  },
                   "root": {
-                    "description": "the split tree of the tab",
+                    "description": "the panes of the tab, each becomes a tab in a stack",
                     "properties": {
                       "command": {
                         "description": "program of the pane with its arguments, the default shell if missing",
@@ -7600,7 +8583,7 @@
                         "type": "string"
                       },
                       "ratio": {
-                        "description": "share of the first part of a split, 0.1 to 0.9",
+                        "description": "share of the first part of a split, between 0 and 1",
                         "type": "number"
                       },
                       "second": {
@@ -7617,130 +8600,23 @@
                 "type": "object"
               },
               "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "the tabs in their order"
-        }
-      },
-      "required": [
-        "format",
-        "tabs"
-      ],
-      "type": "object"
-    }
-  },
-  {
-    "name": "layout.apply",
-    "summary": "Build the tabs of a layout",
-    "command": "qcrew layout apply",
-    "args": {
-      "properties": {
-        "focus": {
-          "description": "show the first new tab",
-          "type": "boolean"
-        },
-        "layout": {
-          "description": "the layout to build",
-          "properties": {
-            "format": {
-              "description": "number of the format, 1",
-              "type": "integer"
-            },
-            "name": {
-              "description": "name of the space, used for a new one",
-              "type": "string"
-            },
-            "tabs": {
-              "anyOf": [
-                {
-                  "items": {
-                    "properties": {
-                      "name": {
-                        "description": "name of the tab",
-                        "type": "string"
-                      },
-                      "root": {
-                        "description": "the split tree of the tab",
-                        "properties": {
-                          "command": {
-                            "description": "program of the pane with its arguments, the default shell if missing",
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "dir": {
-                            "description": "absolute directory of the pane on the server's machine",
-                            "type": "string"
-                          },
-                          "direction": {
-                            "description": "right or down for a split, missing for a pane",
-                            "enum": [
-                              "right",
-                              "down"
-                            ],
-                            "type": "string"
-                          },
-                          "env": {
-                            "description": "KEY=value variables on top of the default environment",
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "first": {
-                            "description": "left or upper part of a split",
-                            "type": "object"
-                          },
-                          "name": {
-                            "description": "name of the pane",
-                            "type": "string"
-                          },
-                          "ratio": {
-                            "description": "share of the first part of a split, 0.1 to 0.9",
-                            "type": "number"
-                          },
-                          "second": {
-                            "description": "right or lower part",
-                            "type": "object"
-                          }
-                        },
-                        "type": "object"
-                      }
-                    },
-                    "required": [
-                      "root"
-                    ],
-                    "type": "object"
-                  },
-                  "type": "array"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "the tabs in their order"
             }
           },
           "required": [
-            "format",
-            "tabs"
+            "format"
           ],
           "type": "object"
         },
         "new_space": {
-          "description": "create a space that holds the tabs",
+          "description": "create a space for the layout",
           "type": "boolean"
         },
         "space": {
-          "description": "add the tabs to this space",
+          "description": "add the tabs to this space, those of the first stack to its active one",
           "type": "string"
         },
         "tab": {
-          "description": "replace this tab and end its programs, the layout holds one tab",
+          "description": "replace this tab and end its program",
           "type": "string"
         }
       },
@@ -7763,7 +8639,7 @@
               "type": "null"
             }
           ],
-          "description": "the new panes"
+          "description": "their panes, in the same order, empty without a terminal"
         },
         "space": {
           "description": "space of the new tabs",
@@ -7781,7 +8657,7 @@
               "type": "null"
             }
           ],
-          "description": "the new tabs"
+          "description": "the new tabs, or the one with files, git or an overview that was there"
         }
       },
       "required": [
@@ -8052,6 +8928,71 @@
     }
   },
   {
+    "name": "script.folder",
+    "summary": "Say where scripts of other machines are kept",
+    "view": "own",
+    "result": {
+      "properties": {
+        "path": {
+          "description": "folder of the copied scripts on the machine of the server",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "script.keep",
+    "summary": "Send a part of a script, the last one keeps it as a file that a pane can run",
+    "view": "own",
+    "args": {
+      "properties": {
+        "data": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "bytes of the part, base64"
+        },
+        "name": {
+          "description": "name of the file, whose ending is kept; what no file name may hold is replaced",
+          "type": "string"
+        },
+        "offset": {
+          "description": "where the part starts, 0 for a new script",
+          "type": "integer"
+        },
+        "size": {
+          "description": "size of the whole script in bytes, at most 1 MiB",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "size",
+        "offset",
+        "data"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "path": {
+          "description": "file of the script, only in the answer to the last part",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "path.of",
     "summary": "Read the full path of a folder or file",
     "args": {
@@ -8069,7 +9010,7 @@
           "type": "string"
         },
         "space": {
-          "description": "space whose folder is the root, not needed with root",
+          "description": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
           "type": "string"
         }
       },
@@ -8476,7 +9417,7 @@
   },
   {
     "name": "pane.edit_scrollback",
-    "summary": "Open the output of a pane in the editor",
+    "summary": "Open the output of a pane in the editor, in a tab of its own",
     "args": {
       "properties": {
         "focus": {
@@ -10156,6 +11097,31 @@
     }
   },
   {
+    "name": "prompt.send",
+    "summary": "Put text into the input field of an agent and send it off",
+    "args": {
+      "properties": {
+        "pane": {
+          "description": "pane of the agent",
+          "type": "string"
+        },
+        "state": {
+          "description": "state from opening the prompt to replace the field, else the text is pasted",
+          "type": "string"
+        },
+        "text": {
+          "description": "the prompt to send",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "text"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "command.run",
     "summary": "Run a shell command in the folder of a pane",
     "view": "own",
@@ -10771,7 +11737,7 @@
                   "type": "object"
                 },
                 "pane": {
-                  "description": "focused pane",
+                  "description": "focused pane, or the tab in view if that has no terminal",
                   "type": "string"
                 }
               },
@@ -10793,6 +11759,10 @@
                 "idle",
                 "unknown"
               ],
+              "type": "string"
+            },
+            "stack": {
+              "description": "stack concerned",
               "type": "string"
             },
             "tab": {
@@ -10819,6 +11789,53 @@
                 "type": "string"
               },
               "description": "with space.metadata the values of the space now",
+              "type": "object"
+            },
+            "view": {
+              "description": "what the receiver looks at now, if the event is about that",
+              "properties": {
+                "active": {
+                  "description": "active tab of every stack of the space",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "client": {
+                  "description": "the calling client",
+                  "type": "string"
+                },
+                "pane": {
+                  "description": "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
+                  "type": "string"
+                },
+                "shown": {
+                  "description": "those of them in sight, only the tab in view while one stack shows alone",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "space": {
+                  "description": "space in view",
+                  "type": "string"
+                },
+                "stack": {
+                  "description": "active stack of the space",
+                  "type": "string"
+                },
+                "tab": {
+                  "description": "tab in view",
+                  "type": "string"
+                },
+                "terminal": {
+                  "description": "pane used last in the space, if the tab in view has none",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "client"
+              ],
               "type": "object"
             }
           },
@@ -10970,6 +11987,10 @@
         "cols": {
           "description": "width in character cells",
           "type": "integer"
+        },
+        "one_tab": {
+          "description": "the client shows only the active tab of the active stack",
+          "type": "boolean"
         },
         "rows": {
           "description": "height in character cells",

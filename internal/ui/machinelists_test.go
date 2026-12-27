@@ -189,7 +189,7 @@ func TestMenuOfAMachine(t *testing.T) {
 		}
 		f.send(keys("esc")...)
 		f.rightClick(host)
-		if got := f.labels(); !slices.Equal(got, []string{"New space here", "Reconnect", "Rename", "Remove", "Collapse", "Machines"}) {
+		if got := f.labels(); !slices.Equal(got, []string{"New space here", "Reconnect", "Rename", "Collapse", "Machines", "Remove"}) {
 			t.Errorf("the other offers %q", got)
 		}
 		f.choose("New space here")
@@ -203,7 +203,7 @@ func TestMenuOfAMachine(t *testing.T) {
 		f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
 		f.pass(LongPressDelay)
 		f.send(longMsg{}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
-		if got := f.labels(); !slices.Equal(got, []string{"Reconnect", "Rename", "Remove", "Collapse", "Machines"}) {
+		if got := f.labels(); !slices.Equal(got, []string{"Reconnect", "Rename", "Collapse", "Machines", "Remove"}) {
 			t.Errorf("a machine that is gone offers %q", got)
 		}
 		delete(f.refuse, "one")
@@ -301,7 +301,7 @@ func TestAreasFollowTheChosenSpace(t *testing.T) {
 			t.Errorf("branch %q", head)
 		}
 		one := f.model.machines()[1]
-		if area := f.areas[len(f.areas)-1]; area.client != one.Client || f.model.client.Client != one.Client {
+		if area := f.opened(); area.client != one.Client || f.model.client.Client != one.Client {
 			t.Error("the areas are not on the machine of the space")
 		}
 		if one.State != machines.Connected {

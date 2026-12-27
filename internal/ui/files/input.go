@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
@@ -19,12 +20,6 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 		a.host.Paste()
 	case msg.String() == keyEndSudo && a.sudoOpen():
 		a.stopSudo()
-	case p == nil:
-		return a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
-	case p.edit != nil:
-		a.editKey(p.edit, msg)
-	case p.file != nil:
-		a.fileKey(p, msg)
 	case p.pick != nil:
 		a.pickKey(p, msg)
 	case p.grep != nil:
@@ -35,15 +30,10 @@ func (a *Area) key(msg tea.KeyPressMsg) (done bool) {
 	return false
 }
 
-// field is the one-line field of the kit that is typed into: a filter or the search of an open file.
+// field is the one-line field of the kit that is typed into: a filter.
 func (p *place) field() kitField {
 	var f kitField
 	switch {
-	case p == nil || p.edit != nil:
-	case p.file != nil:
-		if p.file.view != nil {
-			f = p.file.view
-		}
 	case p.pick != nil:
 		f = p.pick.browser
 	case p.grep != nil:
@@ -60,30 +50,6 @@ func (p *place) field() kitField {
 type kitField interface {
 	Input() tui.InputFocus
 	Paste(text string) bool
-}
-
-// takeCopy gives the clipboard what such a field has copied.
-func (a *Area) takeCopy() {
-	if text, ok := a.keys.TakeCopy(); ok {
-		a.host.Copy(text)
-	}
-}
-
-func (a *Area) fileKey(p *place, msg tea.KeyPressMsg) {
-	v := p.file.view
-	switch {
-	case v != nil && msg.Keystroke() == "ctrl+f" && v.Input() != tui.InputText:
-		v.Act(tui.ActionSearch)
-	case v != nil && v.Update(msg):
-	case a.keys.Is(msg, tui.ActionEdit, tui.InputNavigation):
-		a.startEdit(p)
-	case a.keys.Is(msg, tui.ActionBack, tui.InputNavigation):
-		a.closeFile(p)
-	case msg.String() == barCopyPath:
-		a.filePath(p, false)
-	case msg.String() == barInsertPath:
-		a.filePath(p, true)
-	}
 }
 
 func (a *Area) grepKey(p *place, msg tea.KeyPressMsg) {
@@ -180,22 +146,16 @@ func (a *Area) openSelected(p *place) {
 
 func (a *Area) openEntry(p *place, dir []string, e tui.FileEntry) {
 	if _, usable := p.listing(dir).find(e.Name); !usable {
-		p.file = &document{path: e.Name, message: "This name cannot be opened."}
+		a.tell(p, "This name cannot be opened.")
 		return
 	}
-	a.openFile(p, p.root, entryPath(dir, e.Name), 0, "")
+	a.tell(p, "")
+	a.openFile(p.root, entryPath(dir, e.Name), ui.FileSpot{})
 }
 
-func (a *Area) closeFile(p *place) {
-	p.file = nil
-	if p.grep == nil {
-		if p.browser == nil {
-			a.open(p, nil)
-			return
-		}
-		a.refresh(p)
-		a.askMarks(p)
-	}
+// openFile shows a file in a tab of its own.
+func (a *Area) openFile(root, path string, spot ui.FileSpot) {
+	a.host.OpenFile(api.FilesAt{Root: root, Path: path}, spot)
 }
 
 func (a *Area) closeGrep(p *place) {
@@ -208,12 +168,9 @@ func (a *Area) closeGrep(p *place) {
 func (a *Area) paste(text string) {
 	p := a.at
 	switch {
-	case p == nil:
-	case p.edit != nil:
-		a.editPaste(p.edit, text)
-	case p.file == nil && p.pick != nil:
+	case p.pick != nil:
 		a.pickPaste(p.pick, text)
-	case p.file == nil && p.grep != nil && p.grep.typing:
+	case p.grep != nil && p.grep.typing:
 		p.grep.input.Insert(text)
 	case p.field() != nil:
 		was := p.browser != nil && p.browser.Searching()
@@ -244,21 +201,15 @@ func (a *Area) pasteList(p *place, text string) {
 	a.host.DropFiles(in, marked, text)
 }
 
-// HoverAt implements ui.Hoverer.
-func (a *Area) HoverAt(x, y int) (ui.Rect, bool) { return ui.HoverTarget(a.targets, a.bars, x, y) }
-
 // gesture takes the mouse. Only a list tells a double click from a click.
 func (a *Area) gesture(g ui.Gesture) {
 	p := a.at
 	switch {
-	case p == nil:
 	case g.Kind == ui.WheelStep && !g.Sideways:
 		a.wheel(p, g.Steps)
 	case a.grip.Own(a.bars, g, g.LX, g.LY) || a.grip.Kit(a.targets, g, g.LX, g.LY):
 	case a.barClick(g):
-	case a.inText(p, g):
-	case p.edit != nil:
-		a.editGesture(p.edit, g)
+	case a.inSearch(p, g) || a.selects(g):
 	case g.Kind == ui.LongPress || g.Kind == ui.Click && g.Button == ui.Right:
 		a.contextMenu(p, g.LX, g.LY)
 	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
@@ -268,16 +219,8 @@ func (a *Area) gesture(g ui.Gesture) {
 
 func (a *Area) wheel(p *place, steps int) {
 	switch {
-	case p.pick != nil && p.file == nil && p.edit == nil:
+	case p.pick != nil:
 		p.pick.browser.Wheel(steps)
-	case p.edit != nil && p.edit.compare != nil:
-		p.edit.compare.scroll(steps)
-	case p.edit != nil:
-		p.edit.editor.Wheel(steps)
-	case p.file != nil:
-		if p.file.view != nil {
-			p.file.view.Wheel(steps)
-		}
 	case p.grep != nil:
 		p.grep.list.Wheel(steps)
 	case p.browser != nil:
@@ -289,10 +232,6 @@ func (a *Area) click(p *place, g ui.Gesture) {
 	r := tui.NewMouseMap(a.targets, true, nil).Handle(tea.MouseClickMsg{Button: tea.MouseLeft, X: g.LX, Y: g.LY})
 	r.Double = g.Kind == ui.DoubleClick // the map is new for each click and knows none
 	switch {
-	case p.file != nil:
-		if p.file.view != nil {
-			p.file.view.Click(r)
-		}
 	case p.pick != nil:
 		a.pickClick(p, r)
 	case p.grep != nil:
@@ -315,16 +254,5 @@ func (a *Area) click(p *place, g ui.Gesture) {
 			a.mayFold(p)
 		}
 		a.keepSelection(p, r.Action == keyHidden)
-	}
-}
-
-func (a *Area) editGesture(b *buffer, g ui.Gesture) {
-	switch {
-	case g.Kind == ui.WheelStep && b.compare != nil:
-		b.compare.sideways(g.Steps)
-	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
-		a.editClick(b, g)
-	default:
-		a.drag(b, g)
 	}
 }

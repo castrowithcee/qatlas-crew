@@ -105,15 +105,26 @@ func addObjects(out *suggestions, v view, kind api.Kind) {
 			add(sp.ID, sp.Name)
 			continue
 		}
+		if kind == api.KindStack {
+			for _, st := range sp.Stacks() {
+				var names []string
+				for _, t := range sp.StackTabs(st.ID) {
+					names = append(names, v.model.TabName(sp, t))
+				}
+				add(st.ID, sp.Name+" / "+strings.Join(names, ", "))
+			}
+			continue
+		}
 		for _, t := range sp.Tabs {
 			if kind == api.KindTab {
-				add(t.ID, sp.Name+" / "+sp.TabName(t))
+				add(t.ID, sp.Name+" / "+v.model.TabName(sp, t))
 				continue
 			}
-			for _, id := range t.PaneIDs() {
-				p := panes[id]
-				add(id, strings.Join([]string{t.Pane(id).Name, p.Agent, p.Title}, " "))
+			if t.Kind != state.KindTerminal {
+				continue
 			}
+			p := panes[t.Pane.ID]
+			add(t.Pane.ID, strings.Join([]string{t.Pane.Name, p.Agent, p.Title}, " "))
 		}
 	}
 }

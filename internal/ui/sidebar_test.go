@@ -61,7 +61,7 @@ func (f *fixture) names() []string {
 // agent puts an agent into the first pane of a tab.
 func (f *fixture) agent(tab *state.Tab, name, status string) state.ID {
 	f.t.Helper()
-	id := tab.PaneIDs()[0]
+	id := tab.Pane.ID
 	f.server.SetAgents(tab.ID, status)
 	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: name, AgentStatus: status, Program: name})
 	f.settle()
@@ -130,6 +130,43 @@ func TestSidebarScreens(t *testing.T) {
 	}
 }
 
+// "Menu" and "New space" stay at the top, whatever shows below them.
+func TestSidebarButtonsStayAtTheTop(t *testing.T) {
+	f := start(t, 100, 24, spacesNamed("api", "web"))
+	f.agent(f.space("api").Tabs[0], "claude", api.AgentWorking)
+	click := func(id string, opened func() bool) {
+		t.Helper()
+		if _, y := f.find(id); y != 0 {
+			t.Errorf("%s is at row %d", id, y)
+		}
+		f.on(id)
+		if !opened() {
+			t.Errorf("%s opens nothing", id)
+		}
+		f.press("esc")
+	}
+	menu := func() bool { return len(f.entries()) > 0 }
+	picker := func() bool { return f.model.picker != nil }
+	both := func() {
+		t.Helper()
+		x, _ := f.find("menu")
+		if next, _ := f.find("newspace"); next <= x {
+			t.Error("the menu is not first")
+		}
+		click("menu", menu)
+		click("newspace", picker)
+	}
+	both()
+	f.on("agentstab")
+	both()
+	f.on("sidetoggle")
+	f.mustHave(false, "newspace")
+	click("menu", menu)
+	f.on("sidetoggle")
+	f.stack()
+	both()
+}
+
 func TestSidebarWithLongAndWideNames(t *testing.T) {
 	f := start(t, 70, 20, func(s *state.Session) {
 		sp, _ := s.FindSpace(s.NewSpace("漢字漢字漢字漢字漢字漢字漢字", ""))
@@ -167,7 +204,7 @@ func TestSidebarScrolls(t *testing.T) {
 		f.agent(sp.Tabs[0], "claude", api.AgentIdle)
 	}
 	at := func(i int) string { return "space:" + string(f.client.Spaces()[i].ID) }
-	pane := func(i int) string { return "agent:" + string(f.client.Spaces()[i].Tabs[0].PaneIDs()[0]) }
+	pane := func(i int) string { return "agent:" + string(f.client.Spaces()[i].Tabs[0].Pane.ID) }
 	f.stack()
 	f.snapshot("side_many")
 	f.mustHave(true, at(0), pane(0), "spacebar", "agentbar")
@@ -426,7 +463,7 @@ func TestNoSidebarInNarrowTerminals(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Cleanup(c.Close)
-			f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side)}
+			f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side, nil)}
 			f.send(tea.WindowSizeMsg{Width: width, Height: 20})
 			f.want()
 			f.mustHave(width > narrowWidth, "sidetoggle")
@@ -434,23 +471,26 @@ func TestNoSidebarInNarrowTerminals(t *testing.T) {
 	}
 }
 
-func TestSpaceKeepsACoveringArea(t *testing.T) {
-	f, files, _ := withAreas(t, wide, 12)
+func TestSpaceShowsItsLastTab(t *testing.T) {
+	f, _, _ := withAreas(t, wide, 12)
 	f.server.Change(func(s *state.Session) { s.NewSpace("two", "") })
-	f.on("area:1")
-	files.take()
-	f.requests()
+	f.settle()
+	f.on("area:files")
 	f.on("space:" + string(f.space("two").ID))
 	f.settle()
-	f.took(files, "shown")
-	if f.model.areas.open != 1 {
-		t.Error("the area has closed")
+	if f.shownKind() != state.KindTerminal {
+		t.Error("the other space shows files")
+	}
+	f.on("space:" + string(f.space("one").ID))
+	f.settle()
+	if f.shownKind() != state.KindFiles {
+		t.Error("the space came back with another tab")
 	}
 	pane := f.agent(f.space("one").Tabs[0], "claude", api.AgentIdle)
 	f.on("agentstab")
 	f.on("agent:" + string(pane))
 	f.settle()
-	if f.model.areas.open != 0 {
+	if f.client.Focused() != pane {
 		t.Error("the area hides the agent")
 	}
 }

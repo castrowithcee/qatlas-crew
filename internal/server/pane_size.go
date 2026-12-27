@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
@@ -96,4 +97,61 @@ func (p *pane) resize(term pty.Terminal, size pty.Size) {
 		}
 	}
 	p.show()
+}
+
+func init() { methods[api.MethodPaneInset] = handle((*client).paneInset) }
+
+// maxInset is wider than any terminal.
+const maxInset = 1 << 16
+
+func (c *client) paneInset(p api.PaneInset) (any, error) {
+	if min(p.Cols, p.Rows) < 0 || max(p.Cols, p.Rows) > maxInset {
+		return nil, invalid("inset of %d columns and %d rows", p.Cols, p.Rows)
+	}
+	if _, err := c.find(p.Pane); err != nil {
+		return nil, err
+	}
+	return nil, c.s.update(launch{}, func() error {
+		if !c.attached {
+			return errNotAttached
+		}
+		if c.insets == nil {
+			c.insets = map[state.ID]paneInset{}
+		}
+		c.insets[p.Pane] = paneInset{PaneInset: p}
+		c.s.sync(launch{}) // no event says so
+		return nil
+	})
+}
+
+// paneInset is what a client keeps free, and the tab where it has the pane.
+type paneInset struct {
+	api.PaneInset
+	tab state.ID
+}
+
+// inset is how many columns and rows of a pane are kept free in the tab that decides
+// its size. What a client covers in another one does not count. The caller holds s.mu.
+func (s *Server) inset(id, tab state.ID) (cols, rows int) {
+	for c := range s.clients {
+		in, ok := c.insets[id]
+		if !ok || !c.inFront() {
+			continue
+		}
+		// Out of sight it stays where the client had the pane last.
+		if sp, t, err := s.session.TabFor(c.id, id); err == nil && (in.tab == "" || c.at(sp.ID)) {
+			in.tab = t.ID
+			c.insets[id] = in
+		}
+		if in.tab == tab {
+			cols, rows = max(cols, in.Cols), max(rows, in.Rows)
+		}
+	}
+	return cols, rows
+}
+
+// at reports whether c looks at the space. The caller holds s.mu.
+func (c *client) at(space state.ID) bool {
+	v, err := c.s.session.View(c.id)
+	return err == nil && v.Space == space
 }

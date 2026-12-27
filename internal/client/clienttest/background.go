@@ -11,14 +11,15 @@ import (
 func capabilities(lacks []string) []string {
 	all := []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages, proto.CapAllKeys,
 		proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
-		proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer}
+		proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapPaneInset,
+		proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors}
 	return slices.DeleteFunc(all, func(c string) bool { return slices.Contains(lacks, c) })
 }
 
 // attach is called with mu held.
 func (s *Server) attach(p params) error {
 	s.attached = true
-	return errors.Join(s.session.Join(me, p.Cols, p.Rows), s.place(p.Background == true))
+	return errors.Join(s.session.Join(me, p.Cols, p.Rows), s.session.SetOneTab(me, p.OneTab), s.place(p.Background == true))
 }
 
 // place is called with mu held.

@@ -73,7 +73,7 @@ func (h *history) open(from, label, path string) {
 
 func (h *history) name() string { return "History" }
 
-func (h *history) gitAt() api.GitAt { return api.GitAt{Space: h.at.space, Repo: h.repo} }
+func (h *history) gitAt() api.GitAt { return api.GitAt{Space: h.at.tab, Repo: h.repo} }
 
 func (h *history) refresh() {
 	if h.commit != nil {
@@ -296,6 +296,7 @@ func (h *history) choices() []ui.Choice {
 		choices = append(choices, choice("Show commit", actionCommit),
 			ui.Choice{Label: "Copy hash", Msg: action{h, actionCopyHash, l.all[l.sel].ID}})
 	}
+	choices = append(choices, ui.Choice{})
 	if l.path != "" {
 		choices = append(choices, choice("All files", buttonAllFiles))
 	}

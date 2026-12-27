@@ -198,7 +198,7 @@ func editing(t *testing.T, width, height int, d *disk, name string) *fixture {
 	f := opened(t, width, height, d)
 	f.open(name)
 	f.click("Edit")
-	if f.area.at.edit == nil && !f.shows("Draft found") {
+	if f.editor() == nil && !f.shows("Draft found") {
 		t.Fatalf("no editor\n%s", strings.Join(f.screen(), "\n"))
 	}
 	return f
@@ -216,7 +216,7 @@ var (
 // text is what the editor holds.
 func (f *fixture) text() string {
 	f.t.Helper()
-	s, _ := f.area.at.edit.editor.Snapshot()
+	s, _ := f.editor().editor.Snapshot()
 	return s
 }
 

@@ -1,4 +1,4 @@
-// Package state is the pure session model: spaces, tabs, split panes, clients
+// Package state is the pure session model: spaces, stacks, tabs, clients
 // and change events. It knows no processes, files or clock.
 package state
 
@@ -30,6 +30,7 @@ const (
 	prefixTab     = "tb"
 	prefixPane    = "pn"
 	prefixGroup   = "gr"
+	prefixStack   = "st"
 )
 
 func (s *Session) newID(prefix string) ID {
@@ -43,26 +44,25 @@ func idNumber(id ID) (uint64, error) {
 	return strconv.ParseUint(number, 36, 64)
 }
 
-// eachShort calls fn for every space, tab and pane with its short form:
-// "w1" for a space, "w1:t2" for a tab and "w1:p3" for a pane. Pane numbers
-// count through all tabs of the space. Short forms shift when objects move or
-// close and are for display and typing only.
+// eachShort calls fn for every space, stack, tab and pane with its short form:
+// "w1" for a space, "w1:s1" for a stack, "w1:t2" for a tab and "w1:p3" for a
+// pane. Tab and pane numbers count through all stacks of the space, and the pane
+// form of a tab without a terminal stands for the tab. Short forms shift when
+// objects move or close and are for display and typing only.
 func (s *Session) eachShort(fn func(id ID, short string) bool) {
 	for i, sp := range s.Spaces {
 		w := "w" + strconv.Itoa(i+1)
 		if !fn(sp.ID, w) {
 			return
 		}
-		n := 0
-		for j, t := range sp.Tabs {
-			if !fn(t.ID, fmt.Sprintf("%s:t%d", w, j+1)) {
+		for j, id := range sp.stackIDs() {
+			if !fn(id, fmt.Sprintf("%s:s%d", w, j+1)) {
 				return
 			}
-			for _, p := range t.Root.leaves() {
-				n++
-				if !fn(p.ID, fmt.Sprintf("%s:p%d", w, n)) {
-					return
-				}
+		}
+		for j, t := range sp.Tabs {
+			if !fn(t.ID, fmt.Sprintf("%s:t%d", w, j+1)) || !fn(t.Key(), fmt.Sprintf("%s:p%d", w, j+1)) {
+				return
 			}
 		}
 	}

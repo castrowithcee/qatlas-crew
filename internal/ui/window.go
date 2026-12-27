@@ -46,7 +46,8 @@ type windowLayout struct {
 	box, head, close, rule Rect
 	content                Rect
 	border                 bool
-	manageAt, buttonsAt    []Rect // of manage and buttons
+	manageAt, buttonsAt    []Rect   // of manage and buttons
+	managed                []string // the labels of manage with their icons
 }
 
 func (w popupWindow) full(m *Model) bool { return w.fills && m.narrow() }
@@ -157,7 +158,17 @@ func (w popupWindow) foot(m *Model) (at []Rect, rows int) {
 
 // placeHead puts what manages the content beside ×, and the title where there is room left.
 func (l *windowLayout) placeHead(m *Model, x int) {
-	widths := buttonWidths(m, l.manage)
+	var widths []int
+	var actions []look.Action
+	for _, b := range l.manage {
+		text := look.Labeled(m.iconStyles(), b.label)
+		l.managed = append(l.managed, text)
+		widths = append(widths, m.method.StringWidth(text)+2)
+		actions = append(actions, look.Action{Label: b.label})
+	}
+	if look.Observe != nil && len(actions) > 0 {
+		look.Observe(actions)
+	}
 	end := l.close.X
 	if len(widths) > 0 {
 		at := end - 1
@@ -179,16 +190,16 @@ func (l windowLayout) place(m *Model, add func(Surface, target)) {
 	add(Surface{ID: "outside", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onOutside})
 	add(Surface{ID: "popup", Rect: l.box}, target{kind: onPopup})
 	for i, b := range l.manage {
-		add(Surface{ID: b.surface, Rect: l.manageAt[i]}, b.target)
+		add(Surface{ID: b.surface, Rect: l.manageAt[i]}, b.tipped())
 	}
 	for i, b := range l.buttons {
-		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.target)
+		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.tipped())
 	}
 	add(Surface{ID: "popupclose", Rect: l.close}, target{kind: onOutside})
 }
 
 // draw clears the window and draws all but its content.
-func (l windowLayout) draw(c *canvas) {
+func (l windowLayout) draw(m *Model, c *canvas) {
 	t := look.Current()
 	c.ClearArea(uv.Rect(l.box.X, l.box.Y, l.box.Width, l.box.Height))
 	if l.border {
@@ -204,10 +215,8 @@ func (l windowLayout) draw(c *canvas) {
 		if l.manage[i].chosen {
 			style.Underline = uv.UnderlineSingle
 		}
-		c.line(r.X, r.Y, r.Width, span{" " + l.manage[i].label + " ", style})
-		if i > 0 && r.Width > 0 {
-			c.line(r.X-1, r.Y, 1, span{"•", t.ButtonKey})
-		}
+		c.line(r.X, r.Y, r.Width, span{" " + l.managed[i] + " ", style})
+		m.markIcons(c, r, look.IconNames()...)
 	}
 	for i, r := range l.buttonsAt {
 		b, style := l.buttons[i], t.Button

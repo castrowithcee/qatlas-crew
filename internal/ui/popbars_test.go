@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -67,7 +68,7 @@ func TestScrollBarOfThePicker(t *testing.T) {
 func TestScrollBarOfAMenuAndTheSwitcher(t *testing.T) {
 	f := start(t, 20, 6, panes)
 	x, y := 0, 0
-	f.model.openMenu(x, y, nil, make([]entry, 30))
+	f.model.openMenu(x, y, nil, slices.Repeat([]entry{{label: "one"}}, 30))
 	f.scrollsWindow(func() int { return f.model.pop.(*contextMenu).menu.First() })
 	f.model.closePopup()
 
@@ -105,7 +106,7 @@ func TestScrollBarOfThePromptWindow(t *testing.T) {
 	f.send(tea.PasteMsg{Content: rows.String()})
 	text := f.promptText()
 	var bar tui.Rect
-	for _, target := range f.model.promptPage().targets {
+	for _, target := range f.model.promptPage(f.placed()).targets {
 		if target.Item == kitBar {
 			bar = target.Rect
 		}

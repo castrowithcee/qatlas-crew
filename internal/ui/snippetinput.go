@@ -1,0 +1,226 @@
+package ui
+
+import (
+	"slices"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
+)
+
+// The keyboard and the mouse of the form of a snippet.
+
+func (f *snippetForm) key(m *Model, k tea.Key) {
+	switch {
+	case keyName(k) == "ctrl+s":
+		if !k.IsRepeat {
+			f.save(m)
+		}
+	case k.Code == tea.KeyTab && k.Mod&^tea.ModShift == 0:
+		f.move(m, k.Mod&tea.ModShift != 0)
+	case f.focus == partText && f.editorKey(m, k):
+	case k.Code == tea.KeyEscape:
+		f.cancel(m)
+	case f.focus == partSave || f.focus == partCancel:
+		f.footKey(m, k)
+	default:
+		f.partKey(m, k)
+	}
+}
+
+// editorKey gives a key to the text and reports whether it took it.
+func (f *snippetForm) editorKey(m *Model, k tea.Key) bool {
+	res, handled := f.text.Update(tea.KeyPressMsg(k))
+	if handled {
+		f.edited(m, res)
+	}
+	return handled
+}
+
+func (f *snippetForm) edited(m *Model, r tui.EditorResult) {
+	if r.Copy {
+		m.clip = r.Text
+	}
+	if r.Paste {
+		m.pasteKey()
+	}
+	f.syncVars()
+	f.follow = true
+	note := ""
+	if r.Err != nil {
+		note = "The text would become too long."
+	}
+	f.say(m, note)
+}
+
+func (f *snippetForm) footKey(m *Model, k tea.Key) {
+	switch {
+	case k.Code != tea.KeyEnter && k.Code != tea.KeyKpEnter && k.Code != tea.KeySpace:
+	case f.focus == partSave:
+		f.save(m)
+	default:
+		f.cancel(m)
+	}
+}
+
+// partKey is for a field to type in or a button of the content.
+func (f *snippetForm) partKey(m *Model, k tea.Key) {
+	part, ok := f.part(m, f.focus)
+	if !ok {
+		return
+	}
+	enter := k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter
+	switch {
+	case part.field == nil:
+		if enter || k.Code == tea.KeySpace {
+			f.press(m, part)
+		}
+		return
+	case f.focus == partTag && enter:
+		f.commitTags(true)
+	case f.focus == partTag && k.Code == tea.KeyBackspace && f.tag.String() == "":
+		if n := len(f.tags); n > 0 {
+			f.tags = f.tags[:n-1]
+		}
+	case enter:
+		f.move(m, false)
+		return
+	default:
+		part.field.edit(m, k)
+		f.commitTags(false)
+		f.syncVars()
+	}
+	f.follow = true
+	f.say(m, "")
+}
+
+// order are the parts that can have the keyboard, as tab goes through them.
+func (f *snippetForm) order(m *Model) []string {
+	var out []string
+	for _, p := range f.layout(m).parts {
+		if p.key != "" {
+			out = append(out, p.key)
+		}
+	}
+	return append(out, partCancel, partSave)
+}
+
+func (f *snippetForm) move(m *Model, back bool) {
+	order := f.order(m)
+	by := 1
+	if back {
+		by = len(order) - 1
+	}
+	f.focus = order[(max(slices.Index(order, f.focus), 0)+by)%len(order)]
+	f.follow = true
+	m.relayout()
+}
+
+// press does what a button of the content says. The keyboard stays where it
+// is, unless that is gone afterwards.
+func (f *snippetForm) press(m *Model, p formPart) {
+	p.act()
+	if !slices.Contains(f.order(m), f.focus) {
+		f.focus = partTag
+	}
+	f.follow = true
+	f.say(m, "")
+}
+
+func (f *snippetForm) part(m *Model, key string) (formPart, bool) {
+	parts := f.layout(m).parts
+	i := slices.IndexFunc(parts, func(p formPart) bool { return p.key == key })
+	if i < 0 {
+		return formPart{}, false
+	}
+	return parts[i], true
+}
+
+func (f *snippetForm) paste(m *Model, text string) {
+	if f.focus == partText {
+		res, _ := f.text.Paste(text)
+		f.edited(m, res)
+		return
+	}
+	if part, ok := f.part(m, f.focus); ok && part.field != nil {
+		part.field.Insert(text)
+		f.commitTags(false)
+		f.syncVars()
+		f.follow = true
+		f.say(m, "")
+	}
+}
+
+func (f *snippetForm) gesture(m *Model, t target, g Gesture) {
+	switch {
+	case g.Kind == WheelStep:
+		f.wheel(m, t, g)
+	case t.action == partText && f.textGesture(m, g):
+	case t.kind == onOutside:
+		if g.Kind == Click {
+			f.cancel(m)
+		}
+	case t.kind == onItem:
+		f.itemGesture(m, t, g)
+	}
+}
+
+func (f *snippetForm) itemGesture(m *Model, t target, g Gesture) {
+	switch {
+	case t.row == snippetSave:
+		if clicked(g) {
+			f.save(m)
+		}
+		return
+	case t.row == snippetCancel:
+		if clicked(g) {
+			f.cancel(m)
+		}
+		return
+	}
+	part, ok := f.part(m, t.action)
+	switch {
+	case !ok:
+	case part.field != nil:
+		if m.fieldGesture(part.field, g) {
+			f.focus, f.follow = part.key, true
+			m.relayout()
+		}
+	case clicked(g):
+		f.press(m, part)
+	}
+}
+
+func (f *snippetForm) wheel(m *Model, t target, g Gesture) {
+	switch {
+	case g.Sideways:
+	case t.action == partText && f.textRows(m, f.layout(m).view.Width) > f.shownRows(m):
+		f.text.Wheel(g.Steps)
+		m.dirty = true
+	default:
+		f.top, f.follow = f.top+g.Steps*wheelRows, false
+		m.relayout()
+	}
+}
+
+// textGesture places the cursor and selects in the text, and moves its bar.
+func (f *snippetForm) textGesture(m *Model, g Gesture) bool {
+	targets := f.textTargets(m)
+	switch {
+	case targets == nil:
+		return false
+	case m.grip.Kit(targets, g, g.X, g.Y):
+	case clicked(g):
+		mouse := tui.NewMouseMap(targets, true, nil)
+		click := tea.MouseClickMsg(mouseAt(g, g.X, g.Y))
+		if f.text.Mouse(mouse, click) {
+			f.text.Mouse(mouse, tea.MouseReleaseMsg(click))
+		}
+	case g.Button == Left:
+		dragEditor(f.text, targets, g)
+	default:
+		return false
+	}
+	f.focus = partText
+	m.relayout()
+	return true
+}

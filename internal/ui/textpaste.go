@@ -4,8 +4,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // textReadLimit is how long input waits for a clipboard that does not answer.
@@ -26,19 +24,11 @@ type textRead struct {
 	to   any
 }
 
-// areaIn is an area with the space it shows, which can change on its own.
-type areaIn struct {
-	area  Area
-	space state.ID
-}
-
 // typesInto is what has the keyboard besides the panes, nil if nothing has.
 func (m *Model) typesInto() any {
 	switch {
 	case m.pop != nil:
 		return m.pop
-	case m.prompt != nil:
-		return m.prompt
 	case m.picker != nil:
 		return m.picker
 	case m.rename != nil:
@@ -46,7 +36,10 @@ func (m *Model) typesInto() any {
 	case m.mode.kind != noMode:
 		return m.mode.kind
 	case m.areaHasKeys():
-		return areaIn{m.shownArea(), m.areaSpace().ID}
+		return m.activeArea()
+	}
+	if w := m.prompt(); w != nil {
+		return w
 	}
 	return nil
 }
@@ -95,8 +88,12 @@ func (r textRead) fire(m *Model) {
 	if text == "" {
 		text = m.texts.copied
 	}
-	if text != "" && m.typesInto() == r.to {
-		m.paste(text)
+	if m.typesInto() == r.to {
+		if w, ok := r.to.(*promptWindow); ok && w.lasting() && text == "" {
+			m.pasteInAgent() // which may take an image
+		} else if text != "" {
+			m.paste(text)
+		}
 	}
 	for _, msg := range waiting {
 		if !m.waitsForPaste(msg) { // one of them may paste again

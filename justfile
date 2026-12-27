@@ -53,7 +53,8 @@ test-changed base='origin/main':
             .github/* | release.json | tools/release-*) pkgs+=$'\n./internal/release' ;;
             api/*) pkgs+=$'\n./internal/server\n./internal/release' ;;
             skills/*) pkgs+=$'\n./internal/cli' ;;
-            internal/ui/*) pkgs+=$'\n./internal/ui' ;;
+            # The screens of the areas show the frame drawn by internal/ui.
+            internal/ui/*) pkgs+=$'\n./internal/ui\n./internal/ui/files\n./internal/ui/git\n./internal/ui/overview' ;;
         esac
         # Any other file belongs to the nearest package above it, such as test data.
         dir=$(dirname "./$file")

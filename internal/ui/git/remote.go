@@ -25,7 +25,7 @@ type newBranchMsg struct {
 	name string
 }
 
-func (b *branches) gitAt() api.GitAt { return api.GitAt{Space: b.at.space, Repo: b.repo} }
+func (b *branches) gitAt() api.GitAt { return api.GitAt{Space: b.at.tab, Repo: b.repo} }
 
 // checkedOut is the local branch that is checked out, none in a detached state.
 func (b *branches) checkedOut() (api.GitBranch, bool) {

@@ -16,7 +16,7 @@
 |                                            |
 |                                            |
 |                                            |
-| ≡ Switch   one · 1                         |
+| ≡ Switch   one · ❯ 1                       |
 | 0 waiting · 0 working                      |
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|

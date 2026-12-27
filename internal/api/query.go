@@ -9,9 +9,11 @@ import (
 // Methods that ask about panes and wait for events, for commands and scripts.
 // Next to each: arguments, result.
 const (
-	// MethodPaneNeighbor names the pane next to another one, none at an edge.
+	// MethodPaneNeighbor names the pane in the stack beside that of another one, none
+	// at an edge.
 	MethodPaneNeighbor = "pane.neighbor" // PaneDirection, Neighbor
-	// MethodPaneEdges tells on which sides a pane reaches the edge of its tab.
+	// MethodPaneEdges tells on which sides the stack of a pane reaches the edge of the
+	// space.
 	MethodPaneEdges     = "pane.edges"     // Target, Edges
 	MethodPaneProcesses = "pane.processes" // Target, Processes
 	// MethodEventsWait is answered like MethodPaneWait, with the first event
@@ -26,8 +28,8 @@ const (
 	ZoomOff    = "off"
 )
 
-// PaneZoom zooms a pane to its whole tab. ZoomOff ends the zoom of the tab of
-// the pane, whichever pane fills it.
+// PaneZoom is StackZoom for the space of a pane, which the view then has in sight.
+// ZoomToggle ends the zoom only if that is so already.
 type PaneZoom struct {
 	ID   state.ID `json:"id"`
 	Mode string   `json:"mode,omitempty"` // ZoomToggle if empty
@@ -37,13 +39,15 @@ type PaneZoom struct {
 // only ones PaneText holds, and only if PaneRead.Colors is set.
 var StyleSequence = regexp.MustCompile("\x1b\\[[0-9;:]*m")
 
-// Neighbor is the pane on one side of another one, empty at an edge.
+// Neighbor is the pane in the stack on one side of that of another one, empty at an
+// edge. Of several tabs there it is that of the active one, or the tab itself if it
+// has no terminal.
 type Neighbor struct {
 	Pane state.ID `json:"pane"`
 }
 
-// Edges says on which sides a pane reaches the edge of its tab, whether or not
-// a pane is zoomed.
+// Edges says on which sides the stack of a pane reaches the edge of the space,
+// whether or not one shows alone.
 type Edges struct {
 	Left  bool `json:"left"`
 	Right bool `json:"right"`

@@ -46,7 +46,7 @@ func (b *branches) refresh() {
 		return
 	}
 	b.asking = true
-	req := api.GitBranchesRead{GitAt: api.GitAt{Space: b.at.space, Repo: b.repo}, Revision: b.all.Revision}
+	req := api.GitBranchesRead{GitAt: api.GitAt{Space: b.at.tab, Repo: b.repo}, Revision: b.all.Revision}
 	ask(b.a, api.MethodGitBranches, req, func(res api.GitBranches, err error) {
 		b.asking = false
 		switch {
@@ -248,12 +248,12 @@ func (b *branches) choices() []ui.Choice {
 	if !n.Current {
 		choices = append(choices, choice("Switch to this branch", actionSwitch))
 	}
-	choices = append(choices, choice("History of this branch", actionLog), choice("New branch...", actionNew),
+	choices = append(choices, choice("History of this branch", actionLog), ui.Choice{}, choice("New branch...", actionNew),
 		choice("Fetch", actionFetch))
 	if _, ok := b.checkedOut(); ok {
 		choices = append(choices, choice("Pull", actionPull), choice("Push", actionPush))
 	}
-	return append(choices, ui.Choice{Label: "Copy name", Msg: action{b, actionName, n.Name}})
+	return append(choices, ui.Choice{}, ui.Choice{Label: "Copy name", Msg: action{b, actionName, n.Name}})
 }
 
 func (b *branches) typing() bool { return false }

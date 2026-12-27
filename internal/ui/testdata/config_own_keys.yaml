@@ -37,7 +37,6 @@ keys:
   toggle_sidebar: ["prefix+b"]
   fullscreen: ["prefix+f"]
   cycle_area: ["prefix+a"]
-  toggle_area_beside: ["prefix+d"]
   open_notification_target: ["prefix+o"]
   reload_config: ["prefix+shift+r"]
   detach: ["prefix+q"]

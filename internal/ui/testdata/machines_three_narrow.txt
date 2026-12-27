@@ -1,4 +1,4 @@
-|      Spaces 4            Agents 2      |
+|     􎀚 Spaces 4          􎂱 Agents 2     |
 |────────────────────────────────────────|
 | ▾ this machine                         |
 | · home                                 |
@@ -9,7 +9,8 @@
 | ▾ three                              ● |
 | · on three                             |
 | tabs in home ──────────────────────────|
-|  · 1                                   |
+|  · ❯ 1                                 |
+|  · ❯ 2                                 |
 |  + new tab                             |
 | menu ──────────────────────────────────|
 |  Files                                 |
@@ -17,7 +18,7 @@
 |  Settings                              |
 |  + new space                           |
 |  Pane…                                 |
-|  Move and resize…                      |
+|  Group…                                |
 |  Tab…                                  |
 |  Space…                                |
 |  Go to                                 |
@@ -35,8 +36,7 @@
 |                                        |
 |                                        |
 |                                        |
-|                                        |
-| × Close   home · 1                     |
+| × Close   home · ❯ 1                   |
 | 0 waiting · 1 working                  |
 
 |aaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb|
@@ -51,9 +51,9 @@
 |.c......................................|
 |eeeeeeeeeeeeeccccccccccccccccccccccccccc|
 |ffffffffffffffffffffffffffffffffffffffff|
+|..c.....................................|
 |........................................|
 |eeeeeccccccccccccccccccccccccccccccccccc|
-|........................................|
 |........................................|
 |........................................|
 |........................................|

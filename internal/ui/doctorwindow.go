@@ -299,7 +299,7 @@ func (w *doctorWindow) bars(m *Model) []Bar {
 
 func (w *doctorWindow) draw(m *Model, c *canvas) *tea.Cursor {
 	l, rows := w.layout(m)
-	l.draw(c)
+	l.draw(m, c)
 	for i := range min(l.content.Height, len(rows)-w.first) {
 		c.line(l.content.X, l.content.Y+i, l.content.Width, rows[w.first+i].spans...)
 	}

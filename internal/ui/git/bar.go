@@ -44,9 +44,6 @@ func (a *Area) barActions(width int) []look.Action {
 
 // bottom are the buttons that confirm or dismiss what covers the views.
 func (a *Area) bottom() []look.Button {
-	if a.at == nil {
-		return nil
-	}
 	if j := a.at.job; j != nil {
 		switch {
 		case !j.running:

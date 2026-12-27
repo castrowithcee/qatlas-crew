@@ -46,7 +46,7 @@ func TestEveryWayToCopySaysSo(t *testing.T) {
 			f.send(tea.MouseClickMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + 5, Y: 2},
 				tea.MouseReleaseMsg{Button: tea.MouseLeft, Mod: tea.ModCtrl, X: left + 5, Y: 2})
 		},
-		"area":    func(f *fixture, _ []state.ID) { areaHost{m: f.model}.Copy("a path") },
+		"area":    func(f *fixture, _ []state.ID) { anArea(f.model).Copy("a path") },
 		"program": func(f *fixture, ids []state.ID) { f.server.Copy(ids[1], "from the program") },
 	}
 	for name, copy := range ways {
@@ -77,7 +77,7 @@ func TestCopyingThePromptSaysSo(t *testing.T) {
 		}
 	}
 	f.clipped()
-	if f.hints() != 1 || f.model.prompt == nil {
+	if f.hints() != 1 || f.model.prompt() == nil {
 		t.Errorf("shows\n%s", f.screen())
 	}
 }
@@ -97,14 +97,14 @@ func TestHintSwitchedOff(t *testing.T) {
 	f, _ := shown(t, nil)
 	set := config.Default().Notify
 	f.model.side.Alerts = &Alerts{Settings: func() config.Notify { return set }}
-	areaHost{m: f.model}.Copy("one")
+	anArea(f.model).Copy("one")
 	f.settle()
 	if f.hints() != 1 {
 		t.Fatal("no hint by default")
 	}
 	set.Copied = false
 	f.model.hint = copyHint{}
-	areaHost{m: f.model}.Copy("two")
+	anArea(f.model).Copy("two")
 	f.settle()
 	if f.hints() != 0 {
 		t.Error("the hint shows although it is off")
@@ -119,10 +119,10 @@ func TestCopyingAgainStartsTheTimeAnew(t *testing.T) {
 		waits = append(waits, d)
 		return nil
 	}
-	areaHost{m: f.model}.Copy("one")
+	anArea(f.model).Copy("one")
 	f.settle()
 	first := f.model.hint.n
-	areaHost{m: f.model}.Copy("two")
+	anArea(f.model).Copy("two")
 	f.settle()
 	if len(waits) != 2 || waits[0] != 2*time.Second || waits[1] != 2*time.Second {
 		t.Errorf("waits %v", waits)
@@ -163,7 +163,7 @@ func TestHintPositions(t *testing.T) {
 func TestHintTakesNoClicks(t *testing.T) {
 	f, ids := shown(t, nil)
 	f.server.Selected("see")
-	areaHost{m: f.model}.Copy("x")
+	anArea(f.model).Copy("x")
 	f.settle()
 	l := f.model.layout().panes
 	r := f.model.copiedBox(l, nil)
@@ -184,13 +184,13 @@ func TestHintOnTheScreen(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
-		areaHost{m: f.model}.Copy("x")
+		anArea(f.model).Copy("x")
 		f.snapshot(name)
 
 		set := config.Default().Notify
 		set.Delivery = config.DeliveryCrew
 		f.model.side.Alerts = &Alerts{Settings: func() config.Notify { return set }, System: &teller{}}
-		hidden := f.model.space().Tabs[1].PaneIDs()[0]
+		hidden := f.model.space().Tabs[1].Pane.ID
 		f.reports(hidden, api.AgentWorking)
 		f.later(time.Second)
 		f.reports(hidden, api.AgentBlocked)

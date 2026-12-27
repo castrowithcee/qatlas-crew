@@ -32,7 +32,7 @@ func TestWindowTitlePlaceholders(t *testing.T) {
 		onePane(s)
 		sp := s.Spaces[0]
 		sp.Name, sp.Tabs[0].Name = "api", "build"
-		sp.Tabs[0].Pane(sp.Tabs[0].PaneIDs()[0]).Name = "logs"
+		sp.Tabs[0].Pane.Name = "logs"
 	})
 	f.server.Describe(api.Pane{ID: f.paneIDs()[0], Status: api.StatusRunning, Title: "⠋ compiling"})
 	f.settle()

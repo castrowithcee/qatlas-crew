@@ -199,7 +199,7 @@ func (a *Area) moveHere(p *place, pk *picker) {
 }
 
 func (a *Area) viewPick(g *page, pk *picker) {
-	a.headed(g, func(room int) (string, []tui.Target) {
+	a.headed(g, a.headButtons(), func(room int) (string, []tui.Target) {
 		what := fmt.Sprintf("Move %d entries to", len(pk.batch.entries))
 		if len(pk.batch.entries) == 1 {
 			what = "Move " + tui.Escape(pk.batch.entries[0].name) + " to"

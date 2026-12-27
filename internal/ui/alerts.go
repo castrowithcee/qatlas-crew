@@ -103,9 +103,7 @@ func (m *Model) watchAlerts() {
 		status := map[string]string{}
 		for _, sp := range one.Client.Spaces() {
 			for _, t := range sp.Tabs {
-				for _, id := range t.PaneIDs() {
-					status[string(id)] = one.Client.Pane(id).AgentStatus
-				}
+				status[string(t.Pane.ID)] = one.Client.Pane(t.Pane.ID).AgentStatus
 			}
 		}
 		q := m.alerts.queues[one.ID]
@@ -164,8 +162,8 @@ func (m *Model) tell(one machines.Machine, c notify.Change) {
 	_, current := m.client.Tab()
 	a, pane := m.side.Alerts, one.Client.Pane(state.ID(c.Pane))
 	set := a.Settings()
-	effects := notify.Decide(one.ID == m.machine.now.ID && current != nil && current.ID == tab.ID, m.alerts.unfocused)
-	where, key := place(sp, tab), c.Pane
+	effects := notify.Decide(one.ID == m.machine.now.ID && current != nil && current.Terminal() == tab.Pane.ID, m.alerts.unfocused)
+	where, key := place(one.Client, sp, tab), c.Pane
 	if one.ID != machines.Own {
 		where, key = one.Name+" · "+where, one.ID+keySign+key
 	}
@@ -204,13 +202,12 @@ func (m *Model) openKey(key string) {
 	m.showMachine(machine, destination{pane: state.ID(pane)})
 }
 
+// findPane returns nil for "", which is the pane of a tab without a terminal.
 func findPane(c *client.Client, id state.ID) (*state.Space, *state.Tab) {
 	for _, sp := range c.Spaces() {
 		for _, t := range sp.Tabs {
-			for _, p := range t.PaneIDs() {
-				if p == id {
-					return sp, t
-				}
+			if t.Pane.ID == id && id != "" {
+				return sp, t
 			}
 		}
 	}
@@ -218,11 +215,11 @@ func findPane(c *client.Client, id state.ID) (*state.Space, *state.Tab) {
 }
 
 // place names the space of a pane, and its tab if the space has several.
-func place(sp *state.Space, t *state.Tab) string {
+func place(c *client.Client, sp *state.Space, t *state.Tab) string {
 	if len(sp.Tabs) < 2 {
 		return sp.Name
 	}
-	return sp.Name + " · " + TabName(sp, t)
+	return sp.Name + " · " + TabName(c, sp, t)
 }
 
 // soundFile is the own sound file for k, empty for that of the system.

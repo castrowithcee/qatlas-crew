@@ -55,8 +55,8 @@ func TestPathMenus(t *testing.T) {
 	checkPathMenu(t, f, "tab:"+string(tab.ID), fmt.Sprintf(`{"pane":%q}`, pane), pane,
 		"New tab", "Rename", "Copy path", "Close")
 	checkPathMenu(t, f, "pane:"+pane, fmt.Sprintf(`{"pane":%q}`, pane), pane,
-		"Copy path", "Rename pane", "Move to…", "Last pane", "Split right", "Split down", "Clear screen",
-		"Snippets", "Send right-clicks to pane", "Close pane")
+		"Copy path", "Save as snippet", "Snippets", "Rename pane", "Split right", "Split left", "Split up", "Split down", "Move to…", "Last group",
+		"Clear screen", "Send right-clicks to pane", "Close pane")
 }
 
 func TestAgentMenu(t *testing.T) {
@@ -111,5 +111,5 @@ func TestNoInsertForAnotherMachine(t *testing.T) {
 	})
 	far := f.space("far").ID
 	f.rightClick("space:" + string(far))
-	f.wantEntries("Copy path", "Pin to top", "Rename", "Close")
+	f.wantEntries("Copy path", "Pin to top", "Rename", "Open beside", "Close")
 }

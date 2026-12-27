@@ -259,12 +259,30 @@ func TestPromptKey(t *testing.T) {
 	}
 	for _, value := range []string{"e", "shift+e", "ctrl+b", "esc", "enter", "f13", "super+e", "ctrl+", "[1]"} {
 		cfg, probs := Parse("config.yaml", []byte("format: 1\nprompt_key: "+value+"\n"))
-		if len(probs) != 1 || cfg.PromptKey != "" {
+		if want := map[bool]string{true: "", false: "ctrl+g"}[value == "ctrl+b"]; len(probs) != 1 || cfg.PromptKey != want {
 			t.Errorf("%s: %q, %v", value, cfg.PromptKey, probs)
 		}
 	}
-	if key := Default().PromptKey; key != "" {
-		t.Errorf("%q is taken from the programs without a setting", key)
+}
+
+// The default key gives way to whatever the user has given ctrl+g to.
+func TestDefaultPromptKey(t *testing.T) {
+	for text, want := range map[string]string{
+		"":                             "ctrl+g",
+		"prompt_key:":                  "",
+		"keys:\n  help: prefix+ctrl+g": "ctrl+g",
+		"keys:\n  help: ctrl+g":        "",
+		"keys:\n  prefix: ctrl+g":      "",
+		"image_paste_key: ctrl+g":      "",
+		"commands:\n  - key: ctrl+g\n    command: lazygit": "",
+	} {
+		cfg, probs := Parse("config.yaml", []byte("format: 1\n"+text+"\n"))
+		if len(probs) != 0 || cfg.PromptKey != want {
+			t.Errorf("%q: %q, want %q, %v", text, cfg.PromptKey, want, probs)
+		}
+	}
+	if cfg, _ := Parse("config.yaml", []byte("format: 1\nkeys:\n  help: ctrl+g\n")); cfg.Keymap().direct["ctrl+g"].Action != "help" {
+		t.Error("the action has lost its key")
 	}
 }
 
@@ -336,6 +354,13 @@ func TestSidebarSettings(t *testing.T) {
 		if len(probs) != 1 || probs[0].Line != 2 || cfg.Sidebar != DefaultSidebar() {
 			t.Errorf("%s: %+v %v", bad, cfg.Sidebar, probs)
 		}
+	}
+}
+
+func TestPromptAlwaysOpenSetting(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nprompt_always_open: true\n"))
+	if len(probs) != 0 || !cfg.PromptAlwaysOpen || Default().PromptAlwaysOpen {
+		t.Errorf("on: %t %v", cfg.PromptAlwaysOpen, probs)
 	}
 }
 

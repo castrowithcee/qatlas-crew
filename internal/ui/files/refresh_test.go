@@ -70,7 +70,7 @@ func TestGitIsAskedSeldomAndWhenTheRepositoryChanges(t *testing.T) {
 func TestNoRequestsWhileHidden(t *testing.T) {
 	f := opened(t, 90, 20, demo())
 	beat := f.area.beat
-	f.click("Files") // closes the area
+	f.leave()
 	f.requests()
 	f.send(tickMsg{beat}, tickMsg{f.area.beat})
 	sp, _ := f.client.Tab()
@@ -81,7 +81,7 @@ func TestNoRequestsWhileHidden(t *testing.T) {
 	f.click("Files")
 	f.see("main.go")
 	// What was missed is asked for once it shows again.
-	if got := f.requests(); !slices.Equal(got, []string{api.MethodFilesList, api.MethodFilesMarks}) {
+	if got := f.requests(); !slices.Equal(got, []string{api.MethodTabSelect, api.MethodFilesList, api.MethodFilesMarks}) {
 		t.Errorf("on the screen again: %v", got)
 	}
 }
@@ -110,7 +110,7 @@ func TestOpenFileStaysWhereTheUserReads(t *testing.T) {
 	f := opened(t, 90, 16, d)
 	f.open("main.go")
 	f.press(tea.Key{Code: tea.KeyPgDown}, tea.Key{Code: tea.KeyDown}, tea.Key{Code: tea.KeyDown})
-	top := f.area.topLine(f.area.at.file.view)
+	top := f.file().topLine(f.file().doc.view)
 	if top == 0 {
 		t.Fatal("did not scroll")
 	}
@@ -123,15 +123,15 @@ func TestOpenFileStaysWhereTheUserReads(t *testing.T) {
 	})
 	f.requests()
 	f.refresh()
-	if got := f.requests(); !slices.Equal(got, []string{api.MethodFilesRead}) {
+	if got := f.requests(); !slices.Equal(got, []string{api.MethodFilesRead, api.MethodDraftRead}) {
 		t.Errorf("asked %v", got)
 	}
-	if got := f.area.topLine(f.area.at.file.view); got != top {
+	if got := f.file().topLine(f.file().doc.view); got != top {
 		t.Errorf("first line %d, was %d", got+1, top+1)
 	}
-	f.click("‹ Files")
+	f.listed()
 	f.see("elsewhere", "other")
-	f.gone("main.go")
+	f.gone("docs/")
 }
 
 func TestTheListFollowsTheSpace(t *testing.T) {
@@ -154,16 +154,15 @@ func TestWhatIsGoneHasAMessageAndAWayBack(t *testing.T) {
 	f.open("guide.md")
 	d.set(func() { delete(d.files, key(d.root, "docs/guide.md")) })
 	f.refresh()
-	f.see("This file is gone.", "‹ Files")
+	f.see("This file is gone.")
 	d.set(func() { delete(d.folders, key(d.root, "docs")) })
-	f.click("‹ Files")
+	f.listed()
 	f.see("Could not read this folder", "main.go")
 	f.refresh()
 	f.see("Could not read this folder", "main.go")
 
-	sp, _ := f.client.Tab()
 	f.press(esc)
-	f.area.ShowDir(sp.ID, []string{"docs"})
+	f.area.ShowDir([]string{"docs"})
 	f.click("Files")
 	f.see("Could not read this folder")
 	f.gone("main.go")
@@ -179,7 +178,9 @@ func TestEveryPlaceKeepsItsFolder(t *testing.T) {
 	first, _ := f.client.Tab()
 	f.client.Send(api.MethodSpaceCreate, api.SpaceCreate{Name: "second"})
 	f.settle()
+	f.click("Files")
 	f.see("main.go")
+	f.gone("guide.md")
 	f.client.Send(api.MethodSpaceSelect, api.Target{ID: first.ID})
 	f.settle()
 	f.see("guide.md", "▾ ▱ docs/")

@@ -3,6 +3,7 @@ package files
 import (
 	"cmp"
 	"slices"
+	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/tui"
 
@@ -13,8 +14,8 @@ import (
 // about says what the entries of the bar and of the menu do, by their labels, and
 // names those in full whose label is too short to be found.
 var about = map[string]look.Action{
-	"Edit": {Desc: "In the editor of Crew"}, "New": {Label: "New file", Desc: "In the marked folder"},
-	"New file": {Desc: "In the marked folder"}, "New folder": {Key: "N", Desc: "In the marked folder"},
+	"Edit": {Key: "e", Desc: "In the editor of Crew"}, "Use sudo": {Desc: "Read the file with the rights of root"}, "New": {Label: "New file", Desc: "In the marked folder"},
+	"New file": {Key: "n", Desc: "In the marked folder"}, "New folder": {Key: "N", Desc: "In the marked folder"},
 	"Rename": {Key: "f2", Desc: "The marked entry"}, "Delete": {Key: "delete", Desc: "What is marked or selected"},
 	"Move": {Desc: "To another folder"}, "Move here": {Desc: "Into the shown folder"},
 	"Select": {Desc: "More than one entry"}, "Copy paths": {Desc: "Of the selected entries, one per line"},
@@ -32,7 +33,8 @@ var about = map[string]look.Action{
 	"Compare": {Desc: "Your text with the file"}, "Overwrite": {Desc: "Replace the file with your text"},
 	"Load file": {Desc: "Replace your text with the file"}, "Find": {Desc: "Go to the first match"},
 	"Search": {Desc: "In all files"}, "Apply": {Desc: "Keep the filter"}, "Stop": {Desc: "End the search"},
-	"Done": {Desc: "Back to the list as it was"},
+	"Done": {Desc: "Back to the list as it was"}, "More": {Desc: "Further actions of this folder"}, "Preview in browser": {Desc: "See this file in your browser"},
+	"Safe preview": {Desc: "Without scripts and Internet"}, "Stop preview": {Desc: "End the preview in the browser"},
 }
 
 func describe(a look.Action) look.Action {
@@ -46,7 +48,7 @@ func describe(a look.Action) look.Action {
 }
 
 // describe says also which machine an upload is from and where a download goes.
-func (a *Area) describe(x look.Action) look.Action {
+func (a *base) describe(x look.Action) look.Action {
 	x = describe(x)
 	switch x.Label {
 	case "Upload", "Upload folder":
@@ -61,15 +63,16 @@ func opensMenu(a look.Action) bool { return a.Key == barMore }
 
 // buttons are all of the head and the foot, the way back first.
 func (a *Area) buttons() (out []look.Action) {
-	if p := a.at; p != nil && p.edit == nil && (p.file != nil || p.pick == nil && (p.grep != nil || p.searching())) {
+	if p := a.at; p.pick == nil && (p.grep != nil || p.searching()) {
 		out = append(out, look.Action{Key: "esc", Label: "Back"})
 	}
 	return append(append(out, a.headButtons()...), a.footButtons()...)
 }
 
 // Actions implements ui.ActionLister.
-func (a *Area) Actions() []look.Action {
-	out := slices.DeleteFunc(a.buttons(), opensMenu)
+func (a *Area) Actions() []look.Action { return a.described(slices.DeleteFunc(a.buttons(), opensMenu)) }
+
+func (a *base) described(out []look.Action) []look.Action {
 	for i := range out {
 		out[i] = a.describe(out[i])
 	}
@@ -84,16 +87,23 @@ func (a *Area) MenuEntries() []ui.MenuEntry {
 	return ui.MenuEntries(a.choices(a.at.about()), a.describe)
 }
 
+// openMenu opens a menu of the list with the keys of what it offers.
+func (a *Area) openMenu(x, y int, choices []ui.Choice) {
+	bound := map[string]string{}
+	for _, x := range a.Actions() {
+		bound[x.Label] = x.Key
+	}
+	for i, c := range choices {
+		label := strings.TrimSuffix(c.Label, "...")
+		choices[i].Key = cmp.Or(c.Key, bound[label], about[label].Key)
+	}
+	a.host.OpenMenu(x, y, choices)
+}
+
 // Typing implements ui.ActionLister.
 func (a *Area) Typing() bool {
 	p := a.at
 	switch {
-	case p == nil:
-		return false
-	case p.edit != nil:
-		return true
-	case p.file != nil:
-		return p.file.view != nil && p.file.view.Input() == tui.InputText
 	case p.pick != nil:
 		return p.pick.browser.Input() == tui.InputText
 	case p.grep != nil:

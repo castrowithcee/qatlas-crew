@@ -19,7 +19,7 @@
 |                                        |
 |                           Close   Fix  |
 
-|.aaaaaab...............ccccccccccccc....|
+|.aaaaaab............cccccccccccccccc....|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....|
 |........................................|

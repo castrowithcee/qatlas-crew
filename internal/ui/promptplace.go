@@ -7,42 +7,42 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const (
-	// Below these the window takes the whole screen.
-	leastPromptScreen = 60
-	leastPromptHeight = 12
-
-	// promptCols is the least width of the window beside the panes or below them, which its upper line needs, and that
-	// of the panes beside it.
+	// promptCols is the least width of the window, which its upper line needs, and that of the terminal beside it.
 	promptCols = 40
-	// promptMostCols keeps the lines of the text below the panes easy to read.
+	// promptMostCols keeps the lines of the text below the terminal easy to read.
 	promptMostCols = 92
-	promptRows     = 9 // the least height below the panes
-	promptOutput   = 5 // rows that stay for the panes above it
+	promptRows     = 9 // the least height of the window
+	promptOutput   = 5 // rows that stay for the terminal above it
 )
 
-// promptPlace is where the window of a prompt is, in a layout. The zero value is that without a window.
+// promptPlace is where a window is: in the room of its terminal, of which it leaves a part or nothing.
 type promptPlace struct {
-	box  Rect
-	as   string   // a value of prompt_layout, "" for the whole screen
-	fits []string // the layouts there is room for, none for the whole screen
+	w      *promptWindow
+	box    Rect
+	room   Rect     // of its terminal, which it never leaves
+	as     string   // a value of prompt_layout, "" if the user cannot choose
+	fits   []string // the layouts there is room for
+	inset  int      // the columns it takes from the program
+	rows   int      // the rows it takes from it, whatever its layout
+	covers bool     // nothing of the terminal shows
 }
 
 // promptChoice is a layout that the settings file could not take. It counts while the file still says over.
 type promptChoice struct{ over, as string }
 
 func promptLayouts() []settingChoice {
-	return []settingChoice{{"below", config.PromptBelow}, {"beside", config.PromptBeside}, {"large", config.PromptLarge}}
+	return []settingChoice{{"line", config.PromptLine}, {"below", config.PromptBelow}, {"beside", config.PromptBeside}, {"free", config.PromptFree},
+		{"large", config.PromptLarge}}
 }
 
 func (m *Model) savedPromptLayout() string {
 	if p := m.side.Prompts; p != nil && p.Layout != nil {
 		return p.Layout()
 	}
-	return config.PromptBelow
+	return config.PromptLine
 }
 
 // promptLayout is the layout the user wants.
@@ -54,8 +54,15 @@ func (m *Model) promptLayout() string {
 	return saved
 }
 
-// choosePromptLayout moves the window and has the settings file remember it.
-func (m *Model) choosePromptLayout(as string) {
+// choosePromptLayout moves a window and has the settings file remember it for the next ones.
+func (m *Model) choosePromptLayout(w *promptWindow, as string) {
+	w.as = as
+	if as != config.PromptLine {
+		m.standing.larger = as
+	} else if w.stays { // it goes back there by itself, which is no choice for the next ones
+		m.relayout()
+		return
+	}
 	m.promptAs = promptChoice{m.savedPromptLayout(), as}
 	if m.side.ConfigFile != "" {
 		if err := config.ReadFile(m.side.ConfigFile).Set("prompt_layout", as); err != nil {
@@ -69,80 +76,199 @@ func (m *Model) choosePromptLayout(as string) {
 	m.relayout()
 }
 
-// placePrompt makes room for the window in a layout. Below, the panes only show less of their screens: a new size would
-// have the agent draw everything again.
-func (m *Model) placePrompt(l *layout) {
-	l.room = l.panes
-	if m.prompt == nil {
-		return
+// promptPlaces are the windows on the screen.
+func (m *Model) promptPlaces() []promptPlace {
+	if len(m.prompts) == 0 {
+		return nil
 	}
-	p, all := &l.prompt, l.panes
-	if m.narrow() || m.width < leastPromptScreen || m.height < leastPromptHeight {
-		p.box = Rect{0, 0, m.width, m.height}
-		return
+	_, places := m.fitPrompts(m.layout())
+	return places
+}
+
+// placeOf is where a window is, false if it does not show.
+func (m *Model) placeOf(w *promptWindow) (promptPlace, bool) {
+	for _, p := range m.promptPlaces() {
+		if p.w == w {
+			return p, true
+		}
 	}
-	if all.Width >= promptCols && all.Height >= promptRows+promptOutput {
-		p.fits = append(p.fits, config.PromptBelow)
+	return promptPlace{}, false
+}
+
+// fitPrompts makes room for the windows in the groups and returns the terminals that still show. The window with the
+// focus has the room of all groups alone where its own terminal is too small.
+func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
+	for _, g := range l.groups {
+		if g.tab == nil || g.tab.Terminal() == "" {
+			continue
+		}
+		t := m.tileOf(g)
+		w := m.promptIn(t, g.at)
+		if w == nil {
+			tiles = append(tiles, t)
+			continue
+		}
+		alone := t
+		p := m.placePrompt(w, &t, g.at)
+		p.rows = m.lastingRows(w, alone, g.at)
+		if (p.covers || p.as == config.PromptFree) && t.focused && m.mode.kind == copyModeOn { // which has to be seen
+			tiles = append(tiles, alone)
+			continue
+		}
+		if p.as == "" && t.focused {
+			p.box = l.panes
+			return nil, []promptPlace{p}
+		}
+		if places = append(places, p); !p.covers {
+			tiles = append(tiles, t)
+		}
 	}
-	if all.Width >= 2*promptCols {
-		p.fits = append(p.fits, config.PromptBeside)
+	return tiles, places
+}
+
+// placePrompt makes room for a window in its terminal. Below, that only shows less of its screen: a new size would have
+// the agent draw everything again. A tab with the size of another client may reach out of area, but no window does.
+func (m *Model) placePrompt(w *promptWindow, t *tile, area Rect) promptPlace {
+	r := roomIn(*t, area)
+	line := r.Width >= promptLineCols && r.Height >= promptLineRoom
+	if m.narrow() || r.Width < promptCols || r.Height < promptRows {
+		return m.placeSmall(w, t, r, line)
 	}
-	p.fits = append(p.fits, config.PromptLarge)
-	p.as = m.promptLayout()
+	p := promptPlace{w: w, room: r, as: w.as, fits: m.layoutsFor(r, line)}
 	if !slices.Contains(p.fits, p.as) {
 		p.as = config.PromptLarge
-		if p.fits[0] == config.PromptBelow {
+		if slices.Contains(p.fits, config.PromptBelow) {
 			p.as = config.PromptBelow
 		}
 	}
+	t.prompt = w
 	switch p.as {
+	case config.PromptLine:
+		m.placeLine(&p, t)
 	case config.PromptBelow:
-		w, h := min(all.Width, promptMostCols), max(all.Height/3, promptRows)
-		p.box = Rect{all.X + (all.Width-w)/2, all.Y + all.Height - h, w, h}
-		l.panes.Height -= h
+		width := min(r.Width, promptMostCols)
+		height := min(max(cmp.Or(w.size.below, r.Height/3), promptRows, m.promptNeeds(w, width)), r.Height-promptOutput)
+		p.box = Rect{r.X + (r.Width-width)/2, r.Y + r.Height - height, width, height}
+		cutBelow(t, p.box.Y)
 	case config.PromptBeside:
-		w := all.Width / 2
-		p.box = Rect{all.X + all.Width - w, all.Y, w, all.Height}
-		if m.prompt.editor != nil { // while the prompt is read, its wrapping must stay
-			l.panes.Width -= w
-			l.room = l.panes
-		}
+		width := min(max(cmp.Or(w.size.beside, r.Width/2), promptCols), r.Width-promptCols)
+		p.box = Rect{r.X + r.Width - width, r.Y, width, r.Height}
+		p.inset = t.outer.X + t.outer.Width - p.box.X
+		t.outer.Width, t.inner.Width = t.outer.Width-p.inset, max(t.inner.Width-p.inset, 0)
+	case config.PromptFree:
+		p.box = freeBox(r, w.size.free, m.promptNeeds(w, cmp.Or(w.size.free.Width, r.Width*62/100)))
 	default:
-		p.box = Rect{2, 1, m.width - 4, m.height - 2}
+		p.box, p.covers = r, true
 	}
+	return p
 }
 
-// shown is the tab as the panes show it: above the window of a prompt it has fewer rows than its programs know.
-func (l layout) shown(tab *state.Tab) *state.Tab {
-	if tab == nil || l.panes.Height == l.room.Height {
-		return tab
-	}
-	out := *tab
-	out.Rows = min(out.Rows, l.panes.Height)
-	return &out
+// roomIn is what of area belongs to a terminal.
+func roomIn(t tile, area Rect) Rect {
+	r := t.outer
+	r.Width, r.Height = max(min(r.Width, area.X+area.Width-r.X), 0), max(min(r.Height, area.Y+area.Height-r.Y), 0)
+	return r
 }
 
-// paneView is what the window of a prompt keeps of a pane above it.
+// standsIn reports that a terminal has room for a line that stays, which leaves its program enough rows to work with.
+func standsIn(t tile, area Rect) bool {
+	r := roomIn(t, area)
+	return r.Width >= promptLineCols && r.Height >= promptLineLeast+promptOutput
+}
+
+// promptIn is the window of a terminal, nil also for a line that stays where that has no room.
+func (m *Model) promptIn(t tile, area Rect) *promptWindow {
+	w := m.promptOf(t.id)
+	if w != nil && w.lasting() && !standsIn(t, area) {
+		return nil
+	}
+	return w
+}
+
+// lastingRows are those the program has less for the line that stays, whatever its layout is now.
+func (m *Model) lastingRows(w *promptWindow, t tile, area Rect) int {
+	if w.stays && standsIn(t, area) && m.client.Can(proto.CapPaneInsetRows) {
+		return promptLineLeast
+	}
+	return 0
+}
+
+// placeSmall places a window where only the line, if that, has room beside the whole screen.
+func (m *Model) placeSmall(w *promptWindow, t *tile, r Rect, line bool) promptPlace {
+	p := promptPlace{w: w, box: r, room: r, covers: true}
+	if !line {
+		return p
+	}
+	p.fits = []string{config.PromptLine, config.PromptLarge}
+	if w.as == config.PromptLine {
+		p.as, p.covers = w.as, false
+		m.placeLine(&p, t)
+	}
+	return p
+}
+
+// layoutsFor are the layouts there is room for in the terminal at r.
+func (m *Model) layoutsFor(r Rect, line bool) (fits []string) {
+	if line {
+		fits = append(fits, config.PromptLine)
+	}
+	if r.Height >= promptRows+promptOutput {
+		fits = append(fits, config.PromptBelow)
+	}
+	if r.Width >= 2*promptCols && m.client.Can(proto.CapPaneInset) {
+		fits = append(fits, config.PromptBeside)
+	}
+	if r.Width > promptCols || r.Height > promptRows {
+		fits = append(fits, config.PromptFree)
+	}
+	fits = append(fits, config.PromptLarge)
+	return fits
+}
+
+// cutBelow takes the rows from y on from what shows of a pane. Its program keeps its size.
+func cutBelow(t *tile, y int) {
+	cut := t.outer.Y + t.outer.Height - y
+	t.outer.Height, t.inner.Height = t.outer.Height-cut, max(t.inner.Height-cut, 0)
+	lift(t)
+}
+
+// freeBox is a free window in r of at least rows rows: where the user put it, else in the middle, always all of it
+// within r.
+func freeBox(r, at Rect, rows int) Rect {
+	width := min(max(cmp.Or(at.Width, r.Width*62/100), promptCols), r.Width)
+	height := min(max(cmp.Or(at.Height, r.Height*62/100), promptRows, rows), r.Height)
+	x, y := (r.Width-width)/2, (r.Height-height)/2
+	if at.Width > 0 {
+		x, y = min(at.X, r.Width-width), min(at.Y, r.Height-height)
+	}
+	return Rect{r.X + x, r.Y + y, width, height}
+}
+
+// paneView is what the window of a prompt keeps of the pane above it.
 type paneView struct {
-	most int // the rows above the view while the last output shows
-	back int // how far the user went back into those
+	most  int // the rows above the view while the last output shows
+	back  int // how far the user went back into those
+	known bool
 }
 
 // lift moves the picture of a pane up, so that its last rows show above the window of a prompt. With the scrollback in
 // view the distance stays what it was, else a step back would not show.
-func (m *Model) lift(t *tile) {
+func lift(t *tile) {
 	s := t.screen
+	if s == nil {
+		return
+	}
 	over := int(s.Rows) - t.inner.Height
 	if over <= 0 {
 		return
 	}
-	v, known := m.prompt.views[t.id]
+	v := &t.prompt.view
 	if s.Scroll.Offset == 0 {
 		v.most = lastRow(s) + 1 - t.inner.Height
-	} else if !known {
+	} else if !v.known {
 		v.most = over
 	}
-	m.prompt.views[t.id] = v
+	v.known = true
 	t.most = min(max(v.most, 0), over)
 	t.skip = max(t.most-v.back, 0)
 }
@@ -172,9 +298,8 @@ func (m *Model) goBack(t tile, below int) (tile, int) {
 	}
 	hidden, _ := t.span()
 	offset := min(below, hidden-t.most)
-	v := m.prompt.views[t.id]
+	v := &t.prompt.view
 	v.back = below - offset
-	m.prompt.views[t.id] = v
 	t.skip = t.most - v.back
 	m.relayout()
 	return t, offset
@@ -199,7 +324,7 @@ func (m *Model) scrollBy(t tile, by int) tile {
 // wheelOutput scrolls the output of a pane beside or above the window of a prompt. Unlike the wheel elsewhere it never
 // becomes arrow keys of a full screen program, which would change its input field.
 func (m *Model) wheelOutput(t tile, g Gesture) bool {
-	if m.prompt == nil || g.Sideways || t.screen == nil || t.screen.Mouse != proto.MouseOff {
+	if t.prompt == nil || g.Sideways || t.screen == nil || t.screen.Mouse != proto.MouseOff {
 		return false
 	}
 	t = m.scrollBy(t, g.Steps*cmp.Or(m.mouseSettings().ScrollLines, 1))
@@ -209,14 +334,9 @@ func (m *Model) wheelOutput(t tile, g Gesture) bool {
 	return true
 }
 
-// placePromptWindow adds the surfaces of the window and of the output beside it. All else waits until it is closed.
-func (m *Model) placePromptWindow(l layout, add func(Surface, target)) {
-	if l.prompt.as != "" && l.prompt.as != config.PromptLarge && !m.covered() && !m.away() {
-		m.placePanes(l.panes, func(s Surface, t target) {
-			if t.kind == onScreen || t.kind == onBar {
-				add(s, t)
-			}
-		})
+// placePrompts adds the surfaces of the windows, over what they take from the panes.
+func (m *Model) placePrompts(add func(Surface, target)) {
+	for _, p := range m.promptPlaces() {
+		add(Surface{ID: "prompt:" + string(p.w.pane), Rect: p.box}, target{kind: onPrompt, prompt: p.w})
 	}
-	add(Surface{ID: "prompt", Rect: l.prompt.box}, target{kind: onPrompt})
 }

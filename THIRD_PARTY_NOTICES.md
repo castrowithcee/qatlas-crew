@@ -150,9 +150,8 @@ The settings of the mouse, with the keys that send a right click to the program,
 (`internal/config/mouse.go`, `internal/ui/mousesettings.go`), as well as the delay and corner of messages, follow
 herdr too.
 
-The settings of the panes (`internal/config/panes.go`), which sides of a pane are framed and how its gaps and outer
-borders work (`internal/state/frames.go`), and the lines between panes, their junctions and where they are dragged
-(`internal/ui/paneframe.go`) follow herdr as well.
+The settings of the panes (`internal/config/panes.go`), their borders (`internal/state/frames.go`), and the lines
+between groups, their junctions and where they are dragged (`internal/ui/groups.go`) follow herdr as well.
 
 The settings of the sidebar (`internal/config/sidebar.go`), the symbols of `status_indicators`, how the widths bound
 each other and which of a dragged and a configured width or state counts (`internal/ui/sidebar.go`,

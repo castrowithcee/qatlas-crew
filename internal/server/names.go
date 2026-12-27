@@ -55,7 +55,7 @@ func startName(dir string) string {
 func (s *Server) homePanes() map[state.ID]*pane {
 	out := map[state.ID]*pane{}
 	for _, sp := range s.session.Spaces {
-		if p := s.panes[sp.HomeTab().PaneIDs()[0]]; p != nil && sp.AutoName && sp.Host == "" {
+		if p := s.panes[sp.HomeTab().Pane.ID]; p != nil && sp.AutoName && sp.Host == "" {
 			out[sp.ID] = p
 		}
 	}

@@ -183,7 +183,7 @@ func New(o Options) *Server {
 		counting:   make(chan struct{}, 1),
 	}
 	if o.StateDir != "" {
-		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}
+		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Older: []int{1}, Now: o.Now}
 	}
 	s.openSettings()
 	s.openSSHAgent()
@@ -212,12 +212,13 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.dropScrollbacks()
 	s.adoptEarlier()
 	saving, keeping := s.startSaving(), s.startContents()
+	// Before any client, so that the log names the server a client has spoken to.
+	s.log.Info("serving", "version", s.opts.Version)
 	accepting := make(chan struct{})
 	go func() {
 		defer close(accepting)
 		s.accept(l)
 	}()
-	s.log.Info("serving", "version", s.opts.Version)
 	s.paneWork.Add(1)
 	go s.watchGit()
 	if s.opts.RuleClient != nil {
@@ -363,8 +364,8 @@ func movesView(e state.Event) bool {
 func (s *Server) sync(launch launch) {
 	watchers := map[state.ID][]chan struct{}{}
 	for c := range s.clients {
-		// A tab whose last acting client has gone takes the size of one that
-		// still looks at it, for example after another tab was closed.
+		// A space whose last acting client has gone takes the size of one that
+		// still looks at it, for example after another space was closed.
 		if v, err := s.session.View(c.id); err == nil {
 			_ = s.session.SetSize(c.id, v.Cols, v.Rows)
 		}
@@ -384,18 +385,21 @@ func (s *Server) sync(launch launch) {
 	var fresh []*pane
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				live[id] = true
-				if s.panes[id] == nil {
-					s.panes[id] = newPane(s, id, launch.of(id))
-					s.panes[id].env = s.paneEnv(sp.ID, t.ID, id)
-					fresh = append(fresh, s.panes[id])
-				}
+			if t.Kind != state.KindTerminal {
+				continue
 			}
-			for _, f := range t.Frames(framing) {
-				s.panes[f.Pane].noBar.Store(!bars)
-				s.panes[f.Pane].setSize(f.Inner.W, f.Inner.H, t.Cell())
+			id := t.Pane.ID
+			live[id] = true
+			if s.panes[id] == nil {
+				s.panes[id] = newPane(s, id, launch.of(id))
+				s.panes[id].env = s.paneEnv(sp.ID, t.ID, id)
+				fresh = append(fresh, s.panes[id])
 			}
+			at := s.session.SizeTab(t)
+			room := framing.Inner(state.Rect{W: at.Cols, H: at.Rows})
+			s.panes[id].noBar.Store(!bars)
+			cols, rows := s.inset(id, at.ID)
+			s.panes[id].setSize(room.W-cols, room.H-rows, at.Cell())
 		}
 	}
 	focused := s.focused()
@@ -406,6 +410,7 @@ func (s *Server) sync(launch launch) {
 			delete(s.panes, id)
 			for c := range s.clients {
 				delete(c.seen, id)
+				delete(c.insets, id)
 			}
 			p.close()
 		}
@@ -415,26 +420,6 @@ func (s *Server) sync(launch launch) {
 		go p.run()
 	}
 	s.wakeClients()
-}
-
-// visible lists the panes a client sees. The caller holds s.mu.
-func (s *Server) visible(c *client) []state.ID {
-	if !c.inFront() {
-		return nil
-	}
-	v, err := s.session.View(c.id)
-	if err != nil {
-		return nil
-	}
-	_, t, err := s.session.FindTab(v.Tab)
-	if err != nil {
-		return nil
-	}
-	var ids []state.ID
-	for _, tile := range t.Layout() {
-		ids = append(ids, tile.Pane)
-	}
-	return ids
 }
 
 // paneExited closes a pane whose program has ended. During a stop the session
@@ -463,9 +448,10 @@ func (s *Server) snapshot(c *client) api.State {
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				st.Panes = append(st.Panes, s.paneFor(c, s.panes[id]))
+			if t.Kind != state.KindTerminal {
+				continue
 			}
+			st.Panes = append(st.Panes, s.paneFor(c, s.panes[t.Pane.ID]))
 			if status := s.agentStatus(c, t); status != "" {
 				st.AgentStatus[t.ID] = status
 			}
@@ -486,11 +472,12 @@ func (s *Server) snapshot(c *client) api.State {
 			st.Folders[sp.ID] = sum
 		}
 	}
+	st.Panes = append(st.Panes, s.standIns(c)...)
 	if c.popup != nil {
 		st.Panes = append(st.Panes, s.paneFor(c, c.popup))
 	}
 	if v, err := s.session.View(c.id); err == nil && c.inFront() {
-		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
+		st.View = s.wireView(c, v)
 		if c.paneGit != (paneStand{}) {
 			st.PaneGit = c.paneGit.wire()
 		}

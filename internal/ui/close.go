@@ -16,6 +16,7 @@ type closing struct {
 	id     state.ID
 	space  state.ID // the space that closes with it, "" if none does
 	last   string   // says so
+	area   bool     // the tab has no program, and only unsaved work is asked about
 	lost   func(*Model) bool
 }
 
@@ -25,7 +26,7 @@ func (m *Model) closeTabID(id state.ID) {
 	if tab == nil {
 		return
 	}
-	c := closing{what: "tab", method: api.MethodTabClose, id: id,
+	c := closing{what: "tab", method: api.MethodTabClose, id: id, area: tab.Kind != state.KindTerminal,
 		lost: func(m *Model) bool { _, t := m.tab(id); return t == nil }}
 	if len(sp.Tabs) == 1 {
 		c.space, c.last = sp.ID, lastDetail(sp, c.what)
@@ -41,7 +42,7 @@ func (m *Model) closePaneID(id state.ID) {
 	}
 	c := closing{what: "pane", method: api.MethodPaneClose, id: id,
 		lost: func(m *Model) bool { _, t := m.paneByID(id); return t == nil }}
-	if len(sp.Tabs) == 1 && len(tab.PaneIDs()) == 1 {
+	if len(sp.Tabs) == 1 {
 		c.space, c.last = sp.ID, lastDetail(sp, c.what)
 	}
 	m.closeAsking(c)
@@ -51,8 +52,12 @@ func (m *Model) closePaneID(id state.ID) {
 // tab or pane of a space always asks, unless confirm_close is never.
 func (m *Model) closeAsking(c closing) {
 	when, method, target := m.tabSettings().ConfirmClose, c.method, api.Target{ID: c.id}
+	if c.area && c.space == "" {
+		m.closeArea(c, when)
+		return
+	}
 	if when == config.ConfirmNever {
-		if m.closesUnasked(c.space) {
+		if m.closesUnasked(c.space) && m.promptNote(c.id) == nil {
 			m.client.Act(method, target)
 		} else {
 			m.askClosing(c, nil)
@@ -67,12 +72,21 @@ func (m *Model) closeAsking(c closing) {
 		lines := runningLines(found, err)
 		switch {
 		case c.lost(m):
-		case c.space == "" && when == config.ConfirmRunning && len(lines) == 0:
+		case c.space == "" && when == config.ConfirmRunning && len(lines) == 0 && m.promptNote(c.id) == nil:
 			m.client.Act(method, target)
 		case m.free(): // a late answer never takes the place of what was opened since
 			m.askClosing(c, lines)
 		}
 	})
+}
+
+// closeArea closes a tab without a terminal, which ends nothing: it asks only about unsaved work.
+func (m *Model) closeArea(c closing, when string) {
+	if work := m.unsaved(c.id); work == WorkNone || when == config.ConfirmNever && work != WorkAtRisk {
+		m.client.Act(api.MethodTabClose, api.Target{ID: c.id})
+		return
+	}
+	m.askClosing(c, nil)
 }
 
 // runningLines says what closing would end, nothing if nothing runs. A server
@@ -97,15 +111,22 @@ func (m *Model) askClosing(c closing, running []string) {
 	if c.last != "" {
 		lines = append([]string{c.last}, running...)
 	}
-	if len(lines) == 0 {
+	forgo := func() {}
+	switch {
+	case c.space != "":
+		lines, forgo = append(lines, m.keepNote(c.space)...), m.forgoes(c.space)
+	case c.area:
+		lines, forgo = m.workNote(c.id), m.forgoes(c.id)
+	case len(lines) == 0:
 		lines = []string{"This " + c.what + " and its programs will end."}
 	}
-	if c.space != "" {
-		lines = append(lines, m.keepNote(c.space)...)
-	}
+	lines = append(lines, m.promptNote(c.id)...)
 	method, target := c.method, api.Target{ID: c.id}
 	m.show(&dialog{
 		title: "Close " + c.what + "?", lines: lines, buttons: []string{"Close", "Cancel"}, lost: c.lost,
-		accept: func(m *Model) { m.client.Act(method, target) },
+		accept: func(m *Model) {
+			forgo()
+			m.client.Act(method, target)
+		},
 	})
 }

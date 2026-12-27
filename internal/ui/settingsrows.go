@@ -126,7 +126,7 @@ func (p *settingsPage) controlLabel(m *Model, c settingsControl, width int) stri
 		text := m.method.Truncate(c.label, room, "…")
 		return " " + m.pad(text, max(min(fieldLeast, width)-2, m.method.StringWidth(text))) + " "
 	}
-	return " " + m.method.Truncate(c.label, room, "…") + " "
+	return " " + m.method.Truncate(look.Labeled(m.iconStyles(), c.label), room, "…") + " "
 }
 
 func (p *settingsPage) controlStyle(c settingsControl) uv.Style {
@@ -157,7 +157,7 @@ func (p *settingsPage) controlLines(m *Model, controls []settingsControl, first,
 			lines, line, x = append(lines, line), settingsLine{}, 0
 		}
 		style := p.controlStyle(c)
-		if first+i == p.at {
+		if first+i == p.at && !p.inSources {
 			style.Underline = uv.UnderlineSingle
 		}
 		line.spans = append(line.spans, span{label, style}, span{text: " "})

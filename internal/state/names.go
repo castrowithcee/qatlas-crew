@@ -24,10 +24,17 @@ func FolderName(dir string) string {
 	return name
 }
 
-// TabName is the name of a tab of the space, its position if it has none.
+// TabName is the name of a tab of the space. Without one it is its position, or if
+// it has no terminal its file or kind.
 func (sp *Space) TabName(t *Tab) string {
 	if t.Name != "" {
 		return t.Name
+	}
+	if t.Kind == KindFile {
+		return t.Path[strings.LastIndexByte(t.Path, '/')+1:]
+	}
+	if t.Kind != KindTerminal {
+		return string(t.Kind)
 	}
 	for i, have := range sp.Tabs {
 		if have.ID == t.ID {
@@ -52,30 +59,29 @@ func (s *Session) FollowName(id ID, name string) error {
 // maxTabNumber bounds the names of saved tabs that count as numbers once made up.
 const maxTabNumber = 999
 
-// UnmarshalJSON tells automatic names from given ones in a state saved before
-// that was noted: a space named like its folder follows it, and a tab named
-// by a number has no name.
+// UnmarshalJSON brings a state of an earlier version up to date. It tells
+// automatic names from given ones if that was not noted yet: a space named like
+// its folder follows it, and a tab named by a number has no name. And it puts the
+// tabs of a space without stacks into one, and every pane into a tab of its own.
 func (v *Saved) UnmarshalJSON(b []byte) error {
 	type plain Saved
-	if err := json.Unmarshal(b, (*plain)(v)); err != nil || v.Names || v.Session == nil {
+	if err := json.Unmarshal(b, (*plain)(v)); err != nil || v.Session == nil {
 		return err
 	}
 	for _, sp := range v.Session.Spaces {
-		if sp != nil {
+		if sp != nil && !v.Names {
 			v.markNames(sp)
 		}
 	}
 	v.Names = true
-	return nil
+	v.Session.AddStacks()
+	return v.Session.adoptSplits(b)
 }
 
 // markNames runs before Check, so it takes nothing for granted.
 func (v *Saved) markNames(sp *Space) {
 	var home *Tab
 	for _, t := range sp.Tabs {
-		if t == nil {
-			continue
-		}
 		if n, err := strconv.Atoi(t.Name); err == nil && n > 0 && n <= maxTabNumber && strconv.Itoa(n) == t.Name {
 			t.Name = ""
 		}
@@ -83,11 +89,9 @@ func (v *Saved) markNames(sp *Space) {
 			home = t
 		}
 	}
-	if home == nil || checkNode(home.Root) != nil {
+	if home == nil {
 		return
 	}
-	if first := home.Root.firstLeaf(); first != nil {
-		name := FolderName(v.Panes[first.ID].Dir)
-		sp.AutoName = name != "" && name == sp.Name
-	}
+	name := FolderName(v.Panes[home.Pane.ID].Dir)
+	sp.AutoName = name != "" && name == sp.Name
 }

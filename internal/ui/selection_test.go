@@ -4,7 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -15,14 +17,14 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
-// shown starts with the panes of panes, all of them with a screen. Pane 1 has
-// its cells from column 1 and row 1 on, 38 by 22.
+// shown starts with the panes of panes in frames, all of them with a screen. Pane 1
+// has its cells from column 1 and row 1 on, 37 by 22.
 func shown(t *testing.T, edit func(*proto.Screen)) (*fixture, []state.ID) {
 	t.Helper()
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, panes).framed()
 	ids := f.paneIDs()
 	for _, id := range ids {
-		s := clienttest.Screen(38, 22, "see https://example.invalid/x")
+		s := clienttest.Screen(37, 22, "see https://example.invalid/x")
 		if edit != nil {
 			edit(&s)
 		}
@@ -71,9 +73,12 @@ func TestDragSelectsAndCopies(t *testing.T) {
 	f.send(move(5, 1))
 	f.want(begin(ids[0], 0, 0), extend(ids[0], 4, 0))
 	f.send(release(9, 2))
-	f.want(extend(ids[0], 8, 1), target2(api.MethodPaneSelection, ids[0]), target2(api.MethodPaneSelectClear, ids[0]))
+	f.want(extend(ids[0], 8, 1), target2(api.MethodPaneSelection, ids[0]))
 	f.wantCopies("see https")
-	// A click alone selects and copies nothing.
+	// It stays marked until a click, which alone selects and copies nothing.
+	f.click(5, 5)
+	f.want(target2(api.MethodPaneSelectClear, ids[0]))
+	f.clock.advance(2 * DoubleClickWindow)
 	f.click(5, 5)
 	f.want()
 	f.wantCopies()
@@ -88,10 +93,13 @@ func TestDoubleClickSelectsTheWord(t *testing.T) {
 	f.click(2, 1)
 	f.want(word, target2(api.MethodPaneSelection, ids[0]))
 	f.wantCopies("see")
-	f.send(unmarkMsg{n: f.model.mark.n - 1}) // of an older selection
+	f.clock.advance(time.Second)
 	f.want()
-	f.send(unmarkMsg{n: f.model.mark.n})
-	f.want(target2(api.MethodPaneSelectClear, ids[0]))
+	f.press("ctrl+c") // copied already, so the key is for the program
+	if got := f.requests(); len(got) < 2 || got[0] != target2(api.MethodPaneSelectClear, ids[0]) ||
+		!strings.HasPrefix(got[1], api.MethodPaneKey) {
+		t.Errorf("ctrl+c after copying: %v", got)
+	}
 }
 
 func TestDoubleClickHeldDragsByWords(t *testing.T) {
@@ -102,7 +110,7 @@ func TestDoubleClickHeldDragsByWords(t *testing.T) {
 	word := fmt.Sprintf(`pane.select_word {"pane":%q,"col":1,"row":0,"drag":true}`, ids[0])
 	f.want(word, extend(ids[0], 5, 0))
 	f.send(release(6, 1))
-	f.want(extend(ids[0], 5, 0), target2(api.MethodPaneSelection, ids[0]), target2(api.MethodPaneSelectClear, ids[0]))
+	f.want(extend(ids[0], 5, 0), target2(api.MethodPaneSelection, ids[0]))
 	f.wantCopies("see https")
 }
 

@@ -28,9 +28,9 @@ func TestSearchNames(t *testing.T) {
 	f.refresh()
 	f.see("docs/guide.md")
 	f.open("docs/guide.md")
-	f.see("# Guide", "‹ Files")
+	f.see("# Guide")
 
-	f.click("‹ Files")
+	f.listed()
 	f.click("Find")
 	f.type_("gui")
 	f.press(esc) // leaves the matches and opens nothing
@@ -56,12 +56,17 @@ func TestSearchContents(t *testing.T) {
 	f.refresh()
 	f.open("main.go:41")
 	f.see("the needle here", "match 1/1", " 41 ")
-	f.click("‹ Matches") // clears the search of the text
-	f.click("‹ Matches")
+	f.press(esc) // clears the search of the text
+	f.gone("match 1/1")
+	f.listed()
 	f.see("main.go:41")
-	f.press(enter)
+	f.press(enter) // finds it again in the same tab
 	f.see("match 1/1")
-	f.press(esc, esc, esc)
+	if len(f.opened) != 1 {
+		t.Errorf("%d tabs for one file", len(f.opened))
+	}
+	f.listed()
+	f.press(esc)
 	f.see("Find")
 }
 
@@ -86,11 +91,7 @@ func TestStopAndEmptySearch(t *testing.T) {
 
 func TestEscapeGivesTheKeyboardBackAtLast(t *testing.T) {
 	f := opened(t, 90, 20, demo())
-	f.click("❯")
-	f.click("main.go")
-	f.open("docs/")
-	f.press(esc)
-	f.see("main.go")
+	f.open("main.go")
 	f.requests()
 	f.press(esc)
 	f.press(tea.Key{Code: 'x', Text: "x"})

@@ -36,21 +36,28 @@ const (
 // Methods that change the layout and names. Clients learn of the changes by
 // events and read the state again.
 const (
-	// MethodPaneRatio moves the border on one side of a pane.
+	// A tab has one pane, so these act on the stack of its tab.
+
+	// MethodPaneRatio moves the border on one side of the stack of a pane.
 	MethodPaneRatio = "pane.ratio" // PaneRatio, -
-	MethodPaneZoom  = "pane.zoom"  // PaneZoom, -
+	// MethodPaneEven gives all stacks of a row the same size.
+	MethodPaneEven = "pane.even" // PaneEven, -
+	MethodPaneZoom = "pane.zoom" // PaneZoom, -
+	// MethodPaneInset keeps columns at the right and rows at the bottom of a pane
+	// free, for as long as the client is in the foreground.
+	MethodPaneInset = "pane.inset" // PaneInset, -
 	MethodPaneRetry = "pane.retry" // Target, -
 	// MethodPaneClear empties screen and scrollback but the line of the cursor,
 	// nothing on the alternate screen. The program gets no input.
 	MethodPaneClear = "pane.clear" // Target, -
 	MethodPaneSwap  = "pane.swap"  // PaneSwap, -
-	// MethodPaneMove takes a pane to another tab, a new tab or a new space.
+	// MethodPaneMove takes a pane with its tab to another stack or space.
 	MethodPaneMove = "pane.move" // PaneMove, Created
 	// MethodPaneFocusLast focuses the pane the view used before this one.
 	MethodPaneFocusLast = "pane.focus_last" // -, -
 	// MethodPaneRename sets the pane's name, empty for none.
 	MethodPaneRename = "pane.rename" // Rename, -
-	// MethodPaneFocusDirection focuses the pane next to another one and
+	// MethodPaneFocusDirection focuses the pane in the stack beside another one and
 	// returns the focused pane, the given one at an edge.
 	MethodPaneFocusDirection = "pane.focus_direction" // PaneDirection, Target
 	MethodTabRename          = "tab.rename"           // Rename, -
@@ -324,25 +331,43 @@ type LinkSpan struct {
 	End   int `json:"end"`
 }
 
+// PaneEven is StackEven for the stack of a pane.
+type PaneEven struct {
+	Pane state.ID `json:"pane"`
+	Side string   `json:"side,omitempty"` // Left, Right, Up or Down
+}
+
 // PaneRatio sets the share of the first (left or upper) part of the nearest
-// split whose border is on the given side of the pane.
+// split whose border is on the given side of the stack of the pane. Of the stacks
+// in that row only the two at the border change.
 type PaneRatio struct {
 	Pane  state.ID `json:"pane"`
 	Side  string   `json:"side"`  // Left, Right, Up or Down
 	Ratio float64  `json:"ratio"` // 0 to 1, kept within the layout's limits
 }
 
-// PaneSwap exchanges a pane with another one of its tab, named either by With
-// or as the neighbor in Direction. At an edge nothing happens.
+// PaneInset takes columns and rows from the program of a pane, for what the
+// client shows there. The layout stays, and of several clients the largest inset
+// counts. Rows needs proto.CapPaneInsetRows.
+type PaneInset struct {
+	Pane state.ID `json:"pane"`
+	Cols int      `json:"cols"` // 0 for none
+	Rows int      `json:"rows,omitempty"`
+}
+
+// PaneSwap exchanges the stack of a pane with another one of its space, named
+// either by a pane in it or as the neighbor in Direction. At an edge nothing
+// happens. Two panes in the same stack are refused, tab.move is for their order.
 type PaneSwap struct {
 	Pane      state.ID `json:"pane"`
 	With      state.ID `json:"with,omitempty"`
 	Direction string   `json:"direction,omitempty"`
 }
 
-// PaneMove takes a pane to Tab, to a new tab of Space or with NewSpace to a
-// new space. Exactly one of them is given. A move out of or into a zoomed tab
-// is refused.
+// PaneMove takes a pane with its tab into the stack of Tab, right behind that, to
+// Space, or with NewSpace to a new space. Exactly one of them is given. With a
+// Direction or Ratio it goes into a new stack beside that of Tab. In the space it
+// is in already it leaves a stack that it has for itself.
 type PaneMove struct {
 	Pane      state.ID `json:"pane"`
 	Tab       state.ID `json:"tab,omitempty"`

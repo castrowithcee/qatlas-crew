@@ -32,9 +32,9 @@ type gitStand struct {
 	folder api.GitFolder
 }
 
-// paneStand is the stand of the pane a client has focused.
+// paneStand is the stand of the tab a client is at.
 type paneStand struct {
-	pane  state.ID
+	pane  state.ID // state.Tab.Key
 	dir   string
 	stand gitStand
 }
@@ -125,15 +125,20 @@ func (s *Server) attachedClients() bool {
 	return false
 }
 
-// gitTargets returns the directory of each local space and of the focused pane
-// of each client in the foreground. watched is false without an attached one.
+// gitTargets returns the directory of each local space and of the tab in view of
+// each client in the foreground. watched is false without an attached one.
 func (s *Server) gitTargets() (spaces map[state.ID]string, panes map[*client]paneStand, watched bool) {
-	first, focused := map[state.ID]*pane{}, map[*client]*pane{}
+	first := map[state.ID]folder{}
+	type tab struct {
+		key state.ID
+		folder
+	}
+	focused := map[*client]tab{}
 	s.mu.Lock()
 	watched = s.attachedClients()
 	for _, sp := range s.session.Spaces {
-		if p := s.panes[sp.HomeTab().PaneIDs()[0]]; watched && p != nil && sp.Host == "" {
-			first[sp.ID] = p
+		if home := s.folderOf(sp.HomeTab()); watched && home.known() && sp.Host == "" {
+			first[sp.ID] = home
 		}
 	}
 	for c := range s.clients {
@@ -141,17 +146,17 @@ func (s *Server) gitTargets() (spaces map[state.ID]string, panes map[*client]pan
 		if !c.inFront() || err != nil {
 			continue
 		}
-		if sp, err := s.session.FindSpace(v.Space); err == nil && sp.Host == "" && s.panes[v.Pane] != nil {
-			focused[c] = s.panes[v.Pane]
+		if sp, t, err := s.session.FindTab(v.Tab); err == nil && sp.Host == "" && s.folderOf(t).known() {
+			focused[c] = tab{t.Key(), s.folderOf(t)}
 		}
 	}
 	s.mu.Unlock()
 	spaces, panes = map[state.ID]string{}, map[*client]paneStand{}
-	for id, p := range first {
-		spaces[id] = p.directory()
+	for id, home := range first {
+		spaces[id] = home.read()
 	}
-	for c, p := range focused {
-		panes[c] = paneStand{pane: p.id, dir: p.directory()}
+	for c, t := range focused {
+		panes[c] = paneStand{pane: t.key, dir: t.read()}
 	}
 	return spaces, panes, watched
 }

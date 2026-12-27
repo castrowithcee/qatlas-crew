@@ -87,14 +87,14 @@ func TestActionsListOrder(t *testing.T) {
 	}
 	f.requests()
 	f.press("enter")
-	if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "pane.split ") {
+	if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "stack.split ") {
 		t.Errorf("requests %q", got)
 	}
 }
 
 func TestSnippetFromActions(t *testing.T) {
 	f, _, id := snipping(t, wide, 30, someSnippets)
-	if f.actions("disk"); f.goList().chosen != snippetID+"disk" {
+	if f.actions("disk"); f.goList().chosen != snippetID+ownSource+"/disk" {
 		t.Fatalf("chosen %q", f.goList().chosen)
 	}
 	f.press("enter")
@@ -106,8 +106,7 @@ func TestSnippetFromActions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f.model.prompt = newPromptWindow(id)
-	f.model.prompt.editor = editor
+	f.model.addPrompt(id).editor = editor
 	f.actions("disk")
 	f.press("enter")
 	if got := f.promptText(); got != "run df -h" {
@@ -115,18 +114,18 @@ func TestSnippetFromActions(t *testing.T) {
 	}
 
 	// Its values are asked for here too, and do no harm.
-	window := f.model.prompt
+	window := f.model.prompt()
 	f.actions("follow")
 	f.press("enter")
 	f.asks("follow log")
 	f.send(tea.PasteMsg{Content: "my unit\x1b"})
 	f.press("enter")
-	if got := f.promptText(); got != "run df -hjournalctl -fu 'my unit'" || f.model.prompt != window {
+	if got := f.promptText(); got != "run df -hjournalctl -fu 'my unit'" || f.model.prompt() != window {
 		t.Errorf("the prompt is %q", got)
 	}
 	f.actions("copy files") // for files, which there are none
 	f.press("enter")
-	if !f.model.hint.bad || f.model.pop != nil || f.model.prompt != window {
+	if !f.model.hint.bad || f.model.pop != nil || f.model.prompt() != window {
 		t.Errorf("hint %+v, open %T", f.model.hint, f.model.pop)
 	}
 	f.want()
@@ -149,13 +148,13 @@ func TestOwnCommandsInActions(t *testing.T) {
 func TestActionsOverAPrompt(t *testing.T) {
 	f, _ := claude(t, wide, 40)
 	f.press("ctrl+e")
-	window := f.model.prompt
+	window := f.model.prompt()
 	f.press("ctrl+b")
 	if !f.lists() || slices.Contains(f.commandIDs(), "prompt") {
 		t.Errorf("open %T", f.model.pop)
 	}
 	f.press("ctrl+b")
-	if f.model.pop != nil || f.model.prompt != window {
+	if f.model.pop != nil || f.model.prompt() != window {
 		t.Error("twice does not lead back to the text")
 	}
 	f.readKeys("format: 1\nkeys:\n  prefix: ctrl+a\n")
@@ -194,10 +193,9 @@ func TestActionsMeanThePaneTheyOpenedOver(t *testing.T) {
 func TestActionsOfAnArea(t *testing.T) {
 	f := start(t, wide, 24, onePane)
 	f.readKeys(factoryBindings)
-	area := &listingArea{testArea: testArea{title: "Files", available: true}}
-	f.model.areas.list = []Area{area}
-	f.send(wakeMsg{})
-	f.model.openArea(1)
+	area := &listingArea{testArea: testArea{title: "Files"}}
+	f.offer(area)
+	f.on("area:files")
 	f.settle()
 	area.take()
 
@@ -206,7 +204,7 @@ func TestActionsOfAnArea(t *testing.T) {
 	f.took(&area.testArea, "key :")
 	area.typing = false
 	f.press(":")
-	if ids := f.commandIDs(); !slices.Equal(ids[:3], []string{"area:Turn the view", "area:Rename", "open:1"}) {
+	if ids := f.commandIDs(); !slices.Equal(ids[:3], []string{"area:Turn the view", "area:Rename", "open:files"}) {
 		t.Errorf("starts with %q", ids[:3])
 	}
 	f.press("enter")
@@ -218,8 +216,11 @@ func TestActionsOfAnArea(t *testing.T) {
 
 	// What was marked elsewhere meanwhile is not what the list was about.
 	f.press(":")
-	f.model.areas.told[1] = "other"
-	f.model.carryOut(f.goList().scope, func() (command, bool) { return f.goList().scope.actions[0], true })
+	scope := f.goList().scope
+	f.press("esc")
+	f.on("tab:" + string(f.model.space().Tabs[0].ID))
+	f.settle()
+	f.model.carryOut(scope, func() (command, bool) { return scope.actions[0], true })
 	f.took(&area.testArea)
 }
 
@@ -238,7 +239,7 @@ func TestActionsScreens(t *testing.T) {
 func TestActionsShowTheKeysInEffect(t *testing.T) {
 	f := start(t, wide, 30, panes)
 	ownKeys(t, f, "  prefix: ctrl+a\n  zoom: [ctrl+alt+z, prefix+y]\n  close_pane: prefix+x\n")
-	for name, key := range map[string]string{"zoom the pane": "ctrl+alt+z", "close the pane": "ctrl+a x", "split right": "this one"} {
+	for name, key := range map[string]string{"zoom the group": "ctrl+alt+z", "close the pane": "ctrl+a x", "split right": "to the right"} {
 		f.actions(name)
 		if row := f.listed()[0]; !strings.HasSuffix(row, key) {
 			t.Errorf("%s: %q", name, row)

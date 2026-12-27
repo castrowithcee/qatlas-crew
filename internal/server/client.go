@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 	"io"
+	"runtime"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -38,8 +39,9 @@ type client struct {
 	copying  state.ID // the pane in copy mode, only the goroutine that reads requests uses it
 	// dragging is the pane last dragged in, for the same goroutine.
 	dragging state.ID
-	upload   *imageUpload   // for the same goroutine, nil without one
-	env      *api.ClientEnv // last told, for the same goroutine
+	upload   *imageUpload    // for the same goroutine, nil without one
+	script   *api.ScriptKeep // what has arrived of one, for the same goroutine, nil without one
+	env      *api.ClientEnv  // last told, for the same goroutine
 
 	sendMu sync.Mutex // held for each round of screens and each chunk of pixels
 	book   *book      // guarded by sendMu, which comes before Server.mu
@@ -64,6 +66,8 @@ type client struct {
 	paneGitDue bool                // paneGit is not yet sent
 	asked      *asked              // a notification without an answer
 	warned     bool                // knows of the handover
+
+	insets map[state.ID]paneInset // what is kept free for it in panes
 }
 
 // newClient is called with s.mu held.
@@ -129,8 +133,8 @@ func (c *client) handshake() error {
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
-			proto.CapTransfer},
-		Program: c.s.opts.Version,
+			proto.CapTransfer, proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds, proto.CapTabMirrors},
+		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn
 	return err
@@ -292,7 +296,11 @@ func (s *Server) fetch(c *client, b *book) news {
 
 // eventMessage is called with s.mu held.
 func (s *Server) eventMessage(c *client, e state.Event) *proto.Message {
-	out := api.Event{Space: e.Space, Tab: e.Tab, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
+	out := api.Event{Space: e.Space, Tab: e.Tab, Stack: e.Stack, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code,
+		View: s.movedView(c, e)}
+	if movesView(e) {
+		out.Pane = s.wirePane(c, e.Tab, e.Pane)
+	}
 	if p := s.panes[e.Pane]; p != nil && e.Kind == state.EvPaneUpdated {
 		info := s.paneFor(c, p)
 		out.Info = &info

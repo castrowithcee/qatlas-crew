@@ -17,9 +17,17 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
+// someArea is the way to the frame of the area that shows, or of one that no tab does.
+func someArea(m *Model) areaHost {
+	if a := m.activeArea(); a != nil {
+		return areaHost{m, a}
+	}
+	return anArea(m)
+}
+
 func (f *fleet) host(do func(h areaHost)) {
 	f.t.Helper()
-	f.send(does(func(m *Model) { do(areaHost{m, 1, m.areas.set}) }))
+	f.send(does(func(m *Model) { do(someArea(m)) }))
 	f.settle()
 }
 
@@ -92,7 +100,7 @@ func TestCopyToAnotherMachineAndOn(t *testing.T) {
 			t.Errorf("hint %q, clipboard %q", f.model.hint.text, f.model.texts.copied)
 		}
 		f.goTo("one")
-		f.areas[len(f.areas)-1].take()
+		f.opened().take()
 		f.pastes("")
 		f.has("one", map[string]string{"/srv/docs/a.txt": "a", "/srv/docs/none": clienttest.Folder, "/srv/b.txt": "b"})
 		if f.model.hint.text != "2 entries are there" || f.job().State != transfer.Done {
@@ -274,7 +282,7 @@ func TestSwitchingDuringATransfer(t *testing.T) {
 		f.sees("Copy 0 %", true)
 		f.goTo("two")
 		f.sees("Copy 0 %", true)
-		f.areas[len(f.areas)-1].take()
+		f.opened().take()
 		release()
 		f.settle()
 		f.has("one", map[string]string{"/srv/a.txt": "from here"})
@@ -378,6 +386,7 @@ func TestSendingToAnotherMachine(t *testing.T) {
 		f.servers["two"].SetDirs(folders("/home", "/", "me"))
 		f.servers["three"].SetDirs(folders("/srv", "/", "app"))
 		f.disk("").Add("/srv/a.txt", "a")
+		f.opened()
 		send := func() {
 			f.host(func(h areaHost) {
 				if !h.CanSend() {
@@ -474,7 +483,7 @@ func TestMoveToAnotherFileSystem(t *testing.T) {
 		disk.Add("/srv/b.txt", "b")
 		disk.Add("/srv/mnt", clienttest.Folder)
 		disk.Refuse("/srv/b.txt", "it changed after it was copied")
-		area := f.areas[len(f.areas)-1]
+		area := f.opened()
 		area.take()
 		at := []api.FilesAt{{Root: "/srv", Path: "a.txt"}, {Root: "/srv", Path: "b.txt"}}
 		f.host(func(h areaHost) { h.MoveFiles(at, api.FilesAt{Root: "/srv", Path: "mnt"}) })
@@ -517,7 +526,7 @@ func TestCopyingWithinOneMachine(t *testing.T) {
 
 func (f *fixture) host(do func(h areaHost)) {
 	f.t.Helper()
-	f.send(does(func(m *Model) { do(areaHost{m, 1, m.areas.set}) }))
+	f.send(does(func(m *Model) { do(someArea(m)) }))
 	f.settle()
 }
 

@@ -55,7 +55,7 @@ var editDocs = map[string]string{
 	"api.Draft.encoding":        "encoding of the file",
 	"api.Draft.eol":             "line endings",
 	"api.Draft.time":            "when it was kept, Unix time in milliseconds",
-	"api.FilesEdit.focus":       "show the pane of the editor in the view",
+	"api.FilesEdit.focus":       "show the tab of the editor in the view",
 	"api.FileEditing.external":  "the settings ask for the external editor",
 	"api.FileEditing.reason":    "why it was not started",
 	"api.FileEditing.space":     "space of the new pane",

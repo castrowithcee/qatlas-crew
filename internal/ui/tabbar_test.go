@@ -50,13 +50,16 @@ func TestThirtyTabs(t *testing.T) {
 	for _, width := range []int{40, 80, 120} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {
 			f := start(t, width, 3, manyTabs)
-			f.model.areas.list = []Area{&testArea{title: "Files", available: true}, &testArea{title: "Git", available: true}}
-			f.send(wakeMsg{})
+			f.offer(&testArea{title: "Files"}, &testArea{title: "Git"})
 			for i, id := range f.tabIDs() {
 				f.model.client.Act("tab.select", map[string]any{"id": id})
 				f.settle()
 				f.find("tab:" + string(id))
-				for _, s := range []string{"area:1", "area:2", "full", "new"} {
+				always := []string{"area:overview", "area:files", "area:git", "new"}
+				if width > 40 {
+					always = append(always, "full")
+				}
+				for _, s := range always {
 					f.find(s)
 				}
 				if i == 15 {
@@ -79,7 +82,7 @@ func TestTabGestures(t *testing.T) {
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x + 1, Y: y})
 	f.want()
 	tx, _ := f.find("tab:" + string(ids[2]))
-	tx += 6 // behind its middle
+	tx += 10 // behind its middle
 	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: tx, Y: y})
 	if d := f.model.tabDrop; d == nil || d.index != 3 {
 		t.Errorf("mark %+v", d)
@@ -145,11 +148,11 @@ func TestTabDropMark(t *testing.T) {
 	if d := f.model.tabDrop; d == nil || d.index != 0 || d.x != first {
 		t.Fatalf("mark %+v", d)
 	}
-	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: first + 1, Y: y + 2})
+	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: 0, Y: y + 2}) // on the sidebar
 	if f.model.tabDrop != nil {
 		t.Error("a mark outside the row")
 	}
-	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: first + 1, Y: y + 2})
+	f.send(tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 0, Y: y + 2})
 	f.want()
 }
 
@@ -208,7 +211,7 @@ func TestRenameInPlace(t *testing.T) {
 }
 
 func TestFullScreen(t *testing.T) {
-	f := start(t, 40, 6, panes)
+	f := start(t, 40, 6, onePane)
 	f.send(keys("ctrl+b", "f")...)
 	f.want(resize(40, 6))
 	f.snapshot("full")
@@ -255,7 +258,7 @@ func TestCloseSignAndLeastWidth(t *testing.T) {
 		t.Run(c.sign, func(t *testing.T) {
 			f := startTabs(t, wide, threeTabs, func(tabs *config.Tabs) { tabs.CloseSign, tabs.MinWidth = c.sign, c.width })
 			shown := map[string]int{}
-			for _, it := range f.model.bar(80) {
+			for _, it := range f.model.bar(f.model.layout().groups[0]) {
 				shown[it.id] += it.w
 			}
 			for i, id := range f.tabIDs() {
@@ -299,31 +302,12 @@ func TestNewTabAsksForName(t *testing.T) {
 
 func TestSplitButton(t *testing.T) {
 	f := start(t, wide, 12, onePane)
-	for label, direction := range map[string]string{"Split right": api.Right, "Split down": api.Down} {
-		id := f.client.Focused()
+	for label, direction := range map[string]string{
+		"Split right": api.Right, "Split left": api.Left, "Split up": api.Up, "Split down": api.Down,
+	} {
+		id := f.client.Stack()
 		f.on("splitpane")
 		f.pick(label)
-		f.want(fmt.Sprintf(`pane.split {"pane":%q,"direction":%q,"focus":true}`, id, direction))
+		f.want(fmt.Sprintf(`stack.split {"stack":%q,"direction":%q,"focus":true}`, id, direction))
 	}
-}
-
-// The row offers to split only while the terminal shows, and to put an area
-// beside it only in an area.
-func TestRowButtons(t *testing.T) {
-	f := start(t, wide, 12, onePane)
-	f.model.areas.list = []Area{&testArea{title: "Files", available: true}}
-	has := func(id string) bool {
-		return slices.ContainsFunc(f.model.bar(80), func(it barItem) bool { return it.id == id })
-	}
-	check := func(split, beside bool) {
-		t.Helper()
-		if has("splitpane") != split || has("beside") != beside {
-			t.Errorf("split %t, beside %t", has("splitpane"), has("beside"))
-		}
-	}
-	check(true, false)
-	f.model.openArea(1)
-	check(false, true)
-	f.model.toggleBeside()
-	check(true, true)
 }

@@ -126,7 +126,7 @@ func TestSelectingByMouseAndKey(t *testing.T) {
 	f.see("[ ] •", "Done")
 	f.click("[ ] •")
 	f.see("1 selected", "[x] •", "Move", "Copy paths", "Delete", "Done")
-	f.gone("New •", "Find •")
+	f.gone("+ New   ⌕", "⌕ Find")
 	f.click("Done")
 	f.gone("1 selected", "[x] •", "[ ] •")
 
@@ -197,23 +197,6 @@ func TestDeletingSeveral(t *testing.T) {
 				t.Errorf("%+v leaves %q", d.removes, f.names(""))
 			}
 		})
-	}
-}
-
-func TestDeletingSeveralTakesTheirBuffers(t *testing.T) {
-	d := demo()
-	f := opened(t, 100, 30, d)
-	f.open(mainGo)
-	f.click("Edit")
-	f.type_("x")
-	b := f.area.at.edit
-	f.area.at.edit, f.area.at.file = nil, nil
-	f.ctrlClick(mainGo)
-	f.press(delKey)
-	f.see("Delete main.go?", "Unsaved changes are lost with it.")
-	f.press(enter)
-	if f.area.buffers[bufferKey(b.root, b.path)] != nil {
-		t.Error("the buffer stays")
 	}
 }
 
@@ -340,8 +323,8 @@ func TestThePathOfTheOpenFile(t *testing.T) {
 		func() { f.click("Insert path") },
 		func() { f.press(tea.Key{Code: 'i', Text: "i"}) },
 	} {
-		if f.area.at.file == nil || !f.shows("Insert path") {
-			f.click("Files") // the pane has the keyboard after inserting
+		if f.file() == nil {
+			f.click("▯ main.go") // the pane has the keyboard after inserting
 		}
 		f.methods()
 		insert()

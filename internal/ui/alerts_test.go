@@ -50,7 +50,7 @@ func telling(t *testing.T, set *config.Notify, sys *teller) (*fixture, state.ID)
 			t.Fatal(err)
 		}
 		_, second, _ := s.FindTab(tab)
-		hidden = second.PaneIDs()[0]
+		hidden = second.Pane.ID
 	})
 	f.model.side.Alerts = &Alerts{
 		Settings: func() config.Notify { return *set }, System: sys,
@@ -132,6 +132,27 @@ func TestNothingAboutTheVisibleTab(t *testing.T) {
 	f.later(time.Second)
 	if len(sys.notified) != 1 || len(sys.sound) != 1 {
 		t.Errorf("told %q %q without the focus", sys.notified, sys.sound)
+	}
+}
+
+// TestNothingAboutTheVisibleMirror of an agent whose own tab is in another space.
+func TestNothingAboutTheVisibleMirror(t *testing.T) {
+	f, hidden := telling(t, &config.Notify{Delivery: config.DeliveryCrew, DelaySeconds: 1}, &teller{})
+	var other state.ID
+	f.server.Change(func(s *state.Session) { other = s.NewSpace("other", "") })
+	f.settle()
+	f.model.openEntry(other)
+	f.settle()
+	f.model.agentMenu(hidden, 1, 1)
+	f.choose("Open beside")
+	f.settle()
+	if f.client.Focused() != hidden {
+		t.Fatal("no mirror")
+	}
+	f.reports(hidden, api.AgentBlocked)
+	f.later(time.Second)
+	if got := f.toast(); got != "" {
+		t.Errorf("shows %q", got)
 	}
 }
 

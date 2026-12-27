@@ -63,11 +63,15 @@ func amongMachines(t *testing.T, targets ...string) *abroad {
 	dial := func(_ context.Context, m remote.Machine, _ bool) (*proto.Conn, error) { return serve(m.Target), nil }
 	f.all = machines.New(machines.Options{Layout: layout, Own: own, Size: room, Dial: dial, DialExtra: dial})
 	t.Cleanup(f.all.Close)
-	f.model = ui.NewMachines(f.all, room, side, func(c *client.Client) []ui.Area {
+	f.model = ui.NewMachines(f.all, room, side, func(c *client.Client, tab *state.Tab) ui.Area {
+		if tab.Kind == state.KindFile {
+			return f.newFile(c, tab)
+		}
 		f.client, f.area = c, New(c)
 		f.area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
-		return []ui.Area{paced{f.area, f.fixture}}
+		return paced{f.area, f.fixture}
 	})
+	f.client, f.area = own, New(own)
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
 	f.until("all machines", func() bool {
 		n := 0

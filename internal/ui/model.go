@@ -12,7 +12,6 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/browser"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/clipboard"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
@@ -55,31 +54,37 @@ type Model struct {
 	lastText  string        // typed by the last key press
 	kbd       keyboard
 
-	targets  map[string]target // what the surfaces of the router stand for
-	areas    areaState
-	side     sideState
-	alerts   alertState
-	picker   *picker       // nil unless the user picks a folder
-	prompt   *promptWindow // over the panes, nil if closed
-	promptAs promptChoice
-	rename   *renaming // the tab name being edited, nil if none
-	tabDrop  *tabDrop  // where a dragged tab would go, nil if nowhere
-	tabFirst int       // the first tab the row shows
-	tabSeen  sideSeen  // the tab and room the row was last scrolled to
-	full     bool      // only the terminals show
-	peek     bool      // the way out of full screen shows
-	drag     drag
-	pop      overlay    // the open menu or dialog, nil if none
-	secret   *secretAsk // the question of AskSecret on the screen
-	grip     BarGrip    // of the bars over everything and of the prompt window
-	float    *floating  // the popup of an own command, nil if none
-	mark     marking
-	link     *linkPress // a Ctrl+click the server has not answered yet
-	hover    linkHover  // the link under the pointer while Ctrl is held
-	pointer  pointer    // where the mouse is
-	hot      hot        // what is drawn as under the pointer
-	unwanted string     // the notice the user has closed
-	problems []string   // of the settings files, until closed
+	targets    map[string]target // what the surfaces of the router stand for
+	areas      areaState
+	side       sideState
+	alerts     alertState
+	picker     *picker         // nil unless the user picks a folder
+	prompts    []*promptWindow // of all machines, in the order they were opened
+	promptAs   promptChoice
+	standing   standingPrompts
+	rename     *renaming              // the tab name being edited, nil if none
+	tabDrop    *tabDrop               // where a dragged tab would go, nil if nowhere
+	aim        *tabAim                // the dragged tab, nil while none is
+	rows       map[state.ID]rowScroll // by group
+	full       bool                   // only the terminals show
+	peek       bool                   // the way out of full screen shows
+	drag       drag
+	pop        overlay    // the open menu or dialog, nil if none
+	secret     *secretAsk // the question of AskSecret on the screen
+	grip       BarGrip    // of the bars over everything and of the prompt window
+	float      *floating  // the popup of an own command, nil if none
+	mark       marking
+	selections int        // counts selections, so that a late answer leaves a newer one alone
+	link       *linkPress // a Ctrl+click the server has not answered yet
+	hover      linkHover  // the link under the pointer while Ctrl is held
+	pointer    pointer    // where the mouse is
+	hot        hot        // what is drawn as under the pointer
+	tip        tui.Tooltip
+	unwanted   string   // the notice the user has closed
+	problems   []string // of the settings files, until closed
+
+	// promptSizes is what the user dragged the windows of agents to.
+	promptSizes map[promptSizeKey]*promptSize
 
 	clip     string    // text for the clipboard of the user's terminal
 	hint     copyHint  // says that it was copied
@@ -92,10 +97,16 @@ type Model struct {
 	copy        func(text string) // to the clipboard of this machine
 	image       imagePaste
 	texts       textPaste
+	scripts     *scriptWait // nil unless one is on its way
 
+	sources   snippetSources
 	transfers transferState
+	previews  previewState
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
+
+	// snippetList is the list of snippets that was opened last, watched the one that follows the folder.
+	snippetList, watched *snippetWindow
 
 	syncing  bool       // the surfaces may be older than the state
 	leaving  *departure // once unsaved work is kept, nil if the user stays
@@ -114,21 +125,22 @@ type Model struct {
 	view   tea.View
 }
 
-func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, areas []Area) *Model {
+func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, areas AreaMaker) *Model {
 	m := &Model{
-		areas:   areaState{list: areas},
+		areas:   areaState{make: areas},
 		side:    sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
-		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: browser.Open, copy: clipboard.Write,
+		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, rows: map[state.ID]rowScroll{}, dirty: true, after: tea.Tick, open: openAddress, copy: clipboard.Write,
 		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
 		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }}, transfers: newTransferState(),
+		previews: newPreviewState(),
 	}
 	m.client = m.showing(c)
 	side.start()
+	side.styles = m.iconStyles
 	m.findHome()
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()
-	m.attach()
 	m.watchAlerts() // what is so now is no news
 	m.checkConfig()
 	return m
@@ -136,7 +148,8 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd {
-	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport)
+	return tea.Batch(m.askPixelMouse(), m.quietLook(), m.colors.terminal.Request(), tea.RequestImageSupport,
+		m.startSnippetSync())
 }
 
 // Update implements tea.Model.
@@ -181,26 +194,6 @@ func (m *Model) take(msg tea.Msg) {
 	}
 }
 
-// focusGained follows the terminal getting the focus. It may have lost what it showed, so all is drawn again
-// unless redraw_on_focus_gained is off.
-func (m *Model) focusGained() {
-	m.alerts.unfocused = false
-	if m.side.redrawOnFocus() {
-		m.later = append(m.later, tea.ClearScreen)
-	}
-	m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
-}
-
-// focusLost follows the terminal losing the focus, after which no release or motion may arrive.
-func (m *Model) focusLost() {
-	m.alerts.unfocused = true
-	m.leaveTerminal()
-	m.endHover()
-	m.pointer, m.dirty = pointer{}, m.dirty || m.hot != hot{}
-	m.cancelDrag()
-	m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
-}
-
 // other takes the keys of a Windows console, the terminal's answers about its
 // size, and any message the frame does not know: of the editor of the prompt or
 // of an area.
@@ -210,13 +203,16 @@ func (m *Model) other(msg tea.Msg) {
 	}
 	if k, ok := msg.(consoleKey); ok {
 		m.consoleKey(k)
-	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) {
+	} else if _, ok := msg.(tui.TooltipTick); ok {
+		m.updateTip(m.tipMap(m.pointer.x, m.pointer.y), msg)
+	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) && !m.sourceMessage(msg) {
 		m.broadcast(msg)
 	}
 }
 
 func (m *Model) finish() tea.Cmd {
 	m.dropSecret()
+	m.settleLeft()
 	m.tryLeave()
 	if m.done {
 		m.letGo("")
@@ -227,23 +223,18 @@ func (m *Model) finish() tea.Cmd {
 		m.dropModal() // it could not be closed
 	}
 	m.askTaken()
+	m.showAddress()
 	m.followSetup()
+	m.followSources()
+	m.followSnippetList()
 	m.followKeyboard()
-	if !slices.Equal(m.visibleAreas(), m.areas.placed) {
-		m.relayout() // an area took the whole column or gave it back
-	}
-	m.noteHidden()
 	m.switchPixels()
 	m.noteTitle()
 	m.observeCursor()
 	m.reconcileInputSource()
 	cmds := m.later
 	m.later = nil
-	if m.prompt != nil && m.prompt.editor != nil {
-		if cmd := m.prompt.editor.Recolor(); cmd != nil {
-			cmds = append(cmds, cmd)
-		}
-	}
+	cmds = append(cmds, m.recolorPrompts()...)
 	if m.clip != "" {
 		text, local := m.clip, m.copy
 		m.noteCopied(text)
@@ -269,13 +260,6 @@ func (m *Model) finish() tea.Cmd {
 		cmds = append(cmds, m.after(ratioInterval, func(time.Time) tea.Msg { return ratioMsg{} }))
 	}
 	return tea.Batch(cmds...)
-}
-
-func (m *Model) quit(err error) {
-	if !m.done {
-		m.done, m.err = true, err
-		m.keepPrompt()
-	}
 }
 
 func (m *Model) sync() {
@@ -307,12 +291,15 @@ func (m *Model) sync() {
 	m.watchAlerts()
 	m.relayout()
 	m.askHover()
-	for _, i := range m.visibleAreas() {
-		m.deliver(i, AreaSynced{})
+	for _, a := range slices.Clone(m.areas.tabs) {
+		if a.told {
+			m.deliver(a, AreaSynced{})
+		}
 	}
 }
 
 func (m *Model) resize(width, height int) {
+	m.dropTip()
 	m.width, m.height = width, height
 	m.relayout()
 	m.welcome()
@@ -321,6 +308,7 @@ func (m *Model) resize(width, height int) {
 }
 
 func (m *Model) keyPress(k hostKey) {
+	m.dropTip()
 	k.Key = repairShift(plainKey(k.Key), m.lastText)
 	m.hoverKey(k.Key, true)
 	if k.dead || loneModifier(k.Code) {
@@ -329,23 +317,41 @@ func (m *Model) keyPress(k hostKey) {
 	}
 	m.lastText = k.Text
 	name := keyName(k.Key)
-	if m.copyKept(k.Key) || m.copyKeptText(k.Key) {
+	if m.escapeDrag(k.Key) || m.copyKept(k.Key) || m.copyKeptText(k.Key) {
 		m.swallowed[k.Code] = true
 		return
 	}
-	m.clearSelection()
+	if m.keepsMark(name) {
+		defer m.dropUnused()
+	} else {
+		m.clearSelection()
+	}
 	m.clearTexts()
 	if m.peek {
 		m.peek, m.dirty = false, true
 	}
 	switch {
-	case m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name):
-	case m.modalKey(k.Key, name):
-	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
+	case m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
+	case k.IsRepeat && m.imageKey(k): // which reads already
+	default:
+		repeats := k.IsRepeat && m.swallowed[k.Code]
+		m.client.Ordered(func() { m.focusedKey(k, name, repeats) }) // the focus may still be on its way
+	}
+}
+
+// focusedKey gives a key to the window of a prompt, to what the user has bound, or to the area or program that has the
+// keyboard. repeats says that the program did not get its press.
+func (m *Model) focusedKey(k hostKey, name string, repeats bool) {
+	if w := m.prompt(); w != nil {
+		m.promptKeyOf(w, k, name)
+		return
+	}
+	switch {
+	case repeats && !m.areaHasKeys():
 	case m.directKey(k.Key, name):
 	case m.opensPrompt(name):
 		m.swallowed[k.Code] = true
-		m.client.Ordered(func() { m.editOrType(k) })
+		m.editOrType(k)
 	default:
 		delete(m.swallowed, k.Code)
 		m.typed(k)
@@ -357,8 +363,6 @@ func (m *Model) modalKey(k tea.Key, name string) bool {
 	switch {
 	case m.pop != nil:
 		m.pop.key(m, k)
-	case m.prompt != nil:
-		m.promptKeyPress(k)
 	case m.picker != nil:
 		m.pickerKey(k)
 	case m.rename != nil:
@@ -393,7 +397,10 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 }
 
 func (m *Model) paste(text string) {
-	m.clearSelection()
+	m.dropTip()
+	if m.pop == nil { // else it goes there
+		m.clearSelection()
+	}
 	if !m.askForeign(text) {
 		m.pasteHere(text)
 	}
@@ -401,6 +408,7 @@ func (m *Model) paste(text string) {
 
 // pasteText sends a paste in pieces.
 func (m *Model) pasteText(id state.ID, text string) {
+	m.noteTyped(id)
 	for len(text) > 0 {
 		n := min(len(text), pasteChunk)
 		for n < len(text) && !utf8.RuneStart(text[n]) {
@@ -422,7 +430,10 @@ func (m *Model) View() tea.View {
 	c.paint(look.Current().Ground)
 	cursor, at := m.placeCursor(c, m.draw(c))
 	icons := m.placeIcons(c)
-	v := tea.NewView(c.render())
+	v := tea.NewView(m.drawTip(c.render()))
+	if cursor != nil && m.underTip(cursor.X, cursor.Y) {
+		cursor, at = nil, nil
+	}
 	m.host.put(at, v.Content != m.view.Content)
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, m.mouseMode()
 	v.KeyboardEnhancements = tea.KeyboardEnhancements{
@@ -430,7 +441,7 @@ func (m *Model) View() tea.View {
 		ReportAllKeysAsEscapeCodes: m.kbd.allKeys, ReportAssociatedText: m.kbd.allKeys,
 	}
 	v.Cursor = cursor
-	v.Images = append(m.frameImages(c), icons...)
+	v.Images = m.tip.Pictures(append(m.frameImages(c), icons...))
 	v.WindowTitle = m.title.set
 	m.view = v
 	return v
@@ -440,21 +451,21 @@ func (m *Model) View() tea.View {
 func (m *Model) draw(c *canvas) *tea.Cursor {
 	l := m.layout()
 	var cursor *tea.Cursor
-	if !m.covered() {
-		tiles := m.tiles(l.panes)
-		m.drawPanes(c, tiles)
-		m.placeImages(c, tiles)
-		if !m.areaHasKeys() && !m.away() {
-			cursor = m.cursor(tiles)
-		}
+	tiles := m.drawPanes(c, l)
+	m.placeImages(c, tiles)
+	if !m.away() && m.prompt() == nil { // the editor draws its own
+		cursor = m.cursor(tiles)
 	}
-	if at := m.drawArea(c, l); at != nil && !m.away() {
+	at := m.drawAreas(c, l)
+	field := m.drawRows(c, l)
+	cursor = uncovered(cursor, m.drawPrompts(c)...) // one may lie free over the terminal
+	if at != nil && !m.away() {
 		cursor = at
 	}
-	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes), l.foot}
+	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.here()), l.foot}
 	cursor = uncovered(cursor, said[:]...)
-	if x, editing := m.drawBar(c, l); editing {
-		cursor = tea.NewCursor(x, l.row.Y)
+	if field != nil {
+		cursor = field
 	}
 	m.drawSide(c, l)
 	m.drawStatusLine(c, l.status)
@@ -462,15 +473,11 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at := m.drawSearch(c, l); at != nil {
 		cursor = at
 	}
-	if m.full && m.peek && m.prompt == nil {
+	if m.full && m.peek {
 		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
 	}
 	if m.picker != nil {
 		cursor = m.drawPicker(c)
-	}
-	if m.prompt != nil {
-		cursor = nil // the editor draws its own
-		m.drawPrompt(c)
 	}
 	if m.float != nil {
 		cursor = m.drawFloat(c)
@@ -481,5 +488,5 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	m.drawScrollbars(c)
 	m.drawHover(c)
-	return cursor
+	return m.drawTabZones(c, cursor)
 }

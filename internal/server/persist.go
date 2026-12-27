@@ -13,7 +13,9 @@ import (
 )
 
 const (
-	stateFormat = 1
+	// stateFormat 2 has at most one pane in every tab. Format 1 is read as well,
+	// see state.Saved.
+	stateFormat = 2
 	// saveEvery and settle together stay well below the five seconds of
 	// changes that may be lost.
 	saveEvery = 2 * time.Second
@@ -95,16 +97,13 @@ func onlyPlace(saved, data []byte) bool {
 		json.Unmarshal(data, &now) == nil && bytes.Equal(content(before), content(now))
 }
 
-// content is v without what follows the clients: the panes they used, tab sizes
-// and which pane a zoom is on.
+// content is v without what follows the clients: the panes they used and sizes.
 func content(v state.Saved) []byte {
 	v.Session.Recent = nil
 	for _, sp := range v.Session.Spaces {
+		sp.Cols, sp.Rows, sp.OneTab = 0, 0, false
 		for _, t := range sp.Tabs {
-			t.Cols, t.Rows = 0, 0
-			if t.Zoomed != "" {
-				t.Zoomed = "zoomed"
-			}
+			t.Cols, t.Rows, t.Pane.Place = 0, 0, ""
 		}
 	}
 	data, _ := json.Marshal(state.Capture(v.Session, v.Panes))
@@ -240,14 +239,16 @@ func (s *Server) revive(saved state.Saved) {
 	s.resumeGap = r.gap
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				p := newPane(s, id, s.savedLaunch(saved.Panes[id], r))
-				p.env = s.paneEnv(sp.ID, t.ID, id)
-				if typing := p.launch.was.typing; !typing.agent || len(typing.command) > 0 {
-					p.tracker.RestoreSession(saved.Panes[id].Session)
-				}
-				panes = append(panes, p)
+			if t.Kind != state.KindTerminal {
+				continue
 			}
+			id := t.Pane.ID
+			p := newPane(s, id, s.savedLaunch(saved.Panes[id], r))
+			p.env = s.paneEnv(sp.ID, t.ID, id)
+			if typing := p.launch.was.typing; !typing.agent || len(typing.command) > 0 {
+				p.tracker.RestoreSession(saved.Panes[id].Session)
+			}
+			panes = append(panes, p)
 		}
 	}
 	s.mu.Lock()
@@ -263,6 +264,10 @@ func (s *Server) revive(saved state.Saved) {
 	}
 }
 
+func validContent(t *state.Tab) bool {
+	return (t.Dir == "" || validDir(t.Dir)) && (t.Kind != state.KindFile || checkTabPath(t.Path) == nil)
+}
+
 // checkSaved applies to a loaded session what applies to requests.
 func checkSaved(v *state.Saved) error {
 	if err := v.Check(); err != nil {
@@ -275,7 +280,10 @@ func checkSaved(v *state.Saved) error {
 			names = append(names, g.Name)
 		}
 		for _, t := range sp.Tabs {
-			names = append(append(names, t.Name), paneNames(t.Root)...)
+			names = append(names, t.Name, t.Pane.Name)
+			if !validContent(t) {
+				return invalid("folder or file of tab %s", t.ID)
+			}
 		}
 	}
 	for _, name := range names {
@@ -297,11 +305,4 @@ func checkSaved(v *state.Saved) error {
 		}
 	}
 	return nil
-}
-
-func paneNames(n *state.Node) []string {
-	if n.Pane != nil {
-		return []string{n.Pane.Name}
-	}
-	return append(paneNames(n.First), paneNames(n.Second)...)
 }

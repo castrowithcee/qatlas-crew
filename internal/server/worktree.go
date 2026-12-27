@@ -67,7 +67,7 @@ func (c *client) treeLater(at api.GitAt, dir string, fn func(context.Context, re
 	})
 }
 
-// openGroup is a worktree group of the session with its first pane, empty where it has no tab.
+// openGroup is a worktree group of the session with its first pane, empty where it has no terminal.
 type openGroup struct {
 	space, group, tab, pane state.ID
 	path                    string
@@ -80,8 +80,8 @@ func (s *Server) openGroups() (all []openGroup) {
 	for _, sp := range s.session.Spaces {
 		for _, g := range sp.Groups {
 			o := openGroup{space: sp.ID, group: g.ID, path: g.Path}
-			if i := slices.IndexFunc(sp.Tabs, func(t *state.Tab) bool { return t.Group == g.ID }); i >= 0 {
-				o.tab, o.pane = sp.Tabs[i].ID, sp.Tabs[i].PaneIDs()[0]
+			if i := slices.IndexFunc(sp.Tabs, func(t *state.Tab) bool { return t.Group == g.ID && t.Kind == state.KindTerminal }); i >= 0 {
+				o.tab, o.pane = sp.Tabs[i].ID, sp.Tabs[i].Pane.ID
 			}
 			all = append(all, o)
 		}
@@ -334,20 +334,21 @@ func (c *client) showMain(main, label string, focus bool, out *api.WorktreeOpene
 			return err
 		}
 	}
+	var key state.ID
 	c.s.mu.Lock()
 	sp, err := c.s.session.FindSpace(space)
 	if err == nil {
 		tab := sp.HomeTab()
-		out.Space, out.Tab, out.Pane = space, tab.ID, tab.PaneIDs()[0]
+		out.Space, out.Tab, out.Pane, key = space, tab.ID, tab.Pane.ID, tab.Key()
 	}
 	c.s.mu.Unlock()
 	if err != nil {
 		return err
 	}
-	return c.focusPane(out.Pane, focus)
+	return c.focusPane(key, focus)
 }
 
-// focusPane shows the pane to the caller if focus asks for it.
+// focusPane shows the pane, or a tab without one by its Key, to the caller if focus asks for it.
 func (c *client) focusPane(pane state.ID, focus bool) error {
 	if !focus {
 		return nil
@@ -366,16 +367,16 @@ func (c *client) focusPane(pane state.ID, focus bool) error {
 func (c *client) addSpace(dir, name string) (state.ID, error) {
 	l := launch{Launch: api.Launch{Dir: dir}, inheritedDir: true}
 	title := startName(dir)
-	res, err := c.create(l, false, func(s *state.Session) (*state.Tab, state.ID, error) {
+	res, err := c.create(l, false, func(s *state.Session) (*state.Tab, error) {
 		newSpace, name := s.NewSpace, name
 		if name == "" {
 			newSpace, name = s.NewAutoSpace, title
 		}
 		sp, err := s.FindSpace(newSpace(name, ""))
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
-		return sp.Tabs[0], sp.Tabs[0].PaneIDs()[0], nil
+		return sp.Tabs[0], nil
 	})
 	if err != nil {
 		return "", err
@@ -396,23 +397,23 @@ func (c *client) addGroup(space, group state.ID, w git.Worktree, name string,
 		name = worktreePrefix
 	}
 	l := launch{Launch: api.Launch{Dir: w.Path}, inheritedDir: true}
-	res, err := c.create(l, focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	res, err := c.create(l, focus, func(s *state.Session) (*state.Tab, error) {
 		if group == "" {
 			id, err := s.AddGroup(space, name, w.Path, w.Branch)
 			if err != nil {
-				return nil, "", err
+				return nil, err
 			}
 			group = id
 		}
 		id, err := s.NewTab(space, "", group)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		_, t, err := s.FindTab(id)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
-		return t, t.PaneIDs()[0], nil
+		return t, nil
 	})
 	if err != nil {
 		return "", "", "", "", err

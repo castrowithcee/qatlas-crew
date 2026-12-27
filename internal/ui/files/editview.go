@@ -11,91 +11,101 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-func (a *Area) viewEdit(g *page, b *buffer, focused bool) {
-	a.headed(g, func(room int) (string, []tui.Target) { return a.title(b.path, room), nil })
+func (f *File) viewEdit(g *page, b *buffer, focused bool) {
 	if b.owner != "" {
-		g.text(a.styles, tui.StyleWarn, "Belongs to "+b.owner+".")
+		g.text(f.styles, tui.StyleWarn, "Belongs to "+b.owner+".")
 	}
 	if b.sudo {
-		g.text(a.styles, tui.StyleWarn, "Only sudo can read it, no draft is kept.")
+		g.text(f.styles, tui.StyleWarn, "Only sudo can read it, no draft is kept.")
 	}
 	if b.conflictButtons() != nil {
 		what := "Changed on disk."
 		if b.gone {
-			what = "Deleted on disk."
+			what = "No longer there: deleted, moved or renamed."
 		}
-		g.text(a.styles, tui.StyleWarn, what)
+		g.text(f.styles, tui.StyleWarn, what)
 	}
 	if b.note != "" {
 		style := tui.StyleHint
 		if b.failed {
 			style = tui.StyleWarn
 		}
-		g.text(a.styles, style, b.note)
+		g.text(f.styles, style, b.note)
 	}
 	if b.compare != nil {
-		a.viewCompare(g, b.compare)
+		f.viewCompare(g, b.compare)
 		return
 	}
 	b.editor.SetFocused(focused)
-	view, targets := b.editor.View(a.styles, g.width, g.room())
+	view, targets := b.editor.View(f.styles, g.width, g.room())
 	g.body(look.Restyle(view, targets), targets)
 }
 
-func (a *Area) editKey(b *buffer, msg tea.KeyPressMsg) {
-	back := a.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
+func (f *File) editKey(b *buffer, msg tea.KeyPressMsg) {
+	back := f.keys.Is(msg, tui.ActionBack, tui.InputNavigation)
 	offered := func(e look.Action) bool { return e.Key == msg.String() }
 	switch {
 	case slices.ContainsFunc(b.conflictButtons(), offered):
-		a.resolve(b, msg.String())
+		f.resolve(b, msg.String())
 	case b.compare != nil:
-		a.compareKey(b, msg, back)
+		f.compareKey(b, msg, back)
 	case msg.Code == 's' && msg.Mod == tea.ModCtrl:
-		a.save(b, false)
+		f.save(b, false)
 	default:
 		res, handled := b.editor.Update(msg)
 		switch {
 		case handled:
-			a.editResult(b, res)
+			f.editResult(b, res)
 		case back:
-			a.close(b)
+			f.close(b)
 		}
 	}
 }
 
-func (a *Area) editPaste(b *buffer, text string) {
+func (f *File) editGesture(b *buffer, g ui.Gesture) {
+	switch {
+	case g.Kind == ui.WheelStep && b.compare != nil:
+		b.compare.sideways(g.Steps)
+	case (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left:
+		f.editClick(b, g)
+	default:
+		f.drag(b, g)
+	}
+}
+
+func (f *File) editPaste(b *buffer, text string) {
 	if b.compare == nil {
 		res, _ := b.editor.Paste(text)
-		a.editResult(b, res)
+		f.editResult(b, res)
 	}
 }
 
 // resolve does what a key of a conflict says.
-func (a *Area) resolve(b *buffer, key string) {
+func (f *File) resolve(b *buffer, key string) {
 	switch key {
 	case barCompare:
-		a.answer(conflictMsg{b, doCompare, b.version()})
+		f.answer(conflictMsg{b, doCompare, b.version()})
 	case barOverwrite:
 		b.closeAfter = false
-		a.answer(conflictMsg{b, doOverwrite, b.version()})
+		f.answer(conflictMsg{b, doOverwrite, b.version()})
 	case barReload:
-		a.askLoss(b, "Load file?", "Load file", doReload)
+		f.askLoss(b, "Load file?", "Load file", doReload)
 	case barCreate:
-		a.answer(conflictMsg{b, doCreate, ""})
+		f.answer(conflictMsg{b, doCreate, ""})
 	case barDiscard:
-		a.askLoss(b, "Discard changes?", "Discard", doDiscard)
+		f.askLoss(b, "Discard changes?", "Discard", doDiscard)
 	}
 }
 
 // askLoss asks before a single click gives up what was typed.
-func (a *Area) askLoss(b *buffer, title, label, what string) {
+func (f *File) askLoss(b *buffer, title, label, what string) {
 	if !b.dirty() {
-		a.answer(conflictMsg{b, what, b.version()})
+		f.answer(conflictMsg{b, what, b.version()})
 		return
 	}
-	a.host.Ask(ui.Question{
-		Title: title, Lines: []string{"Your changes to " + b.path + " will be lost."},
-		Choices: []ui.Choice{a.conflictChoice(b, label, what), {Label: "Cancel"}},
+	f.host.Ask(ui.Question{
+		Title: title, Lines: []string{"Your changes to " + f.path + " will be lost."},
+		Choices: []ui.Choice{f.conflictChoice(b, label, what), {Label: "Cancel"}},
 	})
 }
 
@@ -108,8 +118,8 @@ func mouseAt(g ui.Gesture, x, y int) tea.Mouse {
 }
 
 // editClick takes a click: the text first, then the row of the editor.
-func (a *Area) editClick(b *buffer, g ui.Gesture) {
-	m := tui.NewMouseMap(a.targets, true, nil)
+func (f *File) editClick(b *buffer, g ui.Gesture) {
+	m := tui.NewMouseMap(f.targets, true, nil)
 	click := tea.MouseClickMsg(mouseAt(g, g.LX, g.LY))
 	r := m.Handle(click)
 	if b.compare != nil {
@@ -120,15 +130,15 @@ func (a *Area) editClick(b *buffer, g ui.Gesture) {
 		return
 	}
 	res, _ := b.editor.Click(r)
-	a.editResult(b, res)
+	f.editResult(b, res)
 }
 
 // drag selects text.
-func (a *Area) drag(b *buffer, g ui.Gesture) {
+func (f *File) drag(b *buffer, g ui.Gesture) {
 	if b.compare != nil || g.Button != ui.Left {
 		return
 	}
-	m := tui.NewMouseMap(a.targets, true, nil)
+	m := tui.NewMouseMap(f.targets, true, nil)
 	move := tea.MouseMotionMsg(mouseAt(g, g.LX, g.LY))
 	switch g.Kind {
 	case ui.DragStart:

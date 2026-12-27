@@ -55,10 +55,11 @@ func TestControlRenameAndMove(t *testing.T) {
 	ctl(t, "", 0, "pane", "rename", "main")
 	ctl(t, "", 0, "pane", "split", "--direction", "right")
 	wantListed(t, "main ", "name", "pane", "list", "--space", "w1")
+	stacks := listed(t, "id", "stack", "list")
 	ctl(t, "", 0, "pane", "swap", "--direction", "right")
-	wantListed(t, " main", "name", "pane", "list", "--space", "w1")
+	wantListed(t, stacks[1]+" "+stacks[0], "id", "stack", "list")
 	ctl(t, "", 0, "pane", "swap", "w1:p1", "--with", "w1:p2")
-	wantListed(t, "main ", "name", "pane", "list", "--space", "w1")
+	wantListed(t, stacks[0]+" "+stacks[1], "id", "stack", "list")
 	ctl(t, "", 0, "pane", "resize", "--side", "right", "--ratio", "0.7")
 	ctl(t, "", 0, "pane", "zoom")
 	ctl(t, "", 0, "pane", "zoom")
@@ -68,6 +69,11 @@ func TestControlRenameAndMove(t *testing.T) {
 	ctl(t, "", 2, "space", "move", "w1", "0")
 	ctl(t, "", 2, "tab", "move", "w1:t1", "first")
 	ctl(t, "", 2, "space", "rename")
+	ctl(t, "", 0, "pane", "move", "w1:p2", "--space", "w1") // out of its own stack
+	wantListed(t, stacks[0], "id", "stack", "list")
+	if _, msg := ctl(t, "", 1, "pane", "swap", "w1:p1", "--with", "w1:p2"); !strings.Contains(msg, "qcrew tab move") {
+		t.Errorf("a swap within a stack: %s", msg)
+	}
 	ctl(t, "", 0, "pane", "move", "w1:p1", "--new-space")
 	ctl(t, "", 2, "pane", "move", "w1:p1")
 	ctl(t, "", 2, "pane", "swap")
@@ -119,7 +125,7 @@ func TestControlFocusMovesTheAttachedClient(t *testing.T) {
 		}
 	}
 	first := state.ID(ids["pane"])
-	second := state.ID(listed(t, "id", "pane", "list", "--tab", "w1:t1")[1])
+	second := state.ID(listed(t, "id", "pane", "list")[1])
 	ctl(t, "", 0, "pane", "focus", "w1:p2")
 	wantPane(second)
 	ctl(t, "", 0, "pane", "focus", "w1:p2", "--direction", "left")

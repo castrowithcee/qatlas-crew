@@ -5,7 +5,7 @@ import "maps"
 func init() { maps.Copy(fieldDocs, fileDocs) }
 
 var fileDocs = map[string]string{
-	"api.FilesAt.space": "space whose folder is the root, not needed with root",
+	"api.FilesAt.space": "space whose folder is the root, or a worktree group or a tab without a terminal, not needed with root",
 	"api.FilesAt.root":  "another absolute folder as the root, to leave that of the space on purpose",
 	"api.FilesAt.path":  "path below the root with / between names, empty for the root",
 

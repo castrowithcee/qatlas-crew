@@ -2,10 +2,10 @@ package state
 
 import "slices"
 
-// remember puts the pane c is at before the others it has used. What the last
+// remember puts the tab c is at before the others it has used. What the last
 // acting client has used is what the session keeps.
 func (s *Session) remember(c *client) {
-	p := c.focus[c.tab]
+	p := s.key(c)
 	if p == "" {
 		return
 	}
@@ -18,14 +18,14 @@ func (s *Session) remember(c *client) {
 	}
 }
 
-// FocusLast focuses the pane a client used before the one it has focused, in
-// whatever tab or space that is. Without one nothing happens.
+// FocusLast shows the tab a client used before the one it is at, in whatever
+// space that is. Without one nothing happens.
 func (s *Session) FocusLast(id ClientID) error {
 	c, err := s.client(id)
 	if err != nil {
 		return err
 	}
-	now := c.focus[c.tab]
+	now := s.key(c)
 	i := slices.IndexFunc(c.recent, func(p ID) bool { return p != now })
 	if i < 0 {
 		return nil
@@ -33,82 +33,66 @@ func (s *Session) FocusLast(id ClientID) error {
 	return s.FocusPane(id, c.recent[i])
 }
 
-// resume puts a new client where the panes of Recent say the last one was.
-// Panes that no longer exist are passed over.
+// resume puts a new client where Recent says the last one was. Tabs that no
+// longer exist are passed over.
 func (s *Session) resume(c *client) {
-	for _, pane := range slices.Backward(s.Recent) {
-		if sp, t, err := s.FindPane(pane); err == nil {
-			c.tab, c.active[sp.ID], c.focus[t.ID] = t.ID, t.ID, pane
-		}
-	}
-	// A zoomed pane is the only one in sight, so it has the focus.
-	for _, sp := range s.Spaces {
-		for _, t := range sp.Tabs {
-			if t.Zoomed != "" {
-				c.focus[t.ID] = t.Zoomed
-			}
+	for _, key := range slices.Backward(s.Recent) {
+		if sp, t, err := s.FindKey(key); err == nil {
+			c.show(sp, t)
 		}
 	}
 	c.recent = slices.Clone(s.Recent)
 }
 
-// lastTab returns the tab of sp that c viewed last, else its first one.
-func (c *client) lastTab(sp *Space) ID {
-	if last := c.active[sp.ID]; slices.ContainsFunc(sp.Tabs, func(t *Tab) bool { return t.ID == last }) {
-		return last
-	}
-	return sp.Tabs[0].ID
-}
-
-func paneSet(tabs map[ID]*Tab) map[ID]bool {
-	set := map[ID]bool{}
-	for _, t := range tabs {
-		for _, id := range t.PaneIDs() {
-			set[id] = true
-		}
-	}
-	return set
-}
-
-// keepPanes drops from list what is not in panes, and repeats.
-func keepPanes(list []ID, panes map[ID]bool) []ID {
+// keepKeys drops from list what is not in keys, and repeats.
+func keepKeys(list []ID, keys map[ID]bool) []ID {
 	seen := map[ID]bool{}
 	return slices.DeleteFunc(list, func(id ID) bool {
-		drop := !panes[id] || seen[id]
+		drop := !keys[id] || seen[id]
 		seen[id] = true
 		return drop
 	})
 }
 
-// LastPane returns the pane of a space that was used last: the one the client id
-// has focused on the tab it viewed there last, without that client the newest of
-// Recent, else the first one of the space's home tab. It is empty without the space.
+// LastPane returns the pane of a space that was used last: that of the tab the
+// client id viewed there last or before, without that client the newest of Recent,
+// else that of the home tab or the first one. It is empty without the space or a
+// terminal in it.
 func (s *Session) LastPane(id ClientID, space ID) ID {
 	sp, err := s.FindSpace(space)
 	if err != nil {
 		return ""
 	}
+	recent := s.Recent
 	if c, ok := s.clients[id]; ok {
-		return c.focus[c.lastTab(sp)]
+		if t := sp.tab(c.active[c.stack[sp.ID]]); t != nil && t.Kind == KindTerminal {
+			return t.Pane.ID
+		}
+		recent = c.recent
 	}
-	for _, pane := range s.Recent {
+	for _, pane := range recent {
 		if in, _, err := s.FindPane(pane); err == nil && in == sp {
 			return pane
 		}
 	}
-	return sp.HomeTab().PaneIDs()[0]
+	for _, t := range append([]*Tab{sp.HomeTab()}, sp.Tabs...) {
+		if t.Kind == KindTerminal {
+			return t.Pane.ID
+		}
+	}
+	return ""
 }
 
 // LastSpace returns the space used last, in the same order: what the client id
 // shows, else that of the newest of Recent, else the first one. It is empty
 // without spaces.
 func (s *Session) LastSpace(id ClientID) ID {
-	panes := s.Recent
+	keys := s.Recent
 	if c, ok := s.clients[id]; ok {
-		panes = []ID{c.focus[c.tab]}
+		keys = []ID{s.key(c)}
 	}
-	for _, pane := range panes {
-		if sp, _, err := s.FindPane(pane); err == nil {
+	for _, key := range keys {
+		if sp, _, err := s.FindKey(key); err == nil {
 			return sp.ID
 		}
 	}

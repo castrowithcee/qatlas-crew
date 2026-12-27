@@ -1,0 +1,20 @@
+main.go
+ ✎ Edit   ❐ Copy path   ↦ Insert path
+────────────────────────────────────────────
+  1 package main
+  2
+  3 func main() {
+  4     println("hi")
+  5 }
+
+
+
+
+
+
+
+
+  search      wrap lines off           1-5/5
+ ‹ Files
+ ≡ Switch   demo · ▯ main.go
+ 0 waiting · 0 working

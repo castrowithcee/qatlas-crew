@@ -20,7 +20,7 @@ func (s *testServer) nameIn(pane state.ID) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if _, t, err := s.session.FindPane(pane); err == nil {
-		return t.Pane(pane).AgentName
+		return t.Pane.AgentName
 	}
 	return ""
 }

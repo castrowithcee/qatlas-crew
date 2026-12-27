@@ -9,6 +9,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -18,6 +19,7 @@ const (
 	statusFolder = "folder"
 	statusKeys   = "keys"
 	statusUpdate = "update"
+	statusPrompt = "prompt"
 )
 
 const (
@@ -44,16 +46,16 @@ type statusText struct {
 }
 
 // statusParts lays out the status line in r: the stand of the focused pane on the left, only as wide as its text,
-// what is being copied and the version or the update on the right. In little room the folder is cut first, then the
-// version goes, then the branch is cut. An update and what is being copied stay.
+// "Edit prompt", what is being copied and the version or the update on the right. In little room the folder is cut
+// first, then the version goes, then the branch is cut. The others stay.
 func (m *Model) statusParts(r Rect) []statusPart {
 	if r.Height == 0 {
 		return nil
 	}
 	text := m.statusText()
-	right, transfers := m.statusVersion(), m.statusTransfer()
+	right, transfers, prompt := m.statusVersion(), m.statusTransfer(), m.statusEditPrompt()
 	// The blanks around the text.
-	all := max(r.Width-transfers.at.Width-2, 0)
+	all := max(r.Width-transfers.at.Width-prompt.at.Width-2, 0)
 	room := max(all-right.at.Width, 0)
 	if right.at.Width > r.Width || right.action == "" && m.spansWidth(text.spans) > room {
 		right, room = statusPart{}, all
@@ -62,7 +64,7 @@ func (m *Model) statusParts(r Rect) []statusPart {
 	left.at = Rect{r.X + 1, r.Y, min(m.spansWidth(left.spans), room), 1}
 	out := []statusPart{left}
 	end := r.X + r.Width
-	for _, p := range []statusPart{right, transfers} {
+	for _, p := range []statusPart{right, transfers, prompt} {
 		if p.at.Width > 0 {
 			end -= p.at.Width
 			p.at.X, p.at.Y = end, r.Y
@@ -87,6 +89,20 @@ func (m *Model) statusVersion() statusPart {
 	return out
 }
 
+// statusEditPrompt is the button that opens the prompt of the focused agent, marked while that is open.
+func (m *Model) statusEditPrompt() statusPart {
+	if !m.promptButton() {
+		return statusPart{}
+	}
+	style := uv.Style{}
+	if m.promptOf(m.client.Focused()) != nil {
+		style = look.Current().Accent
+	}
+	out := statusPart{action: statusPrompt, spans: []span{{" " + look.Labeled(m.iconStyles(), "Edit prompt") + " ", style}}}
+	out.at = Rect{Width: m.spansWidth(out.spans), Height: 1}
+	return out
+}
+
 func (m *Model) spansWidth(spans []span) (w int) {
 	for _, s := range spans {
 		w += m.method.StringWidth(s.text)
@@ -94,12 +110,12 @@ func (m *Model) spansWidth(spans []span) (w int) {
 	return w
 }
 
-// statusText is empty until the server has told about the focused pane, so
+// statusText is empty until the server has told about the active tab, so
 // that the stand of another one never shows as its own.
 func (m *Model) statusText() statusText {
 	out := statusText{branch: -1}
 	at, ok := m.client.PaneGit()
-	if !ok || at.Pane != m.client.Focused() {
+	if _, tab := m.client.Tab(); !ok || tab == nil || at.Pane != tab.Key() {
 		return out
 	}
 	out.dir = m.tilde(clean(at.Dir, false))
@@ -201,6 +217,9 @@ func (m *Model) drawStatusLine(c *canvas, r Rect) {
 			p.spans[i].style = barFill(p.spans[i].style)
 		}
 		c.line(p.at.X, p.at.Y, p.at.Width, p.spans...)
+		if p.action == statusPrompt {
+			m.markIcons(c, p.at, look.IconPrompt)
+		}
 	}
 }
 
@@ -229,22 +248,14 @@ func (m *Model) statusClick(action string) {
 	case statusKeys:
 		m.showActions()
 	case statusRepo:
-		m.openFirst(func(a Area) bool { _, ok := a.(RepoShower); return ok })
+		m.openArea(state.KindGit)
 	case statusFolder:
-		m.openFirst(func(a Area) bool { _, ok := a.(FolderSummer); return ok })
+		m.openArea(state.KindOverview)
 	case statusUpdate:
 		m.update()
+	case statusPrompt:
+		m.openPrompt(m.client.Focused(), nil)
 	case statusTransfers:
 		m.showTransfers()
-	}
-}
-
-// openFirst opens the first available area that is wanted.
-func (m *Model) openFirst(wanted func(Area) bool) {
-	for _, i := range m.available() {
-		if wanted(m.areas.list[i-1]) {
-			m.openArea(i)
-			return
-		}
 	}
 }
