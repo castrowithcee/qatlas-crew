@@ -177,7 +177,7 @@ func (c *control) completeCommon(cmd *cobra.Command) {
 			_ = cmd.RegisterFlagCompletionFunc(name, c.paths)
 		}
 	}
-	for name, kind := range map[string]api.Kind{"space": api.KindSpace, "tab": api.KindTab} {
+	for name, kind := range map[string]api.Kind{"space": api.KindSpace, "tab": api.KindTab, "stack": api.KindStack} {
 		if cmd.Flags().Lookup(name) != nil {
 			_ = cmd.RegisterFlagCompletionFunc(name, c.targetValues(kind))
 		}

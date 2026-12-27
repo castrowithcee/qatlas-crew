@@ -283,3 +283,21 @@ func (s *Session) FocusedPane(id ClientID, tab ID) (ID, error) {
 	}
 	return p, nil
 }
+
+// ActiveStack returns the stack a client has active in a space, "" without the
+// client.
+func (s *Session) ActiveStack(id ClientID, space ID) ID {
+	if c, ok := s.clients[id]; ok {
+		return c.stack[space]
+	}
+	return ""
+}
+
+// ActiveTab returns the tab a client has active in a stack, "" without the
+// client.
+func (s *Session) ActiveTab(id ClientID, stack ID) ID {
+	if c, ok := s.clients[id]; ok {
+		return c.active[stack]
+	}
+	return ""
+}

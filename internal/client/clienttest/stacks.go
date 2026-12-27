@@ -1,0 +1,71 @@
+package clienttest
+
+import (
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+var sides = map[string]state.Direction{
+	api.Left: state.Left, api.Right: state.Right, api.Up: state.Up, api.Down: state.Down,
+}
+
+func (s *Server) border(method string, p params) error {
+	if method == api.MethodPaneEven {
+		return s.session.EvenRow(p.Pane, sides[p.Side])
+	}
+	return s.session.SetBorder(p.Pane, sides[p.Side], p.Ratio)
+}
+
+// newTab is tab.create without the focus. The caller holds mu.
+func (s *Server) newTab(p params) (state.ID, error) {
+	if p.Stack != "" {
+		return s.session.NewTabIn(p.Stack, p.Name, p.Group)
+	}
+	return s.session.NewTab(p.Space, p.Name, p.Group)
+}
+
+// stack answers the methods on stacks. The caller holds mu.
+func (s *Server) stack(method string, p params) error {
+	switch method {
+	case api.MethodStackSplit:
+		tab, err := s.session.SplitStack(p.Stack, sides[p.Direction], p.Ratio, p.Name, "")
+		if err != nil {
+			return err
+		}
+		_, t, err := s.session.FindTab(tab)
+		if err != nil {
+			return err
+		}
+		return s.session.FocusPane(me, t.PaneIDs()[0])
+	case api.MethodStackFocus:
+		return s.session.SelectStack(me, p.ID)
+	case api.MethodStackMoveTab:
+		return s.session.MoveTabTo(p.Tab, p.Stack, p.Index)
+	case api.MethodStackSplitTab:
+		return s.session.MoveTabBeside(p.Tab, p.Stack, sides[p.Direction], p.Ratio)
+	case api.MethodStackResize:
+		return s.session.SetStackBorder(p.Stack, sides[p.Side], p.Ratio)
+	case api.MethodStackEven:
+		return s.session.EvenStacks(p.Stack, sides[p.Side])
+	}
+	return nil // stack.list changes nothing
+}
+
+// stacks answers stack.list for the space in view. The caller holds mu.
+func (s *Server) stacks() api.Stacks {
+	v, _ := s.session.View(me)
+	out := api.Stacks{Space: v.Space, Stacks: []api.StackInfo{}}
+	sp, err := s.session.FindSpace(v.Space)
+	if err != nil {
+		return out
+	}
+	for _, st := range sp.Stacks() {
+		info := api.StackInfo{ID: st.ID, X: st.Rect.X, Y: st.Rect.Y, Cols: st.Rect.W, Rows: st.Rect.H,
+			Active: v.Stack == st.ID, Tab: s.session.ActiveTab(me, st.ID), Tabs: []state.ID{}}
+		for _, t := range sp.StackTabs(st.ID) {
+			info.Tabs = append(info.Tabs, t.ID)
+		}
+		out.Stacks = append(out.Stacks, info)
+	}
+	return out
+}

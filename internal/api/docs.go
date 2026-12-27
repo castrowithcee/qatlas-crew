@@ -19,6 +19,7 @@ var fieldDocs = map[string]string{
 	"api.TabCreate.space": "space that gets the tab",
 	"api.TabCreate.name":  "name of the tab",
 	"api.TabCreate.focus": "show the new pane in the view",
+	"api.TabCreate.stack": "stack that gets the tab",
 
 	"api.PaneSplit.pane":      "pane to split",
 	"api.PaneSplit.direction": "side of the new pane: left, right, up or down",
@@ -77,6 +78,8 @@ var fieldDocs = map[string]string{
 	"api.View.space":  "space in view",
 	"api.View.tab":    "tab in view",
 	"api.View.pane":   "focused pane",
+	"api.View.stack":  "active stack of the space",
+	"api.View.shown":  "active tab of every stack of the space",
 
 	"api.Pane.id":           "pane",
 	"api.Pane.status":       "starting, running or failed",

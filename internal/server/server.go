@@ -417,26 +417,6 @@ func (s *Server) sync(launch launch) {
 	s.wakeClients()
 }
 
-// visible lists the panes a client sees. The caller holds s.mu.
-func (s *Server) visible(c *client) []state.ID {
-	if !c.inFront() {
-		return nil
-	}
-	v, err := s.session.View(c.id)
-	if err != nil {
-		return nil
-	}
-	_, t, err := s.session.FindTab(v.Tab)
-	if err != nil {
-		return nil
-	}
-	var ids []state.ID
-	for _, tile := range t.Layout() {
-		ids = append(ids, tile.Pane)
-	}
-	return ids
-}
-
 // paneExited closes a pane whose program has ended. During a stop the session
 // stays as it is, and the error is errStopping.
 func (s *Server) paneExited(id state.ID, res pty.Result) error {
@@ -490,7 +470,7 @@ func (s *Server) snapshot(c *client) api.State {
 		st.Panes = append(st.Panes, s.paneFor(c, c.popup))
 	}
 	if v, err := s.session.View(c.id); err == nil && c.inFront() {
-		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
+		st.View = s.wireView(v)
 		if c.paneGit != (paneStand{}) {
 			st.PaneGit = c.paneGit.wire()
 		}
