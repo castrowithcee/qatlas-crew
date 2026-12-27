@@ -292,7 +292,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
   A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
   use `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
-- Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
+- Drag a border to resize: only the two panes at it change. Double-click it to give all panes of its row the same
+  size again, see [Panes](#panes). The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
   Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
   programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
@@ -307,6 +308,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
   the mouse.
 
 ### Panes
+
+Panes that follow each other in one direction form a row, side by side or one above the other. They are all the same
+size, also after you split or close one. A split in the other direction counts as one pane of the row. Once you have
+moved a border of a row, by mouse or keys, or given a size with `--ratio` or a layout, your sizes stay: a split halves
+only its neighbor, and a closed pane leaves its room to a neighbor. Double-click a border of the row, `Even out the
+row` in the list of actions or `qcrew pane even` makes them equal again.
 
 The settings page has these under `Panes`. The panes are framed, and their programs sized, by the settings on the
 machine of the session, so every client looking at a tab sees the same. A change holds for running programs at once.

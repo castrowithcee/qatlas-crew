@@ -88,7 +88,7 @@ func checkNode(n *Node) error {
 		return nil
 	case n.Axis != Row && n.Axis != Column:
 		return errors.New("split without axis")
-	case n.Ratio < MinRatio-1e-9 || n.Ratio > MaxRatio+1e-9:
+	case !(n.Ratio > 0 && n.Ratio < 1): // an area of a long row is below MinRatio
 		return fmt.Errorf("ratio %v out of range", n.Ratio)
 	}
 	if err := checkNode(n.First); err != nil {

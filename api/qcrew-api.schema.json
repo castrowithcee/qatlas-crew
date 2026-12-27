@@ -342,6 +342,7 @@
             "pane.move",
             "pane.focus_last",
             "pane.ratio",
+            "pane.even",
             "pane.zoom",
             "pane.neighbor",
             "pane.edges",
@@ -985,6 +986,10 @@
                                         "minimum": 0,
                                         "type": "integer"
                                       },
+                                      "dragged": {
+                                        "description": "somebody chose the sizes of the row, which otherwise stays even",
+                                        "type": "boolean"
+                                      },
                                       "first": {
                                         "description": "left or upper part",
                                         "type": "object"
@@ -1606,6 +1611,10 @@
                                         "minimum": 0,
                                         "type": "integer"
                                       },
+                                      "dragged": {
+                                        "description": "somebody chose the sizes of the row, which otherwise stays even",
+                                        "type": "boolean"
+                                      },
                                       "first": {
                                         "description": "left or upper part",
                                         "type": "object"
@@ -2182,6 +2191,10 @@
                                         "description": "how a split divides: side by side or stacked",
                                         "minimum": 0,
                                         "type": "integer"
+                                      },
+                                      "dragged": {
+                                        "description": "somebody chose the sizes of the row, which otherwise stays even",
+                                        "type": "boolean"
                                       },
                                       "first": {
                                         "description": "left or upper part",
@@ -7574,7 +7587,7 @@
             "type": "string"
           },
           "ratio": {
-            "description": "share of the new pane, 0 for half",
+            "description": "share of the split pane for the new one; 0 evens out the row, or halves the pane in a dragged row",
             "type": "number"
           }
         },
@@ -7819,7 +7832,7 @@
             "type": "string"
           },
           "ratio": {
-            "description": "share of the moved pane, 0 to 1",
+            "description": "share of the split pane for the moved one, 0 to 1; 0 as in pane.split",
             "type": "number"
           },
           "space": {
@@ -7902,6 +7915,33 @@
           "pane",
           "side",
           "ratio"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "pane.even",
+      "summary": "Give all panes of a row the same size",
+      "command": "qcrew pane even",
+      "args": {
+        "properties": {
+          "pane": {
+            "description": "pane whose row is evened out",
+            "type": "string"
+          },
+          "side": {
+            "description": "side of a border of that row: left, right, up or down; default the row the pane is in",
+            "enum": [
+              "left",
+              "right",
+              "up",
+              "down"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane"
         ],
         "type": "object"
       }
@@ -8207,7 +8247,7 @@
                           "type": "string"
                         },
                         "ratio": {
-                          "description": "share of the first part of a split, 0.1 to 0.9",
+                          "description": "share of the first part of a split, between 0 and 1",
                           "type": "number"
                         },
                         "second": {
@@ -8307,7 +8347,7 @@
                               "type": "string"
                             },
                             "ratio": {
-                              "description": "share of the first part of a split, 0.1 to 0.9",
+                              "description": "share of the first part of a split, between 0 and 1",
                               "type": "number"
                             },
                             "second": {

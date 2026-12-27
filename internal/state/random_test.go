@@ -65,6 +65,8 @@ var ops = []func(f *fuzzer, x *opCtx){
 	movePane, movePane, movePane,
 	func(f *fuzzer, x *opCtx) { _ = f.s.FocusLast(x.c) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.SetRatio(f.pick(x.pn), f.rnd.Float64()*1.4-0.2) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SetBorder(f.pick(x.pn), x.dir, f.rnd.Float64()*1.4-0.2) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.EvenRow(f.pick(x.pn), Direction(f.rnd.IntN(5))) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.ToggleZoom(f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.NameAgent(f.pick(x.pn), []string{"", "one", "two"}[f.rnd.IntN(3)]) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.Attach(x.c, 20+f.rnd.IntN(100), 5+f.rnd.IntN(40)) },
@@ -90,7 +92,7 @@ func cover(f *fuzzer, x *opCtx) {
 
 func split(f *fuzzer, x *opCtx) {
 	if len(x.pn) < 14 {
-		_, _ = f.s.SplitPane(f.pick(x.pn), x.dir, f.rnd.Float64())
+		_, _ = f.s.SplitPane(f.pick(x.pn), x.dir, []float64{0, 0, f.rnd.Float64()}[f.rnd.IntN(3)])
 	}
 }
 
@@ -156,6 +158,7 @@ func TestRandomOperations(t *testing.T) {
 			}
 			f.record()
 			f.checkRecent(seed, i)
+			f.checkRows(seed, i)
 		}
 		// IDs are never reused, even after objects closed.
 		before := len(f.ids)
@@ -165,6 +168,27 @@ func TestRandomOperations(t *testing.T) {
 			t.Fatalf("seed %d: new objects reused an ID", seed)
 		}
 		roundTrip(t, f.s)
+	}
+}
+
+// checkRows requires that a row is either marked as a whole or even.
+func (f *fuzzer) checkRows(seed uint64, step int) {
+	var check func(*Node)
+	check = func(n *Node) {
+		if n.leaf() {
+			return
+		}
+		if !n.dragged(n.Axis) && !n.isEven(n.Axis) {
+			f.t.Fatalf("seed %d step %d: uneven row that nobody dragged", seed, step)
+		}
+		for _, a := range n.areas(n.Axis, 1, nil) {
+			check(a.node)
+		}
+	}
+	for _, sp := range f.s.Spaces {
+		for _, t := range sp.Tabs {
+			check(t.Root)
+		}
 	}
 }
 

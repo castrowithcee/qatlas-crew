@@ -173,6 +173,7 @@ var ways = map[string]way{
 	"resize_pane_up":      paneEntry("Move and resize", "Resize up", api.MethodPaneRatio),
 	"resize_pane_right":   paneEntry("Move and resize", "Resize right", api.MethodPaneRatio),
 	"zoom":                paneEntry("Pane", "Zoom", api.MethodPaneZoom),
+	"even_panes":          paneEntry("Move and resize", "Even out the row", api.MethodPaneEven),
 	"resize_mode":         modeWay("Pane", "Resize mode", resizeModeOn, api.MethodPaneRatio, "right", "esc"),
 	"copy_mode": modeWay("Pane", "Copy mode", copyModeOn, api.MethodPaneCopyMode,
 		"down", "up", "left", "right", "pgup", "pgdown", "home", "end", "v", "V", "y"),

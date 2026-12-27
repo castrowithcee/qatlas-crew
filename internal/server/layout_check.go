@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // decodeLayoutApply reads the arguments of layout.apply, which are refused as a
@@ -81,8 +80,8 @@ func checkLayoutNode(n *api.LayoutNode, depth int, panes *int) error {
 		return invalid("a split needs first and second")
 	case n.Name != "" || n.Dir != "" || len(n.Command) > 0 || len(n.Env) > 0:
 		return invalid("a split holds nothing of a pane")
-	case !(n.Ratio >= state.MinRatio && n.Ratio <= state.MaxRatio):
-		return invalid("ratio %g is not between %g and %g", n.Ratio, state.MinRatio, state.MaxRatio)
+	case !(n.Ratio > 0 && n.Ratio < 1):
+		return invalid("ratio %g is not between 0 and 1", n.Ratio)
 	}
 	if err := checkLayoutNode(n.First, depth+1, panes); err != nil {
 		return err

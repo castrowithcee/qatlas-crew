@@ -22,7 +22,7 @@ var fieldDocs = map[string]string{
 
 	"api.PaneSplit.pane":      "pane to split",
 	"api.PaneSplit.direction": "side of the new pane: left, right, up or down",
-	"api.PaneSplit.ratio":     "share of the new pane, 0 for half",
+	"api.PaneSplit.ratio":     "share of the split pane for the new one; 0 evens out the row, or halves the pane in a dragged row",
 	"api.PaneSplit.focus":     "show the new pane in the view",
 
 	"api.Created.space": "space of the new pane",
@@ -146,12 +146,15 @@ var fieldDocs = map[string]string{
 	"state.Tab.cols":   "width in character cells",
 	"state.Tab.rows":   "height in character cells",
 
-	"state.Node.pane":   "pane of a leaf",
-	"state.Node.axis":   "how a split divides: side by side or stacked",
-	"state.Node.ratio":  "share of the first part",
-	"state.Node.first":  "left or upper part",
-	"state.Node.second": "right or lower part",
+	"state.Node.pane":    "pane of a leaf",
+	"state.Node.axis":    "how a split divides: side by side or stacked",
+	"state.Node.ratio":   "share of the first part",
+	"state.Node.dragged": "somebody chose the sizes of the row, which otherwise stays even",
+	"state.Node.first":   "left or upper part",
+	"state.Node.second":  "right or lower part",
 
+	"api.PaneEven.pane":   "pane whose row is evened out",
+	"api.PaneEven.side":   "side of a border of that row: left, right, up or down; default the row the pane is in",
 	"api.PaneRatio.pane":  "pane whose border moves",
 	"api.PaneRatio.side":  "side of the border: left, right, up or down",
 	"api.PaneRatio.ratio": "share of the left or upper part, 0 to 1",
@@ -166,7 +169,7 @@ var fieldDocs = map[string]string{
 	"api.PaneMove.new_space": "move it to a new space",
 	"api.PaneMove.target":    "pane of the tab to split, else the focused one",
 	"api.PaneMove.direction": "side of that pane: left, right, up or down, right if not given",
-	"api.PaneMove.ratio":     "share of the moved pane, 0 to 1",
+	"api.PaneMove.ratio":     "share of the split pane for the moved one, 0 to 1; 0 as in pane.split",
 	"api.PaneMove.name":      "name of the new tab or space",
 	"api.PaneMove.tab_name":  "name of the tab of the new space",
 	"api.PaneMove.focus":     "show the moved pane in the view",

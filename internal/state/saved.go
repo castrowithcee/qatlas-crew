@@ -70,6 +70,11 @@ func (v *Saved) Check() error {
 		return err
 	}
 	s.dropBadAgentNames() // nothing else is lost with one
+	for _, sp := range s.Spaces {
+		for _, t := range sp.Tabs {
+			t.Root.keepSaved(Rect{0, 0, t.Cols, t.Rows})
+		}
+	}
 	return s.Validate()
 }
 

@@ -67,13 +67,15 @@ type Pane struct {
 }
 
 // Node is a pane (Pane set) or a split of two children. Ratio is the share of
-// First along Axis.
+// First along Axis. Dragged says that somebody chose the sizes of the row of
+// the split, which otherwise stays even.
 type Node struct {
-	Pane   *Pane   `json:"pane,omitempty"`
-	Axis   Axis    `json:"axis,omitempty"`
-	Ratio  float64 `json:"ratio,omitempty"`
-	First  *Node   `json:"first,omitempty"`
-	Second *Node   `json:"second,omitempty"`
+	Pane    *Pane   `json:"pane,omitempty"`
+	Axis    Axis    `json:"axis,omitempty"`
+	Ratio   float64 `json:"ratio,omitempty"`
+	Dragged bool    `json:"dragged,omitempty"`
+	First   *Node   `json:"first,omitempty"`
+	Second  *Node   `json:"second,omitempty"`
 }
 
 func (n *Node) leaf() bool { return n.Pane != nil }
@@ -108,8 +110,13 @@ func findLeaf(n, parent *Node, id ID) (leaf, par *Node) {
 }
 
 // splitLeaf turns leaf into a split that holds its old pane and p. ratio is
-// the share of the new pane.
+// the share of the new pane, 0 for none in particular. The caller settles the
+// tree.
 func splitLeaf(leaf *Node, p *Pane, d Direction, ratio float64) {
+	leaf.Dragged = ratio != 0
+	if ratio == 0 {
+		ratio = 0.5
+	}
 	ratio = clampRatio(ratio)
 	old := &Node{Pane: leaf.Pane}
 	nw := &Node{Pane: p}
@@ -122,7 +129,8 @@ func splitLeaf(leaf *Node, p *Pane, d Direction, ratio float64) {
 }
 
 // splitRect divides r so the two parts cover it exactly. Each part gets at
-// least one cell when r has two or more.
+// least one cell when r has two or more. It is how rows were laid out before,
+// see keepSaved.
 func splitRect(r Rect, axis Axis, ratio float64) (Rect, Rect) {
 	total := r.W
 	if axis == Column {
@@ -137,33 +145,36 @@ func splitRect(r Rect, axis Axis, ratio float64) (Rect, Rect) {
 }
 
 func (n *Node) tiles(r Rect, out []Tile) []Tile {
-	if n.leaf() {
-		return append(out, Tile{n.Pane.ID, r})
-	}
-	a, b := splitRect(r, n.Axis, n.Ratio)
-	return n.Second.tiles(b, n.First.tiles(a, out))
+	n.walk(r, func(node *Node, at Rect, _ int) {
+		if node.leaf() {
+			out = append(out, Tile{node.Pane.ID, at})
+		}
+	})
+	return out
 }
 
 func (n *Node) borders(r Rect, out []Border) []Border {
-	if n.leaf() {
-		return out
-	}
-	a, b := splitRect(r, n.Axis, n.Ratio)
-	at := Border{Side: Right, Area: r, Pos: b.X}
-	if n.Axis == Column {
-		at.Side, at.Pos = Down, b.Y
-	}
-	// The pane whose nearest split with a border on that side is n.
-	near := n.First
-	for !near.leaf() {
-		if near.Axis == n.Axis {
-			near = near.Second
-		} else {
-			near = near.First
+	n.walk(r, func(node *Node, area Rect, pos int) {
+		if node.leaf() {
+			return
 		}
-	}
-	at.Pane = near.Pane.ID
-	return n.Second.borders(b, n.First.borders(a, append(out, at)))
+		at := Border{Side: Right, Area: area, Pos: pos}
+		if node.Axis == Column {
+			at.Side = Down
+		}
+		// The pane whose nearest split with a border on that side is node.
+		near := node.First
+		for !near.leaf() {
+			if near.Axis == node.Axis {
+				near = near.Second
+			} else {
+				near = near.First
+			}
+		}
+		at.Pane = near.Pane.ID
+		out = append(out, at)
+	})
+	return out
 }
 
 // neighbor returns the pane next to from in direction d, preferring the one

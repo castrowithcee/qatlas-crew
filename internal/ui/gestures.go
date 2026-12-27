@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"math"
 	"strconv"
 	"time"
 
@@ -328,7 +327,7 @@ func (m *Model) gesture(g Gesture) {
 			m.pushed(t)
 		}
 	case onBorder:
-		m.dragBorder(t.border, g)
+		m.borderGesture(t.border, g)
 	case onBar, onScreen:
 		m.paneGesture(t, g)
 	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey:
@@ -446,44 +445,5 @@ func (m *Model) dragBar(t tile, g Gesture) {
 	if below, ok := newScrollbar(t, t.bar.Height).drag(g, t.bar.Y, &m.drag.grab); ok {
 		_, offset := m.goBack(t, below)
 		m.client.SendLatest("scroll", api.MethodPaneScrollTo, api.PaneScrollTo{Pane: t.id, Offset: offset})
-	}
-}
-
-func (m *Model) dragBorder(b state.Border, g Gesture) {
-	area := within(m.layout().panes, b.Area)
-	at, start, from, room, side := g.X, g.StartX, area.X, area.Width, api.Right
-	if b.Side == state.Down {
-		at, start, from, room, side = g.Y, g.StartY, area.Y, area.Height, api.Down
-	}
-	switch g.Kind {
-	case DragStart:
-		m.drag.grab = start - (from + b.Pos - origin(b))
-		m.drag.last = api.PaneRatio{}
-	case DragMove, DragEnd:
-	default:
-		return
-	}
-	ratio := float64(at-m.drag.grab-from) / float64(max(room, 1))
-	next := api.PaneRatio{Pane: b.Pane, Side: side, Ratio: math.Min(state.MaxRatio, math.Max(state.MinRatio, ratio))}
-	if next != m.drag.last {
-		m.drag.last, m.drag.ratio = next, &next
-	}
-	if g.Kind == DragEnd || m.now().Sub(m.drag.sentAt) >= ratioInterval {
-		m.sendRatio()
-	}
-}
-
-// origin is where the split of a border starts, on its own axis.
-func origin(b state.Border) int {
-	if b.Side == state.Down {
-		return b.Area.Y
-	}
-	return b.Area.X
-}
-
-func (m *Model) sendRatio() {
-	if r := m.drag.ratio; r != nil {
-		m.drag.ratio, m.drag.sentAt = nil, m.now()
-		m.client.SendLatest("ratio", api.MethodPaneRatio, *r)
 	}
 }
