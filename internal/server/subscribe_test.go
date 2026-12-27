@@ -51,7 +51,7 @@ func TestSubscribeSaysThatEventsAreLost(t *testing.T) {
 	s.mu.Lock()
 	s.session.NewSpace("a", "")
 	for range 5000 {
-		_ = s.session.NotePane(s.session.Spaces[0].Tabs[0].PaneIDs()[0], state.EvPaneUpdated, 0)
+		_ = s.session.NotePane(s.session.Spaces[0].Tabs[0].Pane.ID, state.EvPaneUpdated, 0)
 	}
 	s.sync(launch{})
 	s.mu.Unlock()

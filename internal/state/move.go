@@ -1,26 +1,31 @@
-// The destinations of a move and the refusal to move out of or into a zoomed
-// tab follow herdr (src/app/api/panes.rs), Copyright herdr contributors,
-// licensed under the Apache License 2.0. See THIRD_PARTY_NOTICES.md.
+// The destinations of a move follow herdr (src/app/api/panes.rs), Copyright herdr
+// contributors, licensed under the Apache License 2.0. See
+// THIRD_PARTY_NOTICES.md.
 
 package state
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
-// Move says where MovePane takes a pane: next to Target in Tab, onto a new tab
-// of Space, or with NewSpace onto a new space. Exactly one of the three is set.
+// Move says where MovePane takes a pane, always with its tab: into the stack of
+// Tab right behind it, or with Side or Ratio into a new stack beside that one,
+// among the tabs of Space, or with NewSpace to a new space. Exactly one of the
+// three is set.
 type Move struct {
 	Tab, Space ID
 	NewSpace   bool
-	Target     ID        // pane of Tab to split, "" for the one focused there
-	Side       Direction // of Target, 0 means Right
-	Ratio      float64   // share of the moved pane, 0 as in SplitPane
-	Name       string    // of the new tab or space
-	TabName    string    // of the tab of the new space
+	Target     ID        // the pane of Tab, "" for whichever it is
+	Side       Direction // of the stack of Tab, 0 with a Ratio means Right
+	Ratio      float64   // share of the new stack, 0 as in SplitStack
+	Name       string    // of the tab in Space, or of the new space. "" keeps the one of the tab
+	TabName    string    // of the tab in the new space, "" to keep it
 	Client     ClientID  // whose focus follows the pane, "" for none
 }
 
-// MovePane takes a pane to another place and keeps its ID. A tab or space it
-// leaves empty is removed. A move that is refused changes nothing.
+// MovePane takes a pane with its tab to another place. Both keep their IDs. A
+// stack or space left empty is removed. A move that is refused changes nothing.
 func (s *Session) MovePane(pane ID, m Move) error {
 	sp, t, err := s.FindPane(pane)
 	if err != nil {
@@ -29,23 +34,61 @@ func (s *Session) MovePane(pane ID, m Move) error {
 	if err := s.checkMove(t, m); err != nil {
 		return err
 	}
-	p := t.Pane(pane)
-	at, to := s.place(sp, t, p, m)
+	name := m.Name
 	switch {
-	case !t.Root.leaf():
-		s.unsplit(sp, t, pane)
-		s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
-	case len(sp.Tabs) > 1:
-		s.dropTab(sp, t)
+	case m.Tab != "":
+		s.moveToTab(sp, t, m)
+	case m.NewSpace:
+		at := s.putSpace(m.Name, m.Name == "", sp.Host)
+		// The size of the space it leaves, so that the program is not resized twice.
+		at.Cols, at.Rows, at.cell, at.OneTab = sp.Cols, sp.Rows, sp.cell, sp.OneTab
+		s.moveTab(sp, at, t, at.Root.Stack, 0)
+		name = m.TabName
 	default:
-		s.dropSpace(sp)
+		at, _ := s.FindSpace(m.Space)
+		s.moveTab(sp, at, t, s.stackAmong(sp, at, t), len(at.Tabs))
 	}
-	s.emit(Event{Kind: EvPaneMoved, Space: at.ID, Tab: to.ID, Pane: pane})
+	if name != "" {
+		_ = s.RenameTab(t.ID, name)
+	}
+	sp, _, _ = s.FindTab(t.ID)
+	s.emit(Event{Kind: EvPaneMoved, Space: sp.ID, Tab: t.ID, Pane: pane, Stack: t.Stack})
 	if m.Client != "" {
 		return s.FocusPane(m.Client, pane)
 	}
-	s.normalize()
 	return nil
+}
+
+func (s *Session) moveToTab(sp *Space, t *Tab, m Move) {
+	at, to, _ := s.FindTab(m.Tab)
+	if m.Side == 0 && m.Ratio == 0 {
+		others := slices.DeleteFunc(at.StackTabs(to.Stack), func(o *Tab) bool { return o == t })
+		s.moveTabTo(sp, at, t, to.Stack, slices.Index(others, to)+1)
+		return
+	}
+	side := m.Side
+	if side == 0 {
+		side = Right
+	}
+	s.moveTab(sp, at, t, s.putStack(at, to.Stack, side, m.Ratio), len(at.Tabs))
+	s.stacksChanged(at)
+}
+
+// stackAmong is the stack a tab goes to among the tabs of space at: that of a new
+// tab there. In its own space it stays where it is, unless it has a stack for
+// itself.
+func (s *Session) stackAmong(sp, at *Space, t *Tab) ID {
+	if at != sp {
+		return s.stackFor(at)
+	}
+	leaf, parent := findLeaf(sp.Root, nil, t.Stack)
+	if parent == nil || len(sp.StackTabs(t.Stack)) > 1 {
+		return t.Stack
+	}
+	if active := s.stackFor(sp); active != t.Stack {
+		return active
+	}
+	return parent.other(leaf).firstLeaf()
 }
 
 func (s *Session) checkMove(from *Tab, m Move) error {
@@ -57,13 +100,11 @@ func (s *Session) checkMove(from *Tab, m Move) error {
 	n := b2i(m.Tab != "") + b2i(m.Space != "") + b2i(m.NewSpace)
 	switch {
 	case n != 1:
-		return fmt.Errorf("%w: a pane moves to a tab, a new tab or a new space", ErrInvalid)
+		return fmt.Errorf("%w: a pane moves to a tab, a space or a new space", ErrInvalid)
 	case m.Tab == "" && (m.Target != "" || m.Side != 0 || m.Ratio != 0):
-		return fmt.Errorf("%w: only a move into a tab has a pane, side and ratio", ErrInvalid)
+		return fmt.Errorf("%w: only a move to a tab has a pane, side and ratio", ErrInvalid)
 	case m.Tab != "" && m.Name != "" || !m.NewSpace && m.TabName != "":
-		return fmt.Errorf("%w: only a new tab or space takes a name", ErrInvalid)
-	case from.Zoomed != "":
-		return fmt.Errorf("%w: the tab of the pane is zoomed", ErrInvalid)
+		return fmt.Errorf("%w: only a move to a space takes a name", ErrInvalid)
 	case m.Space != "":
 		_, err := s.FindSpace(m.Space)
 		return err
@@ -80,52 +121,10 @@ func (s *Session) checkTarget(from *Tab, m Move) error {
 		return err
 	case to == from:
 		return fmt.Errorf("%w: the pane is in that tab already", ErrInvalid)
-	case to.Zoomed != "":
-		return fmt.Errorf("%w: the target tab is zoomed", ErrInvalid)
-	case m.Target != "" && !to.hasPane(m.Target):
+	case m.Target != "" && m.Target != to.Pane.ID:
 		return fmt.Errorf("%w: pane %q is not in tab %q", ErrNotFound, m.Target, m.Tab)
 	case m.Side != 0 && !m.Side.valid():
-		return fmt.Errorf("%w: direction %d", ErrInvalid, m.Side)
+		return invalidDirection(m.Side)
 	}
 	return nil
-}
-
-// place puts p where a checked move says, while it is still in tab from too.
-func (s *Session) place(sp *Space, from *Tab, p *Pane, m Move) (*Space, *Tab) {
-	if m.Tab != "" {
-		at, to, _ := s.FindTab(m.Tab)
-		leaf, _ := findLeaf(to.Root, nil, s.targetPane(to, m))
-		side, ratio := m.Side, m.Ratio
-		if side == 0 {
-			side = Right
-		}
-		to.Root.splitLeaf(leaf, &Node{Pane: p}, side, ratio)
-		s.emit(Event{Kind: EvLayoutChanged, Space: at.ID, Tab: to.ID})
-		return at, to
-	}
-	at, stack, name, group := sp, from.Stack, m.Name, from.Group
-	if m.NewSpace {
-		at = s.putSpace(m.Name, m.Name == "", sp.Host)
-		// The size of the space it leaves, so that the program is not resized twice.
-		at.Cols, at.Rows, at.cell, at.OneTab = sp.Cols, sp.Rows, sp.cell, sp.OneTab
-		stack, name, group = at.Root.Stack, m.TabName, ""
-	} else if m.Space != sp.ID {
-		at, _ = s.FindSpace(m.Space)
-		stack, group = s.stackFor(at), ""
-	}
-	to := s.putTab(at, stack, name, group)
-	to.Root = &Node{Pane: p}
-	return at, to
-}
-
-func (s *Session) targetPane(t *Tab, m Move) ID {
-	if m.Target != "" {
-		return m.Target
-	}
-	for _, id := range []ClientID{m.Client, s.lastActive} {
-		if c, ok := s.clients[id]; ok && t.hasPane(c.focus[t.ID]) {
-			return c.focus[t.ID]
-		}
-	}
-	return t.Root.firstLeaf()
 }

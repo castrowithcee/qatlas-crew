@@ -15,11 +15,10 @@ import (
 
 func onePane(s *state.Session) { s.NewSpace("one", "") }
 
-// panes makes a tab with a pane on the left and two on the right.
+// panes makes a group on the left and two on the right.
 func panes(s *state.Session) {
 	sp, _ := s.FindSpace(s.NewSpace("one", ""))
-	first := sp.Tabs[0].PaneIDs()[0]
-	second, _ := s.SplitPane(first, state.Right, 0)
+	second, _ := s.SplitPane(sp.Tabs[0].Pane.ID, state.Right, 0)
 	_, _ = s.SplitPane(second, state.Down, 0)
 }
 
@@ -76,7 +75,7 @@ func TestColoredAreas(t *testing.T) {
 	f.snapshot("colored_areas")
 }
 
-func TestSplitTab(t *testing.T) {
+func TestPanesInGroups(t *testing.T) {
 	f := start(t, 60, 13, panes)
 	ids := f.paneIDs()
 	f.server.Describe(api.Pane{ID: ids[0], Status: api.StatusRunning, Title: "vim main.go"})
@@ -85,20 +84,16 @@ func TestSplitTab(t *testing.T) {
 	f.show(ids[1], cursorAt(1, 1), "upper right")
 	f.snapshot("split")
 
+	f.server.Frame(state.Framing{Borders: state.FrameAlways})
 	f.server.Change(func(s *state.Session) {
-		if err := s.RenamePane(ids[0], "editor"); err != nil {
+		if err := s.RenamePane(ids[1], "editor"); err != nil {
 			t.Error(err)
 		}
 	})
 	f.on("pane:" + string(ids[1]))
-	f.server.Change(func(s *state.Session) { // as "qcrew pane zoom" does it
-		if err := s.ToggleZoom(ids[1]); err != nil {
-			t.Error(err)
-		}
-	})
-	f.settle()
-	f.show(ids[1], cursorAt(1, 1), "upper right, zoomed")
-	f.snapshot("zoom")
+	f.show(ids[0], cursorAt(3, 1), "left", "pane")
+	f.show(ids[1], cursorAt(1, 1), "upper right")
+	f.snapshot("split_framed")
 }
 
 func TestFailedPaneStartsAgain(t *testing.T) {
@@ -119,7 +114,7 @@ func TestFailedPaneStartsAgain(t *testing.T) {
 }
 
 func TestLongTitle(t *testing.T) {
-	f := start(t, 60, 9, panes)
+	f := start(t, 60, 9, panes).framed()
 	ids := f.paneIDs()
 	long := strings.Repeat("長い title ", 8)
 	f.server.Describe(api.Pane{ID: ids[0], Status: api.StatusRunning, Title: long})

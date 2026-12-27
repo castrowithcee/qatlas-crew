@@ -1,23 +1,20 @@
 package state
 
 // normalize repairs what an operation may have left behind for clients: a
-// valid space, one active stack in every space, one active tab in every stack,
-// one focused pane in every tab, and a size owner in the foreground that still
-// looks at its space. It is the safety net behind the explicit choices
-// of the operations.
+// valid space, one active stack in every space, one active tab in every stack, and
+// a size owner in the foreground that still looks at its space. It is the safety net
+// behind the explicit choices of the operations.
 func (s *Session) normalize() {
-	tabs := map[ID]*Tab{}
+	panes := map[ID]bool{}
 	for _, sp := range s.Spaces {
 		for _, t := range sp.Tabs {
-			tabs[t.ID] = t
+			panes[t.Pane.ID] = true
 		}
 	}
-	panes := paneSet(tabs)
 	s.Recent = keepPanes(s.Recent, panes)
 	for _, c := range s.clients {
 		c.recent = keepPanes(c.recent, panes)
 		s.fixPlace(c)
-		fixFocus(c, tabs)
 		s.remember(c)
 	}
 	for _, sp := range s.Spaces {
@@ -46,17 +43,4 @@ func (s *Session) fixPlace(c *client) {
 		}
 	}
 	c.stack, c.active = stack, active
-}
-
-func fixFocus(c *client, tabs map[ID]*Tab) {
-	for id := range c.focus {
-		if tabs[id] == nil {
-			delete(c.focus, id)
-		}
-	}
-	for id, t := range tabs {
-		if !t.hasPane(c.focus[id]) {
-			c.focus[id] = t.Root.firstLeaf()
-		}
-	}
 }

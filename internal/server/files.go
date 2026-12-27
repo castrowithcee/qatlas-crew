@@ -77,7 +77,7 @@ func (c *client) fileRoot(at api.FilesAt) (string, error) {
 		if group != nil {
 			folder = group.Path
 		} else {
-			p = c.s.panes[sp.HomeTab().PaneIDs()[0]]
+			p = c.s.panes[sp.HomeTab().Pane.ID]
 		}
 	}
 	c.s.mu.Unlock()

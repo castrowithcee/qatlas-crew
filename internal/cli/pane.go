@@ -72,8 +72,8 @@ func (c *control) pasteCommand(m api.Method, cmd *cobra.Command) {
 // focusCommand focuses a pane, or with --direction the one next to it.
 func (c *control) focusCommand(m api.Method, cmd *cobra.Command) {
 	targetUse(cmd, m)
-	cmd.Short = "Focus a pane, or the one next to it, in the view"
-	direction := cmd.Flags().String("direction", "", "focus the neighbor of the pane: left, right, up or down")
+	cmd.Short = "Focus a pane, or the one in the stack beside it, in the view"
+	direction := cmd.Flags().String("direction", "", "focus the pane in the stack on this side: left, right, up or down")
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		if !cmd.Flags().Changed("direction") {
 			return c.run(m, map[string]any{}, args)

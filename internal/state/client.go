@@ -17,13 +17,11 @@ type client struct {
 	cols, rows int
 	cell       Cell
 	oneTab     bool      // see SetOneTab
-	focus      map[ID]ID // tab -> focused pane
 	stack      map[ID]ID // space -> active stack
 	active     map[ID]ID // stack -> active tab
 	recent     []ID      // panes, newest first
 	behind     bool      // in the background, see Behind
 	placed     bool      // has been in the foreground
-	under      map[ID]ID // pane over its tab -> pane focused before it
 }
 
 // tab is the active one of the active stack of the space c looks at.
@@ -78,7 +76,7 @@ func (s *Session) Join(id ClientID, cols, rows int) error {
 	if _, ok := s.clients[id]; ok {
 		return s.SetSize(id, cols, rows)
 	}
-	s.clients[id] = &client{id: id, focus: map[ID]ID{}, stack: map[ID]ID{}, active: map[ID]ID{}, behind: true,
+	s.clients[id] = &client{id: id, stack: map[ID]ID{}, active: map[ID]ID{}, behind: true,
 		cols: max(cols, 1), rows: max(rows, 1)}
 	s.normalize()
 	s.emit(Event{Kind: EvClientJoined, Client: id})
@@ -253,8 +251,7 @@ func (s *Session) SelectSpace(id ClientID, space ID) error {
 	return nil
 }
 
-// FocusPane focuses a pane for a client and shows its tab. A zoom moves to the
-// focused pane.
+// FocusPane shows the tab of a pane to a client.
 func (s *Session) FocusPane(id ClientID, pane ID) error {
 	c, err := s.client(id)
 	if err != nil {
@@ -265,11 +262,6 @@ func (s *Session) FocusPane(id ClientID, pane ID) error {
 		return err
 	}
 	c.show(sp, t)
-	c.focus[t.ID] = pane
-	if t.Zoomed != "" && t.Zoomed != pane {
-		t.Zoomed = pane
-		s.emit(Event{Kind: EvTabZoomed, Space: sp.ID, Tab: t.ID, Pane: pane})
-	}
 	s.view(c, EvClientFocus)
 	return nil
 }
@@ -282,32 +274,25 @@ func (s *Session) view(c *client, kind string) {
 }
 
 func (s *Session) emitView(c *client, kind string) {
-	tab := c.tab()
-	s.emit(Event{Kind: kind, Space: c.space, Stack: c.stack[c.space], Tab: tab, Pane: c.focus[tab], Client: c.id})
+	s.emit(Event{Kind: kind, Space: c.space, Stack: c.stack[c.space], Tab: c.tab(), Pane: s.focused(c), Client: c.id})
 }
 
-// View returns what a client looks at. Pane is its focused pane in that tab.
+// focused is the pane of the tab c is at, "" without one.
+func (s *Session) focused(c *client) ID {
+	if _, t, err := s.FindTab(c.tab()); err == nil {
+		return t.Pane.ID
+	}
+	return ""
+}
+
+// View returns what a client looks at. Pane is that of its tab.
 func (s *Session) View(id ClientID) (ClientView, error) {
 	c, err := s.client(id)
 	if err != nil {
 		return ClientView{}, err
 	}
-	return ClientView{ID: id, Space: c.space, Stack: c.stack[c.space], Tab: c.tab(), Pane: c.focus[c.tab()],
+	return ClientView{ID: id, Space: c.space, Stack: c.stack[c.space], Tab: c.tab(), Pane: s.focused(c),
 		Cols: c.cols, Rows: c.rows}, nil
-}
-
-// FocusedPane returns the pane a client has focused in a tab, whether or not
-// it looks at that tab.
-func (s *Session) FocusedPane(id ClientID, tab ID) (ID, error) {
-	c, err := s.client(id)
-	if err != nil {
-		return "", err
-	}
-	p, ok := c.focus[tab]
-	if !ok {
-		return "", fmt.Errorf("%w: tab %q", ErrNotFound, tab)
-	}
-	return p, nil
 }
 
 // ActiveStack returns the stack a client has active in a space, "" without the

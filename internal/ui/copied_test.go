@@ -190,7 +190,7 @@ func TestHintOnTheScreen(t *testing.T) {
 		set := config.Default().Notify
 		set.Delivery = config.DeliveryCrew
 		f.model.side.Alerts = &Alerts{Settings: func() config.Notify { return set }, System: &teller{}}
-		hidden := f.model.space().Tabs[1].PaneIDs()[0]
+		hidden := f.model.space().Tabs[1].Pane.ID
 		f.reports(hidden, api.AgentWorking)
 		f.later(time.Second)
 		f.reports(hidden, api.AgentBlocked)

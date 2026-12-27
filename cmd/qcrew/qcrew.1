@@ -29,6 +29,9 @@ qcrew \- agentic work in the terminal
 .B qcrew space
 .I COMMAND
 .br
+.B qcrew stack
+.I COMMAND
+.br
 .B qcrew tab
 .I COMMAND
 .br
@@ -282,18 +285,27 @@ Give the right button to the menu or to the program of a pane.
 Forget what an integration reported about the agent of a pane.
 .TP
 .BR "tab list" ", " "tab create" ", " "tab focus" ", " "tab rename" ", " "tab move" ", " "tab close"
-Work with tabs.
+Work with tabs, each of which has one pane.
+.TP
+.BR "stack list" ", " "stack split" ", " "stack focus" ", " "stack focus\-last" ", " "stack swap" ", " "stack zoom" ", " "stack resize" ", " "stack even"
+Work with the stacks a space is divided into. Each shows one of its tabs.
+.TP
+.BR "stack move\-tab" ", " "stack split\-tab"
+Move a tab to a position in a stack, or into a new stack beside another one.
 .TP
 .BR "pane list" ", " "pane split" ", " "pane focus" ", " "pane close"
 Work with panes.
+.B pane split
+opens a stack beside that of a pane,
 .B pane focus \-\-direction
-focuses the neighbor of a pane.
+focuses the pane in the stack beside that of a pane.
 .TP
-.BR "pane rename" ", " "pane swap" ", " "pane resize" ", " "pane zoom"
-Name and arrange panes. A position to move to counts from 1.
+.BR "pane rename" ", " "pane move" ", " "pane swap" ", " "pane resize" ", " "pane even" ", " "pane zoom"
+Name a pane, move it with its tab, and arrange the stacks panes are in. A position to move to counts from 1.
 .TP
 .BR "pane neighbor" ", " "pane edges" ", " "pane processes"
-Name the pane on one side of a pane, tell on which sides it reaches the edge of its tab and list its programs.
+Name the pane in the stack beside that of a pane, tell on which sides its stack reaches the edge of the space and list
+its programs.
 .B pane zoom \-\-mode on
 or
 .B off
@@ -302,16 +314,17 @@ sets the zoom instead of switching it, and
 keeps colors and styles.
 .TP
 .BR "layout export " [ TAB | SPACE ]
-Print the tabs, splits with their ratios, names, directories and start commands of a space or tab as JSON.
+Print the stacks with their ratios and tabs, names, directories and start commands of a space, or one tab, as JSON.
 .TP
 .BR "layout apply " [ SPACE ]
-Build the tabs of such a layout, read from
+Build the stacks and tabs of such a layout, read from
 .B \-\-file
-or standard input. They are added to the space, with
+or standard input. The tabs of its first stack join the active stack of the space, the others get stacks beside it. With
 .B \-\-new\-space
-to a space of their own, and with
+it gets a space of its own, and with
 .BI \-\-tab " TAB"
-a layout of one tab replaces that tab and ends its programs. Only commands named in the layout are started.
+it replaces that tab and ends its program. Only commands named in the layout are started. Layouts of format 1 can still be
+built, each pane of their tabs gets a stack.
 .TP
 .B pane clear
 Clear screen and scrollback of a pane but the line with the cursor. Nothing happens on the alternate screen.

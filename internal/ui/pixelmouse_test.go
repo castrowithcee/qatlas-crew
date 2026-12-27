@@ -62,7 +62,7 @@ func TestPixelMouseFollowsThePane(t *testing.T) {
 	f := start(t, wide, 30, nil)
 	f.model.cell.size = state.Cell{Width: 10, Height: 20}
 	_, tab := f.client.Tab()
-	id := tab.Layout()[0].Pane
+	id := tab.Pane.ID
 	screen := proto.Screen{Revision: 1, Cols: 80, Rows: 28, Cells: make([]proto.Cell, 80*28),
 		Status: proto.Status{Mouse: proto.MouseButtons, MousePixels: true}}
 	f.raws = nil

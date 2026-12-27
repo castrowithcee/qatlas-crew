@@ -3,16 +3,24 @@
     "agents": "",
     "id": "tb#1",
     "name": "1",
-    "panes": 2,
+    "panes": 1,
     "short": "w1:t1",
     "space": "sp#2"
   },
   {
     "agents": "",
     "id": "tb#3",
-    "name": "logs‮evil",
+    "name": "2",
     "panes": 1,
     "short": "w1:t2",
+    "space": "sp#2"
+  },
+  {
+    "agents": "",
+    "id": "tb#4",
+    "name": "logs‮evil",
+    "panes": 1,
+    "short": "w1:t3",
     "space": "sp#2"
   }
 ]

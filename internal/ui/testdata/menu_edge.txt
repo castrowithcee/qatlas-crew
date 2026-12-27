@@ -1,35 +1,35 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split            ┌─────────────────────────────────────────────┐|
-| ❖ Spaces 1  ⚇ Agents 0  │┌─────────────────────────────── │ ❐ Copy path                                 ▐|
-| · one                   ││                                │ § Save as snippet                           ▐|
-|                         ││                                │ § Snippets                         ctrl+b & ▐|
-|                         ││                                ├─────────────────────────────────────────────▐|
-|                         ││                                │ ✎ Rename pane                ctrl+b shift+p ▐|
-|                         ││                                ├─────────────────────────────────────────────▐|
-|                         ││                                │ ◫ Split right                      ctrl+b v ▐|
-|                         ││                                │ ◫ Split left                                ▐|
-|                         ││                                │ ⊟ Split up                                  ▐|
-|                         ││                                │ ⊟ Split down                       ctrl+b - ▐|
-|                         ││                                ├─────────────────────────────────────────────▕|
-|                         ││                                │ ➜ Move to…                                  ▕|
-|                         ││                                │ ⌖ Last group                                ▕|
-|      « Hide sidebar      └────────────────────────────────├─────────────────────────────────────────────▕|
+| ≡ Menu   + New space    │  1   ×  +  ◫ Split              ┌─────────────────────────────────────────────┐|
+| ❖ Spaces 1  ⚇ Agents 0  │                                 │ ❐ Copy path                                 ▐|
+| · one                   │                                 │ § Save as snippet                           ▐|
+|                         │                                 │ § Snippets                         ctrl+b & ▐|
+|                         │                                 ├─────────────────────────────────────────────▐|
+|                         │                                 │ ✎ Rename pane                ctrl+b shift+p ▐|
+|                         │                                 ├─────────────────────────────────────────────▐|
+|                         │                                 │ ◫ Split right                      ctrl+b v ▐|
+|                         │                                 │ ◫ Split left                                ▐|
+|                         │                                 │ ⊟ Split up                                  ▐|
+|                         │                                 │ ⊟ Split down                       ctrl+b - ▐|
+|                         │                                 ├─────────────────────────────────────────────▕|
+|                         │                                 │ ⤢ Zoom                             ctrl+b z ▕|
+|                         │                                 │ ➜ Move to…                                  ▕|
+|      « Hide sidebar                                       │ ⌖ Last group                                ▕|
 |                                                           └─────────────────────────────────────────────┘|
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........ddddddddddddddddddddddddddddddddddddddddddddddd|
-|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddddddddd.deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeef|
-|eeegggeeeeeeeeeeeeeeeeeeebd................................d.............................................f|
-|.........................bd................................d....................................bbbbbbbb.f|
-|.........................bd................................ddddddddddddddddddddddddddddddddddddddddddddddf|
-|.........................bd................................d..............................bbbbbbbbbbbbbb.f|
-|.........................bd................................ddddddddddddddddddddddddddddddddddddddddddddddf|
-|.........................bd................................d....................................bbbbbbbb.f|
-|.........................bd................................d.............................................f|
-|.........................bd................................d.............................................f|
-|.........................bd................................d....................................bbbbbbbb.f|
-|.........................bd................................ddddddddddddddddddddddddddddddddddddddddddddddh|
-|.........................bd................................d.............................................h|
-|.........................bd................................d.............................................h|
-|aaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddh|
+|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa.............ddddddddddddddddddddddddddddddddddddddddddddddd|
+|ccccccccccccaaaaaaaaaaaaab.................................deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
+|eeefffeeeeeeeeeeeeeeeeeeeb.................................d..............................................|
+|.........................b.................................d....................................bbbbbbbb..|
+|.........................b.................................dddddddddddddddddddddddddddddddddddddddddddddd.|
+|.........................b.................................d..............................bbbbbbbbbbbbbb..|
+|.........................b.................................dddddddddddddddddddddddddddddddddddddddddddddd.|
+|.........................b.................................d....................................bbbbbbbb..|
+|.........................b.................................d..............................................|
+|.........................b.................................d..............................................|
+|.........................b.................................d....................................bbbbbbbb..|
+|.........................b.................................ddddddddddddddddddddddddddddddddddddddddddddddb|
+|.........................b.................................d....................................bbbbbbbb.b|
+|.........................b.................................d.............................................b|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa.................................dgggggggggggggggggggggggggggggggggggggggggggggb|
 |...........................................................ddddddddddddddddddddddddddddddddddddddddddddddd|
 
 a "\x1b[2;7m"
@@ -37,7 +37,6 @@ b "\x1b[90m"
 c "\x1b[1;7;34m"
 d "\x1b[34m"
 e "\x1b[7m"
-f "\x1b[1;4m"
-g "\x1b[1;7m"
-h "\x1b[1;4;90m"
+f "\x1b[1;7m"
+g "\x1b[1;4m"
 cursor none

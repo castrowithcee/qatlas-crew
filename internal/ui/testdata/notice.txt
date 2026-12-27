@@ -1,42 +1,41 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                       ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │┌── The saved session could not be read. An older state was restored. A × |
-| · one                   ││le copy is in /home/someone/.qatlas/crew/state/main/unreadable.          |
-|                         ││pane                               ││                                   │|
-|                         ││                                   ││                                   │|
-|                         ││                                   ││                                   │|
-|                         ││                                   ││                                   │|
-|                         ││                                   │└───────────────────────────────────┘|
-|                         ││                                   │┌───────────────────────────────────┐|
-|                         ││                                   ││                                   │|
-|                         ││                                   ││                                   │|
-|                         ││                                   ││                                   │|
-|                         ││                                   ││                                   │|
-|                         ││                                   ││                                   │|
-|      « Hide sidebar      └───────────────────────────────────┘└───────────────────────────────────┘|
+| ≡ Menu   + New space    │  1   ×  +  ◫ Split                 │  2   ×  +  ◫ Split    ⤢   ↯ Actions |
+| ❖ Spaces 1  ⚇ Agents 0  │lef The saved session could not be read. An older state was restored. A × |
+| · one                   │pan copy is in /home/someone/.qatlas/crew/state/main/unreadable.          |
+|                         │                                    │                                     |
+|                         │                                    │                                     |
+|                         │                                    │                                     |
+|                         │                                    │                                     |
+|                         │                                    │                                     |
+|                         │                                    │  3   ×  +  ◫ Split ─────────────────|
+|                         │                                    │                                     |
+|                         │                                    │                                     |
+|                         │                                    │                                     |
+|                         │                                    │                                     |
+|                         │                                    │                                     |
+|      « Hide sidebar                                          │                                     |
 |                                                                                                    |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.....................................aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabdddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|fffgggfffffffffffffffffffbd..eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|.........................bd...................................db...................................b|
-|.........................bd...................................db...................................b|
-|.........................bd...................................db...................................b|
-|.........................bd...................................db...................................b|
-|.........................bd...................................dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|.........................bd...................................dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|.........................bd...................................db...................................b|
-|.........................bd...................................db...................................b|
-|.........................bd...................................db...................................b|
-|.........................bd...................................db...................................b|
-|.........................bd...................................db...................................b|
-|aaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa................bddddddddaaaaaaaaaaaa..aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaab...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|dddfffdddddddddddddddddddb...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|.........................b....................................b.....................................|
+|.........................b....................................b.....................................|
+|.........................b....................................b.....................................|
+|.........................b....................................b.....................................|
+|.........................b....................................b.....................................|
+|.........................b....................................bddddddddaaaaaaaaaaaabbbbbbbbbbbbbbbbb|
+|.........................b....................................b.....................................|
+|.........................b....................................b.....................................|
+|.........................b....................................b.....................................|
+|.........................b....................................b.....................................|
+|.........................b....................................b.....................................|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa....................................b.....................................|
 |....................................................................................................|
 
 a "\x1b[2;7m"
 b "\x1b[90m"
 c "\x1b[1;7;34m"
-d "\x1b[34m"
+d "\x1b[7m"
 e "\x1b[1;30;43m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-cursor 28,3 shape 0 blink false
+f "\x1b[1;7m"
+cursor 27,2 shape 0 blink false

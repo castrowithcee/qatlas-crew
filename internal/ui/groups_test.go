@@ -353,7 +353,7 @@ func TestActiveGroupHoldsItsOwn(t *testing.T) {
 // tabPane is the pane of the active tab of a group.
 func (f *fixture) tabPane(stack state.ID) state.ID {
 	_, tab := f.model.tab(f.client.ActiveTab(stack))
-	return tab.PaneIDs()[0]
+	return tab.Pane.ID
 }
 
 func TestRenameAndWheelInTheRowOfAGroup(t *testing.T) {

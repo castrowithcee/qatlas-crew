@@ -77,9 +77,6 @@ func (v *Saved) Check() error {
 	s.dropBadAgentNames() // nothing else is lost with one
 	for _, sp := range s.Spaces {
 		s.fit(sp, "") // nor with a wrong size
-		for _, t := range sp.Tabs {
-			t.Root.keepSaved(Rect{0, 0, t.Cols, t.Rows})
-		}
 	}
 	return s.Validate()
 }
@@ -92,7 +89,7 @@ func checkIDs(s *Session, panes map[ID]SavedPane) error {
 		if sp == nil {
 			return fmt.Errorf("%w: missing space", ErrInvalid)
 		}
-		if hugeSize(sp.Cols, sp.Rows) || checkNode(sp.Root, true) != nil {
+		if hugeSize(sp.Cols, sp.Rows) || checkNode(sp.Root) != nil {
 			return fmt.Errorf("%w: broken stacks in space %q", ErrInvalid, sp.ID)
 		}
 		ids = append(append(ids, sp.ID), sp.stackIDs()...)
@@ -103,10 +100,10 @@ func checkIDs(s *Session, panes map[ID]SavedPane) error {
 			ids = append(ids, g.ID)
 		}
 		for _, t := range sp.Tabs {
-			if t == nil || hugeSize(t.Cols, t.Rows) || checkNode(t.Root, false) != nil {
-				return fmt.Errorf("%w: broken tab in space %q", ErrInvalid, sp.ID)
+			if hugeSize(t.Cols, t.Rows) {
+				return fmt.Errorf("%w: huge tab in space %q", ErrInvalid, sp.ID)
 			}
-			ids = append(append(ids, t.ID), t.PaneIDs()...)
+			ids = append(ids, t.ID, t.Pane.ID)
 		}
 	}
 	for id := range panes {

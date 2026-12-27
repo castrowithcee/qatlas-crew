@@ -6,8 +6,8 @@
 | ○ idle                                 |
 |  one                                   |
 |     · 1  shell  /work/api              |
-|     ● 1  claude  blocked · …api/server |
-|     ● 1  codex  working · /work/web    |
+|     ● 2  claude  blocked · …api/server |
+|     ● 3  codex  working · /work/web    |
 |     · logs  shell  /var/log            |
 |  two                                   |
 |     · fix-rounding · 1  shell  …unding |

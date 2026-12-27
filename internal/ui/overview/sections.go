@@ -213,10 +213,8 @@ func (a *Area) agentsOf(p *place) []paneAgent {
 			if sp.ID != p.space && t.Group != p.space {
 				continue
 			}
-			for _, id := range t.PaneIDs() {
-				if info := a.client.Pane(id); info.Agent != "" {
-					out = append(out, paneAgent{id, info, ui.TabName(sp, t)})
-				}
+			if info := a.client.Pane(t.Pane.ID); info.Agent != "" {
+				out = append(out, paneAgent{t.Pane.ID, info, ui.TabName(sp, t)})
 			}
 		}
 	}

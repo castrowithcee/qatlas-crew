@@ -17,14 +17,14 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
-// shown starts with the panes of panes, all of them with a screen. Pane 1 has
-// its cells from column 1 and row 1 on, 38 by 22.
+// shown starts with the panes of panes in frames, all of them with a screen. Pane 1
+// has its cells from column 1 and row 1 on, 37 by 22.
 func shown(t *testing.T, edit func(*proto.Screen)) (*fixture, []state.ID) {
 	t.Helper()
-	f := start(t, wide, 25, panes)
+	f := start(t, wide, 25, panes).framed()
 	ids := f.paneIDs()
 	for _, id := range ids {
-		s := clienttest.Screen(38, 22, "see https://example.invalid/x")
+		s := clienttest.Screen(37, 22, "see https://example.invalid/x")
 		if edit != nil {
 			edit(&s)
 		}

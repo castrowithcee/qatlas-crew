@@ -5,15 +5,15 @@ import "maps"
 func init() { maps.Copy(fieldDocs, queryDocs) }
 
 var queryDocs = map[string]string{
-	"api.PaneZoom.id":     "pane to zoom",
+	"api.PaneZoom.id":     "pane whose stack shows alone",
 	"api.PaneZoom.mode":   "toggle (default), on or off",
 	"api.PaneRead.colors": "keep the escape sequences for colors and styles",
 
-	"api.Neighbor.pane": "the pane on that side, empty at an edge",
-	"api.Edges.left":    "the pane reaches the left edge of its tab",
-	"api.Edges.right":   "the pane reaches the right edge",
-	"api.Edges.up":      "the pane reaches the upper edge",
-	"api.Edges.down":    "the pane reaches the lower edge",
+	"api.Neighbor.pane": "the pane of the active tab on that side, empty at an edge",
+	"api.Edges.left":    "the stack of the pane reaches the left edge of its space",
+	"api.Edges.right":   "the stack reaches the right edge",
+	"api.Edges.up":      "the stack reaches the upper edge",
+	"api.Edges.down":    "the stack reaches the lower edge",
 
 	"api.Processes.foreground": "programs in the foreground, parents first",
 	"api.Processes.background": "the other programs of the pane",

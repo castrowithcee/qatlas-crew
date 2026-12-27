@@ -14,13 +14,16 @@ func init() { methods[api.MethodEventsWait] = handle((*client).eventsWait) }
 var eventKinds = []string{
 	state.EvSpaceCreated, state.EvSpaceRenamed, state.EvSpaceMoved, state.EvSpaceClosed, state.EvSpacePinned,
 	state.EvSpaceGit, state.EvSpaceMetadata, state.EvTabCreated, state.EvTabRenamed, state.EvTabMoved, state.EvTabClosed, state.EvTabResized,
-	state.EvTabZoomed, state.EvStackCreated, state.EvStackClosed, state.EvStacksChanged,
+	state.EvStackCreated, state.EvStackClosed, state.EvStacksChanged,
 	state.EvGroupCreated, state.EvGroupRenamed, state.EvGroupRemoved, state.EvTabGrouped, state.EvPaneCreated,
 	state.EvPaneClosed, state.EvPaneRenamed, state.EvPaneUpdated, state.EvPaneMoved,
-	state.EvPaneCleared, state.EvPaneExited, state.EvLayoutChanged,
+	state.EvPaneCleared, state.EvPaneExited,
 	state.EvClientJoined, state.EvClientLeft, state.EvClientView, state.EvClientFocus, state.EvNotice,
 	state.EvWindowTitle,
 }
+
+// formerEvents were about the panes a tab was split into.
+var formerEvents = []string{"layout.changed", "tab.zoomed"}
 
 var agentStatuses = []string{api.AgentBlocked, api.AgentDone, api.AgentWorking, api.AgentIdle, api.AgentUnknown}
 
@@ -37,6 +40,8 @@ func (s *Server) wakeClients() {
 
 func checkEventsWait(p api.EventsWait) error {
 	switch {
+	case slices.Contains(formerEvents, p.Event):
+		return invalid("a tab has one pane, so %s no longer happens, wait for %s", p.Event, state.EvStacksChanged)
 	case !slices.Contains(eventKinds, p.Event):
 		return invalid("unknown event")
 	case p.AgentStatus != "" && (p.Event != state.EvPaneUpdated || p.Pane == ""):

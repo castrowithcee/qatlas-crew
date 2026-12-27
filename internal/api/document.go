@@ -10,7 +10,7 @@ import (
 // SchemaVersion is the version of the published schema. It goes up with every
 // change that is not compatible: a method, event, error code, capability,
 // field or value that is gone, another type, or a new required argument.
-const SchemaVersion = 1
+const SchemaVersion = 2
 
 // Document describes the whole interface between a client and a server.
 type Document struct {

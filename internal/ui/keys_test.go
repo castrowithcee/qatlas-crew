@@ -62,7 +62,7 @@ var prefixCases = map[string]keyCase{
 	"r":         shows(func(f *fixture) bool { return f.model.mode.kind == resizeModeOn }),
 	"w":         shows(func(f *fixture) bool { return f.model.mode.kind == navigateOn }),
 	"o": {want: `pane.focus {"id":"$2"}`, before: func(f *fixture) {
-		f.model.alerts.toasts.Add(f.model.now(), notify.Toast{Pane: string(f.paneIDs()[1]), Title: "done"})
+		f.model.alerts.toasts.Add(f.model.now(), notify.Toast{Pane: string(f.model.space().Tabs[1].Pane.ID), Title: "done"})
 	}},
 	"q":       shows(func(f *fixture) bool { return f.model.done }),
 	"shift+w": dialogTitled("Rename space"),
@@ -82,8 +82,9 @@ var prefixCases = map[string]keyCase{
 	"3": {}, "4": {}, "5": {}, "6": {}, "7": {}, "8": {}, "9": {},
 }
 
+// twoTabs makes a group with two tabs.
 func twoTabs(s *state.Session) {
-	panes(s)
+	onePane(s)
 	_, _ = s.NewTab(s.Spaces[0].ID, "", "")
 }
 
@@ -129,9 +130,9 @@ func TestKeysAfterThePrefix(t *testing.T) {
 			}
 			f := start(t, wide, 25, twoTabs)
 			c.want = f.inGroupsAround(c.want)
-			ids, sp := f.paneIDs(), f.client.Spaces()[0]
+			sp := f.client.Spaces()[0]
 			want := strings.NewReplacer(
-				"$1", string(ids[0]), "$2", string(ids[1]), "$3", string(ids[2]), "$space", string(sp.ID),
+				"$1", string(sp.Tabs[0].Pane.ID), "$2", string(sp.Tabs[1].Pane.ID), "$space", string(sp.ID),
 				"$tab1", string(sp.Tabs[0].ID), "$tab2", string(sp.Tabs[1].ID),
 			).Replace(c.want)
 			if c.before != nil {

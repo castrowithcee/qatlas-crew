@@ -1,21 +1,21 @@
-| 1 ×  +  ◫  Actions |
-|┌────────┐┌────────┐|
-|│01234567││        │|
-|│漢漢漢漢│└────────┘|
-|│        │┌────────┐|
-|└────────┘└────────┘|
+| 1  +  ◫ │  Actions |
+|012345678│          |
+|漢漢漢漢 │          |
+|         │          |
+|         │ 3  +  ◫ ─|
+|         │          |
 |                    |
 
-|aaaaabbbbbbbbbbbbbbb|
-|ccccccccccdddddddddd|
-|c........cd........d|
-|c. . . . cdddddddddd|
-|c........cdddddddddd|
-|ccccccccccdddddddddd|
+|aaabbbbbbcdbbbbbbbbb|
+|.........c..........|
+|. . . . .c..........|
+|.........c..........|
+|.........cdddbbbbbbc|
+|.........c..........|
 |....................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[34m"
-d "\x1b[90m"
+c "\x1b[90m"
+d "\x1b[7m"
 cursor none

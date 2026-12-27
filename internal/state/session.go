@@ -1,6 +1,7 @@
 package state
 
 import (
+	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
@@ -61,20 +62,47 @@ type Group struct {
 	Branch string `json:"branch,omitempty"`
 }
 
-// Tab is a split tree of panes. An empty Name stands for the position in the
-// space. Cols and Rows are the size of the contents of its stack, whether it
-// shows or not.
+// Tab holds one pane. An empty Name stands for the position in the space. Cols and
+// Rows are the size of the contents of its stack, whether it shows or not. Back is the
+// tab it was opened from, see NewTabFrom. It may be gone.
 type Tab struct {
-	ID     ID     `json:"id"`
-	Name   string `json:"name"`
-	Group  ID     `json:"group,omitempty"`
-	Stack  ID     `json:"stack,omitempty"`
-	Root   *Node  `json:"root"`
-	Zoomed ID     `json:"zoomed,omitempty"`
-	Cols   int    `json:"cols"`
-	Rows   int    `json:"rows"`
+	ID    ID     `json:"id"`
+	Name  string `json:"name"`
+	Group ID     `json:"group,omitempty"`
+	Stack ID     `json:"stack,omitempty"`
+	Back  ID     `json:"back,omitempty"`
+	Pane  Pane   `json:"-"` // see TabJSON
+	Cols  int    `json:"cols"`
+	Rows  int    `json:"rows"`
 
 	cell Cell
+}
+
+// Pane is what a tab shows. The terminal behind it lives elsewhere.
+type Pane struct {
+	ID   ID     `json:"id"`
+	Name string `json:"name,omitempty"`
+	// AgentName names the agent in the pane, see NameAgent.
+	AgentName string `json:"agent_name,omitempty"`
+}
+
+// TabJSON is a Tab as clients and the saved session have it. A client from the time
+// when tabs were divided finds its pane as the only leaf of the tree it knows.
+type TabJSON struct {
+	tabFields
+	Root TabRoot `json:"root"`
+}
+
+type tabFields Tab
+
+// TabRoot is the pane of a TabJSON.
+type TabRoot struct {
+	Pane Pane `json:"pane"`
+}
+
+// MarshalJSON writes a TabJSON. Space reads it.
+func (t *Tab) MarshalJSON() ([]byte, error) {
+	return json.Marshal(TabJSON{tabFields(*t), TabRoot{t.Pane}})
 }
 
 // Cell returns the size in pixels of a cell of the tab, zero if unknown.
@@ -87,51 +115,14 @@ func New() *Session {
 	return s
 }
 
-// PaneIDs lists the panes of the tab in tree order.
-func (t *Tab) PaneIDs() []ID {
-	var ids []ID
-	for _, p := range t.Root.leaves() {
-		ids = append(ids, p.ID)
-	}
-	return ids
-}
-
-func (t *Tab) hasPane(id ID) bool { return t.Pane(id) != nil }
-
-// Pane returns a pane of the tab, nil if it has none with that ID.
-func (t *Tab) Pane(id ID) *Pane {
-	if l, _ := findLeaf(t.Root, nil, id); l != nil {
-		return l.Pane
-	}
-	return nil
-}
-
-// Layout returns where each pane sits. A zoomed pane fills the tab alone.
-func (t *Tab) Layout() []Tile {
-	full := Rect{0, 0, t.Cols, t.Rows}
-	if t.Zoomed != "" {
-		return []Tile{{t.Zoomed, full}}
-	}
-	return t.Root.tiles(full, nil)
-}
-
-// Border is where two parts of a split meet. SetBorder moves it when given
-// Pane and Side, and one between stacks SetStackBorder when given Stack and Side. Area is the room of the whole split, and Pos the first column
-// or row of the second part.
+// Border is where two parts of a split meet. SetStackBorder moves it when given Stack
+// and Side. Area is the room of the whole split, and Pos the first column or row of the
+// second part.
 type Border struct {
-	Pane  ID
 	Stack ID
 	Side  Direction
 	Area  Rect
 	Pos   int
-}
-
-// Borders lists the borders that show in the tab, none while a pane is zoomed.
-func (t *Tab) Borders() []Border {
-	if t.Zoomed != "" {
-		return nil
-	}
-	return t.Root.borders(Rect{0, 0, t.Cols, t.Rows}, nil)
 }
 
 // FindSpace returns the space with the given ID.
@@ -160,7 +151,7 @@ func (s *Session) FindTab(id ID) (*Space, *Tab, error) {
 func (s *Session) FindPane(id ID) (*Space, *Tab, error) {
 	for _, sp := range s.Spaces {
 		for _, t := range sp.Tabs {
-			if t.hasPane(id) {
+			if t.Pane.ID == id {
 				return sp, t, nil
 			}
 		}

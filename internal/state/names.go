@@ -55,7 +55,7 @@ const maxTabNumber = 999
 // UnmarshalJSON brings a state of an earlier version up to date. It tells
 // automatic names from given ones if that was not noted yet: a space named like
 // its folder follows it, and a tab named by a number has no name. And it puts the
-// tabs of a space without stacks into one.
+// tabs of a space without stacks into one, and every pane into a tab of its own.
 func (v *Saved) UnmarshalJSON(b []byte) error {
 	type plain Saved
 	if err := json.Unmarshal(b, (*plain)(v)); err != nil || v.Session == nil {
@@ -68,16 +68,13 @@ func (v *Saved) UnmarshalJSON(b []byte) error {
 	}
 	v.Names = true
 	v.Session.AddStacks()
-	return nil
+	return v.Session.adoptSplits(b)
 }
 
 // markNames runs before Check, so it takes nothing for granted.
 func (v *Saved) markNames(sp *Space) {
 	var home *Tab
 	for _, t := range sp.Tabs {
-		if t == nil {
-			continue
-		}
 		if n, err := strconv.Atoi(t.Name); err == nil && n > 0 && n <= maxTabNumber && strconv.Itoa(n) == t.Name {
 			t.Name = ""
 		}
@@ -85,9 +82,9 @@ func (v *Saved) markNames(sp *Space) {
 			home = t
 		}
 	}
-	if home == nil || checkNode(home.Root, false) != nil {
+	if home == nil {
 		return
 	}
-	name := FolderName(v.Panes[home.Root.firstLeaf()].Dir)
+	name := FolderName(v.Panes[home.Pane.ID].Dir)
 	sp.AutoName = name != "" && name == sp.Name
 }

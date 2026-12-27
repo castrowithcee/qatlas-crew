@@ -33,13 +33,24 @@ const (
 type Snapshots struct {
 	Dir    string
 	Format int
+	Older  []int            // further formats that are read
 	Now    func() time.Time // nil for time.Now
 
 	blocked bool
-	last    []byte // the data of the current file
+	last    []byte // the data of the current file, if it has Format
 }
 
-// Last returns the data last saved or loaded, nil if there is none.
+// read decodes the data of a file into v and returns its format.
+func (s *Snapshots) read(path string, v any) (int, error) {
+	err := ReadState(path, s.Format, v)
+	var other *FormatError
+	if errors.As(err, &other) && slices.Contains(s.Older, other.Got) {
+		return other.Got, ReadState(path, other.Got, v)
+	}
+	return s.Format, err
+}
+
+// Last returns the data last saved or loaded, nil if there is none in Format.
 func (s *Snapshots) Last() []byte { return s.last }
 
 // Blocked reports whether Load found a file that must not be replaced, so that
@@ -53,7 +64,7 @@ func (s *Snapshots) Load(use func(json.RawMessage) error) (notice string) {
 	damaged, restored := false, ""
 	for _, path := range append([]string{current}, s.list(historyDir)...) {
 		var raw json.RawMessage
-		err := ReadState(path, s.Format, &raw)
+		saved, err := s.read(path, &raw)
 		if err == nil {
 			err = use(raw)
 		}
@@ -62,7 +73,7 @@ func (s *Snapshots) Load(use func(json.RawMessage) error) (notice string) {
 		switch {
 		case err == nil:
 			if path == current {
-				s.last = raw
+				s.loaded(raw, saved)
 			}
 			restored = path
 		case errors.Is(err, os.ErrNotExist):
@@ -97,6 +108,14 @@ func (s *Snapshots) Load(use func(json.RawMessage) error) (notice string) {
 		filepath.Join(s.Dir, brokenDir))
 }
 
+// loaded takes note of the current file. One of an older format is written again even
+// if its data stays the same.
+func (s *Snapshots) loaded(data []byte, format int) {
+	if format == s.Format {
+		s.last = data
+	}
+}
+
 // setAside moves a current file that cannot be read out of the way. Older ones
 // stay where they are.
 func (s *Snapshots) setAside(path string) error {
@@ -126,7 +145,7 @@ func (s *Snapshots) save(data []byte, keep func() error) error {
 		return nil
 	}
 	err := keep()
-	if werr := WriteState(filepath.Join(s.Dir, currentFile), s.Format, json.RawMessage(data)); werr != nil {
+	if werr := WriteState(filepath.Join(s.Dir, currentFile), s.Format, json.RawMessage(data), s.Older...); werr != nil {
 		return werr
 	}
 	s.last = data
@@ -137,7 +156,8 @@ func (s *Snapshots) save(data []byte, keep func() error) error {
 // enough and none is the same.
 func (s *Snapshots) keep() error {
 	var data json.RawMessage
-	if ReadState(filepath.Join(s.Dir, currentFile), s.Format, &data) != nil {
+	saved, err := s.read(filepath.Join(s.Dir, currentFile), &data)
+	if err != nil {
 		return nil // nothing to keep
 	}
 	older := s.list(historyDir)
@@ -149,7 +169,7 @@ func (s *Snapshots) keep() error {
 	}
 	for _, path := range older {
 		var have json.RawMessage
-		if ReadState(path, s.Format, &have) == nil && bytes.Equal(have, data) {
+		if _, err := s.read(path, &have); err == nil && bytes.Equal(have, data) {
 			return nil
 		}
 	}
@@ -157,7 +177,7 @@ func (s *Snapshots) keep() error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
-	err := WriteState(filepath.Join(dir, s.now().Format(stamp)+".json"), s.Format, data)
+	err = WriteState(filepath.Join(dir, s.now().Format(stamp)+".json"), saved, data)
 	if err == nil {
 		s.prune(historyDir, maxHistory)
 	}

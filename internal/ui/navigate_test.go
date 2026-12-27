@@ -15,7 +15,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-// threeSpaces is panes in the space "one", followed by "web" and "db".
+// threeSpaces is twoTabs in the space "one", followed by "web" and "db".
 func threeSpaces(s *state.Session) {
 	twoTabs(s)
 	s.NewSpace("web", "")
@@ -66,8 +66,8 @@ func TestNavigateModeKeys(t *testing.T) {
 		t.Run(c.key, func(t *testing.T) {
 			f := start(t, wide, 25, threeSpaces)
 			c.want = f.inGroupsAround(c.want)
-			sp, ids := f.client.Spaces()[0], f.paneIDs()
-			want := strings.NewReplacer("$1", string(ids[0]), "$2", string(ids[1]), "$3", string(ids[2]),
+			sp := f.client.Spaces()[0]
+			want := strings.NewReplacer("$1", string(sp.Tabs[0].Pane.ID),
 				"$web", string(f.space("web").ID), "$db", string(f.space("db").ID), "$tab2", string(sp.Tabs[1].ID),
 			).Replace(c.want)
 			f.press("ctrl+b", "w")

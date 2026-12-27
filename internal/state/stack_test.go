@@ -80,7 +80,7 @@ func TestSplitStackOnEverySide(t *testing.T) {
 		mustOK(t, err)
 		wantStacks(t, sp, want...)
 		at := slices.IndexFunc(sp.Stacks(), func(st Stack) bool { return st.ID == tab.Stack })
-		if (at == 1) != d.after() || tab.Name != "n" || tab.Group != g || len(tab.PaneIDs()) != 1 {
+		if (at == 1) != d.after() || tab.Name != "n" || tab.Group != g || tab.Pane.ID == "" {
 			t.Errorf("side %d: tab %+v in stack %d", d, tab, at)
 		}
 	}
@@ -129,7 +129,7 @@ func TestDraggedStacksKeepTheirSizes(t *testing.T) {
 	s, sp, tabs := threeStacks(t)
 	first, last := stackOf(t, s, tabs[0]), stackOf(t, s, tabs[2])
 	b := sp.Borders()[0]
-	if len(sp.Borders()) != 2 || b.Stack != first || b.Side != Right || b.Pane != "" {
+	if len(sp.Borders()) != 2 || b.Stack != first || b.Side != Right {
 		t.Fatalf("borders %+v", sp.Borders())
 	}
 	mustOK(t, s.SetStackBorder(b.Stack, b.Side, 0.25)) // of the first two or of all
@@ -204,7 +204,7 @@ func TestMoveTabBetweenStacks(t *testing.T) {
 	mustOK(t, s.Attach("d", 100, 30))
 	mustOK(t, s.SelectTab("d", tabs[2]))
 	mustOK(t, s.SelectTab("c", tabs[0]))
-	pane := sp.Tabs[0].PaneIDs()[0]
+	pane := sp.Tabs[0].Pane.ID
 	target := stackOf(t, s, tabs[1])
 	mustOK(t, s.MoveTabTo(tabs[0], target, 0))
 	valid(t, s)
@@ -299,8 +299,8 @@ func TestSpacesSavedBeforeStacksGetOne(t *testing.T) {
 	sp := s.Spaces[0]
 	wantStacks(t, sp, Rect{0, 0, 100, 30}) // that of the tab used last
 	stack := sp.Stacks()[0].ID
-	if got := tabIDs(sp.StackTabs(stack)); !slices.Equal(got, []ID{"tb_3", "tb_5"}) || sp.Tabs[1].Group != "gr_8" ||
-		sp.Tabs[1].Zoomed != "pn_7" || sp.Tabs[1].Pane("pn_7").Name != "p" {
+	if got := tabIDs(sp.StackTabs(stack)); !slices.Equal(got, []ID{"tb_3", "tb_5", "tb_a"}) || sp.Tabs[1].Group != "gr_8" ||
+		sp.Tabs[2].Group != "gr_8" || sp.Tabs[2].Name != "p" || sp.Tabs[2].Pane.Name != "p" {
 		t.Errorf("tabs %v", got)
 	}
 	if id := s.newID(prefixTab); id == stack || s.Short(stack) != "w1:s1" {
@@ -308,7 +308,7 @@ func TestSpacesSavedBeforeStacksGetOne(t *testing.T) {
 	}
 	mustOK(t, s.Attach("c", 100, 30))
 	valid(t, s)
-	wantShown(t, s, "c", "tb_5", "tb_5")
+	wantShown(t, s, "c", "tb_a", "tb_a")
 
 	for name, broken := range map[string]string{
 		"no tab":       `{"session":{"id":"se_1","next_id":9,"spaces":[{"id":"sp_2","name":"a","tabs":[]}]}}`,
@@ -319,8 +319,11 @@ func TestSpacesSavedBeforeStacksGetOne(t *testing.T) {
 		"huge":         `{"session":{"id":"se_1","next_id":9,"spaces":[{"id":"sp_2","name":"a","root":{"stack":"st_5"},"cols":99999,"rows":99999,"tabs":[{"id":"tb_3","stack":"st_5","root":{"pane":{"id":"pn_4"}}}]}]}}`,
 	} {
 		var v Saved
-		mustOK(t, json.Unmarshal([]byte(broken), &v))
-		if err := v.Check(); err == nil {
+		err := json.Unmarshal([]byte(broken), &v)
+		if err == nil {
+			err = v.Check()
+		}
+		if err == nil {
 			t.Errorf("%s: accepted", name)
 		}
 	}

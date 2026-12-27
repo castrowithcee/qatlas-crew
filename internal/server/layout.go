@@ -79,13 +79,16 @@ func (c *client) paneEven(p api.PaneEven) (any, error) {
 }
 
 func (c *client) paneZoom(p api.PaneZoom) (any, error) {
-	switch p.Mode {
-	case "", api.ZoomToggle:
-		return c.change(func(s *state.Session) error { return s.ToggleZoom(p.ID) })
-	case api.ZoomOn, api.ZoomOff:
-		return c.change(func(s *state.Session) error { return s.SetZoom(p.ID, p.Mode == api.ZoomOn) })
-	}
-	return nil, invalid("unknown mode")
+	return c.change(func(s *state.Session) error {
+		viewer, _ := c.viewer() // "" without one
+		switch p.Mode {
+		case "", api.ZoomToggle:
+			return s.ToggleZoom(viewer, p.ID)
+		case api.ZoomOn, api.ZoomOff:
+			return s.SetZoom(viewer, p.ID, p.Mode == api.ZoomOn)
+		}
+		return invalid("unknown mode")
+	})
 }
 
 func (c *client) paneSwap(p api.PaneSwap) (any, error) {
@@ -102,7 +105,8 @@ func (c *client) paneSwap(p api.PaneSwap) (any, error) {
 	return c.change(func(s *state.Session) error {
 		with := p.With
 		if with == "" {
-			id, ok, err := s.Neighbor(p.Pane, d)
+			viewer, _ := c.viewer() // "" without one
+			id, ok, err := s.Neighbor(viewer, p.Pane, d)
 			if err != nil || !ok {
 				return err
 			}
@@ -179,7 +183,7 @@ func (c *client) focusDirection(p api.PaneDirection) (any, error) {
 		if err != nil {
 			return err
 		}
-		id, ok, err := s.Neighbor(p.Pane, d)
+		id, ok, err := s.Neighbor(viewer, p.Pane, d)
 		if err != nil || !ok {
 			return err
 		}

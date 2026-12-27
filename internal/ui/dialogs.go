@@ -43,7 +43,7 @@ func (m *Model) renamePane(id state.ID) {
 	if tab == nil {
 		return
 	}
-	before := tab.Pane(id).Name
+	before := tab.Pane.Name
 	m.askName("Rename pane", before, func(m *Model) bool { _, t := m.paneByID(id); return t == nil },
 		func(m *Model, name string) {
 			if name != before {

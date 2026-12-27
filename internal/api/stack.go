@@ -59,7 +59,7 @@ type StackInfo struct {
 }
 
 // StackSplit adds a stack on a side of another one. The program of its tab
-// starts as that of PaneSplit does, next to the focused pane of the tab shown
+// starts as that of PaneSplit does, next to the pane of the tab shown
 // in the other stack, and the tab belongs to the same worktree group.
 type StackSplit struct {
 	Stack     state.ID `json:"stack"`
@@ -106,14 +106,17 @@ type StackCreated struct {
 	Pane  state.ID `json:"pane,omitempty"`
 }
 
-// StackRatio is PaneRatio for the border on a side of a stack.
+// StackRatio sets the share of the first (left or upper) part of the nearest split
+// whose border is on the given side of the stack. Of the stacks in that row only
+// the two at the border change.
 type StackRatio struct {
 	Stack state.ID `json:"stack"`
 	Side  string   `json:"side"`
 	Ratio float64  `json:"ratio"`
 }
 
-// StackEven is PaneEven for the stacks of a space.
+// StackEven names the row of the border on a side of a stack, or without a side the
+// row the stack is in.
 type StackEven struct {
 	Stack state.ID `json:"stack"`
 	Side  string   `json:"side,omitempty"`

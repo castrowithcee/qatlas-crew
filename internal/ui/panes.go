@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"slices"
 	"strings"
 
 	uv "github.com/charmbracelet/ultraviolet"
@@ -15,8 +14,10 @@ import (
 // tile is a pane where it shows on the screen.
 type tile struct {
 	id           state.ID
+	tab          *state.Tab // nil for a popup
 	outer, inner Rect
-	sides        state.Sides // those with a border
+	framed       bool // has a border, a popup draws its own
+	zooms        bool // there are other groups to hide
 	focused      bool
 	screen       *proto.Screen // nil until the first one arrives
 	bar          Rect          // the scrollbar, empty if there is none
@@ -25,20 +26,6 @@ type tile struct {
 	skip, most int
 	prompt     *promptWindow // which takes a part of its room, nil for none
 }
-
-// button is an action on the frame of the focused pane.
-type button struct {
-	symbol string
-	action string
-}
-
-var frameButtons = []button{{"□", actZoom}, {"×", actClosePane}}
-
-const (
-	buttonWidth = 3
-	// minButtonFrame is the width from which a frame has buttons.
-	minButtonFrame = 24
-)
 
 func within(area Rect, r state.Rect) Rect { return Rect{area.X + r.X, area.Y + r.Y, r.W, r.H} }
 
@@ -54,28 +41,24 @@ func (m *Model) tiles(l layout) []tile {
 	return out
 }
 
-// frames places the panes of the tab of a group. It may have the size of
-// another client, so they need not fit.
-func (m *Model) frames(g group) []tile {
-	if g.tab == nil {
-		return nil
+// tileOf places the pane of the tab of a group. It may have the size of another
+// client, so it need not fit.
+func (m *Model) tileOf(g group) tile {
+	id, full := g.tab.Pane.ID, state.Rect{W: g.tab.Cols, H: g.tab.Rows}
+	sp := m.space()
+	return tile{
+		id: id, tab: g.tab, outer: within(g.at, full), inner: within(g.at, m.client.Framing().Inner(full)),
+		framed: m.client.Framing().Framed(), zooms: sp != nil && len(sp.Stacks()) > 1 && !m.narrow(),
+		focused: id == m.client.Focused(), screen: m.client.Screen(id),
 	}
-	var out []tile
-	for _, at := range g.tab.Frames(m.client.Framing()) {
-		out = append(out, tile{
-			id: at.Pane, outer: within(g.at, at.Rect), inner: within(g.at, at.Inner), sides: at.Sides,
-			focused: at.Pane == m.client.Focused(), screen: m.client.Screen(at.Pane),
-		})
-	}
-	return out
 }
 
 // drawPanes draws the panes of all groups and returns them.
 func (m *Model) drawPanes(c *canvas, l layout) (out []tile) {
 	out = m.tiles(l)
-	for _, g := range l.groups {
-		if g.tab != nil {
-			m.drawBorders(c, g, slices.DeleteFunc(slices.Clone(out), func(t tile) bool { return g.tab.Pane(t.id) == nil }))
+	for _, t := range out {
+		if t.framed {
+			m.drawFrame(c, t)
 		}
 	}
 	for _, t := range out {
@@ -117,67 +100,6 @@ func (m *Model) drawFailed(c *canvas, t tile, info api.Pane) {
 		used := c.text(r.X, r.Y, r.Width, retryKey, look.Current().ButtonKey)
 		c.text(r.X+used, r.Y, r.Width-used, retryLabel, look.Current().Button)
 	}
-}
-
-func drawBox(c *canvas, r Rect, style uv.Style) {
-	set := func(x, y int, s string) { c.SetCell(x, y, &uv.Cell{Content: s, Width: 1, Style: style}) }
-	right, bottom := r.X+r.Width-1, r.Y+r.Height-1
-	for x := r.X + 1; x < right; x++ {
-		set(x, r.Y, "─")
-		set(x, bottom, "─")
-	}
-	for y := r.Y + 1; y < bottom; y++ {
-		set(r.X, y, "│")
-		set(right, y, "│")
-	}
-	set(r.X, r.Y, "┌")
-	set(right, r.Y, "┐")
-	set(r.X, bottom, "└")
-	set(right, bottom, "┘")
-}
-
-// drawFrame draws a box with the title and the buttons of a tile in its upper line.
-func drawFrame(c *canvas, t tile, title string) {
-	style := look.Current().Frame
-	if t.focused {
-		style = look.Current().Focus
-	}
-	drawBox(c, t.outer, style)
-	drawHeader(c, t, title, style)
-}
-
-func drawHeader(c *canvas, t tile, title string, style uv.Style) {
-	r := t.outer
-	if t.focused {
-		style.Attrs = uv.AttrBold
-	}
-	room := r.Width - 4
-	buttons := t.buttons()
-	if len(buttons) > 0 {
-		room = buttons[0].Rect.X - r.X - 4
-		c.SetCell(buttons[0].Rect.X-1, r.Y, &uv.EmptyCell)
-		for i, b := range frameButtons {
-			c.text(buttons[i].Rect.X, r.Y, buttonWidth, " "+b.symbol+" ", look.Current().Button)
-		}
-	}
-	if title = strings.TrimSpace(title); title != "" && room > 0 {
-		c.SetCell(r.X+1, r.Y, &uv.EmptyCell)
-		used := c.text(r.X+2, r.Y, room, title, style)
-		c.SetCell(r.X+2+used, r.Y, &uv.EmptyCell)
-	}
-}
-
-// buttons returns the areas of frameButtons, none if the pane has none.
-func (t tile) buttons() []Surface {
-	if t.sides&state.SideTop == 0 || !t.focused || t.outer.Width < minButtonFrame {
-		return nil
-	}
-	var out []Surface
-	x := t.outer.X + t.outer.Width - 1 - len(frameButtons)*buttonWidth
-	for i, b := range frameButtons {
-		out = append(out, Surface{ID: "button:" + b.action, Rect: Rect{x + i*buttonWidth, t.outer.Y, buttonWidth, 1}})
-	}
-	return out
 }
 
 func drawScreen(c *canvas, t tile) {

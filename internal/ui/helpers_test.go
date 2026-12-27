@@ -181,9 +181,16 @@ func (f *fixture) want(want ...string) {
 	}
 }
 
-func (f *fixture) paneIDs() []state.ID {
-	_, tab := f.client.Tab()
-	return tab.PaneIDs()
+// paneIDs lists the pane of each group of the space in view.
+func (f *fixture) paneIDs() []state.ID { return groupPanes(f.client) }
+
+func groupPanes(c *client.Client) (ids []state.ID) {
+	sp, _ := c.Tab()
+	for _, st := range sp.Stacks() {
+		i := slices.IndexFunc(sp.Tabs, func(t *state.Tab) bool { return t.ID == c.ActiveTab(st.ID) })
+		ids = append(ids, sp.Tabs[i].Pane.ID)
+	}
+	return ids
 }
 
 // snapshot compares the screen with a file: its text and, below, a letter for

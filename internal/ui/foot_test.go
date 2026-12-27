@@ -15,8 +15,8 @@ import (
 func mousing(t *testing.T, width, height int) *fixture {
 	t.Helper()
 	f := startNarrow(t, width, height, panes)
-	for _, id := range f.paneIDs() {
-		f.show(id, func(s *proto.Screen) { s.Mouse = proto.MouseMotion })
+	for _, tile := range f.model.tiles(f.model.layout()) {
+		f.show(tile.id, func(s *proto.Screen) { s.Mouse = proto.MouseMotion })
 	}
 	f.requests()
 	return f
