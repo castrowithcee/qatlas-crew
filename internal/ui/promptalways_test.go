@@ -253,10 +253,10 @@ func TestAlwaysOpenLeavesKeysToTheAgent(t *testing.T) {
 	if got := f.toAgents(); len(got) != 1 {
 		t.Errorf("shift+tab: %q", got)
 	}
+	f.local, f.model.texts.read = nil, func() string { return "" }
 	for _, key := range []string{"backspace", "delete", "ctrl+v", "ctrl+j"} { // the line's, also where they do nothing
 		f.press(key)
 	}
-	f.local, f.model.texts.read = nil, func() string { return "" }
 	f.press("backspace")
 	f.wantAgents("what writes and deletes", "ctrl+v", "ctrl+v release") // there was no text to paste
 
