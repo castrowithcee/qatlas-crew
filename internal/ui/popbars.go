@@ -120,7 +120,7 @@ func (c *contextMenu) bars(m *Model) []Bar {
 		return nil
 	}
 	rows := box.Height - 2
-	bar := look.Scrollbar{Total: len(c.menu.Labels), Height: rows, Top: c.menu.First()}
+	bar := look.Scrollbar{Total: c.menu.Len(), Height: rows, Top: c.menu.First()}
 	return []Bar{{X: box.X + box.Width - 1, Y: box.Y + 1, Scrollbar: bar, Move: func(top int) {
 		c.menu.Scroll(top, rows)
 		m.relayout()

@@ -189,7 +189,7 @@ func TestMenuOfAMachine(t *testing.T) {
 		}
 		f.send(keys("esc")...)
 		f.rightClick(host)
-		if got := f.labels(); !slices.Equal(got, []string{"New space here", "Reconnect", "Rename", "Remove", "Collapse", "Machines"}) {
+		if got := f.labels(); !slices.Equal(got, []string{"New space here", "Reconnect", "Rename", "Collapse", "Machines", "Remove"}) {
 			t.Errorf("the other offers %q", got)
 		}
 		f.choose("New space here")
@@ -203,7 +203,7 @@ func TestMenuOfAMachine(t *testing.T) {
 		f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
 		f.pass(LongPressDelay)
 		f.send(longMsg{}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
-		if got := f.labels(); !slices.Equal(got, []string{"Reconnect", "Rename", "Remove", "Collapse", "Machines"}) {
+		if got := f.labels(); !slices.Equal(got, []string{"Reconnect", "Rename", "Collapse", "Machines", "Remove"}) {
 			t.Errorf("a machine that is gone offers %q", got)
 		}
 		delete(f.refuse, "one")

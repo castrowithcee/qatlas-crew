@@ -98,5 +98,5 @@ func (m *Model) pinEntry(sp *state.Space) entry {
 		label, method = "Unpin", api.MethodSpaceUnpin
 	}
 	id := sp.ID
-	return entry{label, func(m *Model) { m.client.Act(method, api.Target{ID: id}) }}
+	return entry{label: label, run: func(m *Model) { m.client.Act(method, api.Target{ID: id}) }}
 }

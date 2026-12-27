@@ -38,9 +38,11 @@ type MenuEntry struct {
 
 // MenuEntries describes the choices of a menu with describe.
 func MenuEntries(choices []Choice, describe func(look.Action) look.Action) []MenuEntry {
-	out := make([]MenuEntry, len(choices))
-	for i, c := range choices {
-		out[i] = MenuEntry{describe(look.Action{Label: strings.TrimSuffix(c.Label, "...")}), c.Msg}
+	var out []MenuEntry
+	for _, c := range choices {
+		if c.Label != "" {
+			out = append(out, MenuEntry{describe(look.Action{Label: strings.TrimSuffix(c.Label, "...")}), c.Msg})
+		}
 	}
 	return out
 }

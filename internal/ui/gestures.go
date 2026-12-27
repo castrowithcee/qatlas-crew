@@ -246,11 +246,14 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 			return
 		}
 		if ev.Kind == Press && ev.Button == Left {
-			m.clearSelection()
+			m.pressMark(ev)
 			m.clearTexts()
 		}
 		if !m.askLink(ev) {
 			m.route(ev)
+		}
+		if ev.Kind == Release {
+			m.releaseMark()
 		}
 		m.followPointer(ev)
 		m.followTip(ev)

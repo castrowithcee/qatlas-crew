@@ -104,11 +104,12 @@ func (m *Model) machineItem(one remote.Machine) settingsItem {
 func (m *Model) machineMenu(id string, p *settingsPage) {
 	var entries []entry
 	if _, on := m.viewOf(id); on {
-		entries = append(entries, entry{"Reconnect", func(m *Model) { m.tryAgain(id) }})
+		entries = append(entries, entry{label: "Reconnect", run: func(m *Model) { m.tryAgain(id) }})
 	}
 	entries = append(entries,
-		entry{"Rename", func(m *Model) { m.renameMachine(id, p) }},
-		entry{"Remove", func(m *Model) { m.askRemoveMachine(id, p) }})
+		entry{label: "Rename", run: func(m *Model) { m.renameMachine(id, p) }},
+		sep,
+		entry{label: "Remove", run: func(m *Model) { m.askRemoveMachine(id, p) }})
 	m.openMenuOver(p, p.pressed.X, p.pressed.Y+1, machineGone(id), entries)
 }
 
