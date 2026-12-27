@@ -3,10 +3,10 @@
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Search name, text or tag                                                                    │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │  copy files              cp {} {{target}}                                         ⚠ no run   │     |
 |     │  disk                    df -h                                                    ops        │     |
 |     │  follow log              journalctl -fu {{service}}                                          │     |
 |     │  restart                 systemctl restart {{service}}                                       │     |
-|     │  copy files              cp {} {{target}}                                         ⚠ no run   │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -28,10 +28,10 @@
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b..eeeeeeeeeeeeeeeeeeeeeeee....................................................................b.....|
 |.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b.gggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffaaaaafffffff.b.....|
-|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehh...........b.....|
-|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehh...........b.....|
-|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiii...b.....|
+|.....b.gggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffhhhhhhhhhhff.b.....|
+|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiii........b.....|
+|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii...........b.....|
+|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii...........b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
@@ -55,6 +55,6 @@ d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"
 g "\x1b[1;7m"
-h "\x1b[1;34m"
-i "\x1b[33m"
+h "\x1b[7;33m"
+i "\x1b[1;34m"
 cursor 8,3 shape 0 blink true
