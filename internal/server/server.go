@@ -395,7 +395,8 @@ func (s *Server) sync(launch launch) {
 			}
 			for _, f := range t.Frames(framing) {
 				s.panes[f.Pane].noBar.Store(!bars)
-				s.panes[f.Pane].setSize(f.Inner.W-s.inset(f.Pane), f.Inner.H, t.Cell())
+				cols, rows := s.inset(f.Pane)
+				s.panes[f.Pane].setSize(f.Inner.W-cols, f.Inner.H-rows, t.Cell())
 			}
 		}
 	}

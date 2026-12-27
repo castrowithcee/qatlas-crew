@@ -111,6 +111,7 @@ func (m *Model) relayout() {
 	m.checkPrompts()
 	m.checkMode()
 	m.checkFloat()
+	m.followAlways()
 	look.Narrow = m.narrow()
 	l := m.layout()
 	room := roomOf(l.panes)

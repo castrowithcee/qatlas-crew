@@ -26,6 +26,7 @@ type promptPlace struct {
 	as     string   // a value of prompt_layout, "" if the user cannot choose
 	fits   []string // the layouts there is room for
 	inset  int      // the columns it takes from the program
+	rows   int      // the rows it takes from it, whatever its layout
 	covers bool     // nothing of the terminal shows
 }
 
@@ -56,6 +57,12 @@ func (m *Model) promptLayout() string {
 // choosePromptLayout moves a window and has the settings file remember it for the next ones.
 func (m *Model) choosePromptLayout(w *promptWindow, as string) {
 	w.as = as
+	if as != config.PromptLine {
+		m.standing.larger = as
+	} else if w.stays { // it goes back there by itself, which is no choice for the next ones
+		m.relayout()
+		return
+	}
 	m.promptAs = promptChoice{m.savedPromptLayout(), as}
 	if m.side.ConfigFile != "" {
 		if err := config.ReadFile(m.side.ConfigFile).Set("prompt_layout", as); err != nil {
@@ -93,13 +100,14 @@ func (m *Model) placeOf(w *promptWindow) (promptPlace, bool) {
 func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
 	for _, g := range l.groups {
 		for _, t := range m.frames(g) {
-			w := m.promptOf(t.id)
+			w := m.promptIn(t, g.at)
 			if w == nil {
 				tiles = append(tiles, t)
 				continue
 			}
 			alone := t
 			p := m.placePrompt(w, &t, g.at)
+			p.rows = m.lastingRows(w, alone, g.at)
 			if (p.covers || p.as == config.PromptFree) && t.focused && m.mode.kind == copyModeOn { // which has to be seen
 				tiles = append(tiles, alone)
 				continue
@@ -119,8 +127,7 @@ func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
 // placePrompt makes room for a window in its terminal. Below, that only shows less of its screen: a new size would have
 // the agent draw everything again. A tab with the size of another client may reach out of area, but no window does.
 func (m *Model) placePrompt(w *promptWindow, t *tile, area Rect) promptPlace {
-	r := t.outer
-	r.Width, r.Height = max(min(r.Width, area.X+area.Width-r.X), 0), max(min(r.Height, area.Y+area.Height-r.Y), 0)
+	r := roomIn(*t, area)
 	line := r.Width >= promptLineCols && r.Height >= promptLineRoom
 	if m.narrow() || r.Width < promptCols || r.Height < promptRows {
 		return m.placeSmall(w, t, r, line)
@@ -152,6 +159,36 @@ func (m *Model) placePrompt(w *promptWindow, t *tile, area Rect) promptPlace {
 		p.box, p.covers = r, true
 	}
 	return p
+}
+
+// roomIn is what of area belongs to a terminal.
+func roomIn(t tile, area Rect) Rect {
+	r := t.outer
+	r.Width, r.Height = max(min(r.Width, area.X+area.Width-r.X), 0), max(min(r.Height, area.Y+area.Height-r.Y), 0)
+	return r
+}
+
+// standsIn reports that a terminal has room for a line that stays, which leaves its program enough rows to work with.
+func standsIn(t tile, area Rect) bool {
+	r := roomIn(t, area)
+	return r.Width >= promptLineCols && r.Height >= promptLineLeast+promptOutput
+}
+
+// promptIn is the window of a terminal, nil also for a line that stays where that has no room.
+func (m *Model) promptIn(t tile, area Rect) *promptWindow {
+	w := m.promptOf(t.id)
+	if w != nil && w.lasting() && !standsIn(t, area) {
+		return nil
+	}
+	return w
+}
+
+// lastingRows are those the program has less for the line that stays, whatever its layout is now.
+func (m *Model) lastingRows(w *promptWindow, t tile, area Rect) int {
+	if w.stays && standsIn(t, area) && m.client.Can(proto.CapPaneInsetRows) {
+		return promptLineLeast
+	}
+	return 0
 }
 
 // placeSmall places a window where only the line, if that, has room beside the whole screen.

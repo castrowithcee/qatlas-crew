@@ -357,6 +357,13 @@ func TestSidebarSettings(t *testing.T) {
 	}
 }
 
+func TestPromptAlwaysOpenSetting(t *testing.T) {
+	cfg, probs := Parse("config.yaml", []byte("format: 1\nprompt_always_open: true\n"))
+	if len(probs) != 0 || !cfg.PromptAlwaysOpen || Default().PromptAlwaysOpen {
+		t.Errorf("on: %t %v", cfg.PromptAlwaysOpen, probs)
+	}
+}
+
 func TestSnippetRunSetting(t *testing.T) {
 	cfg, probs := Parse("config.yaml", []byte("format: 1\nsnippet_run: false\n"))
 	if len(probs) != 0 || cfg.SnippetRun || !Default().SnippetRun {

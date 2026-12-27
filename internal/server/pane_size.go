@@ -105,8 +105,8 @@ func init() { methods[api.MethodPaneInset] = handle((*client).paneInset) }
 const maxInset = 1 << 16
 
 func (c *client) paneInset(p api.PaneInset) (any, error) {
-	if p.Cols < 0 || p.Cols > maxInset {
-		return nil, invalid("inset of %d columns", p.Cols)
+	if min(p.Cols, p.Rows) < 0 || max(p.Cols, p.Rows) > maxInset {
+		return nil, invalid("inset of %d columns and %d rows", p.Cols, p.Rows)
 	}
 	if _, err := c.find(p.Pane); err != nil {
 		return nil, err
@@ -116,20 +116,21 @@ func (c *client) paneInset(p api.PaneInset) (any, error) {
 			return errNotAttached
 		}
 		if c.insets == nil {
-			c.insets = map[state.ID]int{}
+			c.insets = map[state.ID]api.PaneInset{}
 		}
-		c.insets[p.Pane] = p.Cols
+		c.insets[p.Pane] = p
 		c.s.sync(launch{}) // no event says so
 		return nil
 	})
 }
 
-// inset is how many columns of a pane are kept free. The caller holds s.mu.
-func (s *Server) inset(id state.ID) (cols int) {
+// inset is how many columns and rows of a pane are kept free. The caller holds
+// s.mu.
+func (s *Server) inset(id state.ID) (cols, rows int) {
 	for c := range s.clients {
 		if c.inFront() {
-			cols = max(cols, c.insets[id])
+			cols, rows = max(cols, c.insets[id].Cols), max(rows, c.insets[id].Rows)
 		}
 	}
-	return cols
+	return cols, rows
 }

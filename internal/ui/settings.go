@@ -134,6 +134,7 @@ var settingsSections = []settingsSection{
 	{name: "Prompt editor", items: settingRows(
 		settingRow{"prompt_key", "Key", "With ctrl or alt, or f1 to f12. Empty for none", nil},
 		settingRow{"prompt_layout", "Opens", "Where you last put the editor. The narrow view has the line or the whole screen", promptLayouts()},
+		settingRow{"prompt_always_open", "Always open", "A line under every agent. It does not show the agent's / and @ lists", onOff},
 	)},
 	{name: sectionSnippets, items: settingRows(
 		settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff},
