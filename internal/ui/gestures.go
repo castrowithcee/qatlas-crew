@@ -74,7 +74,7 @@ const (
 	onItem    // a line of a menu or a button of a dialog
 	onPopup   // the rest of it
 	onOutside // around it
-	onPrompt  // the window of a prompt and all around it
+	onPrompt  // the window of a prompt
 	onMode    // the badge of copy or resize mode
 	onFloat   // the screen of a popup
 	onFloatClose
@@ -100,6 +100,7 @@ type target struct {
 	machine string
 	row     int // of the picker
 	area    int
+	prompt  *promptWindow
 }
 
 // drag is what the held button moves. grab is where in the border or thumb it
@@ -128,8 +129,6 @@ func (m *Model) placeSurfaces() {
 		m.placeBars(add)
 	case m.float != nil:
 		m.placeFloat(add)
-	case m.prompt != nil:
-		m.placePromptWindow(l, add)
 	case m.picker != nil:
 		m.placePicker(add)
 		m.placeBars(add)
@@ -148,6 +147,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 	}
 	if !m.covered() {
 		m.placePanes(l.panes, add)
+		m.placePrompts(add)
 	}
 	for _, it := range m.bar(l.row.Width) {
 		add(Surface{ID: it.id, Rect: Rect{l.row.X + it.x, l.row.Y, it.w, 1}}, it.target)
@@ -273,22 +273,26 @@ func (m *Model) route(ev Event) {
 	}
 }
 
-// focusAt gives the keyboard to the pane or area under the pointer. A press
-// elsewhere also ends the editing of a name and hides the way out of full
-// screen.
+// pressed has a press on t end navigate mode and the editing of a name, and hide
+// the way out of full screen, unless it is for them.
+func (m *Model) pressed(t target) {
+	if m.mode.kind == navigateOn && t.kind != onMode && t.kind != onModeKey {
+		m.leaveMode() // a click elsewhere goes where it is made
+	}
+	if t.kind != onRename {
+		m.commitRename()
+	}
+	if m.peek && t.kind != onUnfull {
+		m.peek, m.dirty = false, true
+	}
+}
+
+// focusAt gives the keyboard to the pane, prompt or area under the pointer.
 func (m *Model) focusAt(ev Event) {
 	s, _ := m.router.at(ev.X, ev.Y)
 	t, ok := m.targets[s.ID]
 	if ev.Kind == Press {
-		if m.mode.kind == navigateOn && t.kind != onMode && t.kind != onModeKey {
-			m.leaveMode() // a click elsewhere goes where it is made
-		}
-		if t.kind != onRename {
-			m.commitRename()
-		}
-		if m.peek && t.kind != onUnfull {
-			m.peek, m.dirty = false, true
-		}
+		m.pressed(t)
 	}
 	switch {
 	case !ok:
@@ -299,6 +303,11 @@ func (m *Model) focusAt(ev Event) {
 			m.areas.focused, m.dirty = false, true
 		}
 		m.focusPane(t.tile.id)
+		if w := t.tile.prompt; w != nil && ev.Kind == Press && t.kind != onBar { // scrolling is no reason to stop writing
+			w.idle, m.dirty = true, true
+		}
+	case t.kind == onPrompt:
+		m.focusPrompt(t.prompt, ev.Kind == Press)
 	}
 }
 
@@ -334,7 +343,7 @@ func (m *Model) gesture(g Gesture) {
 	case onPick, onPicker, onAway, onMenu, onItem, onPopup, onOutside, onSwitchItem, onSwitch, onBack, onModeKey:
 		m.overlayGesture(t, g)
 	case onPrompt:
-		m.promptGesture(g)
+		m.promptGesture(t.prompt, g)
 	case onFloat, onFloatClose, onFloatAway:
 		m.floatGesture(t, g)
 	default:

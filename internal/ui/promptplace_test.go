@@ -50,8 +50,12 @@ func (f *fixture) writeRows(id state.ID, above int) {
 
 func (f *fixture) moveWindow(as string) {
 	f.t.Helper()
-	f.model.promptClick(promptTarget(f, promptMove+as))
+	f.promptClick(promptTarget(f, promptMove+as))
 	f.settle()
+}
+
+func inset(id state.ID, cols int) string {
+	return fmt.Sprintf(`pane.inset {"pane":%q,"cols":%d}`, id, cols)
 }
 
 func (f *fixture) tile(id state.ID) tile {
@@ -69,7 +73,7 @@ func TestPromptLayoutScreens(t *testing.T) {
 	for name, c := range map[string]struct {
 		width, height int
 		setup         func(*state.Session)
-	}{"big": {150, 40, onePane}, "small": {wide, 20, onePane}, "split": {150, 40, panes}} {
+	}{"big": {150, 40, onePane}, "small": {wide, 20, onePane}, "split": {230, 40, panes}} {
 		t.Run(name, func(t *testing.T) {
 			f, id := writing(t, c.width, c.height, 0, c.setup)
 			for _, other := range f.paneIDs()[1:] {
@@ -94,9 +98,9 @@ func TestPromptBelowKeepsTheSizeOfThePane(t *testing.T) {
 		t.Errorf("%d rows above %d", at.skip, at.inner.Height)
 	}
 	f.moveWindow(config.PromptBeside)
-	f.want(resize(40, 22))
+	f.want(inset(id, 40))
 	f.moveWindow(config.PromptBelow)
-	f.want(resize(80, 22))
+	f.want(inset(id, 0))
 	f.moveWindow(config.PromptLarge)
 	f.press("esc")
 	f.want()
@@ -107,9 +111,9 @@ func TestPromptBesideIsReadAtTheOldSize(t *testing.T) {
 	f, id := writing(t, wide, 24, 0, onePane)
 	f.model.promptAs = promptChoice{config.PromptBelow, config.PromptBeside}
 	f.press("ctrl+e")
-	f.want(opened(id), resize(40, 22))
+	f.want(opened(id), inset(id, 40))
 	f.press("esc")
-	f.want(resize(80, 22))
+	f.want(inset(id, 0))
 }
 
 func TestPromptOpensAtTheEndOfItsText(t *testing.T) {
@@ -117,10 +121,10 @@ func TestPromptOpensAtTheEndOfItsText(t *testing.T) {
 	long := strings.Repeat("line\n", 50) + "last"
 	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) { return api.PromptOpened{Text: long}, "" })
 	f.press("ctrl+e")
-	if line, column := f.model.prompt.editor.Position(); line != 51 || column != 5 {
+	if line, column := f.model.prompt().editor.Position(); line != 51 || column != 5 {
 		t.Errorf("the cursor is at %d,%d", line, column)
 	}
-	if !strings.Contains(f.screen(), "last") || f.model.prompt.modified() {
+	if !strings.Contains(f.screen(), "last") || f.model.prompt().modified() {
 		t.Errorf("screen\n%s", f.screen())
 	}
 }
@@ -133,7 +137,7 @@ func TestMovingThePromptWindowKeepsTextAndCursor(t *testing.T) {
 	f.press("left")
 	keeps := func(what string) {
 		t.Helper()
-		if line, column := f.model.prompt.editor.Position(); line != 2 || column != 3 || f.promptText() != "one\ntwo!" {
+		if line, column := f.model.prompt().editor.Position(); line != 2 || column != 3 || f.promptText() != "one\ntwo!" {
 			t.Errorf("%s: %q, cursor at %d,%d", what, f.promptText(), line, column)
 		}
 		if !strings.Contains(f.screen(), "two!") {
@@ -154,6 +158,7 @@ func TestMovingThePromptWindowKeepsTextAndCursor(t *testing.T) {
 			f.model.View()
 		}
 	}
+	f.settle()
 	f.moveWindow(config.PromptLarge) // the last size has room for it
 	keeps("at the end")
 }
@@ -183,7 +188,7 @@ func TestPromptLayoutIsRemembered(t *testing.T) {
 	layout := func(want string) {
 		t.Helper()
 		f.press("ctrl+e")
-		if got := f.model.layout().prompt.as; got != want {
+		if got := f.placed().as; got != want {
 			t.Errorf("it opens %q, want %q", got, want)
 		}
 	}
@@ -233,14 +238,8 @@ func TestSelectingAboveThePromptWindow(t *testing.T) {
 	f.want(begin(id, 0, at.skip), extend(id, 3, at.skip+1), extend(id, 3, at.skip+1), target2(api.MethodPaneSelection, id),
 		target2(api.MethodPaneSelectClear, id))
 
-	other := f.tile(f.paneIDs()[1]).inner
-	f.tap(other.X+1, other.Y+1) // the keyboard stays with the window
-	f.send(tea.MouseClickMsg{Button: tea.MouseRight, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseRight, X: x, Y: y})
-	f.typeText("x")
-	f.want()
-	if f.model.pop != nil || f.promptText() != "one\ntwox" {
-		t.Errorf("text %q, menu %v", f.promptText(), f.model.pop)
-	}
+	f.typeText("x") // the click gave the keyboard to the agent
+	f.want(typed(id, "x"))
 
 	f.server.Link(linkA)
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x + 2, Y: y + 2, Mod: tea.ModCtrl})
@@ -337,7 +336,7 @@ func TestImagesAboveThePromptWindow(t *testing.T) {
 	if want := (map[int][2]int{0: {1, 3}, 10: {0, 1}, 20: {11, 13}}); fmt.Sprint(where) != fmt.Sprint(want) {
 		t.Errorf("images at %v, want %v", where, want)
 	}
-	f.clear("the window", f.model.layout().prompt.box)
+	f.clear("the window", f.placed().box)
 }
 
 // An area over the panes would hide what the user wants to read.
@@ -348,7 +347,7 @@ func TestPromptShowsThePanes(t *testing.T) {
 	f.on("area:1")
 	f.model.openPrompt(id, nil)
 	f.settle()
-	if f.model.covered() || f.model.prompt == nil {
+	if f.model.covered() || f.model.prompt() == nil {
 		t.Errorf("screen\n%s", f.screen())
 	}
 }

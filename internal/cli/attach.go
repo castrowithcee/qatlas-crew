@@ -203,7 +203,7 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 // clientCapabilities are what this client understands, of a server here and elsewhere.
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
 	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
-	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer}
+	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapPaneInset}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {
@@ -216,12 +216,12 @@ func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*prot
 	return f.connect(stdout)
 }
 
-// sayKept says where the text of a prompt is that was still open at the end.
+// sayKept says where the texts of prompts are that were still open at the end.
 func sayKept(p *ui.Prompts, stdout io.Writer) {
-	switch {
-	case p.Kept != "":
-		fmt.Fprintf(stdout, "Your unsaved prompt text is kept in %s\n", p.Kept)
-	case p.Lost != nil:
+	for _, file := range p.Kept {
+		fmt.Fprintf(stdout, "Your unsaved prompt text is kept in %s\n", file)
+	}
+	if p.Lost != nil {
 		fmt.Fprintf(stdout, "Your unsaved prompt text could not be kept: %v\n", p.Lost)
 	}
 }

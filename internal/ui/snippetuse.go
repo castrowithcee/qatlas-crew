@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -72,7 +73,8 @@ func (m *Model) useSnippet(b snippetBook, sn snippets.Snippet, run bool) {
 		return
 	}
 	names, _, _ := snippets.PlaceholdersFor(sn.ShellOf(), sn.Command)
-	m.askSnippetValue(snippetUse{b.pane, m.prompt, sn, map[string]string{}, run && m.prompt == nil}, names)
+	w := m.prompt()
+	m.askSnippetValue(snippetUse{b.pane, w, sn, map[string]string{}, run && w == nil}, names)
 }
 
 func (m *Model) askSnippetValue(u snippetUse, names []string) {
@@ -116,12 +118,12 @@ func (m *Model) finishSnippet(u snippetUse) {
 
 func (m *Model) snippetToPrompt(w *promptWindow, line string) {
 	switch {
-	case m.prompt != w:
+	case !slices.Contains(m.prompts, w):
 		m.hintRefused("The prompt was closed, nothing was put in")
 	case w.editor == nil || w.writing:
 		m.hintRefused("The prompt takes no text now, nothing was put in")
 	default:
-		m.promptPaste(snippetValue(line))
+		m.promptPaste(w, snippetValue(line))
 	}
 }
 

@@ -31,7 +31,7 @@ func (m *Model) noteHandover(c *client.Client) {
 		return // the user leaves anyway
 	}
 	m.depart(departure{verb: "Reopen", ends: true, quiet: true, run: func(m *Model) {
-		if m.prompt == nil || !m.prompt.modified() {
+		if !m.changedPrompts() {
 			m.quit(ErrHandover)
 		}
 	}})

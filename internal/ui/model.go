@@ -59,8 +59,8 @@ type Model struct {
 	areas    areaState
 	side     sideState
 	alerts   alertState
-	picker   *picker       // nil unless the user picks a folder
-	prompt   *promptWindow // over the panes, nil if closed
+	picker   *picker         // nil unless the user picks a folder
+	prompts  []*promptWindow // of all machines, in the order they were opened
 	promptAs promptChoice
 	rename   *renaming // the tab name being edited, nil if none
 	tabDrop  *tabDrop  // where a dragged tab would go, nil if nowhere
@@ -239,11 +239,7 @@ func (m *Model) finish() tea.Cmd {
 	m.reconcileInputSource()
 	cmds := m.later
 	m.later = nil
-	if m.prompt != nil && m.prompt.editor != nil {
-		if cmd := m.prompt.editor.Recolor(); cmd != nil {
-			cmds = append(cmds, cmd)
-		}
-	}
+	cmds = append(cmds, m.recolorPrompts()...)
 	if m.clip != "" {
 		text, local := m.clip, m.copy
 		m.noteCopied(text)
@@ -274,7 +270,7 @@ func (m *Model) finish() tea.Cmd {
 func (m *Model) quit(err error) {
 	if !m.done {
 		m.done, m.err = true, err
-		m.keepPrompt()
+		m.keepPrompts(m.prompts)
 	}
 }
 
@@ -339,13 +335,28 @@ func (m *Model) keyPress(k hostKey) {
 		m.peek, m.dirty = false, true
 	}
 	switch {
-	case m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name):
-	case m.modalKey(k.Key, name):
-	case k.IsRepeat && m.swallowed[k.Code] && !m.areaHasKeys():
+	case m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
+	case k.IsRepeat && m.imageKey(k): // which reads already
+	default:
+		repeats := k.IsRepeat && m.swallowed[k.Code]
+		m.client.Ordered(func() { m.focusedKey(k, name, repeats) }) // the focus may still be on its way
+	}
+}
+
+// focusedKey gives a key to the window of a prompt, to what the user has bound, or to the area or program that has the
+// keyboard. repeats says that the program did not get its press.
+func (m *Model) focusedKey(k hostKey, name string, repeats bool) {
+	if w := m.prompt(); w != nil {
+		m.swallowed[k.Code] = true
+		m.promptKeyPress(w, k.Key)
+		return
+	}
+	switch {
+	case repeats && !m.areaHasKeys():
 	case m.directKey(k.Key, name):
 	case m.opensPrompt(name):
 		m.swallowed[k.Code] = true
-		m.client.Ordered(func() { m.editOrType(k) })
+		m.editOrType(k)
 	default:
 		delete(m.swallowed, k.Code)
 		m.typed(k)
@@ -357,8 +368,6 @@ func (m *Model) modalKey(k tea.Key, name string) bool {
 	switch {
 	case m.pop != nil:
 		m.pop.key(m, k)
-	case m.prompt != nil:
-		m.promptKeyPress(k)
 	case m.picker != nil:
 		m.pickerKey(k)
 	case m.rename != nil:
@@ -444,9 +453,10 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 		tiles := m.tiles(l.panes)
 		m.drawPanes(c, tiles)
 		m.placeImages(c, tiles)
-		if !m.areaHasKeys() && !m.away() {
+		if !m.areaHasKeys() && !m.away() && m.prompt() == nil { // the editor draws its own
 			cursor = m.cursor(tiles)
 		}
+		m.drawPrompts(c)
 	}
 	if at := m.drawArea(c, l); at != nil && !m.away() {
 		cursor = at
@@ -462,15 +472,11 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	if at := m.drawSearch(c, l); at != nil {
 		cursor = at
 	}
-	if m.full && m.peek && m.prompt == nil {
+	if m.full && m.peek {
 		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
 	}
 	if m.picker != nil {
 		cursor = m.drawPicker(c)
-	}
-	if m.prompt != nil {
-		cursor = nil // the editor draws its own
-		m.drawPrompt(c)
 	}
 	if m.float != nil {
 		cursor = m.drawFloat(c)

@@ -65,7 +65,7 @@ func (m *Model) hotNow() hot {
 	case onAreaBody:
 		at, ok = m.areaHot(t.area, s.Rect, p.x, p.y)
 	case onPrompt:
-		at, ok = m.promptHot(p.x, p.y)
+		at, ok = promptHot(t.prompt, p.x, p.y)
 	default:
 		at, ok = s.Rect, m.clickable(s.ID, t)
 	}
@@ -107,14 +107,11 @@ func (m *Model) areaHot(i int, area Rect, x, y int) (Rect, bool) {
 }
 
 // promptHot is the close sign or the button of the prompt window at x, y.
-func (m *Model) promptHot(x, y int) (Rect, bool) {
-	if m.prompt == nil {
-		return Rect{}, false
-	}
-	if r := m.prompt.closeSign; r.contains(x, y) {
+func promptHot(w *promptWindow, x, y int) (Rect, bool) {
+	if r := w.closeSign; r.contains(x, y) {
 		return r, true
 	}
-	return HoverTarget(m.prompt.targets, nil, x, y)
+	return HoverTarget(w.targets, nil, x, y)
 }
 
 // drawHover shows what is under the pointer, where nothing lies over it.

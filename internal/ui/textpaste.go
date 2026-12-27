@@ -37,8 +37,6 @@ func (m *Model) typesInto() any {
 	switch {
 	case m.pop != nil:
 		return m.pop
-	case m.prompt != nil:
-		return m.prompt
 	case m.picker != nil:
 		return m.picker
 	case m.rename != nil:
@@ -47,6 +45,9 @@ func (m *Model) typesInto() any {
 		return m.mode.kind
 	case m.areaHasKeys():
 		return areaIn{m.shownArea(), m.areaSpace().ID}
+	}
+	if w := m.prompt(); w != nil {
+		return w
 	}
 	return nil
 }
