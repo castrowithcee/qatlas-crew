@@ -69,6 +69,7 @@ type snippetBook struct {
 	all      []snippetEntry
 	problems []string // what was left out, and why
 	err      error    // why there is no collection at all
+	offer    bool     // the source of Qatlas is off
 }
 
 // snippetShell is the shell of the snippets for a program. For an unknown one
@@ -161,6 +162,7 @@ func (b *snippetBook) readOwn(dir string) error {
 	if err != nil {
 		return err
 	}
+	b.offer = offered(listed)
 	if slices.ContainsFunc(listed, func(e snippetsync.Entry) bool { return e.Name == ownSource }) {
 		return nil
 	}

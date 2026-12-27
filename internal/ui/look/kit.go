@@ -23,3 +23,11 @@ func Restyle(view string, targets []tui.Target) string {
 	at := strings.LastIndexByte(view, '\n') + 1
 	return view[:at] + dim.Replace(view[at:])
 }
+
+// Dimmed is Restyle for a view in which every reversed part is a button.
+func Dimmed(view string) string {
+	if Current().Button.Attrs&uv.AttrFaint == 0 {
+		return view
+	}
+	return dim.Replace(view)
+}

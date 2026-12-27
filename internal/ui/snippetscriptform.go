@@ -108,6 +108,7 @@ func (f *snippetForm) saveScript(m *Model) {
 	case err != nil:
 		f.say(m, "Not saved: "+err.Error())
 	default:
+		m.syncSnippetsSoon()
 		m.listSnippets(m.readSnippets(f.book.pane), saved.key())
 	}
 }

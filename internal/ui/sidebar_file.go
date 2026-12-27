@@ -47,6 +47,8 @@ type Sidebar struct {
 	// SnippetsDir is the folder of the sources of snippets, "" if there is
 	// none. The single file beside it is taken over into the own source.
 	SnippetsDir string `json:"-"`
+	// SnippetSync says that the sources of snippets are transferred in the background.
+	SnippetSync bool `json:"-"`
 	// SnippetRun says whether a snippet may be run at once, nil for yes.
 	SnippetRun func() bool `json:"-"`
 	// StatusLine says whether the wide view has a status line, nil for yes.
@@ -96,6 +98,8 @@ type Sidebar struct {
 	Cards bool `json:"cards,omitempty"`
 	// SnippetSource is the source the list of snippets shows alone, "" for all.
 	SnippetSource string `json:"snippet_source,omitempty"`
+	// SnippetOfferClosed says that the list no longer offers the snippets of Qatlas.
+	SnippetOfferClosed bool `json:"snippet_offer_closed,omitempty"`
 }
 
 // LoadSidebar reads what was saved in file. Changes are saved there again. The
