@@ -97,7 +97,7 @@ func (m *Model) followPromptFocus() {
 	}
 	for _, w := range m.prompts {
 		if w.stays && w.home == was.home && w.pane == was.pane {
-			w.idle = false
+			m.takeKeys(w)
 		}
 	}
 	m.standing.home, m.standing.pane = at, id

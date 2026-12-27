@@ -349,6 +349,7 @@ func (m *Model) focusedKey(k hostKey, name string, repeats bool) {
 	switch {
 	case repeats && !m.areaHasKeys():
 	case m.directKey(k.Key, name):
+	case m.opensPrompt(name) && m.stillHeld(k) && m.swallowed[k.Code]: // it gave the keyboard to the program just now
 	case m.opensPrompt(name):
 		m.swallowed[k.Code] = true
 		m.editOrType(k)

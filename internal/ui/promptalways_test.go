@@ -344,6 +344,34 @@ func TestAlwaysOpenAndAQuestion(t *testing.T) {
 	f.wantLine("back", "begun")
 }
 
+// A Windows console reports a held key as further presses.
+func TestAlwaysOpenGivesTheKeyboardOnceForAHeldKey(t *testing.T) {
+	f := alwaysOpen(t, wide, 24, onePane)
+	f.agentIs(f.paneIDs()[0], promptAgent, api.AgentBlocked)
+	hold, up := downKey('E', 18, 5, stateLeftCtrl), upKey('E', 18, 5, stateLeftCtrl)
+	f.console(hold, hold, hold)
+	if f.model.prompt() != nil {
+		t.Error("the held key takes the keyboard back")
+	}
+	f.console(up, hold, hold, up)
+	f.wantLine("pressed again", "")
+}
+
+func TestAlwaysOpenAsksAgainAfterAnotherAgent(t *testing.T) {
+	f := alwaysOpen(t, 230, 40, sideBySide)
+	ids, first := f.paneIDs(), f.client.Focused()
+	f.agentIs(first, promptAgent, api.AgentBlocked)
+	f.press("ctrl+e")
+	if f.model.prompt() != nil {
+		t.Fatal("the agent has not got the keyboard")
+	}
+	f.model.focusPane(other(ids, first))
+	f.settle()
+	f.model.focusPane(first)
+	f.settle()
+	f.wantLine("back at the question", "")
+}
+
 // Without a text, the menu of a question works from the line, and only what writes stays in it.
 func TestAlwaysOpenAnswersFromTheEmptyLine(t *testing.T) {
 	f := alwaysOpen(t, wide, 24, onePane)
