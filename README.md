@@ -347,9 +347,13 @@ run before you attach, prints it too. Change the value there, or put a line such
 
 ### Snippets
 
-`Snippets` shows the commands and prompts you keep in `~/.qatlas/snippets.yaml`, on the machine you sit at. Qatlas Files
-uses the same file. Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the
-narrow view, and type to search by name, text or tag. The list of actions also finds each snippet by itself and inserts it.
+`Snippets` shows the commands and prompts you keep in `~/.qatlas/snippets/mine/`, one file for each, on the machine you
+sit at. Other Qatlas tools share this folder. Snippets from the older single file `~/.qatlas/snippets.yaml` are copied
+into the folder by themselves, also those an older program adds there later, and that file stays as it is. Changes made
+in the folder do not go back into it.
+
+Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view, and
+type to search by name, text or tag. The list of actions also finds each snippet by itself and inserts it.
 
 - `Insert` or `enter` puts the snippet into the pane that was focused when the window opened, and sends nothing.
   `Run` or `ctrl+enter` also presses enter there. While you [edit a prompt](#editing-the-prompt-of-an-agent), the list of
@@ -358,9 +362,10 @@ narrow view, and type to search by name, text or tag. The list of actions also f
 - Each `{{name}}` asks for a value, which is put in quoted for the shell in front: `powershell` snippets are listed
   in PowerShell, all others elsewhere. `cmd.exe` cannot
   take a value apart from the command, so such snippets are refused there. Snippets with `{}`, which stands for chosen files, cannot be used here.
-- Text with line breaks goes in only if the program takes bracketed pastes.
-- `New`, `Edit` and `Delete` change the file and keep your comments and other keys. A damaged file or one of a newer
-  format is never written, and the window says why.
+- A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
+  `kind: text` is listed for every shell, and its values are put in as they are.
+- `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. A file that cannot
+  be read is left out, the others stay, and the window says why. A folder of a newer format is never written.
 
 ### Editing the prompt of an agent
 
