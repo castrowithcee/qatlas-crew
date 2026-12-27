@@ -65,7 +65,7 @@ func (a *Area) Actions() []look.Action {
 	}
 	var out []look.Action
 	for _, b := range a.bottom() {
-		out = append(out, look.Action{ID: b.ID, Label: b.Label})
+		out = append(out, look.Action{ID: b.ID, Label: b.Label, Answer: true})
 	}
 	out = append(out, slices.DeleteFunc(a.barActions(a.drawn), opensMenu)...)
 	if v := a.current(); v != nil && a.at.job == nil && v.way(a.drawn) != "" {

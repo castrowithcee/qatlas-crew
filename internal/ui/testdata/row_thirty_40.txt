@@ -1,12 +1,11 @@
-| ‹   … ×   ›    ▱ • ⎇ • ⤢ • ≡ • Actions |
+| ‹   … ×   ›    ▱   ⎇   ⤢   ≡   Actions |
 |                                        |
 |                                        |
 
-|aaa.bbbbb.aaa.aaaacaaacaaacaaacaaaaaaaaa|
+|aaa.bbbbb.aaa.aaaa.aaa.aaa.aaa.aaaaaaaaa|
 |........................................|
 |........................................|
 
 a "\x1b[2;7m"
 b "\x1b[1;7;34m"
-c "\x1b[1;2;7m"
 cursor none

@@ -4,6 +4,9 @@ import (
 	"cmp"
 	"strings"
 
+	"github.com/castrowithcee/qatlas-kit/tui"
+	uv "github.com/charmbracelet/ultraviolet"
+
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -59,3 +62,20 @@ func (a *Area) MenuEntries() []ui.MenuEntry {
 
 // Typing implements ui.ActionLister.
 func (a *Area) Typing() bool { return a.at != nil && a.at.typing && !a.paged }
+
+// iconStyles draw the icons of the actions.
+func (a *Area) iconStyles() tui.Styles {
+	if a.host == nil {
+		return a.styles
+	}
+	return a.host.WithIcons(a.styles)
+}
+
+// Icons implements ui.IconArea.
+func (a *Area) Icons() map[tui.IconName]uv.Style {
+	out := map[tui.IconName]uv.Style{}
+	for _, name := range look.IconNames() {
+		out[name] = uv.Style{} // they take the style of their button
+	}
+	return out
+}

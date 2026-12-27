@@ -1,5 +1,5 @@
-|  Spaces 1    Agents 1   │  1   ×   +  ⊞ Overview • ⎇ Git   ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu        │                                                                          |
+| ❖ Spaces 1  ⚇ Agents 1  │  1   ×   +  ⊞ Overview   ⎇ Git   ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
+| + New space   ≡ Menu    │                                                                          |
 | · one                   │                                                                          |
 |                         │                                                                          |
 |                         │                                                                          |
@@ -7,9 +7,9 @@
 |      « Hide sidebar                                                                                |
 | ~/repos/shop-api                                                                                   |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbbbbbbbbbdbbbbbbb.bbbbbbbbbbbbbbbdbbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbb.......c..........................................................................|
-|eeefffeeeeeeeeeeeeeeeeeeec..........................................................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbbbbbbbbbbbbbb.bbbbbbb.bbbbbbbbbbbbbbb.bbbbbbbbb.bbb.bbbbbbbbbbb|
+|bbbbbbbbbbbbb.bbbbbbbb...c..........................................................................|
+|dddeeedddddddddddddddddddc..........................................................................|
 |.........................c..........................................................................|
 |.........................c..........................................................................|
 |.........................c..........................................................................|
@@ -19,7 +19,6 @@
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[1;2;7m"
-e "\x1b[7m"
-f "\x1b[1;7m"
+d "\x1b[7m"
+e "\x1b[1;7m"
 cursor none

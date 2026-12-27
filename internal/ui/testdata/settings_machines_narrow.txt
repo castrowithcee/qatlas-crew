@@ -11,7 +11,7 @@
 |                                        |
 | ● one  connected, 1 space              |
 | one                                    |
-|  ● on   More                           |
+|  ● on   ⋯ More                         |
 | ────────────────────────────────────── |
 | Pick one from your ssh config or enter |
 | it once. qcrew asks before it installs |
@@ -52,7 +52,7 @@
 |........................................|
 |.ddaaabbbbbbbbbbbbbbbbbbbb..............|
 |.bbb....................................|
-|.eeeeee.cccccc..........................|
+|.eeeeee.cccccccc........................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|

@@ -245,7 +245,7 @@ func (f *snippetForm) place(m *Model, add func(Surface, target)) {
 
 func (f *snippetForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
-	l.windowLayout.draw(c)
+	l.windowLayout.draw(m, c)
 	var cursor *tea.Cursor
 	for i, r := range l.fields {
 		if r.Height == 0 {

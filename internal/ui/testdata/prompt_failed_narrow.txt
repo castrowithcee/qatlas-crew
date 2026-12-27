@@ -26,7 +26,7 @@
 |│                                                │|
 |│                                                │|
 |│  undo      +7 ›    ● modified  line 5, column 2│|
-|│                      Copy all   Cancel   Apply │|
+|│                    ❐ Copy all   Cancel   Apply │|
 |└────────────────────────────────────────────────┘|
 
 |abbbbbbbbbbbbbcccccccaaaaaaaaaaaaaaaaaaaaaaaaaddda|
@@ -57,7 +57,7 @@
 |a................................................a|
 |a................................................a|
 |adddddddd..dddddddd..cccccccccccccccccccccccccccca|
-|a.....................dddddddddd.dddddddd.iiiiiiia|
+|a...................dddddddddddd.dddddddd.iiiiiiia|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"

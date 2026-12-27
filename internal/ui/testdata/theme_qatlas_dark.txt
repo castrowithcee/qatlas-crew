@@ -1,5 +1,5 @@
-|  Spaces 2    Agents 0   │ ‹    1   ×     2      ›   +  ▱ Files • ⎇ Git   ◫ Split • ❯ • ⊟ • ⤢ • ≡ Actions |
-| New space • Menu        │                                               │                                |
+| ❖ Spaces 2  ⚇ Agents 0  │ ‹    1   ×   ›   +     ▱ Files  ⎇ Git   ◫ Split  ❯ Full width  ⊟  ⤢  ↯ Actions |
+| + New space  ≡ Menu     │                                               │                                |
 | · app                  ▾│                                               │32x14 focused true              |
 |   ├─ · login            │                                               │bold evil                       |
 |   └─ · search           ┌──────────────────────────────────────────────────────┐                         |
@@ -15,8 +15,8 @@
 |      « Hide sidebar                                                     │                                |
 |                                                                                                          |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcbbbdaaaaaaaadbbbbbbbbdbbbdbbbeeeeeeeeeebbbbbbbdbbbbbbbbbebbbebbbebbbebbbbbbbbbbb|
-|bbbbbbbbbbbebbbbbbdddddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
+|aaaaaaaaaaaabbbbbbbbbbbbbcbbbdaaaaaaaadbbbdbbbdddeeeeeeeeebbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbddddcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |fffgggffffffffffffffffffhcdddddddddddddddddddddddddddddddddddddddddddddddcdddddddddddddddddddddddddddddddd|
 |diiiiicddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddcjjjjdddddddddddddddddddddddddddd|
 |diiiiicddddddddddddddddddkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkddddddddddddddddddddddddd|

@@ -125,6 +125,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 	}
 	m.client = m.showing(c)
 	side.start()
+	side.styles = m.iconStyles
 	m.findHome()
 	m.colors.profile = tui.ProfileANSI16 // until Run knows better
 	m.restyle()

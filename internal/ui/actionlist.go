@@ -55,11 +55,6 @@ type command struct {
 	run                 func(*Model)
 }
 
-// actionIcons stand before the actions that have one in the tab row too.
-var actionIcons = map[string]tui.IconName{
-	"split_vertical": look.IconSplit, "split_horizontal": look.IconStack, "toggle_area_beside": look.IconTerminal,
-}
-
 // commandScope is what was shown when the list opened: what is picked acts on that.
 type commandScope struct {
 	on      viewed
@@ -117,7 +112,7 @@ func (m *Model) editable(s commandScope) bool {
 
 func (m *Model) promptCommand(s commandScope) command {
 	return command{id: "prompt", name: "Edit prompt", desc: "In the editor of Crew", key: m.promptKey(),
-		icon: look.IconPrompt, group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
+		icon: look.ActionIcon("Edit prompt"), group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
 }
 
 // areaCommands are what the open area names now: its actions, then the entries
@@ -133,8 +128,12 @@ func (m *Model) areaCommands() (out []command) {
 		if slices.ContainsFunc(out, func(c command) bool { return c.name == a.Label }) {
 			return
 		}
+		var icon tui.IconName
+		if !a.Answer {
+			icon = look.ActionIcon(a.Label)
+		}
 		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: lister.Title(),
-			run: func(m *Model) {
+			icon: icon, run: func(m *Model) {
 				if m.areas.set == set && m.keyed() == open && m.areas.told[open] == space {
 					run(m)
 				}
@@ -157,7 +156,7 @@ func (m *Model) areaCommands() (out []command) {
 func (m *Model) openAreaCommands() (out []command) {
 	for _, i := range m.available() {
 		title := clean(m.areas.list[i-1].Title(), false)
-		out = append(out, command{id: "open:" + strconv.Itoa(i), name: title, desc: "Open the area", group: crewGroup, icon: areaIcons[title],
+		out = append(out, command{id: "open:" + strconv.Itoa(i), name: title, desc: "Open the area", group: crewGroup, icon: look.ActionIcon(title),
 			run: func(m *Model) { m.openArea(i) }})
 	}
 	return out
@@ -182,7 +181,7 @@ func (m *Model) ownCommands(s commandScope) (out []command) {
 // number could stand for.
 func (m *Model) actionCommands(s commandScope, a config.Action) []command {
 	one := command{id: "do:" + a.Name, name: a.Help, desc: a.Desc, key: m.boundKey(a.Name, 0), group: crewGroup,
-		icon: actionIcons[a.Name],
+		icon: look.ActionIcon(a.Help),
 		run:  func(m *Model) { m.runAction(s, config.Target{Action: a.Name}) }}
 	switch {
 	case a.Navigate:
