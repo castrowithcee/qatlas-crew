@@ -123,14 +123,14 @@ func TestLongForeignSnippetIsReadToItsEnd(t *testing.T) {
 	f.lacks("echo row 39")
 	f.lacks("\u202e")
 	for range 10 {
-		if strings.Contains(f.screen(), "    xy") {
+		if strings.Contains(f.screen(), "    x<U+202E>y") {
 			break
 		}
 		f.press("enter")
 		f.wantSent()
 	}
 	f.says("echo row 39")
-	f.says("    xy")
+	f.says("    x<U+202E>y")
 	f.press("enter")
 	f.wantSent(pasted(t, id, strings.Join(rows, "\n")+"\n\tx\u202ey"), entered(t, id))
 }
