@@ -71,6 +71,7 @@ type Tab struct {
 	ID    ID     `json:"id"`
 	Kind  Kind   `json:"kind,omitempty"`
 	Dir   string `json:"dir,omitempty"`
+	Path  string `json:"path,omitempty"`
 	Name  string `json:"name"`
 	Group ID     `json:"group,omitempty"`
 	Stack ID     `json:"stack,omitempty"`
@@ -183,15 +184,20 @@ func (s *Session) FindPlace(id ID) (*Space, *Group, error) {
 }
 
 // HomeTab is the tab that stands for the folder of the space: the first one outside every group, else the first one. A
-// terminal comes before the others outside the groups.
+// terminal comes before the others outside the groups, and a file, whose folder may be another one, last.
 func (sp *Space) HomeTab() *Tab {
-	home := sp.Tabs[0]
-	for _, t := range slices.Backward(sp.Tabs) {
-		if t.Group == "" && (t.Kind == KindTerminal || home.Group != "" || home.Kind != KindTerminal) {
-			home = t
+	rank := func(t *Tab) int {
+		switch {
+		case t.Group != "":
+			return 3
+		case t.Kind == KindFile:
+			return 2
+		case t.Kind != KindTerminal:
+			return 1
 		}
+		return 0
 	}
-	return home
+	return slices.MinFunc(sp.Tabs, func(a, b *Tab) int { return rank(a) - rank(b) })
 }
 
 func checkName(name string) error {

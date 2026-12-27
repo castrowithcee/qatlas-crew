@@ -1,8 +1,8 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
- ❖ Spaces 1  ⚇ Agents 0  │‹ Files  secret.conf                ❐ Copy path   ↦ Insert path
- · demo                  │────────────────────────────────────────────────────────────────
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ secret.conf ×   +   ◫   ▱   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │secret.conf
+ · demo                  │ ⚷ Use sudo   ❐ Copy path   ↦ Insert path
+                         │────────────────────────────────────────────────────────────────
                          │Could not read the file: refused
-                         │
                          │
                  ┌──────────────────────────────────────────────────────┐
                  │ Password for sudo                                  × │

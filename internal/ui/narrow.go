@@ -26,6 +26,7 @@ const (
 	newLabel    = "↑ Switch" // while there is a newer version
 	closeLabel  = "× Close"
 	backLabel   = " ‹ Terminal"
+	filesLabel  = " ‹ Files"
 	// minBranch is the least the name of a branch is cut to on the button
 	// before its words get short.
 	minBranch = 4
@@ -43,7 +44,7 @@ func (s *Sidebar) narrowLimit() int {
 func (m *Model) narrow() bool { return m.width > 0 && m.width <= m.side.narrowLimit() }
 
 // narrowArrange is arrange for the narrow view: nothing above the terminal and
-// the button below it. With back a row above that leads back to the terminal; the panes keep their size.
+// the button below it. With back a row above that leads back; the panes keep their size.
 func narrowArrange(width, height int, full, back bool) layout {
 	if full {
 		return layout{panes: Rect{0, 0, width, height}}
@@ -66,8 +67,10 @@ func (l *layout) clearFoot() {
 	}
 }
 
-// leadsBack reports that the narrow view has a way from what shows to a terminal.
-func (m *Model) leadsBack() bool { return m.areaHasKeys() && m.client.Terminal() != "" }
+// leadsBack reports that the narrow view has a way back from what shows, see leaveTab.
+func (m *Model) leadsBack() bool {
+	return m.areaHasKeys() && (m.client.Terminal() != "" || m.backToFiles())
+}
 
 // buttonRect is where the large button is, the lowest rows of foot.
 func buttonRect(foot Rect) Rect {
@@ -152,7 +155,11 @@ func (m *Model) footButtons(l layout) []footButton {
 		b := buttonRect(f)
 		out := []footButton{{"switch", "", b, target{kind: onSwitch}}}
 		if b.Y > f.Y {
-			out = append(out, footButton{"back", backLabel, Rect{f.X, f.Y, f.Width, b.Y - f.Y}, target{kind: onBack}})
+			label := backLabel
+			if m.backToFiles() {
+				label = filesLabel
+			}
+			out = append(out, footButton{"back", label, Rect{f.X, f.Y, f.Width, b.Y - f.Y}, target{kind: onBack}})
 		}
 		return out
 	case m.mode.kind != noMode:
@@ -200,7 +207,7 @@ func (m *Model) footGesture(t target, g Gesture) {
 		case onSwitch:
 			m.openSwitcher()
 		case onBack:
-			m.toTerminal()
+			m.leaveTab()
 		case onModeKey:
 			m.modeTap(t.action)
 		}

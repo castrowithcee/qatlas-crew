@@ -7,7 +7,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // The actions of the preview, which have no key. They name their buttons and their entries in the menu.
@@ -39,44 +38,6 @@ func (a *Area) previewChoices(t target) (out []ui.Choice) {
 		add(doStopPreview)
 	}
 	return out
-}
-
-// fileButtons are the actions of the open file, those of the preview before the ones about its path.
-func (a *Area) fileButtons(d *document) []look.Action {
-	out := d.headButtons()
-	at := slices.IndexFunc(out, func(b look.Action) bool { return b.Key == barCopyPath })
-	if at < 0 || a.host == nil {
-		return out
-	}
-	var more []look.Action
-	if canPreview(d.path) {
-		more = append(more, look.Action{ID: doPreview, Label: previewLabels[doPreview]})
-	}
-	if a.host.Previewing() {
-		more = append(more, look.Action{ID: doStopPreview, Label: previewLabels[doStopPreview]})
-	}
-	return slices.Insert(out, at, more...)
-}
-
-// safeAction is in the list of actions only: over the open file there is one button for the preview.
-func (a *Area) safeAction() []look.Action {
-	if p := a.at; p == nil || p.edit != nil || p.file == nil || p.file.root == "" || !canPreview(p.file.path) {
-		return nil
-	}
-	return []look.Action{{ID: doSafePreview, Label: previewLabels[doSafePreview]}}
-}
-
-// previewOpen does an action of the preview for the open file, and reports whether id is one.
-func (a *Area) previewOpen(id string) bool {
-	if previewLabels[id] == "" {
-		return false
-	}
-	if p := a.at; id == doStopPreview {
-		a.host.StopPreview()
-	} else if p != nil && p.file != nil {
-		a.host.Preview(api.FilesAt{Root: p.file.root, Path: p.file.path}, id == doSafePreview)
-	}
-	return true
 }
 
 func (a *Area) previewOp(msg opMsg) {

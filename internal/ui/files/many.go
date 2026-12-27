@@ -33,7 +33,7 @@ func manyFailure(err error) string {
 	return reason(err)
 }
 
-// answeredSeveral takes the choices about several entries, and passes on what is none.
+// answeredSeveral takes the choices about several entries.
 func (a *Area) answeredSeveral(msg tea.Msg) {
 	switch msg := msg.(type) {
 	case selectionMsg:
@@ -42,8 +42,6 @@ func (a *Area) answeredSeveral(msg tea.Msg) {
 		a.removeMany(msg.batch, msg.all)
 	case replaceMsg:
 		a.moveMany(msg.batch, msg.into, true)
-	default:
-		a.colored(msg)
 	}
 }
 
@@ -96,21 +94,12 @@ func (a *Area) confirmRemoveMany(b batch, sum api.FileCount) {
 	if slices.ContainsFunc(b.entries, func(e batched) bool { return e.kind == api.FileKindLink }) {
 		lines = append(lines, "Of a link only the link is removed.")
 	}
-	if a.dirtyUnder(b.root, b.paths()) {
-		lines = append(lines, "Unsaved changes are lost with it.")
-	}
 	if out := b.leftOut(); out != "" {
 		lines = append(lines, out)
 	}
 	a.host.Ask(ui.Question{Title: "Delete?", Lines: lines, Choices: []ui.Choice{
 		{Label: "Delete", Msg: removeManyMsg{b, held}}, {Label: "Cancel"},
 	}})
-}
-
-func (a *Area) dirtyUnder(root string, paths []string) bool {
-	return slices.ContainsFunc(paths, func(path string) bool {
-		return slices.ContainsFunc(a.under(root, path), (*buffer).dirty)
-	})
 }
 
 // callMany sends a change of several entries, also while the area is off the screen.
@@ -139,10 +128,6 @@ func (a *Area) removeMany(b batch, all bool) {
 		for _, e := range res.Entries {
 			switch e.Status {
 			case api.FileGone:
-				for _, buf := range a.under(b.root, e.Path) {
-					a.discard(buf)
-				}
-				a.client.Send(api.MethodDraftDrop, api.FilesAt{Root: b.root, Path: e.Path})
 			case api.FileNotEmpty:
 				if i := slices.IndexFunc(b.entries, func(x batched) bool { return b.path(x.name) == e.Path }); i >= 0 {
 					filled = append(filled, b.entries[i])
@@ -192,7 +177,9 @@ func (a *Area) moveMany(b batch, into string, replace bool) {
 		for _, e := range res.Entries {
 			switch e.Status {
 			case api.FileMoved:
-				a.entryMoved(b.root, e, replace)
+				if e.To != "" {
+					a.moved(b.root, e.Path, e.To)
+				}
 				if e.Reason != "" {
 					failed = append(failed, e.Path+": "+e.Reason)
 				}
@@ -220,19 +207,6 @@ func (a *Area) moveMany(b batch, into string, replace bool) {
 	})
 }
 
-// entryMoved takes the buffers along; what was replaced is gone.
-func (a *Area) entryMoved(root string, e api.EntryMoved, replaced bool) {
-	if e.To == "" || e.To == e.Path {
-		return
-	}
-	if replaced {
-		for _, buf := range a.under(root, e.To) {
-			a.discard(buf)
-		}
-	}
-	a.moved(root, e.Path, e.To)
-}
-
 func whichFolder(path string) string {
 	if path == "" {
 		return "the top folder"
@@ -242,13 +216,6 @@ func whichFolder(path string) string {
 
 func (a *Area) askReplace(b batch, again []batched, into string, there, failed []string) {
 	lines := append([]string{"Already in " + whichFolder(into) + ":"}, shortened(there)...)
-	var targets []string
-	for _, name := range there {
-		targets = append(targets, strings.TrimPrefix(into+"/"+name, "/"))
-	}
-	if a.dirtyUnder(b.root, targets) {
-		lines = append(lines, "Unsaved changes of them are lost.")
-	}
 	if len(failed) > 0 {
 		lines = append(append(lines, "Not moved:"), shortened(failed)...)
 	}

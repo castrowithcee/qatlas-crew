@@ -119,9 +119,12 @@ func tabFrom(f *fuzzer, x *opCtx) {
 
 // tabOf opens a tab without a terminal, also in a worktree group, and shows some of them.
 func tabOf(f *fuzzer, x *opCtx) {
-	kind := []Kind{KindOverview, KindFiles, KindGit}[f.rnd.IntN(3)]
+	shows := Content{Kind: []Kind{KindOverview, KindFiles, KindGit, KindFile}[f.rnd.IntN(4)], Dir: "/work"}
+	if shows.Kind == KindFile {
+		shows.Path = []string{"a.go", "cmd/a.go"}[f.rnd.IntN(2)]
+	}
 	group := []ID{"", f.pick(x.gr)}[f.rnd.IntN(2)]
-	id, err := f.s.NewTabOf(kind, "/work", f.pick(x.sp), []ID{"", f.pick(x.st)}[f.rnd.IntN(2)], "", group)
+	id, err := f.s.NewTabOf(shows, f.pick(x.sp), []ID{"", f.pick(x.st)}[f.rnd.IntN(2)], "", group)
 	if err != nil || f.rnd.IntN(2) == 0 {
 		return
 	}

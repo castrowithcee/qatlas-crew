@@ -14,7 +14,7 @@ func withFiles(t *testing.T) (s *Session, sp *Space, files *Tab) {
 	sp, err := s.FindSpace(s.NewSpace("work", ""))
 	mustOK(t, err)
 	mustOK(t, s.Attach("c1", 100, 40))
-	id, err := s.NewTabOf(KindFiles, "/work", sp.ID, "", "", "")
+	id, err := s.NewTabOf(Content{Kind: KindFiles, Dir: "/work"}, sp.ID, "", "", "")
 	mustOK(t, err)
 	_, files, err = s.FindTab(id)
 	mustOK(t, err)
@@ -26,21 +26,21 @@ func TestOneTabOfAKindForEachFolder(t *testing.T) {
 	s, sp, files := withFiles(t)
 	group, err := s.AddGroup(sp.ID, "tree", "/tree", "b")
 	mustOK(t, err)
-	if _, err := s.NewTabOf(KindFiles, "/tree", sp.ID, "", "", group); err != nil {
+	if _, err := s.NewTabOf(Content{Kind: KindFiles, Dir: "/tree"}, sp.ID, "", "", group); err != nil {
 		t.Fatal(err)
 	}
-	git, err := s.NewTabOf(KindGit, "/work", sp.ID, "", "", "")
+	git, err := s.NewTabOf(Content{Kind: KindGit, Dir: "/work"}, sp.ID, "", "", "")
 	mustOK(t, err)
 	valid(t, s)
 	other := s.NewSpace("", "")
 	stack, seq := s.Spaces[1].Root.Stack, s.EventSeq
 	for _, g := range []ID{"", group} {
-		if _, err := s.NewTabOf(KindFiles, "/work", sp.ID, "", "", g); !errors.Is(err, ErrInvalid) {
+		if _, err := s.NewTabOf(Content{Kind: KindFiles, Dir: "/work"}, sp.ID, "", "", g); !errors.Is(err, ErrInvalid) {
 			t.Errorf("a second tab in group %q: %v", g, err)
 		}
 	}
 	for _, kind := range []Kind{KindTerminal, "other"} {
-		if _, err := s.NewTabOf(kind, "/work", sp.ID, "", "", ""); !errors.Is(err, ErrInvalid) {
+		if _, err := s.NewTabOf(Content{Kind: kind, Dir: "/work"}, sp.ID, "", "", ""); !errors.Is(err, ErrInvalid) {
 			t.Errorf("a tab of kind %q: %v", kind, err)
 		}
 	}
@@ -146,12 +146,12 @@ func TestLastTabOfASpaceWithoutATerminal(t *testing.T) {
 
 func TestSpaceOfATabWithoutATerminal(t *testing.T) {
 	s := New()
-	space, tab, err := s.NewSpaceOf(KindGit, "/work", "")
+	space, tab, err := s.NewSpaceOf(Content{Kind: KindGit, Dir: "/work"}, "")
 	mustOK(t, err)
 	if sp, _ := s.FindSpace(space); len(sp.Tabs) != 1 || sp.Tabs[0].ID != tab || sp.Tabs[0].Kind != KindGit {
 		t.Errorf("tabs %+v", sp.Tabs)
 	}
-	if _, _, err := s.NewSpaceOf(KindTerminal, "/work", ""); !errors.Is(err, ErrInvalid) || len(s.Spaces) != 1 {
+	if _, _, err := s.NewSpaceOf(Content{Kind: KindTerminal, Dir: "/work"}, ""); !errors.Is(err, ErrInvalid) || len(s.Spaces) != 1 {
 		t.Errorf("a terminal: %v", err)
 	}
 	valid(t, s)
@@ -189,5 +189,61 @@ func TestSavedTabWithoutATerminal(t *testing.T) {
 		if bad.Check() == nil {
 			t.Errorf("%s was taken", what)
 		}
+	}
+}
+
+func TestOneTabForEachFile(t *testing.T) {
+	s, sp, _ := withFiles(t)
+	group, err := s.AddGroup(sp.ID, "tree", "/tree", "b")
+	mustOK(t, err)
+	file := func(dir, path string) Content { return Content{Kind: KindFile, Dir: dir, Path: path} }
+	first, err := s.NewTabOf(file("/work", "cmd/main.go"), sp.ID, "", "", "")
+	mustOK(t, err)
+	for _, of := range []struct {
+		c     Content
+		group ID
+	}{{file("/work", "main.go"), ""}, {file("/work", "cmd/main.go"), group}, {file("/", "etc/hosts"), ""}} {
+		if _, err := s.NewTabOf(of.c, sp.ID, "", "", of.group); err != nil {
+			t.Errorf("%+v: %v", of, err)
+		}
+	}
+	valid(t, s)
+	for _, c := range []Content{file("/work", "cmd/main.go"), file("/work/cmd", "main.go"), file("/work", ""), file("", "a"),
+		{Kind: KindGit, Dir: "/work", Path: "a"}} {
+		if _, err := s.NewTabOf(c, sp.ID, "", "", ""); !errors.Is(err, ErrInvalid) {
+			t.Errorf("%+v: %v", c, err)
+		}
+	}
+	tab := sp.ShowingSame(file("/", "work/cmd/main.go"), "")
+	if tab == nil || tab.ID != first || sp.TabName(tab) != "main.go" {
+		t.Errorf("found %+v", tab)
+	}
+
+	if a, b := file(`C:\work`, "cmd/a.go"), file(`C:\work\cmd`, "a.go"); a.Same() != b.Same() || a.File() != `C:\work\cmd\a.go` {
+		t.Errorf("%q and %q", a.File(), b.File())
+	}
+
+	data, err := json.Marshal(Capture(s, nil))
+	mustOK(t, err)
+	var saved Saved
+	mustOK(t, json.Unmarshal(data, &saved))
+	mustOK(t, saved.Check())
+	if got := saved.Session.Spaces[0].ShowingSame(file("/work", "cmd/main.go"), ""); got == nil || got.ID != first {
+		t.Errorf("restored %+v", got)
+	}
+	var bad Saved
+	mustOK(t, json.Unmarshal([]byte(strings.Replace(string(data), `"path":"cmd/main.go",`, "", 1)), &bad))
+	if bad.Check() == nil {
+		t.Error("a file without a path was taken")
+	}
+
+	// Its folder may be another one, so it stands for that of the space last.
+	mustOK(t, s.CloseTab(sp.Tabs[0].ID))
+	if home := sp.HomeTab(); home.Kind != KindFiles {
+		t.Errorf("home %+v", home)
+	}
+	mustOK(t, s.CloseTab(sp.Showing(KindFiles, "").ID))
+	if home := sp.HomeTab(); home.ID != first {
+		t.Errorf("home %+v", home)
 	}
 }

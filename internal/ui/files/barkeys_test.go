@@ -28,7 +28,7 @@ func (f *fixture) methods() []string {
 func (f *fixture) entry(key string) {
 	f.t.Helper()
 	f.screen() // the targets are those of the last drawing
-	for _, t := range f.area.targets {
+	for _, t := range f.front().targets {
 		if got, ok := look.ActionClicked(tui.MouseResult{Item: t.Item}); ok && got == key {
 			x, y := f.areaAt()
 			f.tap(x+t.Rect.X, y+t.Rect.Y)
@@ -41,9 +41,12 @@ func (f *fixture) entry(key string) {
 
 // areaAt is where the area starts on the screen.
 func (f *fixture) areaAt() (x, y int) {
-	out, _ := f.area.View(f.area.width, f.area.height, true)
+	out, _ := f.front().area.View(f.front().width, f.front().height, true)
 	first := []rune(strings.TrimRight(ansi.Strip(strings.Split(out, "\n")[0]), " "))
 	for y, line := range f.screen() {
+		if y == 0 {
+			continue // the tabs, one of which may be called the same
+		}
 		on := []rune(line)
 		for x := 0; x+len(first) <= len(on); x++ {
 			// The icons are placed later, so that any glyph stands for their placeholder.
@@ -57,7 +60,11 @@ func (f *fixture) areaAt() (x, y int) {
 }
 
 func (f *fixture) offered() (keys []string) {
-	for _, b := range append(f.area.headButtons(), f.area.footButtons()...) {
+	buttons := f.area.buttons()
+	if file := f.file(); file != nil {
+		buttons = file.buttons()
+	}
+	for _, b := range buttons {
 		if b.Key != barMore { // its menu opens at the pointer
 			keys = append(keys, b.Key)
 		}
@@ -124,7 +131,7 @@ func TestEditFromTheList(t *testing.T) {
 	f := opened(t, 100, 30, demo())
 	f.click(mainGo)
 	f.press(tea.Key{Code: 'e', Text: "e"})
-	if f.area.at.edit == nil {
+	if f.editor() == nil {
 		t.Fatalf("no editor\n%s", strings.Join(f.screen(), "\n"))
 	}
 }
@@ -138,7 +145,7 @@ func TestTypingDoesNothingOfTheBar(t *testing.T) {
 		t.Errorf("a filter asked %v", got)
 	}
 	f.see("enmfubt")
-	if f.area.at.file != nil || f.area.at.edit != nil {
+	if f.file() != nil {
 		t.Error("typing opened something")
 	}
 
@@ -166,7 +173,7 @@ func TestChosenColumnsKeepTheKeys(t *testing.T) {
 	for _, r := range "efubn" {
 		f.press(tea.Key{Code: r, Text: string(r)})
 	}
-	if got := f.methods(); len(got) > 0 || !f.area.at.choosing() || f.area.at.file != nil {
+	if got := f.methods(); len(got) > 0 || !f.area.at.choosing() || f.file() != nil {
 		t.Errorf("a key of the list acted: %v\n%s", got, strings.Join(f.screen(), "\n"))
 	}
 	f.entry("esc")

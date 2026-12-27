@@ -46,7 +46,7 @@ const controlLong = `Control the spaces, stacks, tabs and panes of a running ses
 
 A space is divided into stacks side by side. Each shows one of its tabs, and a tab has one pane, the
 terminal. Splitting a pane opens a stack beside its own. 'qcrew tab open' makes a tab that shows the overview,
-files or git of a space instead. It has no pane, and commands for panes refuse it.
+files or git of a space or a file instead. It has no pane, and commands for panes refuse it.
 
 The session is the one of --session, else of QCREW_SESSION, else "default". A command never starts one.
 With --machine it is one on that saved machine, by default the session saved with it. Paths are then

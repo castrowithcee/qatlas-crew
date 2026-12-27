@@ -73,6 +73,7 @@ func tabRows(v view, space, _ state.ID) output.Collection {
 				"space": string(sp.ID), "name": sp.TabName(t), "panes": paneCount(t), "agents": v.AgentStatus[t.ID]}
 			addReported(&out, row, "kind", string(t.Kind))
 			addReported(&out, row, "dir", t.Dir)
+			addReported(&out, row, "path", t.Path)
 			out.Rows = append(out.Rows, row)
 		}
 	}

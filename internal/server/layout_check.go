@@ -106,6 +106,13 @@ func checkLayoutTab(t api.LayoutTerminal) error {
 	case t.PaneName != "" || len(t.Command) > 0 || len(t.Env) > 0:
 		return invalid("a tab with %s has no terminal", t.Kind)
 	}
+	if t.Kind == state.KindFile {
+		if err := checkTabPath(t.Path); err != nil {
+			return err
+		}
+	} else if t.Path != "" {
+		return invalid("only a file has a path")
+	}
 	if err := checkName(t.Name); err != nil {
 		return err
 	}

@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"slices"
 	"strconv"
 	"strings"
 
@@ -20,7 +19,7 @@ const (
 )
 
 // listIcons are all icons in the rows of a list.
-var listIcons = append(slices.Clone(look.IconNames()), look.IconText, look.IconCode)
+var listIcons = look.IconNames()
 
 // icon is that of its kind.
 func (e snippetEntry) icon() tui.IconName {

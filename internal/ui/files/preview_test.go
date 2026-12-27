@@ -96,10 +96,12 @@ func TestPreviewOverTheOpenFile(t *testing.T) {
 	f, h := pages(t, 110, 16)
 	f.open("main.go")
 	f.gone("Preview")
-	f.press(esc)
+	f.listed()
 	f.click("docs/")
 	f.press(right)
 	f.open("orders.html")
+	h.Host = f.file().host
+	f.file().host = h
 	f.click("Preview in browser")
 	h.was(t, "/work/demo|docs/orders.html|false")
 	f.snapshot("preview_file")
@@ -109,7 +111,7 @@ func TestPreviewOverTheOpenFile(t *testing.T) {
 	if got := f.descriptions(); !slices.Contains(got, "Safe preview: Without scripts and Internet") {
 		t.Errorf("the list of actions has %q", got)
 	}
-	f.area.Update(ui.ActionMsg{ID: doSafePreview})
+	f.file().Update(ui.ActionMsg{ID: doSafePreview})
 	h.was(t, "/work/demo|docs/orders.html|true")
 	f.snapshotArea("preview_file_narrow", 40, 10)
 }

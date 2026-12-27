@@ -12,7 +12,7 @@ import (
 func (c *Client) OpensTabs() bool { return c.Can(proto.CapTabKinds) }
 
 // OpenTab shows the tab with the overview, files or git of a space or worktree
-// group, a new one unless it is open already. A later Sync calls done. What
+// group, or with a file, a new one unless it is open already. A later Sync calls done. What
 // Ordered holds back waits until the state shows it.
 func (c *Client) OpenTab(p api.TabOpen, done func(api.TabOpened, error)) {
 	p.Focus = true

@@ -18,7 +18,7 @@ type Area interface {
 	// Update takes what happens: AreaShown, a tea.KeyPressMsg or tea.PasteMsg
 	// while the tab has the keyboard, a Gesture with LX and LY relative to
 	// the area, and every message the frame does not know, such as the results
-	// of its own commands. done gives the keyboard back to the terminal.
+	// of its own commands. done gives the keyboard back, see leaveTab.
 	Update(msg tea.Msg) (cmd tea.Cmd, done bool)
 	// View draws it in at most width by height cells, styles allowed, and says
 	// where its cursor is, relative to the area, nil for none.
@@ -45,8 +45,7 @@ type AreaSynced struct{}
 // areaTab is the area of a tab.
 type areaTab struct {
 	Area
-	kind              state.Kind
-	dir               string
+	state.Content
 	tab, space, group state.ID
 	told              bool // that it is on the screen
 	forgone           bool // the user agreed to lose its work
@@ -172,10 +171,10 @@ func (m *Model) areaOf(sp *state.Space, t *state.Tab) *areaTab {
 	return a
 }
 
-func (a *areaTab) shows(t *state.Tab) bool { return a.kind == t.Kind && a.dir == t.Dir }
+func (a *areaTab) shows(t *state.Tab) bool { return a.Content == t.Content() }
 
 func (a *areaTab) follow(sp *state.Space, t *state.Tab) {
-	a.kind, a.dir, a.tab, a.space, a.group = t.Kind, t.Dir, t.ID, sp.ID, t.Group
+	a.Content, a.tab, a.space, a.group = t.Content(), t.ID, sp.ID, t.Group
 }
 
 // areaIn is the content of a tab without a terminal, nil if there is none.
@@ -273,13 +272,17 @@ func (m *Model) toArea(msg tea.Msg) {
 }
 
 func (m *Model) deliver(a *areaTab, msg tea.Msg) {
+	before := a.unsaved()
 	cmd, done := a.Update(msg)
 	if cmd != nil {
 		m.later = append(m.later, a.brings(cmd))
 	}
+	if a.Kind == state.KindFile && (before == WorkNone) != (a.unsaved() == WorkNone) {
+		defer m.relayout() // the sign of it takes room in the tab row
+	}
 	m.dirty = true
 	if done && a == m.activeArea() {
-		m.toTerminal()
+		m.leaveTab()
 	}
 }
 

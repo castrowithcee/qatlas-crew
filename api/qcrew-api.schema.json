@@ -72,7 +72,7 @@
       },
       {
         "name": "tab.kinds",
-        "summary": "a tab can show an overview, files or git in place of a terminal"
+        "summary": "a tab can show an overview, files, git or a file in place of a terminal"
       }
     ]
   },
@@ -1063,12 +1063,17 @@
                                 "enum": [
                                   "overview",
                                   "files",
-                                  "git"
+                                  "git",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
                               "name": {
                                 "description": "name of the tab, empty for its position in the space or what it shows",
+                                "type": "string"
+                              },
+                              "path": {
+                                "description": "file below dir that the tab shows",
                                 "type": "string"
                               },
                               "root": {
@@ -1733,12 +1738,17 @@
                                 "enum": [
                                   "overview",
                                   "files",
-                                  "git"
+                                  "git",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
                               "name": {
                                 "description": "name of the tab, empty for its position in the space or what it shows",
+                                "type": "string"
+                              },
+                              "path": {
+                                "description": "file below dir that the tab shows",
                                 "type": "string"
                               },
                               "root": {
@@ -2355,12 +2365,17 @@
                                 "enum": [
                                   "overview",
                                   "files",
-                                  "git"
+                                  "git",
+                                  "file"
                                 ],
                                 "type": "string"
                               },
                               "name": {
                                 "description": "name of the tab, empty for its position in the space or what it shows",
+                                "type": "string"
+                              },
+                              "path": {
+                                "description": "file below dir that the tab shows",
                                 "type": "string"
                               },
                               "root": {
@@ -7639,10 +7654,14 @@
     },
     {
       "name": "tab.open",
-      "summary": "Open the overview, files or git of a space in a tab, or find the open one",
+      "summary": "Open the overview, files or git of a space or a file in a tab, or find the open one",
       "command": "qcrew tab open",
       "args": {
         "properties": {
+          "dir": {
+            "description": "folder of the file, if not that of the space",
+            "type": "string"
+          },
           "focus": {
             "description": "show the tab in the view",
             "type": "boolean"
@@ -7652,12 +7671,17 @@
             "type": "string"
           },
           "kind": {
-            "description": "what it shows: overview, files or git",
+            "description": "what it shows: overview, files, git or file",
             "enum": [
               "overview",
               "files",
-              "git"
+              "git",
+              "file"
             ],
+            "type": "string"
+          },
+          "path": {
+            "description": "the file to show, below the folder",
             "type": "string"
           },
           "space": {
@@ -8910,11 +8934,12 @@
                       "type": "array"
                     },
                     "kind": {
-                      "description": "what the tab shows in place of a terminal: overview, files or git",
+                      "description": "what the tab shows in place of a terminal: overview, files, git or file",
                       "enum": [
                         "overview",
                         "files",
-                        "git"
+                        "git",
+                        "file"
                       ],
                       "type": "string"
                     },
@@ -8924,6 +8949,10 @@
                     },
                     "pane_name": {
                       "description": "name of its pane",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "file below dir that a tab of kind file shows",
                       "type": "string"
                     }
                   },
@@ -9068,11 +9097,12 @@
                           "type": "array"
                         },
                         "kind": {
-                          "description": "what the tab shows in place of a terminal: overview, files or git",
+                          "description": "what the tab shows in place of a terminal: overview, files, git or file",
                           "enum": [
                             "overview",
                             "files",
-                            "git"
+                            "git",
+                            "file"
                           ],
                           "type": "string"
                         },
@@ -9082,6 +9112,10 @@
                         },
                         "pane_name": {
                           "description": "name of its pane",
+                          "type": "string"
+                        },
+                        "path": {
+                          "description": "file below dir that a tab of kind file shows",
                           "type": "string"
                         }
                       },

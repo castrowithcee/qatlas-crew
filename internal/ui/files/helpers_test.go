@@ -153,6 +153,7 @@ type fixture struct {
 	client *client.Client
 	model  *ui.Model
 	area   *Area
+	opened []*File
 	disk   *disk
 	pauses []draftMsg
 	quit   bool
@@ -169,14 +170,23 @@ type paced struct {
 	f *fixture
 }
 
-func (p paced) Update(msg tea.Msg) (tea.Cmd, bool) {
+func (p paced) Update(msg tea.Msg) (tea.Cmd, bool) { return p.Area.Update(p.f.paced(msg)) }
+
+type pacedFile struct {
+	*File
+	f *fixture
+}
+
+func (p pacedFile) Update(msg tea.Msg) (tea.Cmd, bool) { return p.File.Update(p.f.paced(msg)) }
+
+func (f *fixture) paced(msg tea.Msg) tea.Msg {
 	if g, ok := msg.(ui.Gesture); ok && (g.Kind == ui.Click || g.Kind == ui.DoubleClick) && g.Button == ui.Left {
-		if g.Kind = ui.Click; p.f.second {
+		if g.Kind = ui.Click; f.second {
 			g.Kind = ui.DoubleClick
 		}
 		msg = g
 	}
-	return p.Area.Update(msg)
+	return msg
 }
 
 func start(t *testing.T, width, height int, d *disk) *fixture {
@@ -200,7 +210,10 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	f := &fixture{t: t, server: server, client: c, disk: d, side: side}
 	f.area = f.newArea()
 	made := false
-	f.model = ui.NewModel(c, room, side, func(*client.Client, *state.Tab) ui.Area {
+	f.model = ui.NewModel(c, room, side, func(c *client.Client, tab *state.Tab) ui.Area {
+		if tab.Kind == state.KindFile {
+			return f.newFile(c, tab)
+		}
 		if made { // the one of a further tab takes its place
 			f.area = f.newArea()
 		}
@@ -215,14 +228,58 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 
 func (f *fixture) newArea() *Area {
 	area := New(f.client)
-	// Tests send the refreshes and the pauses themselves.
-	area.after = func(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
-		if msg, ok := fn(time.Time{}).(draftMsg); ok {
-			f.pauses = append(f.pauses, msg)
-		}
-		return nil
-	}
+	area.after = f.after
 	return area
+}
+
+// after has tests send the refreshes and the pauses themselves.
+func (f *fixture) after(_ time.Duration, fn func(time.Time) tea.Msg) tea.Cmd {
+	if msg, ok := fn(time.Time{}).(draftMsg); ok {
+		f.pauses = append(f.pauses, msg)
+	}
+	return nil
+}
+
+func (f *fixture) newFile(c *client.Client, tab *state.Tab) ui.Area {
+	file := NewFile(c, tab.Dir, tab.Path)
+	file.after, file.now, file.SudoKeep = f.after, f.area.now, f.area.SudoKeep
+	f.opened = append(f.opened, file)
+	return pacedFile{file, f}
+}
+
+// file is what the active tab shows, nil if that is no file.
+func (f *fixture) file() *File {
+	_, tab := f.client.Tab()
+	for _, one := range f.opened {
+		if one.shown && tab.Kind == state.KindFile && one.root == tab.Dir && one.path == tab.Path {
+			return one
+		}
+	}
+	return nil
+}
+
+// editor is what is edited in the active tab, nil if nothing is.
+func (f *fixture) editor() *buffer {
+	if file := f.file(); file != nil && file.Editing() {
+		return file.buf
+	}
+	return nil
+}
+
+// front is what the active tab shows, the list if it is no file.
+func (f *fixture) front() *base {
+	if file := f.file(); file != nil {
+		return &file.base
+	}
+	return &f.area.base
+}
+
+// listed goes back to the list, with the button at the right end of the tab row.
+func (f *fixture) listed() {
+	f.t.Helper()
+	row := f.screen()[0]
+	f.tap(utf8.RuneCountInString(row[:strings.LastIndex(row, "▱")]), 0)
+	f.settle()
 }
 
 // leave shows the terminal in place of the files.
@@ -268,7 +325,11 @@ func (f *fixture) settle() {
 		f.client.Call(api.MethodStateGet, nil, func(json.RawMessage, error) { answered = true })
 		testutil.WaitFor(f.t, deadline, "the answers", func() bool {
 			f.wake()
-			return answered && len(f.area.busy) == 0
+			busy := len(f.area.busy)
+			for _, file := range f.opened {
+				busy += len(file.busy)
+			}
+			return answered && busy == 0
 		})
 	}
 }
@@ -279,7 +340,7 @@ func (f *fixture) wake() { f.send(ui.Wake()) }
 // screen is what the terminal shows, without styles.
 func (f *fixture) screen() []string {
 	out := strings.Split(ansi.Strip(f.model.View().Content), "\n")
-	for _, problem := range looktest.Untipped(f.area.targets, f.area.TipAt) {
+	for _, problem := range looktest.Untipped(f.front().targets, f.front().TipAt) {
 		f.t.Error(problem) // every button on the screen explains itself
 	}
 	return out
@@ -372,7 +433,7 @@ var (
 // refresh lets the time for the next refresh pass.
 func (f *fixture) refresh() {
 	f.t.Helper()
-	f.send(tickMsg{f.area.beat})
+	f.send(tickMsg{f.front().beat})
 	f.settle()
 }
 
@@ -416,6 +477,6 @@ func (f *fixture) compare(name string, lines []string) {
 // snapshotArea compares what the area alone draws in the given size.
 func (f *fixture) snapshotArea(name string, width, height int) {
 	f.t.Helper()
-	out, _ := f.area.View(width, height, true)
+	out, _ := f.front().area.View(width, height, true)
 	f.compare(name, strings.Split(ansi.Strip(out), "\n"))
 }

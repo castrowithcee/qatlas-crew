@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"slices"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -22,18 +23,29 @@ func kindTitle(kind state.Kind) string {
 			return k.title
 		}
 	}
-	if kind == state.KindTerminal {
+	switch kind {
+	case state.KindTerminal:
 		return "Terminal"
+	case state.KindFile:
+		return "File"
 	}
 	return clean(string(kind), false)
 }
 
-// tabIcon is the icon of what a tab shows with a blank behind it, "" where there are none.
-func (m *Model) tabIcon(t *state.Tab) string {
-	if icon := m.iconStyles().Icon(look.ActionIcon(kindTitle(t.Kind))); icon != "" {
-		return icon + " "
+// tabIcon is the icon of what a tab shows with a blank behind it, "" where there are none, and the sign of a file with
+// unsaved changes.
+func (m *Model) tabIcon(t *state.Tab) (out string) {
+	name := look.ActionIcon(kindTitle(t.Kind))
+	if t.Kind == state.KindFile {
+		name = look.FileIcon(fileName(t))
 	}
-	return ""
+	if icon := m.iconStyles().Icon(name); icon != "" {
+		out = icon + " "
+	}
+	if a := m.areaByID(t.ID); a != nil && t.Kind == state.KindFile && a.unsaved() != WorkNone {
+		out += unsavedSign
+	}
+	return out
 }
 
 // offered are the kinds to open for the space or worktree group of the active tab. Only a folder with repositories has
@@ -56,36 +68,35 @@ func (m *Model) offered() (out []state.Kind) {
 // group.
 func (m *Model) openArea(kind state.Kind) {
 	if sp, tab := m.client.Tab(); sp != nil {
-		m.openAreaFor(kind, sp.ID, tab.Group, nil)
+		m.openTab(api.TabOpen{Kind: kind, Space: sp.ID, Group: tab.Group}, nil)
 	}
 }
 
-// openAreaFor is openArea for the given space or group. then gets its area, nil for nothing.
-func (m *Model) openAreaFor(kind state.Kind, space, group state.ID, then func(*areaTab)) {
+// openTab is openArea for what p names. then gets its area, nil for nothing.
+func (m *Model) openTab(p api.TabOpen, then func(*areaTab)) {
 	if m.away() {
 		return
 	}
 	if !m.client.OpensTabs() {
-		m.inform(kindTitle(kind), "The session on "+machineName(m.machine.now)+
+		m.inform(kindTitle(p.Kind), "The session on "+machineName(m.machine.now)+
 			" runs an older version of qcrew, which has no tabs for this. Update qcrew there, then restart the session.")
 		return
 	}
-	stack := m.client.Stack()
-	if sp := m.space(); sp == nil || sp.ID != space {
-		stack = ""
+	if sp := m.space(); sp != nil && sp.ID == p.Space {
+		p.Stack = m.client.Stack()
 	}
-	failed, on := false, m.client
-	m.client.OpenTab(api.TabOpen{Kind: kind, Space: space, Group: group, Stack: stack}, func(_ api.TabOpened, err error) {
-		if failed = err != nil; failed && on.still() {
+	var tab state.ID
+	on := m.client
+	m.client.OpenTab(p, func(opened api.TabOpened, err error) {
+		if tab = opened.Tab; err != nil && on.still() {
 			m.refused(reasonOf(err))
 		}
 	})
 	m.client.Ordered(func() {
-		sp := m.spaceByID(space)
-		if then == nil || failed || sp == nil {
+		if then == nil {
 			return
 		}
-		if t := sp.Showing(kind, group); t != nil {
+		if sp, t := tabIn(m.client.Client, tab); t != nil {
 			if a := m.areaOf(sp, t); a != nil {
 				then(a)
 				m.relayout()
@@ -129,7 +140,7 @@ func (m *Model) settleLeft() {
 			}
 		default:
 			if work == WorkStored {
-				m.hintSay("Unsaved changes in " + kindTitle(a.kind) + " are kept as a draft")
+				m.hintSay("Unsaved changes in " + a.name() + " are kept as a draft")
 			}
 			m.dropLeft(a)
 		}
@@ -142,8 +153,8 @@ func (m *Model) dropLeft(a *areaTab) {
 
 func (m *Model) askLeft(a *areaTab) {
 	m.show(&dialog{
-		title:   kindTitle(a.kind) + " was closed",
-		lines:   []string{"Its unsaved changes for " + clean(a.dir, false) + " are kept nowhere else."},
+		title:   a.name() + " was closed",
+		lines:   []string{"Its unsaved changes for " + clean(cmp.Or(a.File(), a.Dir), false) + " are kept nowhere else."},
 		buttons: []string{"Open again", "Discard"},
 		lost:    func(m *Model) bool { return !slices.Contains(m.areas.left, a) },
 		picks:   []func(*Model){func(m *Model) { m.reopen(a) }, func(m *Model) { m.dropLeft(a) }},
@@ -154,7 +165,11 @@ func (m *Model) askLeft(a *areaTab) {
 func (m *Model) reopen(a *areaTab) {
 	a.asked = false // in case it does not work
 	again := func(space, group state.ID) {
-		m.openAreaFor(a.kind, space, group, func(now *areaTab) {
+		p := api.TabOpen{Kind: a.Kind, Space: space, Group: group}
+		if a.Kind == state.KindFile {
+			p.Dir, p.Path = a.Dir, a.Path
+		}
+		m.openTab(p, func(now *areaTab) {
 			if now == a || !slices.Contains(m.areas.left, a) || now.unsaved() != WorkNone {
 				return
 			}
@@ -173,7 +188,7 @@ func (m *Model) reopen(a *areaTab) {
 		return
 	}
 	m.client.Act(api.MethodSpaceCreate,
-		api.SpaceCreate{Name: client.SpaceName(a.dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: a.dir}})
+		api.SpaceCreate{Name: client.SpaceName(a.Dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: a.Dir}})
 	m.client.Ordered(func() {
 		if now := m.space(); now != nil && now.ID != a.space {
 			again(now.ID, "")

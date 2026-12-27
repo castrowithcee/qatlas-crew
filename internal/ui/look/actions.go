@@ -27,7 +27,7 @@ var actionIcons = map[string]tui.IconName{
 	"Upload": icons.FileUpload, "Upload folder": icons.FileUpload, "Download": icons.Download, "Send to": icons.Send,
 	"Copy": icons.Copy, "Copy path": icons.Copy, "Copy paths": icons.Copy, "Insert path": IconInsert,
 	"Paste here": IconInsert, "Delete": icons.Trash, "More": IconMore, "Back to space": icons.Stack,
-	"End sudo": icons.CircleCross, "Preview in browser": icons.Globe, "Safe preview": icons.Shield, "Stop preview": icons.Stop,
+	"Use sudo": icons.Key, "End sudo": icons.CircleCross, "Preview in browser": icons.Globe, "Safe preview": icons.Shield, "Stop preview": icons.Stop,
 	// git
 	"Stage": icons.Plus, "Stage file": icons.Plus, "Unstage": IconUndo, "Unstage file": IconUndo,
 	"Stage line": icons.CirclePlus, "Stage lines": icons.CirclePlus, "Stage marked lines": icons.CirclePlus,
@@ -109,9 +109,16 @@ func ActionIcon(label string) tui.IconName {
 	return actionIcons[strings.TrimRight(label, " 0123456789")]
 }
 
-var iconNames = slices.Compact(slices.Sorted(maps.Values(actionIcons)))
+var iconNames = slices.Compact(slices.Sorted(maps.Values(allIcons())))
 
-// IconNames are all icons an action can have.
+func allIcons() map[string]tui.IconName {
+	out := maps.Clone(actionIcons)
+	maps.Copy(out, fileIcons)
+	out[""] = IconFile
+	return out
+}
+
+// IconNames are all icons an action or a file can have.
 func IconNames() []tui.IconName { return iconNames }
 
 // Iconed gives each action without an icon that of the table, as styles draw it, and takes the name of those that show

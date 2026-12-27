@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
+ ≡ Menu   + New space    │ ‹   ▯ ● secret.conf ×   ›   +   ◫            ▱   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │secret.conf
  · demo                  │────────────────────────────────────────────────────────────────
                          │Sudo is open for 5 more minutes.

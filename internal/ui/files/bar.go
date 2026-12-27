@@ -10,7 +10,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
-// The keys of the actions that are not those of the list or the editor.
+// The keys of the actions that are not those of the list.
 const (
 	barFindName  = "ctrl+f"
 	barFindText  = "f"
@@ -20,14 +20,6 @@ const (
 	barTop       = "t"
 	barSpace     = "b"
 	barStop      = "x"
-	barCompare   = "ctrl+t"
-	barOverwrite = "ctrl+o"
-	barReload    = "ctrl+r"
-	barCreate    = "ctrl+n"
-	barDiscard   = "ctrl+d"
-
-	barCopyPath   = "c" // of the open file
-	barInsertPath = "i"
 
 	barSelect     = "x" // starts or ends selecting
 	barDone       = "esc"
@@ -39,12 +31,6 @@ const (
 func (a *Area) headButtons() []look.Action {
 	p := a.at
 	switch {
-	case p == nil:
-		return nil
-	case p.edit != nil:
-		return nil // the editor has its buttons below
-	case p.file != nil:
-		return a.sudoButtons(a.fileButtons(p.file))
 	case p.pick != nil:
 		return nil // it has its buttons below
 	case p.grep != nil:
@@ -56,15 +42,6 @@ func (a *Area) headButtons() []look.Action {
 // footButtons confirm and cancel, at the bottom right. The main one is Active.
 func (a *Area) footButtons() []look.Action {
 	switch p := a.at; {
-	case p == nil:
-		return nil
-	case p.edit != nil:
-		return append(a.sudoButtons(nil), p.edit.footButtons()...) // Save stays at the right end
-	case p.file != nil:
-		if v := p.file.view; v != nil && v.Input() == tui.InputText {
-			return confirm("Find")
-		}
-		return nil
 	case p.pick != nil:
 		return p.pick.footButtons()
 	case p.grep != nil:
@@ -86,41 +63,6 @@ func (a *Area) footButtons() []look.Action {
 func confirm(label string) []look.Action {
 	return []look.Action{{Key: "esc", Label: "Cancel", Answer: true},
 		{Key: "enter", Label: label, Active: true, Answer: true}}
-}
-
-func (b *buffer) footButtons() []look.Action {
-	out := b.conflictButtons()
-	if b.compare != nil {
-		return append(out, look.Action{Key: "esc", Label: "Back"})
-	}
-	return append(out, look.Action{Key: "esc", Label: "Cancel"}, look.Action{Key: "ctrl+s", Label: "Save", Active: true})
-}
-
-// conflictButtons offer what can be done while the file is not the one edited.
-func (b *buffer) conflictButtons() []look.Action {
-	switch {
-	case b.gone:
-		return []look.Action{{Key: barCreate, Label: "Create again"}, {Key: barDiscard, Label: "Discard"}}
-	case b.disk != nil:
-		out := []look.Action{{Key: barOverwrite, Label: "Overwrite"}, {Key: barReload, Label: "Load file"}}
-		if b.compare == nil {
-			out = append([]look.Action{{Key: barCompare, Label: "Compare"}}, out...)
-		}
-		return out
-	}
-	return nil
-}
-
-func (d *document) headButtons() []look.Action {
-	var out []look.Action
-	if d.editable() {
-		out = append(out, look.Action{Key: "e", Label: "Edit"})
-	}
-	if d.root == "" || d.message == "This name cannot be opened." {
-		return out
-	}
-	return append(out, look.Action{Key: barCopyPath, Label: "Copy path"},
-		look.Action{Key: barInsertPath, Label: "Insert path"})
 }
 
 func (g *grep) headButtons() []look.Action {
@@ -185,12 +127,6 @@ func (p *place) editableEntry() (tui.FileEntry, bool) {
 	return e, ok && !gone && e.Kind == tui.FileRegular && !e.Unreadable && e.Size <= maxEdit
 }
 
-// editFile opens a file of the list and goes on into the editor once it is read.
-func (a *Area) editFile(p *place, root, path string) {
-	a.openFile(p, root, path, 0, "")
-	p.file.edit = true
-}
-
 // listBarKey takes the keys of the bar that the list itself does not know.
 func (a *Area) listBarKey(p *place, msg tea.KeyPressMsg) bool {
 	if p.browser != nil && p.browser.Input() == tui.InputText || p.choosing() {
@@ -243,16 +179,15 @@ func (a *Area) grepBarKey(p *place, msg tea.KeyPressMsg) bool {
 
 // barClick does what the key of the button at x, y does and reports that there was one.
 func (a *Area) barClick(g ui.Gesture) bool {
-	if g.Kind != ui.Click && g.Kind != ui.DoubleClick || g.Button != ui.Left {
-		return false
-	}
-	key, ok := look.ActionClicked(tui.NewMouseMap(a.targets, true, nil).Hit(g.LX, g.LY))
+	key := a.clicked(g)
 	switch {
-	case !ok || a.do(key):
-	case key == barMore && a.at.file == nil && a.at.grep == nil && a.at.edit == nil:
+	case key == "":
+		return false
+	case a.do(key):
+	case key == barMore && a.at.grep == nil:
 		a.more(a.at, g.LX, g.LY) // the menu opens at the button
 	default:
 		a.key(look.Press(key))
 	}
-	return ok
+	return true
 }

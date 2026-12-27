@@ -11,7 +11,7 @@ import (
 )
 
 // TipAt implements ui.Tipper. Rows and text have no tooltip of their own, a target of the kit explains itself.
-func (a *Area) TipAt(x, y int) (tui.Target, bool) {
+func (a *base) TipAt(x, y int) (tui.Target, bool) {
 	t, ok := ui.TargetAt(a.targets, x, y)
 	if key, button := look.ActionClicked(tui.MouseResult{Item: t.Item}); ok && button {
 		t.Tip = a.buttonTip(key, t.Rect)
@@ -20,7 +20,7 @@ func (a *Area) TipAt(x, y int) (tui.Target, bool) {
 }
 
 // buttonTip explains the button that sends key, drawn at r.
-func (a *Area) buttonTip(key string, r tui.Rect) string {
+func (a *base) buttonTip(key string, r tui.Rect) string {
 	all := a.drawn
 	if key == "esc" && r.Y == 0 { // the way back above, not "Cancel" below
 		all = []look.Action{{Key: "esc", Label: "Back"}}

@@ -147,10 +147,10 @@ func (m *Model) tabMenu(id state.ID, x, y int) {
 	m.openMenu(x, y, func(m *Model) bool { _, t := m.tab(id); return t == nil }, entries)
 }
 
-// pathOfTab is the folder of a tab: where its program is, or the one it shows.
+// pathOfTab is the folder of a tab, where its program is or the one it shows, or its file.
 func pathOfTab(t *state.Tab) api.PathAt {
 	if t.Kind != state.KindTerminal {
-		return api.PathAt{FilesAt: api.FilesAt{Space: t.ID}}
+		return api.PathAt{FilesAt: api.FilesAt{Space: t.ID, Path: t.Path}}
 	}
 	return api.PathAt{Pane: t.Pane.ID}
 }

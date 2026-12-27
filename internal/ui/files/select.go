@@ -26,17 +26,21 @@ type picked struct {
 	down     bool // the direction text was taken in
 }
 
-// inText lets the left button select in the text to search for or in what shows below, and reports whether it did.
-func (a *Area) inText(p *place, g ui.Gesture) bool { return a.inSearch(p, g) || a.selects(p, g) }
+// textArea is an area with text that the mouse selects.
+type textArea interface {
+	View(width, height int, focused bool) (string, *tea.Cursor)
+	hasText() bool      // it shows
+	scrollRow(step int) // by one row, up or down
+}
 
 // selects takes the gestures that select text, and reports whether it did.
-func (a *Area) selects(p *place, g ui.Gesture) bool {
-	if !hasText(p) {
+func (a *base) selects(g ui.Gesture) bool {
+	if !a.area.hasText() {
 		return false
 	}
 	switch {
 	case g.Kind == ui.DoubleClick && g.Button == ui.Left:
-		return p.file != nil && a.selectWord(g.LX, g.LY) // in the matches a double click opens
+		return !a.inMatches() && a.selectWord(g.LX, g.LY) // in the matches a double click opens
 	case g.Kind == ui.DragStart && g.Button == ui.Left:
 		x, y := g.Origin()
 		if !a.press(x, y) {
@@ -55,19 +59,11 @@ func (a *Area) selects(p *place, g ui.Gesture) bool {
 	return true
 }
 
-// hasText reports that the text view or the matches show.
-func hasText(p *place) bool {
-	switch {
-	case p.edit != nil:
-		return false
-	case p.file != nil:
-		return p.file.view != nil
-	}
-	return p.grep != nil && p.grep.query != ""
-}
+// inMatches reports that the text is that of the matches, whose list only tells the rows that show.
+func (a *base) inMatches() bool { _, list := a.area.(*Area); return list }
 
 // press starts a selection at x, y, if there is text there that can be selected.
-func (a *Area) press(x, y int) bool {
+func (a *base) press(x, y int) bool {
 	a.ClearSelection()
 	a.pick.sel.Mouse(a.mouseMap(), tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})
 	if !a.pick.sel.Holds() {
@@ -82,10 +78,10 @@ func (a *Area) press(x, y int) bool {
 	return true
 }
 
-func (a *Area) mouseMap() *tui.MouseMap { return tui.NewMouseMap(a.targets, true, nil) }
+func (a *base) mouseMap() *tui.MouseMap { return tui.NewMouseMap(a.targets, true, nil) }
 
 // dragTo takes the selection to the pointer. Beyond an edge it scrolls there first, faster the further out.
-func (a *Area) dragTo(x, y int) {
+func (a *base) dragTo(x, y int) {
 	a.pick.x, a.pick.y, a.pick.stuck = x, y, false
 	r := a.pick.at
 	switch {
@@ -99,7 +95,7 @@ func (a *Area) dragTo(x, y int) {
 }
 
 // extend moves the end of the selection to the pointer and takes the text.
-func (a *Area) extend() {
+func (a *base) extend() {
 	k := &a.pick
 	at := tea.Mouse{Button: tea.MouseLeft, X: k.x, Y: k.y}
 	k.sel.Mouse(a.mouseMap(), tea.MouseMotionMsg(at))
@@ -109,7 +105,7 @@ func (a *Area) extend() {
 		return
 	}
 	down := k.y+k.scrolled > k.fromY || k.y+k.scrolled == k.fromY && k.x >= k.fromX
-	if a.at.grep != nil && down == k.down {
+	if a.inMatches() && down == k.down {
 		text = keepRows(k.text, text, down)
 	}
 	k.text, k.down = text, down
@@ -136,12 +132,12 @@ func keepRows(before, now string, down bool) string {
 
 // scrollPicked scrolls by rows, downwards if by is positive, and takes the selection to what is then under the
 // pointer. It reports whether anything moved. It goes row by row, since the list only tells the rows that show.
-func (a *Area) scrollPicked(by int) (moved bool) {
+func (a *base) scrollPicked(by int) (moved bool) {
 	a.extend()
 	for range max(by, -by) {
-		before, _ := a.View(a.width, a.height, true)
-		a.scrollRow(by)
-		after, _ := a.View(a.width, a.height, true) // the kit selects in what it drew last
+		before, _ := a.area.View(a.width, a.height, true)
+		a.area.scrollRow(max(min(by, 1), -1))
+		after, _ := a.area.View(a.width, a.height, true) // the kit selects in what it drew last
 		if before == after {
 			break
 		}
@@ -152,22 +148,9 @@ func (a *Area) scrollPicked(by int) (moved bool) {
 	return moved
 }
 
-func (a *Area) scrollRow(by int) {
-	step := max(min(by, 1), -1)
-	if a.at.file == nil {
-		a.at.grep.list.Wheel(step)
-		return
-	}
-	key := keyDown
-	if step < 0 {
-		key = keyUp
-	}
-	a.at.file.view.Act(key)
-}
-
 // selectWord selects the word at x, y of the text view, and reports whether there is one.
-func (a *Area) selectWord(x, y int) bool {
-	view, _ := a.View(a.width, a.height, true)
+func (a *base) selectWord(x, y int) bool {
+	view, _ := a.area.View(a.width, a.height, true)
 	rows := strings.Split(view, "\n")
 	if y < 0 || y >= len(rows) {
 		return false
@@ -185,7 +168,7 @@ func (a *Area) selectWord(x, y int) bool {
 }
 
 // SelectedText implements ui.TextSelecter.
-func (a *Area) SelectedText() string {
+func (a *base) SelectedText() string {
 	if a.pick.dragging {
 		return ""
 	}
@@ -193,19 +176,19 @@ func (a *Area) SelectedText() string {
 }
 
 // ClearSelection implements ui.TextSelecter.
-func (a *Area) ClearSelection() {
+func (a *base) ClearSelection() {
 	a.pick.sel.Clear()
 	a.pick = picked{}
 }
 
 // EdgeHeld implements ui.TextSelecter.
-func (a *Area) EdgeHeld() bool {
+func (a *base) EdgeHeld() bool {
 	k := &a.pick
 	return k.dragging && !k.stuck && (k.y <= k.at.Y || k.y >= k.at.Y+k.at.Height-1)
 }
 
 // Autoscroll implements ui.TextSelecter.
-func (a *Area) Autoscroll() {
+func (a *base) Autoscroll() {
 	if !a.EdgeHeld() {
 		return
 	}

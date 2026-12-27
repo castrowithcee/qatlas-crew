@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
-	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -70,7 +69,7 @@ type deleteMsg struct {
 
 // browsing reports that the list shows the entries of a folder, to act on.
 func (p *place) browsing() bool {
-	return p != nil && p.file == nil && p.grep == nil && p.pick == nil && p.browser != nil && !p.searching() && p.list.failed == ""
+	return p.grep == nil && p.pick == nil && p.browser != nil && !p.searching() && p.list.failed == ""
 }
 
 // marked is the marked entry, as far as the server can take its name back.
@@ -242,7 +241,7 @@ func (a *Area) operate(msg opMsg) {
 		p.browser = nil
 		a.open(p, nil)
 	case opEdit:
-		a.editFile(t.place, t.root, t.path(t.name))
+		a.openFile(t.root, t.path(t.name), ui.FileSpot{Edit: true})
 	case opNewFile, opNewFolder:
 		in, marked := t.into()
 		t.dir, t.name = partsOf(path.Join(in.Path, marked)), ""
@@ -299,22 +298,9 @@ func (a *Area) confirmDelete(t target, lines []string, whole bool) {
 	if !a.shown {
 		return
 	}
-	if slices.ContainsFunc(a.under(t.root, t.path(t.name)), (*buffer).dirty) {
-		lines = append(lines, "Unsaved changes are lost with it.")
-	}
 	a.host.Ask(ui.Question{Title: "Delete?", Lines: lines, Choices: []ui.Choice{
 		{Label: "Delete", Msg: deleteMsg{t, whole}}, {Label: "Cancel"},
 	}})
-}
-
-// under are the buffers of the file path or of the files below the folder.
-func (a *Area) under(root, path string) (out []*buffer) {
-	for _, b := range a.buffers {
-		if b.root == root && (b.path == path || strings.HasPrefix(b.path, path+"/")) {
-			out = append(out, b)
-		}
-	}
-	return out
 }
 
 // tell shows a short line above the list.
@@ -358,24 +344,10 @@ func (a *Area) named(msg namedMsg) {
 	act(a, t, api.MethodFilesCreate, req, func(api.FileCreated) { a.expose(t.place, t.path(name)) })
 }
 
-// moved takes the buffers along to a new name, with their drafts, and what is open in the tree.
+// moved keeps open in the tree what has another place now.
 func (a *Area) moved(root, from, to string) {
-	p := a.at
-	if p.root == root {
+	if p := a.at; p.root == root {
 		p.reopenAs(from, to)
-	}
-	for _, b := range a.under(root, from) {
-		old := b.at()
-		delete(a.buffers, bufferKey(b.root, b.path))
-		b.path = to + strings.TrimPrefix(b.path, from)
-		a.buffers[bufferKey(b.root, b.path)] = b
-		if p.edit == b && p.file != nil {
-			p.file.path = b.path
-		}
-		b.draft.kept, b.draft.stored, b.draft.tried = false, -1, -1
-		b.changes++ // an answer about the old name no longer counts
-		a.client.Send(api.MethodDraftDrop, old)
-		a.syncDraft(b)
 	}
 }
 
@@ -387,12 +359,7 @@ func (a *Area) delete(msg deleteMsg) {
 	act(a, t, api.MethodFilesRemove, api.FilesRemove{FilesAt: at, All: msg.whole}, func(res api.FileRemoved) {
 		if res.Status == api.FileNotEmpty {
 			a.countAndAsk(t) // it was filled meanwhile
-			return
 		}
-		for _, b := range a.under(t.root, at.Path) {
-			a.discard(b)
-		}
-		a.client.Send(api.MethodDraftDrop, at)
 	})
 }
 

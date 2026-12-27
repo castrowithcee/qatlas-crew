@@ -2,8 +2,10 @@ package server
 
 import (
 	"cmp"
+	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/files"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -12,8 +14,8 @@ func init() { methods[api.MethodTabOpen] = handle((*client).tabOpen) }
 
 // tabOpen finds the tab of the kind, or makes one for the folder.
 func (c *client) tabOpen(p api.TabOpen) (any, error) {
-	if p.Kind == state.KindTerminal {
-		return nil, invalid("a kind is needed")
+	if err := checkTabOpen(p); err != nil {
+		return nil, err
 	}
 	if p.Stack != "" {
 		var err error
@@ -38,7 +40,28 @@ func (c *client) tabOpen(p api.TabOpen) (any, error) {
 	return out, nil
 }
 
-// newTabDir is the folder of the space or worktree group for a new tab, "" if the tab is open.
+func checkTabOpen(p api.TabOpen) error {
+	switch {
+	case p.Kind == state.KindTerminal:
+		return invalid("a kind is needed")
+	case p.Kind != state.KindFile && (p.Path != "" || p.Dir != ""):
+		return invalid("only a file has a path")
+	case p.Kind == state.KindFile:
+		return checkTabPath(p.Path)
+	}
+	return nil
+}
+
+// checkTabPath refuses what cannot be a file below a folder. It need not be there.
+func checkTabPath(path string) error {
+	if _, err := files.Check(path); err != nil || path == "" || len(path) > maxDir || !utf8.ValidString(path) {
+		return invalid("the path of a file below the folder is needed")
+	}
+	return nil
+}
+
+// newTabDir is the folder of the space or worktree group for a new tab, or that of a file. It is "" if the tab of
+// another kind is open.
 func (c *client) newTabDir(p api.TabOpen) (string, error) {
 	c.s.mu.Lock()
 	sp, err := c.s.session.FindSpace(p.Space)
@@ -47,7 +70,7 @@ func (c *client) newTabDir(p api.TabOpen) (string, error) {
 	if open || err != nil {
 		return "", err
 	}
-	return c.fileRoot(api.FilesAt{Space: cmp.Or(p.Group, p.Space)})
+	return c.fileRoot(api.FilesAt{Space: cmp.Or(p.Group, p.Space), Root: p.Dir})
 }
 
 func (c *client) openTab(s *state.Session, p api.TabOpen, dir string) (out api.TabOpened, err error) {
@@ -61,9 +84,10 @@ func (c *client) openTab(s *state.Session, p api.TabOpen, dir string) (out api.T
 	if err != nil {
 		return out, err
 	}
-	t := sp.Showing(p.Kind, p.Group)
+	shows := state.Content{Kind: p.Kind, Dir: dir, Path: p.Path}
+	t := sp.ShowingSame(shows, p.Group)
 	if out.AlreadyOpen = t != nil; t == nil {
-		id, err := s.NewTabOf(p.Kind, dir, sp.ID, p.Stack, "", p.Group)
+		id, err := s.NewTabOf(shows, sp.ID, p.Stack, "", p.Group)
 		if err != nil {
 			return out, err
 		}

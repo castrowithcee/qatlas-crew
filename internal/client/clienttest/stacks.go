@@ -1,6 +1,8 @@
 package clienttest
 
 import (
+	"cmp"
+
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -34,14 +36,16 @@ func (s *Server) openTab(p params) error {
 	if err != nil {
 		return err
 	}
-	if t := sp.Showing(p.Kind, p.Group); t != nil {
-		return s.session.SelectTab(me, t.ID)
-	}
-	dir := "/work"
-	if _, g, err := s.session.FindPlace(p.Group); err == nil && g != nil {
+	dir := cmp.Or(p.Dir, "/work")
+	if _, g, err := s.session.FindPlace(p.Group); err == nil && g != nil && p.Dir == "" {
 		dir = g.Path
 	}
-	id, err := s.session.NewTabOf(p.Kind, dir, p.Space, p.Stack, p.Name, p.Group)
+	path, _ := p.Path.(string)
+	shows := state.Content{Kind: p.Kind, Dir: dir, Path: path}
+	if t := sp.ShowingSame(shows, p.Group); t != nil {
+		return s.session.SelectTab(me, t.ID)
+	}
+	id, err := s.session.NewTabOf(shows, p.Space, p.Stack, p.Name, p.Group)
 	if err != nil {
 		return err
 	}

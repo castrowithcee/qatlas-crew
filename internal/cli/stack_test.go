@@ -80,3 +80,22 @@ func TestTabsWithoutATerminal(t *testing.T) {
 	ctl(t, "", 0, "tab", "close", "w1:t2")
 	qcrew(t, 0, "stop")
 }
+
+func TestFileInATab(t *testing.T) {
+	l := newHome(t)
+	t.Setenv(envSession, "")
+	t.Setenv(envPane, "")
+	startSession(t, l, "default")
+	dir := t.TempDir()
+	ctl(t, "", 0, "space", "create", "--name", "one", "--dir", dir)
+	ctl(t, "", 0, "tab", "open", "w1", "file", "--path", "cmd/main.go")
+	out, _ := ctl(t, "", 0, "tab", "list", "--output", "json")
+	var tabs []map[string]any
+	if err := json.Unmarshal([]byte(out), &tabs); err != nil {
+		t.Fatal(err)
+	}
+	if len(tabs) != 2 || tabs[1]["name"] != "main.go" || tabs[1]["path"] != "cmd/main.go" || tabs[1]["dir"] != dir {
+		t.Errorf("tabs %v", tabs)
+	}
+	qcrew(t, 0, "stop")
+}

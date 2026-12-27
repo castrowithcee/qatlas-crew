@@ -14,7 +14,7 @@ import (
 // about says what the entries of the bar and of the menu do, by their labels, and
 // names those in full whose label is too short to be found.
 var about = map[string]look.Action{
-	"Edit": {Key: "e", Desc: "In the editor of Crew"}, "New": {Label: "New file", Desc: "In the marked folder"},
+	"Edit": {Key: "e", Desc: "In the editor of Crew"}, "Use sudo": {Desc: "Read the file with the rights of root"}, "New": {Label: "New file", Desc: "In the marked folder"},
 	"New file": {Key: "n", Desc: "In the marked folder"}, "New folder": {Key: "N", Desc: "In the marked folder"},
 	"Rename": {Key: "f2", Desc: "The marked entry"}, "Delete": {Key: "delete", Desc: "What is marked or selected"},
 	"Move": {Desc: "To another folder"}, "Move here": {Desc: "Into the shown folder"},
@@ -48,7 +48,7 @@ func describe(a look.Action) look.Action {
 }
 
 // describe says also which machine an upload is from and where a download goes.
-func (a *Area) describe(x look.Action) look.Action {
+func (a *base) describe(x look.Action) look.Action {
 	x = describe(x)
 	switch x.Label {
 	case "Upload", "Upload folder":
@@ -63,15 +63,16 @@ func opensMenu(a look.Action) bool { return a.Key == barMore }
 
 // buttons are all of the head and the foot, the way back first.
 func (a *Area) buttons() (out []look.Action) {
-	if p := a.at; p != nil && p.edit == nil && (p.file != nil || p.pick == nil && (p.grep != nil || p.searching())) {
+	if p := a.at; p.pick == nil && (p.grep != nil || p.searching()) {
 		out = append(out, look.Action{Key: "esc", Label: "Back"})
 	}
 	return append(append(out, a.headButtons()...), a.footButtons()...)
 }
 
 // Actions implements ui.ActionLister.
-func (a *Area) Actions() []look.Action {
-	out := append(slices.DeleteFunc(a.buttons(), opensMenu), a.safeAction()...)
+func (a *Area) Actions() []look.Action { return a.described(slices.DeleteFunc(a.buttons(), opensMenu)) }
+
+func (a *base) described(out []look.Action) []look.Action {
 	for i := range out {
 		out[i] = a.describe(out[i])
 	}
@@ -103,12 +104,6 @@ func (a *Area) openMenu(x, y int, choices []ui.Choice) {
 func (a *Area) Typing() bool {
 	p := a.at
 	switch {
-	case p == nil:
-		return false
-	case p.edit != nil:
-		return true
-	case p.file != nil:
-		return p.file.view != nil && p.file.view.Input() == tui.InputText
 	case p.pick != nil:
 		return p.pick.browser.Input() == tui.InputText
 	case p.grep != nil:
