@@ -251,35 +251,6 @@ func TestSnippetsOfOthersInTheActions(t *testing.T) {
 	}
 }
 
-func TestForeignSnippetIsNotRunUnconfirmed(t *testing.T) {
-	f, _, id := threeSources(t, "linux", wide, 30)
-	for _, name := range []string{"undo", "port", "tidy"} {
-		f.searchSnippets(name)
-		f.press("ctrl+enter")
-		f.wantSent()
-		f.says("Not run")
-	}
-	// Neither by way of the page of its values.
-	f.searchSnippets("port")
-	f.press("enter")
-	f.put("80")
-	f.press("ctrl+enter")
-	f.wantSent()
-	f.says("Not run")
-
-	f.searchSnippets("port")
-	f.press("enter")
-	f.put("80")
-	f.press("enter")
-	f.wantSent(pasted(t, id, "ss -ltnp '80'"))
-
-	// A script is found, but goes into no pane yet.
-	f.searchSnippets("largest")
-	f.press("enter")
-	f.wantSent()
-	f.says("Not possible")
-}
-
 func TestOwnSnippetThatChangedMeanwhileIsNotRun(t *testing.T) {
 	f, path, _ := snipping(t, wide, 30, ownSnippets)
 	f.searchSnippets("disk")

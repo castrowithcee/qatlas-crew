@@ -2,7 +2,6 @@ package ui
 
 import (
 	"encoding/json"
-	"errors"
 	"strings"
 	"unicode"
 
@@ -90,29 +89,16 @@ type snippetUse struct {
 	run    bool
 	list   *snippetlist.List // that listed is from
 	listed snippetlist.Entry
+	key    string // of the row in the list
+	from   string // the name of its source
 }
 
 // used makes the snippet the one used last. A failure costs only that place.
 func (u snippetUse) used() { _ = u.list.Used(u.listed) }
 
-// mayRun says whether to ask before the snippet runs, or why it cannot.
-func (u snippetUse) mayRun() (ask bool, why string) {
-	if u.listed.Unconfirmed {
-		return false, "it is from others and not confirmed, insert it to run it yourself"
-	}
-	ask, err := u.list.Check(u.listed)
-	switch {
-	case errors.Is(err, snippets.ErrChanged):
-		return false, "it changed meanwhile"
-	case err != nil:
-		return false, err.Error()
-	}
-	return ask, ""
-}
-
-// useSnippet shows the page of the values of a snippet that has some, then asks
-// whether to run it if it wants that, and puts it into the prompt that is being
-// written, else into the pane.
+// useSnippet shows the page of the values of a snippet that has some, and puts
+// it into the prompt that is being written, else into the pane, to run it after
+// the question the list wants.
 func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 	// The window would cover the hint.
 	m.closePopup()
@@ -122,10 +108,9 @@ func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 	}
 	need, _ := e.Needs()
 	u := snippetUse{pane: b.pane, prompt: m.prompt, sn: e.Snippet, values: map[string]string{}, run: run && m.prompt == nil,
-		list: b.list, listed: e.listed}
+		list: b.list, listed: e.listed, key: e.key(), from: b.label(e.source)}
 	if u.run {
-		if _, why := u.mayRun(); why != "" { // before anybody fills in values
-			m.hintRefused("Not run: " + why)
+		if _, ok := m.checkRun(u); !ok { // before anybody fills in values
 			return
 		}
 	}
@@ -152,20 +137,11 @@ func (m *Model) finishSnippet(u snippetUse) {
 		m.snippetToPrompt(u, line)
 		return
 	}
-	ask := false
 	if u.run {
-		var why string
-		if ask, why = u.mayRun(); why != "" {
-			m.hintRefused("Not run: " + why)
-			return
-		}
-	}
-	if !ask {
-		m.sendSnippet(u, line)
+		m.runSnippet(u, line)
 		return
 	}
-	m.show(&dialog{title: "Run " + clean(u.sn.Name, false) + "?", lines: strings.Split(clean(line, true), "\n"),
-		buttons: []string{"Run", "Cancel"}, accept: func(m *Model) { m.sendSnippet(u, line) }})
+	m.sendSnippet(u, line)
 }
 
 func (m *Model) snippetToPrompt(u snippetUse, line string) {
