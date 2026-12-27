@@ -60,6 +60,7 @@ type promptWindow struct {
 	told    insetTold
 
 	// of the last drawing, for what is under the pointer
+	inLine    bool
 	targets   []tui.Target
 	closeSign Rect
 }

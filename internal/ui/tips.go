@@ -24,7 +24,8 @@ var buttonTips = map[string]string{
 	"Discard": "Throw your changes away", "Edit": "Change the marked snippet", "Fix": "Repair what the checks found",
 	"Go on": "Continue", "Insert": "Put it into the focused pane", "Keep both": "Copy under another name",
 	"Keep editing": "Go back to your text", "Keep it": "Join the server that is there",
-	"Later": "Ask again later", "Apply": "Write the text into the input of the agent",
+	"Layout": "Choose where the editor sits",
+	"Later":  "Ask again later", "Apply": "Write the text into the input of the agent",
 	"More": "Further actions for this entry", "New": "Write a new snippet", "Not now": "Leave it as it is",
 	"Open tab": "Open a tab where you can sign in", "Other file": "Read another ssh config file",
 	"Paste": "Paste the text at the cursor of the program", "Remove": "Remove it", "Replace": "Overwrite what is there",
@@ -288,7 +289,13 @@ func promptTip(w *promptWindow, x, y int) (tui.Target, bool) {
 		t.Tip = layoutTips[way]
 		return t, true
 	}
-	var label, key string
+	label, key := w.buttonKey(id)
+	t.Tip = Tip(label, buttonTips[label], key, t.Rect.Width)
+	return t, true
+}
+
+// buttonKey is the label of the button of that ID in the window and the key that does the same.
+func (w *promptWindow) buttonKey(id string) (label, key string) {
 	switch id {
 	case promptUndo:
 		label, key = "Undo", "ctrl+z"
@@ -300,6 +307,11 @@ func promptTip(w *promptWindow, x, y int) (tui.Target, bool) {
 		label = "Copy all"
 	case promptCancel:
 		label, key = "Cancel", "esc"
+		if w.inLine {
+			label = "Close"
+		}
+	case promptLayoutList:
+		label = "Layout"
 	case promptApply:
 		label, key = "Apply", "ctrl+s"
 		if w.insert {
@@ -307,7 +319,9 @@ func promptTip(w *promptWindow, x, y int) (tui.Target, bool) {
 		}
 	case promptSend:
 		label, key = "Send", "ctrl+enter"
+		if w.inLine {
+			key = "enter"
+		}
 	}
-	t.Tip = Tip(label, buttonTips[label], key, t.Rect.Width)
-	return t, true
+	return label, key
 }

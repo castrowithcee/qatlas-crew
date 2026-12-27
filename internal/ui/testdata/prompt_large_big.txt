@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │  1   ×   +   ◫ Split                                                                                         ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 1  │┌ Edit prompt claude ─────────────────────────────────────────────────────────── ↶   ↷   ⌕   ❐ Copy all   ▄   ▐   ❏   □  × ┐|
+| ❖ Spaces 1  ⚇ Agents 1  │┌ Edit prompt claude ─────────────────────────────────────────────────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ┐|
 | · one                   ││one                                                                                                                       │|
 |                         ││two                                                                                                                       │|
 |                         ││                                                                                                                          │|
@@ -40,7 +40,7 @@
 |                                                                                                                                        ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.......................................................................................aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabdeeeeeeeeeeeeebbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddaaa.aaa.aaa.aaaaaaaaaaaa.aaa.aaa.aaa.cccaaad|
+|ccccccccccccaaaaaaaaaaaaabdeeeeeeeeeeeeebbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddaaa.aaa.aaa.aaaaaaaaaaaa.aaa.aaa.aaa.aaa.cccaaad|
 |fffgggfffffffffffffffffffbd..........................................................................................................................d|
 |.........................bd...h......................................................................................................................d|
 |.........................bd..........................................................................................................................d|
