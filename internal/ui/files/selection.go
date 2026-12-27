@@ -188,7 +188,8 @@ func (a *Area) selectionChoices(p *place) []ui.Choice {
 		}
 		out = append(out, choice("Download", doDownload))
 	}
-	return append(out, choice("Copy paths", doCopyPaths), choice("Delete", barDeleteMany), choice("Done", barDone))
+	return append(out, choice("Copy paths", doCopyPaths), ui.Choice{}, choice("Done", barDone),
+		ui.Choice{}, choice("Delete", barDeleteMany))
 }
 
 func (a *Area) copyPaths(p *place) {

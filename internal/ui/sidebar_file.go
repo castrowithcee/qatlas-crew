@@ -92,6 +92,8 @@ type Sidebar struct {
 	Collapsed []state.ID `json:"collapsed,omitempty"`
 	// Cards shows the repositories of a space as cards, not as a table.
 	Cards bool `json:"cards,omitempty"`
+	// SnippetSource is the source the list of snippets shows alone, "" for all.
+	SnippetSource string `json:"snippet_source,omitempty"`
 }
 
 // LoadSidebar reads what was saved in file. Changes are saved there again. The

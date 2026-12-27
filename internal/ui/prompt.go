@@ -102,7 +102,7 @@ func (m *Model) promptEntries(id state.ID) []entry {
 	if id == "" || !editsPrompt(m.client.Pane(id).Agent) {
 		return nil
 	}
-	return []entry{{"Edit prompt", func(m *Model) { m.openPrompt(id, nil) }}}
+	return []entry{{label: "Edit prompt", run: func(m *Model) { m.openPrompt(id, nil) }, key: m.promptKey()}}
 }
 
 // openPrompt reads the prompt of a pane, or goes to the window that is open for it. key is what asked for it, nil for

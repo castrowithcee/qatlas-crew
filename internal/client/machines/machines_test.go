@@ -64,6 +64,20 @@ func TestAllMachinesAreCurrent(t *testing.T) {
 	})
 }
 
+func TestEveryMachineNamesItsSystem(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		r := newRig(t, "one", "two", "old")
+		r.hosts["one"].os, r.hosts["two"].os = "windows", "darwin"
+		r.begin()
+		for target, want := range map[string]string{"one": "windows", "two": "darwin", "old": ""} {
+			r.choose(target)
+			if got := r.Selected().Client.ServerOS(); got != want {
+				t.Errorf("%s runs %q, want %q", target, got, want)
+			}
+		}
+	})
+}
+
 func TestSelect(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		r := newRig(t, "one", "two").begin()

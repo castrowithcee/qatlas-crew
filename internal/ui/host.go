@@ -109,9 +109,12 @@ type FolderSummer interface {
 }
 
 // Choice is an entry of a menu or a button of a question. Without Msg it only closes.
+// A Choice without Label is a line between two groups of a menu.
 type Choice struct {
 	Label string
 	Msg   tea.Msg
+	Key   string // shown at its right in a menu
+	As    string // the label of its action in the table of icons, if not Label
 }
 
 // Question is a dialog. Enter is its first choice, escape none of them.
@@ -178,7 +181,7 @@ func (h areaHost) OpenMenu(x, y int, choices []Choice) {
 	entries := make([]entry, len(choices))
 	for i, c := range choices {
 		msg := c.Msg
-		entries[i] = entry{c.Label, h.sending(msg)}
+		entries[i] = entry{label: c.Label, run: h.sending(msg), key: c.Key, as: c.As}
 	}
 	h.m.openMenu(at.X+x, at.Y+y, nil, entries)
 }
@@ -238,7 +241,7 @@ func (h areaHost) CopyPath(path string) {
 func (h areaHost) PathChoices(at api.FilesAt) []Choice {
 	var out []Choice
 	for _, e := range h.m.pathEntries(api.PathAt{FilesAt: at}) {
-		out = append(out, Choice{e.label, frameChoice(e.run)})
+		out = append(out, Choice{Label: e.label, Msg: frameChoice(e.run), Key: e.key, As: e.as})
 	}
 	return out
 }

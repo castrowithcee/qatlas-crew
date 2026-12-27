@@ -83,8 +83,9 @@ func (m *Model) worktreeEntries(sp *state.Space) []entry {
 	}
 	id := sp.ID
 	return []entry{
-		{"New worktree...", func(m *Model) { m.newWorktree(id) }},
-		{"Open worktree...", func(m *Model) { m.openWorktree(id) }},
+		{label: "New worktree...", run: func(m *Model) { m.newWorktree(id) }, key: m.boundKey("new_worktree", 0)},
+		{label: "Open worktree...", run: func(m *Model) { m.openWorktree(id) }, key: m.boundKey("open_worktree", 0),
+			as: "Open a worktree"},
 	}
 }
 
@@ -94,11 +95,12 @@ func (m *Model) groupMenu(id state.ID, x, y int) {
 		return
 	}
 	lost := func(m *Model) bool { _, g := m.groupByID(id); return g == nil }
-	entries := []entry{{"Open", func(m *Model) { m.openEntry(id) }}}
+	entries := []entry{{label: "Open", run: func(m *Model) { m.openEntry(id) }, as: "Open entry"}, sep}
 	entries = append(entries, m.pathEntries(api.PathAt{FilesAt: api.FilesAt{Space: id}})...)
-	m.openMenu(x, y, lost, append(entries,
-		entry{"Close", func(m *Model) { m.askCloseGroup(id) }},
-		entry{"Delete worktree checkout...", func(m *Model) { m.removeWorktree(id) }}))
+	m.openMenu(x, y, lost, append(entries, sep,
+		entry{label: "Close", run: func(m *Model) { m.askCloseGroup(id) }, as: "Close the space"},
+		entry{label: "Delete worktree checkout...", run: func(m *Model) { m.removeWorktree(id) },
+			key: m.boundKey("remove_worktree", 0), as: "Delete the worktree checkout"}))
 }
 
 func (m *Model) askCloseGroup(id state.ID) {
@@ -131,7 +133,7 @@ func (m *Model) chooseRepo(space state.ID, then func(*Model, api.GitAt)) {
 					label = "(folder of the space)"
 				}
 				at := api.GitAt{Space: space, Repo: repo}
-				entries[i] = entry{label, func(m *Model) { then(m, at) }}
+				entries[i] = entry{label: label, run: func(m *Model) { then(m, at) }}
 			}
 			m.openMenu(0, 0, nil, entries)
 		}

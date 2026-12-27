@@ -79,7 +79,7 @@ func (f *fixture) lines() string {
 func TestWorktreeMenus(t *testing.T) {
 	f, app, group := repoFixture(t)
 	f.rightClick("space:" + string(app))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close group", "New worktree...", "Open worktree...", "Collapse")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "New worktree...", "Open worktree...", "Collapse", "Close group")
 	f.press("esc")
 	f.rightClick("space:" + string(group))
 	f.wantEntries("Open", "Copy path", "Insert path into shell", "Close", "Delete worktree checkout...")

@@ -21,11 +21,13 @@ func (m *Model) listsMenu(x, y int) {
 	if m.side.settings().Content == config.SidebarStacked {
 		show, as = "Show as tabs", config.SidebarTabs
 	}
-	entries := []entry{{show, func(m *Model) { m.chooseSideContent(as) }}}
+	entries := []entry{{label: show, run: func(m *Model) { m.chooseSideContent(as) }}}
 	if !m.away() {
-		entries = append(entries, entry{"New space", func(m *Model) { m.do(actNewSpace) }})
+		entries = append(entries, entry{label: "New space", run: func(m *Model) { m.do(actNewSpace) },
+			key: m.boundKey(actNewSpace, 0)})
 	}
-	m.openMenu(x, y, nil, append(entries, entry{"Sidebar settings", func(m *Model) { m.openSettingsAt(sidebarSection) }}))
+	m.openMenu(x, y, nil, append(entries,
+		entry{label: "Sidebar settings", run: func(m *Model) { m.openSettingsAt(sidebarSection) }}))
 }
 
 // chooseSideContent has the settings file remember how the lists show, and shows them so.
