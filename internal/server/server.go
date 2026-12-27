@@ -397,7 +397,8 @@ func (s *Server) sync(launch launch) {
 			}
 			room := framing.Inner(state.Rect{W: t.Cols, H: t.Rows})
 			s.panes[id].noBar.Store(!bars)
-			s.panes[id].setSize(room.W-s.inset(id), room.H, t.Cell())
+			cols, rows := s.inset(id)
+			s.panes[id].setSize(room.W-cols, room.H-rows, t.Cell())
 		}
 	}
 	focused := s.focused()

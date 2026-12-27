@@ -32,7 +32,8 @@ func (m *Model) opensActions(name string) bool {
 	case m.isActionsKey(name):
 		// A text that is typed has the keys of the user first. Only the default
 		// prefix is none that the editor of the prompt needs.
-		return name == actionsKey || m.mode.search == nil && (m.prompt() == nil || name == config.DefaultPrefix)
+		w := m.prompt()
+		return name == actionsKey || m.mode.search == nil && (w == nil || name == config.DefaultPrefix || w.empty())
 	case name == areaActionsKey && m.mode.kind == noMode && m.areaHasKeys():
 		a := m.activeArea()
 		if a == nil {
@@ -98,7 +99,7 @@ func (m *Model) emptyListKey(list *searchList, k hostKey, name string) bool {
 		return false
 	}
 	m.closePopup()
-	if m.prompt() != nil {
+	if w := m.prompt(); w != nil && !w.empty() {
 		m.swallowed[k.Code] = true // the editor has no use for it
 		return true
 	}

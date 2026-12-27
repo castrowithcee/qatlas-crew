@@ -78,7 +78,7 @@ func (m *Model) promptNotes(w *promptWindow, width int) []string {
 	case w.writing:
 		say(tui.StyleHint, "Writing…")
 	}
-	if w.insert {
+	if w.insert && !w.lasting() { // whose hint says it
 		say(tui.StyleHint, "The input of this program cannot be read. Your text is pasted at its cursor, "+
 			"and Send also sends what its field already holds.")
 	}
@@ -175,9 +175,9 @@ func (m *Model) drawPromptFrame(c *canvas, place promptPlace, p promptPage) {
 }
 
 // appliesPrompt reports the keys that do what "Apply" does.
-func (m *Model) appliesPrompt(k tea.Key) bool {
+func (m *Model) appliesPrompt(w *promptWindow, k tea.Key) bool {
 	name := keyName(k)
-	return name == "ctrl+s" || name != "" && name == m.promptKey()
+	return name == "ctrl+s" || name != "" && name == m.promptKey() && !w.stays
 }
 
 // sendsPrompt reports ctrl+enter. A terminal that reports it as enter gets a
@@ -188,10 +188,10 @@ func sendsPrompt(k tea.Key) bool {
 
 func (m *Model) promptKeyPress(w *promptWindow, k tea.Key) {
 	m.dirty = true
-	if m.lineKey(w, &k) {
+	if w.waits(typedBehind{key: k}) || m.lineKey(w, &k) {
 		return
 	}
-	if applies := m.appliesPrompt(k); applies || sendsPrompt(k) {
+	if applies := m.appliesPrompt(w, k); applies || sendsPrompt(k) {
 		if !k.IsRepeat {
 			m.writePrompt(w, !applies)
 		}
@@ -212,7 +212,7 @@ func (m *Model) promptKeyPress(w *promptWindow, k tea.Key) {
 }
 
 func (m *Model) promptPaste(w *promptWindow, text string) {
-	if w.editor != nil {
+	if w.editor != nil && text != "" && !w.waits(typedBehind{paste: text}) {
 		res, _ := w.editor.Paste(text)
 		m.promptResult(w, res)
 		m.dirty = true
@@ -220,6 +220,12 @@ func (m *Model) promptPaste(w *promptWindow, text string) {
 }
 
 func (m *Model) promptResult(w *promptWindow, r tui.EditorResult) {
+	if r.Changed {
+		w.edits++
+	}
+	if r.Changed && w.stays {
+		w.note = "" // else it would stand there for good
+	}
 	if r.Err != nil {
 		w.note = "The text would become too long."
 	}
@@ -262,7 +268,7 @@ func (m *Model) promptMessage(msg tea.Msg) bool {
 func (m *Model) focusPrompt(w *promptWindow, typed bool) {
 	m.dirty = true
 	if typed {
-		w.idle = false
+		m.takeKeys(w)
 	}
 	if !m.away() {
 		m.focusPane(w.pane)

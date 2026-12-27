@@ -32,7 +32,7 @@ Usage:
   qcrew agent COMMAND        list, start, name, prompt and wait for agents, show their detection rules
   qcrew space COMMAND        list, create, focus, rename, move or close spaces
   qcrew stack COMMAND        list, split, focus, resize or fill the stacks of tabs of a space
-  qcrew tab COMMAND          list, create, focus, rename, move or close tabs
+  qcrew tab COMMAND          list, create, open, focus, rename, move or close tabs
   qcrew pane COMMAND         work with panes, send them keys and wait for output
   qcrew terminal COMMAND     attach to, watch or control the terminal of a pane, set the window title
   qcrew layout COMMAND       save the stacks and tabs of a space and build them again

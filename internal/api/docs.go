@@ -171,8 +171,9 @@ var fieldDocs = map[string]string{
 	"api.PaneRatio.side":  "side of the border: left, right, up or down",
 	"api.PaneRatio.ratio": "share of the left or upper part, 0 to 1",
 
-	"api.PaneInset.pane": "pane with the free columns",
+	"api.PaneInset.pane": "pane with the free space",
 	"api.PaneInset.cols": "columns at its right that the program does not get, 0 for none",
+	"api.PaneInset.rows": "rows at its bottom that the program does not get, 0 for none",
 
 	"api.PaneSwap.pane":      "pane whose stack is swapped",
 	"api.PaneSwap.with":      "pane in another stack of the space to swap with",

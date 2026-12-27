@@ -59,6 +59,10 @@
         "summary": "a client can keep columns at the right of a pane free"
       },
       {
+        "name": "pane.inset-rows",
+        "summary": "a client can keep rows at the bottom of a pane free too"
+      },
+      {
         "name": "files.transfer",
         "summary": "the server copies files and folders to and from other machines"
       },
@@ -8611,7 +8615,7 @@
     },
     {
       "name": "pane.inset",
-      "summary": "Keep columns at the right of a pane free for the client",
+      "summary": "Keep columns or rows at the edge of a pane free for the client",
       "view": "own",
       "protocol_only": true,
       "args": {
@@ -8621,8 +8625,12 @@
             "type": "integer"
           },
           "pane": {
-            "description": "pane with the free columns",
+            "description": "pane with the free space",
             "type": "string"
+          },
+          "rows": {
+            "description": "rows at its bottom that the program does not get, 0 for none",
+            "type": "integer"
           }
         },
         "required": [

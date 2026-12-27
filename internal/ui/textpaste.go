@@ -88,8 +88,12 @@ func (r textRead) fire(m *Model) {
 	if text == "" {
 		text = m.texts.copied
 	}
-	if text != "" && m.typesInto() == r.to {
-		m.paste(text)
+	if m.typesInto() == r.to {
+		if w, ok := r.to.(*promptWindow); ok && w.lasting() && text == "" {
+			m.pasteInAgent() // which may take an image
+		} else if text != "" {
+			m.paste(text)
+		}
 	}
 	for _, msg := range waiting {
 		if !m.waitsForPaste(msg) { // one of them may paste again

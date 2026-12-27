@@ -99,7 +99,7 @@ func (m *Model) pasteHere(text string) {
 		return
 	}
 	m.client.Ordered(func() {
-		if w := m.prompt(); w != nil {
+		if w := m.prompt(); w != nil && !(w.lasting() && text == "") { // an empty paste can stand for an image
 			m.promptPaste(w, text)
 			return
 		}

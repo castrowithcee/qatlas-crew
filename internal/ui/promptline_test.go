@@ -112,6 +112,27 @@ func TestPromptLineNeverSendsPastedText(t *testing.T) {
 	}
 }
 
+// Drawing the line does not split what is typed into steps of one character.
+func TestPromptLineUndoesWords(t *testing.T) {
+	for _, always := range []bool{false, true} {
+		f, _ := lined(t, "")
+		if always {
+			f.press("esc")
+			f.model.side.Prompts.Always = func() bool { return true }
+			f.model.relayout()
+			f.settle()
+		}
+		for _, r := range "one two" {
+			f.typeText(string(r))
+			f.screen()
+		}
+		f.press("ctrl+z")
+		if got := strings.TrimSpace(f.promptText()); got != "one" {
+			t.Errorf("always %t: undo left %q", always, got)
+		}
+	}
+}
+
 func TestPromptLineSearchKeepsEnter(t *testing.T) {
 	f, _ := lined(t, "one one")
 	f.press("ctrl+f")

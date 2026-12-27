@@ -66,7 +66,8 @@ type client struct {
 	paneGitDue bool                // paneGit is not yet sent
 	asked      *asked              // a notification without an answer
 	warned     bool                // knows of the handover
-	insets     map[state.ID]int    // columns of panes that are kept free for it
+
+	insets map[state.ID]api.PaneInset // what is kept free for it in panes
 }
 
 // newClient is called with s.mu held.
@@ -132,7 +133,7 @@ func (c *client) handshake() error {
 		Capabilities: []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages,
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
-			proto.CapTransfer, proto.CapPaneInset, proto.CapScripts, proto.CapTabKinds},
+			proto.CapTransfer, proto.CapPaneInset, proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds},
 		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn

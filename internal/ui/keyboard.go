@@ -213,7 +213,11 @@ func (m *Model) letGo(keep state.ID) {
 // the terminal for what the program that has it wants.
 func (m *Model) followKeyboard() {
 	target := m.keyTarget()
-	m.letGo(target)
+	keep := target
+	if w := m.prompt(); target == "" && w != nil && w.stays && m.pop == nil && !m.away() {
+		keep = w.pane // it gets the keys the line has no use for
+	}
+	m.letGo(keep)
 	s := m.client.Screen(target)
 	if all := s != nil && s.AllKeys; all != m.kbd.allKeys {
 		m.kbd.allKeys, m.dirty = all, true
