@@ -37,6 +37,7 @@ type snippetForm struct {
 	old     *snippetEntry    // nil for a new one
 	base    snippets.Snippet // holds what the form does not ask for
 	replace string           // the source of the original, for a version of one's own
+	origin  *snippetEntry    // that original
 
 	name, tag renaming
 	text      *tui.Editor
@@ -89,7 +90,7 @@ func (m *Model) editSnippet(b snippetBook, old *snippetEntry) {
 		f.base, f.in = old.Snippet, old.source
 		f.kind, f.shell = old.KindOf(), old.ShellOf()
 		if !b.canWrite(old.source) {
-			f.replace, f.old, f.in = old.source, nil, ownSource
+			f.replace, f.origin, f.old, f.in = old.source, old, nil, ownSource
 			f.base.Replaces = old.source + "/" + old.ID
 		}
 	}

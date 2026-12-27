@@ -506,3 +506,25 @@ func TestSnippetFormNarrow(t *testing.T) {
 	f.model.editSnippet(b, &e)
 	f.says("your own version")
 }
+
+func TestOwnVersionKeepsCommentsAndUnknownKeys(t *testing.T) {
+	f, path, _ := threeSources(t, "linux", wide, 30)
+	writeSnippets(t, sourceFile(path, "qatlas", "undo"),
+		"# keeps the files\nname: undo last commit\ntext: git reset --soft HEAD~1\nlater: yes\n")
+	f.searchSnippets("undo")
+	f.clickText("Edit")
+	f.formTo(partText)
+	f.put(" -q")
+	// The original changes under the form, which then says so and saves on the next try.
+	writeSnippets(t, sourceFile(path, "qatlas", "undo"),
+		"# keeps the files\nname: undo last commit\ntext: git reset --soft HEAD~1\nlater: no\n")
+	f.press("ctrl+s")
+	f.says("changed meanwhile")
+	f.press("ctrl+s")
+	got := content(t, snippetFile(path, "undo-last-commit"))
+	for _, want := range []string{"# keeps the files", "later: no", "-q", "replaces: qatlas/undo"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no %q in:\n%s", want, got)
+		}
+	}
+}
