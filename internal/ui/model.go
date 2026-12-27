@@ -78,8 +78,9 @@ type Model struct {
 	hover      linkHover  // the link under the pointer while Ctrl is held
 	pointer    pointer    // where the mouse is
 	hot        hot        // what is drawn as under the pointer
-	unwanted   string     // the notice the user has closed
-	problems   []string   // of the settings files, until closed
+	tip        tui.Tooltip
+	unwanted   string   // the notice the user has closed
+	problems   []string // of the settings files, until closed
 
 	clip     string    // text for the clipboard of the user's terminal
 	hint     copyHint  // says that it was copied
@@ -184,26 +185,6 @@ func (m *Model) take(msg tea.Msg) {
 	}
 }
 
-// focusGained follows the terminal getting the focus. It may have lost what it showed, so all is drawn again
-// unless redraw_on_focus_gained is off.
-func (m *Model) focusGained() {
-	m.alerts.unfocused = false
-	if m.side.redrawOnFocus() {
-		m.later = append(m.later, tea.ClearScreen)
-	}
-	m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: true})
-}
-
-// focusLost follows the terminal losing the focus, after which no release or motion may arrive.
-func (m *Model) focusLost() {
-	m.alerts.unfocused = true
-	m.leaveTerminal()
-	m.endHover()
-	m.pointer, m.dirty = pointer{}, m.dirty || m.hot != hot{}
-	m.cancelDrag()
-	m.client.Send(api.MethodClientFocus, api.ClientFocus{Focused: false})
-}
-
 // other takes the keys of a Windows console, the terminal's answers about its
 // size, and any message the frame does not know: of the editor of the prompt or
 // of an area.
@@ -213,6 +194,8 @@ func (m *Model) other(msg tea.Msg) {
 	}
 	if k, ok := msg.(consoleKey); ok {
 		m.consoleKey(k)
+	} else if _, ok := msg.(tui.TooltipTick); ok {
+		m.updateTip(m.tipMap(m.pointer.x, m.pointer.y), msg)
 	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) {
 		m.broadcast(msg)
 	}
@@ -306,6 +289,7 @@ func (m *Model) sync() {
 }
 
 func (m *Model) resize(width, height int) {
+	m.dropTip()
 	m.width, m.height = width, height
 	m.relayout()
 	m.welcome()
@@ -314,6 +298,7 @@ func (m *Model) resize(width, height int) {
 }
 
 func (m *Model) keyPress(k hostKey) {
+	m.dropTip()
 	k.Key = repairShift(plainKey(k.Key), m.lastText)
 	m.hoverKey(k.Key, true)
 	if k.dead || loneModifier(k.Code) {
@@ -403,6 +388,7 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 }
 
 func (m *Model) paste(text string) {
+	m.dropTip()
 	if m.pop == nil { // else it goes there
 		m.clearSelection()
 	}
@@ -434,7 +420,10 @@ func (m *Model) View() tea.View {
 	c.paint(look.Current().Ground)
 	cursor, at := m.placeCursor(c, m.draw(c))
 	icons := m.placeIcons(c)
-	v := tea.NewView(c.render())
+	v := tea.NewView(m.drawTip(c.render()))
+	if cursor != nil && m.underTip(cursor.X, cursor.Y) {
+		cursor, at = nil, nil
+	}
 	m.host.put(at, v.Content != m.view.Content)
 	v.AltScreen, v.ReportFocus, v.MouseMode = true, true, m.mouseMode()
 	v.KeyboardEnhancements = tea.KeyboardEnhancements{
@@ -442,7 +431,7 @@ func (m *Model) View() tea.View {
 		ReportAllKeysAsEscapeCodes: m.kbd.allKeys, ReportAssociatedText: m.kbd.allKeys,
 	}
 	v.Cursor = cursor
-	v.Images = append(m.frameImages(c), icons...)
+	v.Images = m.tip.Pictures(append(m.frameImages(c), icons...))
 	v.WindowTitle = m.title.set
 	m.view = v
 	return v

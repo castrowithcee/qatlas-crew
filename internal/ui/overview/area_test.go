@@ -20,6 +20,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	uigit "github.com/castrowithcee/qatlas-crew/internal/ui/git"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look/looktest"
 )
 
 const deadline = 30 * time.Second
@@ -165,7 +166,14 @@ func (f *fixture) wait(what string, cond func() bool) {
 	})
 }
 
-func (f *fixture) screen() []string { return strings.Split(ansi.Strip(f.model.View().Content), "\n") }
+// screen is what shows. Every button on it must explain itself.
+func (f *fixture) screen() []string {
+	out := strings.Split(ansi.Strip(f.model.View().Content), "\n")
+	for _, problem := range looktest.Untipped(f.area.keys, f.area.TipAt) {
+		f.t.Error(problem)
+	}
+	return out
+}
 
 func (f *fixture) shows(want string) bool {
 	return slices.ContainsFunc(f.screen(), func(l string) bool { return strings.Contains(l, want) })
