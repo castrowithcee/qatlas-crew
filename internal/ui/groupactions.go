@@ -9,6 +9,10 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
+var directionNames = map[state.Direction]string{
+	state.Left: api.Left, state.Right: api.Right, state.Up: api.Up, state.Down: api.Down,
+}
+
 var directions = map[string]state.Direction{
 	api.Left: state.Left, api.Right: state.Right, api.Up: state.Up, api.Down: state.Down,
 }

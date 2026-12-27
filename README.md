@@ -278,6 +278,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
   reorder, with a mark at the new place, double-click it to rename it, click `×` on the current one to close it and `+`
   for a new one. The wheel over the tabs goes to the next one. Where the tabs do not fit, `‹` and `›` move the row and
   leave the shown tab as it is.
+- Drag a tab over a group to see where it can go. Let go on `←`, `→`, `↑` or `↓` for a new group on that side, on
+  `Add as tab` to put it into the group, or in a row of tabs for that place in the row. The room the tab would get is
+  filled. Places that would change nothing do not show. `esc` or letting go anywhere else leaves everything as it was.
 - A new tab, from `+` or the key, asks for its name with its number filled in: `enter` takes it, typing replaces it.
   `tab_ask_name: false` skips the question. `tab_close_sign` puts `×` on every tab or none, and `tab_min_width` sets the
   least width of a tab. The menu of a tab always has `Close`, and `Move right`, `left`, `up` and `down` put it into a
