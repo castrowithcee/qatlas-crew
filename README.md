@@ -337,8 +337,8 @@ a line of the row or pick `Even out the row` to make them equal again.
 
 An agent of another space can show beside your own terminals: drag it from the sidebar, or pick `Open beside` in its
 menu, or in the menu of a space for the terminal used last there. It gets a tab with the name of its space and its
-status, and works there like any terminal. It stays in its space, and the sidebar lists it once. While its tab is
-active, the status line, `Overview`, `Files` and `Git` are about the folder of the agent. Closing the tab, in whatever
+status, and works there like any terminal. It stays in its space, and the sidebar lists it once. A line at the left edge
+of the list marks the space, or worktree, it comes from. While its tab is active, the status line, `Overview`, `Files` and `Git` are about the folder of the agent. Closing the tab, in whatever
 way, ends nothing, and `Go to agent` in its menu leads to the space of the agent. The tab goes when the program ends.
 A program has one size, that of the place where you used it last; elsewhere it is cut off or leaves room free. Agents
 of [another machine](#other-machines) cannot show beside.

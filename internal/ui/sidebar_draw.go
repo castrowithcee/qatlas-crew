@@ -228,6 +228,7 @@ func entryName(current bool) uv.Style {
 
 func (m *Model) drawSpaces(c *canvas, p sideParts) {
 	entries, list := m.spaceList(p)
+	origins := m.mirrorOrigins(entries)
 	list.each(func(i int, r Rect) {
 		e := entries[i]
 		drawCut(c, list, i, r)
@@ -241,8 +242,13 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 			return
 		}
 		m.drawSpace(c, r, e, current)
-		if marked {
+		switch {
+		case marked:
 			c.shade(r)
+		case origins[e.key()]:
+			for y := range r.Height {
+				c.line(r.X, r.Y+y, 1, span{"▎", look.Current().Accent})
+			}
 		}
 	})
 	if bar, at := list.bar(); list.scrolls() {
