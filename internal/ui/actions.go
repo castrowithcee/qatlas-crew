@@ -19,6 +19,8 @@ const (
 	actPrevTab    = "previous_tab"
 	actDetach     = "detach"
 	actNewSpace   = "new_workspace"
+
+	actSaveSnippet = "save_snippet"
 )
 
 // keepsArea are the actions that are not about the terminals: an open area
@@ -27,7 +29,7 @@ var keepsArea = map[string]bool{"fullscreen": true, "cycle_area": true, "toggle_
 	"toggle_sidebar": true, actNewSpace: true, "rename_workspace": true, "close_workspace": true,
 	"workspace_picker": true, "previous_workspace": true, "next_workspace": true, "switch_workspace": true,
 	"reload_config": true, "help": true, "new_worktree": true, "open_worktree": true,
-	"remove_worktree": true, "settings": true, "goto": true, "snippets": true, "transfers": true, "doctor": true, "update": true, actDetach: true}
+	"remove_worktree": true, "settings": true, "goto": true, "snippets": true, actSaveSnippet: true, "transfers": true, "doctor": true, "update": true, actDetach: true}
 
 var (
 	actions map[string]func(*Model)
@@ -75,6 +77,8 @@ func makeActions() map[string]func(*Model) {
 		"transfers": (*Model).showTransfers,
 		"doctor":    (*Model).showDoctor,
 		"snippets":  func(m *Model) { m.showSnippets(m.client.Focused()) },
+
+		actSaveSnippet: func(m *Model) { m.saveSelection(m.client.Focused()) },
 	}
 }
 
