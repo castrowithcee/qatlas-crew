@@ -35,7 +35,7 @@
 |  │                                                                                                                                                │  |
 |  │                                                                                                                                                │  |
 |  │  undo      search      redo      wrap lines on      line numbers off      indent      outdent      select all                  line 2, column 4│  |
-|  │                                                                                                                      Copy all   Cancel   Apply │  |
+|  │                                                                                                               Copy all   Cancel   Apply   Send │  |
 |  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
 |                                                                                                                                                      |
 
@@ -76,7 +76,7 @@
 |..e................................................................................................................................................e..|
 |..e................................................................................................................................................e..|
 |..ebbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbbb..bbbbbbbbbb..bbbbbbbbbbb..bbbbbbbbbbbbbb................cccccccccccccccce..|
-|..e.....................................................................................................................bbbbbbbbbb.bbbbbbbb.aaaaaaae..|
+|..e..............................................................................................................bbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaae..|
 |bbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..|
 |......................................................................................................................................................|
 

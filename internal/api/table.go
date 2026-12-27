@@ -312,6 +312,7 @@ var Methods = []Method{
 		Args: PromptWrite{}, Result: PromptWritten{}},
 	{Name: MethodPromptInsert, Summary: "Paste text into the input field of an agent without sending it",
 		Args: PromptInsert{}},
+	{Name: MethodPromptSend, Summary: "Put text into the input field of an agent and send it off", Args: PromptSend{}},
 	{Name: MethodCommandRun, Summary: "Run a shell command in the folder of a pane", Args: CommandRun{},
 		Result: CommandStarted{}, View: OwnView},
 	{Name: MethodPopupResize, Summary: "Change the size of the popup", Args: PopupSize{}, View: OwnView},

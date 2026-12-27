@@ -6,19 +6,25 @@ import "github.com/castrowithcee/qatlas-crew/internal/state"
 // prompt, lets the user edit it and writes it back. The fields of Claude Code
 // and Codex are read and replaced. For every other agent and after a failed
 // read, PromptInsert pastes new text instead.
-// The prompt is never sent to the model. The methods are answered when they
-// are done, further requests meanwhile in any order. As long as one of them
+// Only PromptSend sends the prompt to the model. The methods are answered when
+// they are done, further requests meanwhile in any order. As long as one of them
 // works, other input to the pane fails with CodePaneBusy. In between the pane
 // is free, and PromptWrite fails if the field has changed.
 //
 // PromptInsert pastes at the cursor in one paste and keeps what the field holds.
 // Text with a line break is refused if the program does not take bracketed
 // pastes.
+//
+// PromptSend writes like PromptWrite, or pastes like PromptInsert if it has no
+// state, and then sends the prompt off with Enter. While the agent asks
+// something it touches nothing.
 const (
 	MethodPromptOpen  = "prompt.open"  // PromptOpen, PromptOpened
 	MethodPromptWrite = "prompt.write" // PromptWrite, PromptWritten
 	// PromptInsert, no result.
 	MethodPromptInsert = "prompt.insert"
+	// PromptSend, no result.
+	MethodPromptSend = "prompt.send"
 )
 
 // Error codes about prompts.
@@ -28,6 +34,10 @@ const (
 	// text was to be written, the message of this and of every other error
 	// also names the file the server keeps it in.
 	CodePromptRefused = "prompt_refused"
+	// CodePromptUnsent comes with a message like CodePromptRefused. The text
+	// has reached the input field, but Enter was not pressed: do not paste it
+	// again.
+	CodePromptUnsent = "prompt_unsent"
 	// CodePaneBusy says that a prompt is read or written, so the input was
 	// dropped, or for MethodAgentStart that no shell waits for a command.
 	CodePaneBusy = "pane_busy"
@@ -49,6 +59,13 @@ type PromptOpened struct {
 	// Insert is set if the field of this agent cannot be read. Text and State
 	// are empty then, and PromptInsert takes the new text.
 	Insert bool `json:"insert,omitempty"`
+}
+
+// PromptSend sends the text off as the prompt.
+type PromptSend struct {
+	Pane  state.ID `json:"pane"`
+	State string   `json:"state,omitempty"` // of PromptOpened, empty to paste at the cursor
+	Text  string   `json:"text"`
 }
 
 // PromptInsert pastes text into the input field without sending it.

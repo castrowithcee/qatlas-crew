@@ -81,7 +81,7 @@ func (m *Model) navigateKeys() []keyHelp {
 // fixedHelps are the keys of editors, areas and the mouse, which the settings do not change.
 var fixedHelps = []keyHelp{
 	{inEditors, "Save, commit, apply a prompt", "ctrl+s"},
-	{inEditors, "Commit, apply a prompt", "ctrl+enter"},
+	{inEditors, "Commit, send a prompt", "ctrl+enter"},
 	{inEditors, "Copy, cut, paste", "ctrl+c ctrl+x ctrl+v"},
 	{inEditors, "Undo, redo", "ctrl+z ctrl+y"},
 	{inEditors, "Select all", "ctrl+a"},

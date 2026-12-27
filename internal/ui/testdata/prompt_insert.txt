@@ -13,13 +13,13 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │┌ Edit prompt gemini ───────────────────────────────── Below  Beside  Large  × ┐|
-|                         ││The input of this program cannot be read. Your text is pasted at its cursor.  │|
+|                         ││The input of this program cannot be read. Your text is pasted at its cursor,  │|
+|                         ││and Send also sends what its field already holds.                             │|
 |                         ││one                                                                           │|
 |                         ││two                                                                           │|
 |                         ││                                                                              │|
-|                         ││                                                                              │|
 |                         ││  undo      search      redo      +5 ›            ● modified  line 2, column 4│|
-|                         ││                                                    Copy all   Cancel   Paste │|
+|                         ││                                             Copy all   Cancel   Paste   Send │|
 |      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                          |
 
@@ -39,12 +39,12 @@
 |.........................c................................................................................|
 |.........................cghhhhhhhhhhhhhcccccccgggggggggggggggggggggggggggggggggaaaaaaabbbbbbbbbbbbbbbbbbg|
 |.........................cgcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..g|
+|.........................cgccccccccccccccccccccccccccccccccccccccccccccccccc.............................g|
 |.........................cg..............................................................................g|
 |.........................cg...i..........................................................................g|
 |.........................cg..............................................................................g|
-|.........................cg..............................................................................g|
 |.........................cgbbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbb..........ccccccccccccccccccccccccccccg|
-|.........................cg...................................................bbbbbbbbbb.bbbbbbbb.aaaaaaag|
+|.........................cg............................................bbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaag|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
 |..........................................................................................................|
 
