@@ -193,7 +193,9 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 		}})
 	}
 	entries = append(entries, entry{"Clear screen", func(m *Model) { m.clearPane(id) }})
-	entries = append(entries, entry{"Snippets", func(m *Model) { m.showSnippets(id) }})
+	entries = append(entries,
+		entry{"Save as snippet", func(m *Model) { m.saveSelection(id) }},
+		entry{"Snippets", func(m *Model) { m.showSnippets(id) }})
 	pass := "Send right-clicks to pane"
 	if m.client.Pane(id).PassRight {
 		pass = "Use qcrew right-click menu"

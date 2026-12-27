@@ -1,5 +1,5 @@
- ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +                               ▱ Files   ❯ With terminal   ⤢   ↯ Actions
- + New space   ≡ Menu    │‹ Files  docs/orders.html
+ ≡ Menu   + New space    │  1   ×   +                               ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │‹ Files  docs/orders.html
  · demo                  │ ✎ Edit   ◍ Preview in browser   ■ Stop preview   ❐ Copy path   ↦ Insert path
                          │────────────────────────────────────────────────────────────────────────────────────
                          │  1 <h1>Orders</h1>

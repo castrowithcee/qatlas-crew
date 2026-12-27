@@ -108,7 +108,7 @@ programs keep running, and `qcrew` shows them again as you left them.
   there too.
 - `All keys` shows the keys in effect, by where they work, [your own](#your-own-keys) among them.
 
-With the mouse, the top row holds `Split` and `Actions`, and the sidebar has `New space` and `Menu` below its tabs. What
+With the mouse, the top row holds `Split` and `Actions`, and the sidebar has `Menu` and `New space` above its tabs. What
 can be clicked lights up under the pointer.
 
 `Open the output in your editor` takes `$VISUAL`, `$EDITOR` or else `vi` (`notepad.exe` on Windows), over the whole tab
@@ -191,7 +191,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `focus_pane_left` (`down`, `up`,
+`rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`,
 `right`), `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
 `split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
 `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`, `transfers`, `doctor`.
@@ -231,8 +231,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
   panes and everything else stay as they are.
 - Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
-- `Menu` below the tabs of the sidebar opens the settings, lists the keys, reads the settings again,
-  [checks the setup](#if-something-is-wrong) and detaches. It shrinks to `≡` at the foot of the strip and, without a
+- `Menu` at the top of the sidebar opens the settings, lists the keys, reads the settings again,
+  [checks the setup](#if-something-is-wrong) and detaches. It shrinks to `≡` at the top of the strip and, without a
   sidebar, in the top row.
 - Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
   menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
@@ -253,7 +253,7 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `Pin to top` in the menu of a space keeps it above the others, marked with `★` and with its agents first in either
   order. Pinned spaces and the others are each dragged among themselves, and a worktree stays with its space. Scripts
   use `qcrew space pin`, `unpin` and `move`.
-- `New space` below the `Spaces` tab opens a space: pick its folder in the list, or type to filter. `esc` or a click
+- `New space` beside `Menu` opens a space: pick its folder in the list, or type to filter. `esc` or a click
   beside the list cancels. With several machines connected, `On machine` or `tab` chooses where. The space is named
   after the folder; with `prompt_new_workspace_name: true` it asks for the name first.
 - Drag the edge of the sidebar to change its width, double-click it for the default. `« Hide sidebar`, the whole last
@@ -378,6 +378,9 @@ type to search by name, text or tag. The list of actions also finds each snippet
   `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. A file that cannot
   be read is left out, the others stay, and the window says why. A folder of a newer format is never written.
+
+`Save as snippet` in the menu of a pane, or in the list of actions, opens the window of `New` with the text you have
+selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Without a selection it is empty.
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
@@ -767,8 +770,11 @@ diff and the heads of its hunks are never copied, and a line that only wraps is 
 Double-click a word to copy it, except where a double-click does something else, as on a match or on a line that can
 be staged. In a pane, hold the second click and drag to take whole words.
 
-With `copy_on_select: false` the selection stays instead, and `ctrl+c` (or `cmd+c`) copies it. Any other key drops
-it, and in a pane it reaches the program.
+In a pane the text stays marked after it was copied, until you click elsewhere or press a key, which reaches the
+program. Its menu can [save it as a snippet](#snippets).
+
+With `copy_on_select: false` letting go copies nothing, and `ctrl+c` (or `cmd+c`) copies the selection. Any other key
+drops it, and in a pane it reaches the program.
 
 Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.

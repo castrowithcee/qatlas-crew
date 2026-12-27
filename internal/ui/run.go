@@ -106,3 +106,10 @@ func Run(m *Model) error {
 	}
 	return m.err
 }
+
+func (m *Model) quit(err error) {
+	if !m.done {
+		m.done, m.err = true, err
+		m.keepPrompts(m.prompts)
+	}
+}

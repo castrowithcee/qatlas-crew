@@ -1,12 +1,12 @@
-| ❖ Spaces 1  ⚇ Agents 0  │ ‹    16  ×   ›   +   ▱ Files   ⎇   ◫   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ‹    16  ×   ›   +   ▱ Files   ⎇   ◫   ⤢   ↯ Actions |
 |      « Hide sidebar                                                            |
 |                                                                                |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcbbb.aaaaaaaa.bbb.bbb.bbbbbbbbb.bbb.bbb.bbb.bbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................|
+|aaaaaaaa.aaaaaaaaaaaaa...baaa.cccccccc.aaa.aaa.aaaaaaaaa.aaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaaaaaaa......................................................|
 |................................................................................|
 
-a "\x1b[1;7;34m"
-b "\x1b[2;7m"
-c "\x1b[90m"
+a "\x1b[2;7m"
+b "\x1b[90m"
+c "\x1b[1;7;34m"
 cursor none

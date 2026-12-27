@@ -237,11 +237,10 @@ func TestSelectingAboveThePromptWindow(t *testing.T) {
 	}
 	x, y := at.inner.X, at.inner.Y
 	f.drag(x, y, [2]int{x + 3, y + 1})
-	f.want(begin(id, 0, at.skip), extend(id, 3, at.skip+1), extend(id, 3, at.skip+1), target2(api.MethodPaneSelection, id),
-		target2(api.MethodPaneSelectClear, id))
+	f.want(begin(id, 0, at.skip), extend(id, 3, at.skip+1), extend(id, 3, at.skip+1), target2(api.MethodPaneSelection, id))
 
 	f.typeText("x") // the click gave the keyboard to the agent
-	f.want(typed(id, "x"))
+	f.want(target2(api.MethodPaneSelectClear, id), typed(id, "x"))
 
 	f.server.Link(linkA)
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x + 2, Y: y + 2, Mod: tea.ModCtrl})
