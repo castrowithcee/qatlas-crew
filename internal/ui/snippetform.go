@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/snippets"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -54,6 +55,7 @@ type snippetForm struct {
 	follow bool // the content scrolls to the part with the keyboard
 	note   string
 	warned bool // the text looks like a secret, and saving once more keeps it
+	alone  bool // it was not opened from the list
 }
 
 // snippetValues are what the form showed when it opened.
@@ -93,6 +95,51 @@ func (m *Model) editSnippet(b snippetBook, old *snippetEntry) {
 			f.base.Replaces = old.source + "/" + old.ID
 		}
 	}
+	m.openSnippetForm(f)
+}
+
+// saveSelection opens the form for a new snippet with the text selected in the
+// pane, if any.
+func (m *Model) saveSelection(pane state.ID) {
+	text := ""
+	if m.mark.pane == pane && m.mark.text != nil {
+		text = *m.mark.text
+	}
+	b := m.readSnippets(pane)
+	if !b.writable() {
+		m.clearSelection()
+		m.listSnippets(b, "") // says why
+		return
+	}
+	f := &snippetForm{book: b, focus: partName, in: ownSource, kind: snippets.KindCommand, shell: b.shell, alone: true}
+	if m.client.Pane(pane).Agent != "" {
+		f.kind = snippets.KindText
+	}
+	f.base.Command = text
+	m.openSnippetForm(f)
+	if m.mark.pane == pane && m.mark.text == nil {
+		// The form is open already, so that no key goes to the program.
+		m.selectedText(pane, func(text string) { f.fill(m, text) })
+	}
+	m.clearSelection()
+}
+
+// fill puts in the text that was not known when the form opened.
+func (f *snippetForm) fill(m *Model, text string) {
+	if f.text == nil || f.body() != "" {
+		return
+	}
+	if err := f.text.Load(strings.TrimRight(text, "\n")); err != nil {
+		f.say(m, "The selected text cannot be used: "+err.Error())
+		return
+	}
+	f.syncVars()
+	f.start.text = f.body()
+	m.relayout()
+}
+
+// openSnippetForm fills in what base holds and shows the form.
+func (m *Model) openSnippetForm(f *snippetForm) {
 	f.name = field(f.base.Name)
 	text := strings.TrimRight(f.base.Command, "\n")
 	editor, err := newSnippetEditor(text)
@@ -141,8 +188,12 @@ func (f *snippetForm) cancel(m *Model) {
 	})
 }
 
-// leave goes back to the list.
+// leave goes back to where the form was opened.
 func (f *snippetForm) leave(m *Model) {
+	if f.alone {
+		m.closePopup()
+		return
+	}
 	key := ""
 	if f.old != nil {
 		key = f.old.key()

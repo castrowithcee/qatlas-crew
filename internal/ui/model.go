@@ -54,31 +54,32 @@ type Model struct {
 	lastText  string        // typed by the last key press
 	kbd       keyboard
 
-	targets  map[string]target // what the surfaces of the router stand for
-	areas    areaState
-	side     sideState
-	alerts   alertState
-	picker   *picker         // nil unless the user picks a folder
-	prompts  []*promptWindow // of all machines, in the order they were opened
-	promptAs promptChoice
-	rename   *renaming // the tab name being edited, nil if none
-	tabDrop  *tabDrop  // where a dragged tab would go, nil if nowhere
-	tabFirst int       // the first tab the row shows
-	tabSeen  sideSeen  // the tab and room the row was last scrolled to
-	full     bool      // only the terminals show
-	peek     bool      // the way out of full screen shows
-	drag     drag
-	pop      overlay    // the open menu or dialog, nil if none
-	secret   *secretAsk // the question of AskSecret on the screen
-	grip     BarGrip    // of the bars over everything and of the prompt window
-	float    *floating  // the popup of an own command, nil if none
-	mark     marking
-	link     *linkPress // a Ctrl+click the server has not answered yet
-	hover    linkHover  // the link under the pointer while Ctrl is held
-	pointer  pointer    // where the mouse is
-	hot      hot        // what is drawn as under the pointer
-	unwanted string     // the notice the user has closed
-	problems []string   // of the settings files, until closed
+	targets    map[string]target // what the surfaces of the router stand for
+	areas      areaState
+	side       sideState
+	alerts     alertState
+	picker     *picker         // nil unless the user picks a folder
+	prompts    []*promptWindow // of all machines, in the order they were opened
+	promptAs   promptChoice
+	rename     *renaming // the tab name being edited, nil if none
+	tabDrop    *tabDrop  // where a dragged tab would go, nil if nowhere
+	tabFirst   int       // the first tab the row shows
+	tabSeen    sideSeen  // the tab and room the row was last scrolled to
+	full       bool      // only the terminals show
+	peek       bool      // the way out of full screen shows
+	drag       drag
+	pop        overlay    // the open menu or dialog, nil if none
+	secret     *secretAsk // the question of AskSecret on the screen
+	grip       BarGrip    // of the bars over everything and of the prompt window
+	float      *floating  // the popup of an own command, nil if none
+	mark       marking
+	selections int        // counts selections, so that a late answer leaves a newer one alone
+	link       *linkPress // a Ctrl+click the server has not answered yet
+	hover      linkHover  // the link under the pointer while Ctrl is held
+	pointer    pointer    // where the mouse is
+	hot        hot        // what is drawn as under the pointer
+	unwanted   string     // the notice the user has closed
+	problems   []string   // of the settings files, until closed
 
 	clip     string    // text for the clipboard of the user's terminal
 	hint     copyHint  // says that it was copied
@@ -270,13 +271,6 @@ func (m *Model) finish() tea.Cmd {
 	return tea.Batch(cmds...)
 }
 
-func (m *Model) quit(err error) {
-	if !m.done {
-		m.done, m.err = true, err
-		m.keepPrompts(m.prompts)
-	}
-}
-
 func (m *Model) sync() {
 	m.dirty, m.syncing = true, true
 	err := m.syncMachines()
@@ -332,7 +326,11 @@ func (m *Model) keyPress(k hostKey) {
 		m.swallowed[k.Code] = true
 		return
 	}
-	m.clearSelection()
+	if m.keepsMark(name) {
+		defer m.dropUnused()
+	} else {
+		m.clearSelection()
+	}
 	m.clearTexts()
 	if m.peek {
 		m.peek, m.dirty = false, true
@@ -405,7 +403,9 @@ func (m *Model) directKey(k tea.Key, name string) bool {
 }
 
 func (m *Model) paste(text string) {
-	m.clearSelection()
+	if m.pop == nil { // else it goes there
+		m.clearSelection()
+	}
 	if !m.askForeign(text) {
 		m.pasteHere(text)
 	}

@@ -191,7 +191,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `close_workspace`, `workspace_picker`, `goto`, `snippets`, `detach`, `reload_config`, `open_notification_target`,
 `previous_workspace`, `next_workspace`, `previous_agent`, `next_agent`, `focus_agent`, `new_tab`, `rename_tab`,
 `previous_tab`, `next_tab`, `move_tab_previous`, `move_tab_next`, `switch_tab`, `switch_workspace`, `close_tab`,
-`rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `focus_pane_left` (`down`, `up`,
+`rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`,
 `right`), `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`,
 `split_vertical`, `split_horizontal`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so on),
 `toggle_sidebar`, `fullscreen`, `cycle_area`, `toggle_area_beside`, `transfers`, `doctor`.
@@ -378,6 +378,9 @@ type to search by name, text or tag. The list of actions also finds each snippet
   `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. A file that cannot
   be read is left out, the others stay, and the window says why. A folder of a newer format is never written.
+
+`Save as snippet` in the menu of a pane, or in the list of actions, opens the window of `New` with the text you have
+selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere. Without a selection it is empty.
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
@@ -761,8 +764,11 @@ diff and the heads of its hunks are never copied, and a line that only wraps is 
 Double-click a word to copy it, except where a double-click does something else, as on a match or on a line that can
 be staged. In a pane, hold the second click and drag to take whole words.
 
-With `copy_on_select: false` the selection stays instead, and `ctrl+c` (or `cmd+c`) copies it. Any other key drops
-it, and in a pane it reaches the program.
+In a pane the text stays marked after it was copied, until you click elsewhere or press a key, which reaches the
+program. Its menu can [save it as a snippet](#snippets).
+
+With `copy_on_select: false` letting go copies nothing, and `ctrl+c` (or `cmd+c`) copies the selection. Any other key
+drops it, and in a pane it reaches the program.
 
 Whenever text is copied, a short hint says so for two seconds. `notify_copied` and `notify_copied_position` in the
 [settings](#settings-and-data) turn it off or move it. It cannot tell whether your terminal accepted the text.
