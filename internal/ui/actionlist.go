@@ -102,6 +102,7 @@ func (m *Model) commands(s commandScope) []command {
 		}
 	}
 	out = append(append(append(out, pane...), m.ownCommands(s)...), m.openAreaCommands()...)
+	out = append(out, m.previewCommands(s)...)
 	return append(append(out, crew...), snippetCommands(s.book)...)
 }
 

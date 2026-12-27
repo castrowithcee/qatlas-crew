@@ -24,9 +24,9 @@
 |     │  ↔ Resize the pane downwards       Move the border                                          ▕│     |
 |     │  ↔ Resize the pane upwards         Move the border                                          ▕│     |
 |     │  ↔ Resize the pane to the right    Move the border                                          ▕│     |
+|     │  ↔ Even out the row                Same size for the panes in this row                      ▕│     |
 |     │  ❐ Copy mode                       Select and copy output with keys                         ▕│     |
 |     │  ✎ Open the output in your editor  All output as a text file                                ▕│     |
-|     │  ⌦ Clear the screen                Removes what the pane shows                              ▕│     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccc|

@@ -9,6 +9,7 @@ import (
 
 func init() {
 	methods[api.MethodPaneRatio] = handle((*client).paneRatio)
+	methods[api.MethodPaneEven] = handle((*client).paneEven)
 	methods[api.MethodPaneZoom] = handle((*client).paneZoom)
 	methods[api.MethodPaneSwap] = handle((*client).paneSwap)
 	methods[api.MethodPaneMove] = handle((*client).paneMove)
@@ -64,6 +65,17 @@ func (c *client) paneRatio(p api.PaneRatio) (any, error) {
 		return nil, invalid("ratio %g", p.Ratio)
 	}
 	return c.change(func(s *state.Session) error { return s.SetBorder(p.Pane, d, p.Ratio) })
+}
+
+func (c *client) paneEven(p api.PaneEven) (any, error) {
+	var d state.Direction
+	if p.Side != "" {
+		var err error
+		if d, err = direction(p.Side); err != nil {
+			return nil, err
+		}
+	}
+	return c.change(func(s *state.Session) error { return s.EvenRow(p.Pane, d) })
 }
 
 func (c *client) paneZoom(p api.PaneZoom) (any, error) {

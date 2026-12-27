@@ -74,6 +74,8 @@ type Sidebar struct {
 	ImagePasteKey func() string `json:"-"`
 	// SudoKeep is the sudo_keep setting, nil for its default.
 	SudoKeep func() string `json:"-"`
+	// PreviewPort is the preview_port setting, nil for its default.
+	PreviewPort func() int `json:"-"`
 	// Host names the machine of the server if it is not this one.
 	Host string `json:"-"`
 	// ConfigFile is the settings file the settings page changes, "" for none.

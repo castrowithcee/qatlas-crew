@@ -292,7 +292,8 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `Move to…` in the menu of a pane takes it to another tab, a new tab or a new space, and its program keeps running.
   A tab or space it leaves empty goes away. `Last pane` goes back to the pane used before, in any tab or space. Scripts
   use `qcrew pane move`. A zoomed tab neither gives nor takes a pane.
-- Drag a border to resize. The wheel and the scrollbar move through the output of a pane.
+- Drag a border to resize: only the two panes at it change. Double-click it to give all panes of its row the same
+  size again, see [Panes](#panes). The wheel and the scrollbar move through the output of a pane.
 - Ctrl+click opens a web link. Where no browser can be shown, for example through SSH, the address is copied.
   Hold Ctrl over a web link to underline it; most terminals need a pointer movement to report the key. Links that
   programs mark, such as `ls --hyperlink`, also reach your terminal, which can open and copy them itself.
@@ -307,6 +308,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
   the mouse.
 
 ### Panes
+
+Panes that follow each other in one direction form a row, side by side or one above the other. They are all the same
+size, also after you split or close one. A split in the other direction counts as one pane of the row. Once you have
+moved a border of a row, by mouse or keys, or given a size with `--ratio` or a layout, your sizes stay: a split halves
+only its neighbor, and a closed pane leaves its room to a neighbor. Double-click a border of the row, `Even out the
+row` in the list of actions or `qcrew pane even` makes them equal again.
 
 The settings page has these under `Panes`. The panes are framed, and their programs sized, by the settings on the
 machine of the session, so every client looking at a tab sees the same. A change holds for running programs at once.
@@ -367,6 +374,22 @@ type to search by name, text or tag. The list of actions also finds each snippet
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. A file that cannot
   be read is left out, the others stay, and the window says why. A folder of a newer format is never written.
 
+The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
+
+- `Name`, then `Kind`: `Command`, which a shell reads, or `Text`, such as a prompt.
+- The command or text. It grows to eight lines and then scrolls, `Large editor` makes window and field bigger, and
+  `enter` starts a new line.
+- Each `{{name}}` in it gets a row while you type, with a comment or example, a default and choices split by commas.
+  What you wrote there stays until you save, even while the name is missing from the text.
+- `Tags`: `enter` or a comma makes a chip, `×` or `backspace` in the empty field removes it, and the tags you already
+  use are offered below. What is still typed counts when you save.
+- `Offered on`: Linux, macOS and Windows. With none chosen it is offered on all of them.
+- `Written for`, for commands: `sh, bash, zsh` or PowerShell. A new snippet starts with the shell of the terminal in
+  front.
+
+`ctrl+s` or `Save` saves, `esc` or `Cancel` closes and asks first if you have changed something. If the text looks like
+it holds a password or token, `Save` warns once and then offers `Save anyway`.
+
 ### Editing the prompt of an agent
 
 `Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the top row, in the
@@ -391,9 +414,14 @@ goes to the editor. A small terminal leaves out what has no room, and the narrow
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
-without sending it and without removing what the field holds. If the program does not take pasted text as one block, text
-of more than one line is not pasted; copy it instead. `ctrl+s` and `ctrl+enter` do the same as the button. Many
-terminals report `ctrl+enter` as `enter`, which only starts a new line.
+without removing what the field holds. If the program does not take pasted text as one block, text of more than one line
+is not pasted; copy it instead. `ctrl+s` does the same as `Apply` or `Paste`.
+
+`Send` or `ctrl+enter` does that too and then presses `enter`, so the agent gets the prompt. Where the window pastes,
+whatever the field already holds is sent along. Many terminals report `ctrl+enter` as `enter`, which only starts a new
+line; use the button there. Empty text is not sent. While the agent asks something, such as for a permission, nothing is
+pasted or sent, and the text stays in the window. If the question only comes up after the text has reached the field, the
+window says so and offers no `Send` any more: answer the question and send the field off in the agent.
 
 - A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
   new text and paste it, as it does whenever reading fails.
@@ -637,9 +665,29 @@ terminal shows one area.
   complete and on the disk, and a folder stays as a whole if something in it cannot be copied. What changes meanwhile
   stays too, and `Try again` copies it anew. Rights that the other file system does not know are lost, and rights that
   follow from the folder, as on Windows, are those of the new one. On another machine nothing of it goes over the network.
+- `Preview in browser`, in the menu of a file and over the open one, shows an HTML, SVG or PDF file or a picture
+  [in your browser](#preview-in-the-browser), `Safe preview` in the menu does so without scripts and Internet.
 - List and file follow changes on their own. An open file stays when the pane changes its folder.
 - A file that belongs to someone else shows its owner in the list and in the editor.
 - `esc` steps back and at last gives the keyboard to the terminal.
+
+#### Preview in the browser
+
+The page shows with its styles, pictures and scripts, also from another machine, and loads again when one of its files
+changes. The git repository around the file is served, or else the folder of the file, so links with `../` work. Hidden
+files and those below hidden folders are never served; a file in a hidden folder shows with its own folder only.
+
+- `Preview in browser` lets a page run its scripts and reach the Internet. Such a page can read every file that is
+  served and send it elsewhere, so use it for your own pages. `Safe preview` stops both, for pages you do not trust.
+- If `qcrew` runs on the machine you sit at, the browser opens and no port has to be forwarded, whatever machine the file
+  is on. Where no browser can be reached, as through SSH, a window shows the address and the line `LocalForward` for
+  `~/.ssh/config` on your computer. An address works once, `Copy address` gives a new one each time.
+- Each window of `qcrew` has one preview. Another folder or the other view replaces it. It ends with `Stop preview`, which
+  is also in the list of actions, and when you detach. If the connection to the machine of the file breaks off, the page
+  stays as it is.
+- `preview_port` (settings, `Files`) is the port on the machine `qcrew` runs on. `0`, the default, takes a free one, or
+  8765 where no browser can be reached. A port that is taken is reported, and no other one is used.
+- Files that your rights are not enough for are not shown. A preview never uses `sudo`.
 
 #### Files that need sudo
 
@@ -997,6 +1045,9 @@ server there, so they also work with `--remote`.
   `commands`, `prompt_key` and `image_paste_key` from the target.
 - **Images:** `ctrl+v` sends the image on your clipboard to the target, and so does dropping an image file on the
   terminal. The program in the pane gets the path of the copy there. See below.
+- **Previews:** a page of another machine opens in the browser of the machine `qcrew` runs on, without a port forward.
+  Only if you started `qcrew` on a server through SSH, the port has to be forwarded, see
+  [Preview in the browser](#preview-in-the-browser).
 - **Commands:** `--machine NAME` sends any command that controls a session to a saved machine, such as
   `qcrew pane read w1:p1 --machine build`. The session is the one saved with the machine unless `--session` names
   another, and it has to run. Paths have to be absolute, on that machine. Such a command never asks for a password.
@@ -1144,7 +1195,7 @@ the next step. The server reads the file when it starts, after a change on the s
 in the menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
 `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
-`redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
+`redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
 `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`, `image_paste_key`, `keys`,
 `commands`, `ssh_options`, `host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix`
 are read by the client, from the file on the machine you sit at, when it attaches, after a change on its settings page
@@ -1196,6 +1247,7 @@ narrow_width: 64          # up to this width the narrow view shows; 20 to 200
 status_line: true         # the line at the bottom with the state of the folder you work in
 snippet_run: true         # whether a snippet can be run at once, not only inserted
 sudo_keep: 5m             # how long sudo stays open in Files: once, 5m, 15m or connection
+preview_port: 0           # port for previews in the browser; 0 takes a free one, or 8765 where no browser can be reached
 host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows

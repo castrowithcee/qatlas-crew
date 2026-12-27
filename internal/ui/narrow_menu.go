@@ -29,6 +29,7 @@ var narrowMenus = []narrowMenu{
 		{"swap_pane_up", "Swap up"}, {"swap_pane_right", "Swap right"},
 		{"resize_pane_left", "Resize left"}, {"resize_pane_down", "Resize down"},
 		{"resize_pane_up", "Resize up"}, {"resize_pane_right", "Resize right"},
+		{"even_panes", "Even out the row"},
 	}},
 	{"Tab", []narrowAction{
 		{actNextTab, "Next tab"}, {actPrevTab, "Previous tab"}, {"rename_tab", "Rename tab"},

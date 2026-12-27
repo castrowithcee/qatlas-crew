@@ -1,8 +1,6 @@
 package ui
 
 import (
-	"math"
-
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -50,7 +48,7 @@ func resizeTowards(direction string) func(*Model) {
 			room = b.Area.H
 		}
 		ratio := float64(b.Pos-origin(b))/float64(max(room, 1)) + by
-		ratio = math.Min(state.MaxRatio, math.Max(state.MinRatio, ratio))
+		ratio = min(max(ratio, 0), 1) // the server keeps both panes visible
 		m.client.Act(api.MethodPaneRatio, api.PaneRatio{Pane: b.Pane, Side: side, Ratio: ratio})
 	}
 }

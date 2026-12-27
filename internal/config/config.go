@@ -83,6 +83,8 @@ type Config struct {
 	Cursor CursorSettings `yaml:",inline"`
 	// Sudo says how sudo is used for files of root.
 	Sudo SudoSettings `yaml:",inline"`
+	// Preview says how files are shown in the browser.
+	Preview PreviewSettings `yaml:",inline"`
 }
 
 // Keymap returns the keys in effect.
@@ -306,7 +308,7 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		return setOneOf(name, v, &c.PromptLayout, knownPromptLayout, `"below", "beside" or "large"`)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
-		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set} {
+		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set, c.Preview.set} {
 		if msg := set(name, v); msg != unknownSetting {
 			return msg
 		}
@@ -385,7 +387,7 @@ func codec(file string) (decode func([]byte) (Config, error), encode func(Config
 		}
 		if err := errors.Join(c.Tabs.validate(), c.Terminal.validate(), c.Sidebar.validate(), c.Panes.validate(),
 			c.Mouse.validate(), c.Cursor.validate(), c.Notify.validate(),
-			c.Resume.validate(), c.Sudo.validate()); err != nil {
+			c.Resume.validate(), c.Sudo.validate(), c.Preview.validate()); err != nil {
 			return err
 		}
 		if !slices.Contains(themes, c.Theme) {

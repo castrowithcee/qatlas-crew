@@ -55,7 +55,7 @@ var symbols = map[tui.IconName]string{
 	icons.SortDescending: "⇅", icons.Stack: "❖", icons.Exchange: "⇄", icons.Download: "⇩",
 	icons.FileUpload: "⇧", icons.Files: "⧉", icons.Stop: "■", icons.SkipForward: "⇥", icons.CirclePlus: "⊕",
 	icons.CircleMinus: "⊖", icons.CircleCross: "⊗", icons.Send: "➤", icons.Settings: "✲",
-	icons.Location: "⌖", icons.Tool: "⚒", icons.LayoutSidebar: "◧", icons.Sparkles: "✦",
+	icons.Location: "⌖", icons.Globe: "◍", icons.Shield: "⛨", icons.Tool: "⚒", icons.LayoutSidebar: "◧", icons.Sparkles: "✦",
 }
 
 // NewIcons returns the icon set of the terminal environ describes: that of the kit and what it lacks. Every icon takes

@@ -13,7 +13,7 @@ type Move struct {
 	NewSpace   bool
 	Target     ID        // pane of Tab to split, "" for the one focused there
 	Side       Direction // of Target, 0 means Right
-	Ratio      float64   // share of the moved pane, 0 means half
+	Ratio      float64   // share of the moved pane, 0 as in SplitPane
 	Name       string    // of the new tab or space
 	TabName    string    // of the tab of the new space
 	Client     ClientID  // whose focus follows the pane, "" for none
@@ -99,10 +99,8 @@ func (s *Session) place(sp *Space, from *Tab, p *Pane, m Move) (*Space, *Tab) {
 		if side == 0 {
 			side = Right
 		}
-		if ratio == 0 {
-			ratio = 0.5
-		}
 		splitLeaf(leaf, p, side, ratio)
+		to.Root.settle()
 		s.emit(Event{Kind: EvLayoutChanged, Space: at.ID, Tab: to.ID})
 		return at, to
 	}

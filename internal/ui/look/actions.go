@@ -28,7 +28,7 @@ var actionIcons = map[string]tui.IconName{
 	"Upload": icons.FileUpload, "Upload folder": icons.FileUpload, "Download": icons.Download, "Send to": icons.Send,
 	"Copy": icons.Copy, "Copy path": icons.Copy, "Copy paths": icons.Copy, "Insert path": IconInsert,
 	"Paste here": IconInsert, "Delete": icons.Trash, "More": IconMore, "Back to space": icons.Stack,
-	"End sudo": icons.CircleCross,
+	"End sudo": icons.CircleCross, "Preview in browser": icons.Globe, "Safe preview": icons.Shield, "Stop preview": icons.Stop,
 	// git
 	"Stage": icons.Plus, "Stage file": icons.Plus, "Unstage": IconUndo, "Unstage file": IconUndo,
 	"Stage line": icons.CirclePlus, "Stage lines": icons.CirclePlus, "Stage marked lines": icons.CirclePlus,
@@ -58,7 +58,8 @@ var actionIcons = map[string]tui.IconName{
 	"Swap with the pane above": icons.Exchange, "Swap with the pane on the right": icons.Exchange,
 	"Zoom the pane": IconZoom, "Resize the pane": IconResize, "Resize the pane to the left": IconResize,
 	"Resize the pane downwards": IconResize, "Resize the pane upwards": IconResize, "Resize the pane to the right": IconResize,
-	"Copy mode": icons.Copy, "Open the output in your editor": icons.Edit, "Clear the screen": IconClear,
+	"Even out the row": IconResize,
+	"Copy mode":        icons.Copy, "Open the output in your editor": icons.Edit, "Clear the screen": IconClear,
 	"Rename the pane": icons.Edit, "Rename the tab": icons.Edit, "Rename the space": icons.Edit,
 	"Close the pane": icons.Cross, "Close the tab": icons.Cross, "Close the space": icons.Cross,
 	"Next tab": icons.Location, "Previous tab": icons.Location, "Tab by number": icons.Location,

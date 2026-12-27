@@ -32,6 +32,7 @@ func claude(t *testing.T, width, height int) (*fixture, state.ID) {
 		return api.PromptOpened{Text: promptText, State: "s"}, ""
 	})
 	f.server.Answer(api.MethodPromptWrite, func(json.RawMessage) (any, string) { return api.PromptWritten{}, "" })
+	f.server.Answer(api.MethodPromptSend, func(json.RawMessage) (any, string) { return nil, "" })
 	f.settle()
 	f.server.Requests()
 	return f, id

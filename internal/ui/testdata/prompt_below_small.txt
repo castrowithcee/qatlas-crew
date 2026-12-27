@@ -15,7 +15,7 @@
 |                         ││                                                                              │|
 |                         ││                                                                              │|
 |                         ││  undo      search      redo      wrap lines on      +4 ›     line 2, column 4│|
-|                         ││                                                  ❐ Copy all   Cancel   Apply │|
+|                         ││                                           ❐ Copy all   Cancel   Apply   Send │|
 |      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                          |
 
@@ -36,7 +36,7 @@
 |.........................cg..............................................................................g|
 |.........................cg..............................................................................g|
 |.........................cgbbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbbbbbbbbbbb..bbbbbbbb...ccccccccccccccccg|
-|.........................cg.................................................bbbbbbbbbbbb.bbbbbbbb.aaaaaaag|
+|.........................cg..........................................bbbbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaag|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
 |..........................................................................................................|
 

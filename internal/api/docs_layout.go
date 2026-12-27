@@ -11,7 +11,7 @@ var layoutDocs = map[string]string{
 	"api.LayoutTab.name":       "name of the tab",
 	"api.LayoutTab.root":       "the split tree of the tab",
 	"api.LayoutNode.direction": "right or down for a split, missing for a pane",
-	"api.LayoutNode.ratio":     "share of the first part of a split, 0.1 to 0.9",
+	"api.LayoutNode.ratio":     "share of the first part of a split, between 0 and 1",
 	"api.LayoutNode.first":     "left or upper part of a split",
 	"api.LayoutNode.second":    "right or lower part",
 	"api.LayoutNode.name":      "name of the pane",
