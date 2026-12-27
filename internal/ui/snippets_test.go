@@ -331,14 +331,14 @@ func TestSnippetNewInAMissingFolder(t *testing.T) {
 	f.press("ctrl+b", "&")
 	f.says("No snippets yet.")
 	f.clickText("New")
-	f.press("enter")
+	f.press("ctrl+s")
 	f.says("needs a name and a text")
 	f.send(tea.PasteMsg{Content: "greet"})
-	f.press("tab")
+	f.formTo(partText)
 	f.send(tea.PasteMsg{Content: "echo {{who}}"})
-	f.press("tab")
+	f.formTo(partTag)
 	f.send(tea.PasteMsg{Content: "a, b c ,"})
-	f.press("enter")
+	f.press("ctrl+s")
 	want := snippets.Snippet{Name: "greet", Command: "echo {{who}}", Tags: []string{"a", "b c"}}
 	if got := loaded(t, path); len(got) != 1 || got[0].Name != want.Name || got[0].Command != want.Command ||
 		!slices.Equal(got[0].Tags, want.Tags) {
@@ -353,9 +353,9 @@ func TestSnippetEditAndDeleteKeepTheRest(t *testing.T) {
 	f, path, _ := snipping(t, wide, 30, someSnippets)
 	f.searchSnippets("follow")
 	f.clickText("Edit")
-	f.press("tab")
+	f.formTo(partText)
 	f.send(tea.PasteMsg{Content: " -n 5"})
-	f.press("enter")
+	f.press("ctrl+s")
 	got := content(t, snippetFile(path, "follow-log"))
 	for _, want := range []string{"note: mine # unknown keys stay", "journalctl -fu {{service}} -n 5"} {
 		if !strings.Contains(got, want) {
@@ -382,15 +382,15 @@ func TestSnippetsChangedMeanwhile(t *testing.T) {
 	f, path, _ := snipping(t, wide, 30, someSnippets)
 	f.searchSnippets("disk")
 	f.clickText("Edit")
-	f.press("tab")
+	f.formTo(partText)
 	f.send(tea.PasteMsg{Content: " /"})
 	writeSnippets(t, snippetFile(path, "disk"), "name: disk\ntext: df -h\ntags: [other]\n")
-	f.press("enter")
+	f.press("ctrl+s")
 	f.says("changed meanwhile")
 	if strings.Contains(content(t, snippetFile(path, "disk")), "df -h /") {
 		t.Error("written over the change")
 	}
-	f.press("enter")
+	f.press("ctrl+s")
 	if got := content(t, snippetFile(path, "disk")); !strings.Contains(got, "df -h /") || !strings.Contains(got, "other") {
 		t.Errorf("file:\n%s", got)
 	}
@@ -517,9 +517,10 @@ func TestSnippetsOfSeveralLines(t *testing.T) {
 	// Saving the form keeps the lines.
 	f.searchSnippets("two")
 	f.clickText("Edit")
-	f.press("tab")
-	f.send(tea.PasteMsg{Content: "\npwd"})
+	f.formTo(partText)
 	f.press("enter")
+	f.send(tea.PasteMsg{Content: "pwd"})
+	f.press("ctrl+s")
 	if got := loaded(t, path); got[1].Command != "cd {{dir}}\nls\npwd" {
 		t.Errorf("saved %q", got[1].Command)
 	}
@@ -543,4 +544,6 @@ func TestSnippetScreens(t *testing.T) {
 	n, _, _ := snipping(t, 40, 20, someSnippets, func(s *Sidebar) { s.Narrow = nil })
 	n.press("ctrl+b", "&")
 	n.snapshot("snippets_narrow")
+	n.clickText("Edit")
+	n.snapshot("snippets_edit_narrow")
 }
