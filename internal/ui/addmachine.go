@@ -57,7 +57,7 @@ func (t *windowTabs) layout(m *Model, in Rect) ([]Rect, Rect) {
 
 func (t *windowTabs) place(at []Rect, add func(Surface, target)) {
 	for i, r := range at {
-		add(Surface{ID: "tab:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "tab", row: i})
+		add(Surface{ID: "tab:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "tab", row: i, tip: tabLabels[i]})
 	}
 }
 

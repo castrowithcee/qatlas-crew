@@ -160,7 +160,7 @@ func (w *snippetWindow) narrow(m *Model, change func()) {
 // something out.
 func (w *snippetWindow) narrowing() (out []listChip) {
 	if w.tag != "" {
-		out = append(out, listChip{label: clean(w.tag, false) + " ×", on: true, clears: true,
+		out = append(out, listChip{label: clean(w.tag, false) + " ×", tip: "No longer only this tag", on: true, clears: true,
 			press: func(m *Model) { w.narrow(m, func() { w.tag = "" }) }})
 	}
 	if w.away {
@@ -168,7 +168,7 @@ func (w *snippetWindow) narrowing() (out []listChip) {
 		if w.anyOS {
 			label = "○ " + systemNames[w.book.system] + " only"
 		}
-		out = append(out, listChip{label: label, on: !w.anyOS, end: true,
+		out = append(out, listChip{label: label, tip: "Show what runs on this system, or everything", on: !w.anyOS, end: true,
 			press: func(m *Model) { w.narrow(m, func() { w.anyOS = !w.anyOS }) }})
 	}
 	return out

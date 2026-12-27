@@ -15,7 +15,7 @@ var about = map[string]look.Action{
 	"Changes": {Desc: "What differs from the last commit"}, "History": {Desc: "Commits of this branch"},
 	"Branches": {Desc: "Switch, create and fetch"}, "Stashes": {Desc: "Changes put aside"},
 	"Find": {Desc: "A file by its name"}, "Back": {Desc: "To what showed before"},
-	"Close": {Desc: "Close the report"}, "Cancel": {Desc: "Stop what runs"},
+	"Close": {Desc: "Close the report"}, "Cancel": {Desc: "Stop what runs"}, "More": {Desc: "Further actions of this view"},
 
 	"Stage": {Label: "Stage file"}, "Unstage": {Label: "Unstage file"},
 	"Stage file": {Desc: "The marked one"}, "Unstage file": {Desc: "The marked one"},

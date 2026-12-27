@@ -18,9 +18,9 @@
 |│   atom one light   ▕│                 |
 |│   rose pine        ▕│──────────────── |
 |│   rose pine dawn   ▕│                 |
-|│   selenized dark   ▕│ the focus back  |
+|│   selenized dark   ▕│en the pointer   |
 |│   selenized light  ▕│                 |
-|└─────────────────────┘──────────────── |
+|└─────────────────────┘                 |
 |                                        |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
@@ -43,9 +43,9 @@
 |e....................be.................|
 |e....................bebbbbbbbbbbbbbbbb.|
 |e....................be.................|
-|e....................bebbbbbbbbbbbbbbb..|
+|e....................bebbbbbbbbbbbbbb...|
 |e....................be.................|
-|eeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbb.|
+|eeeeeeeeeeeeeeeeeeeeeee.................|
 |........................................|
 
 a "\x1b[1m"

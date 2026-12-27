@@ -69,6 +69,8 @@ type Config struct {
 	// RedrawOnFocus draws the whole screen again when the terminal gets the focus back, as
 	// ui.redraw_on_focus_gained of herdr does.
 	RedrawOnFocus bool `yaml:"redraw_on_focus_gained"`
+	// Tooltips explains a button under a resting mouse pointer.
+	Tooltips bool `yaml:"tooltips"`
 	// Theme is one of Themes.
 	Theme string `yaml:"theme"`
 	// Icons is the form of the icons: IconsAuto, IconsNerdFont or IconsSymbols.
@@ -130,7 +132,7 @@ func Default() Config {
 		PromptLayout: PromptBelow, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
-		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Sudo: DefaultSudo(),
+		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Tooltips: true, Sudo: DefaultSudo(),
 	}
 }
 
@@ -288,6 +290,7 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 		"status_line":            &c.StatusLine,
 		"snippet_run":            &c.SnippetRun,
 		"redraw_on_focus_gained": &c.RedrawOnFocus,
+		"tooltips":               &c.Tooltips,
 	}
 	if to, ok := switches[name]; ok {
 		return setSwitch(name, v, to)
