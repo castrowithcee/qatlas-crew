@@ -8726,6 +8726,71 @@
     }
   },
   {
+    "name": "script.folder",
+    "summary": "Say where scripts of other machines are kept",
+    "view": "own",
+    "result": {
+      "properties": {
+        "path": {
+          "description": "folder of the copied scripts on the machine of the server",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "script.keep",
+    "summary": "Send a part of a script, the last one keeps it as a file that a pane can run",
+    "view": "own",
+    "args": {
+      "properties": {
+        "data": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "bytes of the part, base64"
+        },
+        "name": {
+          "description": "name of the file, whose ending is kept; what no file name may hold is replaced",
+          "type": "string"
+        },
+        "offset": {
+          "description": "where the part starts, 0 for a new script",
+          "type": "integer"
+        },
+        "size": {
+          "description": "size of the whole script in bytes, at most 1 MiB",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "size",
+        "offset",
+        "data"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "path": {
+          "description": "file of the script, only in the answer to the last part",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
     "name": "path.of",
     "summary": "Read the full path of a folder or file",
     "args": {

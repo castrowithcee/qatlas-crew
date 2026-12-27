@@ -164,13 +164,6 @@ func TestNoScriptCallWhereTheComputerIsNotKnown(t *testing.T) {
 		f.press("enter")
 		f.says("ssh runs in this terminal")
 		f.wantSent()
-
-		f, _ = scripting(t, "bash", files)
-		f.model.side.Host = "example.com"
-		f.searchSnippets(name)
-		f.press("enter")
-		f.says("another computer")
-		f.wantSent()
 	}
 }
 

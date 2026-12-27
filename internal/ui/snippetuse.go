@@ -82,7 +82,9 @@ type snippetUse struct {
 	listed snippetlist.Entry
 	key    string // of the row in the list
 	from   string // the name of its source
-	shell  string // of the pane, for the line of a script
+	// program is in front in the pane, shell and system are what the line of a
+	// script is for, see snippetBook.
+	program, shell, system string
 	// contents is what the source of the snippet holds, files where the scripts
 	// it runs lie.
 	contents snippets.Contents
@@ -113,23 +115,21 @@ func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 	source, _ := b.source(e.source)
 	u := snippetUse{pane: b.pane, prompt: m.prompt, sn: e.Snippet, values: map[string]string{}, run: run && m.prompt == nil,
 		list: b.list, listed: e.listed, key: e.key(), from: b.label(e.source), contents: source.Contents,
-		shell: snippetShell(m.client.Pane(b.pane).Program)}
-	var err error
-	if u.files, err = m.scriptFiles(u); err != nil {
-		m.hintRefused("Not possible: " + err.Error())
-		return
-	}
-	if u.run {
-		if _, ok := m.checkRun(u); !ok { // before anybody fills in values
+		program: m.client.Pane(b.pane).Program, system: b.system}
+	u.shell = snippetShell(u.program)
+	m.placeScripts(u, func(u snippetUse) {
+		if u.run {
+			if _, ok := m.checkRun(u); !ok { // before anybody fills in values
+				return
+			}
+		}
+		names := e.names()
+		if len(names) == 0 {
+			m.finishSnippet(u)
 			return
 		}
-	}
-	names := e.names()
-	if len(names) == 0 {
-		m.finishSnippet(u)
-		return
-	}
-	m.show(newSnippetFill(u, e.key(), names))
+		m.show(newSnippetFill(u, e.key(), names))
+	})
 }
 
 func (m *Model) finishSnippet(u snippetUse) {
@@ -139,60 +139,79 @@ func (m *Model) finishSnippet(u snippetUse) {
 		m.hintRefused("Not possible: " + err.Error())
 		return
 	}
+	line, why := m.snippetLineNow(u)
+	if why != "" {
+		m.hintRefused("Not possible: " + why)
+		return
+	}
+	switch {
+	case u.prompt != nil:
+		m.withScripts(u, line, m.snippetToPrompt)
+	case u.run:
+		m.runSnippet(u, line)
+	default:
+		m.sendSnippet(u, line)
+	}
+}
+
+// snippetLineNow is the line of u for what is in front in the pane, or why
+// there is none.
+func (m *Model) snippetLineNow(u snippetUse) (line, why string) {
 	if u.sn.KindOf() == snippets.KindCommand {
 		if why := valueProblem(m.client.Pane(u.pane).Program, u.words(u.values)); why != "" {
-			m.hintRefused("Not possible: " + why)
-			return
+			return "", why
 		}
 	}
 	line, err := u.line(u.values)
 	if err != nil {
-		m.hintRefused("Not possible: " + err.Error())
-		return
+		return "", err.Error()
 	}
-	if u.prompt != nil {
-		m.snippetToPrompt(u, line)
-		return
+	return line, ""
+}
+
+// unfit is why line cannot go where u wants it, "" if it can.
+func (m *Model) unfit(u snippetUse, line string) string {
+	_, tab := m.paneByID(u.pane)
+	switch w := u.prompt; {
+	case w != nil && m.prompt != w:
+		return "The prompt was closed, nothing was put in"
+	case w != nil && (w.editor == nil || w.writing):
+		return "The prompt takes no text now, nothing was put in"
+	case w != nil:
+		return ""
+	case tab == nil:
+		return "The pane has ended, nothing was put in"
+	case len(line) > pasteChunk:
+		return "Not inserted: the text is too long"
+	case !m.client.Can(proto.CapPasteGuard) && strings.ContainsFunc(line, unicode.IsControl):
+		return "Not inserted: the running session is too old for line breaks"
 	}
-	if u.run {
-		m.runSnippet(u, line)
-		return
-	}
-	m.sendSnippet(u, line)
+	return ""
 }
 
 func (m *Model) snippetToPrompt(u snippetUse, line string) {
-	switch w := u.prompt; {
-	case m.prompt != w:
-		m.hintRefused("The prompt was closed, nothing was put in")
-	case w.editor == nil || w.writing:
-		m.hintRefused("The prompt takes no text now, nothing was put in")
-	default:
-		m.promptPaste(snippetValue(line))
-		u.used()
+	if why := m.unfit(u, line); why != "" {
+		m.hintRefused(why)
+		return
 	}
+	m.promptPaste(snippetValue(line))
+	u.used()
 }
 
-// sendSnippet pastes line into the pane of u and, to run it, presses enter once the
+// sendSnippet puts line into the pane of u, once the scripts it runs lie there.
+func (m *Model) sendSnippet(u snippetUse, line string) { m.withScripts(u, line, m.pasteSnippet) }
+
+// pasteSnippet pastes line into the pane of u and, to run it, presses enter once the
 // paste is through.
-func (m *Model) sendSnippet(u snippetUse, line string) {
-	pane := u.pane
-	_, tab := m.paneByID(pane)
-	guard := m.client.Can(proto.CapPasteGuard)
-	switch {
-	case tab == nil:
-		m.hintRefused("The pane has ended, nothing was put in")
-		return
-	case len(line) > pasteChunk:
-		m.hintRefused("Not inserted: the text is too long")
-		return
-	case !guard && strings.ContainsFunc(line, unicode.IsControl):
-		m.hintRefused("Not inserted: the running session is too old for line breaks")
+func (m *Model) pasteSnippet(u snippetUse, line string) {
+	if why := m.unfit(u, line); why != "" {
+		m.hintRefused(why)
 		return
 	}
+	pane := u.pane
 	m.toTerminal()
 	m.focusPane(pane)
-	req := api.PanePaste{Pane: pane, Text: line, NeedBracketed: guard}
+	req := api.PanePaste{Pane: pane, Text: line, NeedBracketed: m.client.Can(proto.CapPasteGuard)}
 	m.client.Call(api.MethodPanePaste, req, func(_ json.RawMessage, err error) {
 		if err == nil {
 			u.used()

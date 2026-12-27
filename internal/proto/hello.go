@@ -52,6 +52,9 @@ const (
 	// CapTransfer means that the server copies files and folders to and from
 	// other machines, see the methods "files.transfer".
 	CapTransfer = "files.transfer"
+	// CapScripts means that the server keeps a script of a client on another
+	// machine as a file, see the methods "script" of package api.
+	CapScripts = "script.keep"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

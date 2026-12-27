@@ -21,8 +21,8 @@ func (u snippetUse) scripts() []string {
 }
 
 // scriptFiles says where each script that u runs lies on the computer of the
-// terminal, by its path in the source. Every path that goes into a line comes
-// from here.
+// terminal, by its path in the source. On another machine that is what
+// placeScripts found out before, nil without.
 func (m *Model) scriptFiles(u snippetUse) (map[string]string, error) {
 	paths := u.scripts()
 	switch {
@@ -31,7 +31,7 @@ func (m *Model) scriptFiles(u snippetUse) (map[string]string, error) {
 	case programKey(m.client.Pane(u.pane).Program) == "ssh":
 		return nil, errors.New("ssh runs in this terminal, and Crew does not know the computer behind it")
 	case m.side.Host != "":
-		return nil, errors.New("the terminal is on another computer, and Crew cannot take scripts there yet")
+		return u.files, m.takesScripts(u.system)
 	}
 	if sc := u.listed.Script; sc != nil {
 		return map[string]string{sc.Path: sc.File}, nil
@@ -42,7 +42,7 @@ func (m *Model) scriptFiles(u snippetUse) (map[string]string, error) {
 // line is what goes into the pane with values.
 func (u snippetUse) line(values map[string]string) (string, error) {
 	if sc := u.listed.Script; sc != nil {
-		return sc.Line(u.shell, snippets.Target{Path: u.files[sc.Path]}, snippets.Values{Named: values})
+		return sc.Line(u.shell, snippets.Target{Path: u.files[sc.Path], OS: u.system}, snippets.Values{Named: values})
 	}
 	return snippetLine(u.sn, snippets.Values{Named: values, Scripts: u.files})
 }
@@ -80,7 +80,7 @@ func (b snippetBook) problem(e snippetEntry) string {
 	}
 	need, err := sc.Needs()
 	if err == nil {
-		_, err = sc.Interpreter("")
+		_, err = sc.Interpreter(b.system)
 	}
 	switch {
 	case err != nil:

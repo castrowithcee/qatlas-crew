@@ -397,8 +397,14 @@ The list of actions also shows each snippet by these rules and inserts it.
 - `{{script:backup/db.sh}}` in a command or text stands for the path of that script of the same source. If the script is
   missing, the list says `script not found`, and inserting the snippet opens its window, which offers the scripts there
   are. In a source you cannot write to, it only says that a script is missing.
-- A script, or a snippet that refers to one, goes only into a terminal on the machine you sit at, and not while `ssh`
-  runs there, as `qcrew` does not know the machine behind it.
+- In a terminal on [another machine](#other-machines), `qcrew` first copies the script to
+  `~/.qatlas/crew/cache/scripts/` there, where only you can read it, and puts in the call with that path. Only the
+  scripts of the snippet you put in are copied, not other files they use. With `Run`, a script of others is copied only
+  after you agreed to it. Once a script has changed, the next `Insert` or `Run` copies it again, and the copy of one that
+  is running stays as it is. Copies that you have not put into a terminal for a week are removed. If the copying fails,
+  or you type in the terminal or go elsewhere meanwhile, nothing is put in and `qcrew` says why. An older `qcrew` there
+  has to be updated first.
+- While `ssh` runs in the terminal, no script is put in, as `qcrew` does not know the machine behind it.
 - The question before the first `Run` of a snippet of others also shows the whole text of each script it runs, and comes
   again once a script has changed.
 - A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
