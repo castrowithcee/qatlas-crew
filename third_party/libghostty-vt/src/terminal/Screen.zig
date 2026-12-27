@@ -1617,7 +1617,8 @@ inline fn cursorChangePin(self: *Screen, new: Pin) void {
     }
 
     // If we have a hyperlink then we need to release it from the old page.
-    if (self.cursor.hyperlink != null) {
+    // A zero id means an outer pin change already released it.
+    if (self.cursor.hyperlink != null and self.cursor.hyperlink_id != 0) {
         const old_page: *Page = self.cursor.page_pin.node.page();
         old_page.hyperlink_set.release(old_page.memory, self.cursor.hyperlink_id);
         // Zero the ID, it is invalid now and style changes below may
@@ -1628,6 +1629,10 @@ inline fn cursorChangePin(self: *Screen, new: Pin) void {
 
     // Update our pin to the new page
     self.cursor.page_pin.* = new;
+
+    // Remember the heap link before style migration. Growing the
+    // destination page replaces it and frees this object.
+    const pre_style_link = self.cursor.hyperlink;
 
     // On the new page, we need to migrate our style
     if (old_style_) |old_style| {
@@ -1645,10 +1650,14 @@ inline fn cursorChangePin(self: *Screen, new: Pin) void {
 
     // On the new page, we need to migrate our hyperlink
     if (self.cursor.hyperlink) |link| {
-        // startHyperlink will try to free old hyperlinks, so set this
-        // to null. We free it ourselves later since we're doing some
-        // ref-counting shenanigans in this function.
+        // Page replacement during style migration already inserted this
+        // link on the new page and freed the pre-move object.
+        if (link != pre_style_link) return;
+
+        // Clear both fields so startHyperlink doesn't try to end a link
+        // through a null pointer. We free the old link ourselves below.
         self.cursor.hyperlink = null;
+        self.cursor.hyperlink_id = 0;
 
         // Re-add
         self.startHyperlink(link.uri, switch (link.id) {
