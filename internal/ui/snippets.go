@@ -36,9 +36,9 @@ func (m *Model) listSnippets(book snippetBook, key string) {
 	}
 	some := len(book.offered()) > 0
 	if some {
-		button(listButton{key: "enter", label: "Insert", main: true}, func(m *Model, e snippetEntry) { m.useSnippet(book, e.Snippet, false) })
+		button(listButton{key: "enter", label: "Insert", main: true}, func(m *Model, e snippetEntry) { m.useSnippet(book, e, false) })
 		if m.side.snippetRun() {
-			button(listButton{key: "ctrl+enter", label: "Run"}, func(m *Model, e snippetEntry) { m.useSnippet(book, e.Snippet, true) })
+			button(listButton{key: "ctrl+enter", label: "Run"}, func(m *Model, e snippetEntry) { m.useSnippet(book, e, true) })
 		}
 	}
 	if book.writable() {

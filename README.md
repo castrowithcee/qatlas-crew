@@ -357,13 +357,18 @@ type to search by name, text or tag. The list of actions also finds each snippet
 
 - `Insert` or `enter` puts the snippet into the pane that was focused when the window opened, and sends nothing.
   `Run` or `ctrl+enter` also presses enter there. While you [edit a prompt](#editing-the-prompt-of-an-agent), the list of
-  actions puts it into that text at the cursor. A snippet with `confirm: true` asks first. A terminal that cannot
+  actions puts it into that text at the cursor. A snippet with `confirm: true` asks before it runs. A terminal that cannot
   tell `ctrl+enter` from `enter` inserts, so click `Run` there. `snippet_run: false` removes `Run` and its key.
-- Each `{{name}}` asks for a value, which is put in quoted for the shell in front: `powershell` snippets are listed
-  in PowerShell, all others elsewhere. `cmd.exe` cannot
-  take a value apart from the command, so such snippets are refused there. Snippets with `{}`, which stands for chosen files, cannot be used here.
+- Each `{{name}}` asks for a value. A snippet with names opens one page with all of them, with the line it makes above:
+  values stand out in it, an empty one still shows as `{{name}}`, and a long line scrolls with the wheel or `pageup` and
+  `pagedown`. Each name has its comment, a field that starts with its default, and its choices to click, and any other
+  value can be typed. `enter` goes to the next field and from the last one does what you opened the page with, `Insert` or
+  `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
+- In a command the values are quoted for the shell in front: `powershell` snippets are listed in PowerShell, all others
+  elsewhere. `cmd.exe` cannot take a value apart from the command, so such snippets are refused there, and `fish` refuses
+  a value with a backslash. Snippets with `{}`, which stands for chosen files, cannot be used here.
 - A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
-  `kind: text` is listed for every shell, and its values are put in as they are.
+  `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. A file that cannot
   be read is left out, the others stay, and the window says why. A folder of a newer format is never written.
 

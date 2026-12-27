@@ -53,6 +53,8 @@ func (f *fixture) title() string {
 		return d.title
 	case *searchList:
 		return d.title
+	case *snippetFill:
+		return d.use.sn.Name
 	}
 	return ""
 }

@@ -255,19 +255,28 @@ func TestSnippetRefusals(t *testing.T) {
 	f.wantSent()
 	f.says("chosen files")
 
+	// cmd.exe is known to fail before anything is typed.
+	f.press("esc")
 	f.program(id, "cmd.exe")
 	f.searchSnippets("follow")
 	f.press("enter")
+	f.says("cmd.exe cannot keep")
 	f.send(tea.PasteMsg{Content: "a & b"})
 	f.press("enter")
 	f.wantSent()
+	f.values()
 
+	// fish only with a backslash, and the values stay to be changed.
+	f.press("esc", "esc")
 	f.program(id, "fish")
 	f.searchSnippets("follow")
 	f.press("enter")
 	f.send(tea.PasteMsg{Content: `a\`})
+	f.says("with a backslash")
 	f.press("enter")
 	f.wantSent()
+	f.press("backspace", "enter")
+	f.wantSent(pasted(t, id, "journalctl -fu 'a'"))
 }
 
 func TestSnippetRefusedPasteIsNotRun(t *testing.T) {
