@@ -94,56 +94,24 @@ func (f *snippetForm) layout(m *Model) snippetFormLayout {
 	l.view = Rect{in.X, in.Y, max(in.Width-1, 0), max(in.Height-len(l.notes), 0)}
 	b := f.build(m, width, w.aside == "" && f.replace != "", l.view.Height)
 	l.parts, l.total = b.parts, b.y
-	f.scroll(l)
+	f.top = keepInView(l.parts, f.focus, f.follow, f.top, l.view.Height, l.total)
 	return l
 }
 
-// scroll keeps the part with the keyboard in the view while it follows.
-func (f *snippetForm) scroll(l snippetFormLayout) {
-	i := slices.IndexFunc(l.parts, func(p formPart) bool { return p.key == f.focus })
-	if f.follow && i >= 0 {
-		r := l.parts[i].r
-		// The label above it stays in sight.
-		f.top = max(min(f.top, r.Y-1), r.Y+r.Height-l.view.Height)
-		f.top = min(f.top, r.Y)
-	}
-	f.top = max(min(f.top, l.total-l.view.Height), 0)
-}
-
 // shown is where a part is on the screen, empty if it has scrolled away.
-func (f *snippetForm) shown(l snippetFormLayout, r Rect) Rect {
-	y0, y1 := max(r.Y-f.top, 0), min(r.Y+r.Height-f.top, l.view.Height)
-	if y1 <= y0 {
-		return Rect{}
-	}
-	return Rect{l.view.X + r.X, l.view.Y + y0, r.Width, y1 - y0}
-}
+func (f *snippetForm) shown(l snippetFormLayout, r Rect) Rect { return shownPart(l.view, f.top, r) }
 
 func (f *snippetForm) place(m *Model, add func(Surface, target)) {
 	l := f.layout(m)
 	l.windowLayout.place(m, add)
-	for _, p := range l.parts {
-		r := f.shown(l, p.r)
-		switch {
-		case r.Height == 0:
-		case p.key != "":
-			add(Surface{ID: "form:" + p.key, Rect: r}, target{kind: onItem, action: p.key})
-		}
-	}
+	placeParts(add, "form:", l.view, f.top, l.parts)
 }
 
 func (f *snippetForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
 	l.windowLayout.draw(c)
-	var cursor *tea.Cursor
-	for _, p := range l.parts {
-		if r := f.shown(l, p.r); r.Height > 0 && p.draw != nil {
-			if at := p.draw(c, r); at != nil {
-				cursor = at
-			}
-		}
-	}
-	f.drawScroll(c, l)
+	cursor := drawParts(c, l.view, f.top, l.parts)
+	drawScrollMark(c, l.view, f.top, l.total)
 	for i, n := range l.notes {
 		if y := l.view.Y + l.view.Height + i; y < l.content.Y+l.content.Height {
 			c.line(l.view.X, y, l.view.Width, span{n.text, n.style})
@@ -151,18 +119,6 @@ func (f *snippetForm) draw(m *Model, c *canvas) *tea.Cursor {
 	}
 	f.drawFoot(m, c, l)
 	return cursor
-}
-
-func (f *snippetForm) drawScroll(c *canvas, l snippetFormLayout) {
-	height := l.view.Height
-	if l.total <= height || height == 0 {
-		return
-	}
-	size := max(height*height/l.total, 1)
-	top := f.top * (height - size) / (l.total - height)
-	for y := range size {
-		c.line(l.view.X+l.view.Width, l.view.Y+top+y, 1, span{"┃", look.Current().Quiet})
-	}
 }
 
 // drawFoot marks Save while it has the keyboard and says at the left what key

@@ -21,34 +21,14 @@ const (
 	varWideLeast = 64 // columns from which the fields of a value stand side by side
 )
 
-// formPart is one piece of the content. r counts from the left of the view and
-// from the first row of the content.
-type formPart struct {
-	key   string // "" for what only shows
-	r     Rect
-	draw  func(c *canvas, r Rect) *tea.Cursor
-	field *renaming // what is typed into, nil for a button
-	act   func()    // what a button does
-}
-
 type formBuild struct {
-	m     *Model
-	f     *snippetForm
-	width int
-	view  int // rows of the view
-	y     int
-	parts []formPart
-}
-
-// formChip is a button of a row of them.
-type formChip struct {
-	key, label string
-	style      uv.Style
-	act        func()
+	partBuild
+	f    *snippetForm
+	view int // rows of the view
 }
 
 func (f *snippetForm) build(m *Model, width int, own bool, view int) formBuild {
-	b := formBuild{m: m, f: f, width: width, view: view}
+	b := formBuild{partBuild: partBuild{m: m, focus: f.focus, width: width}, f: f, view: view}
 	if own {
 		for _, line := range wrapped(m, f.ownNote(), width) {
 			b.line(span{line, look.Current().Quiet})
@@ -66,59 +46,6 @@ func (f *snippetForm) build(m *Model, width int, own bool, view int) formBuild {
 	b.systems()
 	b.shells()
 	return b
-}
-
-func (b *formBuild) line(spans ...span) {
-	b.parts = append(b.parts, formPart{r: Rect{0, b.y, b.width, 1}, draw: func(c *canvas, r Rect) *tea.Cursor {
-		c.line(r.X, r.Y, r.Width, spans...)
-		return nil
-	}})
-	b.y++
-}
-
-func (b *formBuild) label(text string) { b.line(span{text, look.Current().Quiet}) }
-
-func (b *formBuild) input(key string, in *renaming, x, width, height int, hint string) {
-	m, focused := b.m, b.f.focus == key
-	b.parts = append(b.parts, formPart{key: key, field: in, r: Rect{x, b.y, width, height},
-		draw: func(c *canvas, r Rect) *tea.Cursor { return m.drawField(c, r, in, hint, focused) }})
-}
-
-func (b *formBuild) button(chip formChip, x, width int) {
-	style, focused := chip.style, b.f.focus == chip.key
-	if focused {
-		style.Underline = uv.UnderlineSingle
-	}
-	b.parts = append(b.parts, formPart{key: chip.key, act: chip.act, r: Rect{x, b.y, width, 1},
-		draw: func(c *canvas, r Rect) *tea.Cursor {
-			c.line(r.X, r.Y, r.Width, span{chip.label, style})
-			return nil
-		}})
-}
-
-// chips sets buttons beside each other in as many rows as they need.
-func (b *formBuild) chips(chips []formChip) {
-	var widths []int
-	for _, chip := range chips {
-		widths = append(widths, b.m.method.StringWidth(chip.label))
-	}
-	at, rows := flow(widths, 0, b.y, b.width, 1)
-	top := b.y
-	for i, chip := range chips {
-		b.y = at[i].Y
-		b.button(chip, at[i].X, at[i].Width)
-	}
-	b.y = top + rows
-}
-
-// pick is a button of a choice, which shows whether it is chosen.
-func pick(key, label string, on bool, act func()) formChip {
-	chip := formChip{key: key, label: " ○ " + label + " ", style: look.Current().Button, act: act}
-	if on {
-		chip.label, chip.style = " ● "+label+" ", look.Current().Selected
-		chip.style.Attrs |= uv.AttrBold
-	}
-	return chip
 }
 
 func (b *formBuild) saveIn() {
