@@ -222,6 +222,10 @@
           "description": "oldest protocol version accepted",
           "type": "integer"
         },
+        "os": {
+          "description": "operating system of the server as in Go's GOOS, only in the welcome",
+          "type": "string"
+        },
         "program": {
           "description": "program version of the sender",
           "type": "string"
@@ -532,6 +536,10 @@
         "min_version": {
           "description": "oldest protocol version accepted",
           "type": "integer"
+        },
+        "os": {
+          "description": "operating system of the server as in Go's GOOS, only in the welcome",
+          "type": "string"
         },
         "program": {
           "description": "program version of the sender",

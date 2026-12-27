@@ -180,8 +180,6 @@ func (m *Model) take(msg tea.Msg) {
 		m.mouse(msg)
 	case timerMsg:
 		msg.fire(m)
-	case tui.TooltipTick:
-		m.updateTip(m.tipMap(m.pointer.x, m.pointer.y), msg)
 	default:
 		m.other(msg)
 	}
@@ -196,6 +194,8 @@ func (m *Model) other(msg tea.Msg) {
 	}
 	if k, ok := msg.(consoleKey); ok {
 		m.consoleKey(k)
+	} else if _, ok := msg.(tui.TooltipTick); ok {
+		m.updateTip(m.tipMap(m.pointer.x, m.pointer.y), msg)
 	} else if !m.cellMessage(msg) && !m.imageMessage(msg) && !m.promptMessage(msg) {
 		m.broadcast(msg)
 	}

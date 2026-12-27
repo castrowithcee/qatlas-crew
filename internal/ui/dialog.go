@@ -48,6 +48,9 @@ type dialog struct {
 	at      int               // the chosen button
 	// stays is for a window that shows something: its buttons leave it open, and its main one is that which closes it.
 	stays bool
+	// whole is for content that has to be read: its scrolling is marked, and the
+	// first button goes on to its end before it accepts.
+	whole bool
 
 	Selection
 	onNote bool // the selection is in the note, not in the lines
@@ -230,6 +233,12 @@ func (d *dialog) press(m *Model, i int) {
 		m.relayout()
 		return
 	}
+	if d.whole && i == 0 {
+		if l := d.layout(m); d.first+l.text.Height < len(l.lines) {
+			d.scroll(m, max(l.text.Height-1, 1))
+			return
+		}
+	}
 	d.close(m)
 	run := d.accept
 	switch {
@@ -331,6 +340,9 @@ func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	l := d.layout(m)
 	l.draw(m, c)
 	d.drawLines(c, l)
+	if d.whole {
+		drawScrollMark(c, l.text, d.first, len(l.lines))
+	}
 	for i, line := range l.note {
 		if y := l.noteAt + i; y < l.content.Y+l.content.Height {
 			c.line(l.text.X, y, l.text.Width, span{line, look.Current().Quiet})
