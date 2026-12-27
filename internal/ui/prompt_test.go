@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -22,10 +23,19 @@ const promptAgent = "claude"
 
 const promptText = "# Plan\n\nFix the **login** of `app`.\nGrüße 👋\n"
 
+// opensAs is the prompt_layout setting of the user, "" for none.
+func (f *fixture) opensAs(as string) {
+	f.model.side.Prompts.Layout = nil
+	if as != "" {
+		f.model.side.Prompts.Layout = func() string { return as }
+	}
+}
+
 // claude gives the first pane an agent and answers the requests about its prompt.
 func claude(t *testing.T, width, height int) (*fixture, state.ID) {
 	t.Helper()
 	f := start(t, width, height, nil)
+	f.opensAs(config.PromptBelow)
 	id := f.paneIDs()[0]
 	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: promptAgent})
 	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) {

@@ -49,6 +49,7 @@ var actionIcons = map[string]tui.IconName{
 	"Remove": icons.Trash,
 	// the prompt editor
 	"Undo": IconUndo, "Redo": IconRedo, "Search": icons.Search, "Copy all": icons.Copy, "Copy report": icons.Copy,
+	"Layout": IconFree, "Send": icons.Send, "Close": icons.Cross,
 	"Line": IconLine, "Below": IconBelow, "Beside": IconBeside, "Free": IconFree, "Large": IconLarge,
 	// the other actions of the list, by their names there
 	"Focus the group on the left": icons.Location, "Focus the group below": icons.Location,

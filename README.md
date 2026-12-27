@@ -351,6 +351,8 @@ top row, and a large button fills the two rows at the bottom, so that it stays a
 - The button shows the space and tab, the number of agents that wait for you and that work, the branch and the number of
   changed files. Tap anywhere on it for the switcher, and again (`× Close`) to leave it. Taps there never reach a
   program.
+- `Edit prompt` opens a line above that button. Its `Large` button gives the editor the whole screen, and `Line` there
+  brings the line back.
 - Only the active tab shows. The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of all
   groups, the areas, `Edit prompt`, `Settings`, `+ new space` and menus with every other action. Swipe to scroll, tap to
   go there, long-press a space, an agent or a tab for its menu.
@@ -450,8 +452,8 @@ it holds a password or token, `Save` warns once and then offers `Save anyway`.
 ### Editing the prompt of an agent
 
 `Edit prompt` is the first entry of the list of actions in a pane with an agent. It also stands in the top row, in the
-menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a window with a full editor and Markdown
-colors in the room of the agent's terminal. The window stays with its agent while you go to other tabs, spaces,
+menu of the pane, in `Menu` and in the switcher of the narrow view. It opens a line with a full editor and Markdown
+colors at the bottom of the agent's terminal, or a larger window in its room. The editor stays with its agent while you go to other tabs, spaces,
 machines and `Files`, and every agent can have one of its own. A click into the agent gives it the keyboard, and a
 click into the editor takes it back. `✎` in the sidebar marks an agent and its space or worktree while a prompt there
 has changes. `Cancel` or `esc` drops the text and asks first if you have changed it. `Copy all` copies it. The editor
@@ -462,10 +464,17 @@ Behind an item of a Markdown list, `enter` starts the next one and goes on count
 it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back. Markdown
 files that you edit in `Files` do the same.
 
-The actions of the editor are at the top of the window: undo, redo, search and `Copy all`, then the layouts, and
-`qcrew` remembers the last layout you clicked. `Cancel`, `Apply` or `Paste` and `Send` are at the lower right, with a
-blank row between them and the text. Undo, redo, search and the layouts show only their icon:
+At first the editor is a line. It is one row high, grows with the wrapped text up to eight rows and then scrolls; the
+program keeps its size, only less of it shows. In the line `enter` sends, `ctrl+j` starts a new line and `ctrl+s`
+applies without sending. Pasted text is only inserted and never sent, also with line breaks. Behind the last row are the
+buttons `Layout`, `Send` and `Close`, the last like `esc`.
 
+In the larger layouts `enter` starts a new line. The actions of the editor are at the top of the window: undo, redo,
+search and `Copy all`, then the layouts. `Cancel`, `Apply` or `Paste` and `Send` are at the lower right, with a blank
+row between them and the text. Undo, redo, search and the layouts show only their icon. `qcrew` remembers the last
+layout you clicked, and the text and the cursor stay while you change it:
+
+- `Line`: the line described above.
 - `Below`: under the last lines of the agent, a third of the height at first. Drag its upper line to make it higher or
   lower. The program keeps its size, only less of it shows.
 - `Beside`: the right half of the agent's terminal at first, which becomes narrower while the window is open. Drag its
@@ -475,18 +484,18 @@ blank row between them and the text. Undo, redo, search and the layouts show onl
 - `Large`: the whole terminal of the agent.
 
 `qcrew` keeps the dragged sizes and places for each agent until you quit it. With `Below`, `Beside` and `Free` the wheel
-over the terminal scrolls its output while you go on writing, and you can select text there. A small terminal leaves
-out what has no room. Where it is too small for any of them, and in the narrow view, the window fills the screen while
-you use it.
+over the terminal scrolls its output while you go on writing, and you can select text there; the line does so too. A
+small terminal leaves out what has no room. Where it is too small for the windows, and in the narrow view, there are
+only `Line` and `Large`, and `Large` fills the screen while you use it.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
 without removing what the field holds. If the program does not take pasted text as one block, text of more than one line
 is not pasted; copy it instead. `ctrl+s` does the same as `Apply` or `Paste`.
 
-`Send` or `ctrl+enter` does that too and then presses `enter`, so the agent gets the prompt. Where the window pastes,
+`Send`, `ctrl+enter` or `enter` in the line does that too and then presses `enter`, so the agent gets the prompt. Where the window pastes,
 whatever the field already holds is sent along. Many terminals report `ctrl+enter` as `enter`, which only starts a new
-line; use the button there. Empty text is not sent. While the agent asks something, such as for a permission, nothing is
+line in a larger layout; use the button there. Empty text is not sent. While the agent asks something, such as for a permission, nothing is
 pasted or sent, and the text stays in the window. If the question only comes up after the text has reached the field, the
 window says so and offers no `Send` any more: answer the question and send the field off in the agent.
 
@@ -510,7 +519,7 @@ window says so and offers no `Send` any more: answer the question and send the f
   open a new server by itself after saving texts. These files are in `state/sessions/NAME/prompts/`.
 
 `prompt_key` in `config.yaml` or on the settings page gives it a key, such as `ctrl+e`, which then also applies the text.
-In a pane without an agent that key goes to the program. `prompt_layout` says where the window opens.
+In a pane without an agent that key goes to the program. `prompt_layout` says how the editor opens; without it, as a line.
 
 ### Integrations
 
@@ -1329,7 +1338,7 @@ host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ""            # opens the prompt editor: with ctrl or alt, or f1 to f12, such as ctrl+e; "" for none
-prompt_layout: below      # where the prompt of an agent is edited: below, beside, free or large; the last choice there
+prompt_layout: line       # where the prompt of an agent is edited: line, below, beside, free or large; the last choice there
 image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
 copy_on_select: true      # false: the selection stays and ctrl+c copies it

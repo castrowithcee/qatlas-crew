@@ -35,7 +35,7 @@ type Config struct {
 	FileEditor string `yaml:"file_editor"`
 	// PromptKey opens the prompt of an agent in a window, "" for no key, which is the default.
 	PromptKey string `yaml:"prompt_key"`
-	// PromptLayout says where that window opens: PromptBelow, PromptBeside or PromptLarge.
+	// PromptLayout says where that window opens: PromptLine, PromptBelow, PromptBeside, PromptFree or PromptLarge.
 	PromptLayout string `yaml:"prompt_layout"`
 	// ImagePasteKey pastes an image of the clipboard into a session on another machine, "" for no key.
 	ImagePasteKey string `yaml:"image_paste_key"`
@@ -105,6 +105,7 @@ const (
 
 // The values of prompt_layout.
 const (
+	PromptLine   = "line"   // one row under the pane, which grows with the text
 	PromptBelow  = "below"  // under the panes, whose programs keep their size
 	PromptBeside = "beside" // on the right half, next to narrower panes
 	PromptFree   = "free"   // a window over the pane, which the user moves and resizes
@@ -129,7 +130,7 @@ const (
 func Default() Config {
 	return Config{
 		ScrollbackLines: 10000, TerminalImages: true, RestartPrograms: true, Resume: DefaultResume(), SSHOptions: true, UpdateCheck: true, AgentRulesUpdate: true, AgentRulesURL: defaultRulesURL, FileEditor: EditorBuiltin,
-		PromptLayout: PromptBelow, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
+		PromptLayout: PromptLine, ImagePasteKey: defaultImagePasteKey, WorktreeDirectory: defaultWorktrees, NarrowWidth: DefaultNarrowWidth, Theme: ThemeAuto, Icons: IconsAuto,
 		WindowTitle: defaultWindowTitle, StatusLine: true, SnippetRun: true, Tabs: DefaultTabs(), Sidebar: DefaultSidebar(),
 		Terminal: DefaultTerminal(), Cursor: DefaultCursor(),
 		Panes: DefaultPanes(), Mouse: DefaultMouse(), Notify: DefaultNotify(), RedrawOnFocus: true, Tooltips: true, Sudo: DefaultSudo(),
@@ -236,7 +237,7 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 func knownEditor(name string) bool { return name == EditorBuiltin || name == EditorExternal }
 
 func knownPromptLayout(s string) bool {
-	return s == PromptBelow || s == PromptBeside || s == PromptFree || s == PromptLarge
+	return s == PromptLine || s == PromptBelow || s == PromptBeside || s == PromptFree || s == PromptLarge
 }
 
 const unknownSetting = "unknown"

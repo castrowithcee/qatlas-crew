@@ -324,6 +324,7 @@ func TestActiveGroupHoldsItsOwn(t *testing.T) {
 	f.describe(id)
 	f.writeRows(id, 0)
 	other := f.tile(f.tabPane(ids[1]))
+	f.opensAs(config.PromptBelow)
 	f.press("ctrl+e")
 	f.settle()
 	box := func() Rect {

@@ -17,7 +17,7 @@
 |                                                  |
 |                                                  |
 |┌ Edit prompt ✎ claude ─────────────────────── × ┐|
-|│ ↶   ↷   ⌕   ❐ Copy all   ▄   ❏   □             │|
+|│ ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ❏   □         │|
 |│Not written: the field has changed. Your text is│|
 |│kept in                                         │|
 |│/home/someone/.qatlas/crew/state/sessions/defaul│|
@@ -48,7 +48,7 @@
 |..................................................|
 |..................................................|
 |cdddddddddddddeefffffffcccccccccccccccccccccccbbbc|
-|cbbb.bbb.bbb.bbbbbbbbbbbb.aaa.bbb.bbb............c|
+|cbbb.bbb.bbb.bbbbbbbbbbbb.bbb.aaa.bbb.bbb........c|
 |cggggggggggggggggggggggggggggggggggggggggggggggggc|
 |cggggggg.........................................c|
 |cggggggggggggggggggggggggggggggggggggggggggggggggc|

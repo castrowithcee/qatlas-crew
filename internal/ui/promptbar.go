@@ -71,10 +71,15 @@ func (m *Model) promptNeeds(w *promptWindow, width int) int {
 	return frame + actions + len(m.promptNotes(w, max(width-frame, 1))) + text + blank + answers
 }
 
+// searching reports that the search of an editor is open.
+func searching(e *tui.Editor) bool {
+	return slices.ContainsFunc(e.Hints(), func(h tui.Hint) bool { return h.Action == tui.ActionBack })
+}
+
 // editorView draws the editor in rows rows without the status row of the kit, whose buttons stand above the text.
 // An open search has its own in that row, which therefore shows while it is open.
 func editorView(e *tui.Editor, styles tui.Styles, width, rows int) (string, []tui.Target) {
-	if slices.ContainsFunc(e.Hints(), func(h tui.Hint) bool { return h.Action == tui.ActionBack }) {
+	if searching(e) {
 		return e.View(styles, width, rows)
 	}
 	view, targets := e.View(styles, width, rows+1)
