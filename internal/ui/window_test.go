@@ -34,6 +34,11 @@ var testWindows = map[string]struct {
 	"list":     {main: "Insert", open: func(m *Model) { m.showSnippets(m.client.Focused()) }},
 	"goto":     {open: (*Model).showGoTo},
 	"settings": {open: (*Model).openSettings},
+	"values": {main: "Insert", back: true, open: func(m *Model) {
+		b := m.readSnippets(m.client.Focused())
+		e, _ := b.find(snippetID + ownSource + "/follow-log")
+		m.useSnippet(b, e, false)
+	}},
 	"snippet": {main: "Save", back: true, open: func(m *Model) {
 		m.editSnippet(m.readSnippets(m.client.Focused()), nil)
 	}},
@@ -74,6 +79,8 @@ func (f *fixture) window() windowLayout {
 	case *searchList:
 		return w.layout(f.model).windowLayout
 	case *settingsPage:
+		return w.layout(f.model).windowLayout
+	case *snippetFill:
 		return w.layout(f.model).windowLayout
 	case *snippetForm:
 		return w.layout(f.model).windowLayout
