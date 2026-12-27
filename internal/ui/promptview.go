@@ -272,7 +272,12 @@ func (m *Model) promptClick(g Gesture) {
 
 // promptDrag selects text.
 func (m *Model) promptDrag(g Gesture) {
-	e, mouse := m.prompt.editor, tui.NewMouseMap(m.promptPage().targets, true, nil)
+	dragEditor(m.prompt.editor, m.promptPage().targets, g)
+}
+
+// dragEditor selects text in an editor that was drawn with targets.
+func dragEditor(e *tui.Editor, targets []tui.Target, g Gesture) {
+	mouse := tui.NewMouseMap(targets, true, nil)
 	move := tea.MouseMotionMsg(mouseAt(g, g.X, g.Y))
 	switch g.Kind {
 	case DragStart:

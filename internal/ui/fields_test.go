@@ -25,12 +25,12 @@ var testFields = map[string]struct {
 		text: func(m *Model) string { return m.pop.(*searchList).input.String() }},
 	"keys": {open: func(f *fixture) { f.model.showKeys() }, at: 1,
 		text: func(m *Model) string { return m.pop.(*searchList).input.String() }},
-	"snippet name": {open: func(f *fixture) { testWindows["snippet"].open(f.model) }, surface: "form:0", at: 1,
-		text: func(m *Model) string { return m.pop.(*snippetForm).fields[snippetName].String() }},
-	"snippet text": {open: func(f *fixture) { testWindows["snippet"].open(f.model) }, surface: "form:1", at: 1,
-		text: func(m *Model) string { return m.pop.(*snippetForm).fields[snippetText].String() }},
-	"snippet tags": {open: func(f *fixture) { testWindows["snippet"].open(f.model) }, surface: "form:2", at: 1,
-		text: func(m *Model) string { return m.pop.(*snippetForm).fields[snippetTags].String() }},
+	"snippet name": {open: func(f *fixture) { testWindows["snippet"].open(f.model) }, surface: "form:name", at: 1,
+		text: func(m *Model) string { return m.pop.(*snippetForm).name.String() }},
+	"snippet text": {open: func(f *fixture) { testWindows["snippet"].open(f.model) }, surface: "form:text",
+		text: func(m *Model) string { return m.pop.(*snippetForm).body() }},
+	"snippet tags": {open: func(f *fixture) { testWindows["snippet"].open(f.model) }, surface: "form:tag", at: 1,
+		text: func(m *Model) string { return m.pop.(*snippetForm).tag.String() }},
 	"worktree branch": {open: func(f *fixture) { testWindows["worktree"].open(f.model) }, surface: "form:2", at: 1,
 		text: func(m *Model) string { return m.pop.(*createForm).name.String() }},
 	"worktree folder": {open: func(f *fixture) { testWindows["worktree"].open(f.model) }, surface: "form:3", at: 1,
@@ -123,6 +123,9 @@ func TestDesktopKeysInEveryField(t *testing.T) {
 
 func TestTheMouseInEveryField(t *testing.T) {
 	for name, field := range testFields {
+		if name == "snippet text" {
+			continue // an editor of many lines, whose mouse the form's own tests cover
+		}
 		f, surface := openField(t, name)
 		f.strike(ctrl('a'))
 		f.typeText("one two")

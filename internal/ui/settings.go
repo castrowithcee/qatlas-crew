@@ -144,6 +144,7 @@ var settingsSections = []settingsSection{
 		settingRow{"sudo_keep", "Sudo stays open", "After you gave the password for a file that needs sudo",
 			[]settingChoice{{"each time", config.SudoOnce}, {"5 minutes", config.SudoFiveMinutes},
 				{"15 minutes", config.SudoFifteenMinutes}, {"until disconnect", config.SudoConnection}}},
+		settingRow{"preview_port", "Port for previews", "On this machine. 0: a free one, or 8765 where no browser can be reached", nil},
 	)},
 	{name: "Notifications", items: settingRows(
 		settingRow{"notify_delivery", "Tell about waiting agents", "", []settingChoice{{"off", config.DeliveryOff},

@@ -176,6 +176,9 @@ func (a *Area) copyOp(msg opMsg) {
 // do runs an action that has no key.
 func (a *Area) do(id string) bool {
 	p := a.at
+	if a.previewOpen(id) {
+		return true
+	}
 	if !p.browsing() {
 		return false
 	}

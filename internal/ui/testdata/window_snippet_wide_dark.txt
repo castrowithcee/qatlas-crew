@@ -1,61 +1,62 @@
-|  Spaces 1    Agents 0   │  1   ×   +                                             ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu        │                                                                                |
-| · one                   │                                                                                |
-|                         │                                                                                |
-|                 ┌──────────────────────────────────────────────────────────────────────┐                 |
-|                 │ New snippet                                                        × │                 |
-|                 │ ──────────────────────────────────────────────────────────────────── │                 |
-|                 │ Name                                                                 │                 |
-|                 │                                                                      │                 |
-|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
-|                 │ Text or command  {{name}} asks for a value                           │                 |
-|                 │                                                                      │                 |
-|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
-|                 │ Tags, split by commas                                                │                 |
-|                 │                                                                      │                 |
-|                 │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
-|                 │                                                                      │                 |
-|                 │                                                       Cancel   Save  │                 |
-|                 └──────────────────────────────────────────────────────────────────────┘                 |
-|                         │                                                                                |
-|                         │                                                                                |
-|                         │                                                                                |
-|      « Hide sidebar                                                                                      |
-|                                                                                                          |
+|  Spaces 1 ┌──────────────────────────────────────────────────────────────────────────────────┐ ≡ Actions |
+| New space │ New snippet                                                                    × │           |
+| · one     │ ──────────────────────────────────────────────────────────────────────────────── │           |
+|           │ Name                                                                           ┃ │           |
+|           │                                                                                ┃ │           |
+|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
+|           │ Kind                                                                           ┃ │           |
+|           │  ● Command   ○ Text                                                            ┃ │           |
+|           │                                                                                ┃ │           |
+|           │ Command                                                            Large editor┃ │           |
+|           │                                                                                ┃ │           |
+|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
+|           │ {{name}} asks for a value when you use it                                      ┃ │           |
+|           │                                                                                ┃ │           |
+|           │ Tags                                                                           ┃ │           |
+|           │  Type a tag, enter adds it                                                     ┃ │           |
+|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
+|           │ + ops                                                                          ┃ │           |
+|           │                                                                                  │           |
+|           │ Offered on, all of them while none is chosen                                     │           |
+|           │  ○ Linux   ○ macOS   ○ Windows                                                   │           |
+|           │                                                                                  │           |
+|      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
+|           └──────────────────────────────────────────────────────────────────────────────────┘           |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaadbbbdddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbebbbebbbbbbbbbbb|
-|bbbbbbbbbbbebbbbbbdddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|fffgggfffffffffffffffffffcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhddddddddddddddddd|
-|dddddddddddddddddhdiiiiiiiiiiijdddddddddddddddddddddddddddddddddddddddddddddddddddddddddhddddddddddddddddd|
-|dddddddddddddddddhdccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdhddddddddddddddddd|
-|dddddddddddddddddhdjjjjdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhddddddddddddddddd|
-|dddddddddddddddddhdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdhddddddddddddddddd|
-|dddddddddddddddddhdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdhddddddddddddddddd|
-|dddddddddddddddddhdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdddddddddddddddddddddddddddhddddddddddddddddd|
-|dddddddddddddddddhdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdhddddddddddddddddd|
-|dddddddddddddddddhdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdhddddddddddddddddd|
-|dddddddddddddddddhdjjjjjjjjjjjjjjjjjjjjjddddddddddddddddddddddddddddddddddddddddddddddddhddddddddddddddddd|
-|dddddddddddddddddhdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdhddddddddddddddddd|
-|dddddddddddddddddhdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdhddddddddddddddddd|
-|dddddddddddddddddhddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhddddddddddddddddd|
-|dddddddddddddddddhddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbdaaaaaadhddddddddddddddddd|
-|dddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhddddddddddddddddd|
-|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dddddddddddddddddddddddddcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccc|
+|cccccccccccbdeeeeeeeeeeefdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|ggghhhgggggbdiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiidbddddddddddd|
+|dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfdbddddddddddd|
+|dddddddddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfdbddddddddddd|
+|dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdhhhhhhhhhhhdccccccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdfffffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddjjjjjjjjjjjjfdbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdbddddddddddd|
+|dddddddddddbdfffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdckkkkkkkkkkkkkkkkkkkkkkkkkcccccccccccccccccccccccccccccccccccccccccccccccccccccfdbddddddddddd|
+|dddddddddddbdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdbddddddddddd|
+|dddddddddddbdfffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbdffffffffffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbdcccccccccdcccccccccdcccccccccccddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddddddddd|
+|cccccccccccbdffffffffffffdddddddddddddddddddddddddddddddddddddddddddddddddddddccccccccdaaaaaadbddddddddddd|
+|cccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccc|
 
 a "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
-b "\x1b[38;2;205;214;244;48;2;51;52;70m"
-c "\x1b[38;2;79;82;101;48;2;30;30;46m"
+b "\x1b[38;2;137;180;250;48;2;30;30;46m"
+c "\x1b[38;2;205;214;244;48;2;51;52;70m"
 d "\x1b[38;2;205;214;244;48;2;30;30;46m"
-e "\x1b[1;38;2;137;180;250;48;2;51;52;70m"
-f "\x1b[38;2;205;214;244;48;2;65;67;86m"
-g "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
-h "\x1b[38;2;137;180;250;48;2;30;30;46m"
-i "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
-j "\x1b[38;2;135;140;165;48;2;30;30;46m"
-cursor 20,8 shape 0 blink true
+e "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
+f "\x1b[38;2;135;140;165;48;2;30;30;46m"
+g "\x1b[38;2;205;214;244;48;2;65;67;86m"
+h "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
+i "\x1b[38;2;79;82;101;48;2;30;30;46m"
+j "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
+k "\x1b[38;2;135;140;165;48;2;51;52;70m"
+cursor 14,4 shape 0 blink true
