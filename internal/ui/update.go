@@ -152,13 +152,14 @@ func (m *Model) askUpdate(version, notes string) {
 // a look for one and what is new.
 func (m *Model) updateEntries() []entry {
 	label := m.side.updateLabel()
-	switch {
-	case label == "":
+	if label == "" {
 		return nil
-	case m.side.newVersion() != "":
-		return []entry{{label, (*Model).update}}
 	}
-	return []entry{{label, (*Model).update}, {whatsNew, (*Model).showOwnNews}}
+	update := entry{label: label, run: (*Model).update, key: m.boundKey("update", 0), as: "Update qcrew"}
+	if m.side.newVersion() != "" {
+		return []entry{update}
+	}
+	return []entry{update, {label: whatsNew, run: (*Model).showOwnNews}}
 }
 
 func (s *Sidebar) updateLabel() string {

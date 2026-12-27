@@ -25,7 +25,7 @@ func (m *Model) pickSpace() {
 			at = i
 		}
 		machine, id := e.view.ID, e.id()
-		entries = append(entries, entry{name, func(m *Model) { m.openSpace(machine, id) }})
+		entries = append(entries, entry{label: name, run: func(m *Model) { m.openSpace(machine, id) }})
 	}
 	m.openMenu(0, 0, nil, entries)
 	if c, ok := m.pop.(*contextMenu); ok {

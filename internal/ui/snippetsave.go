@@ -121,18 +121,26 @@ func (f *snippetForm) save(m *Model) {
 // that is edited, and moves that one if another source was chosen.
 func (f *snippetForm) write(s snippets.Snippet) (snippetEntry, error) {
 	if f.old == nil {
-		stored, err := f.book.sources[f.in].Add(s)
-		return snippetEntry{f.in, stored}, err
+		to := f.book.sources[f.in]
+		var stored snippets.Stored
+		var err error
+		if o := f.origin; o != nil && f.book.sources[o.source] != nil {
+			// It keeps the comments and unknown keys of the original.
+			stored, err = to.AddVersion(f.book.sources[o.source], o.ID, o.Revision, s)
+		} else {
+			stored, err = to.Add(s)
+		}
+		return snippetEntry{source: f.in, Stored: stored}, err
 	}
 	from := f.book.sources[f.old.source]
 	stored, err := from.Change(f.old.ID, f.old.Revision, s)
 	if err != nil || f.in == f.old.source {
-		return snippetEntry{f.old.source, stored}, err
+		return snippetEntry{source: f.old.source, Stored: stored}, err
 	}
 	// Should the move fail, the next save starts from what is written now.
-	f.old = &snippetEntry{f.old.source, stored}
+	f.old = &snippetEntry{source: f.old.source, Stored: stored}
 	moved, err := from.Move(stored.ID, stored.Revision, f.book.sources[f.in])
-	return snippetEntry{f.in, moved}, err
+	return snippetEntry{source: f.in, Stored: moved}, err
 }
 
 // reread waits for another save after the file has changed meanwhile.
@@ -143,6 +151,13 @@ func (f *snippetForm) reread(m *Model) {
 		return
 	}
 	f.book = now
+	if o := f.origin; o != nil {
+		f.origin = nil // a removed original leaves a snippet like any other
+		if e, ok := now.find(o.key()); ok {
+			f.origin, f.base = &e, e.Snippet
+			f.base.Replaces = e.source + "/" + e.ID
+		}
+	}
 	if f.old == nil {
 		f.say(m, "The file changed meanwhile and nothing was written. Save again.")
 		return

@@ -65,6 +65,7 @@ const (
 	maxCaps     = 64
 	maxCapName  = 64
 	maxProgram  = 128
+	maxOS       = 32
 	kindHello   = "hello"
 	kindWelcome = "welcome"
 )
@@ -80,6 +81,9 @@ type Hello struct {
 	MinVersion   int      `json:"min_version"`
 	Capabilities []string `json:"capabilities"`
 	Program      string   `json:"program"` // program version of the sender
+	// OS is the operating system of the server's machine, a value of
+	// runtime.GOOS. A client and an older server leave it out.
+	OS string `json:"os,omitempty"`
 }
 
 func (h *Hello) validate(kind string) error {
@@ -89,7 +93,7 @@ func (h *Hello) validate(kind string) error {
 		return bad("has the wrong kind")
 	case h.MinVersion < 1 || h.Version < h.MinVersion:
 		return bad("has an invalid version range")
-	case len(h.Capabilities) > maxCaps || len(h.Program) > maxProgram:
+	case len(h.Capabilities) > maxCaps || len(h.Program) > maxProgram || len(h.OS) > maxOS:
 		return bad("is too long")
 	}
 	for _, c := range h.Capabilities {
@@ -105,6 +109,7 @@ type Agreed struct {
 	Version      int
 	Capabilities []string // sorted, only those both sides have
 	Peer         string   // program version of the other side
+	PeerOS       string   // operating system of the server, empty if unknown
 }
 
 // Has reports whether a capability was agreed.
@@ -122,7 +127,7 @@ func agree(local, remote *Hello) (Agreed, error) {
 		}
 	}
 	slices.Sort(common)
-	return Agreed{Version: v, Capabilities: common, Peer: remote.Program}, nil
+	return Agreed{Version: v, Capabilities: common, Peer: remote.Program, PeerOS: remote.OS}, nil
 }
 
 func writeJSON(w io.Writer, v any) error {
@@ -164,7 +169,8 @@ func ServerHandshake(rw io.ReadWriteCloser, local Hello) (*Conn, error) {
 	if err == nil {
 		var a Agreed
 		if a, err = agree(&local, remote); err == nil {
-			welcome := Hello{kindWelcome, a.Version, a.Version, a.Capabilities, local.Program}
+			welcome := Hello{Kind: kindWelcome, Version: a.Version, MinVersion: a.Version,
+				Capabilities: a.Capabilities, Program: local.Program, OS: local.OS}
 			if err = writeJSON(rw, welcome); err != nil {
 				return nil, err
 			}
@@ -199,5 +205,5 @@ func ClientHandshake(rw io.ReadWriteCloser, local Hello) (*Conn, error) {
 			return nil, fmt.Errorf("%w: server enabled unknown capability %q", ErrBadMessage, c)
 		}
 	}
-	return NewConn(rw, Agreed{Version: w.Version, Capabilities: w.Capabilities, Peer: w.Program}), nil
+	return NewConn(rw, Agreed{Version: w.Version, Capabilities: w.Capabilities, Peer: w.Program, PeerOS: w.OS}), nil
 }

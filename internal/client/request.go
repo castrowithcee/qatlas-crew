@@ -217,3 +217,12 @@ func (c *Client) resync(id state.ID) {
 
 // Can reports whether the server has a capability.
 func (c *Client) Can(capability string) bool { return c.conn != nil && c.conn.Agreed().Has(capability) }
+
+// ServerOS is the operating system of the server's machine as in runtime.GOOS,
+// empty if an older server does not say.
+func (c *Client) ServerOS() string {
+	if c.conn == nil {
+		return ""
+	}
+	return c.conn.Agreed().PeerOS
+}

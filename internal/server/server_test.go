@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 	"testing"
@@ -462,5 +463,12 @@ func TestEveryMethodAnswersWithJSON(t *testing.T) {
 		} else if e != nil && e.Code == api.CodeInternal {
 			t.Errorf("%s: internal error", name)
 		}
+	}
+}
+
+func TestTheServerNamesItsSystem(t *testing.T) {
+	c := startServer(t, newFake()).connect()
+	if got := c.conn.Agreed().PeerOS; got != runtime.GOOS {
+		t.Errorf("the server names %q, want %q", got, runtime.GOOS)
 	}
 }

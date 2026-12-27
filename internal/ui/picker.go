@@ -88,7 +88,7 @@ func (m *Model) pickMachine(x, y int) {
 	p := m.picker
 	var entries []entry
 	for _, v := range m.pickable() {
-		entries = append(entries, entry{machineName(v.Machine), func(m *Model) { m.pickOn(v) }})
+		entries = append(entries, entry{label: machineName(v.Machine), run: func(m *Model) { m.pickOn(v) }})
 	}
 	m.openMenu(x, y, func(m *Model) bool { return m.picker != p }, entries)
 }

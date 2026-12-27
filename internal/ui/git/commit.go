@@ -353,12 +353,12 @@ func (c *commit) choices() []ui.Choice {
 		}
 		choices = append(choices, c.diffChoices(choice)...)
 		from := c.h.log
-		choices = append(choices,
+		choices = append(choices, ui.Choice{},
 			ui.Choice{Label: "History of this file", Msg: historyMsg{c.h.at, from.from, from.label, path}},
 			ui.Choice{Label: "Copy path", Msg: action{c.h, actionCopy, path}})
 	}
 	choices = append(choices, ui.Choice{Label: "Copy hash", Msg: action{c.h, actionCopyHash, c.info.ID}},
-		choice("Back", buttonBack))
+		ui.Choice{}, ui.Choice{Label: "Back", Msg: action{c.h, buttonBack, ""}, As: "Back to the list"})
 	return choices
 }
 

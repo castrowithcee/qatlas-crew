@@ -1,9 +1,11 @@
 package ui
 
 import (
+	"cmp"
 	"strconv"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/menu"
@@ -75,12 +77,18 @@ func (m *Model) overlayGesture(t target, g Gesture) {
 type entry struct {
 	label string
 	run   func(*Model)
+	key   string // shown at its right, as bound when the menu opened
+	as    string // the label of its action in the table of icons, if not label
 }
+
+// sep is a line between two groups of a menu.
+var sep = entry{}
 
 // contextMenu is a menu with what its lines do.
 type contextMenu struct {
 	menu    menu.Menu
 	entries []entry
+	icons   []tui.IconName
 	lost    func(*Model) bool // its object is gone, nil if it has none
 	under   overlay           // what comes back when it closes, nil for the screen
 }
@@ -90,11 +98,23 @@ func (m *Model) openMenu(x, y int, lost func(*Model) bool, entries []entry) {
 }
 
 func (m *Model) openMenuOver(under overlay, x, y int, lost func(*Model) bool, entries []entry) {
-	c := &contextMenu{menu: menu.Menu{X: x, Y: y, Method: m.method}, entries: entries, lost: lost, under: under}
+	c := &contextMenu{menu: menu.Menu{X: x, Y: y, Method: m.method}, lost: lost, under: under}
+	styles, cut := m.iconStyles(), false
 	for _, e := range entries {
+		if e.label == "" {
+			cut = len(c.entries) > 0
+			continue
+		}
+		name := look.ActionIcon(cmp.Or(e.as, e.label))
+		c.entries, c.icons = append(c.entries, e), append(c.icons, name)
 		c.menu.Labels = append(c.menu.Labels, e.label)
+		c.menu.Icons = append(c.menu.Icons, styles.Icon(name))
+		c.menu.Keys = append(c.menu.Keys, e.key)
+		c.menu.Cuts, cut = append(c.menu.Cuts, cut), false
 	}
-	m.show(c)
+	if len(c.entries) > 0 {
+		m.show(c)
+	}
 }
 
 func (c *contextMenu) gone(m *Model) bool { return c.lost != nil && c.lost(m) }
@@ -159,6 +179,9 @@ func (c *contextMenu) draw(m *Model, to *canvas) *tea.Cursor {
 	if c.under != nil {
 		c.under.draw(m, to)
 	}
-	c.menu.Draw(to, m.width, m.height, look.Current().Focus, look.Current().Selected)
+	now := look.Current()
+	c.menu.Draw(to, m.width, m.height, menu.Styles{Frame: now.Focus, Selected: now.Selected, Key: now.Quiet,
+		SelectedKey: now.OnSelected(now.Quiet)})
+	m.markIcons(to, Rect(c.menu.Box(m.width, m.height)), c.icons...)
 	return nil
 }

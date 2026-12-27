@@ -2,14 +2,14 @@
 | ────────────────────────────────────── |
 |  Search name, text or tag              |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
-|  copy files  ⚠ no run                  |
-|    cp {} {{target}}                    |
-|  disk                                  |
-|    df -h                               |
-|  follow log                            |
-|    journalctl -fu {{service}}          |
-|  restart                               |
-|    systemctl restart {{service}}       |
+|  ❯ copy files                          |
+|      ⚠ no run  cp {} {{target}}        |
+|  ❯ disk  ops                           |
+|      df -h                             |
+|  ❯ follow log                          |
+|      journalctl -fu {{service}}        |
+|  ❯ restart                             |
+|      systemctl restart {{service}}     |
 |                                        |
 |                                        |
 |                                        |
@@ -27,14 +27,14 @@
 |adddddddddddddddddddddddddddddddddddddda|
 |aceeeeeeeeeeeeeeeeeeeeeeeeccccccccccccca|
 |affffffffffffffffffffffffffffffffffffffa|
-|aggggggggggghhhhhhhhhhiiiiiiiiiiiiiiiiia|
-|aiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiia|
-|abbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|ajjjjjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|abbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|ajjjjjjjjjjjjjjjjjjjjjjjjjjjjjaaaaaaaaaa|
-|abbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|ajjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjaaaaaaa|
+|aggghhhhhhhhhhggggggggggggggggggggggggga|
+|agggggiiiiiiiiiiggggggggggggggggggggggga|
+|ajjjbbbbaakkkaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaajjjjjaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|ajjjbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaajjjjjjjjjjjjjjjjjjjjjjjjjjaaaaaaaa|
+|ajjjbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaajjjjjjjjjjjjjjjjjjjjjjjjjjjjjaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
@@ -46,7 +46,7 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaacccccakkkkkkkka|
+|aaaaaaaaaaaaaaaaaaaaaaaaacccccalllllllla|
 
 a "\x1b[38;2;76;79;105;48;2;239;241;245m"
 b "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
@@ -54,9 +54,10 @@ c "\x1b[38;2;76;79;105;48;2;219;222;228m"
 d "\x1b[38;2;193;196;206;48;2;239;241;245m"
 e "\x1b[38;2;128;131;150;48;2;219;222;228m"
 f "\x1b[38;2;30;102;245;48;2;239;241;245m"
-g "\x1b[1;38;2;76;79;105;48;2;206;209;217m"
-h "\x1b[38;2;223;142;29;48;2;206;209;217m"
-i "\x1b[38;2;76;79;105;48;2;206;209;217m"
+g "\x1b[38;2;76;79;105;48;2;206;209;217m"
+h "\x1b[1;38;2;76;79;105;48;2;206;209;217m"
+i "\x1b[38;2;223;142;29;48;2;206;209;217m"
 j "\x1b[38;2;128;131;150;48;2;239;241;245m"
-k "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
+k "\x1b[1;38;2;30;102;245;48;2;239;241;245m"
+l "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
 cursor 2,2 shape 0 blink true

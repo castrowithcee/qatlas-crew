@@ -35,7 +35,8 @@
 // capabilities both sides have, or with an error Message. The agreed version
 // is the lower of both versions and must not be below either side's minimum.
 // Only the common capabilities may be used afterwards. The negotiation frames
-// are limited to 64 KiB.
+// are limited to 64 KiB. The welcome may also name the operating system of the
+// server, which an older server leaves out.
 //
 // # Messages
 //

@@ -71,19 +71,38 @@ var actionIcons = map[string]tui.IconName{
 	"Open a worktree": IconGit, "Delete the worktree checkout": icons.Trash,
 	"All keys": icons.Key, "Snippets": IconSnippet, "Save as snippet": IconSnippet, "Transfers": icons.Exchange, "Doctor": icons.Tool,
 	"Show or hide the sidebar": icons.LayoutSidebar, "Read the settings file again": IconRefresh,
-	"Update qcrew": icons.Sparkles, "Detach, programs go on": IconDetach,
+	"Update qcrew": icons.Sparkles, "What's new": icons.Sparkles, "Detach, programs go on": IconDetach,
+	// menus
+	"Close pane": icons.Cross, "Close tab": icons.Cross, "Close space": icons.Cross, "Go to agent": icons.Location,
+	"Rename pane": icons.Edit, "Rename tab": icons.Edit, "Rename space": icons.Edit, "Clear pane name": IconClear,
+	"Pin to top": icons.Pin, "Unpin": icons.Pin, "New space here": icons.Plus, "Open entry": icons.ExternalLink,
+	"Reconnect": IconRefresh, "Machines": icons.Server, "Sidebar settings": icons.Settings,
+	"Collapse": IconCollapse, "Expand": IconExpand, "Show both lists": IconStack, "Show as tabs": IconSplit,
+	"Zoom": IconZoom, "Move to": IconMove, "Swap with focused pane": icons.Exchange, "Last pane": icons.Location,
+	"Clear screen": IconClear, "Send right-clicks to pane": IconMouse, "Use qcrew right-click menu": IconMouse,
+	"Output in editor": icons.Edit, "Resize mode": IconResize, "Choose a space": icons.Location,
+	"Move to front": IconMove, "Move to back": IconMove, "Next pane": icons.Location, "Previous pane": icons.Location,
+	"Focus left": icons.Location, "Focus down": icons.Location, "Focus up": icons.Location, "Focus right": icons.Location,
+	"Swap left": icons.Exchange, "Swap down": icons.Exchange, "Swap up": icons.Exchange, "Swap right": icons.Exchange,
+	"Resize left": IconResize, "Resize down": IconResize, "Resize up": IconResize, "Resize right": IconResize,
+	"Filter": icons.Filter, "Upload here": icons.FileUpload,
+	"Upload folder here": icons.FileUpload, "Parent folder": IconUp, "Top folder": icons.Home,
+	"Stage hunk": icons.CirclePlus, "Unstage hunk": icons.CircleMinus, "Stage all": icons.Plus, "Unstage all": IconUndo,
+	"Amend last commit": icons.Check, "Show diff": icons.FileDiff, "Show commit": icons.Eye, "Details": icons.Eye,
+	"Back to the list": icons.SkipBack, "Copy name": icons.Copy, "Mark line": IconSelect,
 }
 
 // iconOnly are the actions that show their icon alone, whatever room there is.
 var iconOnly = []string{"Undo", "Redo", "Search", "Line", "Below", "Beside", "Free", "Large"}
 
-// ActionIcon is the icon of the action with that label, "" for none. What a label counts or chooses, and a sign before
-// it, do not change it.
+// ActionIcon is the icon of the action with that label, "" for none. What a label counts or chooses, a sign before it
+// and the dots of one that asks more do not change it.
 func ActionIcon(label string) tui.IconName {
 	label = strings.TrimLeftFunc(label, func(r rune) bool { return !unicode.IsLetter(r) })
 	for _, mark := range []string{" ↑", " ↓", ":"} {
 		label, _, _ = strings.Cut(label, mark)
 	}
+	label = strings.TrimSuffix(strings.TrimSuffix(label, "..."), "…")
 	return actionIcons[strings.TrimRight(label, " 0123456789")]
 }
 
