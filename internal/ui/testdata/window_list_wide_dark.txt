@@ -3,10 +3,10 @@
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Search name, text or tag                                                                    │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
-|     │  copy files              cp {} {{target}}                                         ⚠ no run   │     |
-|     │  disk                    df -h                                                    ops        │     |
-|     │  follow log              journalctl -fu {{service}}                                          │     |
-|     │  restart                 systemctl restart {{service}}                                       │     |
+|     │  ❯ copy files              ⚠ no run  cp {} {{target}}                                        │     |
+|     │  ❯ disk                    df -h                                          ops                │     |
+|     │  ❯ follow log              journalctl -fu {{service}}                                        │     |
+|     │  ❯ restart                 systemctl restart {{service}}                                     │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -28,10 +28,10 @@
 |hhhiibdjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdbddddd|
 |dddddbdckkkkkkkkkkkkkkkkkkkkkkkkcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdbddddd|
 |dddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddddd|
-|dddddbdiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhllllllllllhhdbddddd|
-|dddddbdeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffmmmmmddddddddbddddd|
-|dddddbdeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffmmdddddddddddbddddd|
-|dddddbdeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffmmdddddddddddbddddd|
+|dddddbdhhhiiiiiiiiiiiiiiiiiiiiiihhllllllllllhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdbddddd|
+|dddddbdfffeeeeeeeeeeeeeeeeeeeeeeddfffffddddddddddddddddddddddddddddddddddddddddddmmmddddddddddddddddbddddd|
+|dddddbdfffeeeeeeeeeeeeeeeeeeeeeeddffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbdfffeeeeeeeeeeeeeeeeeeeeeeddfffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|

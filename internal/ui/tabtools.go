@@ -23,6 +23,9 @@ var areaIcons = map[string]tui.IconName{"Overview": look.IconOverview, "Files": 
 var toolIcons = []tui.IconName{look.IconOverview, look.IconFiles, look.IconGit, look.IconTerminal, look.IconSplit,
 	look.IconStack, look.IconPrompt, look.IconActions}
 
+// listIcons are all icons in the rows of a list.
+var listIcons = append(slices.Clone(toolIcons), look.IconText, look.IconCode)
+
 // tool is an action of the toolbar of the tab row. Its ID is that of its surface.
 type tool struct {
 	look.Action

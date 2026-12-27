@@ -53,7 +53,13 @@ func start(t *testing.T, width, height int, setup func(*state.Session)) *fixture
 
 func startSide(t *testing.T, width, height int, side *Sidebar, setup func(*state.Session), lacks ...string) *fixture {
 	t.Helper()
-	server, conn := clienttest.Start(t, setup, lacks...)
+	return startOn(t, "", width, height, side, setup, lacks...)
+}
+
+// startOn is startSide with a server that names its operating system.
+func startOn(t *testing.T, os string, width, height int, side *Sidebar, setup func(*state.Session), lacks ...string) *fixture {
+	t.Helper()
+	server, conn := clienttest.StartOn(t, os, setup, lacks...)
 	room := PaneRoom(width, height, side)
 	c, err := client.Attach(conn, room, "")
 	if err != nil {

@@ -155,9 +155,11 @@ func (m *Model) askDeleteSnippet(b snippetBook, e snippetEntry) {
 		m.inform("Nothing deleted", "You cannot write to "+clean(b.label(e.source), false)+".")
 		return
 	}
-	under := m.pop
-	m.show(&dialog{title: "Delete snippet?", under: under, buttons: []string{"Delete", "Cancel"},
-		lines: []string{clean(e.Name, false), "Its file in the shared folder is deleted."},
+	under, lines := m.pop, []string{clean(e.Name, false), "Its file in the shared folder is deleted."}
+	if note := b.deleteNote(e); note != "" {
+		lines = append(lines, note)
+	}
+	m.show(&dialog{title: "Delete snippet?", under: under, buttons: []string{"Delete", "Cancel"}, lines: lines,
 		accept: func(m *Model) {
 			err := b.sources[e.source].Remove(e.ID, e.Revision)
 			m.listSnippets(m.readSnippets(b.pane), "")

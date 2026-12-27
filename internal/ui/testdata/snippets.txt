@@ -3,10 +3,10 @@
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Search name, text or tag                                                                    │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
-|     │  copy files              cp {} {{target}}                                         ⚠ no run   │     |
-|     │  disk                    df -h                                                    ops        │     |
-|     │  follow log              journalctl -fu {{service}}                                          │     |
-|     │  restart                 systemctl restart {{service}}                                       │     |
+|     │  ❯ copy files              ⚠ no run  cp {} {{target}}                                        │     |
+|     │  ❯ disk                    df -h                                          ops                │     |
+|     │  ❯ follow log              journalctl -fu {{service}}                                        │     |
+|     │  ❯ restart                 systemctl restart {{service}}                                     │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -28,10 +28,10 @@
 |ggghhb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b..eeeeeeeeeeeeeeeeeeeeeeee....................................................................b.....|
 |.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b.hhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggiiiiiiiiiigg.b.....|
-|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeejjjjj........b.....|
-|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeejj...........b.....|
-|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeejj...........b.....|
+|.....b.ggghhhhhhhhhhhhhhhhhhhhhhggiiiiiiiiiiggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.....|
+|.....b.eeedddddddddddddddddddddd..eeeee..........................................jjj................b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeeeeee........................................b.....|
+|.....b.eeedddddddddddddddddddddd..eeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|

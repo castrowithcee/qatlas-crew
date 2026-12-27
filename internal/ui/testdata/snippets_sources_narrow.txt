@@ -1,0 +1,61 @@
+| Snippets als…  New • Edit • Delete   × |
+| ────────────────────────────────────── |
+|  Search name, text or tag              |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
+| ● All  ○ Mine  ○ Qatlas  ○ Team        |
+|                              Windows × |
+|  ❯ disk  ops                           |
+|      df -h                             |
+|  ❯ restart  ops  web                   |
+|      systemctl restart {{service}}     |
+|  Qatlas                                |
+|  ❯ tidy  git                           |
+|      git fetch --prune +2              |
+|                                        |
+|  Search finds 4 more from Qatlas and   |
+|  Team                                  |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                          Run   Insert  |
+
+|.aaaaaaaabbbbb.cccccdccccccdcccccccc....|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|..bbbbbbbbbbbbbbbbbbbbbbbb..............|
+|.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
+|.fffff..bbbbbb..bbbbbbbb..bbbbbb........|
+|..............................fffffffff.|
+|.ggghhhhggiiigggggggggggggggggggggggggg.|
+|.gggggggggggggggggggggggggggggggggggggg.|
+|.bbbaaaaaaa..fff..fff...................|
+|......bbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.jjjjjjj................................|
+|.bbbaaaa..fff...........................|
+|......bbbbbbbbbbbbbbbbbfff..............|
+|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
+|.bbbbb..................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|.........................ccccc.iiiiiiii.|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[2;7m"
+d "\x1b[1;2;7m"
+e "\x1b[34m"
+f "\x1b[1;34m"
+g "\x1b[7m"
+h "\x1b[1;7m"
+i "\x1b[1;7;34m"
+j "\x1b[1;90m"
+cursor 2,2 shape 0 blink true

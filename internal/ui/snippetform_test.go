@@ -412,20 +412,15 @@ translations:
 // otherSource is a second source of the collection.
 func otherSource(t *testing.T, f *fixture, path string, readonly bool) (snippetBook, snippetEntry) {
 	t.Helper()
-	dir := filepath.Join(strings.TrimSuffix(path, ".yaml"), "team")
-	source, err := snippets.NewSource(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	stored, err := source.Add(snippets.Snippet{Name: "shared", Command: "uptime"})
-	if err != nil {
-		t.Fatal(err)
+	files := map[string]string{snippets.SourceFile: "name: Team\n", "snippets/shared.yaml": "name: shared\ntext: uptime\n"}
+	if addSource(t, path, "team", files); !readonly {
+		mayWrite(t, path, "team")
 	}
 	b := f.model.readSnippets(f.client.Focused())
-	b.sources["team"], b.names = source, map[string]string{"team": "Team"}
-	b.readonly = map[string]bool{"team": readonly}
-	e := snippetEntry{"team", stored}
-	b.all = append(b.all, e)
+	e, ok := b.find(snippetID + "team/shared")
+	if !ok {
+		t.Fatalf("no snippet of the team in %+v", b.all)
+	}
 	return b, e
 }
 

@@ -2,15 +2,24 @@ package ui
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"unicode"
 
 	"github.com/castrowithcee/qatlas-kit/snippets"
+	"github.com/castrowithcee/qatlas-kit/snippets/snippetlist"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
+
+func (e snippetEntry) problem() string {
+	if e.script() {
+		return "it is a script, which Crew cannot use yet"
+	}
+	return snippetProblem(e.Snippet)
+}
 
 // snippetProblem is why a snippet cannot be used in a pane, "" for none.
 func snippetProblem(sn snippets.Snippet) string {
@@ -79,6 +88,26 @@ type snippetUse struct {
 	sn     snippets.Snippet
 	values map[string]string
 	run    bool
+	list   *snippetlist.List // that listed is from
+	listed snippetlist.Entry
+}
+
+// used makes the snippet the one used last. A failure costs only that place.
+func (u snippetUse) used() { _ = u.list.Used(u.listed) }
+
+// mayRun says whether to ask before the snippet runs, or why it cannot.
+func (u snippetUse) mayRun() (ask bool, why string) {
+	if u.listed.Unconfirmed {
+		return false, "it is from others and not confirmed, insert it to run it yourself"
+	}
+	ask, err := u.list.Check(u.listed)
+	switch {
+	case errors.Is(err, snippets.ErrChanged):
+		return false, "it changed meanwhile"
+	case err != nil:
+		return false, err.Error()
+	}
+	return ask, ""
 }
 
 // useSnippet shows the page of the values of a snippet that has some, then asks
@@ -87,12 +116,19 @@ type snippetUse struct {
 func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 	// The window would cover the hint.
 	m.closePopup()
-	if why := snippetProblem(e.Snippet); why != "" {
+	if why := e.problem(); why != "" {
 		m.hintRefused("Not possible: " + why)
 		return
 	}
 	need, _ := e.Needs()
-	u := snippetUse{b.pane, m.prompt, e.Snippet, map[string]string{}, run && m.prompt == nil}
+	u := snippetUse{pane: b.pane, prompt: m.prompt, sn: e.Snippet, values: map[string]string{}, run: run && m.prompt == nil,
+		list: b.list, listed: e.listed}
+	if u.run {
+		if _, why := u.mayRun(); why != "" { // before anybody fills in values
+			m.hintRefused("Not run: " + why)
+			return
+		}
+	}
 	if len(need.Names) == 0 {
 		m.finishSnippet(u)
 		return
@@ -113,31 +149,41 @@ func (m *Model) finishSnippet(u snippetUse) {
 		return
 	}
 	if u.prompt != nil {
-		m.snippetToPrompt(u.prompt, line)
+		m.snippetToPrompt(u, line)
 		return
 	}
-	if !u.run || !u.sn.Confirm {
-		m.sendSnippet(u.pane, line, u.run)
+	ask := false
+	if u.run {
+		var why string
+		if ask, why = u.mayRun(); why != "" {
+			m.hintRefused("Not run: " + why)
+			return
+		}
+	}
+	if !ask {
+		m.sendSnippet(u, line)
 		return
 	}
 	m.show(&dialog{title: "Run " + clean(u.sn.Name, false) + "?", lines: strings.Split(clean(line, true), "\n"),
-		buttons: []string{"Run", "Cancel"}, accept: func(m *Model) { m.sendSnippet(u.pane, line, true) }})
+		buttons: []string{"Run", "Cancel"}, accept: func(m *Model) { m.sendSnippet(u, line) }})
 }
 
-func (m *Model) snippetToPrompt(w *promptWindow, line string) {
-	switch {
+func (m *Model) snippetToPrompt(u snippetUse, line string) {
+	switch w := u.prompt; {
 	case m.prompt != w:
 		m.hintRefused("The prompt was closed, nothing was put in")
 	case w.editor == nil || w.writing:
 		m.hintRefused("The prompt takes no text now, nothing was put in")
 	default:
 		m.promptPaste(snippetValue(line))
+		u.used()
 	}
 }
 
-// sendSnippet pastes line into the pane and, to run it, presses enter once the
+// sendSnippet pastes line into the pane of u and, to run it, presses enter once the
 // paste is through.
-func (m *Model) sendSnippet(pane state.ID, line string, run bool) {
+func (m *Model) sendSnippet(u snippetUse, line string) {
+	pane := u.pane
 	_, tab := m.paneByID(pane)
 	guard := m.client.Can(proto.CapPasteGuard)
 	switch {
@@ -155,10 +201,13 @@ func (m *Model) sendSnippet(pane state.ID, line string, run bool) {
 	m.focusPane(pane)
 	req := api.PanePaste{Pane: pane, Text: line, NeedBracketed: guard}
 	m.client.Call(api.MethodPanePaste, req, func(_ json.RawMessage, err error) {
+		if err == nil {
+			u.used()
+		}
 		switch {
 		case err != nil:
 			m.hintRefused("Not inserted: " + reasonOf(err))
-		case !run:
+		case !u.run:
 			m.hintSay("Put in, not sent")
 		default:
 			enter := api.PaneKey{Pane: pane, Key: api.Key{Code: api.KeyEnter}}

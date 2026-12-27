@@ -31,11 +31,11 @@ func (f *fixture) barRow() string {
 
 func TestEveryNamedIconHasASymbol(t *testing.T) {
 	set := look.NewIcons([]string{})
-	if err := set.Check(toolIcons...); err != nil {
+	if err := set.Check(listIcons...); err != nil {
 		t.Fatal(err)
 	}
 	styles := look.Current().Kit.WithIcons(set)
-	for _, name := range toolIcons {
+	for _, name := range listIcons {
 		view, images := set.Place(styles, styles.Icon(name), 2, 1)
 		if len(images) != 0 || strings.TrimSpace(view) == "" {
 			t.Errorf("%s: %q and %d images, want a symbol", name, view, len(images))

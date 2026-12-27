@@ -122,17 +122,17 @@ func (f *snippetForm) save(m *Model) {
 func (f *snippetForm) write(s snippets.Snippet) (snippetEntry, error) {
 	if f.old == nil {
 		stored, err := f.book.sources[f.in].Add(s)
-		return snippetEntry{f.in, stored}, err
+		return snippetEntry{source: f.in, Stored: stored}, err
 	}
 	from := f.book.sources[f.old.source]
 	stored, err := from.Change(f.old.ID, f.old.Revision, s)
 	if err != nil || f.in == f.old.source {
-		return snippetEntry{f.old.source, stored}, err
+		return snippetEntry{source: f.old.source, Stored: stored}, err
 	}
 	// Should the move fail, the next save starts from what is written now.
-	f.old = &snippetEntry{f.old.source, stored}
+	f.old = &snippetEntry{source: f.old.source, Stored: stored}
 	moved, err := from.Move(stored.ID, stored.Revision, f.book.sources[f.in])
-	return snippetEntry{f.in, moved}, err
+	return snippetEntry{source: f.in, Stored: moved}, err
 }
 
 // reread waits for another save after the file has changed meanwhile.

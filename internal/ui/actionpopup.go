@@ -6,6 +6,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/castrowithcee/qatlas-kit/snippets/snippetlist"
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
@@ -126,20 +127,22 @@ func (m *Model) showActions() {
 	list := &searchList{title: actionsTitle, hint: "What do you want to do?", scope: scope,
 		rows: func(m *Model, words []string, _, width int) []listRow {
 			all := m.commands(*scope)
-			if len(words) == 0 {
-				all = slices.DeleteFunc(all, func(c command) bool { return c.find })
-			} else {
-				all = ranked(all, words)
+			found, rest := snippetCommands(scope.book, words)
+			if len(words) > 0 {
+				return m.commandRows(ranked(append(all, found...), words), false, width)
 			}
-			return m.commandRows(all, len(words) == 0, width)
+			all = slices.DeleteFunc(all, func(c command) bool { return c.find })
+			return append(m.commandRows(append(all, found...), true, width), m.moreRows(scope.book, rest, width)...)
 		}}
 	list.buttons = []listButton{{key: "enter", main: true, run: func(m *Model, s *searchList, id string) {
 		if s.chosenRow(s.layout(m).rows) < 0 {
 			return
 		}
+		words := s.words()
 		m.closePopup()
 		m.carryOut(scope, func() (command, bool) {
-			all := m.commands(*scope)
+			found, _ := snippetCommands(scope.book, words)
+			all := append(m.commands(*scope), found...)
 			i := slices.IndexFunc(all, func(c command) bool { return c.id == id })
 			if i < 0 {
 				return command{}, false
@@ -183,17 +186,42 @@ func (m *Model) carryOut(s *commandScope, find func() (command, bool)) {
 	})
 }
 
-func snippetCommands(b snippetBook) (out []command) {
-	for _, e := range b.offered() {
-		out = append(out, command{id: e.key(), name: clean(e.Name, false), find: true,
-			desc: "Snippet · " + clean(e.Command, false), run: func(m *Model) { m.useSnippet(b, e, false) }})
+const snippetGroup = "Snippets"
+
+// snippetCommands are the snippets the kit has for the words, and how many of
+// others only a search finds.
+func snippetCommands(b snippetBook, words []string) (out []command, rest int) {
+	v := b.view(snippetlist.Query{Search: strings.Join(words, " "), System: b.system})
+	add := func(group string, listed []snippetlist.Entry) {
+		for _, l := range listed {
+			e := newSnippetEntry(l)
+			first, further := e.summary()
+			out = append(out, command{id: e.key(), name: clean(e.Name, false), desc: strings.TrimSpace(first + " " + further),
+				group: group, icon: e.icon(), found: len(words) > 0, others: !l.Own,
+				run: func(m *Model) { m.useSnippet(b, e, false) }})
+		}
 	}
-	return out
+	add(snippetGroup, v.Own)
+	for _, name := range b.others() {
+		add(snippetGroup+" from "+clean(b.label(name), false), ofSource(v.Others, name))
+	}
+	return out, v.Rest
 }
 
+const worstRank = 3
+
 // rank is how well a command matches the words, the lower the better, and
-// whether it does. First letters go first: "sr" is "Split right".
+// whether it does. What others wrote comes last.
 func rank(c command, words []string) (int, bool) {
+	r, ok := match(c, words)
+	if c.others {
+		r += worstRank + 1
+	}
+	return r, ok || c.found
+}
+
+// match is the rank by the name. First letters go first: "sr" is "Split right".
+func match(c command, words []string) (int, bool) {
 	name, typed := strings.ToLower(c.name), strings.Join(words, " ")
 	var first strings.Builder
 	for _, w := range strings.FieldsFunc(name, func(r rune) bool { return unicode.IsSpace(r) || r == '-' }) {
@@ -207,7 +235,7 @@ func rank(c command, words []string) (int, bool) {
 	case holdsAll(name, words):
 		return 2, true
 	}
-	return 3, holdsAll(name+" "+c.desc, words)
+	return worstRank, holdsAll(name+" "+c.desc, words)
 }
 
 // ranked keeps the matches, the best first, in their order where they match alike.
@@ -234,6 +262,11 @@ func (m *Model) commandRows(list []command, headed bool, width int) (out []listR
 	return out
 }
 
+// iconWidth is the width of the column of icons before the names in a list.
+func (m *Model) iconWidth() int {
+	return m.method.StringWidth(m.iconStyles().Icon(look.IconActions)) + 1
+}
+
 // commandRow is one line of name, description and key, in the narrow view a
 // line of name and key and one of the description.
 func (m *Model) commandRow(c command, width int) []listRow {
@@ -242,7 +275,7 @@ func (m *Model) commandRow(c command, width int) []listRow {
 	key := cut(c.key, width/2)
 	keyWidth := m.method.StringWidth(key)
 	styles := m.iconStyles()
-	icons := m.method.StringWidth(styles.Icon(look.IconActions)) + 1 // the column before the names
+	icons := m.iconWidth()
 	icon := span{" " + m.pad(styles.Icon(c.icon), icons), accent}
 	if m.narrow() {
 		room := width - keyWidth - icons - 3
