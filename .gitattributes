@@ -18,3 +18,5 @@ skills/** text eol=lf
 internal/agent/integration/assets/** text eol=lf
 # The published schema is compared byte for byte.
 api/*.json -text
+# Upstream source keeps its exact bytes and is not counted as code of this project.
+third_party/** -text linguist-vendored

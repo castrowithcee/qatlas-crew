@@ -1231,12 +1231,14 @@ Requirements: Go 1.26.8, Zig 0.17.1, [just](https://github.com/casey/just), a C 
 `pkg-config`. On Windows, run `just` from a shell with `bash`, such as Git Bash.
 
 ```sh
-just deps        # download, verify and build libghostty-vt 1.1.0, fetch Go modules
+just deps        # build libghostty-vt from third_party/, fetch Go modules
 just run version
 just test-fast   # format, vet and tests
 ```
 
-`just deps` downloads the libghostty-vt release, checks its SHA-256 checksum and builds it with Zig into `build/`.
+The source of libghostty-vt is part of this repository, with the packages it needs and the changes of this project.
+`just deps` builds it with Zig into `build/`, again whenever that source changes. See
+[third_party/README.md](third_party/README.md) for where it comes from and how to update it.
 Further recipes: `test-changed` (the fast tests of the packages changed since `origin/main`, as a pull request runs
 them), `test-repeat` (new and changed tests five times), `test` (all tests, as in the final check), `snap-update`
 (rewrite screen snapshots), `build-all` (programs for Linux and Windows on Linux, for macOS on macOS,
