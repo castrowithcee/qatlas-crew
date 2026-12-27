@@ -212,12 +212,13 @@ func (s *Server) Serve(l proto.Listener) error {
 	s.dropScrollbacks()
 	s.adoptEarlier()
 	saving, keeping := s.startSaving(), s.startContents()
+	// Before any client, so that the log names the server a client has spoken to.
+	s.log.Info("serving", "version", s.opts.Version)
 	accepting := make(chan struct{})
 	go func() {
 		defer close(accepting)
 		s.accept(l)
 	}()
-	s.log.Info("serving", "version", s.opts.Version)
 	s.paneWork.Add(1)
 	go s.watchGit()
 	if s.opts.RuleClient != nil {
