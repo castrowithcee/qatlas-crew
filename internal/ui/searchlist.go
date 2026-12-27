@@ -354,7 +354,8 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 			add(Surface{ID: "row:" + id, Rect: at}, target{kind: onItem, action: "row", id: state.ID(l.rows[i].id)})
 			for _, link := range l.rows[i].links {
 				add(Surface{ID: "link:" + id + ":" + link.name, Rect: Rect{at.X + link.x, at.Y, link.width, 1}},
-					target{kind: onItem, action: "link", id: state.ID(link.name)})
+					target{kind: onItem, action: "link", id: state.ID(link.name),
+						tip: "Show only what has the tag " + clean(link.name, false)})
 			}
 		}
 	}
@@ -362,7 +363,7 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 		s.tabs.place(l.tabs, add)
 	}
 	for i, r := range l.chipsAt {
-		add(Surface{ID: "chip:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "filter", row: i})
+		add(Surface{ID: "chip:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "filter", row: i, tip: l.chips[i].tip})
 	}
 }
 

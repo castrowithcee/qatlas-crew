@@ -190,10 +190,10 @@ func (l windowLayout) place(m *Model, add func(Surface, target)) {
 	add(Surface{ID: "outside", Rect: Rect{0, 0, m.width, m.height}}, target{kind: onOutside})
 	add(Surface{ID: "popup", Rect: l.box}, target{kind: onPopup})
 	for i, b := range l.manage {
-		add(Surface{ID: b.surface, Rect: l.manageAt[i]}, b.target)
+		add(Surface{ID: b.surface, Rect: l.manageAt[i]}, b.tipped())
 	}
 	for i, b := range l.buttons {
-		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.target)
+		add(Surface{ID: b.surface, Rect: l.buttonsAt[i]}, b.tipped())
 	}
 	add(Surface{ID: "popupclose", Rect: l.close}, target{kind: onOutside})
 }

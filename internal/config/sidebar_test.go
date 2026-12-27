@@ -33,6 +33,7 @@ func TestSidebarWidthAndSwitchProblems(t *testing.T) {
 		"status_indicators: emoji":     `"dots" or "symbols"`,
 		"redraw_on_focus_gained: []":   "true or false",
 		"prompt_new_workspace_name: x": "true or false",
+		"tooltips: 2":                  "true or false",
 	} {
 		c, probs := Parse("config.yaml", []byte("format: 1\n"+line+"\n"))
 		if len(probs) != 1 || probs[0].Line != 2 || !strings.Contains(probs[0].Msg, reason) {

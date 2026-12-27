@@ -18,6 +18,7 @@ var about = map[string]string{
 	"Filter": "By name", "Clear filter": "Show all again", "Sort": "Take the next order",
 	"Refresh": "Ask the server again", "Back": "To the list",
 	"Git": "Show this repository there", "Files": "Show this repository there",
+	"Copy path": "The full path of the repository",
 }
 
 func describe(a look.Action) look.Action {

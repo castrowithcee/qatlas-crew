@@ -37,6 +37,7 @@ type dialog struct {
 	note    string   // quiet words below them that stay, "" for none
 	input   *renaming
 	buttons []string
+	tips    []string // of the buttons that buttonTips does not know
 	accept  func(*Model)
 	picks   []func(*Model)    // what each button does instead of accept
 	refused func(*Model)      // what closing it without an answer does, nil for nothing
@@ -76,7 +77,11 @@ func (d *dialog) window(m *Model) popupWindow {
 func (d *dialog) windowButtons() (out []windowButton) {
 	main := d.main()
 	for i, label := range d.buttons {
-		out = append(out, windowButton{label: label, surface: "choice:" + strconv.Itoa(i), target: target{kind: onItem, row: i},
+		at := target{kind: onItem, row: i}
+		if i < len(d.tips) {
+			at.tip = d.tips[i]
+		}
+		out = append(out, windowButton{label: label, surface: "choice:" + strconv.Itoa(i), target: at,
 			main: i == main, cancel: d.closes(i) && i != main, chosen: i == d.at})
 	}
 	return out
