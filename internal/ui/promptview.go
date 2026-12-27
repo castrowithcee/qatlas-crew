@@ -302,7 +302,7 @@ func (m *Model) promptClick(place promptPlace, g Gesture) {
 	click := tea.MouseClickMsg(mouseAt(g, g.X, g.Y))
 	r := mouse.Handle(click)
 	if id, ok := look.Clicked(r); ok {
-		m.promptButton(place, id, g)
+		m.pressPromptButton(place, id, g)
 		return
 	}
 	if w.editor == nil {
@@ -316,8 +316,8 @@ func (m *Model) promptClick(place promptPlace, g Gesture) {
 	m.promptResult(w, res)
 }
 
-// promptButton does what the button of that ID says.
-func (m *Model) promptButton(place promptPlace, id string, g Gesture) {
+// pressPromptButton does what the button of that ID says.
+func (m *Model) pressPromptButton(place promptPlace, id string, g Gesture) {
 	w := place.w
 	switch id {
 	case promptApply:

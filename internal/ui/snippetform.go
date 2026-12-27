@@ -236,6 +236,7 @@ func (m *Model) askDeleteSnippet(b snippetBook, e snippetEntry) {
 			} else {
 				err = b.sources[e.source].Remove(e.ID, e.Revision)
 			}
+			m.syncSnippetsSoon()
 			m.listSnippets(m.readSnippets(b.pane), "")
 			switch {
 			case errors.Is(err, snippets.ErrChanged):

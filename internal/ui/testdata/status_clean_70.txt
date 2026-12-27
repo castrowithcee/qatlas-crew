@@ -1,20 +1,20 @@
-| ≡ Menu   + New space    │  1   ×  +  ◫     ⊞   ⎇   ✎   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×  +  ◫ Split   ⊞   ⎇   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │                                            |
 | · one                   │                                            |
 |                         │                                            |
 |                         │                                            |
 |                         │                                            |
 |      « Hide sidebar                                                  |
-| ⎇ feature/round-the-total-only-once  clean  pushed  ~/repos/shop-api |
+| ⎇ feature/round-the-total-only-once  clean  pushed     ✎ Edit prompt |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaa...aaa.aaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa.aaa.aaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab............................................|
 |dddeeedddddddddddddddddddb............................................|
 |.........................b............................................|
 |.........................b............................................|
 |.........................b............................................|
 |aaaaaaaaaaaaaaaaaaaaaaaaaa............................................|
-|.bbfffffffffffffffffffffffffffffffff..ggggg..bbbbbb..bbbbbbbbbbbbbbbb.|
+|.bbfffffffffffffffffffffffffffffffff..ggggg..bbbbbb...................|
 
 a "\x1b[2;7m"
 b "\x1b[90m"

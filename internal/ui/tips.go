@@ -47,6 +47,31 @@ var buttonTips = map[string]string{
 	setUpLabel: "Copy qcrew to this machine",
 }
 
+// sourceTips say what the buttons of the snippet sources do, by the ID the panel gives them up to its colon.
+var sourceTips = map[string]string{
+	"connect": "Connect a private repository for your snippets", "add": "Add a repository to read snippets from",
+	"sync:": "Transfer to and from the repository now", "disconnect:": "Stop transferring, the snippets stay",
+	"remove:": "Remove this source", "switch:": "Show the snippets of this source, or not",
+	"access:": "Give a token or a deploy key", "key:": "Show the deploy key of this source",
+	"hostkey:": "Look at the key of the server", "token": "Store a token for the server",
+	"token:": "Delete the token from this device", "deploykey": "Make a key for this repository alone",
+	"copy": "Copy the public key", "trust": "Accept the key of this server", "retry": "Do it once more",
+	"reload": "Read the sources again", "giveup": "Forget this connection", "later": "Leave this for now",
+	"cancel": "Close without doing it", "cancel:": "Stop what is running",
+}
+
+// sourceTip is the tooltip of an item of the panel of the snippet sources, "" for what is none of its buttons.
+func sourceTip(item string) string {
+	id, ok := strings.CutPrefix(item, "\x00M")
+	if i := strings.IndexByte(id, ':'); i >= 0 {
+		id = id[:i+1]
+	}
+	if !ok {
+		return ""
+	}
+	return sourceTips[id]
+}
+
 // layoutTips say where a button of the prompt editor puts it.
 var layoutTips = map[string]string{
 	"line": "A line below the terminal", "below": "Below the terminal", "beside": "Beside the terminal",
@@ -179,6 +204,8 @@ func (m *Model) statusTip(action string) string {
 		return "Open Git for this folder"
 	case statusFolder:
 		return "Show the repositories of this folder"
+	case statusPrompt:
+		return Tip("", frameTips[onEditPrompt].sentence, m.promptKey(), 0)
 	case statusUpdate:
 		return Tip("", "Get the newest version", m.boundKey("update", 0), 0)
 	case statusTransfers:

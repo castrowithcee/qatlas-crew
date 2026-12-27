@@ -17,14 +17,14 @@ func ctrlKey(id state.ID, r rune) string {
 	return fmt.Sprintf(`pane.key {"pane":%q,"key":{"rune":%d,"mods":2,"from_bytes":true}}`, id, r)
 }
 
-// Without settings nothing but the two keys of the list is taken from a program,
-// not even from that of an agent.
+// Without settings nothing but the two keys of the list is taken from a program, from that of an agent also the key of
+// its prompt.
 func TestFactoryKeysLeaveTheRestToTheProgram(t *testing.T) {
 	f, id := claude(t, wide, 24)
 	f.readKeys(factoryBindings)
 	var msgs []tea.Msg
 	for r := 'a'; r <= 'z'; r++ {
-		if r != 'b' {
+		if r != 'b' && r != 'g' {
 			msgs = append(msgs, tea.KeyPressMsg{Code: r, Mod: tea.ModCtrl})
 		}
 		msgs = append(msgs, alt(r), altCtrl(r), tea.KeyPressMsg{Code: r, Text: string(r)})

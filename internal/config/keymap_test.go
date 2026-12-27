@@ -80,7 +80,7 @@ func TestOwnKeys(t *testing.T) {
 	wantKeys(t, k, "reload_config")
 	wantKeys(t, k, "next_workspace", "f5")
 	wantKeys(t, k, "close_tab", "ctrl+e")
-	if cfg.PromptKey != "" {
+	if cfg.PromptKey != "ctrl+g" {
 		t.Errorf("prompt_key %q", cfg.PromptKey)
 	}
 	if t9, ok := k.Direct("alt+9"); !ok || t9 != (Target{"switch_workspace", 9}) {

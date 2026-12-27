@@ -87,6 +87,9 @@ func (m *Model) offersPrompt() bool {
 	return !m.away() && !m.areaHasKeys() && editsPrompt(m.client.Pane(m.client.Focused()).Agent)
 }
 
+// promptButton reports that the frame has the button "Edit prompt".
+func (m *Model) promptButton() bool { return !m.covered() && m.offersPrompt() }
+
 // editOrType opens the prompt of the focused pane, or passes the key on to a
 // pane without an agent.
 func (m *Model) editOrType(k hostKey) {

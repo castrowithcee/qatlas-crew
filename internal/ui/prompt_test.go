@@ -448,7 +448,32 @@ func TestPromptOfferedAfterAFailedRead(t *testing.T) {
 	}
 }
 
-// The button is in the tab row, with a status line and without one.
+// The key of the factory settings opens the prompt of an agent and goes to every other program.
+func TestDefaultPromptKey(t *testing.T) {
+	f, id := claude(t, wide, 24)
+	f.readKeys(factoryBindings)
+	f.press("ctrl+g")
+	f.want(opened(id))
+	f.press("esc")
+	f.server.Requests()
+	typed := func(what string) {
+		t.Helper()
+		f.send(keys("ctrl+g")...)
+		if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "pane.key ") || f.model.prompt() != nil {
+			t.Errorf("%s: requests %q", what, got)
+		}
+	}
+	f.readKeys("format: 1\nprompt_key: \"\"\n")
+	typed("switched off")
+	f.readKeys(factoryBindings)
+	for _, program := range []string{"", "vim"} {
+		f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Title: program})
+		f.settle()
+		typed("in " + program)
+	}
+}
+
+// The button is in the status line, or in the tab row without one.
 func TestPromptButton(t *testing.T) {
 	for _, line := range []bool{true, false} {
 		f, id := claude(t, wide, 24)
@@ -456,7 +481,9 @@ func TestPromptButton(t *testing.T) {
 		f.model.relayout()
 		f.settle()
 		f.server.Requests()
-		f.on("prompt")
+		f.mustHave(!line, "prompt")
+		f.mustHave(line, "status:prompt")
+		f.on(map[bool]string{true: "status:prompt", false: "prompt"}[line])
 		f.settle()
 		f.want(opened(id))
 		if f.promptText() != promptText {

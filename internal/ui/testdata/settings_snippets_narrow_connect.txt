@@ -1,0 +1,70 @@
+| Settings saved at once               × |
+| ────────────────────────────────────── |
+|  Snippets ▾                            |
+| ────────────────────────────────────── |
+| Use a private one, empty or with       |
+| snippets from another device of        |
+| yours. Every git server works.         |
+|                                        |
+|           ╭─────────────────────────╮  |
+| > Address │                         │  |
+|           ╰─────────────────────────╯  |
+|           Such as                      |
+|           git@example.com:you/snippet  |
+|           s.git                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                 Cancel      Connect    |
+| ────────────────────────────────────── |
+| Run button                             |
+| Off: a snippet is only put in, you     |
+| send it yourself                       |
+|  ● on                                  |
+| ────────────────────────────────────── |
+|                                        |
+
+|.aaaaaaaabbbbbbbbbbbbbb.................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.cccccccccccccccccccccccccccccccccccccc.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.........|
+|........................................|
+|...........ddddddddddddddddddddddddddd..|
+|.eeeeeeeeeed.f.......................d..|
+|...........ddddddddddddddddddddddddddd..|
+|...........bbbbbbb......................|
+|...........bbbbbbbbbbbbbbbbbbbbbbbbbbb..|
+|...........bbbbb........................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|...............cccccccccc..ccccccccccc..|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.aaaaaaaaaa.............................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.bbbbbbbbbbbbbbbb.......................|
+|.gggggg.................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[2;7m"
+d "\x1b[34m"
+e "\x1b[1;34m"
+f "\x1b[1;2;7m"
+g "\x1b[32m"
+cursor none

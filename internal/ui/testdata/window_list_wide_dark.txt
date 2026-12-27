@@ -8,7 +8,7 @@
 |     │  ❯ follow log              journalctl -fu {{service}}                                        │     |
 |     │  ❯ restart                 systemctl restart {{service}}                                     │     |
 |     │                                                                                              │     |
-|     │                                                                                              │     |
+|     │  Qatlas has some useful ones too. Turn them on  ×                                            │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -33,7 +33,7 @@
 |dddddbdfffeeeeeeeeeeeeeeeeeeeeeeddffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbdfffeeeeeeeeeeeeeeeeeeeeeeddfffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
+|dddddbdffffffffffffffffffffffffffffffffffllllllllllllfffddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|

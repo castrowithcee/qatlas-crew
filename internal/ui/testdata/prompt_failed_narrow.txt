@@ -1,4 +1,4 @@
-|  1   ×   +   ◫   ✎ Edit prompt   ⤢   ≡   Actions |
+|  1   ×   +   ◫ Split             ⤢   ≡   Actions |
 |                                                  |
 |                                                  |
 |                                                  |
@@ -27,9 +27,9 @@
 |│                                                │|
 |│                          Cancel   Apply   Send │|
 |└────────────────────────────────────────────────┘|
-|                                                  |
+|                                    ✎ Edit prompt |
 
-|aaaaaaaa.bbb.bbb.bbbbbbbbbbbbbbb.bbb.bbb.bbbbbbbbb|
+|aaaaaaaa.bbb.bbbbbbbbb...........bbb.bbb.bbbbbbbbb|
 |..................................................|
 |..................................................|
 |..................................................|
@@ -58,7 +58,7 @@
 |c................................................c|
 |c.........................bbbbbbbb.bbbbbbb.aaaaaac|
 |cccccccccccccccccccccccccccccccccccccccccccccccccc|
-|..................................................|
+|...................................eeeeeeeeeeeeeee|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"

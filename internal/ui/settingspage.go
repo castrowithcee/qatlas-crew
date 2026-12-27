@@ -24,13 +24,15 @@ type settingsPage struct {
 	path    string
 	file    config.File
 	section int
-	at      int  // the control that has the keyboard
-	pressed Rect // where the last control that ran shows
-	first   int  // the first line that shows
-	picking bool
-	editing string // the key whose value is typed
-	input   renaming
-	note    string // why the last change was not made
+	at      int // the control that has the keyboard
+	// inSources says that the panel of the snippet sources has it instead.
+	inSources bool
+	pressed   Rect // where the last control that ran shows
+	first     int  // the first line that shows
+	picking   bool
+	editing   string // the key whose value is typed
+	input     renaming
+	note      string // why the last change was not made
 
 	list      string // the key whose list is open
 	listFirst int    // the first choice that shows
@@ -53,6 +55,7 @@ type settingsLayout struct {
 	windowLayout
 	selector, body, note Rect
 	divider              Rect   // between the sections and the settings
+	panel                Rect   // of the snippet sources, above the body
 	sections             []Rect // empty while the list of the narrow view is closed
 	items                []settingsItem
 	controls             []settingsControl // of all items, in order
@@ -81,6 +84,9 @@ func (p *settingsPage) layout(m *Model) settingsLayout {
 	}
 	l.items = settingsSections[p.section].items(m, p)
 	p.content(m, &l)
+	if p.snippets() {
+		p.splitSources(&l)
+	}
 	for _, it := range l.items {
 		l.controls = append(l.controls, it.controls...)
 	}
@@ -123,7 +129,7 @@ func (p *settingsPage) scroll(m *Model, by int) {
 func (p *settingsPage) show(m *Model, section int) {
 	n := len(settingsSections)
 	p.section, p.picking = (section+n)%n, false
-	p.at, p.first, p.editing, p.note, p.list = 0, 0, "", "", ""
+	p.at, p.first, p.editing, p.note, p.list, p.inSources = 0, 0, "", "", "", false
 	if load := settingsSections[p.section].load; load != nil {
 		load(m, p)
 	}
@@ -222,8 +228,7 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 		return
 	}
 	l := p.layout(m)
-	if l.list.open() {
-		p.listKey(m, k, l.list)
+	if p.partKey(m, k, l) {
 		return
 	}
 	switch k.Code {
@@ -257,9 +262,21 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	}
 }
 
+// partKey gives the key to the open list or the panel of the snippet sources, if one takes it.
+func (p *settingsPage) partKey(m *Model, k tea.Key, l settingsLayout) bool {
+	if l.list.open() {
+		p.listKey(m, k, l.list)
+		return true
+	}
+	return p.snippets() && p.sourcesKey(m, k)
+}
+
 func (p *settingsPage) paste(m *Model, text string) {
 	if p.editing != "" {
 		p.input.Insert(text)
+		m.relayout()
+	} else if p.inSources && m.sources.open {
+		m.sources.panel.Paste(text)
 		m.relayout()
 	}
 }
@@ -278,6 +295,10 @@ func (p *settingsPage) bars(m *Model) []Bar {
 func (p *settingsPage) place(m *Model, add func(Surface, target)) {
 	l := p.layout(m)
 	l.place(m, add)
+	if l.panel.Height > 0 {
+		add(Surface{ID: "sources", Rect: l.panel}, target{kind: onItem, action: "sources"})
+		p.placeSourceTips(m, l.panel, add)
+	}
 	if l.selector.Height > 0 {
 		add(Surface{ID: "settingspick", Rect: l.selector}, target{kind: onItem, action: "pick", tip: "Choose a section of the settings"})
 	}
@@ -310,6 +331,8 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 		return
 	}
 	switch {
+	case t.action == "sources":
+		p.sourcesGesture(m, g)
 	case g.Kind == WheelStep && !g.Sideways:
 		p.scroll(m, g.Steps)
 	case t.action == actField && m.fieldGesture(&p.input, g):
@@ -323,6 +346,10 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	case t.action == "section":
 		p.show(m, t.row)
 	case t.action == "control":
+		p.inSources = false
+		if m.sources.open {
+			m.sources.panel.SetFocused(false)
+		}
 		p.run(m, t.row)
 	}
 }
@@ -347,6 +374,7 @@ func (p *settingsPage) draw(m *Model, c *canvas) *tea.Cursor {
 	for i := range min(len(l.notes), l.note.Height) {
 		c.line(l.note.X, l.note.Y+i, l.note.Width, span{l.notes[i], look.Current().Mode})
 	}
+	p.drawSources(m, c, l.panel)
 	cursor := p.drawBody(m, c, l)
 	if l.list.open() {
 		p.drawList(m, c, l.list)
