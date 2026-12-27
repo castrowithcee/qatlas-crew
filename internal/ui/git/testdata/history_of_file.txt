@@ -1,5 +1,5 @@
- ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +                                           ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
- + New space   ≡ Menu    │‹ Changes  demo  History  main                                                    ⧉ All files
+ ≡ Menu   + New space    │  1   ×   +                                           ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │‹ Changes  demo  History  main                                                    ⧉ All files
  · demo                  │──────────────────────────────────────────────────────────────────────────────────────────────
    main                  │File: docs/new.md
                          │  0000040 2026-02-10 Ada Example     main  Commit number 40                                  ▐
