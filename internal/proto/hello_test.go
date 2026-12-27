@@ -60,6 +60,18 @@ func TestHandshakeUsesCommonCapabilities(t *testing.T) {
 	}
 }
 
+func TestHandshakeNamesTheServerSystem(t *testing.T) {
+	for _, os := range []string{"plan9", ""} { // an older server names none
+		cc, sc := connect(t, Hello{Version: 1, MinVersion: 1}, Hello{Version: 1, MinVersion: 1, OS: os})
+		if cc.err != nil || sc.err != nil {
+			t.Fatal(cc.err, sc.err)
+		}
+		if got := cc.conn.Agreed().PeerOS; got != os {
+			t.Errorf("client learned %q, want %q", got, os)
+		}
+	}
+}
+
 func TestDeltaNeedsCapability(t *testing.T) {
 	cc, sc := connect(t, Hello{Version: 1, MinVersion: 1}, Hello{Version: 1, MinVersion: 1, Capabilities: []string{CapScreenDelta}})
 	if cc.err != nil || sc.err != nil {
@@ -89,6 +101,7 @@ func TestHandshakeRefusesBadHello(t *testing.T) {
 		"long cap":  {Version: 1, MinVersion: 1, Capabilities: []string{repeat("c", maxCapName+1)}},
 		"many caps": {Version: 1, MinVersion: 1, Capabilities: make([]string, maxCaps+1)},
 		"long prog": {Version: 1, MinVersion: 1, Program: repeat("p", maxProgram+1)},
+		"long os":   {Version: 1, MinVersion: 1, OS: repeat("o", maxOS+1)},
 	} {
 		if err := h.validate(""); err == nil {
 			t.Errorf("%s accepted", name)
@@ -124,7 +137,11 @@ func mustJSON(t *testing.T, v any) []byte {
 func TestHelloExamples(t *testing.T) {
 	hello := Hello{Kind: kindHello, Version: 1, MinVersion: 1, Capabilities: []string{CapScreenDelta}, Program: "0.1.0"}
 	welcome := Hello{Kind: kindWelcome, Version: 1, MinVersion: 1, Capabilities: []string{CapScreenDelta}, Program: "0.1.0"}
-	for name, h := range map[string]Hello{"hello_client.json": hello, "hello_server.json": welcome} {
+	named := welcome
+	named.OS = "windows"
+	for name, h := range map[string]Hello{
+		"hello_client.json": hello, "hello_server.json": welcome, "hello_server_os.json": named,
+	} {
 		file := example(t, name, string(mustJSON(t, h))+"\n")
 		var got Hello
 		if err := json.Unmarshal([]byte(file), &got); err != nil || !reflect.DeepEqual(got, h) || got.validate(h.Kind) != nil {

@@ -40,6 +40,12 @@ snippets:
 // path returned is that file.
 func snipping(t *testing.T, width, height int, content string, set ...func(*Sidebar)) (*fixture, string, state.ID) {
 	t.Helper()
+	return snippingOn(t, "", width, height, content, set...)
+}
+
+// snippingOn is snipping with a server that names its operating system.
+func snippingOn(t *testing.T, os string, width, height int, content string, set ...func(*Sidebar)) (*fixture, string, state.ID) {
+	t.Helper()
 	path := filepath.Join(t.TempDir(), ".qatlas", "snippets.yaml")
 	if content != "" {
 		writeSnippets(t, path, content)
@@ -48,7 +54,7 @@ func snipping(t *testing.T, width, height int, content string, set ...func(*Side
 	for _, s := range set {
 		s(side)
 	}
-	f := startSide(t, width, height, side, onePane)
+	f := startOn(t, os, width, height, side, onePane)
 	id := f.client.Focused()
 	f.program(id, "bash")
 	return f, path, id

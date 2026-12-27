@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 	"io"
+	"runtime"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -130,7 +131,7 @@ func (c *client) handshake() error {
 			proto.CapAllKeys, proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify,
 			proto.CapBackground, proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover,
 			proto.CapTransfer},
-		Program: c.s.opts.Version,
+		Program: c.s.opts.Version, OS: runtime.GOOS,
 	})
 	c.conn = conn
 	return err

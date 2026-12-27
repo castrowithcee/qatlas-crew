@@ -54,6 +54,8 @@ type command struct {
 	find                bool   // listed only once something is typed
 	navigate            bool   // a key of navigate mode
 	icon                tui.IconName
+	found               bool // the search of the snippets has found it
+	others              bool // from others, listed after all else
 	run                 func(*Model)
 }
 
@@ -85,7 +87,7 @@ func (m *Model) commandScope() commandScope {
 	return s
 }
 
-// commands lists what can be done, what is about the shown pane or area first.
+// commands lists what can be done but for the snippets, what is about the shown pane or area first.
 func (m *Model) commands(s commandScope) []command {
 	out := slices.Clone(s.actions)
 	if m.editable(s) {
@@ -105,7 +107,7 @@ func (m *Model) commands(s commandScope) []command {
 	}
 	out = append(append(append(out, pane...), m.ownCommands(s)...), m.openAreaCommands()...)
 	out = append(out, m.previewCommands(s)...)
-	return append(append(out, crew...), snippetCommands(s.book)...)
+	return append(out, crew...)
 }
 
 // editable reports that the prompt of the pane can be edited, and is not yet.

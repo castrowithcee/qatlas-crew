@@ -412,20 +412,15 @@ translations:
 // otherSource is a second source of the collection.
 func otherSource(t *testing.T, f *fixture, path string, readonly bool) (snippetBook, snippetEntry) {
 	t.Helper()
-	dir := filepath.Join(strings.TrimSuffix(path, ".yaml"), "team")
-	source, err := snippets.NewSource(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	stored, err := source.Add(snippets.Snippet{Name: "shared", Command: "uptime"})
-	if err != nil {
-		t.Fatal(err)
+	files := map[string]string{snippets.SourceFile: "name: Team\n", "snippets/shared.yaml": "name: shared\ntext: uptime\n"}
+	if addSource(t, path, "team", files); !readonly {
+		mayWrite(t, path, "team")
 	}
 	b := f.model.readSnippets(f.client.Focused())
-	b.sources["team"], b.names = source, map[string]string{"team": "Team"}
-	b.readonly = map[string]bool{"team": readonly}
-	e := snippetEntry{"team", stored}
-	b.all = append(b.all, e)
+	e, ok := b.find(snippetID + "team/shared")
+	if !ok {
+		t.Fatalf("no snippet of the team in %+v", b.all)
+	}
 	return b, e
 }
 
@@ -510,4 +505,26 @@ func TestSnippetFormNarrow(t *testing.T) {
 	// The title has no room for the whole note, the content says it.
 	f.model.editSnippet(b, &e)
 	f.says("your own version")
+}
+
+func TestOwnVersionKeepsCommentsAndUnknownKeys(t *testing.T) {
+	f, path, _ := threeSources(t, "linux", wide, 30)
+	writeSnippets(t, sourceFile(path, "qatlas", "undo"),
+		"# keeps the files\nname: undo last commit\ntext: git reset --soft HEAD~1\nlater: yes\n")
+	f.searchSnippets("undo")
+	f.clickText("Edit")
+	f.formTo(partText)
+	f.put(" -q")
+	// The original changes under the form, which then says so and saves on the next try.
+	writeSnippets(t, sourceFile(path, "qatlas", "undo"),
+		"# keeps the files\nname: undo last commit\ntext: git reset --soft HEAD~1\nlater: no\n")
+	f.press("ctrl+s")
+	f.says("changed meanwhile")
+	f.press("ctrl+s")
+	got := content(t, snippetFile(path, "undo-last-commit"))
+	for _, want := range []string{"# keeps the files", "later: no", "-q", "replaces: qatlas/undo"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no %q in:\n%s", want, got)
+		}
+	}
 }
