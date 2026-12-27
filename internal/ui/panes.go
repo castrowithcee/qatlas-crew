@@ -41,10 +41,10 @@ func (m *Model) tiles(l layout) []tile {
 	return out
 }
 
-// tileOf places the pane of the tab of a group. It may have the size of another
-// client, so it need not fit.
+// tileOf places the pane of the tab of a group. The tab may have the size of
+// another client, and the screen that of another place, so neither need fit.
 func (m *Model) tileOf(g group) tile {
-	id, full := g.tab.Pane.ID, state.Rect{W: g.tab.Cols, H: g.tab.Rows}
+	id, full := g.tab.Terminal(), state.Rect{W: g.tab.Cols, H: g.tab.Rows}
 	sp := m.space()
 	return tile{
 		id: id, tab: g.tab, outer: within(g.at, full), inner: within(g.at, m.client.Framing().Inner(full)),

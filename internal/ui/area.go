@@ -47,9 +47,10 @@ type areaTab struct {
 	Area
 	state.Content
 	tab, space, group state.ID
-	told              bool // that it is on the screen
-	forgone           bool // the user agreed to lose its work
-	asked             bool // about its work after its tab was gone
+	from              state.ID // for a file the tab with the folder it was opened for, if that is an otherTab
+	told              bool     // that it is on the screen
+	forgone           bool     // the user agreed to lose its work
+	asked             bool     // about its work after its tab was gone
 }
 
 func (a *areaTab) place() state.ID {
@@ -133,7 +134,7 @@ func (m *Model) areaSpace() *state.Space {
 // areaHasKeys reports that what is typed goes to an area, which is so in a tab without a terminal.
 func (m *Model) areaHasKeys() bool {
 	_, tab := m.client.Tab()
-	return tab != nil && tab.Kind != state.KindTerminal
+	return tab != nil && tab.Terminal() == ""
 }
 
 // activeArea is the area of the active tab, nil for a terminal.
@@ -148,7 +149,7 @@ func (m *Model) activeArea() *areaTab {
 // areaOf is the area of a tab, which it makes for a new one. It is nil for a terminal and for what this version does
 // not know.
 func (m *Model) areaOf(sp *state.Space, t *state.Tab) *areaTab {
-	if t.Kind == state.KindTerminal || m.areas.make == nil {
+	if t.Terminal() != "" || m.areas.make == nil {
 		return nil
 	}
 	if a := m.areaByID(t.ID); a != nil && a.shows(t) {
@@ -253,9 +254,9 @@ func tabIn(c *client.Client, id state.ID) (*state.Space, *state.Tab) {
 	return nil, nil
 }
 
-// toTerminal gives the keyboard to the terminal used last in the space.
+// toTerminal gives the keyboard to the terminal that goes with the active tab.
 func (m *Model) toTerminal() {
-	if id := m.client.Terminal(); id != "" && !m.away() {
+	if id := m.terminal(); id != "" && !m.away() {
 		m.focusPane(id)
 	}
 }
@@ -299,7 +300,7 @@ func (m *Model) broadcast(msg tea.Msg) {
 // placeAreas makes the areas on the screen react to the mouse.
 func (m *Model) placeAreas(l layout, add func(Surface, target)) {
 	for _, g := range l.groups {
-		if g.tab != nil && g.tab.Kind != state.KindTerminal {
+		if g.tab != nil && g.tab.Terminal() == "" {
 			add(Surface{ID: "areabody:" + string(g.tab.ID), Rect: g.at}, target{kind: onAreaBody, id: g.tab.ID})
 		}
 	}
@@ -316,7 +317,7 @@ func (m *Model) areaGesture(t target, g Gesture) {
 // the keyboard.
 func (m *Model) drawAreas(c *canvas, l layout) (at *tea.Cursor) {
 	for _, g := range l.groups {
-		if g.tab == nil || g.tab.Kind == state.KindTerminal || g.at.Width <= 0 || g.at.Height <= 0 {
+		if g.tab == nil || g.tab.Terminal() != "" || g.at.Width <= 0 || g.at.Height <= 0 {
 			continue
 		}
 		a := m.areaByID(g.tab.ID)

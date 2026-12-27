@@ -116,21 +116,42 @@ func (c *client) paneInset(p api.PaneInset) (any, error) {
 			return errNotAttached
 		}
 		if c.insets == nil {
-			c.insets = map[state.ID]api.PaneInset{}
+			c.insets = map[state.ID]paneInset{}
 		}
-		c.insets[p.Pane] = p
+		c.insets[p.Pane] = paneInset{PaneInset: p}
 		c.s.sync(launch{}) // no event says so
 		return nil
 	})
 }
 
-// inset is how many columns and rows of a pane are kept free. The caller holds
-// s.mu.
-func (s *Server) inset(id state.ID) (cols, rows int) {
+// paneInset is what a client keeps free, and the tab where it has the pane.
+type paneInset struct {
+	api.PaneInset
+	tab state.ID
+}
+
+// inset is how many columns and rows of a pane are kept free in the tab that decides
+// its size. What a client covers in another one does not count. The caller holds s.mu.
+func (s *Server) inset(id, tab state.ID) (cols, rows int) {
 	for c := range s.clients {
-		if c.inFront() {
-			cols, rows = max(cols, c.insets[id].Cols), max(rows, c.insets[id].Rows)
+		in, ok := c.insets[id]
+		if !ok || !c.inFront() {
+			continue
+		}
+		// Out of sight it stays where the client had the pane last.
+		if sp, t, err := s.session.TabFor(c.id, id); err == nil && (in.tab == "" || c.at(sp.ID)) {
+			in.tab = t.ID
+			c.insets[id] = in
+		}
+		if in.tab == tab {
+			cols, rows = max(cols, in.Cols), max(rows, in.Rows)
 		}
 	}
 	return cols, rows
+}
+
+// at reports whether c looks at the space. The caller holds s.mu.
+func (c *client) at(space state.ID) bool {
+	v, err := c.s.session.View(c.id)
+	return err == nil && v.Space == space
 }

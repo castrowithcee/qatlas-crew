@@ -8,7 +8,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
 
-	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -63,6 +62,7 @@ type command struct {
 type commandScope struct {
 	on      viewed
 	pane    state.ID
+	mirror  state.ID  // the tab it was seen in, if that is a mirror
 	area    *areaTab  // that has the keyboard, nil for a pane
 	actions []command // of that area
 	book    snippetBook
@@ -74,11 +74,11 @@ const (
 )
 
 func (m *Model) commandScope() commandScope {
-	s := commandScope{on: m.client, pane: m.client.Focused(), area: m.activeArea()}
+	s := commandScope{on: m.client, pane: m.client.Focused(), mirror: m.mirror(), area: m.activeArea()}
 	if s.area != nil {
 		s.actions = m.areaCommands(s.area)
 	}
-	if pane := m.client.Terminal(); pane != "" {
+	if pane := m.terminal(); pane != "" {
 		s.book = m.readSnippets(pane)
 	}
 	return s
@@ -217,7 +217,7 @@ func (m *Model) numbered(action string) (out []string) {
 	case "switch_tab":
 		if sp, _ := m.client.Tab(); sp != nil {
 			for _, t := range sp.Tabs {
-				out = append(out, "Tab "+clean(TabName(sp, t), false))
+				out = append(out, "Tab "+clean(TabName(m.client.Client, sp, t), false))
 			}
 		}
 	case "switch_workspace":
@@ -238,11 +238,16 @@ func (m *Model) numbered(action string) (out []string) {
 // runAction does an action on the pane the list was opened over. If that has
 // gone it does none that is about spaces, tabs or panes.
 func (m *Model) runAction(s commandScope, t config.Target) {
-	if _, tab := m.paneByID(s.pane); tab != nil && s.pane != m.client.Focused() && !m.away() {
-		m.client.Act(api.MethodPaneFocus, api.Target{ID: s.pane})
+	_, tab := m.paneByID(s.pane)
+	switch _, seen := m.tab(s.mirror); {
+	case m.away():
+	case seen != nil:
+		m.selectTab(s.mirror)
+	case tab != nil && s.mirror == "": // without its mirror the pane is not what the user meant
+		m.goToPane(s.pane)
 	}
 	m.client.Ordered(func() {
-		if (m.client.Focused() != s.pane || m.activeArea() != s.area) && !config.IsGlobal(t.Action) {
+		if (m.client.Focused() != s.pane || m.mirror() != s.mirror || m.activeArea() != s.area) && !config.IsGlobal(t.Action) {
 			m.hintRefused("Not done: the pane has changed")
 			return
 		}

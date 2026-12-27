@@ -62,7 +62,7 @@ func (c *client) fileLater(ctx context.Context, cancel context.CancelFunc, fn fu
 }
 
 // fileRoot returns the folder the request starts in: the one it names, else that of the space, as git reads it, of the
-// worktree of the group it names, or the one a tab without a terminal shows.
+// worktree of the group it names, or the one of a tab without a terminal of its own.
 func (c *client) fileRoot(at api.FilesAt) (string, error) {
 	if at.Root != "" {
 		if !validDir(at.Root) {
@@ -82,11 +82,12 @@ func (c *client) fileRoot(at api.FilesAt) (string, error) {
 	return "", invalid("the folder of the space is not known")
 }
 
-// placeFolder is the folder of a space, worktree group or tab without a terminal, unknown for one on another machine.
+// placeFolder is the folder of a space, worktree group or tab without a terminal of its own, unknown for one on another
+// machine.
 // The caller holds s.mu.
 func (s *Server) placeFolder(id state.ID) (folder, error) {
 	if sp, t, err := s.session.FindTab(id); err == nil && t.Kind != state.KindTerminal && sp.Host == "" {
-		return folder{dir: t.Dir}, nil
+		return s.folderOf(t), nil
 	}
 	sp, group, err := s.session.FindPlace(id)
 	switch {

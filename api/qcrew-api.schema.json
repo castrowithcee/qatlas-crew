@@ -73,6 +73,10 @@
       {
         "name": "tab.kinds",
         "summary": "a tab can show an overview, files, git or a file in place of a terminal"
+      },
+      {
+        "name": "tab.mirrors",
+        "summary": "a tab can show the terminal of a tab in another space"
       }
     ]
   },
@@ -1038,6 +1042,10 @@
                         {
                           "items": {
                             "properties": {
+                              "away": {
+                                "description": "dir is another folder than that of the space",
+                                "type": "boolean"
+                              },
                               "back": {
                                 "description": "tab it was opened from, which shows again when it closes",
                                 "type": "string"
@@ -1064,12 +1072,17 @@
                                   "overview",
                                   "files",
                                   "git",
-                                  "file"
+                                  "file",
+                                  "mirror"
                                 ],
                                 "type": "string"
                               },
                               "name": {
                                 "description": "name of the tab, empty for its position in the space or what it shows",
+                                "type": "string"
+                              },
+                              "of": {
+                                "description": "pane of another space whose terminal a mirror shows",
                                 "type": "string"
                               },
                               "path": {
@@ -1092,6 +1105,10 @@
                                       },
                                       "name": {
                                         "description": "name of the pane",
+                                        "type": "string"
+                                      },
+                                      "place": {
+                                        "description": "mirror whose room decides the size of the terminal, unset for the tab of the pane",
                                         "type": "string"
                                       }
                                     },
@@ -1169,7 +1186,7 @@
                 "type": "string"
               },
               "pane": {
-                "description": "focused pane, unset for a tab without a terminal",
+                "description": "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
                 "type": "string"
               },
               "shown": {
@@ -1713,6 +1730,10 @@
                         {
                           "items": {
                             "properties": {
+                              "away": {
+                                "description": "dir is another folder than that of the space",
+                                "type": "boolean"
+                              },
                               "back": {
                                 "description": "tab it was opened from, which shows again when it closes",
                                 "type": "string"
@@ -1739,12 +1760,17 @@
                                   "overview",
                                   "files",
                                   "git",
-                                  "file"
+                                  "file",
+                                  "mirror"
                                 ],
                                 "type": "string"
                               },
                               "name": {
                                 "description": "name of the tab, empty for its position in the space or what it shows",
+                                "type": "string"
+                              },
+                              "of": {
+                                "description": "pane of another space whose terminal a mirror shows",
                                 "type": "string"
                               },
                               "path": {
@@ -1767,6 +1793,10 @@
                                       },
                                       "name": {
                                         "description": "name of the pane",
+                                        "type": "string"
+                                      },
+                                      "place": {
+                                        "description": "mirror whose room decides the size of the terminal, unset for the tab of the pane",
                                         "type": "string"
                                       }
                                     },
@@ -1844,7 +1874,7 @@
                 "type": "string"
               },
               "pane": {
-                "description": "focused pane, unset for a tab without a terminal",
+                "description": "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
                 "type": "string"
               },
               "shown": {
@@ -2340,6 +2370,10 @@
                         {
                           "items": {
                             "properties": {
+                              "away": {
+                                "description": "dir is another folder than that of the space",
+                                "type": "boolean"
+                              },
                               "back": {
                                 "description": "tab it was opened from, which shows again when it closes",
                                 "type": "string"
@@ -2366,12 +2400,17 @@
                                   "overview",
                                   "files",
                                   "git",
-                                  "file"
+                                  "file",
+                                  "mirror"
                                 ],
                                 "type": "string"
                               },
                               "name": {
                                 "description": "name of the tab, empty for its position in the space or what it shows",
+                                "type": "string"
+                              },
+                              "of": {
+                                "description": "pane of another space whose terminal a mirror shows",
                                 "type": "string"
                               },
                               "path": {
@@ -2394,6 +2433,10 @@
                                       },
                                       "name": {
                                         "description": "name of the pane",
+                                        "type": "string"
+                                      },
+                                      "place": {
+                                        "description": "mirror whose room decides the size of the terminal, unset for the tab of the pane",
                                         "type": "string"
                                       }
                                     },
@@ -2471,7 +2514,7 @@
                 "type": "string"
               },
               "pane": {
-                "description": "focused pane, unset for a tab without a terminal",
+                "description": "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
                 "type": "string"
               },
               "shown": {
@@ -7654,7 +7697,7 @@
     },
     {
       "name": "tab.open",
-      "summary": "Open the overview, files or git of a space or a file in a tab, or find the open one",
+      "summary": "Open the overview, files or git of a space, a file or a mirror of a terminal in a tab, or find the open one",
       "command": "qcrew tab open",
       "args": {
         "properties": {
@@ -7670,18 +7713,41 @@
             "description": "worktree group of the space whose folder it shows instead",
             "type": "string"
           },
+          "index": {
+            "description": "position of a new tab in the stack, from 0, in place of the end",
+            "type": "integer"
+          },
           "kind": {
-            "description": "what it shows: overview, files, git or file",
+            "description": "what it shows: overview, files, git, file or mirror, the terminal of another space",
             "enum": [
               "overview",
               "files",
               "git",
-              "file"
+              "file",
+              "mirror"
             ],
+            "type": "string"
+          },
+          "of": {
+            "description": "pane of another space to mirror, or whose folder to show in place of that of the space",
             "type": "string"
           },
           "path": {
             "description": "the file to show, below the folder",
+            "type": "string"
+          },
+          "ratio": {
+            "description": "share of the split stack for the new one, 0 for the default",
+            "type": "number"
+          },
+          "side": {
+            "description": "side of the stack for a new stack with a new tab: left, right, up or down",
+            "enum": [
+              "left",
+              "right",
+              "up",
+              "down"
+            ],
             "type": "string"
           },
           "space": {
@@ -12423,7 +12489,7 @@
                     "type": "string"
                   },
                   "pane": {
-                    "description": "focused pane, unset for a tab without a terminal",
+                    "description": "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
                     "type": "string"
                   },
                   "shown": {
@@ -13572,7 +13638,7 @@
             "type": "string"
           },
           "pane": {
-            "description": "focused pane, unset for a tab without a terminal",
+            "description": "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
             "type": "string"
           },
           "shown": {

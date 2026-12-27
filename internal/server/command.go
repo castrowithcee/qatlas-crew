@@ -162,11 +162,15 @@ func (c *client) runBackground(at invocation) error {
 func (c *client) runInPane(at invocation) (any, error) {
 	at.launch.Env = at.active
 	res, err := c.create(at.launch, true, func(s *state.Session) (*state.Tab, error) {
-		id, err := s.SplitPane(at.Pane, state.Right, 0)
+		_, from, err := s.TabFor(c.id, at.Pane)
 		if err != nil {
 			return nil, err
 		}
-		_, t, err := s.FindPane(id)
+		id, err := s.SplitStack(from.Stack, state.Right, 0, "", from.Group)
+		if err != nil {
+			return nil, err
+		}
+		_, t, err := s.FindTab(id)
 		return t, err
 	})
 	if err != nil {

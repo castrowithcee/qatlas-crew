@@ -362,7 +362,7 @@ func (m *Model) agentPlace(e agentEntry, room int, name uv.Style) []span {
 			texts = append(texts, span{clean(g.Name, false), look.Current().Quiet})
 		}
 	}
-	texts = append(texts, span{TabName(e.space, e.tab), look.Current().Quiet})
+	texts = append(texts, span{TabName(e.view.c, e.space, e.tab), look.Current().Quiet})
 	var parts []span
 	var widths []int
 	for _, s := range texts {

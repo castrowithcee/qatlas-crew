@@ -68,7 +68,7 @@ func TestSpaceMenu(t *testing.T) {
 	f := start(t, wide, 24, spacesNamed("api", "web"))
 	web := f.space("web").ID
 	f.rightClick("space:" + string(web))
-	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Close")
+	f.wantEntries("Copy path", "Insert path into shell", "Pin to top", "Rename", "Open beside", "Close")
 	f.choose("Rename")
 	f.typeText("2")
 	f.press("enter")

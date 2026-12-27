@@ -206,7 +206,7 @@ type View struct {
 	Client state.ClientID `json:"client"`
 	Space  state.ID       `json:"space,omitempty"`
 	Tab    state.ID       `json:"tab,omitempty"`
-	Pane   state.ID       `json:"pane,omitempty"` // focused, unset for a tab without a terminal
+	Pane   state.ID       `json:"pane,omitempty"` // focused, see state.Tab.Terminal: that of a mirror is in another space
 	// Terminal is set in place of Pane: the pane used last in the space, if it has any.
 	Terminal state.ID `json:"terminal,omitempty"`
 	// Stack is the active stack, Tab is the active one of it. Active lists the

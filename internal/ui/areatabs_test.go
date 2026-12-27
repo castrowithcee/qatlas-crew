@@ -93,8 +93,8 @@ func TestFilesOfTwoFoldersSideBySide(t *testing.T) {
 	f.settle()
 	f.opens(state.KindFiles)
 	_, tree := f.client.Tab()
-	if own.ID == tree.ID || tree.Group != login.Group || TabName(sp, own) != "Files" || TabName(f.model.space(), tree) != "Files · login" {
-		t.Fatalf("tabs %q and %q", TabName(sp, own), TabName(f.model.space(), tree))
+	if own.ID == tree.ID || tree.Group != login.Group || TabName(f.client, sp, own) != "Files" || TabName(f.client, f.model.space(), tree) != "Files · login" {
+		t.Fatalf("tabs %q and %q", TabName(f.client, sp, own), TabName(f.client, f.model.space(), tree))
 	}
 	f.model.moveBeside(tree.ID, tree.Stack, api.Right)
 	f.settle()

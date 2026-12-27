@@ -207,6 +207,7 @@ func (s *Session) ZoomStacks(space ID, on bool) error {
 	}
 	sp.Zoomed = on
 	s.stacksChanged(sp)
+	s.settlePlaces()
 	return nil
 }
 
@@ -257,7 +258,7 @@ func (s *Session) MoveTabTo(id, stack ID, index int) error {
 	if err != nil {
 		return err
 	}
-	if err := checkLeave(src, dst, t); err != nil {
+	if err := s.checkLeave(src, dst, t); err != nil {
 		return err
 	}
 	s.moveTabTo(src, dst, t, stack, index)
@@ -265,7 +266,8 @@ func (s *Session) MoveTabTo(id, stack ID, index int) error {
 }
 
 func (s *Session) moveTabTo(src, dst *Space, t *Tab, stack ID, index int) {
-	rest := slices.DeleteFunc(slices.Clone(dst.Tabs), func(o *Tab) bool { return o == t })
+	mirror := dst.ShowingPane(t.Pane.ID) // goes with the move
+	rest := slices.DeleteFunc(slices.Clone(dst.Tabs), func(o *Tab) bool { return o == t || o == mirror })
 	at, seen := len(rest), 0
 	for i, o := range rest {
 		if o.Stack != stack {
@@ -291,7 +293,7 @@ func (s *Session) MoveTabBeside(id, stack ID, d Direction, ratio float64) error 
 	if err != nil {
 		return err
 	}
-	if err := checkLeave(src, dst, t); err != nil {
+	if err := s.checkLeave(src, dst, t); err != nil {
 		return err
 	}
 	if t.Stack == stack && len(src.StackTabs(stack)) == 1 {
@@ -302,14 +304,14 @@ func (s *Session) MoveTabBeside(id, stack ID, d Direction, ratio float64) error 
 	return nil
 }
 
-// moveTab puts a tab into a stack of dst, at index in the tabs of that space. If src
-// has no other tab, it goes.
+// moveTab puts a tab into a stack of dst, at index in the tabs of that space without a
+// mirror of it, which goes. If src has no other tab, it goes too.
 func (s *Session) moveTab(src, dst *Space, t *Tab, stack ID, index int) {
 	from := t.Stack
 	if from == stack {
 		src.Tabs = move(src.Tabs, slices.Index(src.Tabs, t), index)
 	} else {
-		var follow []*client
+		mirror, follow := s.meetMirror(dst, t)
 		for _, c := range s.clients {
 			if c.tab() == t.ID {
 				follow = append(follow, c)
@@ -320,6 +322,9 @@ func (s *Session) moveTab(src, dst *Space, t *Tab, stack ID, index int) {
 		t.Stack = stack
 		for _, c := range follow {
 			c.show(dst, t)
+		}
+		if mirror != nil {
+			s.dropEmpty(dst, mirror.Stack)
 		}
 	}
 	if src != dst {

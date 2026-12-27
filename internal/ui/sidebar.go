@@ -278,7 +278,7 @@ func (m *Model) viewEntries(v *machineView) []sideEntry {
 
 func groupStatus(c *client.Client, sp *state.Space, group state.ID) (status string) {
 	for _, t := range sp.Tabs {
-		if t.Group == group {
+		if t.Group == group && t.Kind != state.KindMirror {
 			status = api.MoreUrgent(status, c.AgentStatus(t.ID))
 		}
 	}

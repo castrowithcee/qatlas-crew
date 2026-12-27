@@ -70,10 +70,11 @@ func tabRows(v view, space, _ state.ID) output.Collection {
 		}
 		for _, t := range sp.Tabs {
 			row := output.Row{"short": v.model.Short(t.ID), "id": string(t.ID),
-				"space": string(sp.ID), "name": sp.TabName(t), "panes": paneCount(t), "agents": v.AgentStatus[t.ID]}
+				"space": string(sp.ID), "name": v.model.TabName(sp, t), "panes": paneCount(t), "agents": v.AgentStatus[t.ID]}
 			addReported(&out, row, "kind", string(t.Kind))
 			addReported(&out, row, "dir", t.Dir)
 			addReported(&out, row, "path", t.Path)
+			addReported(&out, row, "of", string(t.Of))
 			out.Rows = append(out.Rows, row)
 		}
 	}

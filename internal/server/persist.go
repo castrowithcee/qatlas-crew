@@ -103,7 +103,7 @@ func content(v state.Saved) []byte {
 	for _, sp := range v.Session.Spaces {
 		sp.Cols, sp.Rows, sp.OneTab = 0, 0, false
 		for _, t := range sp.Tabs {
-			t.Cols, t.Rows = 0, 0
+			t.Cols, t.Rows, t.Pane.Place = 0, 0, ""
 		}
 	}
 	data, _ := json.Marshal(state.Capture(v.Session, v.Panes))
@@ -265,7 +265,7 @@ func (s *Server) revive(saved state.Saved) {
 }
 
 func validContent(t *state.Tab) bool {
-	return (t.Kind == state.KindTerminal || validDir(t.Dir)) && (t.Kind != state.KindFile || checkTabPath(t.Path) == nil)
+	return (t.Dir == "" || validDir(t.Dir)) && (t.Kind != state.KindFile || checkTabPath(t.Path) == nil)
 }
 
 // checkSaved applies to a loaded session what applies to requests.

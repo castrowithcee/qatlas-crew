@@ -13,7 +13,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -61,7 +60,7 @@ func narrowArrange(width, height int, full, back bool) layout {
 // clearFoot ends a tab without a terminal above the row that leads back, which only that has.
 func (l *layout) clearFoot() {
 	for i := range l.groups {
-		if g := &l.groups[i]; l.foot.Height > 0 && g.tab != nil && g.tab.Kind != state.KindTerminal {
+		if g := &l.groups[i]; l.foot.Height > 0 && g.tab != nil && g.tab.Terminal() == "" {
 			g.at.Height = min(g.at.Height, l.foot.Y-g.at.Y)
 		}
 	}
@@ -69,7 +68,7 @@ func (l *layout) clearFoot() {
 
 // leadsBack reports that the narrow view has a way back from what shows, see leaveTab.
 func (m *Model) leadsBack() bool {
-	return m.areaHasKeys() && (m.client.Terminal() != "" || m.backToFiles())
+	return m.areaHasKeys() && (m.terminal() != "" || m.backToFiles())
 }
 
 // buttonRect is where the large button is, the lowest rows of foot.
@@ -100,13 +99,13 @@ func (m *Model) renameTabDialog(input *renaming) {
 	if t == nil {
 		return
 	}
-	before := TabName(sp, t)
+	before := TabName(m.client.Client, sp, t)
 	m.pop = &dialog{
 		title: "Rename tab", input: input, buttons: []string{"Save", "Cancel"},
 		lost: func(m *Model) bool { _, t := m.tab(id); return t == nil },
 		accept: func(m *Model) {
 			sp, t := m.tab(id)
-			if name := strings.TrimSpace(input.String()); t != nil && name != before && renamesTab(sp, t, name) {
+			if name := strings.TrimSpace(input.String()); t != nil && name != before && m.renamesTab(sp, t, name) {
 				m.client.Act(api.MethodTabRename, api.Rename{ID: id, Name: name})
 			}
 		},
@@ -343,17 +342,14 @@ func (m *Model) standText(width int) string {
 	return text + " · " + m.method.Truncate(head, max(room, 1), "…") + changes
 }
 
-// gitHead is the branch of the space or worktree in view, or the number of
-// repositories in its folder, and the number of changed files.
+// gitHead is the branch of the folder in view, or the number of repositories in it,
+// and the number of changed files.
 func (m *Model) gitHead() (head string, files int) {
-	sp := m.areaSpace()
-	if sp == nil {
-		return "", 0
-	}
-	if info, ok := m.client.Git(sp.ID); ok {
-		return clean(info.Branch, false), info.Files
-	}
-	if sum, ok := m.client.Folder(sp.ID); ok {
+	git, sum := m.stand()
+	switch {
+	case git != nil:
+		return clean(git.Branch, false), git.Files
+	case sum != nil:
 		return strconv.Itoa(sum.Repos) + " repos", sum.Files
 	}
 	return "", 0

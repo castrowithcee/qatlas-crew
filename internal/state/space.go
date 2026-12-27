@@ -142,6 +142,9 @@ func (s *Session) dropSpace(sp *Space) {
 	}
 	s.Spaces = slices.Delete(s.Spaces, i, i+1)
 	s.emit(Event{Kind: EvSpaceClosed, Space: sp.ID})
+	for _, t := range sp.Tabs {
+		s.endMirrors(t)
+	}
 }
 
 func b2i(b bool) int {
@@ -263,12 +266,13 @@ func (s *Session) dropTab(sp *Space, t *Tab) {
 	}
 	s.emit(Event{Kind: EvTabClosed, Space: sp.ID, Tab: t.ID, Stack: t.Stack})
 	s.dropEmpty(sp, t.Stack)
+	s.endMirrors(t)
 }
 
 // MoveTab puts a tab at index in a space, which may be another one, where it
 // goes into the stack NewTab would take. The tab and its panes keep their IDs.
-// The last tab of a space cannot leave it, nor one without a terminal, and a tab
-// leaving its space drops its worktree group.
+// The last tab of a space cannot leave it, nor one that shows a folder or file, and a
+// tab leaving its space drops its worktree group. A mirror of it there goes.
 func (s *Session) MoveTab(id, space ID, index int) error {
 	src, t, err := s.FindTab(id)
 	if err != nil {
@@ -282,20 +286,22 @@ func (s *Session) MoveTab(id, space ID, index int) error {
 		s.moveTab(src, dst, t, t.Stack, index)
 		return nil
 	}
-	if err := checkLeave(src, dst, t); err != nil {
+	if err := s.checkLeave(src, dst, t); err != nil {
 		return err
 	}
 	s.moveTab(src, dst, t, s.stackFor(dst), index)
 	return nil
 }
 
-func checkLeave(src, dst *Space, t *Tab) error {
+func (s *Session) checkLeave(src, dst *Space, t *Tab) error {
 	switch {
 	case src == dst:
-	case t.Kind != KindTerminal:
+	case t.Kind != KindTerminal && t.Kind != KindMirror:
 		return fmt.Errorf("%w: a tab that shows %s stays in the space with its folder", ErrInvalid, t.Kind)
 	case len(src.Tabs) == 1:
 		return fmt.Errorf("%w: last tab of a space cannot move", ErrInvalid)
+	case t.Kind == KindMirror:
+		return s.checkMirror(dst, t.Of)
 	}
 	return nil
 }
@@ -364,7 +370,10 @@ func (s *Session) SetTabGroup(tab, group ID) error {
 	if err := checkGroup(sp, group); err != nil {
 		return err
 	}
-	if t.Kind != KindTerminal {
+	switch {
+	case t.Kind == KindMirror:
+		return fmt.Errorf("%w: a mirror belongs to no worktree", ErrInvalid)
+	case t.Kind != KindTerminal:
 		return fmt.Errorf("%w: a tab that shows %s belongs to the folder it shows", ErrInvalid, t.Kind)
 	}
 	t.Group = group

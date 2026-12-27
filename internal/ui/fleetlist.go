@@ -75,7 +75,7 @@ func (m *Model) openSpace(machine string, id state.ID) {
 // openAgent shows the pane of an agent, on whichever machine it is.
 func (m *Model) openAgent(machine string, pane state.ID) {
 	if machine == m.machine.now.ID {
-		m.focusPane(pane)
+		m.goToPane(pane)
 		return
 	}
 	m.showMachine(machine, destination{pane: pane})

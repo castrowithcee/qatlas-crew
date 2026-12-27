@@ -41,7 +41,10 @@ func TestNamesOfFileTabs(t *testing.T) {
 		want[id] = one.name
 	}
 	for _, tab := range sp.Tabs {
-		if got := TabName(sp, tab); want[tab.ID] != "" && got != want[tab.ID] {
+		if tab.Kind != state.KindFile {
+			continue
+		}
+		if got := TabName(nil, sp, tab); got != want[tab.ID] {
 			t.Errorf("%s in %s is called %q, want %q", tab.Path, tab.Dir, got, want[tab.ID])
 		}
 	}

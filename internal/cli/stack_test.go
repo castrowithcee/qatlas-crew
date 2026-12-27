@@ -92,6 +92,35 @@ func TestTabsWithoutATerminal(t *testing.T) {
 	qcrew(t, 0, "stop")
 }
 
+func TestMirrorFromTheCommandLine(t *testing.T) {
+	l := newHome(t)
+	t.Setenv(envSession, "")
+	t.Setenv(envPane, "")
+	startSession(t, l, "default")
+	ctl(t, "", 0, "space", "create", "--name", "here", "--dir", realDir(t))
+	ctl(t, "", 0, "space", "create", "--name", "agents", "--dir", realDir(t))
+	ctl(t, "", 0, "tab", "open", "w1", "mirror", "--of", "w2:p1", "--side", "right")
+	out, _ := ctl(t, "", 0, "tab", "list", "--output", "json")
+	var tabs []map[string]any
+	if err := json.Unmarshal([]byte(out), &tabs); err != nil {
+		t.Fatal(err)
+	}
+	out, _ = ctl(t, "", 0, "pane", "get", "w2:p1", "--output", "json")
+	if len(tabs) != 3 || tabs[1]["kind"] != "mirror" || tabs[1]["name"] != "agents" || tabs[1]["panes"] != 0.0 ||
+		!strings.Contains(out, `"id":"`+tabs[1]["of"].(string)+`"`) {
+		t.Errorf("tabs %v, pane %s", tabs, out)
+	}
+	if _, msg := ctl(t, "", 1, "pane", "close", "w1:p2"); !strings.Contains(msg, "of another space and has no terminal of its own") {
+		t.Errorf("closing its pane: %s", msg)
+	}
+	if _, msg := ctl(t, "", 1, "tab", "open", "w2", "mirror", "--of", "w2:p1"); !strings.Contains(msg, "in this space already") {
+		t.Errorf("its own space: %s", msg)
+	}
+	ctl(t, "", 0, "tab", "close", "w1:t2")
+	ctl(t, "", 0, "pane", "get", "w2:p1")
+	qcrew(t, 0, "stop")
+}
+
 func TestFileInATab(t *testing.T) {
 	l := newHome(t)
 	t.Setenv(envSession, "")

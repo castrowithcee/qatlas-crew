@@ -2,6 +2,7 @@ package clienttest
 
 import (
 	"cmp"
+	"errors"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -26,8 +27,8 @@ func (s *Server) newTab(p params) (state.ID, error) {
 	return s.session.NewTab(p.Space, p.Name, p.Group)
 }
 
-// openTab is tab.open, which always shows the tab. A folder is "/work", or that of the
-// worktree group. The caller holds mu.
+// openTab is tab.open, which always shows the tab. A folder is "/work", that of the
+// worktree group, or what the info of the pane says. The caller holds mu.
 func (s *Server) openTab(p params) error {
 	if p.Space == "" {
 		p.Space = s.session.LastSpace(me)
@@ -42,6 +43,11 @@ func (s *Server) openTab(p params) error {
 	}
 	path, _ := p.Path.(string)
 	shows := state.Content{Kind: p.Kind, Dir: dir, Path: path}
+	if p.Of != "" {
+		if shows, err = s.contentOf(p); err != nil {
+			return err
+		}
+	}
 	if t := sp.ShowingSame(shows, p.Group); t != nil {
 		return s.session.SelectTab(me, t.ID)
 	}
@@ -49,7 +55,33 @@ func (s *Server) openTab(p params) error {
 	if err != nil {
 		return err
 	}
-	return s.session.SelectTab(me, id)
+	_, t, err := s.session.FindTab(id)
+	switch {
+	case err != nil:
+	case p.Side != "":
+		err = s.session.MoveTabBeside(id, t.Stack, sides[p.Side], p.Ratio)
+	case p.Index != nil:
+		err = s.session.MoveTabTo(id, t.Stack, *p.Index)
+	}
+	return errors.Join(err, s.session.SelectTab(me, id))
+}
+
+// contentOf is what tab.open shows of a pane, tab or space. The caller holds mu.
+func (s *Server) contentOf(p params) (state.Content, error) {
+	of, dir := p.Of, ""
+	if _, t, err := s.session.FindTab(p.Of); err == nil {
+		of, dir = t.Key(), t.Dir
+		if t.Kind == state.KindMirror && p.Kind != state.KindMirror {
+			of = t.Of
+		}
+	} else if _, err := s.session.FindSpace(p.Of); err == nil {
+		of = s.session.LastPane(me, p.Of)
+	}
+	if p.Kind == state.KindMirror {
+		return state.Content{Kind: p.Kind, Of: of}, nil
+	}
+	dir = cmp.Or(dir, s.describe(of).Dir, "/work")
+	return state.Content{Kind: p.Kind, Dir: dir, Away: dir != "/work"}, nil
 }
 
 // stack answers the methods on stacks. The caller holds mu.
@@ -74,7 +106,7 @@ func (s *Server) stack(method string, p params) error {
 	case api.MethodStackZoom:
 		return s.zoomStacks(p)
 	case api.MethodStackMoveTab:
-		return s.session.MoveTabTo(p.Tab, p.Stack, p.Index)
+		return s.session.MoveTabTo(p.Tab, p.Stack, p.index())
 	case api.MethodStackSplitTab:
 		return s.session.MoveTabBeside(p.Tab, p.Stack, sides[p.Direction], p.Ratio)
 	case api.MethodStackResize:

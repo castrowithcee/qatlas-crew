@@ -77,7 +77,7 @@ var fieldDocs = map[string]string{
 	"api.View.client": "the calling client",
 	"api.View.space":  "space in view",
 	"api.View.tab":    "tab in view",
-	"api.View.pane":   "focused pane, unset for a tab without a terminal",
+	"api.View.pane":   "focused pane, unset for a tab without a terminal; that of a mirror is in another space",
 	"api.View.stack":  "active stack of the space",
 	"api.View.active": "active tab of every stack of the space",
 	"api.View.shown":  "those of them in sight, only the tab in view while one stack shows alone",

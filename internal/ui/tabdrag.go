@@ -119,9 +119,10 @@ func (m *Model) moveTab(id state.ID, index int) {
 
 // tabAim is the tab being dragged and where the pointer has taken it.
 type tabAim struct {
-	tab  state.ID
-	x, y int
-	left bool // it was clearly taken out of its row, not just nudged by a click
+	tab   state.ID // for an agent its mirror, "" if it has none yet
+	agent bool     // it is an agent of the sidebar
+	x, y  int
+	left  bool // it was clearly taken out of its row, not just nudged by a click
 }
 
 // dragTab follows a dragged tab: into the row of a group, or over its tiles.
@@ -133,7 +134,7 @@ func (m *Model) dragTab(id state.ID, x, y int) {
 			left = true
 		}
 	}
-	m.aim, m.tabDrop, m.dirty = &tabAim{id, x, y, left}, drop, true
+	m.aim, m.tabDrop, m.dirty = &tabAim{tab: id, x: x, y: y, left: left}, drop, true
 }
 
 func (m *Model) endTabDrag() { m.aim, m.tabDrop, m.dirty = nil, nil, true }
@@ -169,10 +170,18 @@ func (m *Model) zonesAt(tab state.ID, x, y int) (group, []dropZone) {
 	}
 	for _, g := range m.layout().groups {
 		if g.at.contains(x, y) {
-			return g, dropZones(g.at, func(side dropSide) bool { return m.movesTab(tab, g.id, side) })
+			return g, dropZones(g.at, func(side dropSide) bool { return m.takesDrop(tab, g.id, side) })
 		}
 	}
 	return group{}, nil
+}
+
+// takesDrop is movesTab for what is being dragged. An agent can always go into a group, if only to show its tab.
+func (m *Model) takesDrop(tab, stack state.ID, side dropSide) bool {
+	if m.aim.agent && (side == dropIn || tab == "") {
+		return true
+	}
+	return m.movesTab(tab, stack, side)
 }
 
 // movesTab reports whether dropping a tab on a side of a group would change anything.
@@ -210,29 +219,44 @@ func touches(sp *state.Space, a, b state.ID, d state.Direction) bool {
 	return to.Y+to.H == from.Y && from.X == to.X && from.W == to.W
 }
 
+// dropPlace is where something dragged goes: before the tab of index in a group, or in a new one on a side of it.
+type dropPlace struct {
+	stack state.ID
+	index int
+	side  string // "" for in the group
+}
+
+// dropPlace is the place at x, y for the dragged tab, false if there is none.
+func (m *Model) dropPlace(tab state.ID, x, y int) (dropPlace, bool) {
+	if stack, drop := m.rowSlot(x, y); drop != nil {
+		return dropPlace{stack: stack, index: drop.index}, true
+	}
+	g, zones := m.zonesAt(tab, x, y)
+	z, ok := zoneAt(zones, x, y)
+	if !ok {
+		return dropPlace{}, false
+	}
+	return dropPlace{g.id, len(m.space().StackTabs(g.id)), directionNames[dropDirections[z.side]]}, true
+}
+
 // dropTab puts the dragged tab where it was let go, if that is a place for it.
 func (m *Model) dropTab(id state.ID, x, y int) {
 	m.dragTab(id, x, y)
 	defer m.endTabDrag()
-	_, t := m.tab(id)
-	if t == nil {
-		return
+	if at, ok := m.dropPlace(id, x, y); ok {
+		m.putTab(id, at)
 	}
-	if stack, drop := m.rowSlot(x, y); drop != nil {
-		if stack == t.Stack {
-			m.moveTab(id, drop.index)
-		} else {
-			m.moveInto(id, stack, drop.index)
-		}
-		return
-	}
-	g, zones := m.zonesAt(id, x, y)
-	switch z, ok := zoneAt(zones, x, y); {
-	case !ok:
-	case z.side == dropIn:
-		m.moveInto(id, g.id, len(m.space().StackTabs(g.id)))
+}
+
+func (m *Model) putTab(id state.ID, at dropPlace) {
+	switch _, t := m.tab(id); {
+	case t == nil:
+	case at.side != "":
+		m.moveBeside(id, at.stack, at.side)
+	case at.stack == t.Stack:
+		m.moveTab(id, at.index)
 	default:
-		m.moveBeside(id, g.id, directionNames[dropDirections[z.side]])
+		m.moveInto(id, at.stack, at.index)
 	}
 }
 

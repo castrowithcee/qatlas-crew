@@ -6,6 +6,7 @@
 package ui
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 	"strings"
@@ -34,7 +35,7 @@ var gotoFilters = []struct{ status, label string }{
 func (m *Model) showGoTo() {
 	var at state.ID
 	if _, tab := m.client.Tab(); tab != nil {
-		at = tab.Key()
+		at = cmp.Or(tab.Terminal(), tab.Key())
 	}
 	list := &searchList{
 		title: "Go to", hint: "Search space, branch, folder or agent",
@@ -112,6 +113,9 @@ func (m *Model) gotoSpaceRows(v *machineView, sp *state.Space, words []string, s
 	spaceHit := holdsAll(clean(head, false), words)
 	var panes []listRow
 	for _, t := range sp.Tabs {
+		if t.Kind == state.KindMirror { // it is listed where it is
+			continue
+		}
 		info := v.c.Pane(t.Pane.ID)
 		if t.Kind != state.KindTerminal {
 			info = api.Pane{Dir: t.Dir}
@@ -123,15 +127,14 @@ func (m *Model) gotoSpaceRows(v *machineView, sp *state.Space, words []string, s
 			panes = append(panes, m.gotoPaneRow(v, sp, t, info, width))
 		}
 	}
-	if len(panes) == 0 {
-		return nil
-	}
 	row := listRow{head: true, spans: []span{
 		{" " + clean(sp.Name, false), uv.Style{Attrs: uv.AttrBold}},
 		{"  " + clean(about, false), look.Current().Quiet},
 	}}
 	if spaceHit && status == "" {
 		row.id = gotoSpace + string(scopedID(v.ID, sp.ID))
+	} else if len(panes) == 0 {
+		return nil
 	}
 	return append([]listRow{row}, panes...)
 }
@@ -159,7 +162,7 @@ func (m *Model) dirOf(v *machineView, dir string) string {
 
 // gotoText is what the search looks at for a tab beside its space.
 func (m *Model) gotoText(v *machineView, sp *state.Space, t *state.Tab, info api.Pane) string {
-	text := []string{TabName(sp, t), programName(t, info), info.Dir, m.dirOf(v, info.Dir), info.Title, t.Pane.Name}
+	text := []string{TabName(v.c, sp, t), programName(t, info), info.Dir, m.dirOf(v, info.Dir), info.Title, t.Pane.Name}
 	if g := groupOf(sp, t); g != nil {
 		text = append(text, g.Name, g.Branch, g.Path)
 	}
@@ -185,7 +188,7 @@ func groupOf(sp *state.Space, t *state.Tab) *state.Group {
 
 // gotoPaneRow is the line of a tab. A folder that is too long loses its start.
 func (m *Model) gotoPaneRow(v *machineView, sp *state.Space, t *state.Tab, info api.Pane, width int) listRow {
-	place := TabName(sp, t)
+	place := TabName(v.c, sp, t)
 	if g := groupOf(sp, t); g != nil && t.Kind == state.KindTerminal {
 		place = clean(g.Name, false) + " · " + place
 	}

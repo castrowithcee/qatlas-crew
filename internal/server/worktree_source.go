@@ -83,7 +83,9 @@ func (c *client) spaceIn(root string) state.ID {
 	c.s.mu.Lock()
 	var ids []state.ID
 	for _, sp := range c.s.session.Spaces {
-		ids = append(ids, sp.ID)
+		if sp.HomeTab().Kind != state.KindMirror { // it has no folder of its own
+			ids = append(ids, sp.ID)
+		}
 	}
 	c.s.mu.Unlock()
 	for _, id := range ids {

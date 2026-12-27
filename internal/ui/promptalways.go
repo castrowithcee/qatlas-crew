@@ -42,7 +42,7 @@ func (m *Model) followAlways() {
 // standLines gives the agents on the screen the lines they do not have yet.
 func (m *Model) standLines() {
 	for _, g := range m.layout().groups {
-		if g.tab == nil || g.tab.Kind != state.KindTerminal {
+		if g.tab == nil || g.tab.Terminal() == "" {
 			continue
 		}
 		t := m.tileOf(g)

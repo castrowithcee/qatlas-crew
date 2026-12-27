@@ -49,10 +49,14 @@ func (m *Model) tab(id state.ID) (*state.Space, *state.Tab) {
 
 func (m *Model) startRename(id state.ID) {
 	sp, t := m.tab(id)
-	if t == nil {
+	switch {
+	case t == nil:
+		return
+	case t.Kind == state.KindMirror:
+		m.hintRefused("This tab has the name of the space of its agent")
 		return
 	}
-	m.full, m.rename = false, &renaming{tab: id, Line: line.New(TabName(sp, t))}
+	m.full, m.rename = false, &renaming{tab: id, Line: line.New(TabName(m.client.Client, sp, t))}
 	m.relayout()
 }
 
@@ -65,15 +69,15 @@ func (m *Model) commitRename() {
 	}
 	m.rename = nil
 	sp, t := m.tab(r.tab)
-	if name := strings.TrimSpace(r.String()); t != nil && renamesTab(sp, t, name) {
+	if name := strings.TrimSpace(r.String()); t != nil && m.renamesTab(sp, t, name) {
 		m.client.Act(api.MethodTabRename, api.Rename{ID: r.tab, Name: name})
 	}
 	m.relayout()
 }
 
 // renamesTab reports whether name, as typed, is news for the tab.
-func renamesTab(sp *state.Space, t *state.Tab, name string) bool {
-	return name != TabName(sp, t) && (name != "" || t.Name != "")
+func (m *Model) renamesTab(sp *state.Space, t *state.Tab, name string) bool {
+	return name != TabName(m.client.Client, sp, t) && (name != "" || t.Name != "")
 }
 
 func (m *Model) editRename(k tea.Key) {

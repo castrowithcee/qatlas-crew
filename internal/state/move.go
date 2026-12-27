@@ -63,7 +63,11 @@ func (s *Session) moveToTab(sp *Space, t *Tab, m Move) {
 	at, to, _ := s.FindTab(m.Tab)
 	if m.Side == 0 && m.Ratio == 0 {
 		others := slices.DeleteFunc(at.StackTabs(to.Stack), func(o *Tab) bool { return o == t })
-		s.moveTabTo(sp, at, t, to.Stack, slices.Index(others, to)+1)
+		index := slices.Index(others, to) + 1
+		if i := slices.Index(others, at.ShowingPane(t.Pane.ID)); i >= 0 && i < index {
+			index-- // its mirror goes
+		}
+		s.moveTabTo(sp, at, t, to.Stack, index)
 		return
 	}
 	side := m.Side

@@ -358,7 +358,8 @@ type params struct {
 	With      state.ID   `json:"with"`
 	Mode      string     `json:"mode"`
 	OneTab    bool       `json:"one_tab"`
-	Index     int        `json:"index"`
+	Index     *int       `json:"index"`
+	Of        state.ID   `json:"of"`
 	Cols      int        `json:"cols"`
 	Rows      int        `json:"rows"`
 	Group     state.ID   `json:"group"`
@@ -366,6 +367,13 @@ type params struct {
 	AutoName  bool       `json:"auto_name"`
 
 	Background any `json:"background"` // a color in client.theme
+}
+
+func (p params) index() int {
+	if p.Index == nil {
+		return 0
+	}
+	return *p.Index
 }
 
 func (s *Server) handleName(method string, p params) error {
@@ -436,13 +444,13 @@ func (s *Server) change(method string, p params) error {
 	case api.MethodSpaceSelect:
 		return s.session.SelectSpace(me, p.ID)
 	case api.MethodSpaceMove:
-		return s.session.MoveSpace(p.ID, p.Index)
+		return s.session.MoveSpace(p.ID, p.index())
 	case api.MethodTabClose:
 		return s.session.CloseTab(p.ID)
 	case api.MethodTabRename:
 		return s.session.RenameTab(p.ID, p.Name)
 	case api.MethodTabMove:
-		return s.session.MoveTab(p.ID, p.Space, p.Index)
+		return s.session.MoveTab(p.ID, p.Space, p.index())
 	case api.MethodTabSelect:
 		return s.session.SelectTab(me, p.ID)
 	case api.MethodPaneClose, api.MethodPaneRename, api.MethodSpaceRename, api.MethodSpaceClose, api.MethodGroupClose,

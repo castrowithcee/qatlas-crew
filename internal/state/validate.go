@@ -26,7 +26,7 @@ func (s *Session) Validate() error {
 		errs = append(errs, validateStacks(sp, use)...)
 	}
 	if len(errs) == 0 { // broken trees cannot be walked
-		errs = s.validateAgentNames()
+		errs = append(s.validateAgentNames(), s.validateMirrors()...)
 	}
 	if len(errs) == 0 {
 		errs = s.validateClients()

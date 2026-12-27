@@ -19,7 +19,7 @@ func wantView(t *testing.T, what string, c *Client, active state.ID, shown []sta
 			t.Fatal(err)
 		}
 		sp, tab := c.Tab()
-		if tab == nil || tab.ID != active || c.Stack() != tab.Stack || tab.Pane.ID != c.Focused() || !slices.Equal(c.Shown(), shown) {
+		if tab == nil || tab.ID != active || c.Stack() != tab.Stack || tab.Terminal() != c.Focused() || !slices.Equal(c.Shown(), shown) {
 			return false
 		}
 		var got []state.ID
