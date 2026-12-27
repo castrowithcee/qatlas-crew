@@ -93,6 +93,7 @@ type Model struct {
 	texts       textPaste
 
 	transfers transferState
+	previews  previewState
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
 
@@ -121,6 +122,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: openAddress, copy: clipboard.Write,
 		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
 		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }}, transfers: newTransferState(),
+		previews: newPreviewState(),
 	}
 	m.client = m.showing(c)
 	side.start()
@@ -226,6 +228,7 @@ func (m *Model) finish() tea.Cmd {
 		m.dropModal() // it could not be closed
 	}
 	m.askTaken()
+	m.showAddress()
 	m.followSetup()
 	m.followKeyboard()
 	if !slices.Equal(m.visibleAreas(), m.areas.placed) {

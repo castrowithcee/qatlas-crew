@@ -67,6 +67,11 @@ type Host interface {
 	UploadFiles(in api.FilesAt, marked string, folder bool)
 	// DownloadFiles asks for a folder of that machine and copies the entries of one root there. The area then gets sent.
 	DownloadFiles(at []api.FilesAt, sent tea.Msg)
+	// Preview shows a file in the browser of the user, or with safe without its scripts and the Internet. One preview
+	// runs at a time. Previewing reports that one does, or starts, and StopPreview ends it.
+	Preview(at api.FilesAt, safe bool)
+	Previewing() bool
+	StopPreview()
 	// ToTerminal gives the keyboard back to the panes, closing an area that hides them.
 	ToTerminal()
 	// OpenRepo opens the area that shows repositories with one of them, named as git.repos does.

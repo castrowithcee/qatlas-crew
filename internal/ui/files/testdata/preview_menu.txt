@@ -1,0 +1,24 @@
+  Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
+ New space • Menu        │  demo                               New • Find • Select • More
+ · demo                  │─┌────────────────────────┐─────────────────────────────────────
+                         │ │ Edit                   │ZE  MODIFIED  OWNER
+                         │ │ Open                   │───────────────────
+                         │ │ Preview in browser     │
+                         │ │ Safe preview           │
+                         │ │ New file               │
+                         │ │ New folder             │ B
+                         │>│ Copy                   │ B
+                         │ │ Copy path              │ B
+                         │ │ Insert path into shell │ B
+                         │ │ Move                   │ B
+                         │ │ Rename                 │
+                         │ │ Delete                 │
+                         │ │ Filter                 │
+                         │ │ Find text              │
+                         │ │ Parent folder          │
+                         │ └────────────────────────┘
+                         │
+                         │
+                         │  sort: name · ▲ ascending · [x] folders first
+      « Hide sidebar        [ ] hidden entries · columns
+
