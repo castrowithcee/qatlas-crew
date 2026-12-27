@@ -57,7 +57,8 @@ func (m *Model) promptClient(w *promptWindow) *client.Client {
 }
 
 func (m *Model) addPrompt(id state.ID) *promptWindow {
-	w := &promptWindow{pane: id, home: homeOf(m.machine.now), as: m.promptLayout()}
+	at := homeOf(m.machine.now)
+	w := &promptWindow{pane: id, home: at, as: m.promptLayout(), size: m.promptSizeOf(at, id)}
 	m.prompts = append(m.prompts, w)
 	return w
 }
@@ -267,10 +268,10 @@ type insetTold struct {
 }
 
 // tellInsets has the programs of panes with a window beside them become narrower, but not while the prompt is read,
-// which depends on where it wraps. A pane that does not show keeps its size.
+// which depends on where it wraps, nor while the window is dragged. A pane that does not show keeps its size.
 func (m *Model) tellInsets() {
 	for _, p := range m.promptPlaces() {
-		if p.w.editor != nil {
+		if p.w.editor != nil && m.drag.prompt.w != p.w {
 			m.tellInset(p.w, p.inset)
 		}
 	}

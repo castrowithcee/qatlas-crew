@@ -1,0 +1,72 @@
+| ≡ Menu   +┌──────────────────────────────────────────────────────────────────────────────────┐ ↯ Actions |
+| ❖ Spaces 1│ Edit snippet                                                                   × │           |
+| · one     │ ──────────────────────────────────────────────────────────────────────────────── │           |
+|           │ Name                                                                             │           |
+|           │  nightly backup                                                                  │           |
+|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │           |
+|           │ Kind                                                                             │           |
+|           │  ● Command   ○ Text                                                              │           |
+|           │                                                                                  │           |
+|           │ Command                                                            Large editor  │           |
+|           │ bash {{script:backup/database.sh}}                                               │           |
+|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │           |
+|           │ There is no scripts/backup/database.sh any more. Which one is it now?            │           |
+|           │  ○ backup/db.sh                                                                  │           |
+|           │                                                                                  │           |
+|           │ {{name}} asks for a value when you use it                                        │           |
+|           │                                                                                  │           |
+|           │ Tags                                                                             │           |
+|           │  Type a tag, enter adds it                                                       │           |
+|           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  │           |
+|           │ + ops                                                                            │           |
+|           │                                                                                  │           |
+|           │ Offered on, all of them while none is chosen                                     │           |
+|           │  ○ Linux   ○ macOS   ○ Windows                                                   │           |
+|           │                                                                                  │           |
+|           │ Written for                                                                      │           |
+|           │  ● sh, bash, zsh   ○ PowerShell                                                  │           |
+|           │                                                                                  │           |
+|      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
+|           └──────────────────────────────────────────────────────────────────────────────────┘           |
+
+|aaaaaaaa.aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
+|cccccccccccb.dddddddddddde....................................................................b...........|
+|fffgggfffffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...........|
+|...........b.eeee.............................................................................b...........|
+|...........b..................................................................................b...........|
+|...........b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..b...........|
+|...........b.eeee.............................................................................b...........|
+|...........b.ggggggggggg.aaaaaaaa.............................................................b...........|
+|...........b..................................................................................b...........|
+|...........b.eeeeeee............................................................hhhhhhhhhhhh..b...........|
+|...........b..................................................................................b...........|
+|...........b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..b...........|
+|...........b.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii............b...........|
+|...........b.aaaaaaaaaaaaaaaa.................................................................b...........|
+|...........b..................................................................................b...........|
+|...........b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee........................................b...........|
+|...........b..................................................................................b...........|
+|...........b.eeee.............................................................................b...........|
+|...........b..eeeeeeeeeeeeeeeeeeeeeeeee.......................................................b...........|
+|...........b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..b...........|
+|...........b.eeeee............................................................................b...........|
+|...........b..................................................................................b...........|
+|...........b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................................b...........|
+|...........b.aaaaaaaaa.aaaaaaaaa.aaaaaaaaaaa..................................................b...........|
+|...........b..................................................................................b...........|
+|...........b.eeeeeeeeeee......................................................................b...........|
+|...........b.ggggggggggggggggg.aaaaaaaaaaaaaa.................................................b...........|
+|...........b..................................................................................b...........|
+|aaaaaaaaaaab.eeeeeeeeeeee.....................................................aaaaaaaa.cccccc.b...........|
+|...........bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...........|
+
+a "\x1b[2;7m"
+b "\x1b[34m"
+c "\x1b[1;7;34m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[7m"
+g "\x1b[1;7m"
+h "\x1b[1;34m"
+i "\x1b[33m"
+cursor 28,4 shape 0 blink true

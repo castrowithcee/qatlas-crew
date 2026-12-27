@@ -114,6 +114,7 @@ type drag struct {
 	last    borderRatio
 	sentAt  time.Time
 	ticking bool
+	prompt  promptDrag
 }
 
 // placeSurfaces tells the router what is where now.
@@ -324,6 +325,7 @@ func (m *Model) gesture(g Gesture) {
 		if g.Kind == DragCancel { // what was dragged is gone
 			m.side.dragged, m.side.slot, m.tabDrop, m.dirty = "", nil, nil, true
 			m.dropDrag() // its pane is out of view
+			m.drag.prompt = promptDrag{}
 		}
 		return
 	}

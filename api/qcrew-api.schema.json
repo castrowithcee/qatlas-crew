@@ -61,6 +61,10 @@
       {
         "name": "files.transfer",
         "summary": "the server copies files and folders to and from other machines"
+      },
+      {
+        "name": "script.keep",
+        "summary": "the server keeps scripts of another machine as files that its panes can run"
       }
     ]
   },
@@ -374,6 +378,8 @@
             "pane.key",
             "pane.paste",
             "pane.paste_image",
+            "script.folder",
+            "script.keep",
             "path.of",
             "pane.mouse",
             "pane.scroll",
@@ -9598,6 +9604,73 @@
           "offset",
           "data"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "script.folder",
+      "summary": "Say where scripts of other machines are kept",
+      "view": "own",
+      "protocol_only": true,
+      "result": {
+        "properties": {
+          "path": {
+            "description": "folder of the copied scripts on the machine of the server",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "script.keep",
+      "summary": "Send a part of a script, the last one keeps it as a file that a pane can run",
+      "view": "own",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "bytes of the part, base64"
+          },
+          "name": {
+            "description": "name of the file, whose ending is kept; what no file name may hold is replaced",
+            "type": "string"
+          },
+          "offset": {
+            "description": "where the part starts, 0 for a new script",
+            "type": "integer"
+          },
+          "size": {
+            "description": "size of the whole script in bytes, at most 1 MiB",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "size",
+          "offset",
+          "data"
+        ],
+        "type": "object"
+      },
+      "result": {
+        "properties": {
+          "path": {
+            "description": "file of the script, only in the answer to the last part",
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     },

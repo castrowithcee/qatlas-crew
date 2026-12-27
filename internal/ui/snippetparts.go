@@ -40,7 +40,10 @@ func (f *snippetForm) build(m *Model, width int, own bool, view int) formBuild {
 	b.y += fieldRows
 	b.saveIn()
 	b.kind()
+	b.fileField()
 	b.text()
+	b.lost()
+	b.argsField()
 	b.vars()
 	b.tags()
 	b.systems()
@@ -51,7 +54,8 @@ func (f *snippetForm) build(m *Model, width int, own bool, view int) formBuild {
 func (b *formBuild) saveIn() {
 	f := b.f
 	into := f.book.targets()
-	if f.replace != "" || len(into) < 2 {
+	// A script cannot be moved, as the references to it would stay behind.
+	if f.replace != "" || len(into) < 2 || f.old != nil && f.old.script() {
 		return
 	}
 	label := "Save in"
@@ -71,8 +75,8 @@ func (b *formBuild) kind() {
 	f := b.f
 	b.label("Kind")
 	var chips []formChip
-	for _, k := range [][2]string{{snippets.KindCommand, "Command"}, {snippets.KindText, "Text"}} {
-		chips = append(chips, pick("kind:"+k[0], k[1], f.kind == k[0], func() { f.kind = k[0] }))
+	for _, k := range f.kinds() {
+		chips = append(chips, pick("kind:"+k[0], k[1], f.kind == k[0], func() { f.setKind(k[0]) }))
 	}
 	b.chips(chips)
 	b.y++
@@ -82,8 +86,11 @@ func (b *formBuild) kind() {
 func (b *formBuild) text() {
 	f, m := b.f, b.m
 	label, large := "Command", "Large editor"
-	if f.kind == snippets.KindText {
+	switch f.kind {
+	case snippets.KindText:
 		label = "Text"
+	case kindScript:
+		label = "Script"
 	}
 	if f.big {
 		large = "Smaller"
@@ -130,7 +137,7 @@ func (f *snippetForm) drawText(c *canvas, r Rect) *tea.Cursor {
 // vars are the fields about each {{name}} of the text.
 func (b *formBuild) vars() {
 	f := b.f
-	names := placeholderNames(f.body())
+	names := placeholderNames(f.asked())
 	if len(names) == 0 {
 		b.label("{{name}} asks for a value when you use it")
 		b.y++

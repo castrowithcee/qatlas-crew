@@ -365,10 +365,10 @@ run before you attach, prints it too. Change the value there, or put a line such
 
 ### Snippets
 
-`Snippets` shows the commands and prompts in `~/.qatlas/snippets/`, a folder that other Qatlas tools share, on the
-machine you sit at. Your own are in `mine/`, one file for each. Other sources on the list of that folder, such as those
-of a team, show beside them. Snippets from the older single file `~/.qatlas/snippets.yaml` are copied into `mine/` by
-themselves, also those an older program adds there later, and that file stays as it is. Changes made in the folder do
+`Snippets` shows the commands, prompts and scripts in `~/.qatlas/snippets/`, a folder that other Qatlas tools share, on
+the machine you sit at. Your own are in `mine/`, one file for each. Other sources on the list of that folder, such as
+those of a team, show beside them. Snippets from the older single file `~/.qatlas/snippets.yaml` are copied into `mine/`
+by themselves, also those an older program adds there later, and that file stays as it is. Changes made in the folder do
 not go back into it.
 
 Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view. Your
@@ -398,7 +398,23 @@ The list of actions also shows each snippet by these rules and inserts it.
   `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
 - In a command the values are quoted for the shell in front. `cmd.exe` cannot take a value apart from the command, so
   such snippets are refused there, and `fish` refuses a value with a backslash. Snippets with `{}`, which stands for
-  chosen files, and scripts cannot be used here.
+  chosen files, cannot be used here.
+- Every file in `scripts/` of a source, such as `mine/scripts/backup/db.sh`, is listed as a script, also without
+  metadata. `Insert` and `Run` put in its call with the path of the file and its quoted arguments. The first line with
+  `#!`, or else the ending, names the program that runs it.
+- `{{script:backup/db.sh}}` in a command or text stands for the path of that script of the same source. If the script is
+  missing, the list says `script not found`, and inserting the snippet opens its window, which offers the scripts there
+  are. In a source you cannot write to, it only says that a script is missing.
+- In a terminal on [another machine](#other-machines), `qcrew` first copies the script to
+  `~/.qatlas/crew/cache/scripts/` there, where only you can read it, and puts in the call with that path. Only the
+  scripts of the snippet you put in are copied, not other files they use. With `Run`, a script of others is copied only
+  after you agreed to it. Once a script has changed, the next `Insert` or `Run` copies it again, and the copy of one that
+  is running stays as it is. Copies that you have not put into a terminal for a week are removed. If the copying fails,
+  or you type in the terminal or go elsewhere meanwhile, nothing is put in and `qcrew` says why. An older `qcrew` there
+  has to be updated first.
+- While `ssh` runs in the terminal, no script is put in, as `qcrew` does not know the machine behind it.
+- The question before the first `Run` of a snippet of others also shows the whole text of each script it runs, and comes
+  again once a script has changed.
 - A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
   `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. `Edit` on a snippet
@@ -411,7 +427,13 @@ selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
-- `Name`, then `Kind`: `Command`, which a shell reads, or `Text`, such as a prompt.
+- `Name`, then `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a
+  command or text later, nor the other way round.
+- For a script, `File in your scripts folder`, such as `backup/db.sh`, its text, and `Arguments`, such as
+  `{{database}} {{days}}`, whose names get rows like those of a command. A new file name in `qcrew` also changes the
+  references to the script in the snippets of its source. A file renamed outside of it has to be chosen again. An
+  existing script cannot be moved to another source. A file that is not UTF-8 text or is larger than 128 KiB cannot be
+  edited here.
 - The command or text. It grows to eight lines and then scrolls, `Large editor` makes window and field bigger, and
   `enter` starts a new line.
 - Each `{{name}}` in it gets a row while you type, with a comment or example, a default and choices split by commas.
@@ -440,16 +462,22 @@ Behind an item of a Markdown list, `enter` starts the next one and goes on count
 it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back. Markdown
 files that you edit in `Files` do the same.
 
-The buttons in the upper line of the window say where it is, and `qcrew` remembers the last one you clicked:
+The actions of the editor are at the top of the window: undo, redo, search and `Copy all`, then the layouts, and
+`qcrew` remembers the last layout you clicked. `Cancel`, `Apply` or `Paste` and `Send` are at the lower right, with a
+blank row between them and the text. Undo, redo, search and the layouts show only their icon:
 
-- `Below`: a third of the height, under the last lines of the agent. The program keeps its size, only less of it
-  shows.
-- `Beside`: the right half of the agent's terminal, which becomes narrower while the window is open.
+- `Below`: under the last lines of the agent, a third of the height at first. Drag its upper line to make it higher or
+  lower. The program keeps its size, only less of it shows.
+- `Beside`: the right half of the agent's terminal at first, which becomes narrower while the window is open. Drag its
+  left edge to change the width; the program takes its new width when you let go.
+- `Free`: a window over the agent's terminal. Drag its upper line to move it and its lower right corner to resize it.
+  It never leaves the terminal, and the program keeps its size.
 - `Large`: the whole terminal of the agent.
 
-With `Below` and `Beside` the wheel over the terminal scrolls its output while you go on writing, and you can select text
-there. A small terminal leaves out what has no room. Where it is too small for any of them, and in the narrow view, the
-window fills the screen while you use it.
+`qcrew` keeps the dragged sizes and places for each agent until you quit it. With `Below`, `Beside` and `Free` the wheel
+over the terminal scrolls its output while you go on writing, and you can select text there. A small terminal leaves
+out what has no room. Where it is too small for any of them, and in the narrow view, the window fills the screen while
+you use it.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
@@ -1301,7 +1329,7 @@ host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ""            # opens the prompt editor: with ctrl or alt, or f1 to f12, such as ctrl+e; "" for none
-prompt_layout: below      # where the prompt of an agent is edited: below, beside or large; the last choice there
+prompt_layout: below      # where the prompt of an agent is edited: below, beside, free or large; the last choice there
 image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
 copy_on_select: true      # false: the selection stays and ctrl+c copies it

@@ -116,12 +116,12 @@ func (w *snippetWindow) addButtons(m *Model) {
 // of it made.
 func (b snippetBook) canEdit(key string) bool {
 	e, ok := b.find(key)
-	return ok && !e.script() && (b.writable() || b.canWrite(e.source))
+	return ok && (b.writable() || b.canWrite(e.source))
 }
 
 func (b snippetBook) canDelete(key string) bool {
 	e, ok := b.find(key)
-	return ok && !e.script() && b.canWrite(e.source)
+	return ok && b.canWrite(e.source)
 }
 
 // deleteNote is what else a person should know before e is deleted, "" for nothing.
@@ -135,7 +135,11 @@ func (b snippetBook) deleteNote(e snippetEntry) string {
 		return ""
 	}
 	s, _ := b.source(b.others()[i])
-	if slices.ContainsFunc(s.Contents.Snippets, func(o snippets.Stored) bool { return strings.EqualFold(o.ID, id) }) {
+	there := slices.ContainsFunc(s.Contents.Snippets, func(o snippets.Stored) bool { return strings.EqualFold(o.ID, id) })
+	if e.script() {
+		there = slices.ContainsFunc(s.Contents.Scripts, func(o snippets.StoredScript) bool { return strings.EqualFold(o.Path, id) })
+	}
+	if there {
 		return "The original from " + clean(b.label(s.Name), false) + " comes back."
 	}
 	return ""
@@ -188,14 +192,14 @@ func (w *snippetWindow) list(m *Model, words []string, only, width int) []listRo
 		}
 	}
 	for _, e := range v.Own {
-		out = append(out, m.snippetRow(newSnippetEntry(e), width)...)
+		out = append(out, m.snippetRow(b, newSnippetEntry(e), width)...)
 	}
 	for _, name := range b.others() {
 		for i, e := range ofSource(v.Others, name) {
 			if i == 0 {
 				out = append(out, listRow{spans: []span{{" " + clean(b.label(name), false), look.Current().Head}}})
 			}
-			out = append(out, m.snippetRow(newSnippetEntry(e), width)...)
+			out = append(out, m.snippetRow(b, newSnippetEntry(e), width)...)
 		}
 	}
 	return append(out, m.moreRows(b, v.Rest, width)...)

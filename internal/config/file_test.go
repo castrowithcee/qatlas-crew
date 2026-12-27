@@ -128,3 +128,13 @@ func TestSetDoesNotOverwriteAChangedFile(t *testing.T) {
 		}
 	}
 }
+
+func TestSetTakesTheFreePromptLayout(t *testing.T) {
+	path := writeSettings(t, "format: 1\n")
+	if err := ReadFile(path).Set("prompt_layout", PromptFree); err != nil {
+		t.Fatal(err)
+	}
+	if f := ReadFile(path); f.Config.PromptLayout != PromptFree || len(f.Problems) != 0 {
+		t.Errorf("%q, %v", f.Config.PromptLayout, f.Problems)
+	}
+}

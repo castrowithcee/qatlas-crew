@@ -44,8 +44,22 @@ func (m *Model) runSnippet(u snippetUse, line string) {
 func (m *Model) askForeignSnippet(u snippetUse, line string) {
 	lines := []string{clean(u.sn.Name+" comes from "+u.from+". Crew asks again when it has changed.", false), ""}
 	lines = append(lines, shownLines(line)...)
-	if strings.TrimRight(u.sn.Command, "\n") != line {
+	if u.listed.Script == nil && strings.TrimRight(u.sn.Command, "\n") != line {
 		lines = append(append(lines, "", "As the snippet stores it:"), shownLines(u.sn.Command)...)
+	}
+	scripts, err := u.list.Scripts(u.listed)
+	switch {
+	case errors.Is(err, snippets.ErrChanged):
+		m.listSnippets(m.readSnippets(u.pane), u.key)
+		m.informOver(m.pop, "Nothing run", "The snippet changed meanwhile and was read again.")
+		return
+	case err != nil:
+		m.hintRefused("Not run: " + err.Error())
+		return
+	}
+	for _, s := range scripts {
+		lines = append(lines, "", "scripts/"+clean(s.Path, false)+":")
+		lines = append(lines, shownLines(strings.ReplaceAll(string(s.Content), "\r\n", "\n"))...)
 	}
 	m.show(&dialog{title: "Run this for the first time?", width: snippetFormWidth, whole: true, lines: lines,
 		buttons: []string{"Run", "Cancel"}, accept: func(m *Model) { m.agreedSnippet(u, line) }})
