@@ -365,10 +365,10 @@ run before you attach, prints it too. Change the value there, or put a line such
 
 ### Snippets
 
-`Snippets` shows the commands and prompts in `~/.qatlas/snippets/`, a folder that other Qatlas tools share, on the
-machine you sit at. Your own are in `mine/`, one file for each. Other sources on the list of that folder, such as those
-of a team, show beside them. Snippets from the older single file `~/.qatlas/snippets.yaml` are copied into `mine/` by
-themselves, also those an older program adds there later, and that file stays as it is. Changes made in the folder do
+`Snippets` shows the commands, prompts and scripts in `~/.qatlas/snippets/`, a folder that other Qatlas tools share, on
+the machine you sit at. Your own are in `mine/`, one file for each. Other sources on the list of that folder, such as
+those of a team, show beside them. Snippets from the older single file `~/.qatlas/snippets.yaml` are copied into `mine/`
+by themselves, also those an older program adds there later, and that file stays as it is. Changes made in the folder do
 not go back into it.
 
 Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view. Your
@@ -398,7 +398,23 @@ The list of actions also shows each snippet by these rules and inserts it.
   `Run`. `ctrl+enter` runs. An empty value goes in as it is, in a command as an empty argument. What you type is not saved.
 - In a command the values are quoted for the shell in front. `cmd.exe` cannot take a value apart from the command, so
   such snippets are refused there, and `fish` refuses a value with a backslash. Snippets with `{}`, which stands for
-  chosen files, and scripts cannot be used here.
+  chosen files, cannot be used here.
+- Every file in `scripts/` of a source, such as `mine/scripts/backup/db.sh`, is listed as a script, also without
+  metadata. `Insert` and `Run` put in its call with the path of the file and its quoted arguments. The first line with
+  `#!`, or else the ending, names the program that runs it.
+- `{{script:backup/db.sh}}` in a command or text stands for the path of that script of the same source. If the script is
+  missing, the list says `script not found`, and inserting the snippet opens its window, which offers the scripts there
+  are. In a source you cannot write to, it only says that a script is missing.
+- In a terminal on [another machine](#other-machines), `qcrew` first copies the script to
+  `~/.qatlas/crew/cache/scripts/` there, where only you can read it, and puts in the call with that path. Only the
+  scripts of the snippet you put in are copied, not other files they use. With `Run`, a script of others is copied only
+  after you agreed to it. Once a script has changed, the next `Insert` or `Run` copies it again, and the copy of one that
+  is running stays as it is. Copies that you have not put into a terminal for a week are removed. If the copying fails,
+  or you type in the terminal or go elsewhere meanwhile, nothing is put in and `qcrew` says why. An older `qcrew` there
+  has to be updated first.
+- While `ssh` runs in the terminal, no script is put in, as `qcrew` does not know the machine behind it.
+- The question before the first `Run` of a snippet of others also shows the whole text of each script it runs, and comes
+  again once a script has changed.
 - A command or text may have several lines. It goes in only if the program takes bracketed pastes. A snippet with
   `kind: text` is listed for every shell, and its values are put in as they are, without quotes.
 - `New`, `Edit` and `Delete` change the file of one snippet and keep your comments and other keys. `Edit` on a snippet
@@ -411,7 +427,13 @@ selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
-- `Name`, then `Kind`: `Command`, which a shell reads, or `Text`, such as a prompt.
+- `Name`, then `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a
+  command or text later, nor the other way round.
+- For a script, `File in your scripts folder`, such as `backup/db.sh`, its text, and `Arguments`, such as
+  `{{database}} {{days}}`, whose names get rows like those of a command. A new file name in `qcrew` also changes the
+  references to the script in the snippets of its source. A file renamed outside of it has to be chosen again. An
+  existing script cannot be moved to another source. A file that is not UTF-8 text or is larger than 128 KiB cannot be
+  edited here.
 - The command or text. It grows to eight lines and then scrolls, `Large editor` makes window and field bigger, and
   `enter` starts a new line.
 - Each `{{name}}` in it gets a row while you type, with a comment or example, a default and choices split by commas.

@@ -5,7 +5,7 @@
 |           │                                                                                ┃ │           |
 |           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
 |           │ Kind                                                                           ┃ │           |
-|           │  ● Command   ○ Text                                                            ┃ │           |
+|           │  ● Command   ○ Text   ○ Script                                                 ┃ │           |
 |           │                                                                                ┃ │           |
 |           │ Command                                                            Large editor┃ │           |
 |           │                                                                                ┃ │           |
@@ -30,7 +30,7 @@
 |dddddddddddbdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafdbddddddddddd|
 |dddddddddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfdbddddddddddd|
 |dddddddddddbdffffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
-|dddddddddddbdhhhhhhhhhhhdaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
+|dddddddddddbdhhhhhhhhhhhdaaaaaaaadaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|
 |dddddddddddbdfffffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddjjjjjjjjjjjjfdbddddddddddd|
 |dddddddddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfdbddddddddddd|

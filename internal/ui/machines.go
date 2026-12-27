@@ -228,6 +228,7 @@ func (m *Model) lost() []string {
 // turnTo shows another machine, or one that is connected for the first time.
 // lines are what there is to say about the one that showed.
 func (m *Model) turnTo(sel machines.Machine, lines ...string) {
+	m.dropScripts()
 	before, pop := m.machine.now, m.pop
 	for i := range m.areas.list {
 		if _, told := m.areas.told[i+1]; told {

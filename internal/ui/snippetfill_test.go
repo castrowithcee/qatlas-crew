@@ -97,11 +97,11 @@ func TestSnippetPreviewIsTheLine(t *testing.T) {
 		"text":       {Command: "Don't say \"{{a}}\"\n\\{{a}} {{b}}\n", Kind: snippets.KindText},
 	} {
 		t.Run(name, func(t *testing.T) {
-			want, err := snippetLine(sn, values)
+			want, err := snippetLine(sn, snippets.Values{Named: values})
 			if err != nil {
 				t.Fatal(err)
 			}
-			parts, err := snippetPreview(sn, []string{"a", "b"}, values)
+			parts, err := snippetPreview(snippetUse{sn: sn}, []string{"a", "b"}, values)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -118,7 +118,7 @@ func TestSnippetPreviewIsTheLine(t *testing.T) {
 
 func TestSnippetPreviewMarksWhatIsEmpty(t *testing.T) {
 	sn := snippets.Snippet{Command: "cp {{from}} {{to}}"}
-	parts, err := snippetPreview(sn, []string{"from", "to"}, map[string]string{"from": "a b", "to": ""})
+	parts, err := snippetPreview(snippetUse{sn: sn}, []string{"from", "to"}, map[string]string{"from": "a b", "to": ""})
 	if err != nil {
 		t.Fatal(err)
 	}

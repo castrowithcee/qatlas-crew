@@ -65,7 +65,7 @@ func (s *snippetFill) problem(m *Model) string {
 	if s.use.sn.KindOf() != snippets.KindCommand {
 		return ""
 	}
-	return valueProblem(m.client.Pane(s.use.pane).Program, s.values())
+	return valueProblem(m.client.Pane(s.use.pane).Program, s.use.words(s.values()))
 }
 
 func (s *snippetFill) canRun(m *Model) bool { return s.use.prompt == nil && m.side.snippetRun() }
@@ -92,14 +92,18 @@ type previewPart struct {
 	empty      bool // nothing is typed for it, the text is its {{name}}
 }
 
-// snippetPreview is snippetLine of the values in pieces. A value that is still
+// snippetPreview is the line of the values in pieces. A value that is still
 // empty shows as its {{name}}.
-func snippetPreview(sn snippets.Snippet, names []string, values map[string]string) ([]previewPart, error) {
+func snippetPreview(u snippetUse, names []string, values map[string]string) ([]previewPart, error) {
+	if u.listed.Script != nil {
+		return scriptPreview(u, names, values)
+	}
+	sn := u.sn
 	marks := map[string]string{}
 	for i, name := range names {
 		marks[name] = markFrom + strconv.Itoa(i) + markTo
 	}
-	template, err := snippetLine(sn, marks)
+	template, err := u.line(marks)
 	if err != nil {
 		return nil, err
 	}
@@ -108,12 +112,12 @@ func snippetPreview(sn snippets.Snippet, names []string, values map[string]strin
 	parts := []previewPart{{text: template}}
 	for _, name := range names {
 		// How the mark stands in the line, and the value in its place.
-		mark, err := snippetText(one, map[string]string{"value": marks[name]})
+		mark, err := snippetText(one, snippets.Values{Named: map[string]string{"value": marks[name]}})
 		if err != nil {
 			return nil, err
 		}
 		value := previewPart{name: name, empty: values[name] == ""}
-		if value.text, err = snippetText(one, map[string]string{"value": values[name]}); err != nil {
+		if value.text, err = snippetText(one, snippets.Values{Named: map[string]string{"value": values[name]}}); err != nil {
 			return nil, err
 		}
 		if value.empty {

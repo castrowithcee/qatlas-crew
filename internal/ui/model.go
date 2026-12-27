@@ -92,6 +92,7 @@ type Model struct {
 	copy        func(text string) // to the clipboard of this machine
 	image       imagePaste
 	texts       textPaste
+	scripts     *scriptWait // nil unless one is on its way
 
 	transfers transferState
 	previews  previewState
@@ -398,6 +399,7 @@ func (m *Model) paste(text string) {
 
 // pasteText sends a paste in pieces.
 func (m *Model) pasteText(id state.ID, text string) {
+	m.noteTyped(id)
 	for len(text) > 0 {
 		n := min(len(text), pasteChunk)
 		for n < len(text) && !utf8.RuneStart(text[n]) {

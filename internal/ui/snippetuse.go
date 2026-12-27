@@ -14,13 +14,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-func (e snippetEntry) problem() string {
-	if e.script() {
-		return "it is a script, which Crew cannot use yet"
-	}
-	return snippetProblem(e.Snippet)
-}
-
 // snippetProblem is why a snippet cannot be used in a pane, "" for none.
 func snippetProblem(sn snippets.Snippet) string {
 	need, err := sn.Needs()
@@ -32,25 +25,23 @@ func snippetProblem(sn snippets.Snippet) string {
 		return err.Error()
 	case need.List:
 		return "{} stands for chosen files, which a pane does not have"
-	case len(need.Scripts) > 0:
-		return "it refers to a script, which Crew cannot use yet"
 	}
 	return ""
 }
 
 // snippetLine is what goes into the pane: a text takes the values as they are,
 // a command quoted. Line breaks at the end are dropped.
-func snippetLine(sn snippets.Snippet, values map[string]string) (string, error) {
+func snippetLine(sn snippets.Snippet, values snippets.Values) (string, error) {
 	out, err := snippetText(sn, values)
 	return strings.TrimRight(out, "\n"), err
 }
 
 // snippetText is snippetLine with the line breaks at its end.
-func snippetText(sn snippets.Snippet, values map[string]string) (string, error) {
+func snippetText(sn snippets.Snippet, values snippets.Values) (string, error) {
 	if sn.KindOf() == snippets.KindText {
-		return snippets.Text(sn.Command, snippets.Values{Named: values})
+		return snippets.Text(sn.Command, values)
 	}
-	out, _, err := snippets.LineFor(sn.ShellOf(), sn.Command, snippets.Values{Named: values})
+	out, _, err := snippets.LineFor(sn.ShellOf(), sn.Command, values)
 	return out, err
 }
 
@@ -92,6 +83,13 @@ type snippetUse struct {
 	listed snippetlist.Entry
 	key    string // of the row in the list
 	from   string // the name of its source
+	// program is in front in the pane, shell and system are what the line of a
+	// script is for, see snippetBook.
+	program, shell, system string
+	// contents is what the source of the snippet holds, files where the scripts
+	// it runs lie.
+	contents snippets.Contents
+	files    map[string]string
 }
 
 // used makes the snippet the one used last. A failure costs only that place.
@@ -103,81 +101,119 @@ func (u snippetUse) used() { _ = u.list.Used(u.listed) }
 func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 	// The window would cover the hint.
 	m.closePopup()
-	if why := e.problem(); why != "" {
+	if len(b.lost(e)) > 0 {
+		if b.canWrite(e.source) {
+			m.editSnippet(b, &e) // which asks for the script that it is now
+		} else {
+			m.hintRefused("Not possible: a script of this snippet is missing in " + clean(b.label(e.source), false))
+		}
+		return
+	}
+	if why := b.problem(e); why != "" {
 		m.hintRefused("Not possible: " + why)
 		return
 	}
-	need, _ := e.Needs()
+	source, _ := b.source(e.source)
 	w := m.prompt()
 	u := snippetUse{pane: b.pane, prompt: w, sn: e.Snippet, values: map[string]string{}, run: run && w == nil,
-		list: b.list, listed: e.listed, key: e.key(), from: b.label(e.source)}
-	if u.run {
-		if _, ok := m.checkRun(u); !ok { // before anybody fills in values
+		list: b.list, listed: e.listed, key: e.key(), from: b.label(e.source), contents: source.Contents,
+		program: m.client.Pane(b.pane).Program, system: b.system}
+	u.shell = snippetShell(u.program)
+	m.placeScripts(u, func(u snippetUse) {
+		if u.run {
+			if _, ok := m.checkRun(u); !ok { // before anybody fills in values
+				return
+			}
+		}
+		names := e.names()
+		if len(names) == 0 {
+			m.finishSnippet(u)
 			return
 		}
-	}
-	if len(need.Names) == 0 {
-		m.finishSnippet(u)
-		return
-	}
-	m.show(newSnippetFill(u, e.key(), need.Names))
+		m.show(newSnippetFill(u, e.key(), names))
+	})
 }
 
 func (m *Model) finishSnippet(u snippetUse) {
-	if u.sn.KindOf() == snippets.KindCommand {
-		if why := valueProblem(m.client.Pane(u.pane).Program, u.values); why != "" {
-			m.hintRefused("Not possible: " + why)
-			return
-		}
-	}
-	line, err := snippetLine(u.sn, u.values)
-	if err != nil {
+	// What runs in the pane may have changed while the values were typed.
+	var err error
+	if u.files, err = m.scriptFiles(u); err != nil {
 		m.hintRefused("Not possible: " + err.Error())
 		return
 	}
-	if u.prompt != nil {
-		m.snippetToPrompt(u, line)
+	line, why := m.snippetLineNow(u)
+	if why != "" {
+		m.hintRefused("Not possible: " + why)
 		return
 	}
-	if u.run {
+	switch {
+	case u.prompt != nil:
+		m.withScripts(u, line, m.snippetToPrompt)
+	case u.run:
 		m.runSnippet(u, line)
-		return
+	default:
+		m.sendSnippet(u, line)
 	}
-	m.sendSnippet(u, line)
+}
+
+// snippetLineNow is the line of u for what is in front in the pane, or why
+// there is none.
+func (m *Model) snippetLineNow(u snippetUse) (line, why string) {
+	if u.sn.KindOf() == snippets.KindCommand {
+		if why := valueProblem(m.client.Pane(u.pane).Program, u.words(u.values)); why != "" {
+			return "", why
+		}
+	}
+	line, err := u.line(u.values)
+	if err != nil {
+		return "", err.Error()
+	}
+	return line, ""
+}
+
+// unfit is why line cannot go where u wants it, "" if it can.
+func (m *Model) unfit(u snippetUse, line string) string {
+	_, tab := m.paneByID(u.pane)
+	switch w := u.prompt; {
+	case w != nil && !slices.Contains(m.prompts, w):
+		return "The prompt was closed, nothing was put in"
+	case w != nil && (w.editor == nil || w.writing):
+		return "The prompt takes no text now, nothing was put in"
+	case w != nil:
+		return ""
+	case tab == nil:
+		return "The pane has ended, nothing was put in"
+	case len(line) > pasteChunk:
+		return "Not inserted: the text is too long"
+	case !m.client.Can(proto.CapPasteGuard) && strings.ContainsFunc(line, unicode.IsControl):
+		return "Not inserted: the running session is too old for line breaks"
+	}
+	return ""
 }
 
 func (m *Model) snippetToPrompt(u snippetUse, line string) {
-	switch w := u.prompt; {
-	case !slices.Contains(m.prompts, w):
-		m.hintRefused("The prompt was closed, nothing was put in")
-	case w.editor == nil || w.writing:
-		m.hintRefused("The prompt takes no text now, nothing was put in")
-	default:
-		m.promptPaste(w, snippetValue(line))
-		u.used()
+	if why := m.unfit(u, line); why != "" {
+		m.hintRefused(why)
+		return
 	}
+	m.promptPaste(u.prompt, snippetValue(line))
+	u.used()
 }
 
-// sendSnippet pastes line into the pane of u and, to run it, presses enter once the
+// sendSnippet puts line into the pane of u, once the scripts it runs lie there.
+func (m *Model) sendSnippet(u snippetUse, line string) { m.withScripts(u, line, m.pasteSnippet) }
+
+// pasteSnippet pastes line into the pane of u and, to run it, presses enter once the
 // paste is through.
-func (m *Model) sendSnippet(u snippetUse, line string) {
-	pane := u.pane
-	_, tab := m.paneByID(pane)
-	guard := m.client.Can(proto.CapPasteGuard)
-	switch {
-	case tab == nil:
-		m.hintRefused("The pane has ended, nothing was put in")
-		return
-	case len(line) > pasteChunk:
-		m.hintRefused("Not inserted: the text is too long")
-		return
-	case !guard && strings.ContainsFunc(line, unicode.IsControl):
-		m.hintRefused("Not inserted: the running session is too old for line breaks")
+func (m *Model) pasteSnippet(u snippetUse, line string) {
+	if why := m.unfit(u, line); why != "" {
+		m.hintRefused(why)
 		return
 	}
+	pane := u.pane
 	m.toTerminal()
 	m.focusPane(pane)
-	req := api.PanePaste{Pane: pane, Text: line, NeedBracketed: guard}
+	req := api.PanePaste{Pane: pane, Text: line, NeedBracketed: m.client.Can(proto.CapPasteGuard)}
 	m.client.Call(api.MethodPanePaste, req, func(_ json.RawMessage, err error) {
 		if err == nil {
 			u.used()
