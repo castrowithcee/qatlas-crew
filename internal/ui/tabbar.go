@@ -115,11 +115,7 @@ func TabName(sp *state.Space, t *state.Tab) string {
 }
 
 func (m *Model) tabLabel(sp *state.Space, t *state.Tab) string {
-	label := m.method.Truncate(TabName(sp, t), maxTabName, "…")
-	if t.Zoomed != "" {
-		label += " Z"
-	}
-	return label
+	return m.method.Truncate(TabName(sp, t), maxTabName, "…")
 }
 
 // window returns the first and last tab of a row too small for all. It starts at

@@ -53,16 +53,18 @@ func TestPaneSettingsResizeRunningPrograms(t *testing.T) {
 	term.waitSize(t, 46, 28)
 	other := fake.next(t)
 	other.waitSize(t, 47, 28)
-	reload("pane_borders: always\npane_outer_borders: false\n", state.Framing{Borders: state.FrameAlways, NoOuter: true})
+	reload("pane_borders: off\n", state.Framing{})
 	term.waitSize(t, 48, 30)
 	other.waitSize(t, 49, 30)
-	reload("pane_borders: always\npane_gaps: false\n", state.Framing{Borders: state.FrameAlways, NoGaps: true})
+	// What files still have from the time of tabs with several panes says nothing any more.
+	old := "pane_borders: always\npane_outer_borders: false\npane_gaps: false\n"
+	if problems := reload(old, state.Framing{Borders: state.FrameAlways}); len(problems) != 0 {
+		t.Errorf("problems %v", problems)
+	}
 	term.waitSize(t, 46, 28)
-	reload("pane_borders: off\n", state.Framing{Borders: state.FrameOff})
-	term.waitSize(t, 48, 30)
 
-	problems := reload("pane_gaps: 3\n", state.Framing{})
-	if len(problems) != 1 || !strings.HasPrefix(problems[0], "config.yaml:2: pane_gaps") {
+	problems := reload("pane_borders: 3\n", state.Framing{})
+	if len(problems) != 1 || !strings.HasPrefix(problems[0], "config.yaml:2: pane_borders") {
 		t.Errorf("problems %v", problems)
 	}
 	term.waitSize(t, 48, 30)

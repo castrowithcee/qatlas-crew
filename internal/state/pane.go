@@ -21,7 +21,7 @@ func (s *Session) SplitPane(pane ID, d Direction, ratio float64) (ID, error) {
 	if err != nil {
 		return "", err
 	}
-	return made.Root.firstLeaf(), nil
+	return made.Pane.ID, nil
 }
 
 // ClosePane closes a pane with its tab.
@@ -103,7 +103,7 @@ func (s *Session) RenamePane(pane ID, name string) error {
 	if err != nil {
 		return err
 	}
-	t.Pane(pane).Name = name
+	t.Pane.Name = name
 	s.emit(Event{Kind: EvPaneRenamed, Space: sp.ID, Tab: t.ID, Pane: pane})
 	return nil
 }
@@ -138,7 +138,7 @@ func (s *Session) Neighbor(id ClientID, pane ID, d Direction) (next ID, ok bool,
 	if !ok {
 		return "", false, nil
 	}
-	return s.activeIn(id, sp, stack).Root.firstLeaf(), true, nil
+	return s.activeIn(id, sp, stack).Pane.ID, true, nil
 }
 
 func (s *Session) activeIn(id ClientID, sp *Space, stack ID) *Tab {
@@ -167,7 +167,7 @@ func (s *Session) Edges(pane ID) (left, right, up, down bool, err error) {
 		return false, false, false, false, err
 	}
 	for _, tile := range sp.Root.tiles(sp.full(), nil) {
-		if r := tile.Rect; tile.Pane == t.Stack {
+		if r := tile.Rect; tile.Stack == t.Stack {
 			left, up = r.X == 0, r.Y == 0
 			right, down = r.X+r.W >= sp.Cols, r.Y+r.H >= sp.Rows
 		}

@@ -32,7 +32,7 @@ func (sp *Space) Stacks() []Stack {
 		if sp.Alone() {
 			t.Rect = sp.full()
 		}
-		out[i] = Stack{ID: t.Pane, Rect: t.Rect, Content: t.Rect.belowTabs()}
+		out[i] = Stack{ID: t.Stack, Rect: t.Rect, Content: t.Rect.belowTabs()}
 		if t.Rect.X+t.Rect.W < sp.Cols {
 			out[i].Content.W = max(t.Rect.W-1, 1)
 		}
@@ -467,11 +467,8 @@ func (t *Tab) resize(r Rect, cell Cell) (changed bool) {
 // stacks into one of the size of the tab used last. It runs before Check, which
 // refuses what is broken.
 func (s *Session) AddStacks() {
-	if !s.intact() {
-		return
-	}
 	for _, sp := range s.Spaces {
-		if sp.Root != nil {
+		if sp == nil || sp.Root != nil || len(sp.Tabs) == 0 {
 			continue
 		}
 		sp.Root = &Node{Stack: s.newID(prefixStack)}

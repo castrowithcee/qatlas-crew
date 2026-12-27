@@ -112,10 +112,8 @@ func (s *Server) places() (all []place) {
 			dirs[g.ID] = g.Path
 		}
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				if p := s.panes[id]; p != nil {
-					all = append(all, place{p, sp.ID, dirs[t.Group]})
-				}
+			if p := s.panes[t.Pane.ID]; p != nil {
+				all = append(all, place{p, sp.ID, dirs[t.Group]})
 			}
 		}
 	}

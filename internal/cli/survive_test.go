@@ -296,8 +296,8 @@ func TestRestartSeparatesSplitTabs(t *testing.T) {
 		t.Fatal(err)
 	}
 	tabs := st.Spaces[0].Tabs
-	if len(st.Spaces) != 1 || len(tabs) != 2 || tabs[0].Name != "both" || tabs[0].PaneIDs()[0] != k.pane ||
-		tabs[1].Name != "right" || tabs[1].PaneIDs()[0] != other.pane {
+	if len(st.Spaces) != 1 || len(tabs) != 2 || tabs[0].Name != "both" || tabs[0].Pane.ID != k.pane ||
+		tabs[1].Name != "right" || tabs[1].Pane.ID != other.pane {
 		t.Errorf("tabs %+v", tabs)
 	}
 	k.checkContinued(k.count())

@@ -4,7 +4,7 @@ import "fmt"
 
 // validateStacks checks the stacks of a space and which tabs they hold.
 func validateStacks(sp *Space, use func(ID)) (errs []error) {
-	if err := checkNode(sp.Root, true); err != nil {
+	if err := checkNode(sp.Root); err != nil {
 		return []error{fmt.Errorf("stacks of space %s: %w", sp.ID, err)}
 	}
 	if sp.Cols < 1 || sp.Rows < 1 {
@@ -37,10 +37,10 @@ func validateStacks(sp *Space, use func(ID)) (errs []error) {
 }
 
 func (s *Session) validateClients() (errs []error) {
-	tabs, stacks := 0, 0
+	stacks := 0
 	for _, sp := range s.Spaces {
 		all := sp.Stacks()
-		tabs, stacks = tabs+len(sp.Tabs), stacks+len(all)
+		stacks += len(all)
 		for _, c := range s.clients {
 			errs = append(errs, c.validateIn(sp, all)...)
 		}
@@ -52,9 +52,9 @@ func (s *Session) validateClients() (errs []error) {
 		if _, err := s.FindSpace(c.space); err != nil && len(s.Spaces) > 0 {
 			errs = append(errs, fmt.Errorf("client %s looks at unknown space %q", c.id, c.space))
 		}
-		if len(c.stack) != len(s.Spaces) || len(c.active) != stacks || len(c.focus) != tabs {
-			errs = append(errs, fmt.Errorf("client %s has %d active stacks, %d active tabs and %d focused panes for %d, %d and %d",
-				c.id, len(c.stack), len(c.active), len(c.focus), len(s.Spaces), stacks, tabs))
+		if len(c.stack) != len(s.Spaces) || len(c.active) != stacks {
+			errs = append(errs, fmt.Errorf("client %s has %d active stacks and %d active tabs for %d and %d",
+				c.id, len(c.stack), len(c.active), len(s.Spaces), stacks))
 		}
 	}
 	return errs
@@ -72,11 +72,6 @@ func (c *client) validateIn(sp *Space, stacks []Stack) (errs []error) {
 	for _, st := range stacks {
 		if t := sp.tab(c.active[st.ID]); t == nil || t.Stack != st.ID {
 			errs = append(errs, fmt.Errorf("client %s has no valid tab in stack %s", c.id, st.ID))
-		}
-	}
-	for _, t := range sp.Tabs {
-		if !t.hasPane(c.focus[t.ID]) {
-			errs = append(errs, fmt.Errorf("client %s has no valid focus in tab %s", c.id, t.ID))
 		}
 	}
 	return errs

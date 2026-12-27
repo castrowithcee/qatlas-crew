@@ -176,7 +176,7 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 func (m *Model) placePanes(l layout, add func(Surface, target)) {
 	tiles := m.tiles(l)
 	for _, t := range tiles {
-		if t.sides != 0 {
+		if t.framed {
 			add(Surface{ID: "frame:" + string(t.id), Rect: t.outer}, target{kind: onFrame, tile: t})
 		}
 	}
@@ -194,7 +194,7 @@ func (m *Model) placePanes(l layout, add func(Surface, target)) {
 			continue
 		}
 		for i, s := range t.buttons() {
-			add(s, target{kind: onButton, action: frameButtons[i].action})
+			add(s, target{kind: onButton, action: t.frameButtons()[i].action})
 		}
 	}
 }

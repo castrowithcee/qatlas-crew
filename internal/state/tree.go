@@ -12,8 +12,8 @@ const (
 	Column
 )
 
-// Direction is a side of a pane. As a split direction it says where the new
-// pane goes.
+// Direction is a side of a stack. As a split direction it says where the new
+// one goes.
 type Direction uint8
 
 // The four directions.
@@ -51,27 +51,16 @@ func clampRatio(r float64) float64 {
 // Rect is a cell rectangle.
 type Rect struct{ X, Y, W, H int }
 
-// Tile is the area of one pane.
+// Tile is the area of one stack.
 type Tile struct {
-	Pane ID
-	Rect Rect
+	Stack ID
+	Rect  Rect
 }
 
-// Pane is a leaf of the split tree. The terminal behind it lives elsewhere.
-type Pane struct {
-	ID   ID     `json:"id"`
-	Name string `json:"name,omitempty"`
-	// AgentName names the agent in the pane, see NameAgent.
-	AgentName string `json:"agent_name,omitempty"`
-	Over      *Cover `json:"over,omitempty"` // only of format 1
-}
-
-// Node is a leaf or a split of two children. A leaf is a pane in the tree of a
-// tab (Pane set) and a stack in that of a space (Stack set). Ratio is the share
-// of First along Axis. Dragged says that somebody chose the sizes of the row of
-// the split, which otherwise stays even.
+// Node is a part of a space: a stack, or a split of two children. Ratio is the share
+// of First along Axis. Dragged says that somebody chose the sizes of the row of the
+// split, which otherwise stays even.
 type Node struct {
-	Pane    *Pane   `json:"pane,omitempty"`
 	Stack   ID      `json:"stack,omitempty"`
 	Axis    Axis    `json:"axis,omitempty"`
 	Ratio   float64 `json:"ratio,omitempty"`
@@ -80,35 +69,20 @@ type Node struct {
 	Second  *Node   `json:"second,omitempty"`
 }
 
-func (n *Node) leaf() bool { return n.Pane != nil || n.Stack != "" }
-
-// id is that of the pane or stack of a leaf.
-func (n *Node) id() ID {
-	if n.Pane != nil {
-		return n.Pane.ID
-	}
-	return n.Stack
-}
-
-func (n *Node) leaves() []*Pane {
-	if n.leaf() {
-		return []*Pane{n.Pane}
-	}
-	return append(n.First.leaves(), n.Second.leaves()...)
-}
+func (n *Node) leaf() bool { return n.Stack != "" }
 
 func (n *Node) firstLeaf() ID {
 	for !n.leaf() {
 		n = n.First
 	}
-	return n.id()
+	return n.Stack
 }
 
 // findLeaf returns the leaf with the given ID and its parent (nil for the
 // root).
 func findLeaf(n, parent *Node, id ID) (leaf, par *Node) {
 	if n.leaf() {
-		if n.id() == id {
+		if n.Stack == id {
 			return n, parent
 		}
 		return nil, nil
@@ -128,8 +102,8 @@ func (n *Node) splitLeaf(leaf, nw *Node, d Direction, ratio float64) {
 		ratio = 0.5
 	}
 	ratio = clampRatio(ratio)
-	old := &Node{Pane: leaf.Pane, Stack: leaf.Stack}
-	leaf.Pane, leaf.Stack, leaf.Axis = nil, "", d.axis()
+	old := &Node{Stack: leaf.Stack}
+	leaf.Stack, leaf.Axis = "", d.axis()
 	if d.after() {
 		leaf.First, leaf.Second, leaf.Ratio = old, nw, 1-ratio
 	} else {
@@ -154,11 +128,11 @@ func (n *Node) other(part *Node) *Node {
 	return n.First
 }
 
-// tiles are the areas of the leaves, for a tree of stacks with their IDs as Pane.
+// tiles are the areas of the leaves.
 func (n *Node) tiles(r Rect, out []Tile) []Tile {
 	n.walk(r, func(node *Node, at Rect, _ int) {
 		if node.leaf() {
-			out = append(out, Tile{node.id(), at})
+			out = append(out, Tile{node.Stack, at})
 		}
 	})
 	return out
@@ -182,30 +156,28 @@ func (n *Node) borders(r Rect, out []Border) []Border {
 				near = near.First
 			}
 		}
-		if at.Stack = near.Stack; near.Pane != nil {
-			at.Pane = near.Pane.ID
-		}
+		at.Stack = near.Stack
 		out = append(out, at)
 	})
 	return out
 }
 
-// neighbor returns the pane next to from in direction d, preferring the one
+// neighbor returns the stack next to from in direction d, preferring the one
 // that shares the longest edge.
 func neighbor(tiles []Tile, from ID, d Direction) (ID, bool) {
 	var src Rect
 	for _, t := range tiles {
-		if t.Pane == from {
+		if t.Stack == from {
 			src = t.Rect
 		}
 	}
 	best, bestOverlap := ID(""), 0
 	for _, t := range tiles {
-		if t.Pane == from || !adjacent(src, t.Rect, d) {
+		if t.Stack == from || !adjacent(src, t.Rect, d) {
 			continue
 		}
 		if o := overlap(src, t.Rect, d); o > bestOverlap {
-			best, bestOverlap = t.Pane, o
+			best, bestOverlap = t.Stack, o
 		}
 	}
 	return best, best != ""

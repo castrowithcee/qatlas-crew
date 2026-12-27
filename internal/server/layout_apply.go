@@ -47,7 +47,7 @@ func (c *client) layoutDefault(replaced state.ID) launch {
 	c.s.mu.Lock()
 	if _, t, err := c.s.session.FindTab(replaced); err == nil {
 		group = t.Group
-		from = t.PaneIDs()[0]
+		from = t.Pane.ID
 	}
 	c.s.mu.Unlock()
 	l := c.inherit(api.Launch{}, from)
@@ -129,7 +129,7 @@ func (b *layoutBuild) made(id state.ID, t plannedTab) (state.ID, error) {
 	if err != nil {
 		return "", err
 	}
-	pane := tab.PaneIDs()[0]
+	pane := tab.Pane.ID
 	l := launch{Launch: api.Launch{Command: t.Command, Dir: t.Dir, Env: t.Env}}
 	if t.Dir == "" {
 		l.Dir, l.inheritedDir = b.from.Dir, b.from.inheritedDir

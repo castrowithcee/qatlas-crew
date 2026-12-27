@@ -48,7 +48,7 @@ func TestAllMachinesAreCurrent(t *testing.T) {
 			}
 			s.Change(func(st *state.Session) { st.NewSpace("more of "+target, "") })
 			s.SetAgents(m.Client.Spaces()[0].ID, api.AgentBlocked)
-			pane := m.Client.Spaces()[0].Tabs[0].PaneIDs()[0]
+			pane := m.Client.Spaces()[0].Tabs[0].Pane.ID
 			s.Describe(api.Pane{ID: pane, Status: api.StatusRunning, AgentStatus: api.AgentBlocked})
 			r.settle()
 			if got := spaces(m); !slices.Equal(got, []string{"on " + target, "more of " + target}) {

@@ -161,13 +161,13 @@ func (c *client) runBackground(at invocation) error {
 // runInPane opens a pane with the command in a stack beside the one it was called in.
 func (c *client) runInPane(at invocation) (any, error) {
 	at.launch.Env = at.active
-	res, err := c.create(at.launch, true, func(s *state.Session) (*state.Tab, state.ID, error) {
+	res, err := c.create(at.launch, true, func(s *state.Session) (*state.Tab, error) {
 		id, err := s.SplitPane(at.Pane, state.Right, 0)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		_, t, err := s.FindPane(id)
-		return t, id, err
+		return t, err
 	})
 	if err != nil {
 		return nil, err

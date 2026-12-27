@@ -28,7 +28,7 @@ func twoTabs(t *testing.T) (s *Session, sp *Space, first, second, beside *Tab) {
 	id, err := s.NewTab(sp.ID, "", "")
 	mustOK(t, err)
 	_, second, _ = s.FindTab(id)
-	pane, err := s.SplitPane(first.PaneIDs()[0], Right, 0)
+	pane, err := s.SplitPane(first.Pane.ID, Right, 0)
 	mustOK(t, err)
 	_, beside, _ = s.FindPane(pane)
 	return s, sp, first, second, beside
@@ -51,17 +51,17 @@ func TestMovePaneToATab(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			s, _, first, second, beside := twoTabs(t)
-			pane, id := beside.PaneIDs()[0], beside.ID
+			pane, id := beside.Pane.ID, beside.ID
 			mustOK(t, s.RenameTab(id, "logs"))
-			mustOK(t, s.FocusPane("small", second.PaneIDs()[0]))
-			c.m.Tab, c.m.Client, c.m.Target = first.ID, "big", first.PaneIDs()[0]
+			mustOK(t, s.FocusPane("small", second.Pane.ID))
+			c.m.Tab, c.m.Client, c.m.Target = first.ID, "big", first.Pane.ID
 			mustOK(t, s.MovePane(pane, c.m))
 			valid(t, s)
 			if _, now, err := s.FindPane(pane); err != nil || now.ID != id || now.Name != "logs" || !c.want(s, first, second, beside) {
 				t.Errorf("tabs %v, moved %+v, first %+v, %v", tabIDs(s.Spaces[0].Tabs), now, first, err)
 			}
 			at(t, s, "big", pane)
-			at(t, s, "small", second.PaneIDs()[0])
+			at(t, s, "small", second.Pane.ID)
 		})
 	}
 }
@@ -70,7 +70,7 @@ func TestMovePaneToASpace(t *testing.T) {
 	s, sp, first, second, beside := twoTabs(t)
 	other, err := s.FindSpace(s.NewSpace("b", ""))
 	mustOK(t, err)
-	pane, id := beside.PaneIDs()[0], beside.ID
+	pane, id := beside.Pane.ID, beside.ID
 	mustOK(t, s.SelectTab("small", first.ID))
 
 	// Out of a stack of its own, to the others.
@@ -79,7 +79,7 @@ func TestMovePaneToASpace(t *testing.T) {
 	if len(sp.Stacks()) != 1 || !slices.Equal(tabIDs(sp.Tabs), []ID{first.ID, second.ID, id}) || beside.Name != "n" {
 		t.Errorf("tabs %v, %+v", tabIDs(sp.Tabs), beside)
 	}
-	mustOK(t, s.MovePane(first.PaneIDs()[0], Move{Space: sp.ID}))
+	mustOK(t, s.MovePane(first.Pane.ID, Move{Space: sp.ID}))
 	if !slices.Equal(tabIDs(sp.Tabs), []ID{second.ID, id, first.ID}) {
 		t.Errorf("tabs %v", tabIDs(sp.Tabs))
 	}
@@ -90,15 +90,15 @@ func TestMovePaneToASpace(t *testing.T) {
 	}
 
 	mustOK(t, s.SelectTab("big", second.ID))
-	mustOK(t, s.MovePane(second.PaneIDs()[0], Move{NewSpace: true, Name: "c", TabName: "m", Client: "big"}))
+	mustOK(t, s.MovePane(second.Pane.ID, Move{NewSpace: true, Name: "c", TabName: "m", Client: "big"}))
 	valid(t, s)
 	made, tab, err := s.FindTab(second.ID)
 	mustOK(t, err)
 	if made.Host != "host1" || made.Name != "c" || tab.Name != "m" || tab.Cols != 100 || tab.Rows != 40 || len(sp.Tabs) != 1 {
 		t.Errorf("space %+v, tab %+v", made, tab)
 	}
-	at(t, s, "big", second.PaneIDs()[0])
-	at(t, s, "small", first.PaneIDs()[0])
+	at(t, s, "big", second.Pane.ID)
+	at(t, s, "small", first.Pane.ID)
 }
 
 func TestMovingTheLastPaneRemovesTheSpace(t *testing.T) {
@@ -107,7 +107,7 @@ func TestMovingTheLastPaneRemovesTheSpace(t *testing.T) {
 	mustOK(t, s.Attach("c1", 80, 24))
 	mustOK(t, s.Attach("c2", 80, 24))
 	spA, _ := s.FindSpace(a)
-	pane := spA.Tabs[0].PaneIDs()[0]
+	pane := spA.Tabs[0].Pane.ID
 	spB, _ := s.FindSpace(b)
 	mustOK(t, s.MovePane(pane, Move{Tab: spB.Tabs[0].ID}))
 	valid(t, s)
@@ -129,7 +129,7 @@ func TestMovedPaneLeavesItsWorktreeGroup(t *testing.T) {
 	tab, err := s.NewTab(a, "", g)
 	mustOK(t, err)
 	_, tb, _ := s.FindTab(tab)
-	pane := tb.PaneIDs()[0]
+	pane := tb.Pane.ID
 	mustOK(t, s.MovePane(pane, Move{Space: a}))
 	if _, now, _ := s.FindPane(pane); now.Group != g {
 		t.Errorf("a new tab of the same space is in group %q", now.Group)
@@ -143,7 +143,7 @@ func TestMovedPaneLeavesItsWorktreeGroup(t *testing.T) {
 
 func TestRefusedMoveChangesNothing(t *testing.T) {
 	s, sp, first, second, _ := twoTabs(t)
-	p, space := first.PaneIDs()[0], sp.ID
+	p, space := first.Pane.ID, sp.ID
 	for name, c := range map[string]struct {
 		pane   ID
 		m      Move
@@ -178,7 +178,7 @@ func TestFocusLastGoesBackAndForthAcrossSpaces(t *testing.T) {
 	mustOK(t, s.Attach("c1", 80, 24))
 	spA, _ := s.FindSpace(a)
 	spB, _ := s.FindSpace(b)
-	first, second := spA.Tabs[0].PaneIDs()[0], spB.Tabs[0].PaneIDs()[0]
+	first, second := spA.Tabs[0].Pane.ID, spB.Tabs[0].Pane.ID
 	mustOK(t, s.FocusPane("c1", first))
 	mustOK(t, s.FocusPane("c1", second))
 	for _, want := range []ID{first, second, first} {

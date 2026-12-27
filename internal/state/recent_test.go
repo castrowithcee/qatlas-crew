@@ -31,12 +31,12 @@ func place(t *testing.T) (s *Session, first, a, b, d, other ID) {
 	mustOK(t, err)
 	_, tb, err := s.FindTab(tab)
 	mustOK(t, err)
-	a = tb.PaneIDs()[0]
+	a = tb.Pane.ID
 	b = split1(t, s, a)
 	d = split1(t, s, b)
 	second, err := s.FindSpace(s.NewSpace("two", ""))
 	mustOK(t, err)
-	return s, first, a, b, d, second.Tabs[0].PaneIDs()[0]
+	return s, first, a, b, d, second.Tabs[0].Pane.ID
 }
 
 func TestNewClientTakesThePlaceOfTheLastActiveOne(t *testing.T) {
@@ -75,7 +75,7 @@ func TestStalePlaceFallsBack(t *testing.T) {
 	mustOK(t, json.Unmarshal(data, &v))
 	mustOK(t, v.Check())
 	mustOK(t, v.Session.Attach("n", 80, 24))
-	focused(t, v.Session, "n", v.Session.Spaces[0].Tabs[0].PaneIDs()[0])
+	focused(t, v.Session, "n", v.Session.Spaces[0].Tabs[0].Pane.ID)
 }
 
 func TestClosingReturnsToThePaneUsedBefore(t *testing.T) {
@@ -105,7 +105,7 @@ func TestLastPaneAndSpace(t *testing.T) {
 		t.Error("a space without spaces")
 	}
 	one, two := s.NewSpace("one", ""), s.NewSpace("two", "")
-	first := s.Spaces[0].Tabs[0].PaneIDs()[0]
+	first := s.Spaces[0].Tabs[0].Pane.ID
 	mustOK(t, s.Attach("c", 80, 24))
 	other, err := s.SplitPane(first, Right, 0)
 	mustOK(t, err)

@@ -5,13 +5,10 @@ import "maps"
 func init() { maps.Copy(fieldDocs, clientDocs) }
 
 var clientDocs = map[string]string{
-	"api.Size.cols":      "width in character cells",
-	"api.Size.rows":      "height in character cells",
-	"api.Size.cell":      "size of a character cell in pixels",
-	"api.Size.one_tab":   "the client shows only the active tab of the active stack",
-	"state.Pane.over":    "only from an older server: the pane lies over its tab",
-	"state.Cover.focus":  "pane that had the focus",
-	"state.Cover.zoomed": "pane that filled the tab",
+	"api.Size.cols":    "width in character cells",
+	"api.Size.rows":    "height in character cells",
+	"api.Size.cell":    "size of a character cell in pixels",
+	"api.Size.one_tab": "the client shows only the active tab of the active stack",
 
 	"state.Cell.width":  "width in pixels, 0 if unknown",
 	"state.Cell.height": "height in pixels, 0 if unknown",

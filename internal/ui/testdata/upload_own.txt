@@ -1,51 +1,51 @@
 | ≡ Menu   + New s┌──────────────────────────────────────────────────────────────────────┐   ⤢   ↯ Actions |
-| ❖ Spaces 2  ⚇ Ag│ Upload from web-1 to one                                           × │────────────────┐|
-| ▾ this machine  │ ──────────────────────────────────────────────────────────────────── │                │|
-| · home          │  ~/                                                                  │                │|
-| ▾ one           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                │|
-| · on one        │  Nothing marked yet                                                  │                │|
-|                 │  ../                                                                 │                │|
-|                 │  □ a.txt                                                             │                │|
-|                 │  □ b.txt                                                             │                │|
-|                 │  □ docs/                                                             │                │|
-|                 │  □ with space/                                                       │                │|
-|                 │  □ with/                                                             │                │|
-|                 │  □ .hidden                                                           │                │|
-|                 │                                                                      │                │|
-|                 │                                                                      │                │|
-|                 │                                                                      │                │|
-|                 │                                                                      │                │|
-|                 │                                                                      │                │|
-|                 │ Into /srv/into on one.                                               │                │|
-|                 │ Type a path, tab completes it. Space marks an entry, also a folder.  │                │|
-|                 │ Crew runs on web-1, so these are its files. For the files of the     │                │|
-|                 │ computer you sit at, run qcrew there and add this machine.           │                │|
-|      « Hide side│                                                     Cancel   Upload  │────────────────┘|
+| ❖ Spaces 2  ⚇ Ag│ Upload from web-1 to one                                           × │                 |
+| ▾ this machine  │ ──────────────────────────────────────────────────────────────────── │                 |
+| · home          │  ~/                                                                  │                 |
+| ▾ one           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │                 |
+| · on one        │  Nothing marked yet                                                  │                 |
+|                 │  ../                                                                 │                 |
+|                 │  □ a.txt                                                             │                 |
+|                 │  □ b.txt                                                             │                 |
+|                 │  □ docs/                                                             │                 |
+|                 │  □ with space/                                                       │                 |
+|                 │  □ with/                                                             │                 |
+|                 │  □ .hidden                                                           │                 |
+|                 │                                                                      │                 |
+|                 │                                                                      │                 |
+|                 │                                                                      │                 |
+|                 │                                                                      │                 |
+|                 │                                                                      │                 |
+|                 │ Into /srv/into on one.                                               │                 |
+|                 │ Type a path, tab completes it. Space marks an entry, also a folder.  │                 |
+|                 │ Crew runs on web-1, so these are its files. For the files of the     │                 |
+|                 │ computer you sit at, run qcrew there and add this machine.           │                 |
+|      « Hide side│                                                     Cancel   Upload  │                 |
 |                 └──────────────────────────────────────────────────────────────────────┘                 |
 
 |aaaaaaaa.aaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaab.dddddddddddddddddddddddde............................................beeeeeeeeeeeeeeeee|
-|.bbffffffffffff..b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b................e|
-|.e...............b......................................................................b................e|
-|.bbfff...........b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b................e|
-|ggghhhhhhggggggggb.eeeeeeeeeeeeeeeeeee..................................................b................e|
-|.................b.iiii.................................................................b................e|
-|.................b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b................e|
-|.................b......................................................................b................e|
-|.................b.iiiiiiii.............................................................b................e|
-|.................b.iiiiiiiiiiiiii.......................................................b................e|
-|.................b.iiiiiiii.............................................................b................e|
-|.................b......................................................................b................e|
-|.................b......................................................................b................e|
-|.................b......................................................................b................e|
-|.................b......................................................................b................e|
-|.................b......................................................................b................e|
-|.................b......................................................................b................e|
-|.................b.eeeeeeeeeeeeeeeeeeeeee...............................................b................e|
-|.................b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..b................e|
-|.................b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b................e|
-|.................b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b................e|
-|aaaaaaaaaaaaaaaaab....................................................aaaaaaaa.cccccccc.beeeeeeeeeeeeeeeee|
+|ccccccccccccaaaaab.dddddddddddddddddddddddde............................................b.................|
+|.bbffffffffffff..b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.................|
+|.e...............b......................................................................b.................|
+|.bbfff...........b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.................|
+|ggghhhhhhggggggggb.eeeeeeeeeeeeeeeeeee..................................................b.................|
+|.................b.iiii.................................................................b.................|
+|.................b.gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg.b.................|
+|.................b......................................................................b.................|
+|.................b.iiiiiiii.............................................................b.................|
+|.................b.iiiiiiiiiiiiii.......................................................b.................|
+|.................b.iiiiiiii.............................................................b.................|
+|.................b......................................................................b.................|
+|.................b......................................................................b.................|
+|.................b......................................................................b.................|
+|.................b......................................................................b.................|
+|.................b......................................................................b.................|
+|.................b......................................................................b.................|
+|.................b.eeeeeeeeeeeeeeeeeeeeee...............................................b.................|
+|.................b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..b.................|
+|.................b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b.................|
+|.................b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...........b.................|
+|aaaaaaaaaaaaaaaaab....................................................aaaaaaaa.cccccccc.b.................|
 |.................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.................|
 
 a "\x1b[2;7m"

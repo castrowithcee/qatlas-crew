@@ -61,7 +61,7 @@ func (f *fixture) names() []string {
 // agent puts an agent into the first pane of a tab.
 func (f *fixture) agent(tab *state.Tab, name, status string) state.ID {
 	f.t.Helper()
-	id := tab.PaneIDs()[0]
+	id := tab.Pane.ID
 	f.server.SetAgents(tab.ID, status)
 	f.server.Describe(api.Pane{ID: id, Status: api.StatusRunning, Agent: name, AgentStatus: status, Program: name})
 	f.settle()
@@ -204,7 +204,7 @@ func TestSidebarScrolls(t *testing.T) {
 		f.agent(sp.Tabs[0], "claude", api.AgentIdle)
 	}
 	at := func(i int) string { return "space:" + string(f.client.Spaces()[i].ID) }
-	pane := func(i int) string { return "agent:" + string(f.client.Spaces()[i].Tabs[0].PaneIDs()[0]) }
+	pane := func(i int) string { return "agent:" + string(f.client.Spaces()[i].Tabs[0].Pane.ID) }
 	f.stack()
 	f.snapshot("side_many")
 	f.mustHave(true, at(0), pane(0), "spacebar", "agentbar")

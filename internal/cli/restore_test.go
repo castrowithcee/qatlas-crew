@@ -30,7 +30,7 @@ func TestSessionSurvivesAKilledServer(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := call(connect(t, l, session.Default), api.MethodPaneSplit, api.PaneSplit{
-		Pane: space.Tabs[0].PaneIDs()[0], Direction: api.Right, Ratio: 0.3,
+		Pane: space.Tabs[0].Pane.ID, Direction: api.Right, Ratio: 0.3,
 	}, nil); err != nil {
 		t.Fatal(err)
 	}

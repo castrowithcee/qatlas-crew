@@ -69,18 +69,17 @@ func (f *fixture) longPress(id string) {
 	f.settle()
 }
 
-// crowded makes the space "one" with three tabs, the first with a pane on the
-// left and two on the right, and the space "two".
+// crowded makes the space "one" with three tabs in a group and the space "two".
 func crowded(s *state.Session) {
-	panes(s)
+	onePane(s)
 	sp, _ := s.FindSpace(s.Spaces[0].ID)
 	_, _ = s.NewTab(sp.ID, "", "")
 	_, _ = s.NewTab(sp.ID, "", "")
 	s.NewSpace("two", "")
 }
 
-// tapped starts the narrow view over crowded with the upper right pane focused,
-// an agent in the left one and a group on every side of theirs.
+// tapped starts the narrow view over crowded with the first tab in view, an agent
+// in the third one and a group on every side of theirs.
 func tapped(t *testing.T) (*fixture, state.ID) {
 	t.Helper()
 	f := startNarrow(t, 40, 30, crowded)
@@ -91,9 +90,7 @@ func tapped(t *testing.T) (*fixture, state.ID) {
 		}
 	})
 	f.settle()
-	ids := f.paneIDs()
-	agent := f.agent(f.model.space().Tabs[0], "claude", api.AgentBlocked)
-	f.on("pane:" + string(ids[1]))
+	agent := f.agent(f.model.space().Tabs[2], "claude", api.AgentBlocked)
 	f.requests()
 	return f, agent
 }
@@ -362,7 +359,7 @@ func TestLongPressInTheNarrowView(t *testing.T) {
 	f.longPress("sw:tab:" + string(f.secondTab()))
 	f.wantEntries("New tab", "Rename", "Copy path", "Close")
 	f.press("esc")
-	f.longPress("pane:" + string(f.paneIDs()[0]))
+	f.longPress("pane:" + string(f.client.Focused()))
 	if !slices.Contains(f.entries(), "Split right") {
 		t.Errorf("pane menu %q", f.entries())
 	}
@@ -433,7 +430,6 @@ func TestNarrowScreens(t *testing.T) {
 		f.model.areas.list = []Area{files}
 		f.settle()
 		f.show(ids[0], cursorAt(3, 1), "left", "pane")
-		f.show(ids[1], nil, "upper right")
 		f.snapshot(name + "terminal")
 		if width > config.DefaultNarrowWidth {
 			continue

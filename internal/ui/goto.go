@@ -73,7 +73,7 @@ func (m *Model) goTo(s *searchList, id string) {
 
 func holdsPane(spaces []*state.Space, id state.ID) bool {
 	return slices.ContainsFunc(spaces, func(sp *state.Space) bool {
-		return slices.ContainsFunc(sp.Tabs, func(t *state.Tab) bool { return t.Pane(id) != nil })
+		return slices.ContainsFunc(sp.Tabs, func(t *state.Tab) bool { return t.Pane.ID == id })
 	})
 }
 
@@ -108,14 +108,12 @@ func (m *Model) gotoSpaceRows(v *machineView, sp *state.Space, words []string, s
 	spaceHit := holdsAll(clean(head, false), words)
 	var panes []listRow
 	for _, t := range sp.Tabs {
-		for _, id := range t.PaneIDs() {
-			info := v.c.Pane(id)
-			if status != "" && info.AgentStatus != status {
-				continue
-			}
-			if spaceHit || holdsAll(clean(head+" "+m.gotoText(v, sp, t, info), false), words) {
-				panes = append(panes, m.gotoPaneRow(v, sp, t, info, width))
-			}
+		info := v.c.Pane(t.Pane.ID)
+		if status != "" && info.AgentStatus != status {
+			continue
+		}
+		if spaceHit || holdsAll(clean(head+" "+m.gotoText(v, sp, t, info), false), words) {
+			panes = append(panes, m.gotoPaneRow(v, sp, t, info, width))
 		}
 	}
 	if len(panes) == 0 {
@@ -154,7 +152,7 @@ func (m *Model) dirOf(v *machineView, dir string) string {
 
 // gotoText is what the search looks at for a pane beside its space.
 func (m *Model) gotoText(v *machineView, sp *state.Space, t *state.Tab, info api.Pane) string {
-	text := []string{TabName(sp, t), programName(info), info.Dir, m.dirOf(v, info.Dir), info.Title, t.Pane(info.ID).Name}
+	text := []string{TabName(sp, t), programName(info), info.Dir, m.dirOf(v, info.Dir), info.Title, t.Pane.Name}
 	if g := groupOf(sp, t); g != nil {
 		text = append(text, g.Name, g.Branch, g.Path)
 	}
@@ -184,7 +182,7 @@ func (m *Model) gotoPaneRow(v *machineView, sp *state.Space, t *state.Tab, info 
 		place = clean(g.Name, false) + " · " + place
 	}
 	var about string
-	for _, text := range []string{t.Pane(info.ID).Name, info.AgentStatus} {
+	for _, text := range []string{t.Pane.Name, info.AgentStatus} {
 		if text != "" {
 			about += clean(text, false) + " · "
 		}

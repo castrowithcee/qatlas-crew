@@ -51,8 +51,8 @@ func (s *Server) describe(sp *state.Space, n *state.Node) *api.LayoutStack {
 // describeTab names the command the pane was started with, never what runs in it
 // now. The caller holds s.mu.
 func (s *Server) describeTab(t *state.Tab) api.LayoutTerminal {
-	out := api.LayoutTerminal{Name: t.Name, PaneName: t.Root.Pane.Name}
-	if p := s.panes[t.Root.Pane.ID]; p != nil {
+	out := api.LayoutTerminal{Name: t.Name, PaneName: t.Pane.Name}
+	if p := s.panes[t.Pane.ID]; p != nil {
 		out.Command = p.launch.Command
 		if dir := p.lastDir(); validDir(dir) {
 			out.Dir = dir

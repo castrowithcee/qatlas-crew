@@ -110,7 +110,7 @@ func (l *agentLaunch) reserve() error {
 		if err != nil {
 			return err
 		}
-		if t.Pane(l.pane.id).AgentName != "" {
+		if t.Pane.AgentName != "" {
 			return errNoShell // its agent is there
 		}
 		if err := l.s.nameAgent(l.pane.id, l.name); err != nil {

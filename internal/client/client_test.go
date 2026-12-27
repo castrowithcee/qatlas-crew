@@ -50,7 +50,7 @@ func TestAttachCreatesTheFirstSpace(t *testing.T) {
 	s, c := attach(t, nil)
 	settle(t, c)
 	sp, tab := c.Tab()
-	if tab == nil || c.Focused() != tab.PaneIDs()[0] || len(c.Spaces()) != 1 || c.Spaces()[0] != sp {
+	if tab == nil || c.Focused() != tab.Pane.ID || len(c.Spaces()) != 1 || c.Spaces()[0] != sp {
 		t.Fatalf("no space to look at: %v", c.Spaces())
 	}
 	got := s.Requests()

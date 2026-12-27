@@ -44,10 +44,10 @@ func (c *client) editScrollback(p api.PaneScrollback) (any, error) {
 	}
 	l := c.inherit(api.Launch{Command: append(command, file)}, p.Pane)
 	l.scratch = file
-	res, err := c.create(l, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	res, err := c.create(l, p.Focus, func(s *state.Session) (*state.Tab, error) {
 		_, t, err := s.FindPane(p.Pane)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		return tabFrom(s, t.ID)
 	})
@@ -59,16 +59,16 @@ func (c *client) editScrollback(p api.PaneScrollback) (any, error) {
 }
 
 // tabFrom opens a tab from another one, for create.
-func tabFrom(s *state.Session, from state.ID) (*state.Tab, state.ID, error) {
+func tabFrom(s *state.Session, from state.ID) (*state.Tab, error) {
 	id, err := s.NewTabFrom(from)
 	if err != nil {
-		return nil, "", err
+		return nil, err
 	}
 	_, t, err := s.FindTab(id)
 	if err != nil {
-		return nil, "", err
+		return nil, err
 	}
-	return t, t.PaneIDs()[0], nil
+	return t, nil
 }
 
 // scrollbackEditor is the editor of the user, else the one every system has.

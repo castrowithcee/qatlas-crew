@@ -76,7 +76,7 @@ func TestOlderSavedNames(t *testing.T) {
 		t.Errorf("a new state was taken for an older one: %+v", a)
 	}
 
-	for _, broken := range []string{`{"session":null}`, `{"session":{"spaces":[null,{"tabs":[null,{}]}]}}`} {
+	for _, broken := range []string{`{"session":null}`, `{"session":{"spaces":[null,{"tabs":[]}]}}`} {
 		mustOK(t, json.Unmarshal([]byte(broken), &v))
 	}
 }

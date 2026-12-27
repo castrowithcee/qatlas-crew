@@ -25,6 +25,7 @@ func (c *Client) Call(method string, params any, done func(json.RawMessage, erro
 		done(nil, ErrClosed)
 		return
 	}
+	method, params = c.forServer(method, params)
 	m := &proto.Message{Method: method}
 	if params != nil {
 		b, err := json.Marshal(params)

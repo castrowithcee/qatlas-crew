@@ -152,7 +152,7 @@ func TestPaneMenu(t *testing.T) {
 	ids := f.paneIDs()
 	f.rightClick("pane:" + string(ids[1]))
 	f.wantEntries("Copy path", "Save as snippet", "Snippets", "Rename pane", "Split right", "Split left",
-		"Split up", "Split down", "Move to…", "Last group", "Clear screen", "Send right-clicks to pane", "Close pane")
+		"Split up", "Split down", "Zoom", "Move to…", "Last group", "Clear screen", "Send right-clicks to pane", "Close pane")
 	for label, want := range map[string]string{
 		"Close pane":   `pane.close {"id":%q}`,
 		"Clear screen": `pane.clear {"id":%q}`,
@@ -189,7 +189,7 @@ func TestPaneMenuMoves(t *testing.T) {
 }
 
 func TestPaneName(t *testing.T) {
-	f := start(t, wide, 24, panes)
+	f := start(t, wide, 24, panes).framed()
 	id := f.paneIDs()[0]
 	f.rightClick("pane:" + string(id))
 	f.choose("Rename pane")

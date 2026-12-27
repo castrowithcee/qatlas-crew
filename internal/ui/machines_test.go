@@ -46,7 +46,7 @@ type fleet struct {
 // The ids on every machine.
 const (
 	spaceID, tabID        = "sp_2", "tb_4"
-	firstPane, secondPane = "pn_5", "pn_6"
+	firstPane, secondPane = "pn_5", "pn_8"
 )
 
 // testKeeper is an area with unsaved work.
@@ -63,7 +63,7 @@ func (k *testKeeper) Reconnect(c *client.Client) { k.client = c }
 func twoPanes(name string) func(*state.Session) {
 	return func(s *state.Session) {
 		sp, _ := s.FindSpace(s.NewSpace(name, ""))
-		clienttest.SplitTab(s, sp.Tabs[0].PaneIDs()[0], state.Row)
+		_, _ = s.SplitPane(sp.Tabs[0].Pane.ID, state.Right, 0)
 	}
 }
 
@@ -244,11 +244,10 @@ func (f *fleet) x() string { return typed(f.model.client.Focused(), "x") }
 
 func (f *fleet) panes() []state.ID {
 	f.t.Helper()
-	_, tab := f.model.client.Tab()
-	if tab == nil {
+	if _, tab := f.model.client.Tab(); tab == nil {
 		f.t.Fatal("no tab shows")
 	}
-	return tab.PaneIDs()
+	return groupPanes(f.model.client.Client)
 }
 
 // show lets a server send a screen of the first pane.
@@ -337,7 +336,7 @@ func TestNothingBegunReachesAnotherMachine(t *testing.T) {
 	}{
 		"menu": {func(f *fleet) { f.model.paneMenu(firstPane, 40, 5) }, []tea.Msg{letGo(41, 6)}},
 		"question": {func(f *fleet) {
-			f.model.closeTabID(tabID)
+			f.model.askCloseSpace(spaceID)
 			f.settle()
 			if f.model.pop == nil {
 				f.t.Fatal("no question")

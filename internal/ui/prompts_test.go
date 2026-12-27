@@ -14,7 +14,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
@@ -27,9 +26,7 @@ func agents(t *testing.T, width, height int, setup func(*state.Session)) *fixtur
 	f := start(t, width, height, setup)
 	for _, sp := range f.client.Spaces() {
 		for _, tab := range sp.Tabs {
-			for _, id := range tab.PaneIDs() {
-				f.describe(id)
-			}
+			f.describe(tab.Pane.ID)
 		}
 	}
 	f.server.Answer(api.MethodPromptWrite, func(json.RawMessage) (any, string) { return api.PromptWritten{}, "" })
@@ -40,7 +37,7 @@ func agents(t *testing.T, width, height int, setup func(*state.Session)) *fixtur
 
 func sideBySide(s *state.Session) {
 	sp, _ := s.FindSpace(s.NewSpace("one", ""))
-	clienttest.SplitTab(s, sp.Tabs[0].PaneIDs()[0], state.Row)
+	_, _ = s.SplitPane(sp.Tabs[0].Pane.ID, state.Right, 0)
 }
 
 func (f *fixture) goToSpace(name string) state.ID {
@@ -250,12 +247,12 @@ func TestPromptBesideLeavesTheOtherTerminal(t *testing.T) {
 	f.press("ctrl+e")
 	f.server.Requests()
 	f.moveWindow(config.PromptBeside)
-	f.want(inset(id, 51))
+	f.want(inset(id, 50))
 	f.moveWindow(config.PromptLarge)
 	f.want(inset(id, 0))
 	f.moveWindow(config.PromptBeside)
 	f.press("esc")
-	f.want(inset(id, 51), inset(id, 0))
+	f.want(inset(id, 50), inset(id, 0))
 
 	old := startSide(t, 230, 40, &Sidebar{Narrow: func() int { return 0 }}, sideBySide, "pane.inset")
 	old.describe(old.paneIDs()[0])
@@ -345,20 +342,24 @@ func TestAllChangedPromptsAreKeptAtTheEnd(t *testing.T) {
 func TestPromptPanesCloseWhileElsewhere(t *testing.T) {
 	f := agents(t, wide, 24, func(s *state.Session) {
 		sp, _ := s.FindSpace(s.NewSpace("api", ""))
-		clienttest.SplitTab(s, sp.Tabs[0].PaneIDs()[0], state.Row)
+		_, _ = s.SplitPane(sp.Tabs[0].Pane.ID, state.Right, 0)
 		s.NewSpace("web", "")
 	})
 	prompts := f.model.side.Prompts
 	prompts.Dir = t.TempDir()
-	ids := f.space("api").Tabs[0].PaneIDs()
 	f.goToSpace("api")
+	ids := f.paneIDs()
 	for i, id := range ids {
 		f.model.openPrompt(id, nil)
 		f.settle()
 		f.typeText(strconv.Itoa(i))
 	}
 	other := f.goToSpace("web")
-	f.server.Change(func(s *state.Session) { _ = s.CloseTab(f.space("api").Tabs[0].ID) })
+	f.server.Change(func(s *state.Session) {
+		for _, id := range ids {
+			_ = s.ClosePane(id)
+		}
+	})
 	f.settle()
 	if f.title() != "Pane closed" || len(prompts.Kept) != 2 || len(f.model.prompts) != 0 {
 		t.Fatalf("kept %q\n%s", prompts.Kept, f.screen())
@@ -464,7 +465,7 @@ func TestClosingAGroupOrAMachineNamesPrompts(t *testing.T) {
 	var id state.ID
 	for _, tab := range f.client.Spaces()[0].Tabs {
 		if tab.Group == group {
-			id = tab.PaneIDs()[0]
+			id = tab.Pane.ID
 		}
 	}
 	w := f.model.addPrompt(id)

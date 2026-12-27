@@ -74,18 +74,15 @@ func (m *Model) titleValue(placeholder string) string {
 	if tab == nil {
 		return ""
 	}
-	focused := m.client.Focused()
 	switch placeholder {
 	case config.TitleWorkspace:
 		return sp.Name
 	case config.TitleTab:
 		return TabName(sp, tab)
 	case config.TitlePane:
-		if p := tab.Pane(focused); p != nil {
-			return p.Name
-		}
+		return tab.Pane.Name
 	case config.TitleTerminal:
-		return withoutActivity(m.client.Pane(focused).Title)
+		return withoutActivity(m.client.Pane(tab.Pane.ID).Title)
 	}
 	return ""
 }

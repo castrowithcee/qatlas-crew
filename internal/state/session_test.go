@@ -16,13 +16,13 @@ func TestMoveTabKeepsIDs(t *testing.T) {
 	tab, err := s.NewTab(a, "t", "")
 	mustOK(t, err)
 	_, tb, _ := s.FindTab(tab)
-	before := tb.PaneIDs()
+	before := tb.Pane
 	mustOK(t, s.MoveTab(tab, b, 0))
 	valid(t, s)
 	sp, tb2, err := s.FindTab(tab)
 	mustOK(t, err)
-	if sp.ID != b || sp.Host != "host1" || !reflect.DeepEqual(tb2.PaneIDs(), before) {
-		t.Errorf("space %s panes %v want %v", sp.ID, tb2.PaneIDs(), before)
+	if sp.ID != b || sp.Host != "host1" || tb2.Pane != before {
+		t.Errorf("space %s pane %v want %v", sp.ID, tb2.Pane, before)
 	}
 	if len(spA.Tabs) != 1 {
 		t.Errorf("source tabs = %d", len(spA.Tabs))
@@ -53,7 +53,7 @@ func TestShortForms(t *testing.T) {
 	s.NewSpace("a", "")
 	b := s.NewSpace("b", "")
 	spB, _ := s.FindSpace(b)
-	p := spB.Tabs[0].PaneIDs()[0]
+	p := spB.Tabs[0].Pane.ID
 	if got := s.Short(p); got != "w2:p1" {
 		t.Errorf("short = %q", got)
 	}
@@ -89,11 +89,11 @@ func TestClientsFocusAndSize(t *testing.T) {
 	sp := s.NewSpace("a", "")
 	spp, _ := s.FindSpace(sp)
 	tab := spp.Tabs[0]
-	p1 := tab.PaneIDs()[0]
+	p1 := tab.Pane.ID
 	second, err := s.NewTab(sp, "", "")
 	mustOK(t, err)
 	_, other, _ := s.FindTab(second)
-	p2 := other.PaneIDs()[0]
+	p2 := other.Pane.ID
 	mustOK(t, s.Attach("c1", 100, 30))
 	mustOK(t, s.Attach("c2", 60, 20))
 	if tab.Cols != 60 || tab.Rows != 20 {
@@ -171,7 +171,7 @@ func TestEvents(t *testing.T) {
 func TestNotePane(t *testing.T) {
 	s := New()
 	s.NewSpace("a", "")
-	pane := s.Spaces[0].Tabs[0].PaneIDs()[0]
+	pane := s.Spaces[0].Tabs[0].Pane.ID
 	seq := s.EventSeq
 	mustOK(t, s.NotePane(pane, EvPaneExited, 3))
 	got, _ := s.EventsSince(seq)

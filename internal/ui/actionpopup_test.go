@@ -8,7 +8,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -178,7 +177,7 @@ func TestActionsMeanThePaneTheyOpenedOver(t *testing.T) {
 	first := f.client.Focused()
 	f.actions("zoom")
 	f.server.Change(func(s *state.Session) {
-		if err := clienttest.ClosePane(s, first); err != nil {
+		if err := s.ClosePane(first); err != nil {
 			t.Error(err)
 		}
 	})

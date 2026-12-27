@@ -1,26 +1,27 @@
-|  1   ×   +   ◫ Split                       ⤢   ≡   Actions |
-|┌ 長い title 長い ti…   □  × ┐┌ ]0;evil長い title 長い ti… ┐|
-|│                            ││                            │|
-|│                            ││                            │|
-|│                            │└────────────────────────────┘|
-|│                            │┌────────────────────────────┐|
-|│                            ││                            │|
-|└────────────────────────────┘└────────────────────────────┘|
+|  1   ×  +  ◫ Split          │  2   ×  +  ◫     ≡   Actions |
+|┌ 長い title 長い t…   □  × ┐│┌ ]0;evil長い title 長い ti… ┐|
+|│                           │││                            │|
+|│                           │││                            │|
+|│                           ││└────────────────────────────┘|
+|│                           ││  3   ×  +  ◫ Split ──────────|
+|│                           ││┌────────────────────────────┐|
+|└───────────────────────────┘│└────────────────────────────┘|
 |                                                            |
 
-|aaaaaaaa.bbb.bbbbbbbbb.....................bbb.bbb.bbbbbbbbb|
-|c.d d dddddddd d dddd..bbbbbbce.eeeeeeee e eeeeeeee e eeee.e|
-|c............................ce............................e|
-|c............................ce............................e|
-|c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|c............................ceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|c............................ce............................e|
-|cccccccccccccccccccccccccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|aaaaaaaabbbbbbbbbbbb.........cddddddddbbbbbb...bbb.bbbbbbbbb|
+|e.f f ffffffff f fff..bbbbbbecc.cccccccc c cccccccc c cccc.c|
+|e...........................ecc............................c|
+|e...........................ecc............................c|
+|e...........................eccccccccccccccccccccccccccccccc|
+|e...........................ecddddddddbbbbbbbbbbbbcccccccccc|
+|e...........................eccccccccccccccccccccccccccccccc|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeccccccccccccccccccccccccccccccc|
 |............................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[34m"
-d "\x1b[1;34m"
-e "\x1b[90m"
+c "\x1b[90m"
+d "\x1b[7m"
+e "\x1b[34m"
+f "\x1b[1;34m"
 cursor none

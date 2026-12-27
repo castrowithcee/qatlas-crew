@@ -31,7 +31,7 @@ func TestAgentNameStaysWithThePane(t *testing.T) {
 	s := New()
 	sp, err := s.FindSpace(s.NewSpace("", ""))
 	mustOK(t, err)
-	first := sp.Tabs[0].PaneIDs()[0]
+	first := sp.Tabs[0].Pane.ID
 	second, err := s.SplitPane(first, Right, 0)
 	mustOK(t, err)
 	mustOK(t, s.RenamePane(first, "shell"))
@@ -42,7 +42,7 @@ func TestAgentNameStaysWithThePane(t *testing.T) {
 	mustOK(t, s.MovePane(first, Move{NewSpace: true}))
 	_, tab, err := s.FindPane(first)
 	mustOK(t, err)
-	if p := tab.Pane(first); p.AgentName != "reviewer" || p.Name != "shell" || s.AgentPane("reviewer") != first {
+	if p := tab.Pane; p.AgentName != "reviewer" || p.Name != "shell" || s.AgentPane("reviewer") != first {
 		t.Errorf("after the move: %+v", p)
 	}
 	valid(t, s)
@@ -65,11 +65,11 @@ func TestSavedAgentNames(t *testing.T) {
 	sp, err := s.FindSpace(s.NewSpace("", ""))
 	mustOK(t, err)
 	var panes []*Pane
-	id := sp.Tabs[0].PaneIDs()[0]
+	id := sp.Tabs[0].Pane.ID
 	for range 3 {
 		_, tab, err := s.FindPane(id)
 		mustOK(t, err)
-		panes = append(panes, tab.Pane(id))
+		panes = append(panes, &tab.Pane)
 		id, err = s.SplitPane(id, Down, 0)
 		mustOK(t, err)
 	}

@@ -326,9 +326,7 @@ func (s *Server) snapshot() api.State {
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				st.Panes = append(st.Panes, s.describe(id))
-			}
+			st.Panes = append(st.Panes, s.describe(t.Pane.ID))
 		}
 	}
 	if s.popup != "" {
@@ -376,7 +374,7 @@ func (s *Server) handleName(method string, p params) error {
 		s.info[p.Pane] = info
 		return s.session.NotePane(p.Pane, state.EvPaneUpdated, 0)
 	case api.MethodPaneClose:
-		return ClosePane(s.session, p.ID)
+		return s.session.ClosePane(p.ID)
 	case api.MethodPaneRename:
 		return s.session.RenamePane(p.ID, p.Name)
 	case api.MethodSpaceRename:
@@ -406,14 +404,14 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 		return errors.Join(s.session.SetSize(me, p.Cols, p.Rows), s.session.SetOneTab(me, p.OneTab))
 	case api.MethodSpaceCreate:
 		sp, err := s.session.FindSpace(s.newSpace(p))
-		return focus(sp.Tabs[0].PaneIDs()[0], err)
+		return focus(sp.Tabs[0].Pane.ID, err)
 	case api.MethodTabCreate:
 		id, err := s.newTab(p)
 		_, tab, findErr := s.session.FindTab(id)
 		if err = errors.Join(err, findErr); err != nil {
 			return err
 		}
-		return focus(tab.PaneIDs()[0], nil)
+		return focus(tab.Pane.ID, nil)
 	case api.MethodPaneSplit:
 		return focus(s.session.SplitPane(p.Pane, sides[p.Direction], p.Ratio))
 	}

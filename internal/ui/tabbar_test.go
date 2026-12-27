@@ -208,7 +208,7 @@ func TestRenameInPlace(t *testing.T) {
 }
 
 func TestFullScreen(t *testing.T) {
-	f := start(t, 40, 6, panes)
+	f := start(t, 40, 6, onePane)
 	f.send(keys("ctrl+b", "f")...)
 	f.want(resize(40, 6))
 	f.snapshot("full")

@@ -62,23 +62,23 @@ func (c *client) editedFile(at api.FilesAt) (string, error) {
 }
 
 // tabInSpace opens a tab from that of the focused pane of the space or group, else from its first one.
-func (c *client) tabInSpace(space state.ID) func(*state.Session) (*state.Tab, state.ID, error) {
+func (c *client) tabInSpace(space state.ID) func(*state.Session) (*state.Tab, error) {
 	focused := c.focused()
-	return func(s *state.Session) (*state.Tab, state.ID, error) {
+	return func(s *state.Session) (*state.Tab, error) {
 		sp, group, err := s.FindPlace(space)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		tabs := sp.Tabs
 		if group != nil {
 			tabs = slices.DeleteFunc(slices.Clone(tabs), func(t *state.Tab) bool { return t.Group != group.ID })
 		}
 		if len(tabs) == 0 {
-			return nil, "", fmt.Errorf("%w: the group has no tab", state.ErrNotFound)
+			return nil, fmt.Errorf("%w: the group has no tab", state.ErrNotFound)
 		}
 		from := tabs[0]
 		for _, t := range tabs {
-			if t.Pane(focused) != nil {
+			if t.Pane.ID == focused {
 				from = t
 			}
 		}

@@ -237,7 +237,7 @@ func (f *fixture) snapshot(name string) {
 
 func agent(f *fixture) {
 	sp, tab := f.client.Tab()
-	f.server.Describe(api.Pane{ID: tab.PaneIDs()[0], Status: api.StatusRunning, Agent: "claude", AgentStatus: api.AgentWorking})
+	f.server.Describe(api.Pane{ID: tab.Pane.ID, Status: api.StatusRunning, Agent: "claude", AgentStatus: api.AgentWorking})
 	f.server.SetAgents(sp.ID, api.AgentWorking)
 	f.sync()
 }

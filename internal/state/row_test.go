@@ -27,7 +27,7 @@ func wantSizes(t *testing.T, sp *Space, axis Axis, want ...int) {
 func panesOf(sp *Space) (ids []ID) {
 	for _, st := range sp.Stacks() {
 		for _, t := range sp.StackTabs(st.ID) {
-			ids = append(ids, t.PaneIDs()...)
+			ids = append(ids, t.Pane.ID)
 		}
 	}
 	return ids

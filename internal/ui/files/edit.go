@@ -122,7 +122,7 @@ func (a *Area) startEdit(p *place) {
 				Choices: []ui.Choice{{Label: "Edit here", Msg: editHereMsg{p, d}}, {Label: "Cancel"}},
 			})
 		default:
-			d.note = "Editing in a new pane."
+			d.note = "Editing in a new tab."
 			a.host.ToTerminal()
 		}
 	})

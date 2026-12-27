@@ -356,7 +356,7 @@ func TestEventsAreNumberedWithoutGap(t *testing.T) {
 func TestLostEventsBecomeAReset(t *testing.T) {
 	s := New(Options{})
 	s.session.NewSpace("", "")
-	pane := s.session.Spaces[0].Tabs[0].PaneIDs()[0]
+	pane := s.session.Spaces[0].Tabs[0].Pane.ID
 	for range 5000 {
 		if err := s.session.NotePane(pane, state.EvPaneUpdated, 0); err != nil {
 			t.Fatal(err)

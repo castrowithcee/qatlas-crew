@@ -3,7 +3,6 @@ package state
 import (
 	"encoding/json"
 	"math/rand/v2"
-	"reflect"
 	"slices"
 	"testing"
 )
@@ -31,7 +30,7 @@ func (f *fuzzer) all() (spaces, tabs, panes, groups []ID) {
 		}
 		for _, t := range sp.Tabs {
 			tabs = append(tabs, t.ID)
-			panes = append(panes, t.PaneIDs()...)
+			panes = append(panes, t.Pane.ID)
 		}
 	}
 	return
@@ -209,12 +208,12 @@ func (f *fuzzer) keepsTab(tab ID, move func() error, placed func(*Space, *Tab) b
 	if err != nil {
 		return
 	}
-	panes := t.PaneIDs()
+	pane := t.Pane
 	if move() != nil {
 		return
 	}
 	sp, t, err := f.s.FindTab(tab)
-	if err != nil || !placed(sp, t) || !reflect.DeepEqual(t.PaneIDs(), panes) {
+	if err != nil || !placed(sp, t) || t.Pane != pane {
 		f.t.Fatalf("move changed tab %s or its panes: %v", tab, err)
 	}
 }

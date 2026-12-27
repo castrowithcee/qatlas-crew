@@ -326,10 +326,8 @@ func (m *Model) agentEntries() []agentEntry {
 	for _, v := range m.views() {
 		for _, sp := range v.c.Spaces() {
 			for _, t := range sp.Tabs {
-				for _, id := range t.PaneIDs() {
-					if info := v.c.Pane(id); info.Agent != "" {
-						out = append(out, agentEntry{v, sp, t, info})
-					}
+				if info := v.c.Pane(t.Pane.ID); info.Agent != "" {
+					out = append(out, agentEntry{v, sp, t, info})
 				}
 			}
 		}
@@ -370,9 +368,7 @@ func (m *Model) noteAgents() {
 	for _, v := range m.views() {
 		for _, sp := range v.c.Spaces() {
 			for _, t := range sp.Tabs {
-				for _, id := range t.PaneIDs() {
-					m.noteAgent(before, scopedID(v.ID, id), v.c.Pane(id).AgentStatus)
-				}
+				m.noteAgent(before, scopedID(v.ID, t.Pane.ID), v.c.Pane(t.Pane.ID).AgentStatus)
 			}
 		}
 	}

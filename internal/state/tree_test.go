@@ -27,7 +27,7 @@ func newTab(t *testing.T) (*Session, *Tab, ID) {
 	sp, err := s.FindSpace(s.NewSpace("a", ""))
 	mustOK(t, err)
 	tab := sp.Tabs[0]
-	return s, tab, tab.PaneIDs()[0]
+	return s, tab, tab.Pane.ID
 }
 
 // resizeSpace is what a client of that size does by acting in the first space.
@@ -52,7 +52,7 @@ func TestSplitPlacesNewPane(t *testing.T) {
 	if got := neighbor1(t, s, p4, Right); got != p1 && got != p3 {
 		t.Errorf("right of p4 = %s", got)
 	}
-	if got := panesOf(s.Spaces[0]); len(got) != 4 || len(tab.PaneIDs()) != 1 {
+	if got := panesOf(s.Spaces[0]); len(got) != 4 || tab.Pane.ID != p1 {
 		t.Errorf("panes = %v", got)
 	}
 	if _, err := s.SplitPane(p1, 0, 0); err == nil {
@@ -137,7 +137,7 @@ func TestRatioSwapZoom(t *testing.T) {
 	behind, err := s.NewTabIn(tab.Stack, "", "")
 	mustOK(t, err)
 	_, next, _ := s.FindTab(behind)
-	if err := s.SwapPanes(p1, next.PaneIDs()[0]); !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "qcrew tab move") {
+	if err := s.SwapPanes(p1, next.Pane.ID); !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "qcrew tab move") {
 		t.Errorf("swap within a stack: %v", err)
 	}
 }

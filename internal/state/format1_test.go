@@ -47,7 +47,7 @@ func TestSplitTabsOfFormat1GetATabForEachPane(t *testing.T) {
 			sp := s.Spaces[0]
 			var got []tab
 			for _, tb := range sp.Tabs {
-				got = append(got, tab{tb.ID, ID(tb.Name), tb.PaneIDs()[0], tb.Back})
+				got = append(got, tab{tb.ID, ID(tb.Name), tb.Pane.ID, tb.Back})
 			}
 			if !slices.Equal(got, want.tabs) || len(sp.Stacks()) != 1 || sp.Zoomed {
 				t.Errorf("tabs %q\nwant %q", got, want.tabs)
@@ -65,7 +65,7 @@ func TestSplitTabsOfFormat1GetATabForEachPane(t *testing.T) {
 	if s := format1(t, "group"); s.Spaces[0].Tabs[0].Group != "" || s.Spaces[0].Tabs[2].Group != "gr_5" {
 		t.Errorf("groups of %+v", s.Spaces[0].Tabs)
 	}
-	if s := format1(t, "agent"); s.Spaces[0].Tabs[1].Pane("pn_5").AgentName != "reviewer" {
+	if s := format1(t, "agent"); s.Spaces[0].Tabs[1].Pane.AgentName != "reviewer" {
 		t.Errorf("agent %+v", s.Spaces[0].Tabs[1])
 	}
 }
@@ -99,18 +99,54 @@ func TestZoomedPaneOfAnUnusedTab(t *testing.T) {
 	}
 }
 
-func TestValidateWantsOnePanePerTab(t *testing.T) {
-	for name, breakIt := range map[string]func(*Tab){
-		"split": func(t *Tab) {
-			t.Root = &Node{Axis: Row, Ratio: 0.5, First: t.Root, Second: &Node{Pane: &Pane{ID: "pn_9"}}}
-		},
-		"zoomed": func(t *Tab) { t.Zoomed = t.Root.Pane.ID },
-		"cover":  func(t *Tab) { t.Root.Pane.Over = &Cover{} },
+func TestBrokenTabsAreRefused(t *testing.T) {
+	for name, tab := range map[string]string{
+		"nothing": `null`, "no root": `{"id":"tb_3"}`, "no pane": `{"id":"tb_3","root":{}}`,
+		"half":     `{"id":"tb_3","root":{"first":{"pane":{"id":"pn_4"}}}}`,
+		"both":     `{"id":"tb_3","root":{"pane":{"id":"pn_4"},"first":{"pane":{"id":"pn_5"}},"second":{"pane":{"id":"pn_6"}}}}`,
+		"repeated": `{"id":"tb_3","root":{"first":{"pane":{"id":"pn_4"}},"second":{"pane":{"id":"pn_4"}}}}`,
+		"nameless": `{"id":"tb_3","root":{"pane":{}}}`,
 	} {
-		s, tab, _ := newTab(t)
-		if breakIt(tab); s.Validate() == nil {
+		var v Saved
+		err := json.Unmarshal([]byte(`{"session":{"id":"se_1","next_id":9,"spaces":[{"id":"sp_2","name":"a","tabs":[`+tab+`]}]}}`), &v)
+		if err == nil {
+			err = v.Check()
+		}
+		if err == nil {
 			t.Errorf("%s: accepted", name)
 		}
+	}
+}
+
+// A client of v0.3.0 reads the tabs of this server, whose pane is a leaf to it.
+func TestTabIsWrittenAsBeforeTabsHadOnePane(t *testing.T) {
+	s, tab, pane := newTab(t)
+	mustOK(t, s.RenamePane(pane, "logs"))
+	b, err := json.Marshal(s.Spaces)
+	mustOK(t, err)
+	type node struct { // as v0.3.0 has them
+		Pane *struct {
+			ID   ID
+			Name string
+		}
+		First, Second *json.RawMessage
+	}
+	var old []struct {
+		Tabs []struct {
+			ID     ID
+			Name   string
+			Root   *node
+			Zoomed ID
+			Cols   int
+			Rows   int
+		}
+	}
+	mustOK(t, json.Unmarshal(b, &old))
+	got := old[0].Tabs[0]
+	if got.ID != tab.ID || got.Cols != tab.Cols || got.Rows != tab.Rows || got.Zoomed != "" ||
+		got.Root == nil || got.Root.Pane == nil || got.Root.Pane.ID != pane || got.Root.Pane.Name != "logs" ||
+		got.Root.First != nil || got.Root.Second != nil {
+		t.Errorf("written as %s", b)
 	}
 }
 

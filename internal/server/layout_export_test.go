@@ -120,8 +120,8 @@ func TestLayoutOfFormat1(t *testing.T) {
 	c.must(api.MethodStateGet, nil, &st)
 	for i, id := range made.Panes {
 		for _, tab := range st.Spaces[0].Tabs {
-			if p := tab.Pane(id); p != nil && tab.ID == made.Tabs[i] {
-				names = append(names, p.Name)
+			if tab.Pane.ID == id && tab.ID == made.Tabs[i] {
+				names = append(names, tab.Pane.Name)
 			}
 		}
 	}

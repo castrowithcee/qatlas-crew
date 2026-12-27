@@ -55,21 +55,15 @@ func validateSpace(sp *Space, use func(ID)) (errs []error) {
 }
 
 func validateTab(t *Tab, use func(ID)) (errs []error) {
-	if err := checkNode(t.Root, false); err != nil {
-		return []error{fmt.Errorf("tab %s: %w", t.ID, err)}
-	}
-	if !t.Root.leaf() || t.Zoomed != "" || t.Root.Pane.Over != nil {
-		return []error{fmt.Errorf("tab %s has more than one pane", t.ID)}
-	}
-	use(t.Root.Pane.ID)
+	use(t.Pane.ID)
 	if t.Cols < 1 || t.Rows < 1 {
 		errs = append(errs, fmt.Errorf("tab %s has size %dx%d", t.ID, t.Cols, t.Rows))
 	}
 	return errs
 }
 
-// checkNode checks a tree of panes, or of stacks.
-func checkNode(n *Node, stacks bool) error {
+// checkNode checks a tree of stacks.
+func checkNode(n *Node) error {
 	switch {
 	case n == nil:
 		return errors.New("missing node")
@@ -77,19 +71,16 @@ func checkNode(n *Node, stacks bool) error {
 		if n.First != nil || n.Second != nil {
 			return errors.New("leaf with children")
 		}
-		if (n.Pane == nil) != stacks || (n.Stack != "") != stacks {
-			return errors.New("leaf of the wrong kind")
-		}
 		return nil
 	case n.Axis != Row && n.Axis != Column:
 		return errors.New("split without axis")
 	case !(n.Ratio > 0 && n.Ratio < 1): // an area of a long row is below MinRatio
 		return fmt.Errorf("ratio %v out of range", n.Ratio)
 	}
-	if err := checkNode(n.First, stacks); err != nil {
+	if err := checkNode(n.First); err != nil {
 		return err
 	}
-	return checkNode(n.Second, stacks)
+	return checkNode(n.Second)
 }
 
 // checkCover requires that the tiles cover every cell exactly once.
@@ -98,7 +89,7 @@ func checkCover(tiles []Tile, cols, rows int) error {
 	for _, t := range tiles {
 		r := t.Rect
 		if r.X < 0 || r.Y < 0 || r.W < 0 || r.H < 0 || r.X+r.W > cols || r.Y+r.H > rows {
-			return fmt.Errorf("%s outside: %+v", t.Pane, r)
+			return fmt.Errorf("%s outside: %+v", t.Stack, r)
 		}
 		for y := r.Y; y < r.Y+r.H; y++ {
 			for x := r.X; x < r.X+r.W; x++ {

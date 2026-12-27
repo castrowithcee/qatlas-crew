@@ -161,13 +161,12 @@ func (s *Session) addTabWith(sp *Space, stack ID, name string, group, pane ID) *
 	if pane == "" {
 		pane = s.newID(prefixPane)
 	}
-	p := &Pane{ID: pane}
-	t.Root = &Node{Pane: p}
-	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: p.ID})
+	t.Pane.ID = pane
+	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: pane})
 	return t
 }
 
-// putTab adds a tab whose root the caller sets.
+// putTab adds a tab whose pane the caller sets.
 func (s *Session) putTab(sp *Space, stack ID, name string, group ID) *Tab {
 	t := &Tab{ID: s.newID(prefixTab), Name: name, Group: group, Stack: stack}
 	for _, st := range sp.Stacks() {

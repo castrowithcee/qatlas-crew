@@ -58,10 +58,7 @@ func checkFormat1(t *testing.T, st api.State, panes []state.ID, focus state.ID) 
 	var have []state.ID
 	for _, sp := range st.Spaces {
 		for _, tab := range sp.Tabs {
-			if len(tab.PaneIDs()) != 1 {
-				t.Errorf("tab %s", encode(tab))
-			}
-			have = append(have, tab.PaneIDs()...)
+			have = append(have, tab.Pane.ID)
 		}
 	}
 	if slices.Sort(have); !slices.Equal(have, panes) || st.Notice != "" {
@@ -100,7 +97,7 @@ func TestFormat1AfterARestart(t *testing.T) {
 			st := c.state()
 			checkFormat1(t, st, panes, focus)
 			for _, tab := range st.Spaces[0].Tabs {
-				if got := envOf(started[tab.PaneIDs()[0]], "QCREW_TAB_ID"); got != string(tab.ID) {
+				if got := envOf(started[tab.Pane.ID], "QCREW_TAB_ID"); got != string(tab.ID) {
 					t.Errorf("the program in tab %s was told %q", tab.ID, got)
 				}
 			}
@@ -158,7 +155,7 @@ func TestFormat1AfterAHandover(t *testing.T) {
 					term.waitInput(t, "to "+string(id)+";")
 				}
 				if name == "agent" {
-					if tab := st.Spaces[0].Tabs[1]; tab.Pane("pn_5").AgentName != "reviewer" {
+					if tab := st.Spaces[0].Tabs[1]; tab.Pane.AgentName != "reviewer" {
 						t.Errorf("agent %s", encode(tab))
 					}
 				}

@@ -73,7 +73,7 @@ func TestNeighborIsTheActiveTabThere(t *testing.T) {
 	mustOK(t, s.SelectTab("c", behind))
 	mustOK(t, s.Attach("d", 80, 24))
 	mustOK(t, s.SelectTab("d", beside.ID))
-	next("c", second.PaneIDs()[0])
+	next("c", second.Pane.ID)
 	next("d", right)
 	next("", right) // d acted last
 	mustOK(t, s.Detach("d"))

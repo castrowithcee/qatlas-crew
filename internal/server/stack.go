@@ -79,10 +79,7 @@ func (c *client) stackSource(stack state.ID) (pane, group state.ID) {
 			t = other
 		}
 	}
-	if pane, err = s.FocusedPane(viewer, t.ID); err != nil {
-		pane = t.PaneIDs()[0]
-	}
-	return pane, t.Group
+	return t.Pane.ID, t.Group
 }
 
 func checkShare(ratio float64) error {
@@ -104,16 +101,16 @@ func (c *client) stackSplit(p api.StackSplit) (any, error) {
 		return nil, err
 	}
 	pane, group := c.stackSource(p.Stack)
-	res, err := c.create(c.splitLaunch(p.Launch, pane), p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
+	res, err := c.create(c.splitLaunch(p.Launch, pane), p.Focus, func(s *state.Session) (*state.Tab, error) {
 		id, err := s.SplitStack(p.Stack, d, p.Ratio, p.Name, group)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		_, t, err := s.FindTab(id)
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
-		return t, t.PaneIDs()[0], nil
+		return t, nil
 	})
 	if err != nil {
 		return nil, err

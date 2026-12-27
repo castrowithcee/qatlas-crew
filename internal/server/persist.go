@@ -239,7 +239,7 @@ func (s *Server) revive(saved state.Saved) {
 	s.resumeGap = r.gap
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
-			id := t.Root.Pane.ID
+			id := t.Pane.ID
 			p := newPane(s, id, s.savedLaunch(saved.Panes[id], r))
 			p.env = s.paneEnv(sp.ID, t.ID, id)
 			if typing := p.launch.was.typing; !typing.agent || len(typing.command) > 0 {
@@ -273,7 +273,7 @@ func checkSaved(v *state.Saved) error {
 			names = append(names, g.Name)
 		}
 		for _, t := range sp.Tabs {
-			names = append(names, t.Name, t.Root.Pane.Name)
+			names = append(names, t.Name, t.Pane.Name)
 		}
 	}
 	for _, name := range names {

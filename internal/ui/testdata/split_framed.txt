@@ -1,0 +1,35 @@
+|  1   ×  +  ◫ Split          │  2   ×  +  ◫     ≡   Actions |
+|┌ vim main.go ──────────────┐│┌ editor ─────────────  □  × ┐|
+|│left                       │││upper right                 │|
+|│pane                       │││                            │|
+|│                           │││                            │|
+|│                           │││                            │|
+|│                           ││└────────────────────────────┘|
+|│                           ││  3   ×  +  ◫ Split ──────────|
+|│                           ││┌────────────────────────────┐|
+|│                           │││This program could not      │|
+|│                           │││start: exec: "nope":[2J not │|
+|└───────────────────────────┘│└────────────────────────────┘|
+|                                                            |
+
+|aaaaaaaabbbbbbbbbbbb.........cddddddddbbbbbb...bbb.bbbbbbbbb|
+|c.ccccccccccc.cccccccccccccccce.ffffff.eeeeeeeeeeeee.bbbbbbe|
+|c...........................cce............................e|
+|c...........................cce............................e|
+|c...........................cce............................e|
+|c...........................cce............................e|
+|c...........................cceeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|c...........................ccaaaaaaaabbbbbbbbbbbbcccccccccc|
+|c...........................cccccccccccccccccccccccccccccccc|
+|c...........................ccc............................c|
+|c...........................ccc............................c|
+|cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|............................................................|
+
+a "\x1b[7m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[1;7;34m"
+e "\x1b[34m"
+f "\x1b[1;34m"
+cursor 32,3 shape 0 blink false

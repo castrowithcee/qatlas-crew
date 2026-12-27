@@ -294,7 +294,7 @@ func TestLayoutMethods(t *testing.T) {
 	var st api.State
 	c.must(api.MethodStateGet, nil, &st)
 	if st.Spaces[0].ID != other.Space || st.Spaces[1].Name != "work" || st.Spaces[1].Tabs[0].ID != tab.Tab ||
-		st.Spaces[1].Tabs[2].Name != "one" || st.Spaces[1].Tabs[1].Root.Pane.Name != "left" {
+		st.Spaces[1].Tabs[2].Name != "one" || st.Spaces[1].Tabs[1].Pane.Name != "left" {
 		t.Errorf("state %+v %+v", st.Spaces[0], st.Spaces[1])
 	}
 }

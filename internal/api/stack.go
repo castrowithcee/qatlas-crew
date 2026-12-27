@@ -59,7 +59,7 @@ type StackInfo struct {
 }
 
 // StackSplit adds a stack on a side of another one. The program of its tab
-// starts as that of PaneSplit does, next to the focused pane of the tab shown
+// starts as that of PaneSplit does, next to the pane of the tab shown
 // in the other stack, and the tab belongs to the same worktree group.
 type StackSplit struct {
 	Stack     state.ID `json:"stack"`

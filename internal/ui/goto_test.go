@@ -7,7 +7,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -29,7 +28,7 @@ func going(t *testing.T, width, height int) (*fixture, []state.ID) {
 	var ids []state.ID
 	for _, sp := range f.client.Spaces() {
 		for _, tab := range sp.Tabs {
-			ids = append(ids, tab.PaneIDs()...)
+			ids = append(ids, tab.Pane.ID)
 		}
 	}
 	dirs := []string{"/work/api", "/work/api/server", "/work/web", "/var/log", "/work/trees/rounding"}
@@ -188,7 +187,7 @@ func TestGoToAPaneEnds(t *testing.T) {
 	f, ids := going(t, wide, 24)
 	f.press("down")
 	f.requests()
-	f.server.Change(func(s *state.Session) { _ = clienttest.ClosePane(s, ids[1]) })
+	f.server.Change(func(s *state.Session) { _ = s.ClosePane(ids[1]) })
 	f.settle()
 	f.requests()
 	f.press("enter")
@@ -201,7 +200,7 @@ func TestGoToAPaneEnds(t *testing.T) {
 func TestGoToStaysOnItsEntry(t *testing.T) {
 	f, ids := going(t, wide, 24)
 	f.press("down", "down")
-	f.server.Change(func(s *state.Session) { _ = clienttest.ClosePane(s, ids[1]) })
+	f.server.Change(func(s *state.Session) { _ = s.ClosePane(ids[1]) })
 	f.settle()
 	f.requests()
 	f.press("enter")
