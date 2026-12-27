@@ -209,6 +209,8 @@ func (v view) has(kind api.Kind, id state.ID) bool {
 	switch kind {
 	case api.KindSpace:
 		_, err = v.model.FindSpace(id)
+	case api.KindStack:
+		_, err = v.model.FindStack(id)
 	case api.KindTab:
 		_, _, err = v.model.FindTab(id)
 	default:
@@ -227,7 +229,7 @@ func (l *link) ownPane() state.ID {
 }
 
 // target returns the ID that in means, which is a short form or an ID. Without
-// in it is the pane the command runs in, or its tab or space.
+// in it is the pane the command runs in, or its tab, stack or space.
 func (l *link) target(kind api.Kind, in string) (state.ID, error) {
 	v, err := l.state()
 	if err != nil {
@@ -253,6 +255,8 @@ func (l *link) target(kind api.Kind, in string) (state.ID, error) {
 		return sp.ID, nil
 	case kind == api.KindTab:
 		return t.ID, nil
+	case kind == api.KindStack:
+		return t.Stack, nil
 	}
 	return pane, nil
 }

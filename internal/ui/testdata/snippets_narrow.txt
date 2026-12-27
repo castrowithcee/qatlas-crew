@@ -1,4 +1,4 @@
-| Snippets als…  New • Edit • Delete   × |
+| Snippe…  + New   ✎ Edit   ⌫ Delete   × |
 | ────────────────────────────────────── |
 |  Search name, text or tag              |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
@@ -19,18 +19,18 @@
 |                                        |
 |                          Run   Insert  |
 
-|.aaaaaaaabbbbb.cccccdccccccdcccccccc....|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|..bbbbbbbbbbbbbbbbbbbbbbbb..............|
-|.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|
-|.fffggggggggggfffffffffffffffffffffffff.|
-|.fffffhhhhhhhhhhfffffffffffffffffffffff.|
-|.bbbaaaa..iii...........................|
-|......bbbbb.............................|
-|.bbbaaaaaaaaaa..........................|
-|......bbbbbbbbbbbbbbbbbbbbbbbbbb........|
-|.bbbaaaaaaa.............................|
-|......bbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.aaaaaaa.bbbbbbb.bbbbbbbb.bbbbbbbbbb....|
+|.cccccccccccccccccccccccccccccccccccccc.|
+|..cccccccccccccccccccccccc..............|
+|.dddddddddddddddddddddddddddddddddddddd.|
+|.eeeffffffffffeeeeeeeeeeeeeeeeeeeeeeeee.|
+|.eeeeeggggggggggeeeeeeeeeeeeeeeeeeeeeee.|
+|.cccaaaa..hhh...........................|
+|......ccccc.............................|
+|.cccaaaaaaaaaa..........................|
+|......cccccccccccccccccccccccccc........|
+|.cccaaaaaaa.............................|
+|......ccccccccccccccccccccccccccccc.....|
 |........................................|
 |........................................|
 |........................................|
@@ -38,16 +38,15 @@
 |........................................|
 |........................................|
 |........................................|
-|.........................ccccc.jjjjjjjj.|
+|.........................bbbbb.iiiiiiii.|
 
 a "\x1b[1m"
-b "\x1b[90m"
-c "\x1b[2;7m"
-d "\x1b[1;2;7m"
-e "\x1b[34m"
-f "\x1b[7m"
-g "\x1b[1;7m"
-h "\x1b[7;33m"
-i "\x1b[1;34m"
-j "\x1b[1;7;34m"
+b "\x1b[2;7m"
+c "\x1b[90m"
+d "\x1b[34m"
+e "\x1b[7m"
+f "\x1b[1;7m"
+g "\x1b[7;33m"
+h "\x1b[1;34m"
+i "\x1b[1;7;34m"
 cursor 2,2 shape 0 blink true

@@ -421,7 +421,7 @@ func (s *searchList) bars(m *Model) []Bar {
 
 func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 	l := s.layout(m)
-	l.draw(c)
+	l.draw(m, c)
 	s.drawRows(m, c, l)
 	if s.tabs != nil {
 		s.tabs.draw(c, l.tabs)

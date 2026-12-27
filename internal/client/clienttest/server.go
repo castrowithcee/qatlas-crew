@@ -6,6 +6,7 @@ package clienttest
 import (
 	"encoding/json"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 
@@ -214,7 +215,7 @@ func (s *Server) news() []*proto.Message {
 	}
 	var out []*proto.Message
 	for _, e := range events {
-		p := api.Event{Space: e.Space, Tab: e.Tab, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
+		p := api.Event{Space: e.Space, Tab: e.Tab, Stack: e.Stack, Pane: e.Pane, Group: e.Group, Client: e.Client, Code: e.Code}
 		if e.Kind == state.EvPaneUpdated {
 			info := s.describe(e.Pane)
 			p.Info, p.SpaceAgents, p.TabAgents = &info, s.agents[e.Space], s.agents[e.Tab]
@@ -305,6 +306,8 @@ func (s *Server) result(method string) any {
 		return api.Link{URL: s.link}
 	case api.MethodDirList:
 		return s.dirs
+	case api.MethodStackList:
+		return s.stacks()
 	case api.MethodTabCreate:
 		return api.Created{Pane: s.session.LastPane(me, s.session.LastSpace(me))}
 	case api.MethodConfigReload, api.MethodConfigCheck:
@@ -329,19 +332,18 @@ func (s *Server) snapshot() api.State {
 		st.Panes = append(st.Panes, s.describe(s.popup))
 	}
 	if v, err := s.session.View(me); err == nil && !s.background {
-		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
+		shown, _ := s.session.ShownTabs(me)
+		st.View = &api.View{Client: v.ID, Space: v.Space, Stack: v.Stack, Tab: v.Tab, Pane: v.Pane, Shown: shown}
 	}
 	return st
-}
-
-var sides = map[string]state.Direction{
-	api.Left: state.Left, api.Right: state.Right, api.Up: state.Up, api.Down: state.Down,
 }
 
 // params holds the arguments of all methods that change the layout.
 type params struct {
 	ID        state.ID `json:"id"`
 	Space     state.ID `json:"space"`
+	Stack     state.ID `json:"stack"`
+	Tab       state.ID `json:"tab"`
 	Pane      state.ID `json:"pane"`
 	Direction string   `json:"direction"`
 	Side      string   `json:"side"`
@@ -403,7 +405,7 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 		sp, err := s.session.FindSpace(s.newSpace(p))
 		return focus(sp.Tabs[0].PaneIDs()[0], err)
 	case api.MethodTabCreate:
-		id, err := s.session.NewTab(p.Space, "", p.Group)
+		id, err := s.newTab(p)
 		_, tab, findErr := s.session.FindTab(id)
 		if err = errors.Join(err, findErr); err != nil {
 			return err
@@ -411,6 +413,9 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 		return focus(tab.PaneIDs()[0], nil)
 	case api.MethodPaneSplit:
 		return focus(s.session.SplitPane(p.Pane, sides[p.Direction], p.Ratio))
+	}
+	if strings.HasPrefix(method, "stack.") {
+		return s.stack(method, p)
 	}
 	return s.change(method, p)
 }
@@ -449,11 +454,4 @@ func (s *Server) change(method string, p params) error {
 		return s.session.FocusPane(me, to)
 	}
 	return nil // about programs
-}
-
-func (s *Server) border(method string, p params) error {
-	if method == api.MethodPaneEven {
-		return s.session.EvenRow(p.Pane, sides[p.Side])
-	}
-	return s.session.SetBorder(p.Pane, sides[p.Side], p.Ratio)
 }

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -382,7 +383,7 @@ func TestWorktreeOpensInTheBackground(t *testing.T) {
 	before := c.state().View
 	c.toBackground()
 	made := addTree(t, c, at, "topic", true, filepath.Join(trees, "new"))
-	if got := c.toFront().View; *got != *before || got.Pane == made.Pane {
+	if got := c.toFront().View; !reflect.DeepEqual(got, before) || got.Pane == made.Pane {
 		t.Errorf("the view went from %+v to %+v", before, got)
 	}
 }

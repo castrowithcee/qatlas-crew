@@ -161,7 +161,7 @@ func (l *treeList) place(m *Model, add func(Surface, target)) {
 
 func (l *treeList) draw(m *Model, c *canvas) *tea.Cursor {
 	win, rows, notes := l.layout(m)
-	win.draw(c)
+	win.draw(m, c)
 	narrow := beside(rows, len(l.trees))
 	for i := range rows.Height {
 		if at := l.first + i; at < len(l.trees) {

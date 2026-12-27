@@ -4,7 +4,7 @@
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
 |  ❯ disk                                |
 |      df -h                             |
-|    Open the output in your … ctrl+b e  |
+|  ✎ Open the output in your … ctrl+b e  |
 |      All output as a text file         |
 |  ▯ disk of staging                     |
 |      Look at the disk of staging.      |

@@ -1,12 +1,12 @@
-  Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │‹ Files  main.go                 Edit • Copy path • Insert path
- · demo                  │────────────────────────────────────────────────────────────────
+ ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ + New space   ≡ Menu    │‹ Files  main.go
+ · demo                  │ ✎ Edit   ❐ Copy path   ↦ Insert path
+                         │────────────────────────────────────────────────────────────────
                          │  1 package main
                          │  2
                          │  3 func main() {
                          │  4     println("hi")
                          │  5 }
-                         │
                          │
                          │
                          │

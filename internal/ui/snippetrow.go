@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -16,6 +17,9 @@ const (
 	snippetTagWidth  = 18
 	noRun            = "⚠ no run  "
 )
+
+// listIcons are all icons in the rows of a list.
+var listIcons = append(slices.Clone(look.IconNames()), look.IconText, look.IconCode)
 
 // icon is that of its kind.
 func (e snippetEntry) icon() tui.IconName {

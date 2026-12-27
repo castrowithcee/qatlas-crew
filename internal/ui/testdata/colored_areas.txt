@@ -1,4 +1,4 @@
-|  1   ×   +   ⤢ • ≡ • Actions |
+|  1   ×   +   ⤢   ≡   Actions |
 | Title                        |
 |                              |
 |      a card                  |
@@ -6,17 +6,16 @@
 |                              |
 |                              |
 
-|aaaaaaaa.bbb.bbbcbbbcbbbbbbbbb|
-|ddddddddddddddddddddddddddddd.|
-|....eeeeeeeeeeeeeeee..........|
-|....eeeeeeeeeeeeeeee..........|
-|....eeeeeeeeeeeeeeee..........|
+|aaaaaaaa.bbb.bbb.bbb.bbbbbbbbb|
+|ccccccccccccccccccccccccccccc.|
+|....dddddddddddddddd..........|
+|....dddddddddddddddd..........|
+|....dddddddddddddddd..........|
 |..............................|
 |..............................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[1;2;7m"
-d "\x1b[44m"
-e "\x1b[48;2;30;30;46m"
+c "\x1b[44m"
+d "\x1b[48;2;30;30;46m"
 cursor none

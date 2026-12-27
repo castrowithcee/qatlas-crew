@@ -1,4 +1,4 @@
-|      Spaces 1            Agents 1      |
+|     􎀚 Spaces 1          􎂱 Agents 1     |
 |────────────────────────────────────────|
 | · one                                 ▐|
 |   feature/a-rather-long-branch-name 3 ▕|

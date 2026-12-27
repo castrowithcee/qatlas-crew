@@ -19,6 +19,7 @@ var groups = map[string]string{
 	"agent":  "List, start, name, prompt, read, focus and wait for agents, show and reload their detection rules",
 	"config": "Check, reload and reset the settings file, or print the defaults",
 	"space":  "List, create, focus, rename, move and close spaces",
+	"stack":  "List, split, focus, resize and fill the stacks of tabs of a space",
 	"tab":    "List, create, focus, rename, move and close tabs",
 	"pane":   "List, split, arrange, focus, close, read and drive panes",
 	"layout": "Save the arrangement of tabs and panes and build it again",
@@ -39,6 +40,7 @@ type runner func(c *control, m api.Method, cmd *cobra.Command, args []string) er
 var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodPaneInput:       (*control).sendCommand,
 	api.MethodPaneRead:        (*control).readCommand,
+	api.MethodStackList:       (*control).stackList,
 	api.MethodPaneFocus:       (*control).focusCommand,
 	api.MethodPaneKey:         (*control).keysCommand,
 	api.MethodPanePaste:       (*control).pasteCommand,
@@ -85,7 +87,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 // show the state.
 func (c *control) addCommands(root *cobra.Command) error {
 	parents := map[string]*cobra.Command{}
-	for _, name := range []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "config"} {
+	for _, name := range []string{"agent", "space", "stack", "tab", "pane", "worktree", "notification", "integration", "config"} {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}
@@ -305,7 +307,8 @@ func (c *control) run(m api.Method, params map[string]any, args []string) error 
 		if len(args) > 0 {
 			in = args[0]
 		}
-		if m.Command.Elsewhere && in == "" && l.ownPane() == "" {
+		// A named stack says in which space a tab goes, so the space of this pane does not.
+		if m.Command.Elsewhere && in == "" && (l.ownPane() == "" || params["stack"] != nil) {
 			// the server picks the target
 		} else if params[field], err = l.target(m.Command.Target, in); err != nil {
 			return err

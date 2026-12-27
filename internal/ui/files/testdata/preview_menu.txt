@@ -1,17 +1,17 @@
-  Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │  demo                               New • Find • Select • More
- · demo                  │─┌────────────────────────┐─────────────────────────────────────
-                         │ │ Edit                   │ZE  MODIFIED  OWNER
-                         │ │ Open                   │───────────────────
-                         │ │ Preview in browser     │
+ ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ + New space   ≡ Menu    │  demo
+ · demo                  │ ┌────────────────────────┐  ⋯ More
+                         │─│ Edit                   │─────────────────────────────────────
+                         │ │ Open                   │ZE  MODIFIED  OWNER
+                         │ │ Preview in browser     │───────────────────
                          │ │ Safe preview           │
                          │ │ New file               │
-                         │ │ New folder             │ B
-                         │>│ Copy                   │ B
-                         │ │ Copy path              │ B
+                         │ │ New folder             │
+                         │ │ Copy                   │ B
+                         │>│ Copy path              │ B
                          │ │ Insert path into shell │ B
                          │ │ Move                   │ B
-                         │ │ Rename                 │
+                         │ │ Rename                 │ B
                          │ │ Delete                 │
                          │ │ Filter                 │
                          │ │ Find text              │

@@ -36,7 +36,7 @@ func (m *Model) promptPage() promptPage {
 	if out.framed() {
 		out.inner = Rect{out.box.X + 1, out.box.Y + 1, out.box.Width - 2, out.box.Height - 2}
 	}
-	out.head(place)
+	out.head(m.iconStyles(), place)
 	w, styles, in := m.prompt, look.Styles(), out.inner
 	foot, feet := m.promptFoot(in)
 	room := in.Height - len(foot)
@@ -55,7 +55,7 @@ func (m *Model) promptPage() promptPage {
 func (p *promptPage) framed() bool { return p.box.Width >= 3 && p.box.Height >= 3 }
 
 // head puts the buttons that move the window into its upper line.
-func (p *promptPage) head(place promptPlace) {
+func (p *promptPage) head(styles tui.Styles, place promptPlace) {
 	if len(place.fits) < 2 {
 		return
 	}
@@ -64,7 +64,8 @@ func (p *promptPage) head(place promptPlace) {
 		if !slices.Contains(place.fits, c.value.(string)) {
 			continue
 		}
-		b := look.Button{ID: promptMove + c.value.(string), Label: strings.ToUpper(c.label[:1]) + c.label[1:], Accent: c.value == place.as}
+		label := strings.ToUpper(c.label[:1]) + c.label[1:]
+		b := look.Button{ID: promptMove + c.value.(string), Label: look.Labeled(styles, label), Accent: c.value == place.as}
 		lines, targets := look.Buttons(look.Styles(), p.box.Width, []look.Button{b})
 		x -= targets[0].Rect.Width
 		p.layouts = append(p.layouts, lines...)
@@ -109,7 +110,7 @@ func (m *Model) promptFoot(in Rect) (lines []string, targets []tui.Target) {
 	w := m.prompt
 	var buttons []look.Button
 	if w.editor != nil {
-		buttons = append(buttons, look.Button{ID: promptCopy, Label: "Copy all"})
+		buttons = append(buttons, look.Button{ID: promptCopy, Label: look.Labeled(m.iconStyles(), "Copy all")})
 	}
 	if !w.writing {
 		buttons = append(buttons, look.Button{ID: promptCancel, Label: "Cancel"})
@@ -160,6 +161,7 @@ func (m *Model) drawPrompt(c *canvas) {
 	}
 	lines := p.lines[:min(len(p.lines), p.inner.Height)]
 	drawStyled(c, p.inner, strings.Join(lines, "\n"))
+	m.markIcons(c, p.box, look.IconNames()...)
 }
 
 // appliesPrompt reports the keys that do what "Apply" does.

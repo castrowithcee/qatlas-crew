@@ -22,6 +22,7 @@ type Action struct {
 	ID         string
 	Active     bool
 	Gap        bool
+	Answer     bool // it answers what is asked, so it has no icon
 }
 
 // KeyBar draws the bar below an area of height lines: a rule, then the entries in lines of at most width cells, with a

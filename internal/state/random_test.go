@@ -41,9 +41,9 @@ var clients = []ClientID{"c1", "c2", "c3"}
 
 // opCtx holds the objects an operation may pick from.
 type opCtx struct {
-	sp, tb, pn, gr []ID
-	c              ClientID
-	dir            Direction
+	sp, tb, pn, gr, st []ID
+	c                  ClientID
+	dir                Direction
 }
 
 var ops = []func(f *fuzzer, x *opCtx){
@@ -59,6 +59,13 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
 	func(f *fuzzer, x *opCtx) { f.moveTab(f.pick(x.tb), f.pick(x.sp), f.rnd.IntN(5)-1) },
 	split, split, split, split, cover, cover,
+	splitStack, splitStack, splitStack, moveToStack, moveToStack, moveBeside, moveBeside,
+	func(f *fuzzer, x *opCtx) { _, _ = f.s.NewTabIn(f.pick(x.st), "", "") },
+	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SelectStack(x.c, f.pick(x.st)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SetStackBorder(f.pick(x.st), x.dir, f.rnd.Float64()*1.4-0.2) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.EvenStacks(f.pick(x.st), Direction(f.rnd.IntN(5))) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SetCell(x.c, Cell{Width: f.rnd.IntN(3), Height: 2}) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.ClosePane(f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.SwapPanes(f.pick(x.pn), f.pick(x.pn)) },
@@ -96,6 +103,36 @@ func split(f *fuzzer, x *opCtx) {
 	}
 }
 
+func (f *fuzzer) ratio() float64 { return []float64{0, 0, f.rnd.Float64()}[f.rnd.IntN(3)] }
+
+func splitStack(f *fuzzer, x *opCtx) {
+	if len(x.st) >= 10 {
+		return
+	}
+	id, err := f.s.SplitStack(f.pick(x.st), x.dir, f.ratio(), "", "")
+	if err != nil {
+		return
+	}
+	if sp, t, err := f.s.FindTab(id); err != nil || len(sp.StackTabs(t.Stack)) != 1 || slices.Contains(x.st, t.Stack) {
+		f.t.Fatalf("split made tab %+v: %v", t, err)
+	}
+}
+
+func moveToStack(f *fuzzer, x *opCtx) {
+	tab, stack, index := f.pick(x.tb), f.pick(x.st), f.rnd.IntN(5)-1
+	f.keepsTab(tab, func() error { return f.s.MoveTabTo(tab, stack, index) }, func(sp *Space, t *Tab) bool {
+		tabs := sp.StackTabs(stack)
+		return slices.Index(tabs, t) == max(0, min(index, len(tabs)-1))
+	})
+}
+
+func moveBeside(f *fuzzer, x *opCtx) {
+	tab, stack := f.pick(x.tb), f.pick(x.st)
+	f.keepsTab(tab, func() error { return f.s.MoveTabBeside(tab, stack, x.dir, f.ratio()) }, func(sp *Space, t *Tab) bool {
+		return len(sp.StackTabs(t.Stack)) == 1 && !slices.Contains(x.st, t.Stack)
+	})
+}
+
 // movePane moves a pane and expects the set of panes to stay.
 func movePane(f *fuzzer, x *opCtx) {
 	m := Move{Side: x.dir, Client: x.c}
@@ -122,21 +159,43 @@ func movePane(f *fuzzer, x *opCtx) {
 func (f *fuzzer) step() {
 	x := &opCtx{c: clients[f.rnd.IntN(len(clients))], dir: Direction(1 + f.rnd.IntN(4))}
 	x.sp, x.tb, x.pn, x.gr = f.all()
+	for _, sp := range f.s.Spaces {
+		x.st = append(x.st, sp.stackIDs()...)
+	}
+	before := map[ClientID]ID{}
+	for _, c := range clients {
+		if v, err := f.s.View(c); err == nil && c != x.c {
+			before[c] = v.Tab
+		}
+	}
 	ops[f.rnd.IntN(len(ops))](f, x)
+	// Nobody else is taken from the tab they look at while it exists.
+	for c, tab := range before {
+		if v, _ := f.s.View(c); v.Tab != tab {
+			if _, _, err := f.s.FindTab(tab); err == nil {
+				f.t.Fatalf("client %s went from tab %s to %s", c, tab, v.Tab)
+			}
+		}
+	}
 }
 
-// moveTab moves a tab and expects its ID and its panes' IDs to stay.
 func (f *fuzzer) moveTab(tab, space ID, index int) {
+	f.keepsTab(tab, func() error { return f.s.MoveTab(tab, space, index) },
+		func(sp *Space, _ *Tab) bool { return sp.ID == space })
+}
+
+// keepsTab moves a tab and expects its ID and its panes' IDs to stay.
+func (f *fuzzer) keepsTab(tab ID, move func() error, placed func(*Space, *Tab) bool) {
 	_, t, err := f.s.FindTab(tab)
 	if err != nil {
 		return
 	}
 	panes := t.PaneIDs()
-	if f.s.MoveTab(tab, space, index) != nil {
+	if move() != nil {
 		return
 	}
 	sp, t, err := f.s.FindTab(tab)
-	if err != nil || sp.ID != space || !reflect.DeepEqual(t.PaneIDs(), panes) {
+	if err != nil || !placed(sp, t) || !reflect.DeepEqual(t.PaneIDs(), panes) {
 		f.t.Fatalf("move changed tab %s or its panes: %v", tab, err)
 	}
 }
@@ -186,6 +245,7 @@ func (f *fuzzer) checkRows(seed uint64, step int) {
 		}
 	}
 	for _, sp := range f.s.Spaces {
+		check(sp.Root)
 		for _, t := range sp.Tabs {
 			check(t.Root)
 		}

@@ -15,6 +15,7 @@ var schemaDocs = map[string]string{
 	"proto.Error.message":      "text for people, it may quote what was sent",
 	"api.Event.space":          "space concerned",
 	"api.Event.tab":            "tab concerned",
+	"api.Event.stack":          "stack concerned",
 	"api.Event.pane":           "pane concerned",
 	"api.Event.group":          "worktree group concerned",
 	"api.Event.client":         "client concerned",

@@ -324,7 +324,7 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 // draw draws the dialog and returns the cursor of its input.
 func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	l := d.layout(m)
-	l.draw(c)
+	l.draw(m, c)
 	d.drawLines(c, l)
 	for i, line := range l.note {
 		if y := l.noteAt + i; y < l.content.Y+l.content.Height {
