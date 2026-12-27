@@ -52,9 +52,9 @@ var testWindows = map[string]struct {
 func startWindows(t *testing.T, width int, ground string) *fixture {
 	t.Helper()
 	dir := t.TempDir()
-	side := &Sidebar{ConfigFile: filepath.Join(dir, "config.yaml"), SnippetsFile: filepath.Join(dir, "snippets.yaml"),
+	side := &Sidebar{ConfigFile: filepath.Join(dir, "config.yaml"), SnippetsDir: filepath.Join(dir, "snippets"),
 		Theme: func() string { return "auto" }}
-	for path, text := range map[string]string{side.ConfigFile: settingsFile, side.SnippetsFile: someSnippets} {
+	for path, text := range map[string]string{side.ConfigFile: settingsFile, side.SnippetsDir + ".yaml": someSnippets} {
 		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}

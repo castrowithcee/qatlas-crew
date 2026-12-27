@@ -15,14 +15,32 @@ import (
 
 // snippetProblem is why a snippet cannot be used in a pane, "" for none.
 func snippetProblem(sn snippets.Snippet) string {
-	_, list, err := snippets.PlaceholdersFor(sn.ShellOf(), sn.Command)
+	need, err := sn.Needs()
+	if err == nil && sn.KindOf() == snippets.KindCommand {
+		err = snippets.CheckTyped(sn.ShellOf(), sn.Command)
+	}
 	switch {
 	case err != nil:
 		return err.Error()
-	case list:
+	case need.List:
 		return "{} stands for chosen files, which a pane does not have"
+	case len(need.Scripts) > 0:
+		return "it refers to a script, which Crew cannot use yet"
 	}
 	return ""
+}
+
+// snippetLine is what goes into the pane: a text takes the values as they are,
+// a command quoted. Line breaks at the end are dropped.
+func snippetLine(sn snippets.Snippet, values map[string]string) (string, error) {
+	var out string
+	var err error
+	if sn.KindOf() == snippets.KindText {
+		out, err = snippets.Text(sn.Command, snippets.Values{Named: values})
+	} else {
+		out, _, err = snippets.LineFor(sn.ShellOf(), sn.Command, snippets.Values{Named: values})
+	}
+	return strings.TrimRight(out, "\n"), err
 }
 
 // valueProblem is why the shell in front would not keep a value apart from the
@@ -71,8 +89,8 @@ func (m *Model) useSnippet(b snippetBook, sn snippets.Snippet, run bool) {
 		m.hintRefused("Not possible: " + why)
 		return
 	}
-	names, _, _ := snippets.PlaceholdersFor(sn.ShellOf(), sn.Command)
-	m.askSnippetValue(snippetUse{b.pane, m.prompt, sn, map[string]string{}, run && m.prompt == nil}, names)
+	need, _ := sn.Needs()
+	m.askSnippetValue(snippetUse{b.pane, m.prompt, sn, map[string]string{}, run && m.prompt == nil}, need.Names)
 }
 
 func (m *Model) askSnippetValue(u snippetUse, names []string) {
@@ -93,11 +111,13 @@ func (m *Model) askSnippetValue(u snippetUse, names []string) {
 }
 
 func (m *Model) finishSnippet(u snippetUse) {
-	if why := valueProblem(m.client.Pane(u.pane).Program, u.values); why != "" {
-		m.hintRefused("Not possible: " + why)
-		return
+	if u.sn.KindOf() == snippets.KindCommand {
+		if why := valueProblem(m.client.Pane(u.pane).Program, u.values); why != "" {
+			m.hintRefused("Not possible: " + why)
+			return
+		}
 	}
-	line, _, err := snippets.LineFor(u.sn.ShellOf(), u.sn.Command, snippets.Values{Named: u.values})
+	line, err := snippetLine(u.sn, u.values)
 	if err != nil {
 		m.hintRefused("Not possible: " + err.Error())
 		return
