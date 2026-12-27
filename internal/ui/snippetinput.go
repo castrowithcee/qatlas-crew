@@ -87,6 +87,7 @@ func (f *snippetForm) partKey(m *Model, k tea.Key) {
 	default:
 		part.field.edit(m, k)
 		f.commitTags(false)
+		f.syncVars()
 	}
 	f.follow = true
 	f.say(m, "")
@@ -143,6 +144,7 @@ func (f *snippetForm) paste(m *Model, text string) {
 	if part, ok := f.part(m, f.focus); ok && part.field != nil {
 		part.field.Insert(text)
 		f.commitTags(false)
+		f.syncVars()
 		f.follow = true
 		f.say(m, "")
 	}

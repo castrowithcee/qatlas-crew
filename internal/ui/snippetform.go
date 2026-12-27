@@ -27,6 +27,8 @@ const (
 	// Parts of the form that can have the keyboard. Buttons are named by what they do.
 	partName   = "name"
 	partText   = "text"
+	partFile   = "file"
+	partArgs   = "args"
 	partTag    = "tag"
 	partSave   = "save"
 	partCancel = "cancel"
@@ -41,14 +43,17 @@ type snippetForm struct {
 	origin  *snippetEntry    // that original
 
 	name, tag renaming
-	text      *tui.Editor
-	kind      string
-	shell     string
-	os        []string
-	tags      []string
-	vars      map[string]*snippetVar
-	in        string // the source it is saved in
-	start     snippetValues
+	// file and args are those of a script, tail the line breaks its file ends with.
+	file, args renaming
+	tail       string
+	text       *tui.Editor
+	kind       string
+	shell      string
+	os         []string
+	tags       []string
+	vars       map[string]*snippetVar
+	in         string // the source it is saved in
+	start      snippetValues
 
 	focus  string
 	big    bool
@@ -62,6 +67,7 @@ type snippetForm struct {
 // snippetValues are what the form showed when it opened.
 type snippetValues struct {
 	name, text, kind, shell, in string
+	file, args                  string
 	tags, os                    []string
 }
 
@@ -91,6 +97,13 @@ func (m *Model) editSnippet(b snippetBook, old *snippetEntry) {
 	if old != nil {
 		f.base, f.in = old.Snippet, old.source
 		f.kind, f.shell = old.KindOf(), old.ShellOf()
+		if old.script() {
+			f.kind, f.shell = kindScript, b.shell
+			if err := f.loadScript(*old); err != nil {
+				m.inform("Not possible", "The script cannot be edited: "+clean(err.Error(), false))
+				return
+			}
+		}
 		if !b.canWrite(old.source) {
 			f.replace, f.origin, f.old, f.in = old.source, old, nil, ownSource
 			f.base.Replaces = old.source + "/" + old.ID
@@ -151,6 +164,9 @@ func (m *Model) openSnippetForm(f *snippetForm) {
 	f.text = editor
 	f.os, f.tags = slices.Clone(f.base.OS), slices.Clone(f.base.Tags)
 	f.loadVars()
+	if f.old == nil && f.origin == nil {
+		f.tail = "\n"
+	}
 	f.start = f.values()
 	m.show(f)
 }
@@ -161,14 +177,15 @@ func (f *snippetForm) body() string {
 }
 
 func (f *snippetForm) values() snippetValues {
-	return snippetValues{f.name.String(), f.body(), f.kind, f.shell, f.in, slices.Clone(f.tags), slices.Clone(f.os)}
+	return snippetValues{f.name.String(), f.body(), f.kind, f.shell, f.in, f.file.String(), f.args.String(),
+		slices.Clone(f.tags), slices.Clone(f.os)}
 }
 
 // modified reports that closing would lose something.
 func (f *snippetForm) modified() bool {
 	now := f.values()
 	return now.name != f.start.name || now.text != f.start.text || now.kind != f.start.kind || now.shell != f.start.shell ||
-		now.in != f.start.in || !slices.Equal(now.tags, f.start.tags) || !slices.Equal(now.os, f.start.os) ||
+		now.in != f.start.in || now.file != f.start.file || now.args != f.start.args || !slices.Equal(now.tags, f.start.tags) || !slices.Equal(now.os, f.start.os) ||
 		strings.TrimSpace(f.tag.String()) != "" || f.varsModified()
 }
 
@@ -213,7 +230,12 @@ func (m *Model) askDeleteSnippet(b snippetBook, e snippetEntry) {
 	}
 	m.show(&dialog{title: "Delete snippet?", under: under, buttons: []string{"Delete", "Cancel"}, lines: lines,
 		accept: func(m *Model) {
-			err := b.sources[e.source].Remove(e.ID, e.Revision)
+			var err error
+			if e.script() {
+				err = b.sources[e.source].RemoveScript(e.ID, e.Revision)
+			} else {
+				err = b.sources[e.source].Remove(e.ID, e.Revision)
+			}
 			m.listSnippets(m.readSnippets(b.pane), "")
 			switch {
 			case errors.Is(err, snippets.ErrChanged):

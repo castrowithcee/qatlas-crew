@@ -13,13 +13,6 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-func (e snippetEntry) problem() string {
-	if e.script() {
-		return "it is a script, which Crew cannot use yet"
-	}
-	return snippetProblem(e.Snippet)
-}
-
 // snippetProblem is why a snippet cannot be used in a pane, "" for none.
 func snippetProblem(sn snippets.Snippet) string {
 	need, err := sn.Needs()
@@ -31,25 +24,23 @@ func snippetProblem(sn snippets.Snippet) string {
 		return err.Error()
 	case need.List:
 		return "{} stands for chosen files, which a pane does not have"
-	case len(need.Scripts) > 0:
-		return "it refers to a script, which Crew cannot use yet"
 	}
 	return ""
 }
 
 // snippetLine is what goes into the pane: a text takes the values as they are,
 // a command quoted. Line breaks at the end are dropped.
-func snippetLine(sn snippets.Snippet, values map[string]string) (string, error) {
+func snippetLine(sn snippets.Snippet, values snippets.Values) (string, error) {
 	out, err := snippetText(sn, values)
 	return strings.TrimRight(out, "\n"), err
 }
 
 // snippetText is snippetLine with the line breaks at its end.
-func snippetText(sn snippets.Snippet, values map[string]string) (string, error) {
+func snippetText(sn snippets.Snippet, values snippets.Values) (string, error) {
 	if sn.KindOf() == snippets.KindText {
-		return snippets.Text(sn.Command, snippets.Values{Named: values})
+		return snippets.Text(sn.Command, values)
 	}
-	out, _, err := snippets.LineFor(sn.ShellOf(), sn.Command, snippets.Values{Named: values})
+	out, _, err := snippets.LineFor(sn.ShellOf(), sn.Command, values)
 	return out, err
 }
 
@@ -91,6 +82,11 @@ type snippetUse struct {
 	listed snippetlist.Entry
 	key    string // of the row in the list
 	from   string // the name of its source
+	shell  string // of the pane, for the line of a script
+	// contents is what the source of the snippet holds, files where the scripts
+	// it runs lie.
+	contents snippets.Contents
+	files    map[string]string
 }
 
 // used makes the snippet the one used last. A failure costs only that place.
@@ -102,33 +98,54 @@ func (u snippetUse) used() { _ = u.list.Used(u.listed) }
 func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 	// The window would cover the hint.
 	m.closePopup()
-	if why := e.problem(); why != "" {
+	if len(b.lost(e)) > 0 {
+		if b.canWrite(e.source) {
+			m.editSnippet(b, &e) // which asks for the script that it is now
+		} else {
+			m.hintRefused("Not possible: a script of this snippet is missing in " + clean(b.label(e.source), false))
+		}
+		return
+	}
+	if why := b.problem(e); why != "" {
 		m.hintRefused("Not possible: " + why)
 		return
 	}
-	need, _ := e.Needs()
+	source, _ := b.source(e.source)
 	u := snippetUse{pane: b.pane, prompt: m.prompt, sn: e.Snippet, values: map[string]string{}, run: run && m.prompt == nil,
-		list: b.list, listed: e.listed, key: e.key(), from: b.label(e.source)}
+		list: b.list, listed: e.listed, key: e.key(), from: b.label(e.source), contents: source.Contents,
+		shell: snippetShell(m.client.Pane(b.pane).Program)}
+	var err error
+	if u.files, err = m.scriptFiles(u); err != nil {
+		m.hintRefused("Not possible: " + err.Error())
+		return
+	}
 	if u.run {
 		if _, ok := m.checkRun(u); !ok { // before anybody fills in values
 			return
 		}
 	}
-	if len(need.Names) == 0 {
+	names := e.names()
+	if len(names) == 0 {
 		m.finishSnippet(u)
 		return
 	}
-	m.show(newSnippetFill(u, e.key(), need.Names))
+	m.show(newSnippetFill(u, e.key(), names))
 }
 
 func (m *Model) finishSnippet(u snippetUse) {
+	// What runs in the pane may have changed while the values were typed.
+	var err error
+	if u.files, err = m.scriptFiles(u); err != nil {
+		m.hintRefused("Not possible: " + err.Error())
+		return
+	}
 	if u.sn.KindOf() == snippets.KindCommand {
-		if why := valueProblem(m.client.Pane(u.pane).Program, u.values); why != "" {
+		if why := valueProblem(m.client.Pane(u.pane).Program, u.words(u.values)); why != "" {
 			m.hintRefused("Not possible: " + why)
 			return
 		}
 	}
-	line, err := snippetLine(u.sn, u.values)
+	line, err := u.line(u.values)
 	if err != nil {
 		m.hintRefused("Not possible: " + err.Error())
 		return

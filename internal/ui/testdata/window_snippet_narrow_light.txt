@@ -4,7 +4,7 @@
 |                                      ┃ |
 | ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ |
 | Kind                                 ┃ |
-|  ● Command   ○ Text                  ┃ |
+|  ● Command   ○ Text   ○ Script       ┃ |
 |                                      ┃ |
 | Command                  Large editor┃ |
 |                                      ┃ |
@@ -29,7 +29,7 @@
 |aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeca|
 |afffffffffffffffffffffffffffffffffffffca|
 |accccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
-|agggggggggggaeeeeeeeeaaaaaaaaaaaaaaaaaca|
+|agggggggggggaeeeeeeeeaeeeeeeeeeeaaaaaaca|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
 |acccccccaaaaaaaaaaaaaaaaaahhhhhhhhhhhhca|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca|
