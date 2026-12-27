@@ -10,6 +10,7 @@ var schemaDocs = map[string]string{
 	"proto.Hello.min_version":  "oldest protocol version accepted",
 	"proto.Hello.capabilities": "capabilities offered, in the welcome the agreed ones",
 	"proto.Hello.program":      "program version of the sender",
+	"proto.Hello.os":           "operating system of the server as in Go's GOOS, only in the welcome",
 	"proto.Error.code":         "one of the error codes",
 	"proto.Error.message":      "text for people, it may quote what was sent",
 	"api.Event.space":          "space concerned",
