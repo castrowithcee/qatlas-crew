@@ -170,6 +170,9 @@ var fieldDocs = map[string]string{
 	"api.PaneRatio.side":  "side of the border: left, right, up or down",
 	"api.PaneRatio.ratio": "share of the left or upper part, 0 to 1",
 
+	"api.PaneInset.pane": "pane with the free columns",
+	"api.PaneInset.cols": "columns at its right that the program does not get, 0 for none",
+
 	"api.PaneSwap.pane":      "pane to swap",
 	"api.PaneSwap.with":      "pane of the same tab to swap with",
 	"api.PaneSwap.direction": "swap with the neighbor on this side",

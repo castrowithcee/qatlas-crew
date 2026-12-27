@@ -40,10 +40,10 @@ func claude(t *testing.T, width, height int) (*fixture, state.ID) {
 
 func (f *fixture) promptText() string {
 	f.t.Helper()
-	if f.model.prompt == nil || f.model.prompt.editor == nil {
+	if f.model.prompt() == nil || f.model.prompt().editor == nil {
 		f.t.Fatal("no prompt window")
 	}
-	text, _ := f.model.prompt.editor.Snapshot()
+	text, _ := f.model.prompt().editor.Snapshot()
 	return text
 }
 
@@ -62,13 +62,25 @@ func (f *fixture) screen() string {
 	return out.String()
 }
 
+// placed is where the window with the keyboard is.
+func (f *fixture) placed() promptPlace {
+	f.t.Helper()
+	p, ok := f.model.placeOf(f.model.prompt())
+	if !ok {
+		f.t.Fatal("no prompt window")
+	}
+	return p
+}
+
+func (f *fixture) promptClick(g Gesture) { f.model.promptClick(f.placed(), g) }
+
 func opened(id state.ID) string { return `prompt.open {"pane":"` + string(id) + `"}` }
 
 func TestPromptKeyGoesToOtherPrograms(t *testing.T) {
 	f := start(t, wide, 24, nil)
 	f.send(keys("ctrl+e")...)
 	got := f.requests()
-	if len(got) != 1 || !strings.HasPrefix(got[0], "pane.key ") || f.model.prompt != nil {
+	if len(got) != 1 || !strings.HasPrefix(got[0], "pane.key ") || f.model.prompt() != nil {
 		t.Fatalf("requests %q", got)
 	}
 }
@@ -76,7 +88,7 @@ func TestPromptKeyGoesToOtherPrograms(t *testing.T) {
 func TestPromptReadAndWrite(t *testing.T) {
 	f, id := claude(t, wide, 24)
 	f.send(keys("ctrl+e")...)
-	if f.model.prompt == nil || f.model.prompt.editor != nil {
+	if f.model.prompt() == nil || f.model.prompt().editor != nil {
 		t.Fatal("not reading")
 	}
 	f.settle()
@@ -94,7 +106,7 @@ func TestPromptReadAndWrite(t *testing.T) {
 	f.press("ctrl+e")
 	req, _ := json.Marshal(api.PromptWrite{Pane: id, State: "s", Text: text})
 	f.want("prompt.write " + string(req))
-	if f.model.prompt != nil {
+	if f.model.prompt() != nil {
 		t.Error("window still open")
 	}
 }
@@ -140,7 +152,7 @@ func TestPromptUnchanged(t *testing.T) {
 	})
 	f.press("ctrl+e")
 	f.press("ctrl+e")
-	if got := f.requests(); len(got) != 2 || got[0] != opened(id) || f.model.prompt != nil {
+	if got := f.requests(); len(got) != 2 || got[0] != opened(id) || f.model.prompt() != nil {
 		t.Errorf("requests %q", got)
 	}
 }
@@ -153,7 +165,7 @@ func TestPromptNoAgentPassesTheKey(t *testing.T) {
 	if len(got) != 2 || got[0] != opened(id) || !strings.HasPrefix(got[1], "pane.key ") {
 		t.Fatalf("requests %q", got)
 	}
-	if f.model.prompt != nil || f.model.pop != nil {
+	if f.model.prompt() != nil || f.model.pop != nil {
 		t.Error("something is open")
 	}
 }
@@ -164,7 +176,7 @@ func TestPromptRefused(t *testing.T) {
 		return "the field holds a collapsed block", api.CodePromptRefused
 	})
 	f.press("ctrl+e")
-	if f.model.prompt != nil || !strings.Contains(f.screen(), "Not possible: the field holds a collapsed block") {
+	if f.model.prompt() != nil || !strings.Contains(f.screen(), "Not possible: the field holds a collapsed block") {
 		t.Errorf("screen\n%s", f.screen())
 	}
 }
@@ -178,7 +190,7 @@ func TestPromptWriteFails(t *testing.T) {
 	f.press("ctrl+e")
 	f.typeText("x")
 	f.press("ctrl+e")
-	if f.model.prompt == nil || !f.model.prompt.modified() {
+	if f.model.prompt() == nil || !f.model.prompt().modified() {
 		t.Fatal("window or text lost")
 	}
 	joined := strings.Join(strings.Fields(strings.ReplaceAll(f.screen(), "│", "")), "")
@@ -203,7 +215,7 @@ func TestPromptCancel(t *testing.T) {
 	f, id := claude(t, wide, 24)
 	f.press("ctrl+e")
 	f.press("esc")
-	if f.model.prompt != nil || f.model.pop != nil {
+	if f.model.prompt() != nil || f.model.pop != nil {
 		t.Fatal("unchanged text asks")
 	}
 	f.press("ctrl+e")
@@ -213,12 +225,12 @@ func TestPromptCancel(t *testing.T) {
 		t.Fatalf("dialog %q", f.title())
 	}
 	f.press("enter") // keeps editing
-	if f.model.prompt == nil || f.model.pop != nil {
+	if f.model.prompt() == nil || f.model.pop != nil {
 		t.Fatal("closed")
 	}
 	f.press("esc")
 	f.on("choice:1")
-	if f.model.prompt != nil {
+	if f.model.prompt() != nil {
 		t.Error("still open")
 	}
 	f.want(opened(id), opened(id))
@@ -227,16 +239,24 @@ func TestPromptCancel(t *testing.T) {
 func TestPromptPaneGone(t *testing.T) {
 	f, id := claude(t, wide, 24)
 	f.server.Change(func(s *state.Session) { s.NewSpace("other", "") })
+	f.model.side.Prompts.Dir = t.TempDir()
 	f.press("ctrl+e")
 	f.typeText("x")
+	text := f.promptText()
 	f.server.Change(func(s *state.Session) { _ = s.ClosePane(id) })
 	f.settle()
-	if f.model.prompt == nil || !strings.Contains(f.screen(), "The pane has closed") {
-		t.Fatalf("screen\n%s", f.screen())
+	kept := f.model.side.Prompts.Kept
+	if f.title() != "Pane closed" || len(f.model.prompts) != 0 || len(kept) != 1 || !strings.Contains(f.lines(), "is kept in") {
+		t.Fatalf("kept %q\n%s", kept, f.screen())
 	}
-	f.server.Requests()
-	f.press("ctrl+e")
-	f.want()
+	if got, err := os.ReadFile(kept[0]); err != nil || string(got) != text {
+		t.Errorf("%q, %v", got, err)
+	}
+	f.on("choice:1")
+	f.settle()
+	if !slices.Contains(f.local, text) || f.model.pop != nil {
+		t.Errorf("copied %q", f.local)
+	}
 }
 
 func TestPromptKeptWhenTheConnectionBreaks(t *testing.T) {
@@ -251,14 +271,14 @@ func TestPromptKeptWhenTheConnectionBreaks(t *testing.T) {
 		f.send(wakeMsg{})
 		return f.model.done
 	})
-	if prompts.Kept == "" || prompts.Lost != nil {
+	if len(prompts.Kept) != 1 || prompts.Lost != nil {
 		t.Fatalf("kept %q, lost %v", prompts.Kept, prompts.Lost)
 	}
-	got, err := os.ReadFile(prompts.Kept)
+	got, err := os.ReadFile(prompts.Kept[0])
 	if err != nil || string(got) != text {
 		t.Fatalf("%q, %v", got, err)
 	}
-	if info, err := os.Stat(prompts.Kept); err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+	if info, err := os.Stat(prompts.Kept[0]); err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Errorf("mode %v, %v", info.Mode(), err)
 	}
 }
@@ -267,11 +287,11 @@ func TestPromptCancelWhileReading(t *testing.T) {
 	f, _ := claude(t, wide, 24)
 	f.send(keys("ctrl+e")...)
 	f.send(keys("esc")...)
-	if f.model.prompt == nil {
+	if f.model.prompt() == nil {
 		t.Fatal("the window went away while the pane still takes no input")
 	}
 	f.settle()
-	if f.model.prompt != nil {
+	if f.model.prompt() != nil {
 		t.Fatal("still open")
 	}
 }
@@ -342,7 +362,7 @@ func TestPromptFailsAfterThePaneHasClosed(t *testing.T) {
 	f.server.Change(func(s *state.Session) { _ = s.ClosePane(id) })
 	f.settle()
 	f.settle()
-	if w := f.model.prompt; w == nil || !w.gone || !strings.Contains(w.note, "/tmp/x.v1.md") {
+	if f.title() != "Pane closed" || !strings.Contains(f.lines(), "/tmp/x.v1.md") {
 		t.Fatalf("screen\n%s", f.screen())
 	}
 }
@@ -374,7 +394,7 @@ func TestPromptOfAnUnreadableField(t *testing.T) {
 	if !strings.Contains(f.screen(), "Copy all") {
 		t.Fatal("no way to copy")
 	}
-	f.model.promptClick(promptTarget(f, promptCopy))
+	f.promptClick(promptTarget(f, promptCopy))
 	if f.model.clip != "one\ntwo" {
 		t.Errorf("copied %q", f.model.clip)
 	}
@@ -383,9 +403,10 @@ func TestPromptOfAnUnreadableField(t *testing.T) {
 // promptTarget is a click on a button of the prompt window.
 func promptTarget(f *fixture, id string) Gesture {
 	f.t.Helper()
+	targets := f.model.promptPage(f.placed()).targets
 	for y := range f.model.height {
 		for x := range f.model.width {
-			mouse := tui.NewMouseMap(f.model.promptPage().targets, true, nil)
+			mouse := tui.NewMouseMap(targets, true, nil)
 			at := Gesture{Button: Left, X: x, Y: y}
 			if got, ok := look.Clicked(mouse.Handle(tea.MouseClickMsg(mouseAt(at, x, y)))); ok && got == id {
 				return at
@@ -404,7 +425,7 @@ func TestPromptOfferedAfterAFailedRead(t *testing.T) {
 	f.server.Answer(api.MethodPromptInsert, func(json.RawMessage) (any, string) { return nil, "" })
 	f.press("ctrl+e")
 	f.press("enter")
-	if f.promptText() != "" || !f.model.prompt.insert {
+	if f.promptText() != "" || !f.model.prompt().insert {
 		t.Fatalf("screen\n%s", f.screen())
 	}
 	f.typeText("x")
@@ -412,7 +433,7 @@ func TestPromptOfferedAfterAFailedRead(t *testing.T) {
 	f.press("ctrl+e")
 	req, _ := json.Marshal(api.PromptInsert{Pane: id, Text: "x"})
 	f.want("prompt.insert " + string(req))
-	if f.model.prompt != nil {
+	if f.model.prompt() != nil {
 		t.Error("window still open")
 	}
 }

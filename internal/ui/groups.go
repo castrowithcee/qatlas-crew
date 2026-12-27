@@ -56,16 +56,6 @@ func (l *layout) here() Rect {
 	return l.panes
 }
 
-// shorten takes rows from the lower end of a group, which the programs there are not told.
-func (g *group) shorten(rows int) {
-	g.at.Height -= rows
-	if g.tab != nil {
-		tab := *g.tab
-		tab.Rows = min(tab.Rows, g.at.Height)
-		g.tab = &tab
-	}
-}
-
 func (m *Model) hasStack(id state.ID) bool {
 	sp := m.space()
 	if sp == nil {

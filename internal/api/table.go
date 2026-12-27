@@ -243,6 +243,7 @@ var Methods = []Method{
 	{Name: MethodPaneZoom, Summary: "Zoom a pane to the whole tab, or back", Args: PaneZoom{},
 		Command: &Command{Path: "pane zoom", Target: KindPane, IDField: "id",
 			Example: "qcrew pane zoom w1:p2 --mode on"}},
+	{Name: MethodPaneInset, Summary: "Keep columns at the right of a pane free for the client", Args: PaneInset{}, View: OwnView},
 	{Name: MethodPaneNeighbor, Summary: "Name the pane next to another one", Args: PaneDirection{}, Result: Neighbor{},
 		Command: &Command{Path: "pane neighbor", Target: KindPane, IDField: "pane", Required: []string{"direction"},
 			Example: "qcrew pane neighbor w1:p1 --direction right"}},

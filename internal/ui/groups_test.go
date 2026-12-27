@@ -326,7 +326,15 @@ func TestActiveGroupHoldsItsOwn(t *testing.T) {
 	other := f.tile(f.tabPane(ids[1]))
 	f.press("ctrl+e")
 	f.settle()
-	inside("the prompt", f.model.layout().prompt.box)
+	box := func() Rect {
+		t.Helper()
+		p := f.model.promptPlaces()
+		if len(p) != 1 {
+			t.Fatalf("%d prompts on the screen", len(p))
+		}
+		return p[0].box
+	}
+	inside("the prompt", box())
 	if got := f.tile(id); got.inner.Height >= at.at.Height || got.skip == 0 {
 		t.Errorf("the pane above the prompt has %d of %d rows, %d skipped", got.inner.Height, at.at.Height, got.skip)
 	}
@@ -335,8 +343,9 @@ func TestActiveGroupHoldsItsOwn(t *testing.T) {
 	}
 	f.snapshot("groups_prompt")
 	f.moveWindow(config.PromptBeside)
-	if got, all := f.tile(id).inner, f.model.layout(); got.X+got.Width > all.prompt.box.X || got.Height != at.at.Height {
-		t.Errorf("pane %+v beside the prompt %+v", got, all.prompt.box)
+	inside("the prompt beside", box())
+	if got := f.tile(id).inner; got.X+got.Width > box().X || got.Height != at.at.Height {
+		t.Errorf("pane %+v beside the prompt %+v", got, box())
 	}
 }
 

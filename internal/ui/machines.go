@@ -174,7 +174,9 @@ func (m *Model) syncMachines() error {
 	}
 	m.machine.all.Sync()
 	m.noteHandover(m.machine.all.Machines()[0].Client)
-	return m.followMachine()
+	err := m.followMachine()
+	m.followPrompts()
+	return err
 }
 
 // followMachine takes in how the selected machine stands now.
@@ -184,10 +186,9 @@ func (m *Model) followMachine() error {
 	switch {
 	case alone && sel.State != machines.Connected && sel.State != machines.Connecting:
 		return sel.Err
-	case sel.ID != before.ID || sel.Target != before.Target || sel.SSHConfig != before.SSHConfig ||
-		sel.Session != before.Session: // it was removed or changed
+	case homeOf(sel) != homeOf(before): // it was removed or changed
 		m.machine.heading = nil
-		m.turnTo(sel, m.lost()...)
+		m.turnTo(sel, append(m.lost(), m.strayPrompts()...)...)
 	case sel.Client != before.Client && before.Client == nil:
 		m.turnTo(sel)
 	case sel.Client != before.Client:
@@ -233,9 +234,6 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 			m.deliver(i+1, AreaHidden{})
 		}
 	}
-	if kept := m.putPromptAway(); kept != "" {
-		lines = append(lines, kept)
-	}
 	m.forget()
 	if before.Client != nil {
 		m.machine.closed[before.ID] = m.unwanted
@@ -269,23 +267,6 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	case sel.ID == before.ID:
 		m.pop = pop // about something else, as there was nothing here
 	}
-}
-
-// putPromptAway stores the changed text of the prompt window in a file and says
-// where, empty without such text.
-func (m *Model) putPromptAway() string {
-	w := m.prompt
-	m.prompt = nil
-	if w == nil || !w.modified() || m.side.Prompts == nil {
-		return ""
-	}
-	m.prompt = w
-	m.keepPrompt()
-	m.prompt = nil
-	if err := m.side.Prompts.Lost; err != nil {
-		return "Your prompt text could not be kept: " + err.Error()
-	}
-	return "Your prompt text is kept in " + m.side.Prompts.Kept
 }
 
 // comeBack goes on with a new connection to the machine that shows. The ids are
@@ -344,7 +325,7 @@ func (m *Model) goOn() {
 }
 
 // forget drops what the user is in the middle of, for all of it is about the
-// machine that shows, and ends there what it knows of. A changed prompt stays.
+// machine that shows, and ends there what it knows of. The windows of prompts stay.
 func (m *Model) forget() {
 	for _, g := range m.router.Leave() {
 		m.gesture(g)
@@ -370,14 +351,11 @@ func (m *Model) forget() {
 // dropModal closes what has the keyboard for the machine that shows, apart from
 // menus and dialogs.
 func (m *Model) dropModal() {
-	open := m.picker != nil || m.rename != nil || m.float != nil || m.mode.kind != noMode || m.prompt != nil && !m.prompt.modified()
+	open := m.picker != nil || m.rename != nil || m.float != nil || m.mode.kind != noMode
 	if !open {
 		return
 	}
 	m.picker, m.rename, m.float, m.mode = nil, nil, nil, keyMode{}
-	if m.prompt != nil && !m.prompt.modified() {
-		m.prompt = nil
-	}
 	m.relayout()
 }
 
@@ -413,7 +391,7 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 			if other {
 				add(s, t)
 			}
-		case onHost, onHostFold, onFull, onUnfull, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
+		case onHost, onHostFold, onFull, onUnfull, onPrompt, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar:
 			add(s, t)
 		}

@@ -101,8 +101,15 @@ func Run(m *Model) error {
 	_, _ = io.WriteString(os.Stdout, appearance.Stop) // the terminal may be gone
 	m.finishRepairs(os.Stdout)
 	if err != nil {
-		m.keepPrompt()
+		m.keepPrompts(m.prompts)
 		return err
 	}
 	return m.err
+}
+
+func (m *Model) quit(err error) {
+	if !m.done {
+		m.done, m.err = true, err
+		m.keepPrompts(m.prompts)
+	}
 }

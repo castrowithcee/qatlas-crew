@@ -117,7 +117,7 @@ func (m *Model) perform(t config.Target) {
 }
 
 func (m *Model) focusPane(id state.ID) {
-	if id != m.client.Focused() && m.prompt == nil { // the window of a prompt keeps the keyboard
+	if id != m.client.Focused() {
 		m.client.Act(api.MethodPaneFocus, api.Target{ID: id})
 	}
 }

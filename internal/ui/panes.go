@@ -1,12 +1,12 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -23,6 +23,7 @@ type tile struct {
 	// skip are the rows of the screen above the view and most how many there can be, see lift. Both are 0 without the
 	// window of a prompt below the pane.
 	skip, most int
+	prompt     *promptWindow // which takes a part of its room, nil for none
 }
 
 // button is an action on the frame of the focused pane.
@@ -41,43 +42,41 @@ const (
 
 func within(area Rect, r state.Rect) Rect { return Rect{area.X + r.X, area.Y + r.Y, r.W, r.H} }
 
-// tiles are the panes of all groups on the screen.
-func (m *Model) tiles(l layout) (out []tile) {
-	for _, g := range l.groups {
-		out = append(out, m.groupTiles(l, g)...)
+// tiles are the panes of all groups on the screen, with room for the windows of their prompts.
+func (m *Model) tiles(l layout) []tile {
+	out, _ := m.fitPrompts(l)
+	for i := range out {
+		t := &out[i]
+		if s := t.screen; s != nil && int(s.Cols) < t.inner.Width && newScrollbar(*t, t.inner.Height).hidden > 0 {
+			t.bar = Rect{t.inner.X + t.inner.Width - 1, t.inner.Y, 1, t.inner.Height}
+		}
 	}
 	return out
 }
 
-// groupTiles places the panes of the tab of a group. It may have the size of
+// frames places the panes of the tab of a group. It may have the size of
 // another client, so they need not fit.
-func (m *Model) groupTiles(l layout, g group) []tile {
+func (m *Model) frames(g group) []tile {
 	if g.tab == nil {
 		return nil
 	}
 	var out []tile
 	for _, at := range g.tab.Frames(m.client.Framing()) {
-		t := tile{
+		out = append(out, tile{
 			id: at.Pane, outer: within(g.at, at.Rect), inner: within(g.at, at.Inner), sides: at.Sides,
 			focused: at.Pane == m.client.Focused(), screen: m.client.Screen(at.Pane),
-		}
-		if t.screen != nil && l.prompt.as == config.PromptBelow && g.active {
-			m.lift(&t)
-		}
-		if s := t.screen; s != nil && int(s.Cols) < t.inner.Width && newScrollbar(t, t.inner.Height).hidden > 0 {
-			t.bar = Rect{t.inner.X + t.inner.Width - 1, t.inner.Y, 1, t.inner.Height}
-		}
-		out = append(out, t)
+		})
 	}
 	return out
 }
 
 // drawPanes draws the panes of all groups and returns them.
 func (m *Model) drawPanes(c *canvas, l layout) (out []tile) {
+	out = m.tiles(l)
 	for _, g := range l.groups {
-		tiles := m.groupTiles(l, g)
-		m.drawBorders(c, g, tiles)
-		out = append(out, tiles...)
+		if g.tab != nil {
+			m.drawBorders(c, g, slices.DeleteFunc(slices.Clone(out), func(t tile) bool { return g.tab.Pane(t.id) == nil }))
+		}
 	}
 	for _, t := range out {
 		info := m.client.Pane(t.id)

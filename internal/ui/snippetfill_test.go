@@ -235,8 +235,7 @@ func TestSnippetTextIntoThePrompt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f.model.prompt = newPromptWindow(pane)
-	f.model.prompt.editor = editor
+	f.model.addPrompt(pane).editor = editor
 	f.actions("say")
 	f.press("enter")
 	if f.has("fill:" + partRun) {

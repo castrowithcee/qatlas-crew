@@ -75,9 +75,7 @@ const (
 
 func (m *Model) commandScope() commandScope {
 	s := commandScope{on: m.client, pane: m.client.Focused()}
-	if m.prompt != nil {
-		s.pane = m.prompt.pane
-	} else if m.areaHasKeys() {
+	if m.areaHasKeys() {
 		s.area = m.keyed()
 		s.actions = m.areaCommands()
 	}
@@ -110,9 +108,9 @@ func (m *Model) commands(s commandScope) []command {
 	return append(out, crew...)
 }
 
-// editable reports that the prompt of the pane can be edited, and is not yet.
+// editable reports that the prompt of the pane can be edited, and nobody is at it.
 func (m *Model) editable(s commandScope) bool {
-	return s.area == 0 && s.pane != "" && m.prompt == nil && editsPrompt(m.client.Pane(s.pane).Agent)
+	return s.area == 0 && s.pane != "" && m.prompt() == nil && editsPrompt(m.client.Pane(s.pane).Agent)
 }
 
 func (m *Model) promptCommand(s commandScope) command {

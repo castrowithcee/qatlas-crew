@@ -14,7 +14,7 @@ var directions = map[string]state.Direction{
 }
 
 func (m *Model) focusStack(id state.ID) {
-	if id != m.client.Stack() && m.prompt == nil { // the window of a prompt keeps the keyboard
+	if id != m.client.Stack() {
 		m.client.Act(api.MethodStackFocus, api.Target{ID: id})
 	}
 }

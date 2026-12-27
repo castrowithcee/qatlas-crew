@@ -38,7 +38,7 @@ func pathLike(text string) bool {
 
 // intoPane reports that a paste goes to a program now, or to the text for one.
 func (m *Model) intoPane() bool {
-	return m.pop == nil && (m.float != nil || m.prompt != nil || m.picker == nil && m.mode.kind == noMode && m.rename == nil && !m.areaHasKeys())
+	return m.pop == nil && (m.float != nil || m.picker == nil && m.mode.kind == noMode && m.rename == nil && !m.areaHasKeys())
 }
 
 // askForeign asks before a path from another machine goes into a pane, and
@@ -84,9 +84,6 @@ func (m *Model) pasteHere(text string) {
 	case m.float != nil:
 		m.floatPaste(text)
 		return
-	case m.prompt != nil:
-		m.promptPaste(text)
-		return
 	case m.picker != nil:
 		m.pickerPaste(text)
 		return
@@ -101,5 +98,11 @@ func (m *Model) pasteHere(text string) {
 		m.client.Ordered(func() { m.toArea(tea.PasteMsg{Content: text}) })
 		return
 	}
-	m.toFocused(func(id state.ID) { m.pasteInto(id, text) })
+	m.client.Ordered(func() {
+		if w := m.prompt(); w != nil {
+			m.promptPaste(w, text)
+			return
+		}
+		m.toFocused(func(id state.ID) { m.pasteInto(id, text) })
+	})
 }
