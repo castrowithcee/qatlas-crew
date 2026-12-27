@@ -1,15 +1,15 @@
 |┌──────────────────┐|
 |│ ❐ Copy path      ▐|
+|│ § Save as snippet▕|
 |│ § Snippets       ▕|
 |├──────────────────▕|
-|│ ✎ Rename pane    ▕|
 |└──────────────────┘|
 
 |aaaaaaaaaaaaaaaaaaaa|
 |abbbbbbbbbbbbbbbbbb.|
 |a..................c|
-|aaaaaaaaaaaaaaaaaaac|
 |a..................c|
+|aaaaaaaaaaaaaaaaaaac|
 |aaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[34m"

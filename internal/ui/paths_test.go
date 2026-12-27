@@ -55,7 +55,7 @@ func TestPathMenus(t *testing.T) {
 	checkPathMenu(t, f, "tab:"+string(tab.ID), fmt.Sprintf(`{"pane":%q}`, pane), pane,
 		"New tab", "Rename", "Copy path", "Close")
 	checkPathMenu(t, f, "pane:"+pane, fmt.Sprintf(`{"pane":%q}`, pane), pane,
-		"Copy path", "Snippets", "Rename pane", "Split right", "Split down", "Move to…", "Last pane",
+		"Copy path", "Save as snippet", "Snippets", "Rename pane", "Split right", "Split down", "Move to…", "Last pane",
 		"Clear screen", "Send right-clicks to pane", "Close pane")
 }
 

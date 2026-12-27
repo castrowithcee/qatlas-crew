@@ -175,6 +175,7 @@ func (m *Model) paneMenu(id state.ID, x, y int) {
 		return
 	}
 	entries := append(m.promptEntries(id), m.copyPathEntry(api.PathAt{Pane: id}),
+		entry{label: "Save as snippet", run: func(m *Model) { m.saveSelection(id) }, key: m.boundKey(actSaveSnippet, 0)},
 		entry{label: "Snippets", run: func(m *Model) { m.showSnippets(id) }, key: m.boundKey("snippets", 0)},
 		sep,
 		entry{label: "Rename pane", run: func(m *Model) { m.renamePane(id) }, key: m.boundKey("rename_pane", 0)})

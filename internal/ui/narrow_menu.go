@@ -21,7 +21,7 @@ var narrowMenus = []narrowMenu{
 	{"Pane", []narrowAction{
 		{actSplitRight, "Split right"}, {actSplitDown, "Split down"}, {actZoom, "Zoom"}, narrowLine,
 		{"copy_mode", "Copy mode"}, {"edit_scrollback", "Output in editor"},
-		{"clear_pane", "Clear screen"}, narrowLine,
+		{"clear_pane", "Clear screen"}, {actSaveSnippet, "Save as snippet"}, narrowLine,
 		{"rename_pane", "Rename pane"}, {"resize_mode", "Resize mode"}, narrowLine, {actClosePane, "Close pane"},
 	}},
 	{"Move and resize", []narrowAction{
