@@ -45,6 +45,7 @@ var Actions = []Action{
 	{Name: "resize_pane_down", Group: Panes, Help: "Resize the pane downwards", Desc: "Move the border"},
 	{Name: "resize_pane_up", Group: Panes, Help: "Resize the pane upwards", Desc: "Move the border"},
 	{Name: "resize_pane_right", Group: Panes, Help: "Resize the pane to the right", Desc: "Move the border"},
+	{Name: "even_panes", Group: Panes, Help: "Even out the row", Desc: "Same size for the panes in this row"},
 	{Name: "copy_mode", Group: Panes, Help: "Copy mode", Desc: "Select and copy output with keys"},
 	{Name: "edit_scrollback", Group: Panes, Help: "Open the output in your editor", Desc: "All output as a text file"},
 	{Name: "clear_pane", Group: Panes, Help: "Clear the screen", Desc: "Removes what the pane shows"},

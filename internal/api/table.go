@@ -206,6 +206,8 @@ var Methods = []Method{
 	{Name: MethodPaneRatio, Summary: "Move the border on one side of a pane", Args: PaneRatio{},
 		Command: &Command{Path: "pane resize", Target: KindPane, IDField: "pane", Required: []string{"side", "ratio"},
 			Example: "qcrew pane resize w1:p1 --side right --ratio 0.7"}},
+	{Name: MethodPaneEven, Summary: "Give all panes of a row the same size", Args: PaneEven{},
+		Command: &Command{Path: "pane even", Target: KindPane, IDField: "pane", Example: "qcrew pane even w1:p1"}},
 	{Name: MethodPaneZoom, Summary: "Zoom a pane to the whole tab, or back", Args: PaneZoom{},
 		Command: &Command{Path: "pane zoom", Target: KindPane, IDField: "id",
 			Example: "qcrew pane zoom w1:p2 --mode on"}},

@@ -6,21 +6,21 @@ import (
 )
 
 // SplitPane splits a pane and returns the new pane. d says on which side the
-// new pane goes, ratio is its share (0 means half). Splitting ends zoom.
+// new pane goes. ratio is its share of the old one and counts as a dragged
+// border; with 0 the row is evened out, or if it is dragged, the pane halved.
+// Splitting ends zoom.
 func (s *Session) SplitPane(pane ID, d Direction, ratio float64) (ID, error) {
 	if !d.valid() {
-		return "", fmt.Errorf("%w: direction %d", ErrInvalid, d)
+		return "", invalidDirection(d)
 	}
 	sp, t, err := s.FindPane(pane)
 	if err != nil {
 		return "", err
 	}
-	if ratio == 0 {
-		ratio = 0.5
-	}
 	leaf, _ := findLeaf(t.Root, nil, pane)
 	p := &Pane{ID: s.newID(prefixPane)}
 	splitLeaf(leaf, p, d, ratio)
+	t.Root.settle()
 	t.Zoomed = ""
 	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: p.ID})
 	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
@@ -28,7 +28,8 @@ func (s *Session) SplitPane(pane ID, d Direction, ratio float64) (ID, error) {
 	return p.ID, nil
 }
 
-// ClosePane removes a pane. Its sibling takes the room. Closing the last pane
+// ClosePane removes a pane. Its row is evened out, or if it is dragged, its
+// neighbor takes the room. Closing the last pane
 // of a tab closes the tab.
 func (s *Session) ClosePane(pane ID) error {
 	sp, t, err := s.FindPane(pane)
@@ -45,7 +46,7 @@ func (s *Session) ClosePane(pane ID) error {
 	return nil
 }
 
-// unsplit takes a pane out of a tab that has others. Its sibling takes the room.
+// unsplit takes a pane out of a tab that has others.
 func (s *Session) unsplit(sp *Space, t *Tab, pane ID) {
 	leaf, parent := findLeaf(t.Root, nil, pane)
 	sibling := parent.First
@@ -57,7 +58,9 @@ func (s *Session) unsplit(sp *Space, t *Tab, pane ID) {
 	}
 	leaf.Pane.Over = nil
 	s.refocus(t, pane, sibling.firstLeaf().ID)
+	t.Root.giveAway(leaf, parent)
 	*parent = *sibling
+	t.Root.settle()
 	if t.Zoomed == pane {
 		t.Zoomed = ""
 	}
@@ -79,7 +82,8 @@ func (s *Session) SwapPanes(a, b ID) error {
 	return nil
 }
 
-// SetRatio sets the share of pane in the split it belongs to, clamped to
+// SetRatio sets the share of pane in the split it belongs to, which then
+// counts as dragged. A ratio outside of 0 to 1 is clamped to
 // MinRatio..MaxRatio.
 func (s *Session) SetRatio(pane ID, ratio float64) error {
 	sp, t, err := s.FindPane(pane)
@@ -90,45 +94,44 @@ func (s *Session) SetRatio(pane ID, ratio float64) error {
 	if parent == nil {
 		return fmt.Errorf("%w: pane %q is not split", ErrInvalid, pane)
 	}
-	ratio = clampRatio(ratio)
+	if !(ratio > 0 && ratio < 1) {
+		ratio = clampRatio(ratio)
+	}
 	if parent.First == leaf {
 		parent.Ratio = ratio
 	} else {
 		parent.Ratio = 1 - ratio
 	}
+	parent.Dragged = true
+	t.Root.settle()
 	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
 	return nil
 }
 
-// SetBorder moves the border on side d of a pane: it sets the share of the
-// left or upper part in the nearest split that has that border, clamped to
-// MinRatio..MaxRatio.
+// SetBorder moves the border on side d of a pane to ratio of the room of the
+// nearest split that has that border. Only the two areas of the row at the
+// border change, and the row counts as dragged.
 func (s *Session) SetBorder(pane ID, d Direction, ratio float64) error {
 	if !d.valid() {
-		return fmt.Errorf("%w: direction %d", ErrInvalid, d)
+		return invalidDirection(d)
 	}
 	sp, t, err := s.FindPane(pane)
 	if err != nil {
 		return err
 	}
-	var split *Node
-	for n := t.Root; !n.leaf(); {
-		inFirst, _ := findLeaf(n.First, n, pane)
-		if n.Axis == d.axis() && (inFirst != nil) == d.after() {
-			split = n
-		}
-		if inFirst != nil {
-			n = n.First
-		} else {
-			n = n.Second
-		}
-	}
+	split := t.Root.splitOf(pane, d)
 	if split == nil {
-		return fmt.Errorf("%w: pane %q has no border there", ErrInvalid, pane)
+		return noBorder(pane)
 	}
-	split.Ratio = clampRatio(ratio)
+	t.Root.move(Rect{0, 0, t.Cols, t.Rows}, split, ratio)
 	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
 	return nil
+}
+
+func invalidDirection(d Direction) error { return fmt.Errorf("%w: direction %d", ErrInvalid, d) }
+
+func noBorder(pane ID) error {
+	return fmt.Errorf("%w: pane %q has no border there", ErrInvalid, pane)
 }
 
 // ToggleZoom zooms a pane to the whole tab, or ends the zoom if it is the

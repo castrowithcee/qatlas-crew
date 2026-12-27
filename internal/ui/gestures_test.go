@@ -107,9 +107,16 @@ func TestDragBorder(t *testing.T) {
 	f.want()
 
 	f.send(press(70, 12), move(70, 0))
-	f.want(ratio(ids[1], "down", "0.1")) // stays within the limits
+	f.want(ratio(ids[1], "down", "0")) // stays within the tab
 	f.send(release(70, 0))
 	f.want()
+}
+
+func TestDoubleClickBorderEvensRow(t *testing.T) {
+	f := start(t, wide, 25, panes)
+	f.click(39, 5)
+	f.click(39, 5)
+	f.want(fmt.Sprintf(`pane.even {"pane":%q,"side":"right"}`, f.paneIDs()[0]))
 }
 
 func TestScrollbarGestures(t *testing.T) {
