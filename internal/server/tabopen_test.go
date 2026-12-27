@@ -147,7 +147,7 @@ func TestTabsOfAWorktreeAreItsOwn(t *testing.T) {
 	own := c.open(api.TabOpen{Kind: state.KindGit, Group: made.Group})
 	main := c.open(api.TabOpen{Kind: state.KindGit})
 	st := c.state()
-	if a, b := tabIn(t, st, own.Tab), tabIn(t, st, main.Tab); a.Dir != path || a.Group != made.Group || b.Dir != dir || b.Group != "" {
+	if a, b := tabIn(t, st, own.Tab), tabIn(t, st, main.Tab); !samePath(a.Dir, path) || a.Group != made.Group || !samePath(b.Dir, dir) || b.Group != "" {
 		t.Errorf("tabs %+v and %+v", a, b)
 	}
 	if again := c.open(api.TabOpen{Kind: state.KindGit, Group: made.Group}); again.Tab != own.Tab {
@@ -431,7 +431,7 @@ func TestStatusOfATabWithoutATerminal(t *testing.T) {
 	made := addTree(t, c, at, "topic", true, path)
 	own := c.open(api.TabOpen{Kind: state.KindFiles, Group: made.Group, Focus: true})
 	got := c.waitEvent(api.EventPaneGit, func(e api.Event) bool { return e.PaneGit != nil && e.PaneGit.Pane == own.Tab })
-	if got.PaneGit.Dir != path || got.PaneGit.Git == nil || got.PaneGit.Git.Branch != "topic" {
+	if !samePath(got.PaneGit.Dir, path) || got.PaneGit.Git == nil || got.PaneGit.Git.Branch != "topic" {
 		t.Errorf("stand %+v", got.PaneGit)
 	}
 }
