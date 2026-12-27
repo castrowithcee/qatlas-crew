@@ -1,5 +1,5 @@
-| Menu • New space        │  1   ×     2      +                                    ◫ Split • ⤢ • ≡ Actions |
-|  Spaces 3    Agents 0   │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| ≡ Menu   + New space    │  1   ×     2      +                                    ◫ Split   ⤢   ↯ Actions |
+| ❖ Spaces 3  ⚇ Agents 0  │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
 | · one                   ││                                      ││                                      │|
 | · web                   ││                                      ││                                      │|
 | · db                    ││                                      ││                                      │|
@@ -11,25 +11,24 @@
 |      « Hide sidebar       NAVIGATE  web ▾  ↑↓ enter, tab pane, esc × ───────────────────────────────────┘|
 |                                                                                                          |
 
-|aaaaaabaaaaaaaaaaa.......cdddddddd.aaaaaaaa.aaa..................................aaaaaaaaabaaabaaaaaaaaaaa|
-|ddddddddddddaaaaaaaaaaaaaceeeeeeeeeeeeeeeeeeeeeeeeee.aaaaaaaaaaaaecccccccccccccccccccccccccccccccccccccccc|
-|.c.fff...................ce......................................ec......................................c|
-|gggggggggggggggggggggggggce......................................ec......................................c|
-|.c.......................ce......................................ec......................................c|
-|.........................ce......................................ecccccccccccccccccccccccccccccccccccccccc|
-|.........................ce......................................ecccccccccccccccccccccccccccccccccccccccc|
-|.........................ce......................................ec......................................c|
-|.........................ce......................................ec......................................c|
-|.........................ce......................................ec......................................c|
-|aaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccccccccccccccccccccccccccccc|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaa..................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddd.aaaaaaaaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|.b.eee...................bd......................................db......................................b|
+|fffffffffffffffffffffffffbd......................................db......................................b|
+|.b.......................bd......................................db......................................b|
+|.........................bd......................................dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|.........................bd......................................dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|.........................bd......................................db......................................b|
+|.........................bd......................................db......................................b|
+|.........................bd......................................db......................................b|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaggggggggggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |..........................................................................................................|
 
 a "\x1b[2;7m"
-b "\x1b[1;2;7m"
-c "\x1b[90m"
-d "\x1b[1;7;34m"
-e "\x1b[34m"
-f "\x1b[1m"
-g "\x1b[7m"
-h "\x1b[30;43m"
+b "\x1b[90m"
+c "\x1b[1;7;34m"
+d "\x1b[34m"
+e "\x1b[1m"
+f "\x1b[7m"
+g "\x1b[30;43m"
 cursor none

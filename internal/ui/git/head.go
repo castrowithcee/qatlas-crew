@@ -7,6 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/castrowithcee/qatlas-kit/tui"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -18,11 +19,28 @@ func (a *Area) head(g *page, p *place) {
 	if len(p.views) == 0 {
 		return
 	}
-	lines, targets := look.Head(a.styles, g.width, a.barActions(g.width), func(room int) []string {
+	lines, targets := look.Head(a.iconStyles(), g.width, a.barActions(g.width), func(room int) []string {
 		return []string{a.headLine(g, p, room)}
 	})
 	g.targets = append(g.targets, tui.OffsetTargets(targets, 0, len(g.lines))...)
 	g.lines = append(g.lines, lines...)
+}
+
+// iconStyles draw the icons of the actions.
+func (a *Area) iconStyles() tui.Styles {
+	if a.host == nil {
+		return a.styles
+	}
+	return a.host.WithIcons(a.styles)
+}
+
+// Icons implements ui.IconArea.
+func (a *Area) Icons() map[tui.IconName]uv.Style {
+	out := map[tui.IconName]uv.Style{}
+	for _, name := range look.IconNames() {
+		out[name] = uv.Style{} // they take the style of their button
+	}
+	return out
 }
 
 // headLine is the way back, the repository, the view and where the branch stands, in room cells. The name opens the

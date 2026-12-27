@@ -10,19 +10,39 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
-	"github.com/castrowithcee/qatlas-crew/internal/ui/line"
 )
 
 // snippetProblem is why a snippet cannot be used in a pane, "" for none.
 func snippetProblem(sn snippets.Snippet) string {
-	_, list, err := snippets.PlaceholdersFor(sn.ShellOf(), sn.Command)
+	need, err := sn.Needs()
+	if err == nil && sn.KindOf() == snippets.KindCommand {
+		err = snippets.CheckTyped(sn.ShellOf(), sn.Command)
+	}
 	switch {
 	case err != nil:
 		return err.Error()
-	case list:
+	case need.List:
 		return "{} stands for chosen files, which a pane does not have"
+	case len(need.Scripts) > 0:
+		return "it refers to a script, which Crew cannot use yet"
 	}
 	return ""
+}
+
+// snippetLine is what goes into the pane: a text takes the values as they are,
+// a command quoted. Line breaks at the end are dropped.
+func snippetLine(sn snippets.Snippet, values map[string]string) (string, error) {
+	out, err := snippetText(sn, values)
+	return strings.TrimRight(out, "\n"), err
+}
+
+// snippetText is snippetLine with the line breaks at its end.
+func snippetText(sn snippets.Snippet, values map[string]string) (string, error) {
+	if sn.KindOf() == snippets.KindText {
+		return snippets.Text(sn.Command, snippets.Values{Named: values})
+	}
+	out, _, err := snippets.LineFor(sn.ShellOf(), sn.Command, snippets.Values{Named: values})
+	return out, err
 }
 
 // valueProblem is why the shell in front would not keep a value apart from the
@@ -61,43 +81,33 @@ type snippetUse struct {
 	run    bool
 }
 
-// useSnippet asks for the values of a snippet, then whether to run it if it
-// wants that, and puts it into the prompt that is being written, else into the
-// pane.
-func (m *Model) useSnippet(b snippetBook, sn snippets.Snippet, run bool) {
+// useSnippet shows the page of the values of a snippet that has some, then asks
+// whether to run it if it wants that, and puts it into the prompt that is being
+// written, else into the pane.
+func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 	// The window would cover the hint.
 	m.closePopup()
-	if why := snippetProblem(sn); why != "" {
+	if why := snippetProblem(e.Snippet); why != "" {
 		m.hintRefused("Not possible: " + why)
 		return
 	}
-	names, _, _ := snippets.PlaceholdersFor(sn.ShellOf(), sn.Command)
-	m.askSnippetValue(snippetUse{b.pane, m.prompt, sn, map[string]string{}, run && m.prompt == nil}, names)
-}
-
-func (m *Model) askSnippetValue(u snippetUse, names []string) {
-	if len(names) == 0 {
+	need, _ := e.Needs()
+	u := snippetUse{b.pane, m.prompt, e.Snippet, map[string]string{}, run && m.prompt == nil}
+	if len(need.Names) == 0 {
 		m.finishSnippet(u)
 		return
 	}
-	verb := "Insert"
-	if u.run {
-		verb = "Run"
-	}
-	in := &renaming{Line: line.Line{Breaks: true}}
-	m.show(&dialog{title: clean(u.sn.Name, false), lines: []string{clean(names[0], false)}, input: in,
-		buttons: []string{verb, "Cancel"}, accept: func(m *Model) {
-			u.values[names[0]] = snippetValue(in.String())
-			m.askSnippetValue(u, names[1:])
-		}})
+	m.show(newSnippetFill(u, e.key(), need.Names))
 }
 
 func (m *Model) finishSnippet(u snippetUse) {
-	if why := valueProblem(m.client.Pane(u.pane).Program, u.values); why != "" {
-		m.hintRefused("Not possible: " + why)
-		return
+	if u.sn.KindOf() == snippets.KindCommand {
+		if why := valueProblem(m.client.Pane(u.pane).Program, u.values); why != "" {
+			m.hintRefused("Not possible: " + why)
+			return
+		}
 	}
-	line, _, err := snippets.LineFor(u.sn.ShellOf(), u.sn.Command, snippets.Values{Named: u.values})
+	line, err := snippetLine(u.sn, u.values)
 	if err != nil {
 		m.hintRefused("Not possible: " + err.Error())
 		return

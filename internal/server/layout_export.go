@@ -42,9 +42,7 @@ func (s *Server) describe(n *state.Node) *api.LayoutNode {
 		if n.Axis == state.Column {
 			direction = api.Down
 		}
-		// A split made from the other side may miss a limit by a rounding error.
-		ratio := min(max(n.Ratio, state.MinRatio), state.MaxRatio)
-		return &api.LayoutNode{Direction: direction, Ratio: ratio, First: s.describe(n.First), Second: s.describe(n.Second)}
+		return &api.LayoutNode{Direction: direction, Ratio: n.Ratio, First: s.describe(n.First), Second: s.describe(n.Second)}
 	}
 	out := &api.LayoutNode{Name: n.Pane.Name}
 	if p := s.panes[n.Pane.ID]; p != nil {

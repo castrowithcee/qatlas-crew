@@ -1,4 +1,4 @@
-|  1   ×   +                       ◫ Split • ⤢ • ≡ • Actions |
+|  1   ×   +                       ◫ Split   ⤢   ≡   Actions |
 |┌───────────────  │  ─  □  × ┐┌────────────────────────────┐|
 |│                            ││                            │|
 |│                            ││                            │|
@@ -12,23 +12,23 @@
 |└────────────────────────────┘└────────────────────────────┘|
 |                                                            |
 
-|aaaaaaaa.bbb.....................bbbbbbbbbcbbbcbbbcbbbbbbbbb|
-|dddddddddddddddd.bbbbbbbbbbbbdeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|d............................de............................e|
-|d............................de............................e|
-|d............................de............................e|
-|d............................de............................e|
-|d............................deeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|d............................deeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|d............................de............................e|
-|d............................de............................e|
-|d............................deccccccbbbbbbbbbbb...........e|
-|ddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|aaaaaaaa.bbb.....................bbbbbbbbb.bbb.bbb.bbbbbbbbb|
+|cccccccccccccccc.bbbbbbbbbbbbcdddddddddddddddddddddddddddddd|
+|c............................cd............................d|
+|c............................cd............................d|
+|c............................cd............................d|
+|c............................cd............................d|
+|c............................cdddddddddddddddddddddddddddddd|
+|c............................cdddddddddddddddddddddddddddddd|
+|c............................cd............................d|
+|c............................cd............................d|
+|c............................cdeeeeeebbbbbbbbbbb...........d|
+|ccccccccccccccccccccccccccccccdddddddddddddddddddddddddddddd|
 |............................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[1;2;7m"
-d "\x1b[34m"
-e "\x1b[90m"
+c "\x1b[34m"
+d "\x1b[90m"
+e "\x1b[1;2;7m"
 cursor none

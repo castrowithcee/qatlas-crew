@@ -24,6 +24,7 @@ var values = map[string][]string{
 	"api.PaneDirection.direction":  sides,
 	"api.PaneSwap.direction":       sides,
 	"api.PaneMove.direction":       sides,
+	"api.PaneEven.side":            sides,
 	"api.PaneRatio.side":           sides,
 	"api.PaneZoom.mode":            {ZoomToggle, ZoomOn, ZoomOff},
 	"api.PaneInputSet.right_click": {RightClickMenu, RightClickPane},

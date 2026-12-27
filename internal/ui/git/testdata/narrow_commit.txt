@@ -1,7 +1,8 @@
-  Spaces 1    Agents 0   │  1   ×   +       ⎇ Git   ❯ • ⤢ • ≡ Actions
- New space • Menu        │‹ History  demo  0000040  main    Copy hash
- · demo                  │────────────────────────────────────────────
-   main                  │0000040 2026-02-10 Ada Example
+ ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +       ⎇ Git   ❯   ⤢   ↯ Actions
+ + New space   ≡ Menu    │‹ History  demo  0000040  main
+ · demo                  │ ❐ Copy hash
+   main                  │────────────────────────────────────────────
+                         │0000040 2026-02-10 Ada Example
                          │Commit number 40
                          │
                          │Why it was done,
@@ -10,7 +11,6 @@
                          │Only 2 of 3 files.
                          │  M main.go
                          │  R docs/old.md -> docs/new.md
-                         │
                          │
                          │
                          │

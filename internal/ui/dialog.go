@@ -45,6 +45,8 @@ type dialog struct {
 	under   overlay           // what comes back when it closes, nil for the screen
 	first   int               // the first line that shows
 	at      int               // the chosen button
+	// stays is for a window that shows something: its buttons leave it open, and its main one is that which closes it.
+	stays bool
 
 	Selection
 	onNote bool // the selection is in the note, not in the lines
@@ -72,7 +74,7 @@ func (d *dialog) windowButtons() (out []windowButton) {
 	main := d.main()
 	for i, label := range d.buttons {
 		out = append(out, windowButton{label: label, surface: "choice:" + strconv.Itoa(i), target: target{kind: onItem, row: i},
-			main: i == main, cancel: d.closes(i), chosen: i == d.at})
+			main: i == main, cancel: d.closes(i) && i != main, chosen: i == d.at})
 	}
 	return out
 }
@@ -177,10 +179,10 @@ func outstanding(line string, out bool) ([]span, bool) {
 }
 
 // main is the button of the action the dialog is about: the first that does
-// something, -1 if none does.
+// something, or that closes it if it stays, -1 if none does.
 func (d *dialog) main() int {
 	for i := range d.buttons {
-		if !d.closes(i) {
+		if d.closes(i) == d.stays {
 			return i
 		}
 	}
@@ -217,6 +219,12 @@ func (d *dialog) refuse(m *Model) {
 
 // press does what button i says.
 func (d *dialog) press(m *Model, i int) {
+	if d.stays && !d.closes(i) {
+		d.at = i
+		d.picks[i](m)
+		m.relayout()
+		return
+	}
 	d.close(m)
 	run := d.accept
 	switch {
@@ -316,7 +324,7 @@ func (d *dialog) gesture(m *Model, t target, g Gesture) {
 // draw draws the dialog and returns the cursor of its input.
 func (d *dialog) draw(m *Model, c *canvas) *tea.Cursor {
 	l := d.layout(m)
-	l.draw(c)
+	l.draw(m, c)
 	d.drawLines(c, l)
 	for i, line := range l.note {
 		if y := l.noteAt + i; y < l.content.Y+l.content.Height {

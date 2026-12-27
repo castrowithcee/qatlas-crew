@@ -12,9 +12,9 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/browser"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
+	"github.com/castrowithcee/qatlas-kit/browser"
 )
 
 // linkPress is a Ctrl+click that waits to learn whether there is a link. What
@@ -41,7 +41,7 @@ func (m *Model) askLink(ev Event) bool {
 		}
 		m.link = nil
 		var out api.Link
-		if err == nil && json.Unmarshal(res, &out) == nil && browser.Valid(out.URL) {
+		if err == nil && json.Unmarshal(res, &out) == nil && browser.Check(out.URL) == nil {
 			m.follow(out.URL)
 			return
 		}
@@ -51,6 +51,8 @@ func (m *Model) askLink(ev Event) bool {
 	})
 	return true
 }
+
+func openAddress(url string) error { return browser.Open(url, browser.Options{}) }
 
 // follow opens an address. Where no browser can be shown, it is copied.
 func (m *Model) follow(url string) {
@@ -154,7 +156,7 @@ func (m *Model) askHover() {
 	m.client.Call(api.MethodPaneLink, at, func(res json.RawMessage, err error) {
 		m.hover.asking = false
 		var out api.Link
-		if err != nil || json.Unmarshal(res, &out) != nil || !browser.Valid(out.URL) {
+		if err != nil || json.Unmarshal(res, &out) != nil || browser.Check(out.URL) != nil {
 			out.Spans = nil
 		}
 		m.hover.found, m.dirty = foundLink{at, revision, out.Spans}, true
@@ -177,7 +179,7 @@ func hyperlinkSpans(s *proto.Screen, index int) []api.LinkSpan {
 		return c.Link
 	}
 	url := linkAt(index)
-	if !browser.Valid(url) {
+	if browser.Check(url) != nil {
 		return nil
 	}
 	start, end := index, index

@@ -475,8 +475,8 @@ func (s *Server) change(method string, p params) error {
 		return s.session.FocusPane(me, p.ID)
 	case api.MethodPaneZoom:
 		return s.session.ToggleZoom(p.ID)
-	case api.MethodPaneRatio:
-		return s.session.SetBorder(p.Pane, sides[p.Side], p.Ratio)
+	case api.MethodPaneRatio, api.MethodPaneEven:
+		return s.border(method, p)
 	case api.MethodPaneFocusDirection, api.MethodPaneSwap:
 		to, ok, err := s.session.Neighbor(p.Pane, sides[p.Direction])
 		if err != nil || !ok {
@@ -488,4 +488,11 @@ func (s *Server) change(method string, p params) error {
 		return s.session.FocusPane(me, to)
 	}
 	return nil // about programs
+}
+
+func (s *Server) border(method string, p params) error {
+	if method == api.MethodPaneEven {
+		return s.session.EvenRow(p.Pane, sides[p.Side])
+	}
+	return s.session.SetBorder(p.Pane, sides[p.Side], p.Ratio)
 }

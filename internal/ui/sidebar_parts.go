@@ -57,9 +57,20 @@ func (s *Sidebar) parts(r Rect) sideParts {
 	return p
 }
 
-// toolbar is the first line of the sidebar, the same whatever lists show below it.
+// toolbar is the first line of the sidebar, the same whatever lists show below it. The icons are part of the names, so
+// that a narrow sidebar takes a second line rather than drop one.
 func (s *Sidebar) toolbar(width int) ([]string, []tui.Target) {
-	return look.Toolbar(width, []look.Action{{Label: s.menuLabel(), ID: "menu"}, {Label: newSpaceLabel, ID: "newspace"}})
+	styles := s.iconStyles()
+	return look.Toolbar(width, []look.Action{{Label: look.Labeled(styles, s.menuLabel()), ID: "menu"},
+		{Label: look.Labeled(styles, newSpaceLabel), ID: "newspace"}})
+}
+
+// iconStyles draw the icons of the buttons, none before a model has taken the sidebar.
+func (s *Sidebar) iconStyles() tui.Styles {
+	if s.styles == nil {
+		return look.Current().Kit
+	}
+	return s.styles()
 }
 
 // buttonParts puts the buttons where the toolbar has them.
@@ -125,8 +136,15 @@ func (s *Sidebar) menuLabel() string {
 	return menuLabel
 }
 
-func (m *Model) tabLabels() (spaces, agents string) {
-	return "Spaces " + strconv.Itoa(len(m.allSpaces())), "Agents " + strconv.Itoa(len(m.agentEntries()))
+// tabLabels name the two tabs in width cells, without icons where the names would be cut.
+func (m *Model) tabLabels(width int) (spaces, agents string) {
+	styles := m.iconStyles()
+	a, b := "Spaces "+strconv.Itoa(len(m.allSpaces())), "Agents "+strconv.Itoa(len(m.agentEntries()))
+	spaces, agents = look.Labeled(styles, a), look.Labeled(styles, b)
+	if m.method.StringWidth(spaces+agents)+1 > width {
+		return a, b
+	}
+	return spaces, agents
 }
 
 // sideTabs splits the row of the tabs: in halves, unless a label needs more.
@@ -134,9 +152,9 @@ func (m *Model) sideTabs(p sideParts) (spaces, agents Rect) {
 	if p.tabs.Height == 0 {
 		return Rect{}, Rect{}
 	}
-	a, b := m.tabLabels()
+	a, b := m.tabLabels(p.tabs.Width)
 	w := p.tabs.Width
-	left := min(max(w/2, len(a)), max(w-len(b), 0))
+	left := min(max(w/2, m.method.StringWidth(a)), max(w-m.method.StringWidth(b), 0))
 	spaces, agents = p.tabs, p.tabs
 	spaces.Width, agents.X, agents.Width = left, p.tabs.X+left, w-left
 	return spaces, agents

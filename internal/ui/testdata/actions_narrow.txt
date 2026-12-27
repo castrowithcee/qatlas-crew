@@ -7,21 +7,21 @@
 |      A new pane beside this one       ▐|
 |  ⊟ Split down                         ▕|
 |      A new pane below this one        ▕|
-|    Focus the pane on the left         ▕|
+|  ⌖ Focus the pane on the left         ▕|
 |      Move the keyboard left           ▕|
-|    Focus the pane below               ▕|
+|  ⌖ Focus the pane below               ▕|
 |      Move the keyboard down           ▕|
-|    Focus the pane above               ▕|
+|  ⌖ Focus the pane above               ▕|
 |      Move the keyboard up             ▕|
-|    Focus the pane on the right        ▕|
+|  ⌖ Focus the pane on the right        ▕|
 |      Move the keyboard right          ▕|
-|    Focus the next pane                ▕|
+|  ⌖ Focus the next pane                ▕|
 |      Go round the panes of the tab    ▕|
-|    Focus the previous pane            ▕|
+|  ⌖ Focus the previous pane            ▕|
 |      Go round the panes backwards     ▕|
-|    Focus the last used pane           ▕|
+|  ⌖ Focus the last used pane           ▕|
 |      Back to the pane before          ▕|
-|    Swap with the pane on the left     ▕|
+|  ⇄ Swap with the pane on the left     ▕|
 
 |.aaaaaaab...............................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|

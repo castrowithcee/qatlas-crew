@@ -92,7 +92,7 @@ func TestLayoutApplyRefuses(t *testing.T) {
 		"many tabs":     into(layout(make([]api.LayoutTab, api.MaxLayoutTabs+1))),
 		"too deep":      into(layout(tab(deep))),
 		"many panes":    into(layout(tab(wide))),
-		"ratio":         into(layout(tab(split(api.Right, 0.95, leaf("", ""), leaf("", ""))))),
+		"ratio":         into(layout(tab(split(api.Right, 1, leaf("", ""), leaf("", ""))))),
 		"direction":     into(layout(tab(split(api.Left, 0.5, leaf("", ""), leaf("", ""))))),
 		"half a split":  into(layout(tab(split(api.Right, 0.5, leaf("", ""), nil)))),
 		"long name":     into(layout(tab(leaf(strings.Repeat("a", maxName+1), "")))),

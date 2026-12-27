@@ -1,12 +1,12 @@
-| Menu┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-|  Spa│ Snippets also in Qatlas Files                                        New • Edit • Delete   × │     |
+| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ❖ Sp│ Snippets also in Qatlas Files                                  + New   ✎ Edit   ⌫ Delete   × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  Search name, text or tag                                                                    │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+|     │  copy files              cp {} {{target}}                                         ⚠ no run   │     |
 |     │  disk                    df -h                                                    ops        │     |
 |     │  follow log              journalctl -fu {{service}}                                          │     |
 |     │  restart                 systemctl restart {{service}}                                       │     |
-|     │  copy files              cp {} {{target}}                                         ⚠ no run   │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -24,14 +24,14 @@
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
-|cccccb.ddddddddeeeeeeeeeeeeeeeeeeeee.......................................aaaaafaaaaaafaaaaaaaa....b.....|
-|ggghhb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
+|cccccb.ddddddddeeeeeeeeeeeeeeeeeeeee.................................aaaaaaa.aaaaaaaa.aaaaaaaaaa....b.....|
+|fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b..eeeeeeeeeeeeeeeeeeeeeeee....................................................................b.....|
 |.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b.hhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggcccccggggggg.b.....|
+|.....b.gggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffhhhhhhhhhhff.b.....|
+|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiii........b.....|
 |.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii...........b.....|
 |.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii...........b.....|
-|.....b.dddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeejjjjjjjjjj...b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
@@ -53,9 +53,8 @@ b "\x1b[34m"
 c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
-f "\x1b[1;2;7m"
-g "\x1b[7m"
-h "\x1b[1;7m"
+f "\x1b[7m"
+g "\x1b[1;7m"
+h "\x1b[7;33m"
 i "\x1b[1;34m"
-j "\x1b[33m"
 cursor 8,3 shape 0 blink true

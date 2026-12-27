@@ -44,7 +44,7 @@ func (a *Area) headButtons() []look.Action {
 	case p.edit != nil:
 		return nil // the editor has its buttons below
 	case p.file != nil:
-		return a.sudoButtons(p.file.headButtons())
+		return a.sudoButtons(a.fileButtons(p.file))
 	case p.pick != nil:
 		return nil // it has its buttons below
 	case p.grep != nil:
@@ -84,7 +84,8 @@ func (a *Area) footButtons() []look.Action {
 }
 
 func confirm(label string) []look.Action {
-	return []look.Action{{Key: "esc", Label: "Cancel"}, {Key: "enter", Label: label, Active: true}}
+	return []look.Action{{Key: "esc", Label: "Cancel", Answer: true},
+		{Key: "enter", Label: label, Active: true, Answer: true}}
 }
 
 func (b *buffer) footButtons() []look.Action {

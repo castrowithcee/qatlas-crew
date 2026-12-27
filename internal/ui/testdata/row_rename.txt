@@ -1,12 +1,11 @@
-| ‹   my we     build    ›   +     ◫ Split • ⤢ • ≡ • Actions |
+| ‹   my we     build    ›   +     ◫ Split   ⤢   ≡   Actions |
 |                                                            |
 |                                                            |
 
-|aaa.bbbbbbbbb.aaaaaaaa.aaa.aaa...aaaaaaaaacaaacaaacaaaaaaaaa|
+|aaa.bbbbbbbbb.aaaaaaaa.aaa.aaa...aaaaaaaaa.aaa.aaa.aaaaaaaaa|
 |............................................................|
 |............................................................|
 
 a "\x1b[2;7m"
 b "\x1b[1;7;4;34m"
-c "\x1b[1;2;7m"
 cursor 8,0 shape 0 blink true

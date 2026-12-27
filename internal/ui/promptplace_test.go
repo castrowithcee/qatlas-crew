@@ -208,7 +208,7 @@ func TestPromptLayoutIsRemembered(t *testing.T) {
 
 func TestPromptApplyKeys(t *testing.T) {
 	for _, key := range []tea.KeyPressMsg{
-		{Code: 's', Mod: tea.ModCtrl}, {Code: tea.KeyEnter, Mod: tea.ModCtrl}, {Code: 'e', Mod: tea.ModCtrl},
+		{Code: 's', Mod: tea.ModCtrl}, {Code: 'e', Mod: tea.ModCtrl},
 	} {
 		f, _ := writing(t, wide, 24, 0, onePane)
 		f.press("ctrl+e")

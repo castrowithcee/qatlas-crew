@@ -51,6 +51,7 @@ type promptWindow struct {
 	note    string // why the last write failed, or what else went wrong
 	kept    bool   // the text is in a file of the client
 	insert  bool   // the field is not read, the text is pasted into it
+	placed  bool   // a send has left the text in the field, or may have sent it
 	views   map[state.ID]paneView
 
 	// of the last drawing, for what is under the pointer
@@ -215,36 +216,65 @@ func newPromptEditor(text string) (*tui.Editor, error) {
 	return e, nil
 }
 
-// writePrompt puts the text into the input field, or pastes it there. The
-// window stays until the server says that it is done.
-func (m *Model) writePrompt() {
+// writePrompt puts the text into the input field, or pastes it there, and with
+// send sends it off. The window stays until the server says that it is done.
+func (m *Model) writePrompt(send bool) {
 	w := m.prompt
-	if w.editor == nil || w.writing || w.gone {
+	if w.editor == nil || w.writing || w.gone || w.placed {
 		return
 	}
 	text, _ := w.editor.Snapshot()
+	m.dirty = true
+	if send && strings.TrimSpace(text) == "" {
+		w.note = "There is nothing to send."
+		m.relayout()
+		return
+	}
 	w.writing, w.note = true, ""
 	w.editor.SetReadOnly(true)
-	m.dirty = true
-	method, failed := api.MethodPromptWrite, "Not written: "
-	var req any = api.PromptWrite{Pane: w.pane, State: w.state, Text: text}
-	if w.insert {
-		method, failed = api.MethodPromptInsert, "Not pasted: "
-		req = api.PromptInsert{Pane: w.pane, Text: text}
-	}
+	method, req, failed := w.request(text, send)
 	m.client.Call(method, req, func(_ json.RawMessage, err error) {
 		if m.prompt != w {
 			return
 		}
 		w.writing = false
 		w.editor.SetReadOnly(false)
-		if err == nil {
+		switch {
+		case err == nil:
 			m.prompt = nil
-		} else {
+		case send:
+			w.failedSend(err)
+		default:
 			w.note = failed + reason(err)
 		}
 		m.relayout()
 	})
+}
+
+// request is what writes the text, and how a failure to do so begins.
+func (w *promptWindow) request(text string, send bool) (method string, req any, failed string) {
+	switch {
+	case send:
+		// PromptSend without a state pastes at the cursor.
+		return api.MethodPromptSend, api.PromptSend{Pane: w.pane, State: w.state, Text: text}, "Not sent: "
+	case w.insert:
+		return api.MethodPromptInsert, api.PromptInsert{Pane: w.pane, Text: text}, "Not pasted: "
+	}
+	return api.MethodPromptWrite, api.PromptWrite{Pane: w.pane, State: w.state, Text: text}, "Not written: "
+}
+
+// failedSend notes why the text was not sent. Once it may be in the field, it
+// is not put there again, else the agent would get it twice.
+func (w *promptWindow) failedSend(err error) {
+	var e *proto.Error
+	switch {
+	case !errors.As(err, &e):
+		w.placed, w.note = true, "It is not known whether the text was sent: "+err.Error()
+	case e.Code == api.CodeUnknownMethod:
+		w.note = "Not sent: the server there is too old, update it"
+	default:
+		w.placed, w.note = e.Code == api.CodePromptUnsent, "Not sent: "+e.Message
+	}
 }
 
 // cancelPrompt closes the window, asking first if that would lose text. While

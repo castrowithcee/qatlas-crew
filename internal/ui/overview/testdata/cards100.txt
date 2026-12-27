@@ -1,5 +1,5 @@
-  Spaces 1    Agents 1   │  1   ×   +          ⊞ Overview • ⎇ Git   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │/ filter by name, folder, branch, language   Table • Refresh • Sort: Name
+ ❖ Spaces 1  ⚇ Agents 1  │  1   ×   +          ⊞ Overview   ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
+ + New space   ≡ Menu    │/ filter by name, folder, branch, l…   ▦ Table   ↻ Refresh   ⇅ Sort: Name
  · demo                  │● all 15  ○ changed 5  ○ to push 3
    main                  │○ to pull 2
                          │──────────────────────────────────────────────────────────────────────────

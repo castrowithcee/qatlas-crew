@@ -50,6 +50,7 @@ func makeActions() map[string]func(*Model) {
 		actClosePane: (*Model).closePane, actZoom: (*Model).zoom,
 		actSplitRight: splitTowards(api.Right), actSplitDown: splitTowards(api.Down),
 		"resize_mode": (*Model).startResize, "copy_mode": (*Model).startCopy,
+		"even_panes":      (*Model).evenPanes,
 		"edit_scrollback": (*Model).editScrollback,
 		"clear_pane":      func(m *Model) { m.clearPane(m.client.Focused()) },
 		actNewTab:         (*Model).newTab, "close_tab": (*Model).closeTab,
@@ -145,6 +146,12 @@ func (m *Model) lastPane() { m.client.Act(api.MethodPaneFocusLast, nil) }
 func (m *Model) zoom() {
 	if _, tab := m.client.Tab(); len(tab.PaneIDs()) > 1 {
 		m.client.Act(api.MethodPaneZoom, api.Target{ID: m.client.Focused()})
+	}
+}
+
+func (m *Model) evenPanes() {
+	if _, tab := m.client.Tab(); len(tab.PaneIDs()) > 1 {
+		m.client.Act(api.MethodPaneEven, api.PaneEven{Pane: m.client.Focused()})
 	}
 }
 

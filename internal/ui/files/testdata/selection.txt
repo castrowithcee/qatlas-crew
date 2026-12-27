@@ -1,6 +1,7 @@
-  Spaces 1    Agents 0   │  1   ×   +                     ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │2 selected                              Move • Copy paths • Delete • Done
- · demo                  │──────────────────────────────────────────────────────────────────────────
+ ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +                     ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ + New space   ≡ Menu    │2 selected
+ · demo                  │ ➜ Move   ❐ Copy paths   ⌫ Delete   ✓ Done
+                         │──────────────────────────────────────────────────────────────────────────
                          │          NAME ▲             SIZE  MODIFIED  OWNER
                          │          ────────────────────────────────────────
                          │            ..
@@ -9,7 +10,6 @@
                          │  [ ]     ▯ logo.png         12 B
                          │  [x] M   ▯ main.go          12 B
                          │> [x]     ▯ notes.txt        12 B
-                         │
                          │
                          │
                          │

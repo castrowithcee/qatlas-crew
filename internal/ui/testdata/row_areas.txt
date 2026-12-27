@@ -1,4 +1,4 @@
-|  1   ×   +     ▱ Files • ⎇ Git   ◫ Split • ⤢ • ≡ • Actions |
+|  1   ×   +     ▱ Files   ⎇ Git   ◫ Split   ⤢   ≡   Actions |
 |                                                            |
 |                                                            |
 |                                                            |
@@ -7,7 +7,7 @@
 |                                                            |
 |                                                            |
 
-|aaaaaaaa.bbb...bbbbbbbbbcbbbbbbb.bbbbbbbbbcbbbcbbbcbbbbbbbbb|
+|aaaaaaaa.bbb...bbbbbbbbb.bbbbbbb.bbbbbbbbb.bbb.bbb.bbbbbbbbb|
 |............................................................|
 |............................................................|
 |............................................................|
@@ -18,5 +18,4 @@
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[1;2;7m"
 cursor none

@@ -94,7 +94,7 @@ func TestActionsListOrder(t *testing.T) {
 
 func TestSnippetFromActions(t *testing.T) {
 	f, _, id := snipping(t, wide, 30, someSnippets)
-	if f.actions("disk"); f.goList().chosen != snippetID+"disk" {
+	if f.actions("disk"); f.goList().chosen != snippetID+ownSource+"/disk" {
 		t.Fatalf("chosen %q", f.goList().chosen)
 	}
 	f.press("enter")

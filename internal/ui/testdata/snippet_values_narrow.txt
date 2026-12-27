@@ -1,0 +1,73 @@
+| release install                      × |
+| ────────────────────────────────────── |
+|  curl -fsSL https://example.com/'sho   |
+|  p-api'/v{{version}}/install.sh |      |
+|    sh -s -- v{{version}} --dir '~/.l   |
+|  ocal/bin' --channel 'stable'          |
+|                                        |
+| project  Name of the repository        |
+|  shop-api                              |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  |
+|  ● shop-api   ○ docs-site              |
+|  ○ mailcheck                           |
+|                                        |
+| version  Without the v, for example …  |
+|                                        |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  |
+| dir  Where the program goes            |
+|  ~/.local/bin                          |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  |
+| channel                                |
+|  stable                                |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔  |
+|  ● stable   ○ beta                     |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                 Cancel   Run   Insert  |
+
+|.aaaaaaaaaaaaaaab.......................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.ccccccccccccccccccccccccccccccccddddc..|
+|.cddddddcceeeeeeeeeeeccccccccccccccccc..|
+|.ccccccccccccceeeeeeeeeeecccccccdddddc..|
+|.cdddddddddcccccccccccddddddddcccccccc..|
+|........................................|
+|.fffffffbbbbbbbbbbbbbbbbbbbbbbbb........|
+|........................................|
+|.ggggggggggggggggggggggggggggggggggggg..|
+|.hhhhhhhhhhhh.iiiiiiiiiiiii.............|
+|.iiiiiiiiiiiii..........................|
+|........................................|
+|.fffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
+|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
+|.fffbbbbbbbbbbbbbbbbbbbbbbbb............|
+|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
+|.fffffff................................|
+|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
+|.hhhhhhhhhh.iiiiiiii....................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|................iiiiiiii.iiiii.jjjjjjjj.|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[1;4m"
+d "\x1b[1;4;34m"
+e "\x1b[1;4;33m"
+f "\x1b[1;34m"
+g "\x1b[34m"
+h "\x1b[1;7m"
+i "\x1b[2;7m"
+j "\x1b[1;7;34m"
+cursor 10,8 shape 0 blink true

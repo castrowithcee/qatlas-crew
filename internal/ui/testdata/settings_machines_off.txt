@@ -1,15 +1,15 @@
-| Menu┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
-|  Spa│ Settings saved at once                                                                     × │────┐|
+| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ❖ Sp│ Settings saved at once                                                                     × │────┐|
 | ▾ th│ ──────────────────────────────────────────────────────────────────────────────────────────── │    │|
 | · ho│  Appearance       │ Work on another computer from this window. Its spaces stand in the       │    │|
 | ▾ tw│  Sidebar          │ sidebar next to yours.                                                   │    │|
 | · on│  Tabs             │ Programs you start there run there and go on when you close qcrew or     │    │|
 |     │  Panes            │ lose the connection.                                                     │    │|
 |     │  Mouse            │                                                                          │    │|
-|     │  Terminal         │ ○ one  switched off, not in the sidebar                    ○ off   More  │    │|
+|     │  Terminal         │ ○ one  switched off, not in the sidebar                  ○ off   ⋯ More  │    │|
 |     │  Machines         │ one                                                                      │    │|
 |     │  Integrations     │ ──────────────────────────────────────────────────────────────────────── │    │|
-|     │  Prompt editor    │ ● two  connected, 1 space                                   ● on   More  │    │|
+|     │  Prompt editor    │ ● two  connected, 1 space                                 ● on   ⋯ More  │    │|
 |     │  Snippets         │ two                                                                      │    │|
 |     │  Files            │ ──────────────────────────────────────────────────────────────────────── │    │|
 |     │  Notifications    │ Pick one from your ssh config or enter it once. qcrew asks before it     │    │|
@@ -31,10 +31,10 @@
 |.e...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeee.....................................................b....e|
 |.....b...................e..........................................................................b....e|
-|.....b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...................iiiiiii.aaaaaa.b....e|
+|.....b...................e.eedddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.................iiiiiii.aaaaaaaa.b....e|
 |.....b.gggggggggggggggggge.eee......................................................................b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
-|.....b...................e.jjdddeeeeeeeeeeeeeeeeeeee..................................jjjjjj.aaaaaa.b....e|
+|.....b...................e.jjdddeeeeeeeeeeeeeeeeeeee................................jjjjjj.aaaaaaaa.b....e|
 |.....b...................e.eee......................................................................b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b....e|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....b....e|
