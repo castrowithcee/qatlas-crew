@@ -38,7 +38,9 @@ const (
 const (
 	// MethodPaneRatio moves the border on one side of a pane.
 	MethodPaneRatio = "pane.ratio" // PaneRatio, -
-	MethodPaneZoom  = "pane.zoom"  // PaneZoom, -
+	// MethodPaneEven gives all panes of a row the same size.
+	MethodPaneEven = "pane.even" // PaneEven, -
+	MethodPaneZoom = "pane.zoom" // PaneZoom, -
 	// MethodPaneInset keeps columns at the right of a pane free, for as long as
 	// the client is in the foreground.
 	MethodPaneInset = "pane.inset" // PaneInset, -
@@ -327,8 +329,16 @@ type LinkSpan struct {
 	End   int `json:"end"`
 }
 
+// PaneEven names the row of the border on a side of a pane, or without a side
+// the row the pane is in.
+type PaneEven struct {
+	Pane state.ID `json:"pane"`
+	Side string   `json:"side,omitempty"` // Left, Right, Up or Down
+}
+
 // PaneRatio sets the share of the first (left or upper) part of the nearest
-// split whose border is on the given side of the pane.
+// split whose border is on the given side of the pane. Of the panes in that row
+// only the two at the border change.
 type PaneRatio struct {
 	Pane  state.ID `json:"pane"`
 	Side  string   `json:"side"`  // Left, Right, Up or Down
