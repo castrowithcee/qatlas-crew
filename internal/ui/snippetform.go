@@ -2,7 +2,6 @@ package ui
 
 import (
 	"errors"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -30,23 +29,29 @@ var snippetLabels = [snippetFields]string{"Name", "Text or command", "Tags, spli
 // snippetForm makes a new snippet or changes one.
 type snippetForm struct {
 	book   snippetBook
-	old    *snippets.Snippet // nil for a new one
-	base   snippets.Snippet  // holds what the form does not ask for
+	old    *snippetEntry    // nil for a new one
+	base   snippets.Snippet // holds what the form does not ask for
 	fields [snippetFields]renaming
 	start  [snippetFields]string // as they were opened
 	focus  int
 	note   string
 }
 
-func (m *Model) editSnippet(b snippetBook, old *snippets.Snippet) {
+func (m *Model) editSnippet(b snippetBook, old *snippetEntry) {
 	f := &snippetForm{book: b, old: old}
 	if old == nil && b.shell == snippets.ShellPowerShell {
 		f.base.Shell = b.shell
 	}
+	// The text may have several lines, which its field keeps.
+	f.fields[snippetText].Breaks = true
 	if old != nil {
-		f.base = *old
+		f.base = old.Snippet
 		for i, text := range []string{old.Name, old.Command, strings.Join(old.Tags, ", ")} {
-			f.fields[i] = field(text)
+			if i == snippetText {
+				f.fields[i].Insert(strings.TrimRight(text, "\n"))
+			} else {
+				f.fields[i] = field(text)
+			}
 			f.start[i] = f.fields[i].String()
 		}
 	}
@@ -64,7 +69,7 @@ func (f *snippetForm) apply(s *snippets.Snippet) {
 		s.Name = strings.TrimSpace(v)
 	}
 	if v, ok := changed(snippetText); ok {
-		s.Command = v
+		s.Command = strings.TrimRight(v, "\n")
 	}
 	if v, ok := changed(snippetTags); ok {
 		s.Tags = nil
@@ -83,29 +88,39 @@ func (f *snippetForm) save(m *Model) {
 		f.say(m, "A snippet needs a name and a text.")
 		return
 	}
-	if _, _, err := snippets.PlaceholdersFor(s.ShellOf(), s.Command); err != nil {
+	switch _, err := s.Needs(); {
+	case errors.Is(err, snippets.ErrQuoted):
 		f.say(m, "A {{name}} must not stand in quotes, its value is quoted by itself.")
 		return
+	case err != nil:
+		f.say(m, "Not saved: "+err.Error())
+		return
 	}
-	var err error
-	if f.old == nil {
-		err = f.book.file.Apply(snippets.Add(s))
-	} else {
-		err = f.book.file.ApplyFrom(f.book.seen, snippets.Change(f.old.Name, func(p *snippets.Snippet) error {
-			f.apply(p)
-			return nil
-		}))
-	}
+	saved, err := f.write(s)
 	switch {
 	case errors.Is(err, snippets.ErrChanged):
 		f.reread(m)
-	case errors.Is(err, snippets.ErrExists):
-		f.say(m, "Another snippet already has this name.")
 	case err != nil:
 		f.say(m, "Not saved: "+err.Error())
 	default:
-		m.listSnippets(m.readSnippets(f.book.pane), s.Name)
+		m.listSnippets(m.readSnippets(f.book.pane), saved.key())
 	}
+}
+
+// write adds s to the own source or puts it in place of the one that is edited.
+func (f *snippetForm) write(s snippets.Snippet) (snippetEntry, error) {
+	name := ownSource
+	if f.old != nil {
+		name = f.old.source
+	}
+	var stored snippets.Stored
+	var err error
+	if f.old == nil {
+		stored, err = f.book.sources[name].Add(s)
+	} else {
+		stored, err = f.book.sources[name].Change(f.old.ID, f.old.Revision, s)
+	}
+	return snippetEntry{name, stored}, err
 }
 
 // reread waits for another save after the file has changed meanwhile.
@@ -114,11 +129,15 @@ func (f *snippetForm) reread(m *Model) {
 	switch {
 	case !now.writable():
 		m.listSnippets(now, "")
-	case !slices.ContainsFunc(now.all, func(s snippets.Snippet) bool { return s.Name == f.old.Name }):
-		f.book, f.old = now, nil
-		f.say(m, "The snippet was removed meanwhile. Save again to add it.")
 	default:
 		f.book = now
+		e, ok := now.find(f.old.key())
+		if !ok {
+			f.old = nil
+			f.say(m, "The snippet was removed meanwhile. Save again to add it.")
+			return
+		}
+		f.old, f.base = &e, e.Snippet
 		f.say(m, "The file changed meanwhile and nothing was written. Save again to write your change.")
 	}
 }
@@ -129,19 +148,19 @@ func (f *snippetForm) say(m *Model, note string) {
 }
 
 func (f *snippetForm) cancel(m *Model) {
-	name := ""
+	key := ""
 	if f.old != nil {
-		name = f.old.Name
+		key = f.old.key()
 	}
-	m.listSnippets(m.readSnippets(f.book.pane), name)
+	m.listSnippets(m.readSnippets(f.book.pane), key)
 }
 
-func (m *Model) askDeleteSnippet(b snippetBook, name string) {
+func (m *Model) askDeleteSnippet(b snippetBook, e snippetEntry) {
 	under := m.pop
 	m.show(&dialog{title: "Delete snippet?", under: under, buttons: []string{"Delete", "Cancel"},
-		lines: []string{clean(name, false), "It is gone in Qatlas Files too."},
+		lines: []string{clean(e.Name, false), "Its file in the shared folder is deleted."},
 		accept: func(m *Model) {
-			err := b.file.ApplyFrom(b.seen, snippets.Remove(name))
+			err := b.sources[e.source].Remove(e.ID, e.Revision)
 			m.listSnippets(m.readSnippets(b.pane), "")
 			switch {
 			case errors.Is(err, snippets.ErrChanged):

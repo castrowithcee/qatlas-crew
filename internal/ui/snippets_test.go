@@ -36,14 +36,15 @@ snippets:
 `
 
 // snipping is the user interface with a collection of its own, and no window
-// open yet. content "" leaves the file missing.
+// open yet. content is the single file that is taken over, "" for none. The
+// path returned is that file.
 func snipping(t *testing.T, width, height int, content string, set ...func(*Sidebar)) (*fixture, string, state.ID) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), ".qatlas", "snippets.yaml")
 	if content != "" {
 		writeSnippets(t, path, content)
 	}
-	side := &Sidebar{Narrow: func() int { return 0 }, SnippetsFile: path}
+	side := &Sidebar{Narrow: func() int { return 0 }, SnippetsDir: strings.TrimSuffix(path, ".yaml")}
 	for _, s := range set {
 		s(side)
 	}
@@ -73,7 +74,7 @@ func (f *fixture) snippetNames() (out []string) {
 	f.t.Helper()
 	for _, r := range f.goList().layout(f.model).rows {
 		if r.id != "" && !r.tail {
-			out = append(out, strings.TrimPrefix(r.id, snippetID))
+			out = append(out, strings.TrimPrefix(r.id, snippetID+ownSource+"/"))
 		}
 	}
 	return out
@@ -157,7 +158,7 @@ func TestSnippetsByEveryWay(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			f, _, id := snipping(t, wide, 30, someSnippets)
 			open(f, id)
-			if got := f.snippetNames(); !slices.Equal(got, []string{"disk", "follow log", "restart", "copy files"}) {
+			if got := f.snippetNames(); !slices.Equal(got, []string{"copy-files", "disk", "follow-log", "restart"}) {
 				t.Errorf("listed %q", got)
 			}
 		})
@@ -226,12 +227,12 @@ func TestSnippetRunSendsOnce(t *testing.T) {
 func TestSnippetClickOnlyChooses(t *testing.T) {
 	f, _, id := snipping(t, wide, 30, someSnippets)
 	f.press("ctrl+b", "&")
-	f.on("row:n:follow log")
+	f.on("row:n:mine/follow-log")
 	f.wantSent()
-	if f.goList().chosen != "n:follow log" {
+	if f.goList().chosen != "n:mine/follow-log" {
 		t.Errorf("chosen %q", f.goList().chosen)
 	}
-	f.on("row:n:disk")
+	f.on("row:n:mine/disk")
 	f.clickText("Run")
 	f.wantSent(pasted(t, id, "df -h"), entered(t, id))
 }
@@ -292,17 +293,28 @@ func TestSnippetPaneEnded(t *testing.T) {
 	f.says("The pane has ended")
 }
 
-func loaded(t *testing.T, path string) []snippets.Snippet {
+// own is the own source beside the old file.
+func own(t *testing.T, path string) *snippets.Source {
 	t.Helper()
-	file, err := snippets.New(path)
+	source, err := snippets.NewSource(filepath.Join(strings.TrimSuffix(path, ".yaml"), ownSource))
 	if err != nil {
 		t.Fatal(err)
 	}
-	all, _, err := file.Load()
+	return source
+}
+
+func loaded(t *testing.T, path string) []snippets.Stored {
+	t.Helper()
+	contents, err := own(t, path).Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	return all
+	return contents.Snippets
+}
+
+// snippetFile is the file of the snippet id in the own source.
+func snippetFile(path, id string) string {
+	return filepath.Join(strings.TrimSuffix(path, ".yaml"), ownSource, snippets.SnippetFolder, id+".yaml")
 }
 
 func content(t *testing.T, path string) string {
@@ -314,7 +326,7 @@ func content(t *testing.T, path string) string {
 	return string(b)
 }
 
-func TestSnippetNewInAMissingFile(t *testing.T) {
+func TestSnippetNewInAMissingFolder(t *testing.T) {
 	f, path, _ := snipping(t, wide, 30, "")
 	f.press("ctrl+b", "&")
 	f.says("No snippets yet.")
@@ -332,7 +344,7 @@ func TestSnippetNewInAMissingFile(t *testing.T) {
 		!slices.Equal(got[0].Tags, want.Tags) {
 		t.Errorf("saved %+v", got)
 	}
-	if f.goList().chosen != "n:greet" {
+	if f.goList().chosen != "n:mine/greet" {
 		t.Errorf("chosen %q", f.goList().chosen)
 	}
 }
@@ -344,21 +356,25 @@ func TestSnippetEditAndDeleteKeepTheRest(t *testing.T) {
 	f.press("tab")
 	f.send(tea.PasteMsg{Content: " -n 5"})
 	f.press("enter")
-	got := content(t, path)
-	for _, want := range []string{"# mine", "note: mine # unknown keys stay", "journalctl -fu {{service}} -n 5", "confirm: true"} {
+	got := content(t, snippetFile(path, "follow-log"))
+	for _, want := range []string{"note: mine # unknown keys stay", "journalctl -fu {{service}} -n 5"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("file lacks %q:\n%s", want, got)
 		}
 	}
 
 	f.clickText("Delete")
-	f.says("It is gone in Qatlas Files too.")
+	f.says("Its file in the shared folder is deleted.")
 	f.press("esc")
 	f.goList()
 	f.clickText("Delete")
 	f.press("enter")
-	if got := loaded(t, path); len(got) != 4 || !strings.Contains(content(t, path), "# mine") {
+	// The old file still holds it, but it does not come back.
+	if got := loaded(t, path); len(got) != 4 {
 		t.Errorf("after delete %+v", got)
+	}
+	if content(t, path) != someSnippets {
+		t.Error("the old file was written")
 	}
 }
 
@@ -368,53 +384,144 @@ func TestSnippetsChangedMeanwhile(t *testing.T) {
 	f.clickText("Edit")
 	f.press("tab")
 	f.send(tea.PasteMsg{Content: " /"})
-	writeSnippets(t, path, someSnippets+"  - name: other\n    command: uptime\n")
+	writeSnippets(t, snippetFile(path, "disk"), "name: disk\ntext: df -h\ntags: [other]\n")
 	f.press("enter")
 	f.says("changed meanwhile")
-	if strings.Contains(content(t, path), "df -h /") {
+	if strings.Contains(content(t, snippetFile(path, "disk")), "df -h /") {
 		t.Error("written over the change")
 	}
 	f.press("enter")
-	if got := content(t, path); !strings.Contains(got, "df -h /") || !strings.Contains(got, "name: other") {
+	if got := content(t, snippetFile(path, "disk")); !strings.Contains(got, "df -h /") || !strings.Contains(got, "other") {
 		t.Errorf("file:\n%s", got)
 	}
 
 	f.clickText("Delete")
-	writeSnippets(t, path, someSnippets)
+	writeSnippets(t, snippetFile(path, "disk"), "name: disk\ntext: df\n")
 	f.press("enter")
 	f.says("Nothing deleted")
 	f.press("esc")
-	if content(t, path) != someSnippets {
+	if content(t, snippetFile(path, "disk")) != "name: disk\ntext: df\n" {
 		t.Error("written over the change")
 	}
 }
 
-func TestSnippetsBadFileIsNeverWritten(t *testing.T) {
+// reasons is what the window says, without blanks, as a path may wrap anywhere.
+func (f *fixture) reasons() string {
+	f.t.Helper()
+	var out strings.Builder
+	for _, r := range f.goList().layout(f.model).rows {
+		for _, s := range r.spans {
+			out.WriteString(strings.ReplaceAll(s.text, " ", ""))
+		}
+	}
+	return out.String()
+}
+
+func TestSnippetsBadOldFileIsNeverWritten(t *testing.T) {
 	for name, c := range map[string]struct{ file, says string }{
 		"damaged": {"snippets: [\n", "snippets.yaml"},
 		"newer":   {"version: 9\nsnippets: []\n", "newer than"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f, path, _ := snipping(t, wide, 30, c.file)
+			writeSnippets(t, snippetFile(path, "up"), "name: up\ntext: uptime\n")
 			f.press("ctrl+b", "&")
-			// The path in the reason may wrap anywhere.
-			var reason strings.Builder
-			for _, r := range f.goList().layout(f.model).rows {
-				for _, s := range r.spans {
-					reason.WriteString(strings.ReplaceAll(s.text, " ", ""))
-				}
+			if want := strings.ReplaceAll(c.says, " ", ""); !strings.Contains(f.reasons(), want) {
+				t.Errorf("reason %q", f.reasons())
 			}
-			if !strings.Contains(reason.String(), strings.ReplaceAll(c.says, " ", "")) {
-				t.Errorf("reason %q", reason.String())
+			if got := f.snippetNames(); !slices.Equal(got, []string{"up"}) {
+				t.Errorf("listed %q", got)
 			}
-			if got := len(f.goList().buttons); got != 0 {
-				t.Errorf("%d buttons", got)
-			}
-			f.press("enter")
 			if content(t, path) != c.file {
 				t.Error("the file was written")
 			}
 		})
+	}
+}
+
+func TestSnippetsBrokenFileBesideGoodOnes(t *testing.T) {
+	f, path, _ := snipping(t, wide, 30, someSnippets)
+	writeSnippets(t, snippetFile(path, "broken"), "name: [\n")
+	f.press("ctrl+b", "&")
+	if !strings.Contains(f.reasons(), "broken.yaml") {
+		t.Errorf("reason %q", f.reasons())
+	}
+	if got := f.snippetNames(); len(got) != 4 {
+		t.Errorf("listed %q", got)
+	}
+}
+
+func TestSnippetsNewerSourceIsNeverWritten(t *testing.T) {
+	f, path, _ := snipping(t, wide, 30, "")
+	head := filepath.Join(strings.TrimSuffix(path, ".yaml"), ownSource, snippets.SourceFile)
+	writeSnippets(t, head, "version: 9\n")
+	f.press("ctrl+b", "&")
+	if !strings.Contains(f.reasons(), "newerthan") {
+		t.Errorf("reason %q", f.reasons())
+	}
+	if got := len(f.goList().buttons); got != 0 {
+		t.Errorf("%d buttons", got)
+	}
+}
+
+func TestSnippetsTakenOverFromTheOldFile(t *testing.T) {
+	f, path, _ := snipping(t, wide, 30, someSnippets)
+	f.press("ctrl+b", "&")
+	if got := f.snippetNames(); len(got) != 4 {
+		t.Errorf("listed %q", got)
+	}
+	if content(t, path) != someSnippets {
+		t.Error("the old file was written")
+	}
+	// An older program adds to the old file later on.
+	later := someSnippets + "  - name: uptime\n    command: uptime\n"
+	writeSnippets(t, path, later)
+	f.press("esc", "ctrl+b", "&")
+	if got := f.snippetNames(); !slices.Contains(got, "uptime") || len(got) != 5 {
+		t.Errorf("listed %q", got)
+	}
+	if content(t, path) != later {
+		t.Error("the old file was written")
+	}
+}
+
+func TestSnippetsWithTheSameName(t *testing.T) {
+	f, path, id := snipping(t, wide, 30, "")
+	writeSnippets(t, snippetFile(path, "go"), "name: go\ntext: first\n")
+	writeSnippets(t, snippetFile(path, "go-2"), "name: go\ntext: second\n")
+	f.press("ctrl+b", "&")
+	if got := f.snippetNames(); !slices.Equal(got, []string{"go", "go-2"}) {
+		t.Errorf("listed %q", got)
+	}
+	f.on("row:n:mine/go-2")
+	f.press("enter")
+	f.wantSent(pasted(t, id, "second"))
+}
+
+func TestSnippetsOfSeveralLines(t *testing.T) {
+	f, path, id := snipping(t, wide, 30, "")
+	writeSnippets(t, snippetFile(path, "two"), "name: two\ntext: |\n  cd {{dir}}\n  ls\n")
+	writeSnippets(t, snippetFile(path, "say"), "name: say\nkind: text\ntext: |\n  Don't change {{what}}\n  please\n")
+	f.searchSnippets("two")
+	f.press("ctrl+enter")
+	f.send(tea.PasteMsg{Content: "/tmp"})
+	f.press("enter")
+	f.wantSent(pasted(t, id, "cd '/tmp'\nls"), entered(t, id))
+
+	f.searchSnippets("say")
+	f.press("enter")
+	f.send(tea.PasteMsg{Content: "a'b"})
+	f.press("enter")
+	f.wantSent(pasted(t, id, "Don't change a'b\nplease"))
+
+	// Saving the form keeps the lines.
+	f.searchSnippets("two")
+	f.clickText("Edit")
+	f.press("tab")
+	f.send(tea.PasteMsg{Content: "\npwd"})
+	f.press("enter")
+	if got := loaded(t, path); got[1].Command != "cd {{dir}}\nls\npwd" {
+		t.Errorf("saved %q", got[1].Command)
 	}
 }
 

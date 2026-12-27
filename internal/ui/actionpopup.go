@@ -184,9 +184,9 @@ func (m *Model) carryOut(s *commandScope, find func() (command, bool)) {
 }
 
 func snippetCommands(b snippetBook) (out []command) {
-	for _, sn := range b.offered() {
-		out = append(out, command{id: snippetID + sn.Name, name: clean(sn.Name, false), find: true,
-			desc: "Snippet · " + clean(sn.Command, false), run: func(m *Model) { m.useSnippet(b, sn, false) }})
+	for _, e := range b.offered() {
+		out = append(out, command{id: e.key(), name: clean(e.Name, false), find: true,
+			desc: "Snippet · " + clean(e.Command, false), run: func(m *Model) { m.useSnippet(b, e.Snippet, false) }})
 	}
 	return out
 }
