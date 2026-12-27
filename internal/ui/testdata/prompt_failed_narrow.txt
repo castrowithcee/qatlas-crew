@@ -16,16 +16,16 @@
 |                                                  |
 |                                                  |
 |                                                  |
-|                                                  |
-|                                                  |
-|┌ Edit prompt claude ─────────────────── ▄  □  × ┐|
+|┌ Edit prompt ✎ claude ─────────────────────── × ┐|
+|│ ↶   ↷   ⌕   ❐ Copy all   ▄   ❏   □             │|
 |│Not written: the field has changed. Your text is│|
 |│kept in                                         │|
 |│/home/someone/.qatlas/crew/state/sessions/defaul│|
 |│t/prompts/2026-01-02-030405-123456789.v1.md     │|
+|│Grüße 👋                                       ▕│|
 |│x                                              ▐│|
-|│  undo      +7 ›    ● modified  line 5, column 2│|
-|│             ❐ Copy all   Cancel   Apply   Send │|
+|│                                                │|
+|│                          Cancel   Apply   Send │|
 |└────────────────────────────────────────────────┘|
 |                                                  |
 
@@ -47,16 +47,16 @@
 |..................................................|
 |..................................................|
 |..................................................|
-|..................................................|
-|..................................................|
-|cdddddddddddddeeeeeeecccccccccccccccccccaaabbbbbbc|
-|cffffffffffffffffffffffffffffffffffffffffffffffffc|
-|cfffffff.........................................c|
-|cffffffffffffffffffffffffffffffffffffffffffffffffc|
-|cfffffffffffffffffffffffffffffffffffffffffff.....c|
-|c.g..............................................c|
-|cbbbbbbbb..bbbbbbbb..eeeeeeeeeeeeeeeeeeeeeeeeeeeec|
-|c............bbbbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaac|
+|cdddddddddddddeefffffffcccccccccccccccccccccccbbbc|
+|cbbb.bbb.bbb.bbbbbbbbbbbb.aaa.bbb.bbb............c|
+|cggggggggggggggggggggggggggggggggggggggggggggggggc|
+|cggggggg.........................................c|
+|cggggggggggggggggggggggggggggggggggggggggggggggggc|
+|cggggggggggggggggggggggggggggggggggggggggggg.....c|
+|c....... .......................................fc|
+|c.h..............................................c|
+|c................................................c|
+|c.........................bbbbbbbb.bbbbbbb.aaaaaac|
 |cccccccccccccccccccccccccccccccccccccccccccccccccc|
 |..................................................|
 
@@ -64,7 +64,8 @@ a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[34m"
 d "\x1b[1m"
-e "\x1b[90m"
-f "\x1b[1;33m"
-g "\x1b[7;4m"
+e "\x1b[1;34m"
+f "\x1b[90m"
+g "\x1b[1;33m"
+h "\x1b[7;4m"
 cursor none

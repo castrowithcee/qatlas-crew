@@ -105,6 +105,7 @@ const (
 const (
 	PromptBelow  = "below"  // under the panes, whose programs keep their size
 	PromptBeside = "beside" // on the right half, next to narrower panes
+	PromptFree   = "free"   // a window over the pane, which the user moves and resizes
 	PromptLarge  = "large"  // over nearly the whole screen
 )
 
@@ -233,7 +234,7 @@ func parse(file string, data []byte) (Config, []Problem, bool) {
 func knownEditor(name string) bool { return name == EditorBuiltin || name == EditorExternal }
 
 func knownPromptLayout(s string) bool {
-	return s == PromptBelow || s == PromptBeside || s == PromptLarge
+	return s == PromptBelow || s == PromptBeside || s == PromptFree || s == PromptLarge
 }
 
 const unknownSetting = "unknown"
@@ -305,7 +306,7 @@ func (c *Config) setOwnKind(name string, v *yaml.Node) string {
 	case "prompt_key", "image_paste_key":
 		return c.setKey(name, v)
 	case "prompt_layout":
-		return setOneOf(name, v, &c.PromptLayout, knownPromptLayout, `"below", "beside" or "large"`)
+		return setOneOf(name, v, &c.PromptLayout, knownPromptLayout, `"below", "beside", "free" or "large"`)
 	}
 	for _, set := range []func(string, *yaml.Node) string{c.Tabs.set, c.Terminal.set, c.Sidebar.set, c.Panes.set,
 		c.Mouse.set, c.Cursor.set, c.Resume.set, c.Sudo.set, c.Preview.set} {

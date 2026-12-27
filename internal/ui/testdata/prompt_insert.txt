@@ -12,14 +12,14 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|                         │┌ Edit prompt gemini ────────────────────────────────────────────── ▄  ▐  □  × ┐|
+|                         │┌ Edit prompt ✎ gemini ───────────── ↶   ↷   ⌕   ❐ Copy all   ▄   ▐   ❏   □  × ┐|
 |                         ││The input of this program cannot be read. Your text is pasted at its cursor,  │|
 |                         ││and Send also sends what its field already holds.                             │|
 |                         ││one                                                                           │|
 |                         ││two                                                                           │|
 |                         ││                                                                              │|
-|                         ││  undo      search      redo      +5 ›            ● modified  line 2, column 4│|
-|                         ││                                           ❐ Copy all   Cancel   Paste   Send │|
+|                         ││                                                                              │|
+|                         ││                                                        Cancel   Paste   Send │|
 |      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                          |
 
@@ -37,14 +37,14 @@
 |.........................c................................................................................|
 |.........................c................................................................................|
 |.........................c................................................................................|
-|.........................cfgggggggggggggcccccccffffffffffffffffffffffffffffffffffffffffffffffaaabbbbbbbbbf|
+|.........................cfggggggggggggghhcccccccfffffffffffffbbb.bbb.bbb.bbbbbbbbbbbb.aaa.bbb.bbb.bbbbbbf|
 |.........................cfcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..f|
 |.........................cfccccccccccccccccccccccccccccccccccccccccccccccccc.............................f|
 |.........................cf..............................................................................f|
-|.........................cf...h..........................................................................f|
+|.........................cf...i..........................................................................f|
 |.........................cf..............................................................................f|
-|.........................cfbbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbb..........ccccccccccccccccccccccccccccf|
-|.........................cf..........................................bbbbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaaf|
+|.........................cf..............................................................................f|
+|.........................cf.......................................................bbbbbbbb.bbbbbbb.aaaaaaf|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|
 |..........................................................................................................|
 
@@ -55,5 +55,6 @@ d "\x1b[7m"
 e "\x1b[1;7m"
 f "\x1b[34m"
 g "\x1b[1m"
-h "\x1b[7;4m"
+h "\x1b[1;34m"
+i "\x1b[7;4m"
 cursor none

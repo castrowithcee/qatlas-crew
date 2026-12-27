@@ -410,16 +410,22 @@ Behind an item of a Markdown list, `enter` starts the next one and goes on count
 it leads one level out, and ends the list on the outermost. `tab` indents an item and `shift+tab` takes it back. Markdown
 files that you edit in `Files` do the same.
 
-The buttons in the upper line of the window say where it is, and `qcrew` remembers the last one you clicked:
+The actions of the editor are at the top of the window: undo, redo, search and `Copy all`, then the layouts, and
+`qcrew` remembers the last layout you clicked. `Cancel`, `Apply` or `Paste` and `Send` are at the lower right, with a
+blank row between them and the text. Undo, redo, search and the layouts show only their icon:
 
-- `Below`: a third of the height, under the last lines of the agent. The program keeps its size, only less of it
-  shows.
-- `Beside`: the right half of the agent's terminal, which becomes narrower while the window is open.
+- `Below`: under the last lines of the agent, a third of the height at first. Drag its upper line to make it higher or
+  lower. The program keeps its size, only less of it shows.
+- `Beside`: the right half of the agent's terminal at first, which becomes narrower while the window is open. Drag its
+  left edge to change the width; the program takes its new width when you let go.
+- `Free`: a window over the agent's terminal. Drag its upper line to move it and its lower right corner to resize it.
+  It never leaves the terminal, and the program keeps its size.
 - `Large`: the whole terminal of the agent.
 
-With `Below` and `Beside` the wheel over the terminal scrolls its output while you go on writing, and you can select text
-there. A small terminal leaves out what has no room. Where it is too small for any of them, and in the narrow view, the
-window fills the screen while you use it.
+`qcrew` keeps the dragged sizes and places for each agent until you quit it. With `Below`, `Beside` and `Free` the wheel
+over the terminal scrolls its output while you go on writing, and you can select text there. A small terminal leaves
+out what has no room. Where it is too small for any of them, and in the narrow view, the window fills the screen while
+you use it.
 
 With Claude Code and Codex the window holds the text of the input field, and `Apply` puts it back without sending it.
 With every other agent the field cannot be read: the window starts empty, and `Paste` pastes your text at the cursor,
@@ -1267,7 +1273,7 @@ host_cursor: auto         # auto, native or drawn, see below
 reveal_hidden_cursor_for_cjk_ime: false     # show the cursor also where a program hides it
 switch_ascii_input_source_in_prefix: false  # ASCII input while keys are commands; macOS and Windows
 prompt_key: ""            # opens the prompt editor: with ctrl or alt, or f1 to f12, such as ctrl+e; "" for none
-prompt_layout: below      # where the prompt of an agent is edited: below, beside or large; the last choice there
+prompt_layout: below      # where the prompt of an agent is edited: below, beside, free or large; the last choice there
 image_paste_key: ctrl+v   # sends an image of the clipboard to another machine; like prompt_key
 mouse_capture: true       # false: your terminal keeps the mouse unless a program asks for it
 copy_on_select: true      # false: the selection stays and ctrl+c copies it

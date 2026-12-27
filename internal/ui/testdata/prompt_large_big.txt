@@ -1,5 +1,5 @@
 | ❖ Spaces 1  ⚇ Agents 1  │  1   ×   +                                                                         ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
-| + New space   ≡ Menu    │┌ Edit prompt claude ────────────────────────────────────────────────────────────────────────────────────────── ▄  ▐  □  × ┐|
+| + New space   ≡ Menu    │┌ Edit prompt claude ─────────────────────────────────────────────────────────── ↶   ↷   ⌕   ❐ Copy all   ▄   ▐   ❏   □  × ┐|
 | · one                   ││one                                                                                                                       │|
 |                         ││two                                                                                                                       │|
 |                         ││                                                                                                                          │|
@@ -34,13 +34,13 @@
 |                         ││                                                                                                                          │|
 |                         ││                                                                                                                          │|
 |                         ││                                                                                                                          │|
-|                         ││  undo      search      redo      wrap lines on      line numbers off      indent      +2 ›               line 2, column 4│|
-|                         ││                                                                                       ❐ Copy all   Cancel   Apply   Send │|
+|                         ││                                                                                                                          │|
+|                         ││                                                                                                    Cancel   Apply   Send │|
 |      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                                                                      |
 
 |aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb.......................................................................bbbbbbbbbbbbbbb.bbbbbbbbb.bbb.bbbbbbbbbbb|
-|bbbbbbbbbbbbb.bbbbbbbb...cdeeeeeeeeeeeeecccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbaaabbbd|
+|bbbbbbbbbbbbb.bbbbbbbb...cdeeeeeeeeeeeeecccccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbb.bbb.bbb.bbbbbbbbbbbb.bbb.bbb.bbb.aaabbbd|
 |fffgggfffffffffffffffffffcd..........................................................................................................................d|
 |.........................cd...h......................................................................................................................d|
 |.........................cd..........................................................................................................................d|
@@ -75,8 +75,8 @@
 |.........................cd..........................................................................................................................d|
 |.........................cd..........................................................................................................................d|
 |.........................cd..........................................................................................................................d|
-|.........................cdbbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbbb..bbbbbbbbbb..bbbbbbbb.............ccccccccccccccccd|
-|.........................cd......................................................................................bbbbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaad|
+|.........................cd..........................................................................................................................d|
+|.........................cd...................................................................................................bbbbbbbb.bbbbbbb.aaaaaad|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
 |......................................................................................................................................................|
 

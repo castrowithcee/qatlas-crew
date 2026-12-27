@@ -22,6 +22,7 @@ const (
 type promptPlace struct {
 	w      *promptWindow
 	box    Rect
+	room   Rect     // of its terminal, which it never leaves
 	as     string   // a value of prompt_layout, "" if the user cannot choose
 	fits   []string // the layouts there is room for
 	inset  int      // the columns it takes from the program
@@ -32,7 +33,8 @@ type promptPlace struct {
 type promptChoice struct{ over, as string }
 
 func promptLayouts() []settingChoice {
-	return []settingChoice{{"below", config.PromptBelow}, {"beside", config.PromptBeside}, {"large", config.PromptLarge}}
+	return []settingChoice{{"below", config.PromptBelow}, {"beside", config.PromptBeside}, {"free", config.PromptFree},
+		{"large", config.PromptLarge}}
 }
 
 func (m *Model) savedPromptLayout() string {
@@ -97,7 +99,7 @@ func (m *Model) fitPrompts(area Rect) (tiles []tile, places []promptPlace) {
 		}
 		alone := t
 		p := m.placePrompt(w, &t, area)
-		if p.covers && t.focused && m.mode.kind == copyModeOn { // which has to be seen
+		if (p.covers || p.as == config.PromptFree) && t.focused && m.mode.kind == copyModeOn { // which has to be seen
 			tiles = append(tiles, alone)
 			continue
 		}
@@ -118,14 +120,17 @@ func (m *Model) placePrompt(w *promptWindow, t *tile, area Rect) promptPlace {
 	r := t.outer
 	r.Width, r.Height = max(min(r.Width, area.X+area.Width-r.X), 0), max(min(r.Height, area.Y+area.Height-r.Y), 0)
 	if m.narrow() || r.Width < promptCols || r.Height < promptRows {
-		return promptPlace{w: w, box: r, covers: true}
+		return promptPlace{w: w, box: r, room: r, covers: true}
 	}
-	p := promptPlace{w: w, as: w.as}
+	p := promptPlace{w: w, room: r, as: w.as}
 	if r.Height >= promptRows+promptOutput {
 		p.fits = append(p.fits, config.PromptBelow)
 	}
 	if r.Width >= 2*promptCols && m.client.Can(proto.CapPaneInset) {
 		p.fits = append(p.fits, config.PromptBeside)
+	}
+	if r.Width > promptCols || r.Height > promptRows {
+		p.fits = append(p.fits, config.PromptFree)
 	}
 	p.fits = append(p.fits, config.PromptLarge)
 	if !slices.Contains(p.fits, p.as) {
@@ -137,20 +142,35 @@ func (m *Model) placePrompt(w *promptWindow, t *tile, area Rect) promptPlace {
 	t.prompt = w
 	switch p.as {
 	case config.PromptBelow:
-		width, height := min(r.Width, promptMostCols), max(r.Height/3, promptRows)
+		width := min(r.Width, promptMostCols)
+		height := min(max(cmp.Or(w.size.below, r.Height/3), promptRows, m.promptNeeds(w, width)), r.Height-promptOutput)
 		p.box = Rect{r.X + (r.Width-width)/2, r.Y + r.Height - height, width, height}
 		cut := t.outer.Y + t.outer.Height - p.box.Y
 		t.outer.Height, t.inner.Height = t.outer.Height-cut, max(t.inner.Height-cut, 0)
 		lift(t)
 	case config.PromptBeside:
-		width := r.Width / 2
+		width := min(max(cmp.Or(w.size.beside, r.Width/2), promptCols), r.Width-promptCols)
 		p.box = Rect{r.X + r.Width - width, r.Y, width, r.Height}
 		p.inset = t.outer.X + t.outer.Width - p.box.X
 		t.outer.Width, t.inner.Width = t.outer.Width-p.inset, max(t.inner.Width-p.inset, 0)
+	case config.PromptFree:
+		p.box = freeBox(r, w.size.free, m.promptNeeds(w, cmp.Or(w.size.free.Width, r.Width*62/100)))
 	default:
 		p.box, p.covers = r, true
 	}
 	return p
+}
+
+// freeBox is a free window in r of at least rows rows: where the user put it, else in the middle, always all of it
+// within r.
+func freeBox(r, at Rect, rows int) Rect {
+	width := min(max(cmp.Or(at.Width, r.Width*62/100), promptCols), r.Width)
+	height := min(max(cmp.Or(at.Height, r.Height*62/100), promptRows, rows), r.Height)
+	x, y := (r.Width-width)/2, (r.Height-height)/2
+	if at.Width > 0 {
+		x, y = min(at.X, r.Width-width), min(at.Y, r.Height-height)
+	}
+	return Rect{r.X + x, r.Y + y, width, height}
 }
 
 // paneView is what the window of a prompt keeps of the pane above it.
