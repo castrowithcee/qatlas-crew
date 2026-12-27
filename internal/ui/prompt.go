@@ -66,7 +66,7 @@ type promptWindow struct {
 	late   bool          // the field is read when the text is written, not before
 	took   string        // what the field held when it was last read, which the user has seen
 	joined bool          // took was put in front of the text
-	mine   bool          // the user took the keyboard back from an agent that asks
+	given  bool          // the user gave the keyboard to the agent for as long as it asks something
 	behind []typedBehind // what was typed while the text is written
 
 	// of the last drawing, for what is under the pointer

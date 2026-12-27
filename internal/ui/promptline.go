@@ -150,6 +150,9 @@ func (m *Model) drawLine(c *canvas, place promptPlace, p promptPage) {
 	rule := span{strings.Repeat("─", box.Width), style}
 	c.line(box.X, box.Y, box.Width, rule)
 	c.line(box.X, box.Y+box.Height-1, box.Width, rule)
+	if m.asked(w) && m.prompt() == w {
+		c.line(box.X+1, box.Y, max(box.Width-2, 0), span{" " + m.askedNote(box.Width-4) + " ", look.Current().Mode})
+	}
 	drawStyled(c, p.inner, strings.Join(p.lines, "\n"))
 	m.markIcons(c, box, look.IconNames()...)
 	notes, cols := m.lineSize(w, box.Width)
@@ -163,6 +166,18 @@ func (m *Model) drawLine(c *canvas, place promptPlace, p promptPage) {
 		}
 		c.line(box.X+2, p.inner.Y+len(notes), max(cols-2, 0), span{hint, look.Current().Quiet})
 	}
+}
+
+// askedNote says in the rule above the line how to answer the agent. A row of its own would hide one of the question.
+func (m *Model) askedNote(width int) string {
+	how := "click into it to answer"
+	if key := m.promptKey(); key != "" && !m.narrow() {
+		how = key + " to answer"
+	}
+	if long := "The agent asks something, " + how; lipgloss.Width(long) <= width {
+		return long
+	}
+	return how
 }
 
 // lineKey takes the keys that differ in the line: enter sends and ctrl+j starts a new line, which it turns into the

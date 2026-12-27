@@ -297,7 +297,7 @@ func (m *Model) focusTarget(t target, ev Event) {
 	case t.kind == onFrame || t.kind == onScreen || t.kind == onBar:
 		m.focusPane(t.tile.id)
 		if w := t.tile.prompt; w != nil && ev.Kind == Press && t.kind != onBar { // scrolling is no reason to stop writing
-			w.idle, m.dirty = true, true
+			m.giveKeys(w)
 		}
 	case t.kind == onPrompt:
 		m.focusPrompt(t.prompt, ev.Kind == Press)

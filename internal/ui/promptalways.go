@@ -58,7 +58,7 @@ func (m *Model) standLines() {
 
 // followLine makes a window one that stays, or one like any other.
 func (m *Model) followLine(w *promptWindow, on api.Pane, always bool) {
-	w.mine = w.mine && on.AgentStatus == api.AgentBlocked
+	w.given = w.given && on.AgentStatus == api.AgentBlocked
 	stays := always && editsPrompt(on.Agent)
 	switch {
 	case stays == w.stays:
@@ -97,16 +97,20 @@ func (m *Model) followPromptFocus() {
 	}
 	for _, w := range m.prompts {
 		if w.stays && w.home == was.home && w.pane == was.pane {
-			w.idle = false
+			m.takeKeys(w)
 		}
 	}
 	m.standing.home, m.standing.pane = at, id
 }
 
-// asksOver reports that the agent of a line that stays has the keyboard because it asks something.
-func (m *Model) asksOver(w *promptWindow) bool {
-	return w.lasting() && !w.mine && m.client.Pane(w.pane).AgentStatus == api.AgentBlocked
+// asked reports a line that stays under an agent that asks something. The line keeps the keyboard then: what the user is
+// typing would answer the question.
+func (m *Model) asked(w *promptWindow) bool {
+	return w.lasting() && m.machineOf(w).Pane(w.pane).AgentStatus == api.AgentBlocked
 }
+
+// answers reports that the user gave the keyboard to the agent to answer its question.
+func (m *Model) answers(w *promptWindow) bool { return w.given && m.asked(w) }
 
 // closePrompt closes a window that is done with, or leaves its empty line.
 func (m *Model) closePrompt(w *promptWindow) {
@@ -137,9 +141,17 @@ func (m *Model) goToPrompt(w *promptWindow, had bool) {
 	m.relayout()
 }
 
-// takeKeys gives the keyboard from an agent to its window, also while the agent asks something.
-func (m *Model) takeKeys(w *promptWindow) {
-	w.idle, w.mine = false, m.machineOf(w).Pane(w.pane).AgentStatus == api.AgentBlocked
+// takeKeys gives the keyboard from an agent to its window.
+func (m *Model) takeKeys(w *promptWindow) { w.idle, w.given = false, false }
+
+// giveKeys gives the keyboard from a window to its agent. A line that stays has it again once a question is answered.
+func (m *Model) giveKeys(w *promptWindow) {
+	if m.asked(w) && !w.idle {
+		w.given = true
+	} else {
+		w.idle = true
+	}
+	m.dirty = true
 }
 
 // largerPrompt is the layout the line changes to.
@@ -157,7 +169,7 @@ func (m *Model) handToAgent(w *promptWindow) {
 	if p, ok := m.placeOf(w); ok && p.covers {
 		w.as = config.PromptLine
 	}
-	w.idle, w.mine = true, false
+	w.idle, w.given = true, false
 	m.relayout()
 }
 

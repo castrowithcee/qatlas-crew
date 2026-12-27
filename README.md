@@ -525,9 +525,11 @@ is off at first.
 - Agents show their lists for `/` and `@` in their own input only, not in the line.
 - `esc` and `ctrl+c` without a selection always go to the agent, so you can interrupt it. While the line is empty it
   also gets `enter`, `tab`, the arrows, the page keys and every other key that writes, pastes or deletes nothing.
-- An agent that asks something gets the keyboard, and the line takes it back after the answer. A click into the agent
-  or `Type in the agent` in the list of actions gives it the keyboard too, until you press `ctrl+g`, use `Edit prompt`
-  or come back from another agent.
+- The line keeps the keyboard when the agent asks something, so what you are typing never answers a question. It says so,
+  and `ctrl+g` or a click into the agent gives the agent the keyboard until the question is answered. Menus of the
+  agent also work from the empty line, with the arrows and `enter`.
+- A click into the agent at any other time, or `Type in the agent` in the list of actions, gives it the keyboard until
+  you press `ctrl+g`, use `Edit prompt` or come back from another agent.
 - In the line, `ctrl+g` and `Edit prompt` change to the larger layout you chose last, `Below` at first, and back with
   your text. Closing or sending there leads back to the line as well.
 - The line reads the input of the agent only when you send or apply. If it holds a text you have not seen, that comes
