@@ -42,14 +42,6 @@ func (s *Session) resume(c *client) {
 			c.focus[t.ID] = pane
 		}
 	}
-	// A zoomed pane is the only one in sight, so it has the focus.
-	for _, sp := range s.Spaces {
-		for _, t := range sp.Tabs {
-			if t.Zoomed != "" {
-				c.focus[t.ID] = t.Zoomed
-			}
-		}
-	}
 	c.recent = slices.Clone(s.Recent)
 }
 

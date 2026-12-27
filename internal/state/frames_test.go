@@ -11,9 +11,8 @@ func TestFrames(t *testing.T) {
 	s.NewSpace("a", "")
 	tab := s.Spaces[0].Tabs[0]
 	a := tab.PaneIDs()[0]
-	if _, err := s.SplitPane(a, Right, 0); err != nil {
-		t.Fatal(err)
-	}
+	leaf := tab.Root // split as an older server does it
+	tab.Root = &Node{Axis: Row, Ratio: 0.5, First: leaf, Second: &Node{Pane: &Pane{ID: "pn_9"}}}
 	tab.Cols, tab.Rows = 20, 10
 	rooms := func(f Framing) (out []Rect) {
 		for _, p := range tab.Frames(f) {
@@ -46,9 +45,7 @@ func TestFrames(t *testing.T) {
 		}
 	}
 
-	if err := s.ClosePane(tab.PaneIDs()[1]); err != nil {
-		t.Fatal(err)
-	}
+	tab.Root, tab.Zoomed = leaf, ""
 	for framing, want := range map[Framing]Rect{
 		{}: {0, 0, 20, 10}, {Borders: FrameAlways}: {1, 1, 18, 8}, {Borders: FrameAlways, NoOuter: true}: {0, 0, 20, 10},
 	} {

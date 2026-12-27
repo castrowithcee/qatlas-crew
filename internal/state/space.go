@@ -205,6 +205,19 @@ func (s *Session) NewTabIn(stack ID, name string, group ID) (ID, error) {
 	return t.ID, nil
 }
 
+// NewTabFrom adds a tab with one pane to the stack and worktree group of another
+// tab, which shows again when the new one closes.
+func (s *Session) NewTabFrom(from ID) (ID, error) {
+	sp, t, err := s.FindTab(from)
+	if err != nil {
+		return "", err
+	}
+	made := s.addTab(sp, t.Stack, "", t.Group)
+	made.Back = from
+	s.normalize()
+	return made.ID, nil
+}
+
 func checkGroup(sp *Space, group ID) error {
 	if group == "" || slices.ContainsFunc(sp.Groups, func(g *Group) bool { return g.ID == group }) {
 		return nil
@@ -244,6 +257,11 @@ func (s *Session) CloseTab(id ID) error {
 // dropTab removes a tab that is not the only one of its space, without normalize.
 func (s *Session) dropTab(sp *Space, t *Tab) {
 	s.takeTab(sp, t)
+	for _, o := range sp.Tabs {
+		if o.Back == t.ID {
+			o.Back = t.Back
+		}
+	}
 	s.emit(Event{Kind: EvTabClosed, Space: sp.ID, Tab: t.ID, Stack: t.Stack})
 	s.dropEmpty(sp, t.Stack)
 }

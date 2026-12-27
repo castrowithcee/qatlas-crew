@@ -19,8 +19,8 @@ func onePane(s *state.Session) { s.NewSpace("one", "") }
 func panes(s *state.Session) {
 	sp, _ := s.FindSpace(s.NewSpace("one", ""))
 	first := sp.Tabs[0].PaneIDs()[0]
-	second, _ := s.SplitPane(first, state.Right, 0)
-	_, _ = s.SplitPane(second, state.Down, 0)
+	second := clienttest.SplitTab(s, first, state.Row)
+	clienttest.SplitTab(s, second, state.Column)
 }
 
 // show fills a pane as its program would, which has a column less for the
@@ -91,10 +91,9 @@ func TestSplitTab(t *testing.T) {
 		}
 	})
 	f.on("pane:" + string(ids[1]))
-	f.server.Change(func(s *state.Session) { // as "qcrew pane zoom" does it
-		if err := s.ToggleZoom(ids[1]); err != nil {
-			t.Error(err)
-		}
+	f.server.Change(func(s *state.Session) { // as "qcrew pane zoom" did it
+		s.Spaces[0].Tabs[0].Zoomed = ids[1]
+		s.Reframe()
 	})
 	f.settle()
 	f.show(ids[1], cursorAt(1, 1), "upper right, zoomed")

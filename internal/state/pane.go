@@ -1,146 +1,100 @@
 package state
 
-import (
-	"fmt"
-	"slices"
-)
+import "fmt"
 
-// SplitPane splits a pane and returns the new pane. d says on which side the
-// new pane goes. ratio is its share of the old one and counts as a dragged
-// border; with 0 the row is evened out, or if it is dragged, the pane halved.
-// Splitting ends zoom.
+// A tab has one pane, so what acts on the place of a pane acts on the stack of
+// its tab.
+
+// SplitPane opens a new stack on side d of the one a pane is in and returns the
+// pane there. ratio is as in SplitStack. The new tab belongs to the same worktree
+// group.
 func (s *Session) SplitPane(pane ID, d Direction, ratio float64) (ID, error) {
-	if !d.valid() {
-		return "", invalidDirection(d)
-	}
-	sp, t, err := s.FindPane(pane)
+	_, t, err := s.FindPane(pane)
 	if err != nil {
 		return "", err
 	}
-	leaf, _ := findLeaf(t.Root, nil, pane)
-	p := &Pane{ID: s.newID(prefixPane)}
-	t.Root.splitLeaf(leaf, &Node{Pane: p}, d, ratio)
-	t.Zoomed = ""
-	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: p.ID})
-	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
-	s.normalize()
-	return p.ID, nil
+	id, err := s.SplitStack(t.Stack, d, ratio, "", t.Group)
+	if err != nil {
+		return "", err
+	}
+	_, made, err := s.FindTab(id)
+	if err != nil {
+		return "", err
+	}
+	return made.Root.firstLeaf(), nil
 }
 
-// ClosePane removes a pane. Its row is evened out, or if it is dragged, its
-// neighbor takes the room. Closing the last pane
-// of a tab closes the tab.
+// ClosePane closes a pane with its tab.
 func (s *Session) ClosePane(pane ID) error {
 	sp, t, err := s.FindPane(pane)
 	if err != nil {
 		return err
 	}
-	if t.Root.leaf() {
-		return s.CloseTab(t.ID)
-	}
-	s.unsplit(sp, t, pane)
 	s.emit(Event{Kind: EvPaneClosed, Space: sp.ID, Tab: t.ID, Pane: pane})
-	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
-	s.normalize()
-	return nil
+	return s.CloseTab(t.ID)
 }
 
-// unsplit takes a pane out of a tab that has others.
-func (s *Session) unsplit(sp *Space, t *Tab, pane ID) {
-	leaf, parent := findLeaf(t.Root, nil, pane)
-	if s.uncover(t, leaf.Pane) {
-		s.emit(Event{Kind: EvTabZoomed, Space: sp.ID, Tab: t.ID, Pane: t.Zoomed})
-	}
-	leaf.Pane.Over = nil
-	s.refocus(t, pane, parent.other(leaf).firstLeaf())
-	t.Root.dropLeaf(leaf, parent)
-	if t.Zoomed == pane {
-		t.Zoomed = ""
-	}
-}
-
-// SwapPanes exchanges the places of two panes of one tab.
+// SwapPanes exchanges the places of the stacks two panes are in.
 func (s *Session) SwapPanes(a, b ID) error {
-	sp, t, err := s.FindPane(a)
+	_, from, err := s.FindPane(a)
 	if err != nil {
 		return err
 	}
-	if !t.hasPane(b) {
-		return fmt.Errorf("%w: pane %q is not in the tab of %q", ErrInvalid, b, a)
-	}
-	la, _ := findLeaf(t.Root, nil, a)
-	lb, _ := findLeaf(t.Root, nil, b)
-	la.Pane, lb.Pane = lb.Pane, la.Pane
-	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
-	return nil
-}
-
-// SetRatio sets the share of pane in the split it belongs to, which then
-// counts as dragged. A ratio outside of 0 to 1 is clamped to
-// MinRatio..MaxRatio.
-func (s *Session) SetRatio(pane ID, ratio float64) error {
-	sp, t, err := s.FindPane(pane)
+	_, to, err := s.FindPane(b)
 	if err != nil {
 		return err
 	}
-	leaf, parent := findLeaf(t.Root, nil, pane)
-	if parent == nil {
-		return fmt.Errorf("%w: pane %q is not split", ErrInvalid, pane)
+	if from.Stack == to.Stack && a != b {
+		return fmt.Errorf("%w: %q and %q are tabs of the same stack, 'qcrew tab move' changes their order", ErrInvalid, a, b)
 	}
-	if !(ratio > 0 && ratio < 1) {
-		ratio = clampRatio(ratio)
-	}
-	if parent.First == leaf {
-		parent.Ratio = ratio
-	} else {
-		parent.Ratio = 1 - ratio
-	}
-	parent.Dragged = true
-	t.Root.settle()
-	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
-	return nil
+	return s.SwapStacks(from.Stack, to.Stack)
 }
 
-// SetBorder moves the border on side d of a pane to ratio of the room of the
-// nearest split that has that border. Only the two areas of the row at the
-// border change, and the row counts as dragged.
+// SetBorder is SetStackBorder for the stack a pane is in.
 func (s *Session) SetBorder(pane ID, d Direction, ratio float64) error {
-	if !d.valid() {
-		return invalidDirection(d)
+	_, t, err := s.FindPane(pane)
+	if err != nil {
+		return err
 	}
+	return s.SetStackBorder(t.Stack, d, ratio)
+}
+
+// EvenRow is EvenStacks for the stack a pane is in.
+func (s *Session) EvenRow(pane ID, d Direction) error {
+	_, t, err := s.FindPane(pane)
+	if err != nil {
+		return err
+	}
+	return s.EvenStacks(t.Stack, d)
+}
+
+// ToggleZoom is SetZoom, on unless a client sees the pane alone already. Without
+// that client the zoom of the space decides.
+func (s *Session) ToggleZoom(id ClientID, pane ID) error {
 	sp, t, err := s.FindPane(pane)
 	if err != nil {
 		return err
 	}
-	split := t.Root.splitOf(pane, d)
-	if split == nil {
-		return noBorder(pane)
-	}
-	t.Root.move(Rect{0, 0, t.Cols, t.Rows}, split, ratio)
-	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
-	return nil
+	c := s.clients[id]
+	return s.SetZoom(id, pane, !sp.Zoomed || c != nil && c.active[c.stack[sp.ID]] != t.ID)
 }
 
-func invalidDirection(d Direction) error { return fmt.Errorf("%w: direction %d", ErrInvalid, d) }
-
-func noBorder(leaf ID) error {
-	return fmt.Errorf("%w: %q has no border there", ErrInvalid, leaf)
-}
-
-// ToggleZoom zooms a pane to the whole tab, or ends the zoom if it is the
-// zoomed one.
-func (s *Session) ToggleZoom(pane ID) error {
+// SetZoom is ZoomStacks for the space of a pane. With on the client has the pane
+// in sight there, the others keep the tab they have.
+func (s *Session) SetZoom(id ClientID, pane ID, on bool) error {
 	sp, t, err := s.FindPane(pane)
 	if err != nil {
 		return err
 	}
-	if t.Zoomed == pane {
-		t.Zoomed = ""
-	} else {
-		t.Zoomed = pane
+	c := s.clients[id]
+	if on && c != nil && !sp.Root.leaf() && c.active[c.stack[sp.ID]] != t.ID {
+		c.stack[sp.ID], c.active[t.Stack] = t.Stack, t.ID
+		s.normalize()
+		if c.space == sp.ID && !c.behind {
+			s.emitView(c, EvClientView)
+		}
 	}
-	s.emit(Event{Kind: EvTabZoomed, Space: sp.ID, Tab: t.ID, Pane: t.Zoomed})
-	return nil
+	return s.ZoomStacks(sp.ID, on)
 }
 
 // RenamePane sets the name of a pane. It may be empty.
@@ -149,8 +103,7 @@ func (s *Session) RenamePane(pane ID, name string) error {
 	if err != nil {
 		return err
 	}
-	leaf, _ := findLeaf(t.Root, nil, pane)
-	leaf.Pane.Name = name
+	t.Pane(pane).Name = name
 	s.emit(Event{Kind: EvPaneRenamed, Space: sp.ID, Tab: t.ID, Pane: pane})
 	return nil
 }
@@ -170,30 +123,60 @@ func (s *Session) NotePane(pane ID, kind string, code int) error {
 	return nil
 }
 
-// Neighbor returns the pane next to the given one in direction d, ignoring
-// zoom. ok is false at the edge.
-func (s *Session) Neighbor(pane ID, d Direction) (id ID, ok bool, err error) {
+// Neighbor returns the pane next to the given one in direction d: that of the tab
+// which a client has active in the stack there. Without that client it is the one
+// used last. ok is false at the edge.
+func (s *Session) Neighbor(id ClientID, pane ID, d Direction) (next ID, ok bool, err error) {
 	if !d.valid() {
-		return "", false, fmt.Errorf("%w: direction %d", ErrInvalid, d)
+		return "", false, invalidDirection(d)
 	}
-	_, t, err := s.FindPane(pane)
+	sp, t, err := s.FindPane(pane)
 	if err != nil {
 		return "", false, err
 	}
-	id, ok = neighbor(t.Root.tiles(Rect{0, 0, t.Cols, t.Rows}, nil), pane, d)
-	return id, ok, nil
+	stack, ok := sp.Neighbor(t.Stack, d)
+	if !ok {
+		return "", false, nil
+	}
+	return s.activeIn(id, sp, stack).Root.firstLeaf(), true, nil
 }
 
-// refocus moves the focus of clients away from a pane of a tab: back to the
-// pane of that tab used before it, to other if there is none.
-func (s *Session) refocus(t *Tab, from, other ID) {
-	for _, c := range s.clients {
-		if c.focus[t.ID] != from {
-			continue
-		}
-		c.focus[t.ID] = other
-		if i := slices.IndexFunc(c.recent, func(p ID) bool { return p != from && t.hasPane(p) }); i >= 0 {
-			c.focus[t.ID] = c.recent[i]
+func (s *Session) activeIn(id ClientID, sp *Space, stack ID) *Tab {
+	c := s.clients[id]
+	if c == nil {
+		c = s.clients[s.lastActive]
+	}
+	if c != nil {
+		if t := sp.tab(c.active[stack]); t != nil {
+			return t
 		}
 	}
+	for _, pane := range s.Recent {
+		if _, t, err := s.FindPane(pane); err == nil && t.Stack == stack {
+			return t
+		}
+	}
+	return sp.StackTabs(stack)[0]
+}
+
+// Edges reports on which sides the stack of a pane reaches the edge of the space,
+// ignoring zoom.
+func (s *Session) Edges(pane ID) (left, right, up, down bool, err error) {
+	sp, t, err := s.FindPane(pane)
+	if err != nil {
+		return false, false, false, false, err
+	}
+	for _, tile := range sp.Root.tiles(sp.full(), nil) {
+		if r := tile.Rect; tile.Pane == t.Stack {
+			left, up = r.X == 0, r.Y == 0
+			right, down = r.X+r.W >= sp.Cols, r.Y+r.H >= sp.Rows
+		}
+	}
+	return left, right, up, down, nil
+}
+
+func invalidDirection(d Direction) error { return fmt.Errorf("%w: direction %d", ErrInvalid, d) }
+
+func noBorder(stack ID) error {
+	return fmt.Errorf("%w: stack %q has no border there", ErrInvalid, stack)
 }

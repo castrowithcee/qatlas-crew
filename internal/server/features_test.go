@@ -266,21 +266,21 @@ func TestLayoutMethods(t *testing.T) {
 	var made api.Created
 	c.must(api.MethodPaneSplit, api.PaneSplit{Pane: first, Direction: api.Right, Focus: true}, &made)
 	second := fake.next(t)
-	term.waitSize(t, 37, 22) // halves, framed, less the scrollbar column
-	second.waitSize(t, 37, 22)
+	term.waitSize(t, 38, 24) // halves, less the scrollbar and on the left the line between them
+	second.waitSize(t, 39, 24)
 	c.must(api.MethodPaneRatio, api.PaneRatio{Pane: made.Pane, Side: api.Left, Ratio: 0.75}, nil)
-	term.waitSize(t, 57, 22)
-	second.waitSize(t, 17, 22)
+	term.waitSize(t, 58, 24)
+	second.waitSize(t, 19, 24)
 	c.wantCode(api.CodeInvalid, api.MethodPaneRatio, api.PaneRatio{Pane: first, Side: api.Left, Ratio: 0.5})
 	c.must(api.MethodPaneZoom, api.Target{ID: made.Pane}, nil)
-	second.waitSize(t, 77, 22)
+	second.waitSize(t, 79, 24)
 	c.must(api.MethodPaneZoom, api.Target{ID: made.Pane}, nil)
-	second.waitSize(t, 17, 22)
+	second.waitSize(t, 19, 24)
 	c.must(api.MethodPaneSwap, api.PaneSwap{Pane: made.Pane, Direction: api.Left}, nil)
-	term.waitSize(t, 17, 22)
-	second.waitSize(t, 57, 22)
+	term.waitSize(t, 19, 24)
+	second.waitSize(t, 58, 24)
 	c.must(api.MethodPaneSwap, api.PaneSwap{Pane: made.Pane, With: first}, nil)
-	second.waitSize(t, 17, 22)
+	second.waitSize(t, 19, 24)
 
 	c.must(api.MethodPaneRename, api.Rename{ID: first, Name: "left"}, nil)
 	c.must(api.MethodSpaceRename, api.Rename{ID: made.Space, Name: "work"}, nil)
@@ -294,7 +294,7 @@ func TestLayoutMethods(t *testing.T) {
 	var st api.State
 	c.must(api.MethodStateGet, nil, &st)
 	if st.Spaces[0].ID != other.Space || st.Spaces[1].Name != "work" || st.Spaces[1].Tabs[0].ID != tab.Tab ||
-		st.Spaces[1].Tabs[1].Name != "one" || st.Spaces[1].Tabs[1].Root.First.Pane.Name != "left" {
+		st.Spaces[1].Tabs[2].Name != "one" || st.Spaces[1].Tabs[1].Root.Pane.Name != "left" {
 		t.Errorf("state %+v %+v", st.Spaces[0], st.Spaces[1])
 	}
 }

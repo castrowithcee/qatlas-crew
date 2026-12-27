@@ -39,10 +39,13 @@ const (
 )
 
 // ControlCommands are the first arguments that RunControl handles.
-var ControlCommands = []string{"agent", "space", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status", "doctor",
-	"config", "skill", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
+var ControlCommands = []string{"agent", "space", "stack", "tab", "pane", "worktree", "notification", "integration", "events", "layout", "terminal", "api", "status",
+	"doctor", "config", "skill", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd}
 
-const controlLong = `Control the spaces, tabs and panes of a running session.
+const controlLong = `Control the spaces, stacks, tabs and panes of a running session.
+
+A space is divided into stacks side by side. Each shows one of its tabs, and a tab has one pane, the
+terminal. Splitting a pane opens a stack beside its own.
 
 The session is the one of --session, else of QCREW_SESSION, else "default". A command never starts one.
 With --machine it is one on that saved machine, by default the session saved with it. Paths are then

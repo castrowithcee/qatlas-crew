@@ -158,7 +158,7 @@ func (c *client) runBackground(at invocation) error {
 	return nil
 }
 
-// runInPane opens a pane with the command beside the one it was called in.
+// runInPane opens a pane with the command in a stack beside the one it was called in.
 func (c *client) runInPane(at invocation) (any, error) {
 	at.launch.Env = at.active
 	res, err := c.create(at.launch, true, func(s *state.Session) (*state.Tab, state.ID, error) {

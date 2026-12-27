@@ -299,8 +299,8 @@ func TestSpacesSavedBeforeStacksGetOne(t *testing.T) {
 	sp := s.Spaces[0]
 	wantStacks(t, sp, Rect{0, 0, 100, 30}) // that of the tab used last
 	stack := sp.Stacks()[0].ID
-	if got := tabIDs(sp.StackTabs(stack)); !slices.Equal(got, []ID{"tb_3", "tb_5"}) || sp.Tabs[1].Group != "gr_8" ||
-		sp.Tabs[1].Zoomed != "pn_7" || sp.Tabs[1].Pane("pn_7").Name != "p" {
+	if got := tabIDs(sp.StackTabs(stack)); !slices.Equal(got, []ID{"tb_3", "tb_5", "tb_a"}) || sp.Tabs[1].Group != "gr_8" ||
+		sp.Tabs[2].Group != "gr_8" || sp.Tabs[2].Name != "p" || sp.Tabs[2].Pane("pn_7").Name != "p" {
 		t.Errorf("tabs %v", got)
 	}
 	if id := s.newID(prefixTab); id == stack || s.Short(stack) != "w1:s1" {
@@ -308,7 +308,7 @@ func TestSpacesSavedBeforeStacksGetOne(t *testing.T) {
 	}
 	mustOK(t, s.Attach("c", 100, 30))
 	valid(t, s)
-	wantShown(t, s, "c", "tb_5", "tb_5")
+	wantShown(t, s, "c", "tb_a", "tb_a")
 
 	for name, broken := range map[string]string{
 		"no tab":       `{"session":{"id":"se_1","next_id":9,"spaces":[{"id":"sp_2","name":"a","tabs":[]}]}}`,

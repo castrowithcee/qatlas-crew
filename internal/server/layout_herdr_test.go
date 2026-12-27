@@ -20,7 +20,7 @@ func TestLayoutApplyReplacesTabWithRequestedTree(t *testing.T) {
 
 	var out api.LayoutApplied
 	c.must(api.MethodLayoutApply, api.LayoutApply{Tab: made.Tab, Focus: true, Layout: api.Layout{
-		Format: api.LayoutFormat,
+		Format: api.LayoutFormatPanes,
 		Tabs: []api.LayoutTab{{Name: "dev", Root: *split(api.Right, 0.7,
 			leaf("editor", ""), leaf("tests", "", "go", "test"))}},
 	}}, &out)
@@ -30,14 +30,14 @@ func TestLayoutApplyReplacesTabWithRequestedTree(t *testing.T) {
 	var st api.State
 	c.must(api.MethodStateGet, nil, &st)
 	tabs := st.Spaces[0].Tabs
-	if len(tabs) != 1 || tabs[0].Name != "dev" || tabs[0].ID != out.Tabs[0] {
+	if len(tabs) != 2 || tabs[0].Name != "dev" || tabs[0].ID != out.Tabs[0] {
 		t.Fatalf("tabs = %+v", tabs)
 	}
 	var got api.Layout
-	c.must(api.MethodLayoutExport, api.Target{ID: out.Tabs[0]}, &got)
-	root := got.Tabs[0].Root
-	if root.Direction != api.Right || root.Ratio != 0.7 || root.First.Name != "editor" || root.Second.Name != "tests" ||
-		len(root.Second.Command) != 2 {
+	c.must(api.MethodLayoutExport, api.Target{ID: out.Space}, &got)
+	root := got.Root
+	if root.Direction != api.Right || root.Ratio != 0.7 || root.First.Tabs[0].PaneName != "editor" ||
+		root.Second.Tabs[0].PaneName != "tests" || len(root.Second.Tabs[0].Command) != 2 {
 		t.Errorf("layout = %+v", root)
 	}
 }
@@ -52,7 +52,7 @@ func TestLayoutApplyNewTabFollowsFocusedPaneDirectory(t *testing.T) {
 	starter.next(t)
 
 	c.must(api.MethodLayoutApply, api.LayoutApply{Space: made.Space, Layout: api.Layout{
-		Format: api.LayoutFormat, Tabs: []api.LayoutTab{{Name: "cached", Root: *leaf("", "")}},
+		Format: api.LayoutFormatPanes, Tabs: []api.LayoutTab{{Name: "cached", Root: *leaf("", "")}},
 	}}, nil)
 	if got := starter.next(t).opts.Dir; got != dir {
 		t.Errorf("directory = %q, want %q", got, dir)

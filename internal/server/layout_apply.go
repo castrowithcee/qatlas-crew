@@ -9,12 +9,13 @@ import (
 )
 
 // layoutBuild is one application of a layout. It runs under Server.mu, so that
-// no program starts before the whole tree stands.
+// no program starts before all of it stands.
 type layoutBuild struct {
-	s    *state.Session
-	from launch // of a pane that names no directory
-	each map[state.ID]launch
-	out  api.LayoutApplied
+	s     *state.Session
+	from  launch   // of a pane that names no directory
+	group state.ID // worktree group of the new tabs
+	each  map[state.ID]launch
+	out   api.LayoutApplied
 }
 
 func (c *client) layoutApply(raw json.RawMessage) (any, error) {
@@ -40,15 +41,13 @@ func (c *client) layoutApply(raw json.RawMessage) (any, error) {
 }
 
 // layoutDefault is where panes without a directory start: that of the focused
-// pane, or if a tab is replaced, of a pane of it.
+// pane, or if a tab is replaced, of its pane.
 func (c *client) layoutDefault(replaced state.ID) launch {
 	from, group := c.focused(), state.ID("")
 	c.s.mu.Lock()
 	if _, t, err := c.s.session.FindTab(replaced); err == nil {
 		group = t.Group
-		if ids := t.PaneIDs(); !slices.Contains(ids, from) {
-			from = ids[0]
-		}
+		from = t.PaneIDs()[0]
 	}
 	c.s.mu.Unlock()
 	l := c.inherit(api.Launch{}, from)
@@ -58,8 +57,8 @@ func (c *client) layoutDefault(replaced state.ID) launch {
 	return l
 }
 
-// build makes the tabs. Everything that can fail is looked up before the first
-// change, so that a refusal changes nothing.
+// build makes the stacks and tabs. Everything that can fail is looked up before the
+// first change, so that a refusal changes nothing.
 func (c *client) build(b *layoutBuild, p api.LayoutApply) error {
 	var viewer state.ClientID
 	if p.Focus {
@@ -69,32 +68,18 @@ func (c *client) build(b *layoutBuild, p api.LayoutApply) error {
 		}
 		viewer = v
 	}
-	var old *state.Tab
-	var sp *state.Space
-	var err error
-	switch {
-	case p.Tab != "":
-		sp, old, err = b.s.FindTab(p.Tab)
-	case p.Space != "":
-		sp, err = b.s.FindSpace(p.Space)
-	default:
-		sp, err = b.s.FindSpace(b.s.NewSpace(p.Layout.Name, ""))
-	}
+	plan, count := planLayout(p.Layout)
+	b.out.Tabs, b.out.Panes = make([]state.ID, count), make([]state.ID, count)
+	first := plan.firstStack()
+	stack, old, err := b.begin(p, first)
 	if err != nil {
 		return err
 	}
-	b.out.Space = sp.ID
-	for i := range p.Layout.Tabs {
-		if err := b.tab(sp, old, p.NewSpace && i == 0, p.Layout.Tabs[i]); err != nil {
-			return err
-		}
+	if err := b.fill(stack, plan); err != nil {
+		return err
 	}
 	if old != nil {
-		// Right before the old one, so that closing that shows the new one.
-		if err := b.s.MoveTab(b.out.Tabs[0], sp.ID, slices.Index(sp.Tabs, old)); err != nil {
-			return err
-		}
-		if err := b.s.CloseTab(old.ID); err != nil {
+		if err := b.replace(old, first); err != nil {
 			return err
 		}
 	}
@@ -104,63 +89,105 @@ func (c *client) build(b *layoutBuild, p api.LayoutApply) error {
 	return nil
 }
 
-// tab adds one tab of a layout to sp. A new space comes with a first tab, which
-// is used instead.
-func (b *layoutBuild) tab(sp *state.Space, old *state.Tab, first bool, lt api.LayoutTab) error {
-	name, group, stack := lt.Name, state.ID(""), state.ID("")
-	if old != nil {
-		stack = old.Stack
-		group = old.Group
-		if name == "" {
-			name = old.Name
-		}
-	}
+// begin makes the first tab of the first stack where the layout goes, and returns
+// its stack and the tab that is to be replaced, if any.
+func (b *layoutBuild) begin(p api.LayoutApply, first *layoutPlan) (stack state.ID, old *state.Tab, err error) {
+	t := &first.tabs[0]
+	var sp *state.Space
 	var id state.ID
-	var err error
-	if first {
-		id = sp.Tabs[0].ID
-		if name != "" {
-			err = b.s.RenameTab(id, name)
+	switch {
+	case p.Tab != "":
+		if sp, old, err = b.s.FindTab(p.Tab); err != nil {
+			return "", nil, err
 		}
-	} else if stack != "" {
-		id, err = b.s.NewTabIn(stack, name, group)
-	} else {
-		id, err = b.s.NewTab(sp.ID, name, group)
+		if t.Name == "" {
+			t.Name = old.Name
+		}
+		b.group = old.Group
+		id, err = b.s.NewTabIn(old.Stack, t.Name, b.group)
+	case p.Space != "":
+		if sp, err = b.s.FindSpace(p.Space); err == nil {
+			id, err = b.s.NewTab(sp.ID, t.Name, "")
+		}
+	default: // it comes with a tab
+		if sp, err = b.s.FindSpace(b.s.NewSpace(p.Layout.Name, "")); err == nil {
+			id = sp.Tabs[0].ID
+			err = b.s.RenameTab(id, t.Name)
+		}
 	}
 	if err != nil {
-		return err
+		return "", nil, err
 	}
-	_, t, err := b.s.FindTab(id)
-	if err != nil {
-		return err
-	}
-	b.out.Tabs = append(b.out.Tabs, id)
-	return b.fill(t.PaneIDs()[0], &lt.Root)
+	b.out.Space = sp.ID
+	stack, err = b.made(id, *t)
+	return stack, old, err
 }
 
-// fill splits pane into what n describes.
-func (b *layoutBuild) fill(pane state.ID, n *api.LayoutNode) error {
-	if n.Direction == "" {
-		l := launch{Launch: api.Launch{Command: n.Command, Dir: n.Dir, Env: n.Env}}
-		if n.Dir == "" {
-			l.Dir, l.inheritedDir = b.from.Dir, b.from.inheritedDir
-		}
-		b.each[pane] = l
-		b.out.Panes = append(b.out.Panes, pane)
-		if n.Name == "" {
-			return nil
-		}
-		return b.s.RenamePane(pane, n.Name)
+// made notes a new tab, names its pane and returns its stack.
+func (b *layoutBuild) made(id state.ID, t plannedTab) (state.ID, error) {
+	_, tab, err := b.s.FindTab(id)
+	if err != nil {
+		return "", err
 	}
-	second, err := b.s.SplitPane(pane, directions[n.Direction], 0)
+	pane := tab.PaneIDs()[0]
+	l := launch{Launch: api.Launch{Command: t.Command, Dir: t.Dir, Env: t.Env}}
+	if t.Dir == "" {
+		l.Dir, l.inheritedDir = b.from.Dir, b.from.inheritedDir
+	}
+	b.each[pane], b.out.Tabs[t.at], b.out.Panes[t.at] = l, id, pane
+	if t.PaneName == "" {
+		return tab.Stack, nil
+	}
+	return tab.Stack, b.s.RenamePane(pane, t.PaneName)
+}
+
+// fill makes what is missing of n in a stack that has the first tab of it.
+func (b *layoutBuild) fill(stack state.ID, n *layoutPlan) error {
+	if n.direction == "" {
+		for _, t := range n.tabs[1:] {
+			id, err := b.s.NewTabIn(stack, t.Name, b.group)
+			if err != nil {
+				return err
+			}
+			if _, err := b.made(id, t); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	t := n.second.firstStack().tabs[0]
+	id, err := b.s.SplitStack(stack, directions[n.direction], 0, t.Name, b.group)
 	if err != nil {
 		return err
 	}
-	if err := b.s.SetRatio(pane, n.Ratio); err != nil { // exactly, not as the share of the other one
+	second, err := b.made(id, t)
+	if err != nil {
 		return err
 	}
-	if err := b.fill(pane, n.First); err != nil {
+	if err := b.s.SetStackRatio(stack, n.ratio); err != nil { // exactly, not as the share of the other one
 		return err
 	}
-	return b.fill(second, n.Second)
+	if err := b.fill(stack, n.first); err != nil {
+		return err
+	}
+	return b.fill(second, n.second)
+}
+
+// replace closes a tab and puts the tabs of the first stack in its place, the first
+// one before it, so that closing it shows that one.
+func (b *layoutBuild) replace(old *state.Tab, first *layoutPlan) error {
+	sp, _, err := b.s.FindTab(old.ID)
+	if err != nil {
+		return err
+	}
+	at := slices.Index(sp.Tabs, old)
+	for i, t := range first.tabs {
+		if i > 0 {
+			at++
+		}
+		if err := b.s.MoveTab(b.out.Tabs[t.at], sp.ID, at+min(i, 1)); err != nil {
+			return err
+		}
+	}
+	return b.s.CloseTab(old.ID)
 }

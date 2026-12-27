@@ -58,7 +58,7 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _, _ = f.s.NewTab(f.pick(x.sp), "", "") },
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
 	func(f *fuzzer, x *opCtx) { f.moveTab(f.pick(x.tb), f.pick(x.sp), f.rnd.IntN(5)-1) },
-	split, split, split, split, cover, cover,
+	split, split, split, split, tabFrom, tabFrom,
 	splitStack, splitStack, splitStack, moveToStack, moveToStack, moveBeside, moveBeside,
 	func(f *fuzzer, x *opCtx) { _, _ = f.s.NewTabIn(f.pick(x.st), "", "") },
 	func(f *fuzzer, x *opCtx) { _ = f.s.CloseTab(f.pick(x.tb)) },
@@ -75,10 +75,10 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _ = f.s.SwapPanes(f.pick(x.pn), f.pick(x.pn)) },
 	movePane, movePane, movePane,
 	func(f *fuzzer, x *opCtx) { _ = f.s.FocusLast(x.c) },
-	func(f *fuzzer, x *opCtx) { _ = f.s.SetRatio(f.pick(x.pn), f.rnd.Float64()*1.4-0.2) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.SetStackRatio(f.pick(x.st), f.rnd.Float64()*1.4-0.2) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.SetBorder(f.pick(x.pn), x.dir, f.rnd.Float64()*1.4-0.2) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.EvenRow(f.pick(x.pn), Direction(f.rnd.IntN(5))) },
-	func(f *fuzzer, x *opCtx) { _ = f.s.ToggleZoom(f.pick(x.pn)) },
+	func(f *fuzzer, x *opCtx) { _ = f.s.ToggleZoom(x.c, f.pick(x.pn)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.NameAgent(f.pick(x.pn), []string{"", "one", "two"}[f.rnd.IntN(3)]) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.Attach(x.c, 20+f.rnd.IntN(100), 5+f.rnd.IntN(40)) },
 	func(f *fuzzer, x *opCtx) { _ = f.s.Join(x.c, 20+f.rnd.IntN(100), 5+f.rnd.IntN(40)) },
@@ -95,9 +95,24 @@ var ops = []func(f *fuzzer, x *opCtx){
 	func(f *fuzzer, x *opCtx) { _ = f.s.RemoveGroup(f.pick(x.sp), f.pick(x.gr)) },
 }
 
-func cover(f *fuzzer, x *opCtx) {
-	if len(x.pn) < 14 {
-		_, _ = f.s.CoverTab(f.pick(x.pn))
+// tabFrom opens a tab from another one and expects who sees it to come back there.
+func tabFrom(f *fuzzer, x *opCtx) {
+	from := f.pick(x.tb)
+	if len(x.pn) >= 14 {
+		return
+	}
+	id, err := f.s.NewTabFrom(from)
+	if err != nil {
+		return
+	}
+	if f.s.SelectTab(x.c, id) != nil || f.rnd.IntN(2) == 0 {
+		return
+	}
+	if err := f.s.CloseTab(id); err != nil {
+		f.t.Fatal(err)
+	}
+	if v, _ := f.s.View(x.c); v.Tab != from {
+		f.t.Fatalf("%s is at %s, not back at %s", x.c, v.Tab, from)
 	}
 }
 
@@ -148,7 +163,7 @@ func movePane(f *fuzzer, x *opCtx) {
 	case 2:
 		m.NewSpace, m.Side = len(x.sp) < 4, 0
 	case 3:
-		m.Tab, m.Target, m.Client = f.pick(x.tb), f.pick(x.pn), ""
+		m.Tab, m.Side, m.Ratio, m.Client = f.pick(x.tb), 0, f.ratio(), ""
 	}
 	pane := f.pick(x.pn)
 	err := f.s.MovePane(pane, m)
@@ -252,9 +267,6 @@ func (f *fuzzer) checkRows(seed uint64, step int) {
 	}
 	for _, sp := range f.s.Spaces {
 		check(sp.Root)
-		for _, t := range sp.Tabs {
-			check(t.Root)
-		}
 	}
 }
 

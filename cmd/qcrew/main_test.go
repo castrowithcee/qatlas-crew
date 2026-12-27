@@ -23,6 +23,7 @@ func TestRun(t *testing.T) {
 		{[]string{"server"}, 2, "", "usage: qcrew server NAME"},
 		{[]string{"holder"}, 2, "", "usage: qcrew holder NAME"},
 		{[]string{"pane"}, 0, "wait", ""},
+		{[]string{"stack"}, 0, "split-tab", ""},
 		{[]string{"help", "pane", "wait"}, 0, "Exit codes: 0 found", ""},
 		{[]string{"help", "update"}, 0, "--check", ""},
 		{[]string{"update"}, 1, "", "development build"},

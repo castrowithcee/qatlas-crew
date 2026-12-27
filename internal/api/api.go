@@ -146,12 +146,13 @@ const (
 	Down  = "down"
 )
 
-// PaneSplit adds a pane next to another one. Without a directory new_cwd says
+// PaneSplit adds a stack beside that of a pane, with one new tab and pane in the
+// same worktree group. Without a directory new_cwd says
 // where it starts: by default in that of the other one.
 type PaneSplit struct {
 	Pane      state.ID `json:"pane"`
-	Direction string   `json:"direction"`       // side of the new pane
-	Ratio     float64  `json:"ratio,omitempty"` // share of the new pane, 0 for half
+	Direction string   `json:"direction"`       // side of the new stack
+	Ratio     float64  `json:"ratio,omitempty"` // share of the new stack, 0 for half
 	Focus     bool     `json:"focus,omitempty"` // as in SpaceCreate
 	Launch
 }

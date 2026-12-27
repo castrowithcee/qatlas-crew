@@ -55,7 +55,7 @@ const maxTabNumber = 999
 // UnmarshalJSON brings a state of an earlier version up to date. It tells
 // automatic names from given ones if that was not noted yet: a space named like
 // its folder follows it, and a tab named by a number has no name. And it puts the
-// tabs of a space without stacks into one.
+// tabs of a space without stacks into one, and every pane into a tab of its own.
 func (v *Saved) UnmarshalJSON(b []byte) error {
 	type plain Saved
 	if err := json.Unmarshal(b, (*plain)(v)); err != nil || v.Session == nil {
@@ -68,6 +68,7 @@ func (v *Saved) UnmarshalJSON(b []byte) error {
 	}
 	v.Names = true
 	v.Session.AddStacks()
+	v.Session.separatePanes()
 	return nil
 }
 

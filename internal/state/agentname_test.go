@@ -67,7 +67,9 @@ func TestSavedAgentNames(t *testing.T) {
 	var panes []*Pane
 	id := sp.Tabs[0].PaneIDs()[0]
 	for range 3 {
-		panes = append(panes, sp.Tabs[0].Pane(id))
+		_, tab, err := s.FindPane(id)
+		mustOK(t, err)
+		panes = append(panes, tab.Pane(id))
 		id, err = s.SplitPane(id, Down, 0)
 		mustOK(t, err)
 	}

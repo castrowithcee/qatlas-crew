@@ -376,7 +376,7 @@ func (s *Server) handleName(method string, p params) error {
 		s.info[p.Pane] = info
 		return s.session.NotePane(p.Pane, state.EvPaneUpdated, 0)
 	case api.MethodPaneClose:
-		return s.session.ClosePane(p.ID)
+		return ClosePane(s.session, p.ID)
 	case api.MethodPaneRename:
 		return s.session.RenamePane(p.ID, p.Name)
 	case api.MethodSpaceRename:
@@ -443,11 +443,11 @@ func (s *Server) change(method string, p params) error {
 	case api.MethodPaneFocus:
 		return s.session.FocusPane(me, p.ID)
 	case api.MethodPaneZoom:
-		return s.session.ToggleZoom(p.ID)
+		return s.session.ToggleZoom(me, p.ID)
 	case api.MethodPaneRatio, api.MethodPaneEven:
 		return s.border(method, p)
 	case api.MethodPaneFocusDirection, api.MethodPaneSwap:
-		to, ok, err := s.session.Neighbor(p.Pane, sides[p.Direction])
+		to, ok, err := s.session.Neighbor(me, p.Pane, sides[p.Direction])
 		if err != nil || !ok {
 			return err
 		}

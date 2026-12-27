@@ -16,7 +16,6 @@ func TestMoveTabKeepsIDs(t *testing.T) {
 	tab, err := s.NewTab(a, "t", "")
 	mustOK(t, err)
 	_, tb, _ := s.FindTab(tab)
-	p, _ := s.SplitPane(tb.PaneIDs()[0], Right, 0)
 	before := tb.PaneIDs()
 	mustOK(t, s.MoveTab(tab, b, 0))
 	valid(t, s)
@@ -24,9 +23,6 @@ func TestMoveTabKeepsIDs(t *testing.T) {
 	mustOK(t, err)
 	if sp.ID != b || sp.Host != "host1" || !reflect.DeepEqual(tb2.PaneIDs(), before) {
 		t.Errorf("space %s panes %v want %v", sp.ID, tb2.PaneIDs(), before)
-	}
-	if _, _, err := s.FindPane(p); err != nil {
-		t.Error(err)
 	}
 	if len(spA.Tabs) != 1 {
 		t.Errorf("source tabs = %d", len(spA.Tabs))
@@ -94,7 +90,10 @@ func TestClientsFocusAndSize(t *testing.T) {
 	spp, _ := s.FindSpace(sp)
 	tab := spp.Tabs[0]
 	p1 := tab.PaneIDs()[0]
-	p2, _ := s.SplitPane(p1, Right, 0)
+	second, err := s.NewTab(sp, "", "")
+	mustOK(t, err)
+	_, other, _ := s.FindTab(second)
+	p2 := other.PaneIDs()[0]
 	mustOK(t, s.Attach("c1", 100, 30))
 	mustOK(t, s.Attach("c2", 60, 20))
 	if tab.Cols != 60 || tab.Rows != 20 {
@@ -104,9 +103,7 @@ func TestClientsFocusAndSize(t *testing.T) {
 	if tab.Cols != 100 {
 		t.Errorf("focusing client should own size, got %d", tab.Cols)
 	}
-	if f, _ := s.FocusedPane("c2", tab.ID); f != p1 {
-		t.Errorf("c2 focus moved to %s", f)
-	}
+	at(t, s, "c2", p1)
 	mustOK(t, s.SetSize("c2", 50, 10)) // not owner: tab unchanged
 	if tab.Cols != 100 {
 		t.Error("non-owner resize changed the tab")
@@ -116,10 +113,8 @@ func TestClientsFocusAndSize(t *testing.T) {
 		t.Errorf("typing client should own size, got %dx%d", tab.Cols, tab.Rows)
 	}
 	valid(t, s)
-	mustOK(t, s.ClosePane(p1)) // c2's focus moves to the sibling
-	if f, _ := s.FocusedPane("c2", tab.ID); f != p2 {
-		t.Errorf("c2 focus = %s", f)
-	}
+	mustOK(t, s.ClosePane(p1)) // c2 moves to the tab next to it
+	at(t, s, "c2", p2)
 	mustOK(t, s.Detach("c2"))
 	valid(t, s)
 }
@@ -187,56 +182,6 @@ func TestNotePane(t *testing.T) {
 		t.Error("bad note accepted")
 	}
 	valid(t, s)
-}
-
-func TestSetBorderMovesTheNearestSplitOnThatSide(t *testing.T) {
-	s := New()
-	s.NewSpace("a", "")
-	tab := s.Spaces[0].Tabs[0]
-	a := tab.PaneIDs()[0]
-	c, _ := s.SplitPane(a, Right, 0)
-	b, _ := s.SplitPane(a, Down, 0)
-	for _, step := range []struct {
-		pane ID
-		side Direction
-		x, y int // where pane c starts and where pane b starts
-	}{{a, Right, 60, 12}, {b, Right, 60, 12}, {b, Up, 60, 18}, {c, Left, 60, 18}} {
-		ratio := 0.75
-		if err := s.SetBorder(step.pane, step.side, ratio); err != nil {
-			t.Fatal(err)
-		}
-		got := map[ID]Rect{}
-		for _, tile := range tab.Layout() {
-			got[tile.Pane] = tile.Rect
-		}
-		if got[c].X != step.x || got[b].Y != step.y {
-			t.Errorf("%v %v: %+v", step.pane, step.side, got)
-		}
-	}
-	if err := s.SetBorder(c, Right, 0.5); !errors.Is(err, ErrInvalid) {
-		t.Errorf("outer edge: %v", err)
-	}
-	f := tab.Frames(Framing{})[0]
-	if f.Inner != (Rect{f.Rect.X + 1, f.Rect.Y + 1, f.Rect.W - 2, f.Rect.H - 2}) {
-		t.Errorf("framed room: %+v", f)
-	}
-}
-
-func TestZoomFollowsTheFocus(t *testing.T) {
-	s := New()
-	s.NewSpace("a", "")
-	tab := s.Spaces[0].Tabs[0]
-	a := tab.PaneIDs()[0]
-	b, _ := s.SplitPane(a, Right, 0)
-	if err := s.Attach("c1", 80, 24); err != nil {
-		t.Fatal(err)
-	}
-	if err := s.ToggleZoom(a); err != nil {
-		t.Fatal(err)
-	}
-	if err := s.FocusPane("c1", b); err != nil || tab.Zoomed != b {
-		t.Errorf("zoomed %q, err %v", tab.Zoomed, err)
-	}
 }
 
 func TestPinnedSpacesStayAbove(t *testing.T) {

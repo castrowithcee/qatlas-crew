@@ -63,7 +63,7 @@ type Pane struct {
 	Name string `json:"name,omitempty"`
 	// AgentName names the agent in the pane, see NameAgent.
 	AgentName string `json:"agent_name,omitempty"`
-	Over      *Cover `json:"over,omitempty"` // set while the pane lies over its tab
+	Over      *Cover `json:"over,omitempty"` // only of format 1
 }
 
 // Node is a leaf or a split of two children. A leaf is a pane in the tree of a
@@ -152,22 +152,6 @@ func (n *Node) other(part *Node) *Node {
 		return n.Second
 	}
 	return n.First
-}
-
-// splitRect divides r so the two parts cover it exactly. Each part gets at
-// least one cell when r has two or more. It is how rows were laid out before,
-// see keepSaved.
-func splitRect(r Rect, axis Axis, ratio float64) (Rect, Rect) {
-	total := r.W
-	if axis == Column {
-		total = r.H
-	}
-	first := int(math.Round(float64(total) * ratio))
-	first = max(min(first, total-1), min(1, total))
-	if axis == Row {
-		return Rect{r.X, r.Y, first, r.H}, Rect{r.X + first, r.Y, total - first, r.H}
-	}
-	return Rect{r.X, r.Y, r.W, first}, Rect{r.X, r.Y + first, r.W, total - first}
 }
 
 // tiles are the areas of the leaves, for a tree of stacks with their IDs as Pane.

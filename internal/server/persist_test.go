@@ -201,7 +201,7 @@ func TestSignalKeepsPanesOfEndedPrograms(t *testing.T) {
 func TestDamagedAndNewerStateAreReported(t *testing.T) {
 	for content, want := range map[string]string{
 		`{"format":1,"data":{"session":{"id":"se_1","next_id":1,"spaces":[null]}}}`: "could not be read",
-		`{"format":2,"data":{}}`: "format 2",
+		`{"format":3,"data":{}}`: "format 3",
 	} {
 		dir := t.TempDir()
 		if err := os.WriteFile(filepath.Join(dir, "state.json"), []byte(content), 0o600); err != nil {

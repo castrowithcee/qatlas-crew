@@ -63,7 +63,7 @@ func (k *testKeeper) Reconnect(c *client.Client) { k.client = c }
 func twoPanes(name string) func(*state.Session) {
 	return func(s *state.Session) {
 		sp, _ := s.FindSpace(s.NewSpace(name, ""))
-		_, _ = s.SplitPane(sp.Tabs[0].PaneIDs()[0], state.Right, 0)
+		clienttest.SplitTab(s, sp.Tabs[0].PaneIDs()[0], state.Row)
 	}
 }
 

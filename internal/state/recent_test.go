@@ -21,8 +21,8 @@ func split1(t *testing.T, s *Session, pane ID) ID {
 	return p
 }
 
-// place is a session with two spaces, and in the first one two tabs with three
-// panes in the second tab.
+// place is a session with two spaces. The first one has two tabs, a in the second
+// one, and beside them b and d in stacks of their own.
 func place(t *testing.T) (s *Session, first, a, b, d, other ID) {
 	t.Helper()
 	s = New()
@@ -81,14 +81,13 @@ func TestStalePlaceFallsBack(t *testing.T) {
 func TestClosingReturnsToThePaneUsedBefore(t *testing.T) {
 	s, _, a, b, d, _ := place(t)
 	mustOK(t, s.Attach("x", 80, 24))
-	for _, p := range []ID{a, b, d} {
+	for _, p := range []ID{a, d, b} {
 		mustOK(t, s.FocusPane("x", p))
 	}
-	mustOK(t, s.FocusPane("x", a))
-	mustOK(t, s.ClosePane(a))
+	mustOK(t, s.ClosePane(b))
 	focused(t, s, "x", d)
 	mustOK(t, s.ClosePane(d))
-	focused(t, s, "x", b)
+	focused(t, s, "x", a)
 }
 
 func TestClosingASpaceGoesToTheTabUsedInTheNeighbour(t *testing.T) {
@@ -98,15 +97,6 @@ func TestClosingASpaceGoesToTheTabUsedInTheNeighbour(t *testing.T) {
 	mustOK(t, s.FocusPane("x", other))
 	mustOK(t, s.CloseSpace(s.Spaces[1].ID))
 	focused(t, s, "x", b)
-}
-
-func TestResumeOnAZoomedPane(t *testing.T) {
-	s, _, a, b, _, _ := place(t)
-	mustOK(t, s.Attach("x", 80, 24))
-	mustOK(t, s.FocusPane("x", a))
-	mustOK(t, s.ToggleZoom(b))
-	mustOK(t, s.Attach("y", 80, 24))
-	focused(t, s, "y", b)
 }
 
 func TestLastPaneAndSpace(t *testing.T) {

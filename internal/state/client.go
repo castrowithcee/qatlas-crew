@@ -23,7 +23,6 @@ type client struct {
 	recent     []ID      // panes, newest first
 	behind     bool      // in the background, see Behind
 	placed     bool      // has been in the foreground
-	under      map[ID]ID // pane over its tab -> pane focused before it
 }
 
 // tab is the active one of the active stack of the space c looks at.
@@ -253,8 +252,7 @@ func (s *Session) SelectSpace(id ClientID, space ID) error {
 	return nil
 }
 
-// FocusPane focuses a pane for a client and shows its tab. A zoom moves to the
-// focused pane.
+// FocusPane focuses a pane for a client and shows its tab.
 func (s *Session) FocusPane(id ClientID, pane ID) error {
 	c, err := s.client(id)
 	if err != nil {
@@ -266,10 +264,6 @@ func (s *Session) FocusPane(id ClientID, pane ID) error {
 	}
 	c.show(sp, t)
 	c.focus[t.ID] = pane
-	if t.Zoomed != "" && t.Zoomed != pane {
-		t.Zoomed = pane
-		s.emit(Event{Kind: EvTabZoomed, Space: sp.ID, Tab: t.ID, Pane: pane})
-	}
 	s.view(c, EvClientFocus)
 	return nil
 }

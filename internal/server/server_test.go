@@ -87,9 +87,9 @@ func TestSizeFollowsTheClientThatActs(t *testing.T) {
 
 	var second api.Created
 	b.must(api.MethodPaneSplit, api.PaneSplit{Pane: made.Pane, Direction: api.Right}, &second)
-	term.waitSize(t, 32, 18) // framed
-	b.conn.Close()           // the tab goes to the client that still sees it
-	term.waitSize(t, 47, 28)
+	term.waitSize(t, 33, 20) // half, less the line between the stacks
+	b.conn.Close()           // the space goes to the client that still sees it
+	term.waitSize(t, 48, 30)
 	a.must(api.MethodPaneClose, api.Target{ID: second.Pane}, nil)
 	term.waitSize(t, 99, 30)
 	a.waitEvent(state.EvTabResized, func(e api.Event) bool { return e.Tab == made.Tab })

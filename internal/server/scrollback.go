@@ -23,7 +23,7 @@ func init() { methods[api.MethodPaneEditScrollback] = handle((*client).editScrol
 var errScratchOver = errors.New("the editor has ended")
 
 // editScrollback writes the output of a pane into a file of the server and
-// opens it over the whole tab. The file goes with the editor.
+// opens it in a tab of its own. The file goes with the editor.
 func (c *client) editScrollback(p api.PaneScrollback) (any, error) {
 	command, reason := scrollbackEditor(paneGetenv(c.s.opts.Version), runtime.GOOS)
 	if reason != "" {
@@ -45,18 +45,30 @@ func (c *client) editScrollback(p api.PaneScrollback) (any, error) {
 	l := c.inherit(api.Launch{Command: append(command, file)}, p.Pane)
 	l.scratch = file
 	res, err := c.create(l, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
-		id, err := s.CoverTab(p.Pane)
+		_, t, err := s.FindPane(p.Pane)
 		if err != nil {
 			return nil, "", err
 		}
-		_, t, err := s.FindPane(id)
-		return t, id, err
+		return tabFrom(s, t.ID)
 	})
 	if err != nil {
 		_ = os.Remove(file)
 		return nil, err
 	}
 	return api.ScrollbackEditing{Pane: res.(api.Created).Pane}, nil
+}
+
+// tabFrom opens a tab from another one, for create.
+func tabFrom(s *state.Session, from state.ID) (*state.Tab, state.ID, error) {
+	id, err := s.NewTabFrom(from)
+	if err != nil {
+		return nil, "", err
+	}
+	_, t, err := s.FindTab(id)
+	if err != nil {
+		return nil, "", err
+	}
+	return t, t.PaneIDs()[0], nil
 }
 
 // scrollbackEditor is the editor of the user, else the one every system has.

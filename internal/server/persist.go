@@ -13,7 +13,9 @@ import (
 )
 
 const (
-	stateFormat = 1
+	// stateFormat 2 has one pane in every tab. Format 1 is read as well, see
+	// state.Saved.
+	stateFormat = 2
 	// saveEvery and settle together stay well below the five seconds of
 	// changes that may be lost.
 	saveEvery = 2 * time.Second
@@ -95,17 +97,13 @@ func onlyPlace(saved, data []byte) bool {
 		json.Unmarshal(data, &now) == nil && bytes.Equal(content(before), content(now))
 }
 
-// content is v without what follows the clients: the panes they used, sizes
-// and which pane a zoom is on.
+// content is v without what follows the clients: the panes they used and sizes.
 func content(v state.Saved) []byte {
 	v.Session.Recent = nil
 	for _, sp := range v.Session.Spaces {
 		sp.Cols, sp.Rows, sp.OneTab = 0, 0, false
 		for _, t := range sp.Tabs {
 			t.Cols, t.Rows = 0, 0
-			if t.Zoomed != "" {
-				t.Zoomed = "zoomed"
-			}
 		}
 	}
 	data, _ := json.Marshal(state.Capture(v.Session, v.Panes))
@@ -241,14 +239,13 @@ func (s *Server) revive(saved state.Saved) {
 	s.resumeGap = r.gap
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
-			for _, id := range t.PaneIDs() {
-				p := newPane(s, id, s.savedLaunch(saved.Panes[id], r))
-				p.env = s.paneEnv(sp.ID, t.ID, id)
-				if typing := p.launch.was.typing; !typing.agent || len(typing.command) > 0 {
-					p.tracker.RestoreSession(saved.Panes[id].Session)
-				}
-				panes = append(panes, p)
+			id := t.Root.Pane.ID
+			p := newPane(s, id, s.savedLaunch(saved.Panes[id], r))
+			p.env = s.paneEnv(sp.ID, t.ID, id)
+			if typing := p.launch.was.typing; !typing.agent || len(typing.command) > 0 {
+				p.tracker.RestoreSession(saved.Panes[id].Session)
 			}
+			panes = append(panes, p)
 		}
 	}
 	s.mu.Lock()
@@ -276,7 +273,7 @@ func checkSaved(v *state.Saved) error {
 			names = append(names, g.Name)
 		}
 		for _, t := range sp.Tabs {
-			names = append(append(names, t.Name), paneNames(t.Root)...)
+			names = append(names, t.Name, t.Root.Pane.Name)
 		}
 	}
 	for _, name := range names {
@@ -298,11 +295,4 @@ func checkSaved(v *state.Saved) error {
 		}
 	}
 	return nil
-}
-
-func paneNames(n *state.Node) []string {
-	if n.Pane != nil {
-		return []string{n.Pane.Name}
-	}
-	return append(paneNames(n.First), paneNames(n.Second)...)
 }

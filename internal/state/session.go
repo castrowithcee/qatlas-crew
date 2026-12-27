@@ -61,14 +61,17 @@ type Group struct {
 	Branch string `json:"branch,omitempty"`
 }
 
-// Tab is a split tree of panes. An empty Name stands for the position in the
-// space. Cols and Rows are the size of the contents of its stack, whether it
-// shows or not.
+// Tab holds one pane, the only leaf of Root. A Root with more of them and Zoomed
+// come only from a server or a saved session of format 1. An empty Name stands for
+// the position in the space. Cols and Rows are the size of the contents of its
+// stack, whether it shows or not. Back is the tab it was opened from, see
+// NewTabFrom. It may be gone.
 type Tab struct {
 	ID     ID     `json:"id"`
 	Name   string `json:"name"`
 	Group  ID     `json:"group,omitempty"`
 	Stack  ID     `json:"stack,omitempty"`
+	Back   ID     `json:"back,omitempty"`
 	Root   *Node  `json:"root"`
 	Zoomed ID     `json:"zoomed,omitempty"`
 	Cols   int    `json:"cols"`
@@ -115,9 +118,9 @@ func (t *Tab) Layout() []Tile {
 	return t.Root.tiles(full, nil)
 }
 
-// Border is where two parts of a split meet. SetBorder moves it when given
-// Pane and Side, and one between stacks SetStackBorder when given Stack and Side. Area is the room of the whole split, and Pos the first column
-// or row of the second part.
+// Border is where two parts of a split meet. SetStackBorder moves one between stacks
+// when given Stack and Side. Area is the room of the whole split, and Pos the first
+// column or row of the second part.
 type Border struct {
 	Pane  ID
 	Stack ID

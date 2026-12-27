@@ -18,7 +18,7 @@ func TestControlLayout(t *testing.T) {
 	_, ids, _ := startAnswering(t, "default")
 	t.Setenv(envPane, ids["pane"])
 	t.Setenv(envSession, "default")
-	in, _ := json.Marshal(api.Layout{Format: api.LayoutFormat, Name: "saved", Tabs: []api.LayoutTab{{
+	in, _ := json.Marshal(api.Layout{Format: api.LayoutFormatPanes, Name: "saved", Tabs: []api.LayoutTab{{
 		Name: "a", Root: api.LayoutNode{Direction: api.Down, Ratio: 0.3,
 			First: &api.LayoutNode{Name: "top", Dir: dir}, Second: &api.LayoutNode{Dir: dir}},
 	}}})

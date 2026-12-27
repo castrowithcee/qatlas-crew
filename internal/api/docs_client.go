@@ -9,7 +9,7 @@ var clientDocs = map[string]string{
 	"api.Size.rows":      "height in character cells",
 	"api.Size.cell":      "size of a character cell in pixels",
 	"api.Size.one_tab":   "the client shows only the active tab of the active stack",
-	"state.Pane.over":    "set while the pane lies over its tab: what comes back when it closes",
+	"state.Pane.over":    "only from an older server: the pane lies over its tab",
 	"state.Cover.focus":  "pane that had the focus",
 	"state.Cover.zoomed": "pane that filled the tab",
 

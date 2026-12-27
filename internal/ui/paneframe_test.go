@@ -72,7 +72,7 @@ func TestPanesWithoutScrollbars(t *testing.T) {
 func TestAgentLabelsOnBorders(t *testing.T) {
 	f, path := startSettings(t, wide, 24, settingsFile)
 	f.server.Change(func(s *state.Session) {
-		_, _ = s.SplitPane(s.Spaces[0].Tabs[0].PaneIDs()[0], state.Right, 0)
+		clienttest.SplitTab(s, s.Spaces[0].Tabs[0].PaneIDs()[0], state.Row)
 	})
 	f.settle()
 	id := f.paneIDs()[0]

@@ -211,7 +211,9 @@ func (s *Session) ZoomStacks(space ID, on bool) error {
 }
 
 // SplitStack puts a new stack on side d of another one and returns its only tab,
-// which has one new pane. ratio is as in SplitPane, name and group as in NewTab.
+// which has one new pane. ratio is its share of the old one and counts as a dragged
+// border. With 0 the row is evened out, or if it is dragged, the stack halved. name
+// and group are as in NewTab.
 func (s *Session) SplitStack(stack ID, d Direction, ratio float64, name string, group ID) (ID, error) {
 	sp, err := s.checkSplit(stack, d)
 	if err != nil {
@@ -258,6 +260,11 @@ func (s *Session) MoveTabTo(id, stack ID, index int) error {
 	if err := checkLeave(src, dst); err != nil {
 		return err
 	}
+	s.moveTabTo(src, dst, t, stack, index)
+	return nil
+}
+
+func (s *Session) moveTabTo(src, dst *Space, t *Tab, stack ID, index int) {
 	rest := slices.DeleteFunc(slices.Clone(dst.Tabs), func(o *Tab) bool { return o == t })
 	at, seen := len(rest), 0
 	for i, o := range rest {
@@ -271,11 +278,10 @@ func (s *Session) MoveTabTo(id, stack ID, index int) error {
 		at, seen = i+1, seen+1
 	}
 	s.moveTab(src, dst, t, stack, at)
-	return nil
 }
 
 // MoveTabBeside is MoveTabTo for a new stack on side d of another one. ratio is
-// as in SplitPane. The only tab of a stack cannot go beside that.
+// as in SplitStack. The only tab of a stack cannot go beside that.
 func (s *Session) MoveTabBeside(id, stack ID, d Direction, ratio float64) error {
 	src, t, err := s.FindTab(id)
 	if err != nil {
@@ -296,7 +302,8 @@ func (s *Session) MoveTabBeside(id, stack ID, d Direction, ratio float64) error 
 	return nil
 }
 
-// moveTab puts a tab into a stack of dst, at index in the tabs of that space.
+// moveTab puts a tab into a stack of dst, at index in the tabs of that space. If src
+// has no other tab, it goes.
 func (s *Session) moveTab(src, dst *Space, t *Tab, stack ID, index int) {
 	from := t.Stack
 	if from == stack {
@@ -319,17 +326,24 @@ func (s *Session) moveTab(src, dst *Space, t *Tab, stack ID, index int) {
 		t.Group = ""
 	}
 	s.emit(Event{Kind: EvTabMoved, Space: dst.ID, Tab: t.ID, Stack: stack})
-	s.dropEmpty(src, from)
+	if len(src.Tabs) == 0 {
+		s.dropSpace(src)
+	} else {
+		s.dropEmpty(src, from)
+	}
 	s.fit(dst, "")
 	s.normalize()
 }
 
 // takeTab takes a tab out of its space. Clients that have it active in its stack
-// go to the one next to it there.
+// go to the one it was opened from, see NewTabFrom, or else next to it there.
 func (s *Session) takeTab(sp *Space, t *Tab) {
 	tabs := sp.StackTabs(t.Stack)
 	if i := slices.Index(tabs, t); len(tabs) > 1 {
 		next := tabs[max(i-1, 0)+b2i(i == 0)]
+		if back := sp.tab(t.Back); back != nil && back.Stack == t.Stack {
+			next = back
+		}
 		for _, c := range s.clients {
 			if c.active[t.Stack] == t.ID {
 				c.active[t.Stack] = next.ID
@@ -364,7 +378,28 @@ func (s *Session) dropEmpty(sp *Space, stack ID) {
 	s.stacksChanged(sp)
 }
 
-// SetStackBorder is SetBorder for the border on side d of a stack.
+// SetStackRatio sets the share of a stack in the split it belongs to, which then
+// counts as dragged. A ratio outside of 0 to 1 is clamped to MinRatio..MaxRatio.
+func (s *Session) SetStackRatio(stack ID, ratio float64) error {
+	sp, split, err := s.stackSplit(stack, 0)
+	if err != nil {
+		return err
+	}
+	if !(ratio > 0 && ratio < 1) {
+		ratio = clampRatio(ratio)
+	}
+	if split.First.Stack != stack {
+		ratio = 1 - ratio
+	}
+	split.Ratio, split.Dragged = ratio, true
+	sp.Root.settle()
+	s.stacksChanged(sp)
+	return nil
+}
+
+// SetStackBorder moves the border on side d of a stack to ratio of the room of the
+// nearest split that has that border. Only the two areas of the row at the border
+// change, and the row counts as dragged.
 func (s *Session) SetStackBorder(stack ID, d Direction, ratio float64) error {
 	if !d.valid() {
 		return invalidDirection(d)
@@ -378,8 +413,9 @@ func (s *Session) SetStackBorder(stack ID, d Direction, ratio float64) error {
 	return nil
 }
 
-// EvenStacks is EvenRow for the border on side d of a stack, or with d 0 for the
-// row the stack is in.
+// EvenStacks gives all areas of a row the same size again, and the row no longer
+// counts as dragged: the row of the border on side d of a stack, or with d 0 the row
+// the stack is in.
 func (s *Session) EvenStacks(stack ID, d Direction) error {
 	if d != 0 && !d.valid() {
 		return invalidDirection(d)
@@ -431,12 +467,8 @@ func (t *Tab) resize(r Rect, cell Cell) (changed bool) {
 // stacks into one of the size of the tab used last. It runs before Check, which
 // refuses what is broken.
 func (s *Session) AddStacks() {
-	for _, sp := range s.Spaces {
-		if sp == nil || len(sp.Tabs) == 0 || slices.ContainsFunc(sp.Tabs, func(t *Tab) bool {
-			return t == nil || checkNode(t.Root, false) != nil
-		}) {
-			return
-		}
+	if !s.intact() {
+		return
 	}
 	for _, sp := range s.Spaces {
 		if sp.Root != nil {

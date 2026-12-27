@@ -183,7 +183,7 @@ func New(o Options) *Server {
 		counting:   make(chan struct{}, 1),
 	}
 	if o.StateDir != "" {
-		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Now: o.Now}
+		s.files = &store.Snapshots{Dir: o.StateDir, Format: stateFormat, Older: []int{1}, Now: o.Now}
 	}
 	s.openSettings()
 	s.openSSHAgent()

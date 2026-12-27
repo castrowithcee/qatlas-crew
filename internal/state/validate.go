@@ -58,20 +58,12 @@ func validateTab(t *Tab, use func(ID)) (errs []error) {
 	if err := checkNode(t.Root, false); err != nil {
 		return []error{fmt.Errorf("tab %s: %w", t.ID, err)}
 	}
-	for _, id := range t.PaneIDs() {
-		use(id)
+	if !t.Root.leaf() || t.Zoomed != "" || t.Root.Pane.Over != nil {
+		return []error{fmt.Errorf("tab %s has more than one pane", t.ID)}
 	}
-	if t.Zoomed != "" && !t.hasPane(t.Zoomed) {
-		errs = append(errs, fmt.Errorf("tab %s zooms unknown pane %s", t.ID, t.Zoomed))
-	}
+	use(t.Root.Pane.ID)
 	if t.Cols < 1 || t.Rows < 1 {
-		return append(errs, fmt.Errorf("tab %s has size %dx%d", t.ID, t.Cols, t.Rows))
-	}
-	if err := checkCover(t.Root.tiles(Rect{0, 0, t.Cols, t.Rows}, nil), t.Cols, t.Rows); err != nil {
-		errs = append(errs, fmt.Errorf("tab %s: %w", t.ID, err))
-	}
-	if l := t.Layout(); t.Zoomed != "" && (len(l) != 1 || l[0].Rect != Rect{0, 0, t.Cols, t.Rows}) {
-		errs = append(errs, fmt.Errorf("tab %s: zoomed pane does not fill the tab", t.ID))
+		errs = append(errs, fmt.Errorf("tab %s has size %dx%d", t.ID, t.Cols, t.Rows))
 	}
 	return errs
 }

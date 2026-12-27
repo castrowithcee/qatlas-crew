@@ -167,8 +167,7 @@ func TestStateFollowsOtherClients(t *testing.T) {
 		if err := c.Sync(); err != nil {
 			t.Fatal(err)
 		}
-		_, tab := c.Tab()
-		return c.Spaces()[0].Name == "new name" && len(tab.PaneIDs()) == 2
+		return c.Spaces()[0].Name == "new name" && len(c.Spaces()[0].Stacks()) == 2
 	})
 	s.Describe(api.Pane{ID: pane, Status: api.StatusRunning, Title: "vim"})
 	testutil.WaitFor(t, deadline, "the title", func() bool { return c.Sync() == nil && c.Pane(pane).Title == "vim" })

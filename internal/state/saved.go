@@ -77,9 +77,6 @@ func (v *Saved) Check() error {
 	s.dropBadAgentNames() // nothing else is lost with one
 	for _, sp := range s.Spaces {
 		s.fit(sp, "") // nor with a wrong size
-		for _, t := range sp.Tabs {
-			t.Root.keepSaved(Rect{0, 0, t.Cols, t.Rows})
-		}
 	}
 	return s.Validate()
 }

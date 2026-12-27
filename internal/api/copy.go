@@ -7,7 +7,7 @@ const (
 	// searches. The server shows the cursor of the mode as that of the pane.
 	MethodPaneCopyMode = "pane.copy_mode" // PaneCopy, CopyResult
 	// MethodPaneEditScrollback opens the output of a pane in the editor of the
-	// user, in a pane over the whole tab.
+	// user, in a tab of its own.
 	MethodPaneEditScrollback = "pane.edit_scrollback" // PaneScrollback, ScrollbackEditing
 )
 

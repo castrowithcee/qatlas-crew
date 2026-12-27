@@ -14,31 +14,28 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/testutil"
 )
 
-// tabPlace is what the user sees of a tab: its layout, the zoom and the focus.
+// tabPlace is what the user sees: the tabs, the zoom and the focus.
 type tabPlace struct {
-	tiles  []state.Tile
-	zoomed state.ID
+	active []state.ID
+	zoomed bool
 	focus  state.ID
-	panes  int
+	tabs   int
 }
 
 func (s *testServer) place(c *testClient, pane state.ID) tabPlace {
 	s.t.Helper()
+	view := c.state().View
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	_, tab, err := s.session.FindPane(pane)
+	sp, _, err := s.session.FindPane(pane)
 	if err != nil {
 		s.t.Fatal(err)
 	}
-	focus := state.ID("")
-	for id := range s.focused() {
-		focus = id
-	}
-	return tabPlace{tab.Layout(), tab.Zoomed, focus, len(tab.PaneIDs())}
+	return tabPlace{view.Active, sp.Zoomed, view.Pane, len(sp.Tabs)}
 }
 
 func (a tabPlace) same(b tabPlace) bool {
-	return slices.Equal(a.tiles, b.tiles) && a.zoomed == b.zoomed && a.focus == b.focus && a.panes == b.panes
+	return slices.Equal(a.active, b.active) && a.zoomed == b.zoomed && a.focus == b.focus && a.tabs == b.tabs
 }
 
 func useEditor(t *testing.T) string {

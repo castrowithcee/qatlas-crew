@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -187,7 +188,7 @@ func TestGoToAPaneEnds(t *testing.T) {
 	f, ids := going(t, wide, 24)
 	f.press("down")
 	f.requests()
-	f.server.Change(func(s *state.Session) { _ = s.ClosePane(ids[1]) })
+	f.server.Change(func(s *state.Session) { _ = clienttest.ClosePane(s, ids[1]) })
 	f.settle()
 	f.requests()
 	f.press("enter")
@@ -200,7 +201,7 @@ func TestGoToAPaneEnds(t *testing.T) {
 func TestGoToStaysOnItsEntry(t *testing.T) {
 	f, ids := going(t, wide, 24)
 	f.press("down", "down")
-	f.server.Change(func(s *state.Session) { _ = s.ClosePane(ids[1]) })
+	f.server.Change(func(s *state.Session) { _ = clienttest.ClosePane(s, ids[1]) })
 	f.settle()
 	f.requests()
 	f.press("enter")

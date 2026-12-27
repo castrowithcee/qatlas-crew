@@ -230,8 +230,8 @@ func TestControlCommandsAndTargets(t *testing.T) {
 	if strings.ContainsRune(table, '\u202e') || !strings.Contains(table, `logs\u202eevil`) || !strings.Contains(table, "w1:t2") {
 		t.Errorf("tab list: %q", table)
 	}
-	panes, _ := ctl(t, "", 0, "pane", "list", "--tab", "w1:t1", "--output", "json")
-	if strings.Count(panes, `"short":"w1:p`) != 2 {
+	panes, _ := ctl(t, "", 0, "pane", "list", "--tab", "w1:t2", "--output", "json")
+	if strings.Count(panes, `"short":"w1:p`) != 1 || !strings.Contains(panes, `"w1:p2"`) {
 		t.Errorf("pane list: %s", panes)
 	}
 

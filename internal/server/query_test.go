@@ -112,7 +112,7 @@ func TestEventsWaitRefusals(t *testing.T) {
 	c.must(api.MethodPaneSplit, api.PaneSplit{Pane: made.Pane, Direction: api.Right}, nil)
 	c.must(api.MethodPaneClose, api.Target{ID: made.Pane}, nil)
 	for _, bad := range []api.EventsWait{
-		{Event: "pane.clipboard"}, {Event: state.EvPaneRenamed, AgentStatus: api.AgentIdle},
+		{Event: "pane.clipboard"}, {Event: "layout.changed"}, {Event: state.EvPaneRenamed, AgentStatus: api.AgentIdle},
 		{Event: state.EvPaneUpdated, AgentStatus: api.AgentIdle},
 	} {
 		if err := c.call(api.MethodEventsWait, bad, nil); codeOf(err) != api.CodeInvalid {

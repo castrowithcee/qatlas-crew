@@ -18,8 +18,8 @@ import (
 func (c *control) layoutExport(m api.Method, cmd *cobra.Command) {
 	cmd.Use += " [TAB|SPACE]"
 	cmd.Args = cobra.MaximumNArgs(1)
-	cmd.Long = "Print the layout of a tab, or with a space of all its tabs, as JSON: the splits with their\n" +
-		"ratios, the names, the directories and the commands the panes were started with.\n" +
+	cmd.Long = "Print the layout of a space as JSON: its stacks with their ratios, and in each the tabs with their\n" +
+		"names, directories and the commands they were started with. With a tab it is only that one.\n" +
 		"Without an argument it is the tab the command runs in."
 	cmd.RunE = func(_ *cobra.Command, args []string) error {
 		l, err := c.open()
@@ -57,9 +57,11 @@ func (l *link) tabOrSpace(args []string) (state.ID, error) {
 
 func (c *control) layoutApply(m api.Method, cmd *cobra.Command) {
 	targetUse(cmd, m)
-	cmd.Long = "Build the tabs of a layout, as 'layout export' prints it, from --file or standard input. They are\n" +
-		"added to a space, with --new-space to a space of their own, and with --tab a layout of one tab\n" +
-		"takes the place of that tab and ends its programs. Only the commands in the layout are started."
+	cmd.Long = "Build the stacks and tabs of a layout, as 'layout export' prints it, from --file or standard input.\n" +
+		"The tabs of its first stack join the active stack of a space, the others get stacks beside it. With\n" +
+		"--new-space the layout gets a space of its own, and with --tab it takes the place of that tab and\n" +
+		"ends its program. Only the commands in the layout are started. A layout of format 1, whose tabs are\n" +
+		"split into panes, gets a stack for each of these panes."
 	file := cmd.Flags().String("file", "", "read the layout from this file instead of standard input")
 	values := map[string]func() any{}
 	for _, f := range api.Fields(reflect.TypeOf(m.Args)) {

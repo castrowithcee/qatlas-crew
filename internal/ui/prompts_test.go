@@ -14,6 +14,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client/clienttest"
 	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
@@ -39,7 +40,7 @@ func agents(t *testing.T, width, height int, setup func(*state.Session)) *fixtur
 
 func sideBySide(s *state.Session) {
 	sp, _ := s.FindSpace(s.NewSpace("one", ""))
-	_, _ = s.SplitPane(sp.Tabs[0].PaneIDs()[0], state.Right, 0)
+	clienttest.SplitTab(s, sp.Tabs[0].PaneIDs()[0], state.Row)
 }
 
 func (f *fixture) goToSpace(name string) state.ID {
@@ -344,7 +345,7 @@ func TestAllChangedPromptsAreKeptAtTheEnd(t *testing.T) {
 func TestPromptPanesCloseWhileElsewhere(t *testing.T) {
 	f := agents(t, wide, 24, func(s *state.Session) {
 		sp, _ := s.FindSpace(s.NewSpace("api", ""))
-		_, _ = s.SplitPane(sp.Tabs[0].PaneIDs()[0], state.Right, 0)
+		clienttest.SplitTab(s, sp.Tabs[0].PaneIDs()[0], state.Row)
 		s.NewSpace("web", "")
 	})
 	prompts := f.model.side.Prompts
