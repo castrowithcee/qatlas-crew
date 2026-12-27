@@ -255,7 +255,7 @@ func TestCloseSignAndLeastWidth(t *testing.T) {
 		t.Run(c.sign, func(t *testing.T) {
 			f := startTabs(t, wide, threeTabs, func(tabs *config.Tabs) { tabs.CloseSign, tabs.MinWidth = c.sign, c.width })
 			shown := map[string]int{}
-			for _, it := range f.model.bar(80) {
+			for _, it := range f.model.bar(f.model.layout().groups[0]) {
 				shown[it.id] += it.w
 			}
 			for i, id := range f.tabIDs() {
@@ -299,31 +299,33 @@ func TestNewTabAsksForName(t *testing.T) {
 
 func TestSplitButton(t *testing.T) {
 	f := start(t, wide, 12, onePane)
-	for label, direction := range map[string]string{"Split right": api.Right, "Split down": api.Down} {
-		id := f.client.Focused()
+	for label, direction := range map[string]string{
+		"Split right": api.Right, "Split left": api.Left, "Split up": api.Up, "Split down": api.Down,
+	} {
+		id := f.client.Stack()
 		f.on("splitpane")
 		f.pick(label)
-		f.want(fmt.Sprintf(`pane.split {"pane":%q,"direction":%q,"focus":true}`, id, direction))
+		f.want(fmt.Sprintf(`stack.split {"stack":%q,"direction":%q,"focus":true}`, id, direction))
 	}
 }
 
-// The row offers to split only while the terminal shows, and to put an area
-// beside it only in an area.
+// The row offers to split at any time, and to put an area beside the terminal
+// only in an area.
 func TestRowButtons(t *testing.T) {
 	f := start(t, wide, 12, onePane)
 	f.model.areas.list = []Area{&testArea{title: "Files", available: true}}
 	has := func(id string) bool {
-		return slices.ContainsFunc(f.model.bar(80), func(it barItem) bool { return it.id == id })
+		return slices.ContainsFunc(f.model.bar(f.model.layout().groups[0]), func(it barItem) bool { return it.id == id })
 	}
-	check := func(split, beside bool) {
+	check := func(beside bool) {
 		t.Helper()
-		if has("splitpane") != split || has("beside") != beside {
-			t.Errorf("split %t, beside %t", has("splitpane"), has("beside"))
+		if split := has(f.ownSurface("splitpane")); !split || has("beside") != beside {
+			t.Errorf("split %t, beside %t", split, has("beside"))
 		}
 	}
-	check(true, false)
+	check(false)
 	f.model.openArea(1)
-	check(false, true)
+	check(true)
 	f.model.toggleBeside()
-	check(true, true)
+	check(true)
 }

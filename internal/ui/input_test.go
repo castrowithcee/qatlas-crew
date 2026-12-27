@@ -88,13 +88,14 @@ func TestInputKeepsItsOrder(t *testing.T) {
 	f.send(tea.PasteMsg{Content: "paste"})
 	f.send(keys("ctrl+b", "h", "c")...)
 	f.settle()
-	second := f.paneIDs()[1]
+	stacks := f.stacks()
+	second := f.tabPane(stacks[1])
 	f.want(
 		typed(first, "a"),
-		fmt.Sprintf(`pane.split {"pane":%q,"direction":"right","focus":true}`, first),
+		fmt.Sprintf(`stack.split {"stack":%q,"direction":"right","focus":true}`, stacks[0]),
 		typed(second, "b"),
 		fmt.Sprintf(`pane.paste {"pane":%q,"text":"paste"}`, second),
-		fmt.Sprintf(`pane.focus_direction {"pane":%q,"direction":"left"}`, second),
+		target2(api.MethodStackFocus, stacks[0]),
 		typed(first, "c"),
 	)
 }
@@ -122,7 +123,7 @@ func TestLongPasteIsSplit(t *testing.T) {
 
 func TestRefusalRingsTheBell(t *testing.T) {
 	f := start(t, wide, 25, onePane)
-	f.server.Refuse(api.MethodPaneSplit, api.CodeInvalid)
+	f.server.Refuse(api.MethodStackSplit, api.CodeInvalid)
 	f.send(keys("ctrl+b", "v")...)
 	f.settle()
 	if f.bells != 1 {

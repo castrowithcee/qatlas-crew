@@ -100,7 +100,7 @@ func TestRefusedActionSaysWhy(t *testing.T) {
 	f := start(t, wide, 25, onePane)
 	var waits []time.Duration
 	f.model.after = func(d time.Duration, _ func(time.Time) tea.Msg) tea.Cmd { waits = append(waits, d); return nil }
-	f.server.Refuse(api.MethodPaneSplit, api.CodeInvalid)
+	f.server.Refuse(api.MethodStackSplit, api.CodeInvalid)
 	f.send(keys("ctrl+b", "v")...)
 	f.settle()
 	if !strings.Contains(f.screen(), "Not possible: refused") || !slices.Contains(waits, 3*time.Second) {
@@ -114,7 +114,7 @@ func TestRefusedActionSaysWhy(t *testing.T) {
 
 func TestGoneThingsSayNothing(t *testing.T) {
 	f := start(t, wide, 25, onePane)
-	f.server.Refuse(api.MethodPaneSplit, api.CodeNotFound)
+	f.server.Refuse(api.MethodStackSplit, api.CodeNotFound)
 	f.send(keys("ctrl+b", "v")...)
 	f.settle()
 	if f.model.hint.shows || f.bells != 0 {

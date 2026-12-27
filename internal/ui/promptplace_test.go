@@ -36,7 +36,7 @@ func (f *fixture) describe(id state.ID) {
 // writeRows shows numbered rows in a pane, whose size must be that of its program.
 func (f *fixture) writeRows(id state.ID, above int) {
 	var tall int
-	for _, t := range f.model.tiles(f.model.layout().panes) {
+	for _, t := range f.model.tiles(f.model.layout()) {
 		if t.id == id {
 			tall = t.inner.Height
 		}
@@ -60,7 +60,7 @@ func inset(id state.ID, cols int) string {
 
 func (f *fixture) tile(id state.ID) tile {
 	f.t.Helper()
-	for _, t := range f.model.tiles(f.model.layout().panes) {
+	for _, t := range f.model.tiles(f.model.layout()) {
 		if t.id == id {
 			return t
 		}

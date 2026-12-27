@@ -1,4 +1,4 @@
-|  1   ×  +  Actions |
+| 1 ×  +  ◫  Actions |
 | [2Jab            × |
 | 漢字/漢字/漢字/    |
 | 漢字/漢字/漢字/…   |
@@ -7,7 +7,7 @@
 |                    |
 |                    |
 
-|aaaaaaaabbbbbbbbbbbb|
+|aaaaabbbbbbbbbbbbbbb|
 |cccccccccccccccccccc|
 |cc c cc c cc c ccccc|
 |cc c cc c cc c ccccc|

@@ -1,4 +1,4 @@
-| ≡ Menu   + New space              │  1   ×     2        3        4      +  ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space              │  1   ×     2        3        4      +   ◫        ⤢   ↯ Actions |
 |   ❖ Spaces 2        ⚇ Agents 0    │                                                                |
 | · app                            ▾│                                                                |
 |   feature/a-rather-long-… 14 ↑2 ↓1│                                                                |
@@ -19,7 +19,7 @@
 |           « Hide sidebar                                                                           |
 |                                                                                                    |
 
-|aaaaaaaa.aaaaaaaaaaaaa.............bcccccccc.aaaaaaaa.aaaaaaaa.aaaaaaaa.aaaaaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa.............bcccccccc.aaaaaaaa.aaaaaaaa.aaaaaaaa.aaa.aaa......aaa.aaaaaaaaaaa|
 |cccccccccccccccccaaaaaaaaaaaaaaaaaab................................................................|
 |dddeeeddddddddddddddddddddddddddddfb................................................................|
 |dddfffffffffffffffffffffffggghhhiiib................................................................|

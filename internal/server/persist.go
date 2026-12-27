@@ -100,7 +100,7 @@ func onlyPlace(saved, data []byte) bool {
 func content(v state.Saved) []byte {
 	v.Session.Recent = nil
 	for _, sp := range v.Session.Spaces {
-		sp.Cols, sp.Rows = 0, 0
+		sp.Cols, sp.Rows, sp.OneTab = 0, 0, false
 		for _, t := range sp.Tabs {
 			t.Cols, t.Rows = 0, 0
 			if t.Zoomed != "" {

@@ -346,6 +346,9 @@
             "stack.list",
             "stack.split",
             "stack.focus",
+            "stack.focus_last",
+            "stack.swap",
+            "stack.zoom",
             "stack.move_tab",
             "stack.split_tab",
             "stack.resize",
@@ -982,6 +985,10 @@
                       "description": "name of the space",
                       "type": "string"
                     },
+                    "one_tab": {
+                      "description": "the client whose size it has shows one tab at a time, so every tab has all of it",
+                      "type": "boolean"
+                    },
                     "pinned": {
                       "description": "listed above the spaces that are not pinned",
                       "type": "boolean"
@@ -1179,6 +1186,10 @@
                         }
                       ],
                       "description": "tabs in their order"
+                    },
+                    "zoomed": {
+                      "description": "each client sees only its active stack, which fills the space",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -1201,6 +1212,13 @@
           "view": {
             "description": "what the calling client looks at, only in the foreground",
             "properties": {
+              "active": {
+                "description": "active tab of every stack of the space",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
               "client": {
                 "description": "the calling client",
                 "type": "string"
@@ -1210,7 +1228,7 @@
                 "type": "string"
               },
               "shown": {
-                "description": "active tab of every stack of the space",
+                "description": "those of them in sight, only the tab in view while one stack shows alone",
                 "items": {
                   "type": "string"
                 },
@@ -1297,6 +1315,10 @@
               }
             },
             "type": "object"
+          },
+          "one_tab": {
+            "description": "the client shows only the active tab of the active stack",
+            "type": "boolean"
           },
           "rows": {
             "description": "height in character cells",
@@ -1702,6 +1724,10 @@
                       "description": "name of the space",
                       "type": "string"
                     },
+                    "one_tab": {
+                      "description": "the client whose size it has shows one tab at a time, so every tab has all of it",
+                      "type": "boolean"
+                    },
                     "pinned": {
                       "description": "listed above the spaces that are not pinned",
                       "type": "boolean"
@@ -1899,6 +1925,10 @@
                         }
                       ],
                       "description": "tabs in their order"
+                    },
+                    "zoomed": {
+                      "description": "each client sees only its active stack, which fills the space",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -1921,6 +1951,13 @@
           "view": {
             "description": "what the calling client looks at, only in the foreground",
             "properties": {
+              "active": {
+                "description": "active tab of every stack of the space",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
               "client": {
                 "description": "the calling client",
                 "type": "string"
@@ -1930,7 +1967,7 @@
                 "type": "string"
               },
               "shown": {
-                "description": "active tab of every stack of the space",
+                "description": "those of them in sight, only the tab in view while one stack shows alone",
                 "items": {
                   "type": "string"
                 },
@@ -2378,6 +2415,10 @@
                       "description": "name of the space",
                       "type": "string"
                     },
+                    "one_tab": {
+                      "description": "the client whose size it has shows one tab at a time, so every tab has all of it",
+                      "type": "boolean"
+                    },
                     "pinned": {
                       "description": "listed above the spaces that are not pinned",
                       "type": "boolean"
@@ -2575,6 +2616,10 @@
                         }
                       ],
                       "description": "tabs in their order"
+                    },
+                    "zoomed": {
+                      "description": "each client sees only its active stack, which fills the space",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -2597,6 +2642,13 @@
           "view": {
             "description": "what the calling client looks at, only in the foreground",
             "properties": {
+              "active": {
+                "description": "active tab of every stack of the space",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
               "client": {
                 "description": "the calling client",
                 "type": "string"
@@ -2606,7 +2658,7 @@
                 "type": "string"
               },
               "shown": {
-                "description": "active tab of every stack of the space",
+                "description": "those of them in sight, only the tab in view while one stack shows alone",
                 "items": {
                   "type": "string"
                 },
@@ -2672,6 +2724,10 @@
           "cols": {
             "description": "width in character cells",
             "type": "integer"
+          },
+          "one_tab": {
+            "description": "the client shows only the active tab of the active stack",
+            "type": "boolean"
           },
           "rows": {
             "description": "height in character cells",
@@ -7897,7 +7953,7 @@
                       "type": "string"
                     },
                     "rows": {
-                      "description": "height in character cells",
+                      "description": "height in character cells, with the row of its tabs unless it is at the top",
                       "type": "integer"
                     },
                     "tab": {
@@ -8051,6 +8107,60 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "stack.focus_last",
+      "summary": "Go to the stack used before the active one",
+      "view": "any",
+      "command": "qcrew stack focus-last"
+    },
+    {
+      "name": "stack.swap",
+      "summary": "Swap a stack with another one of its space",
+      "command": "qcrew stack swap",
+      "args": {
+        "properties": {
+          "stack": {
+            "description": "stack to swap",
+            "type": "string"
+          },
+          "with": {
+            "description": "stack to swap with",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stack",
+          "with"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "stack.zoom",
+      "summary": "Show the active stack of a space alone, or all of them again",
+      "command": "qcrew stack zoom",
+      "args": {
+        "properties": {
+          "mode": {
+            "description": "toggle (default), on or off",
+            "enum": [
+              "toggle",
+              "on",
+              "off"
+            ],
+            "type": "string"
+          },
+          "space": {
+            "description": "space whose active stack shows alone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space"
         ],
         "type": "object"
       }
@@ -12206,6 +12316,49 @@
                 },
                 "description": "with space.metadata the values of the space now",
                 "type": "object"
+              },
+              "view": {
+                "description": "what the receiver looks at now, if the event is about that",
+                "properties": {
+                  "active": {
+                    "description": "active tab of every stack of the space",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "client": {
+                    "description": "the calling client",
+                    "type": "string"
+                  },
+                  "pane": {
+                    "description": "focused pane",
+                    "type": "string"
+                  },
+                  "shown": {
+                    "description": "those of them in sight, only the tab in view while one stack shows alone",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "space": {
+                    "description": "space in view",
+                    "type": "string"
+                  },
+                  "stack": {
+                    "description": "active stack of the space",
+                    "type": "string"
+                  },
+                  "tab": {
+                    "description": "tab in view",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "client"
+                ],
+                "type": "object"
               }
             },
             "type": "object"
@@ -12358,6 +12511,10 @@
           "cols": {
             "description": "width in character cells",
             "type": "integer"
+          },
+          "one_tab": {
+            "description": "the client shows only the active tab of the active stack",
+            "type": "boolean"
           },
           "rows": {
             "description": "height in character cells",
@@ -12842,7 +12999,7 @@
     },
     {
       "name": "stacks.changed",
-      "summary": "the stacks of a space have other places or sizes"
+      "summary": "the stacks of a space have other places or sizes, or one shows alone, or no longer"
     },
     {
       "name": "group.created",
@@ -13311,6 +13468,49 @@
           "type": "string"
         },
         "description": "with space.metadata the values of the space now",
+        "type": "object"
+      },
+      "view": {
+        "description": "what the receiver looks at now, if the event is about that",
+        "properties": {
+          "active": {
+            "description": "active tab of every stack of the space",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "client": {
+            "description": "the calling client",
+            "type": "string"
+          },
+          "pane": {
+            "description": "focused pane",
+            "type": "string"
+          },
+          "shown": {
+            "description": "those of them in sight, only the tab in view while one stack shows alone",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "space": {
+            "description": "space in view",
+            "type": "string"
+          },
+          "stack": {
+            "description": "active stack of the space",
+            "type": "string"
+          },
+          "tab": {
+            "description": "tab in view",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client"
+        ],
         "type": "object"
       }
     },

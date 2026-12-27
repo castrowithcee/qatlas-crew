@@ -121,9 +121,9 @@ func touches(p point, t tile, gaps bool) bool {
 	return own || !gaps && (inRows && p.x == right || inCols && p.y == bottom)
 }
 
-// drawBorders draws the lines of all panes and names them in their upper one.
-func (m *Model) drawBorders(c *canvas, tiles []tile) {
-	_, tab := m.client.Tab()
+// drawBorders draws the lines of the panes of a group and names them in their
+// upper one.
+func (m *Model) drawBorders(c *canvas, g group, tiles []tile) {
 	typed := m.prompt() == nil // else the window of the prompt stands out
 	cells := borderCells{}
 	var focused *tile
@@ -138,7 +138,7 @@ func (m *Model) drawBorders(c *canvas, tiles []tile) {
 	}
 	framing := m.client.Framing()
 	if framing.NoGaps {
-		m.joinSplits(cells, tab)
+		joinSplits(cells, g)
 	}
 	for p, cell := range cells {
 		style := look.Current().Frame
@@ -157,13 +157,13 @@ func (m *Model) drawBorders(c *canvas, tiles []tile) {
 		if t.focused && typed {
 			style = look.Current().Focus
 		}
-		drawHeader(c, t, m.paneTitle(tab, t.id), style)
+		drawHeader(c, t, m.paneTitle(g.tab, t.id), style)
 	}
 }
 
-func (m *Model) joinSplits(cells borderCells, tab *state.Tab) {
-	area := m.layout().panes
-	for _, b := range tab.Borders() {
+func joinSplits(cells borderCells, g group) {
+	area := g.at
+	for _, b := range g.tab.Borders() {
 		r := within(area, b.Area)
 		if b.Side == state.Right {
 			x := area.X + b.Pos
@@ -204,25 +204,4 @@ func (m *Model) paneTitle(tab *state.Tab, id state.ID) string {
 		title = r.Title
 	}
 	return clean(title, false)
-}
-
-// borderRect is where the border of a split is dragged: the two lines that meet there, the one line they
-// share or the blank column between panes. ok is false if nothing shows there.
-func borderRect(area Rect, b state.Border, f state.Framing) (Rect, bool) {
-	off := f.Borders == state.FrameOff
-	if off && f.NoGaps {
-		return Rect{}, false
-	}
-	from, size := b.Pos-1, 2
-	switch {
-	case off:
-		size = 1
-	case f.NoGaps:
-		from, size = b.Pos, 1
-	}
-	r := within(area, b.Area)
-	if b.Side == state.Right {
-		return Rect{area.X + from, r.Y, size, r.Height}, true
-	}
-	return Rect{r.X, area.Y + from, r.Width, size}, true
 }

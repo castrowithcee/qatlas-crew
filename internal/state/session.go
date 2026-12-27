@@ -41,10 +41,13 @@ type Space struct {
 	Pinned   bool     `json:"pinned,omitempty"`
 	// Root divides the space into stacks, the leaves of the tree. Each shows one
 	// of its tabs, which are those of Tabs that name it, in the same order. Cols
-	// and Rows are the size of the client that acted last in the space.
-	Root *Node `json:"root,omitempty"`
-	Cols int   `json:"cols"`
-	Rows int   `json:"rows"`
+	// and Rows are the size of the client that acted last in the space, and OneTab
+	// says that it shows one tab at a time. Zoomed is set by ZoomStacks.
+	Root   *Node `json:"root,omitempty"`
+	Cols   int   `json:"cols"`
+	Rows   int   `json:"rows"`
+	OneTab bool  `json:"one_tab,omitempty"`
+	Zoomed bool  `json:"zoomed,omitempty"`
 
 	cell      Cell // of the size owner, zero if unknown
 	sizeOwner ClientID
@@ -59,7 +62,8 @@ type Group struct {
 }
 
 // Tab is a split tree of panes. An empty Name stands for the position in the
-// space. Cols and Rows are the size of its stack, whether it shows or not.
+// space. Cols and Rows are the size of the contents of its stack, whether it
+// shows or not.
 type Tab struct {
 	ID     ID     `json:"id"`
 	Name   string `json:"name"`

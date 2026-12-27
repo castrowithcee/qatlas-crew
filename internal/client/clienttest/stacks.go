@@ -39,6 +39,12 @@ func (s *Server) stack(method string, p params) error {
 		return s.session.FocusPane(me, t.PaneIDs()[0])
 	case api.MethodStackFocus:
 		return s.session.SelectStack(me, p.ID)
+	case api.MethodStackFocusLast:
+		return s.session.SelectLastStack(me)
+	case api.MethodStackSwap:
+		return s.session.SwapStacks(p.Stack, p.With)
+	case api.MethodStackZoom:
+		return s.zoomStacks(p)
 	case api.MethodStackMoveTab:
 		return s.session.MoveTabTo(p.Tab, p.Stack, p.Index)
 	case api.MethodStackSplitTab:
@@ -49,6 +55,25 @@ func (s *Server) stack(method string, p params) error {
 		return s.session.EvenStacks(p.Stack, sides[p.Side])
 	}
 	return nil // stack.list changes nothing
+}
+
+func (s *Server) zoomStacks(p params) error {
+	sp, err := s.session.FindSpace(p.Space)
+	if err != nil {
+		return err
+	}
+	return s.session.ZoomStacks(p.Space, p.Mode == api.ZoomOn || p.Mode != api.ZoomOff && !sp.Zoomed)
+}
+
+// view is that of the client, nil in the background. The caller holds mu.
+func (s *Server) view() *api.View {
+	v, err := s.session.View(me)
+	if err != nil || s.background {
+		return nil
+	}
+	shown, _ := s.session.ShownTabs(me)
+	active, _ := s.session.ActiveTabs(me)
+	return &api.View{Client: v.ID, Space: v.Space, Stack: v.Stack, Tab: v.Tab, Pane: v.Pane, Shown: shown, Active: active}
 }
 
 // stacks answers stack.list for the space in view. The caller holds mu.

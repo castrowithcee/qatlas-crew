@@ -5,16 +5,23 @@ import (
 	"slices"
 )
 
-// Stack is an area of a space that shows one of its tabs.
+// Stack is an area of a space that shows one of its tabs. Both places are in
+// the space. The row above Content has its tabs, see belowTabs. The column right
+// of it is for the line to a stack beside it.
 type Stack struct {
-	ID   ID
-	Rect Rect // in the space
+	ID      ID
+	Rect    Rect
+	Content Rect
 }
 
 func (sp *Space) full() Rect { return Rect{0, 0, sp.Cols, sp.Rows} }
 
+// Alone reports that a client sees one stack of the space at a time, which then
+// has the room of all.
+func (sp *Space) Alone() bool { return sp.Zoomed || sp.OneTab }
+
 // Stacks lists the stacks of the space in tree order, none if it comes from a
-// server that does not know them.
+// server that does not know them. In a space that is Alone each fills it.
 func (sp *Space) Stacks() []Stack {
 	if sp.Root == nil {
 		return nil
@@ -22,9 +29,26 @@ func (sp *Space) Stacks() []Stack {
 	tiles := sp.Root.tiles(sp.full(), nil)
 	out := make([]Stack, len(tiles))
 	for i, t := range tiles {
-		out[i] = Stack{ID: t.Pane, Rect: t.Rect}
+		if sp.Alone() {
+			t.Rect = sp.full()
+		}
+		out[i] = Stack{ID: t.Pane, Rect: t.Rect, Content: t.Rect.belowTabs()}
+		if t.Rect.X+t.Rect.W < sp.Cols {
+			out[i].Content.W = max(t.Rect.W-1, 1)
+		}
 	}
 	return out
+}
+
+// belowTabs is the room of a stack at r for the contents of its tabs, at least
+// one cell. At the top of the space the row of the tabs is outside of it. A stack
+// of a single row has no other one for its tabs.
+func (r Rect) belowTabs() Rect {
+	if r.Y > 0 && r.H > 1 {
+		r.Y, r.H = r.Y+1, r.H-1
+	}
+	r.W, r.H = max(r.W, 1), max(r.H, 1)
+	return r
 }
 
 func (sp *Space) stackIDs() (ids []ID) {
@@ -45,12 +69,22 @@ func (sp *Space) StackTabs(stack ID) []*Tab {
 	return out
 }
 
-// Borders lists the borders between the stacks of the space.
+// Borders lists the borders between the stacks of the space, none while it is
+// Alone.
 func (sp *Space) Borders() []Border {
-	if sp.Root == nil {
+	if sp.Root == nil || sp.Alone() {
 		return nil
 	}
 	return sp.Root.borders(sp.full(), nil)
+}
+
+// Neighbor returns the stack next to the given one in direction d, also while
+// the space is Alone. ok is false at the edge.
+func (sp *Space) Neighbor(stack ID, d Direction) (id ID, ok bool) {
+	if !d.valid() || !sp.hasStack(stack) {
+		return "", false
+	}
+	return neighbor(sp.Root.tiles(sp.full(), nil), stack, d)
 }
 
 func (sp *Space) hasStack(id ID) bool {
@@ -79,8 +113,23 @@ func (s *Session) FindStack(id ID) (*Space, error) {
 }
 
 // ShownTabs lists the tabs a client has in sight: the active one of every stack
-// of its space, in the order of Stacks.
+// of its space, in the order of Stacks. If the space is Alone or the client shows
+// one tab at a time, it is only that of the active stack.
 func (s *Session) ShownTabs(id ClientID) ([]ID, error) {
+	tabs, err := s.ActiveTabs(id)
+	if len(tabs) == 0 {
+		return nil, err
+	}
+	c := s.clients[id]
+	if sp, err := s.FindSpace(c.space); err == nil && (c.oneTab || sp.Alone()) {
+		return []ID{c.tab()}, nil
+	}
+	return tabs, nil
+}
+
+// ActiveTabs lists the active tab of every stack of the space a client looks at,
+// in sight or not, in the order of Stacks.
+func (s *Session) ActiveTabs(id ClientID) ([]ID, error) {
 	c, err := s.client(id)
 	if err != nil {
 		return nil, err
@@ -117,6 +166,50 @@ func (s *Session) SelectStack(id ClientID, stack ID) error {
 	return s.SelectTab(id, c.active[stack])
 }
 
+// SelectLastStack shows the stack a client used before its active one, in
+// whatever space that is. Without one nothing happens.
+func (s *Session) SelectLastStack(id ClientID) error {
+	c, err := s.client(id)
+	if err != nil {
+		return err
+	}
+	for _, pane := range c.recent {
+		if _, t, err := s.FindPane(pane); err == nil && t.Stack != c.stack[c.space] {
+			return s.SelectStack(id, t.Stack)
+		}
+	}
+	return nil
+}
+
+// SwapStacks exchanges the places of two stacks of one space.
+func (s *Session) SwapStacks(a, b ID) error {
+	sp, err := s.FindStack(a)
+	if err != nil {
+		return err
+	}
+	if !sp.hasStack(b) {
+		return fmt.Errorf("%w: stack %q is not in the space of %q", ErrInvalid, b, a)
+	}
+	la, _ := findLeaf(sp.Root, nil, a)
+	lb, _ := findLeaf(sp.Root, nil, b)
+	la.Stack, lb.Stack = b, a
+	s.stacksChanged(sp)
+	return nil
+}
+
+// ZoomStacks lets every client see only its active stack of a space, or with on
+// unset all of them again. Splitting ends it, and so does closing the last but
+// one. With one stack nothing happens.
+func (s *Session) ZoomStacks(space ID, on bool) error {
+	sp, err := s.FindSpace(space)
+	if err != nil || sp.Zoomed == on || on && sp.Root.leaf() {
+		return err
+	}
+	sp.Zoomed = on
+	s.stacksChanged(sp)
+	return nil
+}
+
 // SplitStack puts a new stack on side d of another one and returns its only tab,
 // which has one new pane. ratio is as in SplitPane, name and group as in NewTab.
 func (s *Session) SplitStack(stack ID, d Direction, ratio float64, name string, group ID) (ID, error) {
@@ -145,6 +238,7 @@ func (s *Session) putStack(sp *Space, beside ID, d Direction, ratio float64) ID 
 	leaf, _ := findLeaf(sp.Root, nil, beside)
 	id := s.newID(prefixStack)
 	sp.Root.splitLeaf(leaf, &Node{Stack: id}, d, ratio)
+	sp.Zoomed = false
 	s.emit(Event{Kind: EvStackCreated, Space: sp.ID, Stack: id})
 	return id
 }
@@ -265,6 +359,7 @@ func (s *Session) dropEmpty(sp *Space, stack ID) {
 		}
 	}
 	sp.Root.dropLeaf(leaf, parent)
+	sp.Zoomed = sp.Zoomed && !sp.Root.leaf()
 	s.emit(Event{Kind: EvStackClosed, Space: sp.ID, Stack: stack})
 	s.stacksChanged(sp)
 }
@@ -315,29 +410,27 @@ func (s *Session) stacksChanged(sp *Space) {
 	s.fit(sp, "")
 }
 
-// fit gives every tab of a space the size of its stack.
+// fit gives every tab of a space the room its stack has for it.
 func (s *Session) fit(sp *Space, by ClientID) {
 	for _, st := range sp.Stacks() {
 		for _, t := range sp.StackTabs(st.ID) {
-			if t.resize(st.Rect, sp.cell) {
+			if t.resize(st.Content, sp.cell) {
 				s.emit(Event{Kind: EvTabResized, Space: sp.ID, Tab: t.ID, Stack: st.ID, Client: by})
 			}
 		}
 	}
 }
 
-// resize gives a tab the size of its stack, which may be too small for a cell.
 func (t *Tab) resize(r Rect, cell Cell) (changed bool) {
-	cols, rows := max(r.W, 1), max(r.H, 1)
-	changed = t.Cols != cols || t.Rows != rows || t.cell != cell
-	t.Cols, t.Rows, t.cell = cols, rows, cell
+	changed = t.Cols != r.W || t.Rows != r.H || t.cell != cell
+	t.Cols, t.Rows, t.cell = r.W, r.H, cell
 	return changed
 }
 
-// addStacks puts the tabs of a space that was saved before there were stacks
-// into one of the size of the tab used last. It runs before Check, which refuses
-// what is broken.
-func (s *Session) addStacks() {
+// AddStacks puts the tabs of a space that comes from a time before there were
+// stacks into one of the size of the tab used last. It runs before Check, which
+// refuses what is broken.
+func (s *Session) AddStacks() {
 	for _, sp := range s.Spaces {
 		if sp == nil || len(sp.Tabs) == 0 || slices.ContainsFunc(sp.Tabs, func(t *Tab) bool {
 			return t == nil || checkNode(t.Root, false) != nil

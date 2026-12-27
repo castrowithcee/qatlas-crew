@@ -229,6 +229,9 @@ func (s *Server) news() []*proto.Message {
 		if e.Kind == state.EvNotice {
 			p.Text = s.notice
 		}
+		if (e.Kind == state.EvClientView || e.Kind == state.EvClientFocus) && e.Client == me {
+			p.View = s.view()
+		}
 		out = append(out, &proto.Message{Kind: proto.KindEvent, Method: e.Kind, Seq: e.Seq, Params: s.encode(p)})
 	}
 	return out
@@ -331,10 +334,7 @@ func (s *Server) snapshot() api.State {
 	if s.popup != "" {
 		st.Panes = append(st.Panes, s.describe(s.popup))
 	}
-	if v, err := s.session.View(me); err == nil && !s.background {
-		shown, _ := s.session.ShownTabs(me)
-		st.View = &api.View{Client: v.ID, Space: v.Space, Stack: v.Stack, Tab: v.Tab, Pane: v.Pane, Shown: shown}
-	}
+	st.View = s.view()
 	return st
 }
 
@@ -349,6 +349,9 @@ type params struct {
 	Side      string   `json:"side"`
 	Ratio     float64  `json:"ratio"`
 	Name      string   `json:"name"`
+	With      state.ID `json:"with"`
+	Mode      string   `json:"mode"`
+	OneTab    bool     `json:"one_tab"`
 	Index     int      `json:"index"`
 	Cols      int      `json:"cols"`
 	Rows      int      `json:"rows"`
@@ -400,7 +403,7 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 	case api.MethodClientBackground:
 		return s.place(p.Background == true)
 	case api.MethodClientResize:
-		return s.session.SetSize(me, p.Cols, p.Rows)
+		return errors.Join(s.session.SetSize(me, p.Cols, p.Rows), s.session.SetOneTab(me, p.OneTab))
 	case api.MethodSpaceCreate:
 		sp, err := s.session.FindSpace(s.newSpace(p))
 		return focus(sp.Tabs[0].PaneIDs()[0], err)

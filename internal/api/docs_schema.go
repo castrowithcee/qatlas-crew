@@ -21,6 +21,7 @@ var schemaDocs = map[string]string{
 	"api.Event.client":         "client concerned",
 	"api.Event.code":           "exit status, 128 plus the signal number if a signal ended the program",
 	"api.Event.text":           "copied text, label of a failed command or notice, untrusted",
+	"api.Event.view":           "what the receiver looks at now, if the event is about that",
 	"api.Event.info":           "the pane as it is now, unset if it is gone",
 	"api.Event.space_agents":   "most urgent agent status of the space",
 	"api.Event.tab_agents":     "most urgent agent status of the tab",

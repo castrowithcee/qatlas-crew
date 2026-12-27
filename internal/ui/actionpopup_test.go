@@ -87,7 +87,7 @@ func TestActionsListOrder(t *testing.T) {
 	}
 	f.requests()
 	f.press("enter")
-	if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "pane.split ") {
+	if got := f.requests(); len(got) != 1 || !strings.HasPrefix(got[0], "stack.split ") {
 		t.Errorf("requests %q", got)
 	}
 }
@@ -237,7 +237,7 @@ func TestActionsScreens(t *testing.T) {
 func TestActionsShowTheKeysInEffect(t *testing.T) {
 	f := start(t, wide, 30, panes)
 	ownKeys(t, f, "  prefix: ctrl+a\n  zoom: [ctrl+alt+z, prefix+y]\n  close_pane: prefix+x\n")
-	for name, key := range map[string]string{"zoom the pane": "ctrl+alt+z", "close the pane": "ctrl+a x", "split right": "this one"} {
+	for name, key := range map[string]string{"zoom the group": "ctrl+alt+z", "close the pane": "ctrl+a x", "split right": "to the right"} {
 		f.actions(name)
 		if row := f.listed()[0]; !strings.HasSuffix(row, key) {
 			t.Errorf("%s: %q", name, row)

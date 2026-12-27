@@ -102,7 +102,7 @@ func TestImagesShowWhereTheTerminalDrawsThem(t *testing.T) {
 func TestImagesFollowTheirPane(t *testing.T) {
 	f := startImages(t, tea.ImageProtocolKitty, onePane)
 	id := f.client.Focused()
-	pane := f.model.tiles(f.model.layout().panes)[0].inner
+	pane := f.model.tiles(f.model.layout())[0].inner
 	behind := placed(2, 10, 3)
 	behind.Behind = true
 	f.place(id, placed(1, 2, 3), behind)
@@ -128,7 +128,7 @@ func TestImagesFollowTheirPane(t *testing.T) {
 
 func TestImagesStayInTheirPane(t *testing.T) {
 	f := startImages(t, tea.ImageProtocolKitty, panes)
-	first := f.model.tiles(f.model.layout().panes)[0]
+	first := f.model.tiles(f.model.layout())[0]
 	large := placed(1, -3, -3)
 	large.Cols, large.Rows, large.Width, large.Height = 200, 60, 2000, 1200
 	f.place(first.id, large)

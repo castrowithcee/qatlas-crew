@@ -1,4 +1,4 @@
-|  1   ×   +   ◫ Split   ⤢   ≡   Actions |
+|  1   ×  +  ◫ Split     ⤢   ≡   Actions |
 |┌──────────────────┐┌──────────────────┐|
 |│focused          ▕││other            ▕│|
 |│                 ▕││                 ▕│|
@@ -12,7 +12,7 @@
 |└──────────────────┘└──────────────────┘|
 |                                        |
 
-|aaaaaaaa.bbb.bbbbbbbbb.bbb.bbb.bbbbbbbbb|
+|aaaaaaaabbbbbbbbbbbb...bbb.bbb.bbbbbbbbb|
 |ccccccccccccccccccccdddddddddddddddddddd|
 |c.................ecd.................ed|
 |c.................ecd.................ed|

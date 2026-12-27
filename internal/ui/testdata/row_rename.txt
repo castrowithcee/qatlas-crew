@@ -1,11 +1,11 @@
-| ‹   my we     build    ›   +     ◫ Split   ⤢   ≡   Actions |
+| my we     build    ]0;evillogs   +   ◫     ⤢   ≡   Actions |
 |                                                            |
 |                                                            |
 
-|aaa.bbbbbbbbb.aaaaaaaa.aaa.aaa...aaaaaaaaa.aaa.aaa.aaaaaaaaa|
+|aaaaaaaaa.bbbbbbbb.bbbbbbbbbbbbb.bbb.bbb...bbb.bbb.bbbbbbbbb|
 |............................................................|
 |............................................................|
 
-a "\x1b[2;7m"
-b "\x1b[1;7;4;34m"
-cursor 8,0 shape 0 blink true
+a "\x1b[1;7;4;34m"
+b "\x1b[2;7m"
+cursor 4,0 shape 0 blink true

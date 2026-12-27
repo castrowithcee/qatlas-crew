@@ -12,7 +12,7 @@
 |                        press it twice ▕|
 |  Split right                 ctrl+b v ▕|
 |  Split down                  ctrl+b - ▕|
-|  Focus the pane on the left           ▕|
+|  Focus the group on the left          ▕|
 |                        ctrl+b h, left ▕|
 
 |.aaaab..................................|

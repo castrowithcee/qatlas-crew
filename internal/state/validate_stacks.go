@@ -13,6 +13,9 @@ func validateStacks(sp *Space, use func(ID)) (errs []error) {
 	if err := checkCover(sp.Root.tiles(Rect{0, 0, sp.Cols, sp.Rows}, nil), sp.Cols, sp.Rows); err != nil {
 		errs = append(errs, fmt.Errorf("stacks of space %s: %w", sp.ID, err))
 	}
+	if sp.Zoomed && sp.Root.leaf() {
+		errs = append(errs, fmt.Errorf("space %s zooms its only stack", sp.ID))
+	}
 	held := 0
 	for _, st := range sp.Stacks() {
 		use(st.ID)
@@ -22,7 +25,7 @@ func validateStacks(sp *Space, use func(ID)) (errs []error) {
 		}
 		held += len(tabs)
 		for _, t := range tabs {
-			if want := *t; want.resize(st.Rect, sp.cell) {
+			if want := *t; want.resize(st.Content, sp.cell) {
 				errs = append(errs, fmt.Errorf("tab %s is %dx%d, its stack %dx%d", t.ID, t.Cols, t.Rows, want.Cols, want.Rows))
 			}
 		}
@@ -58,7 +61,8 @@ func (s *Session) validateClients() (errs []error) {
 }
 
 func (c *client) owns(sp *Space) bool {
-	return c != nil && !c.behind && c.space == sp.ID && c.cols == sp.Cols && c.rows == sp.Rows && c.cell == sp.cell
+	return c != nil && !c.behind && c.space == sp.ID && c.cols == sp.Cols && c.rows == sp.Rows &&
+		c.cell == sp.cell && c.oneTab == sp.OneTab
 }
 
 func (c *client) validateIn(sp *Space, stacks []Stack) (errs []error) {

@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  1   ×   +   ◫       ▱ Files   ❯ With terminal   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │secret.conf
  · demo                  │────────────────────────────────────────────────────────────────
                          │Sudo is open for 5 more minutes.

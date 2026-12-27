@@ -10,7 +10,7 @@ import (
 
 // textOf is what the screen shows in the surface.
 func (f *fixture) textOf(id string) string {
-	screen := f.frame()
+	screen, id := f.frame(), f.ownSurface(id)
 	for _, s := range f.model.router.surfaces {
 		if s.ID != id {
 			continue

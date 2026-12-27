@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +  ▱   ✎   ◫   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×  +  ◫    ▱   ✎   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │┌ claude ──────────┐┌─────────────────┐|
 | · one                   ││left              ││upper right      │|
 |                         ││pane              ││                 │|
@@ -15,7 +15,7 @@
 |      « Hide sidebar      └──────────────────┘└─────────────────┘|
 |                                                                 |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaa.aaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaa..aaa.aaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaabd.eeeeee.dddddddddddbbbbbbbbbbbbbbbbbbb|
 |fffgggfffffffffffffffffffbd..................db.................b|
 |.........................bd..................db.................b|

@@ -136,7 +136,7 @@ func (m *Model) keepsSelection() bool {
 		m.picker != nil || m.rename != nil || m.mode.kind != noMode || m.areaHasKeys() {
 		return false
 	}
-	return slices.ContainsFunc(m.tiles(m.layout().panes), func(t tile) bool { return t.id == m.mark.pane })
+	return slices.ContainsFunc(m.tiles(m.layout()), func(t tile) bool { return t.id == m.mark.pane })
 }
 
 // selecting handles the left button in a pane whose program does not take it.
@@ -239,7 +239,7 @@ func (m *Model) edge() (tile, int) {
 	if !m.mark.dragging {
 		return tile{}, 0
 	}
-	for _, t := range m.tiles(m.layout().panes) {
+	for _, t := range m.tiles(m.layout()) {
 		if t.id != m.mark.pane || t.screen == nil {
 			continue
 		}

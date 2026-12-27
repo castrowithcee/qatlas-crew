@@ -41,6 +41,7 @@ var queryDocs = map[string]string{
 	"api.Event.client":       "client concerned",
 	"api.Event.code":         "exit status of pane.exited",
 	"api.Event.text":         "text of the event, untrusted",
+	"api.Event.view":         "what the receiver looks at now",
 	"api.Event.info":         "the pane as it is now",
 	"api.Event.space_agents": "most urgent agent status in the space",
 	"api.Event.tab_agents":   "most urgent agent status in the tab",

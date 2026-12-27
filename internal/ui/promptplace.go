@@ -72,7 +72,7 @@ func (m *Model) promptPlaces() []promptPlace {
 	if len(m.prompts) == 0 || m.covered() {
 		return nil
 	}
-	_, places := m.fitPrompts(m.layout().panes)
+	_, places := m.fitPrompts(m.layout())
 	return places
 }
 
@@ -86,27 +86,29 @@ func (m *Model) placeOf(w *promptWindow) (promptPlace, bool) {
 	return promptPlace{}, false
 }
 
-// fitPrompts makes room for the windows in area and returns the terminals that still show. The window with the focus
-// has the area alone where its own terminal is too small.
-func (m *Model) fitPrompts(area Rect) (tiles []tile, places []promptPlace) {
-	for _, t := range m.frames(area) {
-		w := m.promptOf(t.id)
-		if w == nil {
-			tiles = append(tiles, t)
-			continue
-		}
-		alone := t
-		p := m.placePrompt(w, &t, area)
-		if p.covers && t.focused && m.mode.kind == copyModeOn { // which has to be seen
-			tiles = append(tiles, alone)
-			continue
-		}
-		if p.as == "" && t.focused {
-			p.box = area
-			return nil, []promptPlace{p}
-		}
-		if places = append(places, p); !p.covers {
-			tiles = append(tiles, t)
+// fitPrompts makes room for the windows in the groups and returns the terminals that still show. The window with the
+// focus has the room of all groups alone where its own terminal is too small.
+func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
+	for _, g := range l.groups {
+		for _, t := range m.frames(g) {
+			w := m.promptOf(t.id)
+			if w == nil {
+				tiles = append(tiles, t)
+				continue
+			}
+			alone := t
+			p := m.placePrompt(w, &t, g.at)
+			if p.covers && t.focused && m.mode.kind == copyModeOn { // which has to be seen
+				tiles = append(tiles, alone)
+				continue
+			}
+			if p.as == "" && t.focused {
+				p.box = l.panes
+				return nil, []promptPlace{p}
+			}
+			if places = append(places, p); !p.covers {
+				tiles = append(tiles, t)
+			}
 		}
 	}
 	return tiles, places

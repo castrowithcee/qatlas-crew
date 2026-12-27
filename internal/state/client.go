@@ -16,6 +16,7 @@ type client struct {
 	space      ID
 	cols, rows int
 	cell       Cell
+	oneTab     bool      // see SetOneTab
 	focus      map[ID]ID // tab -> focused pane
 	stack      map[ID]ID // space -> active stack
 	active     map[ID]ID // stack -> active tab
@@ -156,6 +157,23 @@ func (s *Session) SetCell(id ClientID, cell Cell) error {
 	return s.SetSize(id, c.cols, c.rows)
 }
 
+// SetOneTab records that a client shows one tab at a time, whatever the stacks. It
+// is a part of its size: once that counts for a space, every tab there has all of it.
+func (s *Session) SetOneTab(id ClientID, on bool) error {
+	c, err := s.client(id)
+	if err != nil || c.oneTab == on {
+		return err
+	}
+	c.oneTab = on
+	if err := s.SetSize(id, c.cols, c.rows); err != nil {
+		return err
+	}
+	if !c.behind { // it has other tabs in sight, whether or not a size changed
+		s.emitView(c, EvClientView)
+	}
+	return nil
+}
+
 // CellOf returns the cell size of a client's terminal, zero if unknown.
 func (s *Session) CellOf(id ClientID) Cell {
 	if c, ok := s.clients[id]; ok {
@@ -195,8 +213,12 @@ func (s *Session) act(c *client) {
 		return
 	}
 	sp.sizeOwner = c.id
-	if sp.Cols != c.cols || sp.Rows != c.rows || sp.cell != c.cell {
-		sp.Cols, sp.Rows, sp.cell = c.cols, c.rows, c.cell
+	other := sp.OneTab != c.oneTab
+	if other || sp.Cols != c.cols || sp.Rows != c.rows || sp.cell != c.cell {
+		sp.Cols, sp.Rows, sp.cell, sp.OneTab = c.cols, c.rows, c.cell, c.oneTab
+		if other {
+			s.emit(Event{Kind: EvStacksChanged, Space: sp.ID, Client: c.id})
+		}
 		s.fit(sp, c.id)
 	}
 }
@@ -256,6 +278,10 @@ func (s *Session) view(c *client, kind string) {
 	s.lastActive = c.id
 	s.normalize()
 	s.act(c)
+	s.emitView(c, kind)
+}
+
+func (s *Session) emitView(c *client, kind string) {
 	tab := c.tab()
 	s.emit(Event{Kind: kind, Space: c.space, Stack: c.stack[c.space], Tab: tab, Pane: c.focus[tab], Client: c.id})
 }

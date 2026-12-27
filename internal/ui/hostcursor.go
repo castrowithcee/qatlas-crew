@@ -145,7 +145,7 @@ func (m *Model) observeCursor() {
 	case m.float != nil:
 		t = m.floatTile()
 	default:
-		for _, pane := range m.tiles(m.layout().panes) {
+		for _, pane := range m.tiles(m.layout()) {
 			if pane.focused {
 				t = pane
 			}
