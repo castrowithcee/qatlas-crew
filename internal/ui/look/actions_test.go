@@ -10,6 +10,7 @@ import (
 
 func TestEveryActionIconShowsAsOneCellInEveryForm(t *testing.T) {
 	set := NewIcons([]string{})
+	files := map[tui.IconName]bool{IconFile: true, IconCode: true, IconText: true, IconSettings: true}
 	if err := set.Check(IconNames()...); err != nil {
 		t.Fatal(err)
 	}
@@ -25,8 +26,8 @@ func TestEveryActionIconShowsAsOneCellInEveryForm(t *testing.T) {
 			if len(images) != 0 || ansi.StringWidth(glyph) != 1 {
 				t.Errorf("%+v %s: %q and %d images, want one cell", form, name, glyph, len(images))
 			}
-			// The kit draws a folder alike for the areas and the files.
-			if other, twice := seen[glyph]; twice {
+			// The kit draws a folder alike for the areas and the files, and here all files have one symbol.
+			if other, twice := seen[glyph]; twice && !(files[other] && files[name]) {
 				t.Errorf("%+v: %s and %s both show as %q", form, other, name, glyph)
 			}
 			seen[glyph] = name

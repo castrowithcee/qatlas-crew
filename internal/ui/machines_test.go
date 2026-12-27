@@ -79,7 +79,7 @@ func (f *fleet) serve(target string) *proto.Conn {
 	s, conn := clienttest.Start(f.t, func(s *state.Session) {
 		setup(s)
 		if files {
-			_, _ = s.NewTabOf(state.KindFiles, "/srv", spaceID, "", "", "")
+			_, _ = s.NewTabOf(state.Content{Kind: state.KindFiles, Dir: "/srv"}, spaceID, "", "", "")
 		}
 	}, f.lacks[target]...)
 	f.disk(target).Serve(s)

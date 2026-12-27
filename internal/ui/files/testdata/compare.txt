@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                 ▱ Files   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files   ▯ ● main.go ×   +   ◫ Split   ▱ Files   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │main.go
  · demo                  │──────────────────────────────────────────────────────────────────────────
                          │Changed on disk.

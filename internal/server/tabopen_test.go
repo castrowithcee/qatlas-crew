@@ -435,3 +435,69 @@ func TestStatusOfATabWithoutATerminal(t *testing.T) {
 		t.Errorf("stand %+v", got.PaneGit)
 	}
 }
+
+func TestOpenFilesInTabs(t *testing.T) {
+	c, at, dir := gitSpace(t)
+	outside := t.TempDir()
+	open := func(root, path string) api.TabOpened {
+		t.Helper()
+		return c.open(api.TabOpen{Kind: state.KindFile, Space: at.Space, Dir: root, Path: path})
+	}
+	first, second := open("", "cmd/main.go"), open("", "main.go")
+	if first.Tab == second.Tab || first.AlreadyOpen || second.AlreadyOpen {
+		t.Fatalf("opened %+v and %+v", first, second)
+	}
+	for _, again := range []api.TabOpened{open("", "cmd/main.go"), open(dir, "cmd/main.go"), open(filepath.Join(dir, "cmd")+"/", "main.go")} {
+		if again.Tab != first.Tab || !again.AlreadyOpen {
+			t.Errorf("opened again %+v, want %+v", again, first)
+		}
+	}
+	far := open(outside, "hosts") // it need not be there
+	st := c.state()
+	if a, b := tabIn(t, st, first.Tab), tabIn(t, st, far.Tab); a.Dir != dir || a.Path != "cmd/main.go" || b.Dir != outside || b.Path != "hosts" {
+		t.Errorf("tabs %+v and %+v", a, b)
+	}
+	var path api.FullPath
+	c.must(api.MethodPathOf, api.PathAt{FilesAt: api.FilesAt{Space: far.Tab, Path: "hosts"}}, &path)
+	if path.Path != filepath.Join(outside, "hosts") {
+		t.Errorf("path %q", path.Path)
+	}
+	for _, bad := range []api.TabOpen{
+		{Kind: state.KindFile}, {Kind: state.KindFile, Path: "../x"}, {Kind: state.KindFile, Path: "/etc/hosts"},
+		{Kind: state.KindFile, Dir: "here", Path: "x"}, {Kind: state.KindFiles, Path: "x"}, {Kind: state.KindGit, Dir: dir},
+	} {
+		c.wantCode(api.CodeInvalid, api.MethodTabOpen, bad)
+	}
+}
+
+func TestLayoutAndSessionKeepFiles(t *testing.T) {
+	save, dir := t.TempDir(), t.TempDir()
+	fake := newFake()
+	s := startSaved(t, fake, save, time.Hour)
+	c := s.drawsTabs(80, 24)
+	file := func(path string) api.LayoutTerminal {
+		return api.LayoutTerminal{Kind: state.KindFile, Dir: dir, Path: path}
+	}
+	want := stackOf(file("a.go"), file("b.go"))
+	var made, again api.LayoutApplied
+	layout := api.Layout{Format: api.LayoutFormat, Root: want}
+	c.must(api.MethodLayoutApply, api.LayoutApply{NewSpace: true, Layout: layout}, &made)
+	wantLayout(t, c.exported(made.Space).Root, want)
+	layout.Root = stackOf(file("b.go"), file("c.go"), file("c.go"))
+	c.must(api.MethodLayoutApply, api.LayoutApply{Space: made.Space, Layout: layout}, &again)
+	if again.Tabs[0] != made.Tabs[1] || again.Tabs[1] != again.Tabs[2] || again.Tabs[1] == "" {
+		t.Errorf("applied again %+v after %+v", again, made)
+	}
+	for _, bad := range []api.LayoutTerminal{file(""), file("../x"), {Kind: state.KindFiles, Dir: dir, Path: "x"}, {Path: "x"}} {
+		c.wantCode(api.CodeInvalid, api.MethodLayoutApply,
+			api.LayoutApply{NewSpace: true, Layout: api.Layout{Format: api.LayoutFormat, Root: stackOf(bad)}})
+	}
+	before := c.state()
+	s.stop()
+
+	s = startSaved(t, newFake(), save, time.Hour)
+	c = s.drawsTabs(80, 24)
+	if a, b := encode(before.Spaces), encode(c.state().Spaces); string(a) != string(b) {
+		t.Errorf("restored %s, want %s", b, a)
+	}
+}

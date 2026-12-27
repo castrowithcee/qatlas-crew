@@ -77,6 +77,10 @@ type Host interface {
 	ToTerminal()
 	// OpenRepo opens the tab with the repositories of the same space with one of them, named as git.repos does.
 	OpenRepo(repo string)
+	// OpenFile opens a file, named by Root and Path, in a tab of its own.
+	OpenFile(at api.FilesAt, spot FileSpot)
+	// EditedElsewhere goes to another tab where the file of this one is being edited, and reports whether there is one.
+	EditedElsewhere() bool
 	// OpenFiles opens the tab with the files of the same space with a folder in it, named by its parts.
 	OpenFiles(dir []string)
 	// OpenSpace makes a space for a folder of the server and shows it.
@@ -252,7 +256,7 @@ func (h areaHost) ToTerminal() {
 }
 
 func (h areaHost) OpenRepo(repo string) {
-	h.open(state.KindGit, func(a Area) {
+	h.open(api.TabOpen{Kind: state.KindGit}, func(a Area) {
 		if r, ok := a.(RepoShower); ok {
 			r.ShowRepo(repo)
 		}
@@ -260,19 +264,20 @@ func (h areaHost) OpenRepo(repo string) {
 }
 
 func (h areaHost) OpenFiles(dir []string) {
-	h.open(state.KindFiles, func(a Area) {
+	h.open(api.TabOpen{Kind: state.KindFiles}, func(a Area) {
 		if d, ok := a.(DirShower); ok {
 			d.ShowDir(dir)
 		}
 	})
 }
 
-// open shows the tab of the kind for the same space or group and has ask say what to show there.
-func (h areaHost) open(kind state.Kind, ask func(Area)) {
+// open shows the tab of p for the same space or group and has ask say what to show there.
+func (h areaHost) open(p api.TabOpen, ask func(Area)) {
 	if h.gone() {
 		return
 	}
-	h.m.openAreaFor(kind, h.of.space, h.of.group, func(a *areaTab) {
+	p.Space, p.Group = h.of.space, h.of.group
+	h.m.openTab(p, func(a *areaTab) {
 		ask(a.Area)
 		a.told = false // so that AreaShown comes again
 	})
@@ -426,7 +431,7 @@ func (m *Model) workNote(id state.ID) []string {
 	if work == WorkAtRisk {
 		return []string{"Unsaved changes will be lost."}
 	}
-	return []string{"Unsaved changes in Files are kept as a draft."}
+	return []string{"Unsaved changes are kept as a draft."}
 }
 
 // forgoes returns what the answer to a question with workNote has to do: the user agrees to lose what is at risk now.

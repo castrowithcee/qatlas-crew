@@ -20,11 +20,10 @@ const (
 	maxEdit = 2 << 20
 )
 
-// buffer is a file being edited. It is shared by the spaces that show it and
-// stays until it is closed, whatever leaves the screen.
+// buffer is what is edited of a file. It stays until it is closed, whatever
+// leaves the screen.
 type buffer struct {
-	root, path string
-	editor     *tui.Editor
+	editor *tui.Editor
 	// base is the revision the edits are made on, encoding and eol those of its
 	// content, which saving keeps.
 	base, encoding, eol string
@@ -51,23 +50,19 @@ type buffer struct {
 	changes int  // counts changes of the text
 }
 
-func bufferKey(root, path string) string { return root + "\x00" + path }
-
-func (b *buffer) at() api.FilesAt { return api.FilesAt{Root: b.root, Path: b.path} }
-
 func (b *buffer) dirty() bool { return !b.closed && (b.restored || b.editor.Modified()) }
 
 func (b *buffer) say(note string, failed bool) { b.note, b.failed = note, failed }
 
-func (a *Area) newEditor(path, text string) (*tui.Editor, error) {
+func (f *File) newEditor(text string) (*tui.Editor, error) {
 	keys, ids := look.EditorKeys()
 	translator, err := tui.NewTranslator(i18n.English, i18n.Catalogs[tui.TextID]{}, keys)
 	if err != nil {
 		return nil, err
 	}
-	spec := tui.EditorSpec{Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(path)}
+	spec := tui.EditorSpec{Keys: ids, MaxBytes: maxEdit, Numbers: true, Lists: isMarkdown(f.path)}
 	if len(text) <= maxColored {
-		syntax := a.syntax
+		syntax, path := f.syntax, f.path
 		spec.Highlight = func(s string) [][]tui.TextSpan { return syntax.Highlight(path, s) }
 	}
 	e, err := tui.NewEditor(spec, keys, translator)
@@ -82,67 +77,62 @@ func isMarkdown(name string) bool {
 	return ext == ".md" || ext == ".markdown"
 }
 
-// Attach implements ui.Hosted.
-func (a *Area) Attach(h ui.Host) { a.host = h }
+// editable reports that the editor can open: for a text, or for a draft whose file is gone.
+func (f *File) editable() bool {
+	d := f.doc
+	return d.view != nil && d.message == "" || d.gone && f.kept
+}
 
-// editable reports that the open file can be edited.
-func (d *document) editable() bool { return d.root != "" && d.view != nil && d.message == "" }
-
-// startEdit asks who edits the open file.
-func (a *Area) startEdit(p *place) {
-	d := p.file
-	if d == nil || !d.editable() || p.opening {
+// startEdit asks who edits the file.
+func (f *File) startEdit() {
+	d := f.doc
+	switch {
+	case f.Editing() || f.opening || !f.editable() || f.host.EditedElsewhere():
 		return
-	}
-	if b := a.buffers[bufferKey(d.root, d.path)]; b != nil && !b.closed {
-		p.edit = b
-		a.watch(b)
+	case d.gone:
+		f.editLost()
 		return
-	}
-	if d.sudo {
+	case d.sudo:
 		// No external editor is started with sudo, and no draft is read or kept.
-		a.offer(p, d, d.content, api.Draft{Available: true}, nil)
+		f.offer(d, d.content, api.Draft{Available: true}, nil)
 		return
 	}
-	p.opening = true
-	req := api.FilesEdit{FilesAt: api.FilesAt{Space: p.space, Root: d.root, Path: d.path}, Focus: true}
-	direct(a, api.MethodFilesEdit, req, func(res api.FileEditing, err error) {
-		p.opening = false
-		if p.file != d || !a.shown {
+	f.opening = true
+	at := f.at()
+	at.Space = f.space
+	direct(f, api.MethodFilesEdit, api.FilesEdit{FilesAt: at, Focus: true}, func(res api.FileEditing, err error) {
+		f.opening = false
+		if f.doc != d || !f.shown {
 			return
 		}
 		switch {
 		case err != nil:
 			d.note = "Could not edit: " + reason(err)
 		case !res.External:
-			a.load(p, d)
+			f.load(d)
 		case res.Reason != "":
-			a.host.Ask(ui.Question{
+			f.host.Ask(ui.Question{
 				Title: "External editor", Lines: []string{"It cannot start: " + res.Reason + "."},
-				Choices: []ui.Choice{{Label: "Edit here", Msg: editHereMsg{p, d}}, {Label: "Cancel"}},
+				Choices: []ui.Choice{{Label: "Edit here", Msg: editHereMsg{d}}, {Label: "Cancel"}},
 			})
 		default:
 			d.note = "Editing in a new tab."
-			a.host.ToTerminal()
+			f.host.ToTerminal()
 		}
 	})
 }
 
-type editHereMsg struct {
-	place *place
-	doc   *document
-}
+type editHereMsg struct{ doc *document }
 
 // load reads the file again for the editor, then asks for a draft.
-func (a *Area) load(p *place, d *document) {
-	if p.file != d || p.opening {
+func (f *File) load(d *document) {
+	if f.doc != d || f.opening {
 		return
 	}
-	p.opening = true
-	at := api.FilesAt{Root: d.root, Path: d.path}
-	direct(a, api.MethodFilesRead, api.FilesRead{FilesAt: at}, func(content api.FileContent, err error) {
+	f.opening = true
+	direct(f, api.MethodFilesRead, api.FilesRead{FilesAt: f.at()}, func(content api.FileContent, err error) {
 		if err != nil || content.Status != api.FileText {
-			p.opening = false
+			f.opening = false
 			why := "it is no longer a text file of a size to edit"
 			if err != nil {
 				why = reason(err)
@@ -150,18 +140,36 @@ func (a *Area) load(p *place, d *document) {
 			d.note = "Could not open the file in the editor: " + why
 			return
 		}
-		direct(a, api.MethodDraftRead, at, func(draft api.Draft, draftErr error) {
-			p.opening = false
-			if p.file != d || !a.shown {
-				return
+		direct(f, api.MethodDraftRead, f.at(), func(draft api.Draft, draftErr error) {
+			f.opening = false
+			if f.doc == d && f.shown {
+				f.offer(d, content, draft, draftErr)
 			}
-			a.offer(p, d, content, draft, draftErr)
 		})
 	})
 }
 
+// editLost opens the draft of a file that is gone.
+func (f *File) editLost() {
+	d := f.doc
+	f.opening = true
+	direct(f, api.MethodDraftRead, f.at(), func(draft api.Draft, err error) {
+		f.opening = false
+		switch {
+		case f.doc != d || !d.gone:
+		case err != nil:
+			d.note = "The draft cannot be read: " + reason(err) + "."
+		case !draft.Found:
+			f.kept = false
+		default:
+			if b := f.openDraft(d, draft); b != nil {
+				b.gone = true
+			}
+		}
+	})
+}
+
 type offered struct {
-	place   *place
 	doc     *document
 	content api.FileContent
 	draft   api.Draft
@@ -173,8 +181,7 @@ type restoreMsg struct {
 }
 
 // offer asks about a draft that was found, and else opens the editor.
-func (a *Area) offer(p *place, d *document, content api.FileContent, draft api.Draft, err error) {
-	o := offered{p, d, content, draft}
+func (f *File) offer(d *document, content api.FileContent, draft api.Draft, err error) {
 	var note string
 	switch {
 	case err != nil:
@@ -182,52 +189,71 @@ func (a *Area) offer(p *place, d *document, content api.FileContent, draft api.D
 	case !draft.Available:
 		note = "Drafts are not kept here."
 	case draft.Found:
-		lines := []string{"Unsaved changes of " + d.path + " were kept."}
+		lines := []string{"Unsaved changes of " + f.path + " were kept."}
 		if draft.Revision != content.Revision {
 			lines = append(lines, "The file changed since then.")
 		}
-		a.host.Ask(ui.Question{Title: "Draft found", Lines: lines, Choices: []ui.Choice{
+		o := offered{d, content, draft}
+		f.host.Ask(ui.Question{Title: "Draft found", Lines: lines, Choices: []ui.Choice{
 			{Label: "Restore", Msg: restoreMsg{o, true}}, {Label: "Discard", Msg: restoreMsg{o, false}},
 			{Label: "Cancel"},
 		}})
 		return
 	}
-	if b := a.openBuffer(o, content.Text, content.Revision, content.Encoding, content.EOL); b != nil && note != "" {
+	if b := f.openFile(d, content); b != nil && note != "" {
 		b.say(note, false)
 		b.draft.off = true
 	}
 }
 
 // restore takes the answer about a draft.
-func (a *Area) restore(msg restoreMsg) {
-	o := msg.offered
-	if o.place.file != o.doc {
+func (f *File) restore(msg restoreMsg) {
+	c, d := msg.content, msg.draft
+	if f.doc != msg.doc || f.Editing() {
 		return
 	}
-	c, d := o.content, o.draft
 	if !msg.restore {
-		if b := a.openBuffer(o, c.Text, c.Revision, c.Encoding, c.EOL); b != nil {
+		if b := f.openFile(msg.doc, c); b != nil {
 			b.draft.kept = true
-			a.dropDraft(b)
+			f.dropDraft(b)
 		}
 		return
 	}
-	b := a.openBuffer(o, d.Text, d.Revision, d.Encoding, d.EOL)
+	b := f.openDraft(msg.doc, d)
 	if b == nil {
 		return
 	}
+	b.foreign(c)
 	b.restored = d.Text != c.Text || d.Revision != c.Revision
-	b.draft.kept, b.draft.stored = true, b.changes
 	if d.Revision != c.Revision {
 		b.disk = &c
 	}
-	a.syncDraft(b)
+	f.syncDraft(b)
+}
+
+// openFile edits what the file holds.
+func (f *File) openFile(d *document, c api.FileContent) *buffer {
+	b := f.openBuffer(d, c.Text)
+	if b != nil {
+		b.base, b.encoding, b.eol = c.Revision, c.Encoding, c.EOL
+		b.foreign(c)
+	}
+	return b
+}
+
+// openDraft goes on with a draft, which the server has already.
+func (f *File) openDraft(d *document, draft api.Draft) *buffer {
+	b := f.openBuffer(d, draft.Text)
+	if b != nil {
+		b.base, b.encoding, b.eol = draft.Revision, draft.Encoding, draft.EOL
+		b.restored, b.draft.kept, b.draft.stored = true, true, b.changes
+	}
+	return b
 }
 
 // openBuffer puts the editor on the screen.
-func (a *Area) openBuffer(o offered, text, revision, encoding, eol string) *buffer {
-	d := o.doc
-	e, err := a.newEditor(d.path, text)
+func (f *File) openBuffer(d *document, text string) *buffer {
+	e, err := f.newEditor(text)
 	if errors.Is(err, tui.ErrEditorTooLarge) {
 		d.note = "Too large to edit."
 		return nil
@@ -236,12 +262,12 @@ func (a *Area) openBuffer(o offered, text, revision, encoding, eol string) *buff
 		d.note = "Could not open the editor: " + err.Error()
 		return nil
 	}
-	b := &buffer{root: d.root, path: d.path, editor: e, base: revision, encoding: encoding, eol: eol}
+	if d.view != nil {
+		goToLine(e, f.topLine(d.view)+1)
+	}
+	b := &buffer{editor: e}
 	b.draft.stored, b.draft.tried = -1, -1
-	b.foreign(o.content)
-	a.placeCursor(d, e)
-	a.buffers[bufferKey(b.root, b.path)] = b
-	o.place.edit = b
+	f.buf, f.kept = b, false
 	return b
 }
 
@@ -256,18 +282,19 @@ func (b *buffer) foreign(content api.FileContent) {
 // maxSteps bounds the way of the cursor to the line that was read.
 const maxSteps = 20_000
 
-// placeCursor starts the editor where the file was read. The editor can only be
-// moved by its keys.
-func (a *Area) placeCursor(d *document, e *tui.Editor) {
-	if d.view == nil {
-		return
-	}
-	for line := a.topLine(d.view) + 1; ; {
+// goToLine moves the cursor of an editor, which only its keys can.
+func goToLine(e *tui.Editor, line int) {
+	line = min(line, maxSteps)
+	for {
 		at, column := e.Position()
-		if at >= min(line, maxSteps) {
+		key := tea.KeyDown
+		switch {
+		case at == line:
 			return
+		case at > line:
+			key = tea.KeyUp
 		}
-		e.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+		e.Update(tea.KeyPressMsg{Code: key})
 		if next, col := e.Position(); next == at && col == column {
 			return
 		}
@@ -275,41 +302,29 @@ func (a *Area) placeCursor(d *document, e *tui.Editor) {
 }
 
 // remove takes a buffer away.
-func (a *Area) remove(b *buffer) {
-	k := bufferKey(b.root, b.path)
-	if a.buffers[k] == b {
-		delete(a.buffers, k)
-	}
-	a.hide(b)
-}
-
-// hide ends the editing if it is that of b.
-func (a *Area) hide(b *buffer) {
-	p := a.at
-	if p.edit != b {
-		return
-	}
-	p.edit = nil
-	if p.file != nil {
-		a.read(p)
+func (f *File) remove(b *buffer) {
+	if f.buf == b {
+		f.buf = nil
 	}
 }
 
-// discard drops the changes and the draft.
-func (a *Area) discard(b *buffer) {
+// discard drops the changes and the draft, and shows the file again.
+func (f *File) discard(b *buffer) {
 	b.closed, b.restored, b.closeAfter, b.saveWaits = true, false, false, false
-	a.hide(b)
-	a.syncDraft(b)
+	if f.buf == b {
+		f.read()
+	}
+	f.syncDraft(b)
 }
 
 // close leaves the editor, asking about unsaved changes first.
-func (a *Area) close(b *buffer) {
+func (f *File) close(b *buffer) {
 	if !b.dirty() {
-		a.discard(b)
+		f.discard(b)
 		return
 	}
-	a.host.Ask(ui.Question{
-		Title: "Unsaved changes", Lines: []string{b.path + " has unsaved changes."},
+	f.host.Ask(ui.Question{
+		Title: "Unsaved changes", Lines: []string{f.path + " has unsaved changes."},
 		Choices: []ui.Choice{
 			{Label: "Save", Msg: closeMsg{b, true}}, {Label: "Discard", Msg: closeMsg{b, false}},
 			{Label: "Cancel"},
@@ -329,31 +344,23 @@ func isGone(err error) bool {
 }
 
 // editResult does what the editor asks for.
-func (a *Area) editResult(b *buffer, r tui.EditorResult) {
+func (f *File) editResult(b *buffer, r tui.EditorResult) {
 	if r.Changed {
-		a.changed(b)
+		f.changed(b)
 	}
 	if r.Err != nil {
 		b.say("The file would become too large.", true)
 	}
 	if r.Copy {
-		a.host.Copy(r.Text)
+		f.host.Copy(r.Text)
 	}
 	if r.Paste {
-		a.host.Paste()
+		f.host.Paste()
 	}
 }
 
-func (a *Area) changed(b *buffer) {
+func (f *File) changed(b *buffer) {
 	b.changes++
 	b.note = ""
-	a.scheduleDraft(b)
-}
-
-// recolor runs what an editor on the screen has to work out.
-func (a *Area) recolor(p *place) tea.Cmd {
-	if p == nil || p.edit == nil {
-		return nil
-	}
-	return p.edit.editor.Recolor()
+	f.scheduleDraft(b)
 }

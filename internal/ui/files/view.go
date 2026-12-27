@@ -43,11 +43,6 @@ func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	g := &page{width: width, height: max(height-len(foot), 0)}
 	var cursor *tea.Cursor
 	switch p := a.at; {
-	case p == nil:
-	case p.edit != nil:
-		a.viewEdit(g, p.edit, focused)
-	case p.file != nil:
-		a.viewFile(g, p.file)
 	case p.pick != nil:
 		a.viewPick(g, p.pick)
 	case p.grep != nil:
@@ -84,7 +79,7 @@ func (a *Area) viewList(g *page, p *place) {
 
 // listHead shows the path of the folder, whose parts lead to the folders above.
 func (a *Area) listHead(g *page, p *place) {
-	a.headed(g, func(room int) (string, []tui.Target) {
+	a.headed(g, a.headButtons(), func(room int) (string, []tui.Target) {
 		var line string
 		var targets []tui.Target
 		if p.count() > 0 {
@@ -104,37 +99,8 @@ func (a *Area) listHead(g *page, p *place) {
 	})
 }
 
-func (a *Area) viewFile(g *page, d *document) {
-	a.headed(g, func(room int) (string, []tui.Target) {
-		name := "Files"
-		if a.at.grep != nil {
-			name = "Matches"
-		}
-		back, targets := a.back(name, room)
-		return back + a.title(d.path, room-lipgloss.Width(back)), targets
-	})
-	if d.owner != "" {
-		g.text(a.styles, tui.StyleWarn, "Belongs to "+d.owner+".")
-	}
-	if d.note != "" {
-		g.text(a.styles, tui.StyleHint, d.note)
-	}
-	switch {
-	case d.message != "":
-		g.text(a.styles, tui.StyleHint, d.message)
-	case d.view == nil:
-		g.text(a.styles, tui.StyleHint, "Loading…")
-	default:
-		out, targets := d.view.View(a.styles, g.width, g.room())
-		if d.jump() {
-			out, targets = d.view.View(a.styles, g.width, g.room())
-		}
-		g.body(look.Restyle(out, targets), targets)
-	}
-}
-
 func (a *Area) viewGrep(g *page, s *grep, focused bool) (cursor *tea.Cursor) {
-	a.headed(g, func(room int) (string, []tui.Target) {
+	a.headed(g, a.headButtons(), func(room int) (string, []tui.Target) {
 		back, targets := a.back("Files", room)
 		return back + a.styles.Render(tui.StyleTitle, a.styles.Truncate("Find text", max(room-lipgloss.Width(back), 0))), targets
 	})

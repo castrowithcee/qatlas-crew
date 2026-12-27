@@ -83,6 +83,8 @@ type Client struct {
 	held     []func()
 
 	uploads []*upload // the first one is under way
+
+	Sudo SudoHeld
 }
 
 type screen struct {

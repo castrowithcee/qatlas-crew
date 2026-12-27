@@ -212,7 +212,7 @@ func (m *Model) statusTip(action string) string {
 	return ""
 }
 
-// fullName is the name of a tab, space or agent whose row cuts it short.
+// fullName is the name of a tab, space or agent whose row cuts it short, and always the path of a file.
 func (m *Model) fullName(t target, r Rect) string {
 	var name string
 	var beside int // what the row draws besides the name
@@ -221,6 +221,9 @@ func (m *Model) fullName(t target, r Rect) string {
 		sp, tab := m.tab(t.id)
 		if tab == nil {
 			return ""
+		}
+		if tab.Kind == state.KindFile {
+			return clean(tab.Content().File(), false)
 		}
 		name, beside = TabName(sp, tab), tabExtra+m.method.StringWidth(m.tabIcon(tab))
 	case onSpace:

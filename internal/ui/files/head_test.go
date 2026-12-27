@@ -58,14 +58,14 @@ func TestHeadAndFootByMouse(t *testing.T) {
 	f.gone("Apply")
 
 	g := editing(t, 100, 30, demo(), mainGo)
-	g.gone("‹ Files", "More")
+	g.gone("More")
 	g.type_("x")
 	g.click("Save")
-	if g.area.at.edit == nil || g.area.at.edit.dirty() {
+	if g.editor() == nil || g.editor().dirty() {
 		t.Errorf("not saved\n%s", strings.Join(g.screen(), "\n"))
 	}
 	g.click("Cancel")
-	g.see("‹ Files", "Edit")
+	g.see("▯ main.go", "Edit")
 }
 
 func TestCtrlFSearchesInTheFile(t *testing.T) {
@@ -81,8 +81,8 @@ func TestTheMenuByMouseAndKey(t *testing.T) {
 	f := opened(t, 90, 24, demo())
 	f.click("main.go")
 	f.more("Open")
-	f.see("‹ Files", "package main")
-	f.press(esc)
+	f.see("package main")
+	f.listed()
 	f.more("Filter")
 	f.see("Apply")
 	f.click("Cancel")

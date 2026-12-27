@@ -171,6 +171,10 @@ func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *
 			list := files.New(c)
 			list.SudoKeep = side.SudoKeep
 			return list
+		case state.KindFile:
+			file := files.NewFile(c, t.Dir, t.Path)
+			file.SudoKeep = side.SudoKeep
+			return file
 		case state.KindGit:
 			return git.New(c)
 		}

@@ -52,12 +52,13 @@ type LayoutStack struct {
 }
 
 // LayoutTerminal is a tab of a LayoutStack with its pane, or of another Kind with only
-// a name and a folder.
+// a name, a folder and for a file its Path below that.
 type LayoutTerminal struct {
 	Kind     state.Kind `json:"kind,omitempty"`
 	Name     string     `json:"name,omitempty"`
 	PaneName string     `json:"pane_name,omitempty"`
 	Dir      string     `json:"dir,omitempty"`
+	Path     string     `json:"path,omitempty"`
 	Command  []string   `json:"command,omitempty"` // empty for the default shell
 	Env      []string   `json:"env,omitempty"`     // as in Launch, never exported
 }

@@ -17,8 +17,8 @@ type layoutBuild struct {
 	group state.ID // worktree group of the new tabs
 	each  map[state.ID]launch
 	out   api.LayoutApplied
-	kinds map[state.Kind]int // the tab that shows it, by its place
-	again map[int]state.Kind // further ones, which are left out
+	shown map[state.Content]int // the tab that shows it, by its place
+	again map[int]state.Content // further ones, which are left out
 }
 
 func (c *client) layoutApply(raw json.RawMessage) (any, error) {
@@ -27,7 +27,7 @@ func (c *client) layoutApply(raw json.RawMessage) (any, error) {
 		return nil, err
 	}
 	b := &layoutBuild{from: c.layoutDefault(p.Tab), each: map[state.ID]launch{},
-		kinds: map[state.Kind]int{}, again: map[int]state.Kind{}}
+		shown: map[state.Content]int{}, again: map[int]state.Content{}}
 	if b.dir = b.from.Dir; b.dir == "" {
 		b.dir = c.s.newDir("")
 	}
@@ -103,8 +103,8 @@ func (c *client) build(b *layoutBuild, p api.LayoutApply) error {
 			return err
 		}
 	}
-	for at, kind := range b.again {
-		b.out.Tabs[at] = b.out.Tabs[b.kinds[kind]]
+	for at, content := range b.again {
+		b.out.Tabs[at] = b.out.Tabs[b.shown[content]]
 	}
 	if p.Focus {
 		_, t, err := b.s.FindTab(b.out.Tabs[0])
@@ -139,7 +139,7 @@ func (b *layoutBuild) leaveOut(plan *layoutPlan, sp *state.Space, old *state.Tab
 			return true
 		}
 		if sp != nil {
-			if open := sp.Showing(t.Kind, b.group); open != nil {
+			if open := sp.ShowingSame(b.content(t), b.group); open != nil {
 				if open == old {
 					err = invalid("the layout has a tab with %s, as the one it is to replace", t.Kind)
 				}
@@ -147,11 +147,12 @@ func (b *layoutBuild) leaveOut(plan *layoutPlan, sp *state.Space, old *state.Tab
 				return false
 			}
 		}
-		if _, ok := b.kinds[t.Kind]; ok {
-			b.again[t.at] = t.Kind
+		same := b.content(t).Same()
+		if _, ok := b.shown[same]; ok {
+			b.again[t.at] = same
 			return false
 		}
-		b.kinds[t.Kind] = t.at
+		b.shown[same] = t.at
 		return true
 	})
 	if err == nil && plan == nil {
@@ -176,7 +177,7 @@ func (b *layoutBuild) begin(p api.LayoutApply, sp *state.Space, old *state.Tab, 
 		b.out.Space = sp.ID
 		id, err = b.newTab("", *t)
 	case t.Kind != state.KindTerminal:
-		b.out.Space, id, err = b.s.NewSpaceOf(t.Kind, b.dirOf(*t), p.Layout.Name)
+		b.out.Space, id, err = b.s.NewSpaceOf(b.content(*t), p.Layout.Name)
 	default: // it comes with a tab
 		b.out.Space = b.s.NewSpace(p.Layout.Name, "")
 		if sp, err = b.s.FindSpace(b.out.Space); err == nil {
@@ -196,19 +197,20 @@ func (b *layoutBuild) begin(p api.LayoutApply, sp *state.Space, old *state.Tab, 
 func (b *layoutBuild) newTab(stack state.ID, t plannedTab) (state.ID, error) {
 	switch {
 	case t.Kind != state.KindTerminal:
-		return b.s.NewTabOf(t.Kind, b.dirOf(t), b.out.Space, stack, t.Name, b.group)
+		return b.s.NewTabOf(b.content(t), b.out.Space, stack, t.Name, b.group)
 	case stack == "":
 		return b.s.NewTab(b.out.Space, t.Name, b.group)
 	}
 	return b.s.NewTabIn(stack, t.Name, b.group)
 }
 
-// dirOf is the folder of a tab without a terminal. That of a worktree group is fixed.
-func (b *layoutBuild) dirOf(t plannedTab) string {
-	if t.Dir == "" || b.group != "" {
-		return b.dir
+// content is what a tab without a terminal shows. The folder of a worktree group is fixed, but not that of a file.
+func (b *layoutBuild) content(t plannedTab) state.Content {
+	dir := t.Dir
+	if dir == "" || b.group != "" && t.Kind != state.KindFile {
+		dir = b.dir
 	}
-	return t.Dir
+	return state.Content{Kind: t.Kind, Dir: dir, Path: t.Path}
 }
 
 // made notes a new tab, names its pane and returns its stack.

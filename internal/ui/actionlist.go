@@ -143,7 +143,7 @@ func (m *Model) areaCommands(area *areaTab) (out []command) {
 		if !a.Answer {
 			icon = look.ActionIcon(a.Label)
 		}
-		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: kindTitle(area.kind),
+		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: kindTitle(area.Kind),
 			icon: icon, run: func(m *Model) {
 				if m.activeArea() == area {
 					run(m)

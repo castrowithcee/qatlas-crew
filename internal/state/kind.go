@@ -1,10 +1,15 @@
 package state
 
-import "fmt"
+import (
+	"cmp"
+	"fmt"
+	"strings"
+)
 
 // Kind says what a tab shows. All but a terminal are drawn by the clients
 // themselves: such a tab has no pane but a folder, Tab.Dir, and belongs to the
-// space or worktree group with that folder.
+// space or worktree group with that folder. That of a file may be another one, its
+// file is Tab.Path below it.
 type Kind string
 
 // The kinds of tabs.
@@ -13,11 +18,12 @@ const (
 	KindOverview Kind = "overview"
 	KindFiles    Kind = "files"
 	KindGit      Kind = "git"
+	KindFile     Kind = "file"
 )
 
 func (k Kind) known() bool {
 	switch k {
-	case KindTerminal, KindOverview, KindFiles, KindGit:
+	case KindTerminal, KindOverview, KindFiles, KindGit, KindFile:
 		return true
 	}
 	return false
@@ -25,7 +31,43 @@ func (k Kind) known() bool {
 
 // single reports that a space and each of its worktree groups has at most one
 // tab of the kind.
-func (k Kind) single() bool { return k != KindTerminal }
+func (k Kind) single() bool { return k != KindTerminal && k != KindFile }
+
+// Content is what a tab without a terminal shows: Dir, or for KindFile the file Path
+// below it, with slashes.
+type Content struct {
+	Kind      Kind
+	Dir, Path string
+}
+
+// Content is what the tab shows.
+func (t *Tab) Content() Content { return Content{t.Kind, t.Dir, t.Path} }
+
+// Same is equal for contents of which a space, or a worktree group of it, has only one tab.
+func (c Content) Same() Content {
+	if c.Kind.single() {
+		return Content{Kind: c.Kind}
+	}
+	return Content{Kind: c.Kind, Path: c.File()}
+}
+
+// File is the whole path of the file, "" for another kind. The machine may be one with Windows.
+func (c Content) File() string {
+	if c.Kind != KindFile {
+		return ""
+	}
+	if strings.HasPrefix(c.Dir, "/") {
+		return strings.TrimRight(c.Dir, "/") + "/" + c.Path
+	}
+	return strings.ReplaceAll(strings.TrimRight(c.Dir, `/\`)+"/"+c.Path, "/", `\`)
+}
+
+func (c Content) check() error {
+	if c.Kind == KindTerminal || !c.Kind.known() || c.Dir == "" || (c.Kind == KindFile) != (c.Path != "") {
+		return fmt.Errorf("%w: a tab of kind %q for %q in %q", ErrInvalid, c.Kind, c.Path, c.Dir)
+	}
+	return nil
+}
 
 // Key names a tab where otherwise its pane is named: it is the ID of that, or of
 // the tab itself if it has none.
@@ -58,17 +100,22 @@ func (s *Session) FindKey(key ID) (*Space, *Tab, error) {
 // Showing returns the tab of a space, or with group of that worktree group, that
 // shows kind, nil if there is none.
 func (sp *Space) Showing(kind Kind, group ID) *Tab {
+	return sp.ShowingSame(Content{Kind: kind}, group)
+}
+
+// ShowingSame is Showing for a content with its Dir and Path, which a file needs.
+func (sp *Space) ShowingSame(c Content, group ID) *Tab {
 	for _, t := range sp.Tabs {
-		if t.Kind == kind && t.Group == group {
+		if t.Group == group && t.Kind == c.Kind && t.Content().Same() == c.Same() {
 			return t
 		}
 	}
 	return nil
 }
 
-// NewTabOf is NewTabIn for a tab without a terminal, which shows dir. Without a
-// stack it goes where NewTab would put it. There must be none Showing the same.
-func (s *Session) NewTabOf(kind Kind, dir string, space, stack ID, name string, group ID) (ID, error) {
+// NewTabOf is NewTabIn for a tab without a terminal. Without a stack it goes where
+// NewTab would put it. There must be none ShowingSame.
+func (s *Session) NewTabOf(c Content, space, stack ID, name string, group ID) (ID, error) {
 	sp, err := s.FindSpace(space)
 	if err != nil {
 		return "", err
@@ -76,50 +123,50 @@ func (s *Session) NewTabOf(kind Kind, dir string, space, stack ID, name string, 
 	if stack == "" {
 		stack = s.stackFor(sp)
 	}
-	switch err := checkGroup(sp, group); {
+	switch err := cmp.Or(checkGroup(sp, group), c.check()); {
 	case err != nil:
 		return "", err
 	case !sp.hasStack(stack):
 		return "", fmt.Errorf("%w: stack %q in space %q", ErrNotFound, stack, space)
-	case kind == KindTerminal || !kind.known() || dir == "":
-		return "", fmt.Errorf("%w: a tab of kind %q for %q", ErrInvalid, kind, dir)
-	case kind.single() && sp.Showing(kind, group) != nil:
-		return "", fmt.Errorf("%w: tab %q shows %s already", ErrInvalid, sp.Showing(kind, group).ID, kind)
+	case sp.ShowingSame(c, group) != nil:
+		return "", fmt.Errorf("%w: tab %q shows this %s already", ErrInvalid, sp.ShowingSame(c, group).ID, c.Kind)
 	}
 	t := s.putTab(sp, stack, name, group)
-	t.Kind, t.Dir = kind, dir
+	t.Kind, t.Dir, t.Path = c.Kind, c.Dir, c.Path
 	s.normalize()
 	return t.ID, nil
 }
 
 // NewSpaceOf is NewSpace with a tab without a terminal, see NewTabOf.
-func (s *Session) NewSpaceOf(kind Kind, dir, name string) (space, tab ID, err error) {
-	if kind == KindTerminal || !kind.known() || dir == "" {
-		return "", "", fmt.Errorf("%w: a tab of kind %q for %q", ErrInvalid, kind, dir)
+func (s *Session) NewSpaceOf(c Content, name string) (space, tab ID, err error) {
+	if err := c.check(); err != nil {
+		return "", "", err
 	}
 	sp := s.putSpace(name, name == "", "")
-	tab, err = s.NewTabOf(kind, dir, sp.ID, sp.Root.Stack, "", "")
+	tab, err = s.NewTabOf(c, sp.ID, sp.Root.Stack, "", "")
 	return sp.ID, tab, err
 }
 
 // validateKinds checks what the tabs of a space show.
 func validateKinds(sp *Space) (errs []error) {
 	type place struct {
-		kind  Kind
+		shows Content
 		group ID
 	}
 	seen := map[place]bool{}
 	for _, t := range sp.Tabs {
-		at := place{t.Kind, t.Group}
+		at := place{t.Content().Same(), t.Group}
 		switch {
 		case !t.Kind.known():
 			errs = append(errs, fmt.Errorf("tab %s has unknown kind %q", t.ID, t.Kind))
 		case (t.Kind == KindTerminal) != (t.Dir == ""):
 			errs = append(errs, fmt.Errorf("tab %s of kind %q has folder %q", t.ID, t.Kind, t.Dir))
+		case (t.Kind == KindFile) != (t.Path != ""):
+			errs = append(errs, fmt.Errorf("tab %s of kind %q has file %q", t.ID, t.Kind, t.Path))
 		case t.Kind != KindTerminal && t.Pane != (Pane{}):
 			errs = append(errs, fmt.Errorf("tab %s of kind %q has a pane", t.ID, t.Kind))
-		case t.Kind.single() && seen[at]:
-			errs = append(errs, fmt.Errorf("space %s has more than one tab of kind %q in group %q", sp.ID, t.Kind, t.Group))
+		case t.Kind != KindTerminal && seen[at]:
+			errs = append(errs, fmt.Errorf("space %s has more than one tab of kind %q for the same in group %q", sp.ID, t.Kind, t.Group))
 		}
 		seen[at] = true
 	}

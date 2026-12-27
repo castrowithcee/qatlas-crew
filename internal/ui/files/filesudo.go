@@ -1,0 +1,62 @@
+package files
+
+import (
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
+)
+
+// whole is the path to name the file by.
+func (f *File) whole() string {
+	return state.Content{Kind: state.KindFile, Dir: f.root, Path: f.path}.File()
+}
+
+// needsSudo reports that the file can only be read again with sudo, which is not open.
+func (f *File) needsSudo() bool { return !f.sudoOpen() && (f.doc.denied || f.doc.sudo) }
+
+// openWithSudo reads the file of d, which the rights of the server are not enough for.
+func (f *File) openWithSudo(d *document) {
+	f.withSudo(&unlock{
+		file: f.whole(), verb: "Open",
+		wanted: func() bool { return f.shown && f.doc == d },
+		run:    func(fresh bool) { f.readWithSudo(d, fresh) },
+		fail: func(why string) {
+			d.edit = false
+			if why != "" {
+				d.message = "Could not read the file: " + why + "."
+			}
+		},
+	})
+}
+
+func (f *File) readWithSudo(d *document, fresh bool) {
+	req := api.FilesRead{FilesAt: f.at(), Sudo: true}
+	direct(f, api.MethodFilesRead, req, func(res api.FileContent, err error) {
+		switch {
+		case f.doc != d:
+		case !fresh && codeOf(err) == api.CodeSudoClosed:
+			f.client.Sudo.Open = false
+			f.openWithSudo(d)
+		default:
+			f.took(d, res, err)
+		}
+	})
+}
+
+// saveWithSudo writes what the rights of the server are not enough for. The text stays if it is given up.
+func (f *File) saveWithSudo(b *buffer, revision string) {
+	b.say("Not saved: your rights are not enough for this file.", true)
+	f.withSudo(f.bufferUnlock(b, "Save", func(fresh bool) { f.put(b, revision, true, fresh) }))
+}
+
+func (f *File) bufferUnlock(b *buffer, verb string, run func(fresh bool)) *unlock {
+	return &unlock{
+		file: f.whole(), verb: verb, run: run,
+		wanted: func() bool { return f.shown && f.buf == b && !b.closed },
+		fail: func(why string) {
+			b.closeAfter = false
+			if why != "" {
+				b.say("Not saved: "+why+".", true)
+			}
+		},
+	}
+}

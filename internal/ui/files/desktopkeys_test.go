@@ -14,22 +14,22 @@ import (
 // desk is a frame with a clipboard of its own.
 type desk struct {
 	ui.Host
-	area   *Area
+	area   textArea
 	copied string
 }
 
 func (d *desk) Copy(text string) { d.copied = text }
-func (d *desk) Paste()           { d.area.Update(tea.PasteMsg{Content: d.copied}) }
+func (d *desk) Paste()           { d.area.(ui.Area).Update(tea.PasteMsg{Content: d.copied}) }
 
 func TestDesktopKeysInTheFile(t *testing.T) {
 	d := demo()
 	d.files[key(d.root, mainGo)] = api.FileContent{Status: api.FileText, Text: "one", Size: 3}
 	f := editing(t, 100, 24, d, mainGo)
-	host := &desk{Host: f.area.host, area: f.area}
-	f.area.host = host
+	host := &desk{Host: f.front().host, area: f.front().area}
+	f.front().host = host
 	want := func(what, text, copied string) {
 		t.Helper()
-		if got, _ := f.area.at.edit.editor.Snapshot(); got != text || host.copied != copied {
+		if got, _ := f.editor().editor.Snapshot(); got != text || host.copied != copied {
 			t.Errorf("%s: text %q, copied %q", what, got, host.copied)
 		}
 	}
@@ -52,8 +52,8 @@ func TestDesktopKeysInTheFile(t *testing.T) {
 
 func TestDesktopKeysAndTheMouseInTheSearch(t *testing.T) {
 	f := opened(t, 100, 24, demo())
-	host := &desk{Host: f.area.host, area: f.area}
-	f.area.host = host
+	host := &desk{Host: f.front().host, area: f.front().area}
+	f.front().host = host
 	want := func(what, text, copied string) {
 		t.Helper()
 		if got := f.area.at.grep.input.String(); got != text || host.copied != copied {
@@ -95,8 +95,8 @@ func TestDesktopKeysAndTheMouseInTheSearch(t *testing.T) {
 // desktopKeysIn types into a field of the kit and presses the keys of desktop apps.
 func desktopKeysIn(f *fixture, query func() string) {
 	f.t.Helper()
-	host := &desk{Host: f.area.host, area: f.area}
-	f.area.host = host
+	host := &desk{Host: f.front().host, area: f.front().area}
+	f.front().host = host
 	want := func(what, text, copied string) {
 		f.t.Helper()
 		if got := query(); got != text || host.copied != copied {
@@ -153,7 +153,7 @@ func TestDesktopKeysInFieldsOfTheKit(t *testing.T) {
 			f := opened(t, 100, 24, d)
 			f.open(mainGo)
 			f.press(ctrl('f'))
-			return f, func() string { return f.area.at.file.view.Query() }
+			return f, func() string { return f.file().doc.view.Query() }
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -241,12 +241,12 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `Menu` at the top of the sidebar opens the settings, lists the keys, reads the settings again,
   [checks the setup](#if-something-is-wrong) and detaches. It shrinks to `≡` at the top of the strip and, without a
   sidebar, in the top row.
-- Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a
-  menu or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and
-  `qcrew` also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a
-  question, unless unsaved changes would be lost. Commands and scripts never ask. `Overview`, `Files` and `Git` end no
-  program and ask only about unsaved changes. If something else closes such a tab, `qcrew` offers to open it again
-  with changes that are kept nowhere else.
+- Closing a space asks first, and so does closing its last tab or pane. Closing any other tab or pane with `×`, a menu
+  or a key asks while a program runs in it and names it; a shell that waits at its prompt closes at once, and `qcrew`
+  also asks if it cannot tell. `confirm_close` changes this: `never` closes tabs, panes and spaces without a question,
+  unless unsaved changes would be lost. Commands and scripts never ask. `Overview`, `Files`, `Git` and files end no
+  program and ask only about unsaved changes. If something else closes such a tab, `qcrew` offers to open it again with
+  changes that are kept nowhere else.
 - The sidebar has two tabs with their number of entries: `Spaces` and the `Agents` that run in them. Each list has
   the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
   not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the
@@ -326,9 +326,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 ### Panes
 
-A space is divided into groups, each with its own tabs, and each tab shows one thing: a terminal, [Files](#files),
-[Git](#git) or the [Overview](#overview). The commands call a group a `stack`. Groups that follow each other in one
-direction form a row, side by side or one above the other. They are all the same size, also after you split or close
+A space is divided into groups, each with its own tabs, and each tab shows one thing: a terminal, [Files](#files), one
+file, [Git](#git) or the [Overview](#overview). The commands call a group a `stack`. Groups that follow each other in
+one direction form a row, side by side or one above the other. They are all the same size, also after you split or close
 one. A split in the other direction counts as one group of the row. Once you have moved a line of a row, by mouse or
 keys, your sizes stay: a split halves only its neighbor, and a closed group leaves its room to a neighbor. Double-click
 a line of the row or pick `Even out the row` to make them equal again.
@@ -361,7 +361,8 @@ top row, and a large button fills the two rows at the bottom, so that it stays a
 - Only the active tab shows. The switcher has the tabs `Spaces` and `Agents`, and below the list the tabs of all groups,
   `Overview`, `Files`, `Git`, `Edit prompt`, `Settings`, `+ new space` and menus with every other action. Swipe to
   scroll, tap to go there, long-press a space, an agent or a tab for its menu.
-- `Overview`, `Files` and `Git` fill the screen. `‹ Terminal`, above the button, leads back.
+- `Overview`, `Files`, `Git` and an open file fill the screen. `‹ Terminal`, above the button, leads back, from a file
+  `‹ Files` to the list.
 - In copy and resize mode the two bottom rows hold the buttons to move, select, copy and leave instead. Long-press a
   pane for its menu.
 - On very narrow terminals long names are cut with `…`.
@@ -741,21 +742,28 @@ edge of a group or pick `Move right` in its menu.
 - `..` at the top shows the folder above, also that of the space, up to the root of the file system: double-click it or
   press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
   (`b`) returns. The path at the top left leads back up too.
-- The actions stand at the top right. Click a row to mark it, double-click a file to open it. Below the list you switch
-  hidden entries, sorting and columns. The letters before a name are those of git: `M` changed, `N` new, `S` staged,
-  `!` conflict, `·` ignored. A folder with changes in it has a dot, `•`.
-- `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A match
-  opens the file at its line. `Filter` (`/`) looks only through the folders you have opened.
+- The actions stand at the top right. Click a row to mark it, double-click a file or press `Enter` to open it in a tab
+  of its own. Below the list you switch hidden entries, sorting and columns. The letters before a name are those of git:
+  `M` changed, `N` new, `S` staged, `!` conflict, `·` ignored. A folder with changes in it has a dot, `•`.
+- `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
+  match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
+  have opened.
+- You can have many files open, each once per space or worktree: opening it again goes to its tab. Drag the tab beside an
+  agent or another file. Files of the same name show their folder too, the tooltip of a tab the whole path. `●` marks
+  unsaved changes. The tabs come back with the session, and one whose file is gone says so.
 - A file opens to be read, with syntax colors. The status row below it searches the text and switches wrapping and line
-  numbers. `Copy path` (`c`) and `Insert path` (`i`, into the terminal used last in the space) are at the top. [Drag to
-  copy](#copying) from it or from the matches of `Find text`.
-- `Edit` (`e`), in the list or in the open file, changes a text file in an editor with undo, search and replace and
-  syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character set. Click to place the
-  cursor and drag to select, or use the [keys of desktop apps](#text-fields).
+  numbers. `Copy path` (`c`) and `Insert path` (`i`, into the terminal used last in the space) are at the top, the first
+  also in the menu of the tab. [Drag to copy](#copying) from it or from the matches of `Find text`.
+- `Edit` (`e`), in the list or in the open file, opens the same tab and changes a text file in an editor with undo,
+  search and replace and syntax colors. `Save` (`ctrl+s`) writes it and keeps its rights, line endings and character
+  set. Click to place the cursor and drag to select, or use the [keys of desktop apps](#text-fields).
 - If the file changed on disk, `qcrew` says so and never overwrites it on its own. Compare the two (`ctrl+t`), overwrite
   (`ctrl+o`), load the file (`ctrl+r`), or keep editing.
 - Unsaved text is kept as a draft, also when you leave or close the tab or detach, and offered again when you edit the
-  file. Leaving the editor with changes asks first.
+  file, whose tab says that there is one. Leaving the editor or closing the tab with changes asks first. A file has one
+  editor at a time: `Edit` in another tab of the same file goes to it.
+- If you rename, move or delete a file that is open, its tab stays with the old name and says that the file is no longer
+  there. Unsaved text is kept, `Create again` (`ctrl+n`) writes it under that name.
 - `New` (`n`, folder `N`), or `More` (`m`), a right-click or a long press on an entry, create a file or folder, edit,
   move, rename (`f2`) or delete (`delete`). A new entry goes into the marked folder, or beside the marked file. Deleting
   always asks.
@@ -783,7 +791,7 @@ edge of a group or pick `Move right` in its menu.
   follow from the folder, as on Windows, are those of the new one. On another machine nothing of it goes over the network.
 - `Preview in browser`, in the menu of a file and over the open one, shows an HTML, SVG or PDF file or a picture
   [in your browser](#preview-in-the-browser), `Safe preview` in the menu does so without scripts and Internet.
-- List and file follow changes on their own.
+- List and files follow changes on their own.
 - A file that belongs to someone else shows its owner in the list and in the editor.
 - `esc` steps back and at last goes to the terminal used last.
 
@@ -813,7 +821,9 @@ SFTP service of the system, never `qcrew` or an editor, so `$EDITOR` is never st
 The password is not stored or logged.
 
 - `sudo_keep` (settings, `Files`) says how long it stays open: `once`, `5m` (default), `15m` or `connection`. While it
-  is open, `Files` says so, and `End sudo` (`ctrl+l`) ends it at once. It also ends when you disconnect.
+  is open, `Files` and the open files say so, and `End sudo` (`ctrl+l`) ends it at once. It also ends when you
+  disconnect. The tab of such a file then keeps what it shows, or after a restart asks nothing by itself: `Use sudo`
+  (`u`) reads the file again.
 - It holds only for the window you typed the password in. Commands, scripts and agents never get it.
 - Text that only `sudo` can read is never kept as a draft, so unsaved changes of it are lost when `qcrew` closes.
 - Saving keeps owner, group and rights. It is refused if access control lists or extended attributes would be lost,

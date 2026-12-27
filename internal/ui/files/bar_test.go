@@ -102,7 +102,7 @@ func TestScrollBarOfTheListTheViewAndTheEditor(t *testing.T) {
 	f.click("Edit")
 	f.see("line 100")
 	f.scrolls("line 100", "line 179")
-	if f.area.at.edit == nil || f.area.at.edit.editor.Modified() {
+	if f.editor() == nil || f.editor().editor.Modified() {
 		t.Fatal("the bar changed the text")
 	}
 }
@@ -131,14 +131,15 @@ func TestScrollBarsOfTheMatchesAndTheComparison(t *testing.T) {
 	f.press(enter)
 	f.scrolls("hit100", "hit159")
 
-	p := f.area.at
-	p.grep = nil
+	f.area.at.grep = nil
+	f.open("entry100")
 	c := &compare{}
 	for i := range 60 {
 		c.lines = append(c.lines, diffLine{sign: '+', text: "new" + strconv.Itoa(100+i) + "\n"})
 	}
-	p.edit = &buffer{root: d.root, path: "entry100", compare: c}
-	p.edit.editor, _ = f.area.newEditor("entry100", "")
+	file := f.file()
+	file.buf = &buffer{compare: c}
+	file.buf.editor, _ = file.newEditor("")
 	f.send(ui.Wake())
 	f.scrolls("new100", "new159")
 }

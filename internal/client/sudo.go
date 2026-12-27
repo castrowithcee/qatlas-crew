@@ -3,10 +3,18 @@ package client
 import (
 	"encoding/base64"
 	"encoding/json"
+	"time"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
+
+// SudoHeld is how sudo stands on a connection as far as those know who use it, which keep it up to date together.
+type SudoHeld struct {
+	Open  bool      // for further requests, never for a grant that is used up
+	Until time.Time // zero without a limit
+	Asked bool      // the server was asked how sudo stands
+}
 
 // StartSudo asks sudo on the machine of the server for the rights of root, for as long as keep says, one of
 // api.SudoStart.Keep. A later Sync calls done, as for the other methods here.

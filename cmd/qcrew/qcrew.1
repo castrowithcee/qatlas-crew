@@ -287,9 +287,15 @@ Forget what an integration reported about the agent of a pane.
 .BR "tab list" ", " "tab create" ", " "tab focus" ", " "tab rename" ", " "tab move" ", " "tab close"
 Work with tabs, each of which has one pane.
 .TP
-.BI "tab open " "[SPACE] " "overview\fR|\fPfiles\fR|\fPgit " "[\-\-group GROUP] [\-\-stack STACK] [\-\-focus]"
-Show the overview, files or git of a space, or of one of its worktrees, in a tab without a pane. A folder has one tab of
-each: where it is open already, that is the answer. Commands for panes refuse such a tab.
+.BI "tab open " "[SPACE] " "overview\fR|\fPfiles\fR|\fPgit\fR|\fPfile " "[\-\-path FILE [\-\-dir DIR]] [\-\-group GROUP] [\-\-stack STACK] [\-\-focus]"
+Show the overview, files or git of a space, or of one of its worktrees, in a tab without a pane, or with
+.B file
+the file
+.I FILE
+below its folder or
+.IR DIR .
+A folder has one tab of each, and of each file: where it is open already, that is the answer. Commands for panes refuse
+such a tab.
 .TP
 .BR "stack list" ", " "stack split" ", " "stack focus" ", " "stack focus\-last" ", " "stack swap" ", " "stack zoom" ", " "stack resize" ", " "stack even"
 Work with the stacks a space is divided into. Each shows one of its tabs.

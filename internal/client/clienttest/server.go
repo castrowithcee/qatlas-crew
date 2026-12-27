@@ -353,6 +353,8 @@ type params struct {
 	Side      string     `json:"side"`
 	Ratio     float64    `json:"ratio"`
 	Name      string     `json:"name"`
+	Dir       string     `json:"dir"`
+	Path      any        `json:"path"` // a flag in pane.paste
 	With      state.ID   `json:"with"`
 	Mode      string     `json:"mode"`
 	OneTab    bool       `json:"one_tab"`

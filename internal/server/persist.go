@@ -264,6 +264,10 @@ func (s *Server) revive(saved state.Saved) {
 	}
 }
 
+func validContent(t *state.Tab) bool {
+	return (t.Kind == state.KindTerminal || validDir(t.Dir)) && (t.Kind != state.KindFile || checkTabPath(t.Path) == nil)
+}
+
 // checkSaved applies to a loaded session what applies to requests.
 func checkSaved(v *state.Saved) error {
 	if err := v.Check(); err != nil {
@@ -277,8 +281,8 @@ func checkSaved(v *state.Saved) error {
 		}
 		for _, t := range sp.Tabs {
 			names = append(names, t.Name, t.Pane.Name)
-			if t.Kind != state.KindTerminal && !validDir(t.Dir) {
-				return invalid("folder of tab %s", t.ID)
+			if !validContent(t) {
+				return invalid("folder or file of tab %s", t.ID)
 			}
 		}
 	}

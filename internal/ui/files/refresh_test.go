@@ -110,7 +110,7 @@ func TestOpenFileStaysWhereTheUserReads(t *testing.T) {
 	f := opened(t, 90, 16, d)
 	f.open("main.go")
 	f.press(tea.Key{Code: tea.KeyPgDown}, tea.Key{Code: tea.KeyDown}, tea.Key{Code: tea.KeyDown})
-	top := f.area.topLine(f.area.at.file.view)
+	top := f.file().topLine(f.file().doc.view)
 	if top == 0 {
 		t.Fatal("did not scroll")
 	}
@@ -123,15 +123,15 @@ func TestOpenFileStaysWhereTheUserReads(t *testing.T) {
 	})
 	f.requests()
 	f.refresh()
-	if got := f.requests(); !slices.Equal(got, []string{api.MethodFilesRead}) {
+	if got := f.requests(); !slices.Equal(got, []string{api.MethodFilesRead, api.MethodDraftRead}) {
 		t.Errorf("asked %v", got)
 	}
-	if got := f.area.topLine(f.area.at.file.view); got != top {
+	if got := f.file().topLine(f.file().doc.view); got != top {
 		t.Errorf("first line %d, was %d", got+1, top+1)
 	}
-	f.click("‹ Files")
+	f.listed()
 	f.see("elsewhere", "other")
-	f.gone("main.go")
+	f.gone("docs/")
 }
 
 func TestTheListFollowsTheSpace(t *testing.T) {
@@ -154,9 +154,9 @@ func TestWhatIsGoneHasAMessageAndAWayBack(t *testing.T) {
 	f.open("guide.md")
 	d.set(func() { delete(d.files, key(d.root, "docs/guide.md")) })
 	f.refresh()
-	f.see("This file is gone.", "‹ Files")
+	f.see("This file is gone.")
 	d.set(func() { delete(d.folders, key(d.root, "docs")) })
-	f.click("‹ Files")
+	f.listed()
 	f.see("Could not read this folder", "main.go")
 	f.refresh()
 	f.see("Could not read this folder", "main.go")

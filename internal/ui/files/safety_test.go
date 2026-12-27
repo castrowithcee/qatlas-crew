@@ -1,6 +1,7 @@
 package files
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -13,7 +14,7 @@ const evil = "\x1b]52;c;ZXZpbA==\x07\x1b[2J\u202e"
 // content.
 func (f *fixture) harmless() {
 	f.t.Helper()
-	own, _ := f.area.View(60, 15, true)
+	own, _ := f.front().area.View(60, 15, true)
 	for _, out := range []string{own, f.model.View().Content} {
 		for _, bad := range []string{"\x1b]", "\x07", "\x1b[2J", "\u202e"} {
 			if strings.Contains(out, bad) {
@@ -35,7 +36,7 @@ func TestContentCannotActOnTheTerminal(t *testing.T) {
 	f.harmless()
 	f.open("link ->")
 	f.harmless() // the message of a file that is not there
-	f.click("‹ Files")
+	f.listed()
 	f.more("Find text")
 	f.type_("a")
 	f.press(enter)
@@ -59,7 +60,7 @@ func TestNamesTheBrowserCannotHold(t *testing.T) {
 	f.see("This name cannot be opened.")
 	f.refresh()
 	f.see("This name cannot be opened.")
-	if got := f.requests(); len(got) != 0 {
+	if got := f.requests(); !slices.Equal(got, []string{api.MethodFilesList}) {
 		t.Errorf("asked %v", got)
 	}
 }
@@ -69,7 +70,7 @@ func TestSmallAndNarrow(t *testing.T) {
 	d.matches = api.FileMatches{Matches: []api.FileMatch{{Path: "docs/guide.md", Line: 1, Text: "# Guide"}}}
 	f := opened(t, 90, 20, d)
 	draw := func(width, height int) string {
-		out, _ := f.area.View(width, height, true)
+		out, _ := f.front().area.View(width, height, true)
 		lines := strings.Split(out, "\n")
 		if len(lines) > max(height, 1) {
 			t.Errorf("%d lines in %d", len(lines), height)
@@ -83,7 +84,7 @@ func TestSmallAndNarrow(t *testing.T) {
 	f.snapshotArea("narrow", 20, 12)
 	f.open("main.go")
 	draw(20, 4)
-	f.click("‹ Files")
+	f.listed()
 	f.more("Find text")
 	f.type_("g")
 	f.press(enter)

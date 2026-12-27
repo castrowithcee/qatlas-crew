@@ -311,7 +311,7 @@ func reason(err error) string {
 
 // leave shows another folder outside the space, "" for that of the space.
 func (a *Area) leave(p *place, root string) {
-	p.outside, p.root, p.browser, p.list, p.grep, p.file, p.note = root, "", nil, listing{seq: p.list.seq}, nil, nil, ""
+	p.outside, p.root, p.browser, p.list, p.grep, p.note = root, "", nil, listing{seq: p.list.seq}, nil, ""
 	p.selecting, p.pick, p.open = false, nil, nil
 	p.forget()
 	a.open(p, nil)

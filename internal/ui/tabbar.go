@@ -114,6 +114,10 @@ func TabName(sp *state.Space, t *state.Tab) string {
 	if t.Name != "" || t.Kind == state.KindTerminal {
 		return clean(sp.TabName(t), false)
 	}
+	if t.Kind == state.KindFile {
+		name, where := fileTabName(sp, t)
+		return name + where
+	}
 	name := kindTitle(t.Kind)
 	if g := groupOf(sp, t); g != nil {
 		name += " · " + clean(g.Name, false)
@@ -122,6 +126,10 @@ func TabName(sp *state.Space, t *state.Tab) string {
 }
 
 func (m *Model) tabLabel(sp *state.Space, t *state.Tab) string {
+	if t.Name == "" && t.Kind == state.KindFile {
+		name, where := fileTabName(sp, t)
+		return m.method.Truncate(name, maxTabName, "…") + m.method.Truncate(where, maxTabName, "…")
+	}
 	return m.method.Truncate(TabName(sp, t), maxTabName, "…")
 }
 

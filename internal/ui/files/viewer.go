@@ -1,7 +1,6 @@
 package files
 
 import (
-	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -11,7 +10,6 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/proto"
 )
 
 const (
@@ -20,22 +18,21 @@ const (
 	maxLines   = 100_000
 )
 
-// document is the open file. It keeps the folder it was opened from, so a
-// space that moves does not take it away. Without one nothing is read.
+// document is what was read of the file.
 type document struct {
-	root, path string
-	revision   string
-	view       *tui.TextView // nil until a text has come
-	message    string        // instead of the text
-	note       string        // above the text
-	edit       bool          // go on into the editor once the text is there
+	revision string
+	view     *tui.TextView // nil until a text has come
+	message  string        // instead of the text
+	note     string        // above the text
+	edit     bool          // go on into the editor once the text is there
 	// line and query are where to go once the view has been drawn.
 	line  int
 	query string
 
 	owner   string // of a file of somebody else
 	sudo    bool   // only sudo can read it
-	asked   bool   // sudo was asked for
+	denied  bool   // it could be read with sudo
+	gone    bool
 	content api.FileContent
 }
 
@@ -46,45 +43,44 @@ type highlightedMsg struct {
 	spans    [][]tui.TextSpan
 }
 
-// openFile shows a file below root, at a line with the matches of query if
-// line is not 0.
-func (a *Area) openFile(p *place, root, path string, line int, query string) {
-	p.file = &document{root: root, path: path, line: line, query: query}
-	a.read(p)
-}
-
-func (a *Area) read(p *place) {
-	d := p.file
-	if d.root == "" {
-		return // it only says why nothing was opened
-	}
-	req := api.FilesRead{FilesAt: api.FilesAt{Space: p.space, Root: d.root, Path: d.path}, Revision: d.revision}
+func (f *File) read() {
+	d := f.doc
+	req := api.FilesRead{FilesAt: f.at(), Revision: d.revision}
 	if d.sudo {
-		if !a.sudoOpen() {
+		if !f.sudoOpen() {
 			return // what was read with sudo stays
 		}
 		req.Sudo = true
 	}
-	ask(a, api.MethodFilesRead, req, func(res api.FileContent, err error) {
-		if p.file == d {
-			a.took(d, res, err)
+	ask(f, api.MethodFilesRead, req, func(res api.FileContent, err error) {
+		if f.doc != d {
+			return
+		}
+		f.took(d, res, err)
+		if (err == nil || d.gone) && !res.Sudo && (!f.looked || err == nil && !res.Unchanged) {
+			f.lookForDraft()
 		}
 	})
 }
 
-func (a *Area) took(d *document, res api.FileContent, err error) {
-	if codeOf(err) == api.CodeNoRights && !d.asked && a.at.file == d {
-		d.asked = true
-		d.message = "Could not read the file: " + reason(err)
-		a.openWithSudo(a.at, d)
+func (f *File) took(d *document, res api.FileContent, err error) {
+	if d.sudo && codeOf(err) == api.CodeSudoClosed {
+		f.client.Sudo.Open = false
+		return // what was read with sudo stays
+	}
+	// Without the user nothing asks: the tab may be one of the last time, beside what they type into.
+	if d.denied = codeOf(err) == api.CodeNoRights; d.denied && (f.mayAsk || f.sudoOpen()) {
+		f.mayAsk, d.message = false, "Could not read the file: "+reason(err)
+		f.openWithSudo(d)
 		return
 	}
-	if err != nil {
-		var e *proto.Error
-		d.message, d.revision, d.view, d.edit = "Could not read the file: "+reason(err), "", nil, false
-		if errors.As(err, &e) && e.Code == api.CodeNotFound {
-			d.message = "This file is gone."
+	f.mayAsk = false
+	if d.gone = isGone(err); err != nil {
+		d.message, d.revision, d.view = "Could not read the file: "+reason(err), "", nil
+		if d.gone {
+			d.message = "This file is gone. It was deleted, moved or renamed."
 		}
+		d.edit = false
 		return
 	}
 	if res.Unchanged {
@@ -101,23 +97,23 @@ func (a *Area) took(d *document, res api.FileContent, err error) {
 	case res.Status == api.FileTooLarge:
 		d.message, d.view = fmt.Sprintf("Too large to show: %d KiB.", res.Size>>10), nil
 	case len(res.Text) > maxColored:
-		a.setText(d, res.Text, nil)
+		f.setText(d, res.Text, nil)
 	default:
 		// Finding the colors can take seconds, which must not hold up a key.
-		syntax, path, revision := a.syntax, d.path, res.Revision
-		a.cmds = append(a.cmds, func() tea.Msg {
+		syntax, path, revision := f.syntax, f.path, res.Revision
+		f.cmds = append(f.cmds, func() tea.Msg {
 			return highlightedMsg{d, revision, res.Text, syntax.Highlight(path, res.Text)}
 		})
 	}
 }
 
-func (a *Area) highlighted(msg highlightedMsg) {
+func (f *File) highlighted(msg highlightedMsg) {
 	if msg.revision == msg.doc.revision {
-		a.setText(msg.doc, msg.text, msg.spans)
+		f.setText(msg.doc, msg.text, msg.spans)
 	}
 }
 
-func (a *Area) newView() *tui.TextView {
+func (f *File) newView() *tui.TextView {
 	v, err := tui.NewTextView(tui.TextViewSpec{
 		Keys: tui.TextViewKeys{
 			Up: keyUp, Down: keyDown, PageUp: keyPageUp, PageDown: keyPageDown, First: keyFirst, Last: keyLast,
@@ -125,7 +121,7 @@ func (a *Area) newView() *tui.TextView {
 			PrevMatch: tui.ActionLogPrevMatch, Wrap: tui.ActionLogWrap, Numbers: tui.ActionTextNumbers,
 		},
 		MaxLines: maxLines, Numbers: true,
-	}, a.keys, a.text)
+	}, f.keys, f.text)
 	if err != nil {
 		panic("the text view: " + err.Error())
 	}
@@ -133,30 +129,30 @@ func (a *Area) newView() *tui.TextView {
 }
 
 // setText shows the text where the one before it was read.
-func (a *Area) setText(d *document, text string, spans [][]tui.TextSpan) {
+func (f *File) setText(d *document, text string, spans [][]tui.TextSpan) {
 	if d.view == nil {
-		d.view = a.newView()
+		d.view = f.newView()
 		d.view.SetText(text, spans)
-		if d.edit && a.at.file == d {
+		if d.edit && f.doc == d {
 			d.edit = false
-			a.startEdit(a.at)
+			f.startEdit()
 		}
 		return
 	}
-	a.ClearSelection() // the text it was made in is gone
-	top := a.topLine(d.view)
+	f.ClearSelection() // the text it was made in is gone
+	top := f.topLine(d.view)
 	d.view.SetText(text, spans)
 	scrollTo(d.view, top)
 }
 
 // topLine is the index of the first line on the screen, which the view only
 // tells by the number it draws there.
-func (a *Area) topLine(v *tui.TextView) int {
+func (f *File) topLine(v *tui.TextView) int {
 	if !v.LineNumbers() {
 		v.Act(tui.ActionTextNumbers)
 		defer v.Act(tui.ActionTextNumbers)
 	}
-	out, _ := v.View(a.styles, max(a.width, 40), max(a.height, 2))
+	out, _ := v.View(f.styles, max(f.width, 40), max(f.height, 2))
 	first, _, _ := strings.Cut(ansi.Strip(out), "\n")
 	for _, field := range strings.Fields(first) {
 		if n, err := strconv.Atoi(field); err == nil {

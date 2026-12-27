@@ -16,8 +16,8 @@ func besideFiles(s *state.Session) {
 	left := sp.Tabs[0]
 	right, _ := s.SplitStack(left.Stack, state.Right, 0, "", "")
 	_, t, _ := s.FindTab(right)
-	_, _ = s.NewTabOf(state.KindFiles, "/work", sp.ID, left.Stack, "", "")
-	_, _ = s.NewTabOf(state.KindGit, "/work", sp.ID, t.Stack, "", "")
+	_, _ = s.NewTabOf(state.Content{Kind: state.KindFiles, Dir: "/work"}, sp.ID, left.Stack, "", "")
+	_, _ = s.NewTabOf(state.Content{Kind: state.KindGit, Dir: "/work"}, sp.ID, t.Stack, "", "")
 }
 
 // showFiles has the tabs without a terminal in sight in both groups.

@@ -24,11 +24,14 @@ func FolderName(dir string) string {
 	return name
 }
 
-// TabName is the name of a tab of the space. Without one it is its position, or its
-// kind if it has no terminal.
+// TabName is the name of a tab of the space. Without one it is its position, or if
+// it has no terminal its file or kind.
 func (sp *Space) TabName(t *Tab) string {
 	if t.Name != "" {
 		return t.Name
+	}
+	if t.Kind == KindFile {
+		return t.Path[strings.LastIndexByte(t.Path, '/')+1:]
 	}
 	if t.Kind != KindTerminal {
 		return string(t.Kind)

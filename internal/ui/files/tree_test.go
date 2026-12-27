@@ -198,7 +198,7 @@ func TestUpLeadsOneFolderHigherToTheRoot(t *testing.T) {
 			f.goAt("work/demo/docs/api/deep.txt")
 			f.press(enter)
 			f.see("text of")
-			f.press(esc)
+			f.listed()
 			f.click("Back to space")
 			f.lists(closed...)
 		})
@@ -372,13 +372,13 @@ func TestReadingAndCopyingTakeTheEntryOfItsFolder(t *testing.T) {
 	f.goAt(at)
 	f.press(enter)
 	f.see("text of " + at)
-	f.press(esc)
+	f.listed()
 	f.type_("e")
 	if got := f.text(); got != "text of "+at+"\n" {
 		t.Errorf("edits %q", got)
 	}
 	f.press(esc)
-	f.press(esc)
+	f.listed()
 	f.press(ctrl('c'))
 	if f.clip != "/work/demo/"+at {
 		t.Errorf("copied %q", f.clip)
@@ -554,7 +554,7 @@ func TestAMatchOpensInTheTree(t *testing.T) {
 		}
 		f.press(enter)
 		f.see("text of " + m.Path)
-		f.press(esc)
+		f.listed()
 		f.isAt(m.Path)
 		f.see("code.go") // what was open stays
 	}
