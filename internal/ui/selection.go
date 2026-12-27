@@ -178,7 +178,7 @@ func (m *Model) release(t tile) {
 	m.mark.dragging = false
 	m.selections++
 	n, copies := m.selections, m.mouseSettings().CopyOnSelect
-	m.selectedText(m.client.Call, t.id, func(text string) {
+	m.selectedText(t.id, func(text string) {
 		if copies && text != "" {
 			m.clip = text
 		}
@@ -255,7 +255,7 @@ func (m *Model) edge() (tile, int) {
 }
 
 func (m *Model) copySelection(id state.ID) {
-	m.selectedText(m.client.Call, id, func(text string) {
+	m.selectedText(id, func(text string) {
 		if text != "" {
 			m.clip = text
 		}
@@ -263,9 +263,9 @@ func (m *Model) copySelection(id state.ID) {
 }
 
 // selectedText gives then what is selected in a pane, unless reading it fails.
-func (m *Model) selectedText(call func(string, any, func(json.RawMessage, error)), id state.ID, then func(string)) {
+func (m *Model) selectedText(id state.ID, then func(string)) {
 	m.client.Flush("select")
-	call(api.MethodPaneSelection, api.Target{ID: id}, func(res json.RawMessage, err error) {
+	m.client.Call(api.MethodPaneSelection, api.Target{ID: id}, func(res json.RawMessage, err error) {
 		m.refused(client.Complaint(err))
 		var out api.SelectionText
 		if err == nil && json.Unmarshal(res, &out) == nil {

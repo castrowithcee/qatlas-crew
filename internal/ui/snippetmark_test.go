@@ -158,3 +158,14 @@ func TestSaveSelectionByMouseAlone(t *testing.T) {
 	f.sub("Pane", "Save as snippet")
 	f.wantForm(markedText, snippets.KindCommand)
 }
+
+func TestSaveSelectionBeforeItsTextIsKnown(t *testing.T) {
+	f, _, id := marked(t)
+	f.model.mark.text = nil
+	f.model.saveSelection(id)
+	f.typeText("n") // the form has the keys already
+	f.wantForm(markedText, snippets.KindCommand)
+	if got := f.form().name.String(); got != "n" {
+		t.Errorf("the name is %q", got)
+	}
+}

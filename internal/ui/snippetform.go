@@ -101,34 +101,41 @@ func (m *Model) editSnippet(b snippetBook, old *snippetEntry) {
 // saveSelection opens the form for a new snippet with the text selected in the
 // pane, if any.
 func (m *Model) saveSelection(pane state.ID) {
-	on := m.client
-	open := func(text string) {
-		b := m.readSnippets(pane)
-		if !b.writable() {
-			m.listSnippets(b, "") // says why
-			return
-		}
-		f := &snippetForm{book: b, focus: partName, in: ownSource, kind: snippets.KindCommand, shell: b.shell, alone: true}
-		if m.client.Pane(pane).Agent != "" {
-			f.kind = snippets.KindText
-		}
-		f.base.Command = text
-		m.openSnippetForm(f)
+	text := ""
+	if m.mark.pane == pane && m.mark.text != nil {
+		text = *m.mark.text
 	}
-	switch mark := m.mark; {
-	case mark.pane != pane:
-		open("")
-	case mark.text != nil:
+	b := m.readSnippets(pane)
+	if !b.writable() {
 		m.clearSelection()
-		open(*mark.text)
-	default: // what is typed until the answer goes into the form
-		m.selectedText(m.client.Ask, pane, func(text string) {
-			if m.client == on && m.pop == nil {
-				open(text)
-			}
-		})
-		m.clearSelection()
+		m.listSnippets(b, "") // says why
+		return
 	}
+	f := &snippetForm{book: b, focus: partName, in: ownSource, kind: snippets.KindCommand, shell: b.shell, alone: true}
+	if m.client.Pane(pane).Agent != "" {
+		f.kind = snippets.KindText
+	}
+	f.base.Command = text
+	m.openSnippetForm(f)
+	if m.mark.pane == pane && m.mark.text == nil {
+		// The form is open already, so that no key goes to the program.
+		m.selectedText(pane, func(text string) { f.fill(m, text) })
+	}
+	m.clearSelection()
+}
+
+// fill puts in the text that was not known when the form opened.
+func (f *snippetForm) fill(m *Model, text string) {
+	if f.text == nil || f.body() != "" {
+		return
+	}
+	if err := f.text.Load(strings.TrimRight(text, "\n")); err != nil {
+		f.say(m, "The selected text cannot be used: "+err.Error())
+		return
+	}
+	f.syncVars()
+	f.start.text = f.body()
+	m.relayout()
 }
 
 // openSnippetForm fills in what base holds and shows the form.
