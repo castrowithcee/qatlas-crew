@@ -12,6 +12,9 @@ import (
 // Observe, if set, sees the actions of every toolbar drawn. Tests set it.
 var Observe func([]Action)
 
+// Untold, if set, hears the label of every button of a window that no tooltip explains. Tests set it.
+var Untold func(label string)
+
 // parting is the number of blank cells before a. On a fill the blanks around the names tell neighbors apart; without
 // one their reversed names would run together.
 func (t Theme) parting(a Action) int {

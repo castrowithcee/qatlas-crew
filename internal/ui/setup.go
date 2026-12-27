@@ -379,6 +379,7 @@ func (r *setupRun) askSession(m *Model, names []string) {
 	d := &dialog{title: "Which session?", lines: []string{"Several run on " + clean(r.target, false) + "."}, under: r.under}
 	for _, name := range names {
 		d.buttons = append(d.buttons, clean(name, false))
+		d.tips = append(d.tips, "Join the session "+clean(name, false))
 		d.picks = append(d.picks, func(m *Model) {
 			r.session = name
 			r.join(m)

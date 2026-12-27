@@ -229,6 +229,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 
 - What can be clicked lights up under the pointer, lighter in a dark theme and darker in a light one. Programs in
   panes and everything else stay as they are.
+- A button explains itself in a tooltip when the pointer rests on it, with its key in brackets, and a name cut short
+  shows in full. A click, a key or the wheel closes it. Terminals and the narrow view have none. `tooltips: false`
+  turns them off, also under `Appearance` in the settings.
 - Dragging over text [selects it](#copying). It never presses what it starts or ends on.
 - Right-click or long-press a space, a tab or a pane for its menu. `esc` or a click beside it closes it.
 - `Menu` at the top of the sidebar opens the settings, lists the keys, reads the settings again,
@@ -1200,7 +1203,7 @@ the next step. The server reads the file when it starts, after a change on the s
 in the menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
 once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
 `notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
-`redraw_on_focus_gained`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
+`redraw_on_focus_gained`, `tooltips`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
 `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`, `image_paste_key`, `keys`,
 `commands`, `ssh_options`, `host_cursor`, `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix`
 are read by the client, from the file on the machine you sit at, when it attaches, after a change on its settings page
@@ -1235,6 +1238,7 @@ sidebar_max_width: 36
 sidebar_start_collapsed: false   # true: hidden until you show it
 status_indicators: dots   # dots or symbols
 redraw_on_focus_gained: true   # draw everything again when the terminal gets the focus back
+tooltips: true            # explain a button when the pointer rests on it
 pane_borders: auto        # auto, always or off
 pane_outer_borders: true  # false: no borders along the outside of the terminals
 pane_gaps: true           # false: neighbors share one line

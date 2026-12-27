@@ -369,7 +369,7 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 		s.tabs.place(l.tabs, add)
 	}
 	for i, r := range l.chips {
-		add(Surface{ID: "chip:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "filter", row: i})
+		add(Surface{ID: "chip:" + strconv.Itoa(i), Rect: r}, target{kind: onItem, action: "filter", row: i, tip: "Show only " + s.filters[i]})
 	}
 }
 

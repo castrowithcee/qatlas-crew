@@ -99,6 +99,7 @@ type target struct {
 	machine string
 	row     int // of the picker
 	area    int
+	tip     string // of the tooltip, where the kind alone does not tell it
 }
 
 // drag is what the held button moves. grab is where in the border or thumb it
@@ -252,6 +253,7 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 			m.route(ev)
 		}
 		m.followPointer(ev)
+		m.followTip(ev)
 	})
 }
 
