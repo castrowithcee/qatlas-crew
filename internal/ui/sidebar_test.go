@@ -130,6 +130,43 @@ func TestSidebarScreens(t *testing.T) {
 	}
 }
 
+// "Menu" and "New space" stay at the top, whatever shows below them.
+func TestSidebarButtonsStayAtTheTop(t *testing.T) {
+	f := start(t, 100, 24, spacesNamed("api", "web"))
+	f.agent(f.space("api").Tabs[0], "claude", api.AgentWorking)
+	click := func(id string, opened func() bool) {
+		t.Helper()
+		if _, y := f.find(id); y != 0 {
+			t.Errorf("%s is at row %d", id, y)
+		}
+		f.on(id)
+		if !opened() {
+			t.Errorf("%s opens nothing", id)
+		}
+		f.press("esc")
+	}
+	menu := func() bool { return len(f.entries()) > 0 }
+	picker := func() bool { return f.model.picker != nil }
+	both := func() {
+		t.Helper()
+		x, _ := f.find("menu")
+		if next, _ := f.find("newspace"); next <= x {
+			t.Error("the menu is not first")
+		}
+		click("menu", menu)
+		click("newspace", picker)
+	}
+	both()
+	f.on("agentstab")
+	both()
+	f.on("sidetoggle")
+	f.mustHave(false, "newspace")
+	click("menu", menu)
+	f.on("sidetoggle")
+	f.stack()
+	both()
+}
+
 func TestSidebarWithLongAndWideNames(t *testing.T) {
 	f := start(t, 70, 20, func(s *state.Session) {
 		sp, _ := s.FindSpace(s.NewSpace("漢字漢字漢字漢字漢字漢字漢字", ""))

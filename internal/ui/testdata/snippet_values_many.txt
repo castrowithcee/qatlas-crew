@@ -1,5 +1,5 @@
-| ❖ Spaces 1┌──────────────────────────────────────────────────────────────────────────────────┐ ↯ Actions |
-| + New spac│ many                                                                           × │           |
+| ≡ Menu   +┌──────────────────────────────────────────────────────────────────────────────────┐ ↯ Actions |
+| ❖ Spaces 1│ many                                                                           × │           |
 | · one     │ ──────────────────────────────────────────────────────────────────────────────── │           |
 |           │  --i {{i}}                                                                       │           |
 |           │  --j {{j}}                                                                       │           |
@@ -17,7 +17,7 @@
 |      « Hid│ Enter goes to the next one                                Cancel   Run   Insert  │           |
 |           └──────────────────────────────────────────────────────────────────────────────────┘           |
 
-|aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccc|
+|aaaaaaaa.aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
 |cccccccccccb.dddde............................................................................b...........|
 |fffgggfffffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...........|
 |...........b......hhhhh.......................................................................b...........|
@@ -33,12 +33,12 @@
 |...........b..................................................................................b...........|
 |...........b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbe.b...........|
 |...........b..................................................................................b...........|
-|cccccccccccb.eeeeeeeeeeeeeeeeeeeeeeeeee...............................cccccccc.ccccc.aaaaaaaa.b...........|
+|aaaaaaaaaaab.eeeeeeeeeeeeeeeeeeeeeeeeee...............................aaaaaaaa.aaaaa.cccccccc.b...........|
 |...........bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...........|
 
-a "\x1b[1;7;34m"
+a "\x1b[2;7m"
 b "\x1b[34m"
-c "\x1b[2;7m"
+c "\x1b[1;7;34m"
 d "\x1b[1m"
 e "\x1b[90m"
 f "\x1b[7m"
