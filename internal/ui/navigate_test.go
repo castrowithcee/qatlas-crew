@@ -43,16 +43,16 @@ var navCases = []navCase{
 	{key: "3", want: `space.select {"id":"$db"}`},
 	{key: "4", stays: true},
 	{key: "9", stays: true},
-	{key: "tab", want: `pane.focus {"id":"$2"}`},
-	{key: "shift+tab", want: `pane.focus {"id":"$3"}`},
-	{key: "left", want: `pane.focus_direction {"pane":"$1","direction":"left"}`, stays: true},
-	{key: "right", want: `pane.focus_direction {"pane":"$1","direction":"right"}`, stays: true},
-	{key: "h", want: `pane.focus_direction {"pane":"$1","direction":"left"}`, stays: true},
-	{key: "j", want: `pane.focus_direction {"pane":"$1","direction":"down"}`, stays: true},
-	{key: "k", want: `pane.focus_direction {"pane":"$1","direction":"up"}`, stays: true},
-	{key: "l", want: `pane.focus_direction {"pane":"$1","direction":"right"}`, stays: true},
+	{key: "tab", want: `stack.focus {"id":"$next"}`},
+	{key: "shift+tab", want: `stack.focus {"id":"$prev"}`},
+	{key: "left", want: `stack.focus {"id":"$left"}`, stays: true},
+	{key: "right", want: `stack.focus {"id":"$right"}`, stays: true},
+	{key: "h", want: `stack.focus {"id":"$left"}`, stays: true},
+	{key: "j", want: `stack.focus {"id":"$down"}`, stays: true},
+	{key: "k", want: `stack.focus {"id":"$up"}`, stays: true},
+	{key: "l", want: `stack.focus {"id":"$right"}`, stays: true},
 	// Other keys do what they do after the prefix and leave the mode.
-	{key: "v", want: `pane.split {"pane":"$1","direction":"right","focus":true}`},
+	{key: "v", want: `stack.split {"stack":"$stack","direction":"right","focus":true}`},
 	{key: "x", want: `pane.close {"id":"$1"}`},
 	{key: "n", want: `tab.select {"id":"$tab2"}`},
 	{key: "w"},
@@ -65,6 +65,7 @@ func TestNavigateModeKeys(t *testing.T) {
 	for _, c := range navCases {
 		t.Run(c.key, func(t *testing.T) {
 			f := start(t, wide, 25, threeSpaces)
+			c.want = f.inGroupsAround(c.want)
 			sp, ids := f.client.Spaces()[0], f.paneIDs()
 			want := strings.NewReplacer("$1", string(ids[0]), "$2", string(ids[1]), "$3", string(ids[2]),
 				"$web", string(f.space("web").ID), "$db", string(f.space("db").ID), "$tab2", string(sp.Tabs[1].ID),

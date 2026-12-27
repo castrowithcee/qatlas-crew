@@ -18,6 +18,34 @@ func (c *Client) Tab() (*state.Space, *state.Tab) {
 	return sp, t
 }
 
+// Stack returns the active stack, empty if there is none.
+func (c *Client) Stack() state.ID {
+	if _, t := c.Tab(); t != nil {
+		return t.Stack
+	}
+	return ""
+}
+
+// ActiveTab returns the active tab of a stack of the space in view, whether or
+// not it is in sight. It is empty for any other stack.
+func (c *Client) ActiveTab(stack state.ID) state.ID {
+	for _, id := range append([]state.ID{c.view.Tab}, c.view.Active...) {
+		if _, t, err := c.session.FindTab(id); err == nil && t.Stack == stack {
+			return id
+		}
+	}
+	return ""
+}
+
+// Shown lists the tabs the client has in sight, by the order of their stacks. The
+// screens of other tabs are out of date.
+func (c *Client) Shown() []state.ID {
+	if len(c.view.Shown) == 0 && c.view.Tab != "" { // from a server without stacks
+		return []state.ID{c.view.Tab}
+	}
+	return c.view.Shown
+}
+
 // Framing is how the panes of every tab are framed.
 func (c *Client) Framing() state.Framing { return c.framing }
 
@@ -139,6 +167,9 @@ func (c *Client) setState(raw json.RawMessage) error {
 	if st.View != nil {
 		c.view = *st.View
 	}
+	// A server without stacks gives the tab in view the size of the space.
+	c.session.Recent, c.session.NextID = []state.ID{c.view.Pane}, 0
+	c.session.AddStacks()
 	c.agents, c.git = map[state.ID]string{}, map[state.ID]api.Git{}
 	maps.Copy(c.agents, st.AgentStatus)
 	maps.Copy(c.git, st.Git)
@@ -218,17 +249,36 @@ func (c *Client) takeEvent(m *proto.Message) {
 	}
 }
 
-// moveView follows the client's own view. A pane it does not know yet comes
-// with the next state.
+// moveView follows the client's own view. What it does not know yet comes with
+// the next state.
 func (c *Client) moveView(e api.Event, seq uint64) {
 	if e.Client != c.view.Client {
 		return
 	}
-	if _, _, err := c.session.FindPane(e.Pane); err != nil {
+	v := api.View{Client: e.Client, Space: e.Space, Stack: e.Stack, Tab: e.Tab, Pane: e.Pane}
+	if e.View != nil {
+		v = *e.View
+	}
+	if !c.knows(v) {
 		c.want = seq
 		return
 	}
-	c.view.Space, c.view.Tab, c.view.Pane = e.Space, e.Tab, e.Pane
+	c.view = v
+}
+
+// knows reports whether everything in a view is where the last state says.
+func (c *Client) knows(v api.View) bool {
+	sp, _, err := c.session.FindPane(v.Pane)
+	if err != nil {
+		return false
+	}
+	stacks := sp.Stacks()
+	for i, id := range v.Active {
+		if _, t, err := c.session.FindTab(id); err != nil || i >= len(stacks) || t.Stack != stacks[i].ID {
+			return false
+		}
+	}
+	return len(v.Active) == 0 || len(v.Active) == len(stacks)
 }
 
 func (c *Client) takeScreen(f *proto.Screen) {

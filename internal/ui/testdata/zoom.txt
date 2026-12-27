@@ -1,5 +1,5 @@
-| 1 Z  ×   +                       ◫ Split   ⤢   ≡   Actions |
-|┌─────────────────────────────────────────────  │  ─  □  × ┐|
+| 1 Z  ×   +   ◫ Split                       ⤢   ≡   Actions |
+|┌───────────────────────────────────────────────────  □  × ┐|
 |│upper right, zoomed                                       │|
 |│                                                          │|
 |│                                                          │|
@@ -12,8 +12,8 @@
 |└──────────────────────────────────────────────────────────┘|
 |                                                            |
 
-|aaaaaaaa.bbb.....................bbbbbbbbb.bbb.bbb.bbbbbbbbb|
-|cccccccccccccccccccccccccccccccccccccccccccccc.bbbbbbbbbbbbc|
+|aaaaaaaa.bbb.bbbbbbbbb.....................bbb.bbb.bbbbbbbbb|
+|cccccccccccccccccccccccccccccccccccccccccccccccccccc.bbbbbbc|
 |c..........................................................c|
 |c..........................................................c|
 |c..........................................................c|

@@ -67,7 +67,7 @@ func (v *Saved) UnmarshalJSON(b []byte) error {
 		}
 	}
 	v.Names = true
-	v.Session.addStacks()
+	v.Session.AddStacks()
 	return nil
 }
 

@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +                             ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                             ✎ Edit prompt   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │┌ Edit prompt claude ─────────────── ↶   ↷   ⌕   ❐ Copy all   ▄   ▐   ❏   □  × ┐|
 | · one                   ││one                                                                           │|
 |                         ││two                                                                           │|
@@ -19,7 +19,7 @@
 |      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa...........................aaaaaaaaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaabdeeeeeeeeeeeeebbbbbbbdddddddddddddddaaa.aaa.aaa.aaaaaaaaaaaa.aaa.aaa.aaa.cccaaad|
 |fffgggfffffffffffffffffffbd..............................................................................d|
 |.........................bd...h..........................................................................d|

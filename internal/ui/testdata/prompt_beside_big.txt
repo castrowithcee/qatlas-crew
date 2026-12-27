@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +                                                                         ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                                                         ✎ Edit prompt   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │row 0                                                         ┌ Edit prompt cla… ↶   ↷   ⌕   ❐ Copy all   ▄   ▐   ❏   □  × ┐|
 | · one                   │row 1                                                         │one                                                         │|
 |                         │row 2                                                         │two                                                         │|
@@ -39,7 +39,7 @@
 |      « Hide sidebar      end                                                           └────────────────────────────────────────────────────────────┘|
 |                                                                                                                                                      |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.......................................................................aaaaaaaaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.......................................................................aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab..............................................................deeeeeeeeeeeeebbbbaaa.aaa.aaa.aaaaaaaaaaaa.aaa.ccc.aaa.aaaaaad|
 |fffgggfffffffffffffffffffb..............................................................d............................................................d|
 |.........................b..............................................................d...h........................................................d|

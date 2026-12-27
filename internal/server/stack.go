@@ -13,6 +13,9 @@ func init() {
 	methods[api.MethodStackFocus] = onView(func(s *state.Session, v state.ClientID, id state.ID) error {
 		return s.SelectStack(v, id)
 	})
+	methods[api.MethodStackFocusLast] = handle((*client).stackFocusLast)
+	methods[api.MethodStackSwap] = handle((*client).stackSwap)
+	methods[api.MethodStackZoom] = handle((*client).stackZoom)
 	methods[api.MethodStackMoveTab] = handle((*client).stackMoveTab)
 	methods[api.MethodStackSplitTab] = handle((*client).stackSplitTab)
 	methods[api.MethodStackResize] = handle((*client).stackResize)
@@ -123,6 +126,34 @@ func (c *client) stackSplit(p api.StackSplit) (any, error) {
 		out.Stack = t.Stack
 	}
 	return out, nil
+}
+
+func (c *client) stackFocusLast(none) (any, error) {
+	return c.change(func(s *state.Session) error {
+		viewer, err := c.viewer()
+		if err != nil {
+			return err
+		}
+		return s.SelectLastStack(viewer)
+	})
+}
+
+func (c *client) stackSwap(p api.StackSwap) (any, error) {
+	return c.change(func(s *state.Session) error { return s.SwapStacks(p.Stack, p.With) })
+}
+
+func (c *client) stackZoom(p api.StackZoom) (any, error) {
+	return c.change(func(s *state.Session) error {
+		on := p.Mode == api.ZoomOn
+		if p.Mode == "" || p.Mode == api.ZoomToggle {
+			sp, err := s.FindSpace(p.Space)
+			if err != nil {
+				return err
+			}
+			on = !sp.Zoomed
+		}
+		return s.ZoomStacks(p.Space, on)
+	})
 }
 
 func (c *client) stackMoveTab(p api.StackMoveTab) (any, error) {

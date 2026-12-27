@@ -1,5 +1,5 @@
-| ≡ Menu   + New space    │  1   ×   +                                   ▱ Files   ◫ Split   ⤢   ↯ Actions |
-| ❖ Spaces 4  ⚇ Agents 0  │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                   ▱ Files   ⤢   ↯ Actions |
+| ❖ Spaces 4  ⚇ Agents 0  │┌───────────────────────────────  □  × ┐┌──────────────────────────────────────┐|
 | ▾ this machine        ┌──────────────────────────────────────────────────────────┐                      │|
 | · home                │ Send "a.txt"                                           × │                      │|
 | ▾ one         ○ offlin│ ──────────────────────────────────────────────────────── │                      │|
@@ -23,8 +23,8 @@
 |      « Hide sidebar      └──────────────────────────────────────┘└──────────────────────────────────────┘|
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.................................aaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddd.aaaaaaaaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddddddddd.aaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |.ddeeeeeeeeeeee........dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd......................b|
 |fffggggffffffffffffffffd.hhhhhhhhhhhhb............................................d......................b|
 |.ddeee.........bbbbbbbbd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.d......................b|

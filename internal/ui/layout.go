@@ -10,10 +10,12 @@ import (
 type layout struct {
 	foot    Rect // of the narrow view, below the terminal
 	side    Rect // spaces and agents
-	row     Rect // the tabs and the areas
-	panes   Rect // where the panes show
-	divider Rect // between the panes and an area beside them
-	area    Rect // equal to panes if the area covers them
+	row     Rect // the tabs of the groups at the top and the areas
+	panes   Rect // where the groups show
+	groups  []group
+	lines   []groupLine // between groups side by side
+	divider Rect        // between the panes and an area beside them
+	area    Rect        // equal to panes if the area covers them
 	parts   []areaPart
 	split   Rect // between two areas stacked in area
 	status  Rect // the status line, under the whole width
@@ -65,6 +67,7 @@ func (m *Model) layout() layout {
 		l = wideArrange(m.width, m.height, m.full, m.sideWidth(), m.shownArea() != nil, m.besideWidth(), m.side.statusLine())
 	}
 	m.stackAreas(&l)
+	m.placeGroups(&l)
 	return l
 }
 
@@ -81,7 +84,9 @@ func (m *Model) sideWidth() int {
 func PaneRoom(width, height int, side *Sidebar) api.Size {
 	side.start()
 	if width <= side.narrowLimit() {
-		return roomOf(narrowArrange(width, height, false, false).panes)
+		room := roomOf(narrowArrange(width, height, false, false).panes)
+		room.OneTab = true
+		return room
 	}
 	return roomOf(wideArrange(width, height, false, sideWidth(width, side), false, 0, side.statusLine()).panes)
 }
@@ -104,7 +109,7 @@ func (m *Model) relayout() {
 	look.Narrow = m.narrow()
 	l := m.layout()
 	room := roomOf(l.panes)
-	room.Cell = m.cell.size
+	room.Cell, room.OneTab = m.cell.size, m.narrow()
 	if m.width > 0 && room != m.room {
 		m.room = room
 		m.sendRoom()

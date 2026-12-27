@@ -1,11 +1,11 @@
-| ≡ Menu   + New space    │  1   ×   build    ]0;evillogs   +               ⊞ Overview   ▱ Files   ⎇ Git   ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   build    ]0;evillogs   +   ◫ Split               ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                                                        |
 | · one                   │                                                                                                        |
 |                         │                                                                                                        |
 |      « Hide sidebar                                                                                                              |
 |                                                                                                                            1.0.0 |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaaaaaaaaaaaa.aaa.............aaaaaaaaaaaa.aaaaaaaaa.aaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaaaaaaaaaaaa.aaa.aaaaaaaaa.............aaaaaaaaaaaa.aaaaaaaaa.aaaaaaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab........................................................................................................|
 |dddeeedddddddddddddddddddb........................................................................................................|
 |.........................b........................................................................................................|

@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +                                   ▱ Files   ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                   ▱ Files   ⤢   ↯ Actions |
 | ❖ Spaces 2  ⚇ Ag┌──────────────────────────────────────────────────────────────────────┐────────────────┐|
 | ▾ this machine  │ Add machine                                                        × │                │|
 | · home          │ ──────────────────────────────────────────────────────────────────── │                │|
@@ -23,7 +23,7 @@
 |      « Hide side└──────────────────────────────────────────────────────────────────────┘────────────────┘|
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.................................aaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................................aaaaaaaaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbb|
 |.ddeeeeeeeeeeee..d.fffffffffffb.........................................................d................b|
 |ggghhhhggggggggggd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.d................b|

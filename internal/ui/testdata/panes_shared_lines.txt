@@ -1,5 +1,5 @@
-| ≡ Menu   + New space    │  1   ×   +                                             ◫ Split   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 0  │┌─────────────────────────  │  ─  □  × ─┬──────────────────────────────────────┐|
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                             ⤢   ↯ Actions |
+| ❖ Spaces 1  ⚇ Agents 0  │┌───────────────────────────────  □  × ─┬──────────────────────────────────────┐|
 | · one                   ││xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx▕│xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx▕│|
 |                         ││                                      ▕│                                     ▕│|
 |                         ││                                      ▕│                                     ▕│|
@@ -24,8 +24,8 @@
 |      « Hide sidebar      └───────────────────────────────────────┴──────────────────────────────────────┘|
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa...........................................aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddd.aaaaaaaaaaaaddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................................aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddddddddd.aaaaaaddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |eeefffeeeeeeeeeeeeeeeeeeebd......................................gd.....................................gb|
 |.........................bd......................................gd.....................................gb|
 |.........................bd......................................gd.....................................gb|

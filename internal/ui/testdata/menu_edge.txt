@@ -1,32 +1,32 @@
-| ≡ Menu   + New space    │  1   ×   +                      ┌─────────────────────────────────────────────┐|
-| ❖ Spaces 1  ⚇ Agents 0  │┌─────────────────────────  │  ─ │ ❐ Copy path                                 ▐|
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split            ┌─────────────────────────────────────────────┐|
+| ❖ Spaces 1  ⚇ Agents 0  │┌─────────────────────────────── │ ❐ Copy path                                 ▐|
 | · one                   ││                                │ § Save as snippet                           ▐|
 |                         ││                                │ § Snippets                         ctrl+b & ▐|
 |                         ││                                ├─────────────────────────────────────────────▐|
 |                         ││                                │ ✎ Rename pane                ctrl+b shift+p ▐|
 |                         ││                                ├─────────────────────────────────────────────▐|
 |                         ││                                │ ◫ Split right                      ctrl+b v ▐|
+|                         ││                                │ ◫ Split left                                ▐|
+|                         ││                                │ ⊟ Split up                                  ▐|
 |                         ││                                │ ⊟ Split down                       ctrl+b - ▐|
-|                         ││                                ├─────────────────────────────────────────────▐|
-|                         ││                                │ ⤢ Zoom                             ctrl+b z ▐|
+|                         ││                                ├─────────────────────────────────────────────▕|
 |                         ││                                │ ➜ Move to…                                  ▕|
-|                         ││                                │ ⇄ Swap with focused pane                    ▕|
-|                         ││                                │ ⌖ Last pane                                 ▕|
+|                         ││                                │ ⌖ Last group                                ▕|
 |      « Hide sidebar      └────────────────────────────────├─────────────────────────────────────────────▕|
 |                                                           └─────────────────────────────────────────────┘|
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.....................ddddddddddddddddddddddddddddddddddddddddddddddd|
-|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddd.aaaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeef|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........ddddddddddddddddddddddddddddddddddddddddddddddd|
+|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddddddddd.deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeef|
 |eeegggeeeeeeeeeeeeeeeeeeebd................................d.............................................f|
 |.........................bd................................d....................................bbbbbbbb.f|
 |.........................bd................................ddddddddddddddddddddddddddddddddddddddddddddddf|
 |.........................bd................................d..............................bbbbbbbbbbbbbb.f|
 |.........................bd................................ddddddddddddddddddddddddddddddddddddddddddddddf|
 |.........................bd................................d....................................bbbbbbbb.f|
+|.........................bd................................d.............................................f|
+|.........................bd................................d.............................................f|
 |.........................bd................................d....................................bbbbbbbb.f|
-|.........................bd................................ddddddddddddddddddddddddddddddddddddddddddddddf|
-|.........................bd................................d....................................bbbbbbbb.f|
-|.........................bd................................d.............................................h|
+|.........................bd................................ddddddddddddddddddddddddddddddddddddddddddddddh|
 |.........................bd................................d.............................................h|
 |.........................bd................................d.............................................h|
 |aaaaaaaaaaaaaaaaaaaaaaaaaadddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddh|

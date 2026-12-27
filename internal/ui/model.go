@@ -61,12 +61,11 @@ type Model struct {
 	picker     *picker         // nil unless the user picks a folder
 	prompts    []*promptWindow // of all machines, in the order they were opened
 	promptAs   promptChoice
-	rename     *renaming // the tab name being edited, nil if none
-	tabDrop    *tabDrop  // where a dragged tab would go, nil if nowhere
-	tabFirst   int       // the first tab the row shows
-	tabSeen    sideSeen  // the tab and room the row was last scrolled to
-	full       bool      // only the terminals show
-	peek       bool      // the way out of full screen shows
+	rename     *renaming              // the tab name being edited, nil if none
+	tabDrop    *tabDrop               // where a dragged tab would go, nil if nowhere
+	rows       map[state.ID]rowScroll // by group
+	full       bool                   // only the terminals show
+	peek       bool                   // the way out of full screen shows
 	drag       drag
 	pop        overlay    // the open menu or dialog, nil if none
 	secret     *secretAsk // the question of AskSecret on the screen
@@ -124,7 +123,7 @@ func newModel(one machineState, c *client.Client, room api.Size, side *Sidebar, 
 		areas:   areaState{list: areas},
 		side:    sideState{Sidebar: side, tabs: map[state.ID]state.ID{}, changed: map[state.ID]int{}},
 		machine: one, router: NewRouter(time.Now), now: time.Now, method: ansi.WcWidth, room: room,
-		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, dirty: true, after: tea.Tick, open: openAddress, copy: clipboard.Write,
+		icons: look.NewIcons(os.Environ()), swallowed: map[rune]bool{}, rows: map[state.ID]rowScroll{}, dirty: true, after: tea.Tick, open: openAddress, copy: clipboard.Write,
 		image: imagePaste{read: func() ([]byte, error) { return clipboard.ReadImage(runsInWSL()) }},
 		texts: textPaste{read: func() string { return clipboard.Read(runsInWSL()) }}, transfers: newTransferState(),
 		previews: newPreviewState(),
@@ -445,21 +444,23 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	l := m.layout()
 	var cursor *tea.Cursor
 	if !m.covered() {
-		tiles := m.tiles(l.panes)
-		m.drawPanes(c, tiles)
+		tiles := m.drawPanes(c, l)
 		m.placeImages(c, tiles)
 		if !m.areaHasKeys() && !m.away() && m.prompt() == nil { // the editor draws its own
 			cursor = m.cursor(tiles)
 		}
+	}
+	field := m.drawRows(c, l)
+	if !m.covered() {
 		cursor = uncovered(cursor, m.drawPrompts(c)...) // one may lie free over the terminal
 	}
 	if at := m.drawArea(c, l); at != nil && !m.away() {
 		cursor = at
 	}
-	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.panes), l.foot}
+	said := [...]Rect{m.drawNotice(c, l.panes), m.drawToast(c, l.panes), m.drawMode(c, l.here()), l.foot}
 	cursor = uncovered(cursor, said[:]...)
-	if x, editing := m.drawBar(c, l); editing {
-		cursor = tea.NewCursor(x, l.row.Y)
+	if field != nil {
+		cursor = field
 	}
 	m.drawSide(c, l)
 	m.drawStatusLine(c, l.status)

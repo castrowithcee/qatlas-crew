@@ -58,9 +58,9 @@ commands:
 // bindingLine is what the page says in the line of an action.
 func bindingLine(action string) string {
 	if text, ok := map[string]string{"navigate_workspace_up": "Mark the space above",
-		"navigate_workspace_down": "Mark the space below", "navigate_pane_left": "Pane on the left",
-		"navigate_pane_down": "Pane below", "navigate_pane_up": "Pane above",
-		"navigate_pane_right": "Pane on the right"}[action]; ok {
+		"navigate_workspace_down": "Mark the space below", "navigate_pane_left": "Group on the left",
+		"navigate_pane_down": "Group below", "navigate_pane_up": "Group above",
+		"navigate_pane_right": "Group on the right"}[action]; ok {
 		return text
 	}
 	i := slices.IndexFunc(config.Actions, func(a config.Action) bool { return a.Name == action })
@@ -203,11 +203,11 @@ func TestKeyListScreens(t *testing.T) {
 		f.send(tea.KeyPressMsg{Code: tea.KeyPgDown})
 	}
 	f.snapshot("keys_end")
-	f.typeText("pane")
+	f.typeText("group")
 	f.snapshot("keys_search")
 	f.send(tea.WindowSizeMsg{Width: 40, Height: 24})
 	f.snapshot("keys_search_small")
-	for range 4 {
+	for range len("group") {
 		f.send(tea.KeyPressMsg{Code: tea.KeyBackspace})
 	}
 	f.snapshot("keys_small")

@@ -1,4 +1,4 @@
-|  1   ×  +  Actions |
+| 1 ×  +  ◫  Actions |
 |┌────────┐┌────────┐|
 |│abc     ││        │|
 |│        │└────────┘|
@@ -6,7 +6,7 @@
 |└────────┘└────────┘|
 |                    |
 
-|aaaaaaaabbbbbbbbbbbb|
+|aaaaabbbbbbbbbbbbbbb|
 |ccccccccccdddddddddd|
 |c........cd........d|
 |c........cdddddddddd|

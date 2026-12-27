@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  1   ×   +                                                                      ⊞ Overview   ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  1   ×   +   ◫ Split                                                            ⊞ Overview   ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 1  │/ filter by name, folder, branch, language  ● all 15  ○ changed 5  ○ to push 3  ○ to pull 2                       ⊞ Cards   ↻ Refresh
  · demo                  │──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    main                  │  Name▾                                            Branch                        Changes   Remote   Languages              Lines  Last

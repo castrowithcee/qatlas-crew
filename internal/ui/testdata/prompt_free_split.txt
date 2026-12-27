@@ -1,5 +1,5 @@
-| ≡ Menu   + New space    │  1   ×   +                                                                                                                                                         ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 1  │┌ claude ───────────────────────────────────────────────────────────────────────────────  │  ─  □  × ┐┌────────────────────────────────────────────────────────────────────────────────────────────────────┐|
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                                                                                                                                         ✎ Edit prompt   ⤢   ↯ Actions |
+| ❖ Spaces 1  ⚇ Agents 1  │┌ claude ─────────────────────────────────────────────────────────────────────────────────────  □  × ┐┌────────────────────────────────────────────────────────────────────────────────────────────────────┐|
 | · one                   ││row 0                                                                                               ││row 0                                                                                               │|
 |                         ││row 1                                                                                               ││row 1                                                                                               │|
 |                         ││row 2                                                                                               ││row 2                                                                                               │|
@@ -39,8 +39,8 @@
 |      « Hide sidebar      └────────────────────────────────────────────────────────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                                                                                                                                                      |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.......................................................................................................................................................aaaaaaaaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabb.dddddd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.aaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.......................................................................................................................................................aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabb.dddddd.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.aaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |eeefffeeeeeeeeeeeeeeeeeeebb....................................................................................................bb....................................................................................................b|
 |.........................bb....................................................................................................bb....................................................................................................b|
 |.........................bb....................................................................................................bb....................................................................................................b|

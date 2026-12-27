@@ -1,5 +1,5 @@
-|    Menu      New space  │  1   ×   +                                             Split           Actions |
-|   Spaces 1     Agents 0 │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+|    Menu      New space  │  1   ×   +      Split                                                  Actions |
+|   Spaces 1     Agents 0 │┌───────────────────────────────  □  × ┐┌──────────────────────────────────────┐|
 | · one           ┌──────────────────────────────────────────────────────────────────────┐                │|
 |                 │ Doctor                                               Copy report   × │                │|
 |                 │ ──────────────────────────────────────────────────────────────────── │                │|
@@ -39,8 +39,8 @@
 |      « Hide sidebar      └──────────────────────────────────────┘└──────────────────────────────────────┘|
 |                                                                                                          |
 
-|aaaaaaaaa.aaaaaaaaaaaaaa.bcccccccc.aaa........................................aaaaaaaaaa.aaaa.aaaaaaaaaaaa|
-|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddd.aaaaaaaaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaa.aaaaaaaaaaaaaa.bcccccccc.aaa.aaaaaaaaaa........................................aaaa.aaaaaaaaaaaa|
+|ccccccccccccaaaaaaaaaaaaabdddddddddddddddddddddddddddddddd.aaaaaadbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |eeefffeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd................b|
 |.................d.ggggggb..........................................aaaaaaaaaaaaaaaa....d................b|
 |.................d.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.d................b|

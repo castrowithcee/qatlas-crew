@@ -246,7 +246,7 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	m.attach()
 	m.side.tabs = map[state.ID]state.ID{}
 	m.side.firstSpace, m.side.firstAgent, m.side.seenSpace, m.side.seenAgent = 0, 0, sideSeen{}, sideSeen{}
-	m.tabFirst, m.tabSeen, m.started, m.problems = 0, sideSeen{}, false, nil
+	m.rows, m.started, m.problems = map[state.ID]rowScroll{}, false, nil
 
 	unwanted, known := m.machine.closed[sel.ID]
 	if m.unwanted = unwanted; !known && !m.away() {

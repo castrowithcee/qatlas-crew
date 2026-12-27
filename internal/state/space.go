@@ -172,7 +172,7 @@ func (s *Session) putTab(sp *Space, stack ID, name string, group ID) *Tab {
 	t := &Tab{ID: s.newID(prefixTab), Name: name, Group: group, Stack: stack}
 	for _, st := range sp.Stacks() {
 		if st.ID == stack {
-			t.resize(st.Rect, sp.cell)
+			t.resize(st.Content, sp.cell)
 		}
 	}
 	sp.Tabs = append(sp.Tabs, t)

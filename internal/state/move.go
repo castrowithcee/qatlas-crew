@@ -107,7 +107,7 @@ func (s *Session) place(sp *Space, from *Tab, p *Pane, m Move) (*Space, *Tab) {
 	if m.NewSpace {
 		at = s.putSpace(m.Name, m.Name == "", sp.Host)
 		// The size of the space it leaves, so that the program is not resized twice.
-		at.Cols, at.Rows, at.cell = sp.Cols, sp.Rows, sp.cell
+		at.Cols, at.Rows, at.cell, at.OneTab = sp.Cols, sp.Rows, sp.cell, sp.OneTab
 		stack, name, group = at.Root.Stack, m.TabName, ""
 	} else if m.Space != sp.ID {
 		at, _ = s.FindSpace(m.Space)

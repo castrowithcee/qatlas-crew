@@ -15,27 +15,25 @@ import (
 )
 
 // tabDrop is where a dragged tab would go: before the tab of index, or at the
-// end, marked in column x of the screen.
-type tabDrop struct{ index, x int }
+// end, marked at x, y of the screen. It counts the tabs of the group.
+type tabDrop struct{ index, x, y int }
 
-// shownTab is a tab of the row with the columns it takes on the screen.
+// shownTab is a tab of a row with the columns it takes on the screen.
 type shownTab struct{ index, from, to int }
 
-// shownTabs lists the tabs in the row and the columns of its arrows, -1 where
-// the row does not overflow.
-func (m *Model) shownTabs() (tabs []shownTab, prev, next int) {
-	row := m.layout().row
+// shownTabs lists the tabs in the row of a group and the columns of its arrows,
+// -1 where the row does not overflow.
+func (m *Model) shownTabs(g group, all []*state.Tab) (tabs []shownTab, prev, next int) {
 	prev, next = -1, -1
-	sp := m.space()
-	for _, it := range m.bar(row.Width) {
-		from := row.X + it.x
+	for _, it := range m.bar(g) {
+		from := g.row.X + it.x
 		switch it.target.kind {
 		case onPrev:
 			prev = from + it.w
 		case onNext:
 			next = from
 		case onTab, onClose, onRename:
-			i := slices.IndexFunc(sp.Tabs, func(t *state.Tab) bool { return t.ID == it.target.id })
+			i := slices.IndexFunc(all, func(t *state.Tab) bool { return t.ID == it.target.id })
 			if n := len(tabs); n > 0 && tabs[n-1].index == i {
 				tabs[n-1].to = from + it.w
 			} else {
@@ -46,18 +44,22 @@ func (m *Model) shownTabs() (tabs []shownTab, prev, next int) {
 	return tabs, prev, next
 }
 
-// tabSlot returns where a tab dropped at x, y would go, nil outside the row.
-func (m *Model) tabSlot(x, y int) *tabDrop {
-	row := m.layout().row
-	sp := m.space()
-	if sp == nil || row.Height == 0 || y != row.Y {
+// tabSlot returns where a tab of a group dropped at x, y would go, nil outside
+// its row.
+func (m *Model) tabSlot(stack state.ID, x, y int) *tabDrop {
+	sp, l := m.space(), m.layout()
+	g := l.group(stack)
+	if sp == nil || g == nil || g.row.Height == 0 || y != g.row.Y || slices.ContainsFunc(l.groups, func(o group) bool {
+		return o.id != stack && o.row.contains(x, y)
+	}) {
 		return nil
 	}
-	tabs, prev, next := m.shownTabs()
+	all := sp.StackTabs(stack)
+	tabs, prev, next := m.shownTabs(*g, all)
 	if len(tabs) == 0 {
 		return nil
 	}
-	index := dropIndex(tabs, x, prev, next, len(sp.Tabs))
+	index := dropIndex(tabs, x, prev, next, len(all))
 	first, last := tabs[0], tabs[len(tabs)-1]
 	col := last.to
 	switch at := slices.IndexFunc(tabs, func(t shownTab) bool { return t.index == index }); {
@@ -67,10 +69,10 @@ func (m *Model) tabSlot(x, y int) *tabDrop {
 		col = first.from
 	case at > 0:
 		col = tabs[at].from - 1
-	case index >= len(sp.Tabs) && last.index+1 < len(sp.Tabs):
+	case index >= len(all) && last.index+1 < len(all):
 		col = next - 1
 	}
-	return &tabDrop{index, min(col, row.X+row.Width-1)}
+	return &tabDrop{index, min(col, g.row.X+g.row.Width-1), y}
 }
 
 // dropIndex is the gap between count tabs that x is closest to. An arrow of an
@@ -96,13 +98,18 @@ func dropIndex(tabs []shownTab, x, prev, next, count int) int {
 	return last.index + 1
 }
 
-// moveTab puts a tab into the gap before the tab of index.
+// moveTab puts a tab into the gap before the tab of index in its group.
 func (m *Model) moveTab(id state.ID, index int) {
 	sp, t := m.tab(id)
 	if t == nil {
 		return
 	}
-	from := slices.Index(sp.Tabs, t)
+	tabs, from := sp.StackTabs(t.Stack), slices.Index(sp.Tabs, t)
+	if index < len(tabs) {
+		index = slices.Index(sp.Tabs, tabs[index])
+	} else {
+		index = slices.Index(sp.Tabs, tabs[len(tabs)-1]) + 1
+	}
 	if index > from {
 		index-- // it leaves its place first
 	}
@@ -112,8 +119,8 @@ func (m *Model) moveTab(id state.ID, index int) {
 }
 
 // drawTabDrop marks where the dragged tab would go.
-func (m *Model) drawTabDrop(c *canvas, row Rect) {
+func (m *Model) drawTabDrop(c *canvas) {
 	if m.tabDrop != nil {
-		c.SetCell(m.tabDrop.x, row.Y, &uv.Cell{Content: "│", Width: 1, Style: look.Current().Focus})
+		c.SetCell(m.tabDrop.x, m.tabDrop.y, &uv.Cell{Content: "│", Width: 1, Style: look.Current().Focus})
 	}
 }

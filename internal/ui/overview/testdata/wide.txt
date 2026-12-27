@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  1   ×   +          ⊞ Overview   ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  1   ×   +   ◫      ⊞ Overview   ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 1  │/ filter by name, folder, branch, language            ⊞ Cards   ↻ Refresh
  · demo                  │● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
    main                  │──────────────────────────────────────────────────────────────────────────

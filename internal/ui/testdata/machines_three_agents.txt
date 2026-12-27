@@ -1,5 +1,5 @@
-| ≡ Menu   + New space    │  1   ×   +                                   ▱ Files   ◫ Split   ⤢   ↯ Actions |
-| ❖ Spaces 4  ⚇ Agents 2  │┌─────────────────────────  │  ─  □  × ┐┌ claude ──────────────────────────────┐|
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                   ▱ Files   ⤢   ↯ Actions |
+| ❖ Spaces 4  ⚇ Agents 2  │┌───────────────────────────────  □  × ┐┌ claude ──────────────────────────────┐|
 |            ⇅ by space ▾ ││                                      ││                                      │|
 | ● home · 1              ││                                      ││                                      │|
 |   claude · this machine ││                                      ││                                      │|
@@ -23,8 +23,8 @@
 |      « Hide sidebar      └──────────────────────────────────────┘└─────────────── three · on three       |
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.................................aaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
-|aaaaaaaaaaaacccccccccccccbdddddddddddddddddddddddddd.aaaaaaaaaaaadb.bbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................................aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaaaaaacccccccccccccbdddddddddddddddddddddddddddddddd.aaaaaadb.bbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |............bbbbbbbbbbbb.bd......................................db......................................b|
 |.e.ffffbbbb..............bd......................................db......................................b|
 |...bbbbbbbbbbbbbbbbbbbbb.bd......................................db......................................b|

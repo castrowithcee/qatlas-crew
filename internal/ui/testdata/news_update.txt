@@ -23,7 +23,7 @@
 |      « Hide side│                                                  Later   Update now  │────────────────┘|
 |                 └──────────────────────────────────────────────────────────────────────┘te 1.0.0 → 1.1.0 |
 
-|aaaaaaaaba.aaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca.aaa.aaaaaaaaaaa|
+|aaaaaaaaba.aaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..aaa.aaaaaaaaaaa|
 |ddddddddddddaaaaac.eeeeeeeeeeffffffffffffffffffffff.....................................cfffffffffffffffff|
 |ggghhhgggggggggggc.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.c................f|
 |.................c.iiiiiiiiiiiii........................................................c................f|
