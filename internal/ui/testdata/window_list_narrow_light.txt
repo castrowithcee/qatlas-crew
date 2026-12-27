@@ -11,8 +11,8 @@
 |  ❯ restart                             |
 |      systemctl restart {{service}}     |
 |                                        |
-|                                        |
-|                                        |
+|  Qatlas has some useful ones too.      |
+|  Turn them on  ×                       |
 |                                        |
 |                                        |
 |                                        |
@@ -36,8 +36,8 @@
 |ajjjbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaajjjjjjjjjjjjjjjjjjjjjjjjjjjjjaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|ajjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjaaaaa|
+|ajkkkkkkkkkkkkjjjaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|

@@ -33,6 +33,8 @@ type listRow struct {
 type rowLink struct {
 	x, width int
 	name     string
+	offer    bool // of a row that cannot be chosen, for searchList.offer
+	tip      string
 }
 
 // listButton is an action of a searchList. Its key does it too.
@@ -67,6 +69,7 @@ type searchList struct {
 	more func() []listChip
 	// link does what a link of a row stands for.
 	link    func(m *Model, name string)
+	offer   func(m *Model, name string)
 	buttons []listButton
 	// complete takes tab, where the input can be completed.
 	complete func(m *Model)
@@ -358,6 +361,12 @@ func (s *searchList) place(m *Model, add func(Surface, target)) {
 						tip: "Show only what has the tag " + clean(link.name, false)})
 			}
 		}
+		for _, link := range l.rows[i].links {
+			if link.offer {
+				add(Surface{ID: "offer:" + link.name, Rect: Rect{l.body.X + link.x, l.body.Y + i - s.first, link.width, 1}},
+					target{kind: onItem, action: "offer", id: state.ID(link.name), tip: link.tip})
+			}
+		}
 	}
 	if s.tabs != nil {
 		s.tabs.place(l.tabs, add)
@@ -410,6 +419,8 @@ func (s *searchList) click(m *Model, t target, g Gesture) {
 		}
 	case "link":
 		s.link(m, string(t.id))
+	case "offer":
+		s.offer(m, string(t.id))
 	case "button":
 		s.press(m, s.buttons[t.row])
 	}

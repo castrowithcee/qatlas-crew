@@ -128,7 +128,7 @@ func (f *fixture) run(cmd tea.Cmd) {
 		} else {
 			f.raws = append(f.raws, fmt.Sprint(m.Msg))
 		}
-	case told, ownTold, sounded, updateSeen, updateLooked, imageRead, textRead, chosenMsg, shownMsg, droppedFiles, doctorMsg, previewMsg:
+	case told, ownTold, sounded, updateSeen, updateLooked, imageRead, textRead, chosenMsg, shownMsg, droppedFiles, doctorMsg, previewMsg, syncedMsg, lookedMsg, offeredMsg:
 		f.send(m)
 	case tea.BatchMsg:
 		for _, c := range m {
@@ -136,6 +136,8 @@ func (f *fixture) run(cmd tea.Cmd) {
 		}
 	default:
 		switch fmt.Sprintf("%T", m) {
+		case "snippetmanage.loadedMsg", "snippetmanage.doneMsg":
+			f.send(m)
 		case "tea.setClipboardMsg":
 			f.copies = append(f.copies, fmt.Sprint(m))
 		case "tui.editorColored":

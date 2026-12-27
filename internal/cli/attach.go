@@ -161,6 +161,7 @@ func here() *ui.Here {
 // whether the server here has ended. Beside the session here it shows all saved
 // machines, that of --remote stands alone.
 func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *ui.Model, leave func() bool) {
+	side.SnippetSync = true
 	areas := func(c *client.Client) []ui.Area {
 		repos := git.New(c)
 		list := files.New(c)
