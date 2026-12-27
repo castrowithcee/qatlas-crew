@@ -363,8 +363,8 @@ func movesView(e state.Event) bool {
 func (s *Server) sync(launch launch) {
 	watchers := map[state.ID][]chan struct{}{}
 	for c := range s.clients {
-		// A tab whose last acting client has gone takes the size of one that
-		// still looks at it, for example after another tab was closed.
+		// A space whose last acting client has gone takes the size of one that
+		// still looks at it, for example after another space was closed.
 		if v, err := s.session.View(c.id); err == nil {
 			_ = s.session.SetSize(c.id, v.Cols, v.Rows)
 		}
@@ -415,26 +415,6 @@ func (s *Server) sync(launch launch) {
 		go p.run()
 	}
 	s.wakeClients()
-}
-
-// visible lists the panes a client sees. The caller holds s.mu.
-func (s *Server) visible(c *client) []state.ID {
-	if !c.inFront() {
-		return nil
-	}
-	v, err := s.session.View(c.id)
-	if err != nil {
-		return nil
-	}
-	_, t, err := s.session.FindTab(v.Tab)
-	if err != nil {
-		return nil
-	}
-	var ids []state.ID
-	for _, tile := range t.Layout() {
-		ids = append(ids, tile.Pane)
-	}
-	return ids
 }
 
 // paneExited closes a pane whose program has ended. During a stop the session
@@ -490,7 +470,7 @@ func (s *Server) snapshot(c *client) api.State {
 		st.Panes = append(st.Panes, s.paneFor(c, c.popup))
 	}
 	if v, err := s.session.View(c.id); err == nil && c.inFront() {
-		st.View = &api.View{Client: v.ID, Space: v.Space, Tab: v.Tab, Pane: v.Pane}
+		st.View = s.wireView(v)
 		if c.paneGit != (paneStand{}) {
 			st.PaneGit = c.paneGit.wire()
 		}

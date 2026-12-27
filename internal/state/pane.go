@@ -19,8 +19,7 @@ func (s *Session) SplitPane(pane ID, d Direction, ratio float64) (ID, error) {
 	}
 	leaf, _ := findLeaf(t.Root, nil, pane)
 	p := &Pane{ID: s.newID(prefixPane)}
-	splitLeaf(leaf, p, d, ratio)
-	t.Root.settle()
+	t.Root.splitLeaf(leaf, &Node{Pane: p}, d, ratio)
 	t.Zoomed = ""
 	s.emit(Event{Kind: EvPaneCreated, Space: sp.ID, Tab: t.ID, Pane: p.ID})
 	s.emit(Event{Kind: EvLayoutChanged, Space: sp.ID, Tab: t.ID})
@@ -49,18 +48,12 @@ func (s *Session) ClosePane(pane ID) error {
 // unsplit takes a pane out of a tab that has others.
 func (s *Session) unsplit(sp *Space, t *Tab, pane ID) {
 	leaf, parent := findLeaf(t.Root, nil, pane)
-	sibling := parent.First
-	if sibling == leaf {
-		sibling = parent.Second
-	}
 	if s.uncover(t, leaf.Pane) {
 		s.emit(Event{Kind: EvTabZoomed, Space: sp.ID, Tab: t.ID, Pane: t.Zoomed})
 	}
 	leaf.Pane.Over = nil
-	s.refocus(t, pane, sibling.firstLeaf().ID)
-	t.Root.giveAway(leaf, parent)
-	*parent = *sibling
-	t.Root.settle()
+	s.refocus(t, pane, parent.other(leaf).firstLeaf())
+	t.Root.dropLeaf(leaf, parent)
 	if t.Zoomed == pane {
 		t.Zoomed = ""
 	}
@@ -130,8 +123,8 @@ func (s *Session) SetBorder(pane ID, d Direction, ratio float64) error {
 
 func invalidDirection(d Direction) error { return fmt.Errorf("%w: direction %d", ErrInvalid, d) }
 
-func noBorder(pane ID) error {
-	return fmt.Errorf("%w: pane %q has no border there", ErrInvalid, pane)
+func noBorder(leaf ID) error {
+	return fmt.Errorf("%w: %q has no border there", ErrInvalid, leaf)
 }
 
 // ToggleZoom zooms a pane to the whole tab, or ends the zoom if it is the
@@ -189,15 +182,6 @@ func (s *Session) Neighbor(pane ID, d Direction) (id ID, ok bool, err error) {
 	}
 	id, ok = neighbor(t.Root.tiles(Rect{0, 0, t.Cols, t.Rows}, nil), pane, d)
 	return id, ok, nil
-}
-
-// redirect points every client that looks at tab gone at tab to.
-func (s *Session) redirect(gone, to ID) {
-	for _, c := range s.clients {
-		if c.tab == gone {
-			c.tab = to
-		}
-	}
 }
 
 // refocus moves the focus of clients away from a pane of a tab: back to the

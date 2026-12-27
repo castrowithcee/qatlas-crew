@@ -30,6 +30,7 @@ const (
 	prefixTab     = "tb"
 	prefixPane    = "pn"
 	prefixGroup   = "gr"
+	prefixStack   = "st"
 )
 
 func (s *Session) newID(prefix string) ID {
@@ -43,15 +44,20 @@ func idNumber(id ID) (uint64, error) {
 	return strconv.ParseUint(number, 36, 64)
 }
 
-// eachShort calls fn for every space, tab and pane with its short form:
-// "w1" for a space, "w1:t2" for a tab and "w1:p3" for a pane. Pane numbers
-// count through all tabs of the space. Short forms shift when objects move or
+// eachShort calls fn for every space, stack, tab and pane with its short form:
+// "w1" for a space, "w1:s1" for a stack, "w1:t2" for a tab and "w1:p3" for a
+// pane. Tab and pane numbers count through all stacks of the space. Short forms shift when objects move or
 // close and are for display and typing only.
 func (s *Session) eachShort(fn func(id ID, short string) bool) {
 	for i, sp := range s.Spaces {
 		w := "w" + strconv.Itoa(i+1)
 		if !fn(sp.ID, w) {
 			return
+		}
+		for j, id := range sp.stackIDs() {
+			if !fn(id, fmt.Sprintf("%s:s%d", w, j+1)) {
+				return
+			}
 		}
 		n := 0
 		for j, t := range sp.Tabs {

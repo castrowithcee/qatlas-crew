@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -278,7 +279,12 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 		return nil, err
 	}
 	space := p.Space
-	if space == "" {
+	if p.Stack != "" {
+		var err error
+		if space, err = c.stackSpace(p.Stack, p.Space); err != nil {
+			return nil, err
+		}
+	} else if space == "" {
 		space = c.lastSpace()
 	}
 	from := c.place(p.Launch, space)
@@ -287,7 +293,11 @@ func (c *client) tabCreate(p api.TabCreate) (any, error) {
 		from.Dir = dir
 	}
 	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
-		id, err := s.NewTab(space, p.Name, p.Group)
+		newTab := func() (state.ID, error) { return s.NewTab(space, p.Name, p.Group) }
+		if p.Stack != "" {
+			newTab = func() (state.ID, error) { return s.NewTabIn(p.Stack, p.Name, p.Group) }
+		}
+		id, err := newTab()
 		if err != nil {
 			return nil, "", err
 		}
@@ -322,14 +332,7 @@ func (c *client) focused() state.ID {
 }
 
 func (c *client) paneSplit(p api.PaneSplit) (any, error) {
-	from := c.inherit(p.Launch, p.Pane)
-	if p.Dir == "" && c.s.terminalSettings().NewCwd != config.CwdFollow {
-		from.Dir, from.inheritedDir = c.s.newDir(""), true
-	}
-	// In a worktree the new pane starts where the split one is, unless that is outside of it.
-	if dir := c.groupDir("", p.Pane); dir != "" && p.Dir == "" && !within(dir, from.Dir) {
-		from.Dir, from.inheritedDir = dir, true
-	}
+	from := c.splitLaunch(p.Launch, p.Pane)
 	return c.create(from, p.Focus, func(s *state.Session) (*state.Tab, state.ID, error) {
 		id, err := s.SplitPane(p.Pane, directions[p.Direction], p.Ratio)
 		if err != nil {
@@ -338,6 +341,19 @@ func (c *client) paneSplit(p api.PaneSplit) (any, error) {
 		_, t, err := s.FindPane(id)
 		return t, id, err
 	})
+}
+
+// splitLaunch is how the program of a pane next to another one starts.
+func (c *client) splitLaunch(l api.Launch, pane state.ID) launch {
+	from := c.inherit(l, pane)
+	if l.Dir == "" && c.s.terminalSettings().NewCwd != config.CwdFollow {
+		from.Dir, from.inheritedDir = c.s.newDir(""), true
+	}
+	// In a worktree the new pane starts where the split one is, unless that is outside of it.
+	if dir := c.groupDir("", pane); dir != "" && l.Dir == "" && !within(dir, from.Dir) {
+		from.Dir, from.inheritedDir = dir, true
+	}
+	return from
 }
 
 // groupDir is the folder of the worktree of the group, or of the group of the tab that holds the pane, "" without one.
@@ -362,7 +378,7 @@ func (s *Server) pane(id state.ID) *pane {
 }
 
 // acting finds the pane a client acts on. Acting makes the client the one that
-// decides the size of the tab it looks at.
+// decides the size of the space it looks at.
 func (c *client) acting(id state.ID) (*pane, error) {
 	var target *pane
 	script := false
@@ -382,7 +398,7 @@ func (c *client) acting(id state.ID) (*pane, error) {
 		target = c.s.panes[id]
 		if v, err := c.s.session.View(c.id); err == nil {
 			c.s.active = c
-			if v.Tab == t.ID {
+			if v.Space != "" && slices.Contains(c.s.shownTabs(c.id), t.ID) {
 				return c.s.session.Touch(c.id)
 			}
 		}

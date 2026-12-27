@@ -14,8 +14,10 @@ func init() { methods[api.MethodEventsWait] = handle((*client).eventsWait) }
 var eventKinds = []string{
 	state.EvSpaceCreated, state.EvSpaceRenamed, state.EvSpaceMoved, state.EvSpaceClosed, state.EvSpacePinned,
 	state.EvSpaceGit, state.EvSpaceMetadata, state.EvTabCreated, state.EvTabRenamed, state.EvTabMoved, state.EvTabClosed, state.EvTabResized,
-	state.EvTabZoomed, state.EvGroupCreated, state.EvGroupRemoved, state.EvTabGrouped, state.EvPaneCreated,
-	state.EvPaneClosed, state.EvPaneRenamed, state.EvPaneUpdated, state.EvPaneExited, state.EvLayoutChanged,
+	state.EvTabZoomed, state.EvStackCreated, state.EvStackClosed, state.EvStacksChanged,
+	state.EvGroupCreated, state.EvGroupRenamed, state.EvGroupRemoved, state.EvTabGrouped, state.EvPaneCreated,
+	state.EvPaneClosed, state.EvPaneRenamed, state.EvPaneUpdated, state.EvPaneMoved,
+	state.EvPaneCleared, state.EvPaneExited, state.EvLayoutChanged,
 	state.EvClientJoined, state.EvClientLeft, state.EvClientView, state.EvClientFocus, state.EvNotice,
 	state.EvWindowTitle,
 }
