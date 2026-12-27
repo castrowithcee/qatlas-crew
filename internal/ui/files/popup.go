@@ -32,7 +32,8 @@ var about = map[string]look.Action{
 	"Compare": {Desc: "Your text with the file"}, "Overwrite": {Desc: "Replace the file with your text"},
 	"Load file": {Desc: "Replace your text with the file"}, "Find": {Desc: "Go to the first match"},
 	"Search": {Desc: "In all files"}, "Apply": {Desc: "Keep the filter"}, "Stop": {Desc: "End the search"},
-	"Done": {Desc: "Back to the list as it was"},
+	"Done": {Desc: "Back to the list as it was"}, "Preview in browser": {Desc: "See this file in your browser"},
+	"Safe preview": {Desc: "Without scripts and Internet"}, "Stop preview": {Desc: "End the preview in the browser"},
 }
 
 func describe(a look.Action) look.Action {
@@ -69,7 +70,7 @@ func (a *Area) buttons() (out []look.Action) {
 
 // Actions implements ui.ActionLister.
 func (a *Area) Actions() []look.Action {
-	out := slices.DeleteFunc(a.buttons(), opensMenu)
+	out := append(slices.DeleteFunc(a.buttons(), opensMenu), a.safeAction()...)
 	for i := range out {
 		out[i] = a.describe(out[i])
 	}
