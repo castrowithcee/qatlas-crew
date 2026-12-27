@@ -1,13 +1,13 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                                              ⊞ Overview   ⎇ Git   ✎ Edit prompt   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                                                              ⊞ Overview   ⎇ Git   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │                                                                                                                                      |
 | · one                   │                                                                                                                                      |
 |                         │                                                                                                                                      |
 |                         │                                                                                                                                      |
 |                         │                                                                                                                                      |
 |      « Hide sidebar                                                                                                                                            |
-| ⎇ topic  1 change +0 −0  ~/repos/shop-api                                                                                                                      |
+| ⎇ topic  1 change +0 −0  ~/repos/shop-api                                                                                                        ✎ Edit prompt |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa............................................................aaaaaaaaaaaa.aaaaaaa.aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa............................................................................aaaaaaaaaaaa.aaaaaaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab......................................................................................................................................|
 |dddeeedddddddddddddddddddb......................................................................................................................................|
 |.........................b......................................................................................................................................|

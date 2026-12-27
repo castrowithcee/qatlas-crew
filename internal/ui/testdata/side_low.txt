@@ -1,10 +1,10 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split   ✎ Edit prompt   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ◫ Split                   ⤢   ↯ Actions |
 | ❖ Spaces 3  ⚇ Agents 2  │                                                      |
 | ● api · 1              ▕│                                                      |
 |      « Hide sidebar                                                            |
-|                                                                                |
+|                                                                  ✎ Edit prompt |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.aaaaaaaaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa.................aaa.aaaaaaaaaaa|
 |aaaaaaaaaaaadddddddddddddb......................................................|
 |efegggeeeeeeeeeeeeeeeeeebb......................................................|
 |aaaaaaaaaaaaaaaaaaaaaaaaaa......................................................|

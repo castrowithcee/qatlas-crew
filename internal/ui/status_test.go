@@ -64,6 +64,25 @@ func TestStatusLineScreens(t *testing.T) {
 	}
 }
 
+// The folder and the version give way to "Edit prompt", which a pane without an agent does not have.
+func TestStatusLinePromptButton(t *testing.T) {
+	for _, width := range []int{70, 80, 120} {
+		f, _, _ := startStatus(t, width)
+		f.model.side.Updates = &Updates{Running: "1.0.0"}
+		f.stand(statusStands["dirty"])
+		f.mustHave(false, "status:prompt")
+		f.agent(f.client.Spaces()[0].Tabs[0], "claude", api.AgentIdle)
+		if got := f.textOf("status:prompt"); got != " ✎ Edit prompt " {
+			t.Errorf("%d: got %q", width, got)
+		}
+		f.mustHave(false, "prompt")
+		if row := f.statusRow(); strings.Contains(row, "1.0.0") == (width == 70) || !strings.Contains(row, "to pull") {
+			t.Errorf("%d: got %q", width, row)
+		}
+		f.snapshot("status_prompt_" + strconv.Itoa(width))
+	}
+}
+
 func TestStatusLineFollowsThePaneAndItsStand(t *testing.T) {
 	f, _, _ := startStatus(t, 160)
 	f.stand(statusStands["dirty"])

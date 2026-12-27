@@ -1,13 +1,13 @@
-| ≡ Menu   + New space    │  1   ×  +  ◫     ⊞   ⎇   ✎   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×  +  ◫ Split   ⊞   ⎇   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │                                            |
 | · one                   │                                            |
 |                         │                                            |
 |                         │                                            |
 |                         │                                            |
 |      « Hide sidebar                                                  |
-| ⎇ topic  1 change +0 −0  ~/repos/shop-api                            |
+| ⎇ topic  1 change +0 −0  ~/repos/shop-api              ✎ Edit prompt |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaa...aaa.aaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa.aaa.aaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab............................................|
 |dddeeedddddddddddddddddddb............................................|
 |.........................b............................................|

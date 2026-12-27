@@ -59,6 +59,11 @@ func wideArrange(width, height int, full bool, side int, open bool, beside int, 
 	return l
 }
 
+// hasStatusLine reports that the wide view shows a status line now.
+func (m *Model) hasStatusLine() bool {
+	return !m.full && m.side.statusLine() && m.height >= minStatusHeight
+}
+
 func (m *Model) layout() layout {
 	var l layout
 	if m.narrow() {

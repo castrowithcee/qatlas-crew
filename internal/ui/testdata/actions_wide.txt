@@ -4,7 +4,7 @@
 |     │  What do you want to do?                                                                     │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
 |     │  This pane                                                                                  ▐│     |
-|     │  ✎ Edit prompt                     In the editor of Crew                                    ▐│     |
+|     │  ✎ Edit prompt                     In the editor of Crew                              ctrl+g▐│     |
 |     │  ◫ Split right                     A new terminal in a group to the right                   ▐│     |
 |     │  ◫ Split left                      A new terminal in a group to the left                    ▐│     |
 |     │  ⊟ Split up                        A new terminal in a group above                          ▐│     |
@@ -27,7 +27,7 @@
 |     │  ↔ Resize the group upwards        Move the border                                          ▕│     |
 |     │  ↔ Resize the group to the right   Move the border                                          ▕│     |
 |     │  ↔ Even out the row                Same size for the groups in this row                     ▕│     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+|     └──────────────────────────────────────────────────────────────────────────────────────────────┘ompt |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddddde.....................................................................................b.....|
@@ -35,7 +35,7 @@
 |.....b..eeeeeeeeeeeeeeeeeeeeeee.....................................................................b.....|
 |.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
 |.....b.hhhhhhhhhh...................................................................................b.....|
-|.....b.cccggggggggggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffcc.b.....|
+|.....b.cccggggggggggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffcccccccc.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
