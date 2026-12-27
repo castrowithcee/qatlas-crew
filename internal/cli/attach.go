@@ -136,7 +136,7 @@ func showSession(s *session.Session, f *far, stdout io.Writer) (string, error) {
 		err = farewell(s, err, stdout)
 	}
 	sayKept(side.Prompts, stdout)
-	return version, err
+	return version, heldBack(err, f, side.Prompts, stdout)
 }
 
 // here is this machine as far as the user interface takes files from it. The user sits at another one if they came
@@ -203,7 +203,7 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 // clientCapabilities are what this client understands, of a server here and elsewhere.
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
 	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
-	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer}
+	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapPaneInset}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {
@@ -216,14 +216,24 @@ func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*prot
 	return f.connect(stdout)
 }
 
-// sayKept says where the text of a prompt is that was still open at the end.
+// sayKept says where the texts of prompts are that were still open at the end.
 func sayKept(p *ui.Prompts, stdout io.Writer) {
-	switch {
-	case p.Kept != "":
-		fmt.Fprintf(stdout, "Your unsaved prompt text is kept in %s\n", p.Kept)
-	case p.Lost != nil:
+	for _, file := range p.Kept {
+		fmt.Fprintf(stdout, "Your unsaved prompt text is kept in %s\n", file)
+	}
+	if p.Lost != nil {
 		fmt.Fprintf(stdout, "Your unsaved prompt text could not be kept: %v\n", p.Lost)
 	}
+}
+
+// heldBack keeps a session elsewhere from opening by itself on another server while that would hide where texts were
+// kept. The one here only gets there without any open prompt.
+func heldBack(err error, f *far, p *ui.Prompts, stdout io.Writer) error {
+	if f == nil || !errors.Is(err, ui.ErrHandover) || len(p.Kept) == 0 && p.Lost == nil {
+		return err
+	}
+	fmt.Fprintln(stdout, "Another server has taken over the session. Run qcrew again to open it.")
+	return nil
 }
 
 // farewell says why the session is no longer on the screen.

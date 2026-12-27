@@ -19,7 +19,7 @@ func sent(id state.ID, state, text string) string {
 func TestPromptIsSent(t *testing.T) {
 	for name, send := range map[string]func(f *fixture){
 		"ctrl+enter": func(f *fixture) { f.send(tea.KeyPressMsg{Code: tea.KeyEnter, Mod: tea.ModCtrl}) },
-		"button":     func(f *fixture) { f.model.promptClick(promptTarget(f, promptSend)) },
+		"button":     func(f *fixture) { f.promptClick(promptTarget(f, promptSend)) },
 	} {
 		f, id := claude(t, wide, 24)
 		f.press("ctrl+e")
@@ -28,7 +28,7 @@ func TestPromptIsSent(t *testing.T) {
 		f.send(tea.KeyPressMsg{Code: tea.KeyEnter, Mod: tea.ModCtrl}) // while the server works
 		f.settle()
 		f.want(sent(id, "s", promptText))
-		if f.model.prompt != nil {
+		if f.model.prompt() != nil {
 			t.Error(name, "window still open")
 		}
 	}
@@ -41,14 +41,14 @@ func TestPromptOfAnUnreadableFieldIsSent(t *testing.T) {
 	})
 	f.press("ctrl+e")
 	f.server.Requests()
-	f.model.promptClick(promptTarget(f, promptSend))
+	f.promptClick(promptTarget(f, promptSend))
 	f.settle()
 	f.want() // empty text is not sent
 	if !strings.Contains(f.screen(), "nothing to send") {
 		t.Errorf("screen\n%s", f.screen())
 	}
 	f.typeText("go")
-	f.model.promptClick(promptTarget(f, promptSend))
+	f.promptClick(promptTarget(f, promptSend))
 	f.settle()
 	f.want(sent(id, "", "go"))
 }
@@ -65,7 +65,7 @@ func TestPromptSendFails(t *testing.T) {
 		f, _ := claude(t, wide, 24)
 		f.server.Answer(api.MethodPromptSend, func(json.RawMessage) (any, string) { return "why", tc.code })
 		f.press("ctrl+e")
-		f.model.promptClick(promptTarget(f, promptSend))
+		f.promptClick(promptTarget(f, promptSend))
 		if f.promptText() != promptText || !strings.Contains(f.screen(), tc.note) {
 			t.Fatal(name, "\n"+f.screen())
 		}

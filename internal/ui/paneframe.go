@@ -124,12 +124,12 @@ func touches(p point, t tile, gaps bool) bool {
 // drawBorders draws the lines of all panes and names them in their upper one.
 func (m *Model) drawBorders(c *canvas, tiles []tile) {
 	_, tab := m.client.Tab()
-	tab = m.layout().shown(tab)
+	typed := m.prompt() == nil // else the window of the prompt stands out
 	cells := borderCells{}
 	var focused *tile
 	for i, t := range tiles {
 		cells.add(t)
-		if t.focused {
+		if t.focused && typed {
 			focused = &tiles[i]
 		}
 	}
@@ -154,7 +154,7 @@ func (m *Model) drawBorders(c *canvas, tiles []tile) {
 			continue
 		}
 		style := look.Current().Frame
-		if t.focused {
+		if t.focused && typed {
 			style = look.Current().Focus
 		}
 		drawHeader(c, t, m.paneTitle(tab, t.id), style)

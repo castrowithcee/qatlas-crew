@@ -8000,6 +8000,28 @@
     }
   },
   {
+    "name": "pane.inset",
+    "summary": "Keep columns at the right of a pane free for the client",
+    "view": "own",
+    "args": {
+      "properties": {
+        "cols": {
+          "description": "columns at its right that the program does not get, 0 for none",
+          "type": "integer"
+        },
+        "pane": {
+          "description": "pane with the free columns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pane",
+        "cols"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "pane.neighbor",
     "summary": "Name the pane next to another one",
     "command": "qcrew pane neighbor",

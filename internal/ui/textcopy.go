@@ -87,7 +87,7 @@ func (m *Model) copyOnRelease(of any, g Gesture) {
 // whether there was one. It stays.
 func (m *Model) copyKeptText(k tea.Key) bool {
 	if !copyKey(k) || m.pop == nil && (!m.areaHasKeys() || slices.Contains([]bool{m.float != nil,
-		m.prompt != nil, m.picker != nil, m.rename != nil, m.mode.kind != noMode}, true)) {
+		m.picker != nil, m.rename != nil, m.mode.kind != noMode}, true)) {
 		return false
 	}
 	s := m.textSelecter()

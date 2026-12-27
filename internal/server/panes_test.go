@@ -68,3 +68,36 @@ func TestPaneSettingsResizeRunningPrograms(t *testing.T) {
 	}
 	term.waitSize(t, 47, 28)
 }
+
+func TestPaneInsetMakesItsProgramNarrower(t *testing.T) {
+	fake := newFake()
+	s := startServer(t, fake)
+	c, _ := s.attach(100, 30)
+	made := c.space(api.Launch{})
+	term := fake.next(t)
+	term.waitSize(t, 99, 30)
+	var second api.Created
+	c.must(api.MethodPaneSplit, api.PaneSplit{Pane: made.Pane, Direction: api.Right}, &second)
+	term.waitSize(t, 47, 28)
+	other := fake.next(t)
+	other.waitSize(t, 47, 28)
+
+	c.must(api.MethodPaneInset, api.PaneInset{Pane: made.Pane, Cols: 20}, nil)
+	term.waitSize(t, 27, 28)
+	other.waitSize(t, 47, 28)
+	c.wantCode(api.CodeInvalid, api.MethodPaneInset, api.PaneInset{Pane: made.Pane, Cols: -1})
+	c.wantCode(api.CodeNotFound, api.MethodPaneInset, api.PaneInset{Pane: "p_none", Cols: 1})
+
+	// Of two clients the one that needs more gets it, for as long as it is there.
+	guest, _ := s.attach(100, 30)
+	guest.must(api.MethodPaneInset, api.PaneInset{Pane: made.Pane, Cols: 30}, nil)
+	term.waitSize(t, 17, 28)
+	guest.must(api.MethodClientBackground, api.ClientBackground{Background: true}, nil)
+	term.waitSize(t, 27, 28)
+	guest.must(api.MethodClientBackground, api.ClientBackground{}, nil)
+	term.waitSize(t, 17, 28)
+	_ = guest.conn.Close()
+	term.waitSize(t, 27, 28)
+	c.must(api.MethodPaneInset, api.PaneInset{Pane: made.Pane}, nil)
+	term.waitSize(t, 47, 28)
+}

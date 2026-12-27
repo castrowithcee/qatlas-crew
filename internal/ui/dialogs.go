@@ -58,6 +58,7 @@ func (m *Model) askClose(title, detail, method string, id, space state.ID, lost 
 	if space != "" {
 		lines = append(lines, m.keepNote(space)...)
 	}
+	lines = append(lines, m.promptNote(id)...)
 	m.show(&dialog{
 		title: title, lines: lines, buttons: []string{"Close", "Cancel"}, lost: lost,
 		accept: func(m *Model) { m.client.Act(method, api.Target{ID: id}) },
@@ -68,7 +69,7 @@ func (m *Model) askCloseSpace(id state.ID) {
 	sp := m.spaceByID(id)
 	switch {
 	case sp == nil:
-	case m.closesUnasked(id):
+	case m.closesUnasked(id) && m.promptNote(id) == nil:
 		m.client.Act(api.MethodSpaceClose, api.Target{ID: id})
 	default:
 		m.askClose("Close space?", `All programs in "`+clean(sp.Name, false)+`" will end.`,

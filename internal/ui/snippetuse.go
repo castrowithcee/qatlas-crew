@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -107,7 +108,8 @@ func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 		return
 	}
 	need, _ := e.Needs()
-	u := snippetUse{pane: b.pane, prompt: m.prompt, sn: e.Snippet, values: map[string]string{}, run: run && m.prompt == nil,
+	w := m.prompt()
+	u := snippetUse{pane: b.pane, prompt: w, sn: e.Snippet, values: map[string]string{}, run: run && w == nil,
 		list: b.list, listed: e.listed, key: e.key(), from: b.label(e.source)}
 	if u.run {
 		if _, ok := m.checkRun(u); !ok { // before anybody fills in values
@@ -146,12 +148,12 @@ func (m *Model) finishSnippet(u snippetUse) {
 
 func (m *Model) snippetToPrompt(u snippetUse, line string) {
 	switch w := u.prompt; {
-	case m.prompt != w:
+	case !slices.Contains(m.prompts, w):
 		m.hintRefused("The prompt was closed, nothing was put in")
 	case w.editor == nil || w.writing:
 		m.hintRefused("The prompt takes no text now, nothing was put in")
 	default:
-		m.promptPaste(snippetValue(line))
+		m.promptPaste(w, snippetValue(line))
 		u.used()
 	}
 }

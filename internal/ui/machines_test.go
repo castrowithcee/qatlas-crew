@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -586,22 +585,6 @@ func TestMachineGoesAwayForGood(t *testing.T) {
 		f.sees("No longer on one", true)
 		f.sees("Unsaved changes there are lost.", true)
 	})
-}
-
-func TestPromptIsKeptWhenItsMachineGoes(t *testing.T) {
-	f := start(t, wide, 16, onePane)
-	f.model.side.Prompts = &Prompts{Dir: t.TempDir()}
-	f.model.insertPrompt(f.paneIDs()[0])
-	f.send(keys("h", "i")...)
-	said := f.model.putPromptAway()
-	text, err := os.ReadFile(f.model.side.Prompts.Kept)
-	if err != nil || string(text) != "hi" || !strings.Contains(said, f.model.side.Prompts.Kept) || f.model.prompt != nil {
-		t.Errorf("kept %q, %v, said %q", text, err, said)
-	}
-	f.model.insertPrompt(f.paneIDs()[0])
-	if said := f.model.putPromptAway(); said != "" {
-		t.Errorf("said %q about an empty text", said)
-	}
 }
 
 func TestEndOfTheOwnServer(t *testing.T) {

@@ -106,8 +106,7 @@ func TestSnippetFromActions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f.model.prompt = newPromptWindow(id)
-	f.model.prompt.editor = editor
+	f.model.addPrompt(id).editor = editor
 	f.actions("disk")
 	f.press("enter")
 	if got := f.promptText(); got != "run df -h" {
@@ -115,18 +114,18 @@ func TestSnippetFromActions(t *testing.T) {
 	}
 
 	// Its values are asked for here too, and do no harm.
-	window := f.model.prompt
+	window := f.model.prompt()
 	f.actions("follow")
 	f.press("enter")
 	f.asks("follow log")
 	f.send(tea.PasteMsg{Content: "my unit\x1b"})
 	f.press("enter")
-	if got := f.promptText(); got != "run df -hjournalctl -fu 'my unit'" || f.model.prompt != window {
+	if got := f.promptText(); got != "run df -hjournalctl -fu 'my unit'" || f.model.prompt() != window {
 		t.Errorf("the prompt is %q", got)
 	}
 	f.actions("copy files") // for files, which there are none
 	f.press("enter")
-	if !f.model.hint.bad || f.model.pop != nil || f.model.prompt != window {
+	if !f.model.hint.bad || f.model.pop != nil || f.model.prompt() != window {
 		t.Errorf("hint %+v, open %T", f.model.hint, f.model.pop)
 	}
 	f.want()
@@ -149,13 +148,13 @@ func TestOwnCommandsInActions(t *testing.T) {
 func TestActionsOverAPrompt(t *testing.T) {
 	f, _ := claude(t, wide, 40)
 	f.press("ctrl+e")
-	window := f.model.prompt
+	window := f.model.prompt()
 	f.press("ctrl+b")
 	if !f.lists() || slices.Contains(f.commandIDs(), "prompt") {
 		t.Errorf("open %T", f.model.pop)
 	}
 	f.press("ctrl+b")
-	if f.model.pop != nil || f.model.prompt != window {
+	if f.model.pop != nil || f.model.prompt() != window {
 		t.Error("twice does not lead back to the text")
 	}
 	f.readKeys("format: 1\nkeys:\n  prefix: ctrl+a\n")

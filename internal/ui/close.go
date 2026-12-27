@@ -52,7 +52,7 @@ func (m *Model) closePaneID(id state.ID) {
 func (m *Model) closeAsking(c closing) {
 	when, method, target := m.tabSettings().ConfirmClose, c.method, api.Target{ID: c.id}
 	if when == config.ConfirmNever {
-		if m.closesUnasked(c.space) {
+		if m.closesUnasked(c.space) && m.promptNote(c.id) == nil {
 			m.client.Act(method, target)
 		} else {
 			m.askClosing(c, nil)
@@ -67,7 +67,7 @@ func (m *Model) closeAsking(c closing) {
 		lines := runningLines(found, err)
 		switch {
 		case c.lost(m):
-		case c.space == "" && when == config.ConfirmRunning && len(lines) == 0:
+		case c.space == "" && when == config.ConfirmRunning && len(lines) == 0 && m.promptNote(c.id) == nil:
 			m.client.Act(method, target)
 		case m.free(): // a late answer never takes the place of what was opened since
 			m.askClosing(c, lines)
@@ -103,6 +103,7 @@ func (m *Model) askClosing(c closing, running []string) {
 	if c.space != "" {
 		lines = append(lines, m.keepNote(c.space)...)
 	}
+	lines = append(lines, m.promptNote(c.id)...)
 	method, target := c.method, api.Target{ID: c.id}
 	m.show(&dialog{
 		title: "Close " + c.what + "?", lines: lines, buttons: []string{"Close", "Cancel"}, lost: c.lost,

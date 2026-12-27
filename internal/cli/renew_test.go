@@ -345,3 +345,15 @@ func TestOpenAgainAfterAStop(t *testing.T) {
 		t.Error("a program was started")
 	}
 }
+
+// Where texts were kept, the paths stay on the screen until the user opens the session again.
+func TestKeptTextsHoldBackTheNextServer(t *testing.T) {
+	var out strings.Builder
+	if err := heldBack(ui.ErrHandover, &far{}, &ui.Prompts{}, &out); !errors.Is(err, ui.ErrHandover) || out.Len() != 0 {
+		t.Errorf("%v, %q", err, out.String())
+	}
+	if err := heldBack(ui.ErrHandover, &far{}, &ui.Prompts{Kept: []string{"draft.md"}}, &out); err != nil ||
+		!strings.Contains(out.String(), "Run qcrew again") {
+		t.Errorf("%v, %q", err, out.String())
+	}
+}
