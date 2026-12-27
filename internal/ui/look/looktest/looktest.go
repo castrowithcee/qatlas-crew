@@ -2,6 +2,7 @@
 package looktest
 
 import (
+	"flag"
 	"fmt"
 	"os"
 	"sync"
@@ -40,7 +41,7 @@ func Main(m *testing.M) {
 		fmt.Fprintln(os.Stderr, problem)
 		code = 1
 	}
-	if bars == 0 {
+	if bars == 0 && flag.Lookup("test.run").Value.String() == "" { // chosen tests may draw none
 		fmt.Fprintln(os.Stderr, "no toolbar was drawn")
 		code = 1
 	}
