@@ -90,6 +90,7 @@
                 "prompt_stalled",
                 "no_agent",
                 "prompt_refused",
+                "prompt_unsent",
                 "pane_busy",
                 "no_rights",
                 "sudo_wrong",
@@ -389,6 +390,7 @@
             "prompt.open",
             "prompt.write",
             "prompt.insert",
+            "prompt.send",
             "command.run",
             "popup.resize",
             "popup.close",
@@ -455,6 +457,7 @@
                 "prompt_stalled",
                 "no_agent",
                 "prompt_refused",
+                "prompt_unsent",
                 "pane_busy",
                 "no_rights",
                 "sudo_wrong",
@@ -10783,6 +10786,32 @@
       }
     },
     {
+      "name": "prompt.send",
+      "summary": "Put text into the input field of an agent and send it off",
+      "protocol_only": true,
+      "args": {
+        "properties": {
+          "pane": {
+            "description": "pane of the agent",
+            "type": "string"
+          },
+          "state": {
+            "description": "state from opening the prompt to replace the field, else the text is pasted",
+            "type": "string"
+          },
+          "text": {
+            "description": "the prompt to send",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pane",
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "command.run",
       "summary": "Run a shell command in the folder of a pane",
       "view": "own",
@@ -12634,6 +12663,10 @@
     {
       "name": "prompt_refused",
       "summary": "the prompt was not read or written, the message says why"
+    },
+    {
+      "name": "prompt_unsent",
+      "summary": "the text is in the input field of the agent but was not sent off"
     },
     {
       "name": "pane_busy",

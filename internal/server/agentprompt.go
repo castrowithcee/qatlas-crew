@@ -169,12 +169,20 @@ func submission(emu *vt.Emulator, agentID, text string, target vt.Target) (paste
 		return nil, nil, errPromptLines
 	}
 	paste, enter, err = emu.EncodeSubmit(text, target)
-	if err == nil && agentID == "codex" && target == vt.TargetConPTY {
-		// Codex on Windows sees no paste but fast typing, in which an Enter is a
-		// line break. A key without a character ends that.
-		var right []byte
-		right, err = emu.EncodeKey(vt.Key{Code: vt.KeyRight}, target)
-		paste = append(paste, right...)
+	if err == nil {
+		var end []byte
+		end, err = endPaste(emu, agentID, target)
+		paste = append(paste, end...)
 	}
 	return paste, enter, err
+}
+
+// endPaste returns what an agent needs behind a paste before an Enter counts.
+func endPaste(emu *vt.Emulator, agentID string, target vt.Target) ([]byte, error) {
+	if agentID != "codex" || target != vt.TargetConPTY {
+		return nil, nil
+	}
+	// Codex on Windows sees no paste but fast typing, in which an Enter is a
+	// line break. A key without a character ends that.
+	return emu.EncodeKey(vt.Key{Code: vt.KeyRight}, target)
 }

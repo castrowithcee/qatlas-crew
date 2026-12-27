@@ -26,6 +26,7 @@ func init() {
 	methods[api.MethodPromptOpen] = handle((*client).promptOpen)
 	methods[api.MethodPromptWrite] = handle((*client).promptWrite)
 	methods[api.MethodPromptInsert] = handle((*client).promptInsert)
+	methods[api.MethodPromptSend] = handle((*client).promptSend)
 	errorCodes = append(errorCodes, []struct {
 		err  error
 		code string
@@ -37,6 +38,8 @@ func init() {
 type promptError struct {
 	err   error
 	draft string // file, empty if there is no text to keep
+	// unsent says that the text is in the input field, but Enter was not pressed.
+	unsent bool
 }
 
 func (e *promptError) Error() string { return e.err.Error() }
@@ -48,6 +51,13 @@ func (e *promptError) wire() *proto.Error {
 		out = &proto.Error{Code: api.CodePromptRefused, Message: string(no)}
 	} else {
 		out = wireError(e.err)
+	}
+	if e.unsent {
+		if out.Message == "" {
+			out.Message = "internal error"
+		}
+		out.Code = api.CodePromptUnsent
+		out.Message += ". The text is in the input field of the agent but was not sent off"
 	}
 	if e.draft != "" {
 		if out.Message == "" {
@@ -147,7 +157,7 @@ func (c *client) promptWrite(p api.PromptWrite) (any, error) {
 			return nil, &promptError{err: err}
 		}
 		if err := c.replacePrompt(p.Pane, look, opened, p.Text); err != nil {
-			return nil, &promptError{err, draft}
+			return nil, &promptError{err: err, draft: draft}
 		}
 		c.s.dropPrompt(draft)
 		return api.PromptWritten{}, nil
@@ -162,21 +172,28 @@ func (c *client) replacePrompt(id state.ID, look, opened, text string) error {
 		return promptedit.Refusal("the text is too long for an input field")
 	}
 	return c.claimed(id, func(t *promptPane) error {
-		old, known := t.openedAs(opened)
-		last := old.Text
-		if !known {
-			last = t.p.lastPrompt()
-		}
-		return t.read(last, func(now promptedit.Prompt) error {
-			if t.look(now) != look && !(known && now.Same(old)) {
-				return promptedit.ErrChanged
-			}
+		return t.unchanged(look, opened, func(now promptedit.Prompt) error {
 			if err := promptedit.Write(t, now, text); err != nil {
 				return err
 			}
 			t.p.rememberPrompt(t.claim, text)
 			return nil
 		})
+	})
+}
+
+// unchanged reads the prompt and hands it to fn if the field still shows what was opened.
+func (t *promptPane) unchanged(look, opened string, fn func(promptedit.Prompt) error) error {
+	old, known := t.openedAs(opened)
+	last := old.Text
+	if !known {
+		last = t.p.lastPrompt()
+	}
+	return t.read(last, func(now promptedit.Prompt) error {
+		if t.look(now) != look && !(known && now.Same(old)) {
+			return promptedit.ErrChanged
+		}
+		return fn(now)
 	})
 }
 

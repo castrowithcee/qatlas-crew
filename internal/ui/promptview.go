@@ -16,6 +16,7 @@ import (
 
 const (
 	promptApply  = "apply"
+	promptSend   = "send"
 	promptCancel = "cancel"
 	promptCopy   = "copy"
 	promptMove   = "layout:" // starts the ID of the button of a layout
@@ -91,7 +92,8 @@ func (m *Model) promptNotes(width int) []string {
 		say(tui.StyleHint, "Writing…")
 	}
 	if w.insert {
-		say(tui.StyleHint, "The input of this program cannot be read. Your text is pasted at its cursor.")
+		say(tui.StyleHint, "The input of this program cannot be read. Your text is pasted at its cursor, "+
+			"and Send also sends what its field already holds.")
 	}
 	if w.note != "" {
 		say(tui.StyleWarn, w.note)
@@ -112,12 +114,13 @@ func (m *Model) promptFoot(in Rect) (lines []string, targets []tui.Target) {
 	if !w.writing {
 		buttons = append(buttons, look.Button{ID: promptCancel, Label: "Cancel"})
 	}
-	if w.editor != nil && !w.writing && !w.gone {
+	if w.editor != nil && !w.writing && !w.gone && !w.placed {
 		label := "Apply"
 		if w.insert {
 			label = "Paste"
 		}
-		buttons = append(buttons, look.Button{ID: promptApply, Label: label, Accent: true})
+		buttons = append(buttons, look.Button{ID: promptApply, Label: label},
+			look.Button{ID: promptSend, Label: "Send", Accent: true})
 	}
 	lines, targets = look.Buttons(look.Styles(), in.Width, buttons)
 	for i, line := range lines {
@@ -159,20 +162,24 @@ func (m *Model) drawPrompt(c *canvas) {
 	drawStyled(c, p.inner, strings.Join(lines, "\n"))
 }
 
-// appliesPrompt reports the keys that do what "Apply" does. Many terminals report ctrl+enter as enter, so ctrl+s always
-// does it too.
+// appliesPrompt reports the keys that do what "Apply" does.
 func (m *Model) appliesPrompt(k tea.Key) bool {
 	name := keyName(k)
-	return name == "ctrl+s" || k.Mod == tea.ModCtrl && (k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter) ||
-		name != "" && name == m.promptKey()
+	return name == "ctrl+s" || name != "" && name == m.promptKey()
+}
+
+// sendsPrompt reports ctrl+enter. A terminal that reports it as enter gets a
+// new line instead.
+func sendsPrompt(k tea.Key) bool {
+	return k.Mod == tea.ModCtrl && (k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter)
 }
 
 func (m *Model) promptKeyPress(k tea.Key) {
 	w := m.prompt
 	m.dirty = true
-	if m.appliesPrompt(k) {
+	if applies := m.appliesPrompt(k); applies || sendsPrompt(k) {
 		if !k.IsRepeat {
-			m.writePrompt()
+			m.writePrompt(!applies)
 		}
 		return
 	}
@@ -249,7 +256,9 @@ func (m *Model) promptClick(g Gesture) {
 	if id, ok := look.Clicked(r); ok {
 		switch id {
 		case promptApply:
-			m.writePrompt()
+			m.writePrompt(false)
+		case promptSend:
+			m.writePrompt(true)
 		case promptCancel:
 			m.cancelPrompt()
 		case promptCopy:
