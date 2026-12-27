@@ -18,6 +18,7 @@ var buttonTips = map[string]string{
 	"Close": "Close this window", "Connect": "Save the machine and connect to it",
 	"Copy": "Copy the files here", "Copy address": "Copy the address of the preview",
 	"Copy all": "Copy the whole text", "Copy line": "Copy the line that leads to the preview",
+	"Copy text":   "Copy the texts of the prompts",
 	"Copy report": "Copy what the checks found", "Create": "Create it", "Delete": "Delete it for good",
 	"Discard": "Throw your changes away", "Edit": "Change the marked snippet", "Fix": "Repair what the checks found",
 	"Go on": "Continue", "Insert": "Put it into the focused pane", "Keep both": "Copy under another name",
@@ -245,11 +246,7 @@ func (m *Model) agentName(t target) string {
 
 // promptTip is the close sign or a button of the prompt editor at x, y. The targets of its editor explain
 // themselves.
-func (m *Model) promptTip(x, y int) (tui.Target, bool) {
-	w := m.prompt
-	if w == nil {
-		return tui.Target{}, false
-	}
+func promptTip(w *promptWindow, x, y int) (tui.Target, bool) {
 	if w.closeSign.contains(x, y) {
 		return tui.Target{Rect: tui.Rect(w.closeSign), Zone: tui.ZoneRows, Item: "close",
 			Tip: "Close and keep the input as it was (esc)"}, true

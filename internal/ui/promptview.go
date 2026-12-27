@@ -30,19 +30,19 @@ type promptPage struct {
 	targets    []tui.Target
 }
 
-func (m *Model) promptPage() promptPage {
-	place := m.layout().prompt
+func (m *Model) promptPage(place promptPlace) promptPage {
 	out := promptPage{box: place.box, inner: place.box}
 	if out.framed() {
 		out.inner = Rect{out.box.X + 1, out.box.Y + 1, out.box.Width - 2, out.box.Height - 2}
 	}
 	out.head(m.iconStyles(), place)
-	w, styles, in := m.prompt, look.Styles(), out.inner
-	foot, feet := m.promptFoot(in)
+	w, styles, in := place.w, look.Styles(), out.inner
+	foot, feet := m.promptFoot(w, in)
 	room := in.Height - len(foot)
 	out.targets = append(out.targets, tui.OffsetTargets(feet, in.X, in.Y+room)...)
-	out.lines = m.promptNotes(max(in.Width, 1))
+	out.lines = m.promptNotes(w, max(in.Width, 1))
 	if left := room - len(out.lines); left > 0 && w.editor != nil && !w.leaving {
+		w.editor.SetFocused(m.prompt() == w)
 		view, targets := w.editor.View(styles, in.Width, left)
 		out.targets = append(out.targets, tui.OffsetTargets(targets, in.X, in.Y+len(out.lines))...)
 		out.lines = append(out.lines, strings.Split(look.Restyle(view, targets), "\n")...)
@@ -74,8 +74,7 @@ func (p *promptPage) head(styles tui.Styles, place promptPlace) {
 }
 
 // promptNotes is what the window says above the text.
-func (m *Model) promptNotes(width int) []string {
-	w := m.prompt
+func (m *Model) promptNotes(w *promptWindow, width int) []string {
 	var out []string
 	say := func(style tui.TextStyle, text string) {
 		for _, line := range strings.Split(m.method.Wrap(clean(text, false), width, ""), "\n") {
@@ -106,8 +105,7 @@ func (m *Model) promptNotes(width int) []string {
 }
 
 // promptFoot are the buttons at the lower right.
-func (m *Model) promptFoot(in Rect) (lines []string, targets []tui.Target) {
-	w := m.prompt
+func (m *Model) promptFoot(w *promptWindow, in Rect) (lines []string, targets []tui.Target) {
 	var buttons []look.Button
 	if w.editor != nil {
 		buttons = append(buttons, look.Button{ID: promptCopy, Label: look.Labeled(m.iconStyles(), "Copy all")})
@@ -115,7 +113,7 @@ func (m *Model) promptFoot(in Rect) (lines []string, targets []tui.Target) {
 	if !w.writing {
 		buttons = append(buttons, look.Button{ID: promptCancel, Label: "Cancel"})
 	}
-	if w.editor != nil && !w.writing && !w.gone && !w.placed {
+	if w.editor != nil && !w.writing && !w.placed {
 		label := "Apply"
 		if w.insert {
 			label = "Paste"
@@ -136,13 +134,23 @@ func (m *Model) promptFoot(in Rect) (lines []string, targets []tui.Target) {
 	return lines, targets
 }
 
-func (m *Model) drawPrompt(c *canvas) {
-	p := m.promptPage()
-	m.prompt.targets = p.targets
-	m.prompt.closeSign = Rect{p.box.X + p.box.Width - 4, p.box.Y, 3, 1}
+func (m *Model) drawPrompts(c *canvas) {
+	for _, place := range m.promptPlaces() {
+		m.drawPrompt(c, place)
+	}
+}
+
+func (m *Model) drawPrompt(c *canvas, place promptPlace) {
+	p, w := m.promptPage(place), place.w
+	w.targets = p.targets
+	w.closeSign = Rect{p.box.X + p.box.Width - 4, p.box.Y, 3, 1}
 	c.ClearArea(uv.Rect(p.box.X, p.box.Y, p.box.Width, p.box.Height))
 	if p.framed() {
-		drawBox(c, p.box, look.Current().Focus)
+		style := look.Current().Frame
+		if m.prompt() == w {
+			style = look.Current().Focus
+		}
+		drawBox(c, p.box, style)
 		end := p.box.X + p.box.Width - closeCells - 1
 		c.line(end, p.box.Y, closeCells, span{" × ", look.Current().Button})
 		for i, button := range p.layouts {
@@ -151,7 +159,7 @@ func (m *Model) drawPrompt(c *canvas) {
 			end = r.X
 		}
 		title := []span{{" Edit prompt ", uv.Style{Attrs: uv.AttrBold}}}
-		if agent := clean(m.client.Pane(m.prompt.pane).Agent, false); agent != "" {
+		if agent := clean(m.client.Pane(w.pane).Agent, false); agent != "" {
 			title = append(title, span{agent + " ", look.Current().Quiet})
 		}
 		c.line(p.box.X+1, p.box.Y, end-p.box.X-1, title...)
@@ -176,37 +184,39 @@ func sendsPrompt(k tea.Key) bool {
 	return k.Mod == tea.ModCtrl && (k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter)
 }
 
-func (m *Model) promptKeyPress(k tea.Key) {
-	w := m.prompt
+func (m *Model) promptKeyPress(w *promptWindow, k tea.Key) {
 	m.dirty = true
 	if applies := m.appliesPrompt(k); applies || sendsPrompt(k) {
 		if !k.IsRepeat {
-			m.writePrompt(!applies)
+			m.writePrompt(w, !applies)
 		}
 		return
 	}
 	if w.editor != nil {
 		if res, handled := w.editor.Update(tea.KeyPressMsg(k)); handled {
-			m.promptResult(res)
+			m.promptResult(w, res)
 			return
 		}
 	}
-	if k.Code == tea.KeyEscape {
-		m.cancelPrompt()
+	switch {
+	case k.Code == tea.KeyEscape:
+		m.cancelPrompt(w)
+	case !k.IsRepeat:
+		m.directKey(k, keyName(k)) // such as one for another tab
 	}
 }
 
-func (m *Model) promptPaste(text string) {
-	if w := m.prompt; w.editor != nil {
+func (m *Model) promptPaste(w *promptWindow, text string) {
+	if w.editor != nil {
 		res, _ := w.editor.Paste(text)
-		m.promptResult(res)
+		m.promptResult(w, res)
 		m.dirty = true
 	}
 }
 
-func (m *Model) promptResult(r tui.EditorResult) {
+func (m *Model) promptResult(w *promptWindow, r tui.EditorResult) {
 	if r.Err != nil {
-		m.prompt.note = "The text would become too long."
+		w.note = "The text would become too long."
 	}
 	if r.Copy {
 		m.clip = r.Text
@@ -216,40 +226,67 @@ func (m *Model) promptResult(r tui.EditorResult) {
 	}
 }
 
-// promptMessage takes the results of the work of the editor.
-func (m *Model) promptMessage(msg tea.Msg) bool {
-	if m.prompt == nil || m.prompt.editor == nil || !m.prompt.editor.Handle(msg) {
-		return false
+// recolorPrompts starts the work that is due in the editors.
+func (m *Model) recolorPrompts() (cmds []tea.Cmd) {
+	for _, w := range m.prompts {
+		if w.editor == nil {
+			continue
+		}
+		if cmd := w.editor.Recolor(); cmd != nil {
+			cmds = append(cmds, cmd)
+		}
 	}
-	m.dirty = true
-	return true
+	return cmds
 }
 
-func (m *Model) promptGesture(g Gesture) {
-	w := m.prompt
-	if w == nil {
+// promptMessage takes the results of that work.
+func (m *Model) promptMessage(msg tea.Msg) bool {
+	for _, w := range m.prompts {
+		if w.editor != nil && w.editor.Handle(msg) {
+			m.dirty = true
+			return true
+		}
+	}
+	return false
+}
+
+// focusPrompt takes the focus to the pane of a window, and with typed the keyboard to the window.
+func (m *Model) focusPrompt(w *promptWindow, typed bool) {
+	m.areas.focused, m.dirty = false, true
+	if typed {
+		w.idle = false
+	}
+	if !m.away() {
+		m.focusPane(w.pane)
+	}
+}
+
+func (m *Model) promptGesture(w *promptWindow, g Gesture) {
+	place, ok := m.placeOf(w)
+	if !ok {
 		return
 	}
+	targets := m.promptPage(place).targets
 	m.dirty = true
 	switch {
 	case g.Kind == WheelStep:
 		if w.editor != nil && !g.Sideways {
 			w.editor.Wheel(g.Steps)
 		}
-	case w.editor != nil && m.grip.Kit(m.promptPage().targets, g, g.X, g.Y):
+	case w.editor != nil && m.grip.Kit(targets, g, g.X, g.Y):
 	case clicked(g):
-		m.promptClick(g)
+		m.promptClick(place, g)
 	case w.editor != nil && g.Button == Left:
-		m.promptDrag(g)
+		dragEditor(w.editor, targets, g)
 	}
 }
 
 // promptClick takes a click: the close sign and the buttons first, then the
 // text, then the status row of the editor.
-func (m *Model) promptClick(g Gesture) {
-	p, w := m.promptPage(), m.prompt
+func (m *Model) promptClick(place promptPlace, g Gesture) {
+	p, w := m.promptPage(place), place.w
 	if end := p.box.X + p.box.Width - 1; g.Y == p.box.Y && g.X >= end-closeCells && g.X < end {
-		m.cancelPrompt()
+		m.cancelPrompt(w)
 		return
 	}
 	mouse := tui.NewMouseMap(p.targets, true, nil)
@@ -258,15 +295,15 @@ func (m *Model) promptClick(g Gesture) {
 	if id, ok := look.Clicked(r); ok {
 		switch id {
 		case promptApply:
-			m.writePrompt(false)
+			m.writePrompt(w, false)
 		case promptSend:
-			m.writePrompt(true)
+			m.writePrompt(w, true)
 		case promptCancel:
-			m.cancelPrompt()
+			m.cancelPrompt(w)
 		case promptCopy:
 			m.clip, _ = w.editor.Snapshot()
 		default:
-			m.choosePromptLayout(strings.TrimPrefix(id, promptMove))
+			m.choosePromptLayout(w, strings.TrimPrefix(id, promptMove))
 		}
 		return
 	}
@@ -278,12 +315,7 @@ func (m *Model) promptClick(g Gesture) {
 		return
 	}
 	res, _ := w.editor.Click(r)
-	m.promptResult(res)
-}
-
-// promptDrag selects text.
-func (m *Model) promptDrag(g Gesture) {
-	dragEditor(m.prompt.editor, m.promptPage().targets, g)
+	m.promptResult(w, res)
 }
 
 // dragEditor selects text in an editor that was drawn with targets.

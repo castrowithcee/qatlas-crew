@@ -174,12 +174,12 @@ func (f *fixture) untipped() (out []string) {
 			out = append(out, fmt.Sprintf("surface %s (kind %d, action %q) has no tooltip", s.ID, t.kind, t.action))
 		}
 	}
-	if m.prompt != nil {
-		for _, b := range m.prompt.targets {
+	for _, w := range m.prompts {
+		for _, b := range w.targets {
 			if _, button := look.Clicked(tui.MouseResult{Item: b.Item}); !button {
 				continue
 			}
-			if got, _ := m.promptTip(b.Rect.X, b.Rect.Y); got.Tip == "" {
+			if got, _ := promptTip(w, b.Rect.X, b.Rect.Y); got.Tip == "" {
 				out = append(out, fmt.Sprintf("button %q of the prompt editor has no tooltip", b.Item))
 			}
 		}
@@ -227,7 +227,7 @@ func TestEveryButtonHasATooltip(t *testing.T) {
 		f.model.openPrompt(f.paneIDs()[0], nil)
 		f.settle()
 		check(t, f)
-		if f.model.prompt == nil {
+		if f.model.prompt() == nil {
 			t.Fatal("no prompt editor")
 		}
 	})

@@ -96,7 +96,7 @@ func TestPasteOfAClosedWindow(t *testing.T) {
 	f.server.Requests()
 	f.model.texts.read = func() string { return "pasted" }
 	_, read := f.model.Update(tea.KeyPressMsg(ctrl('v')))
-	f.model.prompt = nil
+	f.model.prompts = nil
 	f.run(read)
 	if got := f.requests(); len(got) != 0 {
 		t.Errorf("the program got %q", got)

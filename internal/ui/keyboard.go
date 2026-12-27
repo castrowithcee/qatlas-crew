@@ -81,7 +81,7 @@ func (m *Model) keyTarget() state.ID {
 		return ""
 	case m.float != nil:
 		return m.float.pane
-	case m.prompt != nil, m.picker != nil, m.rename != nil, m.mode.kind != noMode, m.areaHasKeys():
+	case m.prompt() != nil, m.picker != nil, m.rename != nil, m.mode.kind != noMode, m.areaHasKeys():
 		return ""
 	}
 	return m.client.Focused()

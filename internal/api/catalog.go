@@ -105,6 +105,7 @@ var Capabilities = []Entry{
 	{proto.CapNotify, "the server hands a client notifications to show"},
 	{proto.CapBackground, "a client may go into the background"},
 	{proto.CapHandover, "the server tells a client before another one takes over"},
+	{proto.CapPaneInset, "a client can keep columns at the right of a pane free"},
 	{proto.CapTransfer, "the server copies files and folders to and from other machines"},
 	{proto.CapScripts, "the server keeps scripts of another machine as files that its panes can run"},
 }

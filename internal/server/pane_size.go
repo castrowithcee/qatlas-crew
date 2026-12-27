@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/pty"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
@@ -96,4 +97,39 @@ func (p *pane) resize(term pty.Terminal, size pty.Size) {
 		}
 	}
 	p.show()
+}
+
+func init() { methods[api.MethodPaneInset] = handle((*client).paneInset) }
+
+// maxInset is wider than any terminal.
+const maxInset = 1 << 16
+
+func (c *client) paneInset(p api.PaneInset) (any, error) {
+	if p.Cols < 0 || p.Cols > maxInset {
+		return nil, invalid("inset of %d columns", p.Cols)
+	}
+	if _, err := c.find(p.Pane); err != nil {
+		return nil, err
+	}
+	return nil, c.s.update(launch{}, func() error {
+		if !c.attached {
+			return errNotAttached
+		}
+		if c.insets == nil {
+			c.insets = map[state.ID]int{}
+		}
+		c.insets[p.Pane] = p.Cols
+		c.s.sync(launch{}) // no event says so
+		return nil
+	})
+}
+
+// inset is how many columns of a pane are kept free. The caller holds s.mu.
+func (s *Server) inset(id state.ID) (cols int) {
+	for c := range s.clients {
+		if c.inFront() {
+			cols = max(cols, c.insets[id])
+		}
+	}
+	return cols
 }

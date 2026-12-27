@@ -321,8 +321,8 @@ func TestScriptForAPrompt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f.model.prompt = newPromptWindow(pane)
-	f.model.prompt.editor = editor
+	prompt := f.model.addPrompt(pane)
+	prompt.editor = editor
 	f.actions("say")
 	f.press("enter")
 	f.wantSent()
@@ -339,7 +339,7 @@ func TestScriptForAPrompt(t *testing.T) {
 	if w == nil {
 		t.Fatal("no script is on its way")
 	}
-	f.model.prompt = nil
+	f.model.removePrompt(prompt)
 	f.model.sendScripts(w, nil, f.model.snippetToPrompt) // as its answer does
 	f.wantSent()
 	f.refusedWith("The prompt was closed")

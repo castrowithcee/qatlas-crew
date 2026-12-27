@@ -62,7 +62,8 @@ func TestHandoverKeepsUnsavedText(t *testing.T) {
 		"work at risk": func(f *fleet) { f.areas[0].work = WorkAtRisk },
 		"never stored": func(f *fleet) { f.areas[0].work = WorkPending },
 		"prompt": func(f *fleet) {
-			f.model.prompt = &promptWindow{pane: firstPane, insert: true, editor: plainEditor(f.t)}
+			w := f.model.addPrompt(firstPane)
+			w.insert, w.editor = true, plainEditor(f.t)
 			f.model.relayout()
 			f.send(keys("h", "i")...)
 		},
@@ -87,7 +88,7 @@ func TestHandoverKeepsUnsavedText(t *testing.T) {
 					t.Fatal("the interface does not go on with the next server")
 				}
 				if name == "prompt" {
-					if w := f.model.prompt; w == nil || !w.modified() {
+					if w := f.model.prompt(); w == nil || !w.modified() {
 						t.Error("the prompt is gone")
 					}
 				}

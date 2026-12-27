@@ -77,7 +77,7 @@ func TestCopyingThePromptSaysSo(t *testing.T) {
 		}
 	}
 	f.clipped()
-	if f.hints() != 1 || f.model.prompt == nil {
+	if f.hints() != 1 || f.model.prompt() == nil {
 		t.Errorf("shows\n%s", f.screen())
 	}
 }

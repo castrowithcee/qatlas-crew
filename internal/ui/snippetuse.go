@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -113,7 +114,8 @@ func (m *Model) useSnippet(b snippetBook, e snippetEntry, run bool) {
 		return
 	}
 	source, _ := b.source(e.source)
-	u := snippetUse{pane: b.pane, prompt: m.prompt, sn: e.Snippet, values: map[string]string{}, run: run && m.prompt == nil,
+	w := m.prompt()
+	u := snippetUse{pane: b.pane, prompt: w, sn: e.Snippet, values: map[string]string{}, run: run && w == nil,
 		list: b.list, listed: e.listed, key: e.key(), from: b.label(e.source), contents: source.Contents,
 		program: m.client.Pane(b.pane).Program, system: b.system}
 	u.shell = snippetShell(u.program)
@@ -173,7 +175,7 @@ func (m *Model) snippetLineNow(u snippetUse) (line, why string) {
 func (m *Model) unfit(u snippetUse, line string) string {
 	_, tab := m.paneByID(u.pane)
 	switch w := u.prompt; {
-	case w != nil && m.prompt != w:
+	case w != nil && !slices.Contains(m.prompts, w):
 		return "The prompt was closed, nothing was put in"
 	case w != nil && (w.editor == nil || w.writing):
 		return "The prompt takes no text now, nothing was put in"
@@ -194,7 +196,7 @@ func (m *Model) snippetToPrompt(u snippetUse, line string) {
 		m.hintRefused(why)
 		return
 	}
-	m.promptPaste(snippetValue(line))
+	m.promptPaste(u.prompt, snippetValue(line))
 	u.used()
 }
 

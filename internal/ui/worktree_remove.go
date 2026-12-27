@@ -67,7 +67,7 @@ func (m *Model) askRemove(at api.GitAt, id state.ID, check api.WorktreeCheck, hi
 	if !m.free() {
 		return
 	}
-	unsaved := m.keepNote(id)
+	unsaved := append(m.keepNote(id), m.promptNote(id)...)
 	var lines []string
 	if hint != "" {
 		lines = append(lines, hint)

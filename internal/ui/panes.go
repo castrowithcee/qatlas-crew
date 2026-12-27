@@ -6,7 +6,6 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -23,6 +22,7 @@ type tile struct {
 	// skip are the rows of the screen above the view and most how many there can be, see lift. Both are 0 without the
 	// window of a prompt below the pane.
 	skip, most int
+	prompt     *promptWindow // which takes a part of its room, nil for none
 }
 
 // button is an action on the frame of the focused pane.
@@ -43,27 +43,31 @@ const (
 
 func within(area Rect, r state.Rect) Rect { return Rect{area.X + r.X, area.Y + r.Y, r.W, r.H} }
 
-// tiles places the panes of the active tab in area. The tab may have the size
-// of another client, so they need not fit.
+// tiles are the panes of the active tab in area, with room for the windows of their prompts.
 func (m *Model) tiles(area Rect) []tile {
-	l := m.layout()
+	out, _ := m.fitPrompts(area)
+	for i := range out {
+		t := &out[i]
+		if s := t.screen; s != nil && int(s.Cols) < t.inner.Width && newScrollbar(*t, t.inner.Height).hidden > 0 {
+			t.bar = Rect{t.inner.X + t.inner.Width - 1, t.inner.Y, 1, t.inner.Height}
+		}
+	}
+	return out
+}
+
+// frames places the panes of the active tab in area. The tab may have the size
+// of another client, so they need not fit.
+func (m *Model) frames(area Rect) []tile {
 	_, tab := m.client.Tab()
-	if tab = l.shown(tab); tab == nil {
+	if tab == nil {
 		return nil
 	}
 	var out []tile
 	for _, at := range tab.Frames(m.client.Framing()) {
-		t := tile{
+		out = append(out, tile{
 			id: at.Pane, outer: within(area, at.Rect), inner: within(area, at.Inner), sides: at.Sides,
 			focused: at.Pane == m.client.Focused(), screen: m.client.Screen(at.Pane),
-		}
-		if t.screen != nil && l.prompt.as == config.PromptBelow {
-			m.lift(&t)
-		}
-		if s := t.screen; s != nil && int(s.Cols) < t.inner.Width && newScrollbar(t, t.inner.Height).hidden > 0 {
-			t.bar = Rect{t.inner.X + t.inner.Width - 1, t.inner.Y, 1, t.inner.Height}
-		}
-		out = append(out, t)
+		})
 	}
 	return out
 }

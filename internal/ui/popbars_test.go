@@ -106,7 +106,7 @@ func TestScrollBarOfThePromptWindow(t *testing.T) {
 	f.send(tea.PasteMsg{Content: rows.String()})
 	text := f.promptText()
 	var bar tui.Rect
-	for _, target := range f.model.promptPage().targets {
+	for _, target := range f.model.promptPage(f.placed()).targets {
 		if target.Item == kitBar {
 			bar = target.Rect
 		}
