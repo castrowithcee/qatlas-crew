@@ -292,7 +292,8 @@ func TestRowsOverflowOnTheirOwn(t *testing.T) {
 	x, _ := f.find("new:" + string(ids[1]))
 	f.server.Requests()
 	f.drag(from+1, y, [2]int{x, y})
-	f.want() // not into the other group, which is another way
+	// into the other group, at its end
+	f.want(fmt.Sprintf(`stack.move_tab {"tab":%q,"stack":%q,"index":%d}`, tabs[0][0].ID, ids[1], len(tabs[1])))
 }
 
 // What is about the active pane shows in its group, and leaves the others as they are.

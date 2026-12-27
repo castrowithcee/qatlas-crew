@@ -109,9 +109,9 @@ func (m *Model) dropDrag() {
 	}
 }
 
-// cancelDrag abandons a drag that selects.
+// cancelDrag abandons a drag that selects or moves a tab.
 func (m *Model) cancelDrag() {
-	if !m.mark.dragging {
+	if !m.mark.dragging && m.aim == nil {
 		return
 	}
 	for _, g := range m.router.Cancel() {

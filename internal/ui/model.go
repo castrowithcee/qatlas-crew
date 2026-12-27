@@ -63,6 +63,7 @@ type Model struct {
 	promptAs   promptChoice
 	rename     *renaming              // the tab name being edited, nil if none
 	tabDrop    *tabDrop               // where a dragged tab would go, nil if nowhere
+	aim        *tabAim                // the dragged tab, nil while none is
 	rows       map[state.ID]rowScroll // by group
 	full       bool                   // only the terminals show
 	peek       bool                   // the way out of full screen shows
@@ -317,7 +318,7 @@ func (m *Model) keyPress(k hostKey) {
 	}
 	m.lastText = k.Text
 	name := keyName(k.Key)
-	if m.copyKept(k.Key) || m.copyKeptText(k.Key) {
+	if m.escapeDrag(k.Key) || m.copyKept(k.Key) || m.copyKeptText(k.Key) {
 		m.swallowed[k.Code] = true
 		return
 	}
@@ -492,5 +493,5 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	}
 	m.drawScrollbars(c)
 	m.drawHover(c)
-	return cursor
+	return m.drawTabZones(c, cursor)
 }
