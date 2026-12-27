@@ -1,5 +1,5 @@
- ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
- + New space   ≡ Menu    │  work
+ ≡ Menu   + New space    │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │  work
  · demo                  │ ❖ Back to space   + New   ⌕ Find   ☐ Select   ⋯ More
                          │────────────────────────────────────────────────────────────────
                          │Outside the space: /work

@@ -1,5 +1,5 @@
- ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
- + New space   ≡ Menu    │  demo
+ ≡ Menu   + New space    │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │  demo
  · demo                  │ + New   ⌕ Find   ☐ Select   ⋯ More
                          │────────────────────────────────────────────────────────────────
                          │      NAME ▲             SIZE  MODIFIED  OWNER
