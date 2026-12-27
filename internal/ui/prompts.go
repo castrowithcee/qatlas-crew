@@ -39,7 +39,7 @@ func (m *Model) prompt() *promptWindow {
 		return nil
 	}
 	for _, p := range m.promptPlaces() {
-		if p.w.pane == m.client.Focused() && (p.covers || !p.w.idle && !m.asksOver(p.w)) {
+		if p.w.pane == m.client.Focused() && (p.covers || !p.w.idle && !m.answers(p.w)) {
 			return p.w
 		}
 	}

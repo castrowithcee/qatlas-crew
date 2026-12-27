@@ -305,32 +305,35 @@ func TestAlwaysOpenHeldKeys(t *testing.T) {
 func TestAlwaysOpenAndAQuestion(t *testing.T) {
 	f := alwaysOpen(t, wide, 24, onePane)
 	id := f.paneIDs()[0]
-	f.typeText("begun")
+	f.typeText("beg")
 	f.agentIs(id, promptAgent, api.AgentBlocked)
+	f.typeText("un1")
+	f.wantAgents("typing on")
+	f.wantLine("a question", "begun1")
+	f.press("backspace")
+	f.snapshot("prompt_always_asked")
+
+	f.press("ctrl+e")
 	f.press("1", "enter")
-	f.wantAgents("a question", "1", "enter")
+	f.wantAgents("given with the key", "1", "enter")
+	f.press("ctrl+e")
+	f.wantLine("taken back", "begun")
+	f.press("ctrl+e")
 	f.agentIs(id, promptAgent, api.AgentWorking)
 	f.wantLine("answered", "begun")
-
 	f.agentIs(id, promptAgent, api.AgentBlocked)
-	f.press("ctrl+e") // the user wants the line all the same
-	f.wantLine("taken back", "begun")
-	f.press("esc")
-	f.wantAgents("and still", "esc")
-	f.agentIs(id, promptAgent, api.AgentWorking)
-	f.agentIs(id, promptAgent, api.AgentBlocked)
-	if f.model.prompt() != nil {
-		t.Error("the next question does not get the keyboard")
-	}
+	f.wantLine("the next question", "begun")
 
-	box := f.model.promptPlaces()[0].box
-	f.tap(box.X+2, box.Y+1)
-	f.settle()
-	f.wantLine("clicked", "begun")
-
-	// What the user has given to the agent stays there.
-	f.agentIs(id, promptAgent, api.AgentWorking)
 	at := f.tile(id).inner
+	f.tap(at.X+1, at.Y+1)
+	f.server.Requests()
+	f.press("2")
+	f.wantAgents("given with a click", "2")
+	f.agentIs(id, promptAgent, api.AgentWorking)
+	f.wantLine("answered after a click", "begun")
+
+	// What the user gave to the agent before it asked stays there.
+	at = f.tile(id).inner
 	f.tap(at.X+1, at.Y+1)
 	f.agentIs(id, promptAgent, api.AgentBlocked)
 	f.agentIs(id, promptAgent, api.AgentIdle)
@@ -339,6 +342,17 @@ func TestAlwaysOpenAndAQuestion(t *testing.T) {
 	f.wantAgents("after a click", "x")
 	f.press("ctrl+e")
 	f.wantLine("back", "begun")
+}
+
+// Without a text, the menu of a question works from the line, and only what writes stays in it.
+func TestAlwaysOpenAnswersFromTheEmptyLine(t *testing.T) {
+	f := alwaysOpen(t, wide, 24, onePane)
+	f.agentIs(f.paneIDs()[0], promptAgent, api.AgentBlocked)
+	f.press("down", "enter")
+	f.wantAgents("the menu", "down", "enter")
+	f.typeText("y")
+	f.wantAgents("a letter")
+	f.wantLine("a letter", "y")
 }
 
 // The question comes between the text and enter: the text is in the field, and not in the line as well.
@@ -357,7 +371,7 @@ func TestAlwaysOpenMeetsAQuestion(t *testing.T) {
 	f.server.Answer(api.MethodPromptOpen, func(json.RawMessage) (any, string) { return "it waits", api.CodePromptRefused })
 	f.server.Describe(api.Pane{ID: f.paneIDs()[0], Status: api.StatusRunning, Agent: promptAgent, AgentStatus: api.AgentBlocked})
 	f.settle()
-	f.press("ctrl+e", "enter")
+	f.press("enter")
 	if w := f.wantLine("a question", "x"); w.note != "Not sent: it waits" || f.model.pop != nil {
 		t.Errorf("the note is %q", w.note)
 	}

@@ -25,7 +25,7 @@ func (m *Model) promptKeyOf(w *promptWindow, k hostKey, name string) {
 	switch {
 	case name != "" && name == m.promptKey():
 		if !held {
-			m.goToPrompt(w, true)
+			m.leaveLine(w)
 		}
 	case held && m.leaseOf(k.Code) >= 0: // the agent got its press
 		m.passKey(k)
@@ -38,6 +38,16 @@ func (m *Model) promptKeyOf(w *promptWindow, k hostKey, name string) {
 	default:
 		m.promptKeyPress(w, k.Key)
 	}
+}
+
+// leaveLine is what the key of the prompt editor does in the window: it lets the user answer an agent that asks, and changes
+// the layout otherwise.
+func (m *Model) leaveLine(w *promptWindow) {
+	if m.asked(w) {
+		m.giveKeys(w)
+		return
+	}
+	m.goToPrompt(w, true)
 }
 
 func isEnter(k tea.Key) bool { return k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter }
