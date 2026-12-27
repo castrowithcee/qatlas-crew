@@ -10,7 +10,7 @@ worktree_id := sha256(justfile_directory())
 # The Go build cache notices neither a rebuilt library nor one in another worktree, so both are part of the cgo flags.
 export CGO_CPPFLAGS := "-DQCREW_WORKTREE=" + worktree_id + " -DQCREW_VT_BUILD=" + `ls -a build/libghostty-vt 2>/dev/null | grep '^\.built-' | tail -n 1 || true`
 
-# Build libghostty-vt and fetch the ConPTY runtime for Windows (both once), then fetch Go modules.
+# Build libghostty-vt from third_party and fetch the ConPTY runtime for Windows (both once), then fetch Go modules.
 deps:
     go run ./tools/buildvt
     go run ./tools/fetchconpty
@@ -46,7 +46,7 @@ test-changed base='origin/main':
     while IFS= read -r file; do
         case "$file" in
             # These change how every package is built or checked out.
-            go.mod | go.sum | justfile | .gitattributes | .github/actions/* | tools/buildvt/* | tools/fetchconpty/*)
+            go.mod | go.sum | justfile | .gitattributes | .github/actions/* | tools/buildvt/* | tools/fetchconpty/* | third_party/*)
                 pkgs=./...
                 break ;;
             # The tests of other packages read these.

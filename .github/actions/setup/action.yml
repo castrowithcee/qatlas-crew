@@ -33,13 +33,13 @@ runs:
 
     - uses: ./.github/actions/just
 
-    # The key holds the Zig version and the hash of the build tool, which pins the library version, checksums and patches.
+    # The key holds the Zig version and the hash of the build tool and of the source it builds.
     - name: Cache libghostty-vt
       if: inputs.deps == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: build/libghostty-vt
-        key: libghostty-vt-${{ runner.os }}-${{ runner.arch }}-zig0.17.1-${{ hashFiles('tools/buildvt/*.go') }}
+        key: libghostty-vt-${{ runner.os }}-${{ runner.arch }}-zig0.17.1-${{ hashFiles('tools/buildvt/*.go', 'third_party/libghostty-vt*/**') }}
 
     - name: Dependencies
       if: inputs.deps == 'true'

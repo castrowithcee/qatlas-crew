@@ -2,11 +2,32 @@
 
 ## libghostty-vt
 
-Terminal emulation core, built from the 1.1.0 release with the source patches in `tools/buildvt/patch.go` and
-linked statically.
+Terminal emulation core, built from the 1.1.0 release with the patches in `third_party/patches/libghostty-vt/`
+and linked statically. The patched source is in `third_party/libghostty-vt/`.
 
 - Source: <https://github.com/ghostty-org/ghostty>
-- License: MIT, Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors
+- License: MIT, Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors, copy in `third_party/libghostty-vt/LICENSE`
+
+The source contains simdutf 9.0.0 (`pkg/simdutf/vendor/`), Apache-2.0 or MIT, Copyright The simdutf authors, with
+copies of both licenses there. Its UTF-8 decoder and that of uucode are based on the one of Bjoern Hoehrmann, MIT,
+<https://bjoern.hoehrmann.de/utf-8/decoder/dfa/>.
+
+Files of other projects in it that are not part of `qcrew` keep their notices in the files or beside them, among them
+Fira Code (`pkg/freetype/res/`), SIL Open Font License 1.1, Copyright 2014-2021 The Fira Code Project Authors, and
+stb_image (`src/stb/`), MIT or public domain.
+
+## Packages of libghostty-vt
+
+The packages that building libghostty-vt needs, unchanged in `third_party/libghostty-vt-deps/`, with a copy of
+their licenses. The copy of Unicode-3.0 is in the folder of aro. All but aro are linked.
+
+- <https://github.com/google/highway> 1.2.0: Apache-2.0 or BSD-3-Clause, Copyright (c) The Highway Project Authors
+- <https://github.com/google/wuffs> 0.4.0-alpha.10: Apache-2.0 or MIT, Copyright 2023 The Wuffs Authors
+- <https://github.com/jacobsandlund/uucode> 0.2.0: MIT, Copyright (c) 2026 Jacob Sandlund, with data of the Unicode
+  Character Database under Unicode-3.0, Copyright Unicode, Inc.
+- <https://codeberg.org/ziglang/translate-c> 2.0.0: MIT, Copyright (c) Zig contributors
+- <https://github.com/Vexu/arocc> 0.0.0: MIT, Copyright (c) 2021 Veikka Tuominen, with data under Unicode-3.0, Copyright
+  Unicode, Inc.
 
 ## go.mitchellh.com/libghostty
 
@@ -70,7 +91,7 @@ portable-pty. The rule for session names and the start of the server through WMI
 through launchd on macOS in `internal/session`, and the rules that encode keys, mouse events and pasted text for programs
 (`internal/vt/input_*.go`), follow it as well. qcrew adapts test cases (`internal/vt/herdr_test.go`,
 `clear_test.go` and `input_*_test.go`) and the libghostty-vt source patches for cursor hyperlinks across page changes
-and for clearing the screen (`tools/buildvt/patch.go`) from it. The rule that only palette colors a program redefined
+and for clearing the screen (`third_party/patches/libghostty-vt/`) from it. The rule that only palette colors a program redefined
 are sent as RGB (`internal/vt/colors.go`) follows it. The image limits and the choice of images kept
 outside the view (`internal/vt/images.go`, `imageview.go`) follow it, as do the limits of the image frames and the
 list of kept images beside the placements (`internal/proto/images.go`). Which images a client keeps while they are out

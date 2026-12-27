@@ -1,34 +1,36 @@
-// Command buildvt downloads libghostty-vt, verifies its checksums and builds it
-// with Zig into build/libghostty-vt, the prefix the cgo bindings link against.
-// With -target it builds for another system, into the prefix given by -prefix.
+// Command buildvt builds libghostty-vt from third_party with Zig into
+// build/libghostty-vt, the prefix the cgo bindings link against. It runs in the
+// root of the repository. With -target it builds for another system, into the
+// prefix given by -prefix.
 package main
 
 import (
-	"archive/tar"
-	"compress/gzip"
 	"crypto/sha256"
+	_ "embed"
 	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
-	"net/http"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"strings"
 )
 
-const (
-	version = "1.1.0"
-	baseURL = "https://release.files.ghostty.org/libghostty-vt/" + version + "/"
-	srcName = "libghostty-vt-" + version
-	srcSum  = "e6bc7f1299b57c74c61fbf8d8a05cc102974d0a848731dae568bb7a362eee570"
-	depsSum = "a4165a3ad16193a0740eb77d1b1379d43cfd90f42d42a89bf74ce21794eb5ac8"
-	// The suffix names the state of the patches in patch.go.
-	stampFmt = ".built-" + version + "-p2"
+const version = "1.1.0"
+
+// The folders of the source and of the packages it needs, see third_party/README.md.
+var (
+	srcDir  = filepath.Join("third_party", "libghostty-vt")
+	depsDir = filepath.Join("third_party", "libghostty-vt-deps")
 )
+
+// This file sets the options of the build, so a change of it needs a new build too.
+//
+//go:embed main.go
+var self []byte
 
 func main() {
 	target := flag.String("target", "", "build for this GOOS/GOARCH, not for this machine")
@@ -59,7 +61,11 @@ func run(prefix, target string) error {
 	if prefix, err = resolvePrefix(prefix); err != nil {
 		return err
 	}
-	stamp := filepath.Join(prefix, stampFmt)
+	name, err := stampName(srcDir, depsDir)
+	if err != nil {
+		return err
+	}
+	stamp := filepath.Join(prefix, name)
 	if _, err := os.Stat(stamp); err == nil {
 		return nil
 	}
@@ -70,16 +76,15 @@ func run(prefix, target string) error {
 			return err
 		}
 	}
-	if err := fetchAndUnpack(srcName+".tar.gz", srcSum, work); err != nil {
+	src, err := resolve(srcDir)
+	if err != nil {
 		return err
 	}
-	if err := fetchAndUnpack(srcName+"-deps.tar.gz", depsSum, work); err != nil {
+	deps, err := resolve(depsDir)
+	if err != nil {
 		return err
 	}
-	if err := applyPatches(filepath.Join(work, srcName)); err != nil {
-		return err
-	}
-	cmd := zigBuild(prefix, work, zigTarget)
+	cmd := zigBuild(src, deps, prefix, work, zigTarget)
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("zig build: %w", err)
 	}
@@ -93,26 +98,64 @@ func run(prefix, target string) error {
 	return os.RemoveAll(work)
 }
 
-// zigBuild returns the command that builds the source unpacked in work into prefix.
-func zigBuild(prefix, work, zigTarget string) *exec.Cmd {
-	args := []string{"build", "--prefix", prefix,
-		"--system", filepath.Join(work, srcName+"-deps"),
+// stampName returns the name of the file that marks a finished build. It changes with every file in dirs.
+func stampName(dirs ...string) (string, error) {
+	h := sha256.New()
+	h.Write(self)
+	for _, dir := range dirs {
+		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			f, err := os.Open(path)
+			if err != nil {
+				return err
+			}
+			defer f.Close()
+			sum := sha256.New()
+			if _, err := io.Copy(sum, f); err != nil {
+				return err
+			}
+			fmt.Fprintf(h, "%q %x\n", filepath.ToSlash(path), sum.Sum(nil))
+			return nil
+		})
+		if err != nil {
+			return "", err
+		}
+	}
+	return ".built-" + version + "-" + hex.EncodeToString(h.Sum(nil))[:16], nil
+}
+
+// zigBuild returns the command that builds src with the packages in deps into prefix. Everything else it writes
+// goes to work.
+func zigBuild(src, deps, prefix, work, zigTarget string) *exec.Cmd {
+	args := []string{"build", "--prefix", prefix, "--system", deps,
+		"--cache-dir", filepath.Join(work, "zig-local-cache"),
 		"-Doptimize=ReleaseFast", "-Dcpu=baseline"}
 	if zigTarget != "" {
 		args = append(args, "-Dtarget="+zigTarget)
 	}
 	// The build reads the tags of the current commit and fails on a tag of qcrew, so Git must not find its repository.
-	ceiling := filepath.Dir(work)
+	ceiling := filepath.Dir(src)
 	if old := os.Getenv("GIT_CEILING_DIRECTORIES"); old != "" {
 		ceiling += string(os.PathListSeparator) + old
 	}
 	cmd := exec.Command("zig", args...)
-	cmd.Dir = filepath.Join(work, srcName)
+	cmd.Dir = src
 	cmd.Env = append(os.Environ(), "GIT_CEILING_DIRECTORIES="+ceiling,
 		// An empty Zig cache is required, otherwise --system can crash.
 		"ZIG_GLOBAL_CACHE_DIR="+filepath.Join(work, "zig-cache"))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	return cmd
+}
+
+// resolve returns the folder dir as an absolute path without links.
+func resolve(dir string) (string, error) {
+	dir, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	return filepath.EvalSymlinks(dir)
 }
 
 // resolvePrefix returns prefix as an absolute path without links in its parent folders. Zig breaks on a build
@@ -147,81 +190,4 @@ func zigTargetFor(target string) (string, error) {
 		return "", errors.New("unknown target " + target)
 	}
 	return t, nil
-}
-
-// fetchAndUnpack downloads name, checks its SHA-256 and unpacks it into dest.
-func fetchAndUnpack(name, wantSum, dest string) error {
-	resp, err := http.Get(baseURL + name)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("download %s: %s", name, resp.Status)
-	}
-	if err := os.MkdirAll(dest, 0o755); err != nil {
-		return err
-	}
-	f, err := os.CreateTemp(dest, "dl-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(f.Name())
-	defer f.Close()
-	h := sha256.New()
-	if _, err := io.Copy(io.MultiWriter(f, h), resp.Body); err != nil {
-		return err
-	}
-	if got := hex.EncodeToString(h.Sum(nil)); got != wantSum {
-		return fmt.Errorf("checksum mismatch for %s: got %s, want %s", name, got, wantSum)
-	}
-	if _, err := f.Seek(0, io.SeekStart); err != nil {
-		return err
-	}
-	return untar(f, dest)
-}
-
-func untar(r io.Reader, dest string) error {
-	gz, err := gzip.NewReader(r)
-	if err != nil {
-		return err
-	}
-	tr := tar.NewReader(gz)
-	for {
-		hdr, err := tr.Next()
-		if err == io.EOF {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
-		target := filepath.Join(dest, filepath.FromSlash(hdr.Name))
-		if !strings.HasPrefix(target, dest+string(os.PathSeparator)) {
-			return fmt.Errorf("unsafe path in archive: %s", hdr.Name)
-		}
-		switch hdr.Typeflag {
-		case tar.TypeDir:
-			err = os.MkdirAll(target, 0o755)
-		case tar.TypeReg:
-			err = writeFile(target, tr, os.FileMode(hdr.Mode)&0o755|0o600)
-		}
-		if err != nil {
-			return err
-		}
-	}
-}
-
-func writeFile(path string, r io.Reader, mode os.FileMode) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(f, r); err != nil {
-		f.Close()
-		return err
-	}
-	return f.Close()
 }
