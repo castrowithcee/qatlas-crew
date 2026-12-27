@@ -29,8 +29,8 @@ func (f *fixture) textOf(id string) string {
 // buttons in a dark and a light theme and without colors.
 func TestBarButtonsInEveryTheme(t *testing.T) {
 	want := map[string]string{
-		"area:1": " ▱ Files ", "splitpane": " ◫ Split ", "full": " ⤢ ", "actions": " ≡ Actions ",
-		"newspace": " New space ", "menu": " Menu ↑ ", "status:update": " Update 1.0.0 → 1.1.0 ",
+		"area:1": " ▱ Files ", "splitpane": " ◫ Split ", "full": " ⤢ ", "actions": " ↯ Actions ",
+		"newspace": " + New space ", "menu": " ≡ Menu ↑ ", "status:update": " Update 1.0.0 → 1.1.0 ",
 	}
 	for _, c := range hoverThemes {
 		t.Run(c.name, func(t *testing.T) {
@@ -50,7 +50,7 @@ func TestBarButtonsInEveryTheme(t *testing.T) {
 			if got := f.textOf("status:repo"); !strings.HasPrefix(got, "⎇ main") || !strings.HasSuffix(got, "shop-api") {
 				t.Errorf("the stand is a target of %q", got)
 			}
-			f.everySurface("bars") // each lights as a whole, the dots and blanks between them never
+			f.everySurface("bars") // each lights as a whole, the blanks between them never
 		})
 	}
 }
@@ -65,7 +65,7 @@ func TestBarsInLittleWidth(t *testing.T) {
 				&testArea{title: "Git", available: true},
 			}
 			f.send(wakeMsg{})
-			if got := f.textOf("actions"); got != " ≡ Actions " {
+			if got := f.textOf("actions"); got != " ↯ Actions " {
 				t.Errorf("got %q", got)
 			}
 			if !strings.Contains(f.statusRow(), " 1.0.0") {
@@ -96,7 +96,7 @@ func TestSidebarToolbarWraps(t *testing.T) {
 	f.model.side.Width = sideLeast
 	f.model.relayout()
 	f.settle()
-	for id, want := range map[string]string{"newspace": " New space ", "menu": " Menu "} {
+	for id, want := range map[string]string{"newspace": " + New space ", "menu": " ≡ Menu "} {
 		if got := f.textOf(id); got != want {
 			t.Errorf("%s reads %q, want %q", id, got, want)
 		}

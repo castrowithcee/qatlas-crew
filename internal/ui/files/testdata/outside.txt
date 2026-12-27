@@ -1,6 +1,6 @@
-  Spaces 1    Agents 0   │  1   ×   +           ▱ Files   ❯ With terminal • ⤢ • ≡ Actions
- New space • Menu        │  work
- · demo                  │ Back to space • New • Find • Select • More
+ ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +           ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ + New space   ≡ Menu    │  work
+ · demo                  │ ❖ Back to space   + New   ⌕ Find   ☐ Select   ⋯ More
                          │────────────────────────────────────────────────────────────────
                          │Outside the space: /work
                          │      NAME ▲               SIZE  MODIFIED  OWNER

@@ -1,8 +1,8 @@
 ‹ Files  docs/orders.html
- Edit • Preview in browser
- Stop preview • Copy path • Insert path
+ 􎀜 Edit   􎁨   􎀾   􎀡   􎂭
 ────────────────────────────────────────
   1 <h1>Orders</h1>
+
 
 
 

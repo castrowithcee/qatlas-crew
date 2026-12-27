@@ -7,15 +7,15 @@
 | conversation runs in which pane.       |
 |                                        |
 | Claude Code  older version             |
-|  Update   Remove                       |
+|  ↻ Update   ⌫ Remove                   |
 | ────────────────────────────────────── |
 | Codex  not installed                   |
-|  Install                               |
+|  ⇩ Install                             |
 | ────────────────────────────────────── |
 | OpenCode  not found                    |
 | ────────────────────────────────────── |
 | Cursor  installed                      |
-|  Remove                                |
+|  ⌫ Remove                              |
 | ────────────────────────────────────── |
 |                                        |
 |                                        |
@@ -38,15 +38,15 @@
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......|
 |........................................|
 |.aaaaaaaaaaabbbbbbbbbbbbbbb.............|
-|.dddddddd.cccccccc......................|
+|.dddddddddd.cccccccccc..................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaabbbbbbbbbbbbbbb...................|
-|.ccccccccc..............................|
+|.ccccccccccc............................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaaaabbbbbbbbbbb....................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |.aaaaaabbbbbbbbbbb......................|
-|.cccccccc...............................|
+|.cccccccccc.............................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
 |........................................|
 |........................................|

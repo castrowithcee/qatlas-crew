@@ -1,5 +1,5 @@
-|  Spaces 1    Agents 0   │  1   ×   +                                             ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu ↑      │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
+| ❖ Spaces 1  ⚇ Agents 0  │  1   ×   +                                             ◫ Split   ⤢   ↯ Actions |
+| + New space   ≡ Menu ↑  │┌─────────────────────────  │  ─  □  × ┐┌──────────────────────────────────────┐|
 | · one                   ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
 |                         ││                                      ││                                      │|
@@ -11,8 +11,8 @@
 |      « Hide sidebar      └──────────────────────────────────────┘└──────────────────────────────────────┘|
 |                                                                                     Update 1.0.0 → 1.1.0 |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...........................................bbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbbdb.....ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccc|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...........................................bbbbbbbbb.bbb.bbbbbbbbbbb|
+|bbbbbbbbbbbbb.bbbbbbbbdb.ceeeeeeeeeeeeeeeeeeeeeeeeee.bbbbbbbbbbbbecccccccccccccccccccccccccccccccccccccccc|
 |fffgggfffffffffffffffffffce......................................ec......................................c|
 |.........................ce......................................ec......................................c|
 |.........................ce......................................ec......................................c|

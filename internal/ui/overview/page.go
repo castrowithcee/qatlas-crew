@@ -68,7 +68,7 @@ func (a *Area) rowOf(p *place, repo string) *row {
 // page draws everything about one repository of p, with the way back and the actions above.
 func (a *Area) page(p *place, repo string, width, height int, focused bool) string {
 	a.paged, a.drawn = true, repo
-	head, keys := look.Head(a.styles, width, pageActions(), func(room int) []string {
+	head, keys := look.Head(a.iconStyles(), width, pageActions(), func(room int) []string {
 		return []string{a.title(p, repo, p.rows[repo], room)}
 	})
 	a.keys = append(a.keys, keys...)

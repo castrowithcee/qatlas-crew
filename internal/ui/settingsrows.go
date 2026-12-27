@@ -126,7 +126,7 @@ func (p *settingsPage) controlLabel(m *Model, c settingsControl, width int) stri
 		text := m.method.Truncate(c.label, room, "…")
 		return " " + m.pad(text, max(min(fieldLeast, width)-2, m.method.StringWidth(text))) + " "
 	}
-	return " " + m.method.Truncate(c.label, room, "…") + " "
+	return " " + m.method.Truncate(look.Labeled(m.iconStyles(), c.label), room, "…") + " "
 }
 
 func (p *settingsPage) controlStyle(c settingsControl) uv.Style {

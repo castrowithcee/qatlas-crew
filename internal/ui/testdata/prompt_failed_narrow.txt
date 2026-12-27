@@ -1,4 +1,4 @@
-|  1   ×   +   ✎ Edit prompt • ◫ • ⤢ • ≡ • Actions |
+|  1   ×   +   ✎ Edit prompt   ◫   ⤢   ≡   Actions |
 |                                                  |
 |                                                  |
 |                                                  |
@@ -18,18 +18,18 @@
 |                                                  |
 |                                                  |
 |                                                  |
-|┌ Edit prompt claude ─────────── Below  Large  × ┐|
+|┌ Edit prompt claude ─────────────────── ▄  □  × ┐|
 |│Not written: the field has changed. Your text is│|
 |│kept in                                         │|
 |│/home/someone/.qatlas/crew/state/sessions/defaul│|
 |│t/prompts/2026-01-02-030405-123456789.v1.md     │|
 |│x                                              ▐│|
 |│  undo      +7 ›    ● modified  line 5, column 2│|
-|│               Copy all   Cancel   Apply   Send │|
+|│             ❐ Copy all   Cancel   Apply   Send │|
 |└────────────────────────────────────────────────┘|
 |                                                  |
 
-|aaaaaaaa.bbb.bbbbbbbbbbbbbbbcbbbcbbbcbbbcbbbbbbbbb|
+|aaaaaaaa.bbb.bbbbbbbbbbbbbbb.bbb.bbb.bbb.bbbbbbbbb|
 |..................................................|
 |..................................................|
 |..................................................|
@@ -49,23 +49,22 @@
 |..................................................|
 |..................................................|
 |..................................................|
-|deeeeeeeeeeeeefffffffdddddddddddaaaaaaabbbbbbbbbbd|
-|dggggggggggggggggggggggggggggggggggggggggggggggggd|
-|dggggggg.........................................d|
-|dggggggggggggggggggggggggggggggggggggggggggggggggd|
-|dggggggggggggggggggggggggggggggggggggggggggg.....d|
-|d.h..............................................d|
-|dbbbbbbbb..bbbbbbbb..ffffffffffffffffffffffffffffd|
-|d..............bbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaad|
-|dddddddddddddddddddddddddddddddddddddddddddddddddd|
+|cdddddddddddddeeeeeeecccccccccccccccccccaaabbbbbbc|
+|cffffffffffffffffffffffffffffffffffffffffffffffffc|
+|cfffffff.........................................c|
+|cffffffffffffffffffffffffffffffffffffffffffffffffc|
+|cfffffffffffffffffffffffffffffffffffffffffff.....c|
+|c.g..............................................c|
+|cbbbbbbbb..bbbbbbbb..eeeeeeeeeeeeeeeeeeeeeeeeeeeec|
+|c............bbbbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaac|
+|cccccccccccccccccccccccccccccccccccccccccccccccccc|
 |..................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
-c "\x1b[1;2;7m"
-d "\x1b[34m"
-e "\x1b[1m"
-f "\x1b[90m"
-g "\x1b[1;33m"
-h "\x1b[7;4m"
+c "\x1b[34m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[1;33m"
+g "\x1b[7;4m"
 cursor none

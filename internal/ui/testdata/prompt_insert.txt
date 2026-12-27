@@ -1,5 +1,5 @@
-|  Spaces 1    Agents 1   │  1   ×   +                             ✎ Edit prompt • ◫ Split • ⤢ • ≡ Actions |
-| New space • Menu        │                                                                                |
+| ❖ Spaces 1  ⚇ Agents 1  │  1   ×   +                             ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
+| + New space   ≡ Menu    │                                                                                |
 | · ✎ 1                   │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
@@ -12,20 +12,20 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|                         │┌ Edit prompt gemini ───────────────────────────────── Below  Beside  Large  × ┐|
+|                         │┌ Edit prompt gemini ────────────────────────────────────────────── ▄  ▐  □  × ┐|
 |                         ││The input of this program cannot be read. Your text is pasted at its cursor,  │|
 |                         ││and Send also sends what its field already holds.                             │|
 |                         ││one                                                                           │|
 |                         ││two                                                                           │|
 |                         ││                                                                              │|
 |                         ││  undo      search      redo      +5 ›            ● modified  line 2, column 4│|
-|                         ││                                             Copy all   Cancel   Paste   Send │|
+|                         ││                                           ❐ Copy all   Cancel   Paste   Send │|
 |      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────┘|
 |                                                                                                          |
 
-|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...........................bbbbbbbbbbbbbbbdbbbbbbbbbdbbbdbbbbbbbbbbb|
-|bbbbbbbbbbbdbbbbbb.......c................................................................................|
-|eeeaafeeeeeeeeeeeeeeeeeeec................................................................................|
+|aaaaaaaaaaaabbbbbbbbbbbbbcaaaaaaaa.bbb...........................bbbbbbbbbbbbbbb.bbbbbbbbb.bbb.bbbbbbbbbbb|
+|bbbbbbbbbbbbb.bbbbbbbb...c................................................................................|
+|dddaaedddddddddddddddddddc................................................................................|
 |.........................c................................................................................|
 |.........................c................................................................................|
 |.........................c................................................................................|
@@ -37,24 +37,23 @@
 |.........................c................................................................................|
 |.........................c................................................................................|
 |.........................c................................................................................|
-|.........................cghhhhhhhhhhhhhcccccccgggggggggggggggggggggggggggggggggaaaaaaabbbbbbbbbbbbbbbbbbg|
-|.........................cgcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..g|
-|.........................cgccccccccccccccccccccccccccccccccccccccccccccccccc.............................g|
-|.........................cg..............................................................................g|
-|.........................cg...i..........................................................................g|
-|.........................cg..............................................................................g|
-|.........................cgbbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbb..........ccccccccccccccccccccccccccccg|
-|.........................cg............................................bbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaag|
-|bbbbbbbbbbbbbbbbbbbbbbbbbbgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg|
+|.........................cfgggggggggggggcccccccffffffffffffffffffffffffffffffffffffffffffffffaaabbbbbbbbbf|
+|.........................cfcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc..f|
+|.........................cfccccccccccccccccccccccccccccccccccccccccccccccccc.............................f|
+|.........................cf..............................................................................f|
+|.........................cf...h..........................................................................f|
+|.........................cf..............................................................................f|
+|.........................cfbbbbbbbb..bbbbbbbbbb..bbbbbbbb..bbbbbbbb..........ccccccccccccccccccccccccccccf|
+|.........................cf..........................................bbbbbbbbbbbb.bbbbbbbb.bbbbbbb.aaaaaaf|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|
 |..........................................................................................................|
 
 a "\x1b[1;7;34m"
 b "\x1b[2;7m"
 c "\x1b[90m"
-d "\x1b[1;2;7m"
-e "\x1b[7m"
-f "\x1b[1;7m"
-g "\x1b[34m"
-h "\x1b[1m"
-i "\x1b[7;4m"
+d "\x1b[7m"
+e "\x1b[1;7m"
+f "\x1b[34m"
+g "\x1b[1m"
+h "\x1b[7;4m"
 cursor none

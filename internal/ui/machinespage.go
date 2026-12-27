@@ -64,7 +64,7 @@ func machineItems(m *Model, p *settingsPage) []settingsItem {
 		out = append(out, m.machineItem(one))
 	}
 	return append(out, settingsItem{hint: addNote,
-		controls: []settingsControl{{label: "+ Add machine", run: func(m *Model, p *settingsPage) { m.addMachine(p) }}}})
+		controls: []settingsControl{{label: "Add machine", run: func(m *Model, p *settingsPage) { m.addMachine(p) }}}})
 }
 
 // machineItem is a saved machine, which has no view while it is switched off.

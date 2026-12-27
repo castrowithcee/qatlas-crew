@@ -109,7 +109,7 @@ func (f *snippetForm) place(m *Model, add func(Surface, target)) {
 
 func (f *snippetForm) draw(m *Model, c *canvas) *tea.Cursor {
 	l := f.layout(m)
-	l.windowLayout.draw(c)
+	l.windowLayout.draw(m, c)
 	cursor := drawParts(c, l.view, f.top, l.parts)
 	drawScrollMark(c, l.view, f.top, l.total)
 	for i, n := range l.notes {
