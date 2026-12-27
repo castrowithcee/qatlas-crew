@@ -274,7 +274,7 @@ func (a *Area) placeCursor(d *document, e *tui.Editor) {
 	}
 }
 
-// remove takes a buffer away from every space.
+// remove takes a buffer away.
 func (a *Area) remove(b *buffer) {
 	k := bufferKey(b.root, b.path)
 	if a.buffers[k] == b {
@@ -283,16 +283,15 @@ func (a *Area) remove(b *buffer) {
 	a.hide(b)
 }
 
-// hide ends the editing on every space that shows b.
+// hide ends the editing if it is that of b.
 func (a *Area) hide(b *buffer) {
-	for _, p := range a.places {
-		if p.edit != b {
-			continue
-		}
-		p.edit = nil
-		if p.file != nil {
-			a.read(p)
-		}
+	p := a.at
+	if p.edit != b {
+		return
+	}
+	p.edit = nil
+	if p.file != nil {
+		a.read(p)
 	}
 }
 

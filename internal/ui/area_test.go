@@ -8,6 +8,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
@@ -15,14 +17,47 @@ type loadedMsg struct{ text string }
 
 // testArea shows what it was told. Escape gives the keyboard back.
 type testArea struct {
-	title     string
-	available bool
-	got       []string
-	text      string
+	title string // of the kind of its tab
+	got   []string
+	text  string
 }
 
-func (a *testArea) Title() string                  { return a.title }
-func (a *testArea) Available(sp *state.Space) bool { return a.available && sp != nil }
+func (a *testArea) kind() state.Kind { return state.Kind(strings.ToLower(a.title)) }
+
+type kindArea interface {
+	Area
+	kind() state.Kind
+}
+
+// offer has the tabs of each kind show one of the areas, and a repository in the folder of every space if one of them is
+// about those.
+func (f *fixture) offer(areas ...kindArea) {
+	byKind := map[state.Kind]Area{}
+	for _, a := range areas {
+		byKind[a.kind()] = a
+		if a.kind() == state.KindFiles {
+			continue
+		}
+		for _, sp := range f.client.Spaces() {
+			f.server.SetFolder(sp.ID, api.GitFolder{Repos: 1})
+		}
+	}
+	f.model.areas.make = func(_ *client.Client, t *state.Tab) Area { return byKind[t.Kind] }
+	f.settle()
+}
+
+// shownKind is what the active tab shows.
+func (f *fixture) shownKind() state.Kind {
+	_, tab := f.client.Tab()
+	return tab.Kind
+}
+
+// anArea is the way to the frame of an area that no tab shows, until the next change of the layout.
+func anArea(m *Model) areaHost {
+	a := &areaTab{Area: &testArea{}}
+	m.areas.tabs = append(m.areas.tabs, a)
+	return areaHost{m, a}
+}
 
 func (a *testArea) Update(msg tea.Msg) (tea.Cmd, bool) {
 	switch msg := msg.(type) {
@@ -66,13 +101,13 @@ func (f *fixture) took(a *testArea, want ...string) {
 	}
 }
 
-// withAreas starts a user interface with two areas and one without content.
+// withAreas starts a user interface with files and git to open.
 func withAreas(t *testing.T, width, height int) (*fixture, *testArea, *testArea) {
 	t.Helper()
-	files, git := &testArea{title: "Files", available: true}, &testArea{title: "Git", available: true}
+	files, git := &testArea{title: "Files"}, &testArea{title: "Git"}
 	f := start(t, width, height, onePane)
-	f.model.areas.list = []Area{files, git, &testArea{title: "Empty"}}
-	f.send(wakeMsg{})
+	f.offer(files, git)
+	f.server.Requests()
 	return f, files, git
 }
 
@@ -81,8 +116,11 @@ func (f *fixture) tap(x, y int) {
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y}, tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x, Y: y})
 }
 
-// ownSurface is the ID of a button that each group has in its row, of the active one unless id names it.
+// ownSurface is the ID of a button that each group has in its row, or of its area, of the active one unless id names it.
 func (f *fixture) ownSurface(id string) string {
+	if _, tab := f.model.client.Tab(); id == "areabody" && tab != nil {
+		return id + ":" + string(tab.ID)
+	}
 	if slices.Contains([]string{"prev", "next", "new", "splitpane"}, id) {
 		return id + ":" + string(f.client.Stack())
 	}
@@ -108,108 +146,32 @@ func resize(cols, rows int) string {
 	return fmt.Sprintf(`client.resize {"cols":%d,"rows":%d}`, cols, rows)
 }
 
-func TestAreaCoversOrStandsBeside(t *testing.T) {
-	f, files, git := withAreas(t, 60, 8)
-	f.snapshot("row_areas")
-
-	f.on("area:1")
-	f.want() // the panes keep their size while covered
-	f.took(files, "shown")
-	f.send(loadedMsg{"Files loaded"})
-	f.snapshot("area_covers")
-
-	f.send(keys("ctrl+b", "d")...)
-	f.want(resize(35, 6))
-	f.snapshot("area_beside")
-
-	f.on("beside")
-	f.want(resize(60, 6))
-	f.on("beside")
-	f.want(resize(35, 6))
-
-	x, y := f.find("divider")
-	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y + 2},
-		tea.MouseMotionMsg{Button: tea.MouseLeft, X: x - 10, Y: y + 2},
-		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: x - 10, Y: y + 2})
-	f.want(resize(25, 6))
-	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: 25, Y: 3},
-		tea.MouseMotionMsg{Button: tea.MouseLeft, X: 59, Y: 3},
-		tea.MouseReleaseMsg{Button: tea.MouseLeft, X: 59, Y: 3})
-	f.want(resize(39, 6)) // no narrower than the least
-
-	f.on("area:2")
-	f.took(git, "shown")
-	f.on("area:2")
-	f.want(resize(60, 6))
-	if f.model.areas.open != 0 {
-		t.Error("the area is still open")
-	}
-
-	f.send(tea.WindowSizeMsg{Width: 40, Height: 8})
-	f.on("area:1")
-	f.send(keys("ctrl+b", "d")...)
-	f.want(resize(40, 6)) // too narrow for both
-}
-
 func TestAreaKeysAndFocus(t *testing.T) {
 	f, files, git := withAreas(t, wide, 12)
 	pane := f.client.Focused()
 	key := fmt.Sprintf(`pane.key {"pane":%q,"key":{"rune":120,"text":"x","from_bytes":true}}`, pane)
 
-	f.send(keys("ctrl+b", "a")...)
-	f.took(files, "shown")
-	f.send(keys("x")...)
+	f.press("ctrl+b", "a") // the overview, which this test has nothing for
+	f.press("ctrl+b", "a", "x")
 	f.send(tea.PasteMsg{Content: "text"})
-	f.took(files, "key x", "paste text")
-	f.send(keys("ctrl+b", "ctrl+b")...)
-	f.took(files, "key ctrl+b")
-	f.want()
-	f.send(keys("esc")...) // covering, so it closes
-	f.took(files, "key esc")
-	f.send(keys("x")...)
-	f.want(key)
-
-	f.send(keys("ctrl+b", "a", "ctrl+b", "d")...)
 	f.settle()
-	files.take()
-	f.send(keys("esc", "x")...)
-	f.want(resize(47, 10), key)
+	f.took(files, "shown", "key x", "paste text")
+	f.press("ctrl+b", "ctrl+b")
+	f.took(files, "key ctrl+b")
+	f.requests()
+	f.press("esc", "x")
 	f.took(files, "key esc")
-	f.send(keys("ctrl+b", "a")...) // back to it
-	f.send(keys("x")...)
-	f.took(files, "key x")
-	f.tap(left+2, 3) // into the pane
-	f.send(keys("x")...)
-	f.took(files)
-	f.want(key)
+	f.want(target2(api.MethodPaneFocus, pane), key)
 
+	f.on("area:files")
+	f.settle()
 	x, y := f.find("areabody")
 	f.tap(x+3, y+2)
-	f.took(files, "click 3,2")
-	f.send(keys("x")...)
-	f.took(files, "key x")
-
-	f.send(keys("ctrl+b", "a")...)
+	f.took(files, "shown", "click 3,2")
+	f.press("ctrl+b", "a")
 	f.took(git, "shown")
-	f.send(keys("ctrl+b", "a")...)
-	if f.model.areas.open != 0 {
-		t.Error("the area is still open")
-	}
-}
-
-// A click on a tab brings the terminal back from a covering area.
-func TestAreaGivesWayToTheTerminal(t *testing.T) {
-	f, files, _ := withAreas(t, 60, 8)
-	f.on("area:1")
-	files.take()
-	f.on("tab:" + string(f.model.space().Tabs[0].ID))
-	if f.model.areas.open != 0 {
-		t.Error("the area is still open")
-	}
-	f.on("area:1")
-	files.available = false
-	f.send(wakeMsg{})
-	if f.model.areas.open != 0 {
-		t.Error("an area without content is still open")
+	f.press("ctrl+b", "a") // after the last one the terminal
+	if f.shownKind() != state.KindTerminal {
+		t.Errorf("%q shows", f.shownKind())
 	}
 }

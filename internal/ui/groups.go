@@ -90,7 +90,7 @@ func (l layout) inPanes(sp *state.Space, r state.Rect) Rect {
 }
 
 // placeGroups places the groups of the space in l, their rows and the lines between them. Where one shows alone, only
-// the active one is there. An area over the panes leaves the rows at the top.
+// the active one is there.
 func (m *Model) placeGroups(l *layout) {
 	l.groups, l.lines = nil, nil
 	sp, current := m.client.Tab()
@@ -98,7 +98,7 @@ func (m *Model) placeGroups(l *layout) {
 		l.groups = []group{{row: l.row, at: l.panes, first: true, last: true}}
 		return
 	}
-	alone, covered := sp.Alone() || m.narrow(), m.covered()
+	alone := sp.Alone() || m.narrow()
 	corner := -1
 	for _, st := range sp.Stacks() {
 		if alone {
@@ -116,7 +116,7 @@ func (m *Model) placeGroups(l *layout) {
 			if g.at.Width > 0 && (corner < 0 || g.at.X > l.groups[corner].at.X) {
 				corner = len(l.groups)
 			}
-		} else if st.Rect.H > 1 && !covered && y < l.panes.Y+l.panes.Height {
+		} else if st.Rect.H > 1 && y < l.panes.Y+l.panes.Height {
 			g.row = Rect{g.at.X, y, g.at.Width, 1}
 		}
 		l.groups = append(l.groups, g)
@@ -126,13 +126,13 @@ func (m *Model) placeGroups(l *layout) {
 		g.last, g.row.Width = true, max(l.row.X+l.row.Width-g.row.X, 0)
 	}
 	if !alone {
-		m.placeLines(l, sp, covered)
+		m.placeLines(l, sp)
 	}
 }
 
 // placeLines finds what moves the borders between groups: the lines between those side by side, and the rows of those
 // below others.
-func (m *Model) placeLines(l *layout, sp *state.Space, covered bool) {
+func (m *Model) placeLines(l *layout, sp *state.Space) {
 	for _, b := range sp.Borders() {
 		room := within(l.panes, b.Area)
 		if b.Side == state.Down {
@@ -145,9 +145,6 @@ func (m *Model) placeLines(l *layout, sp *state.Space, covered bool) {
 			continue
 		}
 		at := l.inPanes(sp, state.Rect{X: b.Pos - 1, Y: b.Area.Y, W: 1, H: b.Area.H})
-		if covered {
-			at.Height = 0
-		}
 		if b.Area.Y == 0 && l.row.Height > 0 {
 			at.Y, at.Height = l.row.Y, at.Height+1
 		}

@@ -25,13 +25,9 @@ const (
 	actSaveSnippet = "save_snippet"
 )
 
-// keepsArea are the actions that are not about the terminals: an open area
-// stays as it is.
-var keepsArea = map[string]bool{"fullscreen": true, "cycle_area": true, "toggle_area_beside": true,
-	"toggle_sidebar": true, actNewSpace: true, "rename_workspace": true, "close_workspace": true,
-	"workspace_picker": true, "previous_workspace": true, "next_workspace": true, "switch_workspace": true,
-	"reload_config": true, "help": true, "new_worktree": true, "open_worktree": true,
-	"remove_worktree": true, "settings": true, "goto": true, "snippets": true, actSaveSnippet: true, "transfers": true, "doctor": true, "update": true, actDetach: true}
+// onTerminal are the actions on what a terminal shows. From a tab without one they go to the terminal used last.
+var onTerminal = map[string]bool{"copy_mode": true, "edit_scrollback": true, "clear_pane": true, "rename_pane": true,
+	actSaveSnippet: true}
 
 var (
 	actions map[string]func(*Model)
@@ -62,8 +58,7 @@ func makeActions() map[string]func(*Model) {
 		actNextTab: stepTab(1), actPrevTab: stepTab(-1),
 		"move_tab_previous": shiftTab(-1), "move_tab_next": shiftTab(1),
 		"rename_tab": (*Model).renameCurrent, "fullscreen": (*Model).toggleFull,
-		"cycle_area": (*Model).cycleArea, "toggle_area_beside": (*Model).toggleBeside,
-		"toggle_sidebar": (*Model).toggleSide, actNewSpace: (*Model).newSpace,
+		"cycle_area": (*Model).cycleArea, "toggle_sidebar": (*Model).toggleSide, actNewSpace: (*Model).newSpace,
 		"workspace_picker": (*Model).startNavigate, "previous_workspace": stepSpace(-1), "next_workspace": stepSpace(1),
 		"previous_agent": stepAgent(-1), "next_agent": stepAgent(1),
 		"open_notification_target": (*Model).openToast,
@@ -79,7 +74,7 @@ func makeActions() map[string]func(*Model) {
 		"goto":      (*Model).showGoTo,
 		"transfers": (*Model).showTransfers,
 		"doctor":    (*Model).showDoctor,
-		"snippets":  func(m *Model) { m.showSnippets(m.client.Focused()) },
+		"snippets":  func(m *Model) { m.showSnippets(m.client.Terminal()) },
 
 		actSaveSnippet: func(m *Model) { m.saveSelection(m.client.Focused()) },
 	}
@@ -104,14 +99,27 @@ func (m *Model) perform(t config.Target) {
 		if _, tab := m.client.Tab(); tab != nil && t.Action == config.CommandAction {
 			m.runCommand(t.Index)
 		} else if tab != nil || t.Action == actDetach || m.away() {
-			if !keepsArea[t.Action] {
-				m.toTerminal()
-			}
-			if fn := indexed[t.Action]; fn != nil {
+			if onTerminal[t.Action] && m.areaHasKeys() {
+				m.inTerminal(actions[t.Action])
+			} else if fn := indexed[t.Action]; fn != nil {
 				fn(m, t.Index)
 			} else if fn := actions[t.Action]; fn != nil {
 				fn(m)
 			}
+		}
+	})
+}
+
+// inTerminal runs fn once the terminal used last in the space has the keyboard.
+func (m *Model) inTerminal(fn func(*Model)) {
+	if m.client.Terminal() == "" {
+		m.hintRefused("There is no terminal in this space")
+		return
+	}
+	m.toTerminal()
+	m.client.Ordered(func() {
+		if m.client.Focused() != "" {
+			fn(m)
 		}
 	})
 }
@@ -122,11 +130,35 @@ func (m *Model) focusPane(id state.ID) {
 	}
 }
 
+// focusKey goes to the tab with the state.Tab.Key and reports whether there is one.
+func (m *Model) focusKey(key state.ID) bool {
+	for _, sp := range m.client.Spaces() {
+		for _, t := range sp.Tabs {
+			switch {
+			case key == "" || t.Key() != key:
+			case t.Kind == state.KindTerminal:
+				m.focusPane(key)
+				return true
+			default:
+				m.selectTab(key)
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (m *Model) clearPane(id state.ID) {
 	m.client.Act(api.MethodPaneClear, api.Target{ID: id})
 }
 
-func (m *Model) closePane() { m.closePaneID(m.client.Focused()) }
+func (m *Model) closePane() {
+	if m.areaHasKeys() {
+		m.closeTab()
+		return
+	}
+	m.closePaneID(m.client.Focused())
+}
 
 func (m *Model) closeTab() {
 	_, tab := m.client.Tab()
@@ -142,7 +174,7 @@ func stepTab(by int) func(*Model) {
 }
 
 func (m *Model) selectTab(id state.ID) {
-	if _, tab := m.client.Tab(); tab.ID != id {
+	if _, tab := m.client.Tab(); tab == nil || tab.ID != id {
 		m.client.Act(api.MethodTabSelect, api.Target{ID: id})
 	}
 }

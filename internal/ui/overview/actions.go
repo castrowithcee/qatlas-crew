@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
@@ -38,10 +37,7 @@ var actions = []struct{ id, key, label string }{
 }
 
 // actionMsg is an action picked in the menu.
-type actionMsg struct {
-	space    state.ID
-	repo, do string
-}
+type actionMsg struct{ repo, do string }
 
 func (a *Area) menu(x, y int) { a.host.OpenMenu(x, y, a.pageChoices()) }
 
@@ -50,7 +46,7 @@ func (a *Area) pageChoices() []ui.Choice {
 	var choices []ui.Choice
 	for _, b := range actions {
 		if b.id != actionCopy { // it is among those about the path
-			choices = append(choices, ui.Choice{Label: b.label, Msg: actionMsg{a.at.space, a.drawn, b.id}, Key: b.key})
+			choices = append(choices, ui.Choice{Label: b.label, Msg: actionMsg{a.drawn, b.id}, Key: b.key})
 		}
 	}
 	return append(append(choices, ui.Choice{}), a.pathChoices(target{repo: a.drawn})...)
@@ -58,7 +54,7 @@ func (a *Area) pageChoices() []ui.Choice {
 
 // pathChoices are those about the folder of a repository or working tree.
 func (a *Area) pathChoices(t target) []ui.Choice {
-	at := api.FilesAt{Space: a.at.space, Path: t.repo}
+	at := api.FilesAt{Space: a.at.tab, Path: t.repo}
 	if t.tree != "" {
 		at = api.FilesAt{Space: a.at.space, Root: t.tree}
 	}
@@ -70,8 +66,8 @@ func (a *Area) repoMenu(x, y int, t target) { a.host.OpenMenu(x, y, a.repoChoice
 
 func (a *Area) repoChoices(t target) []ui.Choice {
 	return append([]ui.Choice{
-		{Label: "Details", Msg: actionMsg{a.at.space, t.repo, actionShow}, Key: "enter"},
-		{Label: "Open as space", Msg: actionMsg{a.at.space, t.repo, actionSpace}},
+		{Label: "Details", Msg: actionMsg{t.repo, actionShow}, Key: "enter"},
+		{Label: "Open as space", Msg: actionMsg{t.repo, actionSpace}},
 		{},
 	}, a.pathChoices(t)...)
 }
@@ -106,32 +102,28 @@ func (a *Area) press(id string) {
 	case spotSort:
 		a.press(spotBy + strconv.Itoa((p.order+1)%len(sortNames)))
 	default:
-		a.act(p.space, a.drawn, id)
+		a.act(a.drawn, id)
 	}
 }
 
 // act runs an action on a repository. Those with a path wait for the server to have named it.
-func (a *Area) act(space state.ID, repo, do string) {
+func (a *Area) act(repo, do string) {
 	path := ""
-	if p := a.places[space]; p != nil {
-		if r := p.rows[repo]; r != nil && r.data != nil {
-			path = r.data.Path
-		}
+	if r := a.at.rows[repo]; r != nil && r.data != nil {
+		path = r.data.Path
 	}
 	switch {
 	case do == actionShow:
-		if p := a.places[space]; p != nil {
-			a.details(p, repo)
-		}
+		a.details(a.at, repo)
 	case do == actionGit:
-		a.host.OpenRepo(space, repo)
+		a.host.OpenRepo(repo)
 	case do == actionFiles:
 		var dir []string
 		// Files starts at the folder of the space, a repository around it is shown from there.
 		if repo != "" && repo != ".." && !strings.HasPrefix(repo, "../") {
 			dir = strings.Split(repo, "/")
 		}
-		a.host.OpenFiles(space, dir)
+		a.host.OpenFiles(dir)
 	case path == "":
 	case do == actionSpace:
 		a.host.OpenSpace(path)

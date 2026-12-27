@@ -3,6 +3,7 @@ package state
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -20,8 +21,8 @@ type Session struct {
 	Spaces   []*Space `json:"spaces"`
 	NextID   uint64   `json:"next_id"`
 	EventSeq uint64   `json:"event_seq"`
-	// Recent is the panes the client that acted last has used, newest first.
-	// A new client starts from it.
+	// Recent is the tabs the client that acted last has used, by Tab.Key and
+	// newest first. A new client starts from it.
 	Recent []ID `json:"recent,omitempty"`
 
 	clients    map[ClientID]*client
@@ -62,16 +63,19 @@ type Group struct {
 	Branch string `json:"branch,omitempty"`
 }
 
-// Tab holds one pane. An empty Name stands for the position in the space. Cols and
-// Rows are the size of the contents of its stack, whether it shows or not. Back is the
-// tab it was opened from, see NewTabFrom. It may be gone.
+// Tab holds one pane, or what its Kind says. An empty Name stands for the position in
+// the space. Cols and Rows are the size of the contents of its stack, whether it shows or
+// not. Back is the tab it was opened from, see NewTabFrom. It may be gone. Dir is unset
+// for a terminal, whose folder is that of its program.
 type Tab struct {
 	ID    ID     `json:"id"`
+	Kind  Kind   `json:"kind,omitempty"`
+	Dir   string `json:"dir,omitempty"`
 	Name  string `json:"name"`
 	Group ID     `json:"group,omitempty"`
 	Stack ID     `json:"stack,omitempty"`
 	Back  ID     `json:"back,omitempty"`
-	Pane  Pane   `json:"-"` // see TabJSON
+	Pane  Pane   `json:"-"` // see TabJSON, zero without a terminal
 	Cols  int    `json:"cols"`
 	Rows  int    `json:"rows"`
 
@@ -87,7 +91,8 @@ type Pane struct {
 }
 
 // TabJSON is a Tab as clients and the saved session have it. A client from the time
-// when tabs were divided finds its pane as the only leaf of the tree it knows.
+// when tabs were divided finds its pane as the only leaf of the tree it knows. One that
+// does not know Kind needs a pane in every tab: without a terminal it has the Key as ID.
 type TabJSON struct {
 	tabFields
 	Root TabRoot `json:"root"`
@@ -102,7 +107,9 @@ type TabRoot struct {
 
 // MarshalJSON writes a TabJSON. Space reads it.
 func (t *Tab) MarshalJSON() ([]byte, error) {
-	return json.Marshal(TabJSON{tabFields(*t), TabRoot{t.Pane}})
+	pane := t.Pane
+	pane.ID = t.Key()
+	return json.Marshal(TabJSON{tabFields(*t), TabRoot{pane}})
 }
 
 // Cell returns the size in pixels of a cell of the tab, zero if unknown.
@@ -147,16 +154,17 @@ func (s *Session) FindTab(id ID) (*Space, *Tab, error) {
 	return nil, nil, fmt.Errorf("%w: tab %q", ErrNotFound, id)
 }
 
-// FindPane returns the tab holding the pane and that tab's space.
+// FindPane returns the tab holding the pane and that tab's space. The Key of a tab
+// without a terminal is ErrInvalid.
 func (s *Session) FindPane(id ID) (*Space, *Tab, error) {
-	for _, sp := range s.Spaces {
-		for _, t := range sp.Tabs {
-			if t.Pane.ID == id {
-				return sp, t, nil
-			}
-		}
+	sp, t, err := s.FindKey(id)
+	switch {
+	case err != nil:
+		return nil, nil, err
+	case t.Kind != KindTerminal:
+		return nil, nil, t.noTerminal()
 	}
-	return nil, nil, fmt.Errorf("%w: pane %q", ErrNotFound, id)
+	return sp, t, nil
 }
 
 // FindPlace returns the space id names, or the worktree group and the space it is under. The group is nil for a space.
@@ -174,14 +182,16 @@ func (s *Session) FindPlace(id ID) (*Space, *Group, error) {
 	return nil, nil, fmt.Errorf("%w: space %q", ErrNotFound, id)
 }
 
-// HomeTab is the tab that stands for the folder of the space: the first one outside every group, else the first one.
+// HomeTab is the tab that stands for the folder of the space: the first one outside every group, else the first one. A
+// terminal comes before the others outside the groups.
 func (sp *Space) HomeTab() *Tab {
-	for _, t := range sp.Tabs {
-		if t.Group == "" {
-			return t
+	home := sp.Tabs[0]
+	for _, t := range slices.Backward(sp.Tabs) {
+		if t.Group == "" && (t.Kind == KindTerminal || home.Group != "" || home.Kind != KindTerminal) {
+			home = t
 		}
 	}
-	return sp.Tabs[0]
+	return home
 }
 
 func checkName(name string) error {

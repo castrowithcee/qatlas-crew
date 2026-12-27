@@ -50,13 +50,16 @@ func TestThirtyTabs(t *testing.T) {
 	for _, width := range []int{40, 80, 120} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {
 			f := start(t, width, 3, manyTabs)
-			f.model.areas.list = []Area{&testArea{title: "Files", available: true}, &testArea{title: "Git", available: true}}
-			f.send(wakeMsg{})
+			f.offer(&testArea{title: "Files"}, &testArea{title: "Git"})
 			for i, id := range f.tabIDs() {
 				f.model.client.Act("tab.select", map[string]any{"id": id})
 				f.settle()
 				f.find("tab:" + string(id))
-				for _, s := range []string{"area:1", "area:2", "full", "new"} {
+				always := []string{"area:overview", "area:files", "area:git", "new"}
+				if width > 40 {
+					always = append(always, "full")
+				}
+				for _, s := range always {
 					f.find(s)
 				}
 				if i == 15 {
@@ -79,7 +82,7 @@ func TestTabGestures(t *testing.T) {
 	f.send(tea.MouseClickMsg{Button: tea.MouseLeft, X: x + 1, Y: y})
 	f.want()
 	tx, _ := f.find("tab:" + string(ids[2]))
-	tx += 6 // behind its middle
+	tx += 10 // behind its middle
 	f.send(tea.MouseMotionMsg{Button: tea.MouseLeft, X: tx, Y: y})
 	if d := f.model.tabDrop; d == nil || d.index != 3 {
 		t.Errorf("mark %+v", d)
@@ -307,25 +310,4 @@ func TestSplitButton(t *testing.T) {
 		f.pick(label)
 		f.want(fmt.Sprintf(`stack.split {"stack":%q,"direction":%q,"focus":true}`, id, direction))
 	}
-}
-
-// The row offers to split at any time, and to put an area beside the terminal
-// only in an area.
-func TestRowButtons(t *testing.T) {
-	f := start(t, wide, 12, onePane)
-	f.model.areas.list = []Area{&testArea{title: "Files", available: true}}
-	has := func(id string) bool {
-		return slices.ContainsFunc(f.model.bar(f.model.layout().groups[0]), func(it barItem) bool { return it.id == id })
-	}
-	check := func(beside bool) {
-		t.Helper()
-		if split := has(f.ownSurface("splitpane")); !split || has("beside") != beside {
-			t.Errorf("split %t, beside %t", split, has("beside"))
-		}
-	}
-	check(false)
-	f.model.openArea(1)
-	check(true)
-	f.model.toggleBeside()
-	check(true)
 }

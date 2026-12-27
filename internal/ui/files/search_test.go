@@ -86,11 +86,9 @@ func TestStopAndEmptySearch(t *testing.T) {
 
 func TestEscapeGivesTheKeyboardBackAtLast(t *testing.T) {
 	f := opened(t, 90, 20, demo())
-	f.click("❯")
-	f.click("main.go")
-	f.open("docs/")
+	f.open("main.go")
 	f.press(esc)
-	f.see("main.go")
+	f.see("docs/")
 	f.requests()
 	f.press(esc)
 	f.press(tea.Key{Code: 'x', Text: "x"})

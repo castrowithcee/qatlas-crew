@@ -67,7 +67,7 @@ func (m *Model) askRemove(at api.GitAt, id state.ID, check api.WorktreeCheck, hi
 	if !m.free() {
 		return
 	}
-	unsaved := append(m.keepNote(id), m.promptNote(id)...)
+	unsaved, forgo := append(m.keepNote(id), m.promptNote(id)...), m.forgoes(id)
 	var lines []string
 	if hint != "" {
 		lines = append(lines, hint)
@@ -76,7 +76,10 @@ func (m *Model) askRemove(at api.GitAt, id state.ID, check api.WorktreeCheck, hi
 	for i, line := range lines {
 		lines[i] = clean(line, false)
 	}
-	remove := func(m *Model) { m.runRemove(at, id, check) }
+	remove := func(m *Model) {
+		forgo()
+		m.runRemove(at, id, check)
+	}
 	risk := check.NeedsConfirm || check.Ignored > 0 || len(check.Programs) > 0 || unsaved != nil
 	d := &dialog{
 		title: "Delete worktree checkout?", lines: lines,

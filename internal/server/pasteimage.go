@@ -72,7 +72,7 @@ func (c *client) shows(id state.ID, now bool) error {
 	case c.popup != nil && c.popup.id == id:
 		return nil
 	case c.s.panes[id] == nil:
-		return notFound(id)
+		return c.s.noPane(id)
 	case now && !slices.Contains(c.s.visible(c), id):
 		return invalid("the client does not show the pane")
 	}

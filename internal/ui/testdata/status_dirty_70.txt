@@ -1,28 +1,29 @@
-| ≡ Menu   + New space    │  1   ×  +  ◫ Split   ⊞   ⎇   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ❯ 1  ×  +  ◫     ⊞   ▱   ⎇   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 1  │                                            |
 | · one                   │                                            |
-|                         │                                            |
+|   1 repos               │                                            |
 |                         │                                            |
 |                         │                                            |
 |      « Hide sidebar                                                  |
 | ⎇ main  2 changes +12 −3  ↑1 to push  ↓2 to pull       ✎ Edit prompt |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa.aaa.aaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaa...aaa.aaa.aaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab............................................|
 |dddeeedddddddddddddddddddb............................................|
-|.........................b............................................|
+|dddfffffffdddddddddddddddb............................................|
 |.........................b............................................|
 |.........................b............................................|
 |aaaaaaaaaaaaaaaaaaaaaaaaaa............................................|
-|.bbffff..ggggggggg.hhh.ii..hhhhhhhhhh..iiiiiiiiii.....................|
+|.bbgggg..hhhhhhhhh.iii.jj..iiiiiiiiii..jjjjjjjjjj.....................|
 
 a "\x1b[2;7m"
 b "\x1b[90m"
 c "\x1b[1;7;34m"
 d "\x1b[7m"
 e "\x1b[1;7m"
-f "\x1b[1m"
-g "\x1b[33m"
-h "\x1b[32m"
-i "\x1b[31m"
+f "\x1b[7;34m"
+g "\x1b[1m"
+h "\x1b[33m"
+i "\x1b[32m"
+j "\x1b[31m"
 cursor none

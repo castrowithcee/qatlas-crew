@@ -1,7 +1,7 @@
-| ≡ Menu  + New space     │  1   ×  build   +  ◫ Split         │  2   ×  +  ◫  ⊞  ▱  ⎇  ⤢  ↯ Actions |
+| ≡ Menu  + New space     │ ❯ 1  ×  ❯ build  +  ◫ Split        │ ❯ 2  ×  +  ◫  ⊞  ▱  ⎇  ⤢  ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │pane pn_5                           │┌───────┐┌─────────────────┐┌───────┐|
 | · one                   │$                                   ││       ││                 ││       │|
-|                         │01234567890123456789012345678901234 ││1234567││0123456 ↑ 0123456││9012345│|
+|   1 repos               │01234567890123456789012345678901234 ││1234567││0123456 ↑ 0123456││9012345│|
 |                         │                                    ││       ││                 ││       │|
 |                         │                                    ││       │└─────────────────┘│       │|
 |                         │                                    ││       │┌─────────────────┐│       │|
@@ -19,20 +19,20 @@
 |      « Hide sidebar                                          │└───────┘└─────────────────┘└───────┘|
 |                                                                                                    |
 
-|aaaaaaaaaaaaaaaaaaaaabbbbcddddddddaaaaaaaaaaaaaaaaaaaabbbbbbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|aaaaaaaaaaaaaaaaaaaaabbbbcddddddddaaaaaaaaaaaaaaaaaaaaabbbbbbbcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaac...................................bcccccccccccccccccccccccccccccccccccccc|
 |aeafffaaaaaaaaaaaaaaaaaaac...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
+|aaagggggggaaaaaaaaaaaaaaac...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
 |bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
 |bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacccccccccccccccccccccaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacgggggggggggggggggggcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacgaaaaaaaaaaaaaaaaagcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacgaaaaaaaaaaaaaaaaagcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacgaaaaaaaaaaaaaaaaagcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacgaaddddddddddddaaagcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacgaaaaaaaaaaaaaaaaagcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacgaaaaaaaaaaaaaaaaagcaaaaaaac|
-|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacgggggggggggggggggggcaaaaaaac|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaachhhhhhhhhhhhhhhhhhhcaaaaaaac|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaachaaaaaaaaaaaaaaaaahcaaaaaaac|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaachaaaaaaaaaaaaaaaaahcaaaaaaac|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaachaaaaaaaaaaaaaaaaahcaaaaaaac|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaachaaddddddddddddaaahcaaaaaaac|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaachaaaaaaaaaaaaaaaaahcaaaaaaac|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaachaaaaaaaaaaaaaaaaahcaaaaaaac|
+|bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaachhhhhhhhhhhhhhhhhhhcaaaaaaac|
 |bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaacccccccccccccccccccccaaaaaaac|
 |bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
 |bbbbbbbbbbbbbbbbbbbbbbbbbc...................................bccaaaaaaaccaaaaaaaaaaaaaaaaaccaaaaaaac|
@@ -46,5 +46,6 @@ c "\x1b[90;44m"
 d "\x1b[1;34;104m"
 e "\x1b[90;100m"
 f "\x1b[1;97;100m"
-g "\x1b[94;44m"
+g "\x1b[94;100m"
+h "\x1b[94;44m"
 cursor 28,2 shape 0 blink false

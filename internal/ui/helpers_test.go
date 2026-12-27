@@ -66,7 +66,7 @@ func startOn(t *testing.T, os string, width, height int, side *Sidebar, setup fu
 		t.Fatal(err)
 	}
 	t.Cleanup(c.Close)
-	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side), clock: &clock{t: time.Unix(1000, 0)}}
+	f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side, nil), clock: &clock{t: time.Unix(1000, 0)}}
 	f.readKeys(ownBindings)
 	f.model.now = f.clock.now
 	f.model.tip.Delay, f.model.tip.Stay = time.Nanosecond, time.Nanosecond // a test that moves the pointer does not wait

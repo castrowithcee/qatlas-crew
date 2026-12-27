@@ -97,7 +97,7 @@ func hoverScreen(t *testing.T, theme string, profile tui.ColorProfile, ground co
 	t.Helper()
 	f := startSide(t, wide, 16, &Sidebar{Theme: func() string { return theme }}, grouped)
 	t.Cleanup(func() { look.Use(look.Resolve("terminal", tui.ProfileANSI16, appearance.State{})) })
-	f.model.areas.list = []Area{&testArea{title: "Files", available: true}}
+	f.offer(&testArea{title: "Files"})
 	f.model.colors.profile = profile
 	f.send(tea.BackgroundColorMsg{Color: ground}, wakeMsg{})
 	return f
@@ -217,11 +217,12 @@ func (*hoverArea) HoverAt(x, y int) (Rect, bool) {
 
 func TestHoverInAnArea(t *testing.T) {
 	f := hoverScreen(t, "auto", tui.ProfileTrueColor, color.Black)
-	f.model.areas.list = []Area{&hoverArea{testArea{title: "Files", available: true}}}
-	f.send(wakeMsg{})
-	f.on("area:1")
+	f.offer(&hoverArea{testArea{title: "Files"}})
+	f.on("area:files")
 	f.pointAt(-1, -1)
-	base, area := f.frame(), f.model.layout().area
+	f.settle()
+	l := f.model.layout()
+	base, area := f.frame(), l.here()
 
 	f.pointAt(area.X+3, area.Y+1)
 	var want []point

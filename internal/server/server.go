@@ -385,6 +385,9 @@ func (s *Server) sync(launch launch) {
 	var fresh []*pane
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
+			if t.Kind != state.KindTerminal {
+				continue
+			}
 			id := t.Pane.ID
 			live[id] = true
 			if s.panes[id] == nil {
@@ -444,6 +447,9 @@ func (s *Server) snapshot(c *client) api.State {
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
+			if t.Kind != state.KindTerminal {
+				continue
+			}
 			st.Panes = append(st.Panes, s.paneFor(c, s.panes[t.Pane.ID]))
 			if status := s.agentStatus(c, t); status != "" {
 				st.AgentStatus[t.ID] = status
@@ -465,11 +471,12 @@ func (s *Server) snapshot(c *client) api.State {
 			st.Folders[sp.ID] = sum
 		}
 	}
+	st.Panes = append(st.Panes, s.standIns(c)...)
 	if c.popup != nil {
 		st.Panes = append(st.Panes, s.paneFor(c, c.popup))
 	}
 	if v, err := s.session.View(c.id); err == nil && c.inFront() {
-		st.View = s.wireView(v)
+		st.View = s.wireView(c, v)
 		if c.paneGit != (paneStand{}) {
 			st.PaneGit = c.paneGit.wire()
 		}

@@ -84,7 +84,6 @@ func (l *treeList) open(m *Model, i int) {
 			m.relayout()
 		default:
 			m.closePopup()
-			m.toTerminal()
 		}
 	})
 }

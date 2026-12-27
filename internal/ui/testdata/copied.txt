@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×     2      +   ◫ Split                                    ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ❯ 1  ×    ❯ 2     +   ◫ Split                                    ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                                |
 | · work                  │                                                                                |
 |                         │                                                                                |

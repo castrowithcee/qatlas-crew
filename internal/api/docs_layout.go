@@ -38,6 +38,6 @@ var layoutDocs = map[string]string{
 	"api.LayoutApply.layout":    "the layout to build",
 
 	"api.LayoutApplied.space": "space of the new tabs",
-	"api.LayoutApplied.tabs":  "the new tabs",
-	"api.LayoutApplied.panes": "their panes, in the same order",
+	"api.LayoutApplied.tabs":  "the new tabs, or the one with files, git or an overview that was there",
+	"api.LayoutApplied.panes": "their panes, in the same order, empty without a terminal",
 }

@@ -78,7 +78,6 @@ func (m *Model) evenGroups() {
 
 // moveBeside puts a tab of a group into a new one next to that, and shows it.
 func (m *Model) moveBeside(tab, stack state.ID, direction string) {
-	m.toTerminal()
 	m.client.Act(api.MethodStackSplitTab, api.StackSplitTab{Tab: tab, Stack: stack, Direction: direction})
 	m.client.Ordered(func() { m.selectTab(tab) })
 }

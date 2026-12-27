@@ -51,6 +51,9 @@ func (s *Server) describe(sp *state.Space, n *state.Node) *api.LayoutStack {
 // describeTab names the command the pane was started with, never what runs in it
 // now. The caller holds s.mu.
 func (s *Server) describeTab(t *state.Tab) api.LayoutTerminal {
+	if t.Kind != state.KindTerminal {
+		return api.LayoutTerminal{Kind: t.Kind, Name: t.Name, Dir: t.Dir}
+	}
 	out := api.LayoutTerminal{Name: t.Name, PaneName: t.Pane.Name}
 	if p := s.panes[t.Pane.ID]; p != nil {
 		out.Command = p.launch.Command

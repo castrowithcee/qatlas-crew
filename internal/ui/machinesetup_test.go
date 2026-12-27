@@ -719,7 +719,7 @@ func TestSwitchOffTheMachineThatShows(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f, _ := among(t, "one")
 		f.goTo("one")
-		f.areas[len(f.areas)-1].work = WorkAtRisk
+		f.opened().work = WorkAtRisk
 		f.heading("host:")
 		f.control("one", "● on")
 		f.says(`Switch off "one"?`, "Unsaved changes there are lost.")

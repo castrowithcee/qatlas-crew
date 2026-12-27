@@ -20,5 +20,5 @@
 
 
  ‹ Terminal
- ≡ Switch   demo · 1
+ ≡ Switch   demo · ⊞ Overview
  0 waiting · 0 working · main

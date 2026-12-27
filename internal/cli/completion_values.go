@@ -120,6 +120,9 @@ func addObjects(out *suggestions, v view, kind api.Kind) {
 				add(t.ID, sp.Name+" / "+sp.TabName(t))
 				continue
 			}
+			if t.Kind != state.KindTerminal {
+				continue
+			}
 			p := panes[t.Pane.ID]
 			add(t.Pane.ID, strings.Join([]string{t.Pane.Name, p.Agent, p.Title}, " "))
 		}

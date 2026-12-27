@@ -2,9 +2,9 @@
 |────────────────────────────────────────────────────────────────|
 | · one                                                         ▐|
 | tabs in one ──────────────────────────────────────────────────▐|
-|  · 1                                                          ▐|
-|  · 2                                                          ▐|
-|  · 3                                                          ▐|
+|  · ❯ 1                                                        ▐|
+|  · ❯ 2                                                        ▐|
+|  · ❯ 3                                                        ▐|
 |  + new tab                                                    ▕|
 | menu ─────────────────────────────────────────────────────────▕|
 |  Files                                                        ▕|
@@ -12,7 +12,7 @@
 |  Actions                                                      ▕|
 |  Settings                                                     ▕|
 |  + new space                                                  ▕|
-| × Close   one · 1                                              |
+| × Close   one · ❯ 1                                            |
 | 1 waiting · 0 working                                          |
 
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|

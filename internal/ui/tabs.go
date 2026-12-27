@@ -103,7 +103,6 @@ func (m *Model) tabGesture(t target, g Gesture) {
 		m.barGesture(t, g)
 	case g.Kind == Click && g.Button == Left:
 		m.client.Ordered(func() {
-			m.toTerminal()
 			if _, t := m.tab(id); t != nil {
 				m.selectTab(id)
 			}
@@ -135,10 +134,8 @@ func (m *Model) barGesture(t target, g Gesture) {
 func (m *Model) barClick(t target, x, y int) {
 	switch t.kind {
 	case onClose:
-		m.toTerminal()
 		m.closeTabID(t.id)
 	case onNewTab:
-		m.toTerminal()
 		if sp, tab := m.tab(m.client.ActiveTab(t.stack)); tab != nil {
 			m.newTabIn(sp.ID, tab.Group, t.stack)
 		}
@@ -147,11 +144,7 @@ func (m *Model) barClick(t target, x, y int) {
 	case onNext:
 		m.scrollTabs(t.stack, 1)
 	case onArea:
-		m.pickArea(t.area)
-	case onBeside:
-		m.toggleBeside()
-	case onStack:
-		m.toggleStack()
+		m.openArea(state.Kind(t.action))
 	case onSplitButton:
 		m.splitMenu(t.stack, x, y)
 	case onEditPrompt:
@@ -177,7 +170,6 @@ func (m *Model) stepTabIn(stack state.ID, by int) {
 	if tab == nil {
 		return
 	}
-	m.toTerminal()
 	tabs := sp.StackTabs(stack)
 	m.selectTab(tabs[(slices.Index(tabs, tab)+sign(by)+len(tabs))%len(tabs)].ID)
 }

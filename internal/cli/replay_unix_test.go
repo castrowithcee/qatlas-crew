@@ -118,7 +118,7 @@ func TestRecordedAgentsInSplitPanes(t *testing.T) {
 	agents, made := startAgents(t, conn)
 	left, right := made[0], made[1]
 	o := openSession(t, 126, 30)
-	o.waitText("│  2 ") // the row of the second stack
+	o.waitText("│ ❯ 2 ") // the row of the second stack
 	send := func(c *proto.Conn, pane api.Created, b string) {
 		t.Helper()
 		if err := call(c, api.MethodPaneInput, api.PaneInput{Pane: pane.Pane, Data: []byte(b)}, nil); err != nil {

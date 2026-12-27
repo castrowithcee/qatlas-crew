@@ -26,7 +26,7 @@ var gitStateDocs = map[string]string{
 	"api.GitFolder.no_upstream": "repositories whose head has no upstream",
 	"api.GitFolder.unread":      "repositories git could not read",
 
-	"api.PaneGit.pane":   "focused pane",
+	"api.PaneGit.pane":   "focused pane, or the tab in view if that has no terminal",
 	"api.PaneGit.dir":    "its directory, untrusted",
 	"api.PaneGit.git":    "its repository, unset if it is in none",
 	"api.PaneGit.folder": "sums if it holds repositories without being in one",

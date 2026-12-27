@@ -1,6 +1,10 @@
 package server
 
-import "github.com/castrowithcee/qatlas-crew/internal/api"
+import (
+	"slices"
+
+	"github.com/castrowithcee/qatlas-crew/internal/api"
+)
 
 // layoutPlan is a layout of any format as it is built: a split, with direction,
 // first and second, or a stack with its tabs.
@@ -21,6 +25,26 @@ func (p *layoutPlan) firstStack() *layoutPlan {
 	for p.direction != "" {
 		p = p.first
 	}
+	return p
+}
+
+// keep drops the tabs that fn does not want, and the stacks without any. It is nil if
+// nothing is left.
+func (p *layoutPlan) keep(fn func(plannedTab) bool) *layoutPlan {
+	if p.direction == "" {
+		if p.tabs = slices.DeleteFunc(p.tabs, func(t plannedTab) bool { return !fn(t) }); len(p.tabs) == 0 {
+			return nil
+		}
+		return p
+	}
+	first, second := p.first.keep(fn), p.second.keep(fn)
+	switch {
+	case first == nil:
+		return second
+	case second == nil:
+		return first
+	}
+	p.first, p.second = first, second
 	return p
 }
 

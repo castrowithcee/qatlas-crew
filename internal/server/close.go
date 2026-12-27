@@ -17,14 +17,14 @@ func init() {
 // closeCheck answers later: looking at programs can take a while.
 func (c *client) closeCheck(p api.Target) (any, error) {
 	pane, err := c.s.paneOf(p.ID)
-	if err != nil {
+	switch {
+	case err != nil:
 		return nil, err
+	case pane == nil: // nothing ends with the tab
+		return api.CloseCheck{}, nil
 	}
 	return deferred(func() (any, error) {
-		name, known := "", false
-		if pane != nil {
-			name, known = c.s.runningIn(pane)
-		}
+		name, known := c.s.runningIn(pane)
 		out := api.CloseCheck{Unknown: !known}
 		if known && name != "" {
 			out.Programs = []string{name}
@@ -33,7 +33,8 @@ func (c *client) closeCheck(p api.Target) (any, error) {
 	}), nil
 }
 
-// paneOf returns the pane that is or is in what id names, a tab or a pane.
+// paneOf returns the pane that is or is in what id names, a tab or a pane. It is nil for
+// a tab without a terminal.
 func (s *Server) paneOf(id state.ID) (*pane, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

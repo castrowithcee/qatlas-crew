@@ -1,7 +1,7 @@
-| ≡ Menu   + New space    │  1   ×  +  ◫ Split                    │  2   ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  ❯ 1    ▱ Files ×  +  ◫ Split         │ ❯ 2  ×  +  ◫   ▱ Files   ⤢   ↯ Actions |
 | ❖ Spaces 2  ⚇ Agents 0  │                                       │                                        |
-| ▾ this machine          │                                       │                                        |
-| · home                  │                                       │                                        |
+| ▾ this machine          │39x22 focused true                     │                                        |
+| · home                  │bold evil                              │                                        |
 | ▾ one               ┌──────────────────────────────────────────────────────────────┐                     |
 | · on one            │ Transfers                                                  × │                     |
 |                     │ ──────────────────────────────────────────────────────────── │                     |
@@ -23,14 +23,14 @@
 |      « Hide sidebar      └───────────────────────────────────────┘                                       |
 |                                                                                                          |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa...................bddddddddaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...baaaaaaaacccccccccccaaaaaaaaaaaa........bddddddddaaaaaa.ccccccccc.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab.......................................b........................................|
 |.eeffffffffffff..........b.......................................b........................................|
-|.b.......................b.......................................b........................................|
+|.b.......................bgggg...................................b........................................|
 |.eefff...............eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................|
-|dddggggggdddddddddddde.hhhhhhhhhb...................................................e.....................|
+|dddhhhhhhdddddddddddde.gggggggggb...................................................e.....................|
 |.....................e.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.e.....................|
-|.....................e.hhhh.........................................................e.....................|
+|.....................e.gggg.........................................................e.....................|
 |.....................e.bbbbb........................................................e.....................|
 |.....................e.bbbbb........................................................e.....................|
 |.....................e.bbbbbbbbbbbbb................................................e.....................|
@@ -44,7 +44,7 @@
 |.....................eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................|
 |.........................b.......................................b........................................|
 |.........................bjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj.......................................|
-|.........................bjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhj.......................................|
+|.........................bjjjgggggggggggggggggggggggggggggggggggggj.......................................|
 |aaaaaaaaaaaaaaaaaaaaaaaaaajjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj.......................................|
 |..........................................................................................................|
 
@@ -54,8 +54,8 @@ c "\x1b[1;7;34m"
 d "\x1b[7m"
 e "\x1b[34m"
 f "\x1b[1;90m"
-g "\x1b[1;7m"
-h "\x1b[1m"
+g "\x1b[1m"
+h "\x1b[1;7m"
 i "\x1b[1;34m"
 j "\x1b[31m"
 cursor none

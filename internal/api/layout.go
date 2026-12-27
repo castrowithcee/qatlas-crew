@@ -51,13 +51,15 @@ type LayoutStack struct {
 	Tabs []LayoutTerminal `json:"tabs,omitempty"`
 }
 
-// LayoutTerminal is a tab of a LayoutStack with its pane.
+// LayoutTerminal is a tab of a LayoutStack with its pane, or of another Kind with only
+// a name and a folder.
 type LayoutTerminal struct {
-	Name     string   `json:"name,omitempty"`
-	PaneName string   `json:"pane_name,omitempty"`
-	Dir      string   `json:"dir,omitempty"`
-	Command  []string `json:"command,omitempty"` // empty for the default shell
-	Env      []string `json:"env,omitempty"`     // as in Launch, never exported
+	Kind     state.Kind `json:"kind,omitempty"`
+	Name     string     `json:"name,omitempty"`
+	PaneName string     `json:"pane_name,omitempty"`
+	Dir      string     `json:"dir,omitempty"`
+	Command  []string   `json:"command,omitempty"` // empty for the default shell
+	Env      []string   `json:"env,omitempty"`     // as in Launch, never exported
 }
 
 // LayoutTab is one tab of a Layout of LayoutFormatPanes. Its panes become stacks.
@@ -92,7 +94,8 @@ type LayoutApply struct {
 }
 
 // LayoutApplied names what LayoutApply created, in the order of the layout. Each
-// tab has the pane at the same place in Panes.
+// tab has the pane at the same place in Panes, empty for one without a terminal. In
+// place of such a tab that the space has already, that one is named.
 type LayoutApplied struct {
 	Space state.ID   `json:"space"`
 	Tabs  []state.ID `json:"tabs"`

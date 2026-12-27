@@ -5,6 +5,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -69,7 +70,7 @@ func (m *Model) hotNow() hot {
 	var at Rect
 	switch t.kind {
 	case onAreaBody:
-		at, ok = m.areaHot(t.area, s.Rect, p.x, p.y)
+		at, ok = m.areaHot(t.id, s.Rect, p.x, p.y)
 	case onPrompt:
 		at, ok = promptHot(t.prompt, p.x, p.y)
 	default:
@@ -85,7 +86,7 @@ func (m *Model) hotNow() hot {
 // only dragged are not.
 func (m *Model) clickable(id string, t target) bool {
 	switch t.kind {
-	case onRow, onFrame, onScreen, onBorder, onDivider, onAreaSplit, onSpaces, onAgents, onListHead, onFloat, onFloatAway:
+	case onRow, onFrame, onScreen, onBorder, onSpaces, onAgents, onListHead, onFloat, onFloatAway:
 		return false
 	case onPopup:
 		return strings.HasPrefix(id, "scroll:")
@@ -102,8 +103,8 @@ func (m *Model) clickable(id string, t target) bool {
 	return true
 }
 
-func (m *Model) areaHot(i int, area Rect, x, y int) (Rect, bool) {
-	a, ok := m.areas.list[i-1].(Hoverer)
+func (m *Model) areaHot(tab state.ID, area Rect, x, y int) (Rect, bool) {
+	a, ok := m.areaIn(tab).(Hoverer)
 	if !ok {
 		return Rect{}, false
 	}

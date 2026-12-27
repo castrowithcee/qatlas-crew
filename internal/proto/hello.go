@@ -61,6 +61,9 @@ const (
 	// CapScripts means that the server keeps a script of a client on another
 	// machine as a file, see the methods "script" of package api.
 	CapScripts = "script.keep"
+	// CapTabKinds means that there are tabs without a terminal, and that the client
+	// draws them itself. For any other client they are panes that did not start.
+	CapTabKinds = "tab.kinds"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

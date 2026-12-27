@@ -35,7 +35,11 @@ func (m *Model) opensActions(name string) bool {
 		w := m.prompt()
 		return name == actionsKey || m.mode.search == nil && (w == nil || name == config.DefaultPrefix || w.empty())
 	case name == areaActionsKey && m.mode.kind == noMode && m.areaHasKeys():
-		lister, ok := m.shownArea().(ActionLister)
+		a := m.activeArea()
+		if a == nil {
+			return false
+		}
+		lister, ok := a.Area.(ActionLister)
 		return ok && !lister.Typing()
 	}
 	return false

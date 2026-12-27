@@ -5,12 +5,12 @@
 | ● all  ○ waiting  ○ done  ○ working    |
 | ○ idle                                 |
 |  one                                   |
-|     · 1  shell  /work/api              |
-|     ● 2  claude  blocked · …api/server |
-|     ● 3  codex  working · /work/web    |
-|     · logs  shell  /var/log            |
+|     · ❯ 1  shell  /work/api            |
+|     ● ❯ 2  claude  blocked · …i/server |
+|     ● ❯ 3  codex  working · /work/web  |
+|     · ❯ logs  shell  /var/log          |
 |  two                                   |
-|     · fix-rounding · 1  shell  …unding |
+|     · ❯ fix-rounding · 1  shell  …ding |
 |                                        |
 |                                        |
 |                                        |
@@ -30,12 +30,12 @@
 |.ddddd..bbbbbbbbb..bbbbbb..bbbbbbbbb....|
 |.bbbbbb.................................|
 |.aaaabb.................................|
-|.eeeeeeeeefffffeeeeeeeeeeeeeeeeeeeeeeee.|
-|.....g....aaaaaabbbbbbbbbbbbbbbbbbbbbbb.|
-|.....h....aaaaabbbbbbbbbbbbbbbbbbbbb....|
-|.....b.......aaaaabbbbbbbbbb............|
+|.eeeeeeeeeeefffffeeeeeeeeeeeeeeeeeeeeee.|
+|.....g......aaaaaabbbbbbbbbbbbbbbbbbbbb.|
+|.....h......aaaaabbbbbbbbbbbbbbbbbbbbb..|
+|.....b.........aaaaabbbbbbbbbb..........|
 |.aaaabb.................................|
-|.....b...................aaaaabbbbbbbbb.|
+|.....b.....................aaaaabbbbbbb.|
 |........................................|
 |........................................|
 |........................................|

@@ -16,10 +16,10 @@ const badPathText = "Path has control characters"
 type frameChoice func(*Model)
 
 // pathEntries are the menu entries about the path at: to copy it and, if the
-// focused pane is on the same machine, to insert it there.
+// terminal used last is on the same machine, to insert it there.
 func (m *Model) pathEntries(at api.PathAt) []entry {
 	out := []entry{m.copyPathEntry(at)}
-	id := m.client.Focused()
+	id := m.client.Terminal()
 	sp, _ := m.client.Tab()
 	if id == "" || sp == nil || sp.Host != m.hostOf(at) {
 		return out
@@ -43,7 +43,9 @@ func (m *Model) hostOf(at api.PathAt) string {
 	if at.Pane != "" {
 		sp, _ = m.paneByID(at.Pane)
 	} else if sp == nil {
-		sp, _ = m.groupByID(at.Space)
+		if sp, _ = m.groupByID(at.Space); sp == nil {
+			sp, _ = tabIn(m.client.Client, at.Space)
+		}
 	}
 	if sp == nil {
 		return ""
@@ -97,7 +99,6 @@ func (m *Model) insertPath(id state.ID, path string) {
 		m.hintRefused(badPathText)
 		return
 	}
-	m.toTerminal()
 	m.focusPane(id)
 	m.client.Call(api.MethodPanePaste, api.PanePaste{Pane: id, Text: path, Path: true}, func(_ json.RawMessage, err error) {
 		if err != nil {

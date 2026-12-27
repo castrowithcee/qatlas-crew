@@ -49,7 +49,7 @@ func (c *client) retry(at api.Target) (any, error) {
 	return nil, c.s.update(launch{}, func() error {
 		old := c.s.panes[at.ID]
 		if old == nil {
-			return fmt.Errorf("%w: pane %q", state.ErrNotFound, at.ID)
+			return c.s.noPane(at.ID)
 		}
 		closed := false
 		select {

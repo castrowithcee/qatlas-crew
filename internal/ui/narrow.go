@@ -13,6 +13,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -42,21 +43,31 @@ func (s *Sidebar) narrowLimit() int {
 func (m *Model) narrow() bool { return m.width > 0 && m.width <= m.side.narrowLimit() }
 
 // narrowArrange is arrange for the narrow view: nothing above the terminal and
-// the button below it. An open area covers the panes and has a row above the
-// button that leads back.
-func narrowArrange(width, height int, full, open bool) layout {
+// the button below it. With back a row above that leads back to the terminal; the panes keep their size.
+func narrowArrange(width, height int, full, back bool) layout {
 	if full {
 		return layout{panes: Rect{0, 0, width, height}}
 	}
 	foot := min(narrowFoot, height)
 	l := layout{foot: Rect{0, height - foot, width, foot}, panes: Rect{0, 0, width, height - foot}}
-	if open {
-		back := min(1, height-foot)
-		l.foot = Rect{0, height - foot - back, width, foot + back}
-		l.area = Rect{0, 0, width, l.foot.Y}
+	if back {
+		row := min(1, height-foot)
+		l.foot = Rect{0, height - foot - row, width, foot + row}
 	}
 	return l
 }
+
+// clearFoot ends a tab without a terminal above the row that leads back, which only that has.
+func (l *layout) clearFoot() {
+	for i := range l.groups {
+		if g := &l.groups[i]; l.foot.Height > 0 && g.tab != nil && g.tab.Kind != state.KindTerminal {
+			g.at.Height = min(g.at.Height, l.foot.Y-g.at.Y)
+		}
+	}
+}
+
+// leadsBack reports that the narrow view has a way from what shows to a terminal.
+func (m *Model) leadsBack() bool { return m.areaHasKeys() && m.client.Terminal() != "" }
 
 // buttonRect is where the large button is, the lowest rows of foot.
 func buttonRect(foot Rect) Rect {
@@ -137,7 +148,7 @@ func (m *Model) footButtons(l layout) []footButton {
 	switch {
 	case f.Height == 0:
 		return nil
-	case m.shownArea() != nil:
+	case m.areaHasKeys() && m.mode.kind == noMode:
 		b := buttonRect(f)
 		out := []footButton{{"switch", "", b, target{kind: onSwitch}}}
 		if b.Y > f.Y {
@@ -235,7 +246,7 @@ func (m *Model) drawFoot(c *canvas, l layout) {
 		c.text(f.X, f.Y+y, f.Width, strings.Repeat(" ", f.Width), uv.Style{})
 	}
 	switch {
-	case m.shownArea() != nil:
+	case m.areaHasKeys() && m.mode.kind == noMode:
 		m.drawButton(c, buttonRect(f), m.switchText())
 	case m.mode.kind != noMode:
 		m.drawModeNote(c, f)
@@ -279,6 +290,7 @@ func (m *Model) drawButton(c *canvas, r Rect, label string) {
 		text := m.pad(m.method.Truncate(lines[y], r.Width, "…"), r.Width)
 		c.line(r.X, r.Y+y, r.Width, span{text, look.Current().ButtonAccent})
 	}
+	m.markIcons(c, r, look.IconNames()...)
 }
 
 // whereText names the space, its worktree and the tab.
@@ -293,7 +305,7 @@ func (m *Model) whereText() string {
 			text += " · " + clean(g.Name, false)
 		}
 	}
-	return text + " · " + m.tabLabel(sp, tab)
+	return text + " · " + m.tabIcon(tab) + m.tabLabel(sp, tab)
 }
 
 // standText counts the agents that wait and work and says how git stands. The
@@ -324,7 +336,7 @@ func (m *Model) standText(width int) string {
 	return text + " · " + m.method.Truncate(head, max(room, 1), "…") + changes
 }
 
-// gitHead is the branch of the space the areas show, or the number of
+// gitHead is the branch of the space or worktree in view, or the number of
 // repositories in its folder, and the number of changed files.
 func (m *Model) gitHead() (head string, files int) {
 	sp := m.areaSpace()

@@ -46,7 +46,7 @@ func (b *branches) refresh() {
 		return
 	}
 	b.asking = true
-	req := api.GitBranchesRead{GitAt: api.GitAt{Space: b.at.space, Repo: b.repo}, Revision: b.all.Revision}
+	req := api.GitBranchesRead{GitAt: api.GitAt{Space: b.at.tab, Repo: b.repo}, Revision: b.all.Revision}
 	ask(b.a, api.MethodGitBranches, req, func(res api.GitBranches, err error) {
 		b.asking = false
 		switch {

@@ -301,7 +301,7 @@ func TestAreasFollowTheChosenSpace(t *testing.T) {
 			t.Errorf("branch %q", head)
 		}
 		one := f.model.machines()[1]
-		if area := f.areas[len(f.areas)-1]; area.client != one.Client || f.model.client.Client != one.Client {
+		if area := f.opened(); area.client != one.Client || f.model.client.Client != one.Client {
 			t.Error("the areas are not on the machine of the space")
 		}
 		if one.State != machines.Connected {

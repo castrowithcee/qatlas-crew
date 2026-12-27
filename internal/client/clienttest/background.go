@@ -12,7 +12,7 @@ func capabilities(lacks []string) []string {
 	all := []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapScreenImages, proto.CapAllKeys,
 		proto.CapScreenLinks, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
 		proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapPaneInset,
-		proto.CapPaneInsetRows, proto.CapScripts}
+		proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds}
 	return slices.DeleteFunc(all, func(c string) bool { return slices.Contains(lacks, c) })
 }
 

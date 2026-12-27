@@ -77,7 +77,7 @@ var fieldDocs = map[string]string{
 	"api.View.client": "the calling client",
 	"api.View.space":  "space in view",
 	"api.View.tab":    "tab in view",
-	"api.View.pane":   "focused pane",
+	"api.View.pane":   "focused pane, unset for a tab without a terminal",
 	"api.View.stack":  "active stack of the space",
 	"api.View.active": "active tab of every stack of the space",
 	"api.View.shown":  "those of them in sight, only the tab in view while one stack shows alone",
@@ -148,7 +148,7 @@ var fieldDocs = map[string]string{
 	"state.Group.branch": "branch of the group",
 
 	"state.tabFields.id":    "tab",
-	"state.tabFields.name":  "name of the tab, empty for its position in the space",
+	"state.tabFields.name":  "name of the tab, empty for its position in the space or what it shows",
 	"state.tabFields.group": "group of the tab",
 	"state.tabFields.stack": "stack of the tab",
 	"state.tabFields.back":  "tab it was opened from, which shows again when it closes",
@@ -156,7 +156,7 @@ var fieldDocs = map[string]string{
 	"state.tabFields.rows":  "height in character cells",
 
 	"state.TabJSON.root": "what the tab shows",
-	"state.TabRoot.pane": "pane of the tab",
+	"state.TabRoot.pane": "pane of the tab, with the ID of the tab if that has no terminal",
 
 	"state.Node.stack":   "stack of a leaf",
 	"state.Node.axis":    "how a split divides: side by side or stacked",

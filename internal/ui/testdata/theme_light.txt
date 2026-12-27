@@ -1,35 +1,35 @@
-| ≡ Menu  + New space     │  1   ×     2        3        4      +   ◫      ▱ Files  ⎇   ❯  ⊟  ⤢  ↯ Actions |
-| ❖ Spaces 2  ⚇ Agents 0  │                                               │                                |
-| · app                  ▾│                                               │32x14 focused true              |
-|   ├─ · login            │                                               │bold evil                       |
-|   └─ · search           ┌──────────────────────────────────────────────────────┐                         |
-| · docs                  │ Close space?                                       × │                         |
-|                         │ ──────────────────────────────────────────────────── │                         |
-|                         │ All programs in "app" will end.                      │                         |
+| ≡ Menu  + New space     │  ❯ 1      ❯ 2      ❯ 3      ❯ 4     ▱ Files ×   +   ◫   ⊞  ▱  ⎇   ⤢  ↯ Actions |
+| ❖ Spaces 2  ⚇ Agents 0  │                                                                                |
+| · app                  ▾│80x14 focused true                                                              |
+|   1 repos               │bold evil                                                                       |
+|   ├─ · login            ┌──────────────────────────────────────────────────────┐                         |
+|   └─ · search           │ Close space?                                       × │                         |
+| · docs                  │ ──────────────────────────────────────────────────── │                         |
+|   1 repos               │ All programs in "app" will end.                      │                         |
 |                         │                                                      │                         |
 |                         │                                      Cancel   Close  │                         |
 |                         └──────────────────────────────────────────────────────┘                         |
-|                         │                                               │                                |
-|                         │                                               │                                |
-|                         │                                               │                                |
-|      « Hide sidebar                                                     │                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|                         │                                                                                |
+|      « Hide sidebar                                                                                      |
 |                                                                                                          |
 
-|aaaaaaaaaaaaaaaaaaaaabbbbcddddddddbaaaaaaaabaaaaaaaabaaaaaaaabaaabaaabbbbdddddddddaaabaaaaaaaaaaaaaaaaaaaa|
-|ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|eeefffeeeeeeeeeeeeeeeeeegcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bhhhhhcbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbciiiibbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bhhhhhcbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bcbbbbbbbbbbbbbbbbbbbbbbbjbiiiiiiiiiiiihbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbjbccccccccccccccccccccccccccccccccccccccccccccccccccccbjbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaabbbbcaaaaaaaabaaaaaaaabaaaaaaaabaaaaaaaabdddddddddddbaaabaaabaaadddaaabaaaaaaaaaaaaaa|
+|ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|eeefffeeeeeeeeeeeeeeeeeegcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|eeegggggggeeeeeeeeeeeeeeechhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|biiiiicbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|biiiiicbbbbbbbbbbbbbbbbbbjbhhhhhhhhhhhhibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bcbbbbbbbbbbbbbbbbbbbbbbbjbccccccccccccccccccccccccccccccccccccccccccccccccccccbjbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbjjjjjjjbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbjbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkkkkkkkkbdddddddbjbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[38;2;76;79;105;48;2;219;222;228m"
@@ -39,8 +39,8 @@ d "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
 e "\x1b[38;2;76;79;105;48;2;206;209;217m"
 f "\x1b[1;38;2;76;79;105;48;2;206;209;217m"
 g "\x1b[38;2;30;102;245;48;2;206;209;217m"
-h "\x1b[38;2;128;131;150;48;2;239;241;245m"
-i "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
+h "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
+i "\x1b[38;2;128;131;150;48;2;239;241;245m"
 j "\x1b[38;2;30;102;245;48;2;239;241;245m"
 k "\x1b[4;38;2;76;79;105;48;2;219;222;228m"
 cursor none

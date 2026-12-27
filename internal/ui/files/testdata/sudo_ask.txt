@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  1   ×   +   ◫       ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │‹ Files  secret.conf                ❐ Copy path   ↦ Insert path
  · demo                  │────────────────────────────────────────────────────────────────
                          │Could not read the file: refused

@@ -1,11 +1,11 @@
-|  1   ×  +  ◫ Split          │  2   ×  +  ◫     ≡   Actions |
+| ❯ 1  ×  +  ◫ Split          │ ❯ 2  ×  +  ◫     ≡   Actions |
 |┌ vim main.go ──────────────┐│┌ editor ─────────────  □  × ┐|
 |│left                       │││upper right                 │|
 |│pane                       │││                            │|
 |│                           │││                            │|
 |│                           │││                            │|
 |│                           ││└────────────────────────────┘|
-|│                           ││  3   ×  +  ◫ Split ──────────|
+|│                           ││ ❯ 3  ×  +  ◫ Split ──────────|
 |│                           ││┌────────────────────────────┐|
 |│                           │││This program could not      │|
 |│                           │││start: exec: "nope":[2J not │|

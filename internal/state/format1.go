@@ -59,6 +59,10 @@ func (t *splitTab) separate() ([]*Tab, error) {
 	if t == nil {
 		return nil, fmt.Errorf("%w: missing tab", ErrInvalid)
 	}
+	if t.Kind != KindTerminal { // its pane is only for older clients
+		made := Tab(t.tabFields)
+		return []*Tab{&made}, nil
+	}
 	leaves, err := t.Root.leaves(nil)
 	if err != nil {
 		return nil, err
@@ -142,7 +146,7 @@ func (s *Session) noteZoomed(sp *Space, tab, zoomed ID) {
 	parts := map[ID]bool{} // the panes of the tab
 	for _, t := range sp.Tabs {
 		if was, _ := SplitFrom(t.ID); was == tab {
-			parts[t.Pane.ID] = true
+			parts[t.Key()] = true
 		}
 	}
 	first := sp.tab(tab)

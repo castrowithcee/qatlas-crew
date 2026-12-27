@@ -112,7 +112,7 @@ func (m *Model) offersPrompt() bool {
 }
 
 // promptButton reports that the frame has the button "Edit prompt".
-func (m *Model) promptButton() bool { return !m.covered() && m.offersPrompt() }
+func (m *Model) promptButton() bool { return m.offersPrompt() }
 
 // editOrType opens the prompt of the focused pane, or passes the key on to a
 // pane without an agent.
@@ -141,7 +141,6 @@ func (m *Model) openPrompt(id state.ID, key *hostKey) {
 	m.commitRename()
 	m.clearSelection()
 	m.leaveMode()
-	m.toTerminal() // the output is there to be read meanwhile
 	m.focusPane(id)
 	if w := m.promptOf(id); w != nil {
 		m.goToPrompt(w, had == w)

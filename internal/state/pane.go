@@ -2,8 +2,8 @@ package state
 
 import "fmt"
 
-// A tab has one pane, so what acts on the place of a pane acts on the stack of
-// its tab.
+// A tab has at most one pane, so what acts on the place of a pane acts on the stack
+// of its tab.
 
 // SplitPane opens a new stack on side d of the one a pane is in and returns the
 // pane there. ratio is as in SplitStack. The new tab belongs to the same worktree
@@ -123,9 +123,9 @@ func (s *Session) NotePane(pane ID, kind string, code int) error {
 	return nil
 }
 
-// Neighbor returns the pane next to the given one in direction d: that of the tab
-// which a client has active in the stack there. Without that client it is the one
-// used last. ok is false at the edge.
+// Neighbor returns the pane next to the given one in direction d, or the Key of a
+// tab without a terminal: that of the tab which a client has active in the stack
+// there. Without that client it is the one used last. ok is false at the edge.
 func (s *Session) Neighbor(id ClientID, pane ID, d Direction) (next ID, ok bool, err error) {
 	if !d.valid() {
 		return "", false, invalidDirection(d)
@@ -138,7 +138,7 @@ func (s *Session) Neighbor(id ClientID, pane ID, d Direction) (next ID, ok bool,
 	if !ok {
 		return "", false, nil
 	}
-	return s.activeIn(id, sp, stack).Pane.ID, true, nil
+	return s.activeIn(id, sp, stack).Key(), true, nil
 }
 
 func (s *Session) activeIn(id ClientID, sp *Space, stack ID) *Tab {
@@ -151,8 +151,8 @@ func (s *Session) activeIn(id ClientID, sp *Space, stack ID) *Tab {
 			return t
 		}
 	}
-	for _, pane := range s.Recent {
-		if _, t, err := s.FindPane(pane); err == nil && t.Stack == stack {
+	for _, key := range s.Recent {
+		if _, t, err := s.FindKey(key); err == nil && t.Stack == stack {
 			return t
 		}
 	}

@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -112,7 +113,6 @@ func (m *Model) agentItems() []switchItem {
 			height: 2,
 			draw:   func(c *canvas, r Rect) { m.drawAgent(c, r, e, key == m.foldID(m.client.Focused())) },
 			run: func(m *Model) {
-				m.toTerminal()
 				m.openAgent(machine, id)
 			},
 			menu: func(m *Model, x, y int) {
@@ -140,7 +140,6 @@ func (m *Model) spaceItem(e sideEntry) switchItem {
 			}
 		},
 		run: func(m *Model) {
-			m.toTerminal()
 			m.openSpace(machine, id)
 		},
 		menu: func(m *Model, x, y int) {
@@ -159,10 +158,9 @@ func (m *Model) tabEntries() []switchItem {
 		id := t.ID
 		out = append(out, switchItem{
 			id:    "tab:" + string(id),
-			spans: []span{{"  ", uv.Style{}}, dot(m.client.AgentStatus(id)), {" " + m.tabLabel(sp, t), uv.Style{}}},
+			spans: []span{{"  ", uv.Style{}}, dot(m.client.AgentStatus(id)), {" " + m.tabIcon(t) + m.tabLabel(sp, t), uv.Style{}}},
 			on:    t == current,
 			run: func(m *Model) {
-				m.toTerminal()
 				if _, t := m.tab(id); t != nil {
 					m.selectTab(id)
 				}
@@ -177,7 +175,7 @@ func (m *Model) tabEntries() []switchItem {
 func (m *Model) menuItems() []switchItem {
 	var out []switchItem
 	for _, t := range m.areaTools() {
-		out = append(out, action(t.ID, t.Label, func(m *Model) { m.openArea(t.target.area) }))
+		out = append(out, action(t.ID, t.Label, func(m *Model) { m.openArea(state.Kind(t.target.action)) }))
 	}
 	if entries := m.promptEntries(m.client.Focused()); len(entries) > 0 {
 		out = append(out, action("prompt", entries[0].label, entries[0].run))
@@ -342,4 +340,5 @@ func (m *Model) drawSwitchItem(c *canvas, r Rect, it switchItem) {
 		spans = m.selected(c, r, spans)
 	}
 	c.line(r.X, r.Y, r.Width, spans...)
+	m.markIcons(c, r, look.IconNames()...)
 }

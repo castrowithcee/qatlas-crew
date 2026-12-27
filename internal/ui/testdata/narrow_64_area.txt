@@ -1,4 +1,4 @@
-|Files loaded                                                    |
+|                                                                |
 |64x13 focused true                                              |
 |bold evil                                                       |
 |                                                                |
@@ -12,7 +12,7 @@
 |                                                                |
 |                                                                |
 | ‹ Terminal                                                     |
-| ≡ Switch   one · 1                                             |
+| ≡ Switch   one · ▱ Files                                       |
 | 1 waiting · 0 working                                          |
 
 |................................................................|

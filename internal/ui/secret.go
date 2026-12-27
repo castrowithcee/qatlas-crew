@@ -38,11 +38,11 @@ func (h areaHost) AskSecret(q SecretQuestion) {
 	if h.gone() {
 		return
 	}
-	area, client := h.m.areas.list[h.i-1], h.m.client.Client
+	area, client := h.of, h.m.client.Client
 	tell := func(m *Model, msg tea.Msg) {
 		// The area itself, also once another machine shows, so that it can end what it started on its connection.
 		if cmd, _ := area.Update(msg); cmd != nil {
-			m.later = append(m.later, ofSet(h.set, cmd))
+			m.later = append(m.later, area.brings(cmd))
 		}
 		m.dirty = true
 	}

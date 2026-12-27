@@ -165,7 +165,6 @@ func (f *createForm) created(m *Model, res api.WorktreeOpened, err error) {
 	case note == nil:
 		if m.pop == f {
 			m.closePopup()
-			m.toTerminal()
 		}
 	case m.pop == f:
 		f.note = note

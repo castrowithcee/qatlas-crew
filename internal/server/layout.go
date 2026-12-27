@@ -103,16 +103,17 @@ func (c *client) paneSwap(p api.PaneSwap) (any, error) {
 		}
 	}
 	return c.change(func(s *state.Session) error {
-		with := p.With
-		if with == "" {
-			viewer, _ := c.viewer() // "" without one
-			id, ok, err := s.Neighbor(viewer, p.Pane, d)
-			if err != nil || !ok {
+		if p.With == "" {
+			sp, t, err := s.FindPane(p.Pane)
+			if err != nil {
 				return err
 			}
-			with = id
+			if stack, ok := sp.Neighbor(t.Stack, d); ok {
+				return s.SwapStacks(t.Stack, stack)
+			}
+			return nil
 		}
-		return s.SwapPanes(p.Pane, with)
+		return s.SwapPanes(p.Pane, p.With)
 	})
 }
 

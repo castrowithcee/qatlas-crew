@@ -83,7 +83,7 @@ func (a *Area) cancel(j *job) {
 
 // reread asks the shown view of p what changed.
 func (a *Area) reread(p *place) {
-	if v := a.current(); v != nil && a.at == p && slices.Contains(p.views, v) && a.shown {
+	if v := a.current(); v != nil && slices.Contains(p.views, v) && a.shown {
 		a.refreshShown()
 	}
 }

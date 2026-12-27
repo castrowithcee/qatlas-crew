@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 const mainGo = "main.go"
@@ -17,10 +18,6 @@ func TestEditAndSave(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
 	f.see("Cancel   Save", "package main")
-	sp, _ := f.client.Tab()
-	if !f.area.NeedsColumn(sp.ID) {
-		t.Error("an editor leaves room for another area")
-	}
 	f.requests()
 	f.press(save)
 	if got := f.requests(); slices.Contains(got, api.MethodFilesWrite) {
@@ -189,7 +186,7 @@ func TestDraftsAreKeptAndOffered(t *testing.T) {
 		t.Fatalf("draft %+v", w)
 	}
 	f.type_("d")
-	f.click("Files") // hiding stores at once
+	f.leave() // hiding stores at once
 	if w := d.drafts[key(d.root, mainGo)]; !strings.HasPrefix(w.Text, "abcdpackage") {
 		t.Fatalf("draft %+v", w)
 	}
@@ -272,6 +269,32 @@ func TestWithoutDraftsTheEditorSaysSo(t *testing.T) {
 	d.noDrafts = true
 	f := editing(t, 100, 24, d, mainGo)
 	f.see("Drafts are not kept here.")
+}
+
+// Another client or a command closes the tab while the last change is not sent yet.
+func TestTabClosedElsewhereKeepsTheDraftOrAsks(t *testing.T) {
+	closed := func(d *disk) *fixture {
+		f := editing(t, 100, 24, d, mainGo)
+		f.type_("a")
+		_, tab := f.client.Tab()
+		f.server.Change(func(s *state.Session) { _ = s.CloseTab(tab.ID) })
+		f.settle()
+		return f
+	}
+	d := demo()
+	f := closed(d)
+	if w := d.drafts[key(d.root, mainGo)]; !strings.HasPrefix(w.Text, "apackage") {
+		t.Errorf("draft %+v", w)
+	}
+	f.gone("was closed")
+
+	lost := demo()
+	lost.noDrafts = true
+	g := closed(lost)
+	g.see("Files was closed", "kept nowhere else")
+	g.press(enter)
+	g.settle()
+	g.see("apackage main")
 }
 
 func TestDetachKeepsTheDraftOrAsks(t *testing.T) {
@@ -395,24 +418,20 @@ func TestEditingStaysWithItsSpace(t *testing.T) {
 	d := demo()
 	f := editing(t, 100, 24, d, mainGo)
 	f.type_("mine ")
-	first := f.area.at.space
+	first := f.area
 	f.client.Act(api.MethodSpaceCreate, api.SpaceCreate{Name: "other", Focus: true})
 	f.settle()
-	f.wake()
-	if f.area.at.space == first {
-		f.click("Files")
-	}
-	f.settle()
+	f.click("Files")
+	f.see("main.go")
 	f.gone("mine package")
+	if f.area == first || first.shown {
+		t.Error("the files of both spaces are the same")
+	}
 	if len(d.drafts) != 1 {
 		t.Errorf("drafts %v", d.drafts)
 	}
-	f.client.Act(api.MethodSpaceSelect, api.Target{ID: first})
+	f.client.Act(api.MethodSpaceSelect, api.Target{ID: first.at.space})
 	f.settle()
-	f.wake()
-	if !f.shows("mine package main") {
-		f.click("Files")
-	}
 	f.see("mine package main")
 }
 

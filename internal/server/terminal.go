@@ -5,8 +5,6 @@
 package server
 
 import (
-	"fmt"
-
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/proto"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
@@ -55,7 +53,7 @@ func (c *client) openTerminal(id state.ID, writer bool, take func(*terminal) err
 		}
 		p := c.s.panes[id]
 		if p == nil {
-			return fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(id), 64))
+			return c.s.noPane(id)
 		}
 		t := &terminal{pane: p, writer: writer}
 		if err := take(t); err != nil {

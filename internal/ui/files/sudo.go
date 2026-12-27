@@ -202,7 +202,7 @@ func (a *Area) sudoButtons(out []look.Action) []look.Action {
 func (a *Area) openWithSudo(p *place, d *document) {
 	a.withSudo(&unlock{
 		file: d.root + "/" + d.path, verb: "Open",
-		wanted: func() bool { return a.shown && a.at == p && p.file == d },
+		wanted: func() bool { return a.shown && p.file == d },
 		run:    func(fresh bool) { a.readWithSudo(p, d, fresh) },
 		fail: func(why string) {
 			d.edit = false
@@ -236,7 +236,7 @@ func (a *Area) saveWithSudo(b *buffer, revision string) {
 func (a *Area) bufferUnlock(b *buffer, verb string, run func(fresh bool)) *unlock {
 	return &unlock{
 		file: b.root + "/" + b.path, verb: verb, run: run,
-		wanted: func() bool { return a.shown && a.at != nil && a.at.edit == b && !b.closed },
+		wanted: func() bool { return a.shown && a.at.edit == b && !b.closed },
 		fail: func(why string) {
 			b.closeAfter = false
 			if why != "" {

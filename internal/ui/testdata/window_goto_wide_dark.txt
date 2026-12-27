@@ -5,7 +5,7 @@
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
 |     │ ● all  ○ waiting  ○ done  ○ working  ○ idle                                                  │     |
 |     │  one                                                                                         │     |
-|     │     · 1  shell                                                                               │     |
+|     │     · ❯ 1  shell                                                                             │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -30,7 +30,7 @@
 |dddddbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdbddddd|
 |dddddbdkkkkkddfffffffffddffffffddfffffffffddffffffddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbdeeeeffdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
-|dddddbdggggggggghhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggdbddddd|
+|dddddbdggggggggggghhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggdbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|
 |dddddbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbddddd|

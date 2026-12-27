@@ -1,11 +1,11 @@
-|  1   ×  +  ◫      │ 2 ×  +  ◫  Actions |
+| ❯ 1  ×  +  ◫      │ 2 ×  +  ◫  Actions |
 |first line         │other              ▕|
 |second             │                   ▕|
 |third line         │                   ▕|
 |fourth             │                   ▕|
 |                   │                   ▕|
 |                   │                   ▕|
-|                   │  3   ×  +  ◫ ──────|
+|                   │ ❯ 3  ×  +  ◫ ──────|
 |                   │                    |
 |                   │                    |
 |                   │                    |

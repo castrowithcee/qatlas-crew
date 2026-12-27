@@ -463,7 +463,7 @@ func TestNoSidebarInNarrowTerminals(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Cleanup(c.Close)
-			f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side)}
+			f := &fixture{t: t, server: server, client: c, model: NewModel(c, room, side, nil)}
 			f.send(tea.WindowSizeMsg{Width: width, Height: 20})
 			f.want()
 			f.mustHave(width > narrowWidth, "sidetoggle")
@@ -471,23 +471,26 @@ func TestNoSidebarInNarrowTerminals(t *testing.T) {
 	}
 }
 
-func TestSpaceKeepsACoveringArea(t *testing.T) {
-	f, files, _ := withAreas(t, wide, 12)
+func TestSpaceShowsItsLastTab(t *testing.T) {
+	f, _, _ := withAreas(t, wide, 12)
 	f.server.Change(func(s *state.Session) { s.NewSpace("two", "") })
-	f.on("area:1")
-	files.take()
-	f.requests()
+	f.settle()
+	f.on("area:files")
 	f.on("space:" + string(f.space("two").ID))
 	f.settle()
-	f.took(files, "shown")
-	if f.model.areas.open != 1 {
-		t.Error("the area has closed")
+	if f.shownKind() != state.KindTerminal {
+		t.Error("the other space shows files")
+	}
+	f.on("space:" + string(f.space("one").ID))
+	f.settle()
+	if f.shownKind() != state.KindFiles {
+		t.Error("the space came back with another tab")
 	}
 	pane := f.agent(f.space("one").Tabs[0], "claude", api.AgentIdle)
 	f.on("agentstab")
 	f.on("agent:" + string(pane))
 	f.settle()
-	if f.model.areas.open != 0 {
+	if f.client.Focused() != pane {
 		t.Error("the area hides the agent")
 	}
 }

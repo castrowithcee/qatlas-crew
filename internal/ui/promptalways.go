@@ -34,7 +34,7 @@ func (m *Model) followAlways() {
 			m.followLine(w, c.Pane(w.pane), always)
 		}
 	}
-	if always && !m.covered() && !m.away() {
+	if always && !m.away() {
 		m.standLines()
 	}
 }
@@ -42,7 +42,7 @@ func (m *Model) followAlways() {
 // standLines gives the agents on the screen the lines they do not have yet.
 func (m *Model) standLines() {
 	for _, g := range m.layout().groups {
-		if g.tab == nil {
+		if g.tab == nil || g.tab.Kind != state.KindTerminal {
 			continue
 		}
 		t := m.tileOf(g)

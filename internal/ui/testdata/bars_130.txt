@@ -1,14 +1,14 @@
-| ≡ Menu   + New space    │  1   ×   build    ]0;evillogs   +   ◫ Split               ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ❯ 1  ×   ❯ build   ❯ ]0;evillogs   +   ◫ Split            ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                                                        |
 | · one                   │                                                                                                        |
-|                         │                                                                                                        |
+|   1 repos               │                                                                                                        |
 |      « Hide sidebar                                                                                                              |
 |                                                                                                                            1.0.0 |
 
-|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaa.aaaaaaaaaaaaa.aaa.aaaaaaaaa.............aaaaaaaaaaaa.aaaaaaaaa.aaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaaaaaaaa.aaaaaaaaaaaaaaa.aaa.aaaaaaaaa..........aaaaaaaaaaaa.aaaaaaaaa.aaaaaaa.aaa.aaaaaaaaaaa|
 |ccccccccccccaaaaaaaaaaaaab........................................................................................................|
 |dddeeedddddddddddddddddddb........................................................................................................|
-|.........................b........................................................................................................|
+|dddfffffffdddddddddddddddb........................................................................................................|
 |aaaaaaaaaaaaaaaaaaaaaaaaaa........................................................................................................|
 |...........................................................................................................................bbbbbbb|
 
@@ -17,4 +17,5 @@ b "\x1b[90m"
 c "\x1b[1;7;34m"
 d "\x1b[7m"
 e "\x1b[1;7m"
+f "\x1b[7;34m"
 cursor none

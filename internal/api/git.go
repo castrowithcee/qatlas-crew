@@ -42,7 +42,8 @@ type GitFolder struct {
 
 // PaneGit is how the directory stands that the pane a client has focused is
 // in. Git is set in a repository, Folder for a directory with repositories in
-// it, and neither without git.
+// it, and neither without git. In a tab without a terminal it is about the folder that
+// shows, and Pane is the tab.
 type PaneGit struct {
 	Pane   state.ID   `json:"pane"`
 	Dir    string     `json:"dir,omitempty"` // untrusted

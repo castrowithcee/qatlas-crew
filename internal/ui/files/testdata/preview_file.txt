@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  1   ×   +   ◫ Split                     ▱ Files   ❯ With terminal   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split                           ▱ Files   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │‹ Files  docs/orders.html
  · demo                  │ ✎ Edit   ◍ Preview in browser   ■ Stop preview   ❐ Copy path   ↦ Insert path
                          │────────────────────────────────────────────────────────────────────────────────────

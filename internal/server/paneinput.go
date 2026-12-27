@@ -1,8 +1,6 @@
 package server
 
 import (
-	"fmt"
-
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -25,7 +23,7 @@ func (c *client) paneInputSet(p api.PaneInputSet) (any, error) {
 	return nil, c.s.update(launch{}, func() error {
 		target := c.s.panes[p.Pane]
 		if target == nil {
-			return fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(p.Pane), 64))
+			return c.s.noPane(p.Pane)
 		}
 		target.passRight = p.RightClick == api.RightClickPane
 		return c.s.session.NotePane(p.Pane, state.EvPaneUpdated, 0)

@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │‹   1   ×  › +  ◫             ⤢   ↯ Actions |
+| ≡ Menu   + New space    │‹  ❯ 1  ×  › +  ◫             ⤢   ↯ Actions |
 | ❖ Spaces 3  ⚇ Agents 2  │                                            |
 | · 漢字漢字漢字漢字漢字…▾│                                            |
 |   機能/とて… ↑1234 ↓5678│                                            |

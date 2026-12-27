@@ -109,9 +109,16 @@ func (m *Model) barButton(id, text string, t target) barItem {
 	return barItem{id: id, target: t, text: " " + text + " ", w: m.method.StringWidth(text) + 2, style: look.Current().Button}
 }
 
-// TabName is the name of a tab, its position if it has none.
+// TabName is the name of a tab. One without is called by its position, or by what it shows and for which worktree.
 func TabName(sp *state.Space, t *state.Tab) string {
-	return clean(sp.TabName(t), false)
+	if t.Name != "" || t.Kind == state.KindTerminal {
+		return clean(sp.TabName(t), false)
+	}
+	name := kindTitle(t.Kind)
+	if g := groupOf(sp, t); g != nil {
+		name += " · " + clean(g.Name, false)
+	}
+	return name
 }
 
 func (m *Model) tabLabel(sp *state.Space, t *state.Tab) string {
@@ -278,7 +285,7 @@ func (m *Model) tabWidth(sp *state.Space, t *state.Tab, active bool) int {
 	if m.rename != nil && m.rename.tab == t.ID {
 		w = m.method.StringWidth(m.rename.String()) + tabExtra + closeWidth
 	} else {
-		w = m.method.StringWidth(m.tabLabel(sp, t)) + tabExtra
+		w = m.method.StringWidth(m.tabIcon(t)+m.tabLabel(sp, t)) + tabExtra
 		if m.closes(active) {
 			w += closeWidth
 		}
@@ -306,9 +313,14 @@ func (m *Model) addTab(row *rowItems, g group, t *state.Tab, w int) {
 	if closes {
 		w -= closeWidth
 	}
-	name := m.method.Truncate(m.tabLabel(m.space(), t), w-tabExtra, "…")
+	name := m.tabIcon(t) + m.tabLabel(m.space(), t)
+	if t.Kind == state.KindTerminal && m.method.StringWidth(name) > w-tabExtra {
+		name = m.tabLabel(m.space(), t) // which says more than the icon that most tabs have
+	}
+	name = m.method.Truncate(name, w-tabExtra, "…")
 	before := (w - m.method.StringWidth(name)) / 2
 	row.add("tab:"+id, m.pad(strings.Repeat(" ", before)+name, w), w, target{kind: onTab, id: t.ID}, style)
+	row.list[len(row.list)-1].icon = true
 	if closes {
 		row.add("close:"+id, "× ", closeWidth, target{kind: onClose, id: t.ID}, style)
 	}

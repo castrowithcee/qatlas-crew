@@ -20,7 +20,7 @@
 |│● 4 copied, paste in any folder on any│|
 |│  machine                             │|
 |└──────────────────────────────────────┘|
-| ≡ Switch   on one · 1                  |
+| ≡ Switch   on one · ❯ 1                |
 | 2 copies 0 % · 0 waiting · 0 working   |
 
 |........................................|

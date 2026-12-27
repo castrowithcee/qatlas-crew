@@ -6,7 +6,6 @@
 package server
 
 import (
-	"fmt"
 	"maps"
 	"strings"
 	"time"
@@ -415,7 +414,7 @@ func (c *client) paneMetadata(p api.PaneReportMetadata) (any, error) {
 	return nil, c.s.update(launch{}, func() error {
 		target := c.s.panes[p.Pane]
 		if target == nil {
-			return fmt.Errorf("%w: pane %q", state.ErrNotFound, truncate(string(p.Pane), 64))
+			return c.s.noPane(p.Pane)
 		}
 		if err := target.meta.apply(r, time.Now()); err != nil {
 			return err

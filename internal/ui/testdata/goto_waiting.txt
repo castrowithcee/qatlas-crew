@@ -5,7 +5,7 @@
 |   └─│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
 |     │ ○ all  ● waiting  ○ done  ○ working  ○ idle                                                  │     |
 |     │  one                                                                                         │     |
-|     │     ● 2  claude  blocked · /work/api/server                                                  │     |
+|     │     ● ❯ 2  claude  blocked · /work/api/server                                                │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -30,7 +30,7 @@
 |.eeeeb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
 |.....b.eeeee..hhhhhhhhh..eeeeee..eeeeeeeee..eeeeee..................................................b.....|
 |.....b.ddddee.......................................................................................b.....|
-|.....b.ffffiffffggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b.....|
+|.....b.ffffiffffffggggggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|

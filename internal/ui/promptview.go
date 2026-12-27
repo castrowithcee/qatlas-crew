@@ -266,7 +266,7 @@ func (m *Model) promptMessage(msg tea.Msg) bool {
 
 // focusPrompt takes the focus to the pane of a window, and with typed the keyboard to the window.
 func (m *Model) focusPrompt(w *promptWindow, typed bool) {
-	m.areas.focused, m.dirty = false, true
+	m.dirty = true
 	if typed {
 		m.takeKeys(w)
 	}

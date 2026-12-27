@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	// stateFormat 2 has one pane in every tab. Format 1 is read as well, see
-	// state.Saved.
+	// stateFormat 2 has at most one pane in every tab. Format 1 is read as well,
+	// see state.Saved.
 	stateFormat = 2
 	// saveEvery and settle together stay well below the five seconds of
 	// changes that may be lost.
@@ -239,6 +239,9 @@ func (s *Server) revive(saved state.Saved) {
 	s.resumeGap = r.gap
 	for _, sp := range saved.Session.Spaces {
 		for _, t := range sp.Tabs {
+			if t.Kind != state.KindTerminal {
+				continue
+			}
 			id := t.Pane.ID
 			p := newPane(s, id, s.savedLaunch(saved.Panes[id], r))
 			p.env = s.paneEnv(sp.ID, t.ID, id)
@@ -274,6 +277,9 @@ func checkSaved(v *state.Saved) error {
 		}
 		for _, t := range sp.Tabs {
 			names = append(names, t.Name, t.Pane.Name)
+			if t.Kind != state.KindTerminal && !validDir(t.Dir) {
+				return invalid("folder of tab %s", t.ID)
+			}
 		}
 	}
 	for _, name := range names {

@@ -52,7 +52,7 @@ func (s *stashes) name() string { return "Stashes" }
 
 func (s *stashes) typing() bool { return false }
 
-func (s *stashes) gitAt() api.GitAt { return api.GitAt{Space: s.at.space, Repo: s.repo} }
+func (s *stashes) gitAt() api.GitAt { return api.GitAt{Space: s.at.tab, Repo: s.repo} }
 
 func (s *stashes) refresh() {
 	if s.asking {

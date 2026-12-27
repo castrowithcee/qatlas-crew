@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │  1   ×   +   ◫ Split                                             ⤢   ↯ Actions |
+| ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                             ⤢   ↯ Actions |
 | ❖ Spaces 1  ⚇ Agents 0  │                                                                                |
 | · one     ┌──────────────────────────────────────────────────────────────────────────────────┐           |
 |           │ Run this for the first time?                                                   × │           |

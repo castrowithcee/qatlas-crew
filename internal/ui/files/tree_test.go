@@ -172,8 +172,7 @@ func TestUpLeadsOneFolderHigherToTheRoot(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			f := opened(t, 100, 40, nested())
 			f.press(esc)
-			sp, _ := f.client.Tab()
-			f.area.ShowDir(sp.ID, []string{"docs"})
+			f.area.ShowDir([]string{"docs"})
 			f.click("Files")
 			f.lists("..", "▸ api/", "guide.md", "same.txt")
 			f.open("api/")
@@ -209,8 +208,7 @@ func TestUpLeadsOneFolderHigherToTheRoot(t *testing.T) {
 func TestEscapeInAFolderOfTheSpaceGoesUp(t *testing.T) {
 	f := opened(t, 100, 40, nested())
 	f.press(esc)
-	sp, _ := f.client.Tab()
-	f.area.ShowDir(sp.ID, []string{"docs", "api"})
+	f.area.ShowDir([]string{"docs", "api"})
 	f.click("Files")
 	f.press(esc)
 	f.isAt("docs/api")
@@ -297,7 +295,7 @@ func TestTheTreeStaysWhileTheAreaIsHidden(t *testing.T) {
 	f := opened(t, 100, 40, d)
 	f.goAt("docs/api/deep.txt")
 	before := f.rows()
-	f.click("Files")
+	f.leave()
 	f.gone("deep.txt")
 	f.click("Files")
 	f.lists(before...)
@@ -311,7 +309,7 @@ func TestTheTreeStaysWhileTheAreaIsHidden(t *testing.T) {
 	f.area.shown = false
 	f.settle()
 	sp, _ := f.client.Tab()
-	f.send(ui.AreaShown{Space: sp.ID})
+	f.send(ui.AreaShown{Place: sp.ID})
 	f.settle()
 	f.see("code.go")
 	if l := f.area.at.below["src"]; l == nil || l.loading || len(l.entries) != 2 {

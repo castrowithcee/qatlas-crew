@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  1   ×   +   ◫ Split       ⎇ Git   ❯   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  ❯ 1     ⎇ Git ×   +   ◫   ⊞   ▱   ⎇   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │demo  main
  · demo                  │ + Stage   ✓ Commit   ⋯ More
    main                  │──────────────────────────────────────────────────────

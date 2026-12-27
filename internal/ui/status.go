@@ -9,6 +9,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
@@ -109,12 +110,12 @@ func (m *Model) spansWidth(spans []span) (w int) {
 	return w
 }
 
-// statusText is empty until the server has told about the focused pane, so
+// statusText is empty until the server has told about the active tab, so
 // that the stand of another one never shows as its own.
 func (m *Model) statusText() statusText {
 	out := statusText{branch: -1}
 	at, ok := m.client.PaneGit()
-	if !ok || at.Pane != m.client.Focused() {
+	if _, tab := m.client.Tab(); !ok || tab == nil || at.Pane != tab.Key() {
 		return out
 	}
 	out.dir = m.tilde(clean(at.Dir, false))
@@ -247,24 +248,14 @@ func (m *Model) statusClick(action string) {
 	case statusKeys:
 		m.showActions()
 	case statusRepo:
-		m.openFirst(func(a Area) bool { _, ok := a.(RepoShower); return ok })
+		m.openArea(state.KindGit)
 	case statusFolder:
-		m.openFirst(func(a Area) bool { _, ok := a.(FolderSummer); return ok })
+		m.openArea(state.KindOverview)
 	case statusUpdate:
 		m.update()
 	case statusPrompt:
 		m.openPrompt(m.client.Focused(), nil)
 	case statusTransfers:
 		m.showTransfers()
-	}
-}
-
-// openFirst opens the first available area that is wanted.
-func (m *Model) openFirst(wanted func(Area) bool) {
-	for _, i := range m.available() {
-		if wanted(m.areas.list[i-1]) {
-			m.openArea(i)
-			return
-		}
 	}
 }

@@ -237,7 +237,6 @@ func (m *Model) pick(i int) {
 	}
 	m.closePicker()
 	m.onMachine(on, destination{}, func(m *Model) {
-		m.toTerminal()
 		m.newSpaceIn(path)
 	})
 }

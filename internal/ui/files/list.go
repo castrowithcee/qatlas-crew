@@ -53,7 +53,7 @@ func (p *place) dir() []string {
 func (p *place) searching() bool { return p.browser != nil && p.browser.Searching() }
 
 func (p *place) at(path string) api.FilesAt {
-	return api.FilesAt{Space: p.space, Root: p.outside, Path: path}
+	return api.FilesAt{Space: p.tab, Root: p.outside, Path: path}
 }
 
 // newBrowser shows the folder root, with nothing in it yet. Without tree it lists one folder at a time.

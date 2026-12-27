@@ -89,12 +89,16 @@ var Actions = []Action{
 	{Name: "toggle_sidebar", Group: Everywhere, Help: "Show or hide the sidebar", Desc: "The list of spaces and agents"},
 	{Name: "fullscreen", Group: Everywhere, Help: "Full screen", Desc: "Only the terminals, and back"},
 	{Name: "cycle_area", Group: Everywhere, Help: "Next area", Desc: "Overview, Files or Git"},
-	{Name: "toggle_area_beside", Group: Everywhere, Help: "Area beside the panes", Desc: "Or over the whole width"},
 	{Name: "open_notification_target", Group: Everywhere, Help: "Go to the pane of the notification", Desc: "Where the last notice came from"},
 	{Name: "reload_config", Group: Everywhere, Help: "Read the settings file again", Desc: "After you have changed it"},
 	{Name: "doctor", Group: Everywhere, Help: "Doctor", Desc: "Check the setup and repair it"},
 	{Name: "update", Group: Everywhere, Help: "Update qcrew", Desc: "Get the newest version"},
 	{Name: "detach", Group: Everywhere, Help: "Detach, programs go on", Desc: "Programs go on"},
+}
+
+// gone are the actions of earlier versions, with what there is instead.
+var gone = map[string]string{
+	"toggle_area_beside": "Overview, Files and Git are tabs now, which any group can hold",
 }
 
 // IsGlobal reports an action that is about no space, tab or pane.

@@ -13,9 +13,12 @@ func TestSecretIsWiped(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f := newFleet(t, "one")
 		var got string
+		f.on("area:files")
+		f.settle()
+		of := f.model.activeArea()
 		ask := func() []byte {
 			got, f.areas[0].text = "", ""
-			areaHost{f.model, 1, f.model.areas.set}.AskSecret(SecretQuestion{
+			areaHost{f.model, of}.AskSecret(SecretQuestion{
 				Title: "Password for sudo", Accept: "Open", Cancel: loadedMsg{"Files given up"},
 				Answer: func(secret []byte) tea.Msg { got = string(secret); return loadedMsg{"Files answered"} },
 			})
@@ -43,6 +46,7 @@ func TestSecretIsWiped(t *testing.T) {
 		want("esc", typed, "", "Files given up")
 		typed = ask()
 		f.goTo("one")
+		f.opened()
 		want("another machine", typed, "", "Files given up")
 		if f.areas[1].text != "" {
 			t.Errorf("the area of the other machine got %q", f.areas[1].text)
@@ -53,8 +57,10 @@ func TestSecretIsWiped(t *testing.T) {
 // The keys and the mouse work as in every field, on the bytes behind the marks.
 func TestSecretIsEdited(t *testing.T) {
 	f := start(t, wide, 24, onePane)
-	f.model.areas.list = []Area{&testArea{title: "Files", available: true}}
-	areaHost{f.model, 1, f.model.areas.set}.AskSecret(SecretQuestion{
+	f.offer(&testArea{title: "Files"})
+	f.on("area:files")
+	f.settle()
+	areaHost{f.model, f.model.activeArea()}.AskSecret(SecretQuestion{
 		Title: "Password for sudo", Accept: "Open", Answer: func([]byte) tea.Msg { return nil },
 	})
 	want := func(what, value string) {

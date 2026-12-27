@@ -40,7 +40,8 @@ type PaneZoom struct {
 var StyleSequence = regexp.MustCompile("\x1b\\[[0-9;:]*m")
 
 // Neighbor is the pane in the stack on one side of that of another one, empty at an
-// edge. Of several tabs there it is that of the active one.
+// edge. Of several tabs there it is that of the active one, or the tab itself if it
+// has no terminal.
 type Neighbor struct {
 	Pane state.ID `json:"pane"`
 }

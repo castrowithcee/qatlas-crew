@@ -20,7 +20,7 @@ var groups = map[string]string{
 	"config": "Check, reload and reset the settings file, or print the defaults",
 	"space":  "List, create, focus, rename, move and close spaces",
 	"stack":  "List, split, focus, resize and fill the stacks of tabs of a space",
-	"tab":    "List, create, focus, rename, move and close tabs, each with one pane",
+	"tab":    "List, create, open, focus, rename, move and close tabs",
 	"pane":   "List, split off, arrange, focus, close, read and drive panes, each in a tab of a stack",
 	"layout": "Save the arrangement of stacks and tabs and build it again",
 

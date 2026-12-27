@@ -313,6 +313,9 @@ func (s *Server) result(method string) any {
 		return s.stacks()
 	case api.MethodTabCreate:
 		return api.Created{Pane: s.session.LastPane(me, s.session.LastSpace(me))}
+	case api.MethodTabOpen:
+		v, _ := s.session.View(me)
+		return api.TabOpened{Space: v.Space, Stack: v.Stack, Tab: v.Tab}
 	case api.MethodConfigReload, api.MethodConfigCheck:
 		return api.ConfigReloaded{Problems: s.problems}
 	}
@@ -326,7 +329,9 @@ func (s *Server) snapshot() api.State {
 	}
 	for _, sp := range s.session.Spaces {
 		for _, t := range sp.Tabs {
-			st.Panes = append(st.Panes, s.describe(t.Pane.ID))
+			if t.Kind == state.KindTerminal {
+				st.Panes = append(st.Panes, s.describe(t.Pane.ID))
+			}
 		}
 	}
 	if s.popup != "" {
@@ -338,24 +343,25 @@ func (s *Server) snapshot() api.State {
 
 // params holds the arguments of all methods that change the layout.
 type params struct {
-	ID        state.ID `json:"id"`
-	Space     state.ID `json:"space"`
-	Stack     state.ID `json:"stack"`
-	Tab       state.ID `json:"tab"`
-	Pane      state.ID `json:"pane"`
-	Direction string   `json:"direction"`
-	Side      string   `json:"side"`
-	Ratio     float64  `json:"ratio"`
-	Name      string   `json:"name"`
-	With      state.ID `json:"with"`
-	Mode      string   `json:"mode"`
-	OneTab    bool     `json:"one_tab"`
-	Index     int      `json:"index"`
-	Cols      int      `json:"cols"`
-	Rows      int      `json:"rows"`
-	Group     state.ID `json:"group"`
-	Right     string   `json:"right_click"`
-	AutoName  bool     `json:"auto_name"`
+	ID        state.ID   `json:"id"`
+	Kind      state.Kind `json:"kind"`
+	Space     state.ID   `json:"space"`
+	Stack     state.ID   `json:"stack"`
+	Tab       state.ID   `json:"tab"`
+	Pane      state.ID   `json:"pane"`
+	Direction string     `json:"direction"`
+	Side      string     `json:"side"`
+	Ratio     float64    `json:"ratio"`
+	Name      string     `json:"name"`
+	With      state.ID   `json:"with"`
+	Mode      string     `json:"mode"`
+	OneTab    bool       `json:"one_tab"`
+	Index     int        `json:"index"`
+	Cols      int        `json:"cols"`
+	Rows      int        `json:"rows"`
+	Group     state.ID   `json:"group"`
+	Right     string     `json:"right_click"`
+	AutoName  bool       `json:"auto_name"`
 
 	Background any `json:"background"` // a color in client.theme
 }
@@ -412,6 +418,8 @@ func (s *Server) handle(method string, raw json.RawMessage) error {
 			return err
 		}
 		return focus(tab.Pane.ID, nil)
+	case api.MethodTabOpen:
+		return s.openTab(p)
 	case api.MethodPaneSplit:
 		return focus(s.session.SplitPane(p.Pane, sides[p.Direction], p.Ratio))
 	}

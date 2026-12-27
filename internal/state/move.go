@@ -121,7 +121,7 @@ func (s *Session) checkTarget(from *Tab, m Move) error {
 		return err
 	case to == from:
 		return fmt.Errorf("%w: the pane is in that tab already", ErrInvalid)
-	case m.Target != "" && m.Target != to.Pane.ID:
+	case m.Target != "" && m.Target != to.Key():
 		return fmt.Errorf("%w: pane %q is not in tab %q", ErrNotFound, m.Target, m.Tab)
 	case m.Side != 0 && !m.Side.valid():
 		return invalidDirection(m.Side)

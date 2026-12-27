@@ -66,7 +66,7 @@ func TestTextThatIsNoDrop(t *testing.T) {
 		}
 		// The user has gone on before the files are found.
 		f.send(does(func(m *Model) {
-			areaHost{m, 1, m.areas.set}.DropFiles(api.FilesAt{Root: "/srv"}, "", file)
+			anArea(m).DropFiles(api.FilesAt{Root: "/srv"}, "", file)
 			m.showKeys()
 		}))
 		f.settle()

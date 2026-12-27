@@ -24,6 +24,30 @@ func (s *Server) newTab(p params) (state.ID, error) {
 	return s.session.NewTab(p.Space, p.Name, p.Group)
 }
 
+// openTab is tab.open, which always shows the tab. A folder is "/work", or that of the
+// worktree group. The caller holds mu.
+func (s *Server) openTab(p params) error {
+	if p.Space == "" {
+		p.Space = s.session.LastSpace(me)
+	}
+	sp, err := s.session.FindSpace(p.Space)
+	if err != nil {
+		return err
+	}
+	if t := sp.Showing(p.Kind, p.Group); t != nil {
+		return s.session.SelectTab(me, t.ID)
+	}
+	dir := "/work"
+	if _, g, err := s.session.FindPlace(p.Group); err == nil && g != nil {
+		dir = g.Path
+	}
+	id, err := s.session.NewTabOf(p.Kind, dir, p.Space, p.Stack, p.Name, p.Group)
+	if err != nil {
+		return err
+	}
+	return s.session.SelectTab(me, id)
+}
+
 // stack answers the methods on stacks. The caller holds mu.
 func (s *Server) stack(method string, p params) error {
 	switch method {
@@ -73,7 +97,11 @@ func (s *Server) view() *api.View {
 	}
 	shown, _ := s.session.ShownTabs(me)
 	active, _ := s.session.ActiveTabs(me)
-	return &api.View{Client: v.ID, Space: v.Space, Stack: v.Stack, Tab: v.Tab, Pane: v.Pane, Shown: shown, Active: active}
+	out := &api.View{Client: v.ID, Space: v.Space, Stack: v.Stack, Tab: v.Tab, Pane: v.Pane, Shown: shown, Active: active}
+	if v.Pane == "" {
+		out.Terminal = s.session.LastPane(me, v.Space)
+	}
+	return out
 }
 
 // stacks answers stack.list for the space in view. The caller holds mu.

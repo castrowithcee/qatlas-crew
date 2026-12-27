@@ -225,7 +225,7 @@ func TestLateAnswersAreDropped(t *testing.T) {
 	f.area.loadRepos(f.area.at)
 	f.settle()
 	c.refresh() // still open while the repository changes
-	f.area.pick(repoMsg{f.area.at, "lib"})
+	f.area.pick(repoMsg{"lib"})
 	f.settle()
 	f.see("lib.go", "lib  main")
 	f.gone("guide.md")

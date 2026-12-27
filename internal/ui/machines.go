@@ -3,6 +3,7 @@ package ui
 import (
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
@@ -16,15 +17,14 @@ import (
 // to. An id of a space, tab or pane means something only on its machine, so
 // everything the model remembers about one is dropped with the machine.
 type machineState struct {
-	all     *machines.Manager             // nil for a user interface of one client
-	areas   func(c *client.Client) []Area // makes those of a machine
-	now     machines.Machine              // the one that shows, as the model knows it
-	heading *destination                  // where to go there, nil for nowhere
-	closed  map[string]string             // the notices the user has closed, by machine
+	all     *machines.Manager // nil for a user interface of one client
+	now     machines.Machine  // the one that shows, as the model knows it
+	heading *destination      // where to go there, nil for nowhere
+	closed  map[string]string // the notices the user has closed, by machine
 	setup   setupState
 }
 
-// destination is a place on a machine: a pane, or else a space or worktree
+// destination is a place on a machine: a pane or a tab without one, or else a space or worktree
 // group. Empty, it is where the user was last. then runs once there.
 type destination struct {
 	pane, space state.ID
@@ -89,24 +89,22 @@ func (s viewed) Ordered(fn func()) {
 }
 
 // NewModel returns a user interface for c alone, which has the given room for
-// panes, the sidebar as side says, and offers the areas on the right of the tab
-// row.
-func NewModel(c *client.Client, room api.Size, side *Sidebar, areas ...Area) *Model {
+// panes, the sidebar as side says, and what areas makes in the tabs without a terminal.
+func NewModel(c *client.Client, room api.Size, side *Sidebar, areas AreaMaker) *Model {
 	one := machineState{now: machines.Machine{State: machines.Connected, Client: c}}
 	return newModel(one, c, room, side, areas)
 }
 
 // NewMachines is NewModel for all machines the user is connected to. It starts
-// on the selected one. areas makes the areas for a client, for they show what is
-// on its machine.
-func NewMachines(all *machines.Manager, room api.Size, side *Sidebar, areas func(*client.Client) []Area) *Model {
-	one := machineState{all: all, areas: areas, now: all.Selected(), closed: map[string]string{}}
+// on the selected one.
+func NewMachines(all *machines.Manager, room api.Size, side *Sidebar, areas AreaMaker) *Model {
+	one := machineState{all: all, now: all.Selected(), closed: map[string]string{}}
 	c := orNone(one.now.Client)
 	if one.now.Client != nil {
 		one.closed[one.now.ID] = "" // its settings are checked at the start
 	}
 	side.Host = remote.Host(one.now.Target)
-	return newModel(one, c, room, side, areas(c))
+	return newModel(one, c, room, side, areas)
 }
 
 // findHome learns the home and the name of the server's machine. Without
@@ -230,10 +228,8 @@ func (m *Model) lost() []string {
 func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	m.dropScripts()
 	before, pop := m.machine.now, m.pop
-	for i := range m.areas.list {
-		if _, told := m.areas.told[i+1]; told {
-			m.deliver(i+1, AreaHidden{})
-		}
+	for _, a := range slices.Clone(m.areas.tabs) {
+		m.hideArea(a)
 	}
 	m.forget()
 	if before.Client != nil {
@@ -243,8 +239,7 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 	m.side.Host = remote.Host(sel.Target)
 	m.findHome()
 
-	m.areas = areaState{list: m.machine.areas(m.client.Client), set: m.areas.set + 1, beside: m.areas.beside, width: m.areas.width, split: m.areas.split}
-	m.attach()
+	m.areas = areaState{make: m.areas.make}
 	m.side.tabs = map[state.ID]state.ID{}
 	m.side.firstSpace, m.side.firstAgent, m.side.seenSpace, m.side.seenAgent = 0, 0, sideSeen{}, sideSeen{}
 	m.rows, m.started, m.problems = map[state.ID]rowScroll{}, false, nil
@@ -273,27 +268,31 @@ func (m *Model) turnTo(sel machines.Machine, lines ...string) {
 // comeBack goes on with a new connection to the machine that shows. The ids are
 // still those the user interface knows.
 func (m *Model) comeBack(sel machines.Machine) {
-	pop, focused := m.pop, m.client.Focused()
+	pop, at := m.pop, state.ID("")
+	if _, tab := m.client.Tab(); tab != nil {
+		at = tab.Key()
+	}
 	m.client.GiveUp()
 	m.pop = pop // a late refusal opens nothing
 	m.machine.now, m.client = sel, m.showing(sel.Client)
 	m.dropModal()
 	m.images.pictures, m.started = nil, false // its session may be empty at first
-	for _, a := range m.areas.list {
-		if r, ok := a.(Reconnector); ok {
+	for _, a := range slices.Concat(m.areas.tabs, m.areas.left) {
+		a.told = false // so that AreaShown comes again
+		if r, ok := a.Area.(Reconnector); ok {
 			r.Reconnect(m.client.Client)
 		}
 	}
 	m.store()
 	waiting := m.areas.waiting
-	m.areas.waiting, m.areas.told = nil, nil // so that AreaShown comes again
+	m.areas.waiting = nil
 	for _, msg := range waiting {
-		m.broadcast(msg)
+		msg.fire(m)
 	}
 	m.introduce()
 	m.relayout()
 	if m.machine.heading == nil {
-		m.machine.heading = &destination{pane: focused}
+		m.machine.heading = &destination{pane: at}
 	}
 	m.goOn()
 }
@@ -314,9 +313,7 @@ func (m *Model) goOn() {
 	}
 	m.machine.heading = nil
 	m.client.Ordered(func() {
-		if _, tab := m.paneByID(to.pane); tab != nil {
-			m.focusPane(to.pane)
-		} else if to.pane == "" && to.space != "" {
+		if !m.focusKey(to.pane) && to.pane == "" && to.space != "" {
 			m.openEntry(to.space) // which looks for it
 		}
 		if to.then != nil {

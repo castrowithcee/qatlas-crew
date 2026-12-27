@@ -29,7 +29,8 @@ var statusStands = map[string]api.PaneGit{
 
 func (f *fixture) stand(at api.PaneGit) {
 	f.t.Helper()
-	at.Pane, at.Dir = f.client.Focused(), "/home/ann/repos/shop\x1b-api"
+	_, tab := f.client.Tab()
+	at.Pane, at.Dir = tab.Key(), "/home/ann/repos/shop\x1b-api"
 	f.server.SetPaneGit(at)
 	f.settle()
 }
@@ -44,10 +45,9 @@ func startStatus(t *testing.T, width int) (*fixture, *reposArea, *summaryArea) {
 	t.Helper()
 	f := start(t, width, 8, onePane)
 	f.model.home = "/home/ann"
-	git := &reposArea{testArea{title: "Git", available: true}}
-	sum := &summaryArea{testArea{title: "Overview", available: true}}
-	f.model.areas.list = []Area{sum, git}
-	f.send(wakeMsg{})
+	git := &reposArea{testArea{title: "Git"}}
+	sum := &summaryArea{testArea{title: "Overview"}}
+	f.offer(sum, git)
 	return f, git, sum
 }
 
@@ -112,15 +112,16 @@ func TestStatusLineClicks(t *testing.T) {
 	f, git, sum := startStatus(t, 100)
 	f.stand(statusStands["dirty"])
 	f.on("status:repo")
-	if f.model.shownArea() != Area(git) {
+	f.settle()
+	if a := f.model.activeArea(); a == nil || a.Area != Area(git) {
 		t.Error("Git is not open")
 	}
 	f.stand(statusStands["repos"])
 	f.on("status:folder")
-	if f.model.shownArea() != Area(sum) {
+	f.settle()
+	if a := f.model.activeArea(); a == nil || a.Area != Area(sum) {
 		t.Error("the overview is not open")
 	}
-	f.model.closeArea()
 	f.on("actions")
 	if list, ok := f.model.pop.(*searchList); !ok || list.title != actionsTitle {
 		t.Errorf("open is %T", f.model.pop)

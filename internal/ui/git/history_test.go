@@ -188,38 +188,18 @@ func TestBranches(t *testing.T) {
 func TestFolderWithOnlyRepositoriesInside(t *testing.T) {
 	d := demo()
 	d.repos, d.byName["a"], d.byName["b"] = []string{"a", "b"}, d.byName[""], d.byName[""]
-	d.fail = true
 	f := start(t, 120, 24, d)
 	sp, _ := f.client.Tab()
 	f.server.SetGit(sp.ID, api.Git{})
 	f.settle()
 	f.gone("Git")
-	asked := func() (n int) {
-		for _, q := range f.server.Requests() {
-			if q.Method == api.MethodGitRepos {
-				n++
-			}
-		}
-		return n
-	}
-	asked()
-	d.set(func() { d.fail = false })
-	f.send(tea.WindowSizeMsg{Width: 120, Height: 24})
-	f.settle()
-	if n := asked(); n != 0 {
-		t.Errorf("asked %d times within the wait", n)
-	}
-	f.clock = f.clock.Add(probeEvery)
-	f.send(tea.WindowSizeMsg{Width: 121, Height: 24})
-	f.settle()
-	f.screen()
+	f.server.SetFolder(sp.ID, api.GitFolder{Repos: 2})
 	f.settle()
 	f.click("Git")
 	f.see("a  main")
 	// A question that fails leaves the area where it is.
 	d.set(func() { d.fail = true })
-	f.clock = f.clock.Add(probeEvery)
-	f.send(tea.WindowSizeMsg{Width: 120, Height: 24})
+	f.area.loadRepos(f.area.at)
 	f.settle()
 	f.see("a  main")
 }

@@ -6,8 +6,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-
-	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
 // updateWindow is the title of the window that asks about v1.1.0.
@@ -122,13 +120,15 @@ type keptArea struct {
 	work Work
 }
 
-func (a *keptArea) Unsaved(state.ID) Work { return a.work }
-func (a *keptArea) Store() tea.Cmd        { return nil }
+func (a *keptArea) Unsaved() Work  { return a.work }
+func (a *keptArea) Store() tea.Cmd { return nil }
 
 func TestUpdateKeepsUnsavedWork(t *testing.T) {
 	f := start(t, wide, 20, panes)
 	u := updating(f, "v1.1.0")
-	f.model.areas.list = []Area{&keptArea{testArea{title: "Files", available: true}, WorkAtRisk}}
+	f.offer(&keptArea{testArea{title: "Files"}, WorkAtRisk})
+	f.on("area:files")
+	f.settle()
 	ask := func() {
 		f.model.do("update")
 		f.settle()

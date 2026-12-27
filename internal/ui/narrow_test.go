@@ -300,10 +300,9 @@ const oneGroup = "one group shows alone, so there is no border to move"
 
 // senseless are the actions the narrow view has nothing for.
 var senseless = map[string]string{
-	"toggle_sidebar":     "there is no sidebar",
-	"toggle_area_beside": "there is no room beside the panes",
-	"cycle_area":         "the switcher lists the areas by name",
-	"resize_mode":        oneGroup, "resize_pane_left": oneGroup, "resize_pane_down": oneGroup,
+	"toggle_sidebar": "there is no sidebar",
+	"cycle_area":     "the switcher lists the areas by name",
+	"resize_mode":    oneGroup, "resize_pane_left": oneGroup, "resize_pane_down": oneGroup,
 	"resize_pane_up": oneGroup, "resize_pane_right": oneGroup,
 }
 
@@ -335,16 +334,18 @@ func TestOwnCommandsAndAreasByTapping(t *testing.T) {
 	f.choose("run it")
 	f.sends(api.MethodCommandRun)
 
-	files := &testArea{title: "Files", available: true}
-	f.model.areas.list = []Area{files}
-	f.line("area:1")
+	files := &testArea{title: "Files"}
+	f.offer(files)
+	f.line("area:files")
+	f.settle()
 	f.took(files, "shown")
-	if f.model.layout().area.Y != 0 || !f.model.covered() {
-		t.Error("the area does not cover the terminal")
+	l := f.model.layout()
+	if at := l.here(); at != (Rect{0, 0, f.model.width, l.foot.Y}) {
+		t.Errorf("the files do not fill the screen: %+v", at)
 	}
 	f.on("back")
 	f.settle()
-	if f.model.shownArea() != nil {
+	if f.shownKind() != state.KindTerminal {
 		t.Error("no way back to the terminal")
 	}
 }
@@ -426,8 +427,8 @@ func TestNarrowScreens(t *testing.T) {
 		f.server.Describe(api.Pane{ID: ids[0], Status: api.StatusRunning, Title: "vim main.go", Agent: "claude",
 			AgentStatus: api.AgentBlocked, Program: "claude"})
 		f.server.SetAgents(f.model.space().Tabs[0].ID, api.AgentBlocked)
-		files := &testArea{title: "Files", available: true}
-		f.model.areas.list = []Area{files}
+		files := &testArea{title: "Files"}
+		f.offer(files)
 		f.settle()
 		f.show(ids[0], cursorAt(3, 1), "left", "pane")
 		f.snapshot(name + "terminal")

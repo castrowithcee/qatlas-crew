@@ -5,12 +5,12 @@
 |   └─│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
 |     │ ● all  ○ waiting  ○ done  ○ working  ○ idle                                                  │     |
 |     │  one                                                                                         │     |
-|     │     · 1  shell  /work/api                                                                    │     |
-|     │     ● 2  claude  blocked · /work/api/server                                                  │     |
-|     │     ● 3  codex  working · /work/web                                                          │     |
-|     │     · logs  shell  /var/log                                                                  │     |
+|     │     · ❯ 1  shell  /work/api                                                                  │     |
+|     │     ● ❯ 2  claude  blocked · /work/api/server                                                │     |
+|     │     ● ❯ 3  codex  working · /work/web                                                        │     |
+|     │     · ❯ logs  shell  /var/log                                                                │     |
 |     │  two                                                                                         │     |
-|     │     · fix-rounding · 1  shell  /work/trees/rounding                                          │─────|
+|     │     · ❯ fix-rounding · 1  shell  /work/trees/rounding                                        │─────|
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -30,12 +30,12 @@
 |.eeeeb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
 |.....b.hhhhh..eeeeeeeee..eeeeee..eeeeeeeee..eeeeee..................................................b.....|
 |.....b.ddddee.......................................................................................b.....|
-|.....b.fffffffffgggggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b.....|
-|.....b.....i....ddddddeeeeeeeeeeeeeeeeeeeeeeeeeeee..................................................b.....|
-|.....b.....j....dddddeeeeeeeeeeeeeeeeeeeee..........................................................b.....|
-|.....b.....e.......dddddeeeeeeeeee..................................................................b.....|
+|.....b.fffffffffffgggggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b.....|
+|.....b.....i......ddddddeeeeeeeeeeeeeeeeeeeeeeeeeeee................................................b.....|
+|.....b.....j......dddddeeeeeeeeeeeeeeeeeeeee........................................................b.....|
+|.....b.....e.........dddddeeeeeeeeee................................................................b.....|
 |.....b.ddddee.......................................................................................b.....|
-|.....b.....e...................dddddeeeeeeeeeeeeeeeeeeeeee..........................................beeeee|
+|.....b.....e.....................dddddeeeeeeeeeeeeeeeeeeeeee........................................beeeee|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|

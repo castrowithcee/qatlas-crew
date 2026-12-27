@@ -22,17 +22,17 @@ func TestDraftSurvivesTheConnection(t *testing.T) {
 	f.press(tea.Key{Code: 'X', Text: "X"})
 	f.server.Answer(api.MethodDraftWrite, func(json.RawMessage) (any, string) { return clienttest.Silent, "" })
 	f.pause()
-	if got := f.area.Unsaved(""); got != ui.WorkPending {
+	if got := f.area.Unsaved(); got != ui.WorkPending {
 		t.Fatalf("the draft is in state %d", got)
 	}
 	text := f.text()
 	f.client.Close()
 	f.client.GiveUp()
-	if got := f.area.Unsaved(""); got != ui.WorkAtRisk {
+	if got := f.area.Unsaved(); got != ui.WorkAtRisk {
 		t.Errorf("without a connection the draft is in state %d", got)
 	}
 	f.area.Store()
-	if got := f.area.Unsaved(""); got != ui.WorkAtRisk {
+	if got := f.area.Unsaved(); got != ui.WorkAtRisk {
 		t.Errorf("nothing can store it, but it is in state %d", got)
 	}
 
@@ -49,7 +49,7 @@ func TestDraftSurvivesTheConnection(t *testing.T) {
 		if err := c.Sync(); err != nil {
 			t.Fatal(err)
 		}
-		return f.area.Unsaved("") == ui.WorkStored
+		return f.area.Unsaved() == ui.WorkStored
 	})
 	if f.text() != text {
 		t.Errorf("the editor holds %q, want %q", f.text(), text)

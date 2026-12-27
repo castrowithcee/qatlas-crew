@@ -14,9 +14,6 @@ import (
 
 // TipAt implements ui.Tipper. The filter field and the cards have no tooltip.
 func (a *Area) TipAt(x, y int) (tui.Target, bool) {
-	if a.at == nil {
-		return tui.Target{}, false
-	}
 	if t, ok := ui.TargetAt(a.keys, x, y); ok {
 		if id, button := look.ActionClicked(tui.MouseResult{Item: t.Item}); button {
 			t.Tip = a.actionTip(id, t.Rect.Width)

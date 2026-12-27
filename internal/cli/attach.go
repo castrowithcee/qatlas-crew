@@ -18,6 +18,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/remote/setup"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/store"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/files"
@@ -162,15 +163,22 @@ func here() *ui.Here {
 // machines, that of --remote stands alone.
 func surface(c *client.Client, f *far, side *ui.Sidebar, o manager.Options) (m *ui.Model, leave func() bool) {
 	side.SnippetSync = true
-	areas := func(c *client.Client) []ui.Area {
-		repos := git.New(c)
-		list := files.New(c)
-		list.SudoKeep = side.SudoKeep
-		return []ui.Area{overview.New(c, repos, side), list, repos}
+	areas := func(c *client.Client, t *state.Tab) ui.Area {
+		switch t.Kind {
+		case state.KindOverview:
+			return overview.New(c, side)
+		case state.KindFiles:
+			list := files.New(c)
+			list.SudoKeep = side.SudoKeep
+			return list
+		case state.KindGit:
+			return git.New(c)
+		}
+		return nil
 	}
 	if f != nil {
 		side.Extra = f.extra
-		return ui.NewModel(c, o.Size, side, areas(c)...), func() bool { c.Close(); return false }
+		return ui.NewModel(c, o.Size, side, areas), func() bool { c.Close(); return false }
 	}
 	all := manager.New(o)
 	return ui.NewMachines(all, o.Size, side, areas), func() bool {
@@ -205,7 +213,7 @@ func loadSidebar(s *session.Session, f *far) (*ui.Sidebar, error) {
 var clientCapabilities = []string{proto.CapScreenDelta, proto.CapPixelMouse, proto.CapAllKeys, proto.CapScreenLinks,
 	proto.CapScreenImages, proto.CapScreenMatches, proto.CapCursorDefault, proto.CapNotify, proto.CapBackground,
 	proto.CapPasteGuard, proto.CapPasteImage, proto.CapHandover, proto.CapTransfer, proto.CapPaneInset,
-	proto.CapPaneInsetRows, proto.CapScripts}
+	proto.CapPaneInsetRows, proto.CapScripts, proto.CapTabKinds}
 
 // open connects to the server of the session, here or with f elsewhere.
 func open(s *session.Session, f *far, side *ui.Sidebar, stdout io.Writer) (*proto.Conn, error) {

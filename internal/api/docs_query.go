@@ -9,7 +9,7 @@ var queryDocs = map[string]string{
 	"api.PaneZoom.mode":   "toggle (default), on or off",
 	"api.PaneRead.colors": "keep the escape sequences for colors and styles",
 
-	"api.Neighbor.pane": "the pane of the active tab on that side, empty at an edge",
+	"api.Neighbor.pane": "the pane of the active tab on that side, that tab itself if it has no terminal, empty at an edge",
 	"api.Edges.left":    "the stack of the pane reaches the left edge of its space",
 	"api.Edges.right":   "the stack reaches the right edge",
 	"api.Edges.up":      "the stack reaches the upper edge",

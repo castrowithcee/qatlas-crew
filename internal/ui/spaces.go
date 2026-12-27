@@ -57,7 +57,6 @@ func (m *Model) switchSpace(n int) {
 }
 
 func (m *Model) showAgent(e agentEntry) {
-	m.areas.focused, m.dirty = false, true
 	m.openAgent(e.view.ID, e.info.ID)
 }
 

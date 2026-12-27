@@ -1,4 +1,4 @@
- ≡ Menu   + New space    │  1   ×   +   ◫ Split                                 ⎇ Git   ❯ With terminal   ⤢   ↯ Actions
+ ≡ Menu   + New space    │  ❯ 1     ⎇ Git ×   +   ◫ Split                  ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │demo  main
  · demo                  │ + Stage   ⌫ Discard   ✓ Commit   ⌕ Find   ⎇ Branches   ◷ History   ▤ Stashes   ⋯ More
    main                  │──────────────────────────────────────────────────────────────────────────────────────────────

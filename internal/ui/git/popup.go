@@ -60,9 +60,6 @@ func opensMenu(a look.Action) bool { return a.ID == buttonActions }
 
 // Actions implements ui.ActionLister.
 func (a *Area) Actions() []look.Action {
-	if a.at == nil {
-		return nil
-	}
 	var out []look.Action
 	for _, b := range a.bottom() {
 		out = append(out, look.Action{ID: b.ID, Label: b.Label, Answer: true})
@@ -89,5 +86,5 @@ func (a *Area) MenuEntries() []ui.MenuEntry {
 // Typing implements ui.ActionLister.
 func (a *Area) Typing() bool {
 	v := a.current()
-	return a.at != nil && a.at.job == nil && v != nil && v.typing()
+	return a.at.job == nil && v != nil && v.typing()
 }

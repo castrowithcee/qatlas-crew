@@ -208,11 +208,17 @@ func TestClosingASpaceWithoutAsking(t *testing.T) {
 	two := f.space("two").ID
 	f.model.askCloseSpace(two)
 	f.want(target2(api.MethodSpaceClose, two))
-	f.model.areas.list = []Area{&keptArea{testArea{title: "Files", available: true}, WorkAtRisk}}
+	f.offer(&keptArea{testArea{title: "Files"}, WorkAtRisk})
+	f.model.client.Act(api.MethodSpaceSelect, api.Target{ID: f.space("three").ID})
+	f.settle()
+	f.on("area:files")
+	f.requests()
 	f.model.askCloseSpace(f.space("three").ID)
 	f.asks("Close space?")
 	f.want()
-	f.model.pop, f.model.areas.list = nil, nil
+	f.model.pop = nil
+	f.model.client.Act(api.MethodSpaceSelect, api.Target{ID: f.space("one").ID})
+	f.requests()
 	last := f.model.space().Tabs[0] // the last one of its space
 	f.model.closeTabID(last.ID)
 	f.want(target2(api.MethodTabClose, last.ID))

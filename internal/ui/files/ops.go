@@ -360,20 +360,17 @@ func (a *Area) named(msg namedMsg) {
 
 // moved takes the buffers along to a new name, with their drafts, and what is open in the tree.
 func (a *Area) moved(root, from, to string) {
-	for _, p := range a.places {
-		if p.root == root {
-			p.reopenAs(from, to)
-		}
+	p := a.at
+	if p.root == root {
+		p.reopenAs(from, to)
 	}
 	for _, b := range a.under(root, from) {
 		old := b.at()
 		delete(a.buffers, bufferKey(b.root, b.path))
 		b.path = to + strings.TrimPrefix(b.path, from)
 		a.buffers[bufferKey(b.root, b.path)] = b
-		for _, p := range a.places {
-			if p.edit == b && p.file != nil {
-				p.file.path = b.path
-			}
+		if p.edit == b && p.file != nil {
+			p.file.path = b.path
 		}
 		b.draft.kept, b.draft.stored, b.draft.tried = false, -1, -1
 		b.changes++ // an answer about the old name no longer counts

@@ -103,7 +103,7 @@ func checkIDs(s *Session, panes map[ID]SavedPane) error {
 			if hugeSize(t.Cols, t.Rows) {
 				return fmt.Errorf("%w: huge tab in space %q", ErrInvalid, sp.ID)
 			}
-			ids = append(ids, t.ID, t.Pane.ID)
+			ids = append(ids, t.ID, t.Key())
 		}
 	}
 	for id := range panes {

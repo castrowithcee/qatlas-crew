@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/castrowithcee/qatlas-crew/internal/client"
 	"github.com/castrowithcee/qatlas-crew/internal/notify"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
@@ -73,9 +74,9 @@ var prefixCases = map[string]keyCase{
 	"g":       dialogTitled("Go to"),
 	"&":       dialogTitled("Snippets"),
 	"shift+t": shows(func(f *fixture) bool { return f.model.rename != nil }),
-	// There is no area here, area_test has them.
-	"a": shows(func(f *fixture) bool { return f.model.shownArea() == nil }),
-	"d": shows(func(f *fixture) bool { return f.model.shownArea() == nil }),
+	"a": {want: `tab.open {"kind":"files","space":"$space","stack":"$stack","focus":true}`, before: func(f *fixture) {
+		f.model.areas.make = func(*client.Client, *state.Tab) Area { return &testArea{title: "Files"} }
+	}},
 	// Tab 1 is open.
 	"1": shows(func(f *fixture) bool { _, tab := f.client.Tab(); return tab.ID == f.client.Spaces()[0].Tabs[0].ID }),
 	"2": asks(`tab.select {"id":"$tab2"}`),
@@ -134,6 +135,7 @@ func TestKeysAfterThePrefix(t *testing.T) {
 			want := strings.NewReplacer(
 				"$1", string(sp.Tabs[0].Pane.ID), "$2", string(sp.Tabs[1].Pane.ID), "$space", string(sp.ID),
 				"$tab1", string(sp.Tabs[0].ID), "$tab2", string(sp.Tabs[1].ID),
+				"$stack", string(f.client.Stack()),
 			).Replace(c.want)
 			if c.before != nil {
 				c.before(f)
