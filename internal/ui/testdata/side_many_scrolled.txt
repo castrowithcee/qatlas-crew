@@ -1,4 +1,4 @@
-| + New space   ≡ Menu    │  1   ×   +   ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
+| ≡ Menu   + New space    │  1   ×   +   ✎ Edit prompt   ◫ Split   ⤢   ↯ Actions |
 | Spaces                  │                                                      |
 | · space-13             ▕│                                                      |
 | · space-14             ▕│                                                      |
@@ -20,7 +20,7 @@
 |      « Hide sidebar                                                            |
 |                                                                                |
 
-|aaaaaaaaaaaaa.aaaaaaaa...bcccccccc.aaa.aaaaaaaaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
+|aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaaaaaaaa.aaaaaaaaa.aaa.aaaaaaaaaaa|
 |ddddddd..................b......................................................|
 |.b......................eb......................................................|
 |.b......................eb......................................................|
