@@ -67,7 +67,6 @@ type Model struct {
 	aim        *tabAim                // the dragged tab, nil while none is
 	rows       map[state.ID]rowScroll // by group
 	full       bool                   // only the terminals show
-	peek       bool                   // the way out of full screen shows
 	drag       drag
 	pop        overlay    // the open menu or dialog, nil if none
 	secret     *secretAsk // the question of AskSecret on the screen
@@ -288,6 +287,7 @@ func (m *Model) sync() {
 	m.stopLost()
 	m.takeNotifications()
 	m.takeBehind()
+	m.takeLeftBehind()
 	m.noteAgents()
 	m.watchAlerts()
 	m.sayRenewed()
@@ -329,11 +329,8 @@ func (m *Model) keyPress(k hostKey) {
 		m.clearSelection()
 	}
 	m.clearTexts()
-	if m.peek {
-		m.peek, m.dirty = false, true
-	}
 	switch {
-	case m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
+	case m.recordKey(k), m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
 	case k.IsRepeat && m.imageKey(k): // which reads already
 	default:
 		repeats := k.IsRepeat && m.swallowed[k.Code]
@@ -479,9 +476,6 @@ func (m *Model) draw(c *canvas) *tea.Cursor {
 	m.drawFoot(c, l)
 	if at := m.drawSearch(c, l); at != nil {
 		cursor = at
-	}
-	if m.full && m.peek {
-		c.text(0, 0, fullWidth, " ⤢ ", look.Current().Button)
 	}
 	if m.picker != nil {
 		cursor = m.drawPicker(c)

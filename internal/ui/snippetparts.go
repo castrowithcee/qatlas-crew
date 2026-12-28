@@ -41,14 +41,13 @@ func (f *snippetForm) build(m *Model, width int, own bool, view int) formBuild {
 	b.messages(partName)
 	b.source()
 	b.kind()
+	b.systems()
 	b.fileField()
 	b.text()
 	b.lost()
 	b.argsField()
 	b.vars()
 	b.tags()
-	b.systems()
-	b.shells()
 	return b
 }
 
@@ -263,14 +262,11 @@ func (b *formBuild) tags() {
 	b.y++
 }
 
+// systems are those a snippet is offered on, all of them while none is chosen.
 func (b *formBuild) systems() {
 	f := b.f
-	label := "Offered on"
-	if len(f.os) == 0 {
-		label += ", all of them while none is chosen"
-	}
-	b.label(label)
-	var chips []formChip
+	b.label("Offered on")
+	chips := []formChip{pick("os:all", "All", len(f.os) == 0, func() { f.os = nil })}
 	for _, o := range [][2]string{{snippets.OSLinux, "Linux"}, {snippets.OSMacOS, "macOS"}, {snippets.OSWindows, "Windows"}} {
 		on := slices.Contains(f.os, o[0])
 		chips = append(chips, pick("os:"+o[0], o[1], on, func() {
@@ -282,19 +278,5 @@ func (b *formBuild) systems() {
 		}))
 	}
 	b.chips(chips)
-}
-
-// shells is which shell a command is written for.
-func (b *formBuild) shells() {
-	f := b.f
-	if f.kind != snippets.KindCommand {
-		return
-	}
 	b.y++
-	b.label("Written for")
-	var chips []formChip
-	for _, s := range [][2]string{{snippets.ShellSh, "sh, bash, zsh"}, {snippets.ShellPowerShell, "PowerShell"}} {
-		chips = append(chips, pick("sh:"+s[0], s[1], f.shell == s[0], func() { f.shell = s[0] }))
-	}
-	b.chips(chips)
 }

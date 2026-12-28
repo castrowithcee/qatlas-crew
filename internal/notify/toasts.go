@@ -19,6 +19,9 @@ type Toast struct {
 	Position string
 	// Level says how the toast is meant where Kind does not.
 	Level Level
+	// Leftovers says that a click shows the leftover processes of Machine, "" for this one.
+	Leftovers bool
+	Machine   string
 }
 
 // Level is how a toast without a Kind is meant.

@@ -28,7 +28,7 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 			menu := func(m *Model) { m.spaceMenu(t.id, g.X, g.Y) }
 			m.onMachine(t.machine, destination{space: t.id}, menu)
 		}
-	case onHost, onHostFold:
+	case onHost:
 		open = func() { m.hostMenu(t.machine, g.X, g.Y) }
 	case onTab, onClose:
 		open = func() { m.tabMenu(t.id, g.X, g.Y) }
@@ -56,7 +56,7 @@ func (m *Model) contextGesture(t target, g Gesture) bool {
 // longPressable are the surfaces that wait for a long press. Everywhere else a
 // slow click stays a click.
 func longPressable(k targetKind) bool {
-	return k == onSpace || k == onHost || k == onHostFold || k == onTab || k == onNewTab || k == onScreen || k == onFrame || k == onAgent || k == onSwitchItem
+	return k == onSpace || k == onHost || k == onTab || k == onNewTab || k == onScreen || k == onFrame || k == onAgent || k == onSwitchItem
 }
 
 // waitsLong reports whether a press there may become a long one.
@@ -282,6 +282,7 @@ func (m *Model) globalMenu(x, y int) {
 			as: "Read the settings file again"},
 		sep,
 		entry{label: doctorTitle, run: (*Model).showDoctor, key: m.boundKey("doctor", 0)},
+		entry{label: leftoversTitle, run: (*Model).showLeftovers, key: m.boundKey("leftovers", 0)},
 	)
 	if !newer {
 		entries = append(entries, m.updateEntries()...)

@@ -89,6 +89,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodSentinelDisable: (*control).sentinelSwitch,
 
 	api.MethodLeftoverList: (*control).leftoverList,
+	api.MethodLeftoverEnd:  (*control).leftoverEnd,
 }
 
 // addCommands builds the tree from the method table and the commands that only

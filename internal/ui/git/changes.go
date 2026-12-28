@@ -218,6 +218,16 @@ func (c *changes) move(by int) {
 	c.reveal(c.rowOf(i))
 }
 
+// bring reveals the selected entry where the list shows and the wheel had taken the entry out of it.
+func (c *changes) bring() bool {
+	row := c.rowOf(c.selected())
+	if row < 0 || c.layout.listRows == 0 || !c.layout.wide && c.opened || row >= c.top && row < c.top+c.layout.listRows {
+		return false
+	}
+	c.reveal(row)
+	return true
+}
+
 // reveal scrolls the list so that row shows, with the heading above it.
 func (c *changes) reveal(row int) {
 	if row > 0 && c.rows[row-1].entry < 0 {

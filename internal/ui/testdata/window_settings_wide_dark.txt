@@ -15,11 +15,11 @@
 |   │  Integrations     │ Columns. This terminal is 106 columns wide                                  ▐│   |
 |   │  Sentinel         │                                                                             ▐│   |
 |   │  Prompt editor    │ Tooltips                                                               ● on ▐│   |
-|   │  Snippets         │ What a button does, when the pointer rests on it                            ▕│   |
-|   │  Files            │                                                                             ▕│   |
-|   │  Notifications    │ Redraw on focus                                                        ● on ▕│   |
-|   │  Updates          │ When the terminal gets the focus back                                       ▕│   |
-|   │  Input methods    │                                                                             ▕│   |
+|   │  Keys             │ What a button does, when the pointer rests on it                            ▕│   |
+|   │  Snippets         │                                                                             ▕│   |
+|   │  Files            │ Redraw on focus                                                        ● on ▕│   |
+|   │  Notifications    │ When the terminal gets the focus back                                       ▕│   |
+|   │  Updates          │                                                                             ▕│   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯ § |
 

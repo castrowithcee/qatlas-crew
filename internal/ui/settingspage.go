@@ -45,6 +45,7 @@ type settingsPage struct {
 	listRows  int    // that showed last
 	reveal    bool   // the list scrolls to the value in effect
 
+	keys   keysSection
 	agents []api.Integration // of the section Integrations, nil until the server has answered
 	// of the section Sentinel: nil until the server has answered, noSentinel if it does not know it.
 	sentinel   *api.Sentinel
@@ -146,7 +147,7 @@ func (p *settingsPage) show(m *Model, section int) {
 	n := len(settingsSections)
 	p.section, p.picking = (section+n)%n, false
 	p.at, p.first, p.editing, p.note, p.list, p.inSources = 0, 0, "", "", "", false
-	p.query, p.inSearch, p.hits = renaming{}, false, nil
+	p.query, p.inSearch, p.hits, p.keys = renaming{}, false, nil, keysSection{}
 	if load := settingsSections[p.section].load; load != nil {
 		load(m, p)
 	}
@@ -220,22 +221,33 @@ func (p *settingsPage) edit(m *Model, key, text string) {
 }
 
 // typedKey takes a key while a value is typed.
-func (p *settingsPage) typedKey(m *Model, k tea.Key) {
+func (p *settingsPage) typedKey(m *Model, k tea.Key, l settingsLayout) {
+	if p.revealTyped(m, l) && (k.Code == tea.KeyEnter || k.Code == tea.KeyKpEnter) {
+		return
+	}
 	before := p.input.String()
 	done, commit := p.input.edit(m, k)
 	if p.input.String() != before {
 		p.note = "" // what is typed now was not refused
 	}
+	p.searchKeys()
 	switch {
 	case commit:
 		p.commit(m)
 	case done:
+		if p.editing == keySearchField {
+			p.keys.query = ""
+		}
 		p.editing, p.note = "", ""
 	}
 	m.relayout()
 }
 
 func (p *settingsPage) commit(m *Model) {
+	if p.editing == keySearchField {
+		p.editing = ""
+		return
+	}
 	now := p.file.Value(p.editing)
 	value := settingValue(now, p.input.String())
 	if value == now || m.saveSetting(p, p.editing, value) {
@@ -270,11 +282,11 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	if p.searchTakes(m, k) {
 		return
 	}
+	l := p.layout(m)
 	if p.editing != "" {
-		p.typedKey(m, k)
+		p.typedKey(m, k, l)
 		return
 	}
-	l := p.layout(m)
 	if p.partKey(m, k, l) {
 		return
 	}
@@ -308,13 +320,14 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	}
 }
 
-// partKey gives the key to the open list or the panel of the snippet sources, if one takes it.
+// partKey gives the key to the open list or the panel of the snippet sources, if one takes it, else it may only bring
+// the control with the keyboard back into view.
 func (p *settingsPage) partKey(m *Model, k tea.Key, l settingsLayout) bool {
 	if l.list.open() {
 		p.listKey(m, k, l.list)
 		return true
 	}
-	return p.snippets() && p.sourcesKey(m, k)
+	return p.snippets() && p.sourcesKey(m, k) || p.revealControl(m, l, k)
 }
 
 func (p *settingsPage) paste(m *Model, text string) {
@@ -324,6 +337,7 @@ func (p *settingsPage) paste(m *Model, text string) {
 	} else if p.editing != "" {
 		p.input.Insert(text)
 		p.note = ""
+		p.searchKeys()
 		m.relayout()
 	} else if p.inSources && m.sources.open {
 		m.sources.panel.Paste(text)
@@ -386,7 +400,7 @@ func (p *settingsPage) gesture(m *Model, t target, g Gesture) {
 	case t.action == "sources":
 		p.sourcesGesture(m, g)
 	case g.Kind == WheelStep && !g.Sideways:
-		p.scroll(m, g.Steps)
+		p.scroll(m, g.Steps*wheelRows)
 	case t.action == actField && m.fieldGesture(&p.input, g):
 		m.relayout()
 	case t.action == "search":

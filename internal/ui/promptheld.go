@@ -28,6 +28,7 @@ type heldPrompt struct {
 	As        string   `json:"as"`
 	Insert    bool     `json:"insert"`
 	Placed    bool     `json:"placed"`
+	Doubted   bool     `json:"doubted"`
 }
 
 // holdPrompts keeps the windows with text for the next client. What cannot be kept so is left to keepPrompts.
@@ -45,7 +46,7 @@ func (m *Model) holdPrompts() {
 		text, _ := w.editor.Snapshot()
 		line, column := w.editor.Position()
 		held = append(held, heldPrompt{w.home.id, w.home.target, w.home.sshConfig, w.home.session, w.pane, text, line, column,
-			w.took, w.as, w.insert, w.placed || w.writing})
+			w.took, w.as, w.insert, w.placed || w.writing, w.doubted})
 		of = append(of, w)
 	}
 	if len(held) == 0 || writeHeld(p.Dir, held) != nil {
@@ -108,7 +109,7 @@ func (m *Model) restorePrompt(h heldPrompt) {
 	editor.Paste(h.Text[:at])
 	in := home{h.Machine, h.Target, h.SSHConfig, h.Session}
 	w := &promptWindow{pane: h.Pane, home: in, editor: editor, as: h.As, size: m.promptSizeOf(in, h.Pane),
-		took: h.Took, insert: h.Insert, placed: h.Placed, late: true, restored: true}
+		took: h.Took, insert: h.Insert, placed: h.Placed, doubted: h.Doubted, late: true, restored: true}
 	if h.Placed {
 		w.note = "It is not known whether the text was sent."
 	}

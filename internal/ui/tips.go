@@ -7,6 +7,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -52,8 +53,12 @@ var buttonTips = map[string]string{
 	sentinelSwitchOn:      "Check what agents are about to run",
 	sentinelRenew:         "Put the hook of Sentinel back",
 	sentinelSwitchOff:     "Run without the check again",
-	setUpLabel:            "Copy qcrew to this machine",
-	updateThere:           "Bring that machine up to date", updateHere: "Bring this qcrew up to date",
+	setUpLabel:            "Install the qcrew for its system there",
+	"After the prefix":    "Record a key that follows the prefix", "On its own": "Record a key that acts at once",
+	"Use this key": "Write it to the settings file", "Another key": "Record again",
+	"Move here": "Take it from what has it now", "Move and reset": "Take the default key back",
+	"Reset all": "Give every key its default",
+	updateThere: "Bring that machine up to date", updateHere: "Bring this qcrew up to date",
 	restartThere: "Restart the server on that machine", openDoctor: "Check and repair the setup here",
 }
 
@@ -106,6 +111,9 @@ func (l settingsLayout) controlTip(i int) string {
 			continue
 		}
 		c, name := it.controls[i], cmp.Or(it.label, it.hint)
+		if c.tip != "" {
+			return c.tip
+		}
 		switch c.kind {
 		case switchControl:
 			return "Switch " + name + " on or off"
@@ -148,6 +156,9 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 	if t.kind == onMode && t.action == actSpaceList {
 		return "Pick a space from the list"
 	}
+	if v, ok := m.viewOf(t.machine); t.kind == onHost && ok && v.State == machines.LoginNeeded {
+		return "" // a click signs in
+	}
 	at := frameTips[t.kind]
 	return Tip("", at.sentence, m.tipKey(t.kind, at.action), r.Width)
 }
@@ -159,14 +170,15 @@ var frameTips = map[targetKind]struct{ sentence, action string }{
 	onNext:        {"Show the tabs after", ""},
 	onSplitButton: {"A new terminal left, right, above or below", ""},
 	onEditPrompt:  {"Write the input of this agent in an editor of its own", ""},
-	onFull:        {"Only the terminals, and back", "fullscreen"}, onUnfull: {"Leave full screen", "fullscreen"},
+	onFull:        {"Only the terminals, and back", "fullscreen"}, onUnfull: {"Exit full screen", "fullscreen"},
 	onNotice: {"Close this notice", ""}, onToast: {"Go to the pane of the notification", "open_notification_target"},
 	onSideToggle: {"Show or hide the sidebar", "toggle_sidebar"},
 	onNewSpace:   {"Open a folder on this or another machine", "new_workspace"},
 	onSort:       {"Order the agents by space or by urgency", ""},
 	onSpacesTab:  {"List the spaces", ""}, onAgentsTab: {"List the agents of all spaces", ""},
-	onMenu:     {"Settings, keys, snippets and everything about Crew", ""},
-	onHostFold: {"Fold or unfold the spaces of this machine", ""}, onGroups: {"Fold or unfold the worktrees", ""},
+	onMenu:   {"Settings, keys, snippets and everything about Crew", ""},
+	onHost:   {"Fold or unfold the spaces of this machine", ""},
+	onPinned: {"Fold or unfold the pinned spaces", ""}, onGroups: {"Fold or unfold the worktrees", ""},
 	onFloatClose: {"Close this popup", ""}, onMode: {"Leave this mode", ""},
 }
 

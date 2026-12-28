@@ -212,11 +212,11 @@ func TestSidebarScrolls(t *testing.T) {
 	x, y := f.find(at(0))
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y}, tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y})
 	f.mustHave(false, at(0), at(1))
-	f.mustHave(true, at(2), pane(0))
+	f.mustHave(true, at(2*wheelRows), pane(0))
 	f.send(wakeMsg{}) // news do not scroll it back
 	f.mustHave(false, at(0))
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelUp, X: x, Y: y})
-	f.mustHave(true, at(1))
+	f.mustHave(true, at(wheelRows))
 	x, y = f.find(pane(0))
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: x, Y: y})
 	f.mustHave(false, pane(0))
@@ -444,7 +444,7 @@ func TestHideSidebar(t *testing.T) {
 	f.send(keys("ctrl+b", "b")...)
 	f.want(resize(100-sideStrip, 19))
 	f.send(keys("ctrl+b", "f")...)
-	f.want(resize(100, 21))
+	f.want(resize(100, 20))
 	f.mustHave(false, "sidetoggle")
 	f.send(keys("ctrl+b", "b")...) // nothing to hide
 	f.want()

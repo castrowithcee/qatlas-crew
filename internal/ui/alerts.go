@@ -318,7 +318,10 @@ func (m *Model) openToast() {
 		return
 	}
 	m.alerts.toasts.Close(m.now())
-	if t.Pane != "" {
+	switch {
+	case t.Leftovers:
+		m.showMachine(t.Machine, destination{then: (*Model).showLeftovers})
+	case t.Pane != "":
 		m.openKey(t.Pane)
 	}
 	m.tellDue()

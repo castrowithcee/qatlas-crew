@@ -4,6 +4,7 @@ package pty
 
 import (
 	"os"
+	"sync"
 	"syscall"
 	"time"
 	"unsafe"
@@ -20,6 +21,70 @@ type memoryCounters struct {
 	quotaPeakPaged, quotaPaged  uintptr
 	quotaPeakNonPaged, nonPaged uintptr
 	pagefile, peakPagefile      uintptr
+}
+
+// Windows has no signals: the windows of a process are asked to close, then it
+// is terminated. A process without a window can only be terminated.
+const endStages = 2
+
+var procPostMessage = windows.NewLazySystemDLL("user32.dll").NewProc("PostMessageW")
+
+const wmClose = 0x0010
+
+// closeWindow is made once: the number of callbacks of a program is limited.
+var closeWindow = sync.OnceValue(func() uintptr {
+	return windows.NewCallback(func(window windows.HWND, asked *closing) uintptr {
+		var pid uint32
+		if _, err := windows.GetWindowThreadProcessId(window, &pid); err == nil && pid == asked.pid {
+			if r, _, _ := procPostMessage.Call(uintptr(window), wmClose, 0, 0); r != 0 {
+				asked.some = true
+			}
+		}
+		return 1
+	})
+})
+
+type closing struct {
+	pid  uint32
+	some bool
+}
+
+// openRunning opens the process if it still runs. The pid is not reused while
+// the handle is open.
+func openRunning(id ProcessID, access uint32) (windows.Handle, bool) {
+	h, err := windows.OpenProcess(access|windows.SYNCHRONIZE|windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(id.PID))
+	if err != nil {
+		return 0, false
+	}
+	if state, err := windows.WaitForSingleObject(h, 0); err != nil || state != uint32(windows.WAIT_TIMEOUT) ||
+		processCreated(h) != id.Start {
+		closeHandles(h)
+		return 0, false
+	}
+	return h, true
+}
+
+func running(id ProcessID) bool {
+	h, ok := openRunning(id, 0)
+	if ok {
+		closeHandles(h)
+	}
+	return ok
+}
+
+// signalLeftover reports whether the process was asked to end.
+func signalLeftover(id ProcessID, stage int) bool {
+	h, ok := openRunning(id, windows.PROCESS_TERMINATE)
+	if !ok {
+		return false
+	}
+	defer closeHandles(h)
+	if stage > 0 {
+		return windows.TerminateProcess(h, exitKilled) == nil
+	}
+	asked := &closing{pid: uint32(id.PID)}
+	_ = windows.EnumWindows(closeWindow(), unsafe.Pointer(asked))
+	return asked.some
 }
 
 func findLeftovers(session string, open map[string][]ProcessID) ([]Leftover, error) {

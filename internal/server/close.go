@@ -1,6 +1,7 @@
 package server
 
 import (
+	"runtime"
 	"slices"
 	"strings"
 
@@ -30,8 +31,20 @@ func (c *client) closeCheck(p api.Target) (any, error) {
 			out.Programs = []string{name}
 		}
 		out.Detached = c.s.detached(pane)
+		out.EndsDetached = c.s.endsDetached(runtime.GOOS)
 		return out, nil
 	}), nil
+}
+
+// endsDetached says which detached processes closing ends by itself on goos.
+func (s *Server) endsDetached(goos string) string {
+	switch {
+	case goos == "windows": // the job object of a pane holds all its processes
+		return api.EndsAll
+	case s.settings != nil && s.settings.Config().Tabs.EndLeftovers:
+		return api.EndsOthers
+	}
+	return ""
 }
 
 // detached are the processes that left the terminal of the pane. A failed search

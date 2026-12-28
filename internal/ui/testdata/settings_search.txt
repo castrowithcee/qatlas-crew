@@ -15,12 +15,12 @@
 |   │  Integrations     │ Least width                                                    8          ▾  │   |
 |   │  Sentinel         │ Columns                                                                      │   |
 |   │  Prompt editor    │                                                                              │   |
+|   │  Keys             │                                                                              │   |
 |   │  Snippets         │                                                                              │   |
 |   │  Files            │                                                                              │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
 |   │  Input methods    │                                                                              │   |
-|   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
 |   │                   │                                                                              │   |

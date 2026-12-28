@@ -53,16 +53,24 @@ func (m *Model) readFirst(w *promptWindow, text string, send bool) {
 			err = json.Unmarshal(res, &out)
 		}
 		unseen := out.Text != "" && out.Text != w.took && out.Text != text
-		if err == nil && !unseen {
+		again := err == nil && out.Insert && w.doubted
+		if err == nil && !unseen && !again {
 			w.state, w.insert = out.State, out.Insert
 			m.putPrompt(w, text, send)
 			return
 		}
 		w.writing = false
 		w.editor.SetReadOnly(false)
-		if err != nil {
+		switch {
+		case again:
+			w.note = "Not applied: the agent may have your text already."
+			if send {
+				w.note = "Not sent: the agent may have your text already."
+			}
+			m.askPaste(w, send, "The connection ended while it was on its way. Pasted again, the agent can get it twice.")
+		case err != nil:
 			m.unreadField(w, send, err)
-		} else {
+		default:
 			w.joinField(text, out)
 		}
 		m.catchUp(w, false)
@@ -102,6 +110,11 @@ func (m *Model) unreadField(w *promptWindow, send bool, err error) {
 	if !errors.As(err, &e) || e.Code != api.CodePromptRefused || m.machineOf(w).Pane(w.pane).AgentStatus == api.AgentBlocked {
 		return
 	}
+	m.askPaste(w, send, does)
+}
+
+// askPaste asks whether the text is pasted into a field that is not read, under the note that says why.
+func (m *Model) askPaste(w *promptWindow, send bool, does string) {
 	w.refused = &dialog{title: "Edit prompt", lines: []string{w.note, does}, buttons: []string{"Paste", "Keep editing"}, at: 1,
 		picks: []func(*Model){func(m *Model) { m.pasteUnread(w, send) }, nil}}
 }

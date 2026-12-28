@@ -210,13 +210,13 @@ func TestGoToStaysOnItsEntry(t *testing.T) {
 func TestGoToByMouse(t *testing.T) {
 	f, ids := going(t, wide, 14)
 	f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: wide / 2, Y: 7})
-	if f.goList().chosen == rowsOf(ids, 0)[0] {
-		t.Error("the wheel does not move")
+	list := f.goList()
+	if list.chosen != rowsOf(ids, 0)[0] {
+		t.Errorf("the wheel chose %q", list.chosen)
 	}
 	for range 20 {
 		f.press("down")
 	}
-	list := f.goList()
 	if last := rowsOf(ids, 4)[0]; list.chosen != last || !f.has("row:"+last) {
 		t.Errorf("chosen %q is not in sight", list.chosen)
 	}

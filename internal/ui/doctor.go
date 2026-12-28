@@ -26,6 +26,7 @@ type doctorWindow struct {
 	outcomes []string
 	failed   string // why there is no report
 	fixes    []kit.Finding
+	listed   bool // the report names processes that the list of leftovers shows
 
 	button string // the chosen one, by its label
 	first  int    // the first line that shows
@@ -62,6 +63,7 @@ func (s doctorMsg) fire(m *Model) {
 		w.busy, w.fixing, m.repairing = false, false, nil
 		w.report, w.outcomes, w.failed = s.report, s.outcomes, s.failed
 		w.fixes = doctor.Repairable(s.report)
+		w.listed = m.listsLeftovers(s.report)
 		w.first = 0
 		w.ClearSelection()
 	} else {

@@ -229,13 +229,27 @@ func (w *transferWindow) scroll(m *Model, by int) {
 // choose goes by from the chosen transfer to another one, or scrolls where there is none.
 func (w *transferWindow) choose(m *Model, by int) {
 	jobs := m.transfers.jobs
-	now, _ := w.chosen(m)
+	now, ok := w.chosen(m)
+	if ok && w.reveal(m, now.ID) {
+		return
+	}
 	at := slices.IndexFunc(jobs, func(j transfer.Job) bool { return j.ID == now.ID }) - by // the newest is first
 	if at < 0 || at >= len(jobs) {
 		w.scroll(m, by)
 		return
 	}
 	w.pick(m, jobs[at].ID)
+}
+
+// reveal brings the chosen transfer back into view and reports whether none of it showed.
+func (w *transferWindow) reveal(m *Model, job int) bool {
+	l, lines := w.layout(m)
+	end := min(w.first+l.content.Height, len(lines))
+	if l.content.Height == 0 || slices.ContainsFunc(lines[min(w.first, end):end], func(one transferLine) bool { return one.job == job }) {
+		return false
+	}
+	w.pick(m, job)
+	return true
 }
 
 // pick chooses a transfer and brings its start into view.
@@ -256,6 +270,8 @@ func (w *transferWindow) pick(m *Model, job int) {
 func (w *transferWindow) press(m *Model, label string) {
 	j, ok := w.chosen(m)
 	switch {
+	case ok && label != transferClose && w.reveal(m, j.ID):
+		return
 	case label == transferClose || !ok:
 		m.closePopup()
 		return
@@ -330,7 +346,7 @@ func (w *transferWindow) place(m *Model, add func(Surface, target)) {
 func (w *transferWindow) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		w.scroll(m, g.Steps)
+		w.scroll(m, g.Steps*wheelRows)
 	case w.Gesture(w.text(m), g, g.X, g.Y):
 		m.dirty = true
 	case g.Kind == Click && t.kind == onOutside:

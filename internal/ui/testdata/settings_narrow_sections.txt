@@ -15,12 +15,12 @@
 |  Integrations                          |
 |  Sentinel                              |
 |  Prompt editor                         |
+|  Keys                                  |
 |  Snippets                              |
 |  Files                                 |
 |  Notifications                         |
 |  Updates                               |
 |  Input methods                         |
-| ────────────────────────────────────── |
 |                                        |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
@@ -45,7 +45,7 @@
 |........................................|
 |........................................|
 |........................................|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|........................................|
 |........................................|
 
 a "\x1b[1m"

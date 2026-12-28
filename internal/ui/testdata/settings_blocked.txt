@@ -15,11 +15,11 @@
 |   │  Integrations     │                                                                              │   |
 |   │  Sentinel         │                                                                              │   |
 |   │  Prompt editor    │                                                                              │   |
+|   │  Keys             │                                                                              │   |
 |   │  Snippets         │                                                                              │   |
 |   │  Files            │                                                                              │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
-|   │  Input methods    │                                                                              │   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 

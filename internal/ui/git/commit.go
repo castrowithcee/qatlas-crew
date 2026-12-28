@@ -225,6 +225,16 @@ func (c *commit) move(by int) {
 	}
 }
 
+// bring reveals the selected file where the list shows and the wheel had taken the file out of it.
+func (c *commit) bring() bool {
+	return c.width > 0 && !c.inDiff && c.list.bring(slices.IndexFunc(c.rows, func(r commitRow) bool { return r.file == c.sel }))
+}
+
+// brought reports that key s acts on the selected file and only brought it back into view.
+func (c *commit) brought(s string, moves bool) bool {
+	return (moves && s != "pgup" && s != "pgdown" || s == "enter" || s == "m") && c.bring()
+}
+
 // openDiff turns to the diff of the selected file.
 func (c *commit) openDiff() {
 	if c.sel < len(c.files) {
@@ -244,6 +254,9 @@ func (c *commit) back() {
 
 func (c *commit) key(s string) {
 	by, moves := step(s, c.list.rows, len(c.rows))
+	if c.brought(s, moves) {
+		return
+	}
 	switch {
 	case c.hunkKey(s):
 	case s == "m":
@@ -328,7 +341,9 @@ func (c *commit) press(id string) {
 	case buttonNext, buttonSplit:
 		c.pressDiff(id)
 	case buttonActions:
-		c.h.a.menu(c.h, 1, c.h.top+1)
+		if !c.bring() {
+			c.h.a.menu(c.h, 1, c.h.top+1)
+		}
 	}
 }
 

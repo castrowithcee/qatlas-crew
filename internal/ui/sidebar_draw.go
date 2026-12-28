@@ -13,6 +13,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/client/machines"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
@@ -232,6 +233,12 @@ func (m *Model) drawSpaces(c *canvas, p sideParts) {
 	list.each(func(i int, r Rect) {
 		e := entries[i]
 		drawCut(c, list, i, r)
+		if e.empty {
+			if !p.strip {
+				c.line(r.X+1, r.Y, r.Width-1, span{"  No spaces", look.Current().Quiet})
+			}
+			return
+		}
 		if e.space == nil {
 			m.drawHostRow(c, r, e, p.strip)
 			return
@@ -285,14 +292,24 @@ func (m *Model) drawSpace(c *canvas, r Rect, e sideEntry, current bool) {
 		c.line(r.X+r.Width-1, r.Y, 1, span{fold, look.Current().Focus})
 	}
 	if r.Height > 1 {
-		m.drawGit(c, Rect{r.X + 3, r.Y + 1, r.Width - 3, 1}, e.view.c, e.space.ID)
+		at := Rect{r.X + 3, r.Y + 1, r.Width - 3, 1}
+		var tail []span
+		if e.pin {
+			limit := at.Width
+			if hasGit(e.view.c, e.space.ID) {
+				limit /= 2 // the branch keeps the rest
+			}
+			tail = m.pinTail(e, limit)
+		}
+		m.drawGit(c, at, e.view.c, e.space.ID, tail...)
 	}
 }
 
 // drawGit shows the branch of a space, or the number of repositories in its
 // folder, the changed files and the commits to push and pull. The numbers keep
-// their room; the branch is cut.
-func (m *Model) drawGit(c *canvas, r Rect, from *client.Client, space state.ID) {
+// their room; the branch is cut. tail follows, after a separator if anything
+// stands before it.
+func (m *Model) drawGit(c *canvas, r Rect, from *client.Client, space state.ID, tail ...span) {
 	var head string
 	var counts []span
 	room := r.Width
@@ -312,8 +329,26 @@ func (m *Model) drawGit(c *canvas, r Rect, from *client.Client, space state.ID) 
 		head = strconv.Itoa(sum.Repos) + " repos"
 		count("", sum.Files, changedStyle())
 	}
+	if head != "" && len(tail) > 0 {
+		counts = append(counts, span{" · ", look.Current().Quiet})
+		room -= 3
+	}
+	for _, s := range tail {
+		room -= m.method.StringWidth(s.text)
+	}
 	head = m.method.Truncate(head, max(room, 1), "…")
-	c.line(r.X, r.Y, r.Width, append([]span{{head, branchStyle()}}, counts...)...)
+	c.line(r.X, r.Y, r.Width, append(append([]span{{head, branchStyle()}}, counts...), tail...)...)
+}
+
+// pinTail names the machine of a space below "Pinned", and how it stands while
+// it is not reached.
+func (m *Model) pinTail(e sideEntry, limit int) []span {
+	tail := []span{{m.method.Truncate(machineName(e.view.Machine), max(limit, 1), "…"), look.Current().Quiet}}
+	if e.view.State != machines.Connected {
+		mark, style := hostWords(e.view.Machine)
+		tail = append(tail, span{" " + mark, style})
+	}
+	return tail
 }
 
 func (m *Model) drawAgents(c *canvas, p sideParts) {

@@ -5,11 +5,13 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -18,6 +20,9 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/skills"
 )
+
+// skillTimeout is the limit of a wait, minutes in the skill.
+var skillTimeout = regexp.MustCompile(`--timeout \d+m`)
 
 // skillShell runs lines of the skill the way an agent in a pane does.
 type skillShell struct {
@@ -30,7 +35,8 @@ func (s *skillShell) run(line string) string {
 	s.t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), deadline)
 	defer cancel()
-	script := `qcrew() { "$QCREW_TEST_PROGRAM" test-control "$@"; }` + "\n" + strings.ReplaceAll(line, "PANE ", s.pane+" ")
+	quick := skillTimeout.ReplaceAllString(line, "--timeout 20s")
+	script := `qcrew() { "$QCREW_TEST_PROGRAM" test-control "$@"; }` + "\n" + strings.ReplaceAll(quick, "PANE ", s.pane+" ")
 	if rest, ok := strings.CutSuffix(script, "PANE"); ok {
 		script = rest + s.pane
 	}
@@ -39,7 +45,11 @@ func (s *skillShell) run(line string) string {
 	cmd.Env = append(os.Environ(), "PWD="+s.dir, "QCREW_TEST_PROGRAM="+s.exe)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		s.t.Fatalf("%s: %v: %s", line, err, out)
+		var screen bytes.Buffer
+		if s.pane != "" {
+			RunControl([]string{"pane", "read", s.pane}, strings.NewReader(""), &screen, &screen)
+		}
+		s.t.Fatalf("%s: %v: %s\nthe pane shows:\n%s", line, err, out, screen.String())
 	}
 	return string(out)
 }
@@ -60,9 +70,13 @@ func skillSession(t *testing.T) *skillShell {
 	t.Helper()
 	l := newHome(t)
 	// A login shell of macOS would put the programs of the system first.
-	settings := "format: 1\nagent_rules_update: false\ndefault_shell: /bin/sh\nshell_mode: non_login\n"
+	bin, shell := shortDir(t), filepath.Join(shortDir(t), "sh")
+	settings := "format: 1\nagent_rules_update: false\ndefault_shell: " + shell + "\nshell_mode: non_login\n"
 	exe, err := os.Executable()
-	bin := shortDir(t)
+	if err == nil {
+		// What is sent right after a split arrives before this shell shows its prompt.
+		err = os.WriteFile(shell, []byte("#!/bin/sh\nsleep 0.3\nexec /bin/sh \"$@\"\n"), 0o700)
+	}
 	if err == nil {
 		err = os.WriteFile(l.ConfigFile(), []byte(settings), 0o600)
 	}

@@ -182,7 +182,7 @@ func (s *secretAsk) choose(m *Model, button int) {
 func (s *secretAsk) gesture(m *Model, t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways:
-		s.scroll(m, g.Steps)
+		s.scroll(m, g.Steps*wheelRows)
 	case t.action == actField && m.fieldGesture(s.input, g):
 		m.relayout()
 	case g.Kind == Click && t.kind == onOutside:

@@ -19,6 +19,8 @@ type launch struct {
 	ended func(pty.Result)
 	// each replaces all of this for the panes it names.
 	each map[state.ID]launch
+	// by is the connection that closes panes, nil if none does.
+	by *client
 }
 
 // of is what the pane with that ID starts.

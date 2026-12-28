@@ -22,6 +22,7 @@ const (
 	statusKeys   = "keys"
 	statusUpdate = "update"
 	statusPrompt = "prompt"
+	statusUnfull = "unfull"
 
 	statusSync     = "sync"
 	statusSnippets = "snippets"
@@ -50,11 +51,30 @@ type statusText struct {
 	dir    string
 }
 
-// statusParts lays out the status line in r: the stand of the focused pane on the left, only as wide as its text,
+// statusParts lays out the status line in r, in full screen with the way out at its left. What does not fit beside
+// that way goes.
+func (m *Model) statusParts(r Rect) []statusPart {
+	if !m.full || r.Height == 0 {
+		return m.standParts(r)
+	}
+	label := " " + look.Labeled(m.iconStyles(), "Exit full screen") + " "
+	exit := statusPart{action: statusUnfull, spans: []span{{label, look.Current().Accent}}}
+	exit.at = Rect{r.X, r.Y, min(m.spansWidth(exit.spans), r.Width), 1}
+	rest := Rect{r.X + exit.at.Width, r.Y, r.Width - exit.at.Width, 1}
+	out := []statusPart{exit}
+	for _, p := range m.standParts(rest) {
+		if p.at.Width > 0 && p.at.X >= rest.X {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// standParts lays out what the status line says in r: the stand of the focused pane on the left, only as wide as its text,
 // the icons of the snippets, "Edit prompt", what is being copied and the version or the update on the right. In little
 // room the folder is cut first, then the version goes, then the icons of the snippets, then the branch is cut. The
 // others stay.
-func (m *Model) statusParts(r Rect) []statusPart {
+func (m *Model) standParts(r Rect) []statusPart {
 	if r.Height == 0 {
 		return nil
 	}
@@ -232,6 +252,8 @@ func (m *Model) drawStatusLine(c *canvas, r Rect) {
 		}
 		c.line(p.at.X, p.at.Y, p.at.Width, p.spans...)
 		switch p.action {
+		case statusUnfull:
+			m.markIcons(c, p.at, look.IconZoom)
 		case statusPrompt:
 			m.markIcons(c, p.at, look.IconPrompt)
 		case statusSync, statusSnippets:
@@ -253,8 +275,15 @@ func barFill(s uv.Style) uv.Style {
 }
 
 func (m *Model) placeStatus(r Rect, add func(Surface, target)) {
+	if m.full && m.narrow() && r.Height > 0 { // a phone cannot hit a small button
+		add(Surface{ID: statusUnfull, Rect: r}, target{kind: onUnfull})
+		return
+	}
 	for _, p := range m.statusParts(r) {
-		if p.action != "" {
+		switch {
+		case p.action == statusUnfull:
+			add(Surface{ID: statusUnfull, Rect: p.at}, target{kind: onUnfull})
+		case p.action != "":
 			add(Surface{ID: "status:" + p.action, Rect: p.at}, target{kind: onStatus, action: p.action})
 		}
 	}

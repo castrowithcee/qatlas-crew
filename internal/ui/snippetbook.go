@@ -59,7 +59,7 @@ func (e snippetEntry) key() string {
 // opened for.
 type snippetBook struct {
 	pane     state.ID
-	shell    string // which the commands must be written for
+	program  string // in front in the pane, decides over the shell
 	system   string // which they must be for, "" where the one in front is not known
 	folder   *snippetsync.Folder
 	list     *snippetlist.List
@@ -70,16 +70,6 @@ type snippetBook struct {
 	problems []string // what was left out, and why
 	err      error    // why there is no collection at all
 	offer    bool     // the source of Qatlas is off
-}
-
-// snippetShell is the shell of the snippets for a program. For an unknown one
-// it is sh, as in the kit.
-func snippetShell(program string) string {
-	switch programKey(program) {
-	case "pwsh", "powershell":
-		return snippets.ShellPowerShell
-	}
-	return snippets.ShellSh
 }
 
 // systemNames are how the systems of the snippets are called.
@@ -102,7 +92,7 @@ func snippetSystem(serverOS, program string) string {
 // then reads all sources that are on.
 func (m *Model) readSnippets(pane state.ID) snippetBook {
 	program := m.client.Pane(pane).Program
-	b := snippetBook{pane: pane, shell: snippetShell(program), system: snippetSystem(m.client.ServerOS(), program),
+	b := snippetBook{pane: pane, program: program, system: snippetSystem(m.client.ServerOS(), program),
 		sources: map[string]*snippets.Source{}, writes: map[string]bool{}}
 	if dir := m.side.SnippetsDir; dir != "" {
 		b.err = b.read(dir)
@@ -281,12 +271,17 @@ func (b snippetBook) label(source string) string {
 	return source
 }
 
-// view is what the list has for q in the shell of the pane.
+// view is what the list has for q in the shell of the pane. A command that
+// stores no shell is offered in every one. The kit reads that as sh, so its own
+// filter for the shell cannot be used.
 func (b snippetBook) view(q snippetlist.Query) snippetlist.View {
 	if b.held == nil {
 		return snippetlist.View{}
 	}
-	q.Shell = b.shell
+	shell := snippetShell(b.program)
+	q.Keep = func(e snippetlist.Entry) bool {
+		return e.Snippet == nil || e.Snippet.Shell == "" || e.Snippet.Shell == shell
+	}
 	return b.held.View(q)
 }
 

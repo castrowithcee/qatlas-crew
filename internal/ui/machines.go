@@ -345,7 +345,7 @@ func (m *Model) forget() {
 	m.dropModal()
 	m.pop, m.link, m.hover = nil, nil, linkHover{x: m.hover.x, y: m.hover.y}
 	m.drag, m.aim, m.tabDrop, m.side.dragged, m.side.slot = drag{ticking: m.drag.ticking}, nil, nil, "", nil
-	m.grip, m.peek, m.image.reading = BarGrip{}, false, false
+	m.grip, m.image.reading = BarGrip{}, false
 	m.host.pane, m.host.settle, m.images.pictures = "", cursorSettle{}, nil
 	m.relayout()
 }
@@ -387,13 +387,14 @@ func (m *Model) placeAway(add func(Surface, target)) func(Surface, target) {
 		return add
 	}
 	return func(s Surface, t target) {
-		other := t.machine != m.machine.now.ID // whose rows switch to it
+		// Rows of another machine switch to it, those of one not reached yet wait for it.
+		other := t.machine != m.machine.now.ID || m.grouped() && m.machine.now.Client == nil
 		switch t.kind {
 		case onSpace, onGroups, onAgent:
 			if other {
 				add(s, t)
 			}
-		case onHost, onHostFold, onFull, onUnfull, onPrompt, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
+		case onPinned, onHost, onFull, onUnfull, onPrompt, onNotice, onToast, onMenu, onSwitch, onEdge, onSplit, onSideToggle, onSort,
 			onSpacesTab, onAgentsTab, onListHead, onSpaces, onSpaceBar, onAgents, onAgentBar:
 			add(s, t)
 		}

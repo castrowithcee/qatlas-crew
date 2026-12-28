@@ -134,6 +134,12 @@ func (c *changes) stageMarked() {
 // do runs what a button, a key or a menu of the view asks for.
 func (c *changes) do(id string) bool {
 	switch id {
+	case actionStage, actionUnstage, actionDiscard: // they are about the selected entry
+		if c.bring() {
+			return true
+		}
+	}
+	switch id {
 	case actionStage, actionUnstage:
 		c.toggleFile()
 	case actionStageAll:

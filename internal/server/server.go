@@ -410,18 +410,16 @@ func (s *Server) sync(launch launch) {
 		}
 	}
 	focused := s.focused()
+	var closed []*pane
 	for id, p := range s.panes {
 		p.setWatchers(watchers[id])
 		p.setFocused(focused[id])
 		if !live[id] {
-			delete(s.panes, id)
-			for c := range s.clients {
-				delete(c.seen, id)
-				delete(c.insets, id)
-			}
-			p.close()
+			s.removePane(p)
+			closed = append(closed, p)
 		}
 	}
+	s.leftBehind(closed, launch.by)
 	for _, p := range fresh {
 		s.paneWork.Add(1)
 		go p.run()

@@ -15,11 +15,11 @@
 |   │  Integrations     │ Always open                                                           ○ off  │   |
 |   │  Sentinel         │ A line under every agent, without the agent's / and @ lists. enter           │   |
 |   │  Prompt editor    │ starts a new line, ctrl+enter sends                                          │   |
+|   │  Keys             │                                                                              │   |
 |   │  Snippets         │                                                                              │   |
 |   │  Files            │                                                                              │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
-|   │  Input methods    │                                                                              │   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯pt |
 

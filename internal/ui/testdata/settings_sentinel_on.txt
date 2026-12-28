@@ -15,12 +15,12 @@
 |   │  Integrations     │ On this machine. Your own hooks stay as they are.                            │   |
 |   │  Sentinel         │                                                                              │   |
 |   │  Prompt editor    │ Node  found, version 22.23.2                                                 │   |
-|   │  Snippets         │ The check runs with it.                                                      │   |
-|   │  Files            │                                                                              │   |
-|   │  Notifications    │ Claude Code  protected                                                       │   |
-|   │  Updates          │                                                                              │   |
-|   │  Input methods    │ Codex  not protected                                                         │   |
-|   │                   │ Sentinel cannot protect this agent yet.                                      │   |
+|   │  Keys             │ The check runs with it.                                                      │   |
+|   │  Snippets         │                                                                              │   |
+|   │  Files            │ Claude Code  protected                                                       │   |
+|   │  Notifications    │                                                                              │   |
+|   │  Updates          │ Codex  not protected                                                         │   |
+|   │  Input methods    │ Sentinel cannot protect this agent yet.                                      │   |
 |   │                   │                                                                              │   |
 |   │                   │ Cursor  not protected                                                        │   |
 |   │                   │ Sentinel cannot protect this agent yet.                                      │   |

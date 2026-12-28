@@ -2,7 +2,7 @@
 | ❖ │ Settings saved at once                                                                         × │   |
 | ▾ │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
 | · │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
-| ▾ │ │ ⌕ Search all settings                                                                        │ │   |
+|   │ │ ⌕ Search all settings                                                                        │ │   |
 | · │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
 | ▾ │                                                                                                  │   |
 | · │  Appearance       │ Work on another computer from this window. Its spaces stand in the sidebar   │   |
@@ -15,11 +15,11 @@
 |   │  Integrations     │ one: ssh needs you to log in                                                 │   |
 |   │  Sentinel         │                                                                              │   |
 |   │  Prompt editor    │ ○ two  no connection, trying again                            ● on   ⋯ More  │   |
-|   │  Snippets         │ two                                                                          │   |
-|   │  Files            │ no route                                                          ╭─────────────╮|
-|   │  Notifications    │                                                                   │ ↻ Reconnect │|
-|   │  Updates          │ ● three  connected, 1 space                                   ● on│ ✎ Rename    │|
-|   │  Input methods    │ three                                                             ├─────────────┤|
+|   │  Keys             │ two                                                                          │   |
+|   │  Snippets         │ no route                                                          ╭─────────────╮|
+|   │  Files            │                                                                   │ ↻ Reconnect │|
+|   │  Notifications    │ ● three  connected, 1 space                                   ● on│ ✎ Rename    │|
+|   │  Updates          │ three                                                             ├─────────────┤|
 |   │                   │                                                                   │ ⌫ Remove    │|
 |   ╰───────────────────────────────────────────────────────────────────────────────────────╰─────────────╯|
 

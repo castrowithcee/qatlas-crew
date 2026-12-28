@@ -267,6 +267,8 @@ var Methods = []Method{
 			Example: "qcrew pane processes w1:p2"}},
 	{Name: MethodLeftoverList, Summary: "List the processes that terminals left behind", Result: Leftovers{},
 		Command: &Command{Path: "leftover list", Example: "qcrew leftover list"}},
+	{Name: MethodLeftoverEnd, Summary: "End processes that terminals left behind", Args: LeftoverEnd{},
+		Result: LeftoverEnded{}, Command: &Command{Path: "leftover end", Example: "qcrew leftover end 4711-81234"}},
 	{Name: MethodLayoutExport, Summary: "Describe a tab, or all stacks of a space with their tabs", Args: Target{},
 		Result: Layout{}, Command: &Command{Path: "layout export", Target: KindTab, IDField: "id",
 			Example: "qcrew layout export w1 > layout.json"}},

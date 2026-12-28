@@ -247,7 +247,6 @@ var ways = map[string]way{
 			f.t.Fatal("not full")
 		}
 		f.on("unfull")
-		f.on("unfull")
 		if f.model.full {
 			f.t.Error("no way back")
 		}
@@ -284,6 +283,10 @@ var ways = map[string]way{
 		withSetup(f)
 		f.line("do:doctor")
 		f.finds([]string{"0 errors, 0 warnings"})
+	},
+	"leftovers": func(f *fixture, _ state.ID) {
+		f.line("do:leftovers")
+		f.asks(leftoversTitle)
 	},
 	"session": func(f *fixture, _ state.ID) {
 		withSessions(f)
