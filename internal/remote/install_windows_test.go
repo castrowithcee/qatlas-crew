@@ -53,7 +53,7 @@ func checkFiles(t *testing.T, dir string, want map[string]string) {
 
 func TestWindowsInstallWithCompanions(t *testing.T) {
 	prefix := filepath.Join(t.TempDir(), "Jörg O’Neil's & Söhne")
-	i := installation{filepath.Join(prefix, "bin", "qcrew.exe"), []string{licenseFile, "share/doc/qcrew/x"}, "token"}
+	i := installation{filepath.Join(prefix, "bin", "qcrew.exe"), []string{licenseFile, "share/doc/qcrew/x"}, "token", ""}
 	scripts := windowsInstall(i)
 	contents := func(want map[string]string) {
 		t.Helper()
@@ -101,6 +101,13 @@ func TestWindowsInstallWithCompanions(t *testing.T) {
 	}
 	t.Setenv(envFake, "run") // or the program would run these tests
 	send()
-	run(scripts.commit(Sum(program)), program, "")
+	i.replaces = Sum([]byte("another"))
+	run(windowsInstall(i).commit(Sum(program)), program, changedThere)
+	run(scripts.discard(), nil, "")
+	contents(map[string]string{"qcrew.exe": "old"})
+
+	send()
+	i.replaces = Sum([]byte("old"))
+	run(windowsInstall(i).commit(Sum(program)), program, "")
 	contents(map[string]string{"qcrew.exe": string(program), "LICENSE": "new\r\n" + licenseFile, "x": "new\r\nshare/doc/qcrew/x"})
 }
