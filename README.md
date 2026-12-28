@@ -46,7 +46,7 @@ open by one of the new version, and all programs in it go on, see [Sessions](#se
 ### Updating
 
 ```sh
-qcrew update           # install the newest stable release, asks first
+qcrew update           # install the newest release of your channel, asks first
 qcrew update --check   # only show whether there is one
 ```
 
@@ -64,7 +64,18 @@ that fails, you read why and return to the session with the version you have. Wi
 `Check for updates...`, which asks the release server at once. After an update, what is new shows once on its own and
 then under `What's new` in the menu.
 
-It only updates what the installer has installed. A pre-release is not offered, install it as above.
+The setting `Versions` under `Updates`, `update_channel` in `config.yaml`, chooses the channel: `stable`, the default,
+or `preview`, which also takes release candidates, the newer of both. It holds for the look, `qcrew update` and what is
+new. Going back to `stable` never installs an older version.
+
+With `Install new versions` (`update_auto: true`, off by default) `qcrew` installs a new version when it starts, before
+it opens the session, and the programs of running sessions go on. A window that is already open only offers it. If the
+update fails or takes too long, or you press `ctrl+c`, the session opens with the version you have and says why; the same
+version is tried again after a day at the earliest. Scripts, servers and other machines never update this way, and with
+`--remote` only the program of your machine does. `update_check: false` turns this off too. Where `qcrew` cannot replace
+itself, it only tells you of the new version.
+
+It only updates what the installer has installed.
 
 ### Shell completion
 
@@ -94,14 +105,15 @@ Add-Content $PROFILE 'qcrew completion powershell | Out-String | Invoke-Expressi
 qcrew                 # open the session "default" and start it if it does not run
 ```
 
-Press `ctrl+space` for the list of everything you can do, and type what you want: `split` finds `Split right`, and so do
+Press `ctrl+space` to search for everything in Crew, and type what you want: `split` finds `Split right`, and so do
 its first letters `sr`. `enter` or a click does it, `esc` closes the list. A split opens a new terminal in a group of
 its own, with its own row of tabs. `Files`, `Git` and `Overview` open as tabs too. Then pick `Detach`: the
 programs keep running, and `qcrew` shows them and your tabs again as you left them.
 
-- The list starts with what is about the active tab, `Edit prompt` in a pane with an agent, then comes the
-  rest, each with its description and the key you gave it. Once you type, it also finds spaces, tabs, agents and
-  [snippets](#snippets).
+- Before you type, the list is short. `Here` holds what can be done with the active pane or tab, `Edit prompt` first
+  in a pane with an agent, and `Always` holds `Go to`, `Snippets`, `Settings`, `Keys` and `Detach`.
+- Once you type, it finds every action, single settings, spaces, tabs, agents, [snippets](#snippets) and your own
+  commands, each with its kind and the key you gave it. A setting opens at its place in `Settings`.
 - `ctrl+b` opens the same list, as does `Actions` in the top row, in the `Menu` and in the switcher of the
   [narrow view](#narrow-view), and in Files, Git and Overview also `:`. Some systems keep `ctrl+space` for themselves:
   macOS can switch the input source with it, and VS Code can open its suggestions. Use `ctrl+b` there.
@@ -302,8 +314,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its right end are `Edit prompt` for a pane with an agent and the version, or
-  `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the version give way.
+  repositories. At its right end are the [icons of the snippets](#snippets), `Edit prompt` for a pane with an agent and
+  the version, or `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the
+  version give way.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
@@ -396,17 +409,23 @@ repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offer
 source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice, `Give
 access` offers a token, which stays on this device and works for every repository on that host it may open, or a deploy
 key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and your
-snippets stay usable without a network. Crew gets what is new when it starts, sends what you save, change or delete, and
-looks again now and then, less often after a failure. Only connected sources that are on take part, and `Sync now` does
-it at once. While `qatlas` is off, the list of snippets offers it, until you click `×`. In the settings, `up` or `down`
-move into these sources, `up` from the first button leaves them again.
+snippets stay usable without a network. Crew syncs by itself: it gets what is new when it starts, sends what you save,
+change or delete at once, and looks again every 15 minutes, after a failure in waits from 1 minute up to 2 hours. Only
+connected sources that are on take part, and `Sync now` does it at once. While `qatlas` is off, the list of snippets
+offers it, until you click `×`. In the settings, `up` or `down` move into these sources, `up` from the first button
+leaves them again.
+
+With a connected source, the status line shows how the transfer stands: `✓` all is well, `▲` a problem that passes,
+such as no network, or changes that wait, `⊗` something for you to do, which a notification tells once. Its tooltip says
+when it last synced and why not, and a click opens `Settings`, `Snippets`. `§` beside it opens the list. In little room
+both icons give way to the branch and the changes.
 
 Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view. Your
 own snippets come first, the last used on top and then by name, followed by those of each other source in the same way.
 With several sources, each snippet names its own. Without a search a source that is not yours shows only the snippets
 you have used, and a line says how many more a search finds. A search finds what you type as one piece of text in the
-name, the text or a tag, whatever the capitals. The list of actions also shows each snippet by these rules and inserts
-it.
+name, the text or a tag, whatever the capitals. Once you type, the list of actions finds them too, and inserts the one
+you pick.
 
 - With several sources, `Source` above the list offers `All`, `Mine` and each other one, and `qcrew` remembers your
   choice. A click on a tag shows the snippets with that tag, until you click its `×`. `backspace` in an empty search
@@ -581,8 +600,10 @@ page sets another key, `""` none. `prompt_layout` says how the editor opens; wit
 
 An integration makes an agent report its session through a hook or a plugin, so that `qcrew` knows which conversation
 runs in which pane. Those of Kimi Code, MastraCode, Pi, OMP, OpenCode and Kilo Code also report whether the agent
-works, is blocked or is idle. `Settings`, `Integrations` installs, updates and removes them and shows how each stands:
-installed, older version, not installed or not found. The command does the same:
+works, is blocked or is idle. `Settings`, `Integrations` connects agents to Crew this way, updates the connection and
+disconnects them. It shows for each agent whether it was found on the machine and whether it is connected: connected,
+connection out of date or not connected. Agents that were found come first. The command does the same with the same
+words; to connect is `install` there, to disconnect `remove`:
 
 ```sh
 qcrew integration list
@@ -759,7 +780,9 @@ edge of a group or pick `Move right` in its menu.
   press `Enter` on it. The folder you come from stays open. `Parent folder` (`u`) does the same, and `Back to space`
   (`b`) returns. The path at the top left leads back up too.
 - The actions stand at the top right. Click a row to mark it, double-click a file or press `Enter` to open it in a tab
-  of its own. Below the list you switch hidden entries, sorting and columns. The letters before a name are those of git:
+  of its own. Below the list you switch hidden entries, `.git`, sorting and columns. `.git`, the folder of a repository
+  or the file of a worktree, is off at first and shows only while hidden entries do. Both switches are also on the
+  settings page under `Files`, hold in every space and stay after a restart. The letters before a name are those of git:
   `M` changed, `N` new, `S` staged, `!` conflict, `·` ignored. A folder with changes in it has a dot, `•`.
 - `Find` (`ctrl+f`) searches names below the shown folder, `Find text` (`f`, under `More`) the lines of the files. A
   match opens the file at its line, also where it is open already. `Filter` (`/`) looks only through the folders you
@@ -949,11 +972,13 @@ qcrew session delete work   # remove the files of a stopped session
   `attach` brings it back.
 - **Split tabs:** a session saved with several panes in one tab gets a tab for each of them in the same group, and
   their programs go on.
-- **Older server:** opening a session on this machine replaces its server if that is of an older release than `qcrew`,
-  without a question, and says so for a moment. Every program in a pane goes on. A newer server always stays, and so does
-  one whose version cannot be compared, such as a development build. The switch waits up to ten seconds for a git action
-  like a push or commit. If that still runs, or a popup or a command in the background would end, the session opens with the
-  server it has and tells why. Commands and scripts never replace a server, nor does opening a session on another machine.
+- **Older server:** opening a session replaces its server if that is of an older release than `qcrew`, without a
+  question, and says so for a moment. For a session on [another machine](#other-machines) the `qcrew` installed there
+  counts. Every program in a pane goes on. A newer server always stays, and so does one whose version cannot be compared,
+  such as a development build. The switch waits up to ten seconds for a git action like a push or commit. If that still
+  runs, or a popup or a command in the background would end, the session opens with the server it has and tells why. On
+  another machine, a server older than v0.3 stays too, as it cannot tell whether something would end. Commands that
+  control a session and scripts never replace a server.
 - **Open windows:** when the server is replaced, by whatever way, the other windows of the session open it again by
   themselves, with the `qcrew` that is installed then. Unsaved text in Files is kept as a draft before. A window with text
   that is nowhere else, such as a commit message or a prompt you are writing, stays as it is and only connects again.
@@ -1117,8 +1142,13 @@ without a terminal nothing on the target changes. Your machine downloads the rel
 and transfers it, so the target needs no internet. It goes to `~/.local`, on Windows to `%LOCALAPPDATA%\Programs\qcrew`,
 without `sudo` or administrator rights, is checked there and replaces the old program in one step. Windows does not let
 a running program be replaced, so there it is moved aside first. The `PATH` of the target is not changed. A `qcrew` that
-was installed some other way is left alone. Servers that already run there are restarted only if you agree, and their
-programs go on.
+was installed some other way is left alone. After an installation `qcrew` offers to restart the servers that already run
+there, and their programs go on. If you decline, each keeps the version before until its session is opened, see below.
+
+**After an update there:** connecting is enough. `--remote`, `add` and the user interface replace the server of the
+session if the `qcrew` installed on the target is newer, as described for an older server under [Sessions](#sessions).
+Windows that others have open there come back by themselves. If the server has to stay, you are connected to it all the
+same, and a notice says why. The `qcrew` on the target does this, so it has to be of a version that can.
 
 ### In the user interface
 
@@ -1263,6 +1293,8 @@ The field on top of the settings page searches all sections by name, explanation
 there; a section with its own content, such as `Machines`, has a button that opens it. `ctrl+f` jumps into the field,
 and `esc` clears it before it closes the page.
 
+`files_show_hidden` and `files_show_git` say whether `Files` shows hidden entries and `.git`, both `false` at first.
+
 `icons` chooses how the icons of the buttons, of the list of actions and of the entries in `Files` show, also on the
 settings page under Appearance. `auto`, the default, shows pictures where the terminal draws images and symbols elsewhere. `nerdfont` shows
 the glyphs of a [Nerd Font](https://www.nerdfonts.com) instead of the symbols, so choose it only if the terminal uses
@@ -1280,9 +1312,9 @@ replace the rules in use, also in running panes. They are kept in `cache/agent-d
 network. Your own files always win. `agent_rules_url` names another `https://` folder, `agent_rules_update: false`
 stops fetching; rules fetched before stay in use until you delete that cache folder.
 
-A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server
-at most twice a day. The answer is kept in `cache/update.json`. `update_check: false` stops these looks, the action
-`update` still looks when you use it.
+A client looks for a new version of qcrew when it opens and now and then while it is open, asking the release server at
+most twice a day, with `update_auto` also at a start once the last answer is an hour old. The answer is kept in
+`cache/update.json`. `update_check: false` stops these looks, the action `update` still looks when you use it.
 
 `save_contents: true` lets each server keep what its panes show in `state/sessions/NAME/contents/`, one file per pane,
 for the time after a [restart of the machine](#sessions). These files can hold secrets, see there. A server saves panes
@@ -1350,14 +1382,14 @@ the space, `{workspace}` for the space, `{tab}` for the tab, `{pane}` for the na
 `{terminal_title}` for the title its program set. `{{` and `}}` are plain braces. `""` leaves the title alone. After
 detaching, terminals that can remember a title show the earlier one again.
 
-`config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a
-file with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and
-the next step. The server reads the file when it starts, after a change on the settings page and with `Reload config`
-in the menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at
-once, `mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the
-`notify_`, `tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`,
-`redraw_on_focus_gained`, `tooltips`, `confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`,
-`preview_port`, `show_agent_labels_on_pane_borders`, `update_check`, `prompt_key`, `prompt_layout`,
+`config.yaml` is YAML and must start with a format number. A missing setting uses its default. A wrong setting or a file
+with an unknown format number does not stop `qcrew`: the default applies and the error is shown with its line and the
+next step. The server reads the file when it starts, after a change on the settings page and with `Reload config` in the
+menu. `scrollback_lines` applies to panes opened after that, the two `agent_rules` settings at once,
+`mouse_scroll_lines` and the `pane_` settings too. `theme`, `window_title`, the other mouse settings, the `notify_`,
+`tab_` and `sidebar_` settings, `status_indicators`, `prompt_new_workspace_name`, `redraw_on_focus_gained`, `tooltips`,
+`confirm_close`, `narrow_width`, `status_line`, `snippet_run`, `sudo_keep`, `preview_port`,
+`show_agent_labels_on_pane_borders`, `update_check`, `update_channel`, `update_auto`, `prompt_key`, `prompt_layout`,
 `prompt_always_open`, `image_paste_key`, `keys`, `commands`, `ssh_options`, `host_cursor`,
 `reveal_hidden_cursor_for_cjk_ime` and `switch_ascii_input_source_in_prefix` are read by the client, from the file on
 the machine you sit at, when it attaches, after a change on its settings page and with `Reload config`.
@@ -1421,6 +1453,8 @@ mouse_scroll_lines: 3     # lines per step of the wheel, 1 to 65535
 right_click_passthrough_modifier: ""   # keys that send a right click to the program: ctrl, alt, super, meta, hyper
 agent_rules_update: true
 update_check: true        # whether a client looks for a new version of qcrew
+update_channel: stable    # stable, or preview with release candidates too
+update_auto: false        # install a new version when qcrew starts
 allow_nested: false       # whether qcrew opens a session in a pane of qcrew
 ssh_options: true         # whether qcrew adds its own options to ssh for other machines
 agent_rules_url: https://raw.githubusercontent.com/castrowithcee/qatlas-crew/main/internal/agent/manifests/

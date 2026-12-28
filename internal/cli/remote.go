@@ -98,13 +98,26 @@ func RunRemote(args []string, stdout, stderr io.Writer) int {
 	if err == nil {
 		f := &far{ssh: sshTo(layout, target, sshConfig), session: name, serverKeys: keys == "server"}
 		err = refuseNested(local) // before anything is offered
+		note := ""
+		if err == nil {
+			// Before the offer, so that the other machine is compared with the new version.
+			var done bool
+			if done, note, err = updateAtStart(local, f.arguments(), stdout); done {
+				return exitCode(err, stderr)
+			}
+		}
 		if in := terminalOf(os.Stdin); err == nil && in != nil && terminalOf(stdout) != nil {
 			err = offer{ssh: f.ssh, terminal: in, out: stdout}.run(context.Background())
 		}
 		if err == nil {
-			err = attachTo(local, f, stdout)
+			err = attachTo(local, f, note, stdout)
 		}
 	}
+	return exitCode(err, stderr)
+}
+
+// exitCode is that of a session on another machine that has ended with err.
+func exitCode(err error, stderr io.Writer) int {
 	var status exitStatus
 	if errors.As(err, &status) {
 		return int(status)
@@ -185,6 +198,12 @@ func (f *far) connect(stdout io.Writer) (*proto.Conn, error) {
 		return err
 	})
 	return conn, err
+}
+
+// telling is ssh for a machine without a saved name that tells the user interface about older servers there.
+func telling(ssh remote.SSH, renewals *ui.Renewals) remote.SSH {
+	ssh.Renewed = func(r session.Renewal) { renewals.Add(remote.Host(ssh.Target), r) }
+	return ssh
 }
 
 // farewell says why the session is no longer on the screen.

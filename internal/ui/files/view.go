@@ -39,6 +39,7 @@ func (g *page) body(view string, targets []tui.Target) { g.add(strings.Split(vie
 func (a *Area) View(width, height int, focused bool) (string, *tea.Cursor) {
 	a.width, a.height, a.bars = width, height, nil
 	a.styles = look.Styles() // the theme may have changed
+	a.follows()              // and so may the switches
 	foot, footTargets := a.foot(width, a.footButtons())
 	g := &page{width: width, height: max(height-len(foot), 0)}
 	var cursor *tea.Cursor

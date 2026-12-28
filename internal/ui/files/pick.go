@@ -57,7 +57,7 @@ func (a *Area) pickList(pk *picker, load tui.FileLoad, offset int, got []api.Fil
 		case res.Next > 0:
 			a.pickList(pk, load, res.Next, append(got, res.Entries...))
 		default:
-			_, _ = pk.browser.SetEntries(load, names{}.convert(pk.folders(load.Dir, append(got, res.Entries...)), marks{}))
+			_, _ = pk.browser.SetEntries(load, names{}.convert(pk.folders(load.Dir, append(got, res.Entries...)), marks{}, a.switches().ShowGit))
 		}
 	})
 }

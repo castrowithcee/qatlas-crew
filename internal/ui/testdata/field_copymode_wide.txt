@@ -18,10 +18,10 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|                         │╭───────────────────────────────────╮                                           |
-|                         ││ ⌕ one two                         │ ×                                         |
-|      « Hide sidebar      ╰───────────────────────────────────╯                                           |
-|                                                                                                          |
+|                         │                                                                                |
+|                         │                                                                                |
+|      « Hide sidebar       /one two  ×                                                                    |
+|                                                                                                        § |
 
 |aaaaaaaaaaaaaaaaaaaaabbbbcddddddddbaaabaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaa|
 |ddddddddddddaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
@@ -43,9 +43,9 @@
 |bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbcgggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|bbbbbbbbbbbbbbbbbbbbbbbbbcgbggbbbbbhhbbbbbbbbbbbbbbbbbbbbbbbbbgiiibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|aaaaaaaaaaaaaaaaaaaaaaaaaagggggggggggggggggggggggggggggggggggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|bbbbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaggggggghhggggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 
 a "\x1b[38;2;205;214;244;48;2;51;52;70m"
@@ -54,7 +54,6 @@ c "\x1b[38;2;79;82;101;48;2;30;30;46m"
 d "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
 e "\x1b[38;2;205;214;244;48;2;65;67;86m"
 f "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
-g "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
-h "\x1b[7;38;2;205;214;244;48;2;30;30;46m"
-i "\x1b[38;2;30;30;46;48;2;249;226;175m"
-cursor 35,21 shape 0 blink true
+g "\x1b[38;2;30;30;46;48;2;249;226;175m"
+h "\x1b[7;38;2;30;30;46;48;2;249;226;175m"
+cursor 33,22 shape 0 blink true

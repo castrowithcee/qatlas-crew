@@ -31,7 +31,7 @@ var buttonTips = map[string]string{
 	"Paste": "Paste the text at the cursor of the program", "Remove": "Remove it", "Replace": "Overwrite what is there",
 	"Restart": "Restart and end the programs", "Run": "Put it in and run it", "Save": "Keep what you entered",
 	"Save anyway": "Keep it despite the warning", "Send": "Write the text and send it to the agent",
-	"Set up integrations": "Connect your agents with Crew", "Settings": "Open the settings",
+	"Connect agents": "Choose which agents report to Crew", "Settings": "Open the settings",
 	"Show in folder": "Show what arrived in Files", "Sign in": "Give this machine your password or key",
 	"Skip": "Leave this file out", "Start": "Close the welcome and begin", "Stop": "End the copying",
 	"Stop preview": "End the preview in the browser", "Switch off": "Disconnect and keep the machine",
@@ -45,7 +45,9 @@ var buttonTips = map[string]string{
 	"Overwrite":  "Replace the file with your text", "Load file": "Replace your text with the file",
 	"Compare": "Show your text beside the file", "Create again": "Write the file anew with your text",
 	"Edit here": "Use the editor of Crew", "Drop": "Throw the stash away", "Amend": "Change the last commit",
-	setUpLabel: "Copy qcrew to this machine",
+	integrationConnect: "Let it report its conversation to Crew", integrationUpdate: "Bring what reports to Crew up to date",
+	integrationDisconnect: "Stop it reporting to Crew, the agent stays",
+	setUpLabel:            "Copy qcrew to this machine",
 }
 
 // sourceTips say what the buttons of the snippet sources do, by the ID the panel gives them up to its colon.
@@ -192,6 +194,10 @@ var areaTips = map[string]string{
 
 func (m *Model) statusTip(action string) string {
 	switch action {
+	case statusSync:
+		return Tip("", "Snippets. "+m.syncText()+" Click for the settings", "", 0)
+	case statusSnippets:
+		return Tip("", "Open your snippets", "", 0)
 	case statusKeys: // also the button "Actions" of the tab row
 		key := ""
 		if keys := m.actionsKeys(); len(keys) > 0 {

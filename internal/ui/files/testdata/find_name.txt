@@ -1,9 +1,7 @@
  ≡ Menu   + New space    │  ❯ 1     ▱ Files ×   +   ◫ Split       ▱ Files   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │‹ Files    demo
  · demo                  │────────────────────────────────────────────────────────────────
-                         │╭──────────────────────────────────────────────────────────────╮
-                         ││  ⌕ *gui                                                      │
-                         │╰──────────────────────────────────────────────────────────────╯
+                         │/ *gui
                          │    NAME           SIZE  MODIFIED  OWNER
                          │    ────────────────────────────────────
                          │>   docs/guide.md
@@ -13,8 +11,10 @@
                          │
                          │
                          │
-                         │  Only the first 1 matches are shown.
-                         │ ◉ Hidden   ▦ Columns
                          │
+                         │
+                         │
+                         │  Only the first 1 matches are shown.
+                         │ ◉ Hidden   ⎇ .git   ▦ Columns
       « Hide sidebar                                                       Cancel   Apply
 

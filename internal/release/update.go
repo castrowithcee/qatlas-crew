@@ -89,7 +89,15 @@ func (u *Updater) Program() string { return u.client.Executable }
 // prefix is the folder that the installer was given.
 func (u *Updater) prefix() string { return filepath.Dir(filepath.Dir(u.client.Executable)) }
 
-// Check returns the newest stable release and whether it is newer than the running program. It changes nothing.
+// Preview has Check take release candidates too, the newest of both. It never offers an older version.
+func (u *Updater) Preview(on bool) {
+	u.client.Channel = selfupdate.ChannelStable
+	if on {
+		u.client.Channel = selfupdate.ChannelPrerelease
+	}
+}
+
+// Check returns the newest release of the channel and whether it is newer than the running program. It changes nothing.
 func (u *Updater) Check(ctx context.Context) (latest string, newer bool, err error) {
 	ctx, cancel := context.WithTimeout(ctx, checkTimeout)
 	defer cancel()

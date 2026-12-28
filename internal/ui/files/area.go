@@ -10,6 +10,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/client"
+	"github.com/castrowithcee/qatlas-crew/internal/config"
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
@@ -23,6 +24,9 @@ type Area struct {
 	at        *place
 	git       api.Git
 	searchBox tui.Rect // of the field of the text search
+	// Switches are those of the settings, nil if the area keeps its own choice, which is then own.
+	Switches func() config.FileSwitches
+	own      config.FileSwitches
 }
 
 // place is what the area shows.
@@ -46,6 +50,7 @@ type place struct {
 	wanted     *[]string // the folder ShowDir asked for
 	note       string    // above the list
 	selecting  bool      // the boxes show also while nothing is selected
+	git        bool      // the browser was given .git
 	pick       *picker   // of the folder to move to, in place of the list
 }
 
@@ -58,6 +63,8 @@ func New(c *client.Client) *Area {
 
 // Update implements ui.Area.
 func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
+	a.follows()
+	defer a.keepHidden(a.switching())()
 	switch msg := msg.(type) {
 	case ui.AreaShown:
 		a.show(msg)

@@ -61,12 +61,7 @@ func (m *Model) goTo(s *searchList, id string) {
 	m.closePopup()
 	m.client.Ordered(func() {
 		if key, ok := strings.CutPrefix(id, gotoPane); ok {
-			machine, pane := splitKey(state.ID(key))
-			if machine == m.machine.now.ID {
-				m.focusKey(pane)
-			} else if v, ok := m.viewOf(machine); ok && holdsKey(v.c.Spaces(), pane) {
-				m.showMachine(machine, destination{pane: pane})
-			}
+			m.showTab(splitKey(state.ID(key)))
 			return
 		}
 		machine, space := splitKey(state.ID(strings.TrimPrefix(id, gotoSpace)))
@@ -74,6 +69,15 @@ func (m *Model) goTo(s *searchList, id string) {
 			m.openSpace(machine, space)
 		}
 	})
+}
+
+// showTab goes to the tab with the state.Tab.Key on a machine, if it is still there.
+func (m *Model) showTab(machine string, key state.ID) {
+	if machine == m.machine.now.ID {
+		m.focusKey(key)
+	} else if v, ok := m.viewOf(machine); ok && holdsKey(v.c.Spaces(), key) {
+		m.showMachine(machine, destination{pane: key})
+	}
 }
 
 func holdsKey(spaces []*state.Space, id state.ID) bool {

@@ -71,7 +71,7 @@ func (p *settingsPage) sourcesGesture(m *Model, g Gesture) {
 		}
 		return
 	}
-	_, targets := panel.View(m.iconStyles(), r.Width, r.Height)
+	_, targets := m.sourcesView(r.Width, r.Height)
 	targets = tui.OffsetTargets(targets, r.X, r.Y)
 	switch {
 	case m.grip.Kit(targets, g, g.X, g.Y):
@@ -90,7 +90,7 @@ func (p *settingsPage) placeSourceTips(m *Model, r Rect, add func(Surface, targe
 	if !m.sources.open {
 		return
 	}
-	_, targets := m.sources.panel.View(m.iconStyles(), r.Width, r.Height)
+	_, targets := m.sourcesView(r.Width, r.Height)
 	for i, t := range tui.OffsetTargets(targets, r.X, r.Y) {
 		if tip := sourceTip(t.Item); tip != "" {
 			add(Surface{ID: "sources:" + strconv.Itoa(i), Rect: Rect{t.Rect.X, t.Rect.Y, t.Rect.Width, t.Rect.Height}},
@@ -111,7 +111,7 @@ func (p *settingsPage) drawSources(m *Model, c *canvas, r Rect) {
 		}
 		return
 	}
-	view, _ := m.sources.panel.View(m.iconStyles(), r.Width, r.Height)
+	view, _ := m.sourcesView(r.Width, r.Height)
 	drawStyled(c, r, look.Dimmed(view))
 	m.markIcons(c, r, look.IconNames()...)
 }

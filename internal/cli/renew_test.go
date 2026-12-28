@@ -134,10 +134,9 @@ func TestOpenReplacesAServerWithoutItsHolder(t *testing.T) {
 	qcrew(t, 0, "stop")
 }
 
-func TestOpenKeepsAServerThatCannotLeave(t *testing.T) {
-	l := newHome(t)
-	k := startTicker(t, l)
-	kill(t, serverPID(t, l, session.Default))
+// startForeignServer starts a server without the method that lets it go, and returns its process.
+func startForeignServer(t *testing.T, l store.Layout) int {
+	t.Helper()
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -152,15 +151,23 @@ func TestOpenKeepsAServerThatCannotLeave(t *testing.T) {
 		b, _ := os.ReadFile(filepath.Join(l.Run(), session.Default+".lock"))
 		return strings.TrimSpace(string(b)) == fmt.Sprint(foreign.Process.Pid)
 	})
+	return foreign.Process.Pid
+}
+
+func TestOpenKeepsAServerThatCannotLeave(t *testing.T) {
+	l := newHome(t)
+	k := startTicker(t, l)
+	kill(t, serverPID(t, l, session.Default))
+	foreign := startForeignServer(t, l)
 	install(t, newVersion)
 	o := openOnce(l)
 	if o.err != nil || o.peer != "v0.0.1" || o.side.Renewed != "" || !strings.Contains(o.side.NotRenewed, "cannot leave the programs") {
 		t.Errorf("%+v", o)
 	}
-	if !testutil.Alive(foreign.Process.Pid) {
+	if !testutil.Alive(foreign) {
 		t.Error("a server that may hold programs was ended")
 	}
-	kill(t, foreign.Process.Pid)
+	kill(t, foreign)
 	k.stop()
 }
 

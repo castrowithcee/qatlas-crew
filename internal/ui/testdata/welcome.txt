@@ -3,7 +3,7 @@
 | · one                   │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|               ╭──────────────────────────────────────────────────────────────────────────╮               |
+|               ┌──────────────────────────────────────────────────────────────────────────┐               |
 |               │ Welcome to Qatlas Crew                                                 × │               |
 |               │ ──────────────────────────────────────────────────────────────────────── │               |
 |               │ Click anything you see. A right click opens a menu.                      │               |
@@ -12,11 +12,11 @@
 |               │ Close the window whenever you like. Your programs go on, and qcrew       │               |
 |               │ brings you back.                                                         │               |
 |               │                                                                          │               |
-|               │ Found on this machine: Claude Code, Codex. With an integration, Crew     │               |
-|               │ knows exactly when they wait for you and continues them after a restart. │               |
+|               │ Found on this machine: Claude Code, Codex. Connected to Crew, they       │               |
+|               │ continue their conversations after a restart.                            │               |
 |               │                                                                          │               |
-|               │                                  Settings   Set up integrations   Start  │               |
-|               ╰──────────────────────────────────────────────────────────────────────────╯               |
+|               │                                       Settings   Connect agents   Start  │               |
+|               └──────────────────────────────────────────────────────────────────────────┘               |
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
@@ -40,7 +40,7 @@
 |...............f........................hhhhhhhhhhh..hhhhh................................f...............|
 |...............f..........................................................................f...............|
 |...............f..........................................................................f...............|
-|...............f.................................aaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaa.ccccccc.f...............|
+|...............f......................................aaaaaaaaaa.aaaaaaaaaaaaaaaa.ccccccc.f...............|
 |...............ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff...............|
 |.........................b................................................................................|
 |.........................b................................................................................|

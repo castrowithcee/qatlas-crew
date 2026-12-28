@@ -5,21 +5,21 @@
 |   │ │ ⌕ Search all settings                                                                        │ │   |
 |   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
 |   │                                                                                                  │   |
-|   │  Appearance       │ With an integration an agent reports its session, so that Crew knows which   │   |
-|   │  Sidebar          │ conversation runs in which pane.                                             │   |
-|   │  Tabs             │                                                                              │   |
-|   │  Panes            │ Claude Code  older version                              ↻ Update   ⌫ Remove  │   |
-|   │  Mouse            │                                                                              │   |
-|   │  Terminal         │ Codex  not installed                                              ⇩ Install  │   |
-|   │  Machines         │                                                                              │   |
-|   │  Integrations     │ OpenCode  not found                                                          │   |
-|   │  Prompt editor    │                                                                              │   |
-|   │  Snippets         │ Cursor  installed                                                  ⌫ Remove  │   |
-|   │  Files            │                                                                              │   |
-|   │  Notifications    │                                                                              │   |
-|   │  Updates          │                                                                              │   |
-|   │  Input methods    │                                                                              │   |
-|   │                   │                                                                              │   |
+|   │  Appearance       │ Connected to Crew, an agent reports which conversation runs in which pane.  ▐│   |
+|   │  Sidebar          │ Some agents also report when they wait for you.                             ▐│   |
+|   │  Tabs             │                                                                             ▐│   |
+|   │  Panes            │ Claude Code                              ↻ Update connection   ✕ Disconnect ▐│   |
+|   │  Mouse            │ found, connection out of date                                               ▐│   |
+|   │  Terminal         │ Connected, it continues after a                                             ▐│   |
+|   │  Machines         │ restart.                                                                    ▐│   |
+|   │  Integrations     │                                                                             ▐│   |
+|   │  Prompt editor    │ Codex  found, not connected                               + Connect to Crew ▐│   |
+|   │  Snippets         │ Connected, it continues after a restart.                                    ▐│   |
+|   │  Files            │                                                                             ▐│   |
+|   │  Notifications    │ Cursor  found, connected                                       ✕ Disconnect ▐│   |
+|   │  Updates          │ Connected, it continues after a restart.                                    ▐│   |
+|   │  Input methods    │                                                                             ▐│   |
+|   │                   │ OpenCode  not found                                                         ▕│   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -31,20 +31,20 @@
 |...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
 |...b..................................................................................................b...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee...b...|
-|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.............................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..............................b...|
 |...b...................e..............................................................................b...|
-|...b...................e.dddddddddddeeeeeeeeeeeeeee.............................hhhhhhhhhh.aaaaaaaaaa.b...|
+|...b...................e.ddddddddddd.............................hhhhhhhhhhhhhhhhhhhhh.aaaaaaaaaaaaaa.b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeee................................................b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..............................................b...|
+|...b...................e.eeeeeeee.....................................................................b...|
+|...b.iiiiiiiiiiiiiiiiiie..............................................................................b...|
+|...b...................e.dddddeeeeeeeeeeeeeeeeeeeeee..............................aaaaaaaaaaaaaaaaaaa.b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................................b...|
 |...b...................e..............................................................................b...|
-|...b...................e.dddddeeeeeeeeeeeeeee.............................................aaaaaaaaaaa.b...|
+|...b...................e.ddddddeeeeeeeeeeeeeeeeee......................................aaaaaaaaaaaaaa.b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....................................b...|
 |...b...................e..............................................................................b...|
-|...b.iiiiiiiiiiiiiiiiiie.ddddddddeeeeeeeeeee..........................................................b...|
-|...b...................e..............................................................................b...|
-|...b...................e.ddddddeeeeeeeeeee.................................................aaaaaaaaaa.b...|
-|...b...................e..............................................................................b...|
-|...b...................e..............................................................................b...|
-|...b...................e..............................................................................b...|
-|...b...................e..............................................................................b...|
-|...b...................e..............................................................................b...|
+|...b...................e.ddddddddeeeeeeeeeee.........................................................eb...|
 |aaab...................e..............................................................................b...|
 |...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
 

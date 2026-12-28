@@ -17,6 +17,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
+	"github.com/castrowithcee/qatlas-crew/internal/ui"
 )
 
 // reach tries to use a target and, if that needs a login, has ssh ask for it in
@@ -181,6 +182,10 @@ func (m *machines) add(args []string, f machineFlags) error {
 	// Before a server is started there.
 	if err := remote.CanAdd(m.layout, name, target, sessionName, sshConfig); err != nil {
 		return notSaved(err)
+	}
+	s.Renewed = func(r session.Renewal) {
+		renewed, kept := ui.RenewalText(remote.Host(target), r)
+		fmt.Fprintln(m.stderr, visible(renewed+kept, ""))
 	}
 	err = reach(ctx, s, m.terminal, m.stderr, func() error {
 		conn, err := s.Connect(ctx, sessionName) // starts the server there

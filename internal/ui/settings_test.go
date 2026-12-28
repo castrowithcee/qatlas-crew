@@ -169,13 +169,23 @@ func TestSettingsChangedFileIsReadAgain(t *testing.T) {
 	if err := os.WriteFile(path, []byte(other), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	f.on("setting:1") // off
+	f.on("setting:3") // off
 	f.settle()
 	f.wantFile(path, other)
 	p := f.page()
 	if !strings.Contains(p.note, "read again") || p.file.Value("agent_rules_update") != false {
 		t.Errorf("note %q, value %v", p.note, p.file.Value("agent_rules_update"))
 	}
+}
+
+func TestSettingsUpdates(t *testing.T) {
+	f, path := startSettings(t, wide, 24, settingsFile)
+	f.press("ctrl+b", "s")
+	f.section("Updates")
+	f.on("setting:2") // automatic updates on
+	f.settle()
+	f.wantFile(path, settingsFile+"update_auto: true\n")
+	f.snapshot("settings_updates")
 }
 
 func TestSettingsNameWhyAFileIsNotWritten(t *testing.T) {

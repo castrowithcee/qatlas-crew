@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/castrowithcee/qatlas-crew/internal/api"
 )
 
 func TestIntegrationCommands(t *testing.T) {
@@ -23,7 +21,7 @@ func TestIntegrationCommands(t *testing.T) {
 
 	// Nothing may be changed unless the server works in the temporary folder.
 	out, _ := ctl(t, "", 0, "integration", "list", "--output", "json")
-	if !strings.Contains(out, jsonText(t, agents)) || !strings.Contains(out, api.IntegrationStateText("not found")) {
+	if !strings.Contains(out, jsonText(t, agents)) || !strings.Contains(out, `"not found"`) {
 		t.Fatalf("list %s", out)
 	}
 	settings := filepath.Join(agents, "settings.json")
@@ -45,6 +43,10 @@ func TestIntegrationCommands(t *testing.T) {
 	out, _ = ctl(t, "", 0, "integration", "list", "--output", "json")
 	if !strings.Contains(out, `"installed"`) {
 		t.Errorf("list %s", out)
+	}
+	out, _ = ctl(t, "", 0, "integration", "list")
+	if !strings.Contains(out, "found, connected") || strings.Contains(out, "installed") {
+		t.Errorf("list for people %s", out)
 	}
 	ctl(t, "", 0, "integration", "remove", "claude", "--yes")
 	if changed() {
