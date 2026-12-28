@@ -71,6 +71,18 @@ func (f *fixture) wantScreen(parts ...string) {
 	}
 }
 
+// wantBelow is wantScreen for what a long address of a source moves below the visible part.
+func (f *fixture) wantBelow(part string) {
+	f.t.Helper()
+	for range 5 {
+		if strings.Contains(f.screen(), part) {
+			return
+		}
+		f.send(tea.MouseWheelMsg{Button: tea.MouseWheelDown, X: f.model.width / 2, Y: f.model.height / 2})
+	}
+	f.wantScreen(part)
+}
+
 func (f *fixture) clickFirst(label string) {
 	f.t.Helper()
 	for y, line := range strings.Split(f.screen(), "\n") {
