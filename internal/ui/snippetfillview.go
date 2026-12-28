@@ -27,7 +27,7 @@ type snippetFillLayout struct {
 	rows    []previewRow
 	view    Rect // where the fields show
 	parts   []formPart
-	notes   []formNote
+	notes   []messageRow
 	total   int // rows of the fields
 }
 
@@ -102,8 +102,8 @@ func (m *Model) previewRows(parts []previewPart, width int) []previewRow {
 	return rows
 }
 
-// build are the fields of the values, one below the other.
-func (s *snippetFill) build(m *Model, width int) partBuild {
+// build are the fields of the values, one below the other. why is said at the value named at.
+func (s *snippetFill) build(m *Model, width int, at, why string) partBuild {
 	b := partBuild{m: m, focus: s.focus, width: width}
 	name := look.Current().Accent
 	name.Attrs |= uv.AttrBold
@@ -117,6 +117,9 @@ func (s *snippetFill) build(m *Model, width int) partBuild {
 		in := s.inputs[n]
 		b.input(fillField(n), in, 0, width, fieldRows, "")
 		b.y += fieldRows
+		if n == at {
+			b.message(fillField(n), formMessage{look.LevelWarning, why})
+		}
 		var chips []formChip
 		for i, choice := range v.Choices {
 			label := m.method.Truncate(clean(choice, false), max(width-4, 1), "…")
@@ -144,21 +147,23 @@ func (s *snippetFill) layout(m *Model) snippetFillLayout {
 		why = err.Error()
 	}
 	l.rows = m.previewRows(parts, max(width-2, 1))
+	at := ""
 	if why != "" {
-		for _, text := range wrapped(m, clean("Not possible: "+why, false), width) {
-			l.notes = append(l.notes, formNote{text, changedStyle()})
+		why, at = "Not possible: "+why, s.valueAt(m)
+		if at == "" {
+			l.notes = m.messageRows(look.LevelWarning, width, why)
 		}
 	}
 	// First as if the screen were all view, to know how high the window wants to be.
 	shown := min(len(l.rows), previewRowsMost)
-	w.rows = shown + 1 + s.build(m, width).y + len(l.notes)
+	w.rows = shown + 1 + s.build(m, width, at, why).y + len(l.notes)
 	l.windowLayout = w.layout(m)
 	in := l.content
 	shown = min(shown, max(in.Height/3, 1), in.Height)
 	l.preview = Rect{in.X, in.Y, max(in.Width-1, 0), shown}
 	gap := min(1, in.Height-shown)
 	l.view = Rect{in.X, in.Y + shown + gap, l.preview.Width, max(in.Height-shown-gap-len(l.notes), 0)}
-	b := s.build(m, width)
+	b := s.build(m, width, at, why)
 	l.parts, l.total = b.parts, b.y
 	s.top = keepInView(l.parts, s.focus, s.follow, s.top, l.view.Height, l.total)
 	s.scrollPreview(l)
@@ -199,7 +204,7 @@ func (s *snippetFill) draw(m *Model, c *canvas) *tea.Cursor {
 	drawScrollMark(c, l.view, s.top, l.total)
 	for i, n := range l.notes {
 		if y := l.view.Y + l.view.Height + i; y < l.content.Y+l.content.Height {
-			c.line(l.view.X, y, l.view.Width, span{n.text, n.style})
+			m.drawMessageRow(c, l.view.X, y, l.view.Width, n)
 		}
 	}
 	s.drawFoot(m, c, l)
