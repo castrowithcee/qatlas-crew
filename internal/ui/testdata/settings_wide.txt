@@ -14,12 +14,12 @@
 |   │  Machines         │ Where crew shows it                                          bottom-right ▾ ▐│   |
 |   │  Integrations     │ The corner of the note. For the choice "in crew"                            ▐│   |
 |   │  Prompt editor    │                                                                             ▐│   |
-|   │  Snippets         │ Sound                                                                 ○ off ▐│   |
-|   │  Files            │ Play a short sound when an agent waits or is done                           ▐│   |
-|   │  Notifications    │                                                                             ▐│   |
-|   │  Updates          │ Say that text was copied                                               ● on ▕│   |
-|   │  Input methods    │ A short note that goes away by itself                                       ▕│   |
-|   │                   │                                                                             ▕│   |
+|   │  Keys             │ Sound                                                                 ○ off ▐│   |
+|   │  Snippets         │ Play a short sound when an agent waits or is done                           ▐│   |
+|   │  Files            │                                                                             ▐│   |
+|   │  Notifications    │ Say that text was copied                                               ● on ▕│   |
+|   │  Updates          │ A short note that goes away by itself                                       ▕│   |
+|   │  Input methods    │                                                                             ▕│   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯   |
 
@@ -41,8 +41,8 @@
 |...b...................e..............................................................................b...|
 |...b...................e.ddddd................................................................eeeeeee.b...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee............................b...|
-|...b.ffffffffffffffffffe..............................................................................b...|
-|...b...................e.dddddddddddddddddddddddd..............................................jjjjjjeb...|
+|...b...................e..............................................................................b...|
+|...b.ffffffffffffffffffe.dddddddddddddddddddddddd..............................................jjjjjjeb...|
 |...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................................eb...|
 |...b...................e.............................................................................eb...|
 |aaab...................e..............................................................................b...|

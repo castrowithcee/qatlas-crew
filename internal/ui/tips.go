@@ -51,7 +51,11 @@ var buttonTips = map[string]string{
 	integrationConnect: "Let it report its conversation to Crew", integrationUpdate: "Bring what reports to Crew up to date",
 	integrationDisconnect: "Stop it reporting to Crew, the agent stays",
 	setUpLabel:            "Install the qcrew for its system there",
-	updateThere:           "Bring that machine up to date", updateHere: "Bring this qcrew up to date",
+	"After the prefix":    "Record a key that follows the prefix", "On its own": "Record a key that acts at once",
+	"Use this key": "Write it to the settings file", "Another key": "Record again",
+	"Move here": "Take it from what has it now", "Move and reset": "Take the default key back",
+	"Reset all": "Give every key its default",
+	updateThere: "Bring that machine up to date", updateHere: "Bring this qcrew up to date",
 	restartThere: "Restart the server on that machine", openDoctor: "Check and repair the setup here",
 }
 
@@ -104,6 +108,9 @@ func (l settingsLayout) controlTip(i int) string {
 			continue
 		}
 		c, name := it.controls[i], cmp.Or(it.label, it.hint)
+		if c.tip != "" {
+			return c.tip
+		}
 		switch c.kind {
 		case switchControl:
 			return "Switch " + name + " on or off"

@@ -193,13 +193,25 @@ have set another prefix; PageUp always does.
 
 ### Your own keys
 
-No action has a key until you give it one with `keys` in `config.yaml`. Only `ctrl+g` opens [the prompt
-editor](#editing-the-prompt-of-an-agent) from the start, in a pane with an agent; `prompt_key` changes it, and an action
-you give `ctrl+g` to takes it over. A key acts at once and needs `ctrl` or `alt`, or is `f1` to `f12`. With `prefix+`
-any key will do: it acts as the first one in the list of actions, so press the prefix, `ctrl+b` or `ctrl+space`, and
-then that key. Once something is typed there, all keys are text. An action takes one key or a list, and `1..9` stands
-for the number keys. A symbol is written as the character it types. `prefix` sets another key than `ctrl+b`;
-`ctrl+space` opens the list all the same, unless you give it to an action.
+No action has a key until you give it one, in `Settings` under `Keys` or with `keys` in `config.yaml`. Only `ctrl+g`
+opens [the prompt editor](#editing-the-prompt-of-an-agent) from the start, in a pane with an agent; `prompt_key`
+changes it, and an action you give `ctrl+g` to takes it over. A key acts at once and needs `ctrl` or `alt`, or is `f1`
+to `f12`. With `prefix+` any key will do: it acts as the first one in the list of actions, so press the prefix,
+`ctrl+b` or `ctrl+space`, and then that key. Once something is typed there, all keys are text. An action takes one key
+or a list, and `1..9` stands for the number keys. A symbol is written as the character it types. `prefix` sets another
+key than `ctrl+b`; `ctrl+space` opens the list all the same, unless you give it to an action.
+
+`Keys` in the settings lists the prefix, the prompt editor, every action and your commands with their keys. The search
+there finds an action by its name or by a key, and `Press a key` shows what has the key you press.
+
+- `Add key` records a key by pressing it. For an action you first choose whether it follows the prefix or acts on its
+  own. While it records, every key counts as the new one, also `enter` and `ctrl+space`; `esc` cancels.
+- A key that is in use names what has it and moves only if you say so, `Cancel` is chosen. The only prefix and the key
+  of a command of yours cannot be moved.
+- A click on a key removes it, `Reset` gives a row its default. `Reset all` does that for the prefix, the prompt editor
+  and all actions after asking, keeps your commands and copies the file beside itself first.
+
+A change holds at once and keeps the comments and other entries of the file.
 
 ```yaml
 keys:
@@ -223,7 +235,7 @@ without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a
 They alone have a default, and `""` switches one off.
 
 A wrong, unknown or doubled entry is reported with its line, and all others apply.
-`Reload config` applies changes at once.
+`Reload config` applies what you have changed in the file.
 
 ### Your own commands
 
@@ -1418,7 +1430,8 @@ entries stay. Click a value or move with the arrows and press `enter`, `tab` cha
 field with `▾` opens a list that stays while you try values, with the mouse or the arrows, until a click beside it,
 `esc` or `enter`. A number or path is typed and `enter` keeps it. The version before a change is kept in `backups/`
 beside the file. The page never writes a file with broken syntax or an unknown format number and names the reason. A
-file changed in the meantime is read again, not overwritten. `keys`, `commands`, the sound files and `agent_rules_url` are edited in the file.
+file changed in the meantime is read again, not overwritten. Keys are set under [`Keys`](#your-own-keys); `commands`, the
+sound files and `agent_rules_url` are edited in the file.
 
 `theme` colors the whole user interface, not the programs in the panes. The default `auto` follows light and dark of
 the terminal with `catppuccin latte` or `catppuccin mocha` and changes with it; until a terminal says which it is, the

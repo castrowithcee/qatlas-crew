@@ -330,7 +330,7 @@ func (m *Model) keyPress(k hostKey) {
 	}
 	m.clearTexts()
 	switch {
-	case m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
+	case m.recordKey(k), m.floatKey(k), m.actionsKey(k, name), m.awayKey(k, name), m.modalKey(k.Key, name):
 	case k.IsRepeat && m.imageKey(k): // which reads already
 	default:
 		repeats := k.IsRepeat && m.swallowed[k.Code]

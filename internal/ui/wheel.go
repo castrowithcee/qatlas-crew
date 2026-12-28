@@ -1,6 +1,12 @@
 package ui
 
-import "github.com/castrowithcee/qatlas-kit/tui"
+import (
+	"slices"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-kit/tui"
+)
 
 // wheelRows are the lines one step of the wheel moves the content of a window.
 const wheelRows = tui.WheelTextLines
@@ -47,6 +53,33 @@ func (s *searchList) reveal(m *Model) bool {
 		return false
 	}
 	s.shown = listPlace{}
+	m.relayout()
+	return true
+}
+
+// revealControl brings the control with the keyboard back into view for a key that would act on it, and reports whether it was
+// out of it.
+func (p *settingsPage) revealControl(m *Model, l settingsLayout, k tea.Key) bool {
+	switch k.Code {
+	case tea.KeyEnter, tea.KeyKpEnter, tea.KeySpace, tea.KeyLeft, tea.KeyKpLeft, tea.KeyRight, tea.KeyKpRight,
+		tea.KeyUp, tea.KeyKpUp, tea.KeyDown, tea.KeyKpDown:
+	default:
+		return false
+	}
+	if p.at >= len(l.controls) || l.body.Height == 0 || p.controlRect(l, p.at).Width > 0 {
+		return false
+	}
+	p.focus(m, p.at)
+	return true
+}
+
+// revealTyped scrolls the typed value back into view and reports whether it was out of it.
+func (p *settingsPage) revealTyped(m *Model, l settingsLayout) bool {
+	y := slices.IndexFunc(l.lines, func(line settingsLine) bool { return line.input })
+	if y < 0 || l.body.Height == 0 || !outOfView(y, p.first, l.body.Height) {
+		return false
+	}
+	p.first = max(min(p.first, y-1), y-l.body.Height+1, 0)
 	m.relayout()
 	return true
 }

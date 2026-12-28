@@ -45,6 +45,7 @@ type settingsPage struct {
 	listRows  int    // that showed last
 	reveal    bool   // the list scrolls to the value in effect
 
+	keys   keysSection
 	agents []api.Integration // of the section Integrations, nil until the server has answered
 }
 
@@ -143,7 +144,7 @@ func (p *settingsPage) show(m *Model, section int) {
 	n := len(settingsSections)
 	p.section, p.picking = (section+n)%n, false
 	p.at, p.first, p.editing, p.note, p.list, p.inSources = 0, 0, "", "", "", false
-	p.query, p.inSearch, p.hits = renaming{}, false, nil
+	p.query, p.inSearch, p.hits, p.keys = renaming{}, false, nil, keysSection{}
 	if load := settingsSections[p.section].load; load != nil {
 		load(m, p)
 	}
@@ -226,16 +227,24 @@ func (p *settingsPage) typedKey(m *Model, k tea.Key, l settingsLayout) {
 	if p.input.String() != before {
 		p.note = "" // what is typed now was not refused
 	}
+	p.searchKeys()
 	switch {
 	case commit:
 		p.commit(m)
 	case done:
+		if p.editing == keySearchField {
+			p.keys.query = ""
+		}
 		p.editing, p.note = "", ""
 	}
 	m.relayout()
 }
 
 func (p *settingsPage) commit(m *Model) {
+	if p.editing == keySearchField {
+		p.editing = ""
+		return
+	}
 	now := p.file.Value(p.editing)
 	value := settingValue(now, p.input.String())
 	if value == now || m.saveSetting(p, p.editing, value) {
@@ -308,33 +317,6 @@ func (p *settingsPage) key(m *Model, k tea.Key) {
 	}
 }
 
-// revealControl brings the control with the keyboard back into view for a key that would act on it, and reports whether it was
-// out of it.
-func (p *settingsPage) revealControl(m *Model, l settingsLayout, k tea.Key) bool {
-	switch k.Code {
-	case tea.KeyEnter, tea.KeyKpEnter, tea.KeySpace, tea.KeyLeft, tea.KeyKpLeft, tea.KeyRight, tea.KeyKpRight,
-		tea.KeyUp, tea.KeyKpUp, tea.KeyDown, tea.KeyKpDown:
-	default:
-		return false
-	}
-	if p.at >= len(l.controls) || l.body.Height == 0 || p.controlRect(l, p.at).Width > 0 {
-		return false
-	}
-	p.focus(m, p.at)
-	return true
-}
-
-// revealTyped scrolls the typed value back into view and reports whether it was out of it.
-func (p *settingsPage) revealTyped(m *Model, l settingsLayout) bool {
-	y := slices.IndexFunc(l.lines, func(line settingsLine) bool { return line.input })
-	if y < 0 || l.body.Height == 0 || !outOfView(y, p.first, l.body.Height) {
-		return false
-	}
-	p.first = max(min(p.first, y-1), y-l.body.Height+1, 0)
-	m.relayout()
-	return true
-}
-
 // partKey gives the key to the open list or the panel of the snippet sources, if one takes it, else it may only bring
 // the control with the keyboard back into view.
 func (p *settingsPage) partKey(m *Model, k tea.Key, l settingsLayout) bool {
@@ -352,6 +334,7 @@ func (p *settingsPage) paste(m *Model, text string) {
 	} else if p.editing != "" {
 		p.input.Insert(text)
 		p.note = ""
+		p.searchKeys()
 		m.relayout()
 	} else if p.inSources && m.sources.open {
 		m.sources.panel.Paste(text)

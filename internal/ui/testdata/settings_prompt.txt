@@ -14,12 +14,12 @@
 |   │  Machines         │                                                                              │   |
 |   │  Integrations     │ Always open                                                           ○ off  │   |
 |   │  Prompt editor    │ A line under every agent, without the agent's / and @ lists. enter           │   |
-|   │  Snippets         │ starts a new line, ctrl+enter sends                                          │   |
+|   │  Keys             │ starts a new line, ctrl+enter sends                                          │   |
+|   │  Snippets         │                                                                              │   |
 |   │  Files            │                                                                              │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
 |   │  Input methods    │                                                                              │   |
-|   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
 |   ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯pt |
 
