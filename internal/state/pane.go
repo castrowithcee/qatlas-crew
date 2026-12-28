@@ -123,6 +123,12 @@ func (s *Session) NotePane(pane ID, kind string, code int) error {
 	return nil
 }
 
+// NoteLeftovers reports that a pane that is closed by now has left processes
+// behind.
+func (s *Session) NoteLeftovers(pane ID) {
+	s.emit(Event{Kind: EvLeftovers, Pane: pane})
+}
+
 // Neighbor returns the pane next to the given one in direction d, or the Key of a
 // tab without a terminal: that of the tab which a client has active in the stack
 // there. Without that client it is the one used last. ok is false at the edge.

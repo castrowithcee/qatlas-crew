@@ -100,6 +100,8 @@ var settingsSections = []settingsSection{
 			[]settingChoice{{"active tab", config.CloseSignActive}, {"every tab", config.CloseSignEvery},
 				{"none", config.CloseSignNone}}},
 		settingRow{"tab_min_width", "Least width", "Columns", []settingChoice{{"4", 4}, {"8", 8}, {"12", 12}}},
+		settingRow{"close_ends_leftovers", "End leftover processes",
+			"When a terminal closes, without asking. Known services such as tmux stay", onOff},
 	)},
 	{name: "Panes", items: settingRows(
 		settingRow{"pane_borders", "Borders", "always: around every pane, with its name",

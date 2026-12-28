@@ -55,6 +55,30 @@ func Leftovers(session string, open map[string][]ProcessID) ([]Leftover, error) 
 	return found, nil
 }
 
+// EndLeftovers ends processes that Leftovers has just found, in the stages of
+// Terminal.Kill: asked to end first, then killed. Before each signal it checks
+// that the pid still names the process that was found. It returns those that are
+// still running.
+func EndLeftovers(found []Leftover) (left []Leftover) {
+	left = slices.Clone(found)
+	gone := func(p Leftover) bool { return !running(p.ID) }
+	for stage := range endStages {
+		left = slices.DeleteFunc(left, gone)
+		asked := false
+		for _, p := range left {
+			asked = signalLeftover(p.ID, stage) || asked
+		}
+		if !asked {
+			continue
+		}
+		for end := time.Now().Add(KillStageTimeout); time.Now().Before(end) && len(left) > 0; {
+			time.Sleep(killPoll)
+			left = slices.DeleteFunc(left, gone)
+		}
+	}
+	return slices.DeleteFunc(left, gone)
+}
+
 // group sets Group to the topmost ancestor among the processes of the same pane.
 func group(found []Leftover) {
 	byPID := make(map[int]Leftover, len(found))

@@ -425,7 +425,7 @@ func (c *client) addGroup(space, group state.ID, w git.Worktree, name string,
 // closeGroup removes the group and its tabs. Where the space has no other tab, it gets one in home first, so the
 // space of the repository does not end with its worktree.
 func (c *client) closeGroup(id state.ID, home string) error {
-	l := launch{inheritedDir: true}
+	l := launch{inheritedDir: true, by: c}
 	if validDir(home) {
 		l.Dir = home
 	}

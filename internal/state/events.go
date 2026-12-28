@@ -36,6 +36,7 @@ const (
 	EvClientFocus   = "client.focus"
 	EvNotice        = "session.notice"
 	EvWindowTitle   = "client.window_title"
+	EvLeftovers     = "session.leftovers"
 )
 
 // maxLog bounds the retained events.

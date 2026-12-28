@@ -325,10 +325,21 @@ keeps colors and styles.
 .TP
 .B leftover list
 List the processes that detached from their terminal and those that closed terminals left behind, with their age,
-processor time and memory. It ends nothing. Missing are processes that cleared their environment, programs that macOS
+processor time, memory and id. It ends nothing. Missing are processes that cleared their environment, programs that macOS
 protects, programs that cannot be read on Linux, such as
 .BR ssh\-agent ,
 and on Windows those started through WMI. On Windows closing a terminal ends its processes.
+.TP
+.BR "leftover end " [ ID ...]
+End processes of
+.BR "leftover list" ,
+named by their id, or with
+.B \-\-all
+every one but known services (tmux, screen, ssh\-agent, gpg\-agent and an inner qcrew), with
+.BI \-\-pane " PANE"
+only those of that pane. Each is asked to end and then killed. A process id of the system is refused. The setting
+.B close_ends_leftovers
+does the same for what a closing terminal leaves behind.
 .TP
 .BR "layout export " [ TAB | SPACE ]
 Print the stacks with their ratios and tabs, names, directories and start commands of a space, or one tab, as JSON.

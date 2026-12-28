@@ -19,7 +19,7 @@ var eventKinds = []string{
 	state.EvPaneClosed, state.EvPaneRenamed, state.EvPaneUpdated, state.EvPaneMoved,
 	state.EvPaneCleared, state.EvPaneExited,
 	state.EvClientJoined, state.EvClientLeft, state.EvClientView, state.EvClientFocus, state.EvNotice,
-	state.EvWindowTitle,
+	state.EvWindowTitle, state.EvLeftovers,
 }
 
 // formerEvents were about the panes a tab was split into.
