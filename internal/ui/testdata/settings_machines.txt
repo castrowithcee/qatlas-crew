@@ -13,13 +13,13 @@
 |   │  Terminal         │ ! one  needs you to sign in                       ⚷ Sign in   ● on   ⋯ More ▐│   |
 |   │  Machines         │ one                                                                         ▐│   |
 |   │  Integrations     │ one: ssh needs you to log in                                                ▐│   |
-|   │  Prompt editor    │                                                                             ▐│   |
-|   │  Snippets         │ ○ two  no connection, trying again                            ● on   ⋯ More ▐│   |
-|   │  Files            │ two                                                                         ▐│   |
-|   │  Notifications    │ no route                                                                    ▕│   |
-|   │  Updates          │                                                                             ▕│   |
-|   │  Input methods    │ ● three  connected, 1 space                                   ● on   ⋯ More ▕│   |
-|   │                   │ three                                                                       ▕│   |
+|   │  Sentinel         │                                                                             ▐│   |
+|   │  Prompt editor    │ ○ two  no connection, trying again                            ● on   ⋯ More ▐│   |
+|   │  Snippets         │ two                                                                         ▐│   |
+|   │  Files            │ no route                                                                    ▕│   |
+|   │  Notifications    │                                                                             ▕│   |
+|   │  Updates          │ ● three  connected, 1 space                                   ● on   ⋯ More ▕│   |
+|   │  Input methods    │ three                                                                       ▕│   |
 |   │                   │                                                                              │   |
 |   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
 

@@ -13,13 +13,13 @@
 |   │  Terminal         │ Tabs                                                                         │   |
 |   │  Machines         │                                                                              │   |
 |   │  Integrations     │ Least width                                                    8          ▾  │   |
-|   │  Prompt editor    │ Columns                                                                      │   |
+|   │  Sentinel         │ Columns                                                                      │   |
+|   │  Prompt editor    │                                                                              │   |
 |   │  Snippets         │                                                                              │   |
 |   │  Files            │                                                                              │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
 |   │  Input methods    │                                                                              │   |
-|   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
 |   │                   │                                                                              │   |

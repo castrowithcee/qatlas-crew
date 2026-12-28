@@ -47,11 +47,11 @@
 |            list' where HOME is set.   ▕|
 |            "installed" means all is   ▕|
 |            well.                      ▕|
+| ✓ ok       Sentinel                   ▕|
 |                                       ▕|
 | Terminal                              ▕|
 | i info     images                     ▕|
 |            the terminal draws no      ▕|
-|            images, so pictures from   ▕|
 |                                        |
 |                           Close   Fix  |
 
@@ -104,13 +104,13 @@
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aiaiiiiiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |affffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |acacccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiiiajjjjja|
+|aaaaaaaaaaaaaaaaaaaaaaaaaajjjjjjjakkkkka|
 
 a "\x1b[38;2;205;214;244;48;2;30;30;46m"
 b "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
@@ -120,6 +120,7 @@ e "\x1b[38;2;79;82;101;48;2;30;30;46m"
 f "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
 g "\x1b[1;38;2;243;139;168;48;2;30;30;46m"
 h "\x1b[1;38;2;249;226;175;48;2;30;30;46m"
-i "\x1b[4;38;2;205;214;244;48;2;51;52;70m"
-j "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
+i "\x1b[38;2;166;227;161;48;2;30;30;46m"
+j "\x1b[4;38;2;205;214;244;48;2;51;52;70m"
+k "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
 cursor none

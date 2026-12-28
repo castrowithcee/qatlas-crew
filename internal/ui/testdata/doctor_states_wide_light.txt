@@ -34,6 +34,7 @@
 |                 │            qcrew cannot tell, it does not know your home folder     ▐│                 |
 |                 │            Run 'qcrew integration list' where HOME is set.          ▐│                 |
 |                 │            "installed" means all is well.                           ▐│                 |
+|                 │ ✓ ok       Sentinel                                                 ▐│                 |
 |                 │                                                                     ▐│                 |
 |                 │ Terminal                                                            ▐│                 |
 |                 │ i info     images                                                   ▐│                 |
@@ -48,9 +49,8 @@
 |                 │ Settings                                                            ▐│                 |
 |                 │ ✓ ok       config.yaml                                              ▐│                 |
 |                 │ ✓ ok       rights in the data folder                                ▐│                 |
-|                 │ ✓ ok       free space                                               ▐│                 |
-|                 │                                                                     ▐│                 |
-|                 │ Other machines                                                      ▕│                 |
+|                 │ ✓ ok       free space                                               ▕│                 |
+|                 │                                                                     ▕│                 |
 |                 │                                                                      │                 |
 |      « Hide side│                                                         Close   Fix  │                 |
 |                 └──────────────────────────────────────────────────────────────────────┘               § |
@@ -91,6 +91,7 @@
 |cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcjjjjjjjjccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcfcfffffffffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
@@ -105,9 +106,8 @@
 |cccccccccccccccccbcjjjjjjjjccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
 |cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
-|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
-|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
-|cccccccccccccccccbcjjjjjjjjjjjjjjccccccccccccccccccccccccccccccccccccccccccccccccccccccibccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccibccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccibccccccccccccccccc|
 |cccccccccccccccccbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbccccccccccccccccc|
 |aaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccnnnnnnncdddddcbccccccccccccccccc|
 |aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaa|

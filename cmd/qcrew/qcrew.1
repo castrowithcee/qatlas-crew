@@ -47,6 +47,9 @@ qcrew \- agentic work in the terminal
 .B qcrew integration
 .I COMMAND
 .br
+.B qcrew sentinel
+.I COMMAND
+.br
 .B qcrew events
 .RB [ \-\-after
 .IR N ]
@@ -452,6 +455,21 @@ reports its session. The files that change are shown first and a settings file i
 beside it before it is changed. Without a terminal to ask in,
 .B \-\-yes
 is needed.
+.TP
+.B "sentinel status"
+Show the switch of Sentinel, the Node.js that runs its check and which agents are protected. Sentinel refuses
+dangerous commands of agents in Crew. It is a guard rail, not a security boundary.
+.TP
+.BR "sentinel on" ", " "sentinel off"
+Switch Sentinel on the machine of the server and add or remove its hook for Claude Code. It needs Node 22 or newer.
+While it is on, a command that cannot be checked is refused. The files that change are shown first and a settings file
+is copied before it is changed. Without a terminal to ask in,
+.B \-\-yes
+is needed. The switch, rules and logs, which hold commands, are in
+.I ~/.qatlas/crew/sentinel/
+(below
+.B QCREW_HOME
+if that is set).
 .TP
 .B events
 Print one JSON line for each event of the session. The event

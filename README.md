@@ -669,6 +669,33 @@ file that cannot be changed without changing other settings is refused. The line
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
 
+### Sentinel
+
+Sentinel checks what an agent is about to run in Crew and refuses what would destroy work or read secrets, with a
+reason that the agent reads. It can protect Claude Code; the other agents are not protected yet. It is off until you
+switch it on in `Settings`, `Sentinel` or with the command, and it needs Node 22 or newer, which it does not install.
+
+```sh
+qcrew sentinel status
+qcrew sentinel on    # shows the files it changes and asks; --yes without a terminal
+qcrew sentinel off
+```
+
+Switching on adds one hook to `settings.json` of Claude Code, beside your own hooks and that of the integration, and
+keeps a copy of the file. Switching off removes it. The switch and the files are those of the machine of the server.
+The check works only in Crew: the same agent elsewhere runs as before. Rules that a repository brings can only make it
+stricter. Once on, a call that cannot be checked is refused, for example without Node; `qcrew sentinel off` or
+`Settings`, `Sentinel` switches it off, and `qcrew doctor` names what is wrong.
+
+Sentinel is a guard rail against mistakes, not a security boundary:
+
+- It does not see what a program, script or recipe does inside.
+- It does not check the shell commands that Claude Code runs itself when it loads a skill.
+- An agent could switch it off itself.
+
+The check is [cc-safety-net](THIRD_PARTY_NOTICES.md), which comes with `qcrew`. Its logs, which hold commands, are in
+`~/.qatlas/crew/sentinel/`, readable only by you.
+
 ### Skill for agents
 
 With the skill of `qcrew` an agent in a pane can open panes, run commands there, start other agents, give them work and
@@ -1108,9 +1135,9 @@ qcrew doctor --output json   # the findings for scripts
 
 `qcrew doctor` checks the versions of `qcrew` and of the servers of your sessions, `config.yaml`, the rights and free
 space of the [data folder](#settings-and-data), what your terminal can do, `git`, `ssh`, the installed
-[integrations](#integrations) and the saved [machines](#other-machines). Each finding says what is wrong and what to do
-next, and what cannot be determined is shown as `unknown`, in the other formats as `unchecked`. The report names
-the ID of everything there is to mend, and `qcrew doctor ID` limits the run to it.
+[integrations](#integrations), [Sentinel](#sentinel) and the saved [machines](#other-machines). Each finding says what
+is wrong and what to do next, and what cannot be determined is shown as `unknown`, in the other formats as `unchecked`.
+The report names the ID of everything there is to mend, and `qcrew doctor ID` limits the run to it.
 
 At a terminal it can then replace older servers, whose programs go on, update outdated integrations and set the rights
 in the data folder. It lists these repairs and asks once. Without a terminal it only reports. It repairs nothing on
@@ -1326,7 +1353,8 @@ build has none of. It has to be built for the system of the target.
 ## Settings and data
 
 Everything lives under `~/.qatlas/crew/` (override with `QCREW_HOME`): `config.yaml` for settings, and the folders
-`state/`, `cache/`, `run/`, `logs/` and `plugins/`. `qcrew` creates the folders itself, readable only by you (`0700`,
+`state/`, `cache/`, `run/`, `logs/`, `plugins/` and `sentinel/`, which holds the switch, rules and logs of
+[Sentinel](#sentinel). `qcrew` creates the folders itself, readable only by you (`0700`,
 files `0600`) on Linux and macOS.
 
 The field on top of the settings page searches all sections by name, explanation and value. A match is changed right
