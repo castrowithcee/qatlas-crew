@@ -52,7 +52,7 @@ func (m *Model) snippetManager() (*snippetsource.Manager, error) {
 	if s.wrap != nil {
 		f = s.wrap(f)
 	}
-	s.manager, err = snippetsource.New(f, snippetsource.Options{Own: ownSource, Provided: providedSources})
+	s.manager, err = snippetsource.New(providedFolder{f}, snippetsource.Options{Own: ownSource, Provided: providedSources})
 	return s.manager, err
 }
 
