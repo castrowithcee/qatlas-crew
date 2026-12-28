@@ -19,7 +19,15 @@ type dockBox struct {
 
 // dockWidth is that of the second sidebar beside the groups, 0 where it is not there.
 func (m *Model) dockWidth() int {
-	if m.full || m.narrow() || m.areas.make == nil {
+	if m.large() {
+		return 0
+	}
+	return m.dockRoom()
+}
+
+// dockRoom is what the groups leave to the second sidebar, also while a view in full width covers both.
+func (m *Model) dockRoom() int {
+	if m.full || m.narrow() || m.areas.make == nil || m.dock.large && !m.dock.beside {
 		return 0
 	}
 	return m.side.Dock.width(m.width - m.sideWidth())
@@ -35,7 +43,7 @@ func (l *layout) giveDock(w int) {
 
 // placeDock says where the views are: beside the groups, or the one with the keyboard in their place.
 func (m *Model) placeDock(l *layout) {
-	if l.edge.Width > 0 {
+	if l.edge.Width > 0 && !m.large() {
 		x := l.edge.X + 1
 		at := Rect{x, l.edge.Y, max(l.row.X+l.row.Width-x, 0), l.edge.Height}
 		l.dock = []dockBox{newDockBox(m.side.Dock.Columns[0][0], at)}
@@ -46,22 +54,18 @@ func (m *Model) placeDock(l *layout) {
 		return
 	}
 	l.covered, l.lines = true, nil
-	for i := range l.groups {
-		g := &l.groups[i]
-		g.at = Rect{}
-		if g.border != nil {
-			g.row, g.border = Rect{}, nil
-		}
-	}
-	at := l.panes
 	if m.narrow() {
+		at := l.panes
 		if l.foot.Height > 0 {
 			at.Height = l.foot.Y - at.Y
 		}
-		l.dock = []dockBox{{DockGroup: DockGroup{Front: k}, at: at}}
+		l.groups, l.dock = nil, []dockBox{{DockGroup: DockGroup{Front: k}, at: at}}
 		return
 	}
-	l.dock = []dockBox{newDockBox(*m.side.Dock.group(k), at)}
+	l.edge = Rect{}
+	l.panes.X, l.panes.Width = l.row.X, l.row.Width
+	l.groups = []group{m.spaceRow(l)}
+	l.dock = []dockBox{newDockBox(*m.side.Dock.group(k), l.panes)}
 }
 
 func newDockBox(g DockGroup, at Rect) dockBox {
@@ -71,11 +75,19 @@ func newDockBox(g DockGroup, at Rect) dockBox {
 	return b
 }
 
-// dockItems are the tabs of a group of views and at the right end the sign that closes the one in front. In little width
-// tabs lose their names, the last one first and that of the view in front last.
+// dockItems are the tabs of a group of views and at the right end what changes the size of the one in front and closes
+// it. In little width tabs lose their names, the last one first and that of the view in front last.
 func (m *Model) dockItems(b dockBox) (out []barItem) {
-	const signs = 3
-	labels, total := make([]string, len(b.Views)), signs
+	tools := []barItem{{id: "viewclose:" + string(b.Front), target: target{kind: onViewClose, action: string(b.Front)},
+		w: 3, text: " × ", style: look.Current().Button}}
+	if m.fitsBoth() {
+		tools = slices.Insert(tools, 0, m.sizeButton())
+	}
+	taken := len(tools) - 1 // for the gaps
+	for _, it := range tools {
+		taken += it.w
+	}
+	labels, total := make([]string, len(b.Views)), taken
 	for i, k := range b.Views {
 		labels[i] = " " + look.Labeled(m.iconStyles(), kindTitle(k)) + " "
 		total += m.method.StringWidth(labels[i]) + 1
@@ -94,7 +106,7 @@ func (m *Model) dockItems(b dockBox) (out []barItem) {
 		}
 	}
 	shorten(front)
-	x, end := 0, b.row.Width-signs
+	x, end := 0, b.row.Width-taken
 	for i, k := range b.Views {
 		style := look.Current().Button
 		switch {
@@ -114,8 +126,12 @@ func (m *Model) dockItems(b dockBox) (out []barItem) {
 	if end < 0 {
 		return out
 	}
-	return append(out, barItem{id: "viewclose:" + string(b.Front), target: target{kind: onViewClose, action: string(b.Front)},
-		x: end, w: signs, text: " × ", style: look.Current().Button})
+	for _, it := range tools {
+		it.x = end
+		out = append(out, it)
+		end += it.w + 1
+	}
+	return out
 }
 
 // drawDock draws the second sidebar and returns the cursor of the view with the keyboard.
@@ -166,6 +182,8 @@ func (m *Model) dockGesture(t target, g Gesture) {
 	case !clicked(g):
 	case t.kind == onViewClose:
 		m.closeView(kind)
+	case t.kind == onViewSize:
+		m.toggleFullWidth()
 	default:
 		m.openArea(kind)
 	}

@@ -1,6 +1,11 @@
 package ui
 
-import "slices"
+import (
+	"cmp"
+	"slices"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
+)
 
 const (
 	hereGroup   = "Here"
@@ -33,6 +38,8 @@ var hereActions = []sectionEntry{
 	{id: "do:rename_tab", can: namesTab},
 	{id: "do:" + actClosePane, can: onPane},
 	{id: "do:close_tab", can: inTabArea}, // on a pane it would do what "Close the pane" does
+	{id: "do:" + actFullWidth, can: growsView},
+	{id: "do:" + actFullWidth, label: withTerminal, can: shrinksView},
 	{id: "view:close"},
 }
 
@@ -71,6 +78,7 @@ func (m *Model) sectioned(s commandScope, all []command) []command {
 			c := all[i]
 			if e.label != "" {
 				c.name = e.label
+				c.icon = cmp.Or(look.ActionIcon(e.label), c.icon)
 			}
 			add(group, c)
 		}

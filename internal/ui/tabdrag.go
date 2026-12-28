@@ -50,7 +50,7 @@ func (m *Model) shownTabs(g group, all []*state.Tab) (tabs []shownTab, prev, nex
 func (m *Model) tabSlot(stack state.ID, x, y int) *tabDrop {
 	sp, l := m.space(), m.layout()
 	g := l.group(stack)
-	if sp == nil || g == nil || !g.row.contains(x, y) {
+	if sp == nil || g == nil || g.corner != nil || !g.row.contains(x, y) {
 		return nil
 	}
 	all := sp.StackTabs(stack)

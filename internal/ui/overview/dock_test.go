@@ -25,3 +25,14 @@ func TestInTheSecondSidebar(t *testing.T) {
 		}
 	}
 }
+
+// In full width the table has all its columns.
+func TestInFullWidth(t *testing.T) {
+	f := start(t, 160, 30, demo())
+	f.click("⊞")
+	f.sync()
+	f.wait("the repositories", func() bool { return f.shows("main") })
+	f.click("□")
+	f.sync()
+	f.snapshot("large_160")
+}

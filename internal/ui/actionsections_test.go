@@ -53,7 +53,7 @@ func TestSectionsOfTheAreas(t *testing.T) {
 		f.model.openArea(c.kind)
 		f.settle()
 		f.sections("area:Turn the view", "area:Rename", "do:split_vertical", "do:split_horizontal", "do:new_tab",
-			"do:new_agent", "view:close")
+			"do:new_agent", "do:full_width", "view:close")
 		f.press("esc")
 		f.opensTab(c.kind)
 		f.sections("area:Turn the view", "area:Rename", "do:split_vertical", "do:split_horizontal", "do:new_tab",
