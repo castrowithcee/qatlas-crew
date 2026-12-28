@@ -18,6 +18,9 @@ import (
 
 const originsFile = "origins.json"
 
+// embedFile is the Go file of this project in third_party: go:embed reaches no folder above itself.
+const embedFile = "cc_safety_net.go"
+
 var (
 	errLoad     = errors.New("could not load an original, nothing is known about differences")
 	errChecksum = errors.New("an original does not have the recorded checksum")
@@ -125,7 +128,7 @@ func readOrigins(file string) (origins, error) {
 
 // unknown reports what lies in dir without belonging to an original.
 func unknown(dir string, o origins) ([]string, error) {
-	known := []string{"README.md", originsFile, o.SafetyNet.Folder}
+	known := []string{"README.md", originsFile, embedFile, o.SafetyNet.Folder}
 	for _, a := range o.Libghostty.Archives {
 		known = append(known, a.Folder)
 		if a.Patches != "" {

@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/cli"
 	"github.com/castrowithcee/qatlas-crew/internal/release"
 	"github.com/castrowithcee/qatlas-crew/internal/remote"
+	"github.com/castrowithcee/qatlas-crew/internal/sentinel"
 	"github.com/castrowithcee/qatlas-crew/internal/session"
 	"github.com/castrowithcee/qatlas-crew/internal/vt"
 )
@@ -69,6 +70,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cli.RunHolder(args[1:], stderr)
 	case "--default-config":
 		return cli.RunControl([]string{"config", "defaults"}, os.Stdin, stdout, stderr)
+	case sentinel.HookCommand:
+		return sentinel.RunHook(args[1:], os.Stdin, stdout, stderr)
 	case cli.WatchdogCommand:
 		return cli.RunWatchdog()
 	case "update":

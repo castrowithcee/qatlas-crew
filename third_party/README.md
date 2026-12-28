@@ -110,7 +110,8 @@ Run all commands in the root of the repository, in a shell with `bash`, `curl`, 
 that `qcrew` can use it instead of a checker of its own, and so that anyone can read it. `cc-safety-net/` is the
 unchanged tree of the commit of a release tag, with its built `dist/`, which equals the package on npm. Its files for
 agents, such as `AGENTS.md`, `CLAUDE.md` and `.claude/`, belong to that project and do not apply here. Its license is in
-`cc-safety-net/LICENSE`.
+`cc-safety-net/LICENSE`. `cc_safety_net.go` beside it embeds that license and `dist/bin/`, all that the hook of
+`cc-safety-net` loads, into `qcrew`.
 
 ### Update to another release
 
