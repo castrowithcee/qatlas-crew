@@ -193,7 +193,8 @@ func (m *Model) pickerLayout() pickerLayout {
 		x := at.X + len(m.picker.label())
 		l.machine = Rect{x, at.Y, max(min(m.method.StringWidth(name)+4, at.X+at.Width-x), 0), at.Height}
 	}
-	l.path, l.filter = line(1), line(fieldRows)
+	l.path = line(1)
+	l.filter = line(look.SearchRows(in.Height))
 	l.rows = Rect{in.X, in.Y, in.Width, max(in.Height-1, 0)}
 	l.note = Rect{in.X, in.Y + l.rows.Height, in.Width, in.Height - l.rows.Height}
 	return l
@@ -328,7 +329,7 @@ func (m *Model) pickerGesture(t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways && t.kind != onAway:
 		m.selectRow(m.picker.at + g.Steps)
-	case t.action == actField && m.fieldGesture(&m.picker.filter, g):
+	case t.action == actField && m.searchBoxGesture(&m.picker.filter.Line, m.pickerLayout().filter, g):
 		m.relayout()
 	case t.action != "":
 		if clicked(g) {
@@ -375,7 +376,7 @@ func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 	if note := p.note(len(rows)); note != "" && l.note.Height > 0 {
 		c.line(l.note.X, l.note.Y, l.note.Width, span{clean(note, false), look.Current().Quiet})
 	}
-	return m.drawField(c, l.filter, &p.filter, "type to filter", true)
+	return m.drawSearchBox(c, l.filter, &p.filter.Line, "type to filter", true)
 }
 
 func (p *picker) note(rows int) string {

@@ -1,5 +1,5 @@
 | ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                                                                │ ❯ 2  ×   +   ◫ Split                                                                   ⤢   ↯ Actions |
-| ❖ Spaces 1  ⚇ Agents 1  │row 0                                              ┌ Edit prompt claude ───────────────────────── × ┐│row 0                                                                                                 |
+| ❖ Spaces 1  ⚇ Agents 1  │row 0                                              ╭ Edit prompt claude ───────────────────────── × ╮│row 0                                                                                                 |
 | · one                   │row 1                                              │ ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □     ││row 1                                                                                                 |
 |                         │row 2                                              │one                                             ││row 2                                                                                                 |
 |                         │row 3                                              │two                                             ││row 3                                                                                                 |
@@ -36,7 +36,7 @@
 |                         │row 34                                             │                                                ││row 14                                                                                                |
 |                         │row 35                                             │                                                ││row 15                                                                                                |
 |                         │row 36                                             │                          Cancel   Apply   Send ││row 16                                                                                                |
-|      « Hide sidebar      end                                                └────────────────────────────────────────────────┘│end                                                                                                   |
+|      « Hide sidebar      end                                                ╰────────────────────────────────────────────────╯│end                                                                                                   |
 |                                                                                                                                                                                                                        ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...............................................................................bdddddddd.aaa.aaaaaaaaa.................................................................aaa.aaaaaaaaaaa|

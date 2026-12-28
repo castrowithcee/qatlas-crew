@@ -209,7 +209,7 @@ func TestFindNarrowsTheChanges(t *testing.T) {
 	for _, r := range c.entries[0].path {
 		f.press(letter(r))
 	}
-	f.see("Find: ")
+	f.see("│ ⌕ ")
 	if len(c.entries) == 0 || len(c.entries) >= all {
 		t.Fatalf("%d of %d entries", len(c.entries), all)
 	}
@@ -217,12 +217,12 @@ func TestFindNarrowsTheChanges(t *testing.T) {
 	f.settle()
 	f.see("No path matches.")
 	f.press(enter, esc)
-	f.gone("Find: ")
+	f.gone("│ ⌕ ")
 	if len(c.entries) != all {
 		t.Errorf("%d of %d entries after esc", len(c.entries), all)
 	}
 	f.click(" Find ")
-	f.see("Find: ")
+	f.see("│ ⌕ ")
 }
 
 func TestCommitButtonsBelow(t *testing.T) {
@@ -298,4 +298,22 @@ func TestActionsOfBranchesAndStashesByWidth(t *testing.T) {
 	f.see("▤ Stash changes   ✓ Apply   ⇧ Pop   ⋯ More")
 	f.click(" More ")
 	f.see("Stash changes and new files...", "Drop...")
+}
+
+// A click into the framed find field puts the cursor there.
+func TestClickInTheFindBox(t *testing.T) {
+	f := opened(t, 160, 30, demo())
+	c := f.changes()
+	f.press(tea.Key{Code: 'f', Mod: tea.ModCtrl})
+	for _, r := range "main" {
+		f.press(letter(r))
+	}
+	x, y := f.find("⌕ main")
+	at := tea.Mouse{Button: tea.MouseLeft, X: x + len("ma") + 2, Y: y}
+	f.model.Update(tea.MouseClickMsg(at))
+	f.send(tea.MouseReleaseMsg(at))
+	f.press(letter('!'))
+	if got := c.query.String(); got != "ma!in" {
+		t.Errorf("the field holds %q", got)
+	}
 }

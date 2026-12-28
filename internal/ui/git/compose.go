@@ -40,7 +40,7 @@ func newMessageEditor(text string) (*tui.Editor, error) {
 	if err != nil {
 		return nil, err
 	}
-	e, err := tui.NewEditor(tui.EditorSpec{Keys: ids, MaxBytes: maxMessage, Wrap: true}, keys, translator)
+	e, err := tui.NewEditor(tui.EditorSpec{Keys: ids, MaxBytes: maxMessage, Wrap: true, FieldLook: tui.FieldsFlat}, keys, translator)
 	if err != nil {
 		return nil, err
 	}
@@ -196,7 +196,7 @@ func (c *changes) drawMessage(g *page, m *message, focused bool) {
 		g.text(styles, tui.StyleHint, s)
 	}
 	m.editor.SetFocused(focused)
-	view, targets := m.editor.View(styles, g.width, g.room())
+	view, targets := look.FrameEditor(c.a.iconStyles(), m.editor, g.width, g.room())
 	g.targets = append(g.targets, tui.OffsetTargets(targets, 0, len(g.lines))...)
 	g.lines = append(g.lines, strings.Split(look.Restyle(view, targets), "\n")...)
 }

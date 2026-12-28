@@ -1,16 +1,17 @@
-| ≡ Me┌──────────────────────────────────────────────────────────────────────────────────────────────┐ions |
+| ≡ Me╭──────────────────────────────────────────────────────────────────────────────────────────────╮ions |
 | ❖ Sp│ Go to                                                                                      × │     |
 | · on│ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
-| · tw│  Search space, branch, folder or agent                                                       │     |
-|   └─│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
+| · tw│ ╭──────────────────────────────────────────────────────────────────────────────────────────╮ │     |
+|   └─│ │ ⌕ Search space, branch, folder or agent                                                  │ │     |
+|     │ ╰──────────────────────────────────────────────────────────────────────────────────────────╯ │     |
 |     │ ● all  ○ waiting  ○ done  ○ working  ○ idle                                                  │     |
 |     │  one                                                                                         │     |
 |     │     · ❯ 1  shell  /work/api                                                                  │     |
 |     │     ● ❯ 2  claude  blocked · /work/api/server                                                │     |
 |     │     ● ❯ 3  codex  working · /work/web                                                        │     |
 |     │     · ❯ logs  shell  /var/log                                                                │     |
-|     │  two                                                                                         │     |
-|     │     · ❯ fix-rounding · 1  shell  /work/trees/rounding                                        │─────|
+|     │  two                                                                                         │─────|
+|     │     · ❯ fix-rounding · 1  shell  /work/trees/rounding                                        │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
@@ -20,23 +21,22 @@
 |     │                                                                                              │     |
 |     │                                                                                              │     |
 |     │                                                                                              │     |
-|     │                                                                                              │     |
-|     └──────────────────────────────────────────────────────────────────────────────────────────────┘     |
+|     ╰──────────────────────────────────────────────────────────────────────────────────────────────╯     |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
 |cccccb.ddddde.......................................................................................b.....|
 |fffggb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.e...b..eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.......................................................b.....|
-|.eeeeb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
+|.e...b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
+|.eeeeb.h.hheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..................................................h.b.....|
+|.....b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.....|
 |.....b.hhhhh..eeeeeeeee..eeeeee..eeeeeeeee..eeeeee..................................................b.....|
 |.....b.ddddee.......................................................................................b.....|
 |.....b.fffffffffffgggggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.b.....|
 |.....b.....i......ddddddeeeeeeeeeeeeeeeeeeeeeeeeeeee................................................b.....|
 |.....b.....j......dddddeeeeeeeeeeeeeeeeeeeee........................................................b.....|
 |.....b.....e.........dddddeeeeeeeeee................................................................b.....|
-|.....b.ddddee.......................................................................................b.....|
-|.....b.....e.....................dddddeeeeeeeeeeeeeeeeeeeeee........................................beeeee|
-|.....b..............................................................................................b.....|
+|.....b.ddddee.......................................................................................beeeee|
+|.....b.....e.....................dddddeeeeeeeeeeeeeeeeeeeeee........................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
 |.....b..............................................................................................b.....|
@@ -58,4 +58,4 @@ g "\x1b[1;7m"
 h "\x1b[1;34m"
 i "\x1b[31m"
 j "\x1b[33m"
-cursor 8,3 shape 0 blink true
+cursor 11,4 shape 0 blink true
