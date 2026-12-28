@@ -32,6 +32,7 @@ var groups = map[string]string{
 	"worktree":     "List, create, open and remove the worktrees of a repository",
 	"notification": "Show notifications of programs to the person at the session",
 	"integration":  "List, install and remove the integrations through which agents report their sessions",
+	"sentinel":     "Show and switch the guard rail against dangerous commands of agents",
 }
 
 // runner is the work of a command beyond what its table entry says.
@@ -83,6 +84,10 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 	api.MethodIntegrationInstall: (*control).integrationChange,
 	api.MethodIntegrationRemove:  (*control).integrationChange,
 
+	api.MethodSentinelStatus:  (*control).sentinelStatus,
+	api.MethodSentinelEnable:  (*control).sentinelSwitch,
+	api.MethodSentinelDisable: (*control).sentinelSwitch,
+
 	api.MethodLeftoverList: (*control).leftoverList,
 }
 
@@ -90,7 +95,7 @@ var own = map[string]func(c *control, m api.Method, cmd *cobra.Command){
 // show the state.
 func (c *control) addCommands(root *cobra.Command) error {
 	parents := map[string]*cobra.Command{}
-	for _, name := range []string{"agent", "space", "stack", "tab", "pane", "worktree", "notification", "integration", "config"} {
+	for _, name := range []string{"agent", "space", "stack", "tab", "pane", "worktree", "notification", "integration", "sentinel", "config"} {
 		parents[name] = &cobra.Command{Use: name, Short: groups[name]}
 		root.AddCommand(parents[name])
 	}

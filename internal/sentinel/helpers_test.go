@@ -21,6 +21,8 @@ func TestMain(m *testing.M) {
 		os.Exit(m.Run())
 	}
 	switch mode {
+	case "current":
+		fmt.Println("v22.0.0")
 	case "old":
 		if os.Args[1] == "--version" {
 			fmt.Println("v18.19.0")

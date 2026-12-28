@@ -1,0 +1,105 @@
+package doctor
+
+import (
+	"context"
+	"errors"
+
+	kit "github.com/castrowithcee/qatlas-kit/doctor"
+
+	"github.com/castrowithcee/qatlas-crew/internal/agent/integration"
+	"github.com/castrowithcee/qatlas-crew/internal/sentinel"
+	"github.com/castrowithcee/qatlas-crew/internal/store"
+)
+
+const sentinelOff = "qcrew sentinel off"
+
+// checkSentinel reports nothing while Sentinel is off and left no hook behind.
+func (d Deps) checkSentinel(ctx context.Context) []kit.Finding {
+	on, err := sentinel.Enabled(d.Layout)
+	if err != nil {
+		return d.sentinelSwitch(err)
+	}
+	env := integration.FromEnviron(d.GOOS, d.Environ)
+	if env.Home == "" {
+		if !on {
+			return nil
+		}
+		return unchecked("Sentinel", "qcrew cannot tell, it does not know your home folder",
+			"Run 'qcrew sentinel status' where HOME is set. \"protected\" means all is well.")
+	}
+	var out []kit.Finding
+	if on {
+		out = nodeFindings(sentinel.FindNode(ctx))
+	}
+	for _, g := range integration.GuardStatuses(env, sentinel.Guard) {
+		if f, ok := d.guardFinding(env, g, on); ok {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+func (d Deps) sentinelSwitch(err error) []kit.Finding {
+	cause := "its switch cannot be read, so every tool call in Crew is denied"
+	next := "Run '" + sentinelOff + "' to remove the hooks, then repair or remove the file in " +
+		clean(d.Layout.Sentinel()) + "."
+	var format *store.FormatError
+	if errors.As(err, &format) {
+		next = "Update qcrew, a newer version wrote the file in " + clean(d.Layout.Sentinel()) + ". '" +
+			sentinelOff + "' removes the hooks."
+	}
+	return problem(kit.SeverityError, "Sentinel", cause, next)
+}
+
+func nodeFindings(n sentinel.Node) []kit.Finding {
+	var cause string
+	switch {
+	case n.Err == nil:
+		return nil
+	case errors.Is(n.Err, sentinel.ErrNodeTooOld):
+		cause = sentinel.ErrNodeTooOld.Error()
+	case errors.Is(n.Err, sentinel.ErrNodeMissing):
+		cause = sentinel.ErrNodeMissing.Error()
+	default:
+		cause = sentinel.ErrNodeBroken.Error()
+	}
+	f := problem(kit.SeverityError, "Node.js for Sentinel", cause+", so every tool call in Crew is denied",
+		"Install Node.js 22 or newer and make sure it is in PATH, or run '"+sentinelOff+"'.")
+	f[0].ID = "sentinel.node"
+	return f
+}
+
+// guardFinding is what is wrong with the hook of an agent, if anything.
+func (d Deps) guardFinding(env integration.Env, g integration.GuardStatus, on bool) (kit.Finding, bool) {
+	f := kit.Finding{ID: "sentinel." + g.ID, Subject: "Sentinel hook of " + g.Name, Severity: kit.SeverityWarning}
+	command, remove := "qcrew sentinel on", false
+	switch {
+	case g.Problem != "":
+		if !on || !exists(g.Dir) {
+			return f, false
+		}
+		// The problem can quote the settings file of the agent, so it stays out.
+		f.Severity, f.Reason = kit.SeverityUnchecked, "qcrew cannot read its settings"
+		f.NextStep = "Run 'qcrew sentinel status' to see why. \"protected\" means all is well."
+		return f, true
+	case !on && g.State != integration.GuardMissing:
+		f.Cause, command, remove = "Sentinel is off, but its hook is left", sentinelOff, true
+	case !on || !g.Found && !g.HasDir || g.State == integration.GuardPresent:
+		return f, false
+	case g.State == integration.GuardOutdated:
+		f.Cause = "the hook is out of date"
+	default:
+		f.Severity, f.Cause = kit.SeverityError, "the hook is missing, so its calls are not checked"
+	}
+	f.NextStep = "Run '" + command + "'."
+	f.Repair = &kit.Repair{
+		Summary: "Repair the Sentinel hook of " + g.Name, Display: []string{command},
+		Run: func(context.Context) error {
+			if _, err := integration.SetGuards(env, sentinel.Guard, remove); err != nil {
+				return errors.New("the hook was not changed, run '" + command + "' to see why")
+			}
+			return nil
+		},
+	}
+	return f, true
+}

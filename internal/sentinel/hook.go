@@ -1,6 +1,7 @@
 package sentinel
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -45,7 +46,7 @@ func denial(cause error) []byte {
 		"hookEventName":      "PreToolUse",
 		"permissionDecision": "deny",
 		"permissionDecisionReason": "Qatlas Crew Sentinel blocked this call because it could not check it: " +
-			cause.Error() + ". Tell the user. Sentinel can be turned off in Settings, Sentinel, " +
+			cause.Error() + ". Tell the user, who can turn Sentinel off in Settings, Sentinel, " +
 			"or with 'qcrew sentinel off'.",
 	}}) // strings only
 	return append(b, '\n')
@@ -66,7 +67,16 @@ func decide(args []string, stdin io.Reader) ([]byte, error) {
 	if len(args) != 1 || hostFlags[args[0]] == "" {
 		return nil, fmt.Errorf("the hook names no known agent: %q", args)
 	}
-	return check(l, hostFlags[args[0]], stdin)
+	return check(l, hostFlags[args[0]], unmarked(stdin))
+}
+
+// unmarked drops a byte order mark, which PowerShell may put in front of what it passes on.
+func unmarked(r io.Reader) io.Reader {
+	br := bufio.NewReader(r)
+	if b, _ := br.Peek(3); string(b) == "\ufeff" {
+		_, _ = br.Discard(3)
+	}
+	return br
 }
 
 // check lets cc-safety-net decide. Its rules, settings and logs stay in the folder of Sentinel.

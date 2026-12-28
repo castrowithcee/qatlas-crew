@@ -37,6 +37,7 @@ const (
 	tmuxTimeout     = 500 * time.Millisecond
 	leftoverTimeout = 2 * time.Second
 	machineTimeout  = 12 * time.Second
+	sentinelTimeout = 3 * time.Second
 	// grace is what the kit allows beyond the own limit of a check, to end its processes.
 	grace = 2 * time.Second
 	// quickTimeout bounds a check that only reads local files.
@@ -153,6 +154,8 @@ func (d Deps) checks() []kit.Check {
 		quick("ssh", "ssh", AreaTools, d.checkTool("ssh", "ssh -V", "Install the OpenSSH client and make sure it is in PATH.")),
 		kit.Check{ID: "integrations", Title: "integrations", Area: AreaTools, Timeout: 2 * time.Second,
 			Run: func(context.Context) ([]kit.Finding, error) { return d.checkIntegrations(), nil }},
+		kit.Check{ID: "sentinel", Title: "Sentinel", Area: AreaTools, Timeout: sentinelTimeout,
+			Run: func(ctx context.Context) ([]kit.Finding, error) { return d.checkSentinel(ctx), nil }},
 		machines,
 	)
 	if d.Leftovers != nil {

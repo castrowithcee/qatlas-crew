@@ -11162,6 +11162,252 @@
     }
   },
   {
+    "name": "sentinel.status",
+    "summary": "Show whether Sentinel is on and which agents it protects",
+    "command": "qcrew sentinel status",
+    "result": {
+      "properties": {
+        "agents": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "found": {
+                    "description": "the agent is on the machine",
+                    "type": "boolean"
+                  },
+                  "hook": {
+                    "description": "installed, outdated or missing",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "agent, such as claude",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "name of the agent",
+                    "type": "string"
+                  },
+                  "protected": {
+                    "description": "Sentinel is on and checks the tool calls of this agent in Crew",
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "description": "why it is not protected, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "found",
+                  "protected",
+                  "hook"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "agents that Sentinel can protect"
+        },
+        "enabled": {
+          "description": "the switch of the server's machine",
+          "type": "boolean"
+        },
+        "node": {
+          "description": "Node.js that runs the check",
+          "properties": {
+            "path": {
+              "description": "program, untrusted",
+              "type": "string"
+            },
+            "problem": {
+              "description": "why it cannot be used, untrusted",
+              "type": "string"
+            },
+            "version": {
+              "description": "version it reports, untrusted",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "problem": {
+          "description": "why the switch cannot be read, untrusted",
+          "type": "string"
+        }
+      },
+      "required": [
+        "enabled",
+        "node",
+        "agents"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "sentinel.preview",
+    "summary": "Read which files switching Sentinel changes",
+    "args": {
+      "properties": {
+        "off": {
+          "description": "what switching off changes, else switching on",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "result": {
+      "properties": {
+        "files": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "action": {
+                    "description": "create, modify or delete",
+                    "enum": [
+                      "create",
+                      "modify",
+                      "delete"
+                    ],
+                    "type": "string"
+                  },
+                  "backup": {
+                    "description": "folder that gets a copy of the file first, untrusted",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "file, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "action"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "files of the change"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "sentinel.enable",
+    "summary": "Switch Sentinel on and add its hooks to the agents",
+    "command": "qcrew sentinel on",
+    "result": {
+      "properties": {
+        "files": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "action": {
+                    "description": "create, modify or delete",
+                    "enum": [
+                      "create",
+                      "modify",
+                      "delete"
+                    ],
+                    "type": "string"
+                  },
+                  "backup": {
+                    "description": "folder that gets a copy of the file first, untrusted",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "file, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "action"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "files of the change"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "sentinel.disable",
+    "summary": "Switch Sentinel off and remove its hooks",
+    "command": "qcrew sentinel off",
+    "result": {
+      "properties": {
+        "files": {
+          "anyOf": [
+            {
+              "items": {
+                "properties": {
+                  "action": {
+                    "description": "create, modify or delete",
+                    "enum": [
+                      "create",
+                      "modify",
+                      "delete"
+                    ],
+                    "type": "string"
+                  },
+                  "backup": {
+                    "description": "folder that gets a copy of the file first, untrusted",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "file, untrusted",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "action"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "files of the change"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "name": "prompt.open",
     "summary": "Read the prompt from the input field of an agent",
     "args": {
