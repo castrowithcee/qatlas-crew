@@ -59,6 +59,7 @@ type searchList struct {
 	height      int    // 0 for searchHeight
 	tabs        *windowTabs
 	below       []string // quiet lines below the list
+	warnings    []string // messages below those
 	under       overlay  // what comes back when it closes, nil for the screen
 	// rows are the lines for the words of the search, which are in lower case,
 	// and the number of the filter.
@@ -108,6 +109,7 @@ type searchListLayout struct {
 	tabs        []Rect
 	below       []string
 	belowSeps   []string
+	warnings    []messageRow
 	belowAt     int // the row of the first line of below
 	rows        []listRow
 }
@@ -152,11 +154,12 @@ func (s *searchList) frame(m *Model) searchListLayout {
 		l.below = append(l.below, pieces...)
 		l.belowSeps = append(l.belowSeps, WrapSeps(line, pieces)...)
 	}
-	if n := len(l.below); n > 0 {
+	l.warnings = m.messageRows(look.LevelWarning, l.room(m), s.warnings...)
+	if n := len(l.below) + len(l.warnings); n > 0 {
 		in.Height = max(in.Height-n-1, 0)
 		l.belowAt = in.Y + in.Height + 1
 	}
-	l.input = Rect{in.X, in.Y, in.Width, min(fieldRows, in.Height)}
+	l.input = Rect{in.X, in.Y, in.Width, min(look.SearchRows(in.Height), in.Height)}
 	used := min(l.input.Height+s.placeChips(m, &l), in.Height)
 	// The scrollbar is beside the content.
 	l.body = Rect{in.X, in.Y + used, in.Width + 1, in.Height - used}
@@ -388,7 +391,7 @@ func (s *searchList) gesture(m *Model, t target, g Gesture) {
 		} else {
 			s.scroll(m, g.Steps)
 		}
-	case t.action == actField && m.fieldGesture(&s.input, g):
+	case t.action == actField && m.searchBoxGesture(&s.input.Line, s.frame(m).input, g):
 		m.relayout()
 	case s.selects(m, g):
 		m.dirty = true
@@ -450,9 +453,14 @@ func (s *searchList) draw(m *Model, c *canvas) *tea.Cursor {
 			c.line(l.content.X, y, l.content.Width, span{line, look.Current().Quiet})
 		}
 	}
+	for i, row := range l.warnings {
+		if y := l.belowAt + len(l.below) + i; y < l.content.Y+l.content.Height {
+			m.drawMessageRow(c, l.content.X, y, l.content.Width, row)
+		}
+	}
 	l.drawChips(c)
 	markText(c, s.Marked())
-	return m.drawField(c, l.input, &s.input, s.hint, true)
+	return m.drawSearchBox(c, l.input, &s.input.Line, s.hint, true)
 }
 
 func (s *searchList) drawRows(m *Model, c *canvas, l searchListLayout) {

@@ -193,7 +193,8 @@ func (m *Model) pickerLayout() pickerLayout {
 		x := at.X + len(m.picker.label())
 		l.machine = Rect{x, at.Y, max(min(m.method.StringWidth(name)+4, at.X+at.Width-x), 0), at.Height}
 	}
-	l.path, l.filter = line(1), line(fieldRows)
+	l.path = line(1)
+	l.filter = line(look.SearchRows(in.Height))
 	l.rows = Rect{in.X, in.Y, in.Width, max(in.Height-1, 0)}
 	l.note = Rect{in.X, in.Y + l.rows.Height, in.Width, in.Height - l.rows.Height}
 	return l
@@ -328,7 +329,7 @@ func (m *Model) pickerGesture(t target, g Gesture) {
 	switch {
 	case g.Kind == WheelStep && !g.Sideways && t.kind != onAway:
 		m.selectRow(m.picker.at + g.Steps)
-	case t.action == actField && m.fieldGesture(&m.picker.filter, g):
+	case t.action == actField && m.searchBoxGesture(&m.picker.filter.Line, m.pickerLayout().filter, g):
 		m.relayout()
 	case t.action != "":
 		if clicked(g) {
@@ -372,22 +373,24 @@ func (m *Model) drawPicker(c *canvas) *tea.Cursor {
 	for i := p.first; i < min(len(rows), p.first+r.Height); i++ {
 		m.drawPickRow(c, Rect{r.X, r.Y + i - p.first, r.Width, 1}, rows[i], i == p.at)
 	}
-	if note := p.note(len(rows)); note != "" && l.note.Height > 0 {
-		c.line(l.note.X, l.note.Y, l.note.Width, span{clean(note, false), look.Current().Quiet})
+	if said := p.note(len(rows)); l.note.Height > 0 {
+		if note := m.messageRows(said.level, l.note.Width, said.text); len(note) > 0 {
+			m.drawMessageRow(c, l.note.X, l.note.Y, l.note.Width, note[0])
+		}
 	}
-	return m.drawField(c, l.filter, &p.filter, "type to filter", true)
+	return m.drawSearchBox(c, l.filter, &p.filter.Line, "type to filter", true)
 }
 
-func (p *picker) note(rows int) string {
+func (p *picker) note(rows int) formMessage {
 	switch {
 	case p.problem != "":
-		return "Not possible: " + p.problem
+		return formMessage{look.LevelCritical, "Not possible: " + p.problem}
 	case rows == 0 && !p.waiting:
-		return "No folder matches"
+		return formMessage{look.LevelHint, "No folder matches"}
 	case p.dirs.Truncated:
-		return "This folder has more folders than are listed"
+		return formMessage{look.LevelHint, "This folder has more folders than are listed"}
 	}
-	return ""
+	return formMessage{}
 }
 
 func (m *Model) drawPickRow(c *canvas, r Rect, row pickRow, selected bool) {

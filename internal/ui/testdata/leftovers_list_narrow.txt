@@ -1,7 +1,8 @@
 | Leftover processes                   × |
 | ────────────────────────────────────── |
-|  Search processes                      |
-| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
+| ╭────────────────────────────────────╮ |
+| │ ⌕ Search processes                 │ |
+| ╰────────────────────────────────────╯ |
 |  node                                  |
 |    one · 1 · 2h 5m · cpu 1m3s · 120.0  |
 |    MiB                                 |
@@ -24,19 +25,19 @@
 |                                        |
 |                                        |
 |                                        |
-|                                        |
 | Known services stay unless you end     |
 | them one by one.                       |
 |                 End all   End   Close  |
 
 |.aaaaaaaaaaaaaaaaaab....................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|..bbbbbbbbbbbbbbbb......................|
+|.cccccccccccccccccccccccccccccccccccccc.|
+|.c.ccbbbbbbbbbbbbbbbb.................c.|
 |.cccccccccccccccccccccccccccccccccccccc.|
 |.dddddddddddddddddddddddddddddddddddddd.|
 |.dddddddddddddddddddddddddddddddddddddd.|
 |.dddddddddddddddddddddddddddddddddddddd.|
-|......eeeeeeeeeeeeeee...................|
+|......ccccccccccccccc...................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
 |........................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
@@ -55,16 +56,14 @@
 |........................................|
 |........................................|
 |........................................|
-|........................................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 |.bbbbbbbbbbbbbbbb.......................|
-|................fffffffff.fffff.ggggggg.|
+|................eeeeeeeee.eeeee.fffffff.|
 
 a "\x1b[1m"
 b "\x1b[90m"
-c "\x1b[34m"
+c "\x1b[1;34m"
 d "\x1b[7m"
-e "\x1b[1;34m"
-f "\x1b[2;7m"
-g "\x1b[1;7;34m"
-cursor 2,2 shape 0 blink true
+e "\x1b[2;7m"
+f "\x1b[1;7;34m"
+cursor 5,3 shape 0 blink true

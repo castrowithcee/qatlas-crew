@@ -74,12 +74,12 @@ func TestIconsKeysAndLines(t *testing.T) {
 	screen := uv.NewScreenBuffer(20, 6)
 	m.Draw(screen, 20, 6, Styles{})
 	for y, want := range []string{
-		"┌──────────────────┐",
+		"╭──────────────────╮",
 		"│ ❐ Copy           │",
 		"│   Rename      f2 │",
 		"├──────────────────┤",
 		"│ ✕ Close   ctrl+w │",
-		"└──────────────────┘",
+		"╰──────────────────╯",
 	} {
 		if got := row(screen, y, 20); got != want {
 			t.Errorf("row %d = %q, want %q", y, got, want)

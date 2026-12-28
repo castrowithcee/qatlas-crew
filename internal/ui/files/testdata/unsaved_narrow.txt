@@ -1,5 +1,5 @@
 main.go
-┌──────────────────┐
+╭──────────────────╮
 │ Unsaved chang… × │
 │ ──────────────── │
 │ main.go has      │
@@ -7,6 +7,6 @@ main.go
 │                  │
 │          Cancel  │
 │  Discard   Save  │
-└──────────────────┘
+╰──────────────────╯
  ≡ Switch   demo · …
  0 waiting · 0 work…

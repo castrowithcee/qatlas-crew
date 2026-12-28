@@ -181,7 +181,8 @@ func (c *contextMenu) draw(m *Model, to *canvas) *tea.Cursor {
 	}
 	now := look.Current()
 	c.menu.Draw(to, m.width, m.height, menu.Styles{Frame: now.Focus, Selected: now.Selected, Key: now.Quiet,
-		SelectedKey: now.OnSelected(now.Quiet)})
+		SelectedKey: now.OnSelected(now.Quiet),
+		Chars:       look.FrameChars(look.Styles())})
 	m.markIcons(to, Rect(c.menu.Box(m.width, m.height)), c.icons...)
 	return nil
 }

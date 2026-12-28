@@ -89,7 +89,7 @@ func (m *Model) openFloat(c config.CustomCommand, req api.CommandRun) {
 
 // commandFailed tells briefly that a command did not work.
 func (m *Model) commandFailed(label, why string) {
-	m.alerts.toasts.Add(m.now(), notify.Toast{Title: "Command failed: " + label, Body: why})
+	m.alerts.toasts.Add(m.now(), notify.Toast{Level: notify.Failure, Title: "Command failed: " + label, Body: why})
 	m.tellDue()
 	m.relayout()
 }

@@ -1,4 +1,6 @@
-/ filter by name, folder, branch, language
+╭────────────────────────────────────────────────╮
+│ ⌕ filter by name, folder, branch, language     │
+╰────────────────────────────────────────────────╯
 ● all 3  ○ changed 1  ○ to push 1  ○ to pull 1
  ⊞ Cards   ↻ Refresh
 ──────────────────────────────────────────────────
@@ -9,8 +11,6 @@
   demo                           3         ↑1 ↓2
   └ worktree tree                clean     none
   └ worktree far                 clean     =
-
-
 
 
 

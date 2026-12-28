@@ -12,7 +12,7 @@
 |                         │                                                                                |
 |                         │                                                                                |
 |                         │                                                                                |
-|                         │┌ Edit prompt claude ─────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ┐|
+|                         │╭ Edit prompt claude ─────────── ↶   ↷   ⌕   ❐ Copy all   ▁   ▄   ▐   ❏   □  × ╮|
 |                         ││# Plan                                                                        │|
 |                         ││                                                                              │|
 |                         ││Fix the **login** of `app`.                                                   │|
@@ -20,7 +20,7 @@
 |                         ││                                                                              │|
 |                         ││                                                                              │|
 |                         ││                                                        Cancel   Apply   Send │|
-|      « Hide sidebar      └──────────────────────────────────────────────────────────────────────────────┘|
+|      « Hide sidebar      ╰──────────────────────────────────────────────────────────────────────────────╯|
 |                                                                                            ✎ Edit prompt |
 
 |aaaaaaaa.aaaaaaaaaaaaa...bcccccccc.aaa.aaaaaaaaa...........................................aaa.aaaaaaaaaaa|

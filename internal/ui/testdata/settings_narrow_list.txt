@@ -10,7 +10,7 @@
 | auto follows light and dark of the     |
 | terminal                               |
 |  auto       ▾                          |
-|┌─────────────────────┐                 |
+|╭─────────────────────╮                 |
 |│ ● auto             ▐│                 |
 |│   qatlas dark      ▐│sh state of the  |
 |│   qatlas light     ▐│                 |
@@ -21,7 +21,7 @@
 |│   atom one dark    ▕│                 |
 |│   atom one light   ▕│                 |
 |│   rose pine        ▕│                 |
-|└─────────────────────┘                 |
+|╰─────────────────────╯                 |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|

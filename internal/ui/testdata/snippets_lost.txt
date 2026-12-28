@@ -1,4 +1,4 @@
-| ≡ Menu   +┌──────────────────────────────────────────────────────────────────────────────────┐ ↯ Actions |
+| ≡ Menu   +╭──────────────────────────────────────────────────────────────────────────────────╮ ↯ Actions |
 | ❖ Spaces 1│ Edit snippet                                                                   × │           |
 | · one     │ ──────────────────────────────────────────────────────────────────────────────── │           |
 |           │ Name                                                                           ┃ │           |
@@ -13,7 +13,7 @@
 |           │ Command                                                            Large editor┃ │           |
 |           │ bash {{script:backup/database.sh}}                                             ┃ │           |
 |           │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔┃ │           |
-|           │ There is no scripts/backup/database.sh any more. Which one is it now?          ┃ │           |
+|           │ │ ▲ There is no scripts/backup/database.sh any more. Which one is it now?      ┃ │           |
 |           │  ○ backup/db.sh                                                                ┃ │           |
 |           │                                                                                ┃ │           |
 |           │ {{name}} asks for a value when you use it                                      ┃ │           |
@@ -27,7 +27,7 @@
 |           │  ○ Linux   ○ macOS   ○ Windows                                                   │           |
 |           │                                                                                  │           |
 |      « Hid│ Ctrl+S saves                                                      Cancel   Save  │           |
-|           └──────────────────────────────────────────────────────────────────────────────────┘         § |
+|           ╰──────────────────────────────────────────────────────────────────────────────────╯         § |
 
 |aaaaaaaa.aabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa|
 |cccccccccccb.dddddddddddde....................................................................b...........|
@@ -44,7 +44,7 @@
 |...........b.eeeeeee............................................................hhhhhhhhhhhhe.b...........|
 |...........b................................................................................e.b...........|
 |...........b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...........|
-|...........b.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii..........e.b...........|
+|...........b.iiii...........................................................................e.b...........|
 |...........b.aaaaaaaaaaaaaaaa...............................................................e.b...........|
 |...........b................................................................................e.b...........|
 |...........b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee......................................e.b...........|

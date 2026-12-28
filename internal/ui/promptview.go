@@ -39,7 +39,7 @@ func (m *Model) promptPage(place promptPlace) promptPage {
 	if out.framed() {
 		out.inner = Rect{out.box.X + 1, out.box.Y + 1, out.box.Width - 2, out.box.Height - 2}
 	}
-	w, styles, in := place.w, look.Styles(), out.inner
+	w, styles, in := place.w, m.iconStyles(), out.inner
 	bars, barTargets := out.actions(m.promptActions(w, place), m.iconStyles().Icon(look.ActionIcon("Copy all")))
 	out.targets = append(out.targets, tui.OffsetTargets(barTargets, in.X, in.Y)...)
 	foot, feet := m.promptFoot(w, in)
@@ -83,7 +83,7 @@ func (m *Model) promptNotes(w *promptWindow, width int) []string {
 			"and Send also sends what its field already holds.")
 	}
 	if w.note != "" {
-		say(tui.StyleWarn, w.note)
+		out = append(out, look.LevelWarning.Lines(m.iconStyles(), clean(w.note, false), width)...)
 	}
 	if w.unsure > 0 {
 		say(tui.StyleHint, "A line break may have been read as a space in "+strconv.Itoa(w.unsure)+" place(s).")
@@ -149,7 +149,7 @@ func (m *Model) drawPrompt(c *canvas, place promptPlace) {
 	}
 	lines := p.lines[:min(len(p.lines), p.inner.Height)]
 	drawStyled(c, p.inner, strings.Join(lines, "\n"))
-	m.markIcons(c, p.box, look.IconNames()...)
+	m.markIcons(c, p.box, append(look.MessageIcons(), look.IconNames()...)...)
 }
 
 // drawPromptFrame fills the frame: the title, the buttons, the close sign and the corner of a free window.

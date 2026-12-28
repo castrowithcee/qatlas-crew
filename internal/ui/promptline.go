@@ -123,7 +123,7 @@ func (m *Model) linePage(place promptPlace) promptPage {
 	top := len(out.lines)
 	if rows := in.Height - top; rows > 0 && w.editor != nil && !w.leaving {
 		w.editor.SetFocused(m.prompt() == w)
-		view, targets := editorView(w.editor, look.Styles(), cols, rows)
+		view, targets := editorView(w.editor, m.iconStyles(), cols, rows)
 		out.targets = tui.OffsetTargets(targets, in.X+1, in.Y+top)
 		for _, line := range strings.Split(look.Restyle(view, targets), "\n") {
 			out.lines = append(out.lines, " "+line)
@@ -153,7 +153,7 @@ func (m *Model) drawLine(c *canvas, place promptPlace, p promptPage) {
 		c.line(box.X+1, box.Y, max(box.Width-2, 0), span{" " + m.askedNote(box.Width-4) + " ", look.Current().Mode})
 	}
 	drawStyled(c, p.inner, strings.Join(p.lines, "\n"))
-	m.markIcons(c, box, look.IconNames()...)
+	m.markIcons(c, box, append(look.MessageIcons(), look.IconNames()...)...)
 	notes, cols := m.lineSize(w, box.Width)
 	if w.editor == nil || w.writing || len(notes) >= p.inner.Height {
 		return
