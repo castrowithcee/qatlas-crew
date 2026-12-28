@@ -19,14 +19,43 @@ const (
 // for all spaces and machines, for what a view shows follows from the active tab.
 type Dock struct {
 	// Columns are the groups of views, those of a column one above the other.
-	Columns [][]DockGroup
-	Width   int // as dragged, 0 for the default
+	Columns [][]DockGroup `json:"columns,omitempty"`
+	Width   int           `json:"width,omitempty"` // as dragged, 0 for the default
 }
 
 // DockGroup is views at the same place, of which Front shows.
 type DockGroup struct {
-	Views []state.Kind
-	Front state.Kind
+	Views []state.Kind `json:"views,omitempty"`
+	Front state.Kind   `json:"front,omitempty"`
+}
+
+// clean drops from a saved sidebar what this version cannot show: unknown kinds, a view a second time, groups and
+// columns without views, a front that is none of its views and a negative width.
+func (d *Dock) clean() {
+	seen := map[state.Kind]bool{}
+	for i := range d.Columns {
+		for j := range d.Columns[i] {
+			g := &d.Columns[i][j]
+			g.Views = slices.DeleteFunc(g.Views, func(k state.Kind) bool {
+				drop := seen[k] || k != state.KindOverview && k != state.KindFiles && k != state.KindGit
+				seen[k] = true
+				return drop
+			})
+			if len(g.Views) > 0 && !slices.Contains(g.Views, g.Front) {
+				g.Front = g.Views[0]
+			}
+		}
+	}
+	d.prune()
+	d.Width = max(d.Width, 0)
+}
+
+// prune removes the groups and columns without views.
+func (d *Dock) prune() {
+	for i := range d.Columns {
+		d.Columns[i] = slices.DeleteFunc(d.Columns[i], func(g DockGroup) bool { return len(g.Views) == 0 })
+	}
+	d.Columns = slices.DeleteFunc(d.Columns, func(column []DockGroup) bool { return len(column) == 0 })
 }
 
 // group is the one that holds a view, nil without one.
@@ -76,10 +105,7 @@ func (d *Dock) close(kind state.Kind) (next state.Kind) {
 	if len(g.Views) > 0 {
 		return g.Front
 	}
-	for i := range d.Columns {
-		d.Columns[i] = slices.DeleteFunc(d.Columns[i], func(g DockGroup) bool { return len(g.Views) == 0 })
-	}
-	d.Columns = slices.DeleteFunc(d.Columns, func(column []DockGroup) bool { return len(column) == 0 })
+	d.prune()
 	return ""
 }
 

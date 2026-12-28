@@ -142,17 +142,8 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 	switch t.kind {
 	case onButton:
 		return m.actionTip(t.action)
-	case onArea:
-		title := kindTitle(state.Kind(t.action))
-		if m.viewShows(state.Kind(t.action)) {
-			return "Close " + title
-		}
-		return Tip(title, areaTips[title], "", r.Width)
-	case onView:
-		title := kindTitle(state.Kind(t.action))
-		return Tip(title, areaTips[title], "", r.Width)
-	case onViewClose:
-		return Tip("", "Close "+kindTitle(state.Kind(t.action)), "", 0)
+	case onArea, onView, onViewClose:
+		return m.viewTip(t, r.Width)
 	case onTab, onSpace, onAgent:
 		return m.fullName(t, r)
 	case onStatus:
@@ -166,6 +157,19 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 	}
 	at := frameTips[t.kind]
 	return Tip("", at.sentence, m.tipKey(t.kind, at.action), r.Width)
+}
+
+// viewTip is that of the buttons and tabs of the views.
+func (m *Model) viewTip(t target, width int) string {
+	kind := state.Kind(t.action)
+	title := kindTitle(kind)
+	switch {
+	case t.kind == onViewClose:
+		return Tip("", "Close "+title, "", 0)
+	case t.kind == onArea && m.viewShows(kind):
+		return "Close " + title
+	}
+	return Tip(title, areaTips[title], "", width)
 }
 
 // frameTips are the sentences of the buttons of the frame and the actions whose keys do the same.

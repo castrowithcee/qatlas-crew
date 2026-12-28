@@ -182,6 +182,9 @@ func (m *Model) dragDock(g Gesture) {
 	default:
 		return
 	}
+	if g.Kind == DragEnd || g.Kind == DoubleClick {
+		m.side.save()
+	}
 	m.relayout()
 }
 

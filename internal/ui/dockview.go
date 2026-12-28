@@ -180,6 +180,7 @@ func (m *Model) checkViews() {
 	}
 	if !m.narrow() && !m.full && tab.ID == m.dock.over && !m.side.Dock.holds(m.dock.keys) {
 		m.side.Dock.open(m.dock.keys)
+		m.side.save()
 	}
 	if m.viewWithKeys() == "" {
 		m.dock = dockState{}
@@ -196,6 +197,7 @@ func (m *Model) openView(kind state.Kind, ask func(Area)) {
 	m.full = false
 	if !m.narrow() {
 		m.side.Dock.open(kind)
+		m.side.save()
 	}
 	m.dock = dockState{kind, tab.ID}
 	if a := m.areaView(kind); a != nil && ask != nil {
@@ -216,6 +218,7 @@ func (m *Model) closeView(kind state.Kind) {
 	}
 	had := m.viewWithKeys() == kind
 	next := m.side.Dock.close(kind)
+	m.side.save()
 	if had {
 		m.dock.keys = next
 	}
