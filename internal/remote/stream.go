@@ -2,19 +2,25 @@ package remote
 
 import (
 	"bufio"
+	"bytes"
 	"cmp"
 	"context"
+	"encoding/json"
 	"io"
 	"os"
 	"os/exec"
 	"sync"
 	"time"
+
+	"github.com/castrowithcee/qatlas-crew/internal/session"
 )
 
 const (
 	// readyMarker is the line after which the output is that of qcrew. A login
 	// shell may write anything before it.
 	readyMarker = "qcrew-remote-ready:1"
+	// renewalLine starts a line before that one with a session.Renewal as JSON. Older versions leave it out.
+	renewalLine = "qcrew-remote-renewal:1 "
 	maxPreamble = 64 << 10
 	maxStderr   = 16 << 10
 	// closeGrace is how long ssh may take to end by itself.
@@ -54,8 +60,10 @@ type stream struct {
 	outRaw *os.File
 	out    *bufio.Reader
 	stderr head
-	ready  bool          // the marker has been read
-	done   chan struct{} // closed when ssh has ended
+	ready  bool // the marker has been read
+	// renewal is what the bridge says about an older server before the marker.
+	renewal session.Renewal
+	done    chan struct{} // closed when ssh has ended
 }
 
 // start runs command on the target without a terminal to ask in.
@@ -117,12 +125,24 @@ func (t *stream) skipPreamble() error {
 			t.ready = true
 			return nil
 		}
+		if told, ok := bytes.CutPrefix(line, []byte(renewalLine)); ok {
+			t.renewal = readRenewal(told)
+		}
 		line = line[:0]
 	}
 	t.kill()
 	<-t.done
 	return &Error{Target: t.target, Config: t.config, Kind: ErrFailed, Status: -1,
 		Detail: "the login shell there writes too much before qcrew answers"}
+}
+
+// readRenewal reads what another machine wrote. What cannot be read is nothing.
+func readRenewal(line []byte) session.Renewal {
+	var r session.Renewal
+	if json.Unmarshal(line, &r) != nil {
+		return session.Renewal{}
+	}
+	return session.Renewal{Version: Clean(r.Version), Kept: Clean(r.Kept)}
 }
 
 // failure waits for the end of ssh and says why it ended. It is nil if the

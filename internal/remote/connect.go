@@ -19,14 +19,15 @@ import (
 const connectTimeout = 40 * time.Second
 
 // Connect reaches the server of a session on the target, which qcrew there
-// starts when none runs. It never asks for anything, see Authenticate. Closing
+// starts when none runs, and replaces when it is older than that qcrew, see
+// Renewed. It never asks for anything, see Authenticate. Closing
 // the connection ends ssh and leaves the server running. ctx limits only the
 // connecting.
 func (s SSH) Connect(ctx context.Context, sessionName string, capabilities ...string) (*proto.Conn, error) {
 	return s.connect(ctx, sessionName, "", capabilities)
 }
 
-// Join is Connect to a server that runs already. Without one the error is of kind ErrNotRunning.
+// Join is Connect to a server that runs already, which stays as it is. Without one the error is of kind ErrNotRunning.
 func (s SSH) Join(ctx context.Context, sessionName string, capabilities ...string) (*proto.Conn, error) {
 	return s.connect(ctx, sessionName, " "+JoinArgument, capabilities)
 }
@@ -60,6 +61,9 @@ func (s SSH) dial(ctx context.Context, line string, capabilities []string) (*pro
 	if err != nil {
 		_ = t.Close()
 		return nil, err
+	}
+	if s.Renewed != nil && t.renewal != (session.Renewal{}) {
+		s.Renewed(t.renewal)
 	}
 	return conn, nil
 }
