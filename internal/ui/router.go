@@ -28,6 +28,12 @@ type lastClick struct {
 	at      time.Time
 }
 
+// pointed is a cell the pointer was seen on.
+type pointed struct {
+	x, y  int
+	known bool
+}
+
 // Router turns raw mouse events into gestures. It is pure logic: the clock is injected and the caller feeds Tick
 // regularly so that a long press is found without a further event.
 //
@@ -38,6 +44,7 @@ type Router struct {
 	now      func() time.Time
 	surfaces []Surface
 	hover    string
+	pointed  pointed // the cell the pointer was last seen on
 	held     *held
 	last     *lastClick
 }
@@ -277,8 +284,14 @@ func (r *Router) onMotion(ev Event) []Gesture {
 func (r *Router) onHover(ev Event) []Gesture {
 	var out []Gesture
 	s, ok := r.at(ev.X, ev.Y)
+	// A pointer that stands still hovers nothing new, however the content below it has scrolled.
+	still := r.pointed == pointed{ev.X, ev.Y, true} && r.hover != ""
+	r.pointed = pointed{ev.X, ev.Y, true}
 	if s.ID != r.hover {
 		r.hover = s.ID
+		if still {
+			return out
+		}
 		out = append(out, Gesture{Kind: Hover, Surface: s.ID, X: ev.X, Y: ev.Y, LX: ev.X - s.Rect.X, LY: ev.Y - s.Rect.Y})
 	}
 	if ok && s.Passthrough {
@@ -289,6 +302,7 @@ func (r *Router) onHover(ev Event) []Gesture {
 
 func (r *Router) onWheel(ev Event) []Gesture {
 	s, ok := r.at(ev.X, ev.Y)
+	r.pointed = pointed{ev.X, ev.Y, true}
 	if !ok || ev.Steps == 0 {
 		return nil
 	}

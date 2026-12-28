@@ -135,8 +135,9 @@ move a border, and `esc` or `×` leaves.
 
 `Go to a space or pane` lists every space with its panes. Type to search by space, branch, folder, tab or
 agent: all words must match, and a match of a space shows all its panes. `tab`, `shift+tab` and a click on a filter
-narrow the list to one agent status. `up`, `down` or the wheel choose a line, `enter` or a click goes there, `esc`
-closes. A pane that ends while it is chosen leaves nothing chosen.
+narrow the list to one agent status. `up` and `down` choose a line, `enter` or a click goes there, `esc` closes. A
+pane that ends while it is chosen leaves nothing chosen. Here as in every list and window the wheel scrolls and leaves
+the chosen line; a key or button that would act on it out of view only brings it back.
 
 `Clear the screen` empties screen and scrollback of a pane but the line with the cursor, so a half typed command stays.
 The program gets no input, and nothing happens while it shows the alternate screen. The same is `Clear screen` in

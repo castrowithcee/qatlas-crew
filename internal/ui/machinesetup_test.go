@@ -784,7 +784,7 @@ func TestMachinesPageStaysWhenAMachineGoes(t *testing.T) {
 	})
 }
 
-// The keyboard can press what the wheel has moved out of sight.
+// A key brings back what the wheel has moved out of sight, the next one presses it.
 func TestMenuOfAMachineOutOfSight(t *testing.T) {
 	inBubble(t, func(t *testing.T) {
 		f, _ := among(t, "one", "two", "three", "four", "five", "six", "seven")
@@ -795,6 +795,9 @@ func TestMenuOfAMachineOutOfSight(t *testing.T) {
 		f.sees("● one", false)
 		f.send(keys("enter")...)
 		f.sees("● one", true)
+		if f.model.pop == f.page() {
+			f.send(keys("enter")...)
+		}
 		if c, ok := f.model.pop.(*contextMenu); !ok || c.menu.X == 0 {
 			t.Errorf("the menu is not at the machine: %+v", c)
 		}
