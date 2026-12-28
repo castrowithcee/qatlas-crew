@@ -179,7 +179,7 @@ func (m *Model) stepTabIn(stack state.ID, by int) {
 }
 
 func (m *Model) toggleFull() {
-	m.full, m.peek, m.rename = !m.full, false, nil
+	m.full, m.rename = !m.full, nil
 	m.relayout()
 }
 

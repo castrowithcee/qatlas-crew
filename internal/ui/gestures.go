@@ -81,9 +81,6 @@ const (
 	onStatus     // a part of the status line
 )
 
-// fullWidth is the width of the button that leaves full screen.
-const fullWidth = 3
-
 // target is what a surface of the router stands for.
 type target struct {
 	kind   targetKind
@@ -158,9 +155,6 @@ func (m *Model) placeAll(l layout, add func(Surface, target)) {
 		add(Surface{ID: "toast", Rect: r}, target{kind: onToast, tip: tip})
 	}
 	m.placeFoot(l, add) // over what reaches below the terminal
-	if m.full {         // on the left, where no frame has a button
-		add(Surface{ID: "unfull", Rect: Rect{0, 0, fullWidth, 1}}, target{kind: onUnfull})
-	}
 	m.placeMode(l, add)
 	if l.side.Width > 0 {
 		m.placeSide(l.side, add)
@@ -252,9 +246,6 @@ func (m *Model) mouse(msg tea.MouseMsg) {
 }
 
 func (m *Model) route(ev Event) {
-	if m.full && ev.Kind == Motion && ev.Button == None && m.peek != (ev.Y == 0) {
-		m.peek, m.dirty = ev.Y == 0, true
-	}
 	if ev.Kind == Wheel || ev.Kind == Press && (ev.Button == Left || ev.Button == Right && m.router.passes(ev)) {
 		m.focusAt(ev)
 	}
@@ -268,17 +259,14 @@ func (m *Model) route(ev Event) {
 	}
 }
 
-// pressed has a press on t end navigate mode and the editing of a name, and hide
-// the way out of full screen, unless it is for them.
+// pressed has a press on t end navigate mode and the editing of a name, unless it
+// is for them.
 func (m *Model) pressed(t target) {
 	if m.mode.kind == navigateOn && t.kind != onMode && t.kind != onModeKey {
 		m.leaveMode() // a click elsewhere goes where it is made
 	}
 	if t.kind != onRename {
 		m.commitRename()
-	}
-	if m.peek && t.kind != onUnfull {
-		m.peek, m.dirty = false, true
 	}
 }
 
@@ -353,7 +341,7 @@ func (m *Model) gesture(g Gesture) {
 func (m *Model) pushed(t target) {
 	switch t.kind {
 	case onUnfull:
-		m.leaveFull()
+		m.toggleFull()
 	case onNotice:
 		m.closeNotice()
 	case onToast:
@@ -390,16 +378,6 @@ func (m *Model) paneGesture(t target, g Gesture) {
 	default:
 		m.selecting(t.tile, g)
 	}
-}
-
-// leaveFull needs a first tap to show the button where the terminal reports no
-// motion.
-func (m *Model) leaveFull() {
-	if !m.peek {
-		m.peek, m.dirty = true, true
-		return
-	}
-	m.toggleFull()
 }
 
 func wheelButton(ev Event) api.MouseButton {

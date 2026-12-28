@@ -324,16 +324,16 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - `Split` in the row of a group puts a new terminal to its right, left, above or below. The menu of a terminal
   offers the same.
 - `Actions` opens a bar at the bottom with the most important keys, which you can click as well.
-- `⤢` at the right of the top row shows only the terminals. To get back, tap the top left corner twice, or move
-  the pointer to the top row and click `⤢` there.
+- `⤢` at the right of the top row shows only the terminals and the status line. `⤢ Exit full screen` at its left
+  end leads back; in the narrow view, a tap anywhere on the line does.
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
   repositories. At its right end are the [icons of the snippets](#snippets), `Edit prompt` for a pane with an agent and
   the version, or `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the
   version give way.
-  `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
-  of changed files of the space.
+  `status_line: false` turns it off. The narrow view has none. Full screen always has the line, in the narrow view
+  too. `Git` in the top row shows the number of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
   with more than one group, one to zoom its group.
 - `Move to…` in the menu of a pane takes it to a new tab or a new space, and its program keeps running. A tab or

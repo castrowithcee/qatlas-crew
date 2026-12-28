@@ -345,7 +345,7 @@ func (m *Model) forget() {
 	m.dropModal()
 	m.pop, m.link, m.hover = nil, nil, linkHover{x: m.hover.x, y: m.hover.y}
 	m.drag, m.aim, m.tabDrop, m.side.dragged, m.side.slot = drag{ticking: m.drag.ticking}, nil, nil, "", nil
-	m.grip, m.peek, m.image.reading = BarGrip{}, false, false
+	m.grip, m.image.reading = BarGrip{}, false
 	m.host.pane, m.host.settle, m.images.pictures = "", cursorSettle{}, nil
 	m.relayout()
 }

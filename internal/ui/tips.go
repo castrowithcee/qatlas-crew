@@ -160,7 +160,7 @@ var frameTips = map[targetKind]struct{ sentence, action string }{
 	onNext:        {"Show the tabs after", ""},
 	onSplitButton: {"A new terminal left, right, above or below", ""},
 	onEditPrompt:  {"Write the input of this agent in an editor of its own", ""},
-	onFull:        {"Only the terminals, and back", "fullscreen"}, onUnfull: {"Leave full screen", "fullscreen"},
+	onFull:        {"Only the terminals, and back", "fullscreen"}, onUnfull: {"Exit full screen", "fullscreen"},
 	onNotice: {"Close this notice", ""}, onToast: {"Go to the pane of the notification", "open_notification_target"},
 	onSideToggle: {"Show or hide the sidebar", "toggle_sidebar"},
 	onNewSpace:   {"Open a folder on this or another machine", "new_workspace"},
