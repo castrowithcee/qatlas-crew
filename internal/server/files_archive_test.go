@@ -180,9 +180,17 @@ func (s stuckStage) Create(ctx context.Context, name string, perm fs.FileMode, c
 		return err
 	}
 	if s.s.full {
-		return &fs.PathError{Op: "write", Path: name, Err: syscall.ENOSPC}
+		return &fs.PathError{Op: "write", Path: name, Err: diskFull()}
 	}
 	s.s.writing <- struct{}{}
 	<-ctx.Done()
 	return ctx.Err()
+}
+
+// diskFull is what the system says about a full disk. The ENOSPC of Go on Windows is a number of its own.
+func diskFull() error {
+	if runtime.GOOS == "windows" {
+		return syscall.Errno(112) // ERROR_DISK_FULL
+	}
+	return syscall.ENOSPC
 }
