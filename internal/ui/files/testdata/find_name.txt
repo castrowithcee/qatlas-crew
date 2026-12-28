@@ -15,6 +15,6 @@
                          │
                          │
                          │  Only the first 1 matches are shown.
-                         │ ◉ Hidden   ▦ Columns
+                         │ ◉ Hidden   ⎇ .git   ▦ Columns
       « Hide sidebar                                                       Cancel   Apply
 

@@ -152,6 +152,8 @@ var settingsSections = []settingsSection{
 			[]settingChoice{{"each time", config.SudoOnce}, {"5 minutes", config.SudoFiveMinutes},
 				{"15 minutes", config.SudoFifteenMinutes}, {"until disconnect", config.SudoConnection}}},
 		settingRow{"preview_port", "Port for previews", "On this machine. 0: a free one, or 8765 where no browser can be reached", nil},
+		settingRow{"files_show_hidden", "Hidden entries", "Those whose name starts with a dot", onOff},
+		settingRow{"files_show_git", ".git", "Shows only while hidden entries do", onOff},
 	)},
 	{name: "Notifications", items: settingRows(
 		settingRow{"notify_delivery", "Tell about waiting agents", "When an agent waits for an answer or is done", []settingChoice{{"off", config.DeliveryOff},

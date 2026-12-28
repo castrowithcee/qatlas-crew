@@ -69,7 +69,7 @@ func (a *Area) newBrowser(root string, tree *tui.FileTree) *tui.FileBrowser {
 		},
 		RootLabel: baseName(root),
 		Sort:      tui.FileSort{By: tui.FileSortName, DirsFirst: true},
-		Hidden:    tui.FileHiddenOff,
+		Hidden:    a.startHidden(),
 		Columns:   &tui.FileColumns{Size: true, Modified: true, Owner: true},
 		Marks:     true,
 		Tree:      tree,
@@ -208,7 +208,7 @@ func (a *Area) listed(p *place, f *fetch, res api.FileList) {
 	f.entries = append(f.entries, res.Entries...)
 	if f.grow {
 		l.entries = f.entries
-		_, _ = p.browser.AddEntries(l.load, l.names.convert(res.Entries, l.marks))
+		_, _ = p.browser.AddEntries(l.load, l.names.convert(res.Entries, l.marks, p.git))
 	}
 	if res.Next > 0 {
 		f.offset = res.Next
@@ -220,6 +220,7 @@ func (a *Area) listed(p *place, f *fetch, res api.FileList) {
 
 // adopt starts a list for another root.
 func (a *Area) adopt(p *place, f *fetch, root string) {
+	p.git = a.switches().ShowGit
 	p.root, p.browser = root, a.newBrowser(root, &tui.FileTree{Icon: iconOf})
 	if res := p.browser.Load(f.list.dir); res.Load != nil {
 		p.list.load = *res.Load
