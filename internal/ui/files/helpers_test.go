@@ -387,7 +387,7 @@ func (f *fixture) click(label string) {
 			return
 		}
 	}
-	if icon := map[string]string{"Git": "⎇", "Files": "▱"}[label]; icon != "" { // a row without room for the names
+	if icon := map[string]string{"Git": "⎇", "Files": "▱", "Hidden": "◉"}[label]; icon != "" { // a row without room for the names
 		f.click(icon)
 		return
 	}

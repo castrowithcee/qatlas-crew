@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 	uv "github.com/charmbracelet/ultraviolet"
 
 	"github.com/castrowithcee/qatlas-crew/internal/client"
@@ -326,6 +327,7 @@ func (m *Model) drawAreas(c *canvas, l layout) (at *tea.Cursor) {
 		if a == nil {
 			drawMessage(c, g.at, m.warnSign()+"This tab shows "+clean(string(g.tab.Kind), false)+
 				", which needs a newer version of qcrew here.\n\n[ How to update ]")
+			m.markIcons(c, g.at, icons.Warning)
 			continue
 		}
 		text, cursor := a.View(g.at.Width, g.at.Height, g.active)

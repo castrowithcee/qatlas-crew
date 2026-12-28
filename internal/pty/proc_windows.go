@@ -35,6 +35,7 @@ func (t *winTerm) Others() ([]Process, error) {
 	if err != nil {
 		return nil, ErrNoForeground
 	}
+	t.adoptJob()
 	var out []Process
 	for _, pid := range t.track(table) {
 		if pid == t.pid || len(out) == maxJob {
@@ -47,6 +48,23 @@ func (t *winTerm) Others() ([]Process, error) {
 		out = append(out, p)
 	}
 	return out, nil
+}
+
+// adoptJob records the members of the job, which includes those whose parent
+// ended before the tree was looked at. The caller holds t.mu.
+func (t *winTerm) adoptJob() {
+	pids, _, err := t.jobPIDs()
+	if err != nil {
+		return
+	}
+	for _, pid := range pids {
+		if _, ok := t.known[pid]; ok {
+			continue
+		}
+		if created := creationTime(pid); created != 0 {
+			t.known[pid] = created
+		}
+	}
 }
 
 // foreground returns the foreground program and its running descendants, up to

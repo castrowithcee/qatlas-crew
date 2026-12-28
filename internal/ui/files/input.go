@@ -238,6 +238,8 @@ func (a *Area) click(p *place, g ui.Gesture) {
 		if open, _ := p.grep.list.Click(r); open != "" {
 			a.openMatch(p, open)
 		}
+	case r.Action == keyGit:
+		a.toggleGit(p)
 	case p.browser != nil:
 		p.forget()
 		if a.ctrlClick(p, g) {

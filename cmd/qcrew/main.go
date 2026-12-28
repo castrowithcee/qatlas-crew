@@ -35,6 +35,7 @@ Usage:
   qcrew tab COMMAND          list, create, open, focus, rename, move or close tabs
   qcrew pane COMMAND         work with panes, send them keys and wait for output
   qcrew terminal COMMAND     attach to, watch or control the terminal of a pane, set the window title
+  qcrew leftover list        list the processes that terminals left behind
   qcrew layout COMMAND       save the stacks and tabs of a space and build them again
   qcrew worktree COMMAND     list, create, open or remove the worktrees of a repository
   qcrew notification show    show a notification to the person at the session

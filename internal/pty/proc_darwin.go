@@ -40,7 +40,7 @@ func readStat(pid int) (procStat, bool) {
 	if err != nil {
 		return procStat{}, false
 	}
-	st := procStat{pgrp: int(p.Eproc.Pgid), session: sid}
+	st := procStat{parent: int(p.Eproc.Ppid), pgrp: int(p.Eproc.Pgid), session: sid}
 	st.start = uint64(p.Proc.P_starttime.Sec)*1_000_000 + uint64(p.Proc.P_starttime.Usec)
 	if p.Proc.P_stat == procZombie {
 		st.state = 'Z'

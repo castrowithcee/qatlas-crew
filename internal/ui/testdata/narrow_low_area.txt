@@ -1,4 +1,4 @@
-|􎀭 This tab shows overview, which needs a|
+|▲ This tab shows overview, which needs a|
 |newer version of qcrew here.            |
 |                                        |
 |[ How to update ]                       |
