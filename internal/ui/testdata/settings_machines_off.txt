@@ -14,12 +14,12 @@
 |   │  Machines         │ one                                                                          │   |
 |   │  Integrations     │                                                                              │   |
 |   │  Prompt editor    │ ● two  connected, 1 space                                     ● on   ⋯ More  │   |
-|   │  Snippets         │ two                                                                          │   |
-|   │  Files            │                                                                              │   |
-|   │  Notifications    │ Pick one from your ssh config or enter it once. qcrew asks before it         │   |
-|   │  Updates          │ installs itself there.                                                       │   |
-|   │  Input methods    │  + Add machine                                                               │   |
-|   │                   │                                                                              │   |
+|   │  Keys             │ two                                                                          │   |
+|   │  Snippets         │                                                                              │   |
+|   │  Files            │ Pick one from your ssh config or enter it once. qcrew asks before it         │   |
+|   │  Notifications    │ installs itself there.                                                       │   |
+|   │  Updates          │  + Add machine                                                               │   |
+|   │  Input methods    │                                                                              │   |
 |   │                   │                                                                              │   |
 |   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
 

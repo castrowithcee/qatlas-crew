@@ -14,12 +14,12 @@
 |   │  Machines         │ Widest narrow view                                             50           ▐│   |
 |   │  Integrations     │ Columns. This terminal is 106 columns wide                                  ▐│   |
 |   │  Prompt editor    │                                                                             ▐│   |
-|   │  Snippets         │ Tooltips                                                               ● on ▐│   |
-|   │  Files            │ What a button does, when the pointer rests on it                            ▕│   |
-|   │  Notifications    │                                                                             ▕│   |
-|   │  Updates          │ Redraw on focus                                                        ● on ▕│   |
-|   │  Input methods    │ When the terminal gets the focus back                                       ▕│   |
-|   │                   │                                                                             ▕│   |
+|   │  Keys             │ Tooltips                                                               ● on ▐│   |
+|   │  Snippets         │ What a button does, when the pointer rests on it                            ▕│   |
+|   │  Files            │                                                                             ▕│   |
+|   │  Notifications    │ Redraw on focus                                                        ● on ▕│   |
+|   │  Updates          │ When the terminal gets the focus back                                       ▕│   |
+|   │  Input methods    │                                                                             ▕│   |
 |   │                   │                                                                              │   |
 |   └──────────────────────────────────────────────────────────────────────────────────────────────────┘ § |
 

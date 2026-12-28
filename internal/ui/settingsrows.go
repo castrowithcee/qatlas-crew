@@ -20,7 +20,8 @@ func (p *settingsPage) content(m *Model, l *settingsLayout) {
 	for _, problem := range p.file.Problems {
 		l.lines = append(l.lines, wrapLines(m, clean(problem.Error(), false), uv.Style{}, width)...)
 	}
-	if p.file.Blocked != "" && (p.searching() || settingsSections[p.section].load == nil) {
+	section := settingsSections[p.section]
+	if p.file.Blocked != "" && (p.searching() || section.load == nil || section.name == sectionKeys) {
 		if len(p.file.Problems) == 0 {
 			l.lines = append(l.lines, wrapLines(m, clean(p.file.Blocked, false), uv.Style{}, width)...)
 		}

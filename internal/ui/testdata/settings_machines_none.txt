@@ -14,12 +14,12 @@
 |   │  Machines         │ installs itself there.                                                       │   |
 |   │  Integrations     │  + Add machine                                                               │   |
 |   │  Prompt editor    │                                                                              │   |
+|   │  Keys             │                                                                              │   |
 |   │  Snippets         │                                                                              │   |
 |   │  Files            │                                                                              │   |
 |   │  Notifications    │                                                                              │   |
 |   │  Updates          │                                                                              │   |
 |   │  Input methods    │                                                                              │   |
-|   │                   │                                                                              │   |
 |   │                   │                                                                              │   |
 |   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
 

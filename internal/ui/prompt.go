@@ -28,6 +28,8 @@ const (
 type Prompts struct {
 	Key  func() string         // of the settings, "" for none
 	Keys func() *config.Keymap // of the settings
+	// FromServer says that Key and Keys are those of the server, not of the settings file here.
+	FromServer bool
 	// Layout is the prompt_layout setting, nil for the default.
 	Layout func() string
 	// Always is the prompt_always_open setting, nil for off.

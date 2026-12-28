@@ -1,0 +1,71 @@
+| ≡ ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐ns |
+| ❖ │ Settings saved at once                                                                         × │   |
+| · │ ──────────────────────────────────────────────────────────────────────────────────────────────── │   |
+|   │ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │   |
+|   │ │ ⌕ Search all settings                                                                        │ │   |
+|   │ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │   |
+|   │                                                                                                  │   |
+|   │  Appearance       │ Find                                                           Search       ▐│   |
+|   │  Sidebar          │ Part of an action or of a key                                               ▕│   |
+|   │  Tabs             │                                                                             ▕│   |
+|   │  Panes            │  Press a key   Reset all                                                    ▕│   |
+|   │  Mouse            │                                                                             ▕│   |
+|   │  Terminal         │ Everywhere                                                                  ▕│   |
+|   │  Machines         │                                                                             ▕│   |
+|   │  Integrations     │ Prefix                                                   ctrl+b ×   Add key ▕│   |
+|   │  Prompt editor    │ Opens the list of actions                                                   ▕│   |
+|   │  Keys             │                                                                             ▕│   |
+|   │  Snippets         │ Prompt editor                                             ctrl+g ×   Change ▕│   |
+|   │  Files            │ In a pane with an agent                                                     ▕│   |
+|   │  Notifications    │                                                                             ▕│   |
+|   │  Updates          │ All keys  no key                                                    Add key ▕│   |
+|   │  Input methods    │ And how to work with the mouse                                              ▕│   |
+|   │                   │                                                                             ▕│   |
+|   │                   │ Settings  no key                                                    Add key ▕│   |
+|   │                   │ Looks, keys and behavior                                                    ▕│   |
+|   │                   │                                                                             ▕│   |
+|   │                   │ Go to a space or pane  no key                                       Add key ▕│   |
+|   │                   │ All spaces, tabs and agents                                                 ▕│   |
+|   │                   │                                                                              │   |
+|   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
+
+|aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa|
+|cccb.ddddddddeeeeeeeeeeeeee...........................................................................b...|
+|fffb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b.e.ggeeeeeeeeeeeeeeeeeee........................................................................e.b...|
+|...b.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b...|
+|...b..................................................................................................b...|
+|...b...................e.dddd..........................................................hhhhhhhhhhhhhh.b...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeee...............................................eb...|
+|...b...................e.............................................................................eb...|
+|...b...................e.aaaaaaaaaaaaa.aaaaaaaaaaa...................................................eb...|
+|...b...................e.............................................................................eb...|
+|...b...................e.gggggggggg..................................................................eb...|
+|...b...................e.............................................................................eb...|
+|...b...................e.dddddd..................................................aaaaaaaaaa.aaaaaaaaaeb...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeee...................................................eb...|
+|...b.ffffffffffffffffffe.............................................................................eb...|
+|...b...................e.ddddddddddddd............................................aaaaaaaaaa.aaaaaaaaeb...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeee.....................................................eb...|
+|...b...................e.............................................................................eb...|
+|...b...................e.ddddddddeeeeeeee...................................................aaaaaaaaaeb...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeee..............................................eb...|
+|...b...................e.............................................................................eb...|
+|...b...................e.ddddddddeeeeeeee...................................................aaaaaaaaaeb...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeee....................................................eb...|
+|...b...................e.............................................................................eb...|
+|...b...................e.dddddddddddddddddddddeeeeeeee......................................aaaaaaaaaeb...|
+|...b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeee.................................................eb...|
+|aaab...................e..............................................................................b...|
+|...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
+
+a "\x1b[2;7m"
+b "\x1b[34m"
+c "\x1b[1;7;34m"
+d "\x1b[1m"
+e "\x1b[90m"
+f "\x1b[7m"
+g "\x1b[1;34m"
+h "\x1b[4m"
+cursor none

@@ -14,12 +14,12 @@
 |   │  Machines         │ restart.                                                                    ▐│   |
 |   │  Integrations     │                                                                             ▐│   |
 |   │  Prompt editor    │ Codex  found, not connected                               + Connect to Crew ▐│   |
-|   │  Snippets         │ Connected, it continues after a restart.                                    ▐│   |
-|   │  Files            │                                                                             ▐│   |
-|   │  Notifications    │ Cursor  found, connected                                       ✕ Disconnect ▐│   |
-|   │  Updates          │ Connected, it continues after a restart.                                    ▐│   |
-|   │  Input methods    │                                                                             ▐│   |
-|   │                   │ OpenCode  not found                                                         ▕│   |
+|   │  Keys             │ Connected, it continues after a restart.                                    ▐│   |
+|   │  Snippets         │                                                                             ▐│   |
+|   │  Files            │ Cursor  found, connected                                       ✕ Disconnect ▐│   |
+|   │  Notifications    │ Connected, it continues after a restart.                                    ▐│   |
+|   │  Updates          │                                                                             ▐│   |
+|   │  Input methods    │ OpenCode  not found                                                         ▕│   |
 |   │                   │                                                                              │   |
 |   └──────────────────────────────────────────────────────────────────────────────────────────────────┘   |
 

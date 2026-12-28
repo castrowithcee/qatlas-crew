@@ -43,6 +43,7 @@ type settingsPage struct {
 	listRows  int    // that showed last
 	reveal    bool   // the list scrolls to the value in effect
 
+	keys   keysSection
 	agents []api.Integration // of the section Integrations, nil until the server has answered
 }
 
@@ -140,7 +141,7 @@ func (p *settingsPage) show(m *Model, section int) {
 	n := len(settingsSections)
 	p.section, p.picking = (section+n)%n, false
 	p.at, p.first, p.editing, p.note, p.list, p.inSources = 0, 0, "", "", "", false
-	p.query, p.inSearch, p.hits = renaming{}, false, nil
+	p.query, p.inSearch, p.hits, p.keys = renaming{}, false, nil, keysSection{}
 	if load := settingsSections[p.section].load; load != nil {
 		load(m, p)
 	}
@@ -216,16 +217,24 @@ func (p *settingsPage) edit(m *Model, key, text string) {
 // typedKey takes a key while a value is typed.
 func (p *settingsPage) typedKey(m *Model, k tea.Key) {
 	done, commit := p.input.edit(m, k)
+	p.searchKeys()
 	switch {
 	case commit:
 		p.commit(m)
 	case done:
+		if p.editing == keySearchField {
+			p.keys.query = ""
+		}
 		p.editing, p.note = "", ""
 	}
 	m.relayout()
 }
 
 func (p *settingsPage) commit(m *Model) {
+	if p.editing == keySearchField {
+		p.editing = ""
+		return
+	}
 	now := p.file.Value(p.editing)
 	value := settingValue(now, p.input.String())
 	if value == now || m.saveSetting(p, p.editing, value) {
@@ -290,6 +299,7 @@ func (p *settingsPage) paste(m *Model, text string) {
 		p.search(m)
 	} else if p.editing != "" {
 		p.input.Insert(text)
+		p.searchKeys()
 		m.relayout()
 	} else if p.inSources && m.sources.open {
 		m.sources.panel.Paste(text)

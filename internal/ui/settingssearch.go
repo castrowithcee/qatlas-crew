@@ -111,6 +111,9 @@ func (p *settingsPage) escape(m *Model) {
 	case p.picking:
 		p.picking = false
 		m.relayout()
+	case !p.searching() && p.keys.filtered():
+		p.keys.query, p.keys.found, p.first = "", "", 0
+		m.relayout()
 	case p.query.String() != "":
 		p.query = renaming{}
 		p.search(m)

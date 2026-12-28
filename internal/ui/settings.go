@@ -41,6 +41,7 @@ type settingsControl struct {
 	key     string          // of the setting, for a list
 	choices []settingChoice // of a list
 	run     func(m *Model, p *settingsPage)
+	tip     string // instead of the usual tooltip
 }
 
 type controlKind int
@@ -140,6 +141,9 @@ var settingsSections = []settingsSection{
 		settingRow{"prompt_layout", "Opens", "Where you last put the editor. The narrow view has the line or the whole screen", promptLayouts()},
 		settingRow{"prompt_always_open", "Always open", "A line under every agent, without the agent's / and @ lists. enter starts a new line, ctrl+enter sends", onOff},
 	)},
+	// Its rows are the actions, which the list of actions has already: found by its words only.
+	{name: sectionKeys, items: keyItems, load: func(*Model, *settingsPage) {},
+		find: "shortcut key binding prefix prompt editor"},
 	{name: sectionSnippets, find: "repository team token sync commands", items: func(m *Model, p *settingsPage) []settingsItem {
 		run := settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff}
 		return append(m.syncItems(), settingRows(run)(m, p)...)
@@ -262,7 +266,12 @@ func (m *Model) openSettingsAt(section int) {
 
 // saveSetting writes one setting and reads the file again. It reports whether it was written.
 func (m *Model) saveSetting(p *settingsPage, key string, value any) bool {
-	err := p.file.Set(key, value)
+	return m.writeSettings(p, key, func(f config.File) error { return f.Set(key, value) })
+}
+
+// writeSettings has write change the file, as saveSetting does for one setting.
+func (m *Model) writeSettings(p *settingsPage, key string, write func(config.File) error) bool {
+	err := write(p.file)
 	p.file = config.ReadFile(p.path)
 	switch {
 	case errors.Is(err, config.ErrChanged):
