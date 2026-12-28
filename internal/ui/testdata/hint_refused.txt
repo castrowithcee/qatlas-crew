@@ -6,11 +6,11 @@
 |                                                        |
 |                                                        |
 |                                                        |
-|┌──────────────────────────────────────────────────────┐|
+|╭──────────────────────────────────────────────────────╮|
 |│● Not possible: a very long reason a very long reason │|
 |│  a very long reason a very long reason a very long   │|
 |│  reason a very long reason a very long reason a very…│|
-|└──────────────────────────────────────────────────────┘|
+|╰──────────────────────────────────────────────────────╯|
 |                                                        |
 
 |aaaaaaaa.bbb.bbbbbbbbb.................bbb.bbb.bbbbbbbbb|

@@ -16,6 +16,9 @@ const actField = "field"
 // searchFrame are the cells of the badge of copy mode around the text of a search.
 const searchFrame = 5
 
+// searchBadge is the width of the badge of copy mode with a framed search box.
+const searchBadge = 40
+
 // ownClipboard is the clipboard for the fields of the frame.
 type ownClipboard struct{ m *Model }
 
@@ -97,11 +100,23 @@ func (m *Model) searchField(l layout) Rect {
 		return Rect{l.foot.X + 2, l.foot.Y, max(l.foot.Width-2, 0), min(l.foot.Height, 1)}
 	}
 	r, _ := m.modeBox(l.here())
+	if r.Height > 1 {
+		return Rect{r.X, r.Y, r.Width - closeCells, r.Height}
+	}
 	return Rect{r.X + 2, r.Y, max(r.Width-searchFrame, 0), r.Height}
 }
 
 func (m *Model) searchGesture(g Gesture) {
-	if m.mode.search != nil && LineGesture(m.mode.search, g, 0, m.method.StringWidth) {
+	if m.mode.search == nil {
+		return
+	}
+	took := false
+	if r := m.searchField(m.layout()); r.Height > 1 {
+		took = m.searchBoxGesture(m.mode.search, r, g)
+	} else {
+		took = LineGesture(m.mode.search, g, 0, m.method.StringWidth)
+	}
+	if took {
 		m.relayout()
 	}
 }
@@ -111,6 +126,13 @@ func (m *Model) drawSearch(c *canvas, l layout) *tea.Cursor {
 	r := m.searchField(l)
 	if r.Width == 0 || r.Height == 0 {
 		return nil
+	}
+	if r.Height > 1 {
+		hint := "search down"
+		if m.mode.backward {
+			hint = "search up"
+		}
+		return m.drawSearchBox(c, r, m.mode.search, hint, true)
 	}
 	return tea.NewCursor(r.X+m.drawInput(c, r, m.mode.search, look.Current().Mode, true), r.Y)
 }

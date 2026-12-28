@@ -1,4 +1,4 @@
-|    Menu      New┌──────────────────────────────────────────────────────────────────────┐         Actions |
+|    Menu      New╭──────────────────────────────────────────────────────────────────────╮         Actions |
 |   Spaces 1     A│ Doctor                                               Copy report   × │                 |
 | · one           │ ──────────────────────────────────────────────────────────────────── │                 |
 |                 │ 0 errors, 0 warnings, 4 unknown.                                    ▐│                 |
@@ -37,7 +37,7 @@
 |                 │                                                                     ▕│                 |
 |                 │                                                                      │                 |
 |      « Hide side│                                                               Close  │                 |
-|                 └──────────────────────────────────────────────────────────────────────┘                 |
+|                 ╰──────────────────────────────────────────────────────────────────────╯                 |
 
 |aaaaaaaaa.aaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaa.aaaaaaaaaaaa|
 |ccccccccccccaaaaab.dddddde..........................................aaaaaaaaaaaaaaaa....b.................|

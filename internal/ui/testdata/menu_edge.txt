@@ -1,4 +1,4 @@
-| ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split              ┌─────────────────────────────────────────────┐|
+| ≡ Menu   + New space    │ ❯ 1  ×  +  ◫ Split              ╭─────────────────────────────────────────────╮|
 | ❖ Spaces 1  ⚇ Agents 0  │                                 │ ❐ Copy path                                 ▐|
 | · one                   │                                 │ § Save as snippet                           ▐|
 |                         │                                 │ § Snippets                         ctrl+b & ▐|
@@ -13,7 +13,7 @@
 |                         │                                 │ ⤢ Zoom                             ctrl+b z ▕|
 |                         │                                 │ ➜ Move to…                                  ▕|
 |      « Hide sidebar                                       │ ⌖ Last group                                ▕|
-|                                                           └─────────────────────────────────────────────┘|
+|                                                           ╰─────────────────────────────────────────────╯|
 
 |aaaaaaaa.aaaaaaaaaaaaa...bccccccccaaaaaaaaaaaa.............ddddddddddddddddddddddddddddddddddddddddddddddd|
 |ccccccccccccaaaaaaaaaaaaab.................................deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.|

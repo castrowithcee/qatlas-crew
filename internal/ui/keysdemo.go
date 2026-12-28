@@ -54,9 +54,9 @@ func (m *Model) demoRows(frame int) []listRow {
 		return append(out, span{text: strings.Repeat(" ", max(demoWidth-used-1, 0)) + "│"})
 	}
 	popup := func(rows ...[]span) [][]span {
-		out := [][]span{{{text: "┌ Actions " + strings.Repeat("─", demoWidth-len("Actions ")-1) + "┐"}}}
+		out := [][]span{{{text: "╭ Actions " + strings.Repeat("─", demoWidth-len("Actions ")-1) + "╮"}}}
 		out = append(out, rows...)
-		return append(out, []span{{text: "└" + strings.Repeat("─", demoWidth) + "┘"}})
+		return append(out, []span{{text: "╰" + strings.Repeat("─", demoWidth) + "╯"}})
 	}
 	var caption []span
 	var picture [][]span
@@ -70,11 +70,11 @@ func (m *Model) demoRows(frame int) []listRow {
 	default:
 		caption = []span{{text: "Press "}, {"enter", accent}}
 		picture = [][]span{
-			{{text: "┌ claude ──────┐┌ shell ───────┐"}},
+			{{text: "╭ claude ──────╮╭ shell ───────╮"}},
 			{{text: "│ ● Checked    ││ $ "}, cursor, {text: "          │"}},
 			{{text: "│ the totals   ││              │"}},
 			{{text: "│              ││              │"}},
-			{{text: "└──────────────┘└──────────────┘"}},
+			{{text: "╰──────────────╯╰──────────────╯"}},
 		}
 	}
 	number := span{strconv.Itoa(frame+1) + "/" + strconv.Itoa(demoFrames) + "  ", look.Current().Quiet}

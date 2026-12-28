@@ -1,11 +1,12 @@
 |                                        |
 |                                        |
-|┌──────────────────────────────────────┐|
+|╭──────────────────────────────────────╮|
 |│ New space                          × │|
 |│ ──────────────────────────────────── │|
 |│ /work                                │|
-|│  type to filter                      │|
-|│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │|
+|│ ╭──────────────────────────────────╮ │|
+|│ │ ⌕ type to filter                 │ │|
+|│ ╰──────────────────────────────────╯ │|
 |│  Open this folder                    │|
 |│  api                                 │|
 |│                                      │|
@@ -18,8 +19,7 @@
 |│                                      │|
 |│                                      │|
 |│                                      │|
-|│                                      │|
-|└──────────────────────────────────────┘|
+|╰──────────────────────────────────────╯|
 | ≡ Switch   one · ❯ 1                   |
 | 0 waiting · 0 working                  |
 
@@ -29,9 +29,10 @@
 |bacccccccccdaaaaaaaaaaaaaaaaaaaaaaaaaaab|
 |baeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeab|
 |bacccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
-|bafggggggggggggggfffffffffffffffffffffab|
-|babbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbab|
-|bahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhab|
+|baffffffffffffffffffffffffffffffffffffab|
+|bafaffddddddddddddddaaaaaaaaaaaaaaaaafab|
+|baffffffffffffffffffffffffffffffffffffab|
+|baggggggggggggggggggggggggggggggggggggab|
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadab|
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
@@ -43,18 +44,16 @@
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
 |baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
-|baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab|
 |bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii|
-|iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii|
+|hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
+|hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh|
 
 a "\x1b[38;2;76;79;105;48;2;239;241;245m"
 b "\x1b[38;2;30;102;245;48;2;239;241;245m"
 c "\x1b[1;38;2;76;79;105;48;2;239;241;245m"
 d "\x1b[38;2;128;131;150;48;2;239;241;245m"
 e "\x1b[38;2;193;196;206;48;2;239;241;245m"
-f "\x1b[38;2;76;79;105;48;2;219;222;228m"
-g "\x1b[38;2;128;131;150;48;2;219;222;228m"
-h "\x1b[38;2;76;79;105;48;2;206;209;217m"
-i "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
-cursor 3,6 shape 0 blink true
+f "\x1b[1;38;2;30;102;245;48;2;239;241;245m"
+g "\x1b[38;2;76;79;105;48;2;206;209;217m"
+h "\x1b[1;38;2;255;255;255;48;2;30;102;245m"
+cursor 6,7 shape 0 blink true
