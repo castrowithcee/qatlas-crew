@@ -50,6 +50,8 @@ type createForm struct {
 	asked       int // counts questions about the folder, so that a late answer is dropped
 	busy        bool
 	note        []string
+	level       look.Level
+	atBranch    bool // the note is about the branch, else about no field
 }
 
 func (m *Model) newWorktree(space state.ID) {
@@ -130,7 +132,7 @@ func (f *createForm) setMode(m *Model, existing bool) {
 }
 
 func (f *createForm) choose(m *Model, i int) {
-	f.pick = max(min(i, len(f.branches)-1), 0)
+	f.pick, f.note = max(min(i, len(f.branches)-1), 0), nil
 	f.first = max(min(f.first, f.pick), f.pick-formList+1, 0)
 	f.follow(m)
 	m.relayout()
@@ -142,11 +144,12 @@ func (f *createForm) create(m *Model) {
 	case f.busy:
 		return
 	case branch == "":
-		f.note = []string{"A branch is needed."}
+		f.say(look.LevelWarning, true, "A branch is needed. Type a name or choose an existing one.")
 		m.relayout()
 		return
 	}
-	f.busy, f.note = true, []string{"Creating the worktree..."}
+	f.busy = true
+	f.say(look.LevelHint, false, "Creating the worktree...")
 	m.relayout()
 	req := api.WorktreeCreate{GitAt: f.at, Branch: branch, New: !f.existing, Path: strings.TrimSpace(f.path.String()), Focus: true}
 	request(m, api.MethodGitWorktreeCreate, req, func(res api.WorktreeOpened, err error) { f.created(m, res, err) })
@@ -157,7 +160,7 @@ func (f *createForm) created(m *Model, res api.WorktreeOpened, err error) {
 	var note []string
 	switch {
 	case err != nil:
-		note = []string{why(err)}
+		note = []string{"Could not create the worktree: " + why(err)}
 	case res.Status != api.ActionDone:
 		note = append(res.Output, res.Hint)
 	}
@@ -167,11 +170,15 @@ func (f *createForm) created(m *Model, res api.WorktreeOpened, err error) {
 			m.closePopup()
 		}
 	case m.pop == f:
-		f.note = note
+		f.say(look.LevelCritical, false, note...)
 		m.relayout()
 	case m.free():
 		m.inform("Worktree not created", note...)
 	}
+}
+
+func (f *createForm) say(level look.Level, atBranch bool, note ...string) {
+	f.level, f.atBranch, f.note = level, atBranch, note
 }
 
 func (f *createForm) gone(m *Model) bool { return m.spaceByID(f.at.Space) == nil }
@@ -291,8 +298,8 @@ type formLayout struct {
 	windowLayout
 	mode, branch, folder Rect
 	list                 Rect
-	note                 Rect
-	notes                []string
+	note                 Rect // where the notes are, below their field or above the buttons
+	notes                []messageRow
 	parts                map[int]Rect
 }
 
@@ -309,10 +316,7 @@ func formButton(label string, row int, main bool) windowButton {
 
 func (f *createForm) layout(m *Model) formLayout {
 	w := f.window()
-	var notes []string
-	for _, line := range f.note {
-		notes = append(notes, wrapped(m, clean(line, false), w.room(m))...)
-	}
+	notes := m.messageRows(f.level, w.room(m), f.note...)
 	rows, fields := max(min(len(f.branches), formList), 1), 1
 	if !f.existing {
 		rows, fields = 0, 2
@@ -333,9 +337,14 @@ func (f *createForm) layout(m *Model) formLayout {
 	} else {
 		out.branch = line(field)
 	}
+	if f.atBranch {
+		out.note = line(len(notes))
+	}
 	line(1) // the label of the folder
 	out.folder = line(field)
-	out.note = line(len(notes))
+	if !f.atBranch {
+		out.note = line(len(notes))
+	}
 	part := func(row int, r Rect) {
 		if r.Height > 0 && r.Width > 0 {
 			out.parts[row] = r
@@ -395,7 +404,7 @@ func (f *createForm) draw(m *Model, c *canvas) *tea.Cursor {
 		cursor = at
 	}
 	for i := range l.note.Height {
-		c.line(l.note.X, l.note.Y+i, l.note.Width, span{text: l.notes[i]})
+		m.drawMessageRow(c, l.note.X, l.note.Y+i, l.note.Width, l.notes[i])
 	}
 	if f.busy {
 		return nil

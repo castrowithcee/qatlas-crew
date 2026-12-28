@@ -10,6 +10,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-crew/internal/api"
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // settingsSection is a part of the settings page. A section with content of its own gives its own items, the
@@ -275,9 +276,10 @@ func (m *Model) writeSettings(p *settingsPage, key string, write func(config.Fil
 	p.file = config.ReadFile(p.path)
 	switch {
 	case errors.Is(err, config.ErrChanged):
-		p.note = "The file was changed meanwhile and has been read again. Nothing was written."
+		p.say(look.LevelWarning, "", "The file was changed meanwhile and has been read again. Nothing was written.")
 	case err != nil:
-		p.note, _, _ = strings.Cut(clean(err.Error(), false), ". Fix the value")
+		note, _, _ := strings.Cut(clean(err.Error(), false), ". Fix the value")
+		p.say(look.LevelWarning, key, note)
 		m.relayout()
 		return false
 	default:
@@ -297,7 +299,7 @@ func (m *Model) applySettings(p *settingsPage, key string) {
 	// The file is that of this machine, whichever shows.
 	orNone(m.machines()[0].Client).Call(api.MethodConfigReload, nil, func(_ json.RawMessage, err error) {
 		if err != nil {
-			p.note = "The server did not read the settings: " + clean(err.Error(), false)
+			p.say(look.LevelCritical, "", "The server did not read the settings: "+clean(err.Error(), false))
 			m.relayout()
 		}
 	})

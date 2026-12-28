@@ -18,12 +18,12 @@ const (
 func (p *settingsPage) content(m *Model, l *settingsLayout) {
 	width := max(l.body.Width-1, 1)
 	for _, problem := range p.file.Problems {
-		l.lines = append(l.lines, wrapLines(m, clean(problem.Error(), false), uv.Style{}, width)...)
+		l.lines = append(l.lines, messageLines(m.messageRows(look.LevelWarning, width, problem.Error()))...)
 	}
 	section := settingsSections[p.section]
 	if p.file.Blocked != "" && (p.searching() || section.load == nil || section.name == sectionKeys) {
 		if len(p.file.Problems) == 0 {
-			l.lines = append(l.lines, wrapLines(m, clean(p.file.Blocked, false), uv.Style{}, width)...)
+			l.lines = append(l.lines, messageLines(m.messageRows(look.LevelCritical, width, p.file.Blocked))...)
 		}
 		l.items = nil
 		return
@@ -34,12 +34,27 @@ func (p *settingsPage) content(m *Model, l *settingsLayout) {
 	}
 }
 
+func messageLines(rows []messageRow) (out []settingsLine) {
+	for _, row := range rows {
+		out = append(out, settingsLine{said: row})
+	}
+	return out
+}
+
 func wrapLines(m *Model, text string, style uv.Style, width int) []settingsLine {
 	var out []settingsLine
 	for _, s := range wrapped(m, text, width) {
 		out = append(out, settingsLine{spans: []span{{s, style}}})
 	}
 	return out
+}
+
+// noteLines is the message below the value of the setting key, if the note is about it.
+func (p *settingsPage) noteLines(m *Model, key string, width int) []settingsLine {
+	if p.noteKey == "" || key != p.noteKey {
+		return nil
+	}
+	return messageLines(m.messageRows(p.level, width, p.note))
 }
 
 // row adds the lines of one item: the name and what explains it at the left, the value or the actions at the right,
@@ -74,7 +89,7 @@ func (p *settingsPage) row(m *Model, l *settingsLayout, it settingsItem, first, 
 	default:
 		l.lines = append(append(l.lines, text...), values...)
 	}
-	l.lines = append(l.lines, settingsLine{})
+	l.lines = append(append(l.lines, p.noteLines(m, it.key, width)...), settingsLine{})
 	return next
 }
 

@@ -55,7 +55,7 @@ func (c *changes) openMessage(k draftKey, text string) {
 	if m == nil || k.amend && !m.written() {
 		e, err := newMessageEditor(text)
 		if err != nil {
-			c.note = "Could not open the editor."
+			c.say(look.LevelCritical, "Could not open the editor.")
 			return
 		}
 		m = &message{editor: e, amend: k.amend}
@@ -78,7 +78,7 @@ func (c *changes) amend() {
 		switch {
 		case !c.a.live(c.at, c):
 		case err != nil:
-			c.note = reason(err)
+			c.say(look.LevelCritical, "Could not read the last message: "+reason(err))
 		default:
 			c.openMessage(draftKey{c.repo, true}, res.Message)
 		}
@@ -98,10 +98,10 @@ func (c *changes) submit(m *message, rewrite bool) {
 	case place.job != nil && place.job.running:
 		return
 	case strings.TrimSpace(text) == "":
-		c.note = "The message is empty."
+		c.say(look.LevelWarning, "Type a commit message.")
 		return
 	case !m.amend && !c.hasStaged():
-		c.note = "Nothing is staged."
+		c.say(look.LevelWarning, "Nothing is staged. Stage the changes to commit.")
 		return
 	}
 	title := "Commit"
@@ -134,10 +134,18 @@ func (c *changes) committed(m *message, run *job, res api.GitCommitted, err erro
 		place.job = nil
 		delete(place.messages, draftKey{c.repo, m.amend})
 		c.writing = nil
-		c.note = "Committed: " + res.Summary
+		c.say(look.LevelSuccess, "Committed: "+res.Summary)
 	}
 	if c.a.live(place, c) {
 		c.reread()
+	}
+}
+
+func (c *changes) say(level look.Level, note string) { c.level, c.note = level, note }
+
+func (c *changes) drawNote(g *page) {
+	if c.note != "" {
+		g.lines = append(g.lines, c.level.Lines(c.a.styles, c.note, g.width)...)
 	}
 }
 
@@ -180,9 +188,6 @@ func (c *changes) drawMessage(g *page, m *message, focused bool) {
 		title = "Amend the last commit"
 	}
 	g.text(styles, tui.StyleTitle, title)
-	if c.note != "" {
-		g.text(styles, tui.StyleWarn, c.note)
-	}
 	var staged []string
 	for _, e := range c.stagedEntries() {
 		staged = append(staged, e.change.Index+" "+e.path)
@@ -195,6 +200,7 @@ func (c *changes) drawMessage(g *page, m *message, focused bool) {
 		}
 		g.text(styles, tui.StyleHint, s)
 	}
+	c.drawNote(g) // right above the field it is about
 	m.editor.SetFocused(focused)
 	view, targets := look.FrameEditor(c.a.iconStyles(), m.editor, g.width, g.room())
 	g.targets = append(g.targets, tui.OffsetTargets(targets, 0, len(g.lines))...)
@@ -221,8 +227,11 @@ func (c *changes) messageKey(m *message, msg tea.KeyPressMsg) {
 }
 
 func (c *changes) edited(r tui.EditorResult) {
+	if r.Changed {
+		c.note = ""
+	}
 	if r.Err != nil {
-		c.note = "The message would become too long."
+		c.say(look.LevelWarning, "The message would become too long.")
 	}
 	if r.Copy {
 		c.a.host.Copy(r.Text)

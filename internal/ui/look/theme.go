@@ -40,7 +40,6 @@ type Theme struct {
 	Selected     uv.Style // the selected entry, over its whole width
 	Field        uv.Style // something to type in, zero where the theme has no fill
 
-	Toast  uv.Style
 	Notice uv.Style
 	Mode   uv.Style
 
@@ -110,7 +109,7 @@ func themeOf(kit tui.Styles) Theme {
 		Kit: kit, Quiet: quiet, Head: quiet, Frame: uv.Style{Fg: colorOf(p.Border)},
 		Focus: uv.Style{Fg: colorOf(p.BorderFocus)}, Accent: uv.Style{Fg: colorOf(p.Accent), Attrs: uv.AttrBold},
 		Button: dimmed(filled(p.Surface, p.Text)), ButtonAccent: accented(p), Selected: filled(p.Selection, p.Text),
-		Toast: banner(p.Brand[3], p), Notice: banner(p.Warn, p), Mode: banner(p.Warn, p),
+		Notice: banner(p.Warn, p), Mode: banner(p.Warn, p),
 		Idle: colorOf(p.OK), Working: colorOf(p.Warn), Done: colorOf(p.Brand[3]), Blocked: colorOf(p.Fail),
 	}
 	t.Match, t.CurrentMatch = t.Selected, t.ButtonAccent

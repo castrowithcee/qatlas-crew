@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-crew/internal/config"
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // The section Keys: every action with its keys, which are recorded by pressing them.
@@ -229,9 +230,9 @@ func (m *Model) resetAllKeys(p *settingsPage) {
 			switch {
 			case p.note != "":
 			case backup == "":
-				p.note = "All keys have their defaults already."
+				p.say(look.LevelHint, "", "All keys have their defaults already.")
 			default:
-				p.note = "The keys have their defaults. The file from before is " + clean(backup, false)
+				p.say(look.LevelSuccess, "", "The keys have their defaults. The file from before is "+clean(backup, false))
 			}
 			m.relayout()
 		}, nil}})

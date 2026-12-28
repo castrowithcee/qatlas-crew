@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/snippets"
+
+	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
 )
 
 // secretText matches what looks like a password or a token. A {{name}} or a
@@ -86,40 +88,54 @@ func (f *snippetForm) applyVars(s *snippets.Snippet) {
 
 func (f *snippetForm) save(m *Model) {
 	f.commitTags(true)
+	f.msgs = nil
 	if f.kind == kindScript {
 		f.saveScript(m)
 		return
 	}
 	s := f.base
 	f.apply(&s)
-	if s.Name == "" || strings.TrimSpace(s.Command) == "" {
-		f.say(m, "A snippet needs a name and a text.")
-		return
+	f.require(partName, s.Name, "Give the snippet a name.")
+	missing := "Type the command."
+	if f.kind == snippets.KindText {
+		missing = "Type the text."
 	}
-	switch _, err := s.Needs(); {
-	case errors.Is(err, snippets.ErrQuoted):
-		f.say(m, "A {{name}} must not stand in quotes, its value is quoted by itself.")
-		return
-	case err != nil:
-		f.say(m, "Not saved: "+err.Error())
-		return
+	f.require(partText, strings.TrimSpace(s.Command), missing)
+	if len(f.msgs) == 0 {
+		switch _, err := s.Needs(); {
+		case errors.Is(err, snippets.ErrQuoted):
+			f.sayAt(partText, look.LevelWarning,
+				"A {{name}} must not stand in quotes, its value is quoted by itself. Remove the quotes around it.")
+		case err != nil:
+			f.sayAt(partText, look.LevelWarning, "Move the {{name}} to a place of its own: "+err.Error())
+		}
 	}
-	// The warning never repeats what it found.
-	if !f.warned && secretText.MatchString(s.Command) {
-		f.warned = true
-		f.say(m, "")
+	if len(f.msgs) > 0 || f.warnOnce(s.Command) {
+		f.jump(m)
 		return
 	}
 	saved, err := f.write(s)
+	f.wrote(m, saved, err)
+}
+
+// wrote closes the form after saving, or says at the field concerned why nothing was saved.
+func (f *snippetForm) wrote(m *Model, saved snippetEntry, err error) {
 	switch {
 	case errors.Is(err, snippets.ErrChanged):
 		f.reread(m)
+		return
+	case errors.Is(err, snippets.ErrExists):
+		f.sayAt(partName, look.LevelWarning, "Another snippet has this name. Choose another one.")
+	case errors.Is(err, snippets.ErrScriptExists):
+		f.sayAt(partFile, look.LevelWarning, "Another file has this path. Choose another one.")
 	case err != nil:
-		f.say(m, "Not saved: "+err.Error())
+		f.sayAt("", look.LevelCritical, "Not saved: "+err.Error())
 	default:
 		m.syncSnippetsSoon()
 		m.listSnippets(m.readSnippets(f.book.pane), saved.key())
+		return
 	}
+	f.jump(m)
 }
 
 // write adds s to the source that was chosen or puts it in place of the one
@@ -164,15 +180,18 @@ func (f *snippetForm) reread(m *Model) {
 		}
 	}
 	if f.old == nil {
-		f.say(m, "The file changed meanwhile and nothing was written. Save again.")
+		f.sayAt("", look.LevelWarning, "The file changed meanwhile and nothing was written. Save again.")
+		m.relayout()
 		return
 	}
 	e, ok := now.find(f.old.key())
 	if !ok {
 		f.old = nil
-		f.say(m, "The snippet was removed meanwhile. Save again to add it.")
+		f.sayAt("", look.LevelWarning, "The snippet was removed meanwhile. Save again to add it.")
+		m.relayout()
 		return
 	}
 	f.old, f.base = &e, e.Snippet
-	f.say(m, "The file changed meanwhile and nothing was written. Save again to write your change.")
+	f.sayAt("", look.LevelWarning, "The file changed meanwhile and nothing was written. Save again to write your change.")
+	m.relayout()
 }
