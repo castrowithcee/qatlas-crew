@@ -91,8 +91,8 @@ func TestOwnKeys(t *testing.T) {
 // A key for an action of an earlier version is said to be of no use, and all else applies.
 func TestKeysOfActionsThatAreGone(t *testing.T) {
 	k, _, probs := parseKeys(t, "keys:\n  toggle_area_beside: prefix+d\n  new_tab: prefix+t\n")
-	want := []string{"config.yaml:3: toggle_area_beside does nothing any more: Overview, Files and Git are tabs now, " +
-		"which any group can hold. Delete the line."}
+	want := []string{"config.yaml:3: toggle_area_beside does nothing any more: Overview, Files and Git are in the right " +
+		"sidebar now. Delete the line."}
 	if !slices.Equal(probs, want) {
 		t.Errorf("got\n%q", probs)
 	}

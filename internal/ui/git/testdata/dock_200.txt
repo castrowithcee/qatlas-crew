@@ -1,0 +1,20 @@
+ ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                                                                                            ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │                                                                                                                   │ ⎇ Git                                                  ×
+ · demo                  │                                                                                                                   │demo  main  ↑2 to push ↓1 to pull
+   main                  │                                                                                                                   │ + Stage   ✓ Commit   ⇡ Push ↑2   ⇣   ⌕   ⎇   ◷   ▤   ⋯
+                         │                                                                                                                   │──────────────────────────────────────────────────────────
+                         │                                                                                                                   │Conflicts
+                         │                                                                                                                   │  ! bad.go
+                         │                                                                                                                   │Staged
+                         │                                                                                                                   │  M main.go
+                         │                                                                                                                   │  R old.go -> moved.go
+                         │                                                                                                                   │Changes
+                         │                                                                                                                   │  M main.go
+                         │                                                                                                                   │  M docs/guide.md
+                         │                                                                                                                   │Untracked
+                         │                                                                                                                   │  ? new.txt
+                         │                                                                                                                   │
+                         │                                                                                                                   │
+                         │                                                                                                                   │
+      « Hide sidebar                                                                                                                         │
+

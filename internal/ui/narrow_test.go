@@ -352,7 +352,7 @@ func TestOwnCommandsAndAreasByTapping(t *testing.T) {
 	f.settle()
 	f.took(files, "shown")
 	l := f.model.layout()
-	if at := l.here(); at != (Rect{0, 0, f.model.width, l.foot.Y}) {
+	if at := l.dock[0].at; at != (Rect{0, 0, f.model.width, l.foot.Y}) {
 		t.Errorf("the files do not fill the screen: %+v", at)
 	}
 	f.on("back")

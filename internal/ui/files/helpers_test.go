@@ -274,11 +274,15 @@ func (f *fixture) front() *base {
 	return &f.area.base
 }
 
-// listed goes back to the list, with the button at the right end of the tab row.
+// listed shows the list in a tab, as earlier versions and commands do. There it has the whole width.
 func (f *fixture) listed() {
 	f.t.Helper()
-	row := f.screen()[0]
-	f.tap(utf8.RuneCountInString(row[:strings.LastIndex(row, "▱")]), 0)
+	sp, _ := f.client.Tab()
+	f.client.OpenTab(api.TabOpen{Kind: state.KindFiles, Space: sp.ID}, func(_ api.TabOpened, err error) {
+		if err != nil {
+			f.t.Error(err)
+		}
+	})
 	f.settle()
 }
 

@@ -93,6 +93,9 @@ type Sidebar struct {
 	// ConfigFile is the settings file the settings page changes, "" for none.
 	ConfigFile string `json:"-"`
 
+	// Dock is the second sidebar, at the right.
+	Dock Dock `json:"dock,omitzero"`
+
 	Width  int     `json:"width,omitempty"` // as dragged, 0 for that of the settings
 	Split  float64 `json:"split,omitempty"` // the share of the spaces, 0 for the default
 	Hidden bool    `json:"-"`
@@ -128,6 +131,7 @@ func LoadSidebar(file string) (*Sidebar, error) {
 	if errors.Is(err, os.ErrNotExist) {
 		err = nil
 	}
+	s.Dock.clean()
 	s.Hidden = s.Folded != nil && *s.Folded
 	s.file = file
 	return s, err

@@ -81,7 +81,7 @@ func (a *Area) headLine(g *page, p *place, room int) string {
 			branch = "detached at " + branch
 		}
 		add(tui.StyleHint, tui.Escape(branch), "")
-		add(tui.StyleHint, standing(c), "")
+		add(tui.StyleHint, standingIn(c, room-width(line)-look.HeadGap), "")
 	}
 	return ansi.Truncate(line, max(room, 0), "")
 }
@@ -103,6 +103,15 @@ func standing(c *changes) string {
 		return "pushed"
 	}
 	return strings.Join(parts, " ")
+}
+
+// standingIn is standing, as arrows alone where room cells do not hold the words.
+func standingIn(c *changes, room int) string {
+	s := standing(c)
+	if width(s) <= room || look.Narrow {
+		return s
+	}
+	return strings.NewReplacer(" to push", "", " to pull", "").Replace(s)
 }
 
 // foot puts the buttons below at the right of the last lines of g.

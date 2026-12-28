@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -13,11 +14,11 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-// Area is what a tab without a terminal shows. Each such tab has one of its own, which ends with it. The frame knows
+// Area is what a tab without a terminal or a view of the second sidebar shows. Each has one of its own. The frame knows
 // nothing about its content.
 type Area interface {
 	// Update takes what happens: AreaShown, a tea.KeyPressMsg or tea.PasteMsg
-	// while the tab has the keyboard, a Gesture with LX and LY relative to
+	// while it has the keyboard, a Gesture with LX and LY relative to
 	// the area, and every message the frame does not know, such as the results
 	// of its own commands. done gives the keyboard back, see leaveTab.
 	Update(msg tea.Msg) (cmd tea.Cmd, done bool)
@@ -26,14 +27,15 @@ type Area interface {
 	View(width, height int, focused bool) (string, *tea.Cursor)
 }
 
-// AreaMaker makes what a tab of a machine shows, nil for a kind it does not know.
+// AreaMaker makes what a tab of a machine shows, nil for a kind it does not know. A view of the second sidebar has a tab
+// with nothing but its kind, and its folder if that is not the one of the space or worktree.
 type AreaMaker func(c *client.Client, t *state.Tab) Area
 
-// AreaShown tells an area that its tab is on the screen. It comes again when it has been hidden, after a new
+// AreaShown tells an area that it is on the screen. It comes again when it has been hidden, after a new
 // connection, and when the area goes on in another tab.
 type AreaShown struct {
 	Place state.ID // the space or worktree group it is about
-	Tab   state.ID // which names the folder it shows in requests
+	Tab   state.ID // names the folder it shows in requests, for a view that may be Place
 }
 
 // AreaHidden tells an area that it left the screen. AreaShown brings it back.
@@ -43,11 +45,13 @@ type AreaHidden struct{}
 // server sent, so answers of its requests may have arrived.
 type AreaSynced struct{}
 
-// areaTab is the area of a tab.
+// areaTab is the area of a tab, or without one a view of the second sidebar.
 type areaTab struct {
 	Area
 	state.Content
 	tab, space, group state.ID
+	asks              state.ID // names the folder of a view
+	dir               string   // where the folder of a view was last
 	from              state.ID // for a file the tab with the folder it was opened for, if that is an otherTab
 	told              bool     // that it is on the screen
 	forgone           bool     // the user agreed to lose its work
@@ -67,6 +71,7 @@ type areaState struct {
 	tabs    []*areaTab
 	left    []*areaTab // their tabs have closed, but there is unsaved work
 	waiting []areaMsg  // came while the machine was away
+	parked  map[home]parkedViews
 }
 
 // areaMsg is what a command of an area brought. It belongs to that one alone.
@@ -132,14 +137,29 @@ func (m *Model) areaSpace() *state.Space {
 	return &out
 }
 
-// areaHasKeys reports that what is typed goes to an area, which is so in a tab without a terminal.
+// areaHasKeys reports that what is typed goes to an area, which is so in a tab without a terminal and in a view of the
+// second sidebar.
 func (m *Model) areaHasKeys() bool {
+	if m.viewWithKeys() != "" {
+		return true
+	}
 	_, tab := m.client.Tab()
 	return tab != nil && tab.Terminal() == ""
 }
 
-// activeArea is the area of the active tab, nil for a terminal.
+// keyPane is the pane that has the keyboard as far as the tabs and views go, "" if an area has it.
+func (m *Model) keyPane() state.ID {
+	if m.areaHasKeys() {
+		return ""
+	}
+	return m.client.Focused()
+}
+
+// activeArea is the area that has the keyboard, nil for a terminal.
 func (m *Model) activeArea() *areaTab {
+	if k := m.viewWithKeys(); k != "" {
+		return m.areaView(k)
+	}
 	sp, tab := m.client.Tab()
 	if tab == nil {
 		return nil
@@ -166,11 +186,15 @@ func (m *Model) areaOf(sp *state.Space, t *state.Tab) *areaTab {
 	}
 	a := &areaTab{Area: made}
 	a.follow(sp, t)
-	if h, ok := made.(Hosted); ok {
+	m.addArea(a)
+	return a
+}
+
+func (m *Model) addArea(a *areaTab) {
+	if h, ok := a.Area.(Hosted); ok {
 		h.Attach(areaHost{m, a})
 	}
 	m.areas.tabs = append(m.areas.tabs, a)
-	return a
 }
 
 func (a *areaTab) shows(t *state.Tab) bool { return a.Content == t.Content() }
@@ -179,17 +203,9 @@ func (a *areaTab) follow(sp *state.Space, t *state.Tab) {
 	a.Content, a.tab, a.space, a.group = t.Content(), t.ID, sp.ID, t.Group
 }
 
-// areaIn is the content of a tab without a terminal, nil if there is none.
-func (m *Model) areaIn(tab state.ID) Area {
-	if a := m.areaByID(tab); a != nil {
-		return a.Area
-	}
-	return nil
-}
-
 func (m *Model) areaByID(tab state.ID) *areaTab {
 	for _, a := range m.areas.tabs {
-		if a.tab == tab {
+		if a.tab == tab && !a.docked() {
 			return a
 		}
 	}
@@ -202,7 +218,11 @@ func (m *Model) followTabs() {
 	if len(m.client.Spaces()) == 0 {
 		return
 	}
+	m.followViews()
 	for _, a := range slices.Clone(m.areas.tabs) {
+		if a.docked() {
+			continue
+		}
 		if sp, t := tabIn(m.client.Client, a.tab); t == nil || !a.shows(t) {
 			m.leaveArea(a)
 		} else if a.space != sp.ID || a.group != t.Group {
@@ -225,11 +245,16 @@ func (m *Model) followAreas(l layout) {
 			on = append(on, a)
 		}
 	}
+	for _, b := range l.dock {
+		if a := m.areaView(b.Front); a != nil && b.at.Width > 0 && b.at.Height > 0 {
+			on = append(on, a)
+		}
+	}
 	for _, a := range slices.Clone(m.areas.tabs) {
 		switch shown := slices.Contains(on, a); {
 		case shown && !a.told:
 			a.told = true
-			m.deliver(a, AreaShown{a.place(), a.tab})
+			m.deliver(a, AreaShown{a.place(), cmp.Or(a.tab, a.asks)})
 		case !shown && a.told:
 			m.hideArea(a)
 		}
@@ -257,6 +282,7 @@ func tabIn(c *client.Client, id state.ID) (*state.Space, *state.Tab) {
 
 // toTerminal gives the keyboard to the terminal that goes with the active tab.
 func (m *Model) toTerminal() {
+	m.leaveView()
 	if id := m.terminal(); id != "" && !m.away() {
 		m.focusPane(id)
 	}
@@ -305,10 +331,11 @@ func (m *Model) placeAreas(l layout, add func(Surface, target)) {
 			add(Surface{ID: "areabody:" + string(g.tab.ID), Rect: g.at}, target{kind: onAreaBody, id: g.tab.ID})
 		}
 	}
+	m.placeDockSurfaces(l, add)
 }
 
 func (m *Model) areaGesture(t target, g Gesture) {
-	if a := m.areaByID(t.id); a != nil {
+	if a := m.areaAt(t); a != nil {
 		m.deliver(a, g)
 		m.copyOnRelease(a.Area, g)
 	} else if clicked(g) {
@@ -323,26 +350,36 @@ func (m *Model) drawAreas(c *canvas, l layout) (at *tea.Cursor) {
 		if g.tab == nil || g.tab.Terminal() != "" || g.at.Width <= 0 || g.at.Height <= 0 {
 			continue
 		}
-		a := m.areaByID(g.tab.ID)
-		if a == nil {
-			drawMessage(c, g.at, m.warnSign()+"This tab shows "+clean(string(g.tab.Kind), false)+
-				", which needs a newer version of qcrew here.\n\n[ How to update ]")
-			m.markIcons(c, g.at, icons.Warning)
-			continue
+		if cursor := m.drawArea(c, m.areaByID(g.tab.ID), g.tab.Kind, g.at, g.keys); cursor != nil {
+			at = cursor
 		}
-		text, cursor := a.View(g.at.Width, g.at.Height, g.active)
-		drawStyled(c, g.at, text)
-		if icons, ok := a.Area.(IconArea); ok {
-			m.styleIcons(c, g.at, icons.Icons())
-		}
-		if cursor == nil || !g.active || cursor.X < 0 || cursor.Y < 0 || cursor.X >= g.at.Width || cursor.Y >= g.at.Height {
-			continue
-		}
-		moved := *cursor
-		moved.X, moved.Y = moved.X+g.at.X, moved.Y+g.at.Y
-		at = &moved
+	}
+	if cursor := m.drawDock(c, l); cursor != nil {
+		at = cursor
 	}
 	return at
+}
+
+// drawArea draws an area into r and returns its cursor if it has the keyboard. The one of a kind this version does not
+// know is nil.
+func (m *Model) drawArea(c *canvas, a *areaTab, kind state.Kind, r Rect, keys bool) *tea.Cursor {
+	if a == nil {
+		drawMessage(c, r, m.warnSign()+"This tab shows "+clean(string(kind), false)+
+			", which needs a newer version of qcrew here.\n\n[ How to update ]")
+		m.markIcons(c, r, icons.Warning)
+		return nil
+	}
+	text, cursor := a.View(r.Width, r.Height, keys)
+	drawStyled(c, r, text)
+	if icons, ok := a.Area.(IconArea); ok {
+		m.styleIcons(c, r, icons.Icons())
+	}
+	if cursor == nil || !keys || cursor.X < 0 || cursor.Y < 0 || cursor.X >= r.Width || cursor.Y >= r.Height {
+		return nil
+	}
+	moved := *cursor
+	moved.X, moved.Y = moved.X+r.X, moved.Y+r.Y
+	return &moved
 }
 
 // drawStyled draws text with styles into r.

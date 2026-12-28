@@ -62,6 +62,9 @@ func (m *Model) bar(g group) []barItem {
 		return nil
 	}
 	gap := barGap(width)
+	if g.last {
+		gap = barGap(g.tools)
+	}
 	var out []barItem
 	left := 0
 	if g.first && m.side.Hidden && m.side.gone() && !m.full && m.width > max(narrowWidth, m.side.narrowLimit()) {
@@ -74,12 +77,12 @@ func (m *Model) bar(g group) []barItem {
 	if g.last {
 		var taken int
 		need, least := m.tabNeed(g, gap)
-		right, taken = m.toolItems(width, gap, need, least)
+		right, taken = m.toolItems(max(g.tools-left, 0), gap, need, least)
 		room = max(width-taken, 0)
 	}
 	end := room
 	if g.last {
-		room -= gap
+		room = min(room-gap, g.tabs-left)
 	} else if g.border != nil {
 		room -= gripWidth
 	}
@@ -312,7 +315,7 @@ func (m *Model) tabWidth(sp *state.Space, t *state.Tab, active bool) int {
 func (m *Model) addTab(row *rowItems, g group, t *state.Tab, w int) {
 	style, active := look.Current().Button, t.ID == g.tab.ID
 	switch {
-	case active && g.active:
+	case active && g.keys:
 		style = look.Current().ButtonAccent
 	case active:
 		style = look.Current().Selected

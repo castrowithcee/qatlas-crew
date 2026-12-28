@@ -421,7 +421,7 @@ func TestEditingStaysWithItsSpace(t *testing.T) {
 	first := f.area
 	f.client.Act(api.MethodSpaceCreate, api.SpaceCreate{Name: "other", Focus: true})
 	f.settle()
-	f.click("Files")
+	f.listed()
 	f.see("main.go")
 	f.gone("mine package")
 	if f.area == first || first.shown {

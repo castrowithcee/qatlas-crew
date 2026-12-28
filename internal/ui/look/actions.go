@@ -69,7 +69,7 @@ var actionIcons = map[string]tui.IconName{
 	"Even out the row": IconResize,
 	"Copy mode":        icons.Copy, "Open the output in your editor": icons.Edit, "Clear the screen": IconClear,
 	"Rename the pane": icons.Edit, "Rename the tab": icons.Edit, "Rename the space": icons.Edit,
-	"Close the pane": icons.Cross, "Close the tab": icons.Cross, "Close the space": icons.Cross,
+	"Close the pane": icons.Cross, "Close the tab": icons.Cross, "Close the view": icons.Cross, "Close the space": icons.Cross,
 	"Next tab": icons.Location, "Previous tab": icons.Location, "Tab by number": icons.Location,
 	"Move the tab to the front": IconLeft, "Move the tab to the back": IconMove,
 	"Navigate spaces and groups": icons.Location, "Navigate mode": icons.Location, "Next space": icons.Location,

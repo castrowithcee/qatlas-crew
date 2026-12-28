@@ -217,6 +217,7 @@ func TestClosingASpaceWithoutAsking(t *testing.T) {
 	f.asks("Close space?")
 	f.want()
 	f.model.pop = nil
+	f.model.closeView("files") // else the other space has them too
 	f.model.client.Act(api.MethodSpaceSelect, api.Target{ID: f.space("one").ID})
 	f.requests()
 	last := f.model.space().Tabs[0] // the last one of its space

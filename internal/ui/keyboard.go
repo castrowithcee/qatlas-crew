@@ -144,7 +144,7 @@ func (m *Model) keyRelease(k hostKey) {
 // has taken effect.
 func (m *Model) toFocused(fn func(state.ID)) {
 	m.client.Ordered(func() {
-		if id := m.client.Focused(); id != "" {
+		if id := m.keyPane(); id != "" {
 			fn(id)
 		}
 	})

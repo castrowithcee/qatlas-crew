@@ -67,15 +67,10 @@ func (m *Model) offered() (out []state.Kind) {
 	return out
 }
 
-// openArea shows the tab of the kind for the folder of the active tab: that of its space or worktree group, or see
-// otherTab. A new one goes into the active group.
-func (m *Model) openArea(kind state.Kind) {
-	if sp, tab := m.client.Tab(); sp != nil {
-		m.openTab(m.areaFrom(api.TabOpen{Kind: kind}, sp, tab), nil)
-	}
-}
+// openArea shows the view of the kind for the folder of the active tab in the second sidebar, with the keyboard.
+func (m *Model) openArea(kind state.Kind) { m.openView(kind, nil) }
 
-// openTab is openArea for what p names. then gets its area, nil for nothing.
+// openTab shows the tab for what p names, a new one in the active group. then gets its area, nil for nothing.
 func (m *Model) openTab(p api.TabOpen, then func(*areaTab)) {
 	if m.away() {
 		return
@@ -100,6 +95,9 @@ func (m *Model) openTab(p api.TabOpen, then func(*areaTab)) {
 		}
 	})
 	m.client.Ordered(func() {
+		if tab != "" {
+			m.leaveView()
+		}
 		if then == nil {
 			return
 		}
@@ -117,7 +115,7 @@ func (m *Model) openTab(p api.TabOpen, then func(*areaTab)) {
 func (m *Model) cycleArea() {
 	kinds := m.offered()
 	_, tab := m.client.Tab()
-	if i := slices.Index(kinds, tab.Kind) + 1; i < len(kinds) {
+	if i := slices.Index(kinds, cmp.Or(m.viewWithKeys(), tab.Kind)) + 1; i < len(kinds) {
 		m.openArea(kinds[i])
 		return
 	}
@@ -161,51 +159,69 @@ func (m *Model) dropLeft(a *areaTab) {
 func (m *Model) askLeft(a *areaTab) {
 	m.show(&dialog{
 		title:   a.name() + " was closed",
-		lines:   []string{"Its unsaved changes for " + clean(cmp.Or(a.File(), a.Dir), false) + " are kept nowhere else."},
+		lines:   []string{"Its unsaved changes for " + clean(cmp.Or(a.File(), a.where()), false) + " are kept nowhere else."},
 		buttons: []string{"Open again", "Discard"},
 		lost:    func(m *Model) bool { return !slices.Contains(m.areas.left, a) },
 		picks:   []func(*Model){func(m *Model) { m.reopen(a) }, func(m *Model) { m.dropLeft(a) }},
 	})
 }
 
-// reopen brings back the tab of an area that is left, in a new space for its folder if that has closed too.
+// reopen brings back an area that is left: a file in a tab, anything else in the second sidebar. If its space has closed
+// too, it gets a new one for its folder.
 func (m *Model) reopen(a *areaTab) {
 	a.asked = false // in case it does not work
-	again := func(space, group, of state.ID) {
-		p := api.TabOpen{Kind: a.Kind, Space: space, Group: group, Of: of}
-		if a.Kind == state.KindFile {
-			p.Dir, p.Path = a.Dir, a.Path
-		}
-		m.openTab(p, func(now *areaTab) {
-			if now == a || !slices.Contains(m.areas.left, a) || now.unsaved() != WorkNone {
-				return
-			}
-			// The folder of the space may be another one now.
-			if sp, t := tabIn(m.client.Client, now.tab); t != nil {
-				m.hideArea(now)
-				m.areas.tabs = slices.DeleteFunc(m.areas.tabs, func(b *areaTab) bool { return b == now })
-				m.adopt(a, sp, t)
-			}
-		})
-	}
 	sp := m.spaceByID(a.space)
 	_, g := m.groupByID(a.group)
-	if sp != nil && a.Away {
-		if o := m.tabForDir(sp, a.Dir); o != nil {
-			again(a.space, "", o.ID)
-			return
-		}
-	} else if sp != nil && (a.group == "" || g != nil) {
-		again(a.space, a.group, "")
+	again := func() { m.reopenView(a) }
+	if a.Kind == state.KindFile {
+		again = func() { m.reopenFile(a) }
+	}
+	if sp != nil && (a.group == "" || g != nil) && (!a.Away || m.tabForDir(sp, a.Dir) != nil) {
+		m.showPlaceOf(sp, a)
+		m.client.Ordered(again)
 		return
 	}
 	m.client.Act(api.MethodSpaceCreate,
-		api.SpaceCreate{Name: client.SpaceName(a.Dir), AutoName: true, Focus: true, Launch: api.Launch{Dir: a.Dir}})
+		api.SpaceCreate{Name: client.SpaceName(a.where()), AutoName: true, Focus: true, Launch: api.Launch{Dir: a.where()}})
 	m.client.Ordered(func() {
 		if now := m.space(); now != nil && now.ID != a.space {
-			again(now.ID, "", "")
+			a.space, a.group = now.ID, ""
+			again()
 		}
 	})
+}
+
+// showPlaceOf goes to a tab of sp about the folder of an area that is left, if the active one is not.
+func (m *Model) showPlaceOf(sp *state.Space, a *areaTab) {
+	at, _ := m.viewFolder()
+	switch {
+	case a.Kind == state.KindFile, at.dir != "" && at.dir == a.where():
+	case a.Away:
+		m.selectTab(m.tabForDir(sp, a.Dir).ID)
+	case at.space != a.space || at.group != a.group || at.away:
+		m.openEntry(cmp.Or(a.group, a.space))
+	}
+}
+
+// reopenView has an area that is left go on in the second sidebar, also if the folder of the space is another one now.
+func (m *Model) reopenView(a *areaTab) {
+	at, ok := m.viewFolder()
+	if !ok || m.away() || !slices.Contains(m.areas.left, a) {
+		return
+	}
+	if now := m.areaView(a.Kind); now != nil && now != a {
+		if now.unsaved() != WorkNone {
+			return
+		}
+		m.hideArea(now)
+		m.areas.tabs = slices.DeleteFunc(m.areas.tabs, func(b *areaTab) bool { return b == now })
+		m.adoptView(a, at)
+	}
+	m.openArea(a.Kind)
+}
+
+func (m *Model) reopenFile(a *areaTab) {
+	m.openTab(api.TabOpen{Kind: a.Kind, Space: a.space, Group: a.group, Dir: a.Dir, Path: a.Path}, nil)
 }
 
 // adopt has an area that is left go on in the tab t.

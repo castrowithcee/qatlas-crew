@@ -165,7 +165,6 @@ func TestPreviewOfAnotherMachine(t *testing.T) {
 			t.Errorf("%s: %q", res.Request.URL.Path, body)
 		}
 	}
-	f.click("Files")
 	f.click("index.html")
 	f.more("Stop preview")
 	if c, err := net.Dial("tcp", address); err == nil {

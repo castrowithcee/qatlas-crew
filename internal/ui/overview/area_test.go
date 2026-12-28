@@ -196,10 +196,21 @@ func (f *fixture) click(label string) {
 	f.t.Fatalf("no %q to click\n%s", label, strings.Join(f.screen(), "\n"))
 }
 
+// tabbed shows the overview in a tab, as earlier versions and commands do. There it has the whole width.
+func (f *fixture) tabbed() {
+	f.t.Helper()
+	sp, _ := f.client.Tab()
+	f.client.OpenTab(api.TabOpen{Kind: state.KindOverview, Space: sp.ID}, func(_ api.TabOpened, err error) {
+		if err != nil {
+			f.t.Error(err)
+		}
+	})
+}
+
 // open shows the overview and waits for what it reads.
 func (f *fixture) open() {
 	f.t.Helper()
-	f.click("Overview")
+	f.tabbed()
 	f.wait("the tab", func() bool { return f.area.shown }) // before it asks for anything
 	f.sync()
 }
@@ -289,7 +300,6 @@ func TestOverviewOfAnotherFolder(t *testing.T) {
 
 func TestNarrowOverviewOpensByTap(t *testing.T) {
 	f := start(t, 50, 24, demo())
-	f.click("Switch")
 	f.open()
 	f.snapshot("narrow")
 	f.click("code")
@@ -318,7 +328,7 @@ func TestAWorktreeOnThePageOpensInGit(t *testing.T) {
 	f.hasNot("‹ Overview")
 	f.click("tree feature")
 	f.sync()
-	f.has("tree  main", "Stashes")
+	f.has("tree  main", "Nothing to commit")
 }
 
 func TestAHangingRepositoryHoldsUpNoOther(t *testing.T) {
@@ -439,7 +449,6 @@ func TestPageInOneColumn(t *testing.T) {
 func TestPageOnAPhone(t *testing.T) {
 	f := start(t, 40, 56, single())
 	agent(f)
-	f.click("Switch")
 	f.openPage()
 	f.snapshot("page40")
 }

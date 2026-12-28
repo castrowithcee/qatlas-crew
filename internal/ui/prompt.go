@@ -117,8 +117,11 @@ func (m *Model) offersPrompt() bool {
 	return !m.away() && !m.areaHasKeys() && editsPrompt(m.client.Pane(m.client.Focused()).Agent)
 }
 
-// promptButton reports that the frame has the button "Edit prompt".
-func (m *Model) promptButton() bool { return m.offersPrompt() }
+// promptButton reports that the frame has the button "Edit prompt", also while a view of the second sidebar has the
+// keyboard: no button moves for that.
+func (m *Model) promptButton() bool {
+	return !m.away() && editsPrompt(m.client.Pane(m.client.Focused()).Agent)
+}
 
 // editOrType opens the prompt of the focused pane, or passes the key on to a
 // pane without an agent.

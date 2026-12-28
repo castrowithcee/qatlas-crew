@@ -88,13 +88,13 @@ type Host interface {
 	// SaveSetting writes one setting as the settings page does. It returns why it was not written, "" if it was or if
 	// there is no settings file.
 	SaveSetting(key string, value any) string
-	// OpenRepo opens the tab with the repositories of the same space with one of them, named as git.repos does.
+	// OpenRepo opens git for the same space with one of its repositories, named as git.repos does.
 	OpenRepo(repo string)
 	// OpenFile opens a file, named by Root and Path, in a tab of its own.
 	OpenFile(at api.FilesAt, spot FileSpot)
 	// EditedElsewhere goes to another tab where the file of this one is being edited, and reports whether there is one.
 	EditedElsewhere() bool
-	// OpenFiles opens the tab with the files of the same space with a folder in it, named by its parts.
+	// OpenFiles opens the files of the same space with a folder in it, named by its parts.
 	OpenFiles(dir []string)
 	// OpenSpace makes a space for a folder of the server and shows it.
 	OpenSpace(dir string)
@@ -178,7 +178,7 @@ type areaHost struct {
 	of *areaTab
 }
 
-// gone reports that the tab has closed or is one of another machine. Such an area reaches the frame no more.
+// gone reports that the area has ended or is one of another machine. Such an area reaches the frame no more.
 func (h areaHost) gone() bool { return !slices.Contains(h.m.areas.tabs, h.of) }
 
 func (h areaHost) WithIcons(styles tui.Styles) tui.Styles { return styles.WithIcons(h.m.icons) }
@@ -187,12 +187,7 @@ func (h areaHost) OpenMenu(x, y int, choices []Choice) {
 	if h.gone() {
 		return
 	}
-	var at Rect
-	for _, g := range h.m.layout().groups {
-		if g.tab != nil && g.tab.ID == h.of.tab {
-			at = g.at
-		}
-	}
+	at := h.m.areaRect(h.of)
 	entries := make([]entry, len(choices))
 	for i, c := range choices {
 		msg := c.Msg
@@ -283,7 +278,10 @@ func (h areaHost) ToTerminal() {
 }
 
 func (h areaHost) OpenRepo(repo string) {
-	h.open(api.TabOpen{Kind: state.KindGit}, func(a Area) {
+	if h.gone() {
+		return
+	}
+	h.m.openView(state.KindGit, func(a Area) {
 		if r, ok := a.(RepoShower); ok {
 			r.ShowRepo(repo)
 		}
@@ -291,32 +289,13 @@ func (h areaHost) OpenRepo(repo string) {
 }
 
 func (h areaHost) OpenFiles(dir []string) {
-	h.open(api.TabOpen{Kind: state.KindFiles}, func(a Area) {
-		if d, ok := a.(DirShower); ok {
-			d.ShowDir(dir)
-		}
-	})
-}
-
-// open shows the tab of p for the same space or group and has ask say what to show there.
-func (h areaHost) open(p api.TabOpen, ask func(Area)) {
 	if h.gone() {
 		return
 	}
-	sp, t := tabIn(h.m.client.Client, h.of.tab)
-	if t == nil {
-		return
-	}
-	var from state.ID
-	if o := h.m.otherTab(sp, t); o != nil {
-		from = o.ID
-	}
-	h.m.openTab(h.m.areaFrom(p, sp, t), func(a *areaTab) {
-		if a.Kind == state.KindFile {
-			a.from = from
+	h.m.openView(state.KindFiles, func(a Area) {
+		if d, ok := a.(DirShower); ok {
+			d.ShowDir(dir)
 		}
-		ask(a.Area)
-		a.told = false // so that AreaShown comes again
 	})
 }
 
@@ -355,7 +334,7 @@ func (a *areaTab) unsaved() Work {
 	return WorkNone
 }
 
-// unsaved is the worst work of a space, worktree group or tab, "" for all there is.
+// unsaved is the worst work of a space, worktree group or tab of the machine that shows, "" for all there is.
 func (m *Model) unsaved(id state.ID) (worst Work) {
 	for _, a := range m.areas.tabs {
 		if a.within(id) {
@@ -395,6 +374,8 @@ type departure struct {
 	run  func(*Model)
 	ends bool // the user interface, and with it what is being copied
 	sure bool // unsaved work may be lost
+	// keeps the views of the second sidebar with what is in them.
+	keeps bool
 	// quiet stays without a question if unsaved work cannot be kept.
 	quiet bool
 }
@@ -427,7 +408,7 @@ func (m *Model) tryLeave() {
 	if m.away() {
 		m.client.GiveUp()
 	}
-	switch work := m.unsaved(""); {
+	switch work := m.workLostBy(d); {
 	case work == WorkPending && !d.sure:
 	case (work == WorkAtRisk || m.stopsCopying(d)) && !m.signaled && !d.sure:
 		m.askLose()
@@ -435,6 +416,15 @@ func (m *Model) tryLeave() {
 		m.leaving = nil
 		d.run(m)
 	}
+}
+
+// workLostBy is the worst work that ends with d.
+func (m *Model) workLostBy(d *departure) Work {
+	if !d.keeps {
+		return max(m.unsaved(""), m.parkedWork(""))
+	}
+	tabs := slices.DeleteFunc(slices.Clone(m.areas.tabs), (*areaTab).docked)
+	return worstWork(append(tabs, m.areas.left...))
 }
 
 // stopsCopying reports that files are being copied, which d ends.
@@ -447,7 +437,7 @@ func (m *Model) askLose() {
 		return
 	}
 	var lines []string
-	if m.unsaved("") > WorkStored {
+	if m.workLostBy(d) > WorkStored {
 		lines = append(lines, "Unsaved changes cannot be kept as a draft and will be lost.")
 	}
 	if m.stopsCopying(d) {

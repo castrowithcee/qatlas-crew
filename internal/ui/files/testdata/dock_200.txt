@@ -1,0 +1,20 @@
+ ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                                                                                                                                 ▱ Files   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │                                                                                                                   │ ▱ Files                                                ×
+ · demo                  │                                                                                                                   │  demo
+                         │                                                                                                                   │ + New   ⌕ Find   ☐ Select   ⋯ More
+                         │                                                                                                                   │──────────────────────────────────────────────────────────
+                         │                                                                                                                   │      NAME ▲                               SIZE  MODIFIED
+                         │                                                                                                                   │      ───────────────────────────────────────────────────
+                         │                                                                                                                   │>       ..
+                         │                                                                                                                   │    ▸ ▱ current -> docs
+                         │                                                                                                                   │  • ▸ ▱ docs/
+                         │                                                                                                                   │      ▯ a_long_file_name_of_a_document.md  12 B
+                         │                                                                                                                   │      ▯ logo.png                           12 B
+                         │                                                                                                                   │  M   ▯ main.go                            12 B
+                         │                                                                                                                   │      ▯ notes.txt                          12 B
+                         │                                                                                                                   │
+                         │                                                                                                                   │
+                         │                                                                                                                   │
+                         │                                                                                                                   │
+      « Hide sidebar                                                                                                                         │ ⇅ Sort: name   ⇡ Ascending   ▱ Folders first   ◉   ⎇   ▦
+

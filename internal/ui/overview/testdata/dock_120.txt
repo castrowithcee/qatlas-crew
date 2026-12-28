@@ -1,0 +1,30 @@
+ ≡ Menu   + New space    │ ❯ 1  ×   +   ◫ Split                            ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │                                                               │ ⊞ Overview                 ×
+ · demo                  │                                                               │╭────────────────────────────╮
+   main                  │                                                               ││ ⌕ filter by name, folder,… │
+                         │                                                               │╰────────────────────────────╯
+                         │                                                               │● all 3  ○ changed 1
+                         │                                                               │○ to push 1  ○ to pull 1
+                         │                                                               │ ⊞ Cards   ↻ Refresh
+                         │                                                               │──────────────────────────────
+                         │                                                               │  Name▾     Branch    Changes
+                         │                                                               │  demo 3 ─────────────────────
+                         │                                                               │  broken    Could not read: n…
+                         │                                                               │  code      trunk     clean
+                         │                                                               │  demo      main      3
+                         │                                                               │  └ workt…  feature   clean
+                         │                                                               │  └ workt…  fix       clean
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+                         │                                                               │
+      « Hide sidebar                                                                     │
+

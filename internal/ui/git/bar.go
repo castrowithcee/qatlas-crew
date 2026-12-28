@@ -1,6 +1,7 @@
 package git
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/castrowithcee/qatlas-crew/internal/ui/look"
@@ -36,10 +37,26 @@ func (l *keyList) add(id, key, label string) {
 
 // barActions are the actions above what is on the screen: only what applies there.
 func (a *Area) barActions(width int) []look.Action {
-	if v := a.current(); v != nil && a.at.job == nil {
-		return v.actions(width)
+	v := a.current()
+	if v == nil || a.at.job != nil {
+		return nil
 	}
-	return nil
+	out := v.actions(width)
+	if width < wideFrom && !look.Narrow {
+		out = fitted(look.Iconed(a.iconStyles(), out), width)
+	}
+	return out
+}
+
+// roomy reports that actions show as signs beyond the few of the narrow view, for that they have no room as names.
+func roomy(width int) bool { return width >= wideFrom || !look.Narrow }
+
+// fitted leaves to "More", which is the last one, what one line of signs does not hold.
+func fitted(actions []look.Action, width int) []look.Action {
+	for n := len(actions); n > 1 && actions[n-1].ID == buttonActions && look.LeastWidth(actions) > width; n-- {
+		actions = slices.Delete(actions, n-2, n-1)
+	}
+	return actions
 }
 
 // bottom are the buttons that confirm or dismiss what covers the views.
@@ -103,16 +120,16 @@ func (c *changes) actions(width int) []look.Action {
 	if c.err != "" || !c.loaded {
 		return nil
 	}
-	wide := width >= wideFrom
-	c.entryActions(&out, wide)
+	wide, all := width >= wideFrom, roomy(width)
+	c.entryActions(&out, all)
 	if c.status.Ahead > 0 {
 		out.add(actionPush, "", syncLabel("Push", "↑", c.status.Ahead))
 	}
-	if wide {
+	if all {
 		if c.status.Behind > 0 {
 			out.add(actionPull, "", syncLabel("Pull", "↓", c.status.Behind))
 		}
-		if c.has {
+		if wide && c.has {
 			c.splitAction(&out, width-listWidth(width)-1)
 		}
 		out.add(buttonFind, "ctrl+f", "Find")
@@ -185,14 +202,14 @@ func (b *branches) actions(width int) []look.Action {
 		return nil
 	}
 	var out keyList
-	wide := width >= wideFrom
-	if wide {
+	wide, all := width >= wideFrom, roomy(width)
+	if all {
 		out.add(buttonLog, "enter", "Show history")
 	}
 	if b.sel < len(b.all.Branches) && !b.all.Branches[b.sel].Current {
 		out.add(actionSwitch, "s", "Switch")
 	}
-	if wide {
+	if all {
 		out.add(actionNew, "n", "New branch")
 		out.add(actionFetch, "f", "Fetch")
 	}
@@ -211,15 +228,15 @@ func (s *stashes) actions(width int) []look.Action {
 		return nil
 	}
 	var out keyList
-	wide := width >= wideFrom
+	wide, all := width >= wideFrom, roomy(width)
 	out.add(actionStash, "z", "Stash changes")
-	if wide {
+	if all {
 		out.add(actionStashNew, "Z", "With new files")
 	}
 	if len(s.all.Stashes) > 0 {
 		out.add(actionApply, "a", "Apply")
 		out.add(actionPop, "p", "Pop")
-		if wide {
+		if all {
 			out.add(actionDrop, "delete", "Drop")
 		}
 	}

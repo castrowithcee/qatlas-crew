@@ -18,11 +18,15 @@ type group struct {
 	id     state.ID
 	tab    *state.Tab // the active one
 	active bool
+	keys   bool // has the keyboard, which a view of the second sidebar may have instead
 	row    Rect // of its tabs, empty if it has none in view
 	at     Rect // the room for the tab
 	// The row of the first group begins with the button of a hidden sidebar, that of the last one, at the upper right,
 	// ends with the toolbar.
 	first, last bool
+	// Of the last row the tabs have the first tabs columns. The toolbar counts with tools columns, what the row has
+	// without the second sidebar, so that opening that moves no button.
+	tabs, tools int
 	border      *state.Border // that its row is, nil at the top
 	room        Rect          // what the split of border divides
 }
@@ -54,7 +58,7 @@ func (l layout) group(id state.ID) *group {
 
 // here is the room of the active group.
 func (l *layout) here() Rect {
-	if g := l.active(); g != nil {
+	if g := l.active(); g != nil && !l.covered {
 		return g.at
 	}
 	return l.panes
@@ -95,11 +99,11 @@ func (m *Model) placeGroups(l *layout) {
 	l.groups, l.lines = nil, nil
 	sp, current := m.client.Tab()
 	if sp == nil {
-		l.groups = []group{{row: l.row, at: l.panes, first: true, last: true}}
+		l.groups = []group{{row: l.row, at: l.panes, first: true, last: true, tabs: l.panes.Width, tools: l.row.Width}}
 		return
 	}
 	alone := sp.Alone() || m.narrow()
-	corner := -1
+	corner, keys := -1, m.viewWithKeys() == ""
 	for _, st := range sp.Stacks() {
 		if alone {
 			if st.ID != current.Stack {
@@ -109,6 +113,7 @@ func (m *Model) placeGroups(l *layout) {
 			st.Content = st.Rect
 		}
 		g := group{id: st.ID, active: st.ID == current.Stack, at: l.inPanes(sp, st.Content)}
+		g.keys = g.active && keys
 		_, g.tab = m.tab(m.client.ActiveTab(st.ID))
 		if y := l.panes.Y + st.Rect.Y; st.Rect.Y == 0 {
 			g.row = Rect{g.at.X, l.row.Y, g.at.Width, l.row.Height}
@@ -122,12 +127,32 @@ func (m *Model) placeGroups(l *layout) {
 		l.groups = append(l.groups, g)
 	}
 	if corner >= 0 {
-		g := &l.groups[corner]
-		g.last, g.row.Width = true, max(l.row.X+l.row.Width-g.row.X, 0)
+		l.giveToolbar(sp, &l.groups[corner])
 	}
 	if !alone {
 		m.placeLines(l, sp)
 	}
+}
+
+// giveToolbar has the row of a group go on up to the right edge of the screen, with the toolbar at its end.
+func (l *layout) giveToolbar(sp *state.Space, g *group) {
+	g.last, g.row.Width = true, max(l.row.X+l.row.Width-g.row.X, 0)
+	g.tabs, g.tools = g.at.Width, g.row.Width
+	if l.edge.Width > 0 {
+		g.tools = l.row.Width - columnIn(sp, g.id, l.row.Width)
+	}
+}
+
+// columnIn is where the content of a stack would begin in a space of cols columns.
+func columnIn(sp *state.Space, stack state.ID, cols int) int {
+	wide := *sp
+	wide.Cols = cols
+	for _, st := range wide.Stacks() {
+		if st.ID == stack {
+			return st.Content.X
+		}
+	}
+	return 0
 }
 
 // placeLines finds what moves the borders between groups: the lines between those side by side, and the rows of those
@@ -190,7 +215,7 @@ func (m *Model) drawRows(c *canvas, l layout) (field *tea.Cursor) {
 		if g.border == nil {
 			continue
 		}
-		if g.active {
+		if g.keys {
 			focused = g.row
 		}
 		for x := end; x < g.row.X+g.row.Width; x++ {
@@ -199,6 +224,9 @@ func (m *Model) drawRows(c *canvas, l layout) (field *tea.Cursor) {
 	}
 	for _, line := range l.lines {
 		cells.divide(line.at)
+	}
+	if l.edge.Width > 0 {
+		cells.divide(l.edge)
 	}
 	for p, cell := range cells {
 		style := look.Current().Frame

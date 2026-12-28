@@ -28,11 +28,34 @@ type FileShower interface {
 }
 
 func (h areaHost) OpenFile(at api.FilesAt, spot FileSpot) {
-	h.open(api.TabOpen{Kind: state.KindFile, Dir: at.Root, Path: at.Path}, func(a Area) {
-		if f, ok := a.(FileShower); ok {
+	if h.gone() {
+		return
+	}
+	p := api.TabOpen{Kind: state.KindFile, Space: h.of.space, Group: h.of.group, Dir: at.Root, Path: at.Path}
+	from := h.from()
+	h.m.openTab(p, func(a *areaTab) {
+		a.from = from
+		if f, ok := a.Area.(FileShower); ok {
 			f.ShowFile(spot)
 		}
+		a.told = false // so that AreaShown comes again
 	})
+}
+
+// from is the tab with the folder of the area if that is not the one of its space or worktree, else "".
+func (h areaHost) from() state.ID {
+	if h.of.docked() {
+		if h.of.Away {
+			return h.of.asks
+		}
+		return ""
+	}
+	if sp, t := tabIn(h.m.client.Client, h.of.tab); t != nil {
+		if o := h.m.otherTab(sp, t); o != nil {
+			return o.ID
+		}
+	}
+	return ""
 }
 
 func (h areaHost) EditedElsewhere() bool {
@@ -53,16 +76,19 @@ func (h areaHost) EditedElsewhere() bool {
 // there is no tab row.
 func (m *Model) backToFiles() bool {
 	_, tab := m.client.Tab()
-	return m.narrow() && tab != nil && tab.Kind == state.KindFile
+	return m.narrow() && m.viewWithKeys() == "" && tab != nil && tab.Kind == state.KindFile
 }
 
-// leaveTab leaves a tab without a terminal.
+// leaveTab gives the keyboard back from the area that has it: from a view to the tab beside it, else to the terminal.
 func (m *Model) leaveTab() {
-	if m.backToFiles() {
+	switch {
+	case m.backToFiles():
 		m.openArea(state.KindFiles)
-		return
+	case m.viewWithKeys() != "" && !m.narrow():
+		m.leaveView()
+	default:
+		m.toTerminal()
 	}
-	m.toTerminal()
 }
 
 // name is what the area is called where its tab may be gone.

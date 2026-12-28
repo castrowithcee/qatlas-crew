@@ -145,9 +145,8 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 	switch t.kind {
 	case onButton:
 		return m.actionTip(t.action)
-	case onArea:
-		title := kindTitle(state.Kind(t.action))
-		return Tip(title, areaTips[title], "", r.Width)
+	case onArea, onView, onViewClose:
+		return m.viewTip(t, r.Width)
 	case onTab, onSpace, onAgent:
 		return m.fullName(t, r)
 	case onStatus:
@@ -161,6 +160,19 @@ func (m *Model) surfaceTip(id string, t target, r Rect) string {
 	}
 	at := frameTips[t.kind]
 	return Tip("", at.sentence, m.tipKey(t.kind, at.action), r.Width)
+}
+
+// viewTip is that of the buttons and tabs of the views.
+func (m *Model) viewTip(t target, width int) string {
+	kind := state.Kind(t.action)
+	title := kindTitle(kind)
+	switch {
+	case t.kind == onViewClose:
+		return Tip("", "Close "+title, "", 0)
+	case t.kind == onArea && m.viewShows(kind):
+		return "Close " + title
+	}
+	return Tip(title, areaTips[title], "", width)
 }
 
 // frameTips are the sentences of the buttons of the frame and the actions whose keys do the same.
@@ -204,7 +216,7 @@ func (m *Model) actionTip(name string) string {
 	return Tip("", a.Help+". "+a.Desc, m.boundKey(name, 0), 0)
 }
 
-// areaTips say what the buttons of the areas in the tab row show.
+// areaTips say what the buttons of the areas show.
 var areaTips = map[string]string{
 	"Overview": "How the repositories of this space stand",
 	"Files":    "Browse and edit the files of this space",

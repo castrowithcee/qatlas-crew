@@ -1,6 +1,6 @@
  ≡ Menu   + New space    │  ❯ 1     ⎇ Git ×   +   ◫   ⊞   ▱   ⎇   ⤢   ↯ Actions
  ❖ Spaces 1  ⚇ Agents 0  │‹ Changes  demo  main
- · demo                  │ + Stage   ✓ Commit   ⋯ More
+ · demo                  │ + Stage   ⌫ Discard   ✓ Commit   ⌕   ⎇   ◷   ▤   ⋯
    main                  │──────────────────────────────────────────────────────
                          │docs/guide.md
                          │>@@ -1,2 +1,2 @@

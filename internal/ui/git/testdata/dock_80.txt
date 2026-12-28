@@ -1,0 +1,20 @@
+ ≡ Menu   + New space    │ ❯ 1  ×   +   ◫    ⊞ Overview   ▱   ⎇   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │ ⎇ Git                                              ×
+ · demo                  │demo  main  ↑2 to push ↓1 to pull
+   main                  │ + Stage   ✓ Commit   ⇡   ⇣   ⌕   ⎇   ◷   ▤   ⋯
+                         │──────────────────────────────────────────────────────
+                         │Conflicts
+                         │  ! bad.go
+                         │Staged
+                         │  M main.go
+                         │  R old.go -> moved.go
+                         │Changes
+                         │  M main.go
+                         │  M docs/guide.md
+                         │Untracked
+                         │  ? new.txt
+                         │
+                         │
+                         │
+      « Hide sidebar
+

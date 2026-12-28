@@ -222,7 +222,7 @@ func TestHoverInAnArea(t *testing.T) {
 	f.pointAt(-1, -1)
 	f.settle()
 	l := f.model.layout()
-	base, area := f.frame(), l.here()
+	base, area := f.frame(), l.dock[0].at
 
 	f.pointAt(area.X+3, area.Y+1)
 	var want []point

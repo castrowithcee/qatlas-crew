@@ -98,6 +98,9 @@ func (m *Model) placeOf(w *promptWindow) (promptPlace, bool) {
 // fitPrompts makes room for the windows in the groups and returns the terminals that still show. The window with the
 // focus has the room of all groups alone where its own terminal is too small.
 func (m *Model) fitPrompts(l layout) (tiles []tile, places []promptPlace) {
+	if l.covered {
+		return nil, nil
+	}
 	for _, g := range l.groups {
 		if g.tab == nil || g.tab.Terminal() == "" {
 			continue

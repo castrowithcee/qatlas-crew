@@ -88,7 +88,7 @@ func (f *fixture) scrolls(first, last string) {
 
 func TestScrollBarOfTheListTheViewAndTheEditor(t *testing.T) {
 	f := start(t, 90, 20, longDisk())
-	f.click("Files")
+	f.listed()
 	f.scrolls("entry100", "entry159")
 	f.wheel(50, 10, tea.MouseWheelUp)
 
@@ -111,7 +111,7 @@ func TestNoScrollBarWhereAllFits(t *testing.T) {
 	d := newDisk()
 	d.folders[key(d.root, "")] = []api.FileEntry{file("one")}
 	f := start(t, 90, 20, d)
-	f.click("Files")
+	f.listed()
 	for _, line := range f.screen() {
 		if strings.HasSuffix(line, "▐") {
 			t.Fatalf("a bar beside a short list: %q", line)
@@ -125,7 +125,7 @@ func TestScrollBarsOfTheMatchesAndTheComparison(t *testing.T) {
 		d.matches.Matches = append(d.matches.Matches, api.FileMatch{Path: "entry100", Line: i + 1, Text: "hit" + strconv.Itoa(100+i)})
 	}
 	f := start(t, 90, 20, d)
-	f.click("Files")
+	f.listed()
 	f.more("Find text")
 	f.type_("hit")
 	f.press(enter)

@@ -299,7 +299,7 @@ func (m *Model) drawButton(c *canvas, r Rect, label string) {
 	m.markIcons(c, r, look.IconNames()...)
 }
 
-// whereText names the space, its worktree and the tab.
+// whereText names the space, its worktree and the tab or view.
 func (m *Model) whereText() string {
 	sp, tab := m.client.Tab()
 	if tab == nil {
@@ -310,6 +310,9 @@ func (m *Model) whereText() string {
 		if g.ID == tab.Group {
 			text += " · " + clean(g.Name, false)
 		}
+	}
+	if k := m.viewWithKeys(); k != "" {
+		return text + " · " + look.Labeled(m.iconStyles(), kindTitle(k))
 	}
 	return text + " · " + m.tabIcon(tab) + m.tabLabel(sp, tab)
 }

@@ -63,17 +63,21 @@ type command struct {
 type commandScope struct {
 	on      viewed
 	pane    state.ID
-	mirror  state.ID  // the tab it was seen in, if that is a mirror
-	area    *areaTab  // that has the keyboard, nil for a pane
-	actions []command // of that area
+	mirror  state.ID   // the tab it was seen in, if that is a mirror
+	area    *areaTab   // that has the keyboard, nil for a pane
+	view    state.Kind // of the second sidebar that has it, "" for none
+	actions []command  // of that area
 	book    snippetBook
 	// settings are read once, when the list opens.
 	settings []command
 }
 
 func (m *Model) commandScope() commandScope {
-	s := commandScope{on: m.client, pane: m.client.Focused(), mirror: m.mirror(), area: m.activeArea(),
+	s := commandScope{on: m.client, pane: m.keyPane(), area: m.activeArea(), view: m.viewWithKeys(),
 		settings: m.settingCommands()}
+	if s.view == "" {
+		s.mirror = m.mirror()
+	}
 	if s.area != nil {
 		s.actions = m.areaCommands(s.area)
 	}
@@ -99,6 +103,9 @@ func (m *Model) commands(s commandScope) []command {
 		out = append(out, m.actionCommands(s, a)...)
 	}
 	out = append(append(out, m.ownCommands(s)...), m.openAreaCommands()...)
+	if s.view != "" {
+		out = append(out, m.closeViewCommand(s))
+	}
 	out = append(append(out, m.previewCommands(s)...), m.tabCommands()...)
 	return append(out, s.settings...)
 }
@@ -155,6 +162,13 @@ func (m *Model) areaCommands(area *areaTab) (out []command) {
 		add(e.Action, host.sending(e.Msg))
 	}
 	return out
+}
+
+// closeViewCommand stands in place of the one that closes a tab.
+func (m *Model) closeViewCommand(s commandScope) command {
+	return command{id: "view:close", name: "Close the view", desc: kindTitle(s.view) + " in the right sidebar",
+		key: m.boundKey("close_tab", 0), icon: look.ActionIcon("Close the view"),
+		run: func(m *Model) { m.runAction(s, config.Target{Action: "close_tab"}) }}
 }
 
 func (m *Model) openAreaCommands() (out []command) {
@@ -241,12 +255,17 @@ func (m *Model) runAction(s commandScope, t config.Target) {
 		m.goToPane(s.pane)
 	}
 	m.client.Ordered(func() {
-		if (m.client.Focused() != s.pane || m.mirror() != s.mirror || m.activeArea() != s.area) && !config.IsGlobal(t.Action) {
+		if !m.stillAt(s) && !config.IsGlobal(t.Action) {
 			m.hintRefused("Not done: the pane has changed")
 			return
 		}
 		m.perform(t)
 	})
+}
+
+// stillAt reports that the same pane, area or view as in s has the keyboard.
+func (m *Model) stillAt(s commandScope) bool {
+	return m.keyPane() == s.pane && m.viewWithKeys() == s.view && m.activeArea() == s.area && (s.view != "" || m.mirror() == s.mirror)
 }
 
 // runNavigate does what a key of navigate mode does, which it starts.

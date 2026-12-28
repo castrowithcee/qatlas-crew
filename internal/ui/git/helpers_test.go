@@ -323,8 +323,26 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 func opened(t *testing.T, width, height int, d *disk) *fixture {
 	t.Helper()
 	f := start(t, width, height, d)
-	f.click("Git")
+	f.tabbed()
 	return f
+}
+
+// tabbed shows the area in a tab, as earlier versions and commands do. There it has the whole width.
+func (f *fixture) tabbed() {
+	f.t.Helper()
+	sp, _ := f.client.Tab()
+	f.client.OpenTab(api.TabOpen{Kind: state.KindGit, Space: sp.ID}, func(_ api.TabOpened, err error) {
+		if err != nil {
+			f.t.Error(err)
+		}
+	})
+	f.settle()
+}
+
+// hide shows the terminal in place of the area, whose answers are still on their way.
+func (f *fixture) hide() {
+	sp, _ := f.client.Tab()
+	f.client.Act(api.MethodTabSelect, api.Target{ID: sp.Tabs[0].ID})
 }
 
 func (f *fixture) send(msgs ...tea.Msg) {
