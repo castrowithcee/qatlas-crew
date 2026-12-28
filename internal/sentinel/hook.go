@@ -25,6 +25,10 @@ func RunHook(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if os.Getenv("QCREW_PANE_ID") == "" || os.Getenv("QCREW_SESSION") == "" {
 		return 0
 	}
+	// Grok also runs the hooks of Claude Code and Cursor, with an input of its own. Its own entry checks the call.
+	if os.Getenv("GROK_HOOK_EVENT") != "" && len(args) == 1 && (args[0] == "claude" || args[0] == "cursor") {
+		return 0
+	}
 	answer, err := decide(args, stdin)
 	if err != nil {
 		answer = denial(args, err)
@@ -179,6 +183,9 @@ func understood(h host, out, errOut []byte) ([]byte, error) {
 		if bytes.Contains(errOut, []byte("CC Safety Net error:")) {
 			return nil, errors.New("the check reported an error and gave no answer")
 		}
+		return nil, nil
+	}
+	if h.passes != nil && h.passes(out) {
 		return nil, nil
 	}
 	if !h.acts(out) {
