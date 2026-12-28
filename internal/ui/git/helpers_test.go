@@ -272,15 +272,16 @@ type fixture struct {
 	client *client.Client
 	model  *ui.Model
 	area   *Area
+	diff   *Area // of the tab for diffs, the last one made
 	disk   *disk
 	clock  time.Time
 	side   *ui.Sidebar
 	copies []string // what the clipboard of the terminal got
 }
 
-func start(t *testing.T, width, height int, d *disk) *fixture {
+func start(t *testing.T, width, height int, d *disk, lacks ...string) *fixture {
 	t.Helper()
-	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") })
+	server, conn := clienttest.Start(t, func(s *state.Session) { s.NewSpace("demo", "") }, lacks...)
 	server.Answer(api.MethodGitRepos, d.list)
 	server.Answer(api.MethodGitStatus, d.status)
 	server.Answer(api.MethodGitDiff, d.diff)
@@ -306,10 +307,20 @@ func start(t *testing.T, width, height int, d *disk) *fixture {
 	}
 	t.Cleanup(c.Close)
 	area := New(c)
-	area.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
 	f := &fixture{t: t, server: server, client: c, area: area, disk: d, clock: d.now, side: side}
-	area.now, area.zone = func() time.Time { return f.clock }, time.UTC
-	f.model = ui.NewModel(c, room, side, func(*client.Client, *state.Tab) ui.Area { return area })
+	still := func(a *Area) *Area {
+		a.after = func(time.Duration, func(time.Time) tea.Msg) tea.Cmd { return nil }
+		a.now, a.zone = func() time.Time { return f.clock }, time.UTC
+		return a
+	}
+	still(area)
+	f.model = ui.NewModel(c, room, side, func(_ *client.Client, t *state.Tab) ui.Area {
+		if t.Kind == state.KindDiff {
+			f.diff = still(NewDiff(c))
+			return f.diff
+		}
+		return area
+	})
 	f.send(tea.WindowSizeMsg{Width: width, Height: height})
 	f.settle()
 	sp, _ := c.Tab()
@@ -374,7 +385,7 @@ func (f *fixture) run(cmd tea.Cmd) {
 // idle reports that no request of the area is open.
 func (f *fixture) idle() bool {
 	p := f.area.at
-	return !p.asked && !slices.ContainsFunc(p.views, busy)
+	return !p.asked && !slices.ContainsFunc(p.views, busy) && (f.diff == nil || !slices.ContainsFunc(f.diff.at.views, busy))
 }
 
 func busy(v view) bool {
@@ -408,6 +419,11 @@ func (f *fixture) screen() []string {
 	out := strings.Split(ansi.Strip(f.model.View().Content), "\n")
 	for _, problem := range looktest.Untipped(f.area.targets, f.area.TipAt) {
 		f.t.Error(problem) // every button on the screen explains itself
+	}
+	if f.diff != nil {
+		for _, problem := range looktest.Untipped(f.diff.targets, f.diff.TipAt) {
+			f.t.Error(problem)
+		}
 	}
 	return out
 }

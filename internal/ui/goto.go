@@ -166,7 +166,7 @@ func (m *Model) dirOf(v *machineView, dir string) string {
 
 // gotoText is what the search looks at for a tab beside its space.
 func (m *Model) gotoText(v *machineView, sp *state.Space, t *state.Tab, info api.Pane) string {
-	text := []string{TabName(v.c, sp, t), programName(t, info), info.Dir, m.dirOf(v, info.Dir), info.Title, t.Pane.Name}
+	text := []string{m.tabName(v.c, sp, t), programName(t, info), info.Dir, m.dirOf(v, info.Dir), info.Title, t.Pane.Name}
 	if g := groupOf(sp, t); g != nil {
 		text = append(text, g.Name, g.Branch, g.Path)
 	}
@@ -192,7 +192,7 @@ func groupOf(sp *state.Space, t *state.Tab) *state.Group {
 
 // gotoPaneRow is the line of a tab. A folder that is too long loses its start.
 func (m *Model) gotoPaneRow(v *machineView, sp *state.Space, t *state.Tab, info api.Pane, width int) listRow {
-	place := TabName(v.c, sp, t)
+	place := m.tabName(v.c, sp, t)
 	if g := groupOf(sp, t); g != nil && t.Kind == state.KindTerminal {
 		place = clean(g.Name, false) + " · " + place
 	}

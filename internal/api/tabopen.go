@@ -7,11 +7,12 @@ import (
 	"github.com/castrowithcee/qatlas-crew/internal/state"
 )
 
-// MethodTabOpen opens the tab that shows the overview, files or git of a space or
+// MethodTabOpen opens the tab that shows the overview, files, git or diffs of a space or
 // worktree group, a file, or as a mirror the terminal of a tab in another space. Each has
 // at most one of a kind, of a file and of a terminal: if it is open, wherever, that is the
-// answer, and it stays where it is. Only servers with proto.CapTabKinds know this, and
-// mirrors and Of only those with proto.CapTabMirrors.
+// answer, and it stays where it is. Only servers with proto.CapTabKinds know this,
+// mirrors and Of only those with proto.CapTabMirrors, and diffs only those with
+// proto.CapTabDiffs.
 const MethodTabOpen = "tab.open" // TabOpen, TabOpened
 
 // TabOpen names what a tab shows and for which folder: that of the space, without
@@ -19,7 +20,7 @@ const MethodTabOpen = "tab.open" // TabOpen, TabOpened
 // a file has a Path, and can be below another folder.
 //
 // Of names a pane or a tab. A mirror shows its terminal, which is in another space. It may
-// be that space too, for the terminal used last there. The overview, files and git are
+// be that space too, for the terminal used last there. The overview, files, git and diffs are
 // for the folder it is in, in place of that of the space: a space can have one of each for
 // every such folder. If it is the folder of the space or one of its worktrees after all, the
 // tab is the one for that.
@@ -53,13 +54,13 @@ func init() {
 	kinds := []string{string(state.KindOverview), string(state.KindFiles), string(state.KindGit), string(state.KindFile)}
 	values["api.LayoutTerminal.kind"] = kinds
 	for _, key := range []string{"api.TabOpen.kind", "state.tabFields.kind"} {
-		values[key] = append(slices.Clone(kinds), string(state.KindMirror))
+		values[key] = append(slices.Clone(kinds), string(state.KindDiff), string(state.KindMirror))
 	}
 	values["api.TabOpen.side"] = sides
 }
 
 var tabOpenDocs = map[string]string{
-	"api.TabOpen.kind":  "what it shows: overview, files, git, file or mirror, the terminal of another space",
+	"api.TabOpen.kind":  "what it shows: overview, files, git, file, diff or mirror; diff is what is chosen in git, mirror the terminal of another space",
 	"api.TabOpen.space": "space whose folder it shows",
 	"api.TabOpen.group": "worktree group of the space whose folder it shows instead",
 	"api.TabOpen.dir":   "folder of the file, if not that of the space",

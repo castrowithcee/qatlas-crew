@@ -63,15 +63,18 @@ func (c *commit) refresh() {
 		c.catchUp()
 		return
 	}
-	if c.asking {
+	if c.asking || c.h.reading {
 		return
 	}
-	c.asking = true
+	c.asking, c.h.reading = true, true
 	req := api.GitCommitRead{GitAt: c.h.gitAt(), Commit: c.info.ID}
 	ask(c.h.a, api.MethodGitCommit, req, func(res api.GitCommitFiles, err error) {
-		c.asking = false
+		c.asking, c.h.reading = false, false
 		switch {
 		case !c.live():
+			if now := c.h.commit; now != nil && c.h.a.live(c.h.at, c.h) {
+				now.refresh() // another one was opened meanwhile
+			}
 		case err != nil:
 			c.err = reason(err)
 		default:
@@ -86,6 +89,8 @@ func (c *commit) draw(g *page, focused bool) {
 	wide := g.width >= wideFrom
 	c.width, c.diffW = 0, 0
 	switch {
+	case !wide && c.h.a.alone && len(c.files) > 0:
+		c.drawAbove(g, focused)
 	case !wide && c.opened:
 		c.drawFile(g, 0, g.width)
 	case wide && len(c.files) > 0:
@@ -94,6 +99,21 @@ func (c *commit) draw(g *page, focused bool) {
 	default:
 		c.drawList(g, focused)
 	}
+}
+
+// drawAbove draws the list, in at most half of the lines, and its diff below it.
+func (c *commit) drawAbove(g *page, focused bool) {
+	c.layRows(g.width)
+	height := g.height
+	g.height = len(g.lines) + min(len(c.rows), g.room()/2)
+	c.drawList(g, focused && !c.inDiff)
+	for g.room() > 0 {
+		g.lines = append(g.lines, "")
+	}
+	if g.height = height; g.room() > 0 {
+		g.lines = append(g.lines, c.h.a.styles.Render(tui.StyleHint, strings.Repeat("─", g.width)))
+	}
+	c.drawFile(g, 0, g.width)
 }
 
 func (c *commit) drawFile(g *page, x, width int) {
@@ -248,16 +268,20 @@ func (c *commit) back() {
 		c.inDiff, c.opened = false, false
 		return
 	}
-	c.h.commit = nil
-	c.h.refresh()
+	if !c.h.a.alone {
+		c.h.commit = nil
+		c.h.refresh()
+	}
 }
 
-func (c *commit) key(s string) {
+func (c *commit) key(s string) (done bool) {
 	by, moves := step(s, c.list.rows, len(c.rows))
 	if c.brought(s, moves) {
-		return
+		return false
 	}
 	switch {
+	case s == "esc" && c.h.a.alone && !c.inDiff:
+		return true
 	case c.hunkKey(s):
 	case s == "m":
 		c.h.a.menu(c.h, 1, c.h.top+1)
@@ -272,6 +296,7 @@ func (c *commit) key(s string) {
 	case moves:
 		c.move(by)
 	}
+	return false
 }
 
 // fileAt is the file at x, y of the area.
@@ -304,7 +329,7 @@ func (c *commit) gesture(g ui.Gesture) {
 }
 
 func (c *commit) wheel(g ui.Gesture) {
-	overList := g.LX < c.width
+	overList := g.LX < c.width && !c.onDiff(g.LX, g.LY)
 	switch {
 	case g.Sideways && !overList:
 		c.diff.Sideways(g.Steps)
@@ -321,7 +346,7 @@ func (c *commit) click(x, y int) {
 		c.choose(i)
 		c.inDiff = false
 		// Where the diff is not beside the list, it takes its place.
-		if !c.h.wide {
+		if !c.h.wide && !c.h.a.alone {
 			c.openDiff()
 		}
 		return
@@ -367,14 +392,17 @@ func (c *commit) choices() []ui.Choice {
 			choices = append(choices, choice("Show diff", actionShow))
 		}
 		choices = append(choices, c.diffChoices(choice)...)
-		from := c.h.log
-		choices = append(choices, ui.Choice{},
-			ui.Choice{Label: "History of this file", Msg: historyMsg{c.h.at, from.from, from.label, path}},
-			ui.Choice{Label: "Copy path", Msg: action{c.h, actionCopy, path}})
+		choices = append(choices, ui.Choice{})
+		if from := c.h.log; !c.h.a.alone {
+			choices = append(choices, ui.Choice{Label: "History of this file", Msg: historyMsg{c.h.at, from.from, from.label, path}})
+		}
+		choices = append(choices, ui.Choice{Label: "Copy path", Msg: action{c.h, actionCopy, path}})
 	}
-	choices = append(choices, ui.Choice{Label: "Copy hash", Msg: action{c.h, actionCopyHash, c.info.ID}},
-		ui.Choice{}, ui.Choice{Label: "Back", Msg: action{c.h, buttonBack, ""}, As: "Back to the list"})
-	return choices
+	choices = append(choices, ui.Choice{Label: "Copy hash", Msg: action{c.h, actionCopyHash, c.info.ID}})
+	if c.h.a.alone {
+		return choices
+	}
+	return append(choices, ui.Choice{}, ui.Choice{Label: "Back", Msg: action{c.h, buttonBack, ""}, As: "Back to the list"})
 }
 
 // wrap breaks an escaped line.

@@ -36,9 +36,10 @@ type history struct {
 	at   *place
 	repo string
 
-	base   *commits // of the checked out commit, all files
-	log    *commits // the one on the screen
-	commit *commit  // nil while the list is shown
+	base    *commits // of the checked out commit, all files
+	log     *commits // the one on the screen
+	commit  *commit  // nil while the list is shown
+	reading bool     // a commit is asked for right now
 
 	wide bool
 	top  int // the first line of the view
@@ -105,10 +106,18 @@ func (h *history) take(msg tea.Msg) {
 
 // enter opens the selected commit.
 func (h *history) enter() {
-	if l := h.log; l.sel < len(l.all) {
+	if l := h.log; l.sel < len(l.all) && h.a.apart {
+		h.a.hand(h.choice(), true)
+	} else if l.sel < len(l.all) {
 		h.commit = h.newCommit(l.all[l.sel])
 		h.commit.refresh()
 	}
+}
+
+// choice is the selected commit, for the tab for diffs.
+func (h *history) choice() chosen {
+	info := h.log.all[h.log.sel]
+	return h.a.choice(h.repo, key{commit: info.ID}, info)
 }
 
 func (h *history) draw(g *page, focused bool) {
@@ -192,8 +201,7 @@ func short(id string) string { return id[:min(len(id), 7)] }
 func (h *history) key(msg tea.KeyPressMsg) (done bool) {
 	s := msg.String()
 	if h.commit != nil {
-		h.commit.key(s)
-		return false
+		return h.commit.key(s)
 	}
 	l := h.log
 	by, moves := step(s, l.list.rows, len(l.all))
@@ -234,6 +242,7 @@ func (h *history) move(by int) {
 	l.sel = max(min(l.sel+by, len(l.all)-1), 0)
 	l.list.total = len(l.all)
 	l.list.reveal(l.sel)
+	h.a.hand(h.choice(), false)
 	h.pump()
 }
 

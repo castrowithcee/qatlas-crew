@@ -174,7 +174,7 @@ var Methods = []Method{
 		Command: &Command{Path: "tab create", Target: KindSpace, IDField: "space", Elsewhere: true,
 			Example: "qcrew tab create w1 --name logs",
 			IDFlags: map[string]Kind{"stack": KindStack}}},
-	{Name: MethodTabOpen, Summary: "Open the overview, files or git of a space, a file or a mirror of a terminal in a tab, or find the open one",
+	{Name: MethodTabOpen, Summary: "Open the overview, files, git or diffs of a space, a file or a mirror of a terminal in a tab, or find the open one",
 		Args: TabOpen{}, Result: TabOpened{},
 		Command: &Command{Path: "tab open", Target: KindSpace, IDField: "space", Elsewhere: true, Args: []string{"kind"},
 			Example: "qcrew tab open w1 files --focus\n  qcrew tab open w1 mirror --of w2:p1 --side right",

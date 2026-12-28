@@ -136,14 +136,18 @@ func TabName(c *client.Client, sp *state.Space, t *state.Tab) string {
 		name, where := fileTabName(sp, t)
 		return name + where
 	}
-	name := kindTitle(t.Kind)
+	return kindTitle(t.Kind) + folderSuffix(sp, t)
+}
+
+// folderSuffix names the worktree or the other folder that a tab is about, "" for the folder of the space.
+func folderSuffix(sp *state.Space, t *state.Tab) (out string) {
 	if g := groupOf(sp, t); g != nil {
-		name += " · " + clean(g.Name, false)
+		out = " · " + clean(g.Name, false)
 	}
 	if t.Away {
-		name += " · " + clean(look.BaseName(t.Dir), false)
+		out += " · " + clean(look.BaseName(t.Dir), false)
 	}
-	return name
+	return out
 }
 
 func (m *Model) tabLabel(sp *state.Space, t *state.Tab) string {
@@ -151,7 +155,7 @@ func (m *Model) tabLabel(sp *state.Space, t *state.Tab) string {
 		name, where := fileTabName(sp, t)
 		return m.method.Truncate(name, maxTabName, "…") + m.method.Truncate(where, maxTabName, "…")
 	}
-	return m.method.Truncate(TabName(m.client.Client, sp, t), maxTabName, "…")
+	return m.method.Truncate(m.tabName(m.client.Client, sp, t), maxTabName, "…")
 }
 
 // window returns the first and last tab of a row too small for all. It starts at

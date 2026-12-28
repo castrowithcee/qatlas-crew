@@ -1,0 +1,24 @@
+ ≡ Menu   + New space    │  ❯ 1     ± guide.md ×   +   ◫ Split                                                     ⊞ Overview   ▱ Files   ⎇ Git   ⤢   ↯ Actions
+ ❖ Spaces 1  ⚇ Agents 0  │docs/guide.md                                                                    + Stage │ ⎇ Git                                □   ×
+ · demo                  │─────────────────────────────────────────────────────────────────────────────────────────│demo  main
+   main                  │>@@ -1,2 +1,2 @@                                                                         │ + Stage   ⌫   ✓   ⌕   ⎇   ◷   ▤   ⋯
+                         │   1    - # Guide                                                                        │────────────────────────────────────────────
+                         │      1 + # The guide                                                                    │Conflicts
+                         │                                                                                         │  ! bad.go
+                         │                                                                                         │Staged
+                         │                                                                                         │  M main.go
+                         │                                                                                         │  R old.go -> moved.go
+                         │                                                                                         │Changes
+                         │                                                                                         │  M main.go
+                         │                                                                                         │  M docs/guide.md
+                         │                                                                                         │Untracked
+                         │                                                                                         │  ? new.txt
+                         │                                                                                         │
+                         │                                                                                         │
+                         │                                                                                         │
+                         │                                                                                         │
+                         │                                                                                         │
+                         │                                                                                         │
+                         │                                                                                         │
+      « Hide sidebar                                                                                               │
+

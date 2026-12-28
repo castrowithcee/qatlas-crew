@@ -53,6 +53,8 @@ func (a *Area) drawBody(g *page, p *place, focused bool) {
 		a.drawJob(g, p.job)
 	case v != nil:
 		v.draw(g, focused)
+	case a.alone:
+		g.text(a.styles, tui.StyleHint, "Choose a change or a commit in Git to see it here.")
 	case p.err != "":
 		g.text(a.styles, tui.StyleHint, "Could not read the repositories.")
 		g.text(a.styles, tui.StyleHint, p.err)

@@ -75,6 +75,10 @@ type Area struct {
 	beats int
 	cmds  []tea.Cmd // wait to start
 
+	apart bool   // the diffs of the lists show in the tab for them
+	alone bool   // this is the area of that tab
+	one   chosen // what was handed to that tab last
+
 	targets []tui.Target // of the last drawing
 	drawn   int          // its width
 	bars    []ui.Bar     // of the last drawing
@@ -135,6 +139,20 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 		}
 	case ui.Gesture:
 		a.gesture(msg)
+	default:
+		a.take(msg)
+	}
+	if len(a.cmds) > 0 {
+		cmd, a.cmds = tea.Batch(a.cmds...), nil
+	}
+	return cmd, done
+}
+
+// take gets what the frame says of the diffs and the choices of the menus.
+func (a *Area) take(msg tea.Msg) {
+	switch msg := msg.(type) {
+	case ui.DiffsApart:
+		a.setApart(bool(msg))
 	case repoMsg:
 		a.pick(msg)
 	case historyMsg:
@@ -144,10 +162,6 @@ func (a *Area) Update(msg tea.Msg) (cmd tea.Cmd, done bool) {
 			v.take(msg)
 		}
 	}
-	if len(a.cmds) > 0 {
-		cmd, a.cmds = tea.Batch(a.cmds...), nil
-	}
-	return cmd, done
 }
 
 // LongPressAt implements ui.LongPresser.
@@ -181,7 +195,9 @@ func (a *Area) show(tab state.ID) {
 	p.tab, a.shown = tab, true
 	a.beat++
 	a.schedule()
-	a.loadRepos(p)
+	if !a.alone {
+		a.loadRepos(p)
+	}
 	if a.takeWanted(p) {
 		return
 	}
@@ -230,7 +246,7 @@ func (a *Area) tick(msg tickMsg) {
 	}
 	a.beats++
 	a.schedule()
-	if a.beats%reposEvery == 0 || !a.at.known {
+	if !a.alone && (a.beats%reposEvery == 0 || !a.at.known) {
 		a.loadRepos(a.at)
 	}
 	if v := a.current(); v != nil {

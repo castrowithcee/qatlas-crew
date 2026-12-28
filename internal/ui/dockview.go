@@ -20,6 +20,8 @@ type dockState struct {
 	// large says that the view with the keyboard shows in full width, and beside that the sidebar stood beside the groups
 	// before. The groups keep the room they had then, so that no program wraps its text anew behind the view.
 	large, beside bool
+	// follows says that the view opens a tab, which takes the place of over.
+	follows bool
 }
 
 // parkedViews are the views of a machine that does not show, with the client they know.
@@ -157,7 +159,7 @@ func (m *Model) followViews() {
 // viewWithKeys is the view that has the keyboard, "" for none.
 func (m *Model) viewWithKeys() state.Kind {
 	k := m.dock.keys
-	if _, tab := m.client.Tab(); k == "" || m.full || tab == nil || tab.ID != m.dock.over {
+	if _, tab := m.client.Tab(); k == "" || m.full || tab == nil || tab.ID != m.dock.over && !m.dock.follows {
 		return ""
 	}
 	if !m.narrow() && !m.side.Dock.front(k) {
@@ -206,7 +208,7 @@ func (m *Model) openView(kind state.Kind, ask func(Area)) {
 		m.side.Dock.open(kind)
 		m.side.save()
 	}
-	m.dock = dockState{kind, tab.ID, large, beside}
+	m.dock = dockState{keys: kind, over: tab.ID, large: large, beside: beside}
 	if a := m.areaView(kind); a != nil && ask != nil {
 		ask(a.Area)
 		a.told = false // so that AreaShown comes again

@@ -262,7 +262,7 @@ func (m *Model) fullName(t target, r Rect) string {
 		if tab.Kind == state.KindFile {
 			return clean(tab.Content().File(), false)
 		}
-		name, beside = TabName(m.client.Client, sp, tab), tabExtra+m.method.StringWidth(m.tabIcon(tab)+m.statusSign(tab))
+		name, beside = m.tabName(m.client.Client, sp, tab), tabExtra+m.method.StringWidth(m.tabIcon(tab)+m.statusSign(tab))
 	case onSpace:
 		name, beside = m.spaceName(t)
 	case onAgent:

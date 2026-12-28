@@ -56,6 +56,8 @@ type areaTab struct {
 	told              bool     // that it is on the screen
 	forgone           bool     // the user agreed to lose its work
 	asked             bool     // about its work after its tab was gone
+	apart             bool     // what was said last with DiffsApart
+	diff              any      // what a view gave to Host.ShowDiff last
 }
 
 func (a *areaTab) place() state.ID {
@@ -187,6 +189,7 @@ func (m *Model) areaOf(sp *state.Space, t *state.Tab) *areaTab {
 	a := &areaTab{Area: made}
 	a.follow(sp, t)
 	m.addArea(a)
+	m.fillDiff(a)
 	return a
 }
 
@@ -235,8 +238,24 @@ func (m *Model) followTabs() {
 // followAreas tells the areas whether they are on the screen, after what l shows.
 func (m *Model) followAreas(l layout) {
 	m.followTabs()
+	on := m.areasOn(l)
+	for _, a := range slices.Clone(m.areas.tabs) {
+		switch shown := slices.Contains(on, a); {
+		case shown && !a.told:
+			m.tellApart(a)
+			a.told = true
+			m.deliver(a, AreaShown{a.place(), cmp.Or(a.tab, a.asks)})
+		case shown:
+			m.tellApart(a)
+		case a.told:
+			m.hideArea(a)
+		}
+	}
+}
+
+// areasOn are the areas that l shows.
+func (m *Model) areasOn(l layout) (on []*areaTab) {
 	sp := m.space()
-	var on []*areaTab
 	for _, g := range l.groups {
 		if g.tab == nil || g.at.Width <= 0 || g.at.Height <= 0 {
 			continue
@@ -250,15 +269,7 @@ func (m *Model) followAreas(l layout) {
 			on = append(on, a)
 		}
 	}
-	for _, a := range slices.Clone(m.areas.tabs) {
-		switch shown := slices.Contains(on, a); {
-		case shown && !a.told:
-			a.told = true
-			m.deliver(a, AreaShown{a.place(), cmp.Or(a.tab, a.asks)})
-		case !shown && a.told:
-			m.hideArea(a)
-		}
-	}
+	return on
 }
 
 func (m *Model) hideArea(a *areaTab) {

@@ -86,4 +86,5 @@ func (a *Area) reread(p *place) {
 	if v := a.current(); v != nil && slices.Contains(p.views, v) && a.shown {
 		a.refreshShown()
 	}
+	a.tellOthers()
 }

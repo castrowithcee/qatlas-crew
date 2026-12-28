@@ -68,6 +68,10 @@ const (
 	// and that the client draws the pane it names there. For a client that only knows
 	// CapTabKinds it is a tab of an unknown kind, and the view has no pane there.
 	CapTabMirrors = "tab.mirrors"
+	// CapTabDiffs means that there are tabs for diffs, of which the server knows
+	// only the folder. For a client that only knows CapTabKinds it is a tab of an
+	// unknown kind.
+	CapTabDiffs = "tab.diffs"
 )
 
 // CodeHandshakeFailed is the error code of a refused negotiation.

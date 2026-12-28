@@ -78,7 +78,7 @@ func (m *Model) titleValue(placeholder string) string {
 	case config.TitleWorkspace:
 		return sp.Name
 	case config.TitleTab:
-		return TabName(m.client.Client, sp, tab)
+		return m.tabName(m.client.Client, sp, tab)
 	case config.TitlePane:
 		return m.paneOf(tab).Name
 	case config.TitleTerminal:

@@ -20,6 +20,9 @@ var ErrNoMirrors = errors.New("the server is an older version of qcrew, which ca
 // Mirrors reports whether tabs can show terminals of other spaces, and their folders.
 func (c *Client) Mirrors() bool { return c.Can(proto.CapTabMirrors) }
 
+// Diffs reports whether tabs can show diffs.
+func (c *Client) Diffs() bool { return c.Can(proto.CapTabDiffs) }
+
 // Home returns the tab of a pane and its space, nil if there is none. For the pane of a
 // mirror they are not those in view.
 func (c *Client) Home(pane state.ID) (*state.Space, *state.Tab) {

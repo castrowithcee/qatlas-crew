@@ -77,6 +77,10 @@
       {
         "name": "tab.mirrors",
         "summary": "a tab can show the terminal of a tab in another space"
+      },
+      {
+        "name": "tab.diffs",
+        "summary": "a tab can show the diff or commit that is chosen in git"
       }
     ]
   },
@@ -1087,6 +1091,7 @@
                                   "files",
                                   "git",
                                   "file",
+                                  "diff",
                                   "mirror"
                                 ],
                                 "type": "string"
@@ -1775,6 +1780,7 @@
                                   "files",
                                   "git",
                                   "file",
+                                  "diff",
                                   "mirror"
                                 ],
                                 "type": "string"
@@ -2415,6 +2421,7 @@
                                   "files",
                                   "git",
                                   "file",
+                                  "diff",
                                   "mirror"
                                 ],
                                 "type": "string"
@@ -7998,7 +8005,7 @@
     },
     {
       "name": "tab.open",
-      "summary": "Open the overview, files or git of a space, a file or a mirror of a terminal in a tab, or find the open one",
+      "summary": "Open the overview, files, git or diffs of a space, a file or a mirror of a terminal in a tab, or find the open one",
       "command": "qcrew tab open",
       "args": {
         "properties": {
@@ -8019,12 +8026,13 @@
             "type": "integer"
           },
           "kind": {
-            "description": "what it shows: overview, files, git, file or mirror, the terminal of another space",
+            "description": "what it shows: overview, files, git, file, diff or mirror; diff is what is chosen in git, mirror the terminal of another space",
             "enum": [
               "overview",
               "files",
               "git",
               "file",
+              "diff",
               "mirror"
             ],
             "type": "string"

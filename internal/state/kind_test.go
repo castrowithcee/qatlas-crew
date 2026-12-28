@@ -47,6 +47,15 @@ func TestOneTabOfAKindForEachFolder(t *testing.T) {
 	if sp.Showing(KindFiles, "") != files || sp.Showing(KindGit, "").ID != git || sp.Showing(KindGit, group) != nil {
 		t.Error("the wrong tab shows them")
 	}
+	for _, at := range []struct{ dir, group ID }{{"/work", ""}, {"/tree", group}} {
+		diff, err := s.NewTabOf(Content{Kind: KindDiff, Dir: string(at.dir)}, sp.ID, "", "", at.group)
+		mustOK(t, err)
+		if _, err := s.NewTabOf(Content{Kind: KindDiff, Dir: string(at.dir)}, sp.ID, "", "", at.group); !errors.Is(err, ErrInvalid) {
+			t.Errorf("a second tab for diffs in group %q: %v", at.group, err)
+		}
+		mustOK(t, s.CloseTab(diff))
+	}
+	seq = s.EventSeq
 	// It belongs to its folder.
 	for _, err := range []error{
 		s.SetTabGroup(files.ID, group), s.MoveTab(files.ID, other, 0), s.MoveTabTo(files.ID, stack, 0),

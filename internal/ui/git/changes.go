@@ -111,13 +111,20 @@ func (c *changes) askAgain() {
 
 func (c *changes) failed(why string) {
 	c.err, c.status, c.loaded = why, api.GitStatus{}, false
-	c.entries, c.rows, c.has, c.opened, c.inDiff = nil, nil, false, false, false
+	c.entries, c.rows = nil, nil
 	c.clearDiff()
+	if !c.a.alone { // where only one file shows, it comes back
+		c.has, c.opened, c.inDiff = false, false, false
+	}
 }
 
 // took shows a new status. The selection stays on its entry and on the same row
 // of the screen, or near where it was.
 func (c *changes) took(res api.GitStatus) {
+	if c.a.alone {
+		c.tookOne(res)
+		return
+	}
 	index, offset := c.selected(), 0
 	if index >= 0 {
 		offset = c.rowOf(index) - c.top
@@ -125,13 +132,8 @@ func (c *changes) took(res api.GitStatus) {
 	c.status, c.loaded, c.err = res, true, ""
 	c.entries, c.rows = list(c.found())
 	found := slices.IndexFunc(c.entries, func(e entry) bool { return c.has && e.key == c.sel })
-	// The same file may only be on the other side now, after staging all of it.
-	if found < 0 && c.has {
-		found = slices.IndexFunc(c.entries, func(e entry) bool { return e.path == c.sel.path })
-		if found >= 0 {
-			c.sel = c.entries[found].key
-			c.clearDiff()
-		}
+	if found < 0 && c.has && c.otherSide() {
+		found = c.selected()
 	}
 	switch {
 	case found >= 0:
@@ -149,6 +151,24 @@ func (c *changes) took(res api.GitStatus) {
 			c.top = c.rowOf(c.selected()) - offset
 		}
 	}
+}
+
+// otherSide goes on with the same file on the other side, where all of it is after staging it, and reports whether it is
+// there.
+func (c *changes) otherSide() bool {
+	i := slices.IndexFunc(c.entries, func(e entry) bool { return e.path == c.sel.path })
+	if i >= 0 {
+		c.turnTo(c.entries[i].key)
+	}
+	return i >= 0
+}
+
+// turnTo selects another entry, without its diff yet.
+func (c *changes) turnTo(k key) {
+	before := c.a.choice(c.repo, c.sel, api.GitCommit{})
+	c.sel, c.has = k, true
+	c.clearDiff()
+	c.a.goOn(before, c.a.choice(c.repo, k, api.GitCommit{}))
 }
 
 // list makes the entries of the changes. A file with staged and open changes is
@@ -203,8 +223,7 @@ func (c *changes) choose(index int) {
 	if c.has && e.key == c.sel {
 		return
 	}
-	c.sel, c.has = e.key, true
-	c.clearDiff()
+	c.turnTo(e.key)
 	c.loadDiff()
 }
 
@@ -216,6 +235,7 @@ func (c *changes) move(by int) {
 	i := max(min(c.selected()+by, len(c.entries)-1), 0)
 	c.choose(i)
 	c.reveal(c.rowOf(i))
+	c.a.hand(c.a.choice(c.repo, c.sel, api.GitCommit{}), false)
 }
 
 // bring reveals the selected entry where the list shows and the wheel had taken the entry out of it.
