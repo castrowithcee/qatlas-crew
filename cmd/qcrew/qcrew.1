@@ -339,7 +339,9 @@ every one but known services (tmux, screen, ssh\-agent, gpg\-agent and an inner 
 .BI \-\-pane " PANE"
 only those of that pane. Each is asked to end and then killed. A process id of the system is refused. The setting
 .B close_ends_leftovers
-does the same for what a closing terminal leaves behind.
+does the same for what a closing terminal leaves behind. The interface lists them as
+.BR "Leftover processes"
+and asks when a terminal is closed.
 .TP
 .BR "layout export " [ TAB | SPACE ]
 Print the stacks with their ratios and tabs, names, directories and start commands of a space, or one tab, as JSON.

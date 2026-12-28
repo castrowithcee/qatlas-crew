@@ -167,6 +167,14 @@ func (c *Client) Cleared() []state.ID {
 	return ids
 }
 
+// LeftBehind reports whether a closed pane has left processes behind since the
+// last call, which nobody was asked about.
+func (c *Client) LeftBehind() bool {
+	behind := c.behind
+	c.behind = false
+	return behind
+}
+
 func (c *Client) setState(raw json.RawMessage) error {
 	var st api.State
 	if err := json.Unmarshal(raw, &st); err != nil {
@@ -245,6 +253,8 @@ func (c *Client) takeEvent(m *proto.Message) {
 	}
 	switch m.Method {
 	case state.EvClientJoined, state.EvClientLeft, state.EvPaneExited, state.EvSpaceMetadata:
+	case state.EvLeftovers:
+		c.behind = true
 	case state.EvPaneCleared:
 		c.cleared = append(c.cleared, e.Pane)
 	case state.EvPaneUpdated:

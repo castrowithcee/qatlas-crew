@@ -210,7 +210,7 @@ The actions are those of herdr where it has them: `help`, `settings`, `new_works
 `rename_pane`, `edit_scrollback`, `clear_pane`, `copy_mode`, `save_snippet`, `focus_pane_left` (`down`, `up`, `right`),
 `last_pane`, `swap_pane_left` (and so on), `cycle_pane_next`, `cycle_pane_previous`, `split_vertical` (right),
 `split_horizontal` (down), `split_left`, `split_up`, `close_pane`, `zoom`, `resize_mode`, `resize_pane_left` (and so
-on), `toggle_sidebar`, `fullscreen`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`.
+on), `toggle_sidebar`, `fullscreen`, `cycle_area` (Overview, Files, Git), `transfers`, `doctor`, `leftovers`.
 `navigate_workspace_up`, `navigate_workspace_down`, `navigate_pane_left`, `navigate_pane_down`, `navigate_pane_up` and
 `navigate_pane_right` are the keys of [navigate mode](#navigate-mode), which `workspace_picker` opens. They are plain keys
 without `prefix+`, and not `esc`, `enter`, `tab`, the arrows left and right or a number, which have a fixed meaning there.
@@ -259,6 +259,14 @@ command has no terminal to type into, and what it leaves running ends with it, a
   unless unsaved changes would be lost. Commands and scripts never ask. `Overview`, `Files`, `Git` and files end no
   program and ask only about unsaved changes. If something else closes such a tab, `qcrew` offers to open it again with
   changes that are kept nowhere else.
+- If processes detached from the terminal and would go on after closing it, the question names them with their age and
+  offers `End all and close` and `Close, keep running`. Known services such as tmux are marked and never ended this way.
+  `close_ends_leftovers: true` ends the others without a question. On Windows closing a terminal ends all of them, known
+  services included, so the question only says so. What closes without a question, such as a command, a script, a
+  program that exits or a whole space, is told afterwards: a note leads to the list.
+- `Leftover processes` in the menu, among the actions and in Doctor lists what terminals left behind on the machine you
+  look at, with terminal, age, processor time and memory. `End` ends the chosen one, `End all` every one but known
+  services.
 - The sidebar has two tabs with their number of entries: `Spaces` and the `Agents` that run in them. Each list has
   the full height, and `qcrew` remembers the tab. The dot is the status: red needs you, yellow works, cyan is done and
   not yet looked at, a green circle is idle. It shows in terminals wider than 64 columns. Narrower ones get the

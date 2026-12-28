@@ -1,0 +1,70 @@
+| Leftover processes                   × |
+| ────────────────────────────────────── |
+|  Search processes                      |
+| ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ |
+|  node                                  |
+|    one · 1 · 2h 5m · cpu 1m3s · 120.0  |
+|    MiB                                 |
+|  tmux  known service                   |
+|    one · 1 · 3d 1h · cpu 0s · 3.0 MiB  |
+|  python3 [31mx                         |
+|    closed terminal w9:p9 · age unknown |
+|    · cpu 0s · 1.0 GiB                  |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+|                                        |
+| Known services stay unless you end     |
+| them one by one.                       |
+|                 End all   End   Close  |
+
+|.aaaaaaaaaaaaaaaaaab....................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|..bbbbbbbbbbbbbbbb......................|
+|.cccccccccccccccccccccccccccccccccccccc.|
+|.dddddddddddddddddddddddddddddddddddddd.|
+|.dddddddddddddddddddddddddddddddddddddd.|
+|.dddddddddddddddddddddddddddddddddddddd.|
+|......eeeeeeeeeeeeeee...................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
+|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbbbbbbbbbbbb..................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|........................................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
+|.bbbbbbbbbbbbbbbb.......................|
+|................fffffffff.fffff.ggggggg.|
+
+a "\x1b[1m"
+b "\x1b[90m"
+c "\x1b[34m"
+d "\x1b[7m"
+e "\x1b[1;34m"
+f "\x1b[2;7m"
+g "\x1b[1;7;34m"
+cursor 2,2 shape 0 blink true

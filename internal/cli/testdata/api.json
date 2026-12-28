@@ -8071,6 +8071,14 @@
           },
           "type": "array"
         },
+        "ends_detached": {
+          "description": "which of detached closing ends by itself: all, or all but known services; empty for none",
+          "enum": [
+            "all",
+            "others"
+          ],
+          "type": "string"
+        },
         "programs": {
           "description": "what runs, at most one program or agent per pane, untrusted",
           "items": {

@@ -86,6 +86,10 @@ func TestLeftoversAfterClose(t *testing.T) {
 	if got := s.told(); !slices.Equal(got, []state.ID{byScript.Pane}) || !testutil.Alive(kept.PID) {
 		t.Errorf("told %v, want only %s", got, byScript.Pane)
 	}
+	// A window asks about no whole space, so closing one there is told.
+	space, _ := detachAs(t, window, "of-a-space")
+	window.must(api.MethodSpaceClose, api.Target{ID: space.Space}, nil)
+	testutil.WaitFor(t, deadline, "the event of the space", func() bool { return slices.Contains(s.told(), space.Pane) })
 }
 
 func TestLeftoversEndOnClose(t *testing.T) {

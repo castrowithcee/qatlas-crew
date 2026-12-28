@@ -173,3 +173,13 @@ func TestLeftoverEnd(t *testing.T) {
 	}
 	end(api.LeftoverEnd{IDs: []string{service.ID}}, service)
 }
+
+func TestWhatClosingEndsByItself(t *testing.T) {
+	s := &Server{}
+	if got, want := s.endsDetached("windows"), api.EndsAll; got != want {
+		t.Errorf("on windows %q, want %q", got, want)
+	}
+	if got := s.endsDetached("linux"); got != "" {
+		t.Errorf("without settings %q", got)
+	}
+}

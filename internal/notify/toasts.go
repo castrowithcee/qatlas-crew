@@ -17,6 +17,9 @@ type Toast struct {
 	Title, Body string
 	// Position is a corner such as "top-left", empty for the usual one.
 	Position string
+	// Leftovers says that a click shows the leftover processes of Machine, "" for this one.
+	Leftovers bool
+	Machine   string
 }
 
 func (t Toast) shown() time.Duration {

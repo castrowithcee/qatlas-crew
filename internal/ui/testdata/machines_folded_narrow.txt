@@ -26,8 +26,8 @@
 |  Keys                                  |
 |  Reload config                         |
 |  Doctor                                |
+|  Leftover processes                    |
 |  Detach                                |
-|                                        |
 |                                        |
 |                                        |
 |                                        |
