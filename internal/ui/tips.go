@@ -50,6 +50,7 @@ var buttonTips = map[string]string{
 	"Edit here": "Use the editor of Crew", "Drop": "Throw the stash away", "Amend": "Change the last commit",
 	integrationConnect: "Let it report its conversation to Crew", integrationUpdate: "Bring what reports to Crew up to date",
 	integrationDisconnect: "Stop it reporting to Crew, the agent stays",
+	installAgent:          "Show the command that installs it, nothing runs without a yes",
 	sentinelSwitchOn:      "Check what agents are about to run",
 	sentinelRenew:         "Put the hook of Sentinel back",
 	sentinelSwitchOff:     "Run without the check again",

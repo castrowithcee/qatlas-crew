@@ -105,6 +105,7 @@ type Model struct {
 	repairing *doctorWindow // while it repairs, also when it does not show
 	hereNow   hereState
 	sessions  sessionsState
+	installs  map[installKey]bool // the installations of agents that are followed
 
 	// snippetList is the list of snippets that was opened last, watched the one that follows the folder.
 	snippetList, watched *snippetWindow

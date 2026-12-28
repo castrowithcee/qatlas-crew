@@ -138,8 +138,8 @@ var settingsSections = []settingsSection{
 	)},
 	{name: sectionMachines, items: machineItems, load: func(*Model, *settingsPage) {},
 		find: "ssh remote computer host server"}, // nothing of it is in the settings file
-	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrations,
-		find: "agents hook claude codex"},
+	{name: sectionIntegrations, items: integrationItems, load: (*Model).loadIntegrationSection,
+		find: "agents hook claude codex install"},
 	{name: sectionSentinel, items: sentinelItems, load: (*Model).loadSentinel,
 		find: "protect dangerous commands secrets node hook agents"},
 	{name: "Prompt editor", items: settingRows(

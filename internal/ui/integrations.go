@@ -24,30 +24,31 @@ func integrationItems(_ *Model, p *settingsPage) []settingsItem {
 	if p.agents == nil {
 		return append(out, settingsItem{hint: "Looking for agents..."})
 	}
-	for _, a := range p.agents {
-		name := clean(a.Name, false)
-		it := settingsItem{label: name, state: clean(a.StateText(), false),
-			hint: clean(a.Problem, false)}
-		if it.hint == "" && a.Found() {
-			it.hint = integrationBenefit
-		}
-		button := func(label, question string, main, remove bool) {
-			it.controls = append(it.controls, settingsControl{label: label, on: main,
-				run: func(m *Model, p *settingsPage) { m.askIntegration(p, a, label, question, remove) }})
-		}
-		disconnect := func() { button(integrationDisconnect, "Disconnect "+name+" from Crew?", false, true) }
-		switch a.State {
-		case api.IntegrationAvailable:
-			button(integrationConnect, "Connect "+name+" to Crew?", false, false)
-		case api.IntegrationOutdated:
-			button(integrationUpdate, "Update the connection of "+name+" to Crew?", true, false)
-			disconnect()
-		case api.IntegrationInstalled:
-			disconnect()
-		}
-		out = append(out, it)
+	return append(out, integrationAgents(p)...)
+}
+
+// integrationItem is an agent with its integration.
+func integrationItem(a api.Integration) settingsItem {
+	name := clean(a.Name, false)
+	it := settingsItem{label: name, state: clean(a.StateText(), false), hint: clean(a.Problem, false)}
+	if it.hint == "" && a.Found() {
+		it.hint = integrationBenefit
 	}
-	return out
+	button := func(label, question string, main, remove bool) {
+		it.controls = append(it.controls, settingsControl{label: label, on: main,
+			run: func(m *Model, p *settingsPage) { m.askIntegration(p, a, label, question, remove) }})
+	}
+	disconnect := func() { button(integrationDisconnect, "Disconnect "+name+" from Crew?", false, true) }
+	switch a.State {
+	case api.IntegrationAvailable:
+		button(integrationConnect, "Connect "+name+" to Crew?", false, false)
+	case api.IntegrationOutdated:
+		button(integrationUpdate, "Update the connection of "+name+" to Crew?", true, false)
+		disconnect()
+	case api.IntegrationInstalled:
+		disconnect()
+	}
+	return it
 }
 
 func (m *Model) loadIntegrations(p *settingsPage) {

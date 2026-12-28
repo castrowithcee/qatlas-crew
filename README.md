@@ -711,6 +711,26 @@ file that cannot be changed without changing other settings is refused. The line
 Every pane has `QCREW_SESSION`, `QCREW_SPACE_ID`, `QCREW_TAB_ID`, `QCREW_PANE_ID` and `QCREW_BIN_PATH`, the `qcrew`
 program of the session, which the hook runs.
 
+### Installing agents
+
+`Settings`, `Integrations` lists the agents that are missing on the machine of the server below those that were found.
+`Install agent` shows the whole command, where it comes from and the machine, and runs it in a new tab only after you
+agree. On another machine Cancel is chosen at first. The commands are the official ones of the vendors and are built
+into `qcrew`; where a vendor names none for your system, the address of its guide is shown instead. Once the command
+has ended, `qcrew` says whether the agent is there and offers to connect it. The command does the same:
+
+```sh
+qcrew agent installable
+qcrew agent install claude   # shows the command and asks; --yes without a terminal
+```
+
+`qcrew` never installs or updates an agent by itself; updates are the agent's own job. A way that needs root says so,
+and you type the password in the tab yourself. An agent that needs Node.js takes the one in `PATH` if it is new
+enough, else the one that `qcrew` downloads after you agree; its programs then go into `~/.qatlas/crew/tools/npm/`.
+That folder, that Node.js and the folders of the vendor installers are added to the end of `PATH` in the terminals of
+`qcrew`, so that they never hide a program of the system. A shell whose start files set `PATH` anew gets them back only
+if it is bash.
+
 ### Sentinel
 
 Sentinel checks what an agent is about to run in Crew and refuses what would destroy work or read secrets, with a
