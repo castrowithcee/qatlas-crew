@@ -313,8 +313,9 @@ command has no terminal to type into, and what it leaves running ends with it, a
 - The status line under the window says how the folder of the active tab stands: branch, changed files and lines,
   commits to push and pull or `pushed`, and the folder. A folder with several repositories shows their number and how
   many have changes, commits to push and commits to pull. Click it for `Git`, or for the `Overview` with several
-  repositories. At its right end are `Edit prompt` for a pane with an agent and the version, or
-  `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the version give way.
+  repositories. At its right end are the [icons of the snippets](#snippets), `Edit prompt` for a pane with an agent and
+  the version, or `Update VERSION → VERSION` to install a newer one. Where the line is narrow, the folder and the
+  version give way.
   `status_line: false` turns it off. Full screen and the narrow view have none. `Git` in the top row shows the number
   of changed files of the space.
 - Click a pane to focus it. The upper border of the focused pane, if there is one, has a button to close it and,
@@ -407,10 +408,16 @@ repository`. `qatlas`, from `github.com/castrowithcee/qatlas-snippets`, is offer
 source that is off is not listed or searched. The git login of your machine is used. Where it does not suffice, `Give
 access` offers a token, which stays on this device and works for every repository on that host it may open, or a deploy
 key, which opens one repository and is added there by you. Errors stand in the settings with what to do, and your
-snippets stay usable without a network. Crew gets what is new when it starts, sends what you save, change or delete, and
-looks again now and then, less often after a failure. Only connected sources that are on take part, and `Sync now` does
-it at once. While `qatlas` is off, the list of snippets offers it, until you click `×`. In the settings, `up` or `down`
-move into these sources, `up` from the first button leaves them again.
+snippets stay usable without a network. Crew syncs by itself: it gets what is new when it starts, sends what you save,
+change or delete at once, and looks again every 15 minutes, after a failure in waits from 1 minute up to 2 hours. Only
+connected sources that are on take part, and `Sync now` does it at once. While `qatlas` is off, the list of snippets
+offers it, until you click `×`. In the settings, `up` or `down` move into these sources, `up` from the first button
+leaves them again.
+
+With a connected source, the status line shows how the transfer stands: `✓` all is well, `▲` a problem that passes,
+such as no network, or changes that wait, `⊗` something for you to do, which a notification tells once. Its tooltip says
+when it last synced and why not, and a click opens `Settings`, `Snippets`. `§` beside it opens the list. In little room
+both icons give way to the branch and the changes.
 
 Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view. Your
 own snippets come first, the last used on top and then by name, followed by those of each other source in the same way.
@@ -592,8 +599,10 @@ page sets another key, `""` none. `prompt_layout` says how the editor opens; wit
 
 An integration makes an agent report its session through a hook or a plugin, so that `qcrew` knows which conversation
 runs in which pane. Those of Kimi Code, MastraCode, Pi, OMP, OpenCode and Kilo Code also report whether the agent
-works, is blocked or is idle. `Settings`, `Integrations` installs, updates and removes them and shows how each stands:
-installed, older version, not installed or not found. The command does the same:
+works, is blocked or is idle. `Settings`, `Integrations` connects agents to Crew this way, updates the connection and
+disconnects them. It shows for each agent whether it was found on the machine and whether it is connected: connected,
+connection out of date or not connected. Agents that were found come first. The command does the same with the same
+words; to connect is `install` there, to disconnect `remove`:
 
 ```sh
 qcrew integration list

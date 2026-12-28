@@ -52,8 +52,8 @@ func TestWelcomeWithoutAgents(t *testing.T) {
 		f, _ := greeted(t, wide, 24, true, list)
 		f.asks(welcomeTitle)
 		d := f.model.pop.(*dialog)
-		if text := strings.Join(append(d.lines, d.buttons...), " "); strings.Contains(strings.ToLower(text), "integration") {
-			t.Errorf("%s: speaks of integrations: %s", name, text)
+		if text := strings.Join(append(d.lines, d.buttons...), " "); strings.Contains(strings.ToLower(text), "connect") {
+			t.Errorf("%s: speaks of connecting agents: %s", name, text)
 		}
 	}
 }

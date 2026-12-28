@@ -134,9 +134,10 @@ var settingsSections = []settingsSection{
 		settingRow{"prompt_layout", "Opens", "Where you last put the editor. The narrow view has the line or the whole screen", promptLayouts()},
 		settingRow{"prompt_always_open", "Always open", "A line under every agent, without the agent's / and @ lists. enter starts a new line, ctrl+enter sends", onOff},
 	)},
-	{name: sectionSnippets, items: settingRows(
-		settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff},
-	)},
+	{name: sectionSnippets, items: func(m *Model, p *settingsPage) []settingsItem {
+		run := settingRow{"snippet_run", "Run button", "Off: a snippet is only put in, you send it yourself", onOff}
+		return append(m.syncItems(), settingRows(run)(m, p)...)
+	}},
 	{name: "Files", items: settingRows(
 		settingRow{"file_editor", "Edit with", "",
 			[]settingChoice{{"builtin", config.EditorBuiltin}, {"$EDITOR", config.EditorExternal}}},
