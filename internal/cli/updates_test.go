@@ -99,3 +99,27 @@ func TestDevelopmentBuildsDoNotLook(t *testing.T) {
 		t.Error("a development build found a release")
 	}
 }
+
+func TestLooksAgainForAnotherChannel(t *testing.T) {
+	asked, preview := 0, false
+	lk := looker{
+		file: filepath.Join(t.TempDir(), lookFile), running: "v1.0.0", now: time.Now, preview: func() bool { return preview },
+		check: func() (string, bool, error) {
+			asked++
+			if preview {
+				return "v1.2.0-rc.1", true, nil
+			}
+			return "v1.1.0", true, nil
+		},
+	}
+	for _, step := range []struct {
+		preview bool
+		latest  string
+		looks   int
+	}{{false, "v1.1.0", 1}, {true, "v1.2.0-rc.1", 2}, {true, "v1.2.0-rc.1", 2}, {false, "v1.1.0", 3}} {
+		preview = step.preview
+		if got := lk.newer(); got != step.latest || asked != step.looks {
+			t.Errorf("preview %t: %q after %d looks", step.preview, got, asked)
+		}
+	}
+}

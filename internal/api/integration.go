@@ -1,5 +1,7 @@
 package api
 
+import "slices"
+
 // The methods of integrations work on the machine of the server, where the
 // agents are.
 const (
@@ -17,15 +19,37 @@ const (
 	IntegrationNotFound  = "not found"
 )
 
-// IntegrationStateText words a state for people.
-func IntegrationStateText(state string) string {
-	switch state {
-	case IntegrationOutdated:
-		return "older version"
-	case IntegrationAvailable:
-		return "not installed"
+// StateText says for people whether the agent is on the machine, and whether Crew is connected with it.
+func (i Integration) StateText() string {
+	found := "found"
+	if !i.Found() {
+		found = "not found"
 	}
-	return state
+	switch i.State {
+	case IntegrationInstalled:
+		return found + ", connected"
+	case IntegrationOutdated:
+		return found + ", connection out of date"
+	case IntegrationAvailable:
+		return found + ", not connected"
+	}
+	return found
+}
+
+// Found reports whether the agent is on the machine. An older server does not say when only its integration is left.
+func (i Integration) Found() bool { return i.State != IntegrationNotFound && !i.Missing }
+
+// FoundFirst are the integrations with the agents that are on the machine first.
+func (l Integrations) FoundFirst() []Integration {
+	rank := func(i Integration) int {
+		if i.Found() {
+			return 0
+		}
+		return 1
+	}
+	out := slices.Clone(l.Integrations)
+	slices.SortStableFunc(out, func(a, b Integration) int { return rank(a) - rank(b) })
+	return out
 }
 
 // Integrations are all integrations qcrew knows.
@@ -40,6 +64,7 @@ type Integration struct {
 	State   string `json:"state"`
 	Dir     string `json:"dir,omitempty"`
 	Problem string `json:"problem,omitempty"`
+	Missing bool   `json:"missing,omitempty"` // the agent is not on the machine, whatever the state
 }
 
 // IntegrationRef names an integration.

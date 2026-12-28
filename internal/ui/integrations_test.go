@@ -45,7 +45,7 @@ func TestIntegrationsAskBeforeChanging(t *testing.T) {
 
 	f.on("setting:0") // Update
 	f.settle()
-	f.asks("Update the integration for Claude Code?")
+	f.asks("Update the connection of Claude Code to Crew?")
 	f.snapshot("settings_integrations_ask")
 	f.press("esc")
 	f.page()
@@ -54,7 +54,7 @@ func TestIntegrationsAskBeforeChanging(t *testing.T) {
 	}
 
 	f.press("enter") // the button that has the keyboard
-	f.asks("Update the integration for Claude Code?")
+	f.asks("Update the connection of Claude Code to Crew?")
 	f.press("enter")
 	f.page()
 	if got := f.sent(api.MethodIntegrationInstall); len(got) != 1 || got[0] != `{"id":"claude"}` {
@@ -68,7 +68,7 @@ func TestIntegrationsShowWhyTheServerRefuses(t *testing.T) {
 	f.server.Answer(api.MethodIntegrationPreview, func(json.RawMessage) (any, string) {
 		return nil, api.CodeInvalid
 	})
-	f.on("setting:1") // Remove of the first agent
+	f.on("setting:1") // Disconnect the first agent
 	f.settle()
 	f.page()
 	if f.page().note != "refused" {
@@ -85,9 +85,9 @@ func TestIntegrationKeyboardSkipsAgentsWithoutButtons(t *testing.T) {
 		}
 	}
 	f.press("down")
-	at(2) // Install of Codex
+	at(2) // Connect Codex
 	f.press("down")
-	at(3) // Remove of Cursor, past OpenCode
+	at(3) // Disconnect Cursor
 	f.press("up")
 	at(2)
 }

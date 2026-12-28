@@ -6,27 +6,27 @@
 |                                        |
 |  Integrations ▾                        |
 | ────────────────────────────────────── |
-| With an integration an agent reports   |
-| its session, so that Crew knows which  |
-| conversation runs in which pane.       |
-|                                        |
-| Claude Code  older version             |
-|  ↻ Update   ⌫ Remove                   |
-|                                        |
-| Codex  not installed                   |
-|  ⇩ Install                             |
-|                                        |
-| OpenCode  not found                    |
-|                                        |
-| Cursor  installed                      |
-|  ⌫ Remove                              |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
+| Connected to Crew, an agent reports   ▐|
+| which conversation runs in which pane.▐|
+| Some agents also report when they wait▐|
+| for you.                              ▐|
+|                                       ▐|
+| Claude Code                           ▐|
+| found, connection out of date         ▐|
+| Connected, it continues after a       ▐|
+| restart.                              ▐|
+|  ↻ Update connection   ✕ Disconnect   ▐|
+|                                       ▐|
+| Codex  found, not connected           ▐|
+| Connected, it continues after a       ▐|
+| restart.                              ▐|
+|  + Connect to Crew                    ▐|
+|                                       ▐|
+| Cursor  found, connected              ▐|
+| Connected, it continues after a       ▐|
+| restart.                              ▐|
+|  ✕ Disconnect                         ▕|
+|                                       ▕|
 |                                        |
 
 |.aaaaaaaabbbbbbbbbbbbbb.................|
@@ -37,27 +37,27 @@
 |........................................|
 |.dddddddddddddddddddddddddddddddddddddd.|
 |.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..|
-|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.|
+|.bbbbbbbb...............................|
 |........................................|
-|.aaaaaaaaaaabbbbbbbbbbbbbbb.............|
-|.eeeeeeeeee.dddddddddd..................|
+|.aaaaaaaaaaa............................|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbb..........|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
+|.bbbbbbbb...............................|
+|.eeeeeeeeeeeeeeeeeeeee.dddddddddddddd...|
 |........................................|
-|.aaaaabbbbbbbbbbbbbbb...................|
-|.ddddddddddd............................|
+|.aaaaabbbbbbbbbbbbbbbbbbbbbb............|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
+|.bbbbbbbb...............................|
+|.ddddddddddddddddddd....................|
 |........................................|
-|.aaaaaaaabbbbbbbbbbb....................|
-|........................................|
-|.aaaaaabbbbbbbbbbb......................|
-|.dddddddddd.............................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
-|........................................|
+|.aaaaaabbbbbbbbbbbbbbbbbb...............|
+|.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........|
+|.bbbbbbbb...............................|
+|.dddddddddddddd........................b|
+|.......................................b|
 |........................................|
 
 a "\x1b[1m"

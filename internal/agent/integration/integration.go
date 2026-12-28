@@ -55,6 +55,7 @@ type Status struct {
 	ID      string
 	Name    string
 	State   State
+	Found   bool   // the agent is on the machine
 	Version int    // of the installed hook script, 0 for none
 	Dir     string // settings folder of the agent
 	// Problem says why the files cannot be changed, "" if they can.
@@ -161,7 +162,7 @@ func (t target) status(e Env) Status {
 		return s
 	}
 	s.Dir = dir
-	found := t.found(e, dir)
+	s.Found = t.found(e, dir)
 	version, installed := scriptVersion(t.own(e, dir)[0].path, t.id)
 	switch {
 	case installed:
@@ -169,7 +170,7 @@ func (t target) status(e Env) Status {
 		if version > t.version {
 			return s // a newer qcrew installed it
 		}
-	case found:
+	case s.Found:
 		s.State = Available
 	default:
 		return s
