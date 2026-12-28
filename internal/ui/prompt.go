@@ -272,7 +272,7 @@ func (m *Model) writePrompt(w *promptWindow, send bool) {
 
 func (m *Model) putPrompt(w *promptWindow, text string, send bool) {
 	method, req, failed := w.request(text, send)
-	m.callPrompt(w, method, req, func(_ json.RawMessage, err error) {
+	done := func(err error) {
 		w.writing = false
 		w.editor.SetReadOnly(false)
 		switch {
@@ -284,6 +284,14 @@ func (m *Model) putPrompt(w *promptWindow, text string, send bool) {
 			w.note = failed + reason(err)
 		}
 		m.catchUp(w, err == nil)
+	}
+	m.callPrompt(w, method, req, func(_ json.RawMessage, err error) {
+		var e *proto.Error
+		if send && errors.As(err, &e) && e.Code == api.CodeUnknownMethod {
+			m.sendInSteps(w, text, done)
+			return
+		}
+		done(err)
 	})
 }
 
