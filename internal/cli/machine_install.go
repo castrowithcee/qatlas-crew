@@ -72,9 +72,11 @@ func (o offer) progress() func(done, total int64) {
 // only where qcrew is missing.
 func (o offer) consent(in remote.Install, d *remote.Delivery) (bool, error) {
 	missing := in.State == remote.Missing
-	question := fmt.Sprintf("Install qcrew (%s) on %s at %s?", d.Label, o.ssh.Target, visible(in.Path, ""))
+	why := o.ssh.Target + " needs its own qcrew, so that spaces and agents go on there without this computer."
+	question := fmt.Sprintf("Install qcrew (%s) for %s on %s at %s?", d.Label, in.System(), o.ssh.Target, visible(in.Path, ""))
 	if !missing {
-		question = fmt.Sprintf("Update qcrew on %s at %s from %s to %s?", o.ssh.Target, visible(in.Path, ""),
+		why = "The qcrew on " + o.ssh.Target + " does not fit the one on this computer."
+		question = fmt.Sprintf("Update qcrew for %s on %s at %s from %s to %s?", in.System(), o.ssh.Target, visible(in.Path, ""),
 			cmp.Or(in.Version, "an unknown version"), d.Label)
 	}
 	if o.terminal == nil {
@@ -85,6 +87,7 @@ func (o offer) consent(in remote.Install, d *remote.Delivery) (bool, error) {
 		fmt.Fprintf(o.out, "qcrew on %s can be updated in a terminal. It stays as it is.\n", o.ssh.Target)
 		return false, nil
 	}
+	fmt.Fprintln(o.out, why, d.Way())
 	if o.confirm(question) {
 		return true, nil
 	}

@@ -245,13 +245,15 @@ func (r *setupRun) found(m *Model, in remote.Install, d *remote.Delivery, err er
 // default is no.
 func (r *setupRun) askInstall(m *Model, in remote.Install, d *remote.Delivery) {
 	verb, no := "Install", "Cancel"
-	lines := []string{"qcrew is missing there. This version is copied over ssh and checked, nothing else changes:",
-		"Version: " + d.Label, "Target: " + r.target, "Place: " + in.Path}
+	lines := []string{r.named() + " needs its own qcrew, so that spaces and agents go on there without this computer.",
+		d.Way() + " Nothing else changes.",
+		"For: " + in.System(), "Version: " + d.Label, "Target: " + r.target, "Place: " + in.Path}
 	run := []func(*Model){func(m *Model) { r.install(m, in, d) }, nil}
 	if in.State != remote.Missing {
 		verb = "Update"
-		lines[0] = "qcrew there does not fit this one. This version is copied over ssh, checked and takes its place:"
-		lines[1] += " instead of " + cmp.Or(in.Version, "an unknown one")
+		lines[0] = "The qcrew on " + r.named() + " does not fit the one on this computer."
+		lines[1] = d.Way() + " It takes the place of the one there."
+		lines[3] += " instead of " + cmp.Or(in.Version, "an unknown one")
 		if r.id == "" {
 			no, run[1] = "Keep it", r.join
 		}
@@ -271,11 +273,11 @@ func (r *setupRun) install(m *Model, in remote.Install, d *remote.Delivery) {
 			program, companions, err := d.Load(ctx, func(done, total int64) {
 				if total > 0 && done*100/total != last {
 					last = done * 100 / total
-					say(fmt.Sprintf("Downloading qcrew (%s): %d%%", d.Label, last))
+					say(fmt.Sprintf("Downloading qcrew (%s) for %s: %d%%", d.Label, in.System(), last))
 				}
 			})
 			if err == nil {
-				say("Copying qcrew to " + r.target + " and checking it there...")
+				say("Putting qcrew for " + in.System() + " on " + r.target + " and checking it there...")
 			}
 			return program, companions, err
 		}

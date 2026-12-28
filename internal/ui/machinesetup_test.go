@@ -246,7 +246,7 @@ func TestAddMachineAndUseIt(t *testing.T) {
 		f.presses("Open tab")
 		delete(h.fails, "detect")
 		f.endLogin()
-		f.says("Install qcrew on build?", "v2", "Target: ssh://dev@build", h.in.Path)
+		f.says("Install qcrew on build?", "build needs its own qcrew", "For: Linux (amd64)", "v2", "Target: ssh://dev@build", h.in.Path)
 		f.snapshot("machines_install")
 		f.presses("Install")
 		if want := []string{"deliver ssh://dev@build", "start default"}; !slices.Equal(h.done, want) {
@@ -285,6 +285,25 @@ func TestNothingIsInstalledUnasked(t *testing.T) {
 			t.Errorf("did %q, saved %v", h.done, f.saved())
 		}
 	})
+}
+
+// The questions name the system of the other machine, not that of this one.
+func TestSetupNamesTheOtherSystem(t *testing.T) {
+	for goos, name := range map[string]string{"linux": "Linux", "darwin": "macOS", "windows": "Windows"} {
+		inBubble(t, func(t *testing.T) {
+			f, h := among(t, "one")
+			h.in.OS, h.in.Arch = goos, "arm64"
+			f.add("dev@build")
+			f.says("build needs its own qcrew", "downloads the version for that system", "For: "+name+" (arm64)")
+			f.presses("Cancel")
+			f.send(keys("esc")...)
+
+			h.in.State, h.in.Version = remote.Managed, "v1"
+			f.add("dev@build")
+			f.says("does not fit the one on this computer", "takes the place of the one there", "For: "+name+" (arm64)")
+			f.presses("Keep it")
+		})
+	}
 }
 
 func TestRestartOnlyWithConsent(t *testing.T) {
