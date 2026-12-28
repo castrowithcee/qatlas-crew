@@ -35,14 +35,14 @@ func (m *Model) showWelcome(found []api.Integration) {
 		buttons: []string{"Start"}, picks: []func(*Model){func(*Model) {}}, under: m.pop}
 	var names []string
 	for _, a := range found {
-		if a.State == api.IntegrationAvailable || a.State == api.IntegrationOutdated {
+		if a.Found() && a.State != api.IntegrationInstalled {
 			names = append(names, outstand(clean(a.Name, false)))
 		}
 	}
 	if len(names) > 0 {
-		d.lines = append(d.lines, "", "Found on this machine: "+strings.Join(names, ", ")+". With an integration, Crew "+
-			"knows exactly when they wait for you and continues them after a restart.")
-		d.buttons = append(d.buttons, "Set up integrations")
+		d.lines = append(d.lines, "", "Found on this machine: "+strings.Join(names, ", ")+". Connected to Crew, "+
+			"they continue their conversations after a restart.")
+		d.buttons = append(d.buttons, "Connect agents")
 		d.picks = append(d.picks, func(m *Model) {
 			m.openSettings()
 			if p, ok := m.pop.(*settingsPage); ok {

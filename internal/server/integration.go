@@ -40,7 +40,7 @@ func (c *client) integrationList(none) (any, error) {
 		out := api.Integrations{Integrations: []api.Integration{}}
 		for _, s := range integration.Statuses(e) {
 			out.Integrations = append(out.Integrations, api.Integration{
-				ID: s.ID, Name: s.Name, State: string(s.State), Dir: s.Dir, Problem: s.Problem,
+				ID: s.ID, Name: s.Name, State: string(s.State), Dir: s.Dir, Problem: s.Problem, Missing: !s.Found,
 			})
 		}
 		return out, nil
