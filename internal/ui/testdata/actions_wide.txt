@@ -3,30 +3,30 @@
 | · 1 │ ──────────────────────────────────────────────────────────────────────────────────────────── │     |
 |     │  What do you want to do?                                                                     │     |
 |     │ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │     |
-|     │  This pane                                                                                  ▐│     |
-|     │  ✎ Edit prompt                     In the editor of Crew                              ctrl+g▐│     |
-|     │  ◫ Split right                     A new terminal in a group to the right                   ▐│     |
-|     │  ◫ Split left                      A new terminal in a group to the left                    ▐│     |
-|     │  ⊟ Split up                        A new terminal in a group above                          ▐│     |
-|     │  ⊟ Split down                      A new terminal in a group below                          ▐│     |
-|     │  ⌖ Focus the group on the left     Move the keyboard left                                   ▐│     |
-|     │  ⌖ Focus the group below           Move the keyboard down                                   ▐│     |
-|     │  ⌖ Focus the group above           Move the keyboard up                                     ▕│     |
-|     │  ⌖ Focus the group on the right    Move the keyboard right                                  ▕│     |
-|     │  ⌖ Focus the next group            Go round the groups                                      ▕│     |
-|     │  ⌖ Focus the previous group        Go round the groups backwards                            ▕│     |
-|     │  ⌖ Focus the last used group       Back to the group before                                 ▕│     |
-|     │  ⇄ Swap with the group on the le…  The two groups change places                             ▕│     |
-|     │  ⇄ Swap with the group below       The two groups change places                             ▕│     |
-|     │  ⇄ Swap with the group above       The two groups change places                             ▕│     |
-|     │  ⇄ Swap with the group on the ri…  The two groups change places                             ▕│     |
-|     │  ⤢ Zoom the group                  One group fills the space, and back                      ▕│     |
-|     │  ↔ Resize the group                Change the size with the arrow keys                      ▕│     |
-|     │  ↔ Resize the group to the left    Move the border                                          ▕│     |
-|     │  ↔ Resize the group downwards      Move the border                                          ▕│     |
-|     │  ↔ Resize the group upwards        Move the border                                          ▕│     |
-|     │  ↔ Resize the group to the right   Move the border                                          ▕│     |
-|     │  ↔ Even out the row                Same size for the groups in this row                     ▕│     |
+|     │  Here                                                                                        │     |
+|     │  ✎ Edit prompt                     In the editor of Crew                              ctrl+g │     |
+|     │  ◫ Split right                     A new terminal in a group to the right                    │     |
+|     │  ⊟ Split down                      A new terminal in a group below                           │     |
+|     │  ❐ Copy mode                       Select and copy output with keys                          │     |
+|     │  ✎ Open the output in your editor  All output as a text file                                 │     |
+|     │  ⌦ Clear the screen                Removes what the pane shows                               │     |
+|     │  + New tab                         In this space                                             │     |
+|     │  ✎ Rename the pane                 Give the pane a name                                      │     |
+|     │  ✎ Rename the tab                  Give the tab a name                                       │     |
+|     │  ✕ Close the pane                  Ends the program in it                                    │     |
+|     │  Always                                                                                      │     |
+|     │  ⌖ Go to                           All spaces, tabs and agents                               │     |
+|     │  § Snippets                        Insert, run and manage                                    │     |
+|     │  ✲ Settings                        Looks, keys and behavior                                  │     |
+|     │  ⚷ Keys                            And how to work with the mouse                            │     |
+|     │  ↪ Detach                          Programs go on                                            │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
+|     │                                                                                              │     |
 |     └──────────────────────────────────────────────────────────────────────────────────────────────┘ompt |
 
 |aaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa|
@@ -34,7 +34,7 @@
 |fffgfb.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b..eeeeeeeeeeeeeeeeeeeeeee.....................................................................b.....|
 |.....b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.....|
-|.....b.hhhhhhhhhh...................................................................................b.....|
+|.....b.hhhhh........................................................................................b.....|
 |.....b.cccggggggggggggggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffcccccccc.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
@@ -42,22 +42,22 @@
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
 |.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
-|aaaaab.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiieb.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.hhhhhhh......................................................................................b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b.iiiddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeii.b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|.....b..............................................................................................b.....|
+|aaaaab..............................................................................................b.....|
 |.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....|
 
 a "\x1b[2;7m"

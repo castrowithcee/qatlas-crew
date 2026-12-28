@@ -37,6 +37,7 @@ func TestMessagesAboutVersionsOfferTheUpdate(t *testing.T) {
 		"snippetsend.go": 1, "snippetuse.go": 1, // handed to tellOutdated
 		"transfers.go": 1, "preview.go": 1, // handed to tellOutdated by cannotReach
 		"setup.go": 1, "update.go": 1, // about the program, with their own buttons or nothing to update
+		"snippetstatus.go":                1,                                       // about a file of a source
 		filepath.Join("files", "many.go"): 1, filepath.Join("files", "sudo.go"): 1, // with Host.Outdated
 	}
 	found := map[string]int{}

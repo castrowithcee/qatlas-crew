@@ -49,8 +49,9 @@ func MenuEntries(choices []Choice, describe func(look.Action) look.Action) []Men
 // command is an entry of the list of actions.
 type command struct {
 	id, name, desc, key string
+	kind                string // named while something is typed, "" for an action
 	group               string // the heading it stands under while nothing is typed
-	find                bool   // listed only once something is typed
+	here                bool   // about what shows, always under "Here"
 	navigate            bool   // a key of navigate mode
 	icon                tui.IconName
 	found               bool // the search of the snippets has found it
@@ -66,15 +67,13 @@ type commandScope struct {
 	area    *areaTab  // that has the keyboard, nil for a pane
 	actions []command // of that area
 	book    snippetBook
+	// settings are read once, when the list opens.
+	settings []command
 }
 
-const (
-	paneGroup = "This pane"
-	crewGroup = "Crew"
-)
-
 func (m *Model) commandScope() commandScope {
-	s := commandScope{on: m.client, pane: m.client.Focused(), mirror: m.mirror(), area: m.activeArea()}
+	s := commandScope{on: m.client, pane: m.client.Focused(), mirror: m.mirror(), area: m.activeArea(),
+		settings: m.settingCommands()}
 	if s.area != nil {
 		s.actions = m.areaCommands(s.area)
 	}
@@ -84,7 +83,7 @@ func (m *Model) commandScope() commandScope {
 	return s
 }
 
-// commands lists what can be done but for the snippets, what is about the shown pane or area first.
+// commands lists all that can be done but for the snippets, what is about the shown pane or area first.
 func (m *Model) commands(s commandScope) []command {
 	out := slices.Clone(s.actions)
 	if m.editable(s) {
@@ -93,21 +92,12 @@ func (m *Model) commands(s commandScope) []command {
 			out = append(out, handCommand(w))
 		}
 	}
-	var pane, crew []command
 	for _, a := range config.Actions {
-		list := m.actionCommands(s, a)
-		if a.Group == config.Panes && s.area == nil {
-			for i := range list {
-				list[i].group = paneGroup
-			}
-			pane = append(pane, list...)
-		} else {
-			crew = append(crew, list...)
-		}
+		out = append(out, m.actionCommands(s, a)...)
 	}
-	out = append(append(append(out, pane...), m.ownCommands(s)...), m.openAreaCommands()...)
-	out = append(out, m.previewCommands(s)...)
-	return append(out, crew...)
+	out = append(append(out, m.ownCommands(s)...), m.openAreaCommands()...)
+	out = append(append(out, m.previewCommands(s)...), m.tabCommands()...)
+	return append(out, s.settings...)
 }
 
 // editable reports that the prompt of the pane can be edited, and nobody is at it but in a line that stays.
@@ -118,14 +108,14 @@ func (m *Model) editable(s commandScope) bool {
 
 func (m *Model) promptCommand(s commandScope) command {
 	return command{id: "prompt", name: "Edit prompt", desc: "In the editor of Crew", key: m.promptKey(),
-		icon: look.ActionIcon("Edit prompt"), group: paneGroup, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
+		icon: look.ActionIcon("Edit prompt"), here: true, run: func(m *Model) { m.openPrompt(s.pane, nil) }}
 }
 
 // handCommand gives the keyboard from a line that stays to its agent.
 func handCommand(w *promptWindow) command {
 	const name = "Type in the agent"
 	return command{id: "prompt_agent", name: name, desc: "It gets every key, until you edit the prompt",
-		icon: look.ActionIcon(name), group: paneGroup, run: func(m *Model) { m.handToAgent(w) }}
+		icon: look.ActionIcon(name), here: true, run: func(m *Model) { m.handToAgent(w) }}
 }
 
 // areaCommands are what the area with the keyboard names now: its actions, then the entries
@@ -143,7 +133,7 @@ func (m *Model) areaCommands(area *areaTab) (out []command) {
 		if !a.Answer {
 			icon = look.ActionIcon(a.Label)
 		}
-		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, group: kindTitle(area.Kind),
+		out = append(out, command{id: "area:" + a.Label, name: a.Label, desc: a.Desc, key: a.Key, here: true,
 			icon: icon, run: func(m *Model) {
 				if m.activeArea() == area {
 					run(m)
@@ -167,7 +157,7 @@ func (m *Model) areaCommands(area *areaTab) (out []command) {
 func (m *Model) openAreaCommands() (out []command) {
 	for _, kind := range m.offered() {
 		title := kindTitle(kind)
-		out = append(out, command{id: "open:" + string(kind), name: title, desc: areaTips[title], group: crewGroup, icon: look.ActionIcon(title),
+		out = append(out, command{id: "open:" + string(kind), name: title, desc: areaTips[title], icon: look.ActionIcon(title),
 			run: func(m *Model) { m.openArea(kind) }})
 	}
 	return out
@@ -178,7 +168,7 @@ func (m *Model) ownCommands(s commandScope) (out []command) {
 	keys := m.keymap()
 	for i, c := range keys.Commands {
 		one := command{id: "own:" + strconv.Itoa(i+1) + ":" + c.Command, name: clean(commandLabel(c), false),
-			desc: "Your command", key: keyLabel(keys, c.Key, c.Prefix), group: yourKeys,
+			desc: "Your command", kind: "Your command", key: keyLabel(keys, c.Key, c.Prefix),
 			run: func(m *Model) { m.runAction(s, config.Target{Action: config.CommandAction, Index: i + 1}) }}
 		if c.Description != "" {
 			one.desc = clean(c.Command, false)
@@ -188,10 +178,13 @@ func (m *Model) ownCommands(s commandScope) (out []command) {
 	return out
 }
 
+// numberedKinds is what the numbers of an indexed action stand for.
+var numberedKinds = map[string]string{"switch_tab": "Tab", "switch_workspace": "Space", "focus_agent": "Agent"}
+
 // actionCommands are the entries of an action: one, or one for each thing a
 // number could stand for.
 func (m *Model) actionCommands(s commandScope, a config.Action) []command {
-	one := command{id: "do:" + a.Name, name: a.Help, desc: a.Desc, key: m.boundKey(a.Name, 0), group: crewGroup,
+	one := command{id: "do:" + a.Name, name: a.Help, desc: a.Desc, key: m.boundKey(a.Name, 0),
 		icon: look.ActionIcon(a.Help),
 		run:  func(m *Model) { m.runAction(s, config.Target{Action: a.Name}) }}
 	switch {
@@ -201,7 +194,8 @@ func (m *Model) actionCommands(s commandScope, a config.Action) []command {
 		var out []command
 		for i, name := range m.numbered(a.Name) {
 			n, c := i+1, one
-			c.id, c.name, c.desc, c.find = one.id+":"+strconv.Itoa(n), name, a.Help+" · "+strconv.Itoa(n), true
+			c.id, c.name, c.desc = one.id+":"+strconv.Itoa(n), name, a.Help+" · "+strconv.Itoa(n)
+			c.kind = numberedKinds[a.Name]
 			c.key = m.boundKey(a.Name, n)
 			c.run = func(m *Model) { m.runAction(s, config.Target{Action: a.Name, Index: n}) }
 			out = append(out, c)
