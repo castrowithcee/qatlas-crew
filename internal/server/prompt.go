@@ -177,6 +177,7 @@ func (c *client) replacePrompt(id state.ID, look, opened, text string) error {
 				return err
 			}
 			t.p.rememberPrompt(t.claim, text)
+			t.p.pastes.forget() // no block is left
 			return nil
 		})
 	})

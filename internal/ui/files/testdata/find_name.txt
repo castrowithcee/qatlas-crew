@@ -13,8 +13,8 @@
                          │
                          │
                          │
-                         │  Only the first 1 matches are shown.
                          │
-                         │  [ ] hidden entries · columns
+                         │  Only the first 1 matches are shown.
+                         │ ◉ Hidden   ▦ Columns
       « Hide sidebar                                                       Cancel   Apply
 

@@ -402,14 +402,15 @@ it at once. While `qatlas` is off, the list of snippets offers it, until you cli
 move into these sources, `up` from the first button leaves them again.
 
 Open it with `Snippets` in the list of actions, in the menu, the menu of a pane or the switcher of the narrow view. Your
-own snippets come first, the last used on top and then by name, followed by a section for each other source in the same
-way. Without a search a source that is not yours shows only the snippets you have used, and a line says how many more a
-search finds. A search finds what you type as one piece of text in the name, the text or a tag, whatever the capitals.
-The list of actions also shows each snippet by these rules and inserts it.
+own snippets come first, the last used on top and then by name, followed by those of each other source in the same way.
+With several sources, each snippet names its own. Without a search a source that is not yours shows only the snippets
+you have used, and a line says how many more a search finds. A search finds what you type as one piece of text in the
+name, the text or a tag, whatever the capitals. The list of actions also shows each snippet by these rules and inserts
+it.
 
-- With several sources, `All`, `Mine` and one button per source filter the list, and `qcrew` remembers your choice. A
-  click on a tag shows the snippets with that tag, until you click its `×`. `backspace` in an empty search drops a
-  filter too.
+- With several sources, `Source` above the list offers `All`, `Mine` and each other one, and `qcrew` remembers your
+  choice. A click on a tag shows the snippets with that tag, until you click its `×`. `backspace` in an empty search
+  drops a filter too.
 - Snippets for another system than that of the terminal, which is that of the server, are left out. A button such as
   `Linux ×` says so: click it to show all, and `○ Linux only` to filter again. Nothing is left out while `ssh` runs in
   the terminal or if the server does not name its system. `powershell` snippets are listed in PowerShell, other commands
@@ -457,8 +458,9 @@ selected there, as a `Text` in a pane with an agent and as a `Command` elsewhere
 
 The window of `New` and `Edit` has these fields, each for the mouse and for `tab` and `enter`:
 
-- `Name`, then `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a
-  command or text later, nor the other way round.
+- `Name`, then `Source`, which is where the snippet is saved. Where you can write to several, choose one.
+- `Kind`: `Command`, which a shell reads, `Text`, such as a prompt, or `Script`. A script cannot become a command or
+  text later, nor the other way round.
 - For a script, `File in your scripts folder`, such as `backup/db.sh`, its text, and `Arguments`, such as
   `{{database}} {{days}}`, whose names get rows like those of a command. A new file name in `qcrew` also changes the
   references to the script in the snippets of its source. A file renamed outside of it has to be chosen again. An
@@ -493,14 +495,16 @@ it leads one level out, and ends the list on the outermost. `tab` indents an ite
 Markdown files that you edit in `Files` do the same.
 
 At first the editor is a line. It is one row high, grows with the wrapped text up to eight rows and then scrolls; the
-program keeps its size, only less of it shows. In the line `enter` sends, `ctrl+j` starts a new line and `ctrl+s`
-applies without sending. Pasted text is only inserted and never sent, also with line breaks. Behind the last row are the
-buttons `Layout`, `Send` and `Close`, the last like `esc`.
+program keeps its size, only less of it shows. Behind the last row are the buttons `Layout`, `Send` and `Close`, the
+last like `esc`.
 
-In the larger layouts `enter` starts a new line. The actions of the editor are at the top of the window: undo, redo,
-search and `Copy all`, then the layouts. `Cancel`, `Apply` or `Paste` and `Send` are at the lower right, with a blank
-row between them and the text. Undo, redo, search and the layouts show only their icon. `qcrew` remembers the last
-layout you clicked, and the text and the cursor stay while you change it:
+In every layout `enter` starts a new line, `Send` or `ctrl+enter` sends and `ctrl+s` applies without sending. Pasted
+text is only inserted and never sent, also with line breaks.
+
+In the larger layouts the actions of the editor are at the top of the window: undo, redo, search and `Copy all`, then
+the layouts. `Cancel`, `Apply` or `Paste` and `Send` are at the lower right, with a blank row between them and the text.
+Undo, redo, search and the layouts show only their icon. `qcrew` remembers the last layout you clicked, and the text and
+the cursor stay while you change it:
 
 - `Line`: the line described above.
 - `Below`: under the last lines of the agent, a third of the height at first. Drag its upper line to make it higher or
@@ -543,15 +547,15 @@ With every other agent the field cannot be read: the window starts empty, and `P
 without removing what the field holds. If the program does not take pasted text as one block, text of more than one line
 is not pasted; copy it instead. `ctrl+s` does the same as `Apply` or `Paste`.
 
-`Send`, `ctrl+enter` or `enter` in the line does that too and then presses `enter`, so the agent gets the prompt. Where
-the window pastes, whatever the field already holds is sent along. Many terminals report `ctrl+enter` as `enter`, which
-only starts a new line in a larger layout; use the button there. Empty text is not sent. While the agent asks something,
-such as for a permission, nothing is pasted or sent, and the text stays in the window. If the question only comes up
-after the text has reached the field, the window says so and offers no `Send` any more: answer the question and send the
-field off in the agent.
+`Send` or `ctrl+enter` does that too and then presses `enter`, so the agent gets the prompt. Where the window pastes,
+whatever the field already holds is sent along. Many terminals report `ctrl+enter` as `enter`, which only starts a new
+line; use the button there. Empty text is not sent. While the agent asks something, such as for a permission, nothing is
+pasted or sent, and the text stays in the window. If the question only comes up after the text has reached the field,
+the window says so and offers no `Send` any more: answer the question and send the field off in the agent.
 
-- A field with a collapsed block of pasted text or an image is not read. The window then says why and offers to write
-  new text and paste it, as it does whenever reading fails.
+- A block of pasted text opens in full if it was pasted through `qcrew` since the prompt was last sent, and if its
+  length tells it apart. `qcrew` keeps such texts in memory only, never on disk. Otherwise, and with an image, the
+  field is not read: delete the block and paste the text again, or write new text in the window and paste that.
 - A line break of yours can look like one the agent made to fit its field. The window says in how many places it
   may have read one as something else.
 - Codex does not say how many rows of a long prompt are out of view, so the window reads it row by row. It does not
@@ -1047,7 +1051,7 @@ qcrew doctor --output json   # the findings for scripts
 `qcrew doctor` checks the versions of `qcrew` and of the servers of your sessions, `config.yaml`, the rights and free
 space of the [data folder](#settings-and-data), what your terminal can do, `git`, `ssh`, the installed
 [integrations](#integrations) and the saved [machines](#other-machines). Each finding says what is wrong and what to do
-next, and what cannot be determined is shown as `not checked`, in the other formats as `unchecked`. The report names
+next, and what cannot be determined is shown as `unknown`, in the other formats as `unchecked`. The report names
 the ID of everything there is to mend, and `qcrew doctor ID` limits the run to it.
 
 At a terminal it can then replace older servers, whose programs go on, update outdated integrations and set the rights

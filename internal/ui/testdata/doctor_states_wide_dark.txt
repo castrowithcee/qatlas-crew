@@ -1,0 +1,129 @@
+| ≡ Menu  + New sp┌──────────────────────────────────────────────────────────────────────┐    ⤢  ↯ Actions |
+| ❖ Spaces 1  ⚇ Ag│ Doctor                                             ❐ Copy report   × │                 |
+| · one           │ ──────────────────────────────────────────────────────────────────── │                 |
+|                 │ 1 error, 1 warning, 4 unknown.                                      ▐│                 |
+|                 │                                                                     ▐│                 |
+|                 │ Fix does this:                                                      ▐│                 |
+|                 │ · Replace the older server of session api, its programs go on       ▐│                 |
+|                 │   qcrew session restart api                                         ▐│                 |
+|                 │                                                                     ▐│                 |
+|                 │ Version                                                             ▐│                 |
+|                 │ ⊗ error    session lost                                             ▐│                 |
+|                 │            its programs run without a server                        ▐│                 |
+|                 │            Run 'qcrew session restart lost', which keeps the        ▐│                 |
+|                 │            programs.                                                ▐│                 |
+|                 │ ▲ warning  session api                                              ▐│                 |
+|                 │            its server is v1.1.0, this program is v1.2.0             ▐│                 |
+|                 │            Run 'qcrew session restart api', which keeps the         ▐│                 |
+|                 │            programs.                                                ▐│                 |
+|                 │ ? unknown  qcrew v1.2.0                                             ▐│                 |
+|                 │            qcrew cannot search for other copies, PATH is empty      ▐│                 |
+|                 │            Run 'which -a qcrew' in a terminal. One path means all is▐│                 |
+|                 │            well.                                                    ▐│                 |
+|                 │                                                                     ▐│                 |
+|                 │ Tools                                                               ▐│                 |
+|                 │ ? unknown  git                                                      ▐│                 |
+|                 │            qcrew cannot search for it, PATH is empty                ▐│                 |
+|                 │            Run 'git --version' in a terminal. A version number means▐│                 |
+|                 │            all is well.                                             ▐│                 |
+|                 │ ? unknown  ssh                                                      ▐│                 |
+|                 │            qcrew cannot search for it, PATH is empty                ▐│                 |
+|                 │            Run 'ssh -V' in a terminal. A version number means all is▐│                 |
+|                 │            well.                                                    ▐│                 |
+|                 │ ? unknown  integrations                                             ▐│                 |
+|                 │            qcrew cannot tell, it does not know your home folder     ▐│                 |
+|                 │            Run 'qcrew integration list' where HOME is set.          ▐│                 |
+|                 │            "installed" means all is well.                           ▐│                 |
+|                 │                                                                     ▐│                 |
+|                 │ Terminal                                                            ▐│                 |
+|                 │ i info     images                                                   ▐│                 |
+|                 │            the terminal draws no images, so pictures from programs  ▐│                 |
+|                 │            do not show                                              ▐│                 |
+|                 │            Nothing to do unless you want them. Then use a terminal  ▐│                 |
+|                 │            with Kitty, iTerm2 or Sixel images.                      ▐│                 |
+|                 │ ✓ ok       colors                                                   ▐│                 |
+|                 │ ✓ ok       clipboard                                                ▐│                 |
+|                 │ ✓ ok       extended keys                                            ▐│                 |
+|                 │                                                                     ▐│                 |
+|                 │ Settings                                                            ▐│                 |
+|                 │ ✓ ok       config.yaml                                              ▐│                 |
+|                 │ ✓ ok       rights in the data folder                                ▐│                 |
+|                 │ ✓ ok       free space                                               ▐│                 |
+|                 │                                                                     ▐│                 |
+|                 │ Other machines                                                      ▕│                 |
+|                 │                                                                      │                 |
+|      « Hide side│                                                         Close   Fix  │                 |
+|                 └──────────────────────────────────────────────────────────────────────┘                 |
+
+|aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccaaaaaaaaaaaaaa|
+|ddddddddddddaaaaabceeeeeefcccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaaaaaaccccbccccccccccccccccc|
+|ggghhhgggggggggggbciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiicbccccccccccccccccc|
+|cccccccccccccccccbceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccfffffffffffffffffffffffffcccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcjjjjjjjcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbckckkkkkkkkkcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbclclllllllllcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcfcfffffffffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcjjjjjcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcfcfffffffffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcfcfffffffffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcfcfffffffffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcjjjjjjjjccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcfcfffffffffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcjjjjjjjjccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcmcmmmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccfbccccccccccccccccc|
+|cccccccccccccccccbcjjjjjjjjjjjjjjccccccccccccccccccccccccccccccccccccccccccccccccccccccibccccccccccccccccc|
+|cccccccccccccccccbccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccbccccccccccccccccc|
+|aaaaaaaaaaaaaaaaabccccccccccccccccccccccccccccccccccccccccccccccccccccccccnnnnnnncdddddcbccccccccccccccccc|
+|aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaa|
+
+a "\x1b[38;2;205;214;244;48;2;51;52;70m"
+b "\x1b[38;2;137;180;250;48;2;30;30;46m"
+c "\x1b[38;2;205;214;244;48;2;30;30;46m"
+d "\x1b[1;38;2;30;30;46;48;2;137;180;250m"
+e "\x1b[1;38;2;205;214;244;48;2;30;30;46m"
+f "\x1b[38;2;135;140;165;48;2;30;30;46m"
+g "\x1b[38;2;205;214;244;48;2;65;67;86m"
+h "\x1b[1;38;2;205;214;244;48;2;65;67;86m"
+i "\x1b[38;2;79;82;101;48;2;30;30;46m"
+j "\x1b[1;38;2;137;180;250;48;2;30;30;46m"
+k "\x1b[1;38;2;243;139;168;48;2;30;30;46m"
+l "\x1b[1;38;2;249;226;175;48;2;30;30;46m"
+m "\x1b[38;2;166;227;161;48;2;30;30;46m"
+n "\x1b[4;38;2;205;214;244;48;2;51;52;70m"
+cursor none

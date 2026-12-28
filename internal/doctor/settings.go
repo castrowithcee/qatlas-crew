@@ -46,7 +46,7 @@ func (d Deps) checkConfig() []kit.Finding {
 			lines = append(lines, line)
 		}
 	}
-	cause := "it is not valid, defaults apply for what is wrong"
+	cause := "parts of it are not valid, defaults are used for them"
 	if len(lines) > 0 {
 		cause += " (line " + strings.Join(lines, ", ") + ")"
 	}
@@ -65,7 +65,8 @@ func (d Deps) checkSpace() []kit.Finding {
 	}
 	free, err := d.FreeSpace(folder)
 	if err != nil {
-		return unchecked(subject, "the system does not tell the free space")
+		return unchecked(subject, "the system does not tell the free space",
+			"Look at the free space of the disk with "+clean(d.Layout.Root)+". 1 GiB or more is fine.")
 	}
 	if free >= spaceWarning {
 		return ok(subject)
