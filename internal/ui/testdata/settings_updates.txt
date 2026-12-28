@@ -8,11 +8,11 @@
 |     │  Mouse            │ preview also finds release candidates                                    │     |
 |     │  Terminal         │ ──────────────────────────────────────────────────────────────────────── │     |
 |     │  Machines         │ Install new versions                                               ● on  │     |
-|     │  Integrations     │ When qcrew starts. Your programs keep running                            │     |
-|     │  Prompt editor    │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Snippets         │ Fetch newer agent detection rules                                  ● on  │     |
-|     │  Files            │ ──────────────────────────────────────────────────────────────────────── │     |
-|     │  Notifications    │                                                                          │     |
+|     │  Integrations     │ When qcrew starts. Your programs keep running, also on your              │     |
+|     │  Prompt editor    │ other machines                                                           │     |
+|     │  Snippets         │ ──────────────────────────────────────────────────────────────────────── │     |
+|     │  Files            │ Fetch newer agent detection rules                                  ● on  │     |
+|     │  Notifications    │ ──────────────────────────────────────────────────────────────────────── │     |
 |     │  Updates          │                                                                          │     |
 |     │  Input methods    │                                                                          │     |
 |     │                   │                                                                          │     |
@@ -33,11 +33,11 @@
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee....................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b...................e.dddddddddddddddddddd..............................................iiiiii.b.....|
-|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee............................b.....|
+|.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..............b.....|
+|.....b...................e.eeeeeeeeeeeeee...........................................................b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
 |.....b...................e.ddddddddddddddddddddddddddddddddd.................................hhhhhh.b.....|
 |.....b...................e.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.b.....|
-|.....b...................e..........................................................................b.....|
 |.....b.ffffffffffffffffffe..........................................................................b.....|
 |.....b...................e..........................................................................b.....|
 |.....b...................e..........................................................................b.....|

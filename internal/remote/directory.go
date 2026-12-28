@@ -169,6 +169,14 @@ func SetEnabled(l store.Layout, ref string, on bool) (Machine, error) {
 	})
 }
 
+// SetAutoUpdate has the machine ref follow the setting of automatic updates again, or be left out of them.
+func SetAutoUpdate(l store.Layout, ref string, on bool) (Machine, error) {
+	return edit(l, ref, func(d *directory, i int) error {
+		d.Machines[i].NoAutoUpdate = !on
+		return nil
+	})
+}
+
 // Remove deletes the machine ref and returns what it was.
 func Remove(l store.Layout, ref string) (Machine, error) {
 	var gone Machine
